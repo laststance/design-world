@@ -1,0 +1,34 @@
+import { defineConfig } from 'vitest/config'
+
+// Unit tests live beside what they test. Each pattern names its folder (or the root level alone), so the runner
+// never walks the whole project: reference/ holds 7.6 GB of screenshots. tests/ belongs to Playwright.
+export default defineConfig({
+  test: {
+    include: [
+      '*.test.ts',
+      'lib/**/*.test.ts',
+      'features/**/*.test.ts',
+      'scripts/**/*.test.ts',
+    ],
+    coverage: {
+      provider: 'v8',
+      // coverage/coverage-final.json is the file `pnpm health` scores CRAP from.
+      reporter: ['json', 'text-summary'],
+      reportsDirectory: 'coverage',
+      include: ['lib/**/*.ts', 'features/**/*.ts', 'scripts/**/*.ts'],
+      exclude: ['**/*.test.ts'],
+    },
+  },
+  // Watch mode only (`vitest run` starts no watcher): keep it out of the private and generated folders.
+  server: {
+    watch: {
+      ignored: [
+        '**/reference/**',
+        '**/.gstack/**',
+        '**/.claude/**',
+        '**/dist/**',
+        '**/.blume/**',
+      ],
+    },
+  },
+})

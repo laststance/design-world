@@ -1,0 +1,46 @@
+{
+  "name": "design-world",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "blume dev",
+    "build": "blume build",
+    "preview": "blume preview",
+    "check": "blume check --strict",
+    "validate": "blume validate --strict",
+    "doctor": "blume doctor",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings=0",
+    "format": "prettier --write . '!reference/**' '!.gstack/**' '!.claude/**'",
+    "format:check": "prettier --check . '!reference/**' '!.gstack/**' '!.claude/**'",
+    "test:unit": "vitest run --coverage",
+    "test:e2e": "pnpm build && playwright test",
+    "dead-code": "fallow dead-code --fail-on-issues",
+    "dupes": "fallow dupes --fail-on-issues",
+    "architecture": "fallow architecture --fail-on-issues",
+    "health": "fallow health --coverage coverage/coverage-final.json --fail-on-issues",
+    "verify": "pnpm format:check && pnpm typecheck && pnpm lint && pnpm test:unit && pnpm check && pnpm validate && pnpm test:e2e && pnpm dupes && pnpm dead-code && pnpm architecture && pnpm health"
+  },
+  "dependencies": {
+    "@fontsource/albert-sans": "5.3.0",
+    "@fontsource/geist-mono": "5.3.0",
+    "blume": "2.2.7"
+  },
+  "devDependencies": {
+    "@eslint/compat": "2.1.1",
+    "@playwright/test": "1.65.1",
+    "@types/node": "24.19.4",
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "10.16.0",
+    "eslint-config-ts-prefixer": "5.1.0",
+    "fallow": "3.50.0",
+    "prettier": "3.10.1",
+    "prettier-plugin-astro": "1.1.2",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

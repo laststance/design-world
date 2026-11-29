@@ -1,0 +1,135 @@
+name: Fallow
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fallow-${{ github.ref }}
+  cancel-in-progress: true
+
+# The four gates run at fallow's default thresholds with no baseline file, as `pnpm dead-code`, `dupes`,
+# `architecture` and `health` do locally.
+jobs:
+  health:
+    # Measures the unit tests' coverage on this revision, then scores health from that file. fallow stops with an
+    # error when the coverage file is missing, so the job cannot pass on a static estimate.
+    name: Fallow health
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Prepare environment
+        uses: ./.github/actions/prepare
+
+      - name: Measure unit test coverage
+        run: pnpm test:unit
+
+      - name: Run fallow health
+        run: pnpm health
+
+  dupes:
+    # Reads the source only (no build).
+    name: Fallow dupes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Prepare environment
+        uses: ./.github/actions/prepare
+
+      - name: Run fallow dupes
+        run: pnpm dupes
+
+  dead-code:
+    # Reads the source only (no build).
+    name: Fallow dead-code
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Prepare environment
+        uses: ./.github/actions/prepare
+
+      - name: Run fallow dead-code
+        run: pnpm dead-code
+
+  architecture:
+    # Import cycles, the zone rules of .fallowrc.json, and every source file in a zone.
+    name: Fallow architecture
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Prepare environment
+        uses: ./.github/actions/prepare
+
+      - name: Run fallow architecture
+        run: pnpm architecture
+
+  analyses:
+    # Report only: the other free local analyses, written to the job summary without baselines. Every step swallows
+    # its exit status, and the job itself cannot fail the run.
+    name: Fallow analyses (report only)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    continue-on-error: true
+    env:
+      # The change's base: the pull request's base commit, or the commit before a push to main (fallow reads it).
+      FALLOW_AUDIT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The base commit must be in the clone for the changed-code scope.
+          fetch-depth: 0
+
+      - name: Prepare environment
+        uses: ./.github/actions/prepare
+
+      - name: Report fallow audit
+        run: |
+          {
+            echo '## Fallow audit (report only)'
+            pnpm exec fallow audit --format markdown || echo "fallow audit ended with $?"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Report fallow flags
+        run: |
+          pnpm exec fallow flags --format markdown >> "$GITHUB_STEP_SUMMARY" ||
+            echo "::warning::fallow flags ended with $?"
+
+      - name: Report fallow security candidates
+        run: |
+          {
+            echo '## Fallow security candidates (unverified)'
+            echo '```text'
+            pnpm exec fallow security --summary || echo "fallow security ended with $?"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Report fallow suppressions
+        run: |
+          {
+            echo '## Fallow suppressions'
+            echo '```text'
+            pnpm exec fallow suppressions --summary || echo "fallow suppressions ended with $?"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

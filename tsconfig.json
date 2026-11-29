@@ -1,0 +1,19 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true
+  },
+  "include": [
+    ".blume/.astro/types.d.ts",
+    "*.ts",
+    "lib",
+    "components",
+    "pages",
+    "features",
+    "tests",
+    "scripts"
+  ],
+  "exclude": ["node_modules", "dist"]
+}

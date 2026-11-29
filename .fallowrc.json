@@ -1,0 +1,36 @@
+{
+  "$schema": "./node_modules/fallow/schema.json",
+  "minimumVersion": "3.50.0",
+  "framework": [
+    {
+      "name": "blume",
+      "enablers": ["blume"],
+      "entryPoints": ["content/**/*.{md,mdx}", "pages/**/*.astro"],
+      "configPatterns": ["blume.config.ts"],
+      "entryPointRole": "runtime",
+      "alwaysUsed": ["theme.css"]
+    }
+  ],
+  "ignoreDependencies": ["astro:*", "blume:*"],
+  "boundaries": {
+    "zones": [
+      { "name": "root", "patterns": ["*.ts", "*.mjs", "*.css"] },
+      { "name": "content", "patterns": ["content/**"] },
+      { "name": "pages", "patterns": ["pages/**"] },
+      { "name": "components", "patterns": ["components/**"] },
+      { "name": "lib", "patterns": ["lib/**"] },
+      { "name": "tests", "patterns": ["tests/**"] }
+    ],
+    "rules": [
+      { "from": "root", "allow": ["root", "lib"] },
+      { "from": "content", "allow": ["content", "components", "lib"] },
+      { "from": "pages", "allow": ["pages", "components", "lib"] },
+      { "from": "components", "allow": ["components", "lib"] },
+      { "from": "lib", "allow": ["lib"] },
+      { "from": "tests", "allow": ["tests", "lib"] }
+    ],
+    "coverage": {
+      "requireAllFiles": true
+    }
+  }
+}

@@ -1,0 +1,56 @@
+/* Design World's theme: the palette, the radii, the focus mark and the motion rule of DESIGN.md.
+   Blume adds this file last to its site sheet, so it wins over Blume's own defaults and config tokens. */
+
+:root {
+  color-scheme: dark;
+
+  /* Palette. DESIGN.md lists the same values; a unit test fails when the two differ. */
+  --bg: #000;
+  --fg: #fff;
+  --fg-2: #b6b6b6;
+  --fg-3: #8c8c8c;
+  --line: #262626;
+  --line-2: #3a3a3a;
+  --s1: #101010;
+  --s2: #181818;
+  --s3: #222;
+  --s4: #2e2e2e;
+  --ok: #3ccb7f;
+  --no: #ff5d52;
+
+  /* Radii: media, cards, panels, and the pill of a control. */
+  --r-media: 8px;
+  --r-card: 14px;
+  --r-panel: 22px;
+  --r-pill: 999px;
+
+  /* Blume's one corner radius (cards, code blocks, callouts, inputs) is the card radius. */
+  --blume-radius: var(--r-card);
+}
+
+/* Blume declares its colour tokens again under the dark selector, which outranks :root, so the mapping sits here.
+   blume.config.ts sets the background and the accent from --bg and --fg. */
+:root[data-theme='dark'] {
+  --blume-foreground: var(--fg);
+  --blume-muted: var(--s2);
+  --blume-muted-foreground: var(--fg-2);
+  --blume-border: var(--line);
+  --blume-accent-foreground: var(--bg);
+  --blume-code-background: var(--s1);
+}
+
+/* The focus mark is a double ring: 2px of black against the element, then 2px of white. */
+:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--bg);
+}
+
+/* The site's own frame may move between pages; for a reader who asked for less motion it stays still. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

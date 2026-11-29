@@ -1,0 +1,10 @@
+# Build scripts pnpm may run: esbuild (Astro's bundler) needs its own; @scarf/scarf's is analytics.
+allowBuilds:
+  esbuild: true
+  '@scarf/scarf': false
+
+# Blume's own Astro, linked at node_modules/astro so that the TypeScript tooling finds it: tsconfig.json extends
+# astro/tsconfigs/strict, and the type checker of the .astro files reads astro/jsx-runtime. A direct dependency on
+# astro would install a second copy beside Blume's.
+publicHoistPattern:
+  - astro
