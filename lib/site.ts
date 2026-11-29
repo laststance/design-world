@@ -5,37 +5,40 @@ export const SITE_NAME = 'Design World'
 export const SITE_DESCRIPTION =
   'Interface patterns for developers who build UI with a coding agent: each entry names a pattern, runs its variants and gives a Prompt to paste.'
 
+/** The site's source repository: the header's GitHub link and the place readers report a problem. */
+export const REPOSITORY_URL = 'https://github.com/laststance/design-world'
+
 /** One top-level section of the site, as a navigation list shows it. */
 export interface Section {
   /** The section's name, as its link reads. */
   readonly label: string
   /** The root-relative address of the section's landing page. */
   readonly path: `/${string}`
-  /** Whether the section has pages yet; navigation links only to live sections. */
-  readonly live: boolean
 }
 
 /**
  * The seven top-level sections, in the order every navigation list shows them.
  *
- * The single source for the header, the footer and any other list of sections: flip {@link Section.live} here when
- * a section gets its first page, and every list follows through {@link liveSections}.
+ * The single source for the header, the menu and any other list of sections. Whether a section is linked depends
+ * on what is published in it, which the catalog knows; {@link liveSections} combines the two.
  */
 export const SECTIONS: readonly Section[] = [
-  { label: 'Decisions', path: '/decisions', live: false },
-  { label: 'Atlas', path: '/atlas', live: true },
-  { label: 'Variants', path: '/variants', live: false },
-  { label: 'Systems', path: '/systems', live: false },
-  { label: 'Galleries', path: '/galleries', live: false },
-  { label: 'Exhibitions', path: '/exhibitions', live: false },
-  { label: 'About', path: '/about', live: false },
+  { label: 'Decisions', path: '/decisions' },
+  { label: 'Atlas', path: '/atlas' },
+  { label: 'Variants', path: '/variants' },
+  { label: 'Systems', path: '/systems' },
+  { label: 'Galleries', path: '/galleries' },
+  { label: 'Exhibitions', path: '/exhibitions' },
+  { label: 'About', path: '/about' },
 ]
 
 /**
- * Lists the sections a navigation list may link to, so that no list links to a section without pages.
+ * Lists the sections a navigation list may link to, so that no list links to a section with nothing published.
  *
- * Navigation components call it while a page renders at build time; tests pass their own section lists.
+ * The header and the menu call it while a page renders at build time, with the live section paths from the catalog
+ * ({@link liveSectionPaths}); tests pass their own lists.
  *
+ * @param livePaths - The paths of the sections that have published content in this build.
  * @param sections - The sections to choose from; {@link SECTIONS} unless the caller passes its own list.
  * @returns
  * - The live sections, in the order they have in `sections`
@@ -43,22 +46,23 @@ export const SECTIONS: readonly Section[] = [
  *
  * @example
  * ```ts
- * liveSections() // => [{ label: 'Atlas', path: '/atlas', live: true }]
- * liveSections([{ label: 'About', path: '/about', live: false }]) // => []
+ * liveSections(new Set(['/atlas'])) // => [{ label: 'Atlas', path: '/atlas' }]
+ * liveSections(new Set()) // => []
  * ```
  */
 export function liveSections(
+  livePaths: ReadonlySet<string>,
   sections: readonly Section[] = SECTIONS,
 ): Section[] {
-  return sections.filter((section) => section.live)
+  return sections.filter((section) => livePaths.has(section.path))
 }
 
 /**
  * Reads the site's public base address from the environment variable `SITE_URL`, because no domain is chosen yet.
  *
  * `blume.config.ts` calls it when Blume loads the configuration and passes the result to `deployment.site`, which
- * Blume validates. Without a value the build has no address; Blume's documentation says it then takes the address a
- * host reports (Vercel, Netlify). Pages read the resolved address from `blume:data` (`data.config.site`).
+ * Blume validates. Without a value the build has no address; Blume's documentation describes taking the address a
+ * host reports (Vercel, Netlify) then. Pages read the resolved address from `blume:data` (`data.config.site`).
  *
  * @param environment - The variables to read; `process.env` when Blume loads the configuration.
  * @returns

@@ -1,0 +1,24 @@
+import { defineComponents } from 'blume'
+
+import MobileNav from './components/MobileNav.astro'
+import SiteHeader from './components/SiteHeader.astro'
+import EntryPage from './features/entry/EntryPage.astro'
+import AreaEntries from './features/indexes/AreaEntries.astro'
+import AtlasAreas from './features/indexes/AtlasAreas.astro'
+import LiveContents from './features/indexes/LiveContents.astro'
+
+// Blume's component registry, which Blume reads without running it. `layout` replaces parts of Blume's chrome;
+// `mdx` adds the tags content pages use. Each tag's Markdown form is its serializer in blume.config.ts. A specimen
+// (a file under specimens/) never belongs here: registered, it would be a tag every page could render.
+export default defineComponents({
+  layout: {
+    Header: SiteHeader,
+    MobileNav,
+  },
+  mdx: {
+    EntryPage,
+    LiveContents,
+    AtlasAreas,
+    AreaEntries,
+  },
+})

@@ -1,12 +1,20 @@
 import { defineConfig, devices } from '@playwright/test'
 
-/** The port the suite serves the production build on; Playwright starts the server and stops it itself. */
-const PREVIEW_PORT = 8821
+/** The port the suite serves the production build (dist/) on, with `blume preview`. */
+const PRODUCTION_PORT = 8821
+
+/** The port the suite serves the review build (.blume-review/dist/) on, with Astro's preview server. */
+const REVIEW_PORT = 8822
 
 /** Where the production build is served during the suite. */
-const PREVIEW_URL = `http://127.0.0.1:${PREVIEW_PORT}`
+const PRODUCTION_URL = `http://127.0.0.1:${PRODUCTION_PORT}`
 
-// End-to-end tests against the production build (`pnpm test:e2e` builds first), in Chromium only.
+/** Where the review build is served during the suite. */
+const REVIEW_URL = `http://127.0.0.1:${REVIEW_PORT}`
+
+// End-to-end tests in Chromium against both builds, which `pnpm test:e2e` makes first: tests/review/ runs on the
+// review build (drafts shown), tests/production/ on the production build (drafts left out). Playwright starts both
+// servers and stops them itself.
 export default defineConfig({
   testDir: './tests',
   outputDir: './test-results',
@@ -16,13 +24,31 @@ export default defineConfig({
     ['html', { open: 'never', outputFolder: 'playwright-report' }],
   ],
   use: {
-    baseURL: PREVIEW_URL,
     trace: 'retain-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-  webServer: {
-    command: `pnpm preview --host 127.0.0.1 --port ${PREVIEW_PORT}`,
-    url: PREVIEW_URL,
-    reuseExistingServer: false,
-  },
+  projects: [
+    {
+      name: 'review',
+      testDir: './tests/review',
+      use: { ...devices['Desktop Chrome'], baseURL: REVIEW_URL },
+    },
+    {
+      name: 'production',
+      testDir: './tests/production',
+      use: { ...devices['Desktop Chrome'], baseURL: PRODUCTION_URL },
+    },
+  ],
+  webServer: [
+    {
+      command: `pnpm preview --host 127.0.0.1 --port ${PRODUCTION_PORT}`,
+      url: PRODUCTION_URL,
+      reuseExistingServer: false,
+    },
+    {
+      // `blume preview` serves dist/ only, so the review build gets Astro's own preview server on its runtime.
+      command: `pnpm preview:review --host 127.0.0.1 --port ${REVIEW_PORT}`,
+      url: REVIEW_URL,
+      reuseExistingServer: false,
+    },
+  ],
 })

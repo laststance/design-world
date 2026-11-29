@@ -1,0 +1,167 @@
+import { expect, test } from 'vitest'
+
+import { buildCatalog } from '../../lib/catalog.ts'
+import type { ContentFile } from '../../lib/catalog.ts'
+
+import { areaEntryLinks, areaNamed, liveAreaLinks } from './index-lists.ts'
+
+/** Drawer as its file reads: a draft of the Components area. */
+const DRAWER_FILE: ContentFile = {
+  path: 'content/atlas/components/drawer.mdx',
+  frontmatter: {
+    title: 'Drawer',
+    description: 'A drawer is a panel anchored to an edge of the screen.',
+    type: 'term',
+    mode: 'wide',
+    draft: true,
+    area: 'components',
+    otherNames: [],
+    describedAs: ['panel that slides in from the right'],
+    notTheSameAs: [{ entry: 'modal', difference: 'blocks the page' }],
+    prompt: 'Open the details in a drawer anchored to the right edge.',
+    checks: ['Escape closes it.', 'Focus returns.', 'It has a close button.'],
+    read: [],
+    see: [],
+    search: { keywords: ['panel', 'slides', 'right'] },
+  },
+}
+
+/** Modal as its file reads: a draft of the Components area. */
+const MODAL_FILE: ContentFile = {
+  path: 'content/atlas/components/modal.mdx',
+  frontmatter: {
+    title: 'Modal',
+    description: 'A modal is a dialog that blocks the page behind it.',
+    type: 'term',
+    mode: 'wide',
+    draft: true,
+    area: 'components',
+    otherNames: [],
+    describedAs: ['popup that blocks the page'],
+    notTheSameAs: [{ entry: 'drawer', difference: 'is anchored to an edge' }],
+    prompt: 'Ask for the confirmation in a modal dialog.',
+    checks: ['Tab stays inside.', 'Escape closes it.', 'Focus returns.'],
+    read: [],
+    see: [],
+    search: { keywords: ['popup', 'blocks', 'page'] },
+  },
+}
+
+test('links each live area with its section and its number of entries', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    variantFiles: [],
+    showDrafts: true,
+  })
+
+  // Act
+  const links = liveAreaLinks(catalog)
+
+  // Assert
+  expect(links).toEqual([
+    {
+      label: 'Components',
+      address: '/atlas/components',
+      section: 'Atlas',
+      entryCount: '2 entries',
+    },
+  ])
+})
+
+test('links no area while every entry is a draft in the production build', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    variantFiles: [],
+    showDrafts: false,
+  })
+
+  // Act
+  const links = liveAreaLinks(catalog)
+
+  // Assert
+  expect(links).toEqual([])
+})
+
+test('reads an area index page that names one of the twelve areas', () => {
+  // Arrange
+  const area = 'components'
+
+  // Act
+  const areaId = areaNamed(area)
+
+  // Assert
+  expect(areaId).toBe('components')
+})
+
+test('refuses an area index page that names no area', () => {
+  // Arrange
+  const area = 'widgets'
+
+  // Act
+  const read = () => areaNamed(area)
+
+  // Assert
+  expect(read).toThrow(
+    '<AreaEntries area="widgets" /> names no area of the Atlas.',
+  )
+})
+
+test("lists an area's entries with their definitions on the area's own page", () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    variantFiles: [],
+    showDrafts: true,
+  })
+
+  // Act
+  const links = areaEntryLinks(catalog, 'components', '/atlas/components/')
+
+  // Assert
+  expect(links).toEqual([
+    {
+      title: 'Drawer',
+      address: '/atlas/components/drawer',
+      definition: 'A drawer is a panel anchored to an edge of the screen.',
+    },
+    {
+      title: 'Modal',
+      address: '/atlas/components/modal',
+      definition: 'A modal is a dialog that blocks the page behind it.',
+    },
+  ])
+})
+
+test("refuses to list an area's entries on another area's page", () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    variantFiles: [],
+    showDrafts: true,
+  })
+
+  // Act
+  const list = () => areaEntryLinks(catalog, 'components', '/atlas/layout')
+
+  // Assert
+  expect(list).toThrow(
+    '<AreaEntries area="components" /> is on /atlas/layout; it belongs on /atlas/components.',
+  )
+})
+
+test('lists no entry of an area whose entries are all drafts in the production build', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    variantFiles: [],
+    showDrafts: false,
+  })
+
+  // Act
+  const links = areaEntryLinks(catalog, 'components')
+
+  // Assert
+  expect(links).toEqual([])
+})

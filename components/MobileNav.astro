@@ -1,0 +1,55 @@
+---
+/**
+ * What Blume's navigation drawer holds below 1024 px, where the "Menu" button of {@link SiteHeader} opens it: the
+ * live sections' links, then Blume's own page tree.
+ *
+ * Registered in components.ts as Blume's mobile navigation part (`layout.MobileNav`); Blume's RootLayout renders
+ * it inside the drawer at build time, with the props of its sidebar, and keeps its own sidebar from 1024 px up,
+ * where the sections are in the top bar instead.
+ *
+ * @example
+ * ```ts
+ * // components.ts
+ * export default defineComponents({ layout: { MobileNav } })
+ * ```
+ */
+import NavTree from 'blume/components/layout/NavTree.astro'
+import type { UIStrings } from 'blume/core/i18n-ui.ts'
+import type { NavNode } from 'blume/core/types.ts'
+
+import { liveSectionPaths, loadCatalog } from '../lib/catalog.ts'
+import { liveSections } from '../lib/site.ts'
+import { headerSectionLinks } from './header-links.ts'
+import SectionLinks from './SectionLinks.astro'
+
+interface Props {
+  /** The page tree, as Blume's sidebar gets it. */
+  items: NavNode[]
+  /** The route of the page being rendered. */
+  currentRoute: string
+  /** Where Blume's deferred tree sections are fetched from, when it defers them. */
+  fragmentBase?: string
+  /** Stable ids of the tree's groups. */
+  ids?: Map<NavNode, string>
+  /** The navigation's words. */
+  strings?: UIStrings['nav']
+}
+
+const { items, currentRoute, fragmentBase, ids, strings } = Astro.props
+
+const sectionLinks = headerSectionLinks(
+  liveSections(liveSectionPaths(loadCatalog())),
+  currentRoute,
+)
+---
+
+{sectionLinks.length > 0 && (
+  <SectionLinks links={sectionLinks} variant="menu" />
+)}
+<NavTree
+  currentRoute={currentRoute}
+  fragmentBase={fragmentBase}
+  ids={ids}
+  items={items}
+  strings={strings}
+/>

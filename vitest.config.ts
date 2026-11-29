@@ -7,6 +7,7 @@ export default defineConfig({
     include: [
       '*.test.ts',
       'lib/**/*.test.ts',
+      'components/**/*.test.ts',
       'features/**/*.test.ts',
       'scripts/**/*.test.ts',
     ],
@@ -15,7 +16,12 @@ export default defineConfig({
       // coverage/coverage-final.json is the file `pnpm health` scores CRAP from.
       reporter: ['json', 'text-summary'],
       reportsDirectory: 'coverage',
-      include: ['lib/**/*.ts', 'features/**/*.ts', 'scripts/**/*.ts'],
+      include: [
+        'lib/**/*.ts',
+        'components/**/*.ts',
+        'features/**/*.ts',
+        'scripts/**/*.ts',
+      ],
       exclude: ['**/*.test.ts'],
     },
   },
@@ -28,6 +34,7 @@ export default defineConfig({
         '**/.claude/**',
         '**/dist/**',
         '**/.blume/**',
+        '**/.blume-review/**',
       ],
     },
   },

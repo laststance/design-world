@@ -7,9 +7,11 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "blume dev",
+    "dev": "DESIGN_WORLD_SHOW_DRAFTS=1 blume dev",
     "build": "blume build",
+    "build:review": "DESIGN_WORLD_SHOW_DRAFTS=1 BLUME_RUNTIME_DIR=.blume-review blume build --preview",
     "preview": "blume preview",
+    "preview:review": "astro preview --root .blume-review --ignore-lock",
     "check": "blume check --strict",
     "validate": "blume validate --strict",
     "doctor": "blume doctor",
@@ -18,7 +20,7 @@
     "format": "prettier --write . '!reference/**' '!.gstack/**' '!.claude/**'",
     "format:check": "prettier --check . '!reference/**' '!.gstack/**' '!.claude/**'",
     "test:unit": "vitest run --coverage",
-    "test:e2e": "pnpm build && playwright test",
+    "test:e2e": "pnpm build && pnpm build:review && playwright test",
     "dead-code": "fallow dead-code --fail-on-issues",
     "dupes": "fallow dupes --fail-on-issues",
     "architecture": "fallow architecture --fail-on-issues",
@@ -28,9 +30,11 @@
   "dependencies": {
     "@fontsource/albert-sans": "5.3.0",
     "@fontsource/geist-mono": "5.3.0",
-    "blume": "2.2.7"
+    "blume": "2.2.7",
+    "zod": "4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@eslint/compat": "2.1.1",
     "@playwright/test": "1.65.1",
     "@types/node": "24.19.4",
@@ -38,6 +42,7 @@
     "eslint": "10.16.0",
     "eslint-config-ts-prefixer": "5.1.0",
     "fallow": "3.50.0",
+    "happy-dom": "21.0.4",
     "prettier": "3.10.1",
     "prettier-plugin-astro": "1.1.2",
     "typescript": "6.0.3",

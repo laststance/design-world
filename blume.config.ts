@@ -4,8 +4,27 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'blume'
 import type { LocalFontConfig } from 'blume/theme/fonts.ts'
 
+import { entryPageMarkdown } from './features/entry/entry-markdown.ts'
+import {
+  areaEntriesMarkdown,
+  atlasAreasMarkdown,
+  liveContentsMarkdown,
+} from './features/indexes/index-markdown.ts'
+import {
+  CONTENT_FOLDER,
+  loadCatalog,
+  unpublishedIndexPages,
+} from './lib/catalog.ts'
 import { readCustomProperty } from './lib/custom-property.ts'
+import { TERM_KEYS } from './lib/schemas.ts'
 import { SITE_DESCRIPTION, SITE_NAME, siteUrlFrom } from './lib/site.ts'
+
+// The catalog reads every entry and variant when Blume loads this file, so that a wrong file (an unknown entry, a
+// near entry or a variant's entry that does not exist, keywords out of step) fails every command at once, naming
+// the file and the key. It shows drafts only when DESIGN_WORLD_SHOW_DRAFTS is 1 (the review build and dev).
+const catalog = loadCatalog({
+  projectRoot: fileURLToPath(new URL('.', import.meta.url)),
+})
 
 // theme.css holds the palette; the colours Blume's own settings take are read from it, not written twice.
 const themeStylesheet = readFileSync(
@@ -78,7 +97,15 @@ export default defineConfig({
   title: SITE_NAME,
   description: SITE_DESCRIPTION,
   content: {
-    root: 'content',
+    root: CONTENT_FOLDER,
+    // An index page that would list nothing in this build is left out, so that no page, sidebar row, search result
+    // or llms.txt line leads to an area or a section with nothing published.
+    exclude: unpublishedIndexPages(catalog),
+    types: {
+      // An entry of the Atlas: Blume checks these keys on every page with `type: term` (a missing or unknown key
+      // fails the build at the file); the catalog parses them again with the same schemas.
+      term: { frontmatter: TERM_KEYS },
+    },
   },
   // A static build; the base address is configuration (SITE_URL) and stays unset until a domain is chosen.
   deployment: {
@@ -97,6 +124,18 @@ export default defineConfig({
       display: ALBERT_SANS,
       body: ALBERT_SANS,
       mono: GEIST_MONO,
+    },
+  },
+  // No "Was this page helpful?" rating: without an analytics adapter the answers would go nowhere.
+  feedback: false,
+  agents: {
+    // The Markdown each of the site's tags becomes in the agent-facing copies (`<page>.md`, llms-full.txt, the
+    // search index), so that no copy carries a component tag.
+    markdownComponents: {
+      EntryPage: entryPageMarkdown,
+      LiveContents: liveContentsMarkdown,
+      AtlasAreas: atlasAreasMarkdown,
+      AreaEntries: areaEntriesMarkdown,
     },
   },
   seo: {

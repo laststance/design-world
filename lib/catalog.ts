@@ -1,0 +1,978 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { join, sep } from 'node:path'
+
+import matter from 'blume/core/frontmatter.ts'
+import type { z } from 'zod'
+
+import {
+  AREA_IDS,
+  AREA_LABELS,
+  ENTRY_ID,
+  TERM_PAGE,
+  VARIANT,
+} from './schemas.ts'
+import type { AreaId, Source, VariantData } from './schemas.ts'
+import { deriveSearchKeywords } from './search-keywords.ts'
+
+/** The folder Blume reads pages from (`content.root` in blume.config.ts). */
+export const CONTENT_FOLDER = 'content'
+
+/** The folder that holds one JSON file per variant, in a folder per entry. */
+const VARIANTS_FOLDER = 'variants'
+
+/** The environment variable that lets the catalog show drafts; `build:review` and `dev` set it to `1`. */
+const SHOW_DRAFTS_VARIABLE = 'DESIGN_WORLD_SHOW_DRAFTS'
+
+/** The address of the Atlas, the one section that holds entries so far. */
+const ATLAS_ADDRESS = '/atlas'
+
+/** The Atlas's folder under the content root. */
+const ATLAS_FOLDER = 'atlas'
+
+/** Where an entry's file lives: `content/atlas/<area>/<entry-id>.mdx` (or `.md`). */
+const ENTRY_FILE = /^content\/atlas\/(?<area>[^/]+)\/(?<id>[^/]+)\.mdx?$/u
+
+/** Where a variant's file lives: `variants/<entry-id>/<variant-id>.json`. */
+const VARIANT_FILE = /^variants\/(?<entry>[^/]+)\/(?<id>[^/]+)\.json$/u
+
+/** A page file as the reader found it: where it is and its frontmatter, before any schema. */
+export interface ContentFile {
+  /** The path from the project root, with forward slashes (`content/atlas/components/drawer.mdx`). */
+  readonly path: string
+  /** The frontmatter as Blume's own parser reads the YAML. */
+  readonly frontmatter: Readonly<Record<string, unknown>>
+}
+
+/** A variant file as the reader found it: where it is and its parsed JSON, before any schema. */
+export interface VariantFile {
+  /** The path from the project root, with forward slashes (`variants/drawer/drawer--overlay.json`). */
+  readonly path: string
+  /** The file's JSON value. */
+  readonly data: unknown
+}
+
+/** What {@link buildCatalog} builds from: every page file, every variant file, and whether drafts show. */
+interface CatalogInput {
+  readonly contentFiles: readonly ContentFile[]
+  readonly variantFiles: readonly VariantFile[]
+  readonly showDrafts: boolean
+}
+
+/** A near entry that readers confuse with an entry, as the entry's frontmatter names it. */
+interface NotTheSameAs {
+  /** The near entry's id. */
+  readonly entry: string
+  /** The difference, in a few words. */
+  readonly difference: string
+}
+
+/** One entry of the Atlas, read and checked. */
+export interface Entry {
+  /** The entry's id: its file name, which no other entry has. */
+  readonly id: string
+  readonly area: AreaId
+  /** The root-relative address of the entry's page, the same route Blume gives the file. */
+  readonly address: `/${string}`
+  /** The path of the entry's file from the project root. */
+  readonly file: string
+  /** The entry's name (its frontmatter `title`). */
+  readonly title: string
+  /** The entry's one-sentence definition (its frontmatter `description`). */
+  readonly definition: string
+  /** Whether the entry is still a draft (Blume's `draft`). */
+  readonly draft: boolean
+  readonly otherNames: readonly string[]
+  readonly describedAs: readonly string[]
+  readonly notTheSameAs: readonly NotTheSameAs[]
+  /** The entry's own Prompt. */
+  readonly prompt: string
+  readonly checks: readonly string[]
+  readonly read: readonly Source[]
+  readonly see: readonly Source[]
+}
+
+/** One variant of an entry, read and checked. */
+export interface Variant extends VariantData {
+  /** The path of the variant's file from the project root. */
+  readonly file: string
+}
+
+/** Everything the site publishes about entries and variants, and whether this build shows drafts. */
+export interface Catalog {
+  /** Whether drafts show: true in the review build, false in the production build. */
+  readonly showDrafts: boolean
+  /** Every entry, drafts included, by title. */
+  readonly entries: readonly Entry[]
+  /** Every variant, drafts included, by entry and then title. */
+  readonly variants: readonly Variant[]
+}
+
+/** One thing wrong with the content: the file, the key in it, and what is wrong. */
+interface CatalogProblem {
+  readonly file: string
+  readonly key: string
+  readonly message: string
+}
+
+/** An area of the Atlas with at least one entry shown in this build. */
+interface LiveArea {
+  readonly id: AreaId
+  readonly label: string
+  readonly address: `/${string}`
+  readonly entryCount: number
+}
+
+/** A near entry as a page shows it: its name, the difference, and its address when its page is in this build. */
+export interface NearEntry {
+  readonly title: string
+  readonly difference: string
+  /** The near entry's address, or `null` when this build leaves its page out (a draft in production). */
+  readonly address: `/${string}` | null
+}
+
+/**
+ * Writes every problem on a line of its own, file first, so that a failed build names each file and key.
+ *
+ * @param problems - The problems {@link buildCatalog} found.
+ * @returns The message of the {@link CatalogError}.
+ */
+function describeProblems(problems: readonly CatalogProblem[]): string {
+  const lines = problems.map(
+    (problem) => `- ${problem.file}, ${problem.key}: ${problem.message}`,
+  )
+  return [
+    `The content has ${problems.length === 1 ? 'a problem' : `${problems.length} problems`}:`,
+    ...lines,
+  ].join('\n')
+}
+
+/**
+ * The error a build fails with when the content is wrong: its message lists every problem with its file and key.
+ *
+ * {@link buildCatalog} throws it after checking every file, so that one build reports every problem at once; the
+ * file readers throw it for a file that cannot be parsed at all.
+ *
+ * @example
+ * ```ts
+ * throw new CatalogError([{ file: 'variants/drawer/drawer--push.json', key: 'entry', message: 'no entry "drawr" exists' }])
+ * ```
+ */
+export class CatalogError extends Error {
+  readonly problems: readonly CatalogProblem[]
+
+  constructor(problems: readonly CatalogProblem[]) {
+    super(describeProblems(problems))
+    this.name = 'CatalogError'
+    this.problems = problems
+  }
+}
+
+/**
+ * Writes a schema issue's path the way a reader finds the key in the file (`notTheSameAs[0].entry`).
+ *
+ * @param path - The issue's path, as Zod gives it.
+ * @returns The key, or `(whole file)` for an issue about the file as a whole.
+ */
+function keyFromPath(path: readonly PropertyKey[]): string {
+  const key = path.reduce<string>((written, part) => {
+    // A list position reads as an index; a key follows a dot (none before the first)
+    if (typeof part === 'number') {
+      return `${written}[${part}]`
+    }
+    return written === '' ? String(part) : `${written}.${String(part)}`
+  }, '')
+  return key === '' ? '(whole file)' : key
+}
+
+/**
+ * Turns the issues of a schema into problems that name the file and the key.
+ *
+ * @param file - The file the schema checked.
+ * @param issues - The schema's issues.
+ * @returns One problem per issue, and one per unknown key.
+ */
+function problemsFromIssues(
+  file: string,
+  issues: readonly z.core.$ZodIssue[],
+): CatalogProblem[] {
+  return issues.flatMap((issue) => {
+    // Zod reports unknown keys on their parent; each unknown key is named on its own
+    if (issue.code === 'unrecognized_keys') {
+      return issue.keys.map((unknownKey) => ({
+        file,
+        key: keyFromPath([...issue.path, unknownKey]),
+        message: 'is not a key this file can have.',
+      }))
+    }
+    return [{ file, key: keyFromPath(issue.path), message: issue.message }]
+  })
+}
+
+/**
+ * Tells whether a folder name is one of the twelve areas.
+ *
+ * @param folder - A folder name under `content/atlas/`.
+ * @returns Whether it is an area id.
+ */
+function isAreaId(folder: string): folder is AreaId {
+  return AREA_IDS.some((areaId) => areaId === folder)
+}
+
+/**
+ * Builds the root-relative address of an entry's page, the route Blume gives `content/atlas/<area>/<id>.mdx`.
+ *
+ * The catalog calls it for every entry it reads; nothing else builds an entry's address.
+ *
+ * @param area - The entry's area.
+ * @param id - The entry's id.
+ * @returns The address, such as `/atlas/components/drawer`.
+ *
+ * @example
+ * ```ts
+ * entryAddress('components', 'drawer') // => '/atlas/components/drawer'
+ * ```
+ */
+export function entryAddress(area: AreaId, id: string): `/${string}` {
+  return `${ATLAS_ADDRESS}/${area}/${id}`
+}
+
+/**
+ * Builds the address of an area's index page, the page that lists the area's entries.
+ *
+ * The lists of live areas and the index pages call it.
+ *
+ * @param area - The area.
+ * @returns The address, such as `/atlas/components`.
+ *
+ * @example
+ * ```ts
+ * areaAddress('components') // => '/atlas/components'
+ * ```
+ */
+export function areaAddress(area: AreaId): `/${string}` {
+  return `${ATLAS_ADDRESS}/${area}`
+}
+
+/**
+ * Builds the address of an entry's page showing one of its variants, which readers share to point at that variant.
+ *
+ * The entry page's Markdown copy calls it for each variant; the entry page will read the parameter once it shows
+ * one variant at a time.
+ *
+ * @param entry - The entry (its address is enough).
+ * @param variantId - The variant's id.
+ * @returns The entry's address with `?variant=<id>`.
+ *
+ * @example
+ * ```ts
+ * entryOnVariantAddress({ address: '/atlas/components/drawer' }, 'drawer--push')
+ * // => '/atlas/components/drawer?variant=drawer--push'
+ * ```
+ */
+export function entryOnVariantAddress(
+  entry: Pick<Entry, 'address'>,
+  variantId: string,
+): string {
+  return `${entry.address}?variant=${encodeURIComponent(variantId)}`
+}
+
+/**
+ * Builds the address of a variant's own page, where the variant runs alone.
+ *
+ * Without a trailing slash, as Blume serves every page (`trailingSlash: "never"`). No page links there until the
+ * specimen pages exist.
+ *
+ * @param variantId - The variant's id.
+ * @returns The address, such as `/specimens/drawer--push`.
+ *
+ * @example
+ * ```ts
+ * specimenAddress('drawer--push') // => '/specimens/drawer--push'
+ * ```
+ */
+export function specimenAddress(variantId: string): `/${string}` {
+  return `/specimens/${variantId}`
+}
+
+/**
+ * Builds the address of a page's Markdown copy, which Blume writes beside every content page.
+ *
+ * @param pageAddress - The page's root-relative address.
+ * @returns `/index.md` for the home page, else the address with `.md`.
+ *
+ * @example
+ * ```ts
+ * markdownCopyAddress('/') // => '/index.md'
+ * markdownCopyAddress('/atlas/components/drawer') // => '/atlas/components/drawer.md'
+ * ```
+ */
+export function markdownCopyAddress(pageAddress: string): string {
+  return pageAddress === '/' ? '/index.md' : `${pageAddress}.md`
+}
+
+/**
+ * Makes a root-relative address absolute when the site's base address is known, so that a link pasted elsewhere
+ * (an issue, a chat) still opens the page.
+ *
+ * @param address - A root-relative address.
+ * @param siteUrl - The site's base address (`SITE_URL`), or nothing while no domain is chosen.
+ * @returns
+ * - The absolute address when `siteUrl` is set
+ * - `address` unchanged when it is not
+ *
+ * @example
+ * ```ts
+ * absoluteAddress('/atlas', 'https://design-world.example') // => 'https://design-world.example/atlas'
+ * absoluteAddress('/atlas', null) // => '/atlas'
+ * ```
+ */
+export function absoluteAddress(
+  address: string,
+  siteUrl: string | null | undefined,
+): string {
+  return siteUrl ? new URL(address, siteUrl).href : address
+}
+
+/**
+ * Tells whether a build shows drafts, from the environment variable that the review build sets.
+ *
+ * {@link loadCatalog} calls it with `process.env`.
+ *
+ * @param environment - The environment variables.
+ * @returns Whether `DESIGN_WORLD_SHOW_DRAFTS` is `1`.
+ *
+ * @example
+ * ```ts
+ * showDraftsFrom({ DESIGN_WORLD_SHOW_DRAFTS: '1' }) // => true
+ * showDraftsFrom({}) // => false
+ * ```
+ */
+export function showDraftsFrom(
+  environment: Readonly<Record<string, string | undefined>>,
+): boolean {
+  return environment[SHOW_DRAFTS_VARIABLE] === '1'
+}
+
+/**
+ * Reads one entry: checks where its file is and parses its frontmatter with the entry schema.
+ *
+ * @param file - A page file whose frontmatter has `type: term`.
+ * @param problems - Where problems are collected.
+ * @returns The entry, or `undefined` when its file is misplaced or its frontmatter fails the schema.
+ */
+function readEntry(
+  file: ContentFile,
+  problems: CatalogProblem[],
+): Entry | undefined {
+  const location = ENTRY_FILE.exec(file.path)?.groups
+  const folder = location?.area ?? ''
+  const id = location?.id ?? ''
+  const isPlacedRight =
+    isAreaId(folder) && id !== 'index' && ENTRY_ID.safeParse(id).success
+  // The address of an entry comes from its file, so a misplaced or misnamed file has none
+  if (!isPlacedRight) {
+    problems.push({
+      file: file.path,
+      key: 'type',
+      message:
+        'a page with type: term lives at content/atlas/<area>/<entry-id>.mdx, its file name the entry id.',
+    })
+  }
+  const parsed = TERM_PAGE.safeParse(file.frontmatter)
+  // Every schema problem is reported, with the file and the key
+  if (!parsed.success) {
+    problems.push(...problemsFromIssues(file.path, parsed.error.issues))
+  }
+  if (!(isPlacedRight && parsed.success)) {
+    return undefined
+  }
+  const page = parsed.data
+  // The folder and the area key both name the entry's area, so they have to agree
+  if (page.area !== folder) {
+    problems.push({
+      file: file.path,
+      key: 'area',
+      message: `is "${page.area}", but the file is in the "${folder}" folder.`,
+    })
+  }
+  // A slug would move the page away from the address the catalog gives it
+  if ('slug' in file.frontmatter) {
+    problems.push({
+      file: file.path,
+      key: 'slug',
+      message: "an entry's address comes from its file; remove slug.",
+    })
+  }
+  const keywords = deriveSearchKeywords(page.otherNames, page.describedAs)
+  // Blume indexes search.keywords, which have to follow otherNames and describedAs
+  if (JSON.stringify(page.search.keywords) !== JSON.stringify(keywords)) {
+    problems.push({
+      file: file.path,
+      key: 'search.keywords',
+      message: `must be ${JSON.stringify(keywords)}, the words derived from otherNames and describedAs.`,
+    })
+  }
+  return {
+    id,
+    area: page.area,
+    address: entryAddress(page.area, id),
+    file: file.path,
+    title: page.title,
+    definition: page.description,
+    draft: page.draft,
+    otherNames: page.otherNames,
+    describedAs: page.describedAs,
+    notTheSameAs: page.notTheSameAs,
+    prompt: page.prompt,
+    checks: page.checks,
+    read: page.read,
+    see: page.see,
+  }
+}
+
+/**
+ * Reports the second and later entries that share an id or a title with an earlier one: ids are what other files
+ * point at, and titles are what the Markdown copy finds an entry by.
+ *
+ * @param entries - The entries read so far.
+ * @param problems - Where problems are collected.
+ */
+function checkUniqueness(
+  entries: readonly Entry[],
+  problems: CatalogProblem[],
+): void {
+  const fileById = new Map<string, string>()
+  const fileByTitle = new Map<string, string>()
+  for (const entry of entries) {
+    const fileWithId = fileById.get(entry.id)
+    // An id is the file name, so a clash is between areas
+    if (fileWithId) {
+      problems.push({
+        file: entry.file,
+        key: 'type',
+        message: `the entry id "${entry.id}" is also the id of ${fileWithId}; entry ids are unique across areas.`,
+      })
+    }
+    const fileWithTitle = fileByTitle.get(entry.title)
+    if (fileWithTitle) {
+      problems.push({
+        file: entry.file,
+        key: 'title',
+        message: `"${entry.title}" is also the title of ${fileWithTitle}; entry titles are unique.`,
+      })
+    }
+    fileById.set(entry.id, entry.file)
+    fileByTitle.set(entry.title, entry.file)
+  }
+}
+
+/**
+ * Reports every `notTheSameAs` that names no entry, or the entry itself.
+ *
+ * @param entries - Every entry.
+ * @param problems - Where problems are collected.
+ */
+function checkNearEntries(
+  entries: readonly Entry[],
+  problems: CatalogProblem[],
+): void {
+  const ids = new Set(entries.map((entry) => entry.id))
+  for (const entry of entries) {
+    for (const [index, near] of entry.notTheSameAs.entries()) {
+      const key = `notTheSameAs[${index}].entry`
+      // An entry is never confused with itself
+      if (near.entry === entry.id) {
+        problems.push({
+          file: entry.file,
+          key,
+          message: 'names the entry itself.',
+        })
+      } else if (!ids.has(near.entry)) {
+        problems.push({
+          file: entry.file,
+          key,
+          message: `no entry "${near.entry}" exists.`,
+        })
+      }
+    }
+  }
+}
+
+/**
+ * Reads one variant: checks where its file is, parses it with the variant schema, and checks that its entry exists.
+ *
+ * @param file - A variant file.
+ * @param entryIds - The ids of every entry.
+ * @param problems - Where problems are collected.
+ * @returns The variant, or `undefined` when its file is misplaced or fails the schema.
+ */
+function readVariant(
+  file: VariantFile,
+  entryIds: ReadonlySet<string>,
+  problems: CatalogProblem[],
+): Variant | undefined {
+  const location = VARIANT_FILE.exec(file.path)?.groups
+  // Only variants/<entry-id>/<variant-id>.json is a variant's place
+  if (!location?.entry || !location.id) {
+    problems.push({
+      file: file.path,
+      key: 'id',
+      message: 'a variant file lives at variants/<entry-id>/<variant-id>.json.',
+    })
+    return undefined
+  }
+  const parsed = VARIANT.safeParse(file.data)
+  if (!parsed.success) {
+    problems.push(...problemsFromIssues(file.path, parsed.error.issues))
+    return undefined
+  }
+  const variant = parsed.data
+  // The file name and the id both name the variant, so they have to agree
+  if (variant.id !== location.id) {
+    problems.push({
+      file: file.path,
+      key: 'id',
+      message: `is "${variant.id}", but the file is named "${location.id}.json".`,
+    })
+  }
+  // So do the folder and the entry
+  if (variant.entry !== location.entry) {
+    problems.push({
+      file: file.path,
+      key: 'entry',
+      message: `is "${variant.entry}", but the file is in the "${location.entry}" folder.`,
+    })
+  }
+  if (!entryIds.has(variant.entry)) {
+    problems.push({
+      file: file.path,
+      key: 'entry',
+      message: `no entry "${variant.entry}" exists.`,
+    })
+  }
+  return { ...variant, file: file.path }
+}
+
+/**
+ * Builds the catalog from files already read, checking every entry and variant and the references between them.
+ *
+ * {@link loadCatalog} calls it with the files on disk; tests call it with plain objects. It is the one place that
+ * turns content into entries and variants.
+ *
+ * @param input - The page files, the variant files and whether drafts show.
+ * @returns The catalog: every entry by title, every variant by entry and title.
+ * @throws {@link CatalogError} listing every problem (file and key) when any file is wrong: a misplaced or invalid
+ * entry or variant, a `notTheSameAs` or a variant `entry` that names no entry, keywords that differ from the
+ * derived ones, or a repeated id or title.
+ *
+ * @example
+ * ```ts
+ * const catalog = buildCatalog({ contentFiles, variantFiles, showDrafts: false })
+ * catalog.entries.map((entry) => entry.address) // => ['/atlas/components/drawer', '/atlas/components/modal']
+ * ```
+ */
+export function buildCatalog(input: CatalogInput): Catalog {
+  const problems: CatalogProblem[] = []
+  const entries: Entry[] = []
+  // Only pages with type: term are entries; every other page is Blume's alone
+  for (const file of input.contentFiles) {
+    if (file.frontmatter.type !== 'term') {
+      continue
+    }
+    const entry = readEntry(file, problems)
+    if (entry) {
+      entries.push(entry)
+    }
+  }
+  checkUniqueness(entries, problems)
+  checkNearEntries(entries, problems)
+
+  const entryIds = new Set(entries.map((entry) => entry.id))
+  const variants: Variant[] = []
+  for (const file of input.variantFiles) {
+    const variant = readVariant(file, entryIds, problems)
+    if (variant) {
+      variants.push(variant)
+    }
+  }
+
+  // One build reports every problem at once
+  if (problems.length > 0) {
+    throw new CatalogError(problems)
+  }
+  return {
+    showDrafts: input.showDrafts,
+    entries: entries.toSorted((first, second) =>
+      first.title.localeCompare(second.title, 'en'),
+    ),
+    variants: variants.toSorted(
+      (first, second) =>
+        first.entry.localeCompare(second.entry, 'en') ||
+        first.title.localeCompare(second.title, 'en'),
+    ),
+  }
+}
+
+/**
+ * Tells whether this build shows an entry: a published one always, a draft only in the review build.
+ *
+ * @param catalog - The catalog.
+ * @param entry - The entry.
+ * @returns Whether the entry's page is in this build.
+ *
+ * @example
+ * ```ts
+ * isEntryShown({ ...catalog, showDrafts: false }, drawerDraft) // => false
+ * ```
+ */
+function isEntryShown(catalog: Catalog, entry: Entry): boolean {
+  return catalog.showDrafts || !entry.draft
+}
+
+/**
+ * Lists the entries this build shows, optionally in one area, for the index lists and the live areas.
+ *
+ * @param catalog - The catalog.
+ * @param area - Only this area's entries, when given.
+ * @returns The shown entries, by title.
+ *
+ * @example
+ * ```ts
+ * shownEntries(reviewCatalog, 'components').map((entry) => entry.title) // => ['Drawer', 'Modal']
+ * ```
+ */
+export function shownEntries(catalog: Catalog, area?: AreaId): Entry[] {
+  return catalog.entries.filter(
+    (entry) =>
+      isEntryShown(catalog, entry) &&
+      (area === undefined || entry.area === area),
+  )
+}
+
+/**
+ * Lists the variants of an entry that this build shows: none when the entry itself is not shown, checked ones in
+ * production, all of them in the review build.
+ *
+ * The entry page's first screen and its Markdown copy call it.
+ *
+ * @param catalog - The catalog.
+ * @param entry - The entry.
+ * @returns The shown variants, by title.
+ *
+ * @example
+ * ```ts
+ * shownVariantsOf(reviewCatalog, drawer).map((variant) => variant.id)
+ * // => ['drawer--inline', 'drawer--overlay', 'drawer--push']
+ * ```
+ */
+export function shownVariantsOf(catalog: Catalog, entry: Entry): Variant[] {
+  // A variant appears only on its entry's page, so it goes when the page does
+  if (!isEntryShown(catalog, entry)) {
+    return []
+  }
+  return catalog.variants.filter(
+    (variant) =>
+      variant.entry === entry.id &&
+      (catalog.showDrafts || variant.status === 'checked'),
+  )
+}
+
+/**
+ * Lists the areas with at least one entry in this build, so that lists link to no empty area.
+ *
+ * The home page, the Atlas index and the live sections call it.
+ *
+ * @param catalog - The catalog.
+ * @returns The live areas in the Atlas's order, each with its address and its number of shown entries.
+ *
+ * @example
+ * ```ts
+ * liveAreas(reviewCatalog)
+ * // => [{ id: 'components', label: 'Components', address: '/atlas/components', entryCount: 2 }]
+ * ```
+ */
+export function liveAreas(catalog: Catalog): LiveArea[] {
+  return AREA_IDS.map((area) => ({
+    id: area,
+    label: AREA_LABELS[area],
+    address: areaAddress(area),
+    entryCount: shownEntries(catalog, area).length,
+  })).filter((area) => area.entryCount > 0)
+}
+
+/**
+ * Lists the paths of the top-level sections with published content in this build, for the header and the menu.
+ *
+ * Only the Atlas holds content so far: it is live while any of its areas is.
+ *
+ * @param catalog - The catalog.
+ * @returns The live section paths: `/atlas` or nothing.
+ *
+ * @example
+ * ```ts
+ * liveSectionPaths(reviewCatalog) // => Set { '/atlas' }
+ * liveSectionPaths(productionCatalogOfDrafts) // => Set {}
+ * ```
+ */
+export function liveSectionPaths(catalog: Catalog): ReadonlySet<string> {
+  return new Set(liveAreas(catalog).length > 0 ? [ATLAS_ADDRESS] : [])
+}
+
+/**
+ * Lists the index pages this build must leave out because they would list nothing: an area's index without a shown
+ * entry, and the Atlas's index without a live area. `blume.config.ts` hands them to Blume as `content.exclude`, so
+ * that no page, sidebar row, search result or `llms.txt` line leads to an empty area.
+ *
+ * @param catalog - The catalog.
+ * @returns Globs relative to the content root, such as `atlas/layout/index.{md,mdx}`.
+ *
+ * @example
+ * ```ts
+ * unpublishedIndexPages(productionCatalogOfDrafts)
+ * // => ['atlas/index.{md,mdx}', 'atlas/components/index.{md,mdx}', 'atlas/patterns/index.{md,mdx}', ...]
+ * ```
+ */
+export function unpublishedIndexPages(catalog: Catalog): string[] {
+  const liveAreaIds = new Set(liveAreas(catalog).map((area) => area.id))
+  const emptyAreaPages = AREA_IDS.filter((area) => !liveAreaIds.has(area)).map(
+    (area) => `${ATLAS_FOLDER}/${area}/index.{md,mdx}`,
+  )
+  // The Atlas's own index goes too when no area is live
+  return liveAreaIds.size === 0
+    ? [`${ATLAS_FOLDER}/index.{md,mdx}`, ...emptyAreaPages]
+    : emptyAreaPages
+}
+
+/**
+ * Finds the entry whose page is at an address, ignoring a trailing slash, a query and a fragment.
+ *
+ * The entry page calls it with its own address.
+ *
+ * @param catalog - The catalog.
+ * @param address - A root-relative address.
+ * @returns The entry, or `undefined` when no entry's page is there.
+ *
+ * @example
+ * ```ts
+ * entryAtAddress(catalog, '/atlas/components/drawer/')?.id // => 'drawer'
+ * ```
+ */
+export function entryAtAddress(
+  catalog: Catalog,
+  address: string,
+): Entry | undefined {
+  const path = address.replace(/[?#].*$/u, '').replace(/(.)\/$/u, '$1')
+  return catalog.entries.find((entry) => entry.address === path)
+}
+
+/**
+ * Finds the entry with a title. Titles are unique (the catalog refuses repeats), and a title is what the Markdown
+ * copy has to go by: Blume hands a serializer the page's frontmatter, not its file.
+ *
+ * @param catalog - The catalog.
+ * @param title - An entry's title.
+ * @returns The entry, or `undefined` when no entry has that title.
+ *
+ * @example
+ * ```ts
+ * entryTitled(catalog, 'Drawer')?.id // => 'drawer'
+ * ```
+ */
+export function entryTitled(
+  catalog: Catalog,
+  title: string,
+): Entry | undefined {
+  return catalog.entries.find((entry) => entry.title === title)
+}
+
+/**
+ * Lists an entry's near entries as a page shows them, linking only those whose pages are in this build.
+ *
+ * The entry page and its Markdown copy call it.
+ *
+ * @param catalog - The catalog.
+ * @param entry - The entry.
+ * @returns Each near entry's title, difference and address (`null` for a page this build leaves out).
+ *
+ * @example
+ * ```ts
+ * nearEntries(reviewCatalog, drawer)
+ * // => [{ title: 'Modal', difference: 'blocks the page behind it until it is closed', address: '/atlas/components/modal' }]
+ * ```
+ */
+export function nearEntries(catalog: Catalog, entry: Entry): NearEntry[] {
+  return entry.notTheSameAs.flatMap((near) => {
+    const nearEntry = catalog.entries.find(
+      (candidate) => candidate.id === near.entry,
+    )
+    // The catalog refuses a reference to no entry, so this only skips what cannot happen
+    if (!nearEntry) {
+      return []
+    }
+    return [
+      {
+        title: nearEntry.title,
+        difference: near.difference,
+        address: isEntryShown(catalog, nearEntry) ? nearEntry.address : null,
+      },
+    ]
+  })
+}
+
+/**
+ * Lists the files under a folder, with forward slashes, in a stable order; nothing when the folder is missing.
+ *
+ * @param folder - An absolute folder path.
+ * @returns The paths relative to the folder.
+ */
+function listFiles(folder: string): string[] {
+  // A project without variants yet has no variants folder
+  if (!existsSync(folder)) {
+    return []
+  }
+  return readdirSync(folder, { recursive: true, encoding: 'utf8' })
+    .map((path) => path.split(sep).join('/'))
+    .toSorted()
+}
+
+/**
+ * Tells whether a path under the content root is a page Blume builds: Markdown or MDX, with no part of its path
+ * starting with `_` or `.` (Blume's own exclusions).
+ *
+ * @param relativePath - A path relative to the content root, with forward slashes.
+ * @returns Whether Blume reads the file as a page.
+ */
+function isPageFile(relativePath: string): boolean {
+  return (
+    /\.mdx?$/u.test(relativePath) &&
+    relativePath
+      .split('/')
+      .every((part) => !part.startsWith('_') && !part.startsWith('.'))
+  )
+}
+
+/**
+ * Reads a page's frontmatter with Blume's own parser, so that the catalog sees the values Blume validates.
+ *
+ * @param path - The file's path from the project root, for the error.
+ * @param text - The file's text.
+ * @returns The frontmatter, before any schema.
+ * @throws {@link CatalogError} naming the file when the YAML cannot be parsed.
+ *
+ * @example
+ * ```ts
+ * readFrontmatter('content/index.mdx', '---\ntitle: Home\n---\n') // => { title: 'Home' }
+ * ```
+ */
+export function readFrontmatter(
+  path: string,
+  text: string,
+): Record<string, unknown> {
+  try {
+    return matter(text).data
+  } catch (error) {
+    throw new CatalogError([
+      {
+        file: path,
+        key: 'frontmatter',
+        message: `is not valid YAML: ${String(error)}`,
+      },
+    ])
+  }
+}
+
+/**
+ * Parses a variant file's JSON.
+ *
+ * @param path - The file's path from the project root.
+ * @param text - The file's text.
+ * @returns The variant file, before any schema.
+ * @throws {@link CatalogError} naming the file when the text is not JSON.
+ *
+ * @example
+ * ```ts
+ * parseVariantFile('variants/drawer/drawer--push.json', '{"id":"drawer--push"}').data // => { id: 'drawer--push' }
+ * ```
+ */
+export function parseVariantFile(path: string, text: string): VariantFile {
+  try {
+    return { path, data: JSON.parse(text) }
+  } catch (error) {
+    throw new CatalogError([
+      {
+        file: path,
+        key: '(whole file)',
+        message: `is not valid JSON: ${String(error)}`,
+      },
+    ])
+  }
+}
+
+/**
+ * Reads every page file under the content root and every variant file under the variants folder, unchecked.
+ *
+ * {@link loadCatalog} builds the catalog from what it returns; the content guard test reads the raw frontmatter
+ * through it.
+ *
+ * @param projectRoot - The project's folder.
+ * @returns The page files and the variant files, each by path.
+ * @throws {@link CatalogError} naming the file when a frontmatter or a variant file cannot be parsed.
+ *
+ * @example
+ * ```ts
+ * readCatalogFiles(process.cwd()).variantFiles.map((file) => file.path)
+ * // => ['variants/drawer/drawer--inline.json', ...]
+ * ```
+ */
+export function readCatalogFiles(
+  projectRoot: string,
+): Pick<CatalogInput, 'contentFiles' | 'variantFiles'> {
+  const contentRoot = join(projectRoot, CONTENT_FOLDER)
+  const variantsRoot = join(projectRoot, VARIANTS_FOLDER)
+  const contentFiles = listFiles(contentRoot)
+    .filter(isPageFile)
+    .map((relativePath) => {
+      const path = `${CONTENT_FOLDER}/${relativePath}`
+      const text = readFileSync(join(contentRoot, relativePath), 'utf8')
+      return { path, frontmatter: readFrontmatter(path, text) }
+    })
+  const variantFiles = listFiles(variantsRoot)
+    .filter((relativePath) => relativePath.endsWith('.json'))
+    .map((relativePath) =>
+      parseVariantFile(
+        `${VARIANTS_FOLDER}/${relativePath}`,
+        readFileSync(join(variantsRoot, relativePath), 'utf8'),
+      ),
+    )
+  return { contentFiles, variantFiles }
+}
+
+/**
+ * Reads the content from disk and builds the catalog: the one way any part of the site reads entries and variants.
+ *
+ * `blume.config.ts` calls it when Blume loads the configuration (for the pages to leave out and the Markdown
+ * copies), and the site's components call it while a page renders. Blume runs every command from the project's
+ * folder, so the working directory is the project root.
+ *
+ * @param options - Where the project is and which environment to read; the working directory and `process.env`
+ * unless given.
+ * @returns The catalog, showing drafts when `DESIGN_WORLD_SHOW_DRAFTS` is `1`.
+ * @throws {@link CatalogError} listing every problem with its file and key, which fails the build.
+ *
+ * @example
+ * ```ts
+ * const catalog = loadCatalog()
+ * liveAreas(catalog).map((area) => area.label) // => ['Components'] in the review build
+ * ```
+ */
+export function loadCatalog(
+  options: {
+    readonly projectRoot?: string
+    readonly environment?: Readonly<Record<string, string | undefined>>
+  } = {},
+): Catalog {
+  return buildCatalog({
+    ...readCatalogFiles(options.projectRoot ?? process.cwd()),
+    showDrafts: showDraftsFrom(options.environment ?? process.env),
+  })
+}

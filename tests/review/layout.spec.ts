@@ -1,0 +1,78 @@
+import { expect, test } from '@playwright/test'
+
+/** The window height for the width checks; any height shows the same sideways overflow. */
+const WINDOW_HEIGHT_PX = 900
+
+test('no page scrolls sideways at 390, 720, 1280 and 1440 px wide', async ({
+  page,
+}) => {
+  // Arrange
+  const paths = ['/', '/atlas/components', '/atlas/components/drawer']
+  const windowWidthsPx = [390, 720, 1280, 1440]
+  const sidewaysOverflowPx: Record<string, number> = {}
+
+  // Act
+  // Measure each page at each width: how far its content reaches past the window's right edge
+  for (const path of paths) {
+    for (const windowWidthPx of windowWidthsPx) {
+      await page.setViewportSize({
+        width: windowWidthPx,
+        height: WINDOW_HEIGHT_PX,
+      })
+      await page.goto(path)
+      sidewaysOverflowPx[`${path} at ${windowWidthPx}`] = await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+      )
+    }
+  }
+
+  // Assert
+  expect(sidewaysOverflowPx).toEqual({
+    '/ at 390': 0,
+    '/ at 720': 0,
+    '/ at 1280': 0,
+    '/ at 1440': 0,
+    '/atlas/components at 390': 0,
+    '/atlas/components at 720': 0,
+    '/atlas/components at 1280': 0,
+    '/atlas/components at 1440': 0,
+    '/atlas/components/drawer at 390': 0,
+    '/atlas/components/drawer at 720': 0,
+    '/atlas/components/drawer at 1280': 0,
+    '/atlas/components/drawer at 1440': 0,
+  })
+})
+
+test('no text on the Drawer page is set smaller than the smallest label, 13 px', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1440, height: WINDOW_HEIGHT_PX })
+  await page.goto('/atlas/components/drawer')
+
+  // Act
+  const smallTexts = await page.evaluate(() => {
+    const found: string[] = []
+    const walker = document.createTreeWalker(
+      document.body,
+      NodeFilter.SHOW_TEXT,
+    )
+    // Every visible run of text, with the size it is set at
+    while (walker.nextNode()) {
+      const element = walker.currentNode.parentElement
+      const text = walker.currentNode.textContent?.trim() ?? ''
+      if (element && text !== '' && element.checkVisibility()) {
+        const fontSizePx = Number.parseFloat(getComputedStyle(element).fontSize)
+        if (fontSizePx < 13) {
+          found.push(`${fontSizePx}px: ${text}`)
+        }
+      }
+    }
+    return found
+  })
+
+  // Assert
+  expect(smallTexts).toEqual([])
+})

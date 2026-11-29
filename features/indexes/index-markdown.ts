@@ -1,0 +1,149 @@
+import type { ComponentMarkdownContext } from 'blume'
+
+import { loadCatalog } from '../../lib/catalog.ts'
+import type { Catalog } from '../../lib/catalog.ts'
+import { markdownLink } from '../../lib/markdown.ts'
+
+import {
+  areaEntryLinks,
+  liveAreaLinks,
+  NOTHING_PUBLISHED,
+} from './index-lists.ts'
+
+/**
+ * Writes the home page's "What is live" list as Markdown: each live area linked, with its section and its number of
+ * entries, or the empty state.
+ *
+ * {@link liveContentsMarkdown} calls it for the home page's Markdown copy; tests call it with plain catalogs.
+ *
+ * @param catalog - The catalog.
+ * @returns A Markdown list, or "Nothing is published yet."
+ *
+ * @example
+ * ```ts
+ * liveContentsList(reviewCatalog) // => '- [Components](/atlas/components), in the Atlas: 2 entries'
+ * ```
+ */
+export function liveContentsList(catalog: Catalog): string {
+  const links = liveAreaLinks(catalog)
+  // The production site with nothing published shows that, and links nowhere
+  if (links.length === 0) {
+    return NOTHING_PUBLISHED
+  }
+  return links
+    .map(
+      (link) =>
+        `- ${markdownLink(link.label, link.address)}, in the ${link.section}: ${link.entryCount}`,
+    )
+    .join('\n')
+}
+
+/**
+ * Writes the Atlas index's list of live areas as Markdown, each with its number of entries, or the empty state.
+ *
+ * {@link atlasAreasMarkdown} calls it for the Atlas index's Markdown copy; tests call it with plain catalogs.
+ *
+ * @param catalog - The catalog.
+ * @returns A Markdown list, or "Nothing is published yet."
+ *
+ * @example
+ * ```ts
+ * atlasAreasList(reviewCatalog) // => '- [Components](/atlas/components): 2 entries'
+ * ```
+ */
+export function atlasAreasList(catalog: Catalog): string {
+  const links = liveAreaLinks(catalog)
+  if (links.length === 0) {
+    return NOTHING_PUBLISHED
+  }
+  return links
+    .map(
+      (link) =>
+        `- ${markdownLink(link.label, link.address)}: ${link.entryCount}`,
+    )
+    .join('\n')
+}
+
+/**
+ * Writes an area index's list of entries as Markdown, each linked with its definition, or the empty state.
+ *
+ * {@link areaEntriesMarkdown} calls it for the area index's Markdown copy; tests call it with plain catalogs.
+ *
+ * @param catalog - The catalog.
+ * @param area - The `area` given to `<AreaEntries>`.
+ * @returns A Markdown list, or "Nothing is published yet."
+ * @throws When `area` is no area of the Atlas.
+ *
+ * @example
+ * ```ts
+ * areaEntriesList(reviewCatalog, 'components').split('\n')[0]
+ * // => '- [Drawer](/atlas/components/drawer): A drawer is a panel anchored to an edge of the screen ...'
+ * ```
+ */
+export function areaEntriesList(catalog: Catalog, area: unknown): string {
+  const links = areaEntryLinks(catalog, area)
+  if (links.length === 0) {
+    return NOTHING_PUBLISHED
+  }
+  return links
+    .map(
+      (link) =>
+        `- ${markdownLink(link.title, link.address)}: ${link.definition}`,
+    )
+    .join('\n')
+}
+
+/**
+ * Blume's serializer for `<LiveContents />`, the home page's list of what is live: the list as Markdown, so that the
+ * home page's `.md` copy holds no component tag.
+ *
+ * `blume.config.ts` registers it under `agents.markdownComponents`; Blume calls it while it writes the home page's
+ * agent-facing Markdown.
+ *
+ * @returns The list (see {@link liveContentsList}).
+ *
+ * @example
+ * ```ts
+ * liveContentsMarkdown() // => 'Nothing is published yet.' in the production build, for now
+ * ```
+ */
+export function liveContentsMarkdown(): string {
+  return liveContentsList(loadCatalog())
+}
+
+/**
+ * Blume's serializer for `<AtlasAreas />`, the Atlas index's list of live areas.
+ *
+ * `blume.config.ts` registers it under `agents.markdownComponents`.
+ *
+ * @returns The list (see {@link atlasAreasList}).
+ *
+ * @example
+ * ```ts
+ * atlasAreasMarkdown() // => '- [Components](/atlas/components): 2 entries' in the review build
+ * ```
+ */
+export function atlasAreasMarkdown(): string {
+  return atlasAreasList(loadCatalog())
+}
+
+/**
+ * Blume's serializer for `<AreaEntries area="..." />`, an area index's list of entries; it reads the `area` prop,
+ * which Blume reads from the tag as literal data.
+ *
+ * `blume.config.ts` registers it under `agents.markdownComponents`.
+ *
+ * @param context - What Blume hands a serializer; only the props are read.
+ * @returns The list (see {@link areaEntriesList}).
+ * @throws When the tag's `area` is no area of the Atlas.
+ *
+ * @example
+ * ```ts
+ * areaEntriesMarkdown({ props: { area: 'components' } }) // => '- [Drawer](/atlas/components/drawer): ...'
+ * ```
+ */
+export function areaEntriesMarkdown(
+  context: Pick<ComponentMarkdownContext, 'props'>,
+): string {
+  return areaEntriesList(loadCatalog(), context.props.area)
+}

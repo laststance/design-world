@@ -1,0 +1,25 @@
+---
+/**
+ * The home page's "What is live": every area with something published, linked, with its section and its number of
+ * entries; "Nothing is published yet." while there is none, so that the home page links nowhere empty.
+ *
+ * Registered as an MDX component in components.ts and used in content/index.mdx; Blume renders it at build time.
+ * The home page's Markdown copy comes from its serializer, {@link liveContentsMarkdown}.
+ *
+ * @example
+ * ```mdx
+ * <LiveContents />
+ * ```
+ */
+import { loadCatalog } from '../../lib/catalog.ts'
+import { liveAreaLinks } from './index-lists.ts'
+import LinkRows from './LinkRows.astro'
+
+const rows = liveAreaLinks(loadCatalog()).map((link) => ({
+  title: link.label,
+  address: link.address,
+  note: `${link.section} · ${link.entryCount}`,
+}))
+---
+
+<LinkRows rows={rows} />

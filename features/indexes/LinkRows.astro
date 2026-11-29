@@ -1,0 +1,81 @@
+---
+/**
+ * A list of links as rows, each with a line of meta or text under its title, and the honest empty state when the
+ * list is empty: "Nothing is published yet." Shared by the index lists, so that each looks and behaves the same.
+ *
+ * Rendered by {@link LiveContents}, {@link AtlasAreas} and {@link AreaEntries} while their pages render; they only
+ * ever pass live areas and entries the build publishes.
+ *
+ * @example
+ * ```astro
+ * <LinkRows rows={[{ title: 'Components', address: '/atlas/components', note: '2 entries' }]} />
+ * ```
+ */
+import { NOTHING_PUBLISHED } from './index-lists.ts'
+
+interface Props {
+  /** The rows: what each links to, and the words under its title. */
+  rows: readonly {
+    readonly title: string
+    readonly address: string
+    readonly note: string
+  }[]
+}
+
+const { rows } = Astro.props
+---
+
+<div class="not-prose">
+  {rows.length > 0 ? (
+    <ul class="link-rows">
+      {rows.map((row) => (
+        <li>
+          <a href={row.address}>{row.title}</a>
+          <p>{row.note}</p>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p class="empty">{NOTHING_PUBLISHED}</p>
+  )}
+</div>
+
+<style>
+  .link-rows {
+    margin: 24px 0 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+    list-style: none;
+  }
+
+  li {
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  a {
+    color: var(--fg);
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.4;
+    text-decoration: underline;
+    text-decoration-color: var(--fg-3);
+    text-underline-offset: 3px;
+  }
+
+  a:hover {
+    text-decoration-color: var(--fg);
+  }
+
+  p {
+    margin: 6px 0 0;
+    color: var(--fg-2);
+    font-size: 17px;
+    line-height: 1.65;
+  }
+
+  .empty {
+    margin-top: 24px;
+    color: var(--fg);
+  }
+</style>

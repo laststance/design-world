@@ -1,0 +1,317 @@
+/* The entry page's own styles. EntryPage.astro imports this sheet. Every rule hangs from the page's root
+   ([data-entry-page]): Blume styles everything inside the article with `.prose :where(...)` rules, which ignore
+   `not-prose`, so each rule here carries the root to outrank them by specificity rather than by the order in which
+   the sheets happen to load. Sizes and colours are DESIGN.md's: 17px text to read, 14px labels, 13px tags, 26px
+   section headings, 22px variant titles. */
+
+[data-entry-page] {
+  color: var(--fg-2);
+  font-size: 17px;
+  line-height: 1.65;
+  letter-spacing: -0.01em;
+}
+
+/* The resets come first; each class rule below has the same weight and so wins by coming later. */
+.entry-page[data-entry-page] :where(p, ul, dl, dd, h2, h3) {
+  margin: 0;
+}
+
+.entry-page[data-entry-page] :where(ul) {
+  padding: 0;
+  list-style: none;
+}
+
+/* Links in running text: white and underlined, so they never rest on colour alone. */
+.entry-page[data-entry-page] a {
+  color: var(--fg);
+  font-weight: inherit;
+  text-decoration: underline;
+  text-decoration-style: solid;
+  text-decoration-color: var(--fg-3);
+  text-underline-offset: 3px;
+}
+
+.entry-page[data-entry-page] a:hover {
+  text-decoration-color: var(--fg);
+}
+
+/* The top: the facts at the left, the page's actions at the right from 1024px. */
+[data-entry-page] .entry-top {
+  display: grid;
+  gap: 24px;
+  margin-top: 24px;
+}
+
+@media (min-width: 1024px) {
+  [data-entry-page] .entry-top {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 48px;
+  }
+}
+
+[data-entry-page] .entry-facts {
+  display: grid;
+  gap: 10px;
+}
+
+[data-entry-page] .entry-fact {
+  display: grid;
+  gap: 2px;
+}
+
+@media (min-width: 640px) {
+  [data-entry-page] .entry-fact {
+    grid-template-columns: 150px minmax(0, 1fr);
+    align-items: baseline;
+    gap: 16px;
+  }
+}
+
+[data-entry-page] .entry-fact dt {
+  color: var(--fg-2);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Other names and near entries are plain text: pills are for controls only. */
+[data-entry-page] .entry-fact dd {
+  color: var(--fg);
+}
+
+[data-entry-page] .entry-near {
+  display: grid;
+  gap: 4px;
+}
+
+.entry-page[data-entry-page] .entry-near a,
+[data-entry-page] .entry-near-name {
+  font-weight: 500;
+}
+
+/* The page's actions: Blume's own copy-as-Markdown button, named "Copy page", as a dark grey pill, and a link to
+   report a problem. Blume's "Scroll to top" stays out: a wide page has no rail for it. */
+[data-entry-page] .entry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+[data-entry-page] .entry-actions [data-blume-page-actions] {
+  margin: 0;
+}
+
+[data-entry-page] .entry-actions [data-blume-scroll-top] {
+  display: none;
+}
+
+[data-entry-page] .entry-actions [data-blume-copy-page] {
+  display: inline-flex;
+  gap: 8px;
+  width: auto;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  background: var(--s4);
+  color: var(--fg);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+[data-entry-page] .entry-actions [data-blume-copy-page]:hover {
+  background: var(--line-2);
+}
+
+.entry-page[data-entry-page] .entry-report {
+  font-size: 14px;
+}
+
+@media (pointer: coarse) {
+  [data-entry-page] .entry-actions [data-blume-copy-page] {
+    height: 44px;
+  }
+
+  .entry-page[data-entry-page] .entry-report {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+/* Sections: a heading at the documentation section size, its count beside it, a rule under both. */
+[data-entry-page] .entry-section,
+[data-entry-page] .entry-first-screen {
+  margin-top: 56px;
+}
+
+[data-entry-page] .entry-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+[data-entry-page] .entry-section-head h2 {
+  color: var(--fg);
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  scroll-margin-top: 96px;
+}
+
+[data-entry-page] .entry-count {
+  color: var(--fg-2);
+  font-size: 14px;
+}
+
+/* The first screen: a panel, as the stage that will take its place is. */
+[data-entry-page] .entry-first-screen {
+  padding: 24px;
+  border-radius: var(--r-panel);
+  background: var(--s2);
+}
+
+@media (min-width: 640px) {
+  [data-entry-page] .entry-first-screen {
+    padding: 32px 40px;
+  }
+}
+
+[data-entry-page] .entry-first-screen .entry-section-head {
+  border-bottom-color: var(--line-2);
+}
+
+[data-entry-page] .entry-variant {
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line-2);
+}
+
+[data-entry-page] .entry-variant:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+[data-entry-page] .entry-variant h3 {
+  color: var(--fg);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+[data-entry-page] .entry-meta {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+[data-entry-page] .entry-kept {
+  margin-top: 16px;
+  color: var(--fg);
+}
+
+[data-entry-page] .entry-label {
+  display: block;
+  margin-top: 16px;
+  margin-bottom: 4px;
+  color: var(--fg-2);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+[data-entry-page] .entry-kept .entry-label {
+  margin-top: 0;
+}
+
+/* A Prompt is set in the mono face, at the size of text to read, in a block of its own to copy from. */
+[data-entry-page] .entry-prompt {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--s1);
+  color: var(--fg);
+  font-family: var(--blume-font-mono);
+  font-size: 16px;
+  line-height: 1.65;
+  letter-spacing: 0;
+  white-space: pre-wrap;
+}
+
+[data-entry-page] .entry-section > .entry-prompt {
+  margin-top: 20px;
+}
+
+/* Read and See: publisher and kind, then the title and what to look for, then the state. */
+[data-entry-page] .entry-source {
+  display: grid;
+  gap: 8px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+@media (min-width: 1024px) {
+  [data-entry-page] .entry-source {
+    grid-template-columns: 190px minmax(0, 1fr) 210px;
+    gap: 28px;
+  }
+}
+
+[data-entry-page] .entry-source-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+@media (min-width: 1024px) {
+  [data-entry-page] .entry-source-meta {
+    flex-direction: column;
+  }
+}
+
+.entry-page[data-entry-page] .entry-source-title {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+[data-entry-page] .entry-look-for {
+  margin-top: 6px;
+}
+
+[data-entry-page] .entry-look-for-label {
+  color: var(--fg);
+  font-weight: 500;
+}
+
+/* The state is a tag (not a pill): its words carry it, so it never rests on colour. */
+[data-entry-page] .entry-state {
+  align-self: start;
+  justify-self: start;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--s3);
+  color: var(--fg);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@media (min-width: 1024px) {
+  [data-entry-page] .entry-state {
+    justify-self: end;
+    text-align: right;
+  }
+}
+
+/* Check: one sentence per row, each judged true or false on the result. */
+[data-entry-page] .entry-checks li {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--fg);
+}

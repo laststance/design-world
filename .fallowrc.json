@@ -5,27 +5,27 @@
     {
       "name": "blume",
       "enablers": ["blume"],
-      "entryPoints": ["content/**/*.{md,mdx}", "pages/**/*.astro"],
-      "configPatterns": ["blume.config.ts"],
+      "entryPoints": ["content/**/*.{md,mdx}"],
+      "configPatterns": ["blume.config.ts", "components.ts"],
       "entryPointRole": "runtime",
       "alwaysUsed": ["theme.css"]
     }
   ],
-  "ignoreDependencies": ["astro:*", "blume:*"],
+  "ignoreDependencies": ["blume:*"],
   "boundaries": {
     "zones": [
       { "name": "root", "patterns": ["*.ts", "*.mjs", "*.css"] },
       { "name": "content", "patterns": ["content/**"] },
-      { "name": "pages", "patterns": ["pages/**"] },
       { "name": "components", "patterns": ["components/**"] },
+      { "name": "features", "patterns": ["features/**"] },
       { "name": "lib", "patterns": ["lib/**"] },
       { "name": "tests", "patterns": ["tests/**"] }
     ],
     "rules": [
-      { "from": "root", "allow": ["root", "lib"] },
+      { "from": "root", "allow": ["root", "lib", "components", "features"] },
       { "from": "content", "allow": ["content", "components", "lib"] },
-      { "from": "pages", "allow": ["pages", "components", "lib"] },
       { "from": "components", "allow": ["components", "lib"] },
+      { "from": "features", "allow": ["features", "lib"] },
       { "from": "lib", "allow": ["lib"] },
       { "from": "tests", "allow": ["tests", "lib"] }
     ],

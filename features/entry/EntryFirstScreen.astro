@@ -1,0 +1,55 @@
+---
+/**
+ * The first screen of an entry page, between the entry's top (name, definition, other names, near entries) and its
+ * sections: the place for the running stage and the copy control. For now it lists the entry's variants as plain
+ * rows (title, credit, the reason each was kept, its Prompt), so that the page is complete without JavaScript.
+ *
+ * Rendered by {@link EntryPage} while an entry page renders, with the variants the build publishes; when it
+ * publishes none, it renders nothing at all.
+ *
+ * @example
+ * ```astro
+ * <EntryFirstScreen entry={entry} variants={variants} variantCount="3 variants" />
+ * ```
+ */
+import type { Entry, Variant } from '../../lib/catalog.ts'
+
+interface Props {
+  /** The entry the page is about. */
+  entry: Entry
+  /** The entry's variants that this build publishes, by title ({@link shownVariantsOf}). */
+  variants: readonly Variant[]
+  /** "3 variants". */
+  variantCount: string
+}
+
+const { entry, variants, variantCount } = Astro.props
+---
+
+{variants.length > 0 && (
+  <section
+    aria-labelledby="variants"
+    class="entry-first-screen"
+    data-entry={entry.id}
+    data-entry-first-screen
+  >
+    <div class="entry-section-head">
+      <h2 id="variants">Variants</h2>
+      <span class="entry-count">{variantCount}</span>
+    </div>
+    <ul class="entry-variants">
+      {variants.map((variant) => (
+        <li class="entry-variant" id={variant.id}>
+          <h3>{variant.title}</h3>
+          <p class="entry-meta">{variant.credit}</p>
+          <p class="entry-kept">
+            <span class="entry-label">Kept because</span>
+            {variant.keptBecause}
+          </p>
+          <p class="entry-label">Prompt</p>
+          <p class="entry-prompt">{variant.prompt}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}

@@ -26,6 +26,10 @@
 
   /* Blume's one corner radius (cards, code blocks, callouts, inputs) is the card radius. */
   --blume-radius: var(--r-card);
+
+  /* Tailwind's smallest type step, which Blume's chrome sets its small print in (12px), raised to the smallest
+     label size. */
+  --text-xs: 0.8125rem;
 }
 
 /* Blume declares its colour tokens again under the dark selector, which outranks :root, so the mapping sits here.
@@ -46,11 +50,73 @@
   box-shadow: 0 0 0 2px var(--bg);
 }
 
+/* Documentation pages. Text to read is set at 17px; the title at the documentation title size; the description
+   under it (an entry's one-sentence definition) at 17px in white. */
+.prose {
+  color: var(--fg-2);
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+.prose :where(h1) {
+  color: var(--fg);
+  font-size: 40px;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.prose :where(h2) {
+  font-size: 26px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+#blume-content article > h1 + p.text-lg {
+  max-width: 760px;
+  margin-top: 16px;
+  color: var(--fg);
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+/* "You are here" in the sidebar: a white bar beside the row and heavier type, never the shade of the row alone. */
+[data-blume-nav-tree] a[aria-current='page'] {
+  position: relative;
+  font-weight: 600;
+}
+
+[data-blume-nav-tree] a[aria-current='page']::before {
+  position: absolute;
+  inset-block: 6px;
+  inset-inline-start: 0;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--fg);
+  content: '';
+}
+
+/* The search dialog's key hints, which Blume sets under 11px, at the smallest label size. */
+[data-blume-search-dialog] kbd {
+  font-size: 13px;
+}
+
 /* The site's own frame may move between pages; for a reader who asked for less motion it stays still. */
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
+  }
+
+  /* Blume's chrome eases colours and slides the menu in: for this reader nothing moves. A near-zero duration, not
+     none, so that code waiting for a transition's end still gets it. */
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
   }
 }
