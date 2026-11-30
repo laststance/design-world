@@ -220,7 +220,8 @@ function problemsFromIssues(
       return issue.keys.map((unknownKey) => ({
         file,
         key: keyFromPath([...issue.path, unknownKey]),
-        message: 'is not a key this file can have.',
+        message:
+          'is not a key this file can have: remove it, or declare it in lib/schemas.ts.',
       }))
     }
     return [{ file, key: keyFromPath(issue.path), message: issue.message }]
@@ -579,13 +580,14 @@ function checkNearEntries(
         problems.push({
           file: entry.file,
           key,
-          message: 'names the entry itself.',
+          message:
+            'names the entry itself: name another entry, or remove the line.',
         })
       } else if (!ids.has(near.entry)) {
         problems.push({
           file: entry.file,
           key,
-          message: `no entry "${near.entry}" exists.`,
+          message: `no entry "${near.entry}" exists: an entry id is the name of its file under content/atlas/<area>/.`,
         })
       }
     }
@@ -641,7 +643,7 @@ function readVariant(
     problems.push({
       file: file.path,
       key: 'entry',
-      message: `no entry "${variant.entry}" exists.`,
+      message: `no entry "${variant.entry}" exists: an entry id is the name of its file under content/atlas/<area>/.`,
     })
   }
   return {
@@ -686,7 +688,7 @@ function checkVariantOrders(
         problems.push({
           file: entry.file,
           key,
-          message: `no variant "${variantId}" of this entry exists.`,
+          message: `no variant "${variantId}" of this entry exists: a variant id is the name of its file under variants/${entry.id}/.`,
         })
       } else if (listedIds.has(variantId)) {
         problems.push({

@@ -735,7 +735,7 @@ test('fails on an unknown key in a source, naming that key', () => {
 
   // Assert
   expect(build).toThrow(
-    '- content/atlas/components/drawer.mdx, read[0].author: is not a key this file can have.',
+    '- content/atlas/components/drawer.mdx, read[0].author: is not a key this file can have: remove it, or declare it in lib/schemas.ts.',
   )
 })
 
@@ -829,7 +829,7 @@ test('fails on a near entry that does not exist, naming the file and the key', (
 
   // Assert
   expect(build).toThrow(
-    '- content/atlas/components/drawer.mdx, notTheSameAs[0].entry: no entry "modl" exists.',
+    '- content/atlas/components/drawer.mdx, notTheSameAs[0].entry: no entry "modl" exists: an entry id is the name of its file under content/atlas/<area>/.',
   )
 })
 
@@ -853,7 +853,7 @@ test('fails on an entry that names itself as a near entry', () => {
 
   // Assert
   expect(build).toThrow(
-    '- content/atlas/components/drawer.mdx, notTheSameAs[0].entry: names the entry itself.',
+    '- content/atlas/components/drawer.mdx, notTheSameAs[0].entry: names the entry itself: name another entry, or remove the line.',
   )
 })
 
@@ -886,7 +886,7 @@ test('fails on a variant of an entry that does not exist, naming the file and th
 
   // Assert
   expect(build).toThrow(
-    '- variants/popover/popover--anchored.json, entry: no entry "popover" exists.',
+    '- variants/popover/popover--anchored.json, entry: no entry "popover" exists: an entry id is the name of its file under content/atlas/<area>/.',
   )
 })
 
@@ -1002,7 +1002,7 @@ test('reports every problem of a build at once', () => {
   expect(thrown instanceof CatalogError ? thrown.message : thrown).toBe(
     [
       'The content has 2 problems:',
-      '- content/atlas/components/drawer.mdx, notTheSameAs[0].entry: no entry "modl" exists.',
+      '- content/atlas/components/drawer.mdx, notTheSameAs[0].entry: no entry "modl" exists: an entry id is the name of its file under content/atlas/<area>/.',
       '- variants/drawer/drawer--dimmed.json, id: is "drawer--overlay", but the file is named "drawer--dimmed.json".',
     ].join('\n'),
   )
@@ -1289,8 +1289,8 @@ test("fails on an order that names another entry's variant or one that does not 
   expect(build).toThrow(
     [
       'The content has 2 problems:',
-      '- content/atlas/components/drawer.mdx, variantOrder[1]: no variant "modal--confirm" of this entry exists.',
-      '- content/atlas/components/drawer.mdx, variantOrder[2]: no variant "drawer--gone" of this entry exists.',
+      '- content/atlas/components/drawer.mdx, variantOrder[1]: no variant "modal--confirm" of this entry exists: a variant id is the name of its file under variants/drawer/.',
+      '- content/atlas/components/drawer.mdx, variantOrder[2]: no variant "drawer--gone" of this entry exists: a variant id is the name of its file under variants/drawer/.',
     ].join('\n'),
   )
 })
@@ -1326,7 +1326,7 @@ test('reports a variant file with a wrong key once, without a second line on the
   expect(build).toThrow(
     [
       'The content has a problem:',
-      '- variants/drawer/drawer--push.json, colour: is not a key this file can have.',
+      '- variants/drawer/drawer--push.json, colour: is not a key this file can have: remove it, or declare it in lib/schemas.ts.',
     ].join('\n'),
   )
 })
