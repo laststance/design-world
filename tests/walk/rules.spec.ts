@@ -1,10 +1,10 @@
 import { createServer } from 'node:http'
 
-import { expect, test } from '@playwright/test'
+import { errors, expect, test } from '@playwright/test'
 
 import { ACTIONS } from './walk-actions.ts'
 import type { WalkAction } from './walk-actions.ts'
-import { takeBurst } from './walk-burst.ts'
+import { takeBurst, whyNotDone } from './walk-burst.ts'
 import {
   addressViolations,
   arrival,
@@ -199,6 +199,63 @@ test('a press of a burst on a control that something else lies over fails the bu
       'press outside (0ms): could not be done: <div class="walk-cover"></div> intercepts pointer events',
     ],
   })
+})
+
+test("a press of a burst whose time runs out before Playwright finds anything in its target's way, as a browser that draws slowly keeps it waiting, is a press that missed, while a target that is covered, not enabled, inert or out of the window breaks the step", () => {
+  // Arrange
+  // What Playwright throws when a step's time runs out, with its call log as Playwright writes it: a line of the call
+  // under the line it belongs to, indented, each after a dash
+  const timeout = (lines: readonly string[]): errors.TimeoutError =>
+    new errors.TimeoutError(
+      `locator.click: Timeout 300ms exceeded.\nCall log:\n${lines.join('\n')}`,
+    )
+  const found = [
+    "  - waiting for locator('#blume-content article > h1 + p')",
+    '    - locator resolved to <p class="text-lg">A drawer is a panel</p>',
+    '  - attempting click action',
+  ]
+
+  // Act
+  const why = [
+    // Still looking at the target when the time ran out
+    timeout([
+      ...found,
+      '    - waiting for element to be visible, enabled and stable',
+    ]),
+    // The press made, and a page it asked for still on its way
+    timeout([
+      ...found,
+      '    - performing click action',
+      '    - click action done',
+      '    - waiting for scheduled navigations to finish',
+    ]),
+    timeout([
+      ...found,
+      '    - <div class="walk-cover"></div> intercepts pointer events',
+      '  - retrying click action',
+    ]),
+    timeout([
+      ...found,
+      '    - element is not enabled',
+      '  - retrying click action',
+    ]),
+    timeout([...found, '    - element is inert', '  - retrying click action']),
+    timeout([
+      ...found,
+      '    - element is outside of the viewport',
+      '  - retrying click action',
+    ]),
+  ].map(whyNotDone)
+
+  // Assert
+  expect(why).toEqual([
+    null,
+    null,
+    '<div class="walk-cover"></div> intercepts pointer events',
+    'element is not enabled',
+    'element is inert',
+    'element is outside of the viewport',
+  ])
 })
 
 test("the walker finds a stage on a page that has none, as the Drawer's stage left behind on the Components index while it still loads", async ({

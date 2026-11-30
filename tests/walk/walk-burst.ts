@@ -28,9 +28,6 @@ const REST_MOMENT_MS = 300
 /** What Playwright says of a call whose page went away under it (a page of another document came, as Back out of the site). */
 const PAGE_GONE = 'Execution context was destroyed'
 
-/** What Playwright's call log says once it has found a step's target: a log without it never found one. */
-const TARGET_FOUND = 'locator resolved to'
-
 /**
  * A line of Playwright's call log that says what kept a target it had found from taking a step: it was not visible
  * (hidden, or of no size), not stable, not enabled, outside the window, inert, taken out of the page, or something else
@@ -114,13 +111,15 @@ async function rest(page: Page): Promise<void> {
 }
 
 /**
- * Says why a step could not be done, unless what it threw is a press that missed in the race: its target was gone
- * within the step's time (no element, or one hidden, of no size or taken out of the page, at Playwright's last look) or
- * still on its way (a scroll or an animation carried it), or the page it pressed in went away under it. A target that
- * was there and still could not take the press (something else lay over it and took the pointer) is no race, nor is any
- * other error of the step (a selector it cannot read, a script that throws).
+ * Says why a step could not be done, unless what it threw is a press that missed in the race: its time ran out before
+ * Playwright found anything in its target's way (no element yet, or one it had not yet looked at, as a browser that
+ * draws slowly keeps it waiting, or a press already made that waits for a page on its way), its target was gone at
+ * Playwright's last look (hidden, of no size, or taken out of the page) or still on its way (a scroll or an animation
+ * carried it), or the page it pressed in went away under it. A target that was there and still could not take the
+ * press is no race (something else lay over it and took the pointer; it was not enabled, inert, or out of the window),
+ * nor is any other error of the step (a selector it cannot read, a script that throws).
  *
- * {@link takeBurst} asks it of every step that throws.
+ * {@link takeBurst} asks it of every step that throws; the walker's own tests (`rules.spec.ts`) ask it of call logs.
  *
  * @param error - What the step threw.
  * @returns `null` for a missed press; otherwise what Playwright last found in the target's way, in its own words (for
@@ -129,12 +128,14 @@ async function rest(page: Page): Promise<void> {
  * @example
  * ```ts
  * whyNotDone(new errors.TimeoutError("Timeout 300ms exceeded.\nCall log:\n  - waiting for locator('a')")) // => null
+ * whyNotDone(new errors.TimeoutError('Timeout 300ms exceeded.\nCall log:\n  - waiting for scheduled navigations to finish'))
+ * // => null
  * whyNotDone(new errors.TimeoutError('Timeout 300ms exceeded.\nCall log:\n  - <i></i> intercepts pointer events'))
  * // => '<i></i> intercepts pointer events'
  * whyNotDone(new Error('the press broke')) // => 'Error: the press broke'
  * ```
  */
-function whyNotDone(error: unknown): string | null {
+export function whyNotDone(error: unknown): string | null {
   // The page went away under the press: a page of another document came, as Back out of the site
   if (error instanceof Error && error.message.includes(PAGE_GONE)) {
     return null
@@ -149,11 +150,9 @@ function whyNotDone(error: unknown): string | null {
     // Playwright may dim the lines of its call log for a terminal
     .map((line) => stripVTControlCharacters(line).replace(LOG_LINE_START, ''))
     .findLast((line) => HINDRANCE.test(line))
-  const isMissed =
-    hindrance === undefined
-      ? !error.message.includes(TARGET_FOUND)
-      : MISSED_TARGET.test(hindrance)
-  // A target never found, or gone or still moving at the last look, was not there for the press
+  // Nothing found in the target's way before the time ran out, or a target gone or still moving at the last look: the
+  // press missed
+  const isMissed = hindrance === undefined || MISSED_TARGET.test(hindrance)
   if (isMissed) {
     return null
   }
@@ -163,9 +162,10 @@ function whyNotDone(error: unknown): string | null {
 /**
  * Takes a burst of steps from the Drawer without waiting for the page between them, lets it come to rest, refuses the
  * copies still waiting, and judges the page by its own address. A step whose control is not there (none, hidden, of no
- * size, taken out of the page) or still on its way is a press that missed, as a reader's would; a step that fails
- * otherwise fails the burst, which names it and what kept it from being done ({@link whyNotDone}): something that lay
- * over its control.
+ * size, taken out of the page), still on its way, or not yet looked at when its time runs out is a press that missed,
+ * as a reader's would; a step that fails otherwise fails the burst, which names it and what kept it from being done
+ * ({@link whyNotDone}): something that lay over its control, or a control that was not enabled, inert, or out of the
+ * window.
  *
  * The walk of steps that cross each other (`cross.spec.ts`) calls it for each burst, with every action of a reader,
  * and the walker's own tests (`rules.spec.ts`) with actions of their own.

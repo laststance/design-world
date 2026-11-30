@@ -204,8 +204,10 @@ A reference site about interface design for developers who build UI with a codin
   even one the page before it left behind), and a page Back took out of the site shows nothing of it
   (`addressViolations`). A burst that never comes to rest is reported with what it never reached, and a step fails its
   burst unless its control was not there (none, hidden, of no size, taken out of the page) or still on its way (a
-  scroll or an animation carried it, which Playwright does not press), or its page went away: a step whose control
-  something else lay over fails it, naming what lay there. So a press of the walker aims at what takes a press while
+  scroll or an animation carried it, which Playwright does not press), its time ran out before Playwright found
+  anything in its way (a browser that draws slowly keeps it waiting), or its page went away: a step whose control
+  something else lay over fails it, naming what lay there, as does one whose control was not enabled, inert, or out of
+  the window. So a press of the walker aims at what takes a press while
   pages change: as a page arrives its title is a picture of the transition for a moment, which takes no press, and
   "press outside" presses the words under it. Every console error is reported with the steps of its burst. The walker
   reads the specimen from the frame's own document (its path and token: history can bring another one in under an
