@@ -155,7 +155,9 @@ module are a zone of their own, which the route and `blume.config.ts` read. The 
 `dynamicallyLoaded`: nothing imports them but the generated module.
 
 The end-to-end tests include the lens: each specimen page's `ariaSnapshot()` must equal its committed `.aria.yml`
-exactly. After changing a specimen, run `pnpm specimens:record` and review the tree's diff with the still.
+exactly. After changing a specimen, run `pnpm specimens:record` and review the tree's diff with the still. The
+stills are compared too, the styles they show exactly and the pictures with a tolerance for letters, so a still that
+no longer pictures its specimen fails the suite.
 
 CI runs the same checks on every push to `main` and every pull request to `main` (`.github/workflows/`), both builds
 included, plus a report-only fallow job (audit, flags, security, suppressions) that writes to the job summary.

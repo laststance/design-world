@@ -404,6 +404,13 @@ test('a press on the lower edge of "Copy page" reaches that button, not the hidd
   // Arrange
   await page.setViewportSize({ width: 720, height: 900 })
   await page.goto('/atlas/components/drawer')
+  // The page has arrived: its blocks rise in over their first second, and a button that still moves would be elsewhere
+  // by the time it is pressed
+  await page.evaluate(async () => {
+    await Promise.allSettled(
+      document.getAnimations().map(async (animation) => animation.finished),
+    )
+  })
   const copyPage = page.getByRole('button', { name: 'Copy page' })
   const box = await copyPage.boundingBox()
 

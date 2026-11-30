@@ -54,7 +54,8 @@ A reference site about interface design for developers who build UI with a codin
   bundled, so the `_` keeps Blume from mounting it in every build. A route of its own outside `content/` needs
   `pages/**/*.astro` as a fallow entry point, which `.fallowrc.json` has.
 - `scripts/`: `record-specimens.ts` (run by `pnpm specimens:record` with `jiti`, after the review build) writes each
-  variant's still and accessibility tree from its specimen page; its logic is in `specimen-recording.ts`. It
+  variant's stills, their looks' fingerprints and its accessibility tree from its specimen page; its logic is in
+  `specimen-recording.ts`. It
   refuses to start while anything answers on its port (8823): it records only the server it starts itself.
 - `lib/`: pure TypeScript shared across features. `lib/catalog.ts` is the one reader of content and the one builder
   of addresses; no other module reads content or builds a site address. `lib/schemas.ts` holds the Zod schemas
@@ -96,8 +97,10 @@ A reference site about interface design for developers who build UI with a codin
   leaves out is not bundled; a build that shows no variant has no specimen route, so not even the host is bundled.
   A shown variant with no specimen in `specimens/registry.ts` fails the build.
 - After changing a specimen, run `pnpm specimens:record`, look at the stills and commit what it writes: the lens test
-  fails on any difference of the tree, `tests/review/stills.spec.ts` on a still that no longer pictures its specimen,
-  and `specimen-files.test.ts` on a missing file.
+  fails on any difference of the tree, `tests/review/stills.spec.ts` on a still that no longer pictures its specimen
+  (the specimen's computed styles are compared exactly with the fingerprints in `tests/review/still-looks.json`, the
+  picture with a tolerance for letters, which Linux draws differently), and `specimen-files.test.ts` on a missing
+  file.
 - The entry's first screen is rendered on the server for every variant at once, and CSS shows the one the `<html>`
   attribute `data-entry-variant` names, which the inline head line sets from `?variant=` before the first paint.
   Keep that line free of branches (it is generated from `markVariantFromAddress`).

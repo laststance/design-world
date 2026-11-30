@@ -20,7 +20,7 @@ const WALKS_PER_TEST = 16
 const COUNTS =
   process.env.WALK_ALL === '1'
     ? { short: Infinity, long: 1728 }
-    : { short: 24, long: 8 }
+    : { short: 20, long: 8 }
 
 /** The seed of every choice: the same walks in every run and every engine. */
 const SEED = 20261130

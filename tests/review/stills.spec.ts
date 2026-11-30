@@ -1,4 +1,12 @@
+import { readFileSync } from 'node:fs'
+
 import { expect, test } from '@playwright/test'
+
+import {
+  fingerprintOf,
+  LOOK_PROPERTIES,
+  readLook,
+} from '../../lib/still-styles.ts'
 
 /** Every committed still: the specimen it pictures, the window it was taken at, and its file under `variants/`. */
 const STILLS = [
@@ -46,10 +54,16 @@ const STILLS = [
 
 /**
  * The share of a still's pixels that may differ from the specimen: the edges of letters, which another operating
- * system draws a little differently (the stills are taken on macOS, CI runs on Linux). A flat surface is drawn alike
- * everywhere, so a changed shade, size or place still shows.
+ * system draws a little differently (the stills are taken on macOS, CI runs on Linux, where the still with the most
+ * text to its size, Inline's narrow one, differs by 3.04%). What such a tolerance hides (a corner, a border, an icon's
+ * shape) shows in the look, which is compared exactly.
  */
-const LETTER_EDGES_SHARE = 0.03
+const LETTER_EDGES_SHARE = 0.035
+
+/** The fingerprints of the stills' looks, by the stills' paths, as `pnpm specimens:record` wrote them. */
+const LOOKS: unknown = JSON.parse(
+  readFileSync(new URL('still-looks.json', import.meta.url), 'utf8'),
+)
 
 test.use({ reducedMotion: 'reduce' })
 
@@ -74,7 +88,11 @@ for (const still of STILLS) {
       }
     })
 
+    const look = fingerprintOf(await page.evaluate(readLook, LOOK_PROPERTIES))
+
     // Assert
+    // The styles exactly, on every machine; the picture with the tolerance that letters need
+    expect(LOOKS).toHaveProperty([`variants/${still.file.join('/')}`], look)
     await expect(page).toHaveScreenshot(still.file, {
       maxDiffPixelRatio: LETTER_EDGES_SHARE,
       threshold: 0.05,

@@ -2,7 +2,8 @@
  * Records every specimen the review build shows: its still (`variants/<entry-id>/<variant-id>.png`, taken at the
  * variant's window size in its still state), the still a phone's stage shows (`<variant-id>.narrow.png`) and its
  * accessibility tree (`<variant-id>.aria.yml`, the text the stage's
- * "Accessibility tree" button shows and the lens test compares with). Both files are committed.
+ * "Accessibility tree" button shows and the lens test compares with). It also writes the fingerprint of each still's
+ * look (`tests/review/still-looks.json`, which the test of the stills compares with). All of them are committed.
  *
  * Run it with `pnpm specimens:record`, which makes the review build first. It serves `.blume-review/` on its own port
  * (`pnpm preview:review`, in a process group of its own), opens each specimen page in Chromium with reduced motion
@@ -18,6 +19,11 @@ import { chromium } from '@playwright/test'
 
 import { accessibilityTreeText } from '../lib/accessibility-tree.ts'
 import { loadCatalog } from '../lib/catalog.ts'
+import {
+  fingerprintOf,
+  LOOK_PROPERTIES,
+  readLook,
+} from '../lib/still-styles.ts'
 
 import {
   assertNothingAnswers,
@@ -36,6 +42,9 @@ const SERVER_START_TIMEOUT_MS = 30_000
 
 /** How long the script waits between two tries to reach the server. */
 const SERVER_POLL_INTERVAL_MS = 250
+
+/** Where the fingerprints of the stills' looks go, which the test of the stills compares. */
+const LOOKS_FILE = 'tests/review/still-looks.json'
 
 /** The mark a specimen page carries once its specimen has painted and settled. */
 const READY = 'html[data-specimen-ready]'
@@ -99,6 +108,8 @@ async function recordSpecimens(): Promise<void> {
     await waitForServer(ORIGIN, SERVER_START_TIMEOUT_MS)
     const browser = await chromium.launch()
     try {
+      /** The fingerprint of each still's look, by the still's path. */
+      const looks: Record<string, string> = {}
       // One page per specimen, at its own window size
       for (const job of jobs) {
         const page = await browser.newPage({
@@ -114,6 +125,9 @@ async function recordSpecimens(): Promise<void> {
           }
         })
         await page.screenshot({ path: join(projectRoot, job.stillPath) })
+        looks[job.stillPath] = fingerprintOf(
+          await page.evaluate(readLook, LOOK_PROPERTIES),
+        )
         // The tree is recorded once, with the still at the variant's own window
         if (job.treePath !== null) {
           writeFileSync(
@@ -126,6 +140,10 @@ async function recordSpecimens(): Promise<void> {
           `Recorded ${job.variantId}: ${[job.stillPath, job.treePath ?? []].flat().join(', ')}`,
         )
       }
+      writeFileSync(
+        join(projectRoot, LOOKS_FILE),
+        `${JSON.stringify(looks, null, 2)}\n`,
+      )
     } finally {
       await browser.close()
     }
