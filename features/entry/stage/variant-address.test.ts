@@ -187,7 +187,7 @@ test("leaves to the router a navigation to another page, to another variant of t
   ])
 })
 
-test("gives the entry the browser adds for the fragment the router's state of the entry it came from", () => {
+test("gives the entry the browser adds for the fragment the router's state of the entry it came from", async () => {
   // Arrange
   window.history.replaceState(
     { index: 3, scrollX: 0, scrollY: 120 },
@@ -209,16 +209,75 @@ test("gives the entry the browser adds for the fragment the router's state of th
   )
 
   // Act
-  // As the browser does for a fragment: a new entry without state, then the event
+  // As the browser does for a fragment, once the router has handed the navigation over: a new entry without state
   window.history.pushState(
     null,
     '',
     '/atlas/components/drawer?variant=drawer--push#check',
   )
-  window.dispatchEvent(new Event('hashchange'))
+  await new Promise((resolve) => setTimeout(resolve, 0))
 
   // Assert
   expect(window.history.state).toEqual({ index: 3, scrollX: 0, scrollY: 120 })
+})
+
+test("keeps the router's state when a link goes to the place the address already ends in", async () => {
+  // Arrange
+  window.history.replaceState(
+    { index: 3, scrollX: 0, scrollY: 0 },
+    '',
+    '/atlas/components/drawer?variant=drawer--push#drawer-first-screen-prompt',
+  )
+  const stop = keepSamePageLinksInPlace(window)
+  onTestFinished(() => {
+    stop()
+    window.history.replaceState(null, '', '/')
+  })
+  const toTheSamePlace = Object.assign(
+    new Event('astro:before-preparation', { cancelable: true }),
+    { to: new URL(window.location.href) },
+  )
+  document.dispatchEvent(toTheSamePlace)
+
+  // Act
+  // As a browser that follows the HTML steps does for the same address again: the entry stays, its state goes
+  window.history.replaceState(null, '')
+  await new Promise((resolve) => setTimeout(resolve, 0))
+
+  // Assert
+  expect([toTheSamePlace.defaultPrevented, window.history.state]).toEqual([
+    true,
+    { index: 3, scrollX: 0, scrollY: 0 },
+  ])
+})
+
+test('leaves a move through history to the router, also to an address that ends in a place on this page', () => {
+  // Arrange
+  // Back from Modal: the address is already the Drawer's, while Modal is still the page on screen
+  window.history.replaceState(
+    { index: 1 },
+    '',
+    '/atlas/components/drawer#drawer-first-screen-prompt',
+  )
+  const stop = keepSamePageLinksInPlace(window)
+  onTestFinished(() => {
+    stop()
+    window.history.replaceState(null, '', '/')
+  })
+  const back = Object.assign(
+    new Event('astro:before-preparation', { cancelable: true }),
+    {
+      from: new URL('/atlas/components/modal', window.location.href),
+      to: new URL(window.location.href),
+      navigationType: 'traverse',
+    },
+  )
+
+  // Act
+  document.dispatchEvent(back)
+
+  // Assert
+  expect(back.defaultPrevented).toBe(false)
 })
 
 test('stops keeping links in place once it is stopped', () => {
@@ -248,4 +307,34 @@ test('stops keeping links in place once it is stopped', () => {
 
   // Assert
   expect(toTheChecks.defaultPrevented).toBe(false)
+})
+
+test('gives no state back once it is stopped, though it kept a link in place just before', async () => {
+  // Arrange
+  window.history.replaceState(
+    { index: 3 },
+    '',
+    '/atlas/components/drawer?variant=drawer--push',
+  )
+  onTestFinished(() => {
+    window.history.replaceState(null, '', '/')
+  })
+  const stop = keepSamePageLinksInPlace(window)
+  document.dispatchEvent(
+    Object.assign(new Event('astro:before-preparation', { cancelable: true }), {
+      to: new URL(
+        '/atlas/components/drawer?variant=drawer--push#check',
+        window.location.href,
+      ),
+    }),
+  )
+
+  // Act
+  // The stage goes (the router swapped another page in) before the task runs
+  stop()
+  window.history.replaceState(null, '', '/atlas/components/modal')
+  await new Promise((resolve) => setTimeout(resolve, 0))
+
+  // Assert
+  expect(window.history.state).toBeNull()
 })

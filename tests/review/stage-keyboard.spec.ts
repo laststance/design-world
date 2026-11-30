@@ -114,6 +114,38 @@ test('once the stage has switched variant, "Skip the specimen" still stays on th
   )
 })
 
+test('Back from another entry shows the entry the address names, also when the address ends in a place on it', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/atlas/components/drawer')
+  await expect(page.locator('.stage-view')).toHaveAttribute(
+    'data-phase',
+    'ready',
+  )
+  await page.getByRole('link', { name: 'Skip the specimen' }).focus()
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(
+    '/atlas/components/drawer#drawer-first-screen-prompt',
+  )
+  await page.locator('.entry-near').getByRole('link', { name: 'Modal' }).click()
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Modal' }),
+  ).toBeVisible()
+
+  // Act
+  await page.goBack()
+
+  // Assert
+  await expect(page).toHaveURL(
+    '/atlas/components/drawer#drawer-first-screen-prompt',
+  )
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Drawer' }),
+  ).toBeVisible()
+})
+
 test('with the keyboard alone: "Operate the specimen" enters, Escape closes the drawer, the next Escape returns to the button', async ({
   page,
 }) => {

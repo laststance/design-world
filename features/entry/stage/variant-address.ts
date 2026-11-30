@@ -123,9 +123,13 @@ export function subscribeToVariantAddress(
  * {@link selectVariant} changes the query without it, so for "Skip the specimen", "n more" or any other link to a
  * fragment the router would fetch the page and swap it in: the specimen would load again and the page transition
  * play. Such a navigation is prevented here, which makes the router hand it to the browser, and the browser moves
- * to the fragment in place. The history entry the browser adds has no state, and the router ignores an entry
- * without state when the reader comes back to it from another page; so the new entry gets the state of the entry
- * it came from, as the router gives its own fragment entries.
+ * to the fragment in place. The entry the browser then holds for the fragment (a new one, or the same one again
+ * when the address already ended in it) can be without state, and the router ignores an entry without state when
+ * the reader comes back to it from another page; so, a task later, it gets a copy of the state the entry had.
+ *
+ * Only links are kept in place. A move through history (Back, Forward) is always left to the router: the address
+ * has changed by then, so it says nothing of the page on screen. After a variant switch the router still loads the
+ * page again when such a move goes between a place on the page and the page itself.
  *
  * The stage's hook installs it while the stage is mounted.
  *
@@ -142,9 +146,13 @@ export function keepSamePageLinksInPlace(view: Window): () => void {
   view.document.addEventListener(
     ROUTER_PREPARATION_EVENT,
     (event) => {
+      // A move through history has already changed the address: whatever it ends in, loading it is the router's
+      if ('navigationType' in event && event.navigationType === 'traverse') {
+        return
+      }
       const destination =
         'to' in event && event.to instanceof URL ? event.to : null
-      // Only a navigation to a fragment of the page the reader is on is the browser's own
+      // Only a link to a fragment of the page the reader is on is the browser's own
       if (
         destination === null ||
         destination.hash === '' ||
@@ -153,22 +161,15 @@ export function keepSamePageLinksInPlace(view: Window): () => void {
       ) {
         return
       }
-      event.preventDefault()
-      // The same fragment again adds no entry, so there is nothing to give a state to
-      if (destination.hash === view.location.hash) {
-        return
-      }
       const routerState: unknown = view.history.state
-      view.addEventListener(
-        'hashchange',
-        () => {
-          // The browser's own entry for the fragment has no state yet
-          if (view.history.state === null) {
-            view.history.replaceState(routerState, '')
-          }
-        },
-        { once: true, signal: listeners.signal },
-      )
+      event.preventDefault()
+      // The router assigns the address in a continuation of this dispatch; a task later the browser's entry for
+      // the fragment is there, and where it has no state it takes the router's (unless the stage is gone by then)
+      view.setTimeout(() => {
+        if (!listeners.signal.aborted && view.history.state === null) {
+          view.history.replaceState(routerState, '')
+        }
+      }, 0)
     },
     { signal: listeners.signal },
   )
