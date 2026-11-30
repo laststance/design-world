@@ -1,5 +1,7 @@
 import { parse, parseDocument } from 'yaml'
 
+import { isPageFile } from './page-files.ts'
+
 /** A page file's frontmatter between its two lines of dashes, and what follows. */
 const PAGE = /^---\r?\n(?<frontmatter>[\s\S]*?)\r?\n---(?<body>\r?\n[\s\S]*|)$/u
 
@@ -86,6 +88,9 @@ export function withFrontmatterValue(
   return `---\n${document.toString({ lineWidth: 0 }).trimEnd()}\n---${body}`
 }
 
+/** The folder Blume reads pages from, as the start of a path from the project root. */
+const CONTENT_ROOT = 'content/'
+
 /** An entry's file: a page in an area of the Atlas that is not the area's index. A page named `z-index` is an entry. */
 const ENTRY_FILE =
   /^content\/atlas\/(?<area>[^/]+)\/(?!index\.mdx?$)(?<id>[^/]+)\.mdx?$/u
@@ -98,7 +103,8 @@ interface EntryPlace {
 }
 
 /**
- * Tells where a file's entry is, when the file is an entry's.
+ * Tells where a file's entry is, when the file is an entry's: a page Blume builds ({@link isPageFile}, as the catalog
+ * reads it), so that a partial or a hidden file in an area's folder is no entry here either.
  *
  * The production tests and the sample of a partly published site call it for every file.
  *
@@ -109,11 +115,18 @@ interface EntryPlace {
  * ```ts
  * entryPlaceOf('content/atlas/components/z-index.mdx') // => { area: 'components', address: '/atlas/components/z-index' }
  * entryPlaceOf('content/atlas/components/index.mdx') // => null
+ * entryPlaceOf('content/atlas/components/_notes.mdx') // => null
  * ```
  */
 export function entryPlaceOf(path: string): EntryPlace | null {
   const { area, id } = ENTRY_FILE.exec(path)?.groups ?? {}
-  return area === undefined || id === undefined
-    ? null
-    : { area, address: `/atlas/${area}/${id}` }
+  // No page of an area, or one Blume leaves out
+  if (
+    area === undefined ||
+    id === undefined ||
+    !isPageFile(path.slice(CONTENT_ROOT.length))
+  ) {
+    return null
+  }
+  return { area, address: `/atlas/${area}/${id}` }
 }

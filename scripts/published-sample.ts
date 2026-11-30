@@ -1,3 +1,6 @@
+import { lstatSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
 import { entryPlaceOf, withFrontmatterValue } from '../lib/page-source.ts'
 
 /**
@@ -65,4 +68,39 @@ export function asInSample(path: string, text: string): string {
     )
   }
   return VARIANT_FILE.test(path) ? variantInSample(path, text) : text
+}
+
+/** The files whose text the sample may change; everything else is copied as bytes (the stills are pictures). */
+const CONTENT_FILE = /^(?:content|variants)\/.*\.(?:mdx?|json)$/u
+
+/**
+ * Reads a file of the project for the sample, as the sample has it ({@link asInSample}). A link is refused: read, it
+ * would put whatever file of the machine it points to into the sample as a file of its own, where the catalog's check
+ * of links can no longer see it, and the sample's build would ship it (a linked still, at the still's address).
+ *
+ * The sample's build script calls it for each file it copies.
+ *
+ * @param projectRoot - The project's folder.
+ * @param path - The file's path from the project root.
+ * @returns The file's content for the sample: the text of an entry's or a variant's file, the bytes of any other.
+ * @throws When the file is a link, naming it; when an entry or a variant does not say whether it is published.
+ *
+ * @example
+ * ```ts
+ * sampleFileOf(process.cwd(), 'variants/drawer/drawer--overlay.json') // => '{\n  "id": "drawer--overlay", …, "status": "checked"\n}\n'
+ * sampleFileOf(process.cwd(), 'variants/drawer/drawer--overlay.png') // => <Buffer 89 50 4e 47 …>
+ * ```
+ */
+export function sampleFileOf(
+  projectRoot: string,
+  path: string,
+): string | Buffer {
+  const file = join(projectRoot, path)
+  // A link is never followed into the sample
+  if (lstatSync(file).isSymbolicLink()) {
+    throw new Error(`${path} is a link: put the file itself there.`)
+  }
+  return CONTENT_FILE.test(path)
+    ? asInSample(path, readFileSync(file, 'utf8'))
+    : readFileSync(file)
 }

@@ -41,6 +41,35 @@ test('changes when one corner of one element does, which a picture compared with
   ])
 })
 
+test("changes when an element's shape or paint does and its box does not: a clip, a mask, a turn, an icon's fill and stroke, its letters' case", () => {
+  // Arrange
+  const styles = [
+    'width: 28px; height: 28px',
+    'width: 28px; height: 28px; clip-path: circle(50%)',
+    'width: 28px; height: 28px; mask-image: linear-gradient(black, transparent)',
+    'width: 28px; height: 28px; transform: rotate(90deg)',
+    'width: 28px; height: 28px; rotate: 90deg',
+    'width: 28px; height: 28px; background-position: 50% 50%',
+    'width: 28px; height: 28px; background-size: cover',
+    'width: 28px; height: 28px; object-fit: cover',
+    'width: 28px; height: 28px; fill: rgb(255, 0, 0)',
+    'width: 28px; height: 28px; stroke: rgb(255, 0, 0)',
+    'width: 28px; height: 28px; stroke-width: 2px',
+    'width: 28px; height: 28px; text-transform: uppercase',
+  ]
+
+  // Act
+  const lines = styles.map((style) => {
+    const icon = document.createElement('span')
+    icon.setAttribute('style', style)
+    document.body.replaceChildren(icon)
+    return readLook({ properties: LOOK_PROPERTIES, boxed: 'never' })[1]
+  })
+
+  // Assert
+  expect(new Set(lines).size).toBe(12)
+})
+
 test('gives the same look the same fingerprint, and another look another one', () => {
   // Arrange
   const look = ['0 body display:block', '1 main border-radius:6px']

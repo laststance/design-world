@@ -3,25 +3,17 @@
  * for the production tests that look for anything of a draft in it.
  *
  * Run it with `pnpm build:published`; the end-to-end suite does. It copies the project's files, those git tracks and
- * those it would (never an ignored one), into a folder of its own, and runs the production build there.
+ * those it would (never an ignored one), into a folder of its own, and runs the production build there. It stops at a
+ * file that is a link, which it would otherwise copy as the file the link points to.
  */
 import { execFileSync } from 'node:child_process'
-import {
-  mkdirSync,
-  readFileSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from 'node:fs'
+import { mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 
-import { asInSample } from './published-sample.ts'
+import { sampleFileOf } from './published-sample.ts'
 
 /** The sample's folder. Git ignores it, and its leading dot keeps Blume's own search for pages out of it. */
 const SAMPLE = '.published-sample'
-
-/** The files whose text the sample may change; everything else is copied as bytes (the stills are pictures). */
-const CONTENT_FILE = /^(?:content|variants)\/.*\.(?:mdx?|json)$/u
 
 rmSync(SAMPLE, { recursive: true, force: true })
 /**
@@ -41,16 +33,11 @@ const missing = new Set(gitFiles('--deleted'))
 const paths = gitFiles('--cached', '--others', '--exclude-standard').filter(
   (path) => !missing.has(path),
 )
-// Every file of the project, in its place in the sample
+// Every file of the project, in its place in the sample; a link stops the build, naming the file
 for (const path of paths) {
   const copy = join(SAMPLE, path)
   mkdirSync(dirname(copy), { recursive: true })
-  writeFileSync(
-    copy,
-    CONTENT_FILE.test(path)
-      ? asInSample(path, readFileSync(path, 'utf8'))
-      : readFileSync(path),
-  )
+  writeFileSync(copy, sampleFileOf(process.cwd(), path))
 }
 symlinkSync('../node_modules', join(SAMPLE, 'node_modules'))
 // A page with math in a folder of the private folder's name, which a build must never look into: if it does, it finds

@@ -79,8 +79,48 @@ test('refuses a command that shows drafts without the draft variable: the pages 
 
   // Assert
   expect(problem).toBe(
-    'This command shows draft pages (blume dev, blume sync, or --preview), but DESIGN_WORLD_SHOW_DRAFTS is not 1: the draft pages would render without their variants. Run pnpm dev or pnpm build:review, which set it.',
+    'This command shows draft pages (blume dev, sync, translate, version with an id, or --preview), but DESIGN_WORLD_SHOW_DRAFTS is not 1: the draft pages would be read without their variants. Run pnpm dev or pnpm build:review, which set it, or set it for this command.',
   )
+})
+
+test("Blume shows drafts also in translate and in version with a version's id, which scan the content as the dev server does, and not in version alone, which lists the versions", () => {
+  // Arrange
+  const blume = '/project/node_modules/blume/bin/blume.mjs'
+  const runs = [
+    ['node', blume, 'translate'],
+    ['node', blume, 'version', 'v1.0'],
+    ['node', blume, 'version', '--force', 'v1.0'],
+    ['node', blume, 'version'],
+    ['node', blume, 'version', '--force'],
+  ]
+
+  // Act
+  const shown = runs.map((argv) => blumeShowsDrafts(argv))
+
+  // Assert
+  expect(shown).toEqual([true, true, true, false, false])
+})
+
+test('refuses a translation or a cut of a version without the draft variable: Blume reads the draft pages there too', () => {
+  // Arrange
+  const blume = '/project/node_modules/blume/bin/blume.mjs'
+  const runs = [
+    ['node', blume, 'translate'],
+    ['node', blume, 'version', 'v1.0'],
+    ['node', blume, 'version'],
+  ]
+
+  // Act
+  const problems = runs.map((argv) =>
+    draftSwitchProblem({ argv, showDrafts: false }),
+  )
+
+  // Assert
+  expect(problems).toEqual([
+    'This command shows draft pages (blume dev, sync, translate, version with an id, or --preview), but DESIGN_WORLD_SHOW_DRAFTS is not 1: the draft pages would be read without their variants. Run pnpm dev or pnpm build:review, which set it, or set it for this command.',
+    'This command shows draft pages (blume dev, sync, translate, version with an id, or --preview), but DESIGN_WORLD_SHOW_DRAFTS is not 1: the draft pages would be read without their variants. Run pnpm dev or pnpm build:review, which set it, or set it for this command.',
+    null,
+  ])
 })
 
 test('finds nothing wrong when the two switches agree, or outside Blume', () => {

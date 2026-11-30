@@ -4,7 +4,8 @@ type WatchedDocument = Pick<Document, 'visibilityState' | 'addEventListener'>
 /**
  * Calls back once a part of the page has been on the reader's screen for a time, all its stretches there added up. A
  * browser paints nothing of a tab in the background, and may paint nothing of a frame that is scrolled out of sight,
- * so time there counts for nothing; and a reader who looks away and back does not start the time again.
+ * so time there counts for nothing; and a reader who looks away and back does not start the time again. The time
+ * counts from the browser's first report that the part is on the screen, never from before it.
  *
  * The stage's frame hook calls it when it creates a frame, to give up on one that never becomes ready.
  *
@@ -28,8 +29,9 @@ export function afterSeenTime(
   let leftMs = durationMs
   let seenSinceMs: number | null = null
   let timer: ReturnType<typeof setTimeout> | undefined
-  // Until the browser has said where the part is, it is taken to be on the screen
-  let isOnScreen = true
+  // Until the browser has said where the part is, no time counts: a part scrolled out of sight would otherwise have
+  // lost the time before that first report when the reader comes to it (the browser reports it once it observes it)
+  let isOnScreen = false
 
   const stop = (): void => {
     clearTimeout(timer)

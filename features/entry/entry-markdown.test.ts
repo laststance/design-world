@@ -167,7 +167,7 @@ test('writes the whole entry as plain Markdown: definition, names, near entries,
       '',
       'Address: /atlas/components/drawer?variant=drawer--overlay',
       '',
-      'Data: /api/variant/drawer--overlay.json',
+      'Data: /variants/drawer--overlay.json',
       '',
       'Credit: Made for this site, November 2026',
       '',
@@ -181,7 +181,7 @@ test('writes the whole entry as plain Markdown: definition, names, near entries,
       '',
       'Address: /atlas/components/drawer?variant=drawer--push',
       '',
-      'Data: /api/variant/drawer--push.json',
+      'Data: /variants/drawer--push.json',
       '',
       'Credit: Made for this site, November 2026',
       '',
@@ -237,9 +237,9 @@ test('once the site has a base address every address of the copy is absolute: an
   ).toEqual([
     '- [Modal](https://design-world.example/atlas/components/modal): blocks the page behind it until it is closed',
     'Address: https://design-world.example/atlas/components/drawer?variant=drawer--overlay',
-    'Data: https://design-world.example/api/variant/drawer--overlay.json',
+    'Data: https://design-world.example/variants/drawer--overlay.json',
     'Address: https://design-world.example/atlas/components/drawer?variant=drawer--push',
-    'Data: https://design-world.example/api/variant/drawer--push.json',
+    'Data: https://design-world.example/variants/drawer--push.json',
   ])
 })
 
@@ -256,7 +256,7 @@ test("the copy Blume writes takes the base address from the build's SITE_URL", (
 
   // Assert
   expect(markdown).toContain(
-    'Data: https://design-world.example/api/variant/drawer--push.json',
+    'Data: https://design-world.example/variants/drawer--push.json',
   )
 })
 

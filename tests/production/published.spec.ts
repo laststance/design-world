@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { expect, test } from '@playwright/test'
 
 import { findInBuild, whole } from './built-files.ts'
-import { entryStates, variantStates } from './content-state.ts'
+import { draftOnlyProse, entryStates, variantStates } from './content-state.ts'
 import { SPECIMEN_TEXTS } from './specimen-texts.ts'
 
 /** The folder of the sample build: Drawer published with its Overlay variant checked, everything else a draft. */
@@ -34,7 +34,7 @@ test('a published entry has its page, its copies, its indexes and its checked va
     'atlas/components/drawer.md',
     'atlas/components/drawer.mdx',
     'api/docs/pages/atlas/components/drawer.json',
-    'api/variant/drawer--overlay.json',
+    'variants/drawer--overlay.json',
     'specimens/drawer--overlay/index.html',
     'stills/drawer--overlay.png',
     'stills/drawer--overlay.narrow.png',
@@ -52,7 +52,7 @@ test('a published entry has its page, its copies, its indexes and its checked va
     ['atlas/components/drawer.md', true],
     ['atlas/components/drawer.mdx', true],
     ['api/docs/pages/atlas/components/drawer.json', true],
-    ['api/variant/drawer--overlay.json', true],
+    ['variants/drawer--overlay.json', true],
     ['specimens/drawer--overlay/index.html', true],
     ['stills/drawer--overlay.png', true],
     ['stills/drawer--overlay.narrow.png', true],
@@ -73,7 +73,7 @@ test('a draft beside a published entry, and a draft variant beside a checked one
     ...variantStates()
       .filter(({ id }) => id !== 'drawer--overlay')
       .flatMap(({ id }) => [
-        `api/variant/${id}.json`,
+        `variants/${id}.json`,
         `specimens/${id}/index.html`,
         `stills/${id}.png`,
         `stills/${id}.narrow.png`,
@@ -90,17 +90,25 @@ test('a draft beside a published entry, and a draft variant beside a checked one
 
 test('no file of a partly published build names a draft variant, carries its Prompt or its code, and none links to a draft entry', () => {
   // Arrange
-  const drafts = variantStates().filter(({ id }) => id !== 'drawer--overlay')
+  const isPublishedEntry = ({ address }: { readonly address: string }) =>
+    address === '/atlas/components/drawer'
+  const isCheckedVariant = ({ id }: { readonly id: string }) =>
+    id === 'drawer--overlay'
+  const draftEntries = entryStates().filter((entry) => !isPublishedEntry(entry))
+  const draftVariants = variantStates().filter(
+    (variant) => !isCheckedVariant(variant),
+  )
   const needles = [
-    ...entryStates()
-      .filter(({ address }) => address !== '/atlas/components/drawer')
-      .flatMap(({ address, definition }) => [whole(address), definition]),
-    ...drafts.flatMap(({ id, prompt, keptBecause }) => [
-      whole(id),
-      prompt,
-      keptBecause,
-      SPECIMEN_TEXTS[id] ?? '',
-    ]),
+    ...draftEntries.map(({ address }) => whole(address)),
+    ...draftVariants.flatMap(({ id }) => [whole(id), SPECIMEN_TEXTS[id] ?? '']),
+    // A sentence the published entry or the checked variant shares with a draft is theirs to publish
+    ...draftOnlyProse(
+      { entries: draftEntries, variants: draftVariants },
+      {
+        entries: entryStates().filter(isPublishedEntry),
+        variants: variantStates().filter(isCheckedVariant),
+      },
+    ),
   ]
 
   // Act
@@ -126,7 +134,7 @@ test('the published entry still names the draft it is confused with, as words wi
 
   // Assert
   expect(text).toContain(
-    '- Modal: blocks the page behind it until it is closed',
+    '- Modal: is centred and always blocks the page behind it',
   )
 })
 
@@ -141,6 +149,33 @@ test('a build does not look into reference/: the math of a page there brings not
   // Assert
   expect(fileCount).toBeGreaterThan(0)
   expect(found).toEqual([])
+})
+
+test('a sentence a draft variant shares with the checked one is not taken for a leak: the checked one publishes it', () => {
+  // Arrange
+  const push = {
+    id: 'drawer--push',
+    prompt: 'Open the details beside the list.',
+    keptBecause: 'It moves the list aside.',
+    hasNarrowStill: true,
+    isShown: false,
+  }
+  const overlay = {
+    id: 'drawer--overlay',
+    prompt: 'Open the details beside the list.',
+    keptBecause: 'It covers the list.',
+    hasNarrowStill: true,
+    isShown: true,
+  }
+
+  // Act
+  const prose = draftOnlyProse(
+    { entries: [], variants: [push] },
+    { entries: [], variants: [overlay] },
+  )
+
+  // Assert
+  expect(prose).toEqual(['It moves the list aside.'])
 })
 
 test('no file of a partly published build names a folder of the machine that built it', () => {

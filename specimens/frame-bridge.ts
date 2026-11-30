@@ -245,11 +245,16 @@ export function connectSpecimenFrame(options: FrameBridgeOptions): () => void {
         const isReaderInside =
           isFramedByStage(options) &&
           !view.document.documentElement.hasAttribute('inert')
+        // Only a reader inside can leave, and only the stage, on this page's own origin, lets one in: the document of
+        // another site's page that frames this one is not this page's to read, and reading it would throw
+        if (listeners.signal.aborted || !isReaderInside) {
+          return
+        }
         // The framing page counts as focused while its frame is: it alone is when this page is not
         const isOnFramingPage =
           parentWindow.document.hasFocus() && !view.document.hasFocus()
         // Focus went back to the page that frames this one, not to another tab or application: the reader left
-        if (!listeners.signal.aborted && isReaderInside && isOnFramingPage) {
+        if (isOnFramingPage) {
           setReach(view, false)
         }
       }, 0)

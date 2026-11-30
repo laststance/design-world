@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 
 import { expect, test } from '@playwright/test'
 
@@ -8,7 +8,7 @@ test("a shown variant's JSON file gives an agent its Prompt, its entry's checks 
   request,
 }) => {
   // Arrange
-  const dataPath = '/api/variant/drawer--push.json'
+  const dataPath = '/variants/drawer--push.json'
 
   // Act
   const response = await request.get(dataPath)
@@ -41,8 +41,8 @@ test('the Prompts of the variants that change layout in a narrow window say so',
 }) => {
   // Arrange
   const dataPaths = [
-    '/api/variant/drawer--push.json',
-    '/api/variant/drawer--inline.json',
+    '/variants/drawer--push.json',
+    '/variants/drawer--inline.json',
   ]
   const narrowWindowSentence =
     /Where the window is narrower than 768px, (?:open it|put the panel) under the list instead, no taller than \d+% of the window\./u
@@ -59,11 +59,22 @@ test('the Prompts of the variants that change layout in a narrow window say so',
   ])
 })
 
+test("the review build puts none of the site's own files under /api/, the folder Blume's OpenAPI description covers", () => {
+  // Arrange
+  const apiFolder = new URL('../../.blume-review/dist/api/', import.meta.url)
+
+  // Act
+  const folders = readdirSync(apiFolder).toSorted()
+
+  // Assert
+  expect(folders).toEqual(['docs'])
+})
+
 test('no JSON file and no specimen page exist for an id outside the list of shown variants', async ({
   request,
 }) => {
   // Arrange
-  const paths = ['/api/variant/drawer--gone.json', '/specimens/drawer--gone']
+  const paths = ['/variants/drawer--gone.json', '/specimens/drawer--gone']
 
   // Act
   const statuses = await Promise.all(

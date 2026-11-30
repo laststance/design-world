@@ -13,7 +13,7 @@
  */
 import { spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
-import { renameSync, rmSync, writeFileSync } from 'node:fs'
+import { rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { chromium } from '@playwright/test'
@@ -30,6 +30,7 @@ import {
 
 import {
   assertNothingAnswers,
+  NODE_DISK,
   putInPlace,
   recordingJobs,
   recordJobs,
@@ -182,13 +183,7 @@ async function recordSpecimens(): Promise<void> {
     try {
       const files = await recordJobs(jobs, async (job) => take(browser, job))
       // Every recording is taken: the files change together
-      putInPlace(files, projectRoot, {
-        write: writeFileSync,
-        rename: renameSync,
-        remove: (path) => {
-          rmSync(path, { force: true })
-        },
-      })
+      putInPlace(files, projectRoot, NODE_DISK)
       console.log(`Wrote ${files.map(({ path }) => path).join(', ')}`)
     } finally {
       await browser.close()

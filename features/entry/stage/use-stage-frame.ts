@@ -53,7 +53,8 @@ function tokenOf(state: FrameState): string | null {
  * {@link READY_TIMEOUT_MS} of the stage being on the reader's screen (a hidden tab's wait starts when the tab is
  * shown, and a stage further up or down the page waits for the reader to come to it). It lets
  * the reader in on "Operate the specimen" (or a press on the stage), makes the frame inert again on the frame's
- * `exit` (returning focus to that button) or when focus or a press goes elsewhere.
+ * `exit` (returning focus to that button while the reader is still in the frame) or when focus or a press goes
+ * elsewhere.
  *
  * The stage calls it while it renders, with the variant on the stage, whether it waits for Play, and the refs of the
  * frame and of the "Operate the specimen" button, which the stage attaches.
@@ -111,10 +112,16 @@ export function useStageFrame(input: {
     if (state.phase === 'idle' || message.token !== state.token) {
       return
     }
+    // Read before the frame turns inert, which takes focus off it: a reader who went on to another control before the
+    // message came has left already, and keeps the focus they gave it
+    const isStillInFrame = document.activeElement === frameRef.current
     flushSync(() => {
       setEntered(false)
     })
-    operateRef.current?.focus()
+    // Focus comes back to "Operate the specimen" only from the frame the reader leaves
+    if (isStillInFrame) {
+      operateRef.current?.focus()
+    }
   }
 
   const takeMessage = (message: SpecimenMessage): void => {

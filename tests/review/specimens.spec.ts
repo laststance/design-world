@@ -580,6 +580,51 @@ test('a specimen page whose host does not arrive says so after a while, and not 
   await expect(words).toBeVisible({ timeout: 8000 })
 })
 
+test('a specimen page whose host comes but whose specimen does not says so after a while, and not before', async ({
+  page,
+}) => {
+  // Arrange
+  // The specimen's own script is asked for and never answered, as on a stalled network
+  await page.route('**/_astro/Push.*', () => undefined)
+  const words = page.getByText('This specimen runs as a script')
+
+  // Act
+  const specimenAsked = page.waitForRequest('**/_astro/Push.*')
+  await page.goto('/specimens/drawer--push')
+  // The host has come and asks for the specimen
+  await specimenAsked
+  const isShownAtOnce = await words.isVisible()
+
+  // Assert
+  expect(isShownAtOnce).toBe(false)
+  await expect(words).toBeVisible({ timeout: 8000 })
+})
+
+test('the words of a specimen page that has waited stay when its host comes late and its specimen still does not come', async ({
+  page,
+}) => {
+  // Arrange
+  // The host comes after the words have shown; the specimen's own script never comes
+  await page.route('**/_astro/SpecimenHost*', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 5000))
+    await route.continue()
+  })
+  await page.route('**/_astro/Push.*', () => undefined)
+  const words = page.getByText('This specimen runs as a script')
+
+  // Act
+  const specimenAsked = page.waitForRequest('**/_astro/Push.*', {
+    timeout: 15_000,
+  })
+  await page.goto('/specimens/drawer--push')
+  await expect(words).toBeVisible({ timeout: 8000 })
+  // The host has taken the route's place and asks for the specimen
+  await specimenAsked
+
+  // Assert
+  await expect(words).toBeVisible({ timeout: 500 })
+})
+
 test('a specimen that runs leaves nothing of what stood in for it, and its page has loaded no picture', async ({
   page,
 }) => {

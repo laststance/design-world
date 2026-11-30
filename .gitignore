@@ -24,8 +24,9 @@ dist/
 .astro/
 .vercel/
 
-# Written by the checks, and by the recording of the stills until all of them are there.
-*.recording
+# Written by the checks, and by the recording of the stills, whose run keeps its files in a folder of its own until
+# all of them are in place.
+.recording-*/
 .fallow/
 coverage/
 test-results/

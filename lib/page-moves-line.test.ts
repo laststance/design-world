@@ -289,7 +289,7 @@ test("where no line has marked a page, its path is the address's and no page is 
   expect([path, isPageAsked(document)]).toEqual(['/atlas/components', false])
 })
 
-test('is one line without a branch, applied to the document and the window', () => {
+test('keeps each statement on a line of its own, without a branch or a comment, applied to the document and the window', () => {
   // Arrange
   const branch = /\bif\b|\?|&&|\|\||\bswitch\b/u
 
@@ -302,5 +302,5 @@ test('is one line without a branch, applied to the document and the window', () 
     line.includes('//'),
     branch.test(line),
     line.endsWith(')(document, window)'),
-  ]).toEqual([false, false, false, true])
+  ]).toEqual([true, false, false, true])
 })

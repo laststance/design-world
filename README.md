@@ -82,9 +82,11 @@ place only (plain, after the command): any other way fails the command too.
   `stillState`); the stage frames it with `?token=`. Until the island is there the page holds words, which show when
   its script has not come after four seconds, and at once, with the variant's still, where no script runs. Sibling
   specimens share the fake application (`specimens/shared/`) and its neutral sample data.
-- **Variant files for agents**: `/api/variant/<variant-id>.json` (the variant, its Prompt, the entry's checks and its
+- **Variant files for agents**: `/variants/<variant-id>.json` (the variant, its Prompt, the entry's checks and its
   two addresses) and `/stills/<variant-id>.png`, written by two prerendered routes that the integration in
-  `blume.config.ts` injects (`features/variant-files/`), one file per variant the build shows. The integration also
+  `blume.config.ts` injects (`features/variant-files/`), one file per variant the build shows. An agent finds them
+  through the Markdown copy of the entry's page (`<page>.md`; `llms.txt` lists the published pages), which links each
+  variant's file; they stay out of `/api/`, which Blume's `openapi.json` describes as its own. The integration also
   puts two inline head lines: one marks `<html>` with the variant an address names (`?variant=<id>`) and selects its
   tab, the other marks where a move inside the site stands (`lib/page-moves-line.ts`), which `theme.css` and the stage
   read.
@@ -187,8 +189,13 @@ firefox webkit`.
 
 ## Hosting
 
-`vercel.json` at the project root sends `Content-Security-Policy: frame-ancestors 'self'` with every specimen page,
-so that only the site itself can frame one (a unit test keeps the rule). No deploy is set up yet.
+Every specimen page is sent with `Content-Security-Policy: frame-ancestors 'self'`, so that only the site itself can
+frame one, whichever way the site is deployed: `vercel.json` at the project root, which a Git-connected Vercel project
+reads, carries it beside the header rules Blume writes for its hosts (Blume's deployment docs ask for a copy there);
+and a build puts it into the host files Blume writes into `dist/` (`vercel.json`, which a deploy of that folder with
+Vercel's command line reads, and `_headers`, which Netlify and Cloudflare read; `lib/host-headers.ts`).
+`tests/production/host-files.spec.ts` fails when the root file lacks a rule the build writes, or a host file the rule.
+No deploy is set up yet.
 
 ## Licence
 

@@ -83,6 +83,32 @@ test('finds a warning that has no code: on a terminal, on a CI runner, and in co
   ])
 })
 
+test('finds the warnings and errors the type check counts, which leave its exit status at 0 and name no code, also in colour', () => {
+  // Arrange
+  const outputs = [
+    'Result (5 files): \n- 0 errors\n- 1 warning\n- 0 hints\n',
+    'Result (5 files): \n- 2 errors\n- 0 warnings\n- 0 hints\n',
+    'Result (5 files): \n\u001B[2m-\u001B[22m \u001B[2m0 errors\u001B[22m\n\u001B[2m-\u001B[22m \u001B[1m\u001B[33m12 warnings\u001B[39m\u001B[22m\n\u001B[2m-\u001B[22m \u001B[2m0 hints\u001B[22m\n',
+  ]
+
+  // Act
+  const found = outputs.map((output) => diagnosticsIn(output))
+
+  // Assert
+  expect(found).toEqual([['- 1 warning'], ['- 2 errors'], ['- 12 warnings']])
+})
+
+test('finds nothing in a type check that counts no error and no warning, however many hints it gives', () => {
+  // Arrange
+  const output = 'Result (5 files): \n- 0 errors\n- 0 warnings\n- 3 hints\n'
+
+  // Act
+  const found = diagnosticsIn(output)
+
+  // Assert
+  expect(found).toEqual([])
+})
+
 test('takes neither a note of the log nor a hint of the type checker for a warning', () => {
   // Arrange
   const output = [

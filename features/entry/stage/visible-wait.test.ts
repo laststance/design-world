@@ -163,6 +163,43 @@ test('does not count the time the part is scrolled out of sight, and goes on wit
   ]).toEqual([0, 0, 1])
 })
 
+test('counts no time before the browser first says where the part is: a stage out of sight then gets all eight seconds when the reader comes to it', () => {
+  // Arrange
+  let sayWhere: (isOnScreen: boolean) => void = () => undefined
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      constructor(callback: (entries: readonly object[]) => void) {
+        sayWhere = (isIntersecting): void => {
+          callback([{ isIntersecting }])
+        }
+      }
+
+      observe(): void {
+        // The browser says where the part is only later, once it has laid out the page
+      }
+
+      disconnect(): void {
+        // Nothing was watched that would need letting go
+      }
+    },
+  )
+  const onElapsed = vi.fn()
+  afterSeenTime({ page: document, part: document.body }, 8000, onElapsed)
+  vi.advanceTimersByTime(2000)
+  sayWhere(false)
+  vi.advanceTimersByTime(60_000)
+
+  // Act
+  sayWhere(true)
+  vi.advanceTimersByTime(7999)
+  const callsBefore = onElapsed.mock.calls.length
+  vi.advanceTimersByTime(1)
+
+  // Assert
+  expect([callsBefore, onElapsed.mock.calls.length]).toEqual([0, 1])
+})
+
 test('counts nothing while a part in sight is in a tab in the background', () => {
   // Arrange
   const onElapsed = vi.fn()

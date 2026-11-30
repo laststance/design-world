@@ -18,9 +18,18 @@ export interface Observation {
   readonly prompt: string | null
   readonly copyLabel: string | null
   readonly frameTitle: string | null
+  /** The address the stage gave its frame (the `src`, with the token of the stage's latest load). */
   readonly frameAddress: string | null
+  /**
+   * The address (path and query) of the document the frame runs, read from that document itself: history can bring
+   * another one into the frame and leave its `src` as it was. `null` without a frame or where its document cannot be
+   * read (the browser's own page of a failed load).
+   */
+  readonly frameRunning: string | null
   /** The document the frame runs, by a number the walker gives each one it meets; `null` without a frame. */
   readonly frameDocument: number | null
+  /** Whether the specimen's own drawer, panel or dialog is open, as its page shows it; `null` where it cannot be read. */
+  readonly isOverlayOpen: boolean | null
   /** Where the stage's frame stands (`ready` once its specimen runs), or `null` on a page without a stage. */
   readonly phase: string | null
   /** Whether the specimen's own page is out of the reader's reach, or `null` without one. */
@@ -32,7 +41,13 @@ export interface Observation {
   readonly outcome: string | null
   readonly clipboard: string | null
   readonly hasHistoryState: boolean
-  /** What on the page still moves: each view transition, animation or transition that ends and is running. */
+  /** Whether another page was asked for and has not come yet (the head line's mark, `lib/page-moves-line.ts`). */
+  readonly isPageAsked: boolean
+  /** Whether a switch of the stage to another variant is under way (its mark, `variant-switch.ts`). */
+  readonly isStageSwitching: boolean
+  /** How far the document has loaded (`document.readyState`). */
+  readonly readyState: string
+  /** What on the page still moves: its scroll, and each view transition, animation or transition that ends and runs. */
   readonly moving: readonly string[]
 }
 
@@ -62,36 +77,49 @@ const GRACE_MS = 40
 export const SCROLL_QUIET_MS = 100
 
 /**
- * Tells, in the page, whether nothing on it moves any more: it has not scrolled for a while (the walker's page notes
- * when it last did, `walk-page.ts`), and every animation that ends (a view transition's, a CSS animation's or
- * transition's) has ended. One that never ends is the page's own business, never a step's.
+ * How long a page must have stayed still, without a scroll and without anything that ends running, before the walker
+ * calls it settled: a movement may begin a moment after the page was still, as the hover that Firefox gives what a
+ * scroll has carried under the pointer does, 100ms after the scroll's last step.
+ */
+export const SETTLED_MS = 250
+
+/**
+ * Tells, in the page, whether nothing on it has moved for a while: no animation that ends (a view transition's, a CSS
+ * animation's or transition's) runs, and none has, nor has the page scrolled, within the quiet time. The walker's page
+ * notes when it last scrolled and when a CSS transition or animation last ended (`walk-page.ts`); this look notes what
+ * it finds running, so that the end of any animation starts the quiet time anew. One that never ends is the page's own
+ * business, never a step's.
  *
- * The walker waits for it before it compares the page with its model ({@link arrival}), and the walk of steps that
- * cross each other before it judges the page (`cross.spec.ts`); it runs in the page, through `page.waitForFunction`.
+ * The walker waits for it, for {@link SETTLED_MS}, before it compares the page with its model ({@link arrival}) and
+ * before it says what still moves ({@link observe}), and the walk of steps that cross each other before it judges the
+ * page (`walk-burst.ts`); it runs in the page, through `page.waitForFunction`. A page that does not stay still long
+ * enough in time is judged all the same, by what still moves ({@link movingParts}: the scroll too).
  *
- * @param quietMs - How long the page must have gone without scrolling ({@link SCROLL_QUIET_MS}).
+ * @param quietMs - How long the page must have gone without moving ({@link SCROLL_QUIET_MS}, {@link SETTLED_MS}).
  * @returns Whether the page is still.
  *
  * @example
  * ```ts
- * await page.waitForFunction(isPageStill, SCROLL_QUIET_MS) // once the scroll, the slide and the fade are over
+ * await page.waitForFunction(isPageStill, SETTLED_MS) // once the scroll, the slide and the fade are over, and a moment
  * ```
  */
 export function isPageStill(quietMs: number): boolean {
-  const lastScrollAt: unknown = Reflect.get(window, 'walkLastScrollAt')
-  const isScrolling =
-    typeof lastScrollAt === 'number' &&
-    performance.now() - lastScrollAt < quietMs
-  return (
-    !isScrolling &&
-    document
-      .getAnimations()
-      .every(
-        (animation) =>
-          animation.playState !== 'running' ||
-          animation.effect?.getComputedTiming().iterations === Infinity,
-      )
-  )
+  const now = performance.now()
+  const isRunning = document
+    .getAnimations()
+    .some(
+      (animation) =>
+        animation.playState === 'running' &&
+        animation.effect?.getComputedTiming().iterations !== Infinity,
+    )
+  // What runs now is a movement: its end, whenever it comes, starts the quiet time anew
+  if (isRunning) {
+    Reflect.set(window, 'walkLastMotionAt', now)
+  }
+  const lastMotionAt: unknown = Reflect.get(window, 'walkLastMotionAt')
+  const isQuiet =
+    typeof lastMotionAt !== 'number' || now - lastMotionAt >= quietMs
+  return !isRunning && isQuiet
 }
 
 /**
@@ -100,7 +128,9 @@ export function isPageStill(quietMs: number): boolean {
  * has its picture), and the stage's specimen running on an entry.
  *
  * The walk of steps that cross each other waits for it, and for {@link isPageStill}, before it judges the page
- * (`cross.spec.ts`); it runs in the page, through `page.waitForFunction`.
+ * (`walk-burst.ts`); it runs in the page, through `page.waitForFunction`. A page that never gets there is judged all
+ * the same: each thing waited for here is a rule of its own ({@link REST_RULES}, and the stage's phase in
+ * {@link ADDRESS_RULES}), so the judgement says which one the page never reached.
  *
  * @returns Whether the page is at rest.
  *
@@ -123,12 +153,20 @@ export function isAtRest(): boolean {
 }
 
 /**
- * Says, in the page, what on it still moves: each animation that ends and is running, by what it moves and where.
+ * Says, in the page, what on it still moves: its scroll, when it has scrolled within the quiet time
+ * ({@link isPageStill} waits for that too), and each animation that ends and is running, by what it moves and where.
  *
- * @returns One line for each, as `<property or name> on <element>`.
+ * @param quietMs - How long the page must have gone without scrolling ({@link SCROLL_QUIET_MS}).
+ * @returns One line for each: `scroll of the page`, and `<property or name> on <element>`.
  */
-function movingParts(): string[] {
-  return document
+function movingParts(quietMs: number): string[] {
+  const lastScrollAt: unknown = Reflect.get(window, 'walkLastScrollAt')
+  const isScrolling =
+    typeof lastScrollAt === 'number' &&
+    performance.now() - lastScrollAt < quietMs
+  // A scroll that goes on is a movement like any other: it carries what lies under the pointer
+  const scroll = isScrolling ? ['scroll of the page'] : []
+  const animations = document
     .getAnimations()
     .filter(
       (animation) =>
@@ -150,6 +188,32 @@ function movingParts(): string[] {
           : `${target.tagName.toLowerCase()}.${[...target.classList].join('.')}${effect instanceof KeyframeEffect ? (effect.pseudoElement ?? '') : ''}`
       return `${what} on ${where}`
     })
+  return [...scroll, ...animations]
+}
+
+/**
+ * Tells, in the page, whether its stage runs a specimen: the stage says so (`ready`), it asked its frame for that
+ * specimen, and the frame's own document is the load it asked for (its path and token), not one that history brought
+ * into the frame.
+ *
+ * {@link arrival} waits for it on an entry; it runs in the page, through `page.waitForFunction`.
+ *
+ * @param specimen - The specimen's address, `/specimens/<variant id>`.
+ * @returns Whether the stage runs it.
+ *
+ * @example
+ * ```ts
+ * await page.waitForFunction(isRunningSpecimen, '/specimens/drawer--push')
+ * ```
+ */
+function isRunningSpecimen(specimen: string): boolean {
+  const frame = document.querySelector<HTMLIFrameElement>('.stage-frame')
+  return (
+    document.querySelector('.stage-view')?.getAttribute('data-phase') ===
+      'ready' &&
+    frame?.getAttribute('src')?.startsWith(`${specimen}?`) === true &&
+    frame.contentDocument?.URL === frame.src
+  )
 }
 
 /**
@@ -172,29 +236,28 @@ export async function arrival(page: Page, state: WalkState): Promise<void> {
   const variant = variantAt(entry)
   await page
     .waitForFunction(
-      ({ address, title, specimen }) => {
+      ({ address, title }) => {
         const { pathname, search, hash } = window.location
-        const view = document.querySelector('.stage-view')
-        const frame = document.querySelector('.stage-frame')
-        const isRunning =
-          view?.getAttribute('data-phase') === 'ready' &&
-          (frame?.getAttribute('src') ?? '').startsWith(`${specimen}?`)
         return (
           `${pathname}${search}${hash}` === address &&
-          document.querySelector('h1')?.textContent.trim() === title &&
-          (specimen === null || isRunning)
+          document.querySelector('h1')?.textContent.trim() === title
         )
       },
-      {
-        address: addressOf(entry),
-        title: PAGES[entry.page].title,
-        specimen: variant === undefined ? null : `/specimens/${variant.id}`,
-      },
+      { address: addressOf(entry), title: PAGES[entry.page].title },
       { timeout: ARRIVAL_TIMEOUT_MS, polling: 20 },
     )
     .catch(() => undefined)
+  // On an entry, the stage runs the specimen of the variant
+  if (variant !== undefined) {
+    await page
+      .waitForFunction(isRunningSpecimen, `/specimens/${variant.id}`, {
+        timeout: ARRIVAL_TIMEOUT_MS,
+        polling: 20,
+      })
+      .catch(() => undefined)
+  }
   await page
-    .waitForFunction(isPageStill, SCROLL_QUIET_MS, {
+    .waitForFunction(isPageStill, SETTLED_MS, {
       timeout: ARRIVAL_TIMEOUT_MS,
       polling: 20,
     })
@@ -263,8 +326,7 @@ async function placeOfFocus(page: Page): Promise<string> {
 }
 
 /**
- * Reads the stage's frame and its view: the frame's address and title, where it stands, whether the specimen's own
- * page (of the same origin) is out of reach, and what the view is named after.
+ * Reads the stage's frame and its view: the frame's title, where it stands, and what the view is named after.
  *
  * @param page - The page.
  * @returns What the stage says of itself; `null` each on a page without a stage.
@@ -272,28 +334,59 @@ async function placeOfFocus(page: Page): Promise<string> {
 async function stageFacts(
   page: Page,
 ): Promise<
-  Pick<
-    Observation,
-    | 'frameAddress'
-    | 'frameTitle'
-    | 'phase'
-    | 'isFrameHeld'
-    | 'isEntered'
-    | 'viewName'
-  >
+  Pick<Observation, 'frameTitle' | 'phase' | 'isEntered' | 'viewName'>
 > {
   return page.evaluate(() => {
     const frame = document.querySelector<HTMLIFrameElement>('.stage-frame')
     const view = document.querySelector('.stage-view')
     const nameId = view?.getAttribute('aria-labelledby') ?? ''
     return {
-      frameAddress: frame?.getAttribute('src') ?? null,
       frameTitle: frame?.title ?? null,
       phase: view?.getAttribute('data-phase') ?? null,
-      isFrameHeld:
-        frame?.contentDocument?.documentElement.hasAttribute('inert') ?? null,
       isEntered: view?.hasAttribute('data-entered') === true,
       viewName: document.getElementById(nameId)?.textContent.trim() ?? null,
+    }
+  })
+}
+
+/**
+ * Reads what the stage's frame holds: the address the stage gave it and the one its document runs, and, in the
+ * specimen's own page (of the same origin), whether that page is out of reach and its drawer, panel or dialog open (the
+ * specimens mark it `data-specimen-overlay`, and `data-open` while it is open).
+ *
+ * @param page - The page.
+ * @returns What the frame holds; `null` each without a frame, and all but its address without a document it lets the
+ * page read (the browser's own page of a failed load).
+ */
+async function frameFacts(
+  page: Page,
+): Promise<
+  Pick<
+    Observation,
+    'frameAddress' | 'frameRunning' | 'isFrameHeld' | 'isOverlayOpen'
+  >
+> {
+  return page.evaluate(() => {
+    const frame = document.querySelector<HTMLIFrameElement>('.stage-frame')
+    const frameAddress = frame?.getAttribute('src') ?? null
+    const frameDocument = frame?.contentDocument
+    // Without a frame, or without a document the page can read, the frame says only where the stage sent it
+    if (!frameDocument) {
+      return {
+        frameAddress,
+        frameRunning: null,
+        isFrameHeld: null,
+        isOverlayOpen: null,
+      }
+    }
+    const { pathname, search } = frameDocument.location
+    return {
+      frameAddress,
+      frameRunning: `${pathname}${search}`,
+      isFrameHeld: frameDocument.documentElement.hasAttribute('inert'),
+      isOverlayOpen:
+        frameDocument.querySelector('[data-specimen-overlay][data-open]') !==
+        null,
     }
   })
 }
@@ -339,10 +432,14 @@ async function documentOfFrame(page: Page): Promise<number | null> {
 export async function observe(page: Page): Promise<Observation> {
   const place = await page.evaluate(() => {
     const clipboard: unknown = Reflect.get(window, 'walkClipboardText')
+    const root = document.documentElement
     return {
       address: `${window.location.pathname}${window.location.search}${window.location.hash}`,
       clipboard: typeof clipboard === 'string' ? clipboard : null,
       hasHistoryState: window.history.state !== null,
+      isPageAsked: root.hasAttribute('data-page-asked'),
+      isStageSwitching: root.hasAttribute('data-stage-switch'),
+      readyState: document.readyState,
     }
   })
   return {
@@ -355,6 +452,7 @@ export async function observe(page: Page): Promise<Observation> {
       '.first-screen-prompt > .copy-control [data-face="label"] :not(:has(*))',
     ),
     ...(await stageFacts(page)),
+    ...(await frameFacts(page)),
     frameDocument: await documentOfFrame(page),
     focus: await placeOfFocus(page),
     outcome: await attributeOf(
@@ -367,21 +465,34 @@ export async function observe(page: Page): Promise<Observation> {
 }
 
 /**
- * Gives a movement that is under way the time a movement may take, then says what still moves. Read last, after
- * everything else: a movement that began a moment after the page arrived (the "Operate" label fading in under the
- * pointer, once the reader has left the specimen) has its time all the same.
+ * Gives the page the time a movement may take to stay still for {@link SETTLED_MS} in a row, then says what still
+ * moves if it never did. Read last, after everything else: a movement that begins a moment after the page was still
+ * (the "Operate" label fading in under the pointer, once the reader has left the specimen, or once a scroll has
+ * carried it there) has its time all the same, and one that never ends is reported. What begins only after the page
+ * has stayed still that long is the next step's: no look is taken after the page has settled.
  *
  * @param page - The page.
- * @returns What still moves once that time is up; none when everything has come to rest.
+ * @returns What still moves once that time is up; none when the page has settled.
  */
 async function partsStillMoving(page: Page): Promise<string[]> {
-  await page
-    .waitForFunction(isPageStill, SCROLL_QUIET_MS, {
+  const isSettled = await page
+    .waitForFunction(isPageStill, SETTLED_MS, {
       timeout: ARRIVAL_TIMEOUT_MS,
       polling: 20,
     })
-    .catch(() => undefined)
-  return page.evaluate(movingParts)
+    .then(
+      () => true,
+      () => false,
+    )
+  // A page that has stayed still for the whole time has nothing that still moves
+  if (isSettled) {
+    return []
+  }
+  const parts = await page.evaluate(movingParts, SCROLL_QUIET_MS)
+  // Between two movements the page can be still for a moment, never for long enough
+  return parts.length > 0
+    ? parts
+    : [`the page never stayed still for ${SETTLED_MS}ms`]
 }
 
 /** One rule about what a reader finds, with the words that say how the page breaks it, or `null` when it holds. */
@@ -414,6 +525,24 @@ const titleOf = (state: WalkState): string | undefined =>
   variantAt(entryOf(state))?.title
 
 /**
+ * Reads the token of a load of the stage's frame from an address of it: the stage gives each load a token of its own
+ * (`?token=`), so two documents of the same specimen differ by it.
+ *
+ * @param address - The address, from the site's root, or `null`.
+ * @returns The token, or `null` when there is none.
+ *
+ * @example
+ * ```ts
+ * tokenOf('/specimens/drawer--push?token=k2') // => 'k2'
+ * ```
+ */
+function tokenOf(address: string | null): string | null {
+  return address === null
+    ? null
+    : new URL(address, 'http://walk.invalid').searchParams.get('token')
+}
+
+/**
  * What has to hold after every action, whatever came before: everything the page shows agrees with its own address.
  * The walk of steps that cross each other ({@link addressViolations}) can judge a page by these alone.
  */
@@ -441,7 +570,8 @@ const ADDRESS_RULES: readonly Rule[] = [
       ? null
       : differs('name of the view', seen.viewName, title)
   },
-  // The specimen of that variant runs
+  // The specimen of that variant runs: the stage asked for it, and the frame's own document is it, from the stage's
+  // latest load (history can bring another document into the frame and leave its address as it was)
   (seen, state) => {
     const id = variantAt(entryOf(state))?.id
     return id === undefined
@@ -452,6 +582,21 @@ const ADDRESS_RULES: readonly Rule[] = [
           `/specimens/${id}`,
         )
   },
+  (seen, state) => {
+    const id = variantAt(entryOf(state))?.id
+    return id === undefined
+      ? null
+      : differs(
+          'specimen running',
+          seen.frameRunning?.split('?')[0],
+          `/specimens/${id}`,
+        )
+  },
+  (seen, state) =>
+    titleOf(state) === undefined ||
+    tokenOf(seen.frameRunning) === tokenOf(seen.frameAddress)
+      ? null
+      : 'specimen running: the frame runs another load than the one the stage asked for',
   (seen, state) =>
     titleOf(state) === undefined ? null : differs('stage', seen.phase, 'ready'),
   (seen, state) => {
@@ -501,6 +646,16 @@ const MODEL_RULES: readonly Rule[] = [
           "the specimen's page out of reach",
           seen.isFrameHeld,
           !state.isEntered,
+        ),
+  // The specimen's drawer, panel or dialog is open until the reader puts it away (Escape inside the specimen), and
+  // again in a specimen loaded anew
+  (seen, state) =>
+    titleOf(state) === undefined
+      ? null
+      : differs(
+          "the specimen's overlay open",
+          seen.isOverlayOpen,
+          state.isOverlayOpen,
         ),
   // Focus is where the reader put it
   (seen, state) => {
@@ -571,20 +726,38 @@ export function violations(
   return broken.filter((words) => words !== null)
 }
 
+/**
+ * What has to hold of a page at rest, whatever its address: what the walk of steps that cross each other waits for
+ * ({@link isAtRest}) before it judges a page, each a rule of its own, so that a page that never comes to rest is
+ * reported with what it never reached.
+ */
+const REST_RULES: readonly ((seen: Observation) => string | null)[] = [
+  (seen) => (seen.isPageAsked ? 'rest: another page is still asked for' : null),
+  (seen) =>
+    seen.isStageSwitching
+      ? 'rest: a switch of the stage is still under way'
+      : null,
+  (seen) =>
+    seen.readyState === 'complete'
+      ? null
+      : `rest: the document is still ${seen.readyState}`,
+]
+
 /** The address of the page every walk's page has before its first one (`about:blank`): Back past that one leads there. */
 const BEFORE_THE_WALK = 'blank'
 
 /**
- * Says how a page breaks the rules that hold whatever came before ({@link ADDRESS_RULES}): the page on screen, its
- * stage, its Prompt, its copy control and its history entry all agree with its address. Back past the walk's first page
- * leaves the site for the page before it, which then shows nothing of the site: no title and no stage.
+ * Says how a page breaks the rules that hold whatever came before: it is at rest ({@link REST_RULES}), and the page
+ * on screen, its stage, its Prompt, its copy control and its history entry all agree with its address
+ * ({@link ADDRESS_RULES}). Back past the walk's first page leaves the site for the page before it, which then shows
+ * nothing of the site: no title and no stage.
  *
- * The walk of steps that cross each other calls it once its steps have come to rest, where no model can say which of
- * them won.
+ * The walk of steps that cross each other calls it once its steps have come to rest, or have had the time to, where
+ * no model can say which of them won.
  *
  * @param seen - What the page shows.
  * @param texts - Each variant's texts, by the variant's id.
- * @returns The broken rules in words; none when the page agrees with its address.
+ * @returns The broken rules in words; none when the page is at rest and agrees with its address.
  *
  * @example
  * ```ts
@@ -595,21 +768,28 @@ export function addressViolations(
   seen: Observation,
   texts: ReadonlyMap<string, VariantTexts>,
 ): string[] {
+  const unrested = REST_RULES.map((rule) => rule(seen)).filter(
+    (words) => words !== null,
+  )
   // Back has left the site: what agrees with that address is a page with nothing of the site on it
   if (seen.address === BEFORE_THE_WALK) {
     return seen.title === null && seen.phase === null
-      ? []
+      ? unrested
       : [
+          ...unrested,
           `before the walk: the page still shows ${String(seen.title)}, with a stage that is ${String(seen.phase)}`,
         ]
   }
   const entry = entryAtAddress(seen.address)
   // Any other address outside the walk's pages is a place no step leads to
   if (entry === null) {
-    return [`address: ${seen.address} is none of the walk's pages`]
+    return [...unrested, `address: ${seen.address} is none of the walk's pages`]
   }
   const state: WalkState = { ...START, entries: [entry], at: 0 }
-  return ADDRESS_RULES.map((rule) => rule(seen, state, texts)).filter(
-    (words) => words !== null,
-  )
+  return [
+    ...unrested,
+    ...ADDRESS_RULES.map((rule) => rule(seen, state, texts)).filter(
+      (words) => words !== null,
+    ),
+  ]
 }

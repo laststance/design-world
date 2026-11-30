@@ -1,4 +1,11 @@
-import { join } from 'node:path'
+import {
+  lstatSync,
+  mkdtempSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
+import { basename, join } from 'node:path'
 
 import {
   accessibilityTreeFile,
@@ -231,31 +238,161 @@ export async function recordJobs(
   ]
 }
 
-/** The end of the name a recorded file has until all of them are written. */
-const UNFINISHED_EXTENSION = '.recording'
+/**
+ * The beginning of the name of the folder a run of the recording script makes for itself in the project's folder, on
+ * the same disk as every place a file goes, so that each file takes its place in one step. Its leading dot keeps Blume's
+ * own search for pages out of it, and git ignores it.
+ */
+const RUN_FOLDER_PREFIX = '.recording-'
 
-/** What writes, renames and removes files: Node's own functions, which the recording script passes. */
+/** What is at a path, a link not followed: a link is a file of its own there, which a recorded file replaces. */
+type FoundAtPath = 'nothing' | 'folder' | 'file'
+
+/** What makes folders, writes, renames and removes files: Node's own functions ({@link NODE_DISK}), or a test's. */
 interface FileSystem {
-  readonly write: (path: string, content: Uint8Array | string) => void
+  /** Makes a folder of its own, whose name is the prefix and something no other folder has, and gives its path. */
+  readonly makeFolder: (prefix: string) => string
+  /** Writes a file; with `flag: 'wx'` only where nothing is yet, so that a link there is never written through. */
+  readonly write: (
+    path: string,
+    content: Uint8Array | string,
+    options: { readonly flag: 'wx' },
+  ) => void
   readonly rename: (from: string, to: string) => void
+  readonly whatIsAt: (path: string) => FoundAtPath
+  /** Removes a file, or a folder with everything in it. */
   readonly remove: (path: string) => void
 }
 
 /**
- * Puts the recorded files in their places: each is written beside its place first, and only when the last one is there
- * do they take their places, one right after the other. A disk that is full leaves the old files as they were, and a
- * link in a file's place is replaced, not written through.
+ * Node's own functions for {@link putInPlace}, which the recording script passes.
+ *
+ * @example
+ * ```ts
+ * putInPlace(files, process.cwd(), NODE_DISK)
+ * ```
+ */
+export const NODE_DISK: FileSystem = {
+  makeFolder: (prefix) => mkdtempSync(prefix),
+  write: (path, content, options) => {
+    writeFileSync(path, content, options)
+  },
+  rename: (from, to) => {
+    renameSync(from, to)
+  },
+  whatIsAt: (path) => {
+    const found = lstatSync(path, { throwIfNoEntry: false })
+    // Nothing is there yet: the first recording of a variant
+    if (found === undefined) {
+      return 'nothing'
+    }
+    return found.isDirectory() ? 'folder' : 'file'
+  },
+  remove: (path) => {
+    rmSync(path, { recursive: true, force: true })
+  },
+}
+
+/** A recorded file on its way: where it goes, and where it waits in the run's folder until then. */
+interface FileOnItsWay {
+  readonly place: string
+  readonly waiting: string
+}
+
+/**
+ * Takes back what {@link takePlaces} did, last first and each place on its own, so that an old file that cannot go back
+ * keeps no other one away.
+ *
+ * @param takeBack - What takes each place back, in the order the places were taken.
+ * @returns What kept an old file away; empty when every place has its old file again.
+ */
+function takeAllBack(takeBack: readonly (() => void)[]): unknown[] {
+  return takeBack.toReversed().flatMap((takePlaceBack) => {
+    try {
+      takePlaceBack()
+      return []
+    } catch (failure) {
+      return [failure]
+    }
+  })
+}
+
+/**
+ * Moves each recorded file from the run's folder into its place, the old file there first into the run's folder, where
+ * it waits until every new file is in place. When one move fails, every place taken so far is taken back, so that each
+ * has its old file again, or nothing where it had none.
+ *
+ * {@link putInPlace} calls it once every file is written.
+ *
+ * @param files - The files, each written in the run's folder.
+ * @param folder - The run's folder.
+ * @param disk - What renames and removes files.
+ * @throws What a move throws, once every place is taken back; when an old file cannot go back, an error that says
+ * where it waits, and the run's folder stays.
+ */
+function takePlaces(
+  files: readonly FileOnItsWay[],
+  folder: string,
+  disk: FileSystem,
+): void {
+  const takeBack: (() => void)[] = []
+  try {
+    for (const [index, { place, waiting }] of files.entries()) {
+      const found = disk.whatIsAt(place)
+      // A folder where a file goes is nothing the script recorded: it stays as it is
+      if (found === 'folder') {
+        throw new Error(`${place} is a folder: a recorded file goes there.`)
+      }
+      // The first recording of a variant: taken back, the new file goes again
+      if (found === 'nothing') {
+        disk.rename(waiting, place)
+        takeBack.push(() => {
+          disk.remove(place)
+        })
+        continue
+      }
+      // The old file waits in the run's folder until every new file is in its place; taken back, it goes back over
+      // the new one
+      const old = join(folder, `old-${String(index)}-${basename(place)}`)
+      disk.rename(place, old)
+      takeBack.push(() => {
+        disk.rename(old, place)
+      })
+      disk.rename(waiting, place)
+    }
+  } catch (error) {
+    const failures = takeAllBack(takeBack)
+    // The old files still away wait in the run's folder, which stays
+    if (failures.length > 0) {
+      throw new Error(
+        `The recorded files could not take their places (${String(error)}), and the old ones could not all go back: those still away are in ${folder}.`,
+        { cause: new AggregateError(failures) },
+      )
+    }
+    disk.remove(folder)
+    throw error
+  }
+}
+
+/**
+ * Puts the recorded files in their places. Each is written first as a new file in a folder the run makes for itself,
+ * and only when the last one is there do they take their places, one right after the other, each old file kept in that
+ * folder until every new one is in place. A disk that is full leaves the old files as they were, and so does a file
+ * that cannot take its place: every file that took its place by then gives it back. A link in a file's place is
+ * replaced, never written through, and nothing the run did not make is written or removed, but the old files it
+ * replaces.
  *
  * The recording script calls it with what {@link recordJobs} gave.
  *
  * @param files - The files.
- * @param projectRoot - The project's folder.
- * @param disk - What writes, renames and removes files.
- * @throws What writing a file throws; nothing has changed then.
+ * @param projectRoot - The project's folder, where the run makes its own.
+ * @param disk - What makes folders, writes, renames and removes files.
+ * @throws What writing a file or moving it throws; the old files are all as they were then. When an old file cannot
+ * go back either, an error that says where it waits.
  *
  * @example
  * ```ts
- * putInPlace(files, process.cwd(), { write: writeFileSync, rename: renameSync, remove: rmSync })
+ * putInPlace(files, process.cwd(), NODE_DISK)
  * ```
  */
 export function putInPlace(
@@ -263,24 +400,25 @@ export function putInPlace(
   projectRoot: string,
   disk: FileSystem,
 ): void {
-  const places = files.map(({ path, content }) => {
-    const place = join(projectRoot, path)
-    return { place, unfinished: `${place}${UNFINISHED_EXTENSION}`, content }
-  })
+  const folder = disk.makeFolder(join(projectRoot, RUN_FOLDER_PREFIX))
+  const places = files.map(({ path, content }, index) => ({
+    place: join(projectRoot, path),
+    // Numbered: two files of one name never meet in the run's folder
+    waiting: join(folder, `new-${String(index)}-${basename(path)}`),
+    content,
+  }))
   try {
-    for (const { unfinished, content } of places) {
-      disk.write(unfinished, content)
+    for (const { waiting, content } of places) {
+      disk.write(waiting, content, { flag: 'wx' })
     }
   } catch (error) {
-    // What was written so far goes: the old files are still all there
-    for (const { unfinished } of places) {
-      disk.remove(unfinished)
-    }
+    // What was written so far goes with the run's folder: the old files are still all there
+    disk.remove(folder)
     throw error
   }
-  for (const { place, unfinished } of places) {
-    disk.rename(unfinished, place)
-  }
+  takePlaces(places, folder, disk)
+  // Every new file is in its place: the old ones go with the run's folder
+  disk.remove(folder)
 }
 
 /** The signals that end the recording script from outside: an interrupt from the keyboard, and a request to stop. */

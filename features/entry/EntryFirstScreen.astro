@@ -31,7 +31,7 @@ const { view, styles } = Astro.props
 {styles && <style is:inline set:html={styles} />}
 <p class="entry-failed" role="status">
   Part of this page did not load: the stage and the copy controls may not
-  answer. Load the page again.
+  answer. Load the page again, or select the Prompt and its checks to copy them.
 </p>
 <EntryStage client:load view={view} />
 <script is:inline set:html={STAGE_HERE_LINE} />

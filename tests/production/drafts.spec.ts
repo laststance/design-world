@@ -6,7 +6,7 @@ import { expect, test } from '@playwright/test'
 import type { APIRequestContext } from '@playwright/test'
 
 import { findInBuild, whole } from './built-files.ts'
-import { entryStates, variantStates } from './content-state.ts'
+import { draftOnlyProse, entryStates, variantStates } from './content-state.ts'
 import { SPECIMEN_TEXTS } from './specimen-texts.ts'
 
 /** The folder of the production build, which the suite serves. */
@@ -19,25 +19,17 @@ const VARIANTS = variantStates()
 /** Whether anything at all is published. */
 const IS_ANYTHING_PUBLISHED = ENTRIES.some(({ isPublished }) => isPublished)
 
-/** The prose of what is published: a draft may share a sentence with it, which is then no draft's. */
-const PUBLISHED_PROSE = [
-  ...ENTRIES.filter(({ isPublished }) => isPublished).map(
-    ({ definition }) => definition,
-  ),
-  ...VARIANTS.filter(({ isShown }) => isShown).flatMap(
-    ({ prompt, keptBecause }) => [prompt, keptBecause],
-  ),
-]
-
-/** The prose that only a draft has: its definition, or its Prompt and the reason it was kept. */
-const DRAFT_PROSE = [
-  ...ENTRIES.filter(({ isPublished }) => !isPublished).map(
-    ({ definition }) => definition,
-  ),
-  ...VARIANTS.filter(({ isShown }) => !isShown).flatMap(
-    ({ prompt, keptBecause }) => [prompt, keptBecause],
-  ),
-].filter((prose) => !PUBLISHED_PROSE.some((text) => text.includes(prose)))
+/** The prose that only a draft has: an entry's definition and own Prompt, a variant's Prompt and the reason it was kept. */
+const DRAFT_PROSE = draftOnlyProse(
+  {
+    entries: ENTRIES.filter(({ isPublished }) => !isPublished),
+    variants: VARIANTS.filter(({ isShown }) => !isShown),
+  },
+  {
+    entries: ENTRIES.filter(({ isPublished }) => isPublished),
+    variants: VARIANTS.filter(({ isShown }) => isShown),
+  },
+)
 
 /** What names a draft: its page's address, or its id. */
 const DRAFT_NAMES = [
@@ -242,7 +234,7 @@ for (const { id, isShown, hasNarrowStill } of VARIANTS) {
     // Arrange
     const addresses = [
       `/specimens/${id}`,
-      `/api/variant/${id}.json`,
+      `/variants/${id}.json`,
       `/stills/${id}.png`,
       ...(hasNarrowStill ? [`/stills/${id}.narrow.png`] : []),
     ]
@@ -370,5 +362,45 @@ test("a draft's address or id is looked for where it stands alone: another's tha
     [false, true],
     [false, false],
     [false, false],
+  ])
+})
+
+test("a draft's address is found after a host's name and after a folder too, as an absolute link or a JSON page's path names it", () => {
+  // Arrange
+  const texts = [
+    'href="https://design-world.example/atlas/components/menu"',
+    '"/api/docs/pages/atlas/components/menu.json"',
+    'href="https://design-world.example/atlas/components/menu-button"',
+  ]
+
+  // Act
+  const found = texts.map((text) => whole('/atlas/components/menu').test(text))
+
+  // Assert
+  expect(found).toEqual([true, true, false])
+})
+
+test("the prose only a draft has takes in a draft entry's own Prompt beside its definition", () => {
+  // Arrange
+  const modal = {
+    area: 'components',
+    address: '/atlas/components/modal',
+    title: 'Modal',
+    definition: 'A modal is a window that blocks the page behind it.',
+    prompt: 'Open the form in a modal and keep focus inside it.',
+    sources: [],
+    isPublished: false,
+  }
+
+  // Act
+  const prose = draftOnlyProse(
+    { entries: [modal], variants: [] },
+    { entries: [], variants: [] },
+  )
+
+  // Assert
+  expect(prose).toEqual([
+    'A modal is a window that blocks the page behind it.',
+    'Open the form in a modal and keep focus inside it.',
   ])
 })

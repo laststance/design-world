@@ -340,7 +340,8 @@
   color: var(--fg);
 }
 
-/* Said when an island of the page could not start: its controls look as if they answered, and do not. */
+/* Said when an island of the page could not start, and from the start where scripts are off: its controls look as if
+   they answered, and do not. */
 [data-entry-page] .entry-failed {
   display: none;
   margin-top: 16px;
@@ -355,6 +356,13 @@
 
 :root[data-island-failed] [data-entry-page] .entry-failed {
   display: block;
+}
+
+/* No island starts where scripts are off, and no script could say so */
+@media (scripting: none) {
+  [data-entry-page] .entry-failed {
+    display: block;
+  }
 }
 
 /* ---------- The first screen: the stage at the left; the Prompt, the checks and the copy control at the right ---------- */
@@ -626,6 +634,18 @@
   white-space: pre;
 }
 
+/* When the tree was recorded: in the still's state, which the running specimen may have left since. */
+[data-entry-page] .stage-tree-note {
+  display: block;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--fg-2);
+  font-family: var(--blume-font-body);
+  line-height: 1.5;
+  white-space: normal;
+}
+
 /* "Operate the specimen": the stage's one keyboard stop. It covers the view, so that a press anywhere enters the
    frame too; its label shows on hover and focus, and always on a touch screen. */
 [data-entry-page] .stage-operate {
@@ -657,7 +677,14 @@
   opacity: 1;
 }
 
+/* On a touch screen the label always shows, at the top of the view: on a phone the stage runs below the screen's
+   edge, and a reader who sees the specimen's own controls first must see first that a tap only lets them in. */
 @media not (pointer: fine) {
+  [data-entry-page] .stage-operate {
+    align-items: flex-start;
+    padding: 16px 0 0;
+  }
+
   [data-entry-page] .stage-operate .stage-pill {
     opacity: 1;
   }

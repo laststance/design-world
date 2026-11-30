@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test'
 
+import { linkState } from '../../lib/link-state.ts'
+import { entryStates } from '../production/content-state.ts'
+
 test('the Drawer page shows its name and its one-sentence definition', async ({
   page,
 }) => {
@@ -50,7 +53,7 @@ test('"Not the same as" on the Drawer page names Modal with the difference, and 
 
   // Act
   await expect(nearEntries).toHaveText(
-    'Modal: blocks the page behind it until it is closed',
+    'Modal: is centred and always blocks the page behind it',
   )
   await nearEntries.getByRole('link', { name: 'Modal' }).click()
 
@@ -204,6 +207,8 @@ test('the Drawer page lists its three sources to read, each with what to look fo
 }) => {
   // Arrange
   const drawerPath = '/atlas/components/drawer'
+  const drawerSources =
+    entryStates().find(({ address }) => address === drawerPath)?.sources ?? []
 
   // Act
   await page.goto(drawerPath)
@@ -222,7 +227,10 @@ test('the Drawer page lists its three sources to read, each with what to look fo
   await expect(
     read.getByText('the difference between a standard and a modal side sheet'),
   ).toBeVisible()
-  await expect(read.getByText('Not yet opened by the owner')).toHaveCount(3)
+  // Each source says where it stands with the owner as its record has it: not yet opened until the owner writes a day
+  await expect(read.locator('.entry-state')).toHaveText(
+    drawerSources.map((source) => linkState(source, new Date()).words),
+  )
 })
 
 test('the Drawer page leaves the See section out while it has no place to see', async ({

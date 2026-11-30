@@ -9,6 +9,7 @@ import {
   isOneOffBlumeCommand,
   withOwnProgramPath,
 } from './draft-mode.ts'
+import { isPageFile } from './page-files.ts'
 import {
   AREA_IDS,
   AREA_LABELS,
@@ -356,15 +357,15 @@ export function stillAddress(
  * The JSON route writes the file there for each variant this build shows; the entry's Markdown copy links it.
  *
  * @param variantId - The variant's id.
- * @returns The address, such as `/api/variant/drawer--push.json`.
+ * @returns The address, such as `/variants/drawer--push.json`.
  *
  * @example
  * ```ts
- * variantDataAddress('drawer--push') // => '/api/variant/drawer--push.json'
+ * variantDataAddress('drawer--push') // => '/variants/drawer--push.json'
  * ```
  */
 export function variantDataAddress(variantId: string): `/${string}` {
-  return `/api/variant/${variantId}.json`
+  return `/variants/${variantId}.json`
 }
 
 /**
@@ -1146,22 +1147,6 @@ function listFiles(projectRoot: string, folder: string): string[] {
     )
   }
   return found.map(({ path }) => path.slice(folder.length + 1)).toSorted()
-}
-
-/**
- * Tells whether a path under the content root is a page Blume builds: Markdown or MDX, with no part of its path
- * starting with `_` or `.` (Blume's own exclusions).
- *
- * @param relativePath - A path relative to the content root, with forward slashes.
- * @returns Whether Blume reads the file as a page.
- */
-function isPageFile(relativePath: string): boolean {
-  return (
-    /\.mdx?$/u.test(relativePath) &&
-    relativePath
-      .split('/')
-      .every((part) => !part.startsWith('_') && !part.startsWith('.'))
-  )
 }
 
 /**

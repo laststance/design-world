@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs'
 
 import { entryPlaceOf, frontmatterOf } from '../../lib/page-source.ts'
-import { VARIANT } from '../../lib/schemas.ts'
+import { TERM_PAGE, VARIANT } from '../../lib/schemas.ts'
+import type { Source } from '../../lib/schemas.ts'
 
 /** The folder of the entries, one folder per area. */
 const ATLAS_ROOT = new URL('../../content/atlas/', import.meta.url)
@@ -16,6 +17,10 @@ interface EntryState {
   readonly address: string
   readonly title: string
   readonly definition: string
+  /** The entry's own Prompt, which its page and its Markdown copy carry. */
+  readonly prompt: string
+  /** The sources to read, with where each stands with the owner. */
+  readonly sources: readonly Source[]
   readonly isPublished: boolean
 }
 
@@ -52,15 +57,16 @@ export function entryStates(): EntryState[] {
       if (place === null) {
         return []
       }
-      const { title, description, draft } = frontmatterOf(
-        path,
-        readFileSync(new URL(path, ATLAS_ROOT), 'utf8'),
+      const { title, description, prompt, read, draft } = TERM_PAGE.parse(
+        frontmatterOf(path, readFileSync(new URL(path, ATLAS_ROOT), 'utf8')),
       )
       return [
         {
           ...place,
-          title: String(title),
-          definition: String(description),
+          title,
+          definition: description,
+          prompt,
+          sources: read,
           isPublished: draft === false,
         },
       ]
@@ -100,4 +106,50 @@ export function variantStates(): VariantState[] {
         isShown: variant.status === 'checked' && published.has(variant.entry),
       }
     })
+}
+
+/** Some entries and variants: what a build leaves out, or what it publishes. */
+interface ContentSet {
+  readonly entries: readonly EntryState[]
+  readonly variants: readonly VariantState[]
+}
+
+/**
+ * Lists the prose of some entries and variants: an entry's definition and its own Prompt, a variant's Prompt and the
+ * reason it was kept.
+ *
+ * @param set - The entries and the variants.
+ * @returns Their prose, entries first.
+ */
+function proseOf({ entries, variants }: ContentSet): string[] {
+  return [
+    ...entries.flatMap(({ definition, prompt }) => [definition, prompt]),
+    ...variants.flatMap(({ prompt, keptBecause }) => [prompt, keptBecause]),
+  ]
+}
+
+/**
+ * Picks the prose that only drafts have: a sentence that a published entry or a shown variant also carries is then
+ * no draft's, and a build that publishes it leaks nothing.
+ *
+ * The production tests look for it in the production build and in the sample of a partly published site.
+ *
+ * @param drafts - What the build leaves out.
+ * @param published - What the build publishes.
+ * @returns Each sentence of the drafts that nothing published carries.
+ *
+ * @example
+ * ```ts
+ * draftOnlyProse({ entries: [], variants: [push] }, { entries: [], variants: [overlay] })
+ * // => [push.keptBecause] when Push and Overlay share their Prompt
+ * ```
+ */
+export function draftOnlyProse(
+  drafts: ContentSet,
+  published: ContentSet,
+): string[] {
+  const publishedProse = proseOf(published)
+  return proseOf(drafts).filter(
+    (prose) => !publishedProse.some((text) => text.includes(prose)),
+  )
 }

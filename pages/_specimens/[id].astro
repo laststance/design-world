@@ -9,7 +9,7 @@
  * page per path that `getStaticPaths` lists, so a draft variant has no page in the production build. The page renders
  * one island, the specimen host, which loads the variant's specimen. Until the host is there the island holds words:
  * they show where the script has not come after four seconds, and at once, with the variant's picture, where no script
- * runs.
+ * runs. The host holds the same words while the specimen's own script loads.
  *
  * @example
  * ```text
@@ -19,7 +19,9 @@
 import { loadCatalog } from '../../lib/catalog.ts'
 import { SPECIMEN_IDS } from '../../specimens/registry.ts'
 import SpecimenDocument from '../../specimens/SpecimenDocument.astro'
-import SpecimenHost from '../../specimens/SpecimenHost.tsx'
+import SpecimenHost, {
+  SPECIMEN_WAITING_WORDS,
+} from '../../specimens/SpecimenHost.tsx'
 import { specimenPagePaths } from '../../specimens/specimen-pages.ts'
 import type { SpecimenPage } from '../../specimens/specimen-pages.ts'
 
@@ -42,10 +44,7 @@ const { page } = Astro.props
     variantId={page.variantId}
   >
     <div class="specimen-waiting" slot="fallback">
-      <p>
-        This specimen runs as a script, which has not come. Load the page again
-        to try once more.
-      </p>
+      <p>{SPECIMEN_WAITING_WORDS}</p>
       {/* Only where no script runs: elsewhere the browser would load it for nothing, and the page's load would wait */}
       {page.still && (
         <noscript>

@@ -20,6 +20,7 @@ import {
   unpublishedIndexPages,
 } from './lib/catalog.ts'
 import { readCustomProperty } from './lib/custom-property.ts'
+import { addSpecimenFrameRule } from './lib/host-headers.ts'
 import { PAGE_MOVES_LINE } from './lib/page-moves-line.ts'
 import { TERM_KEYS } from './lib/schemas.ts'
 import { SITE_DESCRIPTION, SITE_NAME, siteUrlFrom } from './lib/site.ts'
@@ -135,13 +136,18 @@ const specimenRegistry = specimenRegistrySource(
 // each shown variant's still (for the stage), the specimen route, the two inline head lines (one marks <html> with the
 // variant an entry's address asks for before the first paint, the other with where a move inside the site stands), and
 // the registry the specimen host imports, served to Vite as a module with no file. The routes are prerendered from the
-// catalog and the registry is built from it, so the production build holds nothing of a draft.
+// catalog and the registry is built from it, so the production build holds nothing of a draft. Once the build is done
+// the host files Blume wrote into it get the specimen pages' frame-ancestors.
 const buildSteps: AstroIntegration = {
   name: 'design-world-build-steps',
   hooks: {
+    // Blume's integration comes before the site's, so its vercel.json and _headers are there by now
+    'astro:build:done': ({ dir }) => {
+      addSpecimenFrameRule(fileURLToPath(dir))
+    },
     'astro:config:setup': ({ injectRoute, injectScript, updateConfig }) => {
       injectRoute({
-        pattern: '/api/variant/[id].json',
+        pattern: '/variants/[id].json',
         entrypoint: projectFile('./features/variant-files/variant-endpoint.ts'),
         prerender: true,
       })

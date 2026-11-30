@@ -1,3 +1,5 @@
+import { headLineOf } from '../../lib/head-line.ts'
+
 /**
  * Marks `<html>` with the variant an entry page's address asks for (`?variant=<id>`, or `null` without one), now
  * and again after every client-side navigation of Astro's router, which replaces the attributes of `<html>` with the
@@ -58,18 +60,14 @@ export function markVariantFromAddress(page: Document, view: Window): void {
   })
 }
 
-/** A line break with the indentation around it, which the inline line drops (the compiled source ends statements with semicolons). */
-const LINE_BREAK = /\s*\n\s*/gu
-
 /**
  * The inline line every page carries in its head, before the first paint: {@link markVariantFromAddress} applied to
- * the page's document and window, on one line. The integration in blume.config.ts hands it to Astro as a `head-inline` script.
+ * the page's document and window, each statement on a line of its own ({@link headLineOf}). The integration in
+ * blume.config.ts hands it to Astro as a `head-inline` script.
  */
-export const VARIANT_ADDRESS_LINE =
-  `(${markVariantFromAddress.toString()})(document, window)`.replaceAll(
-    LINE_BREAK,
-    ' ',
-  )
+export const VARIANT_ADDRESS_LINE = headLineOf(
+  markVariantFromAddress.toString(),
+)
 
 /**
  * The inline line right after an entry's first screen (`EntryFirstScreen.astro`): it tells the line in the head that

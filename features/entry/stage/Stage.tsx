@@ -9,6 +9,7 @@ import { useElementWidth, useMediaQuery } from './stage-hooks.ts'
 import { StageBar } from './StageBar.tsx'
 import { StageView } from './StageView.tsx'
 import { useStageFrame } from './use-stage-frame.ts'
+import { historyMovesSoFar } from './variant-address.ts'
 import { switchDirection, switchVariant } from './variant-switch.ts'
 
 /** What {@link Stage} shows. */
@@ -76,22 +77,34 @@ export function Stage({ view, selected, onSelect }: StageProps): ReactElement {
   // The variant the reader asked for last. A switch shows it a moment later (the browser takes its picture of the
   // stage first), and a press made meanwhile starts from what they asked for, not from what is still on the stage
   const requestedId = useRef(selected.id)
+  // How many times the reader had gone Back or Forward when they asked for it
+  const movesAtRequest = useRef(historyMovesSoFar())
   useEffect(() => {
     requestedId.current = selected.id
   }, [selected.id])
 
   const select = (variantId: string): void => {
-    const fromId = requestedId.current
+    // Back or Forward since the last press put its entry's own variant on the stage: the press starts from that one
+    const fromId =
+      movesAtRequest.current === historyMovesSoFar()
+        ? requestedId.current
+        : selected.id
     // The variant asked for is the one already asked for
     if (variantId === fromId) {
       return
     }
     requestedId.current = variantId
+    movesAtRequest.current = historyMovesSoFar()
+    const movesWhenAsked = movesAtRequest.current
     switchVariant(
       document,
       () => {
-        // A press that came since has asked for another variant: this one is not shown on the way there
-        if (requestedId.current !== variantId) {
+        // A press that came since has asked for another variant, or Back or Forward has put its entry's own variant on
+        // the stage since: this one is not shown, and the entry keeps its address
+        if (
+          requestedId.current !== variantId ||
+          historyMovesSoFar() !== movesWhenAsked
+        ) {
           return
         }
         flushSync(() => {

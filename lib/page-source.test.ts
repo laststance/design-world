@@ -91,6 +91,22 @@ test('refuses a page without frontmatter, one whose frontmatter is no list of ke
   ])
 })
 
+test('takes no partial or hidden file in an area for an entry: Blume and the catalog leave it out of the site', () => {
+  // Arrange
+  const paths = [
+    'content/atlas/components/_notes.mdx',
+    'content/atlas/components/.drawer.mdx',
+    'content/atlas/_drafts/drawer.mdx',
+    'content/atlas/.hidden/drawer.md',
+  ]
+
+  // Act
+  const places = paths.map((path) => entryPlaceOf(path))
+
+  // Assert
+  expect(places).toEqual([null, null, null, null])
+})
+
 test('knows an entry by its file, also one named like an index and one in plain Markdown, and no index page', () => {
   // Arrange
   const paths = [

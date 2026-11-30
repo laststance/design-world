@@ -6,6 +6,17 @@ import { connectSpecimenFrame, holdFramedPage } from './frame-bridge.ts'
 import { readSpecimenAddress } from './specimen-state.ts'
 import { SpecimenBoundary } from './SpecimenBoundary.tsx'
 
+/**
+ * The words that stand in for a specimen whose script has not come: the route's fallback holds them until the host is
+ * there, and the host itself while the specimen's own script loads.
+ */
+export const SPECIMEN_WAITING_WORDS =
+  'This specimen runs as a script, which has not come. Load the page again to try once more.'
+
+/** How long a specimen page waits before it says so, from the moment it began to load: the `4s` of the specimen
+ * document's stylesheet (`SpecimenDocument.astro`), which shows the words. */
+const WAITING_WORDS_AFTER_MS = 4000
+
 /** What the specimen route hands the host. */
 interface SpecimenHostProps {
   /** The variant whose specimen the page runs. */
@@ -24,7 +35,8 @@ interface SpecimenHostProps {
  * bundles no specimen that the build leaves out.
  *
  * Rendered by the specimen route (`pages/_specimens/[id].astro`) with `client:only="react"`: a specimen page shows
- * nothing until its specimen runs, and the stage keeps showing the still until it does.
+ * nothing but its waiting words (after four seconds, the route's until the host is there and the host's until the
+ * specimen's own script is) until its specimen runs, and the stage keeps showing the still until it does.
  *
  * @param props - The variant's id and its still state.
  * @returns The running specimen.
@@ -56,11 +68,30 @@ export default function SpecimenHost({
   }
   return (
     <SpecimenBoundary>
-      <Suspense fallback={null}>
+      <Suspense fallback={<SpecimenWaiting />}>
         <Specimen initialState={address.state} />
         <FrameBridge token={address.token} variantId={variantId} />
       </Suspense>
     </SpecimenBoundary>
+  )
+}
+
+/**
+ * What stands in for the specimen while its own script loads, after the host's: the route's words, which show once the
+ * page has waited four seconds since it began to load, and at once when it already has, so that words the route's
+ * fallback showed do not go away when the host takes its place.
+ *
+ * @returns The words, hidden until then by the specimen document's stylesheet.
+ */
+function SpecimenWaiting(): ReactElement {
+  const delayMs = Math.max(0, WAITING_WORDS_AFTER_MS - performance.now())
+  return (
+    <div
+      className="specimen-waiting"
+      style={{ animationDelay: `${String(delayMs)}ms` }}
+    >
+      <p>{SPECIMEN_WAITING_WORDS}</p>
+    </div>
   )
 }
 

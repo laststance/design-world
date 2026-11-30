@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 
+import { linkState } from '../../lib/link-state.ts'
 import { entryStates } from '../production/content-state.ts'
 
 /** A JSX component tag as MDX writes one: `<` and a capital letter (`<EntryPage />`, `<Callout>`). */
@@ -20,7 +21,7 @@ test('the Markdown copy of Drawer carries its definition, other names and near e
   )
   expect(markdown).toContain('Also called: side panel, slide-over, side sheet.')
   expect(markdown).toContain(
-    'Not the same as:\n\n- [Modal](/atlas/components/modal): blocks the page behind it until it is closed',
+    'Not the same as:\n\n- [Modal](/atlas/components/modal): is centred and always blocks the page behind it',
   )
 })
 
@@ -38,7 +39,7 @@ test('the Markdown copy of Drawer carries each variant with its title, address, 
     [
       '### Overlay',
       'Address: /atlas/components/drawer?variant=drawer--overlay',
-      'Data: /api/variant/drawer--overlay.json',
+      'Data: /variants/drawer--overlay.json',
       'Credit: Made for this site, November 2026',
       "Kept because: The page stays in view but dimmed, so the drawer has the reader's whole attention.",
       'Prompt:',
@@ -49,14 +50,14 @@ test('the Markdown copy of Drawer carries each variant with its title, address, 
     [
       '### Push',
       'Address: /atlas/components/drawer?variant=drawer--push',
-      'Data: /api/variant/drawer--push.json',
+      'Data: /variants/drawer--push.json',
     ].join('\n\n'),
   )
   expect(markdown).toContain(
     [
       '### Inline',
       'Address: /atlas/components/drawer?variant=drawer--inline',
-      'Data: /api/variant/drawer--inline.json',
+      'Data: /variants/drawer--inline.json',
     ].join('\n\n'),
   )
 })
@@ -66,6 +67,15 @@ test('the Markdown copy of Drawer carries the sources with what to look for, the
 }) => {
   // Arrange
   const copyPath = '/atlas/components/drawer.md'
+  // Where each source stands with the owner, as its record has it: not yet opened until the owner writes a day
+  const [
+    sideSheetsState = '',
+    dialogPatternState = '',
+    dialogElementState = '',
+  ] = (
+    entryStates().find(({ address }) => address === '/atlas/components/drawer')
+      ?.sources ?? []
+  ).map((source) => linkState(source, new Date()).words)
 
   // Act
   const markdown = await (await request.get(copyPath)).text()
@@ -75,9 +85,9 @@ test('the Markdown copy of Drawer carries the sources with what to look for, the
     [
       '## Read',
       [
-        '- [Side sheets](https://m3.material.io/components/side-sheets/overview) (Material Design 3, Guidelines). Look for: the difference between a standard and a modal side sheet. Not yet opened by the owner.',
-        '- [Dialog (Modal) Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) (W3C APG, Pattern). Look for: what changes for focus when the page behind stays usable. Not yet opened by the owner.',
-        '- [The Dialog element](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog) (MDN, Reference). Look for: show() against showModal(). Not yet opened by the owner.',
+        `- [Side sheets](https://m3.material.io/components/side-sheets/overview) (Material Design 3, Guidelines). Look for: the difference between a standard and a modal side sheet. ${sideSheetsState}.`,
+        `- [Dialog (Modal) Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) (W3C APG, Pattern). Look for: what changes for focus when the page behind stays usable. ${dialogPatternState}.`,
+        `- [The Dialog element](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog) (MDN, Reference). Look for: show() against showModal(). ${dialogElementState}.`,
       ].join('\n'),
       '## Prompt',
       '> Open the details in a drawer anchored to the right edge. Keep the page behind it in view, close it with Escape and with a visible close button, and return focus to the control that opened it.',

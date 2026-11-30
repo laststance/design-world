@@ -1,8 +1,17 @@
-import { readFileSync } from 'node:fs'
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
-import { expect, test } from 'vitest'
+import { expect, onTestFinished, test } from 'vitest'
 
-import { asInSample } from './published-sample.ts'
+import { asInSample, sampleFileOf } from './published-sample.ts'
 
 test('publishes Drawer and leaves every other entry a draft, whatever their own files say', () => {
   // Arrange
@@ -89,6 +98,26 @@ test('leaves every other file as it is, index pages among them', () => {
   ])
 })
 
+test('copies a partial in an area as it is, whatever it holds, instead of failing the sample on it: no build reads it as a page', () => {
+  // Arrange
+  const files = [
+    [
+      'content/atlas/components/_notes.mdx',
+      'Notes on drawers, no frontmatter.\n',
+    ],
+    ['content/atlas/_drafts/drawer.mdx', '---\ndraft: false\n---\n'],
+  ] as const
+
+  // Act
+  const texts = files.map(([path, text]) => asInSample(path, text))
+
+  // Assert
+  expect(texts).toEqual([
+    'Notes on drawers, no frontmatter.\n',
+    '---\ndraft: false\n---\n',
+  ])
+})
+
 test('refuses an entry or a variant that does not say whether it is published: the sample would show the real state', () => {
   // Arrange
   const makes = [
@@ -137,4 +166,70 @@ test('finds what it changes in the real files of the entry and the variant it pu
     texts[0]?.includes('\ndraft: false\n'),
     texts[1]?.includes('"status": "checked"'),
   ]).toEqual([true, true])
+})
+
+test('refuses a file of the project that is a link, naming it, instead of copying the file it points to into the sample', () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-sample-'))
+  onTestFinished(() => {
+    rmSync(projectRoot, { recursive: true })
+  })
+  mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
+  writeFileSync(join(projectRoot, 'private.png'), 'private picture')
+  symlinkSync(
+    join(projectRoot, 'private.png'),
+    join(projectRoot, 'variants/drawer/drawer--overlay.png'),
+  )
+  symlinkSync(
+    join(projectRoot, 'private.png'),
+    join(projectRoot, 'variants/drawer/drawer--overlay.json'),
+  )
+
+  // Act
+  const copies = [
+    'variants/drawer/drawer--overlay.png',
+    'variants/drawer/drawer--overlay.json',
+  ].map((path) => {
+    try {
+      return sampleFileOf(projectRoot, path)
+    } catch (error) {
+      return error instanceof Error ? error.message : null
+    }
+  })
+
+  // Assert
+  expect(copies).toEqual([
+    'variants/drawer/drawer--overlay.png is a link: put the file itself there.',
+    'variants/drawer/drawer--overlay.json is a link: put the file itself there.',
+  ])
+})
+
+test("copies a still's bytes as they are and a variant's file as the sample has it", () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-sample-'))
+  onTestFinished(() => {
+    rmSync(projectRoot, { recursive: true })
+  })
+  mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
+  writeFileSync(
+    join(projectRoot, 'variants/drawer/drawer--overlay.png'),
+    Buffer.from([0x89, 0x50, 0x4e, 0x47]),
+  )
+  writeFileSync(
+    join(projectRoot, 'variants/drawer/drawer--overlay.json'),
+    '{"status":"draft"}',
+  )
+
+  // Act
+  const still = sampleFileOf(projectRoot, 'variants/drawer/drawer--overlay.png')
+  const variant = sampleFileOf(
+    projectRoot,
+    'variants/drawer/drawer--overlay.json',
+  )
+
+  // Assert
+  expect([still, variant]).toEqual([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47]),
+    '{\n  "status": "checked"\n}\n',
+  ])
 })

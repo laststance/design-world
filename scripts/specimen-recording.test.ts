@@ -1,10 +1,25 @@
-import { expect, test } from 'vitest'
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+import { expect, onTestFinished, test } from 'vitest'
 
 import { loadCatalog } from '../lib/catalog.ts'
 import type { Catalog } from '../lib/catalog.ts'
 
 import {
   assertNothingAnswers,
+  NODE_DISK,
   putInPlace,
   recordingJobs,
   recordJobs,
@@ -181,7 +196,7 @@ test('gives up in time on a server that begins its answer and never ends it', as
   expect(asked).toBe(1)
 })
 
-test('puts the recorded files in their places only once the last one is written', () => {
+test('puts the recorded files in their places only once the last one is written, each written only where nothing is yet', () => {
   // Arrange
   const happened: string[] = []
   const files = [
@@ -191,17 +206,27 @@ test('puts the recorded files in their places only once the last one is written'
 
   // Act
   putInPlace(files, '/project', {
-    write: (path, content) => happened.push(`write ${path} ${String(content)}`),
+    makeFolder: (prefix) => {
+      happened.push(`make ${prefix}`)
+      return '/project/.recording-1'
+    },
+    write: (path, content, { flag }) =>
+      happened.push(`write ${path} ${String(content)} ${flag}`),
     rename: (from, to) => happened.push(`rename ${from} to ${to}`),
+    whatIsAt: () => 'file',
     remove: (path) => happened.push(`remove ${path}`),
   })
 
   // Assert
   expect(happened).toEqual([
-    'write /project/variants/drawer/drawer--push.png.recording picture',
-    'write /project/tests/review/still-looks.json.recording {}',
-    'rename /project/variants/drawer/drawer--push.png.recording to /project/variants/drawer/drawer--push.png',
-    'rename /project/tests/review/still-looks.json.recording to /project/tests/review/still-looks.json',
+    'make /project/.recording-',
+    'write /project/.recording-1/new-0-drawer--push.png picture wx',
+    'write /project/.recording-1/new-1-still-looks.json {} wx',
+    'rename /project/variants/drawer/drawer--push.png to /project/.recording-1/old-0-drawer--push.png',
+    'rename /project/.recording-1/new-0-drawer--push.png to /project/variants/drawer/drawer--push.png',
+    'rename /project/tests/review/still-looks.json to /project/.recording-1/old-1-still-looks.json',
+    'rename /project/.recording-1/new-1-still-looks.json to /project/tests/review/still-looks.json',
+    'remove /project/.recording-1',
   ])
 })
 
@@ -216,22 +241,187 @@ test('leaves every old file as it was when a recorded file cannot be written', (
   // Act
   const put = (): void => {
     putInPlace(files, '/project', {
+      makeFolder: () => '/project/.recording-1',
       write: (path) => {
         // The disk is full once the first file is written
-        if (path.endsWith('.json.recording')) {
+        if (path.endsWith('still-looks.json')) {
           throw new Error('ENOSPC')
         }
       },
       rename: (from, to) => happened.push(`rename ${from} to ${to}`),
+      whatIsAt: () => 'file',
       remove: (path) => happened.push(`remove ${path}`),
     })
   }
 
   // Assert
   expect(put).toThrow('ENOSPC')
+  expect(happened).toEqual(['remove /project/.recording-1'])
+})
+
+test('never writes through a link left where an earlier run kept a recording: the file it points to and the link stay as they were', () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-recording-'))
+  onTestFinished(() => {
+    rmSync(projectRoot, { recursive: true })
+  })
+  mkdirSync(join(projectRoot, 'tests/review'), { recursive: true })
+  writeFileSync(join(projectRoot, 'notes.txt'), 'my notes')
+  writeFileSync(join(projectRoot, 'tests/review/still-looks.json'), '{"a":1}')
+  symlinkSync(
+    join(projectRoot, 'notes.txt'),
+    join(projectRoot, 'tests/review/still-looks.json.recording'),
+  )
+
+  // Act
+  putInPlace(
+    [{ path: 'tests/review/still-looks.json', content: '{}' }],
+    projectRoot,
+    NODE_DISK,
+  )
+
+  // Assert
+  expect([
+    readFileSync(join(projectRoot, 'notes.txt'), 'utf8'),
+    readFileSync(join(projectRoot, 'tests/review/still-looks.json'), 'utf8'),
+    lstatSync(join(projectRoot, 'tests/review/still-looks.json.recording'), {
+      throwIfNoEntry: false,
+    })?.isSymbolicLink(),
+    readdirSync(projectRoot).toSorted(),
+  ]).toEqual(['my notes', '{}', true, ['notes.txt', 'tests']])
+})
+
+test('gives every place its old file back when a later file cannot take its place, and leaves nothing of the run behind', () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-recording-'))
+  onTestFinished(() => {
+    rmSync(projectRoot, { recursive: true })
+  })
+  mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
+  mkdirSync(join(projectRoot, 'tests/review'), { recursive: true })
+  writeFileSync(
+    join(projectRoot, 'variants/drawer/drawer--push.png'),
+    'old picture',
+  )
+  writeFileSync(join(projectRoot, 'tests/review/still-looks.json'), '{"a":1}')
+  const looksPlace = join(projectRoot, 'tests/review/still-looks.json')
+  let isLooksMoveRefused = false
+
+  // Act
+  const put = (): void => {
+    putInPlace(
+      [
+        { path: 'variants/drawer/drawer--push.png', content: 'new picture' },
+        { path: 'variants/drawer/drawer--push.aria.yml', content: 'new tree' },
+        { path: 'tests/review/still-looks.json', content: '{}' },
+      ],
+      projectRoot,
+      {
+        ...NODE_DISK,
+        rename: (from, to) => {
+          // The new fingerprints cannot take their place; their old file can go back to it
+          if (to === looksPlace && !isLooksMoveRefused) {
+            isLooksMoveRefused = true
+            throw new Error('EACCES: permission denied')
+          }
+          NODE_DISK.rename(from, to)
+        },
+      },
+    )
+  }
+
+  // Assert
+  expect(put).toThrow('EACCES: permission denied')
+  expect([
+    readFileSync(join(projectRoot, 'variants/drawer/drawer--push.png'), 'utf8'),
+    existsSync(join(projectRoot, 'variants/drawer/drawer--push.aria.yml')),
+    readFileSync(looksPlace, 'utf8'),
+    readdirSync(projectRoot).toSorted(),
+  ]).toEqual(['old picture', false, '{"a":1}', ['tests', 'variants']])
+})
+
+test('puts no recorded file where a folder is, and leaves that folder and every old file as they were', () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-recording-'))
+  onTestFinished(() => {
+    rmSync(projectRoot, { recursive: true })
+  })
+  mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
+  mkdirSync(join(projectRoot, 'tests/review/still-looks.json'), {
+    recursive: true,
+  })
+  writeFileSync(
+    join(projectRoot, 'tests/review/still-looks.json/mine.txt'),
+    'mine',
+  )
+  writeFileSync(
+    join(projectRoot, 'variants/drawer/drawer--push.png'),
+    'old picture',
+  )
+
+  // Act
+  const put = (): void => {
+    putInPlace(
+      [
+        { path: 'variants/drawer/drawer--push.png', content: 'new picture' },
+        { path: 'tests/review/still-looks.json', content: '{}' },
+      ],
+      projectRoot,
+      NODE_DISK,
+    )
+  }
+
+  // Assert
+  expect(put).toThrow(
+    `${join(projectRoot, 'tests/review/still-looks.json')} is a folder: a recorded file goes there.`,
+  )
+  expect([
+    readFileSync(join(projectRoot, 'variants/drawer/drawer--push.png'), 'utf8'),
+    readFileSync(
+      join(projectRoot, 'tests/review/still-looks.json/mine.txt'),
+      'utf8',
+    ),
+    readdirSync(projectRoot).toSorted(),
+  ]).toEqual(['old picture', 'mine', ['tests', 'variants']])
+})
+
+test('gives back every old file it can when one cannot go back, and says where that one waits, keeping it there', () => {
+  // Arrange
+  const happened: string[] = []
+  const files = [
+    { path: 'variants/drawer/drawer--push.png', content: 'picture' },
+    { path: 'tests/review/still-looks.json', content: '{}' },
+  ]
+
+  // Act
+  const put = (): void => {
+    putInPlace(files, '/project', {
+      makeFolder: () => '/project/.recording-1',
+      write: () => undefined,
+      rename: (from, to) => {
+        // The new fingerprints cannot take their place, nor their old file go back to it
+        if (
+          from.endsWith('-still-looks.json') &&
+          to.endsWith('/review/still-looks.json')
+        ) {
+          throw new Error('EIO: i/o error')
+        }
+        happened.push(`rename ${from} to ${to}`)
+      },
+      whatIsAt: () => 'file',
+      remove: (path) => happened.push(`remove ${path}`),
+    })
+  }
+
+  // Assert
+  expect(put).toThrow(
+    'The recorded files could not take their places (Error: EIO: i/o error), and the old ones could not all go back: those still away are in /project/.recording-1.',
+  )
   expect(happened).toEqual([
-    'remove /project/variants/drawer/drawer--push.png.recording',
-    'remove /project/tests/review/still-looks.json.recording',
+    'rename /project/variants/drawer/drawer--push.png to /project/.recording-1/old-0-drawer--push.png',
+    'rename /project/.recording-1/new-0-drawer--push.png to /project/variants/drawer/drawer--push.png',
+    'rename /project/tests/review/still-looks.json to /project/.recording-1/old-1-still-looks.json',
+    'rename /project/.recording-1/old-0-drawer--push.png to /project/variants/drawer/drawer--push.png',
   ])
 })
 

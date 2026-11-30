@@ -1428,6 +1428,35 @@ test('refuses an entry that does not say whether it is a draft, which Blume woul
   )
 })
 
+test('refuses an entry that writes the same check twice, naming the file and the key of the second, which the copied Prompt would say twice', () => {
+  // Arrange
+  const fileWithRepeat: ContentFile = {
+    ...DRAWER_FILE,
+    frontmatter: {
+      ...DRAWER_FILE.frontmatter,
+      checks: [
+        'Escape closes the drawer.',
+        'Focus returns to the control that opened the drawer.',
+        'The drawer has a visible close button with an accessible name.',
+        'Escape closes the drawer.',
+      ],
+    },
+  }
+
+  // Act
+  const build = () =>
+    buildCatalog({
+      contentFiles: [...INDEX_FILES, fileWithRepeat, MODAL_FILE],
+      variantFiles: [],
+      showDrafts: false,
+    })
+
+  // Assert
+  expect(build).toThrow(
+    '- content/atlas/components/drawer.mdx, checks[3]: repeats the check "Escape closes the drawer.": write each check once.',
+  )
+})
+
 test('lists every variant the review build shows, entry by entry, with its entry', () => {
   // Arrange
   const catalog = buildCatalog({
@@ -1503,7 +1532,7 @@ test("builds the address of a variant's still and of its JSON file", () => {
   // Assert
   expect(addresses).toEqual([
     '/stills/drawer--push.png',
-    '/api/variant/drawer--push.json',
+    '/variants/drawer--push.json',
   ])
 })
 

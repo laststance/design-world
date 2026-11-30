@@ -1,0 +1,261 @@
+import { expect, test } from '@playwright/test'
+
+import { ACTIONS } from './walk-actions.ts'
+import type { WalkAction } from './walk-actions.ts'
+import { takeBurst } from './walk-burst.ts'
+import {
+  addressViolations,
+  arrival,
+  isAtRest,
+  isPageStill,
+  observe,
+  SCROLL_QUIET_MS,
+  violations,
+} from './walk-check.ts'
+import { prepareWalkPage } from './walk-page.ts'
+import { PAGES, START } from './walk-state.ts'
+
+// The walker is only as good as what it reports: each test builds a page that is wrong in one way, or a step that
+// fails in one way, and expects the walker to say so
+test.use({ reducedMotion: 'reduce', viewport: { width: 1280, height: 720 } })
+
+test('a page that never comes to rest is reported with what it never reached: another page still asked for, a switch of the stage still under way, a document still loading, a scroll that goes on', async ({
+  page,
+}) => {
+  // Arrange
+  const { texts } = await prepareWalkPage(page)
+  await page.goto(PAGES.drawer.path)
+  await page.waitForFunction(isAtRest)
+  await page.waitForFunction(isPageStill, SCROLL_QUIET_MS)
+
+  // Act
+  // The marks of a move and of a switch stay set, the document says it is still loading, and the page goes on scrolling
+  await page.evaluate(() => {
+    const root = document.documentElement
+    root.setAttribute('data-page-asked', '')
+    root.setAttribute('data-stage-switch', 'forward')
+    Object.defineProperty(document, 'readyState', {
+      configurable: true,
+      value: 'interactive',
+    })
+    setInterval(() => {
+      window.scrollBy(0, 1)
+    }, 20)
+  })
+  // The scroll has begun
+  await page.waitForFunction(
+    () => Reflect.get(window, 'walkLastScrollAt') !== undefined,
+  )
+  const broken = addressViolations(await observe(page), texts)
+
+  // Assert
+  expect(broken).toEqual([
+    'rest: another page is still asked for',
+    'rest: a switch of the stage is still under way',
+    'rest: the document is still interactive',
+    'motion: still moving: scroll of the page',
+  ])
+})
+
+test('a step of a burst that fails for another reason than a missing control fails the burst, which names it, while a press whose control is not there, or whose page went away under it, is a press that missed', async ({
+  page,
+}) => {
+  // Arrange
+  const { texts } = await prepareWalkPage(page)
+  const actions: WalkAction[] = [
+    {
+      name: 'a press that breaks',
+      isPossible: () => true,
+      perform: async () => {
+        throw new Error('the press broke')
+      },
+      next: (state) => state,
+    },
+    {
+      name: 'a press of a control that is not there',
+      isPossible: () => true,
+      perform: async (onPage): Promise<void> =>
+        onPage.locator('.no-such-control').focus(),
+      next: (state) => state,
+    },
+    {
+      name: 'a press whose page goes away under it',
+      isPossible: () => true,
+      perform: async (onPage): Promise<void> =>
+        onPage.evaluate(async () => {
+          window.location.assign('about:blank')
+          await new Promise(() => undefined)
+        }),
+      next: (state) => state,
+    },
+  ]
+
+  // Act
+  const result = await takeBurst(
+    page,
+    [
+      { action: 0, pauseMs: 0 },
+      { action: 1, pauseMs: 0 },
+      { action: 2, pauseMs: 0 },
+    ],
+    texts,
+    actions,
+  )
+
+  // Assert
+  expect(result).toEqual({
+    taken:
+      'a press that breaks (0ms) > a press of a control that is not there (0ms) > a press whose page goes away under it (0ms)',
+    broken: [
+      'a press that breaks (0ms): could not be done: Error: the press broke',
+    ],
+  })
+})
+
+test('the walker finds the specimen the frame really runs, not the one its address names, when another document has come into the frame', async ({
+  page,
+}) => {
+  // Arrange
+  const { texts } = await prepareWalkPage(page)
+  await page.goto(PAGES.drawer.path)
+  await page.waitForFunction(isAtRest)
+
+  // Act
+  // Push's document comes into the frame with the token of the stage's latest load, and the frame's address stays Overlay's
+  await page.evaluate(() => {
+    const frame =
+      document.querySelector<HTMLIFrameElement>('iframe.stage-frame')
+    const address = new URL(
+      frame?.getAttribute('src') ?? '',
+      window.location.href,
+    )
+    address.pathname = '/specimens/drawer--push'
+    frame?.contentWindow?.location.replace(address.href)
+  })
+  await page.waitForFunction(() => {
+    const frameDocument =
+      document.querySelector<HTMLIFrameElement>(
+        'iframe.stage-frame',
+      )?.contentDocument
+    return (
+      frameDocument?.location.pathname === '/specimens/drawer--push' &&
+      frameDocument.querySelector('[data-specimen-overlay]') !== null
+    )
+  })
+  await page.waitForFunction(isAtRest)
+  const broken = addressViolations(await observe(page), texts)
+
+  // Assert
+  expect(broken).toEqual([
+    'specimen running: the page has "/specimens/drawer--push", not "/specimens/drawer--overlay"',
+  ])
+})
+
+test('the walker finds a frame that runs an earlier load of the same specimen than the one the stage asked for, as history can leave it', async ({
+  page,
+}) => {
+  // Arrange
+  const { texts } = await prepareWalkPage(page)
+  await page.goto(PAGES.drawer.path)
+  await page.waitForFunction(isAtRest)
+
+  // Act
+  // A load of Overlay with a token the stage no longer knows comes into the frame (the document it replaces is marked,
+  // to tell the two apart), and the stage gives the frame its own load back
+  await page.evaluate(() => {
+    const frame =
+      document.querySelector<HTMLIFrameElement>('iframe.stage-frame')
+    Reflect.set(frame?.contentDocument ?? window, 'walkReplaced', true)
+    const earlier = new URL(frame?.getAttribute('src') ?? '', location.href)
+    earlier.searchParams.set('token', 'an-earlier-load')
+    frame?.contentWindow?.location.replace(earlier.href)
+  })
+  await page.waitForFunction(() => {
+    const frame =
+      document.querySelector<HTMLIFrameElement>('iframe.stage-frame')
+    const running = frame?.contentDocument
+    return (
+      running?.readyState === 'complete' &&
+      Reflect.get(running, 'walkReplaced') !== true &&
+      `${running.location.pathname}${running.location.search}` ===
+        frame?.getAttribute('src')
+    )
+  })
+  // It comes a second time, and the stage, which gives a frame its address back only once, leaves it there
+  await page.evaluate(() => {
+    const frame =
+      document.querySelector<HTMLIFrameElement>('iframe.stage-frame')
+    Reflect.set(frame?.contentDocument ?? window, 'walkReplaced', true)
+    const earlier = new URL(frame?.getAttribute('src') ?? '', location.href)
+    earlier.searchParams.set('token', 'an-earlier-load')
+    frame?.contentWindow?.location.replace(earlier.href)
+  })
+  await page.waitForFunction(() => {
+    const running =
+      document.querySelector<HTMLIFrameElement>(
+        'iframe.stage-frame',
+      )?.contentDocument
+    return (
+      running?.readyState === 'complete' &&
+      Reflect.get(running, 'walkReplaced') !== true &&
+      new URLSearchParams(running.location.search).get('token') ===
+        'an-earlier-load'
+    )
+  })
+  await page.waitForFunction(isAtRest)
+  const broken = addressViolations(await observe(page), texts)
+
+  // Assert
+  expect(broken).toEqual([
+    'specimen running: the frame runs another load than the one the stage asked for',
+  ])
+})
+
+test("the walker finds an Escape that leaves the specimen's drawer open where the reader has put it away", async ({
+  page,
+}) => {
+  // Arrange
+  const { texts } = await prepareWalkPage(page)
+  const operate = ACTIONS.find(({ name }) => name === 'operate the specimen')
+  const escape = ACTIONS.find(({ name }) => name === 'escape')
+  // The walker's own actions go into the specimen and press Escape there
+  if (operate === undefined || escape === undefined) {
+    throw new Error(
+      'The walker has no action to enter a specimen or to press Escape.',
+    )
+  }
+  await page.goto(PAGES.index.path)
+  await page.locator(`main a[href="${PAGES.drawer.path}"]`).first().click()
+  await arrival(page, START)
+  await operate.perform(page, START)
+  const entered = operate.next(START)
+  await arrival(page, entered)
+  // From now on the specimen's page keeps Escape from everything in it, its drawer too
+  await page
+    .locator('iframe.stage-frame')
+    .contentFrame()
+    .locator('body')
+    .evaluate(() => {
+      window.addEventListener(
+        'keydown',
+        (event) => {
+          // Only Escape is kept back
+          if (event.key === 'Escape') {
+            event.stopImmediatePropagation()
+          }
+        },
+        { capture: true },
+      )
+    })
+
+  // Act
+  await escape.perform(page, entered)
+  const afterEscape = escape.next(entered)
+  await arrival(page, afterEscape)
+  const broken = violations(await observe(page), afterEscape, texts, null)
+
+  // Assert
+  expect(broken).toEqual([
+    "the specimen's overlay open: the page has true, not false",
+  ])
+})

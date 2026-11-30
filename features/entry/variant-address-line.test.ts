@@ -103,7 +103,7 @@ test('uses the same attribute and parameter as the stage, which keeps the mark i
   )
 })
 
-test('is one line without a branch, applied to the document and the window', () => {
+test('keeps each statement on a line of its own, without a branch or a comment, applied to the document and the window', () => {
   // Arrange
   const branch = /\bif\b|\?|&&|\|\||\bswitch\b/u
 
@@ -116,7 +116,7 @@ test('is one line without a branch, applied to the document and the window', () 
     line.includes('//'),
     branch.test(line),
     line.endsWith(')(document, window)'),
-  ]).toEqual([false, false, false, true])
+  ]).toEqual([true, false, false, true])
 })
 
 test('hands a move through history to the stage before a listener that was added later hears of it', () => {

@@ -473,6 +473,29 @@ test('the text to copy by hand goes with its variant and does not come back, or 
   await expect(overlayTab).toBeFocused()
 })
 
+test("on a phone the label that lets the reader into the specimen stands at the top of the stage, which comes into view before the specimen's own controls", async ({
+  browser,
+}) => {
+  // Arrange
+  const phone = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  })
+  const page = await phone.newPage()
+  await page.goto('/atlas/components/drawer')
+  const operate = page.getByRole('button', { name: 'Operate the specimen' })
+  await expect(operate).toBeAttached()
+
+  // Act
+  const view = await page.locator('.stage-view').boundingBox()
+  const label = await operate.locator('.stage-pill').boundingBox()
+  await phone.close()
+
+  // Assert
+  expect(label && view ? Math.round(label.y - view.y) : null).toBe(16)
+})
+
 test("on a phone the still that stands in for the specimen is the one taken at a phone's stage, also without scripts", async ({
   browser,
 }) => {
@@ -646,7 +669,7 @@ test('a page whose stage does not arrive says so, and one whose stage does says 
 }) => {
   // Arrange
   const words = page.getByText(
-    'Part of this page did not load: the stage and the copy controls may not answer. Load the page again.',
+    'Part of this page did not load: the stage and the copy controls may not answer. Load the page again, or select the Prompt and its checks to copy them.',
   )
   await page.goto('/atlas/components/drawer')
   await expect(page.locator('.stage-view')).toHaveAttribute(
@@ -663,6 +686,25 @@ test('a page whose stage does not arrive says so, and one whose stage does says 
   // Assert
   expect(isSaidOfTheWholePage).toBe(false)
   await expect(words).toBeVisible()
+})
+
+test.describe('a page read without scripts', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test('says from the start that its stage and copy controls do not answer, and how to copy the Prompt instead', async ({
+    page,
+  }) => {
+    // Arrange
+    const words = page.getByText(
+      'Part of this page did not load: the stage and the copy controls may not answer. Load the page again, or select the Prompt and its checks to copy them.',
+    )
+
+    // Act
+    await page.goto('/atlas/components/drawer')
+
+    // Assert
+    await expect(words).toBeVisible()
+  })
 })
 
 // The edges of the stage and of the copy control, where a control that gave way under the press would lose it

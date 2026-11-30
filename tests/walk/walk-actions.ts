@@ -11,7 +11,7 @@ import {
 import type { WalkState } from './walk-state.ts'
 
 /** One thing a reader can do: when it can be done, how it is done in the browser, and where it leaves the walk. */
-interface WalkAction {
+export interface WalkAction {
   readonly name: string
   readonly isPossible: (state: WalkState) => boolean
   readonly perform: (page: Page, state: WalkState) => Promise<unknown>

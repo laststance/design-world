@@ -1,10 +1,13 @@
 import { existsSync, realpathSync } from 'node:fs'
 
 /**
- * The two switches that decide whether a build shows drafts, and the check that they agree. Blume shows a draft
- * page in `blume dev` and `blume sync` and in any command given `--preview`; the catalog shows a draft variant (its specimen page,
- * its JSON file, its still) when `DESIGN_WORLD_SHOW_DRAFTS` is `1`. With one switch on and the other off, a build
- * would ship the specimens of drafts whose pages Blume left out, or render draft pages without their variants.
+ * The two switches that decide whether a build shows drafts, and the check that they agree. Blume 2.2.7 reads draft
+ * pages in every command that scans the content as its dev server does (`blume dev`, `blume sync`, `blume translate`,
+ * and `blume version <id>`, which copies the content into a version of its own), and in any command given `--preview`;
+ * no flag of another name, no short flag and no environment variable of Blume's does it. The catalog shows a draft
+ * variant (its specimen page, its JSON file, its still) when `DESIGN_WORLD_SHOW_DRAFTS` is `1`. With one switch on and
+ * the other off, a build would ship the specimens of drafts whose pages Blume left out, or render draft pages without
+ * their variants.
  */
 
 /** Blume's own command line, as Node names the program it runs. */
@@ -25,8 +28,21 @@ const END_OF_FLAGS = '--'
 /** The Blume command that goes on while the content changes. */
 const DEV_COMMAND = 'dev'
 
-/** The Blume commands that always show drafts: the dev server, and the command that regenerates its runtime. */
-const DRAFT_COMMANDS: readonly (string | undefined)[] = [DEV_COMMAND, 'sync']
+/**
+ * The Blume commands that always read drafts: the dev server, the command that regenerates its runtime, and the one
+ * that translates the pages (it scans them as the dev server does).
+ */
+const DRAFT_COMMANDS: readonly (string | undefined)[] = [
+  DEV_COMMAND,
+  'sync',
+  'translate',
+]
+
+/**
+ * The Blume command that reads drafts when it is given a version's id (`blume version v1.0`, which scans the content
+ * as the dev server does before it copies it); without one it only lists the versions.
+ */
+const VERSION_COMMAND = 'version'
 
 /** A run of Blume's command line, as Blume reads it. */
 interface BlumeRun {
@@ -105,8 +121,9 @@ export function isOneOffBlumeCommand(argv: readonly string[]): boolean {
 }
 
 /**
- * Tells whether a run of Blume's command line shows draft pages: `blume dev` and `blume sync` (which regenerates the
- * dev server's runtime) always do, and any command given `--preview` does.
+ * Tells whether a run of Blume's command line shows draft pages: `blume dev`, `blume sync` (which regenerates the
+ * dev server's runtime) and `blume translate` always do, `blume version` does when it is given a version's id, and any
+ * command given `--preview` does.
  *
  * {@link draftSwitchProblem} calls it with the process's arguments.
  *
@@ -118,6 +135,7 @@ export function isOneOffBlumeCommand(argv: readonly string[]): boolean {
  * @example
  * ```ts
  * blumeShowsDrafts(['node', '/x/node_modules/blume/bin/blume.mjs', 'build', '--preview']) // => true
+ * blumeShowsDrafts(['node', '/x/node_modules/blume/bin/blume.mjs', 'version', 'v1.0']) // => true
  * blumeShowsDrafts(['node', '/x/node_modules/blume/bin/blume.mjs', 'build']) // => false
  * blumeShowsDrafts(['node', '/x/node_modules/vitest/vitest.mjs', 'run']) // => undefined
  * ```
@@ -128,8 +146,13 @@ export function blumeShowsDrafts(argv: readonly string[]): boolean | undefined {
   if (run === undefined) {
     return undefined
   }
+  const cutsVersion =
+    run.command === VERSION_COMMAND &&
+    run.flags.some((part) => !part.startsWith('-'))
   return (
-    DRAFT_COMMANDS.includes(run.command) || run.flags.includes(PREVIEW_FLAG)
+    DRAFT_COMMANDS.includes(run.command) ||
+    cutsVersion ||
+    run.flags.includes(PREVIEW_FLAG)
   )
 }
 
@@ -177,5 +200,5 @@ export function draftSwitchProblem(input: {
   }
   return input.showDrafts
     ? 'DESIGN_WORLD_SHOW_DRAFTS=1 is set, but this command leaves draft pages out (it has no --preview): the build would ship the specimens, variant files and stills of drafts whose pages are not in it. Run pnpm build:review for a build that shows drafts, or unset the variable.'
-    : 'This command shows draft pages (blume dev, blume sync, or --preview), but DESIGN_WORLD_SHOW_DRAFTS is not 1: the draft pages would render without their variants. Run pnpm dev or pnpm build:review, which set it.'
+    : 'This command shows draft pages (blume dev, sync, translate, version with an id, or --preview), but DESIGN_WORLD_SHOW_DRAFTS is not 1: the draft pages would be read without their variants. Run pnpm dev or pnpm build:review, which set it, or set it for this command.'
 }

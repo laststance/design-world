@@ -148,8 +148,26 @@ export const TERM_KEYS = {
   notTheSameAs: z.array(NOT_THE_SAME_AS).min(1).max(3),
   /** The entry's own Prompt: the behaviour to ask a coding agent for, naming no library. */
   prompt: TEXT,
-  /** Sentences that can be judged true or false on the result; they hold for every variant. */
-  checks: z.array(TEXT).min(3),
+  /**
+   * Sentences that can be judged true or false on the result; they hold for every variant. Each is written once: the
+   * copied Prompt lists every check, and the page knows each by its words.
+   */
+  checks: z
+    .array(TEXT)
+    .min(3)
+    .superRefine((checks, context) => {
+      // A check written again is reported where it stands again, so that the file names the line to remove
+      checks.forEach((check, index) => {
+        // Only a check that came before counts as the first
+        if (checks.indexOf(check) !== index) {
+          context.addIssue({
+            code: 'custom',
+            path: [index],
+            message: `repeats the check "${check}": write each check once.`,
+          })
+        }
+      })
+    }),
   /** Sources to read. */
   read: z.array(SOURCE),
   /** Places to look at the pattern in use. */

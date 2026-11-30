@@ -1,5 +1,5 @@
 /**
- * The JSON route, `/api/variant/<variant-id>.json`: a variant as data for an agent. The integration in
+ * The JSON route, `/variants/<variant-id>.json`: a variant as data for an agent. The integration in
  * blume.config.ts injects it as a prerendered route, so the build writes one static file per variant it shows and
  * none for any other id; no adapter or server runs it.
  */
@@ -31,7 +31,7 @@ export function getStaticPaths(): ReturnType<typeof variantRecordPaths> {
 }
 
 /**
- * Answers `/api/variant/<variant-id>.json` with the variant's record, indented for reading.
+ * Answers `/variants/<variant-id>.json` with the variant's record, indented for reading.
  *
  * Astro calls it at build time for each path of {@link getStaticPaths} and writes the response to the file.
  *

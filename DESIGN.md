@@ -69,8 +69,9 @@ opened by the owner"). A Prompt is set in Geist Mono at 16px in a block of its o
   for 2 seconds once the text is on the clipboard, and a polite live region says so. Refused by the browser: the text
   shows on the spot, selected, under one line that asks the reader to copy it. "Close" and Escape put it away, with
   focus back on the control; in a short window it scrolls inside the window, above the top bar.
-- When the page's script does not come, one line above the first screen says so: its controls look as if they answered.
-  A specimen's own page says the same of itself.
+- When the page's script does not come, and from the start where scripts are off, one line above the first screen says
+  so: its controls look as if they answered. It asks the reader to load the page again or to select the Prompt and its
+  checks. A specimen's own page says the same of itself.
 - Every variant's still, Prompt and label are in the page's HTML; `?variant=<id>` names the one shown, and one line
   of script in the head marks it before the first paint and selects its tab as soon as the tab is there. Without
   scripts, and for an unknown id, the page shows the first variant. Switching keeps the address in step without adding

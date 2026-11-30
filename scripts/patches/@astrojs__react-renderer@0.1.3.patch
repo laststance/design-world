@@ -1,0 +1,38 @@
+diff --git a/dist/client.js b/dist/client.js
+index 72802149b2e9f4473e34992d1a206b104b436ca9..f631abd4da7f59227a20c998ca58a5b57139d3e3 100644
+--- a/dist/client.js
++++ b/dist/client.js
+@@ -103,10 +103,31 @@ export default (element) => (Component, props, { default: children, ...slotted }
+ 	}
+ 	startTransition(() => {
+ 		const root = getOrCreateRoot(element, () => {
+-			const r = hydrateRoot(element, componentEl, renderOptions);
+-			element.addEventListener("astro:unmount", () => r.unmount(), { once: true });
++			// A root unmounted while React still hydrates it (a page swap came before React had run) makes React report
++			// that hydration as an error, though the page it was on is gone: nothing is reported for it then
++			let isUnmounting = false;
++			const r = hydrateRoot(element, componentEl, {
++				...renderOptions,
++				onRecoverableError: (error) => {
++					if (isUnmounting) return;
++					reportRecoverableError(error);
++				}
++			});
++			element.addEventListener("astro:unmount", () => {
++				isUnmounting = true;
++				r.unmount();
++			}, { once: true });
+ 			return r;
+ 		});
+ 		root.render(componentEl);
+ 	});
+ };
++// How React reports a recoverable error where reportError exists, as in every browser the site supports: an
++// onRecoverableError of one's own replaces React's
++function reportRecoverableError(error) {
++	if (typeof reportError === "function") {
++		reportError(error);
++		return;
++	}
++	console.error(error);
++}

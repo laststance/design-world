@@ -17,7 +17,10 @@ A reference site about interface design for developers who build UI with a codin
   `tests/production/published.spec.ts` fails without it. Astro's router is patched too: a navigation that a newer one
   called off before its page came changes nothing (no swap, no history entry of its own, which left the address and
   the page apart), and a transition the browser skips is no error. An upgrade of Astro needs that patch made anew;
-  `tests/walk/moves.spec.ts` fails without it.
+  `tests/walk/moves.spec.ts` fails without it. Astro's React renderer is patched as well: React reports a root that a
+  page swap unmounts while it still hydrates as an error (#424), though its page is gone, and the patch has nothing
+  reported for such a root. An upgrade of `@astrojs/react` needs that patch made anew;
+  `scripts/react-renderer-patch.test.ts` and `tests/walk/moves.spec.ts` fail without it.
 - No licence file: the owner has not chosen a licence.
 - Never publish content: everything written is a draft. Only the owner writes `draft: false`, marks a variant
   `"checked"` or writes a source's `lastSeen`.
@@ -65,14 +68,17 @@ A reference site about interface design for developers who build UI with a codin
   `pages/**/*.astro` as a fallow entry point, which `.fallowrc.json` has.
 - `scripts/`: `record-specimens.ts` (run by `pnpm specimens:record` with `jiti`, after the review build) writes each
   variant's stills, their looks' fingerprints and its accessibility tree from its specimen page, all at once when the
-  last one is taken; its logic is in `specimen-recording.ts`. It refuses to start while anything answers on its port
+  last one is taken: each first as a new file in a folder the run makes for itself (`.recording-*`, which git ignores),
+  the old files kept there until every new one is in place, and all of them given back when one cannot take its place;
+  its logic is in `specimen-recording.ts`. It refuses to start while anything answers on its port
   (8823), and records only a server that hands out the file it has put into this checkout's build.
   `build-published-sample.ts` (run by `pnpm build:published`; what the sample is: `published-sample.ts`) builds the
-  site with one entry published and one of its variants checked, for `tests/production/published.spec.ts`.
+  site with one entry published and one of its variants checked, for `tests/production/published.spec.ts`. It stops
+  at a file of the project that is a link, which it would otherwise copy as the file the link points to.
   `check-content.ts` (run by `pnpm check`) runs Blume's check without drafts and with them, and fails on any diagnostic
   and any warning (`content-diagnostics.ts`), which Blume's `--strict` does not. A script is named in `.fallowrc.json`
-  as an entry point, one by one. `scripts/patches/` holds the patches of Blume (`blume-patch.test.ts`) and of Astro's
-  router (`tests/walk/moves.spec.ts`).
+  as an entry point, one by one. `scripts/patches/` holds the patches of Blume (`blume-patch.test.ts`), of Astro's
+  router (`tests/walk/moves.spec.ts`) and of Astro's React renderer (`react-renderer-patch.test.ts`).
 - `lib/`: pure TypeScript shared across features. `lib/catalog.ts` is the one reader of content and the one builder
   of addresses; no other module reads content or builds a site address. `lib/schemas.ts` holds the Zod schemas
   (`blume.config.ts` and the catalog both use them). `lib/site.ts` holds the site name, the repository, `SITE_URL`
@@ -80,7 +86,11 @@ A reference site about interface design for developers who build UI with a codin
   inline head line that marks where a move inside the site stands, `lib/page-moves.ts` what reads its marks (an island
   imports only the reader, so that the line is not bundled with it). `lib/page-source.ts` reads a page's frontmatter
   apart from Blume and the catalog, for the sample of a partly published site and the production tests alone (`yaml`
-  is a development dependency).
+  is a development dependency); `lib/page-files.ts` says which files under `content/` are pages Blume builds (no part
+  of the path starting with `_` or `.`), for the catalog and `lib/page-source.ts` alike. `lib/head-line.ts` turns a
+  function's source into an inline head line, keeping its line breaks (the code writes no semicolons).
+  `lib/host-headers.ts` puts the specimen pages' `frame-ancestors 'self'` into the host files Blume writes into a build
+  (`vercel.json`, `_headers`); the site's integration calls it once a build is done.
 - `tests/`: Playwright specs only: `tests/review/` runs against the review build, `tests/production/` against the
   production build. A spec imports no module that imports `blume/core/*` (Node cannot strip types inside
   `node_modules`); the lens reads the committed trees with `node:fs`, and the specs take their cases from the
@@ -89,9 +99,11 @@ A reference site about interface design for developers who build UI with a codin
   two head lines, and serves the specimen host its registry module, built from the variants the build shows),
   `components.ts`, `theme.css` (the palette, the overrides of Blume's chrome and the page transition;
   `blume.config.ts` reads Blume's two colours from it), `astro-components.d.ts` (the `.astro` module type for `tsc`),
-  `vercel.json` (the specimen pages' `frame-ancestors 'self'`), `DESIGN.md` and `design-document.test.ts`, which
-  keeps the two in step, and the root guard tests (`host-headers.test.ts` for `vercel.json`, `specimen-files.test.ts`
-  for the committed stills and trees).
+  `vercel.json` (the specimen pages' `frame-ancestors 'self'` beside the header rules Blume writes for its hosts: a
+  Git-connected Vercel project reads this file and never the build's, and `tests/production/host-files.spec.ts` fails
+  when it lacks a rule the build writes), `DESIGN.md` and `design-document.test.ts`, which keeps the two in step, and
+  the root guard tests (`host-headers.test.ts` for `vercel.json`, `specimen-files.test.ts` for the committed stills and
+  trees, `package-scripts.test.ts` for the scripts that build what the tests read).
 - Every source file must be in a zone of `.fallowrc.json` (`coverage.requireAllFiles` fails on any file outside
   one): a new folder needs a zone and a rule before fallow passes.
 
@@ -100,7 +112,7 @@ A reference site about interface design for developers who build UI with a codin
 - `pnpm build` is the production build (drafts left out); `pnpm build:review` is the review build (drafts shown,
   `DESIGN_WORLD_SHOW_DRAFTS=1`, runtime and output in `.blume-review/`). The catalog shows draft variants only when
   `DESIGN_WORLD_SHOW_DRAFTS=1`, and counts an area or section live only with entries this build shows. Blume has a
-  switch of its own for draft pages (`blume dev`, `blume sync`, or `--preview`); `loadCatalog` fails the command when
+  switch of its own for draft pages (`blume dev`, `blume sync`, `blume translate`, `blume version <id>`, or `--preview`); `loadCatalog` fails the command when
   the two disagree (`lib/draft-mode.ts`), so run the scripts, which set both, and never one switch alone.
 - `blume.config.ts` loads the catalog when Blume loads the configuration: a wrong file fails every command at once,
   naming the file and the key. It also leaves out the index pages that would list nothing (`content.exclude`); an area
@@ -127,7 +139,8 @@ A reference site about interface design for developers who build UI with a codin
   A shown variant with no specimen in `specimens/registry.ts` fails the build.
 - After changing a specimen, run `pnpm specimens:record`, look at the stills and commit what it writes: the lens test
   fails on any difference of the tree, `tests/review/stills.spec.ts` on a still that no longer pictures its specimen
-  (the specimen's computed styles, sizes and places are compared exactly with the fingerprints in
+  (the specimen's computed styles, also those that change a shape or a paint and leave the box as it was, sizes and
+  places are compared exactly with the fingerprints in
   `tests/review/still-looks.json`, the picture with a tolerance for letters, which Linux draws differently), and
   `specimen-files.test.ts` on a missing file.
 - The entry's first screen is rendered on the server for every variant at once, and CSS shows the one the `<html>`
@@ -136,8 +149,11 @@ A reference site about interface design for developers who build UI with a codin
   with where a move inside the site stands: whether another page was asked for, and the path of the page on screen (on
   Back the address is the other page's before that page is there). Read the marks through `lib/page-moves.ts`; never
   follow the router from an island, which misses what came before it. Keep both head lines free of branches and comments
-  (they are generated from `markVariantFromAddress` and `markPageMoves`). A third line stands right after the first
-  screen and has the first one select the address's tab there: the end of the page comes only after every script.
+  (they are generated from `markVariantFromAddress` and `markPageMoves`); each statement keeps its own line
+  (`lib/head-line.ts`). A third line stands right after the first screen and has the first one select the address's tab
+  there: the end of the page comes only after every script. Back or Forward calls off a switch still on its way, also
+  when the entry it goes to shows the variant already on the stage (`historyMovesSoFar` in `variant-address.ts`); a
+  link to a place on the page, whose new entry has no state yet, does not.
 - An element that takes part in a view transition takes no press while it runs. Name only what has to be a picture
   (the content the reader leaves, "you are here", a shared title's words, the stage's view), and never a control; move
   the rest as itself (`live-switch.ts`). `tests/walk/press.spec.ts` looks at every control in every frame. A browser
@@ -150,7 +166,9 @@ A reference site about interface design for developers who build UI with a codin
   `specimens/`) beside the code they test (the root, `lib/`, `components/`, `features/`, `specimens/`, `scripts/`);
   DOM tests run in happy-dom (`// @vitest-environment happy-dom`). The run writes `coverage/coverage-final.json`,
   which `pnpm health` scores from: a component with branches needs a test, or its CRAP score fails `pnpm health`.
-- End-to-end tests: `pnpm test:e2e`, both builds, then Playwright in Chromium: the production build served by
+- End-to-end tests: `pnpm test:e2e`, both builds (and the sample of a partly published site), then Playwright in
+  Chromium: the scripts clear `SITE_URL` and `VERCEL` for every build the tests read, which would otherwise give the
+  files a host's addresses (`package-scripts.test.ts`); the production build served by
   `blume preview` on 127.0.0.1:8821, the review build by Astro's preview server on 127.0.0.1:8822
   (the suite adds `--host 127.0.0.1 --port <port>` to `pnpm preview` and `pnpm preview:review`; run by hand, each
   serves at http://localhost:4321, which answers on `localhost` and not on `127.0.0.1`; `--ignore-lock` keeps the
@@ -160,20 +178,27 @@ A reference site about interface design for developers who build UI with a codin
 - The walker: `pnpm walk` (about three minutes, in `pnpm verify`, and in CI in two halves at once) follows a seeded
   sample of what a reader can do (sixteen actions: tabs, skip links, Back, Forward, links, copies the browser accepts,
   refuses or answers late, entering and leaving a specimen) in Chromium, Firefox and WebKit, each walk without motion
-  and with it, and compares the page with a model after every action, once nothing on it moves any more (a movement
-  that does not end within seconds is itself a broken rule); `pnpm walk:all` takes every sequence of three and many
-  longer ones (over an hour). Another commit's server is walked with `WALK_URL`, which the two scripts clear. It is
-  `tests/walk/` and `playwright.walk.config.ts`. A new action or a new promise of the stage belongs in its model, and
-  whatever the walker waits for is also a rule it checks. A walk waits for each step to arrive; `cross.spec.ts` takes
-  seeded bursts of the same actions without waiting (pauses of 0 to 400ms), each burst in a page of its own, where no
-  model can say which step wins, and judges the page once it has come to rest (no page asked for, no switch of the
-  stage under way, no scroll and nothing else that ends still moving) by the rules that need no model: the page, its
-  stage, its copy control and its history entry agree with its address, and a page Back took out of the site shows
-  nothing of it (`addressViolations`). Every console error is reported with the steps of its burst.
-  `stillness.spec.ts` holds the walker's own waits to what a page with motion does. What must hold in the three engines
-  and is no walk stands beside them: `press.spec.ts` (a press reaches every control while things move) and
-  `moves.spec.ts` (moves that cross each other, with motion too, a page that comes back by a full load, the keyboard
-  through a specimen).
+  and with it, and compares the page with a model after every action, once nothing on it has moved for a quarter of a
+  second (`SETTLED_MS`: a movement that begins a moment after the page was still, as the hover Firefox gives what a
+  scroll carried under the pointer, has its time; one that does not end within seconds is itself a broken rule);
+  `pnpm walk:all` takes every sequence of three and many longer ones (over an hour). Another commit's server is walked
+  with `WALK_URL`, which the two scripts clear. It is `tests/walk/` and `playwright.walk.config.ts`. A new action or a
+  new promise of the stage belongs in its model, and whatever the walker waits for is also a rule it checks. A walk
+  waits for each step to arrive; `cross.spec.ts` takes seeded bursts (`walk-burst.ts`) of the same actions without
+  waiting (pauses of 0 to 400ms), each burst in a page of its own, where no model can say which step wins, and judges
+  the page once it has come to rest (no page asked for, no switch of the stage under way, the document loaded, no
+  scroll and nothing else that ends still moving) by the rules that need no model: the page, its stage, its copy
+  control and its history entry agree with its address, and a page Back took out of the site shows nothing of it
+  (`addressViolations`). A burst that never comes to rest is reported with what it never reached, and a step that fails
+  for another reason than a control that is not there fails its burst. Every console error is reported with the steps
+  of its burst. The walker reads the specimen from the frame's own document (its path and token: history can bring
+  another one in under an unchanged `src`) and compares the specimen's open overlay (`data-specimen-overlay` with
+  `data-open`) with the model. `rules.spec.ts` builds pages that are wrong in one way each and expects the walker to
+  report them; `stillness.spec.ts` holds the walker's own waits to what a page with motion does. What must hold in the
+  three engines and is no walk stands beside them: `press.spec.ts` (a press reaches every control while things move,
+  and no control the window showed loses its box) and `moves.spec.ts` (moves that cross each other, with motion too, a
+  page that comes back by a full load, a page left before React has hydrated its stage, the keyboard through a
+  specimen).
 - Use `test`, never `it`. Name each test by observable behaviour. Arrange, Act, Assert, with those three comments.
   Hard-code expected values. Prefer descriptive, repeated setup over shared helpers. Use `toBeVisible()` for what is
   on screen.

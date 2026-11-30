@@ -563,6 +563,44 @@ test('a page in a tab of its own stays within reach when its window loses focus'
   expect(document.documentElement.hasAttribute('inert')).toBe(false)
 })
 
+test('reads nothing of the page of another site that frames it when its window loses focus, so that no blur throws', async () => {
+  // Arrange
+  document.body.innerHTML =
+    '<button data-specimen-start type="button">Close</button>'
+  let parentDocumentReads = 0
+  // Another site's page: a script of this page that reads its document throws, as a browser has it do
+  const parentWindow: Window = Object.create(window, {
+    postMessage: { value: () => undefined },
+    document: {
+      get: (): never => {
+        parentDocumentReads += 1
+        throw new DOMException(
+          'Blocked a frame from accessing a cross-origin frame.',
+          'SecurityError',
+        )
+      },
+    },
+  })
+  onTestFinished(holdFramedPage({ view: window, parentWindow, token: 'a1' }))
+  onTestFinished(
+    connectSpecimenFrame({
+      view: window,
+      parentWindow,
+      variantId: 'drawer--overlay',
+      token: 'a1',
+    }),
+  )
+
+  // Act
+  await loseFocus()
+
+  // Assert
+  expect([
+    parentDocumentReads,
+    document.documentElement.hasAttribute('inert'),
+  ]).toEqual([0, true])
+})
+
 test("takes the page out of reach also where the browser moves focus to the framing page only after the specimen page has lost it, as Safari's engine does", async () => {
   // Arrange
   document.body.innerHTML =

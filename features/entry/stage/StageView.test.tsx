@@ -197,3 +197,22 @@ test("swaps the picture for the variant's committed accessibility tree while the
     html.includes('Operate the specimen'),
   ]).toEqual([true, true, true, false])
 })
+
+test('says above the accessibility tree that it was recorded as in the still, not as the specimen runs since', () => {
+  // Arrange
+  const state: FrameState = {
+    phase: 'ready',
+    variantId: 'drawer--overlay',
+    token: 'a1',
+  }
+
+  // Act
+  const html = viewHtml(state, { isTreeShown: true })
+
+  // Assert
+  expect(
+    html.includes(
+      'Recorded as in the still: Drawer, the Overlay variant, in its open state. It does not follow the running specimen.',
+    ),
+  ).toBe(true)
+})

@@ -16,6 +16,28 @@ import type { FirstScreenView, StageVariantView } from './first-screen-view.ts'
 // React's act() expects to know it runs in a test
 Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true)
 
+// happy-dom's IntersectionObserver never reports. A browser reports where an observed part is once it has laid out the
+// page, and the stage counts its eight seconds only from a report that its view is on the screen: here every observed
+// part is on the screen from the moment it is observed
+vi.stubGlobal(
+  'IntersectionObserver',
+  class {
+    readonly #report: (entries: readonly object[]) => void
+
+    constructor(report: (entries: readonly object[]) => void) {
+      this.#report = report
+    }
+
+    observe(target: Element): void {
+      this.#report([{ isIntersecting: true, target }])
+    }
+
+    disconnect(): void {
+      // Nothing is watched beyond the one report
+    }
+  },
+)
+
 // happy-dom loads no frame: it prints one "Iframe page loading is disabled" line for each frame the stage creates, on a
 // console of its own that these tests neither read nor judge
 /** The roots the tests mounted, taken down after each test: a root left mounted keeps its listeners and timers. */
@@ -839,6 +861,122 @@ for (const { where, control, expected } of [
   })
 }
 
+test('a reader who leaves the specimen with Escape goes on from "Operate the specimen"', async () => {
+  // Arrange
+  window.history.replaceState(null, '', '/atlas/components/drawer')
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  mountedRoots.push(root)
+  await act(async () => {
+    root.render(<EntryStage view={VIEW} />)
+  })
+  const frame = container.querySelector('iframe')
+  const token =
+    new URL(
+      frame?.getAttribute('src') ?? '',
+      'http://127.0.0.1:8822',
+    ).searchParams.get('token') ?? ''
+  // happy-dom loads no frame: this window speaks for it, with a document of its own as a framed page has
+  const frameWindow: Window = Object.create(window, {
+    document: { value: document.implementation.createHTMLDocument('Overlay') },
+    postMessage: { value: (): void => undefined },
+  })
+  Object.defineProperty(frame, 'contentWindow', { value: frameWindow })
+  await act(async () => {
+    window.dispatchEvent(
+      new MessageEvent('message', {
+        source: frameWindow,
+        origin: window.location.origin,
+        data: specimenMessage('ready', 'drawer--overlay', token),
+      }),
+    )
+  })
+  await act(async () => {
+    ;[...container.querySelectorAll('button')]
+      .find((button) => button.classList.contains('stage-operate'))
+      ?.click()
+  })
+  const isFocusInFrame = document.activeElement === frame
+
+  // Act
+  await act(async () => {
+    window.dispatchEvent(
+      new MessageEvent('message', {
+        source: frameWindow,
+        origin: window.location.origin,
+        data: specimenMessage('exit', 'drawer--overlay', token),
+      }),
+    )
+  })
+
+  // Assert
+  expect([isFocusInFrame, document.activeElement?.textContent]).toEqual([
+    true,
+    'Operate the specimen',
+  ])
+})
+
+test('a reader who went on to the copy control before the exit of their Escape came keeps focus there: the late exit takes nothing from them', async () => {
+  // Arrange
+  window.history.replaceState(null, '', '/atlas/components/drawer')
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  mountedRoots.push(root)
+  await act(async () => {
+    root.render(<EntryStage view={VIEW} />)
+  })
+  const frame = container.querySelector('iframe')
+  const token =
+    new URL(
+      frame?.getAttribute('src') ?? '',
+      'http://127.0.0.1:8822',
+    ).searchParams.get('token') ?? ''
+  // happy-dom loads no frame: this window speaks for it, with a document of its own as a framed page has
+  const frameWindow: Window = Object.create(window, {
+    document: { value: document.implementation.createHTMLDocument('Overlay') },
+    postMessage: { value: (): void => undefined },
+  })
+  Object.defineProperty(frame, 'contentWindow', { value: frameWindow })
+  await act(async () => {
+    window.dispatchEvent(
+      new MessageEvent('message', {
+        source: frameWindow,
+        origin: window.location.origin,
+        data: specimenMessage('ready', 'drawer--overlay', token),
+      }),
+    )
+  })
+  await act(async () => {
+    ;[...container.querySelectorAll('button')]
+      .find((button) => button.classList.contains('stage-operate'))
+      ?.click()
+  })
+  const copy = [...container.querySelectorAll('button')].find(
+    (button) => button.closest('.first-screen-prompt') !== null,
+  )
+  await act(async () => {
+    copy?.focus()
+  })
+
+  // Act
+  await act(async () => {
+    window.dispatchEvent(
+      new MessageEvent('message', {
+        source: frameWindow,
+        origin: window.location.origin,
+        data: specimenMessage('exit', 'drawer--overlay', token),
+      }),
+    )
+  })
+
+  // Assert
+  expect([
+    copy === undefined,
+    document.activeElement === copy,
+    container.querySelector('iframe')?.hasAttribute('inert'),
+  ]).toEqual([false, true, true])
+})
+
 test("a frame that speaks with an earlier visit's token is given its own address, before it has loaded to its end", async () => {
   // Arrange
   window.history.replaceState(null, '', '/atlas/components/drawer')
@@ -959,6 +1097,174 @@ test('a tab press switches again after Back went to the entry of another variant
     container.querySelector('[role="tab"][aria-selected="true"]')?.textContent,
     window.location.search,
   ]).toEqual(['Overlay', 'Push', '?variant=drawer--push'])
+})
+
+test('a switch still on its way when Back comes leaves the entry Back went to as it is, also on the variant already on the stage', async () => {
+  // Arrange
+  const updates: (() => void)[] = []
+  Object.defineProperty(document, 'startViewTransition', {
+    configurable: true,
+    // As a browser does, the update runs a moment after the call, once the old picture is taken
+    value: (update: () => void) => {
+      updates.push(update)
+      return { finished: Promise.resolve(), ready: Promise.resolve() }
+    },
+  })
+  onTestFinished(() => {
+    Reflect.deleteProperty(document, 'startViewTransition')
+  })
+  window.history.replaceState(
+    { index: 1 },
+    '',
+    '/atlas/components/drawer#check',
+  )
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  mountedRoots.push(root)
+  await act(async () => {
+    root.render(<EntryStage view={VIEW} />)
+  })
+  await act(async () => {
+    container
+      .querySelector<HTMLElement>('[data-variant-tab="drawer--push"]')
+      ?.click()
+  })
+  // Back from the place on the page to the entry before it, on the first variant still on the stage: the address
+  // first, then the move, as the inline head line hands it on
+  window.history.replaceState({ index: 0 }, '', '/atlas/components/drawer')
+  await act(async () => {
+    document.dispatchEvent(
+      new CustomEvent('design-world:history-move', {
+        detail: new PopStateEvent('popstate', { state: { index: 0 } }),
+      }),
+    )
+  })
+
+  // Act
+  await act(async () => {
+    // The switch's update comes once the browser has its picture
+    for (const update of updates.splice(0)) {
+      update()
+    }
+  })
+
+  // Assert
+  expect([
+    `${window.location.pathname}${window.location.search}`,
+    container.querySelector('[role="tab"][aria-selected="true"]')?.textContent,
+  ]).toEqual(['/atlas/components/drawer', 'Overlay'])
+})
+
+test('a switch still on its way when a link to a place on the page is followed still comes, into the entry the link made', async () => {
+  // Arrange
+  const updates: (() => void)[] = []
+  Object.defineProperty(document, 'startViewTransition', {
+    configurable: true,
+    // As a browser does, the update runs a moment after the call, once the old picture is taken
+    value: (update: () => void) => {
+      updates.push(update)
+      return { finished: Promise.resolve(), ready: Promise.resolve() }
+    },
+  })
+  onTestFinished(() => {
+    Reflect.deleteProperty(document, 'startViewTransition')
+  })
+  window.history.replaceState({ index: 0 }, '', '/atlas/components/drawer')
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  mountedRoots.push(root)
+  await act(async () => {
+    root.render(<EntryStage view={VIEW} />)
+  })
+  await act(async () => {
+    container
+      .querySelector<HTMLElement>('[data-variant-tab="drawer--push"]')
+      ?.click()
+  })
+  // A link to a place on the page: the browser makes an entry without a state and tells of it as of a move
+  window.history.replaceState(null, '', '/atlas/components/drawer#prompt')
+  await act(async () => {
+    document.dispatchEvent(
+      new CustomEvent('design-world:history-move', {
+        detail: new PopStateEvent('popstate', { state: null }),
+      }),
+    )
+  })
+
+  // Act
+  await act(async () => {
+    // The switch's update comes once the browser has its picture
+    for (const update of updates.splice(0)) {
+      update()
+    }
+  })
+
+  // Assert
+  expect([
+    `${window.location.pathname}${window.location.search}${window.location.hash}`,
+    container.querySelector('[role="tab"][aria-selected="true"]')?.textContent,
+  ]).toEqual(['/atlas/components/drawer?variant=drawer--push#prompt', 'Push'])
+})
+
+test('a tab whose switch Back called off on its way switches when it is pressed again', async () => {
+  // Arrange
+  const updates: (() => void)[] = []
+  Object.defineProperty(document, 'startViewTransition', {
+    configurable: true,
+    // As a browser does, the update runs a moment after the call, once the old picture is taken
+    value: (update: () => void) => {
+      updates.push(update)
+      return { finished: Promise.resolve(), ready: Promise.resolve() }
+    },
+  })
+  onTestFinished(() => {
+    Reflect.deleteProperty(document, 'startViewTransition')
+  })
+  window.history.replaceState(
+    { index: 1 },
+    '',
+    '/atlas/components/drawer#check',
+  )
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  mountedRoots.push(root)
+  await act(async () => {
+    root.render(<EntryStage view={VIEW} />)
+  })
+  const pressPush = async (): Promise<void> =>
+    act(async () => {
+      container
+        .querySelector<HTMLElement>('[data-variant-tab="drawer--push"]')
+        ?.click()
+    })
+  const runUpdates = async (): Promise<void> =>
+    act(async () => {
+      // The switch's update comes once the browser has its picture
+      for (const update of updates.splice(0)) {
+        update()
+      }
+    })
+  await pressPush()
+  // Back to the entry before, on the variant still on the stage, before the switch's update runs
+  window.history.replaceState({ index: 0 }, '', '/atlas/components/drawer')
+  await act(async () => {
+    document.dispatchEvent(
+      new CustomEvent('design-world:history-move', {
+        detail: new PopStateEvent('popstate', { state: { index: 0 } }),
+      }),
+    )
+  })
+  await runUpdates()
+
+  // Act
+  await pressPush()
+  await runUpdates()
+
+  // Assert
+  expect([
+    window.location.search,
+    container.querySelector('[role="tab"][aria-selected="true"]')?.textContent,
+  ]).toEqual(['?variant=drawer--push', 'Push'])
 })
 
 test('a switch whose update runs once the stage is gone changes nothing, also on the same page put in place anew', async () => {

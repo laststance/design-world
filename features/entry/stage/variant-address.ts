@@ -24,6 +24,27 @@ const ROUTER_PREPARATION_EVENT = 'astro:before-preparation'
  * detail is the window's `popstate` event. */
 export const HISTORY_MOVE_EVENT = 'design-world:history-move'
 
+/** How many times the reader has gone Back or Forward while a stage was mounted ({@link historyMovesSoFar}). */
+let historyMoveCount = 0
+
+/**
+ * Counts the times the reader has gone Back or Forward while a stage was mounted, so that a switch can tell whether
+ * one came since it was asked for: the entry Back or Forward goes to shows its own variant, also when it is the one
+ * already on the stage, and a switch still on its way must not write another into it.
+ *
+ * The stage reads it when a tab is pressed and again when the switch runs.
+ *
+ * @returns The count so far.
+ *
+ * @example
+ * ```ts
+ * const movesWhenAsked = historyMovesSoFar() // the switch runs only while historyMovesSoFar() === movesWhenAsked
+ * ```
+ */
+export function historyMovesSoFar(): number {
+  return historyMoveCount
+}
+
 /**
  * Decides which variant the stage shows: the one asked for when the entry shows it, else the first. An unknown or
  * unpublished id falls back to the first variant without an error.
@@ -308,7 +329,8 @@ function scrollPositionOf(state: unknown): ScrollPosition | null {
  * transition play. Such a move is kept from the router: the page is already there, so the stage reads the variant
  * from the address and the page goes back to where it was scrolled to. While the router is on its way to another
  * page, every move is its own: it calls that one off. Both come from the inline head lines, which are there before the
- * router and before the stage: the move, and whether another page was asked for.
+ * router and before the stage: the move, and whether another page was asked for. Every Back and Forward is counted
+ * ({@link historyMovesSoFar}), so that a switch asked for before it changes nothing.
  *
  * The stage's hook installs it while the stage is mounted.
  *
@@ -327,6 +349,11 @@ export function keepSamePageHistoryInPlace(view: Window): () => void {
     HISTORY_MOVE_EVENT,
     (event) => {
       const move: unknown = event instanceof CustomEvent ? event.detail : null
+      // Back or Forward: the entry it goes to has a state, where the entry a link to a place on the page has just made
+      // has none yet (that link keeps a switch on its way, which then writes into the new entry)
+      if (move instanceof PopStateEvent && move.state !== null) {
+        historyMoveCount += 1
+      }
       // Another page, or a router that already goes somewhere: the move is the router's
       if (
         !(move instanceof PopStateEvent) ||

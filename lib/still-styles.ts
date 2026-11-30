@@ -6,7 +6,9 @@ import { createHash } from 'node:crypto'
  * with some tolerance, in which a small change (a corner, a border) is lost. The styles are compared exactly beside it.
  */
 
-/** The styles that make an element's look and do not depend on how wide its letters are drawn. */
+/** The styles that make an element's look and do not depend on how wide its letters are drawn: also those that change
+ * its shape or its paint and leave its box as it was (a clip, a mask, a turn, an icon's fill), which a picture compared
+ * with a tolerance would not show. */
 const LOOK = [
   'display',
   'position',
@@ -15,6 +17,17 @@ const LOOK = [
   'color',
   'background-color',
   'background-image',
+  'background-position',
+  'background-size',
+  'clip-path',
+  'mask-image',
+  'transform',
+  'rotate',
+  'object-fit',
+  'fill',
+  'stroke',
+  'stroke-width',
+  'text-transform',
   'border-top',
   'border-right',
   'border-bottom',

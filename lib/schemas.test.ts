@@ -121,6 +121,41 @@ test('refuses an entry with fewer than three checks', () => {
   expect(result.error?.issues.map((issue) => issue.path)).toEqual([['checks']])
 })
 
+test('refuses an entry that writes the same check twice, naming the place of the second', () => {
+  // Arrange
+  const frontmatter = {
+    title: 'Drawer',
+    description: 'A drawer is a panel anchored to an edge of the screen.',
+    draft: true,
+    area: 'components',
+    otherNames: [],
+    describedAs: ['panel that slides in from the right'],
+    notTheSameAs: [{ entry: 'modal', difference: 'blocks the page' }],
+    prompt: 'Open the details in a drawer.',
+    checks: [
+      'Escape closes it.',
+      'Focus returns.',
+      'It has a close button.',
+      'Escape closes it.',
+    ],
+    read: [],
+    see: [],
+  }
+
+  // Act
+  const result = TERM_PAGE.safeParse(frontmatter)
+
+  // Assert
+  expect(
+    result.error?.issues.map((issue) => [issue.path, issue.message]),
+  ).toEqual([
+    [
+      ['checks', 3],
+      'repeats the check "Escape closes it.": write each check once.',
+    ],
+  ])
+})
+
 test('refuses an entry that names no near entry, or more than three', () => {
   // Arrange
   const near = { entry: 'modal', difference: 'blocks the page' }

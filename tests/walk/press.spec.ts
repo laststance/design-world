@@ -21,12 +21,14 @@ const PICTURE_FRAMES = 2
 
 /**
  * Looks, in every frame from a moment on, at what lies under the middle of each control the window shows, and keeps
- * the controls a press would not have reached.
+ * the controls a press would not have reached: one that something else lies over, and one the window showed when the
+ * watch began that has lost its box since (gone from the page, hidden, or of no size) with no control of the same
+ * words drawn in its stead, which no press can reach at all.
  *
  * @param page - The page.
  * @param from - The event of the document the watch starts at, or nothing to start it at once.
- * @returns What gives, once the watch is over, how many looks there were and the controls that were missed, each with
- * the milliseconds since the start.
+ * @returns What gives, once the watch is over, how many looks at a control the window showed there were and the
+ * controls that were missed, each with the milliseconds since the start.
  */
 async function watchPresses(
   page: Page,
@@ -38,8 +40,11 @@ async function watchPresses(
       Reflect.set(window, 'watchedPresses', result)
       const isBetween = (value: number, limit: number): boolean =>
         value > 0 && value < limit
-      // What a press in the middle of a control would reach instead of it, if it would not reach it
-      const reachedInstead = (control: Element): string | null => {
+      // Whether the window shows the middle of a control, and what a press there would reach instead of it, if it
+      // would not reach it
+      const pressOn = (
+        control: Element,
+      ): { isShown: boolean; instead: string | null } => {
         const { left, top, width, height } = control.getBoundingClientRect()
         const [x, y] = [left + width / 2, top + height / 2]
         const isShown =
@@ -51,23 +56,56 @@ async function watchPresses(
         const link = control.matches('.link-rows li')
           ? control.querySelector('a')
           : control
-        return isShown && link?.contains(hit) !== true
-          ? String(hit?.tagName)
-          : null
+        return {
+          isShown,
+          instead:
+            isShown && link?.contains(hit) !== true
+              ? String(hit?.tagName)
+              : null,
+        }
       }
-      const missedNow = (): string[] =>
-        [...document.querySelectorAll(String(controls))].flatMap((control) => {
-          const instead = reachedInstead(control)
-          const words = control.textContent.trim().slice(0, 30)
-          result.looks += 1
-          return instead === null ? [] : [`${words}: ${instead}`]
+      // Whether a control is drawn at all: in the page, visible, and of some size
+      const hasBox = (control: Element): boolean => {
+        const { width, height } = control.getBoundingClientRect()
+        return (
+          control.isConnected &&
+          control.checkVisibility() &&
+          width > 0 &&
+          height > 0
+        )
+      }
+      const wordsOf = (control: Element): string =>
+        control.textContent.trim().slice(0, 30)
+      // The controls the window showed at the first look, with their words: each must keep its box while things move,
+      // or have a control of the same words drawn in its stead (the part of the variant now on the stage takes the
+      // place of the part of the one that left)
+      const shownAtFirst = new Map<Element, string>()
+      const missedNow = (isFirstLook: boolean): string[] => {
+        const all = [...document.querySelectorAll(String(controls))]
+        const covered = all.flatMap((control) => {
+          const { isShown, instead } = pressOn(control)
+          // Only a control the window shows is looked at
+          if (isShown) {
+            result.looks += 1
+          }
+          // The first look notes what the window shows: each must keep its box from then on
+          if (isShown && isFirstLook) {
+            shownAtFirst.set(control, wordsOf(control))
+          }
+          return instead === null ? [] : [`${wordsOf(control)}: ${instead}`]
         })
+        const drawnWords = new Set(all.filter(hasBox).map(wordsOf))
+        const gone = [...shownAtFirst].flatMap(([control, words]) =>
+          hasBox(control) || drawnWords.has(words) ? [] : [`${words}: gone`],
+        )
+        return [...covered, ...gone]
+      }
       const start = (): void => {
         const startMs = performance.now()
         let frame = 0
         const look = (): void => {
           const passedMs = performance.now() - startMs
-          const missed = missedNow()
+          const missed = missedNow(frame === 0)
           frame += 1
           // The frames in which the browser takes its picture do not count
           if (frame > Number(pictureFrames)) {
@@ -141,6 +179,40 @@ test('while the stage moves to another variant, a press reaches every control of
   // Assert
   expect(looks).toBeGreaterThan(50)
   expect(missed).toEqual([])
+})
+
+test('a control that goes from the page while the stage moves to another variant is a press missed, not a look that found nothing in its way', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/atlas/components/drawer')
+  await expect(page.locator('.stage-view')).toHaveAttribute(
+    'data-phase',
+    'ready',
+  )
+  await arrived(page)
+
+  // Act
+  const watched = await watchPresses(page)
+  // The copy control goes while the stage switches, and comes back
+  await page.evaluate(() => {
+    const copyButton = document.querySelector<HTMLElement>(
+      '.first-screen-prompt > .copy-control > .copy-button',
+    )
+    document
+      .querySelector<HTMLElement>('[data-variant-tab="drawer--push"]')
+      ?.click()
+    copyButton?.style.setProperty('display', 'none')
+    setTimeout(() => {
+      copyButton?.style.removeProperty('display')
+    }, 300)
+  })
+  const { missed } = await watched()
+
+  // Assert
+  expect([
+    ...new Set(missed.map((line) => line.replace(/ at \d+ ms$/, ''))),
+  ]).toEqual(['Copy prompt for Overlay + 4 ch: gone'])
 })
 
 test('a copy pressed with the pointer right after a switch copies the Prompt of the variant switched to', async ({
