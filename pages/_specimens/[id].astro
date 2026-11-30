@@ -21,6 +21,7 @@ import { SPECIMEN_IDS } from '../../specimens/registry.ts'
 import SpecimenDocument from '../../specimens/SpecimenDocument.astro'
 import SpecimenHost, {
   SPECIMEN_WAITING_WORDS,
+  SPECIMEN_WITHOUT_SCRIPTS_WORDS,
 } from '../../specimens/SpecimenHost.tsx'
 import { specimenPagePaths } from '../../specimens/specimen-pages.ts'
 import type { SpecimenPage } from '../../specimens/specimen-pages.ts'
@@ -44,18 +45,19 @@ const { page } = Astro.props
     variantId={page.variantId}
   >
     <div class="specimen-waiting" slot="fallback">
-      <p>{SPECIMEN_WAITING_WORDS}</p>
-      {/* Only where no script runs: elsewhere the browser would load it for nothing, and the page's load would wait */}
-      {page.still && (
-        <noscript>
+      <p class="specimen-waiting-words">{SPECIMEN_WAITING_WORDS}</p>
+      {/* Only where no script runs: elsewhere the browser would load the picture for nothing, and the load would wait */}
+      <noscript>
+        <p>{SPECIMEN_WITHOUT_SCRIPTS_WORDS}</p>
+        {page.still && (
           <img
             alt={page.still.description}
             height={page.still.window.heightPx}
             src={page.still.address}
             width={page.still.window.widthPx}
           />
-        </noscript>
-      )}
+        )}
+      </noscript>
     </div>
   </SpecimenHost>
 </SpecimenDocument>

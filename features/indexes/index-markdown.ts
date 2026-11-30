@@ -12,8 +12,8 @@ import {
 } from './index-lists.ts'
 
 /**
- * Writes the home page's "What is live" list as Markdown: each live area linked, with its section and its number of
- * entries, or the empty state.
+ * Writes the home page's "Browse the patterns" list as Markdown: each live area linked, with its section and its
+ * number of entries, or the empty state.
  *
  * {@link liveContentsMarkdown} calls it for the home page's Markdown copy; tests call it with plain catalogs.
  *

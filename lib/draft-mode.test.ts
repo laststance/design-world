@@ -101,6 +101,22 @@ test("Blume shows drafts also in translate and in version with a version's id, w
   expect(shown).toEqual([true, true, true, false, false])
 })
 
+test("Blume shows drafts in a cut of a version whose id follows a bare --, which Blume reads as the version's id too, and not in version followed by a bare -- alone", () => {
+  // Arrange
+  const blume = '/project/node_modules/blume/bin/blume.mjs'
+  const runs = [
+    ['node', blume, 'version', '--', 'v1.0'],
+    ['node', blume, 'version', '--force', '--', 'v1.0'],
+    ['node', blume, 'version', '--'],
+  ]
+
+  // Act
+  const shown = runs.map((argv) => blumeShowsDrafts(argv))
+
+  // Assert
+  expect(shown).toEqual([true, true, false])
+})
+
 test('refuses a translation or a cut of a version without the draft variable: Blume reads the draft pages there too', () => {
   // Arrange
   const blume = '/project/node_modules/blume/bin/blume.mjs'

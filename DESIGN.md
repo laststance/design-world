@@ -104,7 +104,9 @@ opened by the owner"). A Prompt is set in Geist Mono at 16px in a block of its o
   page's own root, so that an overlay that opens with the specimen cannot take focus from the page. Inside, a ring
   marks the stage, and an Escape that no open overlay takes hands focus back to "Operate the specimen". Entering
   puts focus on the open overlay's close control, or on the first row of the list when nothing is open. The frame's
-  title names the variant.
+  title names the variant. Its label shows on hover and focus, and always on a touch screen, where it stands in a strip
+  of its own at the top of the stage (the 44px label with 8px above and below), above the specimen, so that it hides
+  nothing of it; the whole stage still takes the press.
 
 ### Specimens
 

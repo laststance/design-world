@@ -24,6 +24,7 @@
 import data from 'blume:data'
 import PageActions from 'blume/components/layout/PageActions.astro'
 
+import { buildMomentOf } from '../../lib/build-moment.ts'
 import { loadCatalog } from '../../lib/catalog.ts'
 import { CopyControl } from './copy/CopyControl.tsx'
 import EntryFirstScreen from './EntryFirstScreen.astro'
@@ -35,7 +36,7 @@ import EntryVariants from './EntryVariants.astro'
 const view = entryPageView(
   loadCatalog(),
   Astro.url.pathname,
-  new Date(),
+  buildMomentOf(process.env),
   data.config.site,
 )
 const { entry } = view

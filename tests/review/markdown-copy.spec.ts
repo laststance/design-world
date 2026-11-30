@@ -1,7 +1,15 @@
+import { fileURLToPath } from 'node:url'
+
 import { expect, test } from '@playwright/test'
 
+import { recordedBuildMoment } from '../../lib/build-moment.ts'
 import { linkState } from '../../lib/link-state.ts'
 import { entryStates } from '../production/content-state.ts'
+
+/** The review build's runtime folder, where the build records the moment it judged the sources from. */
+const REVIEW_RUNTIME = fileURLToPath(
+  new URL('../../.blume-review/', import.meta.url),
+)
 
 /** A JSX component tag as MDX writes one: `<` and a capital letter (`<EntryPage />`, `<Callout>`). */
 const COMPONENT_TAG = /<\/?[A-Z][A-Za-z0-9]*[\s/>]/u
@@ -21,7 +29,7 @@ test('the Markdown copy of Drawer carries its definition, other names and near e
   )
   expect(markdown).toContain('Also called: side panel, slide-over, side sheet.')
   expect(markdown).toContain(
-    'Not the same as:\n\n- [Modal](/atlas/components/modal): is centred and always blocks the page behind it',
+    'Not the same as:\n\n- [Modal](/atlas/components/modal): always blocks the page; a drawer need not',
   )
 })
 
@@ -67,7 +75,8 @@ test('the Markdown copy of Drawer carries the sources with what to look for, the
 }) => {
   // Arrange
   const copyPath = '/atlas/components/drawer.md'
-  // Where each source stands with the owner, as its record has it: not yet opened until the owner writes a day
+  // Where each source stands with the owner, as its record has it, judged from the moment the build took: not yet
+  // opened until the owner writes a day
   const [
     sideSheetsState = '',
     dialogPatternState = '',
@@ -75,7 +84,9 @@ test('the Markdown copy of Drawer carries the sources with what to look for, the
   ] = (
     entryStates().find(({ address }) => address === '/atlas/components/drawer')
       ?.sources ?? []
-  ).map((source) => linkState(source, new Date()).words)
+  ).map(
+    (source) => linkState(source, recordedBuildMoment(REVIEW_RUNTIME)).words,
+  )
 
   // Act
   const markdown = await (await request.get(copyPath)).text()

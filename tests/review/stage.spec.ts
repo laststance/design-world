@@ -473,7 +473,7 @@ test('the text to copy by hand goes with its variant and does not come back, or 
   await expect(overlayTab).toBeFocused()
 })
 
-test("on a phone the label that lets the reader into the specimen stands at the top of the stage, which comes into view before the specimen's own controls", async ({
+test("on a phone the label that lets the reader into the specimen stands at the top of the stage, which comes into view before the specimen's own controls, in a strip above the specimen that leaves all of it in view", async ({
   browser,
 }) => {
   // Arrange
@@ -490,10 +490,24 @@ test("on a phone the label that lets the reader into the specimen stands at the 
   // Act
   const view = await page.locator('.stage-view').boundingBox()
   const label = await operate.locator('.stage-pill').boundingBox()
+  const specimen = await page.locator('iframe.stage-frame').boundingBox()
+  const operateBox = await operate.boundingBox()
   await phone.close()
 
   // Assert
-  expect(label && view ? Math.round(label.y - view.y) : null).toBe(16)
+  // Where the label, the running specimen and the button that takes the press stand, from the view's top
+  expect(
+    view && label && specimen && operateBox
+      ? [
+          Math.round(label.y - view.y),
+          Math.round(label.y + label.height - view.y),
+          Math.round(specimen.y - view.y),
+          Math.round(specimen.height),
+          Math.round(operateBox.y - view.y),
+          Math.round(operateBox.height - view.height),
+        ]
+      : null,
+  ).toEqual([8, 52, 60, 576, 0, 0])
 })
 
 test("on a phone the still that stands in for the specimen is the one taken at a phone's stage, also without scripts", async ({

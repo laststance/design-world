@@ -1,5 +1,6 @@
 import type { ComponentMarkdownContext } from 'blume'
 
+import { buildMomentOf } from '../../lib/build-moment.ts'
 import {
   absoluteAddress,
   entryOnVariantAddress,
@@ -122,11 +123,13 @@ export function entryMarkdown(
  *
  * `blume.config.ts` registers it under `agents.markdownComponents`; Blume calls it while it writes the agent-facing
  * Markdown of each page holding the tag. Blume hands a serializer the page's frontmatter, not its file, so the entry
- * is found by its title, which no other entry has.
+ * is found by its title, which no other entry has. It judges the sources from the moment the build took, as the page
+ * does ({@link buildMomentOf}), so that the page and its copy say the same of each source.
  *
  * @param context - What Blume hands a serializer; only the page's frontmatter is read.
  * @returns The entry's Markdown (see {@link entryMarkdown}).
- * @throws When the page's title is no entry's: the tag was put on a page that is no entry.
+ * @throws When the page's title is no entry's: the tag was put on a page that is no entry; when the build took no
+ * moment.
  *
  * @example
  * ```ts
@@ -146,5 +149,10 @@ export function entryPageMarkdown(
       `<EntryPage /> is on a page titled ${JSON.stringify(title)}, which is no entry. It belongs in the files under content/atlas/<area>/ with type: term.`,
     )
   }
-  return entryMarkdown(catalog, entry, new Date(), siteUrlFrom(process.env))
+  return entryMarkdown(
+    catalog,
+    entry,
+    buildMomentOf(process.env),
+    siteUrlFrom(process.env),
+  )
 }

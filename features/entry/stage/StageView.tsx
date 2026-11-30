@@ -296,8 +296,10 @@ function OperateButton({
 
 /**
  * One variant's committed accessibility tree, shown in place of the picture while the lens is on, under a line that
- * says it was recorded in the still's state: a reader who has closed the drawer in the running specimen still finds it
- * open in the tree. It scrolls, so the keyboard can reach it.
+ * says where and in which state it was recorded: in the variant's own window and in the still's state, so that a
+ * reader who has closed the drawer in the running specimen, or reads on a phone whose narrower stage hides some of it,
+ * knows why the tree says otherwise. A variant with no tree yet says only that. It scrolls, so the keyboard can reach
+ * it.
  *
  * @param props - The variant, and whether the lens is on.
  * @returns The tree, or nothing while the lens is off.
@@ -320,9 +322,12 @@ function StageTree({
       data-variant-part={variant.id}
       tabIndex={0}
     >
-      <span className="stage-tree-note">
-        {`Recorded as in the still: ${variant.stillDescription}. It does not follow the running specimen.`}
-      </span>
+      {/* Only a tree that was recorded says how */}
+      {variant.accessibilityTree !== null && (
+        <span className="stage-tree-note">
+          {`Recorded in a window of ${String(variant.window.widthPx)} by ${String(variant.window.heightPx)} pixels, in the still's state: ${variant.stillDescription}. It does not follow the running specimen.`}
+        </span>
+      )}
       {variant.accessibilityTree ?? 'No accessibility tree is recorded yet.'}
     </pre>
   )

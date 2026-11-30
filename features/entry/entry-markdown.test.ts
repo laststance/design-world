@@ -247,6 +247,7 @@ test("the copy Blume writes takes the base address from the build's SITE_URL", (
   // Arrange
   vi.stubEnv('DESIGN_WORLD_SHOW_DRAFTS', '1')
   vi.stubEnv('SITE_URL', 'https://design-world.example')
+  vi.stubEnv('DESIGN_WORLD_BUILD_MOMENT', '2026-11-30T09:00:00.000Z')
   onTestFinished(() => {
     vi.unstubAllEnvs()
   })
@@ -257,6 +258,24 @@ test("the copy Blume writes takes the base address from the build's SITE_URL", (
   // Assert
   expect(markdown).toContain(
     'Data: https://design-world.example/variants/drawer--push.json',
+  )
+})
+
+test('the copy Blume writes refuses to judge the sources from a clock of its own when the build took no moment', () => {
+  // Arrange
+  vi.stubEnv('DESIGN_WORLD_SHOW_DRAFTS', '1')
+  vi.stubEnv('DESIGN_WORLD_BUILD_MOMENT', undefined)
+  onTestFinished(() => {
+    vi.unstubAllEnvs()
+  })
+
+  // Act
+  const serialize = () =>
+    entryPageMarkdown({ frontmatter: { title: 'Drawer' } })
+
+  // Assert
+  expect(serialize).toThrow(
+    'DESIGN_WORLD_BUILD_MOMENT is not set: blume.config.ts sets it when Blume loads it, before anything is rendered.',
   )
 })
 

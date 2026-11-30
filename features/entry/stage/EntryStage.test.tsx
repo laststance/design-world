@@ -1181,8 +1181,19 @@ test('a switch still on its way when a link to a place on the page is followed s
       .querySelector<HTMLElement>('[data-variant-tab="drawer--push"]')
       ?.click()
   })
-  // A link to a place on the page: the browser makes an entry without a state and tells of it as of a move
-  window.history.replaceState(null, '', '/atlas/components/drawer#prompt')
+  // A link to a place on the page: the router asks first, the stage hands the link to the browser, and the browser
+  // makes an entry without a state and tells of it as of a move
+  await act(async () => {
+    document.dispatchEvent(
+      Object.assign(
+        new Event('astro:before-preparation', { cancelable: true }),
+        {
+          to: new URL('/atlas/components/drawer#prompt', window.location.href),
+        },
+      ),
+    )
+  })
+  window.history.pushState(null, '', '/atlas/components/drawer#prompt')
   await act(async () => {
     document.dispatchEvent(
       new CustomEvent('design-world:history-move', {

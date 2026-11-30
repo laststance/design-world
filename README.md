@@ -33,6 +33,12 @@ unset, from what Vercel gives its builds (tried with Vercel's variables alone: n
 build writes `sitemap.xml` and the social cards; without one it writes neither. On any other host set `SITE_URL`:
 Blume finds that host's address for its own pages, but the site's Markdown copies read this one.
 
+A build judges how long ago the owner opened each source from one moment, the same for every page and Markdown copy:
+the moment the command starts, or the instant `DESIGN_WORLD_BUILD_MOMENT` gives
+(`DESIGN_WORLD_BUILD_MOMENT=2026-11-30T12:00:00.000Z pnpm build:review`). Once done, it records that moment in its
+runtime folder (`.blume-review/design-world-build-moment.txt` for the review build, never published), and the review
+tests judge from it rather than from their own clock (`lib/build-moment.ts`).
+
 ## Two builds
 
 Every entry and every variant starts as a draft, and only the owner's review publishes it.
@@ -193,8 +199,11 @@ Every specimen page is sent with `Content-Security-Policy: frame-ancestors 'self
 frame one, whichever way the site is deployed: `vercel.json` at the project root, which a Git-connected Vercel project
 reads, carries it beside the header rules Blume writes for its hosts (Blume's deployment docs ask for a copy there);
 and a build puts it into the host files Blume writes into `dist/` (`vercel.json`, which a deploy of that folder with
-Vercel's command line reads, and `_headers`, which Netlify and Cloudflare read; `lib/host-headers.ts`).
-`tests/production/host-files.spec.ts` fails when the root file lacks a rule the build writes, or a host file the rule.
+Vercel's command line reads, and `_headers`, which Netlify and Cloudflare read; `lib/host-headers.ts`, which reads
+each file as its host does, so that a rule in a comment, or a rule for the specimen pages without the policy, does not
+count). `tests/production/host-files.spec.ts` fails when the root file lacks a key or a rule the build's `vercel.json`
+writes, or holds one otherwise (an empty list asks nothing of it: a missing list and an empty one give a host the same),
+or when a host file of the build lacks the rule as its host reads it.
 No deploy is set up yet.
 
 ## Licence

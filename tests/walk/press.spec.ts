@@ -194,7 +194,8 @@ test('a control that goes from the page while the stage moves to another variant
 
   // Act
   const watched = await watchPresses(page)
-  // The copy control goes while the stage switches, and comes back
+  // The copy control goes as the stage switches, and stays away until the watch is over: a browser that draws slowly
+  // (and draws nothing while it takes its picture of the stage) still has frames that count while it is away
   await page.evaluate(() => {
     const copyButton = document.querySelector<HTMLElement>(
       '.first-screen-prompt > .copy-control > .copy-button',
@@ -203,9 +204,6 @@ test('a control that goes from the page while the stage moves to another variant
       .querySelector<HTMLElement>('[data-variant-tab="drawer--push"]')
       ?.click()
     copyButton?.style.setProperty('display', 'none')
-    setTimeout(() => {
-      copyButton?.style.removeProperty('display')
-    }, 300)
   })
   const { missed } = await watched()
 
@@ -245,7 +243,15 @@ test('a copy pressed with the pointer right after a switch copies the Prompt of 
   // Act
   // The pointer itself, with no wait for what lies under it
   await page.mouse.click((tab?.x ?? 0) + 10, (tab?.y ?? 0) + 10)
-  await page.waitForTimeout(120)
+  // The press comes in the first frame that shows the variant switched to, while its transition has only begun: never
+  // before the switch (a browser that draws slowly takes its picture of the stage first, however long that takes)
+  await page.waitForFunction(
+    () =>
+      document.documentElement.getAttribute('data-entry-variant') ===
+      'drawer--push',
+    undefined,
+    { polling: 'raf' },
+  )
   await page.mouse.click((copyButton?.x ?? 0) + 40, (copyButton?.y ?? 0) + 20)
 
   // Assert

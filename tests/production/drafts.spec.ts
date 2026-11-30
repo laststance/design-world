@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -402,5 +402,39 @@ test("the prose only a draft has takes in a draft entry's own Prompt beside its 
   expect(prose).toEqual([
     'A modal is a window that blocks the page behind it.',
     'Open the form in a modal and keep focus inside it.',
+  ])
+})
+
+test("a file of a build that holds one sentence of a draft's Prompt, and nothing else of the draft, is found", () => {
+  // Arrange
+  const modal = {
+    area: 'components',
+    address: '/atlas/components/modal',
+    title: 'Modal',
+    definition: 'A modal is a window that blocks the page behind it.',
+    prompt:
+      'Ask for the confirmation in a modal dialog centred on the screen. Return focus to the control that opened it.',
+    sources: [],
+    isPublished: false,
+  }
+  const output = test.info().outputPath('build')
+  mkdirSync(output, { recursive: true })
+  writeFileSync(
+    join(output, 'llms.txt'),
+    '# Design World\n\nAsk for the confirmation in a modal dialog centred on the screen.\n',
+  )
+
+  // Act
+  const { found } = findInBuild(
+    output,
+    draftOnlyProse(
+      { entries: [modal], variants: [] },
+      { entries: [], variants: [] },
+    ),
+  )
+
+  // Assert
+  expect(found).toEqual([
+    'llms.txt: Ask for the confirmation in a modal dialog centred on the screen.',
   ])
 })

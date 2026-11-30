@@ -259,9 +259,11 @@ export const ACTIONS: readonly WalkAction[] = [
   {
     name: 'press outside',
     isPossible: () => true,
+    // The words under the page's title: outside the specimen, and never a picture of a page transition, which takes no
+    // press while it runs (the title is one as a page arrives, `lib/shared-transitions.ts`)
     perform: async (page): Promise<void> =>
       page
-        .locator('#blume-content article > h1')
+        .locator('#blume-content article > h1 + p')
         .click({ position: { x: 4, y: 4 } }),
     next: (state) => focused({ ...state, isEntered: false }, null),
   },

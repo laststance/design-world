@@ -70,6 +70,31 @@ test("changes when an element's shape or paint does and its box does not: a clip
   expect(new Set(lines).size).toBe(12)
 })
 
+test("reads a picture of the page's own origin by its path, so that the same look served on another port reads the same, and a picture of another origin whole", () => {
+  // Arrange
+  // A browser names the picture by its whole address, in double quotes
+  const ownPicture = document.createElement('span')
+  ownPicture.setAttribute(
+    'style',
+    `mask-image: url("${location.origin}/assets/mask.svg")`,
+  )
+  const otherPicture = document.createElement('i')
+  otherPicture.setAttribute(
+    'style',
+    'mask-image: url("https://pictures.example/mask.svg")',
+  )
+  document.body.replaceChildren(ownPicture, otherPicture)
+
+  // Act
+  const lines = readLook({ properties: ['mask-image'], boxed: 'never' })
+
+  // Assert
+  expect(lines.slice(1).map((line) => line.split('; ')[0])).toEqual([
+    '1 span mask-image:url("/assets/mask.svg")',
+    '1 i mask-image:url("https://pictures.example/mask.svg")',
+  ])
+})
+
 test('gives the same look the same fingerprint, and another look another one', () => {
   // Arrange
   const look = ['0 body display:block', '1 main border-radius:6px']

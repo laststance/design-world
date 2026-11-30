@@ -37,8 +37,8 @@ interface EntryLink {
 }
 
 /**
- * Lists the live areas as links with their entry counts, for the home page's "What is live" and the Atlas index, so
- * that neither links to an area with nothing published.
+ * Lists the live areas as links with their entry counts, for the home page's "Browse the patterns" and the Atlas
+ * index, so that neither links to an area with nothing published.
  *
  * {@link LiveContents} and {@link AtlasAreas} call it while they render, and the Markdown copies of their pages
  * while Blume writes them.

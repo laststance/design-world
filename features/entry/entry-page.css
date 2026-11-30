@@ -677,12 +677,31 @@
   opacity: 1;
 }
 
-/* On a touch screen the label always shows, at the top of the view: on a phone the stage runs below the screen's
-   edge, and a reader who sees the specimen's own controls first must see first that a tap only lets them in. */
+/* On a touch screen the label always shows, in a strip of its own at the top of the view, above the specimen: on a
+   phone the stage runs below the screen's edge, and a reader who sees the specimen's own controls first must see first
+   that a tap only lets them in; standing above the specimen, the label hides nothing of it (an open drawer's heading
+   is at its top). The whole view, strip and specimen, still takes the press. The strip holds the 44px label with 8px
+   above and below it. */
 @media not (pointer: fine) {
+  [data-entry-page] .stage-view {
+    --stage-label-strip: 60px;
+  }
+
+  [data-entry-page] .stage-view,
+  [data-entry-page] .stage-view[data-layout] {
+    height: calc(var(--window-height, 576) * 1px + var(--stage-label-strip));
+  }
+
+  [data-entry-page] .stage-still,
+  [data-entry-page] .stage-frame,
+  [data-entry-page] .stage-tree {
+    top: var(--stage-label-strip);
+    height: calc(100% - var(--stage-label-strip));
+  }
+
   [data-entry-page] .stage-operate {
     align-items: flex-start;
-    padding: 16px 0 0;
+    padding: 8px 0 0;
   }
 
   [data-entry-page] .stage-operate .stage-pill {

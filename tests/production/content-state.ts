@@ -128,20 +128,39 @@ function proseOf({ entries, variants }: ContentSet): string[] {
   ]
 }
 
+/** Where one sentence ends and the next begins: the space after a full stop, a question mark or an exclamation mark. */
+const SENTENCE_END = /(?<=[.!?])\s+/u
+
 /**
- * Picks the prose that only drafts have: a sentence that a published entry or a shown variant also carries is then
- * no draft's, and a build that publishes it leaks nothing.
+ * Splits prose into its sentences, so that each is looked for on its own: a build that carries one sentence of a
+ * draft, and nothing else of it, leaks that sentence.
  *
- * The production tests look for it in the production build and in the sample of a partly published site.
+ * @param prose - A definition, a Prompt or a reason.
+ * @returns Its sentences, in order.
+ */
+function sentencesOf(prose: string): string[] {
+  return prose
+    .split(SENTENCE_END)
+    .map((sentence) => sentence.trim())
+    .filter((sentence) => sentence !== '')
+}
+
+/**
+ * Picks the sentences that only drafts have, each on its own: a sentence that a published entry or a shown variant
+ * also carries is then no draft's, and a build that publishes it leaks nothing.
+ *
+ * The production tests look for each of them in the production build and in the sample of a partly published site.
  *
  * @param drafts - What the build leaves out.
  * @param published - What the build publishes.
- * @returns Each sentence of the drafts that nothing published carries.
+ * @returns Each sentence of the drafts' prose that nothing published carries, once.
  *
  * @example
  * ```ts
  * draftOnlyProse({ entries: [], variants: [push] }, { entries: [], variants: [overlay] })
  * // => [push.keptBecause] when Push and Overlay share their Prompt
+ * draftOnlyProse({ entries: [modal], variants: [] }, { entries: [], variants: [] })
+ * // => [modal.definition, 'Ask for the confirmation in a modal dialog centred on the screen.', 'Make the page …']
  * ```
  */
 export function draftOnlyProse(
@@ -149,7 +168,7 @@ export function draftOnlyProse(
   published: ContentSet,
 ): string[] {
   const publishedProse = proseOf(published)
-  return proseOf(drafts).filter(
-    (prose) => !publishedProse.some((text) => text.includes(prose)),
+  return [...new Set(proseOf(drafts).flatMap(sentencesOf))].filter(
+    (sentence) => !publishedProse.some((text) => text.includes(sentence)),
   )
 }

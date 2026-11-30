@@ -7,11 +7,19 @@ import { readSpecimenAddress } from './specimen-state.ts'
 import { SpecimenBoundary } from './SpecimenBoundary.tsx'
 
 /**
- * The words that stand in for a specimen whose script has not come: the route's fallback holds them until the host is
- * there, and the host itself while the specimen's own script loads.
+ * The words that stand in for a specimen whose script has not come yet: the route's fallback holds them until the host
+ * is there, and the host itself while the specimen's own script loads. A script still on its way may yet come, so they
+ * say to load the page again only if nothing does; one that failed says so in the specimen's boundary instead.
  */
 export const SPECIMEN_WAITING_WORDS =
-  'This specimen runs as a script, which has not come. Load the page again to try once more.'
+  'This specimen runs as a script, which is still on its way. If nothing comes, load the page again.'
+
+/**
+ * The words that say why a page read without scripts shows the specimen's still: no script will come, so nothing is
+ * waited for and no reload helps. The route's fallback holds them, shown only where no script runs.
+ */
+export const SPECIMEN_WITHOUT_SCRIPTS_WORDS =
+  'Scripts are off in this browser, so this page shows a still of the specimen: the specimen itself runs only as a script.'
 
 /** How long a specimen page waits before it says so, from the moment it began to load: the `4s` of the specimen
  * document's stylesheet (`SpecimenDocument.astro`), which shows the words. */
@@ -78,13 +86,15 @@ export default function SpecimenHost({
 
 /**
  * What stands in for the specimen while its own script loads, after the host's: the route's words, which show once the
- * page has waited four seconds since it began to load, and at once when it already has, so that words the route's
- * fallback showed do not go away when the host takes its place.
+ * page has waited four seconds since it began to load, and from their first frame when it already has, so that words
+ * the route's fallback showed do not go away when the host takes its place, not even for a frame.
  *
  * @returns The words, hidden until then by the specimen document's stylesheet.
  */
 function SpecimenWaiting(): ReactElement {
-  const delayMs = Math.max(0, WAITING_WORDS_AFTER_MS - performance.now())
+  // Past the four seconds the delay is below zero: the animation that shows the words counts as over the moment it is
+  // there, where a delay of zero would still start it hidden for a frame
+  const delayMs = WAITING_WORDS_AFTER_MS - performance.now()
   return (
     <div
       className="specimen-waiting"

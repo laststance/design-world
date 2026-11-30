@@ -330,6 +330,83 @@ test.describe('with motion', () => {
       `/atlas/components/drawer?variant=drawer--push#drawer-first-screen-prompt drawer--push ${hasViewTransitions ? '1' : '0'}`,
     ])
   })
+
+  test('a tab switch still on its way when Back comes to an entry without state, as the browser makes for a place on the page before the stage is there, is called off: that entry keeps its own variant', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/atlas/components/drawer')
+    await stageReady(page)
+    const hasViewTransitions = await page.evaluate(
+      () => typeof Reflect.get(document, 'startViewTransition') === 'function',
+    )
+    // The update of every view transition waits until the test lets it run, as a slow machine's would; a browser
+    // without view transitions switches at once, and its pages end the same
+    await page.evaluate(() => {
+      const start: unknown = Reflect.get(document, 'startViewTransition')
+      if (typeof start !== 'function') {
+        return
+      }
+      const held: (() => void)[] = []
+      Reflect.set(window, 'walkHeldUpdates', held)
+      Reflect.set(document, 'startViewTransition', (update: () => void) =>
+        Reflect.apply(start, document, [
+          async (): Promise<void> =>
+            new Promise<void>((resolve) => {
+              held.push(() => {
+                update()
+                resolve()
+              })
+            }),
+        ]),
+      )
+    })
+    // Two entries of places on the page that have no state, as the browser makes for links followed before the router
+    // and the stage are there: Back from the second comes to the first
+    await page.evaluate(() => {
+      history.pushState(null, '', '#drawer-first-screen-prompt')
+      history.pushState(null, '', '#check')
+    })
+
+    // Act
+    await follow(page, '[data-variant-tab="drawer--push"]')
+    await page.evaluate(() => history.back())
+    await expect(page).toHaveURL(
+      /\/atlas\/components\/drawer#drawer-first-screen-prompt$/u,
+    )
+    // The switch's update runs once the browser has asked for it (a frame after the press, once it has its picture)
+    await page
+      .waitForFunction(
+        () => {
+          const held: unknown = Reflect.get(window, 'walkHeldUpdates')
+          return !Array.isArray(held) || held.length > 0
+        },
+        undefined,
+        { timeout: 2000 },
+      )
+      .catch(() => undefined)
+    const updates = await page.evaluate(() => {
+      const held: unknown = Reflect.get(window, 'walkHeldUpdates')
+      const waiting: unknown[] = Array.isArray(held) ? held.splice(0) : []
+      // Each update runs once, in the order the switches asked
+      for (const run of waiting) {
+        if (typeof run === 'function') {
+          Reflect.apply(run, undefined, [])
+        }
+      }
+      return waiting.length
+    })
+    await page.waitForTimeout(700)
+    const where = await page.evaluate(
+      () =>
+        `${location.pathname}${location.search}${location.hash} ${String(document.documentElement.getAttribute('data-entry-variant'))}`,
+    )
+
+    // Assert
+    expect(`${where} ${String(updates)}`).toBe(
+      `/atlas/components/drawer#drawer-first-screen-prompt null ${hasViewTransitions ? '1' : '0'}`,
+    )
+  })
 })
 
 test('a link to a place on the page, pressed while Back to another page is on its way, leaves address and page together, and the router shows that page', async ({
@@ -599,6 +676,7 @@ test('a page left before React has hydrated its stage, as on a machine too busy 
   await page.evaluate(() => {
     const post: unknown = Reflect.get(MessagePort.prototype, 'postMessage')
     const held: (() => void)[] = []
+    Reflect.set(window, 'walkHeldPosts', held)
     Reflect.set(window, 'letReactWork', () => {
       Reflect.set(MessagePort.prototype, 'postMessage', post)
       // Every message posted meanwhile, in its order
@@ -627,6 +705,20 @@ test('a page left before React has hydrated its stage, as on a machine too busy 
   await expect(
     page.locator('astro-island[component-export="EntryStage"]:not([ssr])'),
   ).toHaveCount(1)
+  // What the page shows of React's work as Back comes: whether posts of it are held, and, of the Modal's stage, where
+  // its view stands, how many frames it has (one comes only once the stage has hydrated and rendered again) and whether
+  // React has taken in its view (React marks each element it hydrates with its fiber, `__reactFiber$…`): held work, and
+  // a view still as the server rendered it, which React has not touched, is a hydration that never committed
+  const asBackComes = await page.evaluate(() => {
+    const held: unknown = Reflect.get(window, 'walkHeldPosts')
+    const view = document.querySelector('.stage-view')
+    return [
+      Array.isArray(held) && held.length > 0,
+      view?.getAttribute('data-phase'),
+      document.querySelectorAll('iframe.stage-frame').length,
+      Object.keys(view ?? {}).some((key) => key.startsWith('__reactFiber$')),
+    ]
+  })
   await page.evaluate(() => {
     history.back()
   })
@@ -640,12 +732,20 @@ test('a page left before React has hydrated its stage, as on a machine too busy 
   })
   await stageReady(page)
   await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+  // The same mark on the Drawer's view, once React has done its work: what was looked for on the Modal's is there
+  const isDrawerTakenIn = await page.evaluate(() =>
+    Object.keys(document.querySelector('.stage-view') ?? {}).some((key) =>
+      key.startsWith('__reactFiber$'),
+    ),
+  )
 
   // Assert
-  expect([new URL(page.url()).pathname, errors]).toEqual([
-    '/atlas/components/drawer',
-    [],
-  ])
+  expect([
+    asBackComes,
+    isDrawerTakenIn,
+    new URL(page.url()).pathname,
+    errors,
+  ]).toEqual([[true, 'idle', 0, false], true, '/atlas/components/drawer', []])
 })
 
 test('a page that comes back through history by a full load runs its specimen, however late its still is', async ({

@@ -1,3 +1,5 @@
+import { createServer } from 'node:http'
+
 import { expect, test } from '@playwright/test'
 
 import { ACTIONS } from './walk-actions.ts'
@@ -110,6 +112,122 @@ test('a step of a burst that fails for another reason than a missing control fai
       'a press that breaks (0ms): could not be done: Error: the press broke',
     ],
   })
+})
+
+test('a press of a burst on a control that something else lies over fails the burst, which names what lies over it, while a press on a control that is hidden or still moving is a press that missed', async ({
+  page,
+}) => {
+  // Arrange
+  const { texts } = await prepareWalkPage(page)
+  const pressOutside = ACTIONS.find(({ name }) => name === 'press outside')
+  // The walker's own press with the pointer, on the words under the page's title
+  if (pressOutside === undefined) {
+    throw new Error('The walker has no action that presses outside a specimen.')
+  }
+  const actions: WalkAction[] = [
+    {
+      name: 'a press on a hidden control',
+      isPossible: () => true,
+      perform: async (onPage): Promise<void> => {
+        await onPage.evaluate(() => {
+          const control = document.createElement('button')
+          control.className = 'walk-hidden-control'
+          control.hidden = true
+          document.body.append(control)
+        })
+        await onPage.locator('.walk-hidden-control').click()
+      },
+      next: (state) => state,
+    },
+    {
+      name: 'a press on a control that still moves',
+      isPossible: () => true,
+      perform: async (onPage): Promise<void> => {
+        await onPage.evaluate(() => {
+          const control = document.createElement('button')
+          control.className = 'walk-moving-control'
+          control.textContent = 'Moving'
+          control.style.setProperty('position', 'fixed')
+          control.style.setProperty('top', '50%')
+          control.style.setProperty('left', '0')
+          document.body.append(control)
+          // It never comes to rest, and an animation that never ends is the page's own business
+          control.animate([{ translate: '0 0' }, { translate: '400px 0' }], {
+            duration: 1000,
+            iterations: Infinity,
+          })
+        })
+        await onPage.locator('.walk-moving-control').click()
+      },
+      next: (state) => state,
+    },
+    {
+      name: 'a cover laid over the page',
+      isPossible: () => true,
+      perform: async (onPage): Promise<void> =>
+        onPage.evaluate(() => {
+          const cover = document.createElement('div')
+          cover.className = 'walk-cover'
+          cover.style.setProperty('position', 'fixed')
+          cover.style.setProperty('inset', '0')
+          cover.style.setProperty('z-index', '2147483647')
+          document.body.append(cover)
+        }),
+      next: (state) => state,
+    },
+    pressOutside,
+  ]
+
+  // Act
+  const result = await takeBurst(
+    page,
+    [
+      { action: 0, pauseMs: 0 },
+      { action: 1, pauseMs: 0 },
+      { action: 2, pauseMs: 0 },
+      { action: 3, pauseMs: 0 },
+    ],
+    texts,
+    actions,
+  )
+
+  // Assert
+  expect(result).toEqual({
+    taken:
+      'a press on a hidden control (0ms) > a press on a control that still moves (0ms) > a cover laid over the page (0ms) > press outside (0ms)',
+    broken: [
+      'press outside (0ms): could not be done: <div class="walk-cover"></div> intercepts pointer events',
+    ],
+  })
+})
+
+test("the walker finds a stage on a page that has none, as the Drawer's stage left behind on the Components index while it still loads", async ({
+  page,
+}) => {
+  // Arrange
+  const { texts } = await prepareWalkPage(page)
+  await page.goto(PAGES.index.path)
+  await page.waitForFunction(isAtRest)
+
+  // Act
+  // The Drawer's stage stays on the index, still loading its specimen: its view, and its frame in it
+  await page.evaluate(() => {
+    const view = document.createElement('div')
+    view.className = 'stage-view'
+    view.setAttribute('data-phase', 'loading')
+    const frame = document.createElement('iframe')
+    frame.className = 'stage-frame'
+    frame.title = 'Drawer, the Overlay variant, running'
+    view.append(frame)
+    document.querySelector('#blume-content article')?.append(view)
+  })
+  const broken = addressViolations(await observe(page), texts)
+
+  // Assert
+  expect(broken).toEqual([
+    'stage: the page has "loading", not null',
+    'frame title: the page has "Drawer, the Overlay variant, running", not null',
+  ])
 })
 
 test('the walker finds the specimen the frame really runs, not the one its address names, when another document has come into the frame', async ({
@@ -257,5 +375,60 @@ test("the walker finds an Escape that leaves the specimen's drawer open where th
   // Assert
   expect(broken).toEqual([
     "the specimen's overlay open: the page has true, not false",
+  ])
+})
+
+test("the walker reads the variants' files of an older build, which serves them at /api/variant/ and not at /variants/, so that another commit's server can be walked", async ({
+  browser,
+  request,
+}) => {
+  // Arrange
+  // Each variant's file as this build serves it, to be served at the address an older build had
+  const files = new Map<string, string>()
+  for (const { id } of Object.values(PAGES).flatMap(
+    ({ variants }) => variants,
+  )) {
+    const file = await request.get(`/variants/${id}.json`)
+    files.set(`/api/variant/${id}.json`, await file.text())
+  }
+  const olderBuild = createServer((asked, answer) => {
+    const file = files.get(asked.url ?? '')
+    // Only the older address has the files
+    if (file === undefined) {
+      answer.writeHead(404).end()
+      return
+    }
+    answer.writeHead(200, { 'content-type': 'application/json' }).end(file)
+  })
+  await new Promise<void>((resolve) => {
+    olderBuild.listen(0, '127.0.0.1', resolve)
+  })
+  const address = olderBuild.address()
+  const port =
+    typeof address === 'object' && address !== null ? address.port : 0
+  const context = await browser.newContext({
+    baseURL: `http://127.0.0.1:${String(port)}`,
+  })
+
+  // Act
+  const { texts } = await prepareWalkPage(await context.newPage()).finally(
+    async () => {
+      await context.close()
+      olderBuild.close()
+    },
+  )
+
+  // Assert
+  expect([
+    ...texts.keys(),
+    texts
+      .get('drawer--push')
+      ?.prompt.includes('pushes the list narrower instead of covering it'),
+  ]).toEqual([
+    'drawer--overlay',
+    'drawer--push',
+    'drawer--inline',
+    'modal--confirm',
+    true,
   ])
 })

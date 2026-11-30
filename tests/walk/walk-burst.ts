@@ -1,3 +1,5 @@
+import { stripVTControlCharacters } from 'node:util'
+
 import { errors } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
@@ -14,7 +16,7 @@ import { refuseWaitingCopies } from './walk-page.ts'
 import { entryAtAddress, PAGES, START } from './walk-state.ts'
 import type { WalkState } from './walk-state.ts'
 
-/** How long a step looks for its control: one that is not there (yet, or any more) is a press that missed. */
+/** How long a step looks for its control: one that is not there (yet, or any more) within it is a press that missed. */
 const STEP_TIMEOUT_MS = 300
 
 /** How long a page may take to come to rest once the steps are over. */
@@ -25,6 +27,31 @@ const REST_MOMENT_MS = 300
 
 /** What Playwright says of a call whose page went away under it (a page of another document came, as Back out of the site). */
 const PAGE_GONE = 'Execution context was destroyed'
+
+/** What Playwright's call log says once it has found a step's target: a log without it never found one. */
+const TARGET_FOUND = 'locator resolved to'
+
+/**
+ * A line of Playwright's call log that says what kept a target it had found from taking a step: it was not visible
+ * (hidden, or of no size), not stable, not enabled, outside the window, inert, taken out of the page, or something else
+ * lay over it and took the pointer (`<div class="…"></div> intercepts pointer events`).
+ */
+const HINDRANCE =
+  /^(?:element (?:is not \S+|is outside of the viewport|is inert|was detached from the DOM)|.+ intercepts pointer events)/u
+
+/**
+ * The hindrances of a press that missed in the race: a target that is gone (not visible: hidden, or of no size; or
+ * taken out of the page), or one that a scroll or an animation still carries (not stable), which Playwright does not
+ * press, where a reader's press would land wherever the pointer is.
+ */
+const MISSED_TARGET =
+  /^element (?:is not visible|was detached from the DOM|is not stable)/u
+
+/**
+ * What begins a line of Playwright's call log, once the colours a terminal would get are taken out: its indentation,
+ * and a dash or the count of lines it stands for.
+ */
+const LOG_LINE_START = /^\s*(?:- |\d+ × )/u
 
 /** One step of a burst: the action, as an index into the burst's actions, and the pause after it. */
 export interface Step {
@@ -87,30 +114,58 @@ async function rest(page: Page): Promise<void> {
 }
 
 /**
- * Tells whether what a step threw is a press that missed in the race: its control was not there (yet, or any more)
- * within the step's time, or the page it pressed in went away under it. Anything else is an error of the step itself
- * (a selector it cannot read, a script that throws), which no race excuses.
+ * Says why a step could not be done, unless what it threw is a press that missed in the race: its target was gone
+ * within the step's time (no element, or one hidden, of no size or taken out of the page, at Playwright's last look) or
+ * still on its way (a scroll or an animation carried it), or the page it pressed in went away under it. A target that
+ * was there and still could not take the press (something else lay over it and took the pointer) is no race, nor is any
+ * other error of the step (a selector it cannot read, a script that throws).
+ *
+ * {@link takeBurst} asks it of every step that throws.
  *
  * @param error - What the step threw.
- * @returns Whether it is a missed press.
+ * @returns `null` for a missed press; otherwise what Playwright last found in the target's way, in its own words (for
+ * a target something lay over, what that was), or the first line of the error.
  *
  * @example
  * ```ts
- * isMissedPress(new errors.TimeoutError('locator.focus: Timeout 300ms exceeded.')) // => true
- * isMissedPress(new Error('the press broke')) // => false
+ * whyNotDone(new errors.TimeoutError("Timeout 300ms exceeded.\nCall log:\n  - waiting for locator('a')")) // => null
+ * whyNotDone(new errors.TimeoutError('Timeout 300ms exceeded.\nCall log:\n  - <i></i> intercepts pointer events'))
+ * // => '<i></i> intercepts pointer events'
+ * whyNotDone(new Error('the press broke')) // => 'Error: the press broke'
  * ```
  */
-function isMissedPress(error: unknown): boolean {
-  return (
-    error instanceof errors.TimeoutError ||
-    (error instanceof Error && error.message.includes(PAGE_GONE))
-  )
+function whyNotDone(error: unknown): string | null {
+  // The page went away under the press: a page of another document came, as Back out of the site
+  if (error instanceof Error && error.message.includes(PAGE_GONE)) {
+    return null
+  }
+  const firstLine = String(error).split('\n')[0] ?? ''
+  // Only a press that ran out of time can have missed its target
+  if (!(error instanceof errors.TimeoutError)) {
+    return firstLine
+  }
+  const hindrance = error.message
+    .split('\n')
+    // Playwright may dim the lines of its call log for a terminal
+    .map((line) => stripVTControlCharacters(line).replace(LOG_LINE_START, ''))
+    .findLast((line) => HINDRANCE.test(line))
+  const isMissed =
+    hindrance === undefined
+      ? !error.message.includes(TARGET_FOUND)
+      : MISSED_TARGET.test(hindrance)
+  // A target never found, or gone or still moving at the last look, was not there for the press
+  if (isMissed) {
+    return null
+  }
+  return hindrance ?? firstLine
 }
 
 /**
  * Takes a burst of steps from the Drawer without waiting for the page between them, lets it come to rest, refuses the
- * copies still waiting, and judges the page by its own address. A step whose control is not there is a press that
- * missed, as a reader's would; a step that fails otherwise fails the burst, which names it.
+ * copies still waiting, and judges the page by its own address. A step whose control is not there (none, hidden, of no
+ * size, taken out of the page) or still on its way is a press that missed, as a reader's would; a step that fails
+ * otherwise fails the burst, which names it and what kept it from being done ({@link whyNotDone}): something that lay
+ * over its control.
  *
  * The walk of steps that cross each other (`cross.spec.ts`) calls it for each burst, with every action of a reader,
  * and the walker's own tests (`rules.spec.ts`) with actions of their own.
@@ -150,15 +205,13 @@ export async function takeBurst(
       throw new Error(`No action ${action}.`)
     }
     taken.push(`${step.name} (${pauseMs}ms)`)
-    const thrown = await step.perform(page, stateAt(page)).then(
+    const why = await step.perform(page, stateAt(page)).then(
       () => null,
-      (error: unknown) => error,
+      (error: unknown) => whyNotDone(error),
     )
     // A step that failed for another reason than a missed press is reported with the step
-    if (thrown !== null && !isMissedPress(thrown)) {
-      failed.push(
-        `${step.name} (${pauseMs}ms): could not be done: ${String(thrown).split('\n')[0]}`,
-      )
+    if (why !== null) {
+      failed.push(`${step.name} (${pauseMs}ms): could not be done: ${why}`)
     }
     await page.waitForTimeout(pauseMs)
   }

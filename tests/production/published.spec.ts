@@ -1,4 +1,5 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { expect, test } from '@playwright/test'
@@ -133,9 +134,7 @@ test('the published entry still names the draft it is confused with, as words wi
   const text = readFileSync(`${SAMPLE_OUTPUT}${page}`, 'utf8')
 
   // Assert
-  expect(text).toContain(
-    '- Modal: is centred and always blocks the page behind it',
-  )
+  expect(text).toContain('- Modal: always blocks the page; a drawer need not')
 })
 
 test('a build does not look into reference/: the math of a page there brings nothing into it', () => {
@@ -176,6 +175,50 @@ test('a sentence a draft variant shares with the checked one is not taken for a 
 
   // Assert
   expect(prose).toEqual(['It moves the list aside.'])
+})
+
+test("a file of a partly published build that holds one sentence of a draft's Prompt is found, and a sentence the published entry shares with it is not", () => {
+  // Arrange
+  const drawer = {
+    area: 'components',
+    address: '/atlas/components/drawer',
+    title: 'Drawer',
+    definition: 'A drawer is a panel anchored to an edge of the screen.',
+    prompt:
+      'Open the details in a drawer anchored to the right edge. Return focus to the control that opened it.',
+    sources: [],
+    isPublished: true,
+  }
+  const modal = {
+    area: 'components',
+    address: '/atlas/components/modal',
+    title: 'Modal',
+    definition: 'A modal is a window that blocks the page behind it.',
+    prompt:
+      'Ask for the confirmation in a modal dialog centred on the screen. Return focus to the control that opened it.',
+    sources: [],
+    isPublished: false,
+  }
+  const output = test.info().outputPath('build')
+  mkdirSync(output, { recursive: true })
+  writeFileSync(
+    join(output, 'llms.txt'),
+    '# Design World\n\n- [Drawer](/atlas/components/drawer): Return focus to the control that opened it.\n\nAsk for the confirmation in a modal dialog centred on the screen.\n',
+  )
+
+  // Act
+  const { found } = findInBuild(
+    output,
+    draftOnlyProse(
+      { entries: [modal], variants: [] },
+      { entries: [drawer], variants: [] },
+    ),
+  )
+
+  // Assert
+  expect(found).toEqual([
+    'llms.txt: Ask for the confirmation in a modal dialog centred on the screen.',
+  ])
 })
 
 test('no file of a partly published build names a folder of the machine that built it', () => {

@@ -28,6 +28,14 @@ export const HISTORY_MOVE_EVENT = 'design-world:history-move'
 let historyMoveCount = 0
 
 /**
+ * The address a link to a place on this page is on its way to, from when the reader follows it (or
+ * {@link keepSamePageLinksInPlace} hands it to the browser) until the browser's move there; `null` when none is. The
+ * move such a link makes is no Back or Forward, though the entry it makes has no state, as the entry of a place the
+ * browser moved to before the stage was there has none when the reader comes back to it.
+ */
+let linkToPlaceOnItsWay: string | null = null
+
+/**
  * Counts the times the reader has gone Back or Forward while a stage was mounted, so that a switch can tell whether
  * one came since it was asked for: the entry Back or Forward goes to shows its own variant, also when it is the one
  * already on the stage, and a switch still on its way must not write another into it.
@@ -285,6 +293,8 @@ export function keepSamePageLinksInPlace(view: Window): () => void {
       }
       const routerState: unknown = view.history.state
       event.preventDefault()
+      // The browser's move to the fragment comes next, as no Back or Forward does
+      linkToPlaceOnItsWay = destination.href
       // The router assigns the address in a continuation of this dispatch; a task later the browser's entry for
       // the fragment is there, and where it has no state it takes the router's (unless the stage is gone by then)
       view.setTimeout(() => {
@@ -297,6 +307,7 @@ export function keepSamePageLinksInPlace(view: Window): () => void {
   )
   return (): void => {
     listeners.abort()
+    linkToPlaceOnItsWay = null
   }
 }
 
@@ -349,10 +360,16 @@ export function keepSamePageHistoryInPlace(view: Window): () => void {
     HISTORY_MOVE_EVENT,
     (event) => {
       const move: unknown = event instanceof CustomEvent ? event.detail : null
-      // Back or Forward: the entry it goes to has a state, where the entry a link to a place on the page has just made
-      // has none yet (that link keeps a switch on its way, which then writes into the new entry)
-      if (move instanceof PopStateEvent && move.state !== null) {
-        historyMoveCount += 1
+      // Every move but the one a link to a place on this page makes is Back or Forward, also one to an entry without
+      // state (a place the browser moved to before the stage was there): the link keeps a switch on its way, which
+      // then writes into the new entry
+      if (move instanceof PopStateEvent) {
+        const isLinkToPlace =
+          move.state === null && linkToPlaceOnItsWay === view.location.href
+        linkToPlaceOnItsWay = null
+        if (!isLinkToPlace) {
+          historyMoveCount += 1
+        }
       }
       // Another page, or a router that already goes somewhere: the move is the router's
       if (
@@ -376,6 +393,40 @@ export function keepSamePageHistoryInPlace(view: Window): () => void {
           behavior: 'instant',
         })
       }
+    },
+    { signal: listeners.signal },
+  )
+  // A link to a place on this page, pressed or followed with the keyboard: where the router leaves it to the browser
+  // (the address is still the router's own), no router's event tells of it before the browser's move there
+  view.document.addEventListener(
+    'click',
+    (event) => {
+      const link =
+        event.target instanceof Element ? event.target.closest('a[href]') : null
+      const destination =
+        link === null
+          ? null
+          : new URL(String(link.getAttribute('href')), view.location.href)
+      // Only a link to a fragment of this very page is a move to a place on it
+      if (
+        destination === null ||
+        destination.hash === '' ||
+        destination.origin !== view.location.origin ||
+        destination.pathname !== view.location.pathname ||
+        destination.search !== view.location.search
+      ) {
+        return
+      }
+      linkToPlaceOnItsWay = destination.href
+    },
+    { capture: true, signal: listeners.signal },
+  )
+  // A browser that reports a move to a fragment by its hash alone has made it all the same: no move of a link is on its
+  // way any more
+  view.addEventListener(
+    'hashchange',
+    () => {
+      linkToPlaceOnItsWay = null
     },
     { signal: listeners.signal },
   )

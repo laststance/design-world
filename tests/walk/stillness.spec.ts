@@ -204,6 +204,157 @@ test('what begins only once the page has stayed still for the whole time is left
   expect(moving).toEqual([])
 })
 
+test('a page just loaded is not called still before a fade that begins a moment after its load has run', async ({
+  page,
+}) => {
+  // Arrange
+  await prepareWalkPage(page)
+  // A page that starts a fade 100ms after its load: until then nothing on it moves, and nothing has
+  await page.route('**/walk-fresh-page', async (route) => {
+    await route.fulfill({
+      contentType: 'text/html',
+      body: `<!doctype html><title>Fresh</title><p>Fresh</p><script>
+        addEventListener('load', () => {
+          setTimeout(() => {
+            window.walkFade = document.querySelector('p').animate([{ opacity: 1 }, { opacity: 0.5 }], 400)
+          }, 100)
+        })
+      </script>`,
+    })
+  })
+
+  // Act
+  await page.goto('/walk-fresh-page')
+  await page.waitForFunction(isPageStill, SETTLED_MS)
+
+  // Assert
+  expect(
+    await page.evaluate(() => {
+      const fade: unknown = Reflect.get(window, 'walkFade')
+      return fade instanceof Animation ? fade.playState : 'not begun'
+    }),
+  ).toBe('finished')
+})
+
+test('a document loaded anew in a frame of a page long at rest, as a specimen the stage switches to, is not called still before a fade that begins a moment after its load has run', async ({
+  page,
+}) => {
+  // Arrange
+  await prepareWalkPage(page)
+  // A page with a frame of its own origin, and two documents for the frame: a quiet one, and one that starts a fade
+  // 150ms after its load, until when nothing in it moves
+  await page.route('**/walk-framed-page', async (route) => {
+    await route.fulfill({
+      contentType: 'text/html',
+      body: '<!doctype html><title>Framed</title><iframe src="/walk-quiet-frame"></iframe>',
+    })
+  })
+  await page.route('**/walk-quiet-frame', async (route) => {
+    await route.fulfill({
+      contentType: 'text/html',
+      body: '<!doctype html><p>Quiet</p>',
+    })
+  })
+  await page.route('**/walk-fading-frame', async (route) => {
+    await route.fulfill({
+      contentType: 'text/html',
+      body: `<!doctype html><p>Fading</p><script>
+        addEventListener('load', () => {
+          setTimeout(() => {
+            window.walkFade = document.querySelector('p').animate([{ opacity: 1 }, { opacity: 0.5 }], 400)
+          }, 150)
+        })
+      </script>`,
+    })
+  })
+  await page.goto('/walk-framed-page')
+  await page.waitForFunction(isPageStill, SETTLED_MS)
+
+  // Act
+  // The frame's document is replaced long after the page came to rest, and the walker looks once the new one is there
+  await page.locator('iframe').evaluate((frame) => {
+    frame.setAttribute('src', '/walk-fading-frame')
+  })
+  // Looked for at every frame the browser draws, so that the walker looks well before the fade begins
+  await page.waitForFunction(
+    () =>
+      document.querySelector('iframe')?.contentDocument?.querySelector('p')
+        ?.textContent === 'Fading',
+    undefined,
+    { polling: 'raf' },
+  )
+  await page.waitForFunction(isPageStill, SETTLED_MS)
+
+  // Assert
+  expect(
+    await page
+      .locator('iframe')
+      .contentFrame()
+      .locator('p')
+      .evaluate(() => {
+        const fade: unknown = Reflect.get(window, 'walkFade')
+        return fade instanceof Animation ? fade.playState : 'not begun'
+      }),
+  ).toBe('finished')
+})
+
+test("a transition inside the stage's frame that outlasts the time a movement may take is reported as still moving, not taken for a page at rest", async ({
+  page,
+}) => {
+  // Arrange
+  await prepareWalkPage(page)
+  await page.goto('/atlas/components/drawer')
+  await stageReady(page)
+  await page.waitForFunction(isPageStill, SETTLED_MS)
+
+  // Act
+  // The specimen's page fades for six seconds, inside the frame
+  await page
+    .locator('iframe.stage-frame')
+    .contentFrame()
+    .locator('body')
+    .evaluate((body) => {
+      body.style.setProperty('transition', 'opacity 6s linear')
+      body.style.setProperty('opacity', '0.5')
+    })
+  const { moving } = await observe(page)
+
+  // Assert
+  expect(moving).toEqual(['opacity on body.specimen-body in the frame'])
+})
+
+test("the walker calls a page still only once the drawer the reader closed inside the stage's frame has finished closing, not while it closes", async ({
+  page,
+}) => {
+  // Arrange
+  await prepareWalkPage(page)
+  await page.goto('/atlas/components/drawer?variant=drawer--push')
+  await stageReady(page)
+  await page.waitForFunction(isPageStill, SETTLED_MS)
+  await page.locator('.stage-operate').focus()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.stage-view')).toHaveAttribute('data-entered', '')
+  await page.waitForFunction(isPageStill, SETTLED_MS)
+
+  // Act
+  // Push's panel loses its mark of an open drawer at once, and narrows to nothing in 300ms
+  await page.keyboard.press('Escape')
+  await page.waitForFunction(isPageStill, SETTLED_MS)
+
+  // Assert
+  expect(
+    await page
+      .locator('iframe.stage-frame')
+      .contentFrame()
+      .locator('[data-specimen-overlay]')
+      .evaluate((panel) => [
+        panel.hasAttribute('data-open'),
+        getComputedStyle(panel).width,
+        panel.getAnimations().length,
+      ]),
+  ).toEqual([false, '0px', 0])
+})
+
 test('the walk of crossing steps calls a page at rest only once the variant pressed runs on the stage, not while the stage still shows the one it leaves', async ({
   page,
 }) => {

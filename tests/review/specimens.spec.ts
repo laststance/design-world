@@ -540,7 +540,7 @@ test('Push and Inline stay open on the Escape that Safari reports after the inpu
 test.describe('a specimen page without scripts', () => {
   test.use({ javaScriptEnabled: false })
 
-  test("says that its specimen runs as a script and shows the variant's picture, instead of an empty page", async ({
+  test("says that scripts are off and that its specimen runs only as a script, and shows the variant's picture, instead of an empty page or words that wait for a script", async ({
     page,
   }) => {
     // Arrange
@@ -550,16 +550,22 @@ test.describe('a specimen page without scripts', () => {
     await page.goto(specimenPath)
 
     // Assert
-    await expect(
-      page.getByText(
-        'This specimen runs as a script, which has not come. Load the page again to try once more.',
-      ),
-    ).toBeVisible()
+    // Playwright's text search skips what stands in a noscript, which a page without scripts shows as it is
+    const wordsWithoutScripts = page.locator('.specimen-waiting noscript p')
+    await expect(wordsWithoutScripts).toBeVisible()
+    await expect(wordsWithoutScripts).toHaveText(
+      'Scripts are off in this browser, so this page shows a still of the specimen: the specimen itself runs only as a script.',
+    )
     await expect(
       page.getByRole('img', {
         name: 'Drawer, the Push variant, in its open state',
       }),
     ).toBeVisible()
+    await expect(
+      page.getByText(
+        'This specimen runs as a script, which is still on its way',
+      ),
+    ).toBeHidden()
   })
 })
 
@@ -567,16 +573,36 @@ test('a specimen page whose host does not arrive says so after a while, and not 
   page,
 }) => {
   // Arrange
+  // The page itself looks at its words two seconds after it began to load, by its own clock: however long the test
+  // takes to ask, the look is well before the four seconds
+  await page.addInitScript(() => {
+    setTimeout(() => {
+      Reflect.set(
+        window,
+        'isWordsShownAtTwoSeconds',
+        [...document.querySelectorAll('.specimen-waiting')].some(
+          (waiting) =>
+            waiting.textContent.includes('This specimen runs as a script') &&
+            getComputedStyle(waiting).visibility === 'visible',
+        ),
+      )
+    }, 2000 - performance.now())
+  })
   await page.route('**/_astro/SpecimenHost*', async (route) => route.abort())
   const words = page.getByText('This specimen runs as a script')
 
   // Act
   await page.goto('/specimens/drawer--push')
-  await page.waitForTimeout(1000)
-  const isShownAtOnce = await words.isVisible()
+  const isShownAtTwoSeconds = await (
+    await page.waitForFunction((): { isShown: unknown } | null =>
+      Reflect.get(window, 'isWordsShownAtTwoSeconds') === undefined
+        ? null
+        : { isShown: Reflect.get(window, 'isWordsShownAtTwoSeconds') },
+    )
+  ).jsonValue()
 
   // Assert
-  expect(isShownAtOnce).toBe(false)
+  expect(isShownAtTwoSeconds).toEqual({ isShown: false })
   await expect(words).toBeVisible({ timeout: 8000 })
 })
 
@@ -584,19 +610,35 @@ test('a specimen page whose host comes but whose specimen does not says so after
   page,
 }) => {
   // Arrange
+  // The page itself looks two seconds after it began to load, by its own clock: whether the host has taken the
+  // route's place (its words carry a delay of their own) and whether the words show
+  await page.addInitScript(() => {
+    setTimeout(() => {
+      const waiting = [...document.querySelectorAll('.specimen-waiting')]
+      Reflect.set(window, 'lookAtTwoSeconds', {
+        hasHostCome: waiting.some((words) => words.hasAttribute('style')),
+        isShown: waiting.some(
+          (words) =>
+            words.textContent.includes('This specimen runs as a script') &&
+            getComputedStyle(words).visibility === 'visible',
+        ),
+      })
+    }, 2000 - performance.now())
+  })
   // The specimen's own script is asked for and never answered, as on a stalled network
   await page.route('**/_astro/Push.*', () => undefined)
   const words = page.getByText('This specimen runs as a script')
 
   // Act
-  const specimenAsked = page.waitForRequest('**/_astro/Push.*')
   await page.goto('/specimens/drawer--push')
-  // The host has come and asks for the specimen
-  await specimenAsked
-  const isShownAtOnce = await words.isVisible()
+  const lookAtTwoSeconds = await (
+    await page.waitForFunction((): unknown =>
+      Reflect.get(window, 'lookAtTwoSeconds'),
+    )
+  ).jsonValue()
 
   // Assert
-  expect(isShownAtOnce).toBe(false)
+  expect(lookAtTwoSeconds).toEqual({ hasHostCome: true, isShown: false })
   await expect(words).toBeVisible({ timeout: 8000 })
 })
 
@@ -623,6 +665,54 @@ test('the words of a specimen page that has waited stay when its host comes late
 
   // Assert
   await expect(words).toBeVisible({ timeout: 500 })
+})
+
+test('the words of a specimen page that has waited do not go away for a single frame when its host comes late and takes their place', async ({
+  page,
+}) => {
+  // Arrange
+  // Every frame notes whether the waiting words show, from the page's first frame on
+  await page.addInitScript(() => {
+    const looks: string[] = []
+    Reflect.set(window, 'waitingWordLooks', looks)
+    const look = (): void => {
+      const isShown = [...document.querySelectorAll('.specimen-waiting')].some(
+        (words) =>
+          words.textContent.includes('This specimen runs as a script') &&
+          getComputedStyle(words).visibility === 'visible',
+      )
+      looks.push(isShown ? 'shown' : 'hidden')
+      requestAnimationFrame(look)
+    }
+    requestAnimationFrame(look)
+  })
+  // The host comes after the words have shown; the specimen's own script never comes
+  await page.route('**/_astro/SpecimenHost*', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 5000))
+    await route.continue()
+  })
+  await page.route('**/_astro/Push.*', () => undefined)
+
+  // Act
+  const specimenAsked = page.waitForRequest('**/_astro/Push.*', {
+    timeout: 15_000,
+  })
+  await page.goto('/specimens/drawer--push')
+  // The host has taken the route's place and asks for the specimen
+  await specimenAsked
+  // Some frames of the host's own words
+  await page.evaluate(
+    async () =>
+      new Promise((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(resolve))
+      }),
+  )
+  const looks = await page.evaluate((): string[] =>
+    Reflect.get(window, 'waitingWordLooks'),
+  )
+
+  // Assert
+  expect(looks.slice(looks.indexOf('shown')).includes('hidden')).toBe(false)
 })
 
 test('a specimen that runs leaves nothing of what stood in for it, and its page has loaded no picture', async ({

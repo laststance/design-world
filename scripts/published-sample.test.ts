@@ -1,3 +1,4 @@
+import { execFileSync, spawnSync } from 'node:child_process'
 import {
   mkdirSync,
   mkdtempSync,
@@ -149,6 +150,34 @@ test('refuses an entry or a variant that does not say whether it is published: t
   ])
 })
 
+test("leaves out of the sample an older recorder's leftover file and a recording run's own folder, which git ignores", () => {
+  // Arrange
+  // The sample copies the files git does not ignore: what a recording leaves behind must be ignored
+  const leftovers = [
+    'variants/drawer/drawer--overlay.png.recording',
+    'variants/drawer/.recording-a1b2c3/drawer--overlay.png',
+  ]
+
+  // Act
+  const checked = spawnSync(
+    'git',
+    ['check-ignore', '--no-index', '--verbose', '--non-matching', ...leftovers],
+    { encoding: 'utf8' },
+  )
+
+  // Assert
+  // Each path with the pattern that ignores it, without the file and line git names before the pattern
+  expect(
+    checked.stdout
+      .trim()
+      .split('\n')
+      .map((line) => line.replace(/^[^:]*:\d*:/u, '')),
+  ).toEqual([
+    '*.recording\tvariants/drawer/drawer--overlay.png.recording',
+    '.recording-*/\tvariants/drawer/.recording-a1b2c3/drawer--overlay.png',
+  ])
+})
+
 test('finds what it changes in the real files of the entry and the variant it publishes', () => {
   // Arrange
   const paths = [
@@ -202,6 +231,57 @@ test('refuses a file of the project that is a link, naming it, instead of copyin
     'variants/drawer/drawer--overlay.png is a link: put the file itself there.',
     'variants/drawer/drawer--overlay.json is a link: put the file itself there.',
   ])
+})
+
+test('refuses a folder in place of a file of the project, naming it, instead of failing on a read of it', () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-sample-'))
+  onTestFinished(() => {
+    rmSync(projectRoot, { recursive: true })
+  })
+  mkdirSync(join(projectRoot, 'variants/drawer/drawer--overlay.png'), {
+    recursive: true,
+  })
+
+  // Act
+  const copy = (() => {
+    try {
+      return sampleFileOf(projectRoot, 'variants/drawer/drawer--overlay.png')
+    } catch (error) {
+      return error instanceof Error ? error.message : null
+    }
+  })()
+
+  // Assert
+  expect(copy).toBe(
+    'variants/drawer/drawer--overlay.png is a folder, not a file: put the file itself there.',
+  )
+})
+
+test('refuses a named pipe in place of a file of the project, naming it, instead of waiting for something to write to it', () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-sample-'))
+  onTestFinished(() => {
+    rmSync(projectRoot, { recursive: true })
+  })
+  mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
+  execFileSync('mkfifo', [
+    join(projectRoot, 'variants/drawer/drawer--overlay.json'),
+  ])
+
+  // Act
+  const copy = (() => {
+    try {
+      return sampleFileOf(projectRoot, 'variants/drawer/drawer--overlay.json')
+    } catch (error) {
+      return error instanceof Error ? error.message : null
+    }
+  })()
+
+  // Assert
+  expect(copy).toBe(
+    'variants/drawer/drawer--overlay.json is a named pipe, not a file: put the file itself there.',
+  )
 })
 
 test("copies a still's bytes as they are and a variant's file as the sample has it", () => {

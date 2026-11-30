@@ -198,7 +198,7 @@ test("swaps the picture for the variant's committed accessibility tree while the
   ]).toEqual([true, true, true, false])
 })
 
-test('says above the accessibility tree that it was recorded as in the still, not as the specimen runs since', () => {
+test("says above the accessibility tree that it was recorded in the variant's own window and in the still's state, not as the specimen runs since", () => {
   // Arrange
   const state: FrameState = {
     phase: 'ready',
@@ -212,7 +212,48 @@ test('says above the accessibility tree that it was recorded as in the still, no
   // Assert
   expect(
     html.includes(
-      'Recorded as in the still: Drawer, the Overlay variant, in its open state. It does not follow the running specimen.',
+      'Recorded in a window of 1024 by 576 pixels, in the still&#x27;s state: Drawer, the Overlay variant, in its open state. It does not follow the running specimen.',
     ),
   ).toBe(true)
+})
+
+test('says only that no accessibility tree is recorded yet for a variant that has none, and nothing of how one was recorded', () => {
+  // Arrange
+  const unrecorded: StageVariantView = { ...OVERLAY, accessibilityTree: null }
+  const state: FrameState = {
+    phase: 'ready',
+    variantId: 'drawer--overlay',
+    token: 'a1',
+  }
+
+  // Act
+  const html = renderToString(
+    <StageView
+      frame={{
+        state,
+        address: framedSpecimenAddress('/specimens/drawer--overlay', 'a1'),
+        entered: false,
+        enter: () => undefined,
+        leave: () => undefined,
+        retry: () => undefined,
+      }}
+      frameRef={createRef()}
+      isTreeShown
+      isWaitingForPlay={false}
+      layout={{ mode: 'scaled', scale: 0.625 }}
+      measure={() => () => undefined}
+      onPlay={() => undefined}
+      onRetry={() => undefined}
+      operateRef={createRef()}
+      selected={unrecorded}
+      view={{ ...VIEW, variants: [unrecorded] }}
+    />,
+  )
+
+  // Assert
+  expect([
+    html.includes('No accessibility tree is recorded yet.'),
+    html.includes('Recorded in a window'),
+    html.includes('stage-tree-note'),
+  ]).toEqual([true, false, false])
 })

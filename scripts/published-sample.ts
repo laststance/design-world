@@ -1,4 +1,11 @@
-import { lstatSync, readFileSync } from 'node:fs'
+import {
+  closeSync,
+  constants,
+  fstatSync,
+  openSync,
+  readFileSync,
+} from 'node:fs'
+import type { Stats } from 'node:fs'
 import { join } from 'node:path'
 
 import { entryPlaceOf, withFrontmatterValue } from '../lib/page-source.ts'
@@ -74,33 +81,88 @@ export function asInSample(path: string, text: string): string {
 const CONTENT_FILE = /^(?:content|variants)\/.*\.(?:mdx?|json)$/u
 
 /**
+ * How a file of the project is opened for the sample: to read, never through a link in its place (`O_NOFOLLOW`), and
+ * without waiting for a writer when a named pipe stands there (`O_NONBLOCK`, which a regular file ignores).
+ */
+const OPEN_FILE_ITSELF =
+  constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK
+
+/**
+ * Names what stands at a path of the project in place of a regular file, for the error that stops the sample.
+ *
+ * @param stats - What `fstat` says of what was opened there.
+ * @returns "a folder", "a named pipe", or "a device or a socket".
+ */
+function kindOf(stats: Stats): string {
+  // A folder is what a checkout most often holds in a file's place
+  if (stats.isDirectory()) {
+    return 'a folder'
+  }
+  // Beside a named pipe, a device or a socket is all that fstat can say of a path opened without following a link
+  return stats.isFIFO() ? 'a named pipe' : 'a device or a socket'
+}
+
+/**
+ * Opens a file of the project as {@link OPEN_FILE_ITSELF} says.
+ *
+ * @param file - The file's full path.
+ * @param path - The file's path from the project root, for the error.
+ * @returns The descriptor of what was opened; the caller closes it.
+ * @throws When a link stands there, naming the file; when the file cannot be opened.
+ */
+function openFileItself(file: string, path: string): number {
+  try {
+    return openSync(file, OPEN_FILE_ITSELF)
+  } catch (error) {
+    // The system refuses to open a link in the file's place
+    if (error instanceof Error && 'code' in error && error.code === 'ELOOP') {
+      throw new Error(`${path} is a link: put the file itself there.`)
+    }
+    throw error
+  }
+}
+
+/**
  * Reads a file of the project for the sample, as the sample has it ({@link asInSample}). A link is refused: read, it
  * would put whatever file of the machine it points to into the sample as a file of its own, where the catalog's check
- * of links can no longer see it, and the sample's build would ship it (a linked still, at the still's address).
+ * of links can no longer see it, and the sample's build would ship it (a linked still, at the still's address). The
+ * file is opened once, never through a link, and checked and read through that one descriptor, so that a link swapped
+ * in after the check cannot be read instead; anything else that is no regular file is refused too.
  *
  * The sample's build script calls it for each file it copies.
  *
  * @param projectRoot - The project's folder.
  * @param path - The file's path from the project root.
  * @returns The file's content for the sample: the text of an entry's or a variant's file, the bytes of any other.
- * @throws When the file is a link, naming it; when an entry or a variant does not say whether it is published.
+ * @throws When the file is a link, or a folder or anything else that is no regular file, naming it; when an entry or a
+ * variant does not say whether it is published.
  *
  * @example
  * ```ts
  * sampleFileOf(process.cwd(), 'variants/drawer/drawer--overlay.json') // => '{\n  "id": "drawer--overlay", …, "status": "checked"\n}\n'
  * sampleFileOf(process.cwd(), 'variants/drawer/drawer--overlay.png') // => <Buffer 89 50 4e 47 …>
+ * sampleFileOf(process.cwd(), 'variants/drawer') // throws 'variants/drawer is a folder, not a file: put the file itself there.'
  * ```
  */
 export function sampleFileOf(
   projectRoot: string,
   path: string,
 ): string | Buffer {
-  const file = join(projectRoot, path)
-  // A link is never followed into the sample
-  if (lstatSync(file).isSymbolicLink()) {
-    throw new Error(`${path} is a link: put the file itself there.`)
+  const descriptor = openFileItself(join(projectRoot, path), path)
+  try {
+    const stats = fstatSync(descriptor)
+    // What was opened is what is checked and what is read
+    if (!stats.isFile()) {
+      throw new Error(
+        `${path} is ${kindOf(stats)}, not a file: put the file itself there.`,
+      )
+    }
+    const bytes = readFileSync(descriptor)
+    // An entry's or a variant's text as the sample has it; any other file's bytes as they are
+    return CONTENT_FILE.test(path)
+      ? asInSample(path, bytes.toString('utf8'))
+      : bytes
+  } finally {
+    closeSync(descriptor)
   }
-  return CONTENT_FILE.test(path)
-    ? asInSample(path, readFileSync(file, 'utf8'))
-    : readFileSync(file)
 }

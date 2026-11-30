@@ -43,7 +43,8 @@ export function utcDayNumber(isoDay: string): number {
 /**
  * Counts the UTC days from 1970-01-01 to the day an instant falls on, so that "today" can be compared with a day.
  *
- * Callers pass the instant in (a build passes `new Date()`); nothing here reads the clock.
+ * Callers pass the instant in (a build passes the one moment it took for all its pages, {@link takeBuildMoment});
+ * nothing here reads the clock.
  *
  * @param instant - Any moment; only its UTC calendar day counts.
  * @returns The number of whole UTC days since 1970-01-01.

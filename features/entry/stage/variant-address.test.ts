@@ -7,6 +7,7 @@ import {
   VARIANT_ATTRIBUTE,
   addressWithVariant,
   askedVariantId,
+  historyMovesSoFar,
   keepSamePageHistoryInPlace,
   keepSamePageLinksInPlace,
   selectVariant,
@@ -774,4 +775,99 @@ test('keeps no move from the router once it is stopped', () => {
 
   // Assert
   expect(movesTheRouterSaw).toBe(1)
+})
+
+test('counts Back or Forward to an entry without state, as one the browser made for a place on the page before the stage was there, as a move through history', () => {
+  // Arrange
+  window.history.replaceState(
+    null,
+    '',
+    '/atlas/components/drawer#drawer-first-screen-prompt',
+  )
+  const stop = keepSamePageHistoryInPlace(window)
+  onTestFinished(() => {
+    stop()
+    document.documentElement.removeAttribute(VARIANT_ATTRIBUTE)
+    window.history.replaceState(null, '', '/')
+  })
+  const movesBefore = historyMovesSoFar()
+
+  // Act
+  // As the browser does on Back to such an entry: the address first, then the event, with no state
+  window.history.replaceState(null, '', '/atlas/components/drawer#check')
+  window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
+
+  // Assert
+  expect(historyMovesSoFar() - movesBefore).toBe(1)
+})
+
+test('does not count the move to a place on this page that a link makes, so that a switch on its way still comes', () => {
+  // Arrange
+  window.history.replaceState(
+    { index: 3, scrollX: 0, scrollY: 0 },
+    '',
+    '/atlas/components/drawer?variant=drawer--push',
+  )
+  const stopLinks = keepSamePageLinksInPlace(window)
+  const stopHistory = keepSamePageHistoryInPlace(window)
+  onTestFinished(() => {
+    stopLinks()
+    stopHistory()
+    document.documentElement.removeAttribute(VARIANT_ATTRIBUTE)
+    window.history.replaceState(null, '', '/')
+  })
+  const movesBefore = historyMovesSoFar()
+
+  // Act
+  document.dispatchEvent(
+    Object.assign(new Event('astro:before-preparation', { cancelable: true }), {
+      to: new URL(
+        '/atlas/components/drawer?variant=drawer--push#check',
+        window.location.href,
+      ),
+    }),
+  )
+  // As the browser does for a fragment, once the router has handed the navigation over: a new entry without state,
+  // and its event
+  window.history.pushState(
+    null,
+    '',
+    '/atlas/components/drawer?variant=drawer--push#check',
+  )
+  window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
+
+  // Assert
+  expect(historyMovesSoFar() - movesBefore).toBe(0)
+})
+
+test('does not count the move to a place on this page that a followed link makes where the router leaves the link to the browser, so that a switch on its way still comes', () => {
+  // Arrange
+  window.history.replaceState(
+    { index: 0, scrollX: 0, scrollY: 0 },
+    '',
+    '/atlas/components/drawer',
+  )
+  const link = document.body.appendChild(document.createElement('a'))
+  link.setAttribute('href', '#check')
+  // The browser's own move is left out: the test makes it below, as the browser does
+  link.addEventListener('click', (event) => {
+    event.preventDefault()
+  })
+  const stop = keepSamePageHistoryInPlace(window)
+  onTestFinished(() => {
+    stop()
+    link.remove()
+    document.documentElement.removeAttribute(VARIANT_ATTRIBUTE)
+    window.history.replaceState(null, '', '/')
+  })
+  const movesBefore = historyMovesSoFar()
+
+  // Act
+  link.click()
+  // As the browser does for a fragment the router leaves to it: a new entry without state, and its event
+  window.history.pushState(null, '', '/atlas/components/drawer#check')
+  window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
+
+  // Assert
+  expect(historyMovesSoFar() - movesBefore).toBe(0)
 })

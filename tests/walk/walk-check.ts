@@ -85,15 +85,17 @@ export const SETTLED_MS = 250
 
 /**
  * Tells, in the page, whether nothing on it has moved for a while: no animation that ends (a view transition's, a CSS
- * animation's or transition's) runs, and none has, nor has the page scrolled, within the quiet time. The walker's page
- * notes when it last scrolled and when a CSS transition or animation last ended (`walk-page.ts`); this look notes what
- * it finds running, so that the end of any animation starts the quiet time anew. One that never ends is the page's own
- * business, never a step's.
+ * animation's or transition's) runs, in the page or in the document of a frame it can read (the specimen in the stage's
+ * frame, of the same origin), and none has, nor has the page scrolled, within the quiet time. The walker's page and
+ * each of its frames note when they started, when they last scrolled and when a CSS transition or animation of theirs
+ * last ended (`walk-page.ts`), all in the page itself and by its clock, since a frame's document is replaced on every
+ * load; this look notes what it finds running, so that the end of any animation starts the quiet time anew. One that
+ * never ends is the page's own business, never a step's.
  *
  * The walker waits for it, for {@link SETTLED_MS}, before it compares the page with its model ({@link arrival}) and
  * before it says what still moves ({@link observe}), and the walk of steps that cross each other before it judges the
  * page (`walk-burst.ts`); it runs in the page, through `page.waitForFunction`. A page that does not stay still long
- * enough in time is judged all the same, by what still moves ({@link movingParts}: the scroll too).
+ * enough in time is judged all the same, by what still moves ({@link movingParts}: the scroll and the frame too).
  *
  * @param quietMs - How long the page must have gone without moving ({@link SCROLL_QUIET_MS}, {@link SETTLED_MS}).
  * @returns Whether the page is still.
@@ -105,13 +107,22 @@ export const SETTLED_MS = 250
  */
 export function isPageStill(quietMs: number): boolean {
   const now = performance.now()
-  const isRunning = document
-    .getAnimations()
-    .some(
-      (animation) =>
-        animation.playState === 'running' &&
-        animation.effect?.getComputedTiming().iterations !== Infinity,
-    )
+  // The page's own document, and the document of each frame it can read: the specimen on the stage moves in its own
+  const documents = [
+    document,
+    ...[...document.querySelectorAll('iframe')].flatMap(
+      (frame) => frame.contentDocument ?? [],
+    ),
+  ]
+  const isRunning = documents.some((shown) =>
+    shown
+      .getAnimations()
+      .some(
+        (animation) =>
+          animation.playState === 'running' &&
+          animation.effect?.getComputedTiming().iterations !== Infinity,
+      ),
+  )
   // What runs now is a movement: its end, whenever it comes, starts the quiet time anew
   if (isRunning) {
     Reflect.set(window, 'walkLastMotionAt', now)
@@ -154,10 +165,12 @@ export function isAtRest(): boolean {
 
 /**
  * Says, in the page, what on it still moves: its scroll, when it has scrolled within the quiet time
- * ({@link isPageStill} waits for that too), and each animation that ends and is running, by what it moves and where.
+ * ({@link isPageStill} waits for that too), and each animation that ends and is running, in the page or in the document
+ * of a frame it can read (the specimen in the stage's frame), by what it moves and where.
  *
  * @param quietMs - How long the page must have gone without scrolling ({@link SCROLL_QUIET_MS}).
- * @returns One line for each: `scroll of the page`, and `<property or name> on <element>`.
+ * @returns One line for each: `scroll of the page`, `<property or name> on <element>`, and
+ * `<property or name> on <element> in the frame`.
  */
 function movingParts(quietMs: number): string[] {
   const lastScrollAt: unknown = Reflect.get(window, 'walkLastScrollAt')
@@ -166,28 +179,48 @@ function movingParts(quietMs: number): string[] {
     performance.now() - lastScrollAt < quietMs
   // A scroll that goes on is a movement like any other: it carries what lies under the pointer
   const scroll = isScrolling ? ['scroll of the page'] : []
-  const animations = document
-    .getAnimations()
-    .filter(
-      (animation) =>
-        animation.playState === 'running' &&
-        animation.effect?.getComputedTiming().iterations !== Infinity,
-    )
-    .map((animation) => {
-      const what =
-        animation instanceof CSSTransition
-          ? animation.transitionProperty
-          : animation instanceof CSSAnimation
-            ? animation.animationName
-            : 'an animation'
-      const effect = animation.effect
-      const target = effect instanceof KeyframeEffect ? effect.target : null
-      const where =
-        target === null
-          ? 'nothing'
-          : `${target.tagName.toLowerCase()}.${[...target.classList].join('.')}${effect instanceof KeyframeEffect ? (effect.pseudoElement ?? '') : ''}`
-      return `${what} on ${where}`
-    })
+  // The page's own document, and the document of each frame it can read, told apart in the words
+  const places = [
+    { shown: document, place: '' },
+    ...[...document.querySelectorAll('iframe')].flatMap((frame) =>
+      frame.contentDocument === null
+        ? []
+        : [{ shown: frame.contentDocument, place: ' in the frame' }],
+    ),
+  ]
+  const animations = places.flatMap(({ shown, place }) => {
+    // Each document has classes of its own: what runs in a frame is an instance of the frame's
+    const realm = shown.defaultView
+    // A document that has lost its window (a frame's, as another replaces it) runs nothing any more
+    if (realm === null) {
+      return []
+    }
+    return shown
+      .getAnimations()
+      .filter(
+        (animation) =>
+          animation.playState === 'running' &&
+          animation.effect?.getComputedTiming().iterations !== Infinity,
+      )
+      .map((animation) => {
+        const what =
+          animation instanceof realm.CSSTransition
+            ? animation.transitionProperty
+            : animation instanceof realm.CSSAnimation
+              ? animation.animationName
+              : 'an animation'
+        const effect =
+          animation.effect instanceof realm.KeyframeEffect
+            ? animation.effect
+            : null
+        const target = effect?.target ?? null
+        const where =
+          target === null
+            ? 'nothing'
+            : `${target.tagName.toLowerCase()}.${[...target.classList].join('.')}${effect?.pseudoElement ?? ''}`
+        return `${what} on ${where}${place}`
+      })
+  })
   return [...scroll, ...animations]
 }
 
@@ -543,8 +576,9 @@ function tokenOf(address: string | null): string | null {
 }
 
 /**
- * What has to hold after every action, whatever came before: everything the page shows agrees with its own address.
- * The walk of steps that cross each other ({@link addressViolations}) can judge a page by these alone.
+ * What has to hold after every action, whatever came before: everything the page shows agrees with its own address,
+ * and a page whose address has no stage shows no part of one. The walk of steps that cross each other
+ * ({@link addressViolations}) can judge a page by these alone.
  */
 const ADDRESS_RULES: readonly Rule[] = [
   // The address and the page on screen are the same place
@@ -597,8 +631,10 @@ const ADDRESS_RULES: readonly Rule[] = [
     tokenOf(seen.frameRunning) === tokenOf(seen.frameAddress)
       ? null
       : 'specimen running: the frame runs another load than the one the stage asked for',
+  // On an entry the stage runs its specimen; a page without a stage shows none, not even one that the page before it
+  // left behind (its view, or its frame below)
   (seen, state) =>
-    titleOf(state) === undefined ? null : differs('stage', seen.phase, 'ready'),
+    differs('stage', seen.phase, titleOf(state) === undefined ? null : 'ready'),
   (seen, state) => {
     const title = titleOf(state)
     const isNamed =
@@ -609,15 +645,16 @@ const ADDRESS_RULES: readonly Rule[] = [
       ? null
       : `copy label: "${seen.copyLabel}" does not name ${title}`
   },
+  // The frame is titled after the variant it runs; a page without a stage has no frame at all
   (seen, state) => {
     const title = titleOf(state)
-    return title === undefined
-      ? null
-      : differs(
-          'frame title',
-          seen.frameTitle,
-          `${PAGES[entryOf(state).page].title}, the ${title} variant, running`,
-        )
+    return differs(
+      'frame title',
+      seen.frameTitle,
+      title === undefined
+        ? null
+        : `${PAGES[entryOf(state).page].title}, the ${title} variant, running`,
+    )
   },
   (seen, state, texts) => {
     const shown = texts.get(variantAt(entryOf(state))?.id ?? '')
@@ -749,8 +786,9 @@ const BEFORE_THE_WALK = 'blank'
 /**
  * Says how a page breaks the rules that hold whatever came before: it is at rest ({@link REST_RULES}), and the page
  * on screen, its stage, its Prompt, its copy control and its history entry all agree with its address
- * ({@link ADDRESS_RULES}). Back past the walk's first page leaves the site for the page before it, which then shows
- * nothing of the site: no title and no stage.
+ * ({@link ADDRESS_RULES}): a page whose address has no stage (the index) shows neither the view of one nor its frame,
+ * as a page before it could leave behind. Back past the walk's first page leaves the site for the page before it,
+ * which then shows nothing of the site: no title and no stage.
  *
  * The walk of steps that cross each other calls it once its steps have come to rest, or have had the time to, where
  * no model can say which of them won.

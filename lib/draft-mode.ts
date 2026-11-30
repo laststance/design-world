@@ -52,6 +52,11 @@ interface BlumeRun {
   readonly flags: readonly string[]
   /** What Blume reads no flag from: what stands before the command, and what follows a bare `--`. */
   readonly unread: readonly string[]
+  /**
+   * What follows a bare `--`: no flag, but each part an argument of the command's own (`blume version -- v1.0` names the
+   * version as `blume version v1.0` does).
+   */
+  readonly afterFlags: readonly string[]
 }
 
 /**
@@ -90,13 +95,15 @@ function blumeRunOf(argv: readonly string[]): BlumeRun | undefined {
   const end = parts.indexOf(END_OF_FLAGS)
   const read = end === -1 ? parts : parts.slice(0, end)
   const commandAt = read.findIndex((part) => !part.startsWith('-'))
+  const afterFlags = end === -1 ? [] : parts.slice(end + 1)
   return {
     command: read[commandAt],
     flags: commandAt === -1 ? [] : read.slice(commandAt + 1),
     unread: [
       ...(commandAt === -1 ? read : read.slice(0, commandAt)),
-      ...(end === -1 ? [] : parts.slice(end + 1)),
+      ...afterFlags,
     ],
+    afterFlags,
   }
 }
 
@@ -136,6 +143,7 @@ export function isOneOffBlumeCommand(argv: readonly string[]): boolean {
  * ```ts
  * blumeShowsDrafts(['node', '/x/node_modules/blume/bin/blume.mjs', 'build', '--preview']) // => true
  * blumeShowsDrafts(['node', '/x/node_modules/blume/bin/blume.mjs', 'version', 'v1.0']) // => true
+ * blumeShowsDrafts(['node', '/x/node_modules/blume/bin/blume.mjs', 'version', '--', 'v1.0']) // => true
  * blumeShowsDrafts(['node', '/x/node_modules/blume/bin/blume.mjs', 'build']) // => false
  * blumeShowsDrafts(['node', '/x/node_modules/vitest/vitest.mjs', 'run']) // => undefined
  * ```
@@ -146,9 +154,11 @@ export function blumeShowsDrafts(argv: readonly string[]): boolean | undefined {
   if (run === undefined) {
     return undefined
   }
+  // A version's id, among the command's flags or after a bare `--`, where Blume reads it too
   const cutsVersion =
     run.command === VERSION_COMMAND &&
-    run.flags.some((part) => !part.startsWith('-'))
+    (run.flags.some((part) => !part.startsWith('-')) ||
+      run.afterFlags.length > 0)
   return (
     DRAFT_COMMANDS.includes(run.command) ||
     cutsVersion ||

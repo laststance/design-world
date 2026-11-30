@@ -13,6 +13,7 @@ import {
   atlasAreasMarkdown,
   liveContentsMarkdown,
 } from './features/indexes/index-markdown.ts'
+import { recordBuildMoment, takeBuildMoment } from './lib/build-moment.ts'
 import {
   CONTENT_FOLDER,
   loadCatalog,
@@ -36,6 +37,14 @@ const PROJECT_ROOT = fileURLToPath(new URL('.', import.meta.url))
 // near entry or a variant's entry that does not exist, keywords out of step) fails every command at once, naming
 // the file and the key. It shows drafts only when DESIGN_WORLD_SHOW_DRAFTS is 1 (the review build and dev).
 const catalog = loadCatalog({ projectRoot: PROJECT_ROOT })
+
+// The moment this command judges the sources from (how long ago the owner last opened each), taken once: Blume loads
+// this file twice, and the environment carries the first load's moment (DESIGN_WORLD_BUILD_MOMENT, which can also be
+// given) to the second, to every page and to every Markdown copy, which read it there.
+const BUILD_MOMENT = takeBuildMoment(process.env, new Date())
+
+/** Astro's root, Blume's runtime folder for this build, where the build records its moment; known once Astro sets up. */
+let runtimeFolder: string | undefined
 
 // theme.css holds the palette; the colours Blume's own settings take are read from it, not written twice.
 const themeStylesheet = readFileSync(
@@ -137,15 +146,26 @@ const specimenRegistry = specimenRegistrySource(
 // variant an entry's address asks for before the first paint, the other with where a move inside the site stands), and
 // the registry the specimen host imports, served to Vite as a module with no file. The routes are prerendered from the
 // catalog and the registry is built from it, so the production build holds nothing of a draft. Once the build is done
-// the host files Blume wrote into it get the specimen pages' frame-ancestors.
+// the host files Blume wrote into it get the specimen pages' frame-ancestors, and its runtime folder the record of
+// the moment it judged the sources from, which the review tests read.
 const buildSteps: AstroIntegration = {
   name: 'design-world-build-steps',
   hooks: {
     // Blume's integration comes before the site's, so its vercel.json and _headers are there by now
     'astro:build:done': ({ dir }) => {
       addSpecimenFrameRule(fileURLToPath(dir))
+      // Astro sets up before it builds, so the runtime folder is known by now
+      if (runtimeFolder !== undefined) {
+        recordBuildMoment(runtimeFolder, BUILD_MOMENT)
+      }
     },
-    'astro:config:setup': ({ injectRoute, injectScript, updateConfig }) => {
+    'astro:config:setup': ({
+      config,
+      injectRoute,
+      injectScript,
+      updateConfig,
+    }) => {
+      runtimeFolder = fileURLToPath(config.root)
       injectRoute({
         pattern: '/variants/[id].json',
         entrypoint: projectFile('./features/variant-files/variant-endpoint.ts'),

@@ -85,7 +85,8 @@ interface LookToRead {
  * its place in whole pixels. An element without words (an icon, a field, a rule), and one whose width is set, has its
  * whole box (left, top, width, height); any other only its top and height, which come from line heights, because how
  * wide letters are drawn differs from machine to machine. An inline element, whose height is the letters' own, has
- * none. It runs in the page, so it uses nothing from outside its body.
+ * none. A picture of the page's own origin is read by its path, so that the same look served on another port reads the
+ * same. It runs in the page, so it uses nothing from outside its body.
  *
  * The recording script calls it when it takes a still, the still's test when it compares one, both through
  * `page.evaluate` with {@link LOOK_PROPERTIES} and {@link BOXED_ELEMENTS}.
@@ -112,10 +113,14 @@ export function readLook(toRead: LookToRead): string[] {
       ? `; box:${[left, top, width, height].map(Math.round).join(',')}`
       : `; band:${[top, height].map(Math.round).join(',')}`
   }
+  // A picture of the site's own (a mask, a background) is named by the address it is served from, whose port differs
+  // between the recording and the still's test: only the rest of its address belongs to the look
+  const ownOrigin = location.origin
   const lineOf = (element: Element, depth: number): string => {
     const styles = getComputedStyle(element)
     const look = toRead.properties.map(
-      (property) => `${property}:${styles.getPropertyValue(property)}`,
+      (property) =>
+        `${property}:${styles.getPropertyValue(property).replaceAll(ownOrigin, '')}`,
     )
     return `${depth} ${element.tagName.toLowerCase()} ${look.join('; ')}${placeOf(element, styles.display)}`
   }

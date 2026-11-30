@@ -12,7 +12,9 @@ import { expect, onTestFinished, test } from 'vitest'
 
 import {
   addSpecimenFrameRule,
+  headersFileHasSpecimenFrameRule,
   headersFileWithSpecimenFrameRule,
+  vercelConfigHasSpecimenFrameRule,
   withSpecimenFrameRule,
 } from './host-headers.ts'
 
@@ -49,6 +51,290 @@ test("adds the specimen pages' frame-ancestors to a Vercel configuration after t
     },
     true,
   ])
+})
+
+test('counts a Vercel rule for the specimen pages only when it holds for every request and its policy lets the site alone frame them', () => {
+  // Arrange
+  const configs = [
+    {
+      headers: [
+        {
+          source: '/specimens/(.*)',
+          headers: [
+            { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
+          ],
+        },
+      ],
+    },
+    {
+      headers: [
+        {
+          source: '/specimens/(.*)',
+          headers: [
+            {
+              key: 'content-security-policy',
+              value: "default-src 'self'; frame-ancestors  'SELF'",
+            },
+          ],
+        },
+      ],
+    },
+    {
+      headers: [
+        {
+          source: '/specimens/(.*)',
+          headers: [{ key: 'Cache-Control', value: 'no-store' }],
+        },
+      ],
+    },
+    {
+      headers: [
+        {
+          source: '/specimens/(.*)',
+          headers: [
+            { key: 'Content-Security-Policy', value: "default-src 'self'" },
+          ],
+        },
+      ],
+    },
+    {
+      headers: [
+        {
+          source: '/specimens/(.*)',
+          headers: [
+            {
+              key: 'Content-Security-Policy',
+              value: "frame-ancestors 'self' https://partner.example",
+            },
+          ],
+        },
+      ],
+    },
+    {
+      headers: [
+        {
+          source: '/specimens/(.*)',
+          has: [{ type: 'query', key: 'preview' }],
+          headers: [
+            { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
+          ],
+        },
+      ],
+    },
+    {
+      headers: [
+        {
+          source: '/drafts/specimens/(.*)',
+          headers: [
+            { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
+          ],
+        },
+      ],
+    },
+    { redirects: [] },
+  ]
+
+  // Act
+  const judged = configs.map((config) =>
+    vercelConfigHasSpecimenFrameRule(JSON.stringify(config)),
+  )
+
+  // Assert
+  expect(judged).toEqual([true, true, false, false, false, false, false, false])
+})
+
+test("puts the specimen pages' frame-ancestors into a Vercel rule for them that sends only a Cache-Control, keeping that header", () => {
+  // Arrange
+  const config =
+    '{"redirects":[],"headers":[{"source":"/specimens/(.*)","headers":[{"key":"Cache-Control","value":"no-store"}]}]}'
+
+  // Act
+  const withRule = withSpecimenFrameRule(config)
+
+  // Assert
+  expect(JSON.parse(withRule)).toEqual({
+    redirects: [],
+    headers: [
+      {
+        source: '/specimens/(.*)',
+        headers: [
+          { key: 'Cache-Control', value: 'no-store' },
+          { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
+        ],
+      },
+    ],
+  })
+})
+
+test("adds frame-ancestors 'self' to the policy of a Vercel rule for the specimen pages, keeping its directives, and lets no other site frame them", () => {
+  // Arrange
+  const configs = [
+    {
+      headers: [
+        {
+          source: '/specimens/(.*)',
+          headers: [
+            { key: 'Content-Security-Policy', value: "default-src 'self';" },
+          ],
+        },
+      ],
+    },
+    {
+      headers: [
+        {
+          source: '/specimens/(.*)',
+          headers: [
+            {
+              key: 'Content-Security-Policy',
+              value:
+                "frame-ancestors 'self' https://partner.example; img-src 'self'",
+            },
+          ],
+        },
+      ],
+    },
+  ]
+
+  // Act
+  const withRules = configs.map((config) =>
+    JSON.parse(withSpecimenFrameRule(JSON.stringify(config))),
+  )
+
+  // Assert
+  expect(withRules).toEqual([
+    {
+      headers: [
+        {
+          source: '/specimens/(.*)',
+          headers: [
+            {
+              key: 'Content-Security-Policy',
+              value: "default-src 'self'; frame-ancestors 'self'",
+            },
+          ],
+        },
+      ],
+    },
+    {
+      headers: [
+        {
+          source: '/specimens/(.*)',
+          headers: [
+            {
+              key: 'Content-Security-Policy',
+              value: "frame-ancestors 'self'; img-src 'self'",
+            },
+          ],
+        },
+      ],
+    },
+  ])
+})
+
+test('adds the rule for the specimen pages beside a Vercel rule of theirs that holds only for some requests', () => {
+  // Arrange
+  const config = JSON.stringify({
+    headers: [
+      {
+        source: '/specimens/(.*)',
+        has: [{ type: 'query', key: 'preview' }],
+        headers: [
+          { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
+        ],
+      },
+    ],
+  })
+
+  // Act
+  const withRule = withSpecimenFrameRule(config)
+
+  // Assert
+  expect(JSON.parse(withRule)).toEqual({
+    headers: [
+      {
+        source: '/specimens/(.*)',
+        has: [{ type: 'query', key: 'preview' }],
+        headers: [
+          { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
+        ],
+      },
+      {
+        source: '/specimens/(.*)',
+        headers: [
+          { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
+        ],
+      },
+    ],
+  })
+})
+
+test('reads a _headers file as Netlify and Cloudflare do: a rule in a comment, a header under another path or a rule without the policy is not the rule', () => {
+  // Arrange
+  const headersFiles = [
+    "/specimens/*\n  Content-Security-Policy: frame-ancestors 'self'\n",
+    "  /specimens/*\n\tCONTENT-SECURITY-POLICY: default-src 'self'; frame-ancestors 'self'\n",
+    "# /specimens/*\n  Content-Security-Policy: frame-ancestors 'self'\n",
+    "/*.md\n  Content-Type: text/markdown; charset=utf-8\n# /specimens/*\n  Content-Security-Policy: frame-ancestors 'self'\n",
+    "/drafts/specimens/*\n  Content-Security-Policy: frame-ancestors 'self'\n",
+    "/specimens/*\n  # Content-Security-Policy: frame-ancestors 'self'\n",
+    '/specimens/*\n  Cache-Control: no-store\n',
+    "/specimens/*\n  Content-Security-Policy: frame-ancestors 'self' https://partner.example\n",
+  ]
+
+  // Act
+  const judged = headersFiles.map((headersFile) =>
+    headersFileHasSpecimenFrameRule(headersFile),
+  )
+
+  // Assert
+  expect(judged).toEqual([true, true, false, false, false, false, false, false])
+})
+
+test('adds the rule to a _headers file whose only lines like it are a rule in a comment, or a rule for another path', () => {
+  // Arrange
+  const headersFiles = [
+    "/*.md\n  Content-Type: text/markdown; charset=utf-8\n# /specimens/*\n  Content-Security-Policy: frame-ancestors 'self'\n",
+    "/drafts/specimens/*\n  Content-Security-Policy: frame-ancestors 'self'\n",
+  ]
+
+  // Act
+  const withRules = headersFiles.map((headersFile) =>
+    headersFileWithSpecimenFrameRule(headersFile),
+  )
+
+  // Assert
+  expect(withRules).toEqual([
+    "/*.md\n  Content-Type: text/markdown; charset=utf-8\n# /specimens/*\n  Content-Security-Policy: frame-ancestors 'self'\n/specimens/*\n  Content-Security-Policy: frame-ancestors 'self'\n",
+    "/drafts/specimens/*\n  Content-Security-Policy: frame-ancestors 'self'\n/specimens/*\n  Content-Security-Policy: frame-ancestors 'self'\n",
+  ])
+})
+
+test("puts the specimen pages' frame-ancestors into a _headers rule for them that sends only a Cache-Control, under that header", () => {
+  // Arrange
+  const headersFile =
+    '/specimens/*\n  Cache-Control: no-store\n/*\n  X-Powered-By: Blume\n'
+
+  // Act
+  const withRule = headersFileWithSpecimenFrameRule(headersFile)
+
+  // Assert
+  expect(withRule).toBe(
+    "/specimens/*\n  Cache-Control: no-store\n  Content-Security-Policy: frame-ancestors 'self'\n/*\n  X-Powered-By: Blume\n",
+  )
+})
+
+test("adds frame-ancestors 'self' to the policy of a _headers rule for the specimen pages, in that policy's own line", () => {
+  // Arrange
+  const headersFile =
+    "/specimens/*\n    content-security-policy: default-src 'self';\n/*\n  X-Powered-By: Blume\n"
+
+  // Act
+  const withRule = headersFileWithSpecimenFrameRule(headersFile)
+
+  // Assert
+  expect(withRule).toBe(
+    "/specimens/*\n    content-security-policy: default-src 'self'; frame-ancestors 'self'\n/*\n  X-Powered-By: Blume\n",
+  )
 })
 
 test("adds the specimen pages' frame-ancestors to the end of a _headers file, once", () => {

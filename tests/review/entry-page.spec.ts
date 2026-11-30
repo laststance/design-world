@@ -1,7 +1,15 @@
+import { fileURLToPath } from 'node:url'
+
 import { expect, test } from '@playwright/test'
 
+import { recordedBuildMoment } from '../../lib/build-moment.ts'
 import { linkState } from '../../lib/link-state.ts'
 import { entryStates } from '../production/content-state.ts'
+
+/** The review build's runtime folder, where the build records the moment it judged the sources from. */
+const REVIEW_RUNTIME = fileURLToPath(
+  new URL('../../.blume-review/', import.meta.url),
+)
 
 test('the Drawer page shows its name and its one-sentence definition', async ({
   page,
@@ -53,7 +61,7 @@ test('"Not the same as" on the Drawer page names Modal with the difference, and 
 
   // Act
   await expect(nearEntries).toHaveText(
-    'Modal: is centred and always blocks the page behind it',
+    'Modal: always blocks the page; a drawer need not',
   )
   await nearEntries.getByRole('link', { name: 'Modal' }).click()
 
@@ -227,9 +235,12 @@ test('the Drawer page lists its three sources to read, each with what to look fo
   await expect(
     read.getByText('the difference between a standard and a modal side sheet'),
   ).toBeVisible()
-  // Each source says where it stands with the owner as its record has it: not yet opened until the owner writes a day
+  // Each source says where it stands with the owner as its record has it, judged from the moment the build took: not
+  // yet opened until the owner writes a day
   await expect(read.locator('.entry-state')).toHaveText(
-    drawerSources.map((source) => linkState(source, new Date()).words),
+    drawerSources.map(
+      (source) => linkState(source, recordedBuildMoment(REVIEW_RUNTIME)).words,
+    ),
   )
 })
 
