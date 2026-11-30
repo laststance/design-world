@@ -2,9 +2,11 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 import { defineConfig } from 'blume'
+import type { BlumeConfig } from 'blume'
 import type { LocalFontConfig } from 'blume/theme/fonts.ts'
 
 import { entryPageMarkdown } from './features/entry/entry-markdown.ts'
+import { VARIANT_ADDRESS_LINE } from './features/entry/variant-address-line.ts'
 import {
   areaEntriesMarkdown,
   atlasAreasMarkdown,
@@ -93,9 +95,46 @@ const GEIST_MONO: LocalFontConfig = {
   ],
 }
 
+/** One Astro integration, as Blume's `integrations` takes it (astro is Blume's dependency, not the project's). */
+type AstroIntegration = NonNullable<BlumeConfig['integrations']>[number]
+
+/**
+ * Gives the absolute path of a module of the project: Astro's root is Blume's runtime folder, so an injected route
+ * names its module by an absolute path.
+ *
+ * @param path - The module's path from the project root.
+ * @returns The absolute path.
+ */
+const projectFile = (path: string): string =>
+  fileURLToPath(new URL(path, import.meta.url))
+
+// The site's own build steps, which Blume has no setting for: a JSON file per shown variant (for agents), a copy of
+// each shown variant's still (for the stage), and the inline head line that marks <html> with the variant an entry's
+// address asks for before the first paint. Both routes are prerendered from the catalog, so the production build
+// holds nothing of a draft.
+const variantFiles: AstroIntegration = {
+  name: 'design-world-variant-files',
+  hooks: {
+    'astro:config:setup': ({ injectRoute, injectScript }) => {
+      injectRoute({
+        pattern: '/api/variant/[id].json',
+        entrypoint: projectFile('./features/variant-files/variant-endpoint.ts'),
+        prerender: true,
+      })
+      injectRoute({
+        pattern: '/stills/[id].png',
+        entrypoint: projectFile('./features/variant-files/still-endpoint.ts'),
+        prerender: true,
+      })
+      injectScript('head-inline', VARIANT_ADDRESS_LINE)
+    },
+  },
+}
+
 export default defineConfig({
   title: SITE_NAME,
   description: SITE_DESCRIPTION,
+  integrations: [variantFiles],
   content: {
     root: CONTENT_FOLDER,
     // An index page that would list nothing in this build is left out, so that no page, sidebar row, search result

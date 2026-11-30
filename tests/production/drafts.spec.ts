@@ -149,3 +149,25 @@ test('every link on the production home page opens a page, and none leads into t
   expect(internalPaths.length).toBeGreaterThan(0)
   expect(deadOrEmptyLinks).toEqual([])
 })
+
+test('the production build has no specimen page, no JSON file and no still of a draft variant', async ({
+  request,
+}) => {
+  // Arrange
+  const paths = [
+    '/specimens/drawer--overlay',
+    '/specimens/modal--confirm',
+    '/api/variant/drawer--overlay.json',
+    '/api/variant/modal--confirm.json',
+    '/stills/drawer--overlay.png',
+    '/stills/modal--confirm.png',
+  ]
+
+  // Act
+  const statuses = await Promise.all(
+    paths.map(async (path) => (await request.get(path)).status()),
+  )
+
+  // Assert
+  expect(statuses).toEqual([404, 404, 404, 404, 404, 404])
+})

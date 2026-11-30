@@ -1,0 +1,300 @@
+import type { ReactElement, RefObject } from 'react'
+
+import type { FirstScreenView, StageVariantView } from './first-screen-view.ts'
+import type { FrameLayout } from './frame-layout.ts'
+import type { FrameState } from './frame-readiness.ts'
+import type { useStageFrame } from './use-stage-frame.ts'
+
+/** What {@link StageView} shows. */
+interface StageViewProps {
+  readonly view: FirstScreenView
+  readonly selected: StageVariantView
+  readonly frame: ReturnType<typeof useStageFrame>
+  /** The ref to attach to the frame. */
+  readonly frameRef: RefObject<HTMLIFrameElement | null>
+  /** The ref to attach to "Operate the specimen". */
+  readonly operateRef: RefObject<HTMLButtonElement | null>
+  /** How the window is shown, or `null` until the view is measured (the page's CSS draws it until then). */
+  readonly layout: FrameLayout | null
+  readonly isTreeShown: boolean
+  readonly isWaitingForPlay: boolean
+  /** Attach to the view, so that the stage follows its width. */
+  readonly measure: (element: HTMLElement | null) => () => void
+  readonly onPlay: () => void
+}
+
+/**
+ * The stage's view, the tab panel of the variant switch: every variant's still (the page's CSS shows the one on the
+ * stage), then the running specimen in a frame that replaces the still once it is ready, the notice when it could not
+ * load, "Play" for a variant that moves by itself shown to a reader who asked for reduced motion, the button that
+ * lets the reader into the frame, and the variant's accessibility tree when the lens is on.
+ *
+ * {@link Stage} renders it.
+ *
+ * @param props - The view, the variant on the stage, its frame, its layout and the lens.
+ * @returns The view.
+ *
+ * @example
+ * ```tsx
+ * <StageView frame={frame} isTreeShown={false} isWaitingForPlay={false} layout={layout} measure={measure} onPlay={play} selected={selected} view={view} />
+ * ```
+ */
+export function StageView({
+  view,
+  selected,
+  frame,
+  frameRef,
+  operateRef,
+  layout,
+  isTreeShown,
+  isWaitingForPlay,
+  measure,
+  onPlay,
+}: StageViewProps): ReactElement {
+  return (
+    <div
+      aria-labelledby={`${view.entryId}-stage-tab-${selected.id}`}
+      className="stage-view"
+      data-entered={frame.entered ? '' : undefined}
+      data-layout={layout?.mode}
+      data-phase={frame.state.phase}
+      data-tree={isTreeShown ? '' : undefined}
+      id={`${view.entryId}-stage-view`}
+      ref={measure}
+      role={view.variants.length > 1 ? 'tabpanel' : 'group'}
+    >
+      {view.variants.map((variant) => (
+        <StageStill key={variant.id} variant={variant} />
+      ))}
+      <StageFrame
+        address={frame.address}
+        entered={frame.entered}
+        frameRef={frameRef}
+        layout={layout}
+        selected={selected}
+      />
+      <StageNotice
+        frame={frame.state}
+        onRetry={frame.retry}
+        selected={selected}
+      />
+      <PlayButton isShown={isWaitingForPlay} onPlay={onPlay} />
+      <OperateButton
+        isShown={
+          frame.state.phase === 'ready' && !frame.entered && !isTreeShown
+        }
+        onEnter={frame.enter}
+        operateRef={operateRef}
+      />
+      {view.variants.map((variant) => (
+        <StageTree isShown={isTreeShown} key={variant.id} variant={variant} />
+      ))}
+    </div>
+  )
+}
+
+/**
+ * One variant's still: the picture the stage shows until its running specimen is ready, at the window's own size.
+ * Blume's click-to-zoom leaves it alone (`data-no-zoom`).
+ *
+ * @param props - The variant.
+ * @returns The still, or a plain placeholder while the variant has none.
+ */
+function StageStill({
+  variant,
+}: {
+  readonly variant: StageVariantView
+}): ReactElement {
+  // A variant whose still is not taken yet shows the stage's own surface
+  if (variant.stillAddress === null) {
+    return <div className="stage-still" data-variant-part={variant.id} />
+  }
+  return (
+    <img
+      alt={variant.stillDescription}
+      className="stage-still"
+      // Not one of the article's pictures that Blume zooms on a click: a press on the stage is the reader's way in
+      data-no-zoom=""
+      data-variant-part={variant.id}
+      // Decoded with the paint that shows it: a switch of variant never shows an empty stage while the still decodes
+      decoding="sync"
+      height={variant.window.heightPx}
+      src={variant.stillAddress}
+      width={variant.window.widthPx}
+    />
+  )
+}
+
+/**
+ * The frame that runs the variant on the stage: inert until the reader enters it, hidden until its `ready` arrives,
+ * at the window's own size and scaled by a transform in the scaled layout, at the stage's width otherwise.
+ *
+ * @param props - The frame's address, whether the reader is in, its ref, the layout and the variant on the stage.
+ * @returns The frame, or nothing while there is none.
+ */
+function StageFrame({
+  address,
+  entered,
+  frameRef,
+  layout,
+  selected,
+}: {
+  readonly address: string | null
+  readonly entered: boolean
+  readonly frameRef: RefObject<HTMLIFrameElement | null>
+  readonly layout: FrameLayout | null
+  readonly selected: StageVariantView
+}): ReactElement | null {
+  // There is no frame before hydration, nor while the stage waits for Play
+  if (address === null) {
+    return null
+  }
+  return (
+    <iframe
+      className="stage-frame"
+      inert={!entered}
+      // A new element for every frame: changing an existing frame's address would add a history entry, and Back
+      // would then step through the stage's frames instead of leaving the page
+      key={address}
+      ref={frameRef}
+      src={address}
+      style={
+        layout?.mode === 'scaled'
+          ? {
+              width: selected.window.widthPx,
+              height: selected.window.heightPx,
+              transform: `scale(${layout.scale})`,
+            }
+          : undefined
+      }
+      title={selected.frameTitle}
+    />
+  )
+}
+
+/**
+ * What the stage says when the frame could not load in time: the still stays, with "Try again" and the variant's
+ * own page.
+ *
+ * @param props - The frame's state, the variant on the stage and what "Try again" does.
+ * @returns The notice, or nothing unless the frame failed.
+ */
+function StageNotice({
+  frame,
+  selected,
+  onRetry,
+}: {
+  readonly frame: FrameState
+  readonly selected: StageVariantView
+  readonly onRetry: () => void
+}): ReactElement | null {
+  // Only a frame that gave no sign in time gets the notice
+  if (frame.phase !== 'failed') {
+    return null
+  }
+  return (
+    <div className="stage-notice" role="status">
+      <p>Could not load</p>
+      <div className="stage-notice-actions">
+        <button className="stage-pill" onClick={onRetry} type="button">
+          Try again
+        </button>
+        <a
+          className="stage-pill"
+          href={selected.specimenAddress}
+          rel="noopener"
+          target="_blank"
+        >
+          Open in a new tab
+        </a>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * The "Play" button for a variant that moves by itself, shown to a reader who asked for reduced motion: the frame
+ * is created only once the reader presses it.
+ *
+ * @param props - Whether it shows, and what pressing it does.
+ * @returns The button, or nothing.
+ */
+function PlayButton({
+  isShown,
+  onPlay,
+}: {
+  readonly isShown: boolean
+  readonly onPlay: () => void
+}): ReactElement | null {
+  // Only a stage that waits for Play has it
+  if (!isShown) {
+    return null
+  }
+  return (
+    <button className="stage-pill stage-play" onClick={onPlay} type="button">
+      Play
+    </button>
+  )
+}
+
+/**
+ * The stage's one keyboard stop: a button over the frame that lets the reader in. It covers the whole view, so a
+ * press anywhere on the stage enters it too; its label shows on hover and focus.
+ *
+ * @param props - Whether it shows, what pressing it does, and its ref (focus returns to it on Escape).
+ * @returns The button, or nothing while the reader is inside the frame or there is nothing to operate.
+ */
+function OperateButton({
+  isShown,
+  onEnter,
+  operateRef,
+}: {
+  readonly isShown: boolean
+  readonly onEnter: () => void
+  readonly operateRef: RefObject<HTMLButtonElement | null>
+}): ReactElement | null {
+  // The button is there only while the running specimen waits for the reader
+  if (!isShown) {
+    return null
+  }
+  return (
+    <button
+      className="stage-operate"
+      onClick={onEnter}
+      ref={operateRef}
+      type="button"
+    >
+      <span className="stage-pill">Operate the specimen</span>
+    </button>
+  )
+}
+
+/**
+ * One variant's committed accessibility tree, shown in place of the picture while the lens is on. It scrolls, so the
+ * keyboard can reach it.
+ *
+ * @param props - The variant, and whether the lens is on.
+ * @returns The tree, or nothing while the lens is off.
+ */
+function StageTree({
+  variant,
+  isShown,
+}: {
+  readonly variant: StageVariantView
+  readonly isShown: boolean
+}): ReactElement | null {
+  // The tree replaces the picture only while the lens is on
+  if (!isShown) {
+    return null
+  }
+  return (
+    <pre
+      aria-label={`Accessibility tree of ${variant.title}`}
+      className="stage-tree"
+      data-variant-part={variant.id}
+      tabIndex={0}
+    >
+      {variant.accessibilityTree ?? 'No accessibility tree is recorded yet.'}
+    </pre>
+  )
+}

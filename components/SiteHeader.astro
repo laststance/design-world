@@ -99,8 +99,10 @@ const sectionLinks = headerSectionLinks(
 </script>
 
 <style>
-  /* The bar Blume's layouts expect: sticky, 64px high (their sidebar and contents stick at 4rem below it). */
+  /* The bar Blume's layouts expect: sticky, 64px high (their sidebar and contents stick at 4rem below it). Its own
+     view-transition name keeps it still while a page transition moves the content (theme.css). */
   .site-header {
+    view-transition-name: site-header;
     position: sticky;
     top: 0;
     z-index: 40;

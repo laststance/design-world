@@ -152,6 +152,11 @@ export const TERM_KEYS = {
   read: z.array(SOURCE),
   /** Places to look at the pattern in use. */
   see: z.array(SOURCE),
+  /**
+   * The order the entry's variants appear in, by variant id; the first one this build shows is the one the stage
+   * opens on. Optional: variants it leaves out follow it, by title.
+   */
+  variantOrder: z.array(VARIANT_ID).min(1).optional(),
 }
 
 /**

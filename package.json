@@ -12,6 +12,7 @@
     "build:review": "DESIGN_WORLD_SHOW_DRAFTS=1 BLUME_RUNTIME_DIR=.blume-review blume build --preview",
     "preview": "blume preview",
     "preview:review": "astro preview --root .blume-review --ignore-lock",
+    "specimens:record": "pnpm build:review && jiti scripts/record-specimens.ts",
     "check": "blume check --strict",
     "validate": "blume validate --strict",
     "doctor": "blume doctor",
@@ -28,9 +29,12 @@
     "verify": "pnpm format:check && pnpm typecheck && pnpm lint && pnpm test:unit && pnpm check && pnpm validate && pnpm test:e2e && pnpm dupes && pnpm dead-code && pnpm architecture && pnpm health"
   },
   "dependencies": {
+    "@base-ui/react": "1.9.0",
     "@fontsource/albert-sans": "5.3.0",
     "@fontsource/geist-mono": "5.3.0",
     "blume": "2.2.7",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
@@ -38,11 +42,14 @@
     "@eslint/compat": "2.1.1",
     "@playwright/test": "1.65.1",
     "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
     "@vitest/coverage-v8": "5.1.2",
     "eslint": "10.16.0",
     "eslint-config-ts-prefixer": "5.1.0",
     "fallow": "3.50.0",
     "happy-dom": "21.0.4",
+    "jiti": "2.7.0",
     "prettier": "3.10.1",
     "prettier-plugin-astro": "1.1.2",
     "typescript": "6.0.3",

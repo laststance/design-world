@@ -35,6 +35,15 @@ const ENTRY_FILE = /^content\/atlas\/(?<area>[^/]+)\/(?<id>[^/]+)\.mdx?$/u
 /** Where a variant's file lives: `variants/<entry-id>/<variant-id>.json`. */
 const VARIANT_FILE = /^variants\/(?<entry>[^/]+)\/(?<id>[^/]+)\.json$/u
 
+/** The end of a variant file's name, which its still and its accessibility tree replace. */
+const VARIANT_FILE_EXTENSION = /\.json$/u
+
+/** A variant's still: the picture of its specimen in its still state, beside the variant file. */
+const STILL_EXTENSION = '.png'
+
+/** A variant's accessibility tree: the text of its specimen's tree, beside the variant file. */
+const ACCESSIBILITY_TREE_EXTENSION = '.aria.yml'
+
 /** A page file as the reader found it: where it is and its frontmatter, before any schema. */
 export interface ContentFile {
   /** The path from the project root, with forward slashes (`content/atlas/components/drawer.mdx`). */
@@ -49,6 +58,10 @@ export interface VariantFile {
   readonly path: string
   /** The file's JSON value. */
   readonly data: unknown
+  /** Whether the variant's still (`<variant-id>.png`) is beside the file; no when not given. */
+  readonly hasStill?: boolean
+  /** The text of the variant's committed accessibility tree (`<variant-id>.aria.yml`), or `null` without one. */
+  readonly accessibilityTree?: string | null
 }
 
 /** What {@link buildCatalog} builds from: every page file, every variant file, and whether drafts show. */
@@ -89,12 +102,18 @@ export interface Entry {
   readonly checks: readonly string[]
   readonly read: readonly Source[]
   readonly see: readonly Source[]
+  /** The variant ids the entry lists first, in its order (`variantOrder`); empty when it lists none. */
+  readonly variantOrder: readonly string[]
 }
 
 /** One variant of an entry, read and checked. */
 export interface Variant extends VariantData {
   /** The path of the variant's file from the project root. */
   readonly file: string
+  /** Whether the variant's still is beside its file. */
+  readonly hasStill: boolean
+  /** The text of the variant's committed accessibility tree, or `null` while it has none. */
+  readonly accessibilityTree: string | null
 }
 
 /** Everything the site publishes about entries and variants, and whether this build shows drafts. */
@@ -277,10 +296,10 @@ export function entryOnVariantAddress(
 }
 
 /**
- * Builds the address of a variant's own page, where the variant runs alone.
+ * Builds the address of a variant's own page, where the variant runs alone (its specimen page).
  *
- * Without a trailing slash, as Blume serves every page (`trailingSlash: "never"`). No page links there until the
- * specimen pages exist.
+ * Without a trailing slash, as Blume serves every page (`trailingSlash: "never"`). The stage frames it, its "Open
+ * in a new tab" link opens it, and the variant's JSON file names it.
  *
  * @param variantId - The variant's id.
  * @returns The address, such as `/specimens/drawer--push`.
@@ -292,6 +311,80 @@ export function entryOnVariantAddress(
  */
 export function specimenAddress(variantId: string): `/${string}` {
   return `/specimens/${variantId}`
+}
+
+/**
+ * Builds the address of a variant's still: the picture the stage shows until the running specimen is ready.
+ *
+ * The still route writes the file there for each variant this build shows; the stage's picture points at it.
+ *
+ * @param variantId - The variant's id.
+ * @returns The address, such as `/stills/drawer--push.png`.
+ *
+ * @example
+ * ```ts
+ * stillAddress('drawer--push') // => '/stills/drawer--push.png'
+ * ```
+ */
+export function stillAddress(variantId: string): `/${string}` {
+  return `/stills/${variantId}${STILL_EXTENSION}`
+}
+
+/**
+ * Builds the address of a variant's JSON file, the variant as data for an agent: its Prompt, its entry's checks and
+ * its addresses.
+ *
+ * The JSON route writes the file there for each variant this build shows; the entry's Markdown copy links it.
+ *
+ * @param variantId - The variant's id.
+ * @returns The address, such as `/api/variant/drawer--push.json`.
+ *
+ * @example
+ * ```ts
+ * variantDataAddress('drawer--push') // => '/api/variant/drawer--push.json'
+ * ```
+ */
+export function variantDataAddress(variantId: string): `/${string}` {
+  return `/api/variant/${variantId}.json`
+}
+
+/**
+ * Gives the path of a variant's still from the project root: beside the variant's file, with `.png`.
+ *
+ * The still script writes there; the catalog's reader looks there.
+ *
+ * @param variant - The variant (its file is enough).
+ * @returns The path, such as `variants/drawer/drawer--push.png`.
+ *
+ * @example
+ * ```ts
+ * stillFile({ file: 'variants/drawer/drawer--push.json' }) // => 'variants/drawer/drawer--push.png'
+ * ```
+ */
+export function stillFile(variant: Pick<Variant, 'file'>): string {
+  return variant.file.replace(VARIANT_FILE_EXTENSION, STILL_EXTENSION)
+}
+
+/**
+ * Gives the path of a variant's committed accessibility tree from the project root: beside the variant's file,
+ * with `.aria.yml`.
+ *
+ * The still script writes there; the catalog's reader and the lens test read there.
+ *
+ * @param variant - The variant (its file is enough).
+ * @returns The path, such as `variants/drawer/drawer--push.aria.yml`.
+ *
+ * @example
+ * ```ts
+ * accessibilityTreeFile({ file: 'variants/drawer/drawer--push.json' })
+ * // => 'variants/drawer/drawer--push.aria.yml'
+ * ```
+ */
+export function accessibilityTreeFile(variant: Pick<Variant, 'file'>): string {
+  return variant.file.replace(
+    VARIANT_FILE_EXTENSION,
+    ACCESSIBILITY_TREE_EXTENSION,
+  )
 }
 
 /**
@@ -427,6 +520,7 @@ function readEntry(
     checks: page.checks,
     read: page.read,
     see: page.see,
+    variantOrder: page.variantOrder ?? [],
   }
 }
 
@@ -550,7 +644,53 @@ function readVariant(
       message: `no entry "${variant.entry}" exists.`,
     })
   }
-  return { ...variant, file: file.path }
+  return {
+    ...variant,
+    file: file.path,
+    hasStill: file.hasStill ?? false,
+    accessibilityTree: file.accessibilityTree ?? null,
+  }
+}
+
+/**
+ * Reports every id in an entry's `variantOrder` that names no variant of that entry, or names one twice: the order
+ * would otherwise point the stage at a variant that is not there.
+ *
+ * @param entries - Every entry.
+ * @param variants - Every variant read.
+ * @param problems - Where problems are collected.
+ */
+function checkVariantOrders(
+  entries: readonly Entry[],
+  variants: readonly Variant[],
+  problems: CatalogProblem[],
+): void {
+  for (const entry of entries) {
+    const ownIds = new Set(
+      variants
+        .filter((variant) => variant.entry === entry.id)
+        .map((variant) => variant.id),
+    )
+    const listedIds = new Set<string>()
+    for (const [index, variantId] of entry.variantOrder.entries()) {
+      const key = `variantOrder[${index}]`
+      // Each id names one of the entry's own variants, once
+      if (!ownIds.has(variantId)) {
+        problems.push({
+          file: entry.file,
+          key,
+          message: `no variant "${variantId}" of this entry exists.`,
+        })
+      } else if (listedIds.has(variantId)) {
+        problems.push({
+          file: entry.file,
+          key,
+          message: `lists "${variantId}" a second time.`,
+        })
+      }
+      listedIds.add(variantId)
+    }
+  }
 }
 
 /**
@@ -595,6 +735,7 @@ export function buildCatalog(input: CatalogInput): Catalog {
       variants.push(variant)
     }
   }
+  checkVariantOrders(entries, variants, problems)
 
   // One build reports every problem at once
   if (problems.length > 0) {
@@ -650,19 +791,40 @@ export function shownEntries(catalog: Catalog, area?: AreaId): Entry[] {
 }
 
 /**
+ * Puts an entry's variants in the entry's order: the ids its `variantOrder` lists first, in that order, then the
+ * others in the order they came (by title).
+ *
+ * @param variants - The entry's variants, by title.
+ * @param order - The entry's `variantOrder`.
+ * @returns The same variants, reordered.
+ */
+function orderVariants(
+  variants: readonly Variant[],
+  order: readonly string[],
+): Variant[] {
+  const rank = (variant: Variant): number => {
+    const position = order.indexOf(variant.id)
+    // An unlisted variant follows every listed one
+    return position === -1 ? order.length : position
+  }
+  return variants.toSorted((first, second) => rank(first) - rank(second))
+}
+
+/**
  * Lists the variants of an entry that this build shows: none when the entry itself is not shown, checked ones in
- * production, all of them in the review build.
+ * production, all of them in the review build. They come in the entry's `variantOrder`, then by title, so the first
+ * is the one the stage opens on.
  *
  * The entry page's first screen and its Markdown copy call it.
  *
  * @param catalog - The catalog.
  * @param entry - The entry.
- * @returns The shown variants, by title.
+ * @returns The shown variants, in the entry's order.
  *
  * @example
  * ```ts
  * shownVariantsOf(reviewCatalog, drawer).map((variant) => variant.id)
- * // => ['drawer--inline', 'drawer--overlay', 'drawer--push']
+ * // => ['drawer--overlay', 'drawer--push', 'drawer--inline']
  * ```
  */
 export function shownVariantsOf(catalog: Catalog, entry: Entry): Variant[] {
@@ -670,10 +832,38 @@ export function shownVariantsOf(catalog: Catalog, entry: Entry): Variant[] {
   if (!isEntryShown(catalog, entry)) {
     return []
   }
-  return catalog.variants.filter(
-    (variant) =>
-      variant.entry === entry.id &&
-      (catalog.showDrafts || variant.status === 'checked'),
+  return orderVariants(
+    catalog.variants.filter(
+      (variant) =>
+        variant.entry === entry.id &&
+        (catalog.showDrafts || variant.status === 'checked'),
+    ),
+    entry.variantOrder,
+  )
+}
+
+/**
+ * Lists every variant this build shows, entry by entry (by title) and in each entry's order: the variants that get a
+ * specimen page, a still and a JSON file in this build, and nothing more.
+ *
+ * The specimen route, the JSON route and the still route list their pages from it; the still script and the guard
+ * tests walk it.
+ *
+ * @param catalog - The catalog.
+ * @returns The shown variants with the entry each belongs to.
+ *
+ * @example
+ * ```ts
+ * shownVariants(reviewCatalog).map(({ variant }) => variant.id)
+ * // => ['drawer--overlay', 'drawer--push', 'drawer--inline', 'modal--confirm']
+ * shownVariants(productionCatalogOfDrafts) // => []
+ * ```
+ */
+export function shownVariants(
+  catalog: Catalog,
+): { readonly entry: Entry; readonly variant: Variant }[] {
+  return catalog.entries.flatMap((entry) =>
+    shownVariantsOf(catalog, entry).map((variant) => ({ entry, variant })),
   )
 }
 
@@ -938,13 +1128,47 @@ export function readCatalogFiles(
     })
   const variantFiles = listFiles(variantsRoot)
     .filter((relativePath) => relativePath.endsWith('.json'))
-    .map((relativePath) =>
-      parseVariantFile(
+    .map((relativePath) => {
+      const file = parseVariantFile(
         `${VARIANTS_FOLDER}/${relativePath}`,
         readFileSync(join(variantsRoot, relativePath), 'utf8'),
-      ),
-    )
+      )
+      const treePath = join(
+        projectRoot,
+        accessibilityTreeFile({ file: file.path }),
+      )
+      return {
+        ...file,
+        hasStill: existsSync(join(projectRoot, stillFile({ file: file.path }))),
+        // A variant whose tree is not committed yet has none
+        accessibilityTree: existsSync(treePath)
+          ? readFileSync(treePath, 'utf8')
+          : null,
+      }
+    })
   return { contentFiles, variantFiles }
+}
+
+/**
+ * Reads the bytes of a variant's still, which the still route copies into a build's output.
+ *
+ * The still route calls it for each variant this build shows that has a still ({@link Variant.hasStill}).
+ *
+ * @param projectRoot - The project's folder.
+ * @param variant - The variant (its file is enough).
+ * @returns The PNG file's bytes.
+ * @throws When the still is missing: the caller lists only variants that have one.
+ *
+ * @example
+ * ```ts
+ * readStill(process.cwd(), overlay).subarray(1, 4).toString() // => 'PNG'
+ * ```
+ */
+export function readStill(
+  projectRoot: string,
+  variant: Pick<Variant, 'file'>,
+): Uint8Array<ArrayBuffer> {
+  return readFileSync(join(projectRoot, stillFile(variant)))
 }
 
 /**

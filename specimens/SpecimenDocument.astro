@@ -1,0 +1,56 @@
+---
+/**
+ * The document of every specimen page: its own `<html>`, with no part of the site's frame (no header, no sidebar, no
+ * router), so that a specimen runs alone, in the stage's frame or in a tab of its own. The page is kept out of search
+ * (`noindex`) and names its entry as its canonical address.
+ *
+ * It is the one place that brings in Blume's internal sheet for bare pages, `blume:examples-theme` (Tailwind's reset
+ * and utilities, and Blume's tokens): if Blume renames that sheet, this file alone changes. It also serves Albert
+ * Sans, so that a still taken on one machine and the specimen running on another set their text alike.
+ *
+ * Rendered by the specimen route (`pages/specimens/[id].astro`) around the specimen host.
+ *
+ * @example
+ * ```astro
+ * <SpecimenDocument canonical="/atlas/components/drawer" title="Drawer, Overlay variant - Design World">
+ *   <SpecimenHost client:only="react" variantId="drawer--overlay" stillState="open" />
+ * </SpecimenDocument>
+ * ```
+ */
+import '@fontsource/albert-sans/latin-400.css'
+import '@fontsource/albert-sans/latin-500.css'
+import '@fontsource/albert-sans/latin-600.css'
+import 'blume:examples-theme'
+
+interface Props {
+  /** The document's title. */
+  title: string
+  /** The page's canonical address: its entry's page. */
+  canonical: string
+}
+
+const { title, canonical } = Astro.props
+---
+
+<!doctype html>
+<html data-theme="dark" lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <meta content="noindex" name="robots" />
+    <link href={canonical} rel="canonical" />
+    <title>{title}</title>
+  </head>
+  <body class="specimen-body">
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  /* Blume's sheet leaves a bare page's body transparent for its own preview frames; a specimen paints its own. */
+  body.specimen-body {
+    margin: 0;
+    background: #0a0a0a;
+    font-family: 'Albert Sans', ui-sans-serif, system-ui, sans-serif;
+  }
+</style>

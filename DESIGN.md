@@ -13,8 +13,9 @@ colour or a radius in this file differs from it.
 - The word is "Prompt", never "Say".
 - Links, lists and chips show only what is live: nothing links to a section or an area with nothing published. A list
   with nothing published reads "Nothing is published yet."
-- The site's own frame may move (page transitions) only under `prefers-reduced-motion: no-preference`; under reduced
-  motion nothing animates.
+- The site's own frame may move (page transitions, the stage's cross-fade, the "Copied" confirmation, the lift of an
+  index row) only under `prefers-reduced-motion: no-preference`, eased out over 150 to 400ms; under reduced motion
+  nothing of it animates. A specimen keeps its own motion: it is the thing shown.
 - Text to read is 16px or more, and no label is under 13px.
 - Text contrast is at least 4.5:1; marks of state are at least 3:1 and never colour alone.
 - Controls are at least 44px on touch screens.
@@ -36,9 +37,50 @@ An entry page uses Blume's `wide` mode (sidebar and title, no contents column). 
 documentation title step), its one-sentence definition (17px, white), "Also called" with the other names as plain
 text, "Not the same as" with one to three near entries, each linked with its difference in a few words, and the
 page's actions at the right ("Copy page", a dark grey pill, and a "Report a problem" link). Then the first screen
-(the variants; the running stage takes its place later), then the sections Read, See (left out when empty), Prompt
-and Check, each under a 26px heading with its count beside it. A source's state is a 13px tag whose words carry it
-("Not yet opened by the owner"). A Prompt is set in Geist Mono at 16px in a block of its own.
+(below), then the section Variants (one row per variant: its name linking to `?variant=<id>`, its credit, why it was
+kept, and its Prompt with a small dark "Copy"), then the sections Read, See (left out when empty), Prompt and Check,
+each under a 26px heading with its count beside it. A source's state is a 13px tag whose words carry it ("Not yet
+opened by the owner"). A Prompt is set in Geist Mono at 16px in a block of its own, with a small dark "Copy".
+
+### The first screen
+
+- The stage at the left; at the right the copy control, the Prompt of the variant on the stage and the entry's checks,
+  one per line (from six checks on, the first five and an "n more" link to Check). Below 1024px they stack: the stage,
+  then the Prompt and the checks, and the copy control is fixed 16px above the bottom of the screen.
+- At 1280 by 720 and above, the definition, the whole stage and the copy control are in the first screen, and the
+  stage is at least 614px wide.
+- The copy control is the page's one white control: "Copy prompt for <variant> + <n> checks" (without a variant,
+  "Copy prompt + <n> checks"). It copies the Prompt and the checks as plain text. Copied: it reads "Copied" with a tick
+  for 2 seconds, and a polite live region says so. Refused by the browser: the text shows on the spot, selected, on
+  one line, ready for the reader to copy.
+- Every variant's still, Prompt and label are in the page's HTML; `?variant=<id>` names the one shown, before any
+  script runs. An unknown id shows the first variant. Switching keeps the address in step without adding history.
+
+### The stage
+
+- A bar on top: the variants as tabs (arrow keys move between them), "Accessibility tree" (the committed tree in
+  place of the specimen) and "Open in a new tab" (the specimen page). Under the stage: the variant's credit and why
+  it was kept.
+- The stage shows the variant's window: 1024 by 576 for web and desktop, 390 by 844 for mobile. Under a fine pointer
+  the window is scaled to the stage's width (never above 1, never below 0.6) and the stage takes the scaled height;
+  otherwise the specimen lays out at the stage's own width, unscaled, so no control is ever shrunk. The scale follows
+  the window.
+- The still shows first; the running specimen replaces it once its frame reports ready (fading in over 200ms where
+  motion is welcome). After 8 seconds without a ready frame: "Could not load", "Try again", "Open in a new tab". For
+  a reader who asked for reduced motion, a variant that moves by itself waits for "Play".
+- From the page the stage is one keyboard stop, "Operate the specimen", preceded by a "Skip the specimen" link; the
+  frame stays inert until the reader enters it (that button, or a press on the stage). Inside, a ring marks the stage,
+  and an Escape that no open overlay takes hands focus back to "Operate the specimen". The frame's title names the
+  variant.
+
+### Specimens
+
+- A specimen is a page of its own: no part of the site's frame, Blume's examples theme, React with Base UI and
+  Tailwind. It shows neutral sample content only: no real person, no e-mail address, phone number or street address,
+  no real product's copy, no brand name, no outside picture.
+- Sibling variants share one fake application (`specimens/shared/`) and its sample data, so they differ only in the
+  pattern itself.
+- A specimen's overlay animates under `motion-safe` only, as the pattern would in a product.
 
 ## Colours
 
@@ -123,7 +165,15 @@ passed on keeps its copyright notice and the licence.
 
 - `theme.css` draws the focus mark on `:focus-visible`: `box-shadow: 0 0 0 2px var(--bg)` for the black ring and
   `outline: 2px solid var(--fg)` with a 2px offset for the white ring.
+- Page transition (`theme.css`, under `no-preference`): the page's content (`#blume-content`) leaves upwards and
+  fades in 160ms and the next page's content rises into place in 320ms (down when going back); the top bar has a
+  view-transition name of its own and stays still; the rest of the page cross-fades in 250ms. Each picture keeps its
+  own size, so pages of different widths are not stretched.
+- A switch of variant cross-fades the stage in 280ms; the "Copied" confirmation pulses once (320ms) and draws its tick
+  (260ms); an index row under the pointer or the keyboard lifts by 3px with a shadow in 180ms.
 - Under `prefers-reduced-motion: reduce`, `theme.css` stops every view-transition animation (`::view-transition-group`,
-  `-old` and `-new` of every name), so page changes are instant, and cuts every other transition and animation to
-  0.01ms (Blume's menu slide and colour fades included; 0.01ms rather than none, so that code waiting for a
-  transition's end still gets it).
+  `-old` and `-new` of every name) and hides every old picture, so page changes and switches are instant with no
+  double frame. It turns every transition off (Blume's menu slide and colour fades included; a transition of any
+  length would make a picture blink out for a frame as it is swapped) and cuts every other animation to 0.01ms, so
+  that code waiting for an animation's end still gets it. Blume keeps its image zoom's 1ms transition, whose end the
+  zoom waits for.

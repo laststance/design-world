@@ -1,0 +1,346 @@
+import { expect, test } from '@playwright/test'
+
+test('the Drawer page shows the stage running the Overlay drawer, styled, inside its frame', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+
+  // Act
+  await page.goto('/atlas/components/drawer')
+  const frame = page.frameLocator(
+    'iframe[title="Drawer, the Overlay variant, running"]',
+  )
+  const drawer = frame.getByRole('dialog', { name: 'Release notes' })
+  await expect(page.locator('.stage-view')).toHaveAttribute(
+    'data-phase',
+    'ready',
+  )
+
+  // Assert
+  await expect(drawer).toBeVisible()
+  await expect(drawer).toHaveCSS('background-color', 'oklch(0.205 0 none)')
+  await expect(drawer).toHaveCSS('width', '360px')
+  await expect(frame.getByRole('button', { name: 'Close' })).toBeVisible()
+})
+
+test('switching the stage to Push changes the Prompt, the label of the copy control and what it copies', async ({
+  page,
+  context,
+}) => {
+  // Arrange
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/atlas/components/drawer')
+  await expect(page.locator('.stage-view')).toHaveAttribute(
+    'data-phase',
+    'ready',
+  )
+
+  // Act
+  await page.getByRole('tab', { name: 'Push' }).click()
+  await expect(page.getByRole('tab', { name: 'Push' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  )
+  await page
+    .getByRole('button', { name: 'Copy prompt for Push + 4 checks' })
+    .click()
+  await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible()
+  const copied = await page.evaluate(async () => navigator.clipboard.readText())
+
+  // Assert
+  await expect(
+    page
+      .locator('.first-screen-prompt')
+      .getByText(
+        'Open the details in a drawer from the right that pushes the list narrower instead of covering it.',
+        { exact: false },
+      ),
+  ).toBeVisible()
+  await expect(
+    page
+      .locator('.first-screen-prompt')
+      .getByText(
+        'Open the details in a drawer from the right that covers part of the page',
+        {
+          exact: false,
+        },
+      ),
+  ).toBeHidden()
+  expect(copied).toBe(
+    [
+      'Open the details in a drawer from the right that pushes the list narrower instead of covering it. Keep the list usable while the drawer is open, close it on Escape and on its close button, and return focus to the row that opened it.',
+      '',
+      'Checks:',
+      '- Escape closes the drawer.',
+      '- Focus returns to the control that opened the drawer.',
+      '- The drawer has a visible close button with an accessible name.',
+      '- Everything in the drawer can be reached and left with the keyboard alone.',
+    ].join('\n'),
+  )
+})
+
+test('switching the variant replaces the history entry, so one Back leaves the page', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/atlas/components')
+  await page
+    .locator('#blume-content article')
+    .getByRole('link', { name: 'Drawer' })
+    .click()
+  await expect(page.locator('.stage-view')).toHaveAttribute(
+    'data-phase',
+    'ready',
+  )
+
+  // Act
+  await page.getByRole('tab', { name: 'Push' }).click()
+  await expect(page).toHaveURL('/atlas/components/drawer?variant=drawer--push')
+  await page.getByRole('tab', { name: 'Inline' }).click()
+  await expect(page).toHaveURL(
+    '/atlas/components/drawer?variant=drawer--inline',
+  )
+  await page.goBack()
+
+  // Assert
+  await expect(page).toHaveURL('/atlas/components')
+})
+
+test('a link to the Drawer on Push shows Push from the first paint, before any script runs, and no other variant', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.route('**/_astro/*.js', async (route) => route.abort())
+
+  // Act
+  await page.goto('/atlas/components/drawer?variant=drawer--push')
+  const shownParts = await page
+    .locator('[data-variant-part]')
+    .evaluateAll((parts) =>
+      parts
+        .filter((part) => part.checkVisibility())
+        .map((part) => part.getAttribute('data-variant-part')),
+    )
+
+  // Assert
+  expect(shownParts).toEqual([
+    'drawer--push',
+    'drawer--push',
+    'drawer--push',
+    'drawer--push',
+    'drawer--push',
+  ])
+  await expect(
+    page.getByRole('img', {
+      name: 'Drawer, the Push variant, in its open state',
+    }),
+  ).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: 'Copy prompt for Push + 4 checks' }),
+  ).toBeVisible()
+  await expect(page.locator('[data-variant-tab="drawer--push"]')).toHaveCSS(
+    'background-color',
+    'rgb(46, 46, 46)',
+  )
+})
+
+test('a link to the Drawer on Push keeps Push once the stage runs', async ({
+  page,
+}) => {
+  // Arrange
+  const pushAddress = '/atlas/components/drawer?variant=drawer--push'
+
+  // Act
+  await page.goto(pushAddress)
+
+  // Assert
+  await expect(page.getByRole('tab', { name: 'Push' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  )
+  await expect(
+    page
+      .frameLocator('iframe[title="Drawer, the Push variant, running"]')
+      .getByRole('dialog', {
+        name: 'Release notes',
+      }),
+  ).toBeVisible()
+})
+
+test('a link to an unknown or unpublished variant shows the first variant without an error', async ({
+  page,
+}) => {
+  // Arrange
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+
+  // Act
+  await page.goto('/atlas/components/drawer?variant=modal--confirm')
+
+  // Assert
+  await expect(page.getByRole('tab', { name: 'Overlay' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  )
+  await expect(
+    page.getByRole('img', {
+      name: 'Drawer, the Overlay variant, in its open state',
+    }),
+  ).toBeAttached()
+  expect(errors).toEqual([])
+})
+
+test('copying the Prompt reads "Copied" and says so in a polite live region', async ({
+  page,
+  context,
+}) => {
+  // Arrange
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/atlas/components/drawer')
+  await expect(page.locator('.stage-view')).toHaveAttribute(
+    'data-phase',
+    'ready',
+  )
+
+  // Act
+  await page
+    .getByRole('button', { name: 'Copy prompt for Overlay + 4 checks' })
+    .click()
+
+  // Assert
+  await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible()
+  await expect(
+    page.locator('.copy-control[data-tone="primary"] [aria-live="polite"]'),
+  ).toHaveText('Copied the Prompt for Overlay and 4 checks.')
+})
+
+test('when the browser denies the clipboard, the Prompt and checks appear selected with a line to copy them by hand', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/atlas/components/drawer')
+  await expect(page.locator('.stage-view')).toHaveAttribute(
+    'data-phase',
+    'ready',
+  )
+
+  // Act
+  await page
+    .getByRole('button', { name: 'Copy prompt for Overlay + 4 checks' })
+    .click()
+  const textToCopy = page.getByRole('textbox', { name: 'Text to copy' })
+
+  // Assert
+  await expect(textToCopy).toBeVisible()
+  await expect(textToCopy).toBeFocused()
+  await expect(
+    page.getByText(
+      'The browser did not let the page copy. The text is selected: copy it with Ctrl+C, or ⌘C on a Mac.',
+    ),
+  ).toBeVisible()
+  expect(
+    await textToCopy.evaluate((field) =>
+      field instanceof HTMLTextAreaElement
+        ? field.value.slice(field.selectionStart, field.selectionEnd)
+        : '',
+    ),
+  ).toBe(
+    [
+      'Open the details in a drawer from the right that covers part of the page and dims the rest. Make the page behind it inert while the drawer is open, close it on Escape, on its close button and on a click outside, and return focus to the row that opened it.',
+      '',
+      'Checks:',
+      '- Escape closes the drawer.',
+      '- Focus returns to the control that opened the drawer.',
+      '- The drawer has a visible close button with an accessible name.',
+      '- Everything in the drawer can be reached and left with the keyboard alone.',
+    ].join('\n'),
+  )
+})
+
+test('"Accessibility tree" swaps the picture for the committed tree of the variant on the stage', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/atlas/components/drawer')
+  await expect(page.locator('.stage-view')).toHaveAttribute(
+    'data-phase',
+    'ready',
+  )
+
+  // Act
+  await page.getByRole('button', { name: 'Accessibility tree' }).click()
+  const tree = page.getByLabel('Accessibility tree of Overlay')
+
+  // Assert
+  await expect(
+    page.getByRole('button', { name: 'Accessibility tree' }),
+  ).toHaveAttribute('aria-pressed', 'true')
+  await expect(tree).toBeVisible()
+  await expect(tree).toContainText('- dialog "Release notes":')
+  await expect(page.locator('iframe.stage-frame')).toBeHidden()
+})
+
+test('"Open in a new tab" links the specimen page of the variant on the stage', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/atlas/components/drawer?variant=drawer--inline')
+
+  // Act
+  const link = page
+    .locator('.stage-bar')
+    .getByRole('link', { name: 'Open in a new tab' })
+
+  // Assert
+  await expect(link).toHaveAttribute('href', '/specimens/drawer--inline')
+  await expect(link).toHaveAttribute('target', '_blank')
+})
+
+test('a press on the stage lets the pointer into the running specimen', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/atlas/components/drawer')
+  await expect(page.locator('.stage-view')).toHaveAttribute(
+    'data-phase',
+    'ready',
+  )
+  await expect(page.locator('iframe.stage-frame')).toHaveAttribute('inert', '')
+
+  // Act
+  await page.locator('.stage-view').click()
+
+  // Assert
+  await expect(page.locator('iframe.stage-frame')).not.toHaveAttribute(
+    'inert',
+    /.*/u,
+  )
+  await expect(
+    page.getByRole('button', { name: 'Operate the specimen' }),
+  ).toHaveCount(0)
+})
+
+test('the stage shows its variant under it: the credit and why it was kept', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1440, height: 900 })
+
+  // Act
+  await page.goto('/atlas/components/drawer?variant=drawer--push')
+
+  // Assert
+  await expect(
+    page.locator('.stage-caption').filter({ visible: true }),
+  ).toHaveText(
+    'Made for this site, November 2026 · Kept because: The list stays readable and usable while one row is edited.',
+  )
+})

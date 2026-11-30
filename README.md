@@ -4,7 +4,8 @@ Design World is a reference site about interface design for developers who build
 names a UI pattern, shows its variants running, and gives a Prompt and checks to paste into the agent.
 
 The repository holds the site's frame (header, menu, theme), the content model, and the first two entries, Drawer
-and Modal, both drafts. The variants run on the page in a later step; for now each variant is listed as text.
+and Modal, both drafts. Each entry page opens on a stage where its variants run (each one a page of its own, framed
+on the stage), with the variant's Prompt, the entry's checks and a control that copies them.
 
 ## Install and run
 
@@ -17,11 +18,13 @@ pnpm build            # the production build: dist/, drafts left out
 pnpm build:review     # the review build: .blume-review/dist/, drafts shown
 pnpm preview          # serve the production build
 pnpm preview:review   # serve the review build
+pnpm specimens:record # make the review build, then record each variant's still and accessibility tree
 ```
 
 The site runs on Blume 2.2.7 (Astro 7): Markdown and MDX pages live in `content/`, the theme in `blume.config.ts`
-and `theme.css`, and the site's own components in `components/` (the header) and `features/` (the entry page and
-the index lists). `DESIGN.md` holds the design values and rules.
+and `theme.css`, and the site's own components in `components/` (the header) and `features/` (the entry page with
+its stage, the index lists, the variant files). The specimens (React, Base UI and Tailwind) live in `specimens/`, and
+their one route in `pages/specimens/[id].astro`. `DESIGN.md` holds the design values and rules.
 
 The build reads its public base address from `SITE_URL` (`SITE_URL=https://example.com pnpm build`). With it, the
 build writes `sitemap.xml` and the social cards; without it, it writes neither. Blume's documentation describes
@@ -34,7 +37,8 @@ Every entry and every variant starts as a draft, and only the owner's review pub
 - **Production** (`pnpm build`, into `dist/`): Blume leaves out every page with `draft: true`, and the catalog leaves
   out every draft variant. An area or a section is live only with published entries, so with every entry still a
   draft the site is the home page alone, showing "Nothing is published yet.", and links nowhere empty: the Atlas
-  index and the area indexes are left out of the build too (`content.exclude`, from the catalog).
+  index and the area indexes are left out of the build too (`content.exclude`, from the catalog). A variant gets its
+  specimen page, its JSON file and its still only in a build that shows it, so this build has none of them yet.
 - **Review** (`pnpm build:review`, into `.blume-review/dist/`): `blume build --preview` with
   `DESIGN_WORLD_SHOW_DRAFTS=1`, in a runtime folder of its own (`BLUME_RUNTIME_DIR=.blume-review`), so that both
   builds exist side by side. It shows every draft, for the owner to read before publishing. Blume skips its deploy
@@ -50,23 +54,63 @@ Every entry and every variant starts as a draft, and only the owner's review pub
   `prompt`, `checks`, `read`, `see`, and `search.keywords`) are declared in `lib/schemas.ts`; Blume checks them on
   every `type: term` page, so a missing or unknown key fails the build at the file.
 - **Variant**: one JSON file per variant, `variants/<entry-id>/<variant-id>.json`, with the id `<entry-id>--<slug>`,
-  which never changes once published. Its schema is `VARIANT` in `lib/schemas.ts`.
+  which never changes once published. Its schema is `VARIANT` in `lib/schemas.ts`. Beside it are its still
+  (`<variant-id>.png`) and its accessibility tree (`<variant-id>.aria.yml`), both written by `pnpm specimens:record`
+  and committed. An entry's optional `variantOrder` lists its variant ids in the order the stage shows them; the
+  first one the build shows is the one the stage opens on.
+- **Specimen**: the running variant, a React component under `specimens/<entry-id>/` (Base UI and Tailwind), on a
+  page of its own at `/specimens/<variant-id>`: its own document with no part of the site's frame, `noindex`, its
+  entry as canonical. One route (`pages/specimens/[id].astro`) renders one island, `specimens/SpecimenHost.tsx`,
+  which loads the variant's specimen from `specimens/registry.ts` (one lazy chunk each). `?state=open|closed` forces
+  the state it starts in (else the variant's `stillState`); the stage frames it with `?token=`. Sibling specimens
+  share the fake application (`specimens/shared/`) and its neutral sample data.
+- **Variant files for agents**: `/api/variant/<variant-id>.json` (the variant, its Prompt, the entry's checks and its
+  two addresses) and `/stills/<variant-id>.png`, written by two prerendered routes that the integration in
+  `blume.config.ts` injects (`features/variant-files/`), one file per variant the build shows. The integration also
+  puts the inline head line that marks `<html>` with the variant an address names (`?variant=<id>`).
 - **Catalog**: `lib/catalog.ts` is the one reader of content and the one builder of addresses. It parses every
   entry and variant again with the same schemas, applies the drafts rule, knows which areas and sections are live,
   and fails the build, naming the file and the key, when a variant or a `notTheSameAs` names no entry, when
   `search.keywords` differ from the words derived from `otherNames` and `describedAs`, or when a file is misplaced.
 - **Markdown copy**: Blume writes `<page>.md` beside every page. Serializers in `blume.config.ts`
   (`agents.markdownComponents`) turn the site's tags into plain Markdown there, so an entry's copy carries the whole
-  entry and no component tag.
+  entry and no component tag; each variant comes with its address on the entry and its JSON file.
+
+## The entry page
+
+The first screen is one island rendered on the server: the stage at the left and, at the right, the copy control,
+the Prompt of the variant on the stage and the entry's checks (stacked on a narrow screen; below 1024 px the copy
+control is fixed to the bottom of the screen). The stage shows the variant's still first, then the specimen in a frame
+once the frame reports ready with its token (after 8 seconds without it: "Could not load", "Try again"). The frame
+shows the variant's window (1024 by 576, or 390 by 844 for mobile) scaled to the stage's width under a fine pointer,
+never below 0.6; on a touch screen or a narrower stage it lays out at the stage's own width. From the page the stage is
+one keyboard stop, "Operate the specimen"; inside, an Escape that no open overlay takes hands focus back to it.
+`?variant=<id>` opens the page on a variant and the switch keeps the address in step without adding history.
+`DESIGN.md` has the rules.
 
 ### Adding an entry
 
 1. Copy `content/atlas/components/drawer.mdx` to `content/atlas/<area>/<entry-id>.mdx` (an area from `AREA_IDS`).
 2. Fill in the frontmatter; keep `draft: true`. Run `pnpm build` once: if `search.keywords` are out of step, the
    error gives the list to paste.
-3. Add its variants as `variants/<entry-id>/<entry-id>--<slug>.json`, each with `"status": "draft"`.
-4. Read it in the review build (`pnpm build:review && pnpm preview:review`).
-5. Only the owner publishes: removing `draft: true`, marking a variant `"checked"`, writing a source's `lastSeen`.
+3. Add its variants as `variants/<entry-id>/<entry-id>--<slug>.json`, each with `"status": "draft"`, and list their
+   order in `variantOrder` when the first by title is not the one to open on.
+4. Add a specimen for each variant (below), then run `pnpm specimens:record` for the stills and the trees.
+5. Read it in the review build (`pnpm build:review && pnpm preview:review`).
+6. Only the owner publishes: removing `draft: true`, marking a variant `"checked"`, writing a source's `lastSeen`.
+
+### Adding a specimen
+
+1. Write the component in `specimens/<entry-id>/<Name>.tsx`, a default export that takes `SpecimenProps`
+   (`specimens/specimen-state.ts`) and starts in `initialState` (`open` or `closed`). Build it on the shared screen and
+   sample data in `specimens/shared/`, with Base UI and Tailwind utilities; neutral sample content only (no person, no
+   address, no product, no brand, no outside picture).
+2. Mark its overlay `data-specimen-overlay` (Base UI marks it `data-open` while open; a hand-made panel sets it) and
+   the control focus goes to when the reader enters the frame `data-specimen-start`. An Escape while an overlay is
+   open is the overlay's; the next one leaves the frame.
+3. Register it in `specimens/registry.ts` under the variant's id (never in `components.ts`). A shown variant without
+   a specimen fails the build; `specimens/registry.test.ts` fails too.
+4. Run `pnpm specimens:record`, look at the still and read the tree's diff, and commit both.
 
 ## Checks
 
@@ -87,11 +131,21 @@ Every entry and every variant starts as a draft, and only the owner's review pub
 | Everything       | `pnpm verify`       | Every check above, in that order                                                                 |
 
 The fallow checks fail on any finding at fallow's default thresholds. There are no baseline files and no suppression
-comments. CI runs the same checks on every push to `main` and every pull request to `main` (`.github/workflows/`),
-both builds included, plus a report-only fallow job (audit, flags, security, suppressions) that writes to the job
-summary.
+comments. The zones of `.fallowrc.json` let only the specimen route import `specimens/`, and only through its public
+files (the host, the document, the registry, the route's helper).
+
+The end-to-end tests include the lens: each specimen page's `ariaSnapshot()` must equal its committed `.aria.yml`
+exactly. After changing a specimen, run `pnpm specimens:record` and review the tree's diff with the still.
+
+CI runs the same checks on every push to `main` and every pull request to `main` (`.github/workflows/`), both builds
+included, plus a report-only fallow job (audit, flags, security, suppressions) that writes to the job summary.
 
 On a new machine, `pnpm test:e2e` needs Chromium once: `pnpm exec playwright install chromium`.
+
+## Hosting
+
+`vercel.json` at the project root sends `Content-Security-Policy: frame-ancestors 'self'` with every specimen page,
+so that only the site itself can frame one (a unit test keeps the rule). No deploy is set up yet.
 
 ## Licence
 

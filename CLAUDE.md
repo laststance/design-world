@@ -18,27 +18,43 @@ A reference site about interface design for developers who build UI with a codin
 - `content/`: Blume's content root. `index.mdx` is the home page (`/`); `atlas/index.mdx` and
   `atlas/<area>/index.mdx` are the indexes; `atlas/<area>/<entry-id>.mdx` are the entries (`type: term`, body
   `<EntryPage />`).
-- `variants/<entry-id>/<variant-id>.json`: one file per variant of an entry.
+- `variants/<entry-id>/<variant-id>.json`: one file per variant of an entry, with its still (`<variant-id>.png`) and
+  its accessibility tree (`<variant-id>.aria.yml`) beside it, both written by `pnpm specimens:record`.
 - `components.ts`: Blume's component registry. `layout` replaces Blume's `Header` and `MobileNav`; `mdx` adds the
   tags the content uses (`EntryPage`, `LiveContents`, `AtlasAreas`, `AreaEntries`). A file under `specimens/` never
   goes in it (`component-registry.test.ts` fails if one does).
 - `components/`: the site's chrome. `SiteHeader.astro` (the top bar), `MobileNav.astro` (the menu below 1024px),
   `SectionLinks.astro`, and their logic in `header-links.ts` and `menu-toggle.ts`.
 - `features/<feature>/`: a feature's own components, logic and tests. `features/entry/`: the entry page
-  (`EntryPage.astro`, `EntryFirstScreen.astro`, `EntrySources.astro`, its view in `entry-view.ts`, its Markdown copy
-  in `entry-markdown.ts`, the issue link in `report-problem.ts`). `features/indexes/`: the derived lists of the
-  home page and the indexes, and their Markdown copies.
+  (`EntryPage.astro`, `EntryFirstScreen.astro`, `EntryVariants.astro`, `EntrySources.astro`, its view in
+  `entry-view.ts`, its Markdown copy in `entry-markdown.ts`, the issue link in `report-problem.ts`, the inline head
+  line in `variant-address-line.ts`); `features/entry/stage/`: the first screen's island (`EntryStage.tsx`: the stage,
+  its bar, the frame and its protocol, the Prompt and checks) with its logic in `.ts` modules; `features/entry/copy/`:
+  the copy control. `features/indexes/`: the derived lists of the home page and the indexes, and their Markdown
+  copies. `features/variant-files/`: the JSON file and the still of each shown variant (two prerendered routes).
+- `specimens/`: the running variants (React, Base UI, Tailwind). `specimens/<entry-id>/` holds an entry's specimens,
+  `specimens/shared/` the fake application and the sample data they share, `registry.ts` the lazy import of each,
+  `SpecimenHost.tsx` the one island that runs one, `SpecimenDocument.astro` the bare document with Blume's examples
+  theme (imported nowhere else), `frame-bridge.ts` the specimen's side of the frame protocol. Only `pages/` imports
+  from `specimens/`, and only those public files (`.fallowrc.json`); a specimen never goes in `components.ts`.
+- `pages/specimens/[id].astro`: the one custom page, one specimen page for each variant the build shows
+  (`specimens/specimen-pages.ts` lists them). A route of its own outside `content/` needs `pages/**/*.astro` as a
+  fallow entry point, which `.fallowrc.json` has.
+- `scripts/`: `record-specimens.ts` (run by `pnpm specimens:record` with `jiti`, after the review build) writes each
+  variant's still and accessibility tree from its specimen page; its logic is in `specimen-recording.ts`.
 - `lib/`: pure TypeScript shared across features. `lib/catalog.ts` is the one reader of content and the one builder
   of addresses; no other module reads content or builds a site address. `lib/schemas.ts` holds the Zod schemas
   (`blume.config.ts` and the catalog both use them). `lib/site.ts` holds the site name, the repository, `SITE_URL`
   and the seven sections; a section is linked only when the catalog reports it live.
 - `tests/`: Playwright specs only: `tests/review/` runs against the review build, `tests/production/` against the
-  production build.
-- Root: `blume.config.ts`, `components.ts`, `theme.css` (the palette and the overrides of Blume's chrome;
+  production build. A spec imports no module that imports `blume/core/*` (Node cannot strip types inside
+  `node_modules`); the lens reads the committed trees with `node:fs`.
+- Root: `blume.config.ts` (with the integration that injects the variant files' routes and the head line),
+  `components.ts`, `theme.css` (the palette, the overrides of Blume's chrome and the page transition;
   `blume.config.ts` reads Blume's two colours from it), `astro-components.d.ts` (the `.astro` module type for `tsc`),
-  `DESIGN.md` and `design-document.test.ts`, which keeps the two in step, and the root guard tests.
-- No custom pages yet: Blume renders every page from `content/`. A `pages/` folder needs a fallow zone, a rule and
-  an entry point again (`pages/**/*.astro`), and `astro:*` back in `ignoreDependencies` if it imports Astro's modules.
+  `vercel.json` (the specimen pages' `frame-ancestors 'self'`), `DESIGN.md` and `design-document.test.ts`, which
+  keeps the two in step, and the root guard tests (`host-headers.test.ts` for `vercel.json`, `specimen-files.test.ts`
+  for the committed stills and trees).
 - Every source file must be in a zone of `.fallowrc.json` (`coverage.requireAllFiles` fails on any file outside
   one): a new folder needs a zone and a rule before fallow passes.
 
@@ -56,16 +72,26 @@ A reference site about interface design for developers who build UI with a codin
   fails when they differ, and the error gives the list to paste.
 - Blume's article styles are `.prose :where(...)` rules that ignore `not-prose`: styles of the site's own parts
   inside an article carry their root (`[data-entry-page] ...`) to outrank them.
+- Specimen pages, variant JSON files and stills exist only for the variants a build shows: the production build has
+  none while every variant is a draft. A shown variant with no specimen in `specimens/registry.ts` fails the build.
+- After changing a specimen, run `pnpm specimens:record` and commit the still and the tree it writes: the lens test
+  fails on any difference, and `specimen-files.test.ts` on a missing file.
+- The entry's first screen is rendered on the server for every variant at once, and CSS shows the one the `<html>`
+  attribute `data-entry-variant` names, which the inline head line sets from `?variant=` before the first paint.
+  Keep that line free of branches (it is generated from `markVariantFromAddress`).
 
 ## Testing
 
-- Unit tests: `pnpm test:unit`, Vitest with V8 coverage. Files are `*.test.ts` beside the code they test (the root,
-  `lib/`, `components/`, `features/`, `scripts/`); DOM tests run in happy-dom (`// @vitest-environment happy-dom`).
-  The run writes `coverage/coverage-final.json`, which `pnpm health` scores from.
+- Unit tests: `pnpm test:unit`, Vitest with V8 coverage. Files are `*.test.ts` (or `*.test.tsx` in `features/` and
+  `specimens/`) beside the code they test (the root, `lib/`, `components/`, `features/`, `specimens/`, `scripts/`);
+  DOM tests run in happy-dom (`// @vitest-environment happy-dom`). The run writes `coverage/coverage-final.json`,
+  which `pnpm health` scores from: a component with branches needs a test, or its CRAP score fails `pnpm health`.
 - End-to-end tests: `pnpm test:e2e`, both builds, then Playwright in Chromium: the production build served by
   `blume preview` on 127.0.0.1:8821, the review build by Astro's preview server on 127.0.0.1:8822
   (`pnpm preview:review`; `--ignore-lock` keeps it in the foreground, which Astro otherwise drops when an agent runs
-  it). Specs are `tests/review/*.spec.ts` and `tests/production/*.spec.ts`.
+  it). Specs are `tests/review/*.spec.ts` and `tests/production/*.spec.ts`. Nothing else may hold port 8822 when
+  they start: Playwright starts its own servers. Before acting on an island, wait for it to hydrate (the stage's
+  `data-phase`, or an `astro-island` without `ssr`).
 - Use `test`, never `it`. Name each test by observable behaviour. Arrange, Act, Assert, with those three comments.
   Hard-code expected values. Prefer descriptive, repeated setup over shared helpers. Use `toBeVisible()` for what is
   on screen.

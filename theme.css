@@ -100,6 +100,78 @@
   font-size: 13px;
 }
 
+/* The page transition between documentation pages (Astro's router runs a view transition on each navigation): the
+   page's content leaves upwards and fades, the next page's content rises into place, and the top bar stays still.
+   Only for a reader who has not asked for less motion; the content is in place at once, only its picture moves. */
+#blume-content {
+  view-transition-name: page-content;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-astro-transition]::view-transition-group(page-content) {
+    animation: none;
+  }
+
+  /* Each page's picture keeps its own size: pages of different widths (with and without the contents column) would
+     otherwise be stretched to each other's width. */
+  :root[data-astro-transition]::view-transition-old(page-content),
+  :root[data-astro-transition]::view-transition-new(page-content) {
+    width: auto;
+    height: auto;
+  }
+
+  :root[data-astro-transition]::view-transition-old(page-content) {
+    animation: 160ms ease-out both site-content-out;
+  }
+
+  :root[data-astro-transition]::view-transition-new(page-content) {
+    animation: 320ms ease-out both site-content-in;
+  }
+
+  :root[data-astro-transition='back']::view-transition-new(page-content) {
+    animation-name: site-content-in-back;
+  }
+
+  ::view-transition-group(site-header),
+  ::view-transition-new(site-header) {
+    animation: none;
+  }
+
+  /* The rest of the page (the sidebar, the contents column) cross-fades with the browser's own animation, eased out
+     like the site's. */
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 250ms;
+    animation-timing-function: ease-out;
+  }
+
+  ::view-transition-old(site-header) {
+    display: none;
+  }
+}
+
+@keyframes site-content-out {
+  to {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes site-content-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+@keyframes site-content-in-back {
+  from {
+    opacity: 0;
+    transform: translateY(-28px);
+  }
+}
+
 /* The site's own frame may move between pages; for a reader who asked for less motion it stays still. */
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
@@ -108,14 +180,22 @@
     animation: none !important;
   }
 
-  /* Blume's chrome eases colours and slides the menu in: for this reader nothing moves. A near-zero duration, not
-     none, so that code waiting for a transition's end still gets it. */
+  /* Without animations the old and the new picture would both show for a frame: only the new one shows. */
+  ::view-transition-old(*) {
+    display: none !important;
+  }
+
+  /* Blume's chrome eases colours and slides the menu in: for this reader nothing moves. Transitions are off: with
+     any duration every property of every element would transition (`transition-property` is `all` by default), and
+     a visibility on its way to visible stays hidden for a frame, so a picture blinks out as it is swapped. The one
+     script that waits for a transition's end, Blume's image zoom, keeps the 1ms Blume gives it. Animations keep a
+     near-zero duration, so that code waiting for an animation's end still gets it. */
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important;
     transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }

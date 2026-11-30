@@ -8,7 +8,8 @@ export default defineConfig({
       '*.test.ts',
       'lib/**/*.test.ts',
       'components/**/*.test.ts',
-      'features/**/*.test.ts',
+      'features/**/*.test.{ts,tsx}',
+      'specimens/**/*.test.{ts,tsx}',
       'scripts/**/*.test.ts',
     ],
     coverage: {
@@ -19,10 +20,11 @@ export default defineConfig({
       include: [
         'lib/**/*.ts',
         'components/**/*.ts',
-        'features/**/*.ts',
+        'features/**/*.{ts,tsx}',
+        'specimens/**/*.{ts,tsx}',
         'scripts/**/*.ts',
       ],
-      exclude: ['**/*.test.ts'],
+      exclude: ['**/*.test.{ts,tsx}'],
     },
   },
   // Watch mode only (`vitest run` starts no watcher): keep it out of the private and generated folders.

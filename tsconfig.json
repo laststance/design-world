@@ -3,7 +3,9 @@
   "compilerOptions": {
     "noUncheckedIndexedAccess": true,
     "noUnusedLocals": true,
-    "noUnusedParameters": true
+    "noUnusedParameters": true,
+    "jsx": "react-jsx",
+    "jsxImportSource": "react"
   },
   "include": [
     ".blume/.astro/types.d.ts",
@@ -11,6 +13,7 @@
     "lib",
     "components",
     "pages",
+    "specimens",
     "features",
     "tests",
     "scripts"

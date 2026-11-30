@@ -4,6 +4,7 @@ import { expect, test } from 'vitest'
 
 import {
   absoluteAddress,
+  accessibilityTreeFile,
   areaAddress,
   buildCatalog,
   CatalogError,
@@ -18,11 +19,16 @@ import {
   parseVariantFile,
   readCatalogFiles,
   readFrontmatter,
+  readStill,
   showDraftsFrom,
   shownEntries,
+  shownVariants,
   shownVariantsOf,
   specimenAddress,
+  stillAddress,
+  stillFile,
   unpublishedIndexPages,
+  variantDataAddress,
 } from './catalog.ts'
 import type { Catalog, ContentFile, VariantFile } from './catalog.ts'
 
@@ -1180,4 +1186,257 @@ test('reads no files from a folder without content or variants, rather than fail
 
   // Assert
   expect(files).toEqual({ contentFiles: [], variantFiles: [] })
+})
+
+/** A draft variant of Drawer that pushes the list, in its file. */
+const PUSH_FILE: VariantFile = {
+  path: 'variants/drawer/drawer--push.json',
+  data: {
+    ...OVERLAY_DATA,
+    id: 'drawer--push',
+    title: 'Push',
+    keptBecause: 'The list stays readable and usable while one row is edited.',
+    prompt: 'Open the details in a drawer that pushes the list narrower.',
+  },
+}
+
+/** A draft variant of Drawer that is part of the layout, in its file. */
+const INLINE_FILE: VariantFile = {
+  path: 'variants/drawer/drawer--inline.json',
+  data: {
+    ...OVERLAY_DATA,
+    id: 'drawer--inline',
+    title: 'Inline',
+    keptBecause: 'Nothing moves over the content.',
+    prompt: 'Show the details in a panel that is part of the layout.',
+  },
+}
+
+test("shows an entry's variants in the order its frontmatter lists, the first being the stage's default", () => {
+  // Arrange
+  const orderedDrawerFile: ContentFile = {
+    ...DRAWER_FILE,
+    frontmatter: {
+      ...DRAWER_FILE.frontmatter,
+      variantOrder: ['drawer--overlay', 'drawer--push', 'drawer--inline'],
+    },
+  }
+  const catalog = buildCatalog({
+    contentFiles: [orderedDrawerFile, MODAL_FILE],
+    variantFiles: [INLINE_FILE, OVERLAY_FILE, PUSH_FILE],
+    showDrafts: true,
+  })
+  const drawer = entryTitled(catalog, 'Drawer')
+
+  // Act
+  const variantIds = drawer
+    ? shownVariantsOf(catalog, drawer).map((variant) => variant.id)
+    : []
+
+  // Assert
+  expect(variantIds).toEqual([
+    'drawer--overlay',
+    'drawer--push',
+    'drawer--inline',
+  ])
+})
+
+test('shows the variants an order leaves out after the listed ones, by title', () => {
+  // Arrange
+  const partlyOrderedDrawerFile: ContentFile = {
+    ...DRAWER_FILE,
+    frontmatter: { ...DRAWER_FILE.frontmatter, variantOrder: ['drawer--push'] },
+  }
+  const catalog = buildCatalog({
+    contentFiles: [partlyOrderedDrawerFile, MODAL_FILE],
+    variantFiles: [INLINE_FILE, OVERLAY_FILE, PUSH_FILE],
+    showDrafts: true,
+  })
+  const drawer = entryTitled(catalog, 'Drawer')
+
+  // Act
+  const variantIds = drawer
+    ? shownVariantsOf(catalog, drawer).map((variant) => variant.id)
+    : []
+
+  // Assert
+  expect(variantIds).toEqual([
+    'drawer--push',
+    'drawer--inline',
+    'drawer--overlay',
+  ])
+})
+
+test("fails on an order that names another entry's variant or one that does not exist, naming the key", () => {
+  // Arrange
+  const wronglyOrderedDrawerFile: ContentFile = {
+    ...DRAWER_FILE,
+    frontmatter: {
+      ...DRAWER_FILE.frontmatter,
+      variantOrder: ['drawer--overlay', 'modal--confirm', 'drawer--gone'],
+    },
+  }
+
+  // Act
+  const build = () =>
+    buildCatalog({
+      contentFiles: [wronglyOrderedDrawerFile, MODAL_FILE],
+      variantFiles: [OVERLAY_FILE, CONFIRM_FILE],
+      showDrafts: true,
+    })
+
+  // Assert
+  expect(build).toThrow(
+    [
+      'The content has 2 problems:',
+      '- content/atlas/components/drawer.mdx, variantOrder[1]: no variant "modal--confirm" of this entry exists.',
+      '- content/atlas/components/drawer.mdx, variantOrder[2]: no variant "drawer--gone" of this entry exists.',
+    ].join('\n'),
+  )
+})
+
+test('fails on an order that lists a variant twice', () => {
+  // Arrange
+  const twiceOrderedDrawerFile: ContentFile = {
+    ...DRAWER_FILE,
+    frontmatter: {
+      ...DRAWER_FILE.frontmatter,
+      variantOrder: ['drawer--overlay', 'drawer--overlay'],
+    },
+  }
+
+  // Act
+  const build = () =>
+    buildCatalog({
+      contentFiles: [twiceOrderedDrawerFile, MODAL_FILE],
+      variantFiles: [OVERLAY_FILE],
+      showDrafts: true,
+    })
+
+  // Assert
+  expect(build).toThrow(
+    '- content/atlas/components/drawer.mdx, variantOrder[1]: lists "drawer--overlay" a second time.',
+  )
+})
+
+test('lists every variant the review build shows, entry by entry, with its entry', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    variantFiles: [PUSH_FILE, CONFIRM_FILE, OVERLAY_FILE],
+    showDrafts: true,
+  })
+
+  // Act
+  const shown = shownVariants(catalog).map(({ entry, variant }) => [
+    entry.id,
+    variant.id,
+  ])
+
+  // Assert
+  expect(shown).toEqual([
+    ['drawer', 'drawer--overlay'],
+    ['drawer', 'drawer--push'],
+    ['modal', 'modal--confirm'],
+  ])
+})
+
+test('lists only the checked variants of published entries in the production build', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    variantFiles: [PUSH_FILE, CONFIRM_FILE, OVERLAY_FILE],
+    showDrafts: false,
+  })
+
+  // Act
+  const shown = shownVariants(catalog).map(({ variant }) => variant.id)
+
+  // Assert
+  expect(shown).toEqual(['modal--confirm'])
+})
+
+test('keeps whether a variant has a still and its committed accessibility tree, and assumes neither when not given', () => {
+  // Arrange
+  const recordedOverlayFile: VariantFile = {
+    ...OVERLAY_FILE,
+    hasStill: true,
+    accessibilityTree: '- button "Close"\n',
+  }
+
+  // Act
+  const catalog = buildCatalog({
+    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    variantFiles: [recordedOverlayFile, CONFIRM_FILE],
+    showDrafts: true,
+  })
+
+  // Assert
+  expect(
+    catalog.variants.map((variant) => [
+      variant.id,
+      variant.hasStill,
+      variant.accessibilityTree,
+    ]),
+  ).toEqual([
+    ['drawer--overlay', true, '- button "Close"\n'],
+    ['modal--confirm', false, null],
+  ])
+})
+
+test("builds the address of a variant's still and of its JSON file", () => {
+  // Arrange
+  const variantId = 'drawer--push'
+
+  // Act
+  const addresses = [stillAddress(variantId), variantDataAddress(variantId)]
+
+  // Assert
+  expect(addresses).toEqual([
+    '/stills/drawer--push.png',
+    '/api/variant/drawer--push.json',
+  ])
+})
+
+test("keeps a variant's still and accessibility tree beside its file", () => {
+  // Arrange
+  const variant = { file: 'variants/drawer/drawer--push.json' }
+
+  // Act
+  const paths = [stillFile(variant), accessibilityTreeFile(variant)]
+
+  // Assert
+  expect(paths).toEqual([
+    'variants/drawer/drawer--push.png',
+    'variants/drawer/drawer--push.aria.yml',
+  ])
+})
+
+test("reads the still and the accessibility tree committed beside Overlay's file", () => {
+  // Arrange
+  const projectRoot = fileURLToPath(new URL('..', import.meta.url))
+
+  // Act
+  const overlay = readCatalogFiles(projectRoot).variantFiles.find(
+    (file) => file.path === 'variants/drawer/drawer--overlay.json',
+  )
+
+  // Assert
+  expect([
+    overlay?.hasStill,
+    overlay?.accessibilityTree?.startsWith('- dialog "Release notes":\n'),
+  ]).toEqual([true, true])
+})
+
+test("reads a still's bytes as a PNG file", () => {
+  // Arrange
+  const projectRoot = fileURLToPath(new URL('..', import.meta.url))
+
+  // Act
+  const bytes = readStill(projectRoot, {
+    file: 'variants/drawer/drawer--overlay.json',
+  })
+
+  // Assert
+  expect(new TextDecoder().decode(bytes.subarray(1, 4))).toBe('PNG')
 })

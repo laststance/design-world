@@ -1,55 +1,29 @@
 ---
 /**
- * The first screen of an entry page, between the entry's top (name, definition, other names, near entries) and its
- * sections: the place for the running stage and the copy control. For now it lists the entry's variants as plain
- * rows (title, credit, the reason each was kept, its Prompt), so that the page is complete without JavaScript.
+ * The first screen of an entry page, under the entry's top: the stage with the variants running and, beside it, the
+ * Prompt, the checks and the copy control, all in one island ({@link EntryStage}) that the server renders in place.
+ * Before it, the rules that show the variant the address names (`?variant=<id>`): the inline head line marks
+ * `<html>` before the first paint, and these rules act on the mark, so a link to a variant never shows another first.
  *
- * Rendered by {@link EntryPage} while an entry page renders, with the variants the build publishes; when it
- * publishes none, it renders nothing at all.
+ * Rendered by {@link EntryPage} while an entry page renders, with the view {@link entryPageView} worked out.
  *
  * @example
  * ```astro
- * <EntryFirstScreen entry={entry} variants={variants} variantCount="3 variants" />
+ * <EntryFirstScreen styles={view.firstScreenStyles} view={view.firstScreen} />
  * ```
  */
-import type { Entry, Variant } from '../../lib/catalog.ts'
+import type { FirstScreenView } from './stage/first-screen-view.ts'
+import { EntryStage } from './stage/EntryStage.tsx'
 
 interface Props {
-  /** The entry the page is about. */
-  entry: Entry
-  /** The entry's variants that this build publishes, by title ({@link shownVariantsOf}). */
-  variants: readonly Variant[]
-  /** "3 variants". */
-  variantCount: string
+  /** What the first screen shows. */
+  view: FirstScreenView
+  /** The rules that show the variant the address names; empty without variants. */
+  styles: string
 }
 
-const { entry, variants, variantCount } = Astro.props
+const { view, styles } = Astro.props
 ---
 
-{variants.length > 0 && (
-  <section
-    aria-labelledby="variants"
-    class="entry-first-screen"
-    data-entry={entry.id}
-    data-entry-first-screen
-  >
-    <div class="entry-section-head">
-      <h2 id="variants">Variants</h2>
-      <span class="entry-count">{variantCount}</span>
-    </div>
-    <ul class="entry-variants">
-      {variants.map((variant) => (
-        <li class="entry-variant" id={variant.id}>
-          <h3>{variant.title}</h3>
-          <p class="entry-meta">{variant.credit}</p>
-          <p class="entry-kept">
-            <span class="entry-label">Kept because</span>
-            {variant.keptBecause}
-          </p>
-          <p class="entry-label">Prompt</p>
-          <p class="entry-prompt">{variant.prompt}</p>
-        </li>
-      ))}
-    </ul>
-  </section>
-)}
+{styles && <style is:inline set:html={styles} />}
+<EntryStage client:load view={view} />

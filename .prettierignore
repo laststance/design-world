@@ -1,2 +1,4 @@
 # The lockfile is written by pnpm.
 pnpm-lock.yaml
+# The accessibility trees are the exact text of Playwright's ariaSnapshot(); the lens test compares them byte for byte.
+variants/**/*.aria.yml

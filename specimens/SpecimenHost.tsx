@@ -1,0 +1,75 @@
+import { Suspense, useEffect } from 'react'
+import type { ReactElement } from 'react'
+
+import { connectSpecimenFrame } from './frame-bridge.ts'
+import { SPECIMENS } from './registry.ts'
+import { readSpecimenAddress } from './specimen-state.ts'
+
+/** What the specimen route hands the host. */
+interface SpecimenHostProps {
+  /** The variant whose specimen the page runs. */
+  readonly variantId: string
+  /** The variant's still state, which the specimen starts in unless the address forces another. */
+  readonly stillState: string
+}
+
+/**
+ * The one island of a specimen page: it takes the variant's specimen from the registry ({@link SPECIMENS}), which
+ * loads it as a chunk of its own, starts it in the state the address or the variant names, and connects the page to
+ * the stage that frames it ({@link connectSpecimenFrame}) once the specimen has mounted.
+ *
+ * Rendered by the specimen route (`pages/specimens/[id].astro`) with `client:only="react"`: a specimen page shows
+ * nothing until its specimen runs, and the stage keeps showing the still until it does.
+ *
+ * @param props - The variant's id and its still state.
+ * @returns The running specimen.
+ *
+ * @example
+ * ```astro
+ * <SpecimenHost client:only="react" variantId="drawer--overlay" stillState="open" />
+ * ```
+ */
+export default function SpecimenHost({
+  variantId,
+  stillState,
+}: SpecimenHostProps): ReactElement {
+  const Specimen = SPECIMENS[variantId]
+  const address = readSpecimenAddress(window.location.search, stillState)
+  // The route builds pages only for variants with a specimen; this covers a registry out of step with it
+  if (!Specimen) {
+    return <p>No specimen runs this variant.</p>
+  }
+  return (
+    <Suspense fallback={null}>
+      <Specimen initialState={address.state} />
+      <FrameBridge token={address.token} variantId={variantId} />
+    </Suspense>
+  )
+}
+
+/**
+ * Connects the page to its stage once the specimen beside it has mounted (both resolve in the same Suspense
+ * boundary), and disconnects it when the host unmounts.
+ *
+ * @param props - The variant and the frame's token.
+ * @returns Nothing: it renders no element.
+ */
+function FrameBridge({
+  variantId,
+  token,
+}: {
+  readonly variantId: string
+  readonly token: string | null
+}): null {
+  useEffect(
+    () =>
+      connectSpecimenFrame({
+        view: window,
+        parentWindow: window.parent,
+        variantId,
+        token,
+      }),
+    [variantId, token],
+  )
+  return null
+}

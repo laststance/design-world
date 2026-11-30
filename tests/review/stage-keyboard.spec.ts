@@ -1,0 +1,111 @@
+import { expect, test } from '@playwright/test'
+
+test('from the page, Tab passes the stage in one stop: "Operate the specimen", then the copy control', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/atlas/components/drawer')
+  await expect(page.locator('.stage-view')).toHaveAttribute(
+    'data-phase',
+    'ready',
+  )
+  await page
+    .locator('.stage-bar')
+    .getByRole('link', { name: 'Open in a new tab' })
+    .focus()
+
+  // Act
+  await page.keyboard.press('Tab')
+  await expect(
+    page.getByRole('button', { name: 'Operate the specimen' }),
+  ).toBeFocused()
+  await page.keyboard.press('Tab')
+
+  // Assert
+  await expect(
+    page.getByRole('button', { name: 'Copy prompt for Overlay + 4 checks' }),
+  ).toBeFocused()
+  await expect(page.locator('iframe.stage-frame')).toHaveAttribute('inert', '')
+})
+
+test('"Skip the specimen" precedes the stage and moves on to the Prompt and the checks', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/atlas/components/drawer')
+  await page.getByRole('link', { name: 'Report a problem' }).focus()
+
+  // Act
+  await page.keyboard.press('Tab')
+  const skip = page.getByRole('link', { name: 'Skip the specimen' })
+  await expect(skip).toBeFocused()
+  await page.keyboard.press('Enter')
+
+  // Assert
+  await expect(page.locator('#drawer-first-screen-prompt')).toBeFocused()
+})
+
+test('with the keyboard alone: "Operate the specimen" enters, Escape closes the drawer, the next Escape returns to the button', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/atlas/components/drawer')
+  const frame = page.frameLocator('iframe.stage-frame')
+  const operate = page.getByRole('button', { name: 'Operate the specimen' })
+  await expect(operate).toBeAttached()
+  await operate.focus()
+
+  // Act
+  await page.keyboard.press('Enter')
+  await expect(frame.getByRole('button', { name: 'Close' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(frame.getByRole('dialog')).toHaveCount(0)
+  const focusAfterFirstEscape = frame.getByRole('button', {
+    name: 'Release notes',
+  })
+  await expect(focusAfterFirstEscape).toBeFocused()
+  await page.keyboard.press('Escape')
+
+  // Assert
+  await expect(
+    page.getByRole('button', { name: 'Operate the specimen' }),
+  ).toBeFocused()
+  await expect(page.locator('iframe.stage-frame')).toHaveAttribute('inert', '')
+})
+
+test('the arrow keys move the variant switch and the stage follows', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/atlas/components/drawer')
+  await expect(page.locator('.stage-view')).toHaveAttribute(
+    'data-phase',
+    'ready',
+  )
+  await page.getByRole('tab', { name: 'Overlay' }).focus()
+
+  // Act
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowRight')
+
+  // Assert
+  await expect(page.getByRole('tab', { name: 'Inline' })).toBeFocused()
+  await expect(page.getByRole('tab', { name: 'Inline' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  )
+  await expect(page).toHaveURL(
+    '/atlas/components/drawer?variant=drawer--inline',
+  )
+  await expect(
+    page
+      .frameLocator('iframe[title="Drawer, the Inline variant, running"]')
+      .getByRole('region', {
+        name: 'Release notes',
+      }),
+  ).toBeVisible()
+})

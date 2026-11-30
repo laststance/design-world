@@ -5,28 +5,48 @@
     {
       "name": "blume",
       "enablers": ["blume"],
-      "entryPoints": ["content/**/*.{md,mdx}"],
+      "entryPoints": [
+        "content/**/*.{md,mdx}",
+        "pages/**/*.astro",
+        "features/variant-files/*-endpoint.ts",
+        "scripts/*.ts"
+      ],
       "configPatterns": ["blume.config.ts", "components.ts"],
       "entryPointRole": "runtime",
       "alwaysUsed": ["theme.css"]
     }
   ],
-  "ignoreDependencies": ["blume:*"],
+  "ignoreDependencies": ["astro:*", "blume:*"],
   "boundaries": {
     "zones": [
       { "name": "root", "patterns": ["*.ts", "*.mjs", "*.css"] },
       { "name": "content", "patterns": ["content/**"] },
+      { "name": "pages", "patterns": ["pages/**"] },
+      {
+        "name": "specimens",
+        "patterns": ["specimens/**"],
+        "publicFiles": [
+          "specimens/SpecimenHost.tsx",
+          "specimens/SpecimenDocument.astro",
+          "specimens/registry.ts",
+          "specimens/specimen-pages.ts"
+        ]
+      },
       { "name": "components", "patterns": ["components/**"] },
       { "name": "features", "patterns": ["features/**"] },
       { "name": "lib", "patterns": ["lib/**"] },
+      { "name": "scripts", "patterns": ["scripts/**"] },
       { "name": "tests", "patterns": ["tests/**"] }
     ],
     "rules": [
       { "from": "root", "allow": ["root", "lib", "components", "features"] },
       { "from": "content", "allow": ["content", "components", "lib"] },
+      { "from": "pages", "allow": ["pages", "components", "lib", "specimens"] },
+      { "from": "specimens", "allow": ["specimens", "lib"] },
       { "from": "components", "allow": ["components", "lib"] },
       { "from": "features", "allow": ["features", "lib"] },
       { "from": "lib", "allow": ["lib"] },
+      { "from": "scripts", "allow": ["scripts", "lib"] },
       { "from": "tests", "allow": ["tests", "lib"] }
     ],
     "coverage": {

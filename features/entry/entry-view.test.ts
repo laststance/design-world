@@ -192,7 +192,7 @@ test('names each near entry with its difference and a link to its page', () => {
   ])
 })
 
-test('lists the variants the review build publishes, with their count', () => {
+test('lists the variants the review build publishes in the Variants section, each linking the entry on it', () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [DRAWER_FILE, MODAL_FILE],
@@ -210,12 +210,44 @@ test('lists the variants the review build publishes, with their count', () => {
 
   // Assert
   expect([
-    view.variants.map((variant) => variant.title),
+    view.variantRows.map((row) => [row.title, row.address]),
     view.variantCount,
-  ]).toEqual([['Overlay', 'Push'], '2 variants'])
+  ]).toEqual([
+    [
+      ['Overlay', '/atlas/components/drawer?variant=drawer--overlay'],
+      ['Push', '/atlas/components/drawer?variant=drawer--push'],
+    ],
+    '2 variants',
+  ])
 })
 
-test('lists no variant of an entry whose variants are all drafts in the production build', () => {
+test('puts the variants the review build publishes on the stage of the first screen', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    variantFiles: VARIANT_FILES,
+    showDrafts: true,
+  })
+
+  // Act
+  const view = entryPageView(
+    catalog,
+    '/atlas/components/drawer',
+    new Date('2026-11-30T09:00:00Z'),
+    null,
+  )
+
+  // Assert
+  expect([
+    view.firstScreen.variants.map((variant) => variant.copyLabel),
+    view.firstScreenStyles.includes('[data-entry-variant="drawer--push"]'),
+  ]).toEqual([
+    ['Copy prompt for Overlay + 4 checks', 'Copy prompt for Push + 4 checks'],
+    true,
+  ])
+})
+
+test('lists no variant and puts none on the stage when every variant of a published entry is a draft in production', () => {
   // Arrange
   const publishedDrawerFile: ContentFile = {
     ...DRAWER_FILE,
@@ -236,7 +268,11 @@ test('lists no variant of an entry whose variants are all drafts in the producti
   )
 
   // Assert
-  expect(view.variants).toEqual([])
+  expect([
+    view.variantRows,
+    view.firstScreen.variants,
+    view.firstScreenStyles,
+  ]).toEqual([[], [], ''])
 })
 
 test('gives each source to read its state with the owner, and leaves See out when it is empty', () => {

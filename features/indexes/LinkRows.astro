@@ -41,16 +41,40 @@ const { rows } = Astro.props
 </div>
 
 <style>
+  /* The list reaches 12px past the text on both sides, so that a lifted row's shade frames its words. */
   .link-rows {
-    margin: 24px 0 0;
+    margin: 24px -12px 0;
     padding: 0;
     border-top: 1px solid var(--line);
     list-style: none;
   }
 
   li {
-    padding: 18px 0;
+    position: relative;
+    padding: 18px 12px;
     border-bottom: 1px solid var(--line);
+  }
+
+  /* A row the pointer or the keyboard is on is lifted: a shade of its own, and a short rise where motion is
+     welcome. */
+  li:hover,
+  li:focus-within {
+    background: var(--s1);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    li {
+      transition:
+        transform 180ms ease-out,
+        background-color 180ms ease-out,
+        box-shadow 180ms ease-out;
+    }
+
+    li:hover,
+    li:focus-within {
+      box-shadow: 0 10px 24px rgb(0 0 0 / 0.55);
+      transform: translateY(-3px);
+    }
   }
 
   a {
@@ -65,6 +89,13 @@ const { rows } = Astro.props
 
   a:hover {
     text-decoration-color: var(--fg);
+  }
+
+  /* The whole row is the link's target, as its shade suggests. */
+  a::after {
+    position: absolute;
+    inset: 0;
+    content: '';
   }
 
   p {

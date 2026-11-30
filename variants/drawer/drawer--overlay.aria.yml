@@ -1,0 +1,13 @@
+- dialog "Release notes":
+  - heading "Release notes" [level=2]
+  - paragraph: Document · Edited Tuesday
+  - button "Close"
+  - term: Status
+  - definition: In review
+  - term: Shared with
+  - definition: Design team
+  - term: Folder
+  - definition: Files
+  - text: Notes
+  - textbox "Notes":
+    - /placeholder: Add a note for the team

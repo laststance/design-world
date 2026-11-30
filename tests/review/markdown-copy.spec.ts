@@ -22,7 +22,7 @@ test('the Markdown copy of Drawer carries its definition, other names and near e
   )
 })
 
-test('the Markdown copy of Drawer carries each variant with its title, address and Prompt', async ({
+test('the Markdown copy of Drawer carries each variant with its title, address, JSON file and Prompt', async ({
   request,
 }) => {
   // Arrange
@@ -36,6 +36,7 @@ test('the Markdown copy of Drawer carries each variant with its title, address a
     [
       '### Overlay',
       'Address: /atlas/components/drawer?variant=drawer--overlay',
+      'Data: /api/variant/drawer--overlay.json',
       'Credit: Made for this site, November 2026',
       "Kept because: The page stays in view but dimmed, so the drawer has the reader's whole attention.",
       'Prompt:',
@@ -43,14 +44,17 @@ test('the Markdown copy of Drawer carries each variant with its title, address a
     ].join('\n\n'),
   )
   expect(markdown).toContain(
-    ['### Push', 'Address: /atlas/components/drawer?variant=drawer--push'].join(
-      '\n\n',
-    ),
+    [
+      '### Push',
+      'Address: /atlas/components/drawer?variant=drawer--push',
+      'Data: /api/variant/drawer--push.json',
+    ].join('\n\n'),
   )
   expect(markdown).toContain(
     [
       '### Inline',
       'Address: /atlas/components/drawer?variant=drawer--inline',
+      'Data: /api/variant/drawer--inline.json',
     ].join('\n\n'),
   )
 })

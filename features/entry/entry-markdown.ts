@@ -6,6 +6,7 @@ import {
   loadCatalog,
   nearEntries,
   shownVariantsOf,
+  variantDataAddress,
 } from '../../lib/catalog.ts'
 import type { Catalog, Entry } from '../../lib/catalog.ts'
 import { linkState } from '../../lib/link-state.ts'
@@ -26,8 +27,8 @@ function sourceItem(source: Source, today: Date): string {
 
 /**
  * Writes the Markdown copy of an entry page: the definition, "Also called", "Not the same as" with links, each
- * variant with its title, address and Prompt, the sources with what to look for, the entry's Prompt and its checks.
- * It holds no component tag, so an agent reads it as plain Markdown.
+ * variant with its title, address, JSON file and Prompt, the sources with what to look for, the entry's Prompt and
+ * its checks. It holds no component tag, so an agent reads it as plain Markdown.
  *
  * {@link entryPageMarkdown} calls it for the `.md` copy Blume writes beside the page (and for `llms-full.txt` and
  * the search index); tests call it with a catalog of plain objects.
@@ -74,6 +75,7 @@ export function entryMarkdown(
         `### ${variant.title}`,
         [
           `Address: ${entryOnVariantAddress(entry, variant.id)}`,
+          `Data: ${variantDataAddress(variant.id)}`,
           `Credit: ${variant.credit}`,
           `Kept because: ${variant.keptBecause}`,
         ].join('\n\n'),

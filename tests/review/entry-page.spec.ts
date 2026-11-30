@@ -61,7 +61,7 @@ test('"Not the same as" on the Drawer page names Modal with the difference, and 
   ).toBeVisible()
 })
 
-test('the Drawer page lists its three variants with their credit, reason and Prompt', async ({
+test('the Drawer page lists its three variants below the first screen, in its order, with their credit, reason and Prompt', async ({
   page,
 }) => {
   // Arrange
@@ -69,13 +69,13 @@ test('the Drawer page lists its three variants with their credit, reason and Pro
 
   // Act
   await page.goto(drawerPath)
-  const variants = page.locator('[data-entry-first-screen]')
+  const variants = page.getByRole('region', { name: 'Variants', exact: true })
 
   // Assert
   await expect(variants.getByRole('heading', { level: 3 })).toHaveText([
-    'Inline',
     'Overlay',
     'Push',
+    'Inline',
   ])
   await expect(
     variants.getByText(
@@ -87,6 +87,80 @@ test('the Drawer page lists its three variants with their credit, reason and Pro
       'Open the details in a drawer from the right that pushes the list narrower instead of covering it. Keep the list usable while the drawer is open, close it on Escape and on its close button, and return focus to the row that opened it.',
     ),
   ).toBeVisible()
+})
+
+test('each row of the Variants section links the Drawer page on that variant', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/atlas/components/drawer')
+  const variants = page.getByRole('region', { name: 'Variants', exact: true })
+
+  // Act
+  const hrefs = await variants
+    .getByRole('heading', { level: 3 })
+    .getByRole('link')
+    .evaluateAll((links) => links.map((link) => link.getAttribute('href')))
+
+  // Assert
+  expect(hrefs).toEqual([
+    '/atlas/components/drawer?variant=drawer--overlay',
+    '/atlas/components/drawer?variant=drawer--push',
+    '/atlas/components/drawer?variant=drawer--inline',
+  ])
+})
+
+test("the Copy of a row of the Variants section copies that variant's one Prompt", async ({
+  page,
+  context,
+}) => {
+  // Arrange
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/atlas/components/drawer')
+  const pushRow = page.locator('#drawer--push')
+  await expect(pushRow.locator('astro-island')).not.toHaveAttribute(
+    'ssr',
+    /.*/u,
+  )
+
+  // Act
+  await pushRow.getByRole('button', { name: 'Copy' }).click()
+  await expect(pushRow.getByRole('button', { name: 'Copied' })).toBeVisible()
+  const copied = await page.evaluate(async () => navigator.clipboard.readText())
+
+  // Assert
+  expect(copied).toBe(
+    'Open the details in a drawer from the right that pushes the list narrower instead of covering it. Keep the list usable while the drawer is open, close it on Escape and on its close button, and return focus to the row that opened it.',
+  )
+})
+
+test("the Copy beside the Drawer's own Prompt copies that one Prompt", async ({
+  page,
+  context,
+}) => {
+  // Arrange
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/atlas/components/drawer')
+  const promptSection = page.getByRole('region', {
+    name: 'Prompt',
+    exact: true,
+  })
+  await expect(promptSection.locator('astro-island')).not.toHaveAttribute(
+    'ssr',
+    /.*/u,
+  )
+
+  // Act
+  await promptSection.getByRole('button', { name: 'Copy' }).click()
+  await expect(
+    promptSection.getByRole('button', { name: 'Copied' }),
+  ).toBeVisible()
+  const copied = await page.evaluate(async () => navigator.clipboard.readText())
+
+  // Assert
+  expect(copied).toBe(
+    'Open the details in a drawer anchored to the right edge. Keep the page behind it in view, close it with Escape and with a visible close button, and return focus to the control that opened it.',
+  )
 })
 
 test('the Drawer page lists its three sources to read, each with what to look for and its state', async ({

@@ -1,16 +1,22 @@
 import {
   absoluteAddress,
   entryAtAddress,
+  entryOnVariantAddress,
   nearEntries,
   shownVariantsOf,
 } from '../../lib/catalog.ts'
-import type { Catalog, Entry, NearEntry, Variant } from '../../lib/catalog.ts'
+import type { Catalog, Entry, NearEntry } from '../../lib/catalog.ts'
 import { countWords } from '../../lib/count-words.ts'
 import { linkState } from '../../lib/link-state.ts'
 import type { LinkState } from '../../lib/link-state.ts'
 import type { Source } from '../../lib/schemas.ts'
 
 import { reportProblemAddress } from './report-problem.ts'
+import {
+  firstScreenStyles,
+  firstScreenView,
+} from './stage/first-screen-view.ts'
+import type { FirstScreenView } from './stage/first-screen-view.ts'
 
 /** A source as a row of Read or See shows it: the source and where it stands with the owner. */
 interface SourceRow extends Source {
@@ -26,14 +32,31 @@ export interface SourceSection {
   readonly rows: readonly SourceRow[]
 }
 
+/** A variant as a row of the Variants section shows it. */
+export interface VariantRow {
+  readonly id: string
+  readonly title: string
+  /** The entry's page on this variant (`?variant=<id>`), which the row's title links. */
+  readonly address: string
+  readonly credit: string
+  readonly keptBecause: string
+  readonly prompt: string
+  /** What the row's "Copy" announces once the Prompt is on the clipboard. */
+  readonly copiedAnnouncement: string
+}
+
 /** Everything an entry page shows, worked out before the template renders it. */
 interface EntryPageView {
   readonly entry: Entry
   /** The other names, as plain text joined by commas; empty when the entry has none. */
   readonly otherNames: string
   readonly nearEntries: readonly NearEntry[]
-  /** The variants this build publishes; empty when it publishes none. */
-  readonly variants: readonly Variant[]
+  /** The first screen: the stage and the Prompt panel. */
+  readonly firstScreen: FirstScreenView
+  /** The rules that show the variant the address names on the first screen; empty without variants. */
+  readonly firstScreenStyles: string
+  /** The rows of the Variants section, in the entry's order; empty when the build shows no variant. */
+  readonly variantRows: readonly VariantRow[]
   /** "3 variants". */
   readonly variantCount: string
   /** Read and See, each left out when it has no source. */
@@ -77,6 +100,7 @@ export function entryPageView(
     )
   }
   const variants = shownVariantsOf(catalog, entry)
+  const firstScreen = firstScreenView(entry, variants)
   const allSourceSections: SourceSection[] = [
     {
       heading: 'Read',
@@ -105,7 +129,17 @@ export function entryPageView(
     entry,
     otherNames: entry.otherNames.join(', '),
     nearEntries: nearEntries(catalog, entry),
-    variants,
+    firstScreen,
+    firstScreenStyles: firstScreenStyles(firstScreen),
+    variantRows: variants.map((variant) => ({
+      id: variant.id,
+      title: variant.title,
+      address: entryOnVariantAddress(entry, variant.id),
+      credit: variant.credit,
+      keptBecause: variant.keptBecause,
+      prompt: variant.prompt,
+      copiedAnnouncement: `Copied the Prompt for ${variant.title}.`,
+    })),
     variantCount: countWords(variants.length, 'variant', 'variants'),
     sourceSections,
     checkCount: countWords(entry.checks.length, 'check', 'checks'),

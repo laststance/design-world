@@ -2,7 +2,8 @@
 /**
  * The body of every entry page, rendered from the entry's frontmatter and the catalog: under Blume's title and
  * definition, the other names as plain text and the near entries it is not the same as, the page's actions ("Copy
- * page", "Report a problem"), the first screen ({@link EntryFirstScreen}), then Read, See, Prompt and Check.
+ * page", "Report a problem"), the first screen ({@link EntryFirstScreen}: the stage, the Prompt, the checks and the
+ * copy control), then the Variants ({@link EntryVariants}), Read, See, Prompt (with its own "Copy") and Check.
  * Nothing about the entry is typed in the page itself, whose body is only `<EntryPage />`.
  *
  * Registered as an MDX component in components.ts; Blume renders it at build time inside each entry's page, which
@@ -24,10 +25,12 @@ import data from 'blume:data'
 import PageActions from 'blume/components/layout/PageActions.astro'
 
 import { loadCatalog } from '../../lib/catalog.ts'
+import { CopyControl } from './copy/CopyControl.tsx'
 import EntryFirstScreen from './EntryFirstScreen.astro'
 import './entry-page.css'
 import { entryPageView } from './entry-view.ts'
 import EntrySources from './EntrySources.astro'
+import EntryVariants from './EntryVariants.astro'
 
 const view = entryPageView(
   loadCatalog(),
@@ -78,11 +81,9 @@ const { entry } = view
     </div>
   </div>
 
-  <EntryFirstScreen
-    entry={entry}
-    variantCount={view.variantCount}
-    variants={view.variants}
-  />
+  <EntryFirstScreen styles={view.firstScreenStyles} view={view.firstScreen} />
+
+  <EntryVariants rows={view.variantRows} variantCount={view.variantCount} />
 
   {view.sourceSections.map((section) => (
     <EntrySources section={section} />
@@ -91,6 +92,13 @@ const { entry } = view
   <section aria-labelledby="prompt" class="entry-section">
     <div class="entry-section-head">
       <h2 id="prompt">Prompt</h2>
+      <CopyControl
+        announcement="Copied the Prompt."
+        client:idle
+        label="Copy"
+        text={entry.prompt}
+        tone="quiet"
+      />
     </div>
     <p class="entry-prompt">{entry.prompt}</p>
   </section>

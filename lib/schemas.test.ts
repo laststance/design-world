@@ -456,3 +456,28 @@ test('refuses a reason for keeping a variant that runs over one line', () => {
     'Keep it to one line.',
   ])
 })
+
+test("accepts an entry's order of variants by variant id", () => {
+  // Arrange
+  const variantOrder = ['drawer--overlay', 'drawer--push', 'drawer--inline']
+
+  // Act
+  const result = TERM_PAGE.shape.variantOrder.safeParse(variantOrder)
+
+  // Assert
+  expect(result.success).toBe(true)
+})
+
+test('refuses an order of variants that is empty or names something that is no variant id', () => {
+  // Arrange
+  const orders: unknown[] = [[], ['overlay']]
+
+  // Act
+  const results = orders.map(
+    (variantOrder) =>
+      TERM_PAGE.shape.variantOrder.safeParse(variantOrder).success,
+  )
+
+  // Assert
+  expect(results).toEqual([false, false])
+})

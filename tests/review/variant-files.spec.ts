@@ -1,0 +1,75 @@
+import { expect, test } from '@playwright/test'
+
+test("a shown variant's JSON file gives an agent its Prompt, its entry's checks and its addresses", async ({
+  request,
+}) => {
+  // Arrange
+  const dataPath = '/api/variant/drawer--push.json'
+
+  // Act
+  const response = await request.get(dataPath)
+
+  // Assert
+  expect(response.status()).toBe(200)
+  expect(await response.json()).toEqual({
+    id: 'drawer--push',
+    entry: 'drawer',
+    title: 'Push',
+    origin: 'original',
+    credit: 'Made for this site, November 2026',
+    keptBecause: 'The list stays readable and usable while one row is edited.',
+    prompt:
+      'Open the details in a drawer from the right that pushes the list narrower instead of covering it. Keep the list usable while the drawer is open, close it on Escape and on its close button, and return focus to the row that opened it.',
+    platform: 'web',
+    checks: [
+      'Escape closes the drawer.',
+      'Focus returns to the control that opened the drawer.',
+      'The drawer has a visible close button with an accessible name.',
+      'Everything in the drawer can be reached and left with the keyboard alone.',
+    ],
+    address: '/atlas/components/drawer?variant=drawer--push',
+    specimenAddress: '/specimens/drawer--push',
+  })
+})
+
+test('no JSON file and no specimen page exist for an id outside the list of shown variants', async ({
+  request,
+}) => {
+  // Arrange
+  const paths = ['/api/variant/drawer--gone.json', '/specimens/drawer--gone']
+
+  // Act
+  const statuses = await Promise.all(
+    paths.map(async (path) => (await request.get(path)).status()),
+  )
+
+  // Assert
+  expect(statuses).toEqual([404, 404])
+})
+
+test('the review build serves the still of every shown variant as a PNG', async ({
+  request,
+}) => {
+  // Arrange
+  const stillPaths = [
+    '/stills/drawer--overlay.png',
+    '/stills/drawer--push.png',
+    '/stills/drawer--inline.png',
+    '/stills/modal--confirm.png',
+  ]
+
+  // Act
+  const contentTypes = await Promise.all(
+    stillPaths.map(
+      async (path) => (await request.get(path)).headers()['content-type'],
+    ),
+  )
+
+  // Assert
+  expect(contentTypes).toEqual([
+    'image/png',
+    'image/png',
+    'image/png',
+    'image/png',
+  ])
+})

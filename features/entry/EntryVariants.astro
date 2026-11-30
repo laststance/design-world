@@ -1,0 +1,59 @@
+---
+/**
+ * The Variants section of an entry page, below the first screen and above Read: every variant the build shows, in
+ * the entry's order, as a row with its title (a link to the entry on that variant), its credit, why it was kept, and
+ * its Prompt with a small "Copy" that copies that one Prompt. The page is complete here without JavaScript.
+ *
+ * Rendered by {@link EntryPage} while an entry page renders; when the build shows no variant, it renders nothing.
+ *
+ * @example
+ * ```astro
+ * <EntryVariants rows={view.variantRows} variantCount="3 variants" />
+ * ```
+ */
+import { CopyControl } from './copy/CopyControl.tsx'
+import type { VariantRow } from './entry-view.ts'
+
+interface Props {
+  /** The variants the build shows, in the entry's order. */
+  rows: readonly VariantRow[]
+  /** "3 variants". */
+  variantCount: string
+}
+
+const { rows, variantCount } = Astro.props
+---
+
+{rows.length > 0 && (
+  <section aria-labelledby="variants" class="entry-section entry-variants">
+    <div class="entry-section-head">
+      <h2 id="variants">Variants</h2>
+      <span class="entry-count">{variantCount}</span>
+    </div>
+    <ul class="entry-variant-rows">
+      {rows.map((row) => (
+        <li class="entry-variant" id={row.id}>
+          <h3>
+            <a href={row.address}>{row.title}</a>
+          </h3>
+          <p class="entry-meta">{row.credit}</p>
+          <p class="entry-kept">
+            <span class="entry-label">Kept because</span>
+            {row.keptBecause}
+          </p>
+          <div class="entry-prompt-head">
+            <p class="entry-label">Prompt</p>
+            <CopyControl
+              announcement={row.copiedAnnouncement}
+              client:idle
+              label="Copy"
+              text={row.prompt}
+              tone="quiet"
+            />
+          </div>
+          <p class="entry-prompt">{row.prompt}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}

@@ -1,0 +1,202 @@
+// @vitest-environment happy-dom
+import { act } from 'react'
+import { createRoot } from 'react-dom/client'
+import { afterEach, expect, test, vi } from 'vitest'
+
+import { CopyControl } from './CopyControl.tsx'
+
+// React's act() expects to know it runs in a test
+Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true)
+
+afterEach(() => {
+  vi.useRealTimers()
+  document.body.replaceChildren()
+})
+
+/**
+ * Puts a stand-in clipboard on the page's navigator.
+ *
+ * @param writeText - What writing to the clipboard does.
+ */
+function stubClipboard(writeText: (text: string) => Promise<void>): void {
+  Object.defineProperty(navigator, 'clipboard', {
+    configurable: true,
+    value: { writeText },
+  })
+}
+
+test('reads "Copied" with a tick, and says so in a polite live region, once the text is on the clipboard', async () => {
+  // Arrange
+  const written: string[] = []
+  stubClipboard(async (text) => {
+    written.push(text)
+  })
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  await act(async () => {
+    root.render(
+      <CopyControl
+        announcement="Copied the Prompt for Push and 4 checks."
+        label="Copy prompt for Push + 4 checks"
+        text="Open the details in a drawer that pushes the list."
+        tone="primary"
+      />,
+    )
+  })
+
+  // Act
+  await act(async () => {
+    container.querySelector('button')?.click()
+  })
+
+  // Assert
+  expect([
+    written,
+    container.querySelector('.copy-face:not([aria-hidden])')?.textContent,
+    container.querySelector('.copy-face:not([aria-hidden]) svg') === null,
+    container.querySelector('[aria-live="polite"]')?.textContent,
+  ]).toEqual([
+    ['Open the details in a drawer that pushes the list.'],
+    'Copied',
+    false,
+    'Copied the Prompt for Push and 4 checks.',
+  ])
+})
+
+test('keeps both its label and "Copied" in the button, the one not shown hidden from assistive technology, so its width never changes', async () => {
+  // Arrange
+  stubClipboard(async () => undefined)
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  await act(async () => {
+    root.render(
+      <CopyControl
+        announcement="Copied the Prompt."
+        label="Copy prompt for Push + 4 checks"
+        text="Open the details."
+        tone="primary"
+      />,
+    )
+  })
+  const facesBefore = [...container.querySelectorAll('.copy-face')].map(
+    (face) => `${face.textContent}:${face.getAttribute('aria-hidden')}`,
+  )
+
+  // Act
+  await act(async () => {
+    container.querySelector('button')?.click()
+  })
+  const facesAfter = [...container.querySelectorAll('.copy-face')].map(
+    (face) => `${face.textContent}:${face.getAttribute('aria-hidden')}`,
+  )
+
+  // Assert
+  expect([facesBefore, facesAfter]).toEqual([
+    ['Copy prompt for Push + 4 checks:null', 'Copied:true'],
+    ['Copy prompt for Push + 4 checks:true', 'Copied:null'],
+  ])
+})
+
+test('shows its label again, and empties its live region, two seconds after copying', async () => {
+  // Arrange
+  vi.useFakeTimers()
+  stubClipboard(async () => undefined)
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  await act(async () => {
+    root.render(
+      <CopyControl
+        announcement="Copied the Prompt."
+        label="Copy"
+        text="Open the details."
+        tone="quiet"
+      />,
+    )
+  })
+  await act(async () => {
+    container.querySelector('button')?.click()
+  })
+
+  // Act
+  await act(async () => {
+    vi.advanceTimersByTime(2000)
+  })
+
+  // Assert
+  expect([
+    container.querySelector('.copy-face:not([aria-hidden])')?.textContent,
+    container.querySelector('[aria-live="polite"]')?.textContent,
+  ]).toEqual(['Copy', ''])
+})
+
+test('shows the text on the spot, selected, with one line asking to copy it by hand, when the clipboard refuses', async () => {
+  // Arrange
+  stubClipboard(async () => {
+    throw new DOMException('Write permission denied.', 'NotAllowedError')
+  })
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  await act(async () => {
+    root.render(
+      <CopyControl
+        announcement="Copied the Prompt."
+        label="Copy"
+        text="Open the details."
+        tone="quiet"
+      />,
+    )
+  })
+
+  // Act
+  await act(async () => {
+    container.querySelector('button')?.click()
+  })
+
+  // Assert
+  const field = container.querySelector('textarea')
+  expect([
+    field?.value,
+    document.activeElement === field,
+    field?.selectionStart,
+    field?.selectionEnd,
+    container.querySelector('.copy-by-hand-line')?.textContent,
+    container.querySelector('[aria-live="polite"]')?.textContent,
+  ]).toEqual([
+    'Open the details.',
+    true,
+    0,
+    17,
+    'The browser did not let the page copy. The text is selected: copy it with Ctrl+C, or ⌘C on a Mac.',
+    '',
+  ])
+})
+
+test('puts the text to copy by hand away when the reader closes it', async () => {
+  // Arrange
+  stubClipboard(async () => {
+    throw new DOMException('Write permission denied.', 'NotAllowedError')
+  })
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  await act(async () => {
+    root.render(
+      <CopyControl
+        announcement="Copied the Prompt."
+        label="Copy"
+        text="Open the details."
+        tone="quiet"
+      />,
+    )
+  })
+  await act(async () => {
+    container.querySelector('button')?.click()
+  })
+
+  // Act
+  await act(async () => {
+    container.querySelector<HTMLButtonElement>('.copy-by-hand-close')?.click()
+  })
+
+  // Assert
+  expect(container.querySelector('textarea')).toBeNull()
+})
