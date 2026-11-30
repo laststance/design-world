@@ -8,7 +8,7 @@ import {
   stopServerOnSignal,
 } from './specimen-recording.ts'
 
-test('records every variant the review build shows, at its window size, in its forced still state', () => {
+test("records every variant the review build shows, at its window size and at a phone's stage, in its forced still state", () => {
   // Arrange
   const reviewCatalog = loadCatalog({
     environment: { DESIGN_WORLD_SHOW_DRAFTS: '1' },
@@ -27,11 +27,25 @@ test('records every variant the review build shows, at its window size, in its f
       treePath: 'variants/drawer/drawer--overlay.aria.yml',
     },
     {
+      variantId: 'drawer--overlay',
+      address: '/specimens/drawer--overlay?state=open',
+      window: { widthPx: 342, heightPx: 576 },
+      stillPath: 'variants/drawer/drawer--overlay.narrow.png',
+      treePath: null,
+    },
+    {
       variantId: 'drawer--push',
       address: '/specimens/drawer--push?state=open',
       window: { widthPx: 1024, heightPx: 576 },
       stillPath: 'variants/drawer/drawer--push.png',
       treePath: 'variants/drawer/drawer--push.aria.yml',
+    },
+    {
+      variantId: 'drawer--push',
+      address: '/specimens/drawer--push?state=open',
+      window: { widthPx: 342, heightPx: 576 },
+      stillPath: 'variants/drawer/drawer--push.narrow.png',
+      treePath: null,
     },
     {
       variantId: 'drawer--inline',
@@ -41,11 +55,25 @@ test('records every variant the review build shows, at its window size, in its f
       treePath: 'variants/drawer/drawer--inline.aria.yml',
     },
     {
+      variantId: 'drawer--inline',
+      address: '/specimens/drawer--inline?state=open',
+      window: { widthPx: 342, heightPx: 576 },
+      stillPath: 'variants/drawer/drawer--inline.narrow.png',
+      treePath: null,
+    },
+    {
       variantId: 'modal--confirm',
       address: '/specimens/modal--confirm?state=open',
       window: { widthPx: 1024, heightPx: 576 },
       stillPath: 'variants/modal/modal--confirm.png',
       treePath: 'variants/modal/modal--confirm.aria.yml',
+    },
+    {
+      variantId: 'modal--confirm',
+      address: '/specimens/modal--confirm?state=open',
+      window: { widthPx: 342, heightPx: 576 },
+      stillPath: 'variants/modal/modal--confirm.narrow.png',
+      treePath: null,
     },
   ])
 })

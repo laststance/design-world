@@ -32,6 +32,29 @@ test("a shown variant's JSON file gives an agent its Prompt, its entry's checks 
   })
 })
 
+test('the Prompts of the variants that change layout in a narrow window say so', async ({
+  request,
+}) => {
+  // Arrange
+  const dataPaths = [
+    '/api/variant/drawer--push.json',
+    '/api/variant/drawer--inline.json',
+  ]
+  const narrowWindowSentence =
+    /Where the window is narrower than 768px, (?:open it|put the panel) under the list instead, no taller than \d+% of the window\./u
+
+  // Act
+  const files = await Promise.all(
+    dataPaths.map(async (path) => (await request.get(path)).text()),
+  )
+
+  // Assert
+  expect(files.map((file) => narrowWindowSentence.test(file))).toEqual([
+    true,
+    true,
+  ])
+})
+
 test('no JSON file and no specimen page exist for an id outside the list of shown variants', async ({
   request,
 }) => {
@@ -56,6 +79,8 @@ test('the review build serves the still of every shown variant as a PNG', async 
     '/stills/drawer--push.png',
     '/stills/drawer--inline.png',
     '/stills/modal--confirm.png',
+    '/stills/drawer--overlay.narrow.png',
+    '/stills/modal--confirm.narrow.png',
   ]
 
   // Act
@@ -67,6 +92,8 @@ test('the review build serves the still of every shown variant as a PNG', async 
 
   // Assert
   expect(contentTypes).toEqual([
+    'image/png',
+    'image/png',
     'image/png',
     'image/png',
     'image/png',

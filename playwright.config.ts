@@ -26,6 +26,13 @@ export default defineConfig({
   use: {
     trace: 'retain-on-failure',
   },
+  // The one kind of picture the suite compares is a variant's committed still; only `pnpm specimens:record` writes it.
+  updateSnapshots: 'none',
+  expect: {
+    toHaveScreenshot: {
+      pathTemplate: '{testDir}/../../variants/{arg}{ext}',
+    },
+  },
   projects: [
     {
       name: 'review',

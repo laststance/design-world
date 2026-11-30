@@ -165,3 +165,22 @@ test('at 320 px the top bar keeps the name, Menu and search, and "GitHub" is the
   ).toHaveAttribute('href', 'https://github.com/laststance/design-world')
   expect(menuWordOverflowPx).toBe(0)
 })
+
+test.describe('without scripts', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test('at 320 px "GitHub" stands in the bar in the place of the Menu pill, which could not open the menu', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: 320, height: 800 })
+
+    // Act
+    await page.goto('/atlas/components/drawer')
+    const header = page.locator('[data-blume-header]')
+
+    // Assert
+    await expect(header.getByRole('link', { name: 'GitHub' })).toBeVisible()
+    await expect(header.locator('.menu-button')).toBeHidden()
+  })
+})

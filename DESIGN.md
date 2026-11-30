@@ -35,7 +35,7 @@ colour or a radius in this file differs from it.
   links, then the page tree. While the menu is open the pill reads "Close" (its name is then "Close menu").
 - **Below 400px** the bar's parts sit closer (8px apart, 12px from the edges), and no part is ever squeezed.
   **Below 360px** the "GitHub" pill leaves the bar and is the last row of the menu, so that the bar fits a 320px
-  screen.
+  screen; where no script runs, and the menu cannot open, it stands in the bar in the Menu pill's place.
 - **Sidebar**: Blume's page tree. "You are here" is a 2px white bar beside the row and heavier type, on top of the
   row's shade.
 
@@ -81,7 +81,9 @@ opened by the owner"). A Prompt is set in Geist Mono at 16px in a block of its o
   the window is scaled to the stage's width (never above 1, never below 0.6) and the stage takes the scaled height;
   otherwise the specimen lays out at the stage's own width, unscaled, so no control is ever shrunk. The scale follows
   the window.
-- The still shows first; the running specimen replaces it once its frame reports ready (fading in over 200ms where
+- The still shows first, and the pattern is in it at every screen: the one at the variant's window, shown whole on a
+  tablet, or the one taken at a phone's stage (342 by 576) on a screen under 663px. The running specimen replaces it
+  once its frame reports ready (fading in over 200ms where
   motion is welcome). After 8 seconds without a ready frame: "Could not load", "Try again", "Open in a new tab"; the
   8 seconds count only while the page is visible, so a tab opened in the background never gives up. For a reader
   who asked for reduced motion, a variant that moves by itself waits for "Play", each such variant for itself.

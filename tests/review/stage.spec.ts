@@ -459,3 +459,109 @@ test('the text to copy by hand goes with its variant and does not come back, or 
   await expect(textToCopy).toHaveCount(0)
   await expect(overlayTab).toBeFocused()
 })
+
+test("on a phone the still that stands in for the specimen is the one taken at a phone's stage, also without scripts", async ({
+  browser,
+}) => {
+  // Arrange
+  const withScripts = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+  })
+  const withoutScripts = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    javaScriptEnabled: false,
+  })
+  const pages = [await withScripts.newPage(), await withoutScripts.newPage()]
+  const shown: (string | null)[] = []
+
+  // Act
+  // The specimen never loads, so the still stays
+  for (const page of pages) {
+    await page.route('**/specimens/**', async (route) => route.abort())
+    await page.goto('/atlas/components/drawer')
+    const still = page.locator('.stage-still:visible')
+    await expect(still).toHaveCount(1)
+    shown.push(
+      await still.evaluate(
+        (image) =>
+          image.parentElement
+            ?.querySelector('source')
+            ?.getAttribute('srcset') ?? null,
+      ),
+    )
+  }
+  const pictureOnAPhone = await pages[0]
+    ?.locator('.stage-still:visible')
+    .evaluate((still) =>
+      still instanceof HTMLImageElement
+        ? new URL(still.currentSrc).pathname
+        : null,
+    )
+  await withScripts.close()
+  await withoutScripts.close()
+
+  // Assert
+  expect([pictureOnAPhone, ...shown]).toEqual([
+    '/stills/drawer--overlay.narrow.png',
+    '/stills/drawer--overlay.narrow.png',
+    '/stills/drawer--overlay.narrow.png',
+  ])
+})
+
+test("the still shows the whole pattern at every screen: the window's on a desktop and on a tablet, never cropped, and a phone's on a phone", async ({
+  browser,
+}) => {
+  // Arrange
+  const screens = [
+    {
+      viewport: { width: 1280, height: 720 },
+      hasTouch: false,
+      isMobile: false,
+    },
+    { viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true },
+    { viewport: { width: 1000, height: 800 }, hasTouch: true, isMobile: true },
+    { viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true },
+  ]
+  const pictures: (readonly [string, number] | null)[] = []
+
+  // Act
+  // Each screen in turn, with a specimen that never loads: the picture, and how much of its width the stage shows
+  for (const screen of screens) {
+    const context = await browser.newContext(screen)
+    const page = await context.newPage()
+    await page.route('**/specimens/**', async (route) => route.abort())
+    await page.goto('/atlas/components/drawer')
+    pictures.push(
+      await page.locator('.stage-still:visible').evaluate((still) => {
+        if (!(still instanceof HTMLImageElement)) {
+          return null
+        }
+        const box = still.getBoundingClientRect()
+        const isCropped = getComputedStyle(still).objectFit === 'cover'
+        const scale = isCropped
+          ? Math.max(
+              box.width / still.naturalWidth,
+              box.height / still.naturalHeight,
+            )
+          : Math.min(
+              box.width / still.naturalWidth,
+              box.height / still.naturalHeight,
+            )
+        const shownShare = Math.min(1, box.width / (still.naturalWidth * scale))
+        return [
+          new URL(still.currentSrc).pathname,
+          Math.round(shownShare * 100),
+        ] as const
+      }),
+    )
+    await context.close()
+  }
+
+  // Assert
+  expect(pictures).toEqual([
+    ['/stills/drawer--overlay.png', 100],
+    ['/stills/drawer--overlay.png', 100],
+    ['/stills/drawer--overlay.png', 100],
+    ['/stills/drawer--overlay.narrow.png', 91],
+  ])
+})

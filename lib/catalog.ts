@@ -39,8 +39,14 @@ const VARIANT_FILE = /^variants\/(?<entry>[^/]+)\/(?<id>[^/]+)\.json$/u
 /** The end of a variant file's name, which its still and its accessibility tree replace. */
 const VARIANT_FILE_EXTENSION = /\.json$/u
 
-/** A variant's still: the picture of its specimen in its still state, beside the variant file. */
-const STILL_EXTENSION = '.png'
+/** Which of a variant's stills: the one at the variant's own window, or the one at a phone's stage. */
+export type StillSize = 'window' | 'narrow'
+
+/** A variant's stills: the pictures of its specimen in its still state, beside the variant file. */
+const STILL_EXTENSIONS: Readonly<Record<StillSize, string>> = {
+  window: '.png',
+  narrow: '.narrow.png',
+}
 
 /** A variant's accessibility tree: the text of its specimen's tree, beside the variant file. */
 const ACCESSIBILITY_TREE_EXTENSION = '.aria.yml'
@@ -61,6 +67,8 @@ export interface VariantFile {
   readonly data: unknown
   /** Whether the variant's still (`<variant-id>.png`) is beside the file; no when not given. */
   readonly hasStill?: boolean
+  /** Whether its narrow still (`<variant-id>.narrow.png`) is beside the file; no when not given. */
+  readonly hasNarrowStill?: boolean
   /** The text of the variant's committed accessibility tree (`<variant-id>.aria.yml`), or `null` without one. */
   readonly accessibilityTree?: string | null
 }
@@ -113,6 +121,8 @@ export interface Variant extends VariantData {
   readonly file: string
   /** Whether the variant's still is beside its file. */
   readonly hasStill: boolean
+  /** Whether the variant's narrow still, for a phone's stage, is beside its file. */
+  readonly hasNarrowStill: boolean
   /** The text of the variant's committed accessibility tree, or `null` while it has none. */
   readonly accessibilityTree: string | null
 }
@@ -321,15 +331,20 @@ export function specimenAddress(variantId: string): `/${string}` {
  * The still route writes the file there for each variant this build shows; the stage's picture points at it.
  *
  * @param variantId - The variant's id.
+ * @param size - Which of its stills; the one at the variant's own window unless given.
  * @returns The address, such as `/stills/drawer--push.png`.
  *
  * @example
  * ```ts
  * stillAddress('drawer--push') // => '/stills/drawer--push.png'
+ * stillAddress('drawer--push', 'narrow') // => '/stills/drawer--push.narrow.png'
  * ```
  */
-export function stillAddress(variantId: string): `/${string}` {
-  return `/stills/${variantId}${STILL_EXTENSION}`
+export function stillAddress(
+  variantId: string,
+  size: StillSize = 'window',
+): `/${string}` {
+  return `/stills/${variantId}${STILL_EXTENSIONS[size]}`
 }
 
 /**
@@ -356,15 +371,20 @@ export function variantDataAddress(variantId: string): `/${string}` {
  * The still script writes there; the catalog's reader looks there.
  *
  * @param variant - The variant (its file is enough).
+ * @param size - Which of its stills; the one at the variant's own window unless given.
  * @returns The path, such as `variants/drawer/drawer--push.png`.
  *
  * @example
  * ```ts
  * stillFile({ file: 'variants/drawer/drawer--push.json' }) // => 'variants/drawer/drawer--push.png'
+ * stillFile({ file: 'variants/drawer/drawer--push.json' }, 'narrow') // => 'variants/drawer/drawer--push.narrow.png'
  * ```
  */
-export function stillFile(variant: Pick<Variant, 'file'>): string {
-  return variant.file.replace(VARIANT_FILE_EXTENSION, STILL_EXTENSION)
+export function stillFile(
+  variant: Pick<Variant, 'file'>,
+  size: StillSize = 'window',
+): string {
+  return variant.file.replace(VARIANT_FILE_EXTENSION, STILL_EXTENSIONS[size])
 }
 
 /**
@@ -651,6 +671,7 @@ function readVariant(
     ...variant,
     file: file.path,
     hasStill: file.hasStill ?? false,
+    hasNarrowStill: file.hasNarrowStill ?? false,
     accessibilityTree: file.accessibilityTree ?? null,
   }
 }
@@ -1154,6 +1175,9 @@ export function readCatalogFiles(
       return {
         ...file,
         hasStill: existsSync(join(projectRoot, stillFile({ file: file.path }))),
+        hasNarrowStill: existsSync(
+          join(projectRoot, stillFile({ file: file.path }, 'narrow')),
+        ),
         // A variant whose tree is not committed yet has none
         accessibilityTree: existsSync(treePath)
           ? readFileSync(treePath, 'utf8')
@@ -1166,10 +1190,12 @@ export function readCatalogFiles(
 /**
  * Reads the bytes of a variant's still, which the still route copies into a build's output.
  *
- * The still route calls it for each variant this build shows that has a still ({@link Variant.hasStill}).
+ * The still route calls it for each still of the variants this build shows ({@link Variant.hasStill},
+ * {@link Variant.hasNarrowStill}).
  *
  * @param projectRoot - The project's folder.
  * @param variant - The variant (its file is enough).
+ * @param size - Which of its stills; the one at the variant's own window unless given.
  * @returns The PNG file's bytes.
  * @throws When the still is missing: the caller lists only variants that have one.
  *
@@ -1181,8 +1207,9 @@ export function readCatalogFiles(
 export function readStill(
   projectRoot: string,
   variant: Pick<Variant, 'file'>,
+  size: StillSize = 'window',
 ): Uint8Array<ArrayBuffer> {
-  return readFileSync(join(projectRoot, stillFile(variant)))
+  return readFileSync(join(projectRoot, stillFile(variant, size)))
 }
 
 /**
@@ -1196,7 +1223,8 @@ export function readStill(
  * directory, `process.env` and `process.argv` unless given.
  * @returns The catalog, showing drafts when `DESIGN_WORLD_SHOW_DRAFTS` is `1`.
  * @throws {@link CatalogError} listing every problem with its file and key, which fails the build.
- * @throws When `DESIGN_WORLD_SHOW_DRAFTS` and Blume's own draft switch (`blume dev`, `--preview`) disagree.
+ * @throws When `DESIGN_WORLD_SHOW_DRAFTS` and Blume's own draft switch (`blume dev`, `blume sync`, `--preview`)
+ * disagree.
  *
  * @example
  * ```ts

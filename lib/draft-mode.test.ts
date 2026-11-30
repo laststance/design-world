@@ -2,11 +2,12 @@ import { expect, test } from 'vitest'
 
 import { blumeShowsDrafts, draftSwitchProblem } from './draft-mode.ts'
 
-test('Blume shows drafts in dev and under --preview, and leaves them out of a plain build or check', () => {
+test('Blume shows drafts in dev, in sync and under --preview, and leaves them out of a plain build or check', () => {
   // Arrange
   const blume = '/project/node_modules/blume/bin/blume.mjs'
   const runs = [
     ['node', blume, 'dev'],
+    ['node', blume, 'sync'],
     ['node', blume, 'build', '--preview'],
     ['node', blume, 'check', '--strict', '--preview'],
     ['node', blume, 'build'],
@@ -18,7 +19,7 @@ test('Blume shows drafts in dev and under --preview, and leaves them out of a pl
   const shown = runs.map((argv) => blumeShowsDrafts(argv))
 
   // Assert
-  expect(shown).toEqual([true, true, true, false, false, false])
+  expect(shown).toEqual([true, true, true, true, false, false, false])
 })
 
 test('says nothing of drafts for a program that is not Blume: a test runner, a script, a bare node', () => {
@@ -62,7 +63,7 @@ test('refuses a command that shows drafts without the draft variable: the pages 
 
   // Assert
   expect(problem).toBe(
-    'This command shows draft pages (blume dev, or --preview), but DESIGN_WORLD_SHOW_DRAFTS is not 1: the draft pages would render without their variants. Run pnpm dev or pnpm build:review, which set it.',
+    'This command shows draft pages (blume dev, blume sync, or --preview), but DESIGN_WORLD_SHOW_DRAFTS is not 1: the draft pages would render without their variants. Run pnpm dev or pnpm build:review, which set it.',
   )
 })
 

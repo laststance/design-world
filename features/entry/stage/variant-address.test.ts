@@ -1,9 +1,12 @@
 // @vitest-environment happy-dom
-import { expect, onTestFinished, test } from 'vitest'
+import { expect, onTestFinished, test, vi } from 'vitest'
+
+import { markVariantFromAddress } from '../variant-address-line.ts'
 
 import {
   VARIANT_ATTRIBUTE,
   addressWithVariant,
+  keepSamePageHistoryInPlace,
   keepSamePageLinksInPlace,
   selectVariant,
   selectedVariantId,
@@ -12,6 +15,9 @@ import {
 
 /** The Drawer's variants, the default first. */
 const DRAWER_VARIANTS = ['drawer--overlay', 'drawer--push', 'drawer--inline']
+
+// The inline head line is on every page, before any other script: it hands the moves through history on
+markVariantFromAddress(document, window)
 
 test('shows the variant an entry address names', () => {
   // Arrange
@@ -337,4 +343,153 @@ test('gives no state back once it is stopped, though it kept a link in place jus
 
   // Assert
   expect(window.history.state).toBeNull()
+})
+
+test("keeps a move through history that stays on the stage's page from the router, and shows the variant the address names", () => {
+  // Arrange
+  window.history.replaceState(
+    { index: 1, scrollX: 0, scrollY: 0 },
+    '',
+    '/atlas/components/drawer',
+  )
+  const stop = keepSamePageHistoryInPlace(window)
+  let movesTheRouterSaw = 0
+  const router = (): void => {
+    movesTheRouterSaw += 1
+  }
+  let movesTheStageSaw = 0
+  const stage = (): void => {
+    movesTheStageSaw += 1
+  }
+  window.addEventListener('popstate', router)
+  window.addEventListener('design-world:variant-change', stage)
+  onTestFinished(() => {
+    stop()
+    window.removeEventListener('popstate', router)
+    window.removeEventListener('design-world:variant-change', stage)
+    document.documentElement.removeAttribute('data-entry-variant')
+    window.history.replaceState(null, '', '/')
+  })
+
+  // Act
+  // As the browser does on Back: the address first, then the event
+  window.history.replaceState(
+    null,
+    '',
+    '/atlas/components/drawer?variant=drawer--push',
+  )
+  window.dispatchEvent(new PopStateEvent('popstate', { state: { index: 1 } }))
+
+  // Assert
+  expect([
+    movesTheRouterSaw,
+    movesTheStageSaw,
+    document.documentElement.getAttribute('data-entry-variant'),
+  ]).toEqual([0, 1, 'drawer--push'])
+})
+
+test('a move through history that stays on the page goes back to where the page was scrolled to', () => {
+  // Arrange
+  window.history.replaceState(null, '', '/atlas/components/drawer')
+  const scrolls: unknown[] = []
+  const scrollTo = vi
+    .spyOn(window, 'scrollTo')
+    .mockImplementation((options) => {
+      scrolls.push(options)
+    })
+  const stop = keepSamePageHistoryInPlace(window)
+  onTestFinished(() => {
+    stop()
+    scrollTo.mockRestore()
+    document.documentElement.removeAttribute('data-entry-variant')
+    window.history.replaceState(null, '', '/')
+  })
+
+  // Act
+  // One entry with a position, one whose state is not the router's, and one without state
+  window.dispatchEvent(
+    new PopStateEvent('popstate', {
+      state: { index: 1, scrollX: 0, scrollY: 640 },
+    }),
+  )
+  window.dispatchEvent(new PopStateEvent('popstate', { state: { index: 1 } }))
+  window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
+
+  // Assert
+  expect(scrolls).toEqual([{ left: 0, top: 640, behavior: 'instant' }])
+})
+
+test('leaves a move through history to another page to the router', () => {
+  // Arrange
+  window.history.replaceState(null, '', '/atlas/components/drawer')
+  const stop = keepSamePageHistoryInPlace(window)
+  let movesTheRouterSaw = 0
+  const router = (): void => {
+    movesTheRouterSaw += 1
+  }
+  window.addEventListener('popstate', router)
+  onTestFinished(() => {
+    stop()
+    window.removeEventListener('popstate', router)
+    window.history.replaceState(null, '', '/')
+  })
+
+  // Act
+  window.history.replaceState(null, '', '/atlas/components')
+  window.dispatchEvent(new PopStateEvent('popstate', { state: { index: 0 } }))
+
+  // Assert
+  expect(movesTheRouterSaw).toBe(1)
+})
+
+test('leaves every move to the router while it is on its way to another page, and keeps moves again once it has arrived', () => {
+  // Arrange
+  window.history.replaceState(null, '', '/atlas/components/drawer')
+  const stop = keepSamePageHistoryInPlace(window)
+  const movesTheRouterSaw: string[] = []
+  let moment = 'on its way'
+  const router = (): void => {
+    movesTheRouterSaw.push(moment)
+  }
+  window.addEventListener('popstate', router)
+  onTestFinished(() => {
+    stop()
+    window.removeEventListener('popstate', router)
+    document.documentElement.removeAttribute('data-entry-variant')
+    window.history.replaceState(null, '', '/')
+  })
+
+  // Act
+  document.dispatchEvent(
+    new Event('astro:before-preparation', { cancelable: true }),
+  )
+  window.dispatchEvent(new PopStateEvent('popstate', { state: { index: 1 } }))
+  moment = 'arrived'
+  document.dispatchEvent(new Event('astro:page-load'))
+  window.dispatchEvent(new PopStateEvent('popstate', { state: { index: 1 } }))
+
+  // Assert
+  expect(movesTheRouterSaw).toEqual(['on its way'])
+})
+
+test('keeps no move from the router once it is stopped', () => {
+  // Arrange
+  window.history.replaceState(null, '', '/atlas/components/drawer')
+  const stop = keepSamePageHistoryInPlace(window)
+  let movesTheRouterSaw = 0
+  const router = (): void => {
+    movesTheRouterSaw += 1
+  }
+  window.addEventListener('popstate', router)
+  onTestFinished(() => {
+    window.removeEventListener('popstate', router)
+    window.history.replaceState(null, '', '/')
+  })
+
+  // Act
+  stop()
+  window.dispatchEvent(new PopStateEvent('popstate', { state: { index: 1 } }))
+
+  // Assert
+  expect(movesTheRouterSaw).toBe(1)
 })

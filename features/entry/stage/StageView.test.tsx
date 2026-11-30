@@ -20,6 +20,10 @@ const OVERLAY: StageVariantView = {
   copyText: 'Open the details in a drawer that dims the rest.',
   copiedAnnouncement: 'Copied the Prompt for Overlay and 2 checks.',
   stillAddress: '/stills/drawer--overlay.png',
+  narrowStill: {
+    address: '/stills/drawer--overlay.narrow.png',
+    window: { widthPx: 342, heightPx: 576 },
+  },
   stillDescription: 'Drawer, the Overlay variant, in its open state',
   specimenAddress: '/specimens/drawer--overlay',
   frameTitle: 'Drawer, the Overlay variant, running',

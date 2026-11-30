@@ -1,7 +1,10 @@
 import { specimenAddress, stillAddress } from '../../../lib/catalog.ts'
 import type { Entry, Variant } from '../../../lib/catalog.ts'
 import { countWords } from '../../../lib/count-words.ts'
-import { specimenWindowOf } from '../../../lib/specimen-window.ts'
+import {
+  narrowWindowOf,
+  specimenWindowOf,
+} from '../../../lib/specimen-window.ts'
 import type { SpecimenWindow } from '../../../lib/specimen-window.ts'
 
 import { promptCopyLabel, promptCopyText } from './copy-text.ts'
@@ -29,6 +32,11 @@ export interface StageVariantView {
   readonly copiedAnnouncement: string
   /** The still's address, or `null` while the variant has no still. */
   readonly stillAddress: string | null
+  /** The address of the still for a phone's stage, or `null` for a variant that has none. */
+  readonly narrowStill: {
+    readonly address: string
+    readonly window: SpecimenWindow
+  } | null
   /** The still's text alternative. */
   readonly stillDescription: string
   /** The specimen page's address. */
@@ -65,6 +73,19 @@ export interface FirstScreenView {
 }
 
 /**
+ * Works out the still a phone's stage shows of a variant: its address and the window it was taken at.
+ *
+ * @param variant - The variant.
+ * @returns The narrow still, or `null` for a variant that has none.
+ */
+function narrowStillOf(variant: Variant): StageVariantView['narrowStill'] {
+  const window = narrowWindowOf(variant.platform)
+  return window !== null && variant.hasNarrowStill
+    ? { address: stillAddress(variant.id, 'narrow'), window }
+    : null
+}
+
+/**
  * Works out one variant as the stage shows it: its copy label and text, its still and specimen addresses, its
  * window and the words that name it.
  *
@@ -84,6 +105,7 @@ function stageVariantView(entry: Entry, variant: Variant): StageVariantView {
     copyText: promptCopyText(variant.prompt, entry.checks),
     copiedAnnouncement: `Copied the Prompt for ${variant.title} and ${checkCount}.`,
     stillAddress: variant.hasStill ? stillAddress(variant.id) : null,
+    narrowStill: narrowStillOf(variant),
     stillDescription: `${entry.title}, the ${variant.title} variant, in its ${variant.stillState} state`,
     specimenAddress: specimenAddress(variant.id),
     frameTitle: `${entry.title}, the ${variant.title} variant, running`,

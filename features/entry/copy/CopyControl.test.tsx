@@ -369,3 +369,199 @@ test('the text to copy by hand of one text does not come back, or take focus, wh
     document.activeElement === tab,
   ]).toEqual([true, null, 'none', true])
 })
+
+test('a refusal that comes after the reader has moved on shows the text to copy by hand, and leaves focus where they are', async () => {
+  // Arrange
+  let refuse: (() => void) | undefined
+  stubClipboard(
+    async () =>
+      new Promise((_, reject) => {
+        refuse = (): void => {
+          reject(
+            new DOMException('Write permission denied.', 'NotAllowedError'),
+          )
+        }
+      }),
+  )
+  const container = document.body.appendChild(document.createElement('div'))
+  const tab = document.body.appendChild(document.createElement('button'))
+  const root = createRoot(container)
+  mountedRoots.push(root)
+  await act(async () => {
+    root.render(
+      <CopyControl
+        announcement="Copied the Prompt for Overlay and 4 checks."
+        label="Copy prompt for Overlay + 4 checks"
+        text="Open the details in a drawer that covers the page."
+        tone="primary"
+      />,
+    )
+  })
+  container.querySelector('button')?.focus()
+  await act(async () => {
+    container.querySelector('button')?.click()
+  })
+  tab.focus()
+
+  // Act
+  await act(async () => {
+    refuse?.()
+  })
+
+  // Assert
+  expect([
+    container.querySelector('textarea')?.value,
+    document.activeElement === tab,
+    container.querySelector('.copy-by-hand-line')?.textContent,
+  ]).toEqual([
+    'Open the details in a drawer that covers the page.',
+    true,
+    'The browser did not let the page copy. Press the text to select it: copy it with Ctrl+C, or ⌘C on a Mac.',
+  ])
+})
+
+test('a refusal that comes after the reader went to another text and back is an answer to nothing', async () => {
+  // Arrange
+  let refuse: (() => void) | undefined
+  stubClipboard(
+    async () =>
+      new Promise((_, reject) => {
+        refuse = (): void => {
+          reject(
+            new DOMException('Write permission denied.', 'NotAllowedError'),
+          )
+        }
+      }),
+  )
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  mountedRoots.push(root)
+  const texts = [
+    'Open the details in a drawer that covers the page.',
+    'Open the details in a drawer that pushes the list.',
+    'Open the details in a drawer that covers the page.',
+  ]
+  await act(async () => {
+    root.render(
+      <CopyControl
+        announcement="Copied."
+        label="Copy"
+        text={texts[0] ?? ''}
+        tone="primary"
+      />,
+    )
+  })
+  await act(async () => {
+    container.querySelector('button')?.click()
+  })
+  // The reader goes to the other text, and comes back
+  for (const text of texts.slice(1)) {
+    await act(async () => {
+      root.render(
+        <CopyControl
+          announcement="Copied."
+          label="Copy"
+          text={text}
+          tone="primary"
+        />,
+      )
+    })
+  }
+
+  // Act
+  await act(async () => {
+    refuse?.()
+  })
+
+  // Assert
+  expect([
+    container.querySelector('textarea'),
+    container.querySelector('.copy-control')?.getAttribute('data-outcome'),
+  ]).toEqual([null, 'none'])
+})
+
+test('a late refusal of an earlier press does not replace what a later press led to', async () => {
+  // Arrange
+  let refuse: (() => void) | undefined
+  let presses = 0
+  stubClipboard(async () => {
+    presses += 1
+    // The first press is answered late, the second at once
+    if (presses === 1) {
+      return new Promise((_, reject) => {
+        refuse = (): void => {
+          reject(
+            new DOMException('Write permission denied.', 'NotAllowedError'),
+          )
+        }
+      })
+    }
+    return undefined
+  })
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  mountedRoots.push(root)
+  await act(async () => {
+    root.render(
+      <CopyControl
+        announcement="Copied the Prompt."
+        label="Copy"
+        text="Open the details."
+        tone="quiet"
+      />,
+    )
+  })
+  await act(async () => {
+    container.querySelector('button')?.click()
+  })
+  await act(async () => {
+    container.querySelector('button')?.click()
+  })
+
+  // Act
+  await act(async () => {
+    refuse?.()
+  })
+
+  // Assert
+  expect(
+    container.querySelector('.copy-control')?.getAttribute('data-outcome'),
+  ).toBe('copied')
+})
+
+test('a second refusal of the same text selects the text to copy by hand again', async () => {
+  // Arrange
+  stubClipboard(async () => {
+    throw new DOMException('Write permission denied.', 'NotAllowedError')
+  })
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  mountedRoots.push(root)
+  await act(async () => {
+    root.render(
+      <CopyControl
+        announcement="Copied the Prompt."
+        label="Copy"
+        text="Open the details."
+        tone="quiet"
+      />,
+    )
+  })
+  await act(async () => {
+    container.querySelector('button')?.click()
+  })
+  container.querySelector('button')?.focus()
+
+  // Act
+  await act(async () => {
+    container.querySelector('button')?.click()
+  })
+
+  // Assert
+  const field = container.querySelector('textarea')
+  expect([
+    document.activeElement === field,
+    field?.selectionStart,
+    field?.selectionEnd,
+  ]).toEqual([true, 0, 17])
+})

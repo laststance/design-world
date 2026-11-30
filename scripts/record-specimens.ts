@@ -1,6 +1,7 @@
 /**
  * Records every specimen the review build shows: its still (`variants/<entry-id>/<variant-id>.png`, taken at the
- * variant's window size in its still state) and its accessibility tree (`<variant-id>.aria.yml`, the text the stage's
+ * variant's window size in its still state), the still a phone's stage shows (`<variant-id>.narrow.png`) and its
+ * accessibility tree (`<variant-id>.aria.yml`, the text the stage's
  * "Accessibility tree" button shows and the lens test compares with). Both files are committed.
  *
  * Run it with `pnpm specimens:record`, which makes the review build first. It serves `.blume-review/` on its own port
@@ -113,13 +114,16 @@ async function recordSpecimens(): Promise<void> {
           }
         })
         await page.screenshot({ path: join(projectRoot, job.stillPath) })
-        writeFileSync(
-          join(projectRoot, job.treePath),
-          accessibilityTreeText(await page.locator('body').ariaSnapshot()),
-        )
+        // The tree is recorded once, with the still at the variant's own window
+        if (job.treePath !== null) {
+          writeFileSync(
+            join(projectRoot, job.treePath),
+            accessibilityTreeText(await page.locator('body').ariaSnapshot()),
+          )
+        }
         await page.close()
         console.log(
-          `Recorded ${job.variantId}: ${job.stillPath}, ${job.treePath}`,
+          `Recorded ${job.variantId}: ${[job.stillPath, job.treePath ?? []].flat().join(', ')}`,
         )
       }
     } finally {

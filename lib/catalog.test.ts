@@ -14,6 +14,7 @@ import {
   entryTitled,
   liveAreas,
   liveSectionPaths,
+  loadCatalog,
   markdownCopyAddress,
   nearEntries,
   parseVariantFile,
@@ -1475,4 +1476,18 @@ test("reads a still's bytes as a PNG file", () => {
 
   // Assert
   expect(new TextDecoder().decode(bytes.subarray(1, 4))).toBe('PNG')
+})
+
+test('loads nothing for a production build with the draft variable set: it would ship the specimens of drafts', () => {
+  // Arrange
+  const argv = ['node', '/project/node_modules/blume/bin/blume.mjs', 'build']
+
+  // Act
+  const load = () =>
+    loadCatalog({ environment: { DESIGN_WORLD_SHOW_DRAFTS: '1' }, argv })
+
+  // Assert
+  expect(load).toThrow(
+    'DESIGN_WORLD_SHOW_DRAFTS=1 is set, but this command leaves draft pages out',
+  )
 })

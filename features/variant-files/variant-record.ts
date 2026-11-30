@@ -4,7 +4,8 @@ import {
   shownVariants,
   specimenAddress,
 } from '../../lib/catalog.ts'
-import type { Catalog, Entry, Variant } from '../../lib/catalog.ts'
+import type { Catalog, Entry, StillSize, Variant } from '../../lib/catalog.ts'
+import { narrowWindowOf } from '../../lib/specimen-window.ts'
 
 /** A variant as its JSON file gives it to an agent: what it is, its Prompt, its entry's checks and its addresses. */
 interface VariantRecord {
@@ -67,6 +68,12 @@ export function variantRecord(
   }
 }
 
+/** One still as the still route's page carries it: the variant and which of its stills. */
+export interface StillPath {
+  readonly params: { readonly id: string }
+  readonly props: { readonly variant: Variant; readonly size: StillSize }
+}
+
 /**
  * Lists the pages of the JSON route: one per variant this build shows, so that a draft has no JSON file in the
  * production build and an id outside the list has none at all.
@@ -90,33 +97,48 @@ export function variantRecordPaths(catalog: Catalog): VariantFilePath[] {
 }
 
 /**
- * Lists the pages of the still route: one per variant this build shows that has a still beside its file, so that the
- * production build holds no still of a draft. A shown variant without a still gets no file; the stills guard test
- * fails on it.
+ * Lists the pages of the still route: one per still beside the files of the variants this build shows (the one at the
+ * variant's window, and the narrow one, whose id ends in `.narrow`), so that the production build holds no still of a
+ * draft. A still that is missing gets no file; the stills guard test fails on it.
  *
  * The still route returns it from `getStaticPaths`.
  *
  * @param catalog - The catalog, which decides what this build shows.
- * @returns One path per shown variant with a still.
+ * @returns One path per still of the shown variants.
  *
  * @example
  * ```ts
+ * stillPaths(reviewCatalog).map((path) => path.params.id)
+ * // => ['drawer--overlay', 'drawer--overlay.narrow', 'drawer--push', …]
  * stillPaths(productionCatalogOfDrafts) // => []
  * ```
  */
-export function stillPaths(catalog: Catalog): VariantFilePath[] {
-  return variantRecordPaths(catalog).filter(
-    (path) => path.props.variant.hasStill,
-  )
+export function stillPaths(catalog: Catalog): StillPath[] {
+  return variantRecordPaths(catalog).flatMap(({ params, props }) => {
+    const { variant } = props
+    const atWindow: StillPath[] = variant.hasStill
+      ? [{ params, props: { variant, size: 'window' } }]
+      : []
+    const atPhone: StillPath[] = variant.hasNarrowStill
+      ? [
+          {
+            params: { id: `${params.id}.narrow` },
+            props: { variant, size: 'narrow' },
+          },
+        ]
+      : []
+    return [...atWindow, ...atPhone]
+  })
 }
 
 /**
- * Lists the shown variants that have no still, so that a test can fail on them by name.
+ * Lists the shown variants that miss a still, so that a test can fail on them by name: every variant has one at its
+ * own window, and one for a phone's stage unless its own window is a phone's.
  *
  * The stills guard test calls it with the review build's catalog.
  *
  * @param catalog - The catalog.
- * @returns The files of the shown variants that have no still beside them.
+ * @returns The files of the shown variants that have not both of their stills beside them.
  *
  * @example
  * ```ts
@@ -125,7 +147,10 @@ export function stillPaths(catalog: Catalog): VariantFilePath[] {
  */
 export function variantsWithoutStill(catalog: Catalog): string[] {
   return shownVariants(catalog)
-    .filter(({ variant }) => !variant.hasStill)
+    .filter(({ variant }) => {
+      const needsNarrowStill = narrowWindowOf(variant.platform) !== null
+      return !variant.hasStill || (needsNarrowStill && !variant.hasNarrowStill)
+    })
     .map(({ variant }) => variant.file)
 }
 

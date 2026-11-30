@@ -48,7 +48,7 @@ Every entry and every variant starts as a draft, and only the owner's review pub
 
 `pnpm dev` shows drafts too (Blume's dev server renders them; the script sets `DESIGN_WORLD_SHOW_DRAFTS=1`).
 
-Two switches decide whether drafts show: Blume's own (`blume dev`, or `--preview`) for the pages, and
+Two switches decide whether drafts show: Blume's own (`blume dev`, `blume sync`, or `--preview`) for the pages, and
 `DESIGN_WORLD_SHOW_DRAFTS=1` for the variants (their specimen pages, JSON files and stills). The scripts above set
 both together. Set apart, they fail the command at once with the script to run (`lib/draft-mode.ts`): a build that
 left the draft pages out would otherwise still ship their specimens.
@@ -62,8 +62,8 @@ left the draft pages out would otherwise still ship their specimens.
   every `type: term` page, so a missing or unknown key fails the build at the file.
 - **Variant**: one JSON file per variant, `variants/<entry-id>/<variant-id>.json`, with the id `<entry-id>--<slug>`,
   which never changes once published. Its schema is `VARIANT` in `lib/schemas.ts`. Beside it are its still
-  (`<variant-id>.png`) and its accessibility tree (`<variant-id>.aria.yml`), both written by `pnpm specimens:record`
-  and committed. An entry's optional `variantOrder` lists its variant ids in the order the stage shows them; the
+  (`<variant-id>.png`), the still a phone's stage shows (`<variant-id>.narrow.png`, none for a mobile variant) and its
+  accessibility tree (`<variant-id>.aria.yml`), all written by `pnpm specimens:record` and committed. An entry's optional `variantOrder` lists its variant ids in the order the stage shows them; the
   first one the build shows is the one the stage opens on.
 - **Specimen**: the running variant, a React component under `specimens/<entry-id>/` (Base UI and Tailwind), on a
   page of its own at `/specimens/<variant-id>`: its own document with no part of the site's frame, `noindex` (and no
@@ -131,21 +131,22 @@ in step without adding history. `DESIGN.md` has the rules.
 
 ## Checks
 
-| Check            | Command             | What runs                                                                                        |
-| ---------------- | ------------------- | ------------------------------------------------------------------------------------------------ |
-| Format           | `pnpm format:check` | Prettier with the Astro plugin                                                                   |
-| Types            | `pnpm typecheck`    | `tsc` over the TypeScript sources                                                                |
-| Lint             | `pnpm lint`         | ESLint with `eslint-config-ts-prefixer`; a warning fails it                                      |
-| Unit tests       | `pnpm test:unit`    | Vitest with V8 coverage; writes `coverage/coverage-final.json`                                   |
-| Astro types      | `pnpm check`        | `blume check --strict`: `astro check` of the components, and content diagnostics                 |
-| Links            | `pnpm validate`     | `blume validate --strict`: internal links, anchors and assets; warnings fail it                  |
-| Builds           | `pnpm build`        | `blume build`, the production build (`pnpm build:review` makes the review build)                 |
-| End-to-end tests | `pnpm test:e2e`     | Both builds, then Playwright (Chromium): `tests/review/` and `tests/production/`, served locally |
-| Dead code        | `pnpm dead-code`    | `fallow dead-code`                                                                               |
-| Duplication      | `pnpm dupes`        | `fallow dupes`                                                                                   |
-| Architecture     | `pnpm architecture` | `fallow architecture`: import cycles, the zone rules, every source file in a zone                |
-| Health           | `pnpm health`       | `fallow health`, scored from the coverage of `pnpm test:unit` (run that first)                   |
-| Everything       | `pnpm verify`       | Every check above, in that order                                                                 |
+| Check            | Command             | What runs                                                                                                                                        |
+| ---------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Format           | `pnpm format:check` | Prettier with the Astro plugin                                                                                                                   |
+| Types            | `pnpm typecheck`    | `tsc` over the TypeScript sources                                                                                                                |
+| Lint             | `pnpm lint`         | ESLint with `eslint-config-ts-prefixer`; a warning fails it                                                                                      |
+| Unit tests       | `pnpm test:unit`    | Vitest with V8 coverage; writes `coverage/coverage-final.json`                                                                                   |
+| Astro types      | `pnpm check`        | `blume check --strict`: `astro check` of the components, and content diagnostics                                                                 |
+| Links            | `pnpm validate`     | `blume validate --strict`: internal links, anchors and assets; warnings fail it                                                                  |
+| Builds           | `pnpm build`        | `blume build`, the production build (`pnpm build:review` makes the review build)                                                                 |
+| End-to-end tests | `pnpm test:e2e`     | Both builds, then Playwright (Chromium): `tests/review/` and `tests/production/`, served locally                                                 |
+| Walker           | `pnpm walk`         | The review build, then Playwright (Chromium, Firefox, WebKit): what a reader can do, step by step, against a model; `pnpm walk:all` takes it all |
+| Dead code        | `pnpm dead-code`    | `fallow dead-code`                                                                                                                               |
+| Duplication      | `pnpm dupes`        | `fallow dupes`                                                                                                                                   |
+| Architecture     | `pnpm architecture` | `fallow architecture`: import cycles, the zone rules, every source file in a zone                                                                |
+| Health           | `pnpm health`       | `fallow health`, scored from the coverage of `pnpm test:unit` (run that first)                                                                   |
+| Everything       | `pnpm verify`       | Every check above, in that order                                                                                                                 |
 
 The fallow checks fail on any finding at fallow's default thresholds. There are no baseline files and no suppression
 comments. The zones of `.fallowrc.json` let only the specimen route import `specimens/`, and only through its public
@@ -159,7 +160,8 @@ exactly. After changing a specimen, run `pnpm specimens:record` and review the t
 CI runs the same checks on every push to `main` and every pull request to `main` (`.github/workflows/`), both builds
 included, plus a report-only fallow job (audit, flags, security, suppressions) that writes to the job summary.
 
-On a new machine, `pnpm test:e2e` needs Chromium once: `pnpm exec playwright install chromium`.
+On a new machine, `pnpm test:e2e` and `pnpm walk` need the browsers once: `pnpm exec playwright install chromium
+firefox webkit`.
 
 ## Hosting
 

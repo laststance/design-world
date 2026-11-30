@@ -36,6 +36,10 @@ const PUSH: StageVariantView = {
     'Open the details in a drawer that pushes the list.\n\nChecks:\n- One.',
   copiedAnnouncement: 'Copied the Prompt for Push and 6 checks.',
   stillAddress: '/stills/drawer--push.png',
+  narrowStill: {
+    address: '/stills/drawer--push.narrow.png',
+    window: { widthPx: 342, heightPx: 576 },
+  },
   stillDescription: 'Drawer, the Push variant, in its open state',
   specimenAddress: '/specimens/drawer--push',
   frameTitle: 'Drawer, the Push variant, running',

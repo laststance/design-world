@@ -228,6 +228,17 @@ const sectionLinks = headerSectionLinks(
     }
   }
 
+  /* Where no script runs the menu cannot open, so its pill gives its place to the link the menu would carry. */
+  @media (max-width: 359.98px) and (scripting: none) {
+    .menu-button {
+      display: none;
+    }
+
+    .github {
+      display: inline-flex;
+    }
+  }
+
   /* A device with a touch screen gets controls at least 44px tall, the site's name included. */
   @media (any-pointer: coarse) {
     .menu-button,

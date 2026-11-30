@@ -43,6 +43,7 @@ const OVERLAY: Variant = {
   status: 'draft',
   file: 'variants/drawer/drawer--overlay.json',
   hasStill: true,
+  hasNarrowStill: true,
   accessibilityTree: '- dialog "Release notes"\n',
 }
 
@@ -66,6 +67,10 @@ test('puts each variant on the stage with its copy label, its copy text and its 
         'Open the details in a drawer from the right that dims the rest.\n\nChecks:\n- Escape closes the drawer.\n- Focus returns to the control that opened the drawer.\n- The drawer has a visible close button with an accessible name.\n- Everything in the drawer can be reached and left with the keyboard alone.',
       copiedAnnouncement: 'Copied the Prompt for Overlay and 4 checks.',
       stillAddress: '/stills/drawer--overlay.png',
+      narrowStill: {
+        address: '/stills/drawer--overlay.narrow.png',
+        window: { widthPx: 342, heightPx: 576 },
+      },
       stillDescription: 'Drawer, the Overlay variant, in its open state',
       specimenAddress: '/specimens/drawer--overlay',
       frameTitle: 'Drawer, the Overlay variant, running',
@@ -78,13 +83,16 @@ test('puts each variant on the stage with its copy label, its copy text and its 
 
 test('gives a variant without a still no picture address', () => {
   // Arrange
-  const variants = [{ ...OVERLAY, hasStill: false }]
+  const variants = [{ ...OVERLAY, hasStill: false, hasNarrowStill: false }]
 
   // Act
   const view = firstScreenView(DRAWER, variants)
 
   // Assert
-  expect(view.variants[0]?.stillAddress).toBeNull()
+  expect([
+    view.variants[0]?.stillAddress,
+    view.variants[0]?.narrowStill,
+  ]).toEqual([null, null])
 })
 
 test("shows an entry without a shown variant with its own Prompt and 'Copy prompt + n checks'", () => {

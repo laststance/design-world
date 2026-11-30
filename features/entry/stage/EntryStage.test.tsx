@@ -39,6 +39,10 @@ const OVERLAY: StageVariantView = {
     'Open the details in a drawer that dims the rest.\n\nChecks:\n- Escape closes it.\n- Focus returns.',
   copiedAnnouncement: 'Copied the Prompt for Overlay and 2 checks.',
   stillAddress: '/stills/drawer--overlay.png',
+  narrowStill: {
+    address: '/stills/drawer--overlay.narrow.png',
+    window: { widthPx: 342, heightPx: 576 },
+  },
   stillDescription: 'Drawer, the Overlay variant, in its open state',
   specimenAddress: '/specimens/drawer--overlay',
   frameTitle: 'Drawer, the Overlay variant, running',
@@ -58,6 +62,10 @@ const PUSH: StageVariantView = {
     'Open the details in a drawer that pushes the list.\n\nChecks:\n- Escape closes it.\n- Focus returns.',
   copiedAnnouncement: 'Copied the Prompt for Push and 2 checks.',
   stillAddress: '/stills/drawer--push.png',
+  narrowStill: {
+    address: '/stills/drawer--push.narrow.png',
+    window: { widthPx: 342, heightPx: 576 },
+  },
   specimenAddress: '/specimens/drawer--push',
   frameTitle: 'Drawer, the Push variant, running',
 }

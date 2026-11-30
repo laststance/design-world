@@ -185,7 +185,7 @@ test('Confirmation centres a modal dialog with a title, one sentence and two but
   )
 })
 
-test('Confirmation keeps Tab inside the dialog, and Escape closes it with focus back on its "Delete"', async ({
+test('Confirmation keeps Tab inside the dialog, going round its answers, and Escape closes it with focus back on its "Delete"', async ({
   page,
 }) => {
   // Arrange
@@ -195,17 +195,19 @@ test('Confirmation keeps Tab inside the dialog, and Escape closes it with focus 
   const deleteBudget = page.getByRole('button', { name: 'Delete Budget sheet' })
   await deleteBudget.click()
   const dialog = page.getByRole('alertdialog', { name: 'Delete Budget sheet?' })
+  const cancel = dialog.getByRole('button', { name: 'Cancel' })
+  // The dialog takes focus a frame after it opens, on the answer that deletes nothing
+  await expect(cancel).toBeFocused()
 
   // Act
   await page.keyboard.press('Tab')
+  await expect(dialog.getByRole('button', { name: 'Delete' })).toBeFocused()
   await page.keyboard.press('Tab')
-  const focusInsideAfterTabs = await dialog.evaluate((element) =>
-    element.contains(document.activeElement),
-  )
+  // Past the last answer focus comes round to the first one, a frame later
+  await expect(cancel).toBeFocused()
   await page.keyboard.press('Escape')
 
   // Assert
-  expect(focusInsideAfterTabs).toBe(true)
   await expect(dialog).toBeHidden()
   await expect(deleteBudget).toBeFocused()
 })

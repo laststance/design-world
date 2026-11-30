@@ -1,17 +1,7 @@
-import { useEffect, useId, useState } from 'react'
+import { useId } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 
-import { copyToClipboard } from '../stage/copy-text.ts'
-import type { CopyOutcome } from '../stage/copy-text.ts'
-
-/** How long the control reads "Copied" before it shows its label again. */
-const COPIED_DURATION_MS = 2000
-
-/** What a press on the control led to, and the text it was for: the control says "Copied" only of that text. */
-interface CopyResult {
-  readonly outcome: CopyOutcome
-  readonly text: string
-}
+import { useCopy } from './use-copy.ts'
 
 /** What {@link CopyControl} copies and how it looks. */
 interface CopyControlProps {
@@ -34,7 +24,9 @@ interface CopyControlProps {
  * A control that copies a text: on success it reads "Copied" with a tick for two seconds and a polite live region
  * says so; when the browser refuses the clipboard, the text appears on the spot, selected, with one line asking the
  * reader to copy it by hand. Either answer belongs to the text that was copied: given another text the control shows
- * its label again, and the answer does not come back when the first text does.
+ * its label again, and the answer does not come back when the first text does. The browser may answer late: an answer
+ * counts only while the text is the one it was asked for, without a break, and no later press was made; and the text
+ * to copy by hand takes focus only when focus is still where it was at the press.
  *
  * The stage's island renders the primary one (the Prompt and the checks of the variant on the stage); the entry
  * page renders quiet ones as small islands of their own beside each Prompt of the Variants section and the entry's
@@ -55,35 +47,9 @@ export function CopyControl({
   announcement,
   tone,
 }: CopyControlProps): ReactElement {
-  const [result, setResult] = useState<CopyResult | null>(null)
+  const { result, copy, close } = useCopy(text)
   const fallbackLineId = useId()
-  // A result belongs to the text that was copied. Given another text it is dropped for good, in this very render:
-  // neither "Copied" nor the text to copy by hand comes back, and takes focus, when the reader returns to the text
-  if (result !== null && result.text !== text) {
-    setResult(null)
-  }
-  const outcome =
-    result !== null && result.text === text ? result.outcome : null
-
-  useEffect(() => {
-    // Only "Copied" goes back to the label, after a while; a refusal stays until the reader closes it
-    if (outcome !== 'copied') {
-      return undefined
-    }
-    const timer = setTimeout(() => {
-      setResult(null)
-    }, COPIED_DURATION_MS)
-    return (): void => {
-      clearTimeout(timer)
-    }
-  }, [outcome])
-
-  const copy = async (): Promise<void> => {
-    setResult({
-      outcome: await copyToClipboard(text, navigator.clipboard),
-      text,
-    })
-  }
+  const outcome = result?.outcome
 
   return (
     <div
@@ -118,10 +84,10 @@ export function CopyControl({
       </span>
       {outcome === 'refused' && (
         <CopyByHand
+          isReaderThere={result?.isReaderThere === true}
+          key={result?.press}
           lineId={fallbackLineId}
-          onClose={() => {
-            setResult(null)
-          }}
+          onClose={close}
           text={text}
         />
       )}
@@ -130,13 +96,13 @@ export function CopyControl({
 }
 
 /**
- * Focuses and selects the text to copy by hand as soon as it appears, so that the reader's own copy takes it.
+ * Focuses the text to copy by hand as soon as it appears; the field selects its text whenever it has focus, so that
+ * the reader's own copy takes it.
  *
  * @param field - The text field, or `null` when it goes.
  */
-function selectForCopy(field: HTMLTextAreaElement | null): void {
+function takeFocus(field: HTMLTextAreaElement | null): void {
   field?.focus()
-  field?.select()
 }
 
 /**
@@ -170,7 +136,8 @@ function CopiedLabel(): ReactElement {
 
 /**
  * What the control shows when the browser refuses the clipboard: the text, selected so that the reader's own copy
- * takes it, with one line saying so, and a button to put it away.
+ * takes it, with one line saying so, and a button to put it away. When the answer came after the reader had moved on,
+ * the text leaves focus where they are, and the line says how to select it.
  *
  * @param props - The text, the id of its line, and what closing does.
  * @returns The text to copy by hand.
@@ -178,24 +145,30 @@ function CopiedLabel(): ReactElement {
 function CopyByHand({
   text,
   lineId,
+  isReaderThere,
   onClose,
 }: {
   readonly text: string
   readonly lineId: string
+  readonly isReaderThere: boolean
   readonly onClose: () => void
 }): ReactElement {
   return (
     <div className="copy-by-hand">
       <p className="copy-by-hand-line" id={lineId}>
-        The browser did not let the page copy. The text is selected: copy it
-        with Ctrl+C, or ⌘C on a Mac.
+        The browser did not let the page copy.{' '}
+        {isReaderThere ? 'The text is selected' : 'Press the text to select it'}
+        : copy it with Ctrl+C, or ⌘C on a Mac.
       </p>
       <textarea
         aria-describedby={lineId}
         aria-label="Text to copy"
         className="copy-by-hand-text"
+        onFocus={(event) => {
+          event.currentTarget.select()
+        }}
         readOnly
-        ref={selectForCopy}
+        ref={isReaderThere ? takeFocus : undefined}
         rows={6}
         value={text}
       />

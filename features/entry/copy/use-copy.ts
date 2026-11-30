@@ -1,0 +1,99 @@
+import { useEffect, useRef, useState } from 'react'
+
+import { copyToClipboard } from '../stage/copy-text.ts'
+import type { CopyOutcome } from '../stage/copy-text.ts'
+
+/** How long the control reads "Copied" before it shows its label again. */
+const COPIED_DURATION_MS = 2000
+
+/** What a press on the control led to, and the text it was for: the control says "Copied" only of that text. */
+interface CopyResult {
+  readonly outcome: CopyOutcome
+  readonly text: string
+  /** Whether the reader is still where they pressed: only then may the text to copy by hand take focus. */
+  readonly isReaderThere: boolean
+  /** The number of the press, which makes the text to copy by hand anew (and selected again) after another refusal. */
+  readonly press: number
+}
+
+/** What a copy control shows and does. */
+interface CopyState {
+  /** What the latest press led to, while it is an answer about the text the control holds; else `null`. */
+  readonly result: CopyResult | null
+  /** Asks the browser to copy the text. */
+  readonly copy: () => Promise<void>
+  /** Puts the answer away. */
+  readonly close: () => void
+}
+
+/**
+ * Holds what a press on a copy control led to. "Copied" goes after two seconds; a refusal stays until the reader
+ * closes it. An answer belongs to the text that was copied: given another text it is dropped for good, and it does not
+ * come back when the first text does. The browser may answer late: an answer counts only while the text is the one it
+ * was asked for, without a break, and no later press was made.
+ *
+ * The copy control calls it while it renders.
+ *
+ * @param text - The text the control copies.
+ * @returns What the latest press led to, and what copying and closing do.
+ *
+ * @example
+ * ```tsx
+ * const { result, copy, close } = useCopy('Open the details in a drawer.')
+ * ```
+ */
+export function useCopy(text: string): CopyState {
+  const [result, setResult] = useState<CopyResult | null>(null)
+  const latestPress = useRef(0)
+  // Given another text the answer goes in this very render, so that it cannot come back, and take focus, with the text
+  if (result !== null && result.text !== text) {
+    setResult(null)
+  }
+  const current = result?.text === text ? result : null
+  const outcome = current?.outcome
+
+  useEffect(() => {
+    // Only "Copied" goes back to the label, after a while; a refusal stays until the reader closes it
+    if (outcome !== 'copied') {
+      return undefined
+    }
+    const timer = setTimeout(() => {
+      setResult(null)
+    }, COPIED_DURATION_MS)
+    return (): void => {
+      clearTimeout(timer)
+    }
+  }, [outcome])
+
+  // An answer that is still on its way when the text changes, or the control goes, is an answer to nothing
+  useEffect(
+    () => (): void => {
+      latestPress.current += 1
+    },
+    [text],
+  )
+
+  const copy = async (): Promise<void> => {
+    latestPress.current += 1
+    const press = latestPress.current
+    const focusAtPress = document.activeElement
+    const answer = await copyToClipboard(text, navigator.clipboard)
+    // Only the latest press of the text the control still holds gets its answer shown
+    if (latestPress.current === press) {
+      setResult({
+        outcome: answer,
+        text,
+        isReaderThere: document.activeElement === focusAtPress,
+        press,
+      })
+    }
+  }
+
+  return {
+    result: current,
+    copy,
+    close: (): void => {
+      setResult(null)
+    },
+  }
+}

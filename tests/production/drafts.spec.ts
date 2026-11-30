@@ -167,6 +167,7 @@ test('the production build has no specimen page, no JSON file and no still of a 
     '/api/variant/drawer--overlay.json',
     '/api/variant/modal--confirm.json',
     '/stills/drawer--overlay.png',
+    '/stills/drawer--overlay.narrow.png',
     '/stills/modal--confirm.png',
   ]
 
@@ -176,7 +177,7 @@ test('the production build has no specimen page, no JSON file and no still of a 
   )
 
   // Assert
-  expect(statuses).toEqual([404, 404, 404, 404, 404, 404])
+  expect(statuses).toEqual([404, 404, 404, 404, 404, 404, 404])
 })
 
 test('no file of the production build carries code or sample text of a draft specimen', () => {

@@ -17,6 +17,13 @@ const VARIANT_CHANGE_EVENT = 'design-world:variant-change'
  * handed to the browser. */
 const ROUTER_PREPARATION_EVENT = 'astro:before-preparation'
 
+/** The event Astro's router fires once a navigation is over and the page it went to is there. */
+const ROUTER_ARRIVAL_EVENT = 'astro:page-load'
+
+/** The event the inline head line fires for every move through history, before the router hears of the move; its
+ * detail is the window's `popstate` event. */
+export const HISTORY_MOVE_EVENT = 'design-world:history-move'
+
 /**
  * Reads which variant an entry's address asks for: the one it names when the entry shows it, else the first. An
  * unknown or unpublished id falls back to the first variant without an error.
@@ -84,7 +91,20 @@ export function selectVariant(view: Window, variantId: string): void {
     '',
     addressWithVariant(view.location.href, variantId),
   )
-  view.document.documentElement.setAttribute(VARIANT_ATTRIBUTE, variantId)
+  showVariantOfAddress(view)
+}
+
+/**
+ * Shows the variant the address names: marks `<html>` with it for the page's CSS, as the inline head line does, and
+ * tells the stage's store.
+ *
+ * @param view - The page's window.
+ */
+function showVariantOfAddress(view: Window): void {
+  view.document.documentElement.setAttribute(
+    VARIANT_ATTRIBUTE,
+    String(new URLSearchParams(view.location.search).get(VARIANT_PARAMETER)),
+  )
   view.dispatchEvent(new Event(VARIANT_CHANGE_EVENT))
 }
 
@@ -127,9 +147,9 @@ export function subscribeToVariantAddress(
  * when the address already ended in it) can be without state, and the router ignores an entry without state when
  * the reader comes back to it from another page; so, a task later, it gets a copy of the state the entry had.
  *
- * Only links are kept in place. A move through history (Back, Forward) is always left to the router: the address
- * has changed by then, so it says nothing of the page on screen. After a variant switch the router still loads the
- * page again when such a move goes between a place on the page and the page itself.
+ * Only links are kept in place here. At a move through history (Back, Forward) the address has already changed, so
+ * it says nothing of the page on screen: {@link keepSamePageHistoryInPlace} decides about those, by the page the
+ * stage is on.
  *
  * The stage's hook installs it while the stage is mounted.
  *
@@ -172,6 +192,98 @@ export function keepSamePageLinksInPlace(view: Window): () => void {
       }, 0)
     },
     { signal: listeners.signal },
+  )
+  return (): void => {
+    listeners.abort()
+  }
+}
+
+/** Where a page was scrolled to when the reader left a history entry, as Astro's router writes it into its state. */
+interface ScrollPosition {
+  readonly scrollX: number
+  readonly scrollY: number
+}
+
+/**
+ * Reads from a history entry's state where its page was scrolled to.
+ *
+ * @param state - The entry's state.
+ * @returns The position, or `null` when the state holds none.
+ */
+function scrollPositionOf(state: unknown): ScrollPosition | null {
+  if (typeof state !== 'object' || state === null) {
+    return null
+  }
+  const { scrollX, scrollY }: Partial<Record<string, unknown>> = { ...state }
+  return typeof scrollX === 'number' && typeof scrollY === 'number'
+    ? { scrollX, scrollY }
+    : null
+}
+
+/**
+ * Keeps a move through history that stays on the stage's page (Back from a place on it, Forward to it) on the page.
+ * Astro's router compares the address with the one it last navigated to, which lacks the variant the stage has put
+ * into it since, so it would fetch the same page and swap it in: the specimen would load again and the page
+ * transition play. Such a move is kept from the router: the page is already there, so the stage reads the variant
+ * from the address and the page goes back to where it was scrolled to. While the router is on its way to another
+ * page, every move is its own. The move comes from the inline head line, the one listener that is there before the
+ * router's.
+ *
+ * The stage's hook installs it while the stage is mounted.
+ *
+ * @param view - The page's window, on the stage's page.
+ * @returns A function that stops it.
+ *
+ * @example
+ * ```ts
+ * const stop = keepSamePageHistoryInPlace(window)
+ * ```
+ */
+export function keepSamePageHistoryInPlace(view: Window): () => void {
+  const listeners = new AbortController()
+  const { signal } = listeners
+  const ownPath = view.location.pathname
+  let isRouterOnItsWay = false
+  view.document.addEventListener(
+    ROUTER_PREPARATION_EVENT,
+    (event) => {
+      // A navigation that was prevented goes nowhere through the router
+      isRouterOnItsWay = !event.defaultPrevented
+    },
+    { signal },
+  )
+  view.document.addEventListener(
+    ROUTER_ARRIVAL_EVENT,
+    () => {
+      isRouterOnItsWay = false
+    },
+    { signal },
+  )
+  view.document.addEventListener(
+    HISTORY_MOVE_EVENT,
+    (event) => {
+      const move: unknown = event instanceof CustomEvent ? event.detail : null
+      // Another page, or a router that already goes somewhere: the move is the router's
+      if (
+        !(move instanceof PopStateEvent) ||
+        isRouterOnItsWay ||
+        view.location.pathname !== ownPath
+      ) {
+        return
+      }
+      move.stopImmediatePropagation()
+      showVariantOfAddress(view)
+      const position = scrollPositionOf(move.state)
+      // An entry the browser made for a fragment can be without a position: the browser has scrolled to the fragment
+      if (position !== null) {
+        view.scrollTo({
+          left: position.scrollX,
+          top: position.scrollY,
+          behavior: 'instant',
+        })
+      }
+    },
+    { signal },
   )
   return (): void => {
     listeners.abort()

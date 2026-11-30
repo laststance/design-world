@@ -539,7 +539,8 @@
   box-shadow: 0 0 0 2px var(--fg-2);
 }
 
-/* The still fills the view; in the unscaled layout it is cropped from its top. */
+/* The still fills the view: at the window's own shape in the scaled layout, and as the narrow still on a phone, whose
+   stage is within a few pixels of the width it was taken at. */
 [data-entry-page] .stage-still {
   position: absolute;
   inset: 0;
@@ -547,6 +548,16 @@
   height: 100%;
   object-fit: cover;
   object-position: top center;
+}
+
+/* A tablet's stage is too wide for the narrow still and narrower than the window: the still is shown whole, at the
+   stage's width, so that nothing of the pattern is cut off. */
+@media not (pointer: fine) {
+  @container entry-stage (width >= 614.4px) {
+    [data-entry-page] .stage-still {
+      object-fit: contain;
+    }
+  }
 }
 
 /* The frame: hidden until its ready message; then it covers the still. */

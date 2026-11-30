@@ -23,8 +23,9 @@ A reference site about interface design for developers who build UI with a codin
 - `content/`: Blume's content root. `index.mdx` is the home page (`/`); `atlas/index.mdx` and
   `atlas/<area>/index.mdx` are the indexes; `atlas/<area>/<entry-id>.mdx` are the entries (`type: term`, body
   `<EntryPage />`).
-- `variants/<entry-id>/<variant-id>.json`: one file per variant of an entry, with its still (`<variant-id>.png`) and
-  its accessibility tree (`<variant-id>.aria.yml`) beside it, both written by `pnpm specimens:record`.
+- `variants/<entry-id>/<variant-id>.json`: one file per variant of an entry, with its still (`<variant-id>.png`), the
+  still for a phone's stage (`<variant-id>.narrow.png`) and its accessibility tree (`<variant-id>.aria.yml`) beside
+  it, all written by `pnpm specimens:record`.
 - `components.ts`: Blume's component registry. `layout` replaces Blume's `Header` and `MobileNav`; `mdx` adds the
   tags the content uses (`EntryPage`, `LiveContents`, `AtlasAreas`, `AreaEntries`). A file under `specimens/` never
   goes in it (`component-registry.test.ts` fails if one does).
@@ -77,8 +78,8 @@ A reference site about interface design for developers who build UI with a codin
 - `pnpm build` is the production build (drafts left out); `pnpm build:review` is the review build (drafts shown,
   `DESIGN_WORLD_SHOW_DRAFTS=1`, runtime and output in `.blume-review/`). The catalog shows draft variants only when
   `DESIGN_WORLD_SHOW_DRAFTS=1`, and counts an area or section live only with entries this build shows. Blume has a
-  switch of its own for draft pages (`blume dev`, or `--preview`); `loadCatalog` fails the command when the two
-  disagree (`lib/draft-mode.ts`), so run the scripts, which set both, and never one switch alone.
+  switch of its own for draft pages (`blume dev`, `blume sync`, or `--preview`); `loadCatalog` fails the command when
+  the two disagree (`lib/draft-mode.ts`), so run the scripts, which set both, and never one switch alone.
 - `blume.config.ts` loads the catalog when Blume loads the configuration: a wrong file fails every command at once,
   naming the file and the key. It also leaves out the index pages that would list nothing (`content.exclude`).
 - A page's Markdown copy (`<page>.md`) comes from Blume; each of the site's tags has a serializer in
@@ -94,8 +95,9 @@ A reference site about interface design for developers who build UI with a codin
   integration in `blume.config.ts` builds from the catalog's shown variants for each build, so a specimen the build
   leaves out is not bundled; a build that shows no variant has no specimen route, so not even the host is bundled.
   A shown variant with no specimen in `specimens/registry.ts` fails the build.
-- After changing a specimen, run `pnpm specimens:record` and commit the still and the tree it writes: the lens test
-  fails on any difference, and `specimen-files.test.ts` on a missing file.
+- After changing a specimen, run `pnpm specimens:record`, look at the stills and commit what it writes: the lens test
+  fails on any difference of the tree, `tests/review/stills.spec.ts` on a still that no longer pictures its specimen,
+  and `specimen-files.test.ts` on a missing file.
 - The entry's first screen is rendered on the server for every variant at once, and CSS shows the one the `<html>`
   attribute `data-entry-variant` names, which the inline head line sets from `?variant=` before the first paint.
   Keep that line free of branches (it is generated from `markVariantFromAddress`).
@@ -113,6 +115,11 @@ A reference site about interface design for developers who build UI with a codin
   review server in the foreground, which Astro otherwise drops when an agent runs it). Specs are `tests/review/*.spec.ts` and `tests/production/*.spec.ts`. Nothing else may hold port 8822 when
   they start: Playwright starts its own servers. Before acting on an island, wait for it to hydrate (the stage's
   `data-phase`, or an `astro-island` without `ssr`).
+- The walker: `pnpm walk` (about half a minute, in `pnpm verify` and CI) follows a seeded sample of what a reader can
+  do (sixteen actions: tabs, skip links, Back, Forward, links, copies the browser accepts, refuses or answers late,
+  entering and leaving a specimen) in Chromium, Firefox and WebKit, and compares the page with a model after every
+  action; `pnpm walk:all` takes every sequence of three and many longer ones (about half an hour). It is
+  `tests/walk/` and `playwright.walk.config.ts`. A new action or a new promise of the stage belongs in its model.
 - Use `test`, never `it`. Name each test by observable behaviour. Arrange, Act, Assert, with those three comments.
   Hard-code expected values. Prefer descriptive, repeated setup over shared helpers. Use `toBeVisible()` for what is
   on screen.

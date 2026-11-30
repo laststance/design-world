@@ -5,10 +5,10 @@ import {
   stillFile,
 } from '../lib/catalog.ts'
 import type { Catalog } from '../lib/catalog.ts'
-import { specimenWindowOf } from '../lib/specimen-window.ts'
+import { narrowWindowOf, specimenWindowOf } from '../lib/specimen-window.ts'
 import type { SpecimenWindow } from '../lib/specimen-window.ts'
 
-/** One specimen to record: where it runs, the window it runs in, and the two files its recording writes. */
+/** One recording of a specimen: where it runs, the window it runs in, and the files the recording writes. */
 export interface RecordingJob {
   readonly variantId: string
   /** The specimen page's address in its still state, from the review build's root. */
@@ -17,18 +17,19 @@ export interface RecordingJob {
   readonly window: SpecimenWindow
   /** Where the still goes, from the project root. */
   readonly stillPath: string
-  /** Where the accessibility tree goes, from the project root. */
-  readonly treePath: string
+  /** Where the accessibility tree goes, from the project root; `null` for a narrow still, which has none of its own. */
+  readonly treePath: string | null
 }
 
 /**
- * Lists what the recording script records: every variant the review build shows, at its window size, in its still
- * state (forced through `?state=`, so that the still never depends on a default).
+ * Lists what the recording script records: every variant the review build shows, at its window size and, for a wide
+ * one, at a phone's stage, in its still state (forced through `?state=`, so that the still never depends on a
+ * default).
  *
  * The recording script (`record-specimens.ts`) calls it with the review build's catalog.
  *
  * @param catalog - The catalog of the review build.
- * @returns One job per shown variant.
+ * @returns One job per still of the shown variants.
  *
  * @example
  * ```ts
@@ -37,13 +38,27 @@ export interface RecordingJob {
  * ```
  */
 export function recordingJobs(catalog: Catalog): RecordingJob[] {
-  return shownVariants(catalog).map(({ variant }) => ({
-    variantId: variant.id,
-    address: `${specimenAddress(variant.id)}?${new URLSearchParams({ state: variant.stillState }).toString()}`,
-    window: specimenWindowOf(variant.platform),
-    stillPath: stillFile(variant),
-    treePath: accessibilityTreeFile(variant),
-  }))
+  return shownVariants(catalog).flatMap(({ variant }) => {
+    const narrowWindow = narrowWindowOf(variant.platform)
+    const job = {
+      variantId: variant.id,
+      address: `${specimenAddress(variant.id)}?${new URLSearchParams({ state: variant.stillState }).toString()}`,
+      window: specimenWindowOf(variant.platform),
+      stillPath: stillFile(variant),
+      treePath: accessibilityTreeFile(variant),
+    }
+    return narrowWindow === null
+      ? [job]
+      : [
+          job,
+          {
+            ...job,
+            window: narrowWindow,
+            stillPath: stillFile(variant, 'narrow'),
+            treePath: null,
+          },
+        ]
+  })
 }
 
 /**

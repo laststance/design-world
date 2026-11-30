@@ -188,26 +188,33 @@ test('writes no JSON file and copies no still of a draft in the production build
   expect(files).toEqual([[], []])
 })
 
-test('copies the still of each shown variant that has one', () => {
+test('copies each still of the shown variants that have them, the narrow one under an id of its own', () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [DRAWER_FILE, MODAL_FILE],
-    variantFiles: [PUSH_FILE, CONFIRM_FILE],
+    variantFiles: [{ ...PUSH_FILE, hasNarrowStill: true }, CONFIRM_FILE],
     showDrafts: true,
   })
 
   // Act
-  const ids = stillPaths(catalog).map((path) => path.params.id)
+  const stills = stillPaths(catalog).map((path) => [
+    path.params.id,
+    path.props.variant.id,
+    path.props.size,
+  ])
 
   // Assert
-  expect(ids).toEqual(['drawer--push'])
+  expect(stills).toEqual([
+    ['drawer--push', 'drawer--push', 'window'],
+    ['drawer--push.narrow', 'drawer--push', 'narrow'],
+  ])
 })
 
 test('names every shown variant that has no still or no committed accessibility tree', () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [DRAWER_FILE, MODAL_FILE],
-    variantFiles: [PUSH_FILE, CONFIRM_FILE],
+    variantFiles: [{ ...PUSH_FILE, hasNarrowStill: true }, CONFIRM_FILE],
     showDrafts: true,
   })
 
@@ -222,4 +229,39 @@ test('names every shown variant that has no still or no committed accessibility 
     ['variants/modal/modal--confirm.json'],
     ['variants/modal/modal--confirm.json'],
   ])
+})
+
+test("names a shown variant that has no still for a phone's stage, unless its own window is a phone's", () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    variantFiles: [
+      { ...PUSH_FILE, hasStill: true, hasNarrowStill: false },
+      {
+        ...CONFIRM_FILE,
+        data: {
+          id: 'modal--confirm',
+          entry: 'modal',
+          title: 'Confirmation',
+          origin: 'original',
+          credit: 'Made for this site, November 2026',
+          keptBecause: 'It asks one question.',
+          prompt: 'Ask for the confirmation in a modal dialog.',
+          platform: 'mobile',
+          movesByItself: false,
+          stillState: 'open',
+          status: 'draft',
+        },
+        hasStill: true,
+        hasNarrowStill: false,
+      },
+    ],
+    showDrafts: true,
+  })
+
+  // Act
+  const withoutStill = variantsWithoutStill(catalog)
+
+  // Assert
+  expect(withoutStill).toEqual(['variants/drawer/drawer--push.json'])
 })

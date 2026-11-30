@@ -1,6 +1,6 @@
 /**
  * The two switches that decide whether a build shows drafts, and the check that they agree. Blume shows a draft
- * page in `blume dev` and in any command given `--preview`; the catalog shows a draft variant (its specimen page,
+ * page in `blume dev` and `blume sync` and in any command given `--preview`; the catalog shows a draft variant (its specimen page,
  * its JSON file, its still) when `DESIGN_WORLD_SHOW_DRAFTS` is `1`. With one switch on and the other off, a build
  * would ship the specimens of drafts whose pages Blume left out, or render draft pages without their variants.
  */
@@ -11,12 +11,12 @@ const BLUME_PROGRAM = /[\\/]blume[\\/]bin[\\/]blume\.[cm]?js$/u
 /** The flag that makes a Blume command include drafts. */
 const PREVIEW_FLAG = '--preview'
 
-/** The Blume command that always shows drafts. */
-const DEV_COMMAND = 'dev'
+/** The Blume commands that always show drafts: the dev server, and the command that regenerates its runtime. */
+const DRAFT_COMMANDS: readonly (string | undefined)[] = ['dev', 'sync']
 
 /**
- * Tells whether a run of Blume's command line shows draft pages: `blume dev` always does, and any command given
- * `--preview` does.
+ * Tells whether a run of Blume's command line shows draft pages: `blume dev` and `blume sync` (which regenerates the
+ * dev server's runtime) always do, and any command given `--preview` does.
  *
  * {@link draftSwitchProblem} calls it with the process's arguments.
  *
@@ -38,7 +38,7 @@ export function blumeShowsDrafts(argv: readonly string[]): boolean | undefined {
   if (program === undefined || !BLUME_PROGRAM.test(program)) {
     return undefined
   }
-  return command === DEV_COMMAND || argv.includes(PREVIEW_FLAG)
+  return DRAFT_COMMANDS.includes(command) || argv.includes(PREVIEW_FLAG)
 }
 
 /**
@@ -67,5 +67,5 @@ export function draftSwitchProblem(input: {
   }
   return input.showDrafts
     ? 'DESIGN_WORLD_SHOW_DRAFTS=1 is set, but this command leaves draft pages out (it has no --preview): the build would ship the specimens, variant files and stills of drafts whose pages are not in it. Run pnpm build:review for a build that shows drafts, or unset the variable.'
-    : 'This command shows draft pages (blume dev, or --preview), but DESIGN_WORLD_SHOW_DRAFTS is not 1: the draft pages would render without their variants. Run pnpm dev or pnpm build:review, which set it.'
+    : 'This command shows draft pages (blume dev, blume sync, or --preview), but DESIGN_WORLD_SHOW_DRAFTS is not 1: the draft pages would render without their variants. Run pnpm dev or pnpm build:review, which set it.'
 }

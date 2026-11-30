@@ -94,8 +94,14 @@ export function StageView({
 }
 
 /**
- * One variant's still: the picture the stage shows until its running specimen is ready, at the window's own size.
- * Blume's click-to-zoom leaves it alone (`data-no-zoom`).
+ * The screens whose stage is narrower than 0.6 of a wide variant's window (614.4px; the stage is 48px narrower than
+ * the screen there), where the specimen is laid out at the stage's own width: the narrow still stands in for it.
+ */
+const NARROW_STAGE = '(max-width: 662.38px)'
+
+/**
+ * One variant's still: the picture the stage shows until its running specimen is ready, at the window's own size, or
+ * at a phone's where the stage is as narrow as that. Blume's click-to-zoom leaves it alone (`data-no-zoom`).
  *
  * @param props - The variant.
  * @returns The still, or a plain placeholder while the variant has none.
@@ -110,18 +116,28 @@ function StageStill({
     return <div className="stage-still" data-variant-part={variant.id} />
   }
   return (
-    <img
-      alt={variant.stillDescription}
-      className="stage-still"
-      // Not one of the article's pictures that Blume zooms on a click: a press on the stage is the reader's way in
-      data-no-zoom=""
-      data-variant-part={variant.id}
-      // Decoded with the paint that shows it: a switch of variant never shows an empty stage while the still decodes
-      decoding="sync"
-      height={variant.window.heightPx}
-      src={variant.stillAddress}
-      width={variant.window.widthPx}
-    />
+    <picture>
+      {variant.narrowStill && (
+        <source
+          height={variant.narrowStill.window.heightPx}
+          media={NARROW_STAGE}
+          srcSet={variant.narrowStill.address}
+          width={variant.narrowStill.window.widthPx}
+        />
+      )}
+      <img
+        alt={variant.stillDescription}
+        className="stage-still"
+        // Not one of the article's pictures that Blume zooms on a click: a press on the stage is the reader's way in
+        data-no-zoom=""
+        data-variant-part={variant.id}
+        // Decoded with the paint that shows it: a switch of variant never shows an empty stage while the still decodes
+        decoding="sync"
+        height={variant.window.heightPx}
+        src={variant.stillAddress}
+        width={variant.window.widthPx}
+      />
+    </picture>
   )
 }
 
