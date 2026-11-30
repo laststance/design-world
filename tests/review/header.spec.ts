@@ -101,3 +101,21 @@ test('the Menu button reports whether the menu is open, and Escape closes it', a
   await expect(menuButton).toHaveAttribute('aria-expanded', 'false')
   await expect(menuButton).toBeFocused()
 })
+
+test('the Menu pill reads "Close" while the menu is open, and "Menu" again once it is closed', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 720, height: 900 })
+  await page.goto('/atlas/components/drawer')
+  const pill = page.locator('.menu-button')
+
+  // Act
+  await pill.click()
+  await expect(pill).toHaveAccessibleName('Close menu')
+  await pill.click()
+
+  // Assert
+  await expect(pill).toHaveAccessibleName('Menu')
+  await expect(pill).toHaveAttribute('aria-expanded', 'false')
+})

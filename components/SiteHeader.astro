@@ -70,7 +70,10 @@ const sectionLinks = headerSectionLinks(
     data-blume-nav-toggle
     type="button"
   >
-    Menu
+    <span class="menu-closed">Menu</span>
+    <span class="menu-open">
+      Close<span class="menu-hidden-word"> menu</span>
+    </span>
   </button>
   {sectionLinks.length > 0 && (
     <SectionLinks links={sectionLinks} variant="bar" />
@@ -158,6 +161,26 @@ const sectionLinks = headerSectionLinks(
     background: var(--s4);
   }
 
+  .menu-button:hover,
+  .github:hover {
+    background: var(--line-2);
+  }
+
+  /* The Menu pill reads "Close" while the menu is open (its name is then "Close menu"). */
+  .menu-button[aria-expanded='false'] .menu-open,
+  .menu-button[aria-expanded='true'] .menu-closed {
+    display: none;
+  }
+
+  .menu-hidden-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   /* Blume's search button, shown as the field that opens the search dialog: its magnifier and the word "Search". */
   .tools :global([data-blume-search-open]) {
     width: 44px;
@@ -179,12 +202,18 @@ const sectionLinks = headerSectionLinks(
     font-weight: 400;
   }
 
-  /* Touch screens get controls at least 44px tall. */
-  @media (pointer: coarse) {
+  /* A device with a touch screen gets controls at least 44px tall, the site's name included. */
+  @media (any-pointer: coarse) {
     .menu-button,
     .github,
     .tools :global([data-blume-search-open]) {
       height: 44px;
+    }
+
+    .site-name {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
     }
   }
 

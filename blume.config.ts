@@ -167,6 +167,9 @@ export default defineConfig({
   },
   // No "Was this page helpful?" rating: without an analytics adapter the answers would go nowhere.
   feedback: false,
+  // No "Open in chat": it hands the page's public address to other products, and a page copies in three ways only
+  // (the Prompt with its checks, a Prompt, the page).
+  ai: { openInChat: false },
   agents: {
     // The Markdown each of the site's tags becomes in the agent-facing copies (`<page>.md`, llms-full.txt, the
     // search index), so that no copy carries a component tag.
