@@ -38,7 +38,8 @@ Every entry and every variant starts as a draft, and only the owner's review pub
   out every draft variant. An area or a section is live only with published entries, so with every entry still a
   draft the site is the home page alone, showing "Nothing is published yet.", and links nowhere empty: the Atlas
   index and the area indexes are left out of the build too (`content.exclude`, from the catalog). A variant gets its
-  specimen page, its JSON file and its still only in a build that shows it, so this build has none of them yet.
+  specimen page, its specimen's code, its JSON file and its still only in a build that shows it, so this build has
+  none of them yet.
 - **Review** (`pnpm build:review`, into `.blume-review/dist/`): `blume build --preview` with
   `DESIGN_WORLD_SHOW_DRAFTS=1`, in a runtime folder of its own (`BLUME_RUNTIME_DIR=.blume-review`), so that both
   builds exist side by side. It shows every draft, for the owner to read before publishing. Blume skips its deploy
@@ -61,9 +62,12 @@ Every entry and every variant starts as a draft, and only the owner's review pub
 - **Specimen**: the running variant, a React component under `specimens/<entry-id>/` (Base UI and Tailwind), on a
   page of its own at `/specimens/<variant-id>`: its own document with no part of the site's frame, `noindex`, its
   entry as canonical. One route (`pages/specimens/[id].astro`) renders one island, `specimens/SpecimenHost.tsx`,
-  which loads the variant's specimen from `specimens/registry.ts` (one lazy chunk each). `?state=open|closed` forces
-  the state it starts in (else the variant's `stillState`); the stage frames it with `?token=`. Sibling specimens
-  share the fake application (`specimens/shared/`) and its neutral sample data.
+  which loads the variant's specimen as a lazy chunk of its own from a registry each build generates:
+  `specimens/registry.ts` names the file of every specimen, and the integration in `blume.config.ts` serves the host
+  a module with no file (`virtual:design-world/specimen-registry`) that imports the specimens of the variants the
+  build shows and no others, so a build holds no code of a specimen it leaves out. `?state=open|closed` forces the
+  state it starts in (else the variant's `stillState`); the stage frames it with `?token=`. Sibling specimens share
+  the fake application (`specimens/shared/`) and its neutral sample data.
 - **Variant files for agents**: `/api/variant/<variant-id>.json` (the variant, its Prompt, the entry's checks and its
   two addresses) and `/stills/<variant-id>.png`, written by two prerendered routes that the integration in
   `blume.config.ts` injects (`features/variant-files/`), one file per variant the build shows. The integration also
@@ -111,8 +115,11 @@ overlay does when it opens.
 2. Mark its overlay `data-specimen-overlay` (Base UI marks it `data-open` while open; a hand-made panel sets it) and
    the control focus goes to when the reader enters the frame `data-specimen-start`. An Escape while an overlay is
    open is the overlay's; the next one leaves the frame.
-3. Register it in `specimens/registry.ts` under the variant's id (never in `components.ts`). A shown variant without
-   a specimen fails the build; `specimens/registry.test.ts` fails too.
+3. Register its file in `specimens/registry.ts` under the variant's id (never in `components.ts`), and add the same
+   path to `dynamicallyLoaded` in `.fallowrc.json`: only the registry module each build generates loads it, which
+   fallow cannot follow. A shown variant without a specimen fails the build; `specimens/registry.test.ts` fails on a
+   registered file that does not exist, on a component in the entry's folder that no registered specimen loads, and
+   on a `dynamicallyLoaded` list that differs from the registry.
 4. Run `pnpm specimens:record`, look at the still and read the tree's diff, and commit both.
 
 ## Checks
@@ -135,7 +142,9 @@ overlay does when it opens.
 
 The fallow checks fail on any finding at fallow's default thresholds. There are no baseline files and no suppression
 comments. The zones of `.fallowrc.json` let only the specimen route import `specimens/`, and only through its public
-files (the host, the document, the registry, the route's helper).
+files (the host, the document, the route's helper); the registry and the function that turns it into each build's
+module are a zone of their own, which the route and `blume.config.ts` read. The specimens themselves are named in
+`dynamicallyLoaded`: nothing imports them but the generated module.
 
 The end-to-end tests include the lens: each specimen page's `ariaSnapshot()` must equal its committed `.aria.yml`
 exactly. After changing a specimen, run `pnpm specimens:record` and review the tree's diff with the still.

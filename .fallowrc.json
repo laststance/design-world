@@ -17,18 +17,27 @@
     }
   ],
   "ignoreDependencies": ["astro:*", "blume:*"],
+  "dynamicallyLoaded": [
+    "specimens/drawer/Overlay.tsx",
+    "specimens/drawer/Push.tsx",
+    "specimens/drawer/Inline.tsx",
+    "specimens/modal/Confirmation.tsx"
+  ],
   "boundaries": {
     "zones": [
       { "name": "root", "patterns": ["*.ts", "*.mjs", "*.css"] },
       { "name": "content", "patterns": ["content/**"] },
       { "name": "pages", "patterns": ["pages/**"] },
       {
+        "name": "specimen-registry",
+        "patterns": ["specimens/registry.ts", "specimens/registry-module.ts"]
+      },
+      {
         "name": "specimens",
         "patterns": ["specimens/**"],
         "publicFiles": [
           "specimens/SpecimenHost.tsx",
           "specimens/SpecimenDocument.astro",
-          "specimens/registry.ts",
           "specimens/specimen-pages.ts"
         ]
       },
@@ -39,10 +48,26 @@
       { "name": "tests", "patterns": ["tests/**"] }
     ],
     "rules": [
-      { "from": "root", "allow": ["root", "lib", "components", "features"] },
+      {
+        "from": "root",
+        "allow": ["root", "lib", "components", "features", "specimen-registry"]
+      },
       { "from": "content", "allow": ["content", "components", "lib"] },
-      { "from": "pages", "allow": ["pages", "components", "lib", "specimens"] },
-      { "from": "specimens", "allow": ["specimens", "lib"] },
+      {
+        "from": "pages",
+        "allow": [
+          "pages",
+          "components",
+          "lib",
+          "specimens",
+          "specimen-registry"
+        ]
+      },
+      { "from": "specimen-registry", "allow": ["specimen-registry"] },
+      {
+        "from": "specimens",
+        "allow": ["specimens", "lib", "specimen-registry"]
+      },
       { "from": "components", "allow": ["components", "lib"] },
       { "from": "features", "allow": ["features", "lib"] },
       { "from": "lib", "allow": ["lib"] },

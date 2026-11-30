@@ -15,11 +15,16 @@ import {
 import {
   CONTENT_FOLDER,
   loadCatalog,
+  shownVariants,
   unpublishedIndexPages,
 } from './lib/catalog.ts'
 import { readCustomProperty } from './lib/custom-property.ts'
 import { TERM_KEYS } from './lib/schemas.ts'
 import { SITE_DESCRIPTION, SITE_NAME, siteUrlFrom } from './lib/site.ts'
+import {
+  SPECIMEN_REGISTRY_MODULE,
+  specimenRegistrySource,
+} from './specimens/registry-module.ts'
 
 // The catalog reads every entry and variant when Blume loads this file, so that a wrong file (an unknown entry, a
 // near entry or a variant's entry that does not exist, keywords out of step) fails every command at once, naming
@@ -108,14 +113,25 @@ type AstroIntegration = NonNullable<BlumeConfig['integrations']>[number]
 const projectFile = (path: string): string =>
   fileURLToPath(new URL(path, import.meta.url))
 
+/** The id Vite knows the specimen registry by once it is resolved; the NUL keeps other plugins from reading a file. */
+const RESOLVED_SPECIMEN_REGISTRY = `\0${SPECIMEN_REGISTRY_MODULE}`
+
+// The text of the specimen host's registry for this build: a lazy import of each variant the catalog shows, and
+// nothing of the others, so that the bundler leaves every other specimen out of the build.
+const specimenRegistry = specimenRegistrySource(
+  shownVariants(catalog).map(({ variant }) => variant.id),
+  projectFile('./specimens'),
+)
+
 // The site's own build steps, which Blume has no setting for: a JSON file per shown variant (for agents), a copy of
-// each shown variant's still (for the stage), and the inline head line that marks <html> with the variant an entry's
-// address asks for before the first paint. Both routes are prerendered from the catalog, so the production build
-// holds nothing of a draft.
-const variantFiles: AstroIntegration = {
-  name: 'design-world-variant-files',
+// each shown variant's still (for the stage), the inline head line that marks <html> with the variant an entry's
+// address asks for before the first paint, and the registry the specimen host imports, served to Vite as a module
+// with no file. The routes are prerendered from the catalog and the registry is built from it, so the production
+// build holds nothing of a draft.
+const buildSteps: AstroIntegration = {
+  name: 'design-world-build-steps',
   hooks: {
-    'astro:config:setup': ({ injectRoute, injectScript }) => {
+    'astro:config:setup': ({ injectRoute, injectScript, updateConfig }) => {
       injectRoute({
         pattern: '/api/variant/[id].json',
         entrypoint: projectFile('./features/variant-files/variant-endpoint.ts'),
@@ -127,6 +143,23 @@ const variantFiles: AstroIntegration = {
         prerender: true,
       })
       injectScript('head-inline', VARIANT_ADDRESS_LINE)
+      updateConfig({
+        vite: {
+          plugins: [
+            {
+              name: 'design-world-specimen-registry',
+              resolveId: (id) =>
+                id === SPECIMEN_REGISTRY_MODULE
+                  ? RESOLVED_SPECIMEN_REGISTRY
+                  : undefined,
+              load: (id) =>
+                id === RESOLVED_SPECIMEN_REGISTRY
+                  ? specimenRegistry
+                  : undefined,
+            },
+          ],
+        },
+      })
     },
   },
 }
@@ -134,7 +167,7 @@ const variantFiles: AstroIntegration = {
 export default defineConfig({
   title: SITE_NAME,
   description: SITE_DESCRIPTION,
-  integrations: [variantFiles],
+  integrations: [buildSteps],
   content: {
     root: CONTENT_FOLDER,
     // An index page that would list nothing in this build is left out, so that no page, sidebar row, search result

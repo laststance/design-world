@@ -1,7 +1,14 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { join, relative } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
 import { expect, test } from '@playwright/test'
 
 /** A mention of either draft entry, by name or by address. */
 const DRAFT_ENTRY = /drawer|modal/iu
+
+/** The folder of the production build, which the suite serves. */
+const PRODUCTION_OUTPUT = fileURLToPath(new URL('../../dist/', import.meta.url))
 
 test('the production build has no page, Markdown copy or JSON page for either draft entry', async ({
   request,
@@ -170,4 +177,35 @@ test('the production build has no specimen page, no JSON file and no still of a 
 
   // Assert
   expect(statuses).toEqual([404, 404, 404, 404, 404, 404])
+})
+
+test('no file of the production build carries code or sample text of a draft specimen', () => {
+  // Arrange
+  // The bundler names its chunks by hash, so the build's files are read from disk rather than asked for by address
+  const draftTexts = [
+    'drawer--overlay',
+    'drawer--push',
+    'drawer--inline',
+    'modal--confirm',
+    'Release notes',
+    'Quarterly plan',
+  ]
+  const files = readdirSync(PRODUCTION_OUTPUT, {
+    recursive: true,
+    withFileTypes: true,
+  })
+    .filter((entry) => entry.isFile())
+    .map((entry) => join(entry.parentPath, entry.name))
+
+  // Act
+  const draftTextsFound = files.flatMap((file) => {
+    const bytes = readFileSync(file)
+    return draftTexts
+      .filter((text) => bytes.includes(text))
+      .map((text) => `${relative(PRODUCTION_OUTPUT, file)}: ${text}`)
+  })
+
+  // Assert
+  expect(files.length).toBeGreaterThan(0)
+  expect(draftTextsFound).toEqual([])
 })
