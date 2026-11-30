@@ -22,11 +22,13 @@
     "format:check": "prettier --check . '!reference/**' '!.gstack/**' '!.claude/**'",
     "test:unit": "vitest run --coverage",
     "test:e2e": "pnpm build && pnpm build:review && playwright test",
+    "walk": "pnpm build:review && playwright test --config playwright.walk.config.ts",
+    "walk:all": "pnpm build:review && WALK_ALL=1 playwright test --config playwright.walk.config.ts",
     "dead-code": "fallow dead-code --fail-on-issues",
     "dupes": "fallow dupes --fail-on-issues",
     "architecture": "fallow architecture --fail-on-issues",
     "health": "fallow health --coverage coverage/coverage-final.json --fail-on-issues",
-    "verify": "pnpm format:check && pnpm typecheck && pnpm lint && pnpm test:unit && pnpm check && pnpm validate && pnpm test:e2e && pnpm dupes && pnpm dead-code && pnpm architecture && pnpm health"
+    "verify": "pnpm format:check && pnpm typecheck && pnpm lint && pnpm test:unit && pnpm check && pnpm validate && pnpm test:e2e && pnpm walk && pnpm dupes && pnpm dead-code && pnpm architecture && pnpm health"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
