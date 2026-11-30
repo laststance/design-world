@@ -9,6 +9,7 @@ import {
 } from '../../../lib/specimen-messages.ts'
 import type { SpecimenMessage } from '../../../lib/specimen-messages.ts'
 
+import { giveFrameItsAddress } from './frame-address.ts'
 import {
   frameOfVariant,
   frameReducer,
@@ -17,6 +18,9 @@ import {
 } from './frame-readiness.ts'
 import type { FrameState } from './frame-readiness.ts'
 import { afterSeenTime } from './visible-wait.ts'
+
+/** What the stage says when its frame could not load, with the buttons that go with it. */
+const NOTICE = '.stage-notice'
 
 /** The stage's frame as the stage renders it, and what the reader can do with it. */
 interface StageFrame {
@@ -31,6 +35,16 @@ interface StageFrame {
   readonly leave: () => void
   /** Loads the frame again with a new token, after "Could not load". */
   readonly retry: () => void
+}
+
+/**
+ * Gives the token of the frame the stage shows.
+ *
+ * @param state - Where the frame stands.
+ * @returns The token, or `null` without a frame.
+ */
+function tokenOf(state: FrameState): string | null {
+  return state.phase === 'idle' ? null : state.token
 }
 
 /**
@@ -103,6 +117,23 @@ export function useStageFrame(input: {
     operateRef.current?.focus()
   }
 
+  const takeMessage = (message: SpecimenMessage): void => {
+    // The frame runs an earlier visit's address: its specimen is there before the frame has loaded to its end
+    if (frameRef.current !== null && message.token !== tokenOf(state)) {
+      giveFrameItsAddress(frameRef.current)
+    }
+    const notice = document.getElementById(viewId)?.querySelector(NOTICE)
+    const wasInNotice = notice?.contains(document.activeElement) === true
+    flushSync(() => {
+      dispatch({ type: 'message', message })
+    })
+    // A frame that becomes ready after all takes "Could not load" away, and with it the button the reader was on: they
+    // go on from the one that stands in its place
+    if (wasInNotice && !notice.isConnected) {
+      operateRef.current?.focus({ preventScroll: true })
+    }
+  }
+
   const onMessage = useEffectEvent((event: MessageEvent): void => {
     const message = trustedMessage(
       event,
@@ -116,7 +147,7 @@ export function useStageFrame(input: {
     if (message.type === 'exit') {
       leaveWithEscape(message)
     } else {
-      dispatch({ type: 'message', message })
+      takeMessage(message)
     }
   })
 

@@ -39,6 +39,9 @@ export const PAGES: Readonly<Record<PageId, WalkPage>> = {
   },
 }
 
+/** The ids of the three pages, as a list. */
+const PAGE_IDS: readonly PageId[] = ['index', 'drawer', 'modal']
+
 /** One entry of the browser's history: the page, the variant its address names, and the place on the page. */
 export interface HistoryEntry {
   readonly page: PageId
@@ -153,6 +156,30 @@ export function addressOf(entry: HistoryEntry): string {
   return `${PAGES[entry.page].path}${query}${entry.hash}`
 }
 
+/**
+ * Reads the history entry an address is, the other way from {@link addressOf}.
+ *
+ * The walk of steps that cross each other calls it, to judge a page by its own address.
+ *
+ * @param address - The address from the site's root, with its query and fragment.
+ * @returns The entry, or `null` for an address of none of the walk's pages.
+ *
+ * @example
+ * ```ts
+ * entryAtAddress('/atlas/components/drawer?variant=drawer--push') // => { page: 'drawer', variant: 'drawer--push', hash: '' }
+ * ```
+ */
+export function entryAtAddress(address: string): HistoryEntry | null {
+  const { pathname, searchParams, hash } = new URL(
+    address,
+    'http://walk.invalid',
+  )
+  const page = PAGE_IDS.find((id) => PAGES[id].path === pathname)
+  return page === undefined
+    ? null
+    : { page, variant: searchParams.get('variant'), hash }
+}
+
 /** What only lasts while the reader stays on a page and a variant: gone with either. */
 const NEW_STAY = { isBoxOpen: false, isOverlayOpen: true, isEntered: false }
 
@@ -260,8 +287,9 @@ export function nameVariant(state: WalkState, variant: string): WalkState {
 }
 
 /**
- * Answers the copy that was still waiting, with a refusal, once the walk is over: the text to copy by hand opens only
- * when the reader is still on the page and the variant it was asked for, and takes focus only from the copy control.
+ * Answers the copies that were still waiting, with refusals, once the walk is over: the text to copy by hand opens only
+ * for the latest one, when the reader is still on the page and the variant it was asked for, and takes focus only from
+ * the copy control.
  *
  * @param state - Where the walk stands.
  * @returns Where the walk stands once the answer has come.
@@ -272,7 +300,9 @@ export function nameVariant(state: WalkState, variant: string): WalkState {
  * ```
  */
 export function answerPending(state: WalkState): WalkState {
-  const isStillThere = state.pending?.stay === state.stay
+  // Without a copy that still counts, the answers are answers to nothing
+  const isStillThere =
+    state.pending !== null && state.pending.stay === state.stay
   if (!isStillThere) {
     return { ...state, pending: null }
   }

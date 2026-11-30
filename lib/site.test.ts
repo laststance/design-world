@@ -96,3 +96,36 @@ test('leaves the base address to the host when SITE_URL is empty', () => {
   // Assert
   expect(siteUrl).toBeUndefined()
 })
+
+test("takes the address Vercel gives its builds when SITE_URL is unset, the production address before the deployment's", () => {
+  // Arrange
+  const environments = [
+    {
+      VERCEL: '1',
+      VERCEL_PROJECT_PRODUCTION_URL: 'design-world.example',
+      VERCEL_URL: 'design-world-abc.vercel.app',
+    },
+    { VERCEL: '1', VERCEL_URL: 'design-world-abc.vercel.app' },
+    {
+      VERCEL: '1',
+      VERCEL_PROJECT_PRODUCTION_URL: '',
+      VERCEL_URL: 'design-world-abc.vercel.app',
+    },
+    { VERCEL: '1' },
+    { VERCEL_URL: 'left-over.example' },
+    { SITE_URL: 'https://own.example', VERCEL: '1', VERCEL_URL: 'x.example' },
+  ]
+
+  // Act
+  const siteUrls = environments.map((environment) => siteUrlFrom(environment))
+
+  // Assert
+  expect(siteUrls).toEqual([
+    'https://design-world.example',
+    'https://design-world-abc.vercel.app',
+    'https://design-world-abc.vercel.app',
+    undefined,
+    undefined,
+    'https://own.example',
+  ])
+})

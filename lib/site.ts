@@ -58,20 +58,24 @@ export function liveSections(
 }
 
 /**
- * Reads the site's public base address from the environment variable `SITE_URL`, because no domain is chosen yet.
+ * Reads the site's public base address from the environment: `SITE_URL`, else the address Vercel, the site's host, gives
+ * its builds, in the order Blume takes it. Everything that writes an address reads this one, so that the pages, the
+ * variant files and the Markdown copies agree. On any other host `SITE_URL` says it.
  *
  * `blume.config.ts` calls it when Blume loads the configuration and passes the result to `deployment.site`, which
- * Blume validates. Without a value the build has no address; Blume's documentation describes taking the address a
- * host reports (Vercel, Netlify) then. Pages read the resolved address from `blume:data` (`data.config.site`).
+ * Blume validates; the Markdown copies' serializers call it as well, because Blume hands them no address. Pages read
+ * the resolved address from `blume:data` (`data.config.site`).
  *
  * @param environment - The variables to read; `process.env` when Blume loads the configuration.
  * @returns
  * - The value of `SITE_URL`, trimmed, when it is set
- * - `undefined` when `SITE_URL` is unset or empty
+ * - On Vercel the production address, else the deployment's, when `SITE_URL` is unset or empty
+ * - `undefined` otherwise
  *
  * @example
  * ```ts
  * siteUrlFrom({ SITE_URL: 'https://design-world.example' }) // => 'https://design-world.example'
+ * siteUrlFrom({ VERCEL: '1', VERCEL_URL: 'design-world-abc.vercel.app' }) // => 'https://design-world-abc.vercel.app'
  * siteUrlFrom({}) // => undefined
  * ```
  */
@@ -79,6 +83,13 @@ export function siteUrlFrom(
   environment: Readonly<Record<string, string | undefined>>,
 ): string | undefined {
   const configuredAddress = environment.SITE_URL?.trim()
-  // An unset or empty variable leaves the address unset (or to a host's address, as Blume documents)
-  return configuredAddress || undefined
+  // What the owner has set counts before anything a host says
+  if (configuredAddress) {
+    return configuredAddress
+  }
+  const host = environment.VERCEL
+    ? environment.VERCEL_PROJECT_PRODUCTION_URL || environment.VERCEL_URL
+    : undefined
+  // Vercel gives a host's name alone; without one the address stays unset
+  return host ? `https://${host}` : undefined
 }

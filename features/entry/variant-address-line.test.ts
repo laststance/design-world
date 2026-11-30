@@ -8,6 +8,7 @@ import {
 } from './stage/variant-address.ts'
 import {
   markVariantFromAddress,
+  STAGE_HERE_LINE,
   VARIANT_ADDRESS_LINE,
 } from './variant-address-line.ts'
 
@@ -182,5 +183,32 @@ test('leaves the first tab selected where the address names no variant of the en
     ['Overlay true 0', 'Push false -1', 'drawer-stage-tab-drawer--overlay'],
     ['Overlay true 0', 'Push false -1', 'drawer-stage-tab-drawer--overlay'],
     ['Overlay true 0', 'Push false -1', 'drawer-stage-tab-drawer--overlay'],
+  ])
+})
+
+test('selects the tab of the variant the address asks for as soon as the stage is in the page, long before the page ends', () => {
+  // Arrange
+  window.history.replaceState(
+    null,
+    '',
+    '/atlas/components/drawer?variant=drawer--push',
+  )
+  markVariantFromAddress(document, window)
+  document.body.innerHTML = SERVER_HTML
+  const selectionBefore = selectionOnPage()
+
+  // Act
+  document.dispatchEvent(new Event('design-world:stage-here'))
+
+  // Assert
+  expect([
+    selectionBefore[1],
+    selectionOnPage(),
+    // The line that says so, right after the stage
+    STAGE_HERE_LINE,
+  ]).toEqual([
+    'Push false -1',
+    ['Overlay false -1', 'Push true 0', 'drawer-stage-tab-drawer--push'],
+    "document.dispatchEvent(new Event('design-world:stage-here'))",
   ])
 })

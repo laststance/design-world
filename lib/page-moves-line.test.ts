@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { beforeEach, expect, test } from 'vitest'
+import { beforeEach, expect, onTestFinished, test, vi } from 'vitest'
 
 import { markPageMoves, PAGE_MOVES_LINE } from './page-moves-line.ts'
 import { isPageAsked, pagePath } from './page-moves.ts'
@@ -12,7 +12,10 @@ import { isPageAsked, pagePath } from './page-moves.ts'
  * @returns The event, what lets the page come (handing the move to the browser when it is no page), and what aborts it.
  */
 function moveTo(address: string): {
-  readonly event: Event & { loader: () => Promise<void> }
+  readonly event: Event & {
+    readonly signal: AbortSignal
+    loader: () => Promise<void>
+  }
   readonly come: (asPage: boolean) => void
   readonly abort: () => void
 } {
@@ -61,7 +64,7 @@ beforeEach(() => {
 
 test('marks another page as asked for until it is in place, and the page as left and arrived at on the way', async () => {
   // Arrange
-  markPageMoves(document)
+  markPageMoves(document, window)
   const move = moveTo('/atlas/components/modal')
   const marks: unknown[] = []
   const keepMarks = (): void => {
@@ -83,6 +86,7 @@ test('marks another page as asked for until it is in place, and the page as left
   document.dispatchEvent(
     Object.assign(new Event('astro:before-swap'), {
       to: new URL('/atlas/components/modal', window.location.href),
+      signal: move.event.signal,
     }),
   )
   document.dispatchEvent(new Event('astro:after-swap'))
@@ -99,7 +103,7 @@ test('marks another page as asked for until it is in place, and the page as left
 
 test('asks for no page once a later move has taken the place of the one under way, and the one called off has come to its end', async () => {
   // Arrange
-  markPageMoves(document)
+  markPageMoves(document, window)
   const move = moveTo('/atlas/components/modal')
   document.dispatchEvent(move.event)
   const loaded = move.event.loader()
@@ -118,7 +122,7 @@ test('asks for no page once a later move has taken the place of the one under wa
 
 test('a later move stays asked for when the end of the one it replaced comes late', async () => {
   // Arrange
-  markPageMoves(document)
+  markPageMoves(document, window)
   const first = moveTo('/atlas/components/modal')
   const second = moveTo('/atlas/components')
   document.dispatchEvent(first.event)
@@ -136,9 +140,35 @@ test('a later move stays asked for when the end of the one it replaced comes lat
   expect(isPageAsked(document)).toBe(true)
 })
 
+test('a later move stays asked for when the one before it has come so far that its page is still put in place', async () => {
+  // Arrange
+  markPageMoves(document, window)
+  const first = moveTo('/atlas/components/modal')
+  const second = moveTo('/atlas/components')
+  document.dispatchEvent(first.event)
+  const firstLoaded = first.event.loader()
+  first.come(true)
+  await firstLoaded
+
+  // Act
+  // The first page waits for its picture while the reader asks for the second; calling the first off comes too late
+  document.dispatchEvent(second.event)
+  void second.event.loader()
+  document.dispatchEvent(
+    Object.assign(new Event('astro:before-swap'), {
+      to: new URL('/atlas/components/modal', window.location.href),
+      signal: first.event.signal,
+    }),
+  )
+  document.dispatchEvent(new Event('astro:after-swap'))
+
+  // Assert
+  expect(isPageAsked(document)).toBe(true)
+})
+
 test('asks for no page when the move is kept on the page as it begins, or handed to the browser once its answer is there', async () => {
   // Arrange
-  markPageMoves(document)
+  markPageMoves(document, window)
   const keepOnThePage = (event: Event): void => {
     event.preventDefault()
   }
@@ -154,6 +184,8 @@ test('asks for no page when the move is kept on the page as it begins, or handed
   const file = moveTo('/atlas/components/drawer.md')
   document.dispatchEvent(file.event)
   const loaded = file.event.loader()
+  // The answer takes its time, as an answer over the network does: what was checked as the move began is long past
+  await settle()
   asked.push(isPageAsked(document))
   file.come(false)
   await loaded
@@ -167,7 +199,7 @@ test('asks for no page when the move is kept on the page as it begins, or handed
 test("marks the path of the page on screen: on Back it is the other page's only once that page is in place", () => {
   // Arrange
   window.history.replaceState(null, '', '/atlas/components/drawer')
-  markPageMoves(document)
+  markPageMoves(document, window)
   const paths = [pagePath(window)]
 
   // Act
@@ -177,6 +209,7 @@ test("marks the path of the page on screen: on Back it is the other page's only 
   document.dispatchEvent(
     Object.assign(new Event('astro:before-swap'), {
       to: new URL('/atlas/components/modal', window.location.href),
+      signal: new AbortController().signal,
     }),
   )
   document.dispatchEvent(new Event('astro:after-swap'))
@@ -190,6 +223,61 @@ test("marks the path of the page on screen: on Back it is the other page's only 
   ])
 })
 
+test("loads the address's page when the reader comes back to another page's entry without state, which the router ignores", () => {
+  // Arrange
+  window.history.replaceState(null, '', '/atlas/components/modal')
+  markPageMoves(document, window)
+  const reload = vi
+    .spyOn(window.location, 'reload')
+    .mockImplementation(() => undefined)
+  onTestFinished(() => {
+    reload.mockRestore()
+    window.history.replaceState(null, '', '/')
+  })
+
+  // Act
+  // Back to a place on the page itself, then to another page's entry the router knows, then to one without state
+  window.history.replaceState(null, '', '/atlas/components/modal#check')
+  window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
+  const reloadsOnThePage = reload.mock.calls.length
+  window.history.replaceState(null, '', '/atlas/components/drawer')
+  window.dispatchEvent(new PopStateEvent('popstate', { state: { index: 0 } }))
+  const reloadsForTheRouter = reload.mock.calls.length
+  window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
+
+  // Assert
+  // Each test of this file has put the line into the page once more, so there is a call for each of them
+  expect([
+    reloadsOnThePage,
+    reloadsForTheRouter,
+    reload.mock.calls.length > 0,
+  ]).toEqual([0, 0, true])
+})
+
+test('marks a page whose island could not start, so that its styles can say so', () => {
+  // Arrange
+  markPageMoves(document, window)
+  onTestFinished(() => {
+    document.documentElement.removeAttribute('data-island-failed')
+  })
+  const island = document.body.appendChild(
+    document.createElement('astro-island'),
+  )
+  const isMarkedBefore =
+    document.documentElement.hasAttribute('data-island-failed')
+
+  // Act
+  island.dispatchEvent(
+    new CustomEvent('astro:hydration-error', { bubbles: true }),
+  )
+
+  // Assert
+  expect([
+    isMarkedBefore,
+    document.documentElement.hasAttribute('data-island-failed'),
+  ]).toEqual([false, true])
+})
+
 test("where no line has marked a page, its path is the address's and no page is asked for", () => {
   // Arrange
   window.history.replaceState(null, '', '/atlas/components')
@@ -201,7 +289,7 @@ test("where no line has marked a page, its path is the address's and no page is 
   expect([path, isPageAsked(document)]).toEqual(['/atlas/components', false])
 })
 
-test('is one line without a branch, applied to the document', () => {
+test('is one line without a branch, applied to the document and the window', () => {
   // Arrange
   const branch = /\bif\b|\?|&&|\|\||\bswitch\b/u
 
@@ -213,6 +301,6 @@ test('is one line without a branch, applied to the document', () => {
     line.includes('\n'),
     line.includes('//'),
     branch.test(line),
-    line.endsWith(')(document)'),
+    line.endsWith(')(document, window)'),
   ]).toEqual([false, false, false, true])
 })

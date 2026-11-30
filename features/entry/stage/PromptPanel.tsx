@@ -36,6 +36,7 @@ export function PromptPanel({
       <CopyControl
         announcement={selected?.copiedAnnouncement ?? view.copiedAnnouncement}
         label={<CopyLabel view={view} />}
+        subject={selected?.id}
         text={selected?.copyText ?? view.copyText}
         tone="primary"
       />

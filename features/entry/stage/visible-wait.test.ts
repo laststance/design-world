@@ -191,3 +191,22 @@ test('lets the part go when it is stopped', () => {
   // Assert
   expect(watchesEnded).toBe(1)
 })
+
+test('calls back once and lets the page go, whatever the reader does after the time is up', () => {
+  // Arrange
+  const onElapsed = vi.fn()
+  afterSeenTime({ page: document, part: document.body }, 8000, onElapsed)
+  vi.advanceTimersByTime(8000)
+  const watchesEndedInTime = watchesEnded
+
+  // Act
+  setVisibility('hidden')
+  setVisibility('visible')
+  vi.advanceTimersByTime(60_000)
+  sayIsOnScreen(false)
+  sayIsOnScreen(true)
+  vi.advanceTimersByTime(60_000)
+
+  // Assert
+  expect([onElapsed.mock.calls.length, watchesEndedInTime]).toEqual([1, 1])
+})

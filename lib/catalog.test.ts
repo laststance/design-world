@@ -1,4 +1,10 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -1608,4 +1614,141 @@ test('a build reads the content once, however many pages ask for it; the dev ser
     firstOfBuild.showDrafts,
     firstOfDev.showDrafts,
   ]).toEqual([true, false, false, true])
+})
+
+test('a page in the Atlas that says neither type: term nor draft fails every command: Blume would publish it as it is', () => {
+  // Arrange
+  const contentFiles: ContentFile[] = [
+    { path: 'content/index.mdx', frontmatter: { title: 'Design World' } },
+    { path: 'content/atlas/index.mdx', frontmatter: { title: 'Atlas' } },
+    {
+      path: 'content/atlas/components/index.mdx',
+      frontmatter: { title: 'Components' },
+    },
+    {
+      path: 'content/atlas/components/toast.mdx',
+      frontmatter: { title: 'Toast' },
+    },
+    {
+      path: 'content/atlas/toast.mdx',
+      frontmatter: { title: 'Toast', draft: true },
+    },
+  ]
+
+  // Act
+  const build = (): Catalog =>
+    buildCatalog({ contentFiles, variantFiles: [], showDrafts: false })
+
+  // Assert
+  expect(build).toThrow(
+    'content/atlas/components/toast.mdx, type: is missing: a page in the Atlas is an entry',
+  )
+  expect(build).toThrow('content/atlas/toast.mdx, type: is missing')
+})
+
+test('a page outside the Atlas, and an index of no area, say whether they are drafts', () => {
+  // Arrange
+  const contentFiles: ContentFile[] = [
+    { path: 'content/index.mdx', frontmatter: { title: 'Design World' } },
+    { path: 'content/about.mdx', frontmatter: { title: 'About' } },
+    { path: 'content/showroom/index.md', frontmatter: { title: 'Showroom' } },
+  ]
+
+  // Act
+  const build = (): Catalog =>
+    buildCatalog({ contentFiles, variantFiles: [], showDrafts: false })
+
+  // Assert
+  expect(build).toThrow('content/about.mdx, draft: is missing')
+  expect(build).toThrow('content/showroom/index.md, draft: is missing')
+})
+
+test('a page outside the Atlas that says whether it is a draft is taken, and so is every index page', () => {
+  // Arrange
+  const contentFiles: ContentFile[] = [
+    { path: 'content/index.mdx', frontmatter: { title: 'Design World' } },
+    { path: 'content/atlas/index.mdx', frontmatter: { title: 'Atlas' } },
+    {
+      path: 'content/atlas/layout/index.mdx',
+      frontmatter: { title: 'Layout' },
+    },
+    { path: 'content/about.mdx', frontmatter: { title: 'About', draft: true } },
+    {
+      path: 'content/imprint.md',
+      frontmatter: { title: 'Imprint', draft: false },
+    },
+  ]
+
+  // Act
+  const catalog = buildCatalog({
+    contentFiles,
+    variantFiles: [],
+    showDrafts: false,
+  })
+
+  // Assert
+  expect(catalog.entries).toEqual([])
+})
+
+test('a folder of no area in the Atlas has no index page of its own', () => {
+  // Arrange
+  const contentFiles: ContentFile[] = [
+    {
+      path: 'content/atlas/widgets/index.mdx',
+      frontmatter: { title: 'Widgets' },
+    },
+  ]
+
+  // Act
+  const build = (): Catalog =>
+    buildCatalog({ contentFiles, variantFiles: [], showDrafts: false })
+
+  // Assert
+  expect(build).toThrow('content/atlas/widgets/index.mdx, type: is missing')
+})
+
+test('a link among the content or the variants fails every command: it would publish a file of the machine that builds the site', () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-links-'))
+  onTestFinished(() => {
+    rmSync(projectRoot, { recursive: true })
+  })
+  mkdirSync(join(projectRoot, 'content'))
+  mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
+  writeFileSync(join(projectRoot, 'private.png'), 'private')
+  symlinkSync(
+    join(projectRoot, 'private.png'),
+    join(projectRoot, 'variants/drawer/drawer--push.png'),
+  )
+  symlinkSync(
+    join(projectRoot, 'private.png'),
+    join(projectRoot, 'content/index.mdx'),
+  )
+
+  // Act
+  const read = (): unknown => readCatalogFiles(projectRoot)
+
+  // Assert
+  expect(read).toThrow('content/index.mdx, (whole file): is a link')
+  rmSync(join(projectRoot, 'content/index.mdx'))
+  expect(read).toThrow(
+    'variants/drawer/drawer--push.png, (whole file): is a link',
+  )
+})
+
+test('a content or variants folder that is a link is refused as well', () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-links-'))
+  onTestFinished(() => {
+    rmSync(projectRoot, { recursive: true })
+  })
+  mkdirSync(join(projectRoot, 'content'))
+  mkdirSync(join(projectRoot, 'elsewhere'))
+  symlinkSync(join(projectRoot, 'elsewhere'), join(projectRoot, 'variants'))
+
+  // Act
+  const read = (): unknown => readCatalogFiles(projectRoot)
+
+  // Assert
+  expect(read).toThrow('variants, (whole file): is a link')
 })

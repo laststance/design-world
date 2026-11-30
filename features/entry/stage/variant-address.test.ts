@@ -81,7 +81,7 @@ test('switches the variant in place: the address, the mark on <html>, and no new
   const historyLength = window.history.length
 
   // Act
-  selectVariant(window, 'drawer--push')
+  selectVariant(window, 'drawer--push', '/atlas/components/drawer')
 
   // Assert
   expect([
@@ -99,6 +99,7 @@ test('switches the variant in place: the address, the mark on <html>, and no new
 
 test("tells the stage's store when the stage switches the variant and when history moves", () => {
   // Arrange
+  window.history.replaceState(null, '', '/atlas/components/drawer')
   const asked: (string | null)[] = []
   onTestFinished(keepSamePageHistoryInPlace(window))
   onTestFinished(
@@ -108,7 +109,7 @@ test("tells the stage's store when the stage switches the variant and when histo
   )
 
   // Act
-  selectVariant(window, 'drawer--inline')
+  selectVariant(window, 'drawer--inline', '/atlas/components/drawer')
   window.history.replaceState(
     window.history.state,
     '',
@@ -160,7 +161,7 @@ test('asks for the variant the address names where the inline head line has not 
   expect(asked).toEqual(['drawer--push', null])
 })
 
-test('shows every variant a reader switches to, however fast, and leaves the router the history calls a browser allows', () => {
+test('shows every variant a reader switches to, however fast, and leaves the router the history calls a browser allows', async () => {
   // Arrange
   vi.useFakeTimers()
   const replaceState = vi.spyOn(window.history, 'replaceState')
@@ -168,8 +169,9 @@ test('shows every variant a reader switches to, however fast, and leaves the rou
     replaceState.mockRestore()
     vi.useRealTimers()
   })
-  // The writes of the tests before this one no longer count
-  vi.advanceTimersByTime(10_000)
+  // A module of its own, whose count of writes starts at none: another test's writes count for nothing here
+  vi.resetModules()
+  const fresh = await import('./variant-address.ts')
   window.history.replaceState(null, '', '/atlas/components/drawer')
   replaceState.mockClear()
   const shown = new Set<string | null>()
@@ -177,8 +179,12 @@ test('shows every variant a reader switches to, however fast, and leaves the rou
   // Act
   // A hundred and twenty switches in four seconds, as a key held down would make them
   for (let press = 0; press < 120; press += 1) {
-    selectVariant(window, press % 2 === 0 ? 'drawer--push' : 'drawer--inline')
-    shown.add(askedVariantId(window))
+    fresh.selectVariant(
+      window,
+      press % 2 === 0 ? 'drawer--push' : 'drawer--inline',
+      '/atlas/components/drawer',
+    )
+    shown.add(fresh.askedVariantId(window))
     vi.advanceTimersByTime(33)
   }
   const callsWhileSwitching = replaceState.mock.calls.length
@@ -188,7 +194,7 @@ test('shows every variant a reader switches to, however fast, and leaves the rou
   expect([
     [...shown],
     callsWhileSwitching,
-    askedVariantId(window),
+    fresh.askedVariantId(window),
     window.location.search,
   ]).toEqual([
     ['drawer--push', 'drawer--inline'],
@@ -198,20 +204,21 @@ test('shows every variant a reader switches to, however fast, and leaves the rou
   ])
 })
 
-test('an address that had to wait is not written once the page shows another variant, or is another page', () => {
+test('an address that had to wait is not written once another page is there', async () => {
   // Arrange
   vi.useFakeTimers()
   onTestFinished(() => {
     vi.useRealTimers()
     window.history.replaceState(null, '', '/')
   })
-  vi.advanceTimersByTime(10_000)
+  vi.resetModules()
+  const fresh = await import('./variant-address.ts')
   window.history.replaceState(null, '', '/atlas/components/drawer')
   // Forty switches use the stage's share up, so the next one's address waits
-  for (let press = 0; press < 41; press += 1) {
-    selectVariant(window, 'drawer--push')
+  for (let press = 0; press < 40; press += 1) {
+    fresh.selectVariant(window, 'drawer--push', '/atlas/components/drawer')
   }
-  selectVariant(window, 'drawer--inline')
+  fresh.selectVariant(window, 'drawer--inline', '/atlas/components/drawer')
 
   // Act
   window.history.replaceState(null, '', '/atlas/components/modal')
@@ -223,8 +230,45 @@ test('an address that had to wait is not written once the page shows another var
   )
 })
 
+test('an address that had to wait is not written once a move through history shows another variant', async () => {
+  // Arrange
+  vi.useFakeTimers()
+  vi.resetModules()
+  const fresh = await import('./variant-address.ts')
+  window.history.replaceState(null, '', '/atlas/components/drawer')
+  const stop = fresh.keepSamePageHistoryInPlace(window)
+  onTestFinished(() => {
+    stop()
+    vi.useRealTimers()
+    document.documentElement.removeAttribute(VARIANT_ATTRIBUTE)
+    window.history.replaceState(null, '', '/')
+  })
+  // Forty switches use the stage's share up, so the next one's address waits
+  for (let press = 0; press < 40; press += 1) {
+    fresh.selectVariant(window, 'drawer--push', '/atlas/components/drawer')
+  }
+  fresh.selectVariant(window, 'drawer--inline', '/atlas/components/drawer')
+
+  // Act
+  // Back to an entry of this page on another variant, as a browser does it: the address first, then the move
+  window.history.replaceState(
+    null,
+    '',
+    '/atlas/components/drawer?variant=drawer--overlay',
+  )
+  window.dispatchEvent(new PopStateEvent('popstate', { state: { index: 1 } }))
+  vi.advanceTimersByTime(10_000)
+
+  // Assert
+  expect([window.location.search, fresh.askedVariantId(window)]).toEqual([
+    '?variant=drawer--overlay',
+    'drawer--overlay',
+  ])
+})
+
 test('stops telling the store once it unsubscribes', () => {
   // Arrange
+  window.history.replaceState(null, '', '/atlas/components/drawer')
   let changes = 0
   const unsubscribe = subscribeToVariantAddress(window, () => {
     changes += 1
@@ -232,7 +276,7 @@ test('stops telling the store once it unsubscribes', () => {
   unsubscribe()
 
   // Act
-  selectVariant(window, 'drawer--overlay')
+  selectVariant(window, 'drawer--overlay', '/atlas/components/drawer')
 
   // Assert
   expect(changes).toBe(0)
@@ -669,7 +713,7 @@ test("while Back to another page is on its way, a switch changes the stage and n
   )
 
   // Act
-  selectVariant(window, 'drawer--push')
+  selectVariant(window, 'drawer--push', '/atlas/components/drawer')
   document.dispatchEvent(toThePrompt)
 
   // Assert
@@ -678,6 +722,36 @@ test("while Back to another page is on its way, a switch changes the stage and n
     askedVariantId(window),
     toThePrompt.defaultPrevented,
   ]).toEqual(['/atlas/components/modal', 'drawer--push', false])
+})
+
+test('a switch asked for on a page that is no longer on screen changes nothing on the page there: neither its mark nor its address', () => {
+  // Arrange
+  window.history.replaceState(null, '', '/atlas/components/modal')
+  document.documentElement.setAttribute(
+    'data-page-path',
+    '/atlas/components/modal',
+  )
+  document.documentElement.setAttribute(VARIANT_ATTRIBUTE, 'null')
+  let changes = 0
+  const unsubscribe = subscribeToVariantAddress(window, () => {
+    changes += 1
+  })
+  onTestFinished(() => {
+    unsubscribe()
+    document.documentElement.removeAttribute('data-page-path')
+    document.documentElement.removeAttribute(VARIANT_ATTRIBUTE)
+    window.history.replaceState(null, '', '/')
+  })
+
+  // Act
+  selectVariant(window, 'drawer--push', '/atlas/components/drawer')
+
+  // Assert
+  expect([
+    window.location.pathname + window.location.search,
+    document.documentElement.getAttribute(VARIANT_ATTRIBUTE),
+    changes,
+  ]).toEqual(['/atlas/components/modal', 'null', 0])
 })
 
 test('keeps no move from the router once it is stopped', () => {

@@ -33,7 +33,7 @@ const PUSH: StageVariantView = {
   prompt: 'Open the details in a drawer that pushes the list.',
   copyLabel: 'Copy prompt for Push + 6 checks',
   copyText:
-    'Open the details in a drawer that pushes the list.\n\nChecks:\n- One.',
+    'Open the details in a drawer that pushes the list.\n\nChecks:\n- One.\n- Two.\n- Three.\n- Four.\n- Five.\n- Six.',
   copiedAnnouncement: 'Copied the Prompt for Push and 6 checks.',
   stillAddress: '/stills/drawer--push.png',
   narrowStill: {
@@ -113,8 +113,41 @@ test('copies the Prompt of the variant on the stage and every check', async () =
 
   // Assert
   expect(written).toEqual([
-    'Open the details in a drawer that pushes the list.\n\nChecks:\n- One.',
+    'Open the details in a drawer that pushes the list.\n\nChecks:\n- One.\n- Two.\n- Three.\n- Four.\n- Five.\n- Six.',
   ])
+})
+
+test('two variants with the same Prompt share no "Copied": it belongs to the one that was copied', async () => {
+  // Arrange
+  Object.defineProperty(navigator, 'clipboard', {
+    configurable: true,
+    value: { writeText: async (): Promise<void> => undefined },
+  })
+  const inline = { ...PUSH, id: 'drawer--inline', title: 'Inline' }
+  const view = { ...VIEW, variants: [PUSH, inline] }
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  mountedRoots.push(root)
+  await act(async () => {
+    root.render(<PromptPanel selected={PUSH} view={view} />)
+  })
+  await act(async () => {
+    container.querySelector<HTMLButtonElement>('.copy-button')?.click()
+  })
+  const outcomeOfPush = container
+    .querySelector('.copy-control')
+    ?.getAttribute('data-outcome')
+
+  // Act
+  await act(async () => {
+    root.render(<PromptPanel selected={inline} view={view} />)
+  })
+
+  // Assert
+  expect([
+    outcomeOfPush,
+    container.querySelector('.copy-control')?.getAttribute('data-outcome'),
+  ]).toEqual(['copied', 'none'])
 })
 
 test("copies the entry's own Prompt when the build shows no variant", async () => {

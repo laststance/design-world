@@ -742,3 +742,205 @@ test('any other key leaves the text to copy by hand where it is', async () => {
   // Assert
   expect(container.querySelector('.copy-by-hand')).not.toBeNull()
 })
+
+test('Escape puts the text to copy by hand away also when focus is back on the control that opened it', async () => {
+  // Arrange
+  stubClipboard(async () => {
+    throw new DOMException('Write permission denied.', 'NotAllowedError')
+  })
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  mountedRoots.push(root)
+  await act(async () => {
+    root.render(
+      <CopyControl
+        announcement="Copied the Prompt."
+        label="Copy"
+        text="Open the details."
+        tone="quiet"
+      />,
+    )
+  })
+  const button = container.querySelector<HTMLButtonElement>('.copy-button')
+  await act(async () => {
+    button?.click()
+  })
+
+  // Act
+  await act(async () => {
+    button?.focus()
+    button?.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    )
+  })
+
+  // Assert
+  expect([
+    container.querySelector('.copy-by-hand'),
+    document.activeElement === button,
+  ]).toEqual([null, true])
+})
+
+test('an answer belongs to its variant: one with the same Prompt does not read "Copied", nor say that it was copied', async () => {
+  // Arrange
+  stubClipboard(async () => undefined)
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  mountedRoots.push(root)
+  const showVariant = async (variant: 'Push' | 'Inline'): Promise<void> =>
+    act(async () => {
+      root.render(
+        <CopyControl
+          announcement={`Copied the Prompt for ${variant}.`}
+          label="Copy"
+          subject={`drawer--${variant.toLowerCase()}`}
+          text="Open the details."
+          tone="primary"
+        />,
+      )
+    })
+  await showVariant('Push')
+  await act(async () => {
+    container.querySelector('button')?.click()
+  })
+  const wordsOfPush = container.querySelector('[aria-live]')?.textContent
+
+  // Act
+  await showVariant('Inline')
+
+  // Assert
+  expect([
+    wordsOfPush,
+    container.querySelector('[aria-live]')?.textContent,
+    container.querySelector('.copy-control')?.getAttribute('data-outcome'),
+  ]).toEqual(['Copied the Prompt for Push.', '', 'none'])
+})
+
+test('a late answer for one variant is an answer to nothing once another with the same Prompt is shown', async () => {
+  // Arrange
+  let accept: (() => void) | undefined
+  stubClipboard(
+    async () =>
+      new Promise((resolve) => {
+        accept = (): void => {
+          resolve(undefined)
+        }
+      }),
+  )
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  mountedRoots.push(root)
+  const showVariant = async (variantId: string): Promise<void> =>
+    act(async () => {
+      root.render(
+        <CopyControl
+          announcement="Copied the Prompt."
+          label="Copy"
+          subject={variantId}
+          text="Open the details."
+          tone="primary"
+        />,
+      )
+    })
+  await showVariant('drawer--push')
+  await act(async () => {
+    container.querySelector('button')?.click()
+  })
+
+  // Act
+  await showVariant('drawer--inline')
+  await act(async () => {
+    accept?.()
+  })
+
+  // Assert
+  expect(
+    container.querySelector('.copy-control')?.getAttribute('data-outcome'),
+  ).toBe('none')
+})
+
+test('a late answer that comes after the reader went to another variant with the same Prompt and back is an answer to nothing', async () => {
+  // Arrange
+  let accept: (() => void) | undefined
+  stubClipboard(
+    async () =>
+      new Promise((resolve) => {
+        accept = (): void => {
+          resolve(undefined)
+        }
+      }),
+  )
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  mountedRoots.push(root)
+  const showVariant = async (variantId: string): Promise<void> =>
+    act(async () => {
+      root.render(
+        <CopyControl
+          announcement="Copied the Prompt."
+          label="Copy"
+          subject={variantId}
+          text="Open the details."
+          tone="primary"
+        />,
+      )
+    })
+  await showVariant('drawer--push')
+  await act(async () => {
+    container.querySelector('button')?.click()
+  })
+  // The reader goes to the other variant, whose Prompt is the same, and comes back
+  await showVariant('drawer--inline')
+  await showVariant('drawer--push')
+
+  // Act
+  await act(async () => {
+    accept?.()
+  })
+
+  // Assert
+  expect(
+    container.querySelector('.copy-control')?.getAttribute('data-outcome'),
+  ).toBe('none')
+})
+
+test('reads "Copied" for two seconds from when the text is on the clipboard, however late the browser answers', async () => {
+  // Arrange
+  vi.useFakeTimers()
+  stubClipboard(
+    async () =>
+      new Promise((resolve) => {
+        setTimeout(resolve, 1500)
+      }),
+  )
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  mountedRoots.push(root)
+  await act(async () => {
+    root.render(
+      <CopyControl
+        announcement="Copied the Prompt."
+        label="Copy"
+        text="Open the details."
+        tone="quiet"
+      />,
+    )
+  })
+  const words = (): string | undefined =>
+    container.querySelector('.copy-face:not([aria-hidden])')?.textContent
+  const seen: (string | undefined)[] = []
+
+  // Act
+  await act(async () => {
+    container.querySelector('button')?.click()
+  })
+  for (const waitMs of [1499, 1, 1999, 1]) {
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(waitMs)
+    })
+    seen.push(words())
+  }
+
+  // Assert
+  expect(seen).toEqual(['Copy', 'Copied', 'Copied', 'Copy'])
+})

@@ -151,6 +151,26 @@ test('lists the first five checks of an entry with six or more, and links the re
   ])
 })
 
+test("puts every check on the clipboard, also those the first screen does not list, with a variant's Prompt and with the entry's", () => {
+  // Arrange
+  const sevenChecks = {
+    ...DRAWER,
+    checks: ['One.', 'Two.', 'Three.', 'Four.', 'Five.', 'Six.', 'Seven.'],
+  }
+  const allChecks =
+    '\n\nChecks:\n- One.\n- Two.\n- Three.\n- Four.\n- Five.\n- Six.\n- Seven.'
+
+  // Act
+  const withVariant = firstScreenView(sevenChecks, [OVERLAY])
+  const withoutVariant = firstScreenView(sevenChecks, [])
+
+  // Assert
+  expect([
+    withVariant.variants[0]?.copyText.endsWith(allChecks),
+    withoutVariant.copyText.endsWith(allChecks),
+  ]).toEqual([true, true])
+})
+
 test("writes the rules that show the address's variant for the stage's variants, and none without variants", () => {
   // Arrange
   const withVariants = firstScreenView(DRAWER, [OVERLAY])

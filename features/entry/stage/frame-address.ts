@@ -46,7 +46,8 @@ function tokenIn(address: string): string | null {
  * new frame then runs the old frame's address, with a token (and maybe a variant) the stage no longer knows, and its
  * specimen could never become ready. It is done once for each frame.
  *
- * The stage's view calls it whenever the frame has loaded.
+ * The stage's view calls it whenever the frame has loaded, and the frame's hook when a specimen with another token says
+ * that it is ready: the frame's load can wait for something slow long after that.
  *
  * @param frame - The `<iframe>`.
  *

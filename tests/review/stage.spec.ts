@@ -610,6 +610,61 @@ test("a link to a variant selects that variant's tab for assistive technology to
   ).toBeVisible()
 })
 
+test('a link to a variant selects its tab for assistive technology as soon as the stage is in the page, while every script of the page is still on its way', async ({
+  page,
+}) => {
+  // Arrange
+  let letTheScriptsCome = (): void => undefined
+  const scripts = new Promise<void>((resolve) => {
+    letTheScriptsCome = resolve
+  })
+  await page.route('**/_astro/*.js*', async (route) => {
+    await scripts
+    await route.continue().catch(() => undefined)
+  })
+
+  // Act
+  await page.goto('/atlas/components/drawer?variant=drawer--push', {
+    waitUntil: 'commit',
+  })
+  await expect(page.locator('#drawer-first-screen-prompt')).toBeAttached()
+  const isPageStillLoading = await page.evaluate(
+    () => document.readyState !== 'complete',
+  )
+
+  // Assert
+  expect(isPageStillLoading).toBe(true)
+  await expect(
+    page.getByRole('tab', { name: 'Push', selected: true }),
+  ).toBeAttached()
+  await expect(page.getByRole('tabpanel', { name: 'Push' })).toBeAttached()
+  letTheScriptsCome()
+})
+
+test('a page whose stage does not arrive says so, and one whose stage does says nothing', async ({
+  page,
+}) => {
+  // Arrange
+  const words = page.getByText(
+    'Part of this page did not load: the stage and the copy controls may not answer. Load the page again.',
+  )
+  await page.goto('/atlas/components/drawer')
+  await expect(page.locator('.stage-view')).toHaveAttribute(
+    'data-phase',
+    'ready',
+  )
+  const isSaidOfTheWholePage = await words.isVisible()
+  // The second try that Astro makes by itself is refused as well
+  await page.route('**/_astro/EntryStage*', async (route) => route.abort())
+
+  // Act
+  await page.reload()
+
+  // Assert
+  expect(isSaidOfTheWholePage).toBe(false)
+  await expect(words).toBeVisible()
+})
+
 // The edges of the stage and of the copy control, where a control that gave way under the press would lose it
 for (const edge of ['left', 'right'] as const) {
   test(`a press 2px from the ${edge} edge of the stage lets the reader in, and one 2px from the ${edge} edge of the copy control copies`, async ({
@@ -648,13 +703,13 @@ for (const edge of ['left', 'right'] as const) {
 
     // Act
     await pressNearEdge(await copyButton.boundingBox())
-    const outcome = await page
-      .locator('.first-screen-prompt > .copy-control')
-      .getAttribute('data-outcome')
+    // The browser answers a copy when it has the time, and "Copied" stays for two seconds
+    await expect(
+      page.locator('.first-screen-prompt > .copy-control'),
+    ).toHaveAttribute('data-outcome', 'copied')
     await pressNearEdge(await view.boundingBox())
 
     // Assert
-    expect(outcome).toBe('copied')
     await expect(view).toHaveAttribute('data-entered', '')
   })
 }

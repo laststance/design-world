@@ -24,7 +24,8 @@ dist/
 .astro/
 .vercel/
 
-# Written by the checks.
+# Written by the checks, and by the recording of the stills until all of them are there.
+*.recording
 .fallow/
 coverage/
 test-results/

@@ -13,7 +13,7 @@
  */
 import { spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
-import { rmSync, writeFileSync } from 'node:fs'
+import { renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { chromium } from '@playwright/test'
@@ -30,6 +30,7 @@ import {
 
 import {
   assertNothingAnswers,
+  putInPlace,
   recordingJobs,
   recordJobs,
   stopServerOnSignal,
@@ -48,6 +49,9 @@ const REVIEW_OUTPUT = '.blume-review/dist'
 
 /** How long the script waits for the preview server to answer. */
 const SERVER_START_TIMEOUT_MS = 30_000
+
+/** How long whatever holds the port already has to answer, before the script takes it for something that holds it. */
+const PORT_PROBE_TIMEOUT_MS = 2000
 
 /** How long the script waits between two tries to reach the server. */
 const SERVER_POLL_INTERVAL_MS = 250
@@ -150,7 +154,7 @@ async function recordSpecimens(): Promise<void> {
       environment: { DESIGN_WORLD_SHOW_DRAFTS: '1' },
     }),
   )
-  await assertNothingAnswers(ORIGIN, fetch)
+  await assertNothingAnswers(ORIGIN, fetch, PORT_PROBE_TIMEOUT_MS)
   const token = randomUUID()
   const proofName = `recording-${token}.txt`
   const proofPath = join(projectRoot, REVIEW_OUTPUT, proofName)
@@ -178,10 +182,14 @@ async function recordSpecimens(): Promise<void> {
     try {
       const files = await recordJobs(jobs, async (job) => take(browser, job))
       // Every recording is taken: the files change together
-      for (const { path, content } of files) {
-        writeFileSync(join(projectRoot, path), content)
-        console.log(`Wrote ${path}`)
-      }
+      putInPlace(files, projectRoot, {
+        write: writeFileSync,
+        rename: renameSync,
+        remove: (path) => {
+          rmSync(path, { force: true })
+        },
+      })
+      console.log(`Wrote ${files.map(({ path }) => path).join(', ')}`)
     } finally {
       await browser.close()
     }

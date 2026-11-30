@@ -1,6 +1,13 @@
 import type { Page } from '@playwright/test'
 
-import { addressOf, entryOf, PAGES, variantAt } from './walk-state.ts'
+import {
+  addressOf,
+  entryAtAddress,
+  entryOf,
+  PAGES,
+  START,
+  variantAt,
+} from './walk-state.ts'
 import type { WalkState } from './walk-state.ts'
 
 /** What the browser shows after an action, as a reader or their assistive technology would find it. */
@@ -12,6 +19,8 @@ export interface Observation {
   readonly copyLabel: string | null
   readonly frameTitle: string | null
   readonly frameAddress: string | null
+  /** The document the frame runs, by a number the walker gives each one it meets; `null` without a frame. */
+  readonly frameDocument: number | null
   /** Where the stage's frame stands (`ready` once its specimen runs), or `null` on a page without a stage. */
   readonly phase: string | null
   /** Whether the specimen's own page is out of the reader's reach, or `null` without one. */
@@ -23,12 +32,15 @@ export interface Observation {
   readonly outcome: string | null
   readonly clipboard: string | null
   readonly hasHistoryState: boolean
+  /** What on the page still moves: each view transition, animation or transition that ends and is running. */
+  readonly moving: readonly string[]
 }
 
-/** The frame the walk saw last: which visit and stay it belonged to, and its address with its token. */
+/** The frame the walk saw last: which stay it belonged to, its address with its token, and the document it ran. */
 export interface SeenFrame {
   readonly stay: number
   readonly address: string | null
+  readonly document: number | null
 }
 
 /** What a variant's file says of it: the Prompt the page shows, and the whole text a copy puts on the clipboard. */
@@ -44,9 +56,55 @@ const ARRIVAL_TIMEOUT_MS = 4000
 const GRACE_MS = 40
 
 /**
- * Waits until the page is where the model says (its address, its title, its specimen running), then a little longer.
- * A page that never gets there is compared all the same: each thing waited for here is a rule of its own ({@link RULES}),
- * so the comparison says what is wrong.
+ * Tells, in the page, whether nothing on it moves any more: every animation that ends (a view transition's, a CSS
+ * animation's or transition's) has ended. One that never ends is the page's own business, never a step's.
+ *
+ * @returns Whether the page is still.
+ */
+function isPageStill(): boolean {
+  return document
+    .getAnimations()
+    .every(
+      (animation) =>
+        animation.playState !== 'running' ||
+        animation.effect?.getComputedTiming().iterations === Infinity,
+    )
+}
+
+/**
+ * Says, in the page, what on it still moves: each animation that ends and is running, by what it moves and where.
+ *
+ * @returns One line for each, as `<property or name> on <element>`.
+ */
+function movingParts(): string[] {
+  return document
+    .getAnimations()
+    .filter(
+      (animation) =>
+        animation.playState === 'running' &&
+        animation.effect?.getComputedTiming().iterations !== Infinity,
+    )
+    .map((animation) => {
+      const what =
+        animation instanceof CSSTransition
+          ? animation.transitionProperty
+          : animation instanceof CSSAnimation
+            ? animation.animationName
+            : 'an animation'
+      const effect = animation.effect
+      const target = effect instanceof KeyframeEffect ? effect.target : null
+      const where =
+        target === null
+          ? 'nothing'
+          : `${target.tagName.toLowerCase()}.${[...target.classList].join('.')}${effect instanceof KeyframeEffect ? (effect.pseudoElement ?? '') : ''}`
+      return `${what} on ${where}`
+    })
+}
+
+/**
+ * Waits until the page is where the model says (its address, its title, its specimen running) and nothing on it moves
+ * any more, then a little longer. A page that never gets there is compared all the same: each thing waited for here is
+ * a rule of its own ({@link ADDRESS_RULES}), so the comparison says what is wrong.
  *
  * The walker calls it after every action.
  *
@@ -83,6 +141,12 @@ export async function arrival(page: Page, state: WalkState): Promise<void> {
       },
       { timeout: ARRIVAL_TIMEOUT_MS, polling: 20 },
     )
+    .catch(() => undefined)
+  await page
+    .waitForFunction(isPageStill, undefined, {
+      timeout: ARRIVAL_TIMEOUT_MS,
+      polling: 20,
+    })
     .catch(() => undefined)
   await page.waitForTimeout(GRACE_MS)
 }
@@ -184,6 +248,31 @@ async function stageFacts(
 }
 
 /**
+ * Tells which document the stage's frame runs. A document keeps the number it was given; one that was loaded since, at
+ * whatever address, has none yet and gets the next.
+ *
+ * @param page - The page.
+ * @returns The document's number, or `null` without a frame.
+ */
+async function documentOfFrame(page: Page): Promise<number | null> {
+  return page.evaluate(() => {
+    const frame = document.querySelector<HTMLIFrameElement>('.stage-frame')
+    const frameDocument = frame?.contentDocument
+    if (!frameDocument) {
+      return null
+    }
+    const given = Number(Reflect.get(frameDocument, 'walkNumber') ?? 0)
+    if (given > 0) {
+      return given
+    }
+    const next = Number(Reflect.get(window, 'walkDocuments') ?? 0) + 1
+    Reflect.set(window, 'walkDocuments', next)
+    Reflect.set(frameDocument, 'walkNumber', next)
+    return next
+  })
+}
+
+/**
  * Reads the page as a reader finds it.
  *
  * The walker calls it after every action, once {@link arrival} has let the page settle.
@@ -215,13 +304,33 @@ export async function observe(page: Page): Promise<Observation> {
       '.first-screen-prompt > .copy-control [data-face="label"] :not(:has(*))',
     ),
     ...(await stageFacts(page)),
+    frameDocument: await documentOfFrame(page),
     focus: await placeOfFocus(page),
     outcome: await attributeOf(
       page,
       '.first-screen-prompt > .copy-control',
       'data-outcome',
     ),
+    moving: await partsStillMoving(page),
   }
+}
+
+/**
+ * Gives a movement that is under way the time a movement may take, then says what still moves. Read last, after
+ * everything else: a movement that began a moment after the page arrived (the "Operate" label fading in under the
+ * pointer, once the reader has left the specimen) has its time all the same.
+ *
+ * @param page - The page.
+ * @returns What still moves once that time is up; none when everything has come to rest.
+ */
+async function partsStillMoving(page: Page): Promise<string[]> {
+  await page
+    .waitForFunction(isPageStill, undefined, {
+      timeout: ARRIVAL_TIMEOUT_MS,
+      polling: 20,
+    })
+    .catch(() => undefined)
+  return page.evaluate(movingParts)
 }
 
 /** One rule about what a reader finds, with the words that say how the page breaks it, or `null` when it holds. */
@@ -253,8 +362,11 @@ function differs(
 const titleOf = (state: WalkState): string | undefined =>
   variantAt(entryOf(state))?.title
 
-/** What has to hold after every action. */
-const RULES: readonly Rule[] = [
+/**
+ * What has to hold after every action, whatever came before: everything the page shows agrees with its own address.
+ * The walk of steps that cross each other ({@link addressViolations}) can judge a page by these alone.
+ */
+const ADDRESS_RULES: readonly Rule[] = [
   // The address and the page on screen are the same place
   (seen, state) => differs('address', seen.address, addressOf(entryOf(state))),
   (seen, state) =>
@@ -311,6 +423,23 @@ const RULES: readonly Rule[] = [
           `${PAGES[entryOf(state).page].title}, the ${title} variant, running`,
         )
   },
+  (seen, state, texts) => {
+    const shown = texts.get(variantAt(entryOf(state))?.id ?? '')
+    return seen.outcome === 'copied' && seen.clipboard !== shown?.copyText
+      ? 'copied: the clipboard holds another text'
+      : null
+  },
+  // Every entry of the history is one the router can come back to
+  (seen) => (seen.hasHistoryState ? null : 'history: the entry has no state'),
+  // A movement ends: a page has arrived within a second, and nothing on it still moves seconds after a step
+  (seen) =>
+    seen.moving.length === 0
+      ? null
+      : `motion: still moving: ${seen.moving.join(', ')}`,
+]
+
+/** What has to hold after every action, by what the model says the reader has done: focus, the specimen, the copies. */
+const MODEL_RULES: readonly Rule[] = [
   // The reader is in the specimen when they went in, and not otherwise
   (seen, state) =>
     differs('inside the specimen', seen.isEntered, state.isEntered),
@@ -346,20 +475,12 @@ const RULES: readonly Rule[] = [
   // hand is there only after a refusal
   (seen, state) =>
     state.isJustCopied ? differs('outcome', seen.outcome, 'copied') : null,
-  (seen, state, texts) => {
-    const shown = texts.get(variantAt(entryOf(state))?.id ?? '')
-    return seen.outcome === 'copied' && seen.clipboard !== shown?.copyText
-      ? 'copied: the clipboard holds another text'
-      : null
-  },
   (seen, state) =>
     differs(
       'text to copy by hand',
       seen.outcome === 'refused',
       state.isBoxOpen,
     ),
-  // Every entry of the history is one the router can come back to
-  (seen) => (seen.hasHistoryState ? null : 'history: the entry has no state'),
 ]
 
 /**
@@ -384,15 +505,48 @@ export function violations(
   texts: ReadonlyMap<string, VariantTexts>,
   last: SeenFrame | null,
 ): string[] {
-  const broken = RULES.map((rule) => rule(seen, state, texts))
+  const broken = [...ADDRESS_RULES, ...MODEL_RULES].map((rule) =>
+    rule(seen, state, texts),
+  )
   const isSameStay = last?.stay === state.stay
   // While the reader stays on a page and a variant, the specimen is not loaded again
   if (isSameStay) {
     broken.push(
-      last.address === seen.frameAddress
+      last.address === seen.frameAddress && last.document === seen.frameDocument
         ? null
         : 'frame: the specimen was loaded again',
     )
   }
   return broken.filter((words) => words !== null)
+}
+
+/**
+ * Says how a page breaks the rules that hold whatever came before ({@link ADDRESS_RULES}): the page on screen, its
+ * stage, its Prompt, its copy control and its history entry all agree with its address.
+ *
+ * The walk of steps that cross each other calls it once its steps have come to rest, where no model can say which of
+ * them won.
+ *
+ * @param seen - What the page shows.
+ * @param texts - Each variant's texts, by the variant's id.
+ * @returns The broken rules in words; none when the page agrees with its address.
+ *
+ * @example
+ * ```ts
+ * addressViolations(seen, texts) // => []
+ * ```
+ */
+export function addressViolations(
+  seen: Observation,
+  texts: ReadonlyMap<string, VariantTexts>,
+): string[] {
+  const entry = entryAtAddress(seen.address)
+  // An address outside the walk's pages is a place no step leads to
+  if (entry === null) {
+    return [`address: ${seen.address} is none of the walk's pages`]
+  }
+  const state: WalkState = { ...START, entries: [entry], at: 0 }
+  return ADDRESS_RULES.map((rule) => rule(seen, state, texts)).filter(
+    (words) => words !== null,
+  )
 }

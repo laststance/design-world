@@ -8,14 +8,21 @@
       "entryPoints": [
         "content/**/*.{md,mdx}",
         "pages/**/*.astro",
-        "features/variant-files/*-endpoint.ts",
-        "scripts/build-published-sample.ts",
-        "scripts/check-content.ts",
-        "scripts/record-specimens.ts"
+        "features/variant-files/*-endpoint.ts"
       ],
       "configPatterns": ["blume.config.ts", "components.ts"],
       "entryPointRole": "runtime",
       "alwaysUsed": ["theme.css"]
+    },
+    {
+      "name": "scripts",
+      "enablers": ["jiti"],
+      "entryPoints": [
+        "scripts/build-published-sample.ts",
+        "scripts/check-content.ts",
+        "scripts/record-specimens.ts"
+      ],
+      "entryPointRole": "support"
     }
   ],
   "ignoreDependencies": ["astro:*", "blume:*"],

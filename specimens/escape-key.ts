@@ -8,7 +8,10 @@ const ESCAPE_KEY = 'Escape'
 const INPUT_METHOD_KEY_CODE = 229
 
 /** What of a key press tells whose it is. */
-type KeyPress = Pick<KeyboardEvent, 'key' | 'isComposing' | 'keyCode'>
+interface KeyPress extends Pick<KeyboardEvent, 'key' | 'isComposing'> {
+  /** The press's old numeric code, which nothing else replaces for this one question. */
+  readonly keyCode: number
+}
 
 /**
  * Tells whether a key press is an Escape meant for the page. An Escape that puts away what an input method is

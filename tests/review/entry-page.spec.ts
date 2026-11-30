@@ -304,6 +304,9 @@ test('"Copy page" copies the Markdown copy of the Drawer page', async ({
   // Arrange
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/atlas/components/drawer')
+  const markdownCopy = await (
+    await page.request.get('/atlas/components/drawer.md')
+  ).text()
 
   // Act
   await page.getByRole('button', { name: 'Copy page' }).click()
@@ -312,4 +315,5 @@ test('"Copy page" copies the Markdown copy of the Drawer page', async ({
 
   // Assert
   expect(copied.startsWith('---\ntitle: Drawer\n')).toBe(true)
+  expect(copied.trimEnd()).toBe(markdownCopy.trimEnd())
 })

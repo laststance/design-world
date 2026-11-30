@@ -1,9 +1,11 @@
 import { expect, test } from 'vitest'
 
 import { loadCatalog } from '../lib/catalog.ts'
+import type { Catalog } from '../lib/catalog.ts'
 
 import {
   assertNothingAnswers,
+  putInPlace,
   recordingJobs,
   recordJobs,
   stopServerOnSignal,
@@ -83,7 +85,18 @@ test("records every variant the review build shows, at its window size and at a 
 
 test('records nothing of the production build while every variant is a draft', () => {
   // Arrange
-  const productionCatalog = loadCatalog({ environment: {} })
+  const reviewCatalog = loadCatalog({
+    environment: { DESIGN_WORLD_SHOW_DRAFTS: '1' },
+  })
+  // Whatever the owner has published since: here everything is a draft
+  const productionCatalog: Catalog = {
+    showDrafts: false,
+    entries: reviewCatalog.entries.map((entry) => ({ ...entry, draft: true })),
+    variants: reviewCatalog.variants.map((variant) => ({
+      ...variant,
+      status: 'draft',
+    })),
+  }
 
   // Act
   const jobs = recordingJobs(productionCatalog)
@@ -97,7 +110,11 @@ test('refuses to record while something already answers on its port: only its ow
   const leftOverServer = async (): Promise<string> => 'another build'
 
   // Act
-  const check = assertNothingAnswers('http://127.0.0.1:8823', leftOverServer)
+  const check = assertNothingAnswers(
+    'http://127.0.0.1:8823',
+    leftOverServer,
+    1000,
+  )
 
   // Assert
   await expect(check).rejects.toThrow(
@@ -112,10 +129,110 @@ test('goes on to start its server when nothing answers on its port', async () =>
   }
 
   // Act
-  const check = assertNothingAnswers('http://127.0.0.1:8823', nothingListens)
+  const check = assertNothingAnswers(
+    'http://127.0.0.1:8823',
+    nothingListens,
+    1000,
+  )
 
   // Assert
   await expect(check).resolves.toBeUndefined()
+})
+
+test('takes a port for held when something takes the connection and never answers', async () => {
+  // Arrange
+  const silentServer = async (
+    address: string,
+    { signal }: { readonly signal: AbortSignal },
+  ): Promise<never> =>
+    new Promise((_resolve, reject) => {
+      signal.addEventListener('abort', () => {
+        reject(new Error(`No answer from ${address}.`))
+      })
+    })
+
+  // Act
+  const check = assertNothingAnswers('http://127.0.0.1:8823', silentServer, 20)
+
+  // Assert
+  await expect(check).rejects.toThrow('Something already answers at')
+})
+
+test('gives up in time on a server that begins its answer and never ends it', async () => {
+  // Arrange
+  let asked = 0
+  const request = async (): Promise<{ text: () => Promise<string> }> => {
+    asked += 1
+    return { text: async () => new Promise(() => undefined) }
+  }
+
+  // Act
+  const wait = waitForOwnServer({
+    address: 'http://127.0.0.1:8823/recording-1.txt',
+    text: '1',
+    request,
+    ended: () => null,
+    timeoutMs: 30,
+    pauseMs: 1,
+  })
+
+  // Assert
+  await expect(wait).rejects.toThrow('did not answer at http://127.0.0.1:8823')
+  expect(asked).toBe(1)
+})
+
+test('puts the recorded files in their places only once the last one is written', () => {
+  // Arrange
+  const happened: string[] = []
+  const files = [
+    { path: 'variants/drawer/drawer--push.png', content: 'picture' },
+    { path: 'tests/review/still-looks.json', content: '{}' },
+  ]
+
+  // Act
+  putInPlace(files, '/project', {
+    write: (path, content) => happened.push(`write ${path} ${String(content)}`),
+    rename: (from, to) => happened.push(`rename ${from} to ${to}`),
+    remove: (path) => happened.push(`remove ${path}`),
+  })
+
+  // Assert
+  expect(happened).toEqual([
+    'write /project/variants/drawer/drawer--push.png.recording picture',
+    'write /project/tests/review/still-looks.json.recording {}',
+    'rename /project/variants/drawer/drawer--push.png.recording to /project/variants/drawer/drawer--push.png',
+    'rename /project/tests/review/still-looks.json.recording to /project/tests/review/still-looks.json',
+  ])
+})
+
+test('leaves every old file as it was when a recorded file cannot be written', () => {
+  // Arrange
+  const happened: string[] = []
+  const files = [
+    { path: 'variants/drawer/drawer--push.png', content: 'picture' },
+    { path: 'tests/review/still-looks.json', content: '{}' },
+  ]
+
+  // Act
+  const put = (): void => {
+    putInPlace(files, '/project', {
+      write: (path) => {
+        // The disk is full once the first file is written
+        if (path.endsWith('.json.recording')) {
+          throw new Error('ENOSPC')
+        }
+      },
+      rename: (from, to) => happened.push(`rename ${from} to ${to}`),
+      remove: (path) => happened.push(`remove ${path}`),
+    })
+  }
+
+  // Assert
+  expect(put).toThrow('ENOSPC')
+  expect(happened).toEqual([
+    'remove /project/variants/drawer/drawer--push.png.recording',
+    'remove /project/tests/review/still-looks.json.recording',
+  ])
 })
 
 test('stops its server and leaves as failed when the script is interrupted or told to stop', () => {

@@ -33,12 +33,49 @@ test('on a phone the top bar and the entry page offer targets at least 44 px hig
   const heights: number[] = []
   for (const control of controls) {
     const box = await control.boundingBox()
-    heights.push(Math.round(box?.height ?? 0))
+    heights.push(box?.height ?? 0)
   }
 
   // Assert
-  expect(heights).toEqual([44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44])
+  expect(heights).toHaveLength(11)
+  expect(heights.filter((height) => height < 44)).toEqual([])
 })
+
+for (const path of [
+  '/',
+  '/atlas',
+  '/atlas/components',
+  '/atlas/components/drawer',
+  '/atlas/components/modal',
+]) {
+  test(`on a phone every link and button of ${path} is at least 44 px high, or its row is`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+
+    // Act
+    await page.goto(path)
+    const targets = await page
+      .locator('body')
+      .locator('a, button, summary, [role="tab"]')
+      .evaluateAll((elements) =>
+        elements
+          .filter((element) => element.checkVisibility())
+          .map((element) => ({
+            words: element.textContent.trim(),
+            // A row of an index is a press on its link wherever it is pressed
+            height: (
+              element.closest('.link-rows > li') ?? element
+            ).getBoundingClientRect().height,
+          })),
+      )
+
+    // Assert
+    expect(targets.length).toBeGreaterThan(5)
+    expect(targets.filter(({ height }) => height < 44)).toEqual([])
+  })
+}
 
 test('on a phone the rows of the menu are targets 44 px high', async ({
   page,
@@ -57,10 +94,8 @@ test('on a phone the rows of the menu are targets 44 px high', async ({
     .boundingBox()
 
   // Assert
-  expect([
-    Math.round(drawerRow?.height ?? 0),
-    Math.round(modalRow?.height ?? 0),
-  ]).toEqual([44, 44])
+  expect(drawerRow?.height).toBeGreaterThanOrEqual(44)
+  expect(modalRow?.height).toBeGreaterThanOrEqual(44)
 })
 
 test('on a phone the buttons inside a specimen are targets 44 px high', async ({
@@ -80,10 +115,8 @@ test('on a phone the buttons inside a specimen are targets 44 px high', async ({
     .boundingBox()
 
   // Assert
-  expect([
-    Math.round(cancel?.height ?? 0),
-    Math.round(confirm?.height ?? 0),
-  ]).toEqual([44, 44])
+  expect(cancel?.height).toBeGreaterThanOrEqual(44)
+  expect(confirm?.height).toBeGreaterThanOrEqual(44)
 })
 
 test('on a phone the text shown when the clipboard refuses has a Close 44 px high', async ({
@@ -114,5 +147,5 @@ test('on a phone the text shown when the clipboard refuses has a Close 44 px hig
     .boundingBox()
 
   // Assert
-  expect(Math.round(close?.height ?? 0)).toBe(44)
+  expect(close?.height).toBeGreaterThanOrEqual(44)
 })

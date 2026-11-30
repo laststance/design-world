@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 
+import { entryPlaceOf, frontmatterOf } from '../../lib/page-source.ts'
 import { VARIANT } from '../../lib/schemas.ts'
 
 /** The folder of the entries, one folder per area. */
@@ -30,19 +31,6 @@ interface VariantState {
 }
 
 /**
- * Reads one line of a file's frontmatter.
- *
- * @param text - The file's text.
- * @param key - The key of the line.
- * @returns The value as written, or an empty string.
- */
-function frontmatterLine(text: string, key: string): string {
-  return (
-    new RegExp(`^${key}: (?<value>.*)$`, 'mu').exec(text)?.groups?.value ?? ''
-  )
-}
-
-/**
  * Reads what the content says is published: every entry, and whether its own file says `draft: false`. It reads the
  * files by itself, apart from the catalog and from Blume, so that it can say what their build must hold.
  *
@@ -57,17 +45,25 @@ function frontmatterLine(text: string, key: string): string {
  */
 export function entryStates(): EntryState[] {
   return readdirSync(ATLAS_ROOT, { recursive: true, encoding: 'utf8' })
-    .filter((path) => path.endsWith('.mdx') && !path.endsWith('index.mdx'))
     .toSorted()
-    .map((path) => {
-      const text = readFileSync(new URL(path, ATLAS_ROOT), 'utf8')
-      return {
-        area: path.split('/')[0] ?? '',
-        address: `/atlas/${path.replace('.mdx', '')}`,
-        title: frontmatterLine(text, 'title'),
-        definition: frontmatterLine(text, 'description'),
-        isPublished: frontmatterLine(text, 'draft') === 'false',
+    .flatMap((path) => {
+      const place = entryPlaceOf(`content/atlas/${path}`)
+      // An index page, or a folder
+      if (place === null) {
+        return []
       }
+      const { title, description, draft } = frontmatterOf(
+        path,
+        readFileSync(new URL(path, ATLAS_ROOT), 'utf8'),
+      )
+      return [
+        {
+          ...place,
+          title: String(title),
+          definition: String(description),
+          isPublished: draft === false,
+        },
+      ]
     })
 }
 

@@ -118,7 +118,53 @@ test("a tab pressed while Back to another page is on its way changes nothing of 
   ]).toEqual(['/atlas/components/modal', '/atlas/components/modal'])
 })
 
-test('a link to a place on the page, pressed while Back to another page is on its way, leaves address and page together', async ({
+test.describe('with motion', () => {
+  test.use({ reducedMotion: 'no-preference' })
+
+  test('a tab pressed while the router puts the page Back went to in place changes nothing of that page: its address and its variant are its own', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/atlas/components/modal')
+    await stageReady(page)
+    await follow(page, '.entry-near a[href="/atlas/components/drawer"]')
+    await expect(page.locator('h1')).toHaveText('Drawer')
+    const seen: string[] = []
+
+    // Act
+    // The press comes at a moment after Back: the switch's view transition then takes the router's, and its update
+    // runs after the router has put the other page in place
+    for (const pauseMs of [0, 5, 10, 15, 25]) {
+      await stageReady(page)
+      await page.locator('[data-variant-tab="drawer--overlay"]').focus()
+      await page.evaluate(() => history.back())
+      await page.waitForTimeout(pauseMs)
+      await page.keyboard.press('ArrowRight')
+      await expect(page.locator('h1')).toHaveText('Modal')
+      await page.waitForTimeout(700)
+      seen.push(
+        `${new URL(page.url()).pathname}${new URL(page.url()).search} ${String(
+          await page.evaluate(() =>
+            document.documentElement.getAttribute('data-entry-variant'),
+          ),
+        )}`,
+      )
+      await page.evaluate(() => history.forward())
+      await expect(page.locator('h1')).toHaveText('Drawer')
+    }
+
+    // Assert
+    expect(seen).toEqual([
+      '/atlas/components/modal null',
+      '/atlas/components/modal null',
+      '/atlas/components/modal null',
+      '/atlas/components/modal null',
+      '/atlas/components/modal null',
+    ])
+  })
+})
+
+test('a link to a place on the page, pressed while Back to another page is on its way, leaves address and page together, and the router shows that page', async ({
   page,
 }) => {
   // Arrange
@@ -128,6 +174,8 @@ test('a link to a place on the page, pressed while Back to another page is on it
   await expect(page.locator('h1')).toHaveText('Drawer')
   await stageReady(page)
   const letModalCome = await holdBack(page, '**/atlas/components/modal')
+  // A full load would forget this: the page's last resort, not the router's way there
+  await page.evaluate(() => Reflect.set(window, 'walkSameDocument', true))
 
   // Act
   await page.evaluate(() => history.back())
@@ -140,6 +188,89 @@ test('a link to a place on the page, pressed while Back to another page is on it
   await expect(page.locator('h1')).toHaveText(
     new URL(page.url()).pathname.endsWith('/modal') ? 'Modal' : 'Drawer',
   )
+  expect(
+    await page.evaluate(() => Reflect.get(window, 'walkSameDocument')),
+  ).toBe(true)
+})
+
+test("Back to an entry the router knows nothing of, because a link was pressed before the router came, shows that entry's page", async ({
+  page,
+}) => {
+  // Arrange
+  const letTheRouterCome = await holdBack(page, '**/_astro/ClientRouter*')
+  await page.goto('/atlas/components/drawer', { waitUntil: 'commit' })
+  await expect(page.locator('.stage-skip')).toBeAttached()
+  await follow(page, '.stage-skip')
+  await expect(page).toHaveURL(/#drawer-first-screen-prompt$/u)
+  letTheRouterCome()
+  await page.waitForFunction(() => history.state !== null)
+  await page.evaluate(() => history.back())
+  await expect(page).toHaveURL('/atlas/components/drawer')
+  await follow(page, TO_MODAL)
+  await expect(page.locator('h1')).toHaveText('Modal')
+
+  // Act
+  await page.evaluate(() => history.back())
+
+  // Assert
+  await expect(page).toHaveURL('/atlas/components/drawer')
+  await expect(page.locator('h1')).toHaveText('Drawer')
+})
+
+test('a second link pressed while the first one waits to be shown is still on its way once the first page is there, and Back calls it off', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/atlas/components/modal')
+  await stageReady(page)
+  await follow(page, '.stage-skip')
+  await expect(page).toHaveURL(/#modal-first-screen-prompt$/u)
+  await follow(page, '.entry-near a[href="/atlas/components/drawer"]')
+  await expect(page.locator('h1')).toHaveText('Drawer')
+  await stageReady(page)
+  const letTheIndexCome = await holdBack(page, '**/atlas/components')
+  // The second link is pressed in the frame between the start of the first one's view transition and the moment its
+  // page is put in place; a browser without view transitions puts the page in place at once, so it is pressed then
+  await page.evaluate(() => {
+    const pressTheSecond = (): void => {
+      document
+        .querySelector<HTMLElement>(
+          '[data-blume-nav-tree] a[href="/atlas/components"]',
+        )
+        ?.click()
+    }
+    const start: unknown = Reflect.get(document, 'startViewTransition')
+    if (typeof start !== 'function') {
+      document.addEventListener('astro:before-swap', pressTheSecond, {
+        once: true,
+      })
+      return
+    }
+    Reflect.set(document, 'startViewTransition', (...input: unknown[]) => {
+      Reflect.deleteProperty(document, 'startViewTransition')
+      const transition: unknown = Reflect.apply(start, document, input)
+      queueMicrotask(pressTheSecond)
+      return transition
+    })
+  })
+  await follow(page, TO_MODAL)
+  await expect(page.locator('h1')).toHaveText('Modal')
+  await stageReady(page)
+  const isAsked = await page.evaluate(() =>
+    document.documentElement.hasAttribute('data-page-asked'),
+  )
+
+  // Act
+  // Back to the place on this page that the reader skipped to before
+  await page.evaluate(() => history.go(-2))
+  await expect(page).toHaveURL(/\/modal#modal-first-screen-prompt$/u)
+  letTheIndexCome()
+  await page.waitForTimeout(700)
+
+  // Assert
+  expect(isAsked).toBe(true)
+  await expect(page).toHaveURL(/\/modal#modal-first-screen-prompt$/u)
+  await expect(page.locator('h1')).toHaveText('Modal')
 })
 
 test('a page that comes back through history by a full load runs its specimen, however late its still is', async ({
@@ -148,8 +279,8 @@ test('a page that comes back through history by a full load runs its specimen, h
   // Arrange
   await page.goto('/atlas/components/drawer')
   await stageReady(page)
-  await page.goto('/specimens/drawer--push')
-  // The page goes on loading until its stills are there, which a browser asks for again when it has been told to
+  await page.goto('/atlas')
+  // The entry's page goes on loading until its stills are there, which a browser asks for again after a reload
   const letTheStillsCome = await holdBack(page, '**/stills/**')
   await page.reload()
 

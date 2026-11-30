@@ -435,7 +435,7 @@ test('Push takes focus when it opens, leaves it in the list when another row is 
   await expect(page.locator(':focus')).toHaveCount(0)
 })
 
-test("Push's drawer gives way in its own time when it closes, and takes none of the list's room once it has", async ({
+test("Push's drawer gives way in its own time when it closes, its content in view until it is narrow, and takes none of the list's room once it has", async ({
   page,
 }) => {
   // Arrange
@@ -444,21 +444,44 @@ test("Push's drawer gives way in its own time when it closes, and takes none of 
   await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
   const drawer = page.locator('[data-specimen-overlay]')
   await expect(drawer).toHaveCSS('width', '360px')
+  // What moves is written down as it starts, and how the drawer looks at every frame until it is closed: on a slow
+  // machine it is over before it could be looked at from here
+  await drawer.evaluate((element) => {
+    const looks: string[] = []
+    Reflect.set(window, 'moves', [])
+    Reflect.set(window, 'looks', looks)
+    element.addEventListener('transitionrun', (event) => {
+      if (event instanceof TransitionEvent) {
+        Reflect.get(window, 'moves').push(event.propertyName)
+      }
+    })
+    const look = (): void => {
+      const style = getComputedStyle(element)
+      const widthPx = Number.parseFloat(style.width)
+      // Only the frames between open and closed tell whether the content is still drawn
+      if (widthPx > 0 && widthPx < 360) {
+        looks.push(style.visibility)
+      }
+      if (widthPx > 0) {
+        requestAnimationFrame(look)
+      }
+    }
+    requestAnimationFrame(look)
+  })
 
   // Act
   await page.keyboard.press('Escape')
-  const movesWhenItCloses = await drawer.evaluate((element) =>
-    element
-      .getAnimations()
-      .map((move) =>
-        move instanceof CSSTransition ? move.transitionProperty : '',
-      ),
-  )
 
   // Assert
-  expect(movesWhenItCloses).toContain('width')
+  await expect
+    .poll(async () => page.evaluate(() => Reflect.get(window, 'moves')))
+    .toContain('width')
   await expect(drawer).toHaveCSS('width', '0px')
   await expect(drawer).toBeHidden()
+  const looks = await page.evaluate((): string[] =>
+    Reflect.get(window, 'looks'),
+  )
+  expect([...new Set(looks)]).toEqual(['visible'])
 })
 
 test("under the list, Push's drawer takes no room while it is closed, and in a short window all of it can be reached", async ({
@@ -512,4 +535,67 @@ test('Push and Inline stay open on the Escape that Safari reports after the inpu
 
   // Assert
   expect(open).toEqual([true, true])
+})
+
+test.describe('a specimen page without scripts', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test("says that its specimen runs as a script and shows the variant's picture, instead of an empty page", async ({
+    page,
+  }) => {
+    // Arrange
+    const specimenPath = '/specimens/drawer--push'
+
+    // Act
+    await page.goto(specimenPath)
+
+    // Assert
+    await expect(
+      page.getByText(
+        'This specimen runs as a script, which has not come. Load the page again to try once more.',
+      ),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('img', {
+        name: 'Drawer, the Push variant, in its open state',
+      }),
+    ).toBeVisible()
+  })
+})
+
+test('a specimen page whose host does not arrive says so after a while, and not before', async ({
+  page,
+}) => {
+  // Arrange
+  await page.route('**/_astro/SpecimenHost*', async (route) => route.abort())
+  const words = page.getByText('This specimen runs as a script')
+
+  // Act
+  await page.goto('/specimens/drawer--push')
+  await page.waitForTimeout(1000)
+  const isShownAtOnce = await words.isVisible()
+
+  // Assert
+  expect(isShownAtOnce).toBe(false)
+  await expect(words).toBeVisible({ timeout: 8000 })
+})
+
+test('a specimen that runs leaves nothing of what stood in for it, and its page has loaded no picture', async ({
+  page,
+}) => {
+  // Arrange
+  const pictures: string[] = []
+  page.on('request', (request) => {
+    if (request.resourceType() === 'image') {
+      pictures.push(request.url())
+    }
+  })
+
+  // Act
+  await page.goto('/specimens/drawer--push')
+  await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
+
+  // Assert
+  await expect(page.locator('.specimen-waiting')).toHaveCount(0)
+  expect(pictures.filter((address) => address.includes('/stills/'))).toEqual([])
 })

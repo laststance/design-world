@@ -1,6 +1,46 @@
 import { expect, test } from '@playwright/test'
 
-test('the Components index lists both entries with their definitions', async ({
+import { entryStates } from '../production/content-state.ts'
+
+/** The entries as their files describe them, by area: the review build shows every one, draft or not. */
+const ENTRIES_BY_AREA = Map.groupBy(entryStates(), ({ area }) => area)
+
+/**
+ * Writes the number of an area's entries as the indexes do.
+ *
+ * @param area - The area's id.
+ * @returns The number with its word.
+ */
+function entryCount(area: string): string {
+  const count = ENTRIES_BY_AREA.get(area)?.length ?? 0
+  return count === 1 ? '1 entry' : `${count} entries`
+}
+
+// Every area that holds an entry, whatever the content holds by now
+for (const [area, entries] of ENTRIES_BY_AREA) {
+  test(`the index of the area "${area}" lists its ${entries.length} entries by title, each with its definition`, async ({
+    page,
+  }) => {
+    // Arrange
+    const byTitle = entries.toSorted((first, second) =>
+      first.title.localeCompare(second.title, 'en'),
+    )
+
+    // Act
+    await page.goto(`/atlas/${area}`)
+    const list = page.locator('#blume-content article').getByRole('list')
+
+    // Assert
+    await expect(list.getByRole('link')).toHaveText(
+      byTitle.map(({ title }) => title),
+    )
+    for (const { definition } of byTitle) {
+      await expect(list.getByText(definition)).toBeVisible()
+    }
+  })
+}
+
+test('the Components index lists Drawer and Modal, with the definition of a modal', async ({
   page,
 }) => {
   // Arrange
@@ -11,7 +51,8 @@ test('the Components index lists both entries with their definitions', async ({
   const list = page.locator('#blume-content article').getByRole('list')
 
   // Assert
-  await expect(list.getByRole('link')).toHaveText(['Drawer', 'Modal'])
+  await expect(list.getByRole('link', { name: 'Drawer' })).toBeVisible()
+  await expect(list.getByRole('link', { name: 'Modal' })).toBeVisible()
   await expect(
     list.getByText(
       'A modal is a dialog that takes over the screen and blocks the page behind it until the reader answers or closes it.',
@@ -36,7 +77,7 @@ test('a link on the Components index opens the entry', async ({ page }) => {
   ).toBeVisible()
 })
 
-test('the Atlas index lists the live area with its number of entries', async ({
+test('the Atlas index lists each live area with its number of entries', async ({
   page,
 }) => {
   // Arrange
@@ -45,13 +86,18 @@ test('the Atlas index lists the live area with its number of entries', async ({
   // Act
   await page.goto(atlasPath)
   const list = page.locator('#blume-content article').getByRole('list')
+  const components = list
+    .getByRole('listitem')
+    .filter({ has: page.getByRole('link', { name: 'Components' }) })
 
   // Assert
-  await expect(list.getByRole('link')).toHaveText(['Components'])
-  await expect(list.getByText('2 entries', { exact: true })).toBeVisible()
+  await expect(list.getByRole('listitem')).toHaveCount(ENTRIES_BY_AREA.size)
+  await expect(
+    components.getByText(entryCount('components'), { exact: true }),
+  ).toBeVisible()
 })
 
-test('the home page lists what is live, a link to the Components area', async ({
+test('the home page lists what is live, with a link to the Components area', async ({
   page,
 }) => {
   // Arrange
@@ -60,14 +106,19 @@ test('the home page lists what is live, a link to the Components area', async ({
   // Act
   await page.goto(homePath)
   const list = page.locator('#blume-content article').getByRole('list')
+  const components = list
+    .getByRole('listitem')
+    .filter({ has: page.getByRole('link', { name: 'Components' }) })
 
   // Assert
-  await expect(list.getByRole('link')).toHaveText(['Components'])
-  await expect(list.getByRole('link', { name: 'Components' })).toHaveAttribute(
+  await expect(list.getByRole('listitem')).toHaveCount(ENTRIES_BY_AREA.size)
+  await expect(components.getByRole('link')).toHaveAttribute(
     'href',
     '/atlas/components',
   )
-  await expect(list.getByText('Atlas · 2 entries')).toBeVisible()
+  await expect(
+    components.getByText(`Atlas · ${entryCount('components')}`),
+  ).toBeVisible()
 })
 
 // Test coverage audit of the ship workflow, pass 1.

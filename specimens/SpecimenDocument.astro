@@ -51,4 +51,38 @@ const { title } = Astro.props
     background: #0a0a0a;
     font-family: 'Albert Sans', ui-sans-serif, system-ui, sans-serif;
   }
+
+  /* What stands in for the specimen until its script is there. A reader whose script comes never sees it; it shows
+     after four seconds, and at once where no script runs. It is hidden from everything until then. */
+  .specimen-waiting {
+    display: grid;
+    gap: 16px;
+    padding: 24px;
+    color: #f5f5f5;
+    font-size: 16px;
+    line-height: 1.5;
+    visibility: hidden;
+    animation: specimen-waiting 1ms linear 4s forwards;
+  }
+
+  .specimen-waiting p {
+    max-width: 60ch;
+  }
+
+  .specimen-waiting img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  @keyframes specimen-waiting {
+    to {
+      visibility: visible;
+    }
+  }
+
+  @media (scripting: none) {
+    .specimen-waiting {
+      animation-delay: 0s;
+    }
+  }
 </style>

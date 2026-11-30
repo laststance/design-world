@@ -1,4 +1,6 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+
+import { pagePath } from '../../../lib/page-moves.ts'
 
 import {
   askedVariantId,
@@ -44,6 +46,8 @@ export function useMediaQuery(query: string, serverValue: boolean): boolean {
  * hydrates, it is the first variant, as the server rendered; the inline head line and the page's CSS show the
  * address's variant until then. While the stage is mounted, links to a place on the page and moves through history
  * that stay on it do not load the page again ({@link keepSamePageLinksInPlace}, {@link keepSamePageHistoryInPlace}).
+ * A switch that comes once the stage is gone, or once another page is on screen, changes nothing
+ * ({@link selectVariant}).
  *
  * The stage calls it while it renders.
  *
@@ -63,6 +67,15 @@ export function useSelectedVariant(
     () => askedVariantId(window),
     () => null,
   )
+  // The path of the page the stage is on while it is mounted: a switch that runs later (a view transition's update
+  // comes a moment after the press) changes nothing once the stage or its page is gone
+  const stagePath = useRef<string | null>(null)
+  useEffect(() => {
+    stagePath.current = pagePath(window)
+    return (): void => {
+      stagePath.current = null
+    }
+  }, [])
   // The stage changes the address behind the router's back: links to a place on this page, and moves through history
   // that stay on it, must still stay on it
   useEffect(() => keepSamePageLinksInPlace(window), [])
@@ -70,7 +83,11 @@ export function useSelectedVariant(
   return [
     selectedVariantId(asked, variantIds),
     (variantId): void => {
-      selectVariant(window, variantId)
+      // The stage is gone: what it was asked for went with it
+      if (stagePath.current === null) {
+        return
+      }
+      selectVariant(window, variantId, stagePath.current)
     },
   ]
 }

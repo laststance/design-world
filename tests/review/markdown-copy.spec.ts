@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { entryStates } from '../production/content-state.ts'
+
 /** A JSX component tag as MDX writes one: `<` and a capital letter (`<EntryPage />`, `<Callout>`). */
 const COMPONENT_TAG = /<\/?[A-Z][A-Za-z0-9]*[\s/>]/u
 
@@ -121,10 +123,14 @@ test('the Markdown copies of the home page and the indexes list what is live, wi
     false,
     false,
   ])
+  const count = entryStates().filter(({ area }) => area === 'components').length
+  expect(count).toBeGreaterThan(1)
   expect(markdowns[0]).toContain(
-    '- [Components](/atlas/components), in the Atlas: 2 entries',
+    `- [Components](/atlas/components), in the Atlas: ${count} entries`,
   )
-  expect(markdowns[1]).toContain('- [Components](/atlas/components): 2 entries')
+  expect(markdowns[1]).toContain(
+    `- [Components](/atlas/components): ${count} entries`,
+  )
   expect(markdowns[2]).toContain(
     '- [Modal](/atlas/components/modal): A modal is a dialog that takes over the screen and blocks the page behind it until the reader answers or closes it.',
   )

@@ -1,11 +1,21 @@
-import { readFileSync } from 'node:fs'
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
-import { expect, test } from 'vitest'
+import { expect, onTestFinished, test } from 'vitest'
 
 import {
   blumeShowsDrafts,
   draftSwitchProblem,
   isOneOffBlumeCommand,
+  withOwnProgramPath,
 } from './draft-mode.ts'
 
 test('Blume shows drafts in dev, in sync and under --preview, and leaves them out of a plain build or check', () => {
@@ -160,4 +170,81 @@ test('a command of Blume that ends reads the content once; the dev server, and a
 
   // Assert
   expect(once).toEqual([true, true, true, false, false, false])
+})
+
+test('refuses --preview where Blume does not read it, before the command or after a bare --: the build would hold draft specimens without their pages', () => {
+  // Arrange
+  const blume = '/project/node_modules/blume/bin/blume.mjs'
+  const runs = [
+    { argv: ['node', blume, '--preview', 'build'], showDrafts: true },
+    { argv: ['node', blume, 'build', '--', '--preview'], showDrafts: true },
+    { argv: ['node', blume, 'build', '--', '--preview'], showDrafts: false },
+    {
+      argv: ['node', blume, 'build', '--preview', '--', '--no-preview'],
+      showDrafts: true,
+    },
+    { argv: ['node', blume, '--preview'], showDrafts: true },
+  ]
+
+  // Act
+  const problems = runs.map((run) => draftSwitchProblem(run))
+
+  // Assert
+  expect(problems).toEqual([
+    'Write --preview after the command and before any --: Blume reads it nowhere else, and would leave the draft pages out.',
+    'Write --preview after the command and before any --: Blume reads it nowhere else, and would leave the draft pages out.',
+    'Write --preview after the command and before any --: Blume reads it nowhere else, and would leave the draft pages out.',
+    'Write --preview after the command and before any --: Blume reads it nowhere else, and would leave the draft pages out.',
+    'Write --preview after the command and before any --: Blume reads it nowhere else, and would leave the draft pages out.',
+  ])
+})
+
+test('reads the command past the flags before it, and what follows a bare -- as no flag', () => {
+  // Arrange
+  const blume = '/project/node_modules/blume/bin/blume.mjs'
+  const runs = [
+    ['node', blume, '--verbose', 'dev'],
+    ['node', blume, 'build', '--strict', '--preview'],
+    ['node', blume, 'build', '--', '--preview'],
+    ['node', blume],
+  ]
+
+  // Act
+  const shown = runs.map((argv) => blumeShowsDrafts(argv))
+
+  // Assert
+  expect(shown).toEqual([true, true, false, false])
+})
+
+test('knows Blume when it is started through a link, as some package managers do', () => {
+  // Arrange
+  const folder = mkdtempSync(join(tmpdir(), 'design-world-program-'))
+  onTestFinished(() => {
+    rmSync(folder, { recursive: true })
+  })
+  mkdirSync(join(folder, 'node_modules/blume/bin'), { recursive: true })
+  mkdirSync(join(folder, 'node_modules/.bin'))
+  writeFileSync(join(folder, 'node_modules/blume/bin/blume.mjs'), '')
+  const link = join(folder, 'node_modules/.bin/blume')
+  symlinkSync(join(folder, 'node_modules/blume/bin/blume.mjs'), link)
+
+  // Act
+  const shown = [
+    blumeShowsDrafts(['node', link, 'dev']),
+    blumeShowsDrafts(withOwnProgramPath(['node', link, 'dev'])),
+  ]
+
+  // Assert
+  expect(shown).toEqual([undefined, true])
+})
+
+test('leaves a command line as it is whose program is no file, or that names none', () => {
+  // Arrange
+  const lines = [['node', '[eval]'], ['node']]
+
+  // Act
+  const taken = lines.map((line) => withOwnProgramPath(line))
+
+  // Assert
+  expect(taken).toEqual([['node', '[eval]'], ['node']])
 })

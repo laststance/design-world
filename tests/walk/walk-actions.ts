@@ -241,9 +241,11 @@ export const ACTIONS: readonly WalkAction[] = [
     isPossible: () => true,
     perform: async (page): Promise<void> => page.keyboard.press('Escape'),
     next: (state) => {
-      // In the text to copy by hand it puts the text away, and the reader is back on the control
-      if (state.focus === 'box') {
-        return focused({ ...state, isBoxOpen: false }, 'copy')
+      const isInControl = state.focus === 'box' || state.focus === 'copy'
+      // In the copy control it puts the text to copy by hand away, with a copy that still waits, and the reader is on
+      // the control
+      if (state.isBoxOpen && isInControl) {
+        return focused({ ...state, isBoxOpen: false, pending: null }, 'copy')
       }
       // Anywhere else outside a specimen the key does nothing
       if (!state.isEntered) {

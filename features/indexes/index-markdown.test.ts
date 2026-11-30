@@ -178,18 +178,23 @@ test("the lists Blume writes take the base address from the build's SITE_URL", (
   })
 
   // Act
-  const lists = [
+  // The real content, whatever it holds by now
+  const links = [
     liveContentsMarkdown(),
     atlasAreasMarkdown(),
-    areaEntriesMarkdown({ props: { area: 'components' } }).split('\n')[1],
-  ]
+    areaEntriesMarkdown({ props: { area: 'components' } }),
+  ].map((list) => [...list.matchAll(/\]\((?<address>[^)]+)\)/gu)])
 
   // Assert
-  expect(lists).toEqual([
-    '- [Components](https://design-world.example/atlas/components), in the Atlas: 2 entries',
-    '- [Components](https://design-world.example/atlas/components): 2 entries',
-    '- [Modal](https://design-world.example/atlas/components/modal): A modal is a dialog that takes over the screen and blocks the page behind it until the reader answers or closes it.',
-  ])
+  expect(links.map((list) => list.length > 0)).toEqual([true, true, true])
+  expect(
+    links
+      .flat()
+      .map(({ groups }) => groups?.address)
+      .filter(
+        (address) => !address?.startsWith('https://design-world.example/'),
+      ),
+  ).toEqual([])
 })
 
 test('writes the empty state on an area index while its entries are drafts', () => {

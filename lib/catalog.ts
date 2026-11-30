@@ -1,10 +1,14 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { join, sep } from 'node:path'
+import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
+import { join, relative, sep } from 'node:path'
 
 import matter from 'blume/core/frontmatter.ts'
 import type { z } from 'zod'
 
-import { draftSwitchProblem, isOneOffBlumeCommand } from './draft-mode.ts'
+import {
+  draftSwitchProblem,
+  isOneOffBlumeCommand,
+  withOwnProgramPath,
+} from './draft-mode.ts'
 import {
   AREA_IDS,
   AREA_LABELS,
@@ -745,6 +749,51 @@ function checkIndexPages(
   }
 }
 
+/** Where the index pages are that need no draft of their own: the home page's, the Atlas's and each area's. */
+const INDEX_FILE =
+  /^content\/(?:index|atlas\/index|atlas\/(?<area>[^/]+)\/index)\.mdx?$/u
+
+/**
+ * Reports a page that Blume would publish although nobody has said so: in the Atlas one that is no entry (it lacks
+ * `type: term`, which a file just begun can), and anywhere else one that does not say whether it is a draft. Blume
+ * publishes every page that does not say `draft: true`. The index pages of the home page, the Atlas and its areas need
+ * no such key ({@link unpublishedIndexPages} leaves out what lists nothing).
+ *
+ * @param contentFiles - Every page file.
+ * @param problems - Where problems are collected.
+ */
+function checkEveryPage(
+  contentFiles: readonly ContentFile[],
+  problems: CatalogProblem[],
+): void {
+  for (const { path, frontmatter } of contentFiles) {
+    const index = INDEX_FILE.exec(path)
+    const isKnownIndex =
+      index !== null &&
+      (index.groups?.area === undefined || isAreaId(index.groups.area))
+    // The index pages, and the entries, which have checks of their own
+    if (isKnownIndex || frontmatter.type === 'term') {
+      continue
+    }
+    // A page in the Atlas's folder is an entry; a page elsewhere says whether it is published
+    if (path.startsWith(`${CONTENT_FOLDER}/${ATLAS_FOLDER}/`)) {
+      problems.push({
+        file: path,
+        key: 'type',
+        message:
+          'is missing: a page in the Atlas is an entry, and only type: term has its keys checked. Without it the page would be published as it is.',
+      })
+    } else if (typeof frontmatter.draft !== 'boolean') {
+      problems.push({
+        file: path,
+        key: 'draft',
+        message:
+          'is missing: write draft: true. A page that does not say so is published.',
+      })
+    }
+  }
+}
+
 /**
  * Builds the catalog from files already read, checking every entry and variant and the references between them.
  *
@@ -754,8 +803,9 @@ function checkIndexPages(
  * @param input - The page files, the variant files and whether drafts show.
  * @returns The catalog: every entry by title, every variant by entry and title.
  * @throws {@link CatalogError} listing every problem (file and key) when any file is wrong: a misplaced or invalid
- * entry or variant, a `notTheSameAs` or a variant `entry` that names no entry, keywords that differ from the
- * derived ones, a repeated id, title or position, or an index page that is missing or a draft.
+ * entry or variant, a page that would be published although nobody has said so, a `notTheSameAs` or a variant `entry`
+ * that names no entry, keywords that differ from the derived ones, a repeated id, title or position, or an index page
+ * that is missing or a draft.
  *
  * @example
  * ```ts
@@ -766,7 +816,7 @@ function checkIndexPages(
 export function buildCatalog(input: CatalogInput): Catalog {
   const problems: CatalogProblem[] = []
   const entries: Entry[] = []
-  // Only pages with type: term are entries; every other page is Blume's alone
+  // Only pages with type: term are entries; checkEveryPage looks at the others
   for (const file of input.contentFiles) {
     if (file.frontmatter.type !== 'term') {
       continue
@@ -779,6 +829,7 @@ export function buildCatalog(input: CatalogInput): Catalog {
   checkUniqueness(entries, problems)
   checkNearEntries(entries, problems)
 
+  checkEveryPage(input.contentFiles, problems)
   checkIndexPages(entries, input.contentFiles, problems)
 
   const entryIds = new Set(entries.map((entry) => entry.id))
@@ -1057,19 +1108,44 @@ export function nearEntries(catalog: Catalog, entry: Entry): NearEntry[] {
 }
 
 /**
- * Lists the files under a folder, with forward slashes, in a stable order; nothing when the folder is missing.
+ * Lists the files under a folder of the project, with forward slashes, in a stable order; nothing when the folder is
+ * missing. A link is refused, wherever it leads: what the site publishes is a file of the project, and a link would put
+ * a file of the machine that builds the site in its place, or let the recording write over one.
  *
- * @param folder - An absolute folder path.
+ * @param projectRoot - The project's folder.
+ * @param folder - The folder's name.
  * @returns The paths relative to the folder.
+ * @throws {@link CatalogError} naming each link.
  */
-function listFiles(folder: string): string[] {
+function listFiles(projectRoot: string, folder: string): string[] {
+  const root = join(projectRoot, folder)
+  const rootStats = lstatSync(root, { throwIfNoEntry: false })
   // A project without variants yet has no variants folder
-  if (!existsSync(folder)) {
+  if (rootStats === undefined) {
     return []
   }
-  return readdirSync(folder, { recursive: true, encoding: 'utf8' })
-    .map((path) => path.split(sep).join('/'))
-    .toSorted()
+  const found = rootStats.isSymbolicLink()
+    ? [{ path: folder, isLink: true }]
+    : readdirSync(root, { recursive: true, withFileTypes: true }).map(
+        (entry) => ({
+          path: relative(projectRoot, join(entry.parentPath, entry.name))
+            .split(sep)
+            .join('/'),
+          isLink: entry.isSymbolicLink(),
+        }),
+      )
+  const links = found.filter(({ isLink }) => isLink)
+  // One command reports every link at once
+  if (links.length > 0) {
+    throw new CatalogError(
+      links.map(({ path }) => ({
+        file: path,
+        key: '(whole file)',
+        message: 'is a link: put the file itself there.',
+      })),
+    )
+  }
+  return found.map(({ path }) => path.slice(folder.length + 1)).toSorted()
 }
 
 /**
@@ -1153,7 +1229,7 @@ export function parseVariantFile(path: string, text: string): VariantFile {
  *
  * @param projectRoot - The project's folder.
  * @returns The page files and the variant files, each by path.
- * @throws {@link CatalogError} naming the file when a frontmatter or a variant file cannot be parsed.
+ * @throws {@link CatalogError} naming the file when a frontmatter or a variant file cannot be parsed, or is a link.
  *
  * @example
  * ```ts
@@ -1166,14 +1242,14 @@ export function readCatalogFiles(
 ): Pick<CatalogInput, 'contentFiles' | 'variantFiles'> {
   const contentRoot = join(projectRoot, CONTENT_FOLDER)
   const variantsRoot = join(projectRoot, VARIANTS_FOLDER)
-  const contentFiles = listFiles(contentRoot)
+  const contentFiles = listFiles(projectRoot, CONTENT_FOLDER)
     .filter(isPageFile)
     .map((relativePath) => {
       const path = `${CONTENT_FOLDER}/${relativePath}`
       const text = readFileSync(join(contentRoot, relativePath), 'utf8')
       return { path, frontmatter: readFrontmatter(path, text) }
     })
-  const variantFiles = listFiles(variantsRoot)
+  const variantFiles = listFiles(projectRoot, VARIANTS_FOLDER)
     .filter((relativePath) => relativePath.endsWith('.json'))
     .map((relativePath) => {
       const file = parseVariantFile(
@@ -1255,7 +1331,10 @@ export function loadCatalog(
     readonly argv?: readonly string[]
   } = {},
 ): Catalog {
-  const { projectRoot = process.cwd(), argv = process.argv } = options
+  const {
+    projectRoot = process.cwd(),
+    argv = withOwnProgramPath(process.argv),
+  } = options
   const showDrafts = showDraftsFrom(options.environment ?? process.env)
   const draftProblem = draftSwitchProblem({ argv, showDrafts })
   // The catalog's draft switch and Blume's must agree before anything is built from the content

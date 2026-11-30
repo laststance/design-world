@@ -1,8 +1,5 @@
 /** The document, as {@link afterSeenTime} needs it. */
-type WatchedDocument = Pick<
-  Document,
-  'visibilityState' | 'addEventListener' | 'removeEventListener'
->
+type WatchedDocument = Pick<Document, 'visibilityState' | 'addEventListener'>
 
 /**
  * Calls back once a part of the page has been on the reader's screen for a time, all its stretches there added up. A
@@ -27,13 +24,28 @@ export function afterSeenTime(
   durationMs: number,
   onElapsed: () => void,
 ): () => void {
+  const listeners = new AbortController()
   let leftMs = durationMs
   let seenSinceMs: number | null = null
   let timer: ReturnType<typeof setTimeout> | undefined
   // Until the browser has said where the part is, it is taken to be on the screen
   let isOnScreen = true
 
+  const stop = (): void => {
+    clearTimeout(timer)
+    observer.disconnect()
+    listeners.abort()
+  }
+  const elapse = (): void => {
+    // It is over: what happens on the page from now on starts nothing again
+    stop()
+    onElapsed()
+  }
   const follow = (): void => {
+    // The wait is over, or was ended: a message the browser had on its way changes nothing any more
+    if (listeners.signal.aborted) {
+      return
+    }
     clearTimeout(timer)
     // The stretch that ends here counts, whether the part is out of sight now or only said again to be in sight
     if (seenSinceMs !== null) {
@@ -41,7 +53,7 @@ export function afterSeenTime(
     }
     const isSeen = seen.page.visibilityState === 'visible' && isOnScreen
     seenSinceMs = isSeen ? performance.now() : null
-    timer = isSeen ? setTimeout(onElapsed, leftMs) : undefined
+    timer = isSeen ? setTimeout(elapse, leftMs) : undefined
   }
   const observer = new IntersectionObserver((entries) => {
     isOnScreen = entries.at(-1)?.isIntersecting ?? isOnScreen
@@ -49,10 +61,8 @@ export function afterSeenTime(
   })
   follow()
   observer.observe(seen.part)
-  seen.page.addEventListener('visibilitychange', follow)
-  return (): void => {
-    clearTimeout(timer)
-    observer.disconnect()
-    seen.page.removeEventListener('visibilitychange', follow)
-  }
+  seen.page.addEventListener('visibilitychange', follow, {
+    signal: listeners.signal,
+  })
+  return stop
 }

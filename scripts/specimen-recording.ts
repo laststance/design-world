@@ -1,3 +1,5 @@
+import { join } from 'node:path'
+
 import {
   accessibilityTreeFile,
   shownVariants,
@@ -61,6 +63,11 @@ export function recordingJobs(catalog: Catalog): RecordingJob[] {
   })
 }
 
+/** What a request of the recording script is given: what ends it when its time is up. */
+interface RequestOptions {
+  readonly signal: AbortSignal
+}
+
 /**
  * Makes sure nothing answers yet at the address the recording script is about to serve the review build on. The
  * preview server takes the next free port without a word when its own is held, so a server left over from an earlier
@@ -68,22 +75,27 @@ export function recordingJobs(catalog: Catalog): RecordingJob[] {
  *
  * The recording script calls it before it starts its server.
  *
+ * Whatever takes the connection holds the port, also when it never answers.
+ *
  * @param origin - The address the script serves the review build on.
  * @param request - Asks the address (the script passes `fetch`).
- * @throws When anything answers there.
+ * @param timeoutMs - How long something that takes the connection has for its answer.
+ * @throws When anything holds the port.
  *
  * @example
  * ```ts
- * await assertNothingAnswers('http://127.0.0.1:8823', fetch)
+ * await assertNothingAnswers('http://127.0.0.1:8823', fetch, 2000)
  * ```
  */
 export async function assertNothingAnswers(
   origin: string,
-  request: (address: string) => Promise<unknown>,
+  request: (address: string, options: RequestOptions) => Promise<unknown>,
+  timeoutMs: number,
 ): Promise<void> {
-  const isHeld = await request(origin).then(
+  const signal = AbortSignal.timeout(timeoutMs)
+  const isHeld = await request(origin, { signal }).then(
     () => true,
-    () => false,
+    () => signal.aborted,
   )
   // Only the server the script starts itself may be recorded
   if (isHeld) {
@@ -91,6 +103,20 @@ export async function assertNothingAnswers(
       `Something already answers at ${origin}. Stop it first: the script records only the server it starts itself.`,
     )
   }
+}
+
+/**
+ * Waits until a limit of time is reached.
+ *
+ * @param signal - The limit.
+ * @returns Nothing, once it is.
+ */
+async function aborted(signal: AbortSignal): Promise<null> {
+  return new Promise((resolve) => {
+    signal.addEventListener('abort', () => {
+      resolve(null)
+    })
+  })
 }
 
 /**
@@ -115,23 +141,29 @@ export async function waitForOwnServer(input: {
   readonly text: string
   readonly request: (
     address: string,
+    options: RequestOptions,
   ) => Promise<{ readonly text: () => Promise<string> }>
   readonly ended: () => string | null
   readonly timeoutMs: number
   readonly pauseMs: number
 }): Promise<void> {
-  const deadline = Date.now() + input.timeoutMs
+  // One limit for all of it: the connection, the answer and its text, which a server may begin and never end
+  const signal = AbortSignal.timeout(input.timeoutMs)
+  const timeIsUp = aborted(signal)
   // Ask until this build answers, its server ends or the time is up
-  while (Date.now() < deadline) {
+  while (!signal.aborted) {
     const end = input.ended()
     // A server that has ended never answers: what it said is the reason
     if (end !== null) {
       throw new Error(`The preview server ended before it answered. ${end}`)
     }
-    const answer = await input.request(input.address).then(
-      async (response) => response.text(),
-      () => null,
-    )
+    const answer = await Promise.race([
+      input
+        .request(input.address, { signal })
+        .then(async (response) => response.text())
+        .catch(() => null),
+      timeIsUp,
+    ])
     if (answer === input.text) {
       return
     }
@@ -197,6 +229,58 @@ export async function recordJobs(
     ...files,
     { path: LOOKS_FILE, content: `${JSON.stringify(looks, null, 2)}\n` },
   ]
+}
+
+/** The end of the name a recorded file has until all of them are written. */
+const UNFINISHED_EXTENSION = '.recording'
+
+/** What writes, renames and removes files: Node's own functions, which the recording script passes. */
+interface FileSystem {
+  readonly write: (path: string, content: Uint8Array | string) => void
+  readonly rename: (from: string, to: string) => void
+  readonly remove: (path: string) => void
+}
+
+/**
+ * Puts the recorded files in their places: each is written beside its place first, and only when the last one is there
+ * do they take their places, one right after the other. A disk that is full leaves the old files as they were, and a
+ * link in a file's place is replaced, not written through.
+ *
+ * The recording script calls it with what {@link recordJobs} gave.
+ *
+ * @param files - The files.
+ * @param projectRoot - The project's folder.
+ * @param disk - What writes, renames and removes files.
+ * @throws What writing a file throws; nothing has changed then.
+ *
+ * @example
+ * ```ts
+ * putInPlace(files, process.cwd(), { write: writeFileSync, rename: renameSync, remove: rmSync })
+ * ```
+ */
+export function putInPlace(
+  files: readonly RecordedFile[],
+  projectRoot: string,
+  disk: FileSystem,
+): void {
+  const places = files.map(({ path, content }) => {
+    const place = join(projectRoot, path)
+    return { place, unfinished: `${place}${UNFINISHED_EXTENSION}`, content }
+  })
+  try {
+    for (const { unfinished, content } of places) {
+      disk.write(unfinished, content)
+    }
+  } catch (error) {
+    // What was written so far goes: the old files are still all there
+    for (const { unfinished } of places) {
+      disk.remove(unfinished)
+    }
+    throw error
+  }
+  for (const { place, unfinished } of places) {
+    disk.rename(unfinished, place)
+  }
 }
 
 /** The signals that end the recording script from outside: an interrupt from the keyboard, and a request to stop. */

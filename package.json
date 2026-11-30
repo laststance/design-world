@@ -23,8 +23,8 @@
     "format:check": "prettier --check . '!reference/**' '!.gstack/**' '!.claude/**'",
     "test:unit": "vitest run --coverage",
     "test:e2e": "SITE_URL= pnpm build && SITE_URL= pnpm build:review && SITE_URL= pnpm build:published && playwright test",
-    "walk": "SITE_URL= pnpm build:review && playwright test --config playwright.walk.config.ts",
-    "walk:all": "SITE_URL= pnpm build:review && WALK_ALL=1 playwright test --config playwright.walk.config.ts",
+    "walk": "SITE_URL= pnpm build:review && WALK_URL= playwright test --config playwright.walk.config.ts",
+    "walk:all": "SITE_URL= pnpm build:review && WALK_URL= WALK_ALL=1 playwright test --config playwright.walk.config.ts",
     "dead-code": "fallow dead-code --fail-on-issues",
     "dupes": "fallow dupes --fail-on-issues",
     "architecture": "fallow architecture --fail-on-issues",
@@ -56,6 +56,7 @@
     "prettier": "3.10.1",
     "prettier-plugin-astro": "1.1.2",
     "typescript": "6.0.3",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "yaml": "2.9.1"
   }
 }

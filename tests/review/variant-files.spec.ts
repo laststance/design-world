@@ -1,4 +1,8 @@
+import { readFileSync } from 'node:fs'
+
 import { expect, test } from '@playwright/test'
+
+import { recordedVariants, stillRecordings } from './recorded-variants.ts'
 
 test("a shown variant's JSON file gives an agent its Prompt, its entry's checks and its addresses", async ({
   request,
@@ -70,33 +74,32 @@ test('no JSON file and no specimen page exist for an id outside the list of show
   expect(statuses).toEqual([404, 404])
 })
 
-test('the review build serves the still of every shown variant as a PNG', async ({
-  request,
-}) => {
+// Every still of every variant: the one at its own window, and the one a phone's stage shows
+for (const { path } of recordedVariants().flatMap(stillRecordings)) {
+  const name = path.split('/').at(-1) ?? ''
+
+  test(`the review build serves the still ${name}.png as the PNG that is committed, and no other variant's`, async ({
+    request,
+  }) => {
+    // Arrange
+    const committed = readFileSync(`${path}.png`)
+
+    // Act
+    const response = await request.get(`/stills/${name}.png`)
+
+    // Assert
+    expect(response.headers()['content-type']).toBe('image/png')
+    expect((await response.body()).equals(committed)).toBe(true)
+  })
+}
+
+test('there are stills to serve: the list of them is not empty', () => {
   // Arrange
-  const stillPaths = [
-    '/stills/drawer--overlay.png',
-    '/stills/drawer--push.png',
-    '/stills/drawer--inline.png',
-    '/stills/modal--confirm.png',
-    '/stills/drawer--overlay.narrow.png',
-    '/stills/modal--confirm.narrow.png',
-  ]
+  const variants = recordedVariants()
 
   // Act
-  const contentTypes = await Promise.all(
-    stillPaths.map(
-      async (path) => (await request.get(path)).headers()['content-type'],
-    ),
-  )
+  const stills = variants.flatMap(stillRecordings)
 
   // Assert
-  expect(contentTypes).toEqual([
-    'image/png',
-    'image/png',
-    'image/png',
-    'image/png',
-    'image/png',
-    'image/png',
-  ])
+  expect(stills.length).toBeGreaterThanOrEqual(8)
 })

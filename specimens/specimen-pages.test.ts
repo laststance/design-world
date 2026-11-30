@@ -90,10 +90,30 @@ test('builds a specimen page for each variant the review build shows, titled wit
           variantId: 'modal--confirm',
           stillState: 'open',
           title: 'Modal, Confirmation variant - Design World',
+          still: null,
         },
       },
     },
   ])
+})
+
+test("gives a specimen page its variant's picture, which stands in for a specimen whose script has not come", () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    variantFiles: [{ ...CONFIRM_FILE, hasStill: true }],
+    showDrafts: true,
+  })
+
+  // Act
+  const paths = specimenPagePaths(catalog, ['modal--confirm'])
+
+  // Assert
+  expect(paths[0]?.props.page.still).toEqual({
+    address: '/stills/modal--confirm.png',
+    description: 'Modal, the Confirmation variant, in its open state',
+    window: { widthPx: 1024, heightPx: 576 },
+  })
 })
 
 test('builds no specimen page of a draft in the production build', () => {

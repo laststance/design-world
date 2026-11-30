@@ -340,6 +340,23 @@
   color: var(--fg);
 }
 
+/* Said when an island of the page could not start: its controls look as if they answered, and do not. */
+[data-entry-page] .entry-failed {
+  display: none;
+  margin-top: 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-card);
+  background: var(--s2);
+  color: var(--fg);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+:root[data-island-failed] [data-entry-page] .entry-failed {
+  display: block;
+}
+
 /* ---------- The first screen: the stage at the left; the Prompt, the checks and the copy control at the right ---------- */
 
 /* One column (stage, then Prompt and checks) until the page is wide enough for the stage to keep at least 0.6 of a
@@ -818,7 +835,11 @@
     min-height: 44px;
   }
 
-  .entry-page[data-entry-page] .first-screen-more {
+  .entry-page[data-entry-page] .first-screen-more,
+  .entry-page[data-entry-page] .stage-skip,
+  .entry-page[data-entry-page] .entry-near a,
+  .entry-page[data-entry-page] .entry-variant h3 a,
+  .entry-page[data-entry-page] .entry-source-title {
     display: inline-flex;
     align-items: center;
     min-height: 44px;

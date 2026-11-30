@@ -3,7 +3,9 @@ import { fileURLToPath } from 'node:url'
 
 import { expect, test } from '@playwright/test'
 
-import { findInBuild } from './built-files.ts'
+import { findInBuild, whole } from './built-files.ts'
+import { entryStates, variantStates } from './content-state.ts'
+import { SPECIMEN_TEXTS } from './specimen-texts.ts'
 
 /** The folder of the sample build: Drawer published with its Overlay variant checked, everything else a draft. */
 const SAMPLE_OUTPUT = fileURLToPath(
@@ -60,48 +62,59 @@ test('a published entry has its page, its copies, its indexes and its checked va
 test('a draft beside a published entry, and a draft variant beside a checked one, have no file', () => {
   // Arrange
   const paths = [
-    'atlas/components/modal/index.html',
-    'atlas/components/modal.md',
-    'atlas/components/modal.mdx',
-    'api/docs/pages/atlas/components/modal.json',
-    'api/variant/drawer--push.json',
-    'api/variant/drawer--inline.json',
-    'api/variant/modal--confirm.json',
-    'specimens/drawer--push/index.html',
-    'specimens/drawer--inline/index.html',
-    'specimens/modal--confirm/index.html',
-    'stills/drawer--push.png',
-    'stills/drawer--inline.png',
-    'stills/modal--confirm.png',
+    ...entryStates()
+      .filter(({ address }) => address !== '/atlas/components/drawer')
+      .flatMap(({ address }) => [
+        `${address.slice(1)}/index.html`,
+        `${address.slice(1)}.md`,
+        `${address.slice(1)}.mdx`,
+        `api/docs/pages${address}.json`,
+      ]),
+    ...variantStates()
+      .filter(({ id }) => id !== 'drawer--overlay')
+      .flatMap(({ id }) => [
+        `api/variant/${id}.json`,
+        `specimens/${id}/index.html`,
+        `stills/${id}.png`,
+        `stills/${id}.narrow.png`,
+      ]),
   ]
 
   // Act
   const found = present(paths)
 
   // Assert
+  expect(found.length).toBeGreaterThan(0)
   expect(found.filter(([, isThere]) => isThere)).toEqual([])
 })
 
-test('no file of a partly published build names a draft variant or carries its Prompt, and none links to a draft entry', () => {
+test('no file of a partly published build names a draft variant, carries its Prompt or its code, and none links to a draft entry', () => {
   // Arrange
-  const draftTexts = [
-    'drawer--push',
-    'drawer--inline',
-    'modal--confirm',
-    '/atlas/components/modal',
-    'A modal is a dialog that takes over the screen',
-    'pushes the list narrower instead of covering it',
-    'part of the page’s layout',
-    "part of the page's layout",
-    'Delete Release notes?',
+  const drafts = variantStates().filter(({ id }) => id !== 'drawer--overlay')
+  const needles = [
+    ...entryStates()
+      .filter(({ address }) => address !== '/atlas/components/drawer')
+      .flatMap(({ address, definition }) => [whole(address), definition]),
+    ...drafts.flatMap(({ id, prompt, keptBecause }) => [
+      whole(id),
+      prompt,
+      keptBecause,
+      SPECIMEN_TEXTS[id] ?? '',
+    ]),
   ]
 
   // Act
-  const { fileCount, found } = findInBuild(SAMPLE_OUTPUT, draftTexts)
+  const { fileCount, found } = findInBuild(SAMPLE_OUTPUT, needles)
+  const ofTheChecked = findInBuild(SAMPLE_OUTPUT, [
+    SPECIMEN_TEXTS['drawer--overlay'] ?? '',
+  ])
 
   // Assert
+  expect(needles.length).toBeGreaterThan(0)
   expect(fileCount).toBeGreaterThan(0)
   expect(found).toEqual([])
+  // What is looked for can be found: the code of the variant this build shows is in it
+  expect(ofTheChecked.found.length).toBeGreaterThan(0)
 })
 
 test('the published entry still names the draft it is confused with, as words without a link', () => {

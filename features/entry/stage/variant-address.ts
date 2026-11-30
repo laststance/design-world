@@ -145,22 +145,33 @@ function writeVariantToAddress(view: Window, variantId: string): void {
 /**
  * Shows another variant: marks `<html>` with it for the page's CSS, tells the stage's store, and writes the address of
  * the page on that variant into the current history entry. While Back or Forward to another page is on its way the
- * address is that page's already: then nothing is written into it.
+ * address is that page's already: then nothing is written into it. Once another page is on screen nothing is done at
+ * all: a switch in a view transition runs a moment after the press, and a press made while the router was putting
+ * another page in place has its own transition take the router's, so its switch would come after that page.
  *
- * The stage calls it when the reader picks a tab.
+ * The stage's store calls it when the reader picks a tab.
  *
  * @param view - The page's window.
  * @param variantId - The variant to show.
+ * @param stagePath - The path of the page the stage is on.
  *
  * @example
  * ```ts
- * selectVariant(window, 'drawer--push') // the address ends in ?variant=drawer--push, with no new history entry
+ * selectVariant(window, 'drawer--push', '/atlas/components/drawer') // the address ends in ?variant=drawer--push
  * ```
  */
-export function selectVariant(view: Window, variantId: string): void {
+export function selectVariant(
+  view: Window,
+  variantId: string,
+  stagePath: string,
+): void {
+  // Another page is on screen: the switch was asked for on a page that is gone
+  if (pagePath(view) !== stagePath) {
+    return
+  }
   markVariant(view, variantId)
   // The address can be that of the page a move through history goes to
-  if (view.location.pathname === pagePath(view)) {
+  if (view.location.pathname === stagePath) {
     writeVariantToAddress(view, variantId)
   }
 }

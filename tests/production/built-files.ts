@@ -1,33 +1,57 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 
+/** What is looked for in a build's files: a text, or a value that has to stand alone ({@link whole}). */
+type Needle = string | RegExp
+
 /**
- * Looks through every file of a build for texts that must not be in it. The bundler names its chunks by hash, so the
- * build's files are read from disk rather than asked for by address.
+ * Makes a value (an id, an address) something to look for that only matches where it stands alone: the address of a
+ * draft `/atlas/components/menu` is not in `/atlas/components/menu-button`.
+ *
+ * The production tests call it for the ids and the addresses of drafts.
+ *
+ * @param value - The id or the address.
+ * @returns What to look for.
+ *
+ * @example
+ * ```ts
+ * whole('drawer--push').test('"drawer--push"') // => true
+ * whole('drawer--push').test('nav-drawer--push-over') // => false
+ * ```
+ */
+export function whole(value: string): RegExp {
+  return new RegExp(`(?<![\\w-])${RegExp.escape(value)}(?![\\w-])`, 'u')
+}
+
+/**
+ * Looks through every file of a build for what must not be in it. The bundler names its chunks by hash, so the build's
+ * files are read from disk rather than asked for by address.
  *
  * The production tests call it with what belongs to drafts.
  *
  * @param output - The build's folder.
- * @param texts - The texts that must not be in any file.
- * @returns How many files the build holds, and each finding as the file's path with the text it carries.
+ * @param needles - What must not be in any file.
+ * @returns How many files the build holds, and each finding as the file's path with what it carries.
  *
  * @example
  * ```ts
- * findInBuild('/project/dist', ['drawer--push']) // => { fileCount: 73, found: [] }
+ * findInBuild('/project/dist', [whole('drawer--push')]) // => { fileCount: 73, found: [] }
  * ```
  */
 export function findInBuild(
   output: string,
-  texts: readonly string[],
+  needles: readonly Needle[],
 ): { readonly fileCount: number; readonly found: readonly string[] } {
   const files = readdirSync(output, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())
     .map((entry) => join(entry.parentPath, entry.name))
   const found = files.flatMap((file) => {
-    const bytes = readFileSync(file)
-    return texts
-      .filter((text) => bytes.includes(text))
-      .map((text) => `${relative(output, file)}: ${text}`)
+    const text = readFileSync(file, 'utf8')
+    return needles
+      .filter((needle) =>
+        typeof needle === 'string' ? text.includes(needle) : needle.test(text),
+      )
+      .map((needle) => `${relative(output, file)}: ${String(needle)}`)
   })
   return { fileCount: files.length, found }
 }

@@ -21,16 +21,26 @@ import { asInSample } from './published-sample.ts'
 const SAMPLE = '.published-sample'
 
 /** The files whose text the sample may change; everything else is copied as bytes (the stills are pictures). */
-const CONTENT_FILE = /^(?:content|variants)\/.*\.(?:mdx|json)$/u
+const CONTENT_FILE = /^(?:content|variants)\/.*\.(?:mdx?|json)$/u
 
 rmSync(SAMPLE, { recursive: true, force: true })
-const paths = execFileSync(
-  'git',
-  ['ls-files', '-z', '--cached', '--others', '--exclude-standard'],
-  { encoding: 'utf8' },
+/**
+ * Lists files of the project as git knows them.
+ *
+ * @param which - Which of them, as flags of `git ls-files`.
+ * @returns Their paths from the project root.
+ */
+function gitFiles(...which: readonly string[]): string[] {
+  return execFileSync('git', ['ls-files', '-z', ...which], { encoding: 'utf8' })
+    .split('\0')
+    .filter((path) => path !== '')
+}
+
+// A file that was taken away or renamed stands in git's list until that is staged
+const missing = new Set(gitFiles('--deleted'))
+const paths = gitFiles('--cached', '--others', '--exclude-standard').filter(
+  (path) => !missing.has(path),
 )
-  .split('\0')
-  .filter((path) => path !== '')
 // Every file of the project, in its place in the sample
 for (const path of paths) {
   const copy = join(SAMPLE, path)

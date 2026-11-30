@@ -162,6 +162,8 @@ const buildSteps: AstroIntegration = {
       injectScript('head-inline', PAGE_MOVES_LINE)
       updateConfig({
         vite: {
+          // A preview server that took the next free port without a word would let a suite test another checkout's site
+          preview: { strictPort: true },
           plugins: [
             {
               name: 'design-world-specimen-registry',

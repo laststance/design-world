@@ -125,8 +125,12 @@
     min-height: 44px;
   }
 
-  #blume-content > nav:first-child a {
+  #blume-content > nav:first-child a,
+  #blume-content .blume-heading-anchor,
+  body > a[href='#blume-content'] {
     display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
 }
 

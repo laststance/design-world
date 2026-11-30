@@ -1,10 +1,13 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { expect, test } from '@playwright/test'
 import type { APIRequestContext } from '@playwright/test'
 
-import { findInBuild } from './built-files.ts'
+import { findInBuild, whole } from './built-files.ts'
 import { entryStates, variantStates } from './content-state.ts'
+import { SPECIMEN_TEXTS } from './specimen-texts.ts'
 
 /** The folder of the production build, which the suite serves. */
 const PRODUCTION_OUTPUT = fileURLToPath(new URL('../../dist/', import.meta.url))
@@ -16,15 +19,33 @@ const VARIANTS = variantStates()
 /** Whether anything at all is published. */
 const IS_ANYTHING_PUBLISHED = ENTRIES.some(({ isPublished }) => isPublished)
 
-/** The texts that only a draft has: its page's address and definition, or its id, Prompt and reason. */
-const DRAFT_TEXTS = [
-  ...ENTRIES.filter(({ isPublished }) => !isPublished).flatMap(
-    ({ address, definition }) => [address, definition],
+/** The prose of what is published: a draft may share a sentence with it, which is then no draft's. */
+const PUBLISHED_PROSE = [
+  ...ENTRIES.filter(({ isPublished }) => isPublished).map(
+    ({ definition }) => definition,
   ),
-  ...VARIANTS.filter(({ isShown }) => !isShown).flatMap(
-    ({ id, prompt, keptBecause }) => [id, prompt, keptBecause],
+  ...VARIANTS.filter(({ isShown }) => isShown).flatMap(
+    ({ prompt, keptBecause }) => [prompt, keptBecause],
   ),
 ]
+
+/** The prose that only a draft has: its definition, or its Prompt and the reason it was kept. */
+const DRAFT_PROSE = [
+  ...ENTRIES.filter(({ isPublished }) => !isPublished).map(
+    ({ definition }) => definition,
+  ),
+  ...VARIANTS.filter(({ isShown }) => !isShown).flatMap(
+    ({ prompt, keptBecause }) => [prompt, keptBecause],
+  ),
+].filter((prose) => !PUBLISHED_PROSE.some((text) => text.includes(prose)))
+
+/** What names a draft: its page's address, or its id. */
+const DRAFT_NAMES = [
+  ...ENTRIES.filter(({ isPublished }) => !isPublished).map(
+    ({ address }) => address,
+  ),
+  ...VARIANTS.filter(({ isShown }) => !isShown).map(({ id }) => id),
+].map((name) => whole(name))
 
 /**
  * Asks the production build for addresses.
@@ -120,9 +141,10 @@ for (const address of [
 
     // Assert
     expect(text).toContain('Design World')
-    expect(DRAFT_TEXTS.filter((draftText) => text.includes(draftText))).toEqual(
-      [],
-    )
+    expect([
+      DRAFT_PROSE.filter((prose) => text.includes(prose)),
+      DRAFT_NAMES.filter((name) => name.test(text)),
+    ]).toEqual([[], []])
   })
 }
 
@@ -235,14 +257,58 @@ for (const { id, isShown, hasNarrowStill } of VARIANTS) {
 
 test('no file of the production build carries the address, definition, id, Prompt or reason of a draft', () => {
   // Arrange
-  const texts = DRAFT_TEXTS
+  const needles = [...DRAFT_PROSE, ...DRAFT_NAMES]
 
   // Act
-  const { fileCount, found } = findInBuild(PRODUCTION_OUTPUT, texts)
+  const { fileCount, found } = findInBuild(PRODUCTION_OUTPUT, needles)
 
   // Assert
   expect(fileCount).toBeGreaterThan(0)
   expect(found).toEqual([])
+})
+
+test('the production build bundles the specimens of the variants it shows, and the code of no other', () => {
+  // Arrange
+  const hidden = VARIANTS.filter(({ isShown }) => !isShown).map(
+    ({ id }) => SPECIMEN_TEXTS[id] ?? '',
+  )
+  const shown = VARIANTS.filter(({ isShown }) => isShown).map(
+    ({ id }) => SPECIMEN_TEXTS[id] ?? '',
+  )
+
+  // Act
+  const ofHidden = findInBuild(PRODUCTION_OUTPUT, hidden)
+  const missing = shown.filter(
+    (text) => findInBuild(PRODUCTION_OUTPUT, [text]).found.length === 0,
+  )
+
+  // Assert
+  expect(ofHidden.found).toEqual([])
+  expect(missing).toEqual([])
+})
+
+test('the production tests know every entry and every variant, and a text of each specimen that is in its code', () => {
+  // Arrange
+  const specimenCode = readdirSync(
+    new URL('../../specimens/', import.meta.url),
+    { recursive: true, withFileTypes: true },
+  )
+    .filter((entry) => entry.isFile() && entry.name.endsWith('.tsx'))
+    .map((entry) => readFileSync(join(entry.parentPath, entry.name), 'utf8'))
+
+  // Act
+  const filesWithText = VARIANTS.map(({ id }) => {
+    const specimenText = SPECIMEN_TEXTS[id] ?? ''
+    return specimenText === ''
+      ? `${id} has no text`
+      : specimenCode.filter((code) => code.includes(specimenText)).length
+  })
+
+  // Assert
+  expect(ENTRIES.length).toBeGreaterThan(0)
+  expect(VARIANTS.length).toBeGreaterThan(0)
+  // Each text is in one specimen's code and in no other's
+  expect(filesWithText).toEqual(VARIANTS.map(() => 1))
 })
 
 test('while it shows no variant, the production build bundles no specimen: neither its sample text nor the host that runs one', () => {
@@ -277,4 +343,32 @@ test('no file of the production build names a folder of the machine that built i
   // Assert
   expect(fileCount).toBeGreaterThan(0)
   expect(found).toEqual([])
+})
+
+test("a draft's address or id is looked for where it stands alone: another's that begins or ends like it is not the draft's", () => {
+  // Arrange
+  const texts = [
+    'href="/atlas/components/menu"',
+    'href="/atlas/components/menu-button"',
+    '"/atlas/components/menu.md"',
+    'data-variant-tab="drawer--push"',
+    'data-variant-tab="nav-drawer--push"',
+    'data-variant-tab="drawer--push-over"',
+  ]
+
+  // Act
+  const found = texts.map((text) => [
+    whole('/atlas/components/menu').test(text),
+    whole('drawer--push').test(text),
+  ])
+
+  // Assert
+  expect(found).toEqual([
+    [true, false],
+    [false, false],
+    [true, false],
+    [false, true],
+    [false, false],
+    [false, false],
+  ])
 })

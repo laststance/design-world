@@ -4,9 +4,10 @@
  * next page's. The page's CSS shows the variant the mark names, so a link to a variant never shows another first.
  *
  * The server's HTML selects the first variant's tab. Where the address asks for another one that the entry has, the
- * tab list and the stage's view say so too, as soon as they are in the page: what assistive technology hears agrees
- * with what the page shows while the stage's own script is still on its way, also where it never comes. Where no tab is
- * the one asked for, the first one stays selected.
+ * tab list and the stage's view say so too, as soon as they are in the page ({@link STAGE_HERE_LINE} stands right after
+ * them; the end of the page comes later, after every script of it): what assistive technology hears agrees with what
+ * the page shows while the stage's own script is still on its way, also where it never comes. Where no tab is the one
+ * asked for, the first one stays selected.
  *
  * It also hands every move through history to the stage before Astro's router hears of it, as an event on the
  * document that carries the move. Listeners of the window's `popstate` run in the order they were added (in Chromium
@@ -47,6 +48,7 @@ export function markVariantFromAddress(page: Document, view: Window): void {
       })
   }
   mark()
+  page.addEventListener('design-world:stage-here', mark)
   page.addEventListener('DOMContentLoaded', mark)
   page.addEventListener('astro:after-swap', mark)
   view.addEventListener('popstate', (move) => {
@@ -68,3 +70,10 @@ export const VARIANT_ADDRESS_LINE =
     LINE_BREAK,
     ' ',
   )
+
+/**
+ * The inline line right after an entry's first screen (`EntryFirstScreen.astro`): it tells the line in the head that
+ * the stage is in the page, so that the address's tab is selected before anything else can be read.
+ */
+export const STAGE_HERE_LINE =
+  "document.dispatchEvent(new Event('design-world:stage-here'))"

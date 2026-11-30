@@ -47,7 +47,13 @@ async function watchPresses(
           isBetween(x, innerWidth) &&
           isBetween(y, innerHeight)
         const hit = document.elementFromPoint(x, y)
-        return isShown && !control.contains(hit) ? String(hit?.tagName) : null
+        // In a row of an index only its link takes a press, wherever the row is pressed
+        const link = control.matches('.link-rows li')
+          ? control.querySelector('a')
+          : control
+        return isShown && link?.contains(hit) !== true
+          ? String(hit?.tagName)
+          : null
       }
       const missedNow = (): string[] =>
         [...document.querySelectorAll(String(controls))].flatMap((control) => {

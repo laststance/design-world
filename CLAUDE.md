@@ -45,13 +45,16 @@ A reference site about interface design for developers who build UI with a codin
   by its variant's id (data, no import), `registry-module.ts` the text of the registry module the host imports
   (`virtual:design-world/specimen-registry`: a lazy import of each variant the build shows; `specimen-registry.d.ts`
   is its type), `SpecimenHost.tsx` the one island that runs one, `SpecimenBoundary.tsx` what it shows when that one
-  cannot load, `SpecimenDocument.astro` the bare document with Blume's examples theme (imported nowhere else),
-  `frame-bridge.ts` the specimen's side of the frame protocol (same origin, no security boundary: nothing but a
-  specimen goes in the frame), `escape-key.ts` what an Escape of the page's own is. A drawer that stands in the layout
-  (Push, Inline) is a plain panel (`drawer/PanelParts.tsx`, `row-panel.ts`): Base UI's portal keeps Tab going round it. Only `pages/` imports from `specimens/`, and only those public files (`.fallowrc.json`); `registry.ts` and
-  `registry-module.ts` are a zone of their own, which `blume.config.ts` reads too. Nothing imports a specimen but the
-  generated module, so `.fallowrc.json` names each specimen's file in `dynamicallyLoaded`, in step with the registry
-  (`registry.test.ts` fails otherwise); a specimen never goes in `components.ts`.
+  cannot load (the route's fallback says so when the host itself has not come), `SpecimenDocument.astro` the bare
+  document with Blume's examples theme (imported nowhere else), `frame-bridge.ts` the specimen's side of the frame
+  protocol (same origin, no security boundary: nothing but a specimen goes in the frame), `escape-key.ts` what an
+  Escape of the page's own is. A drawer that stands in the layout (Push, Inline) is a plain panel
+  (`drawer/PanelParts.tsx`, `row-panel.ts`): Base UI's portal keeps Tab going round it. Only `pages/` imports from
+  `specimens/`, and only those public files (`.fallowrc.json`); `registry.ts` and `registry-module.ts` are a zone of
+  their own, which `blume.config.ts` reads too. Nothing imports a specimen but the generated module, so
+  `.fallowrc.json` names each specimen's file in `dynamicallyLoaded`, in step with the registry (`registry.test.ts`
+  fails otherwise); a specimen never goes in `components.ts`. A new specimen gets its line in
+  `tests/production/specimen-texts.ts`: a text only its code has, which the production tests look for in a build.
 - `pages/_specimens/[id].astro`: the one custom page, one specimen page for each variant the build shows
   (`specimens/specimen-pages.ts` lists them). The integration in `blume.config.ts` mounts it at
   `/specimens/<variant-id>`, and only in a build that shows a variant: a route with no page still has its island
@@ -64,14 +67,16 @@ A reference site about interface design for developers who build UI with a codin
   `build-published-sample.ts` (run by `pnpm build:published`; what the sample is: `published-sample.ts`) builds the
   site with one entry published and one of its variants checked, for `tests/production/published.spec.ts`.
   `check-content.ts` (run by `pnpm check`) runs Blume's check without drafts and with them, and fails on any diagnostic
-  (`content-diagnostics.ts`), which Blume's `--strict` does not. A script is named in `.fallowrc.json` as an entry
-  point, one by one. `scripts/patches/` holds the patch of Blume.
+  and any warning (`content-diagnostics.ts`), which Blume's `--strict` does not. A script is named in `.fallowrc.json`
+  as an entry point, one by one. `scripts/patches/` holds the patch of Blume (`blume-patch.test.ts`).
 - `lib/`: pure TypeScript shared across features. `lib/catalog.ts` is the one reader of content and the one builder
   of addresses; no other module reads content or builds a site address. `lib/schemas.ts` holds the Zod schemas
   (`blume.config.ts` and the catalog both use them). `lib/site.ts` holds the site name, the repository, `SITE_URL`
   and the seven sections; a section is linked only when the catalog reports it live. `lib/page-moves-line.ts` is the
   inline head line that marks where a move inside the site stands, `lib/page-moves.ts` what reads its marks (an island
-  imports only the reader, so that the line is not bundled with it).
+  imports only the reader, so that the line is not bundled with it). `lib/page-source.ts` reads a page's frontmatter
+  apart from Blume and the catalog, for the sample of a partly published site and the production tests alone (`yaml`
+  is a development dependency).
 - `tests/`: Playwright specs only: `tests/review/` runs against the review build, `tests/production/` against the
   production build. A spec imports no module that imports `blume/core/*` (Node cannot strip types inside
   `node_modules`); the lens reads the committed trees with `node:fs`, and the specs take their cases from the
@@ -96,9 +101,12 @@ A reference site about interface design for developers who build UI with a codin
 - `blume.config.ts` loads the catalog when Blume loads the configuration: a wrong file fails every command at once,
   naming the file and the key. It also leaves out the index pages that would list nothing (`content.exclude`); an area
   with an entry must have its index page, without `draft`.
-- Every entry says `draft: true` or `draft: false` (Blume would publish one that says nothing), and its frontmatter
-  names no variant: it is published whole, in the Markdown copy, so the order of an entry's variants is `position` in
-  the variants' own files.
+- Blume publishes every page that does not say `draft: true`. So every page in the Atlas's folders but the indexes is
+  an entry (`type: term`) and says `draft: true` or `draft: false`, and so does every page anywhere else. An entry's
+  frontmatter names no variant: it is published whole, in the Markdown copy, so the order of an entry's variants is
+  `position` in the variants' own files.
+- A file under `content/` or `variants/` is a file, never a link: a link would publish a file of the machine that
+  builds the site.
 - A page's Markdown copy (`<page>.md`) comes from Blume; each of the site's tags has a serializer in
   `blume.config.ts` (`agents.markdownComponents`) so that no copy carries a component tag. A serializer gets the
   page's frontmatter only, so the entry's copy finds the entry by its title, which the catalog keeps unique.
@@ -124,7 +132,8 @@ A reference site about interface design for developers who build UI with a codin
   with where a move inside the site stands: whether another page was asked for, and the path of the page on screen (on
   Back the address is the other page's before that page is there). Read the marks through `lib/page-moves.ts`; never
   follow the router from an island, which misses what came before it. Keep both head lines free of branches and comments
-  (they are generated from `markVariantFromAddress` and `markPageMoves`).
+  (they are generated from `markVariantFromAddress` and `markPageMoves`). A third line stands right after the first
+  screen and has the first one select the address's tab there: the end of the page comes only after every script.
 - An element that takes part in a view transition takes no press while it runs. Name only what has to be a picture
   (the content the reader leaves, "you are here", a shared title's words, the stage's view), and never a control; move
   the rest as itself (`live-switch.ts`). `tests/walk/press.spec.ts` looks at every control in every frame.
@@ -142,14 +151,19 @@ A reference site about interface design for developers who build UI with a codin
   review server in the foreground, which Astro otherwise drops when an agent runs it). Specs are `tests/review/*.spec.ts` and `tests/production/*.spec.ts`. Nothing else may hold port 8822 when
   they start: Playwright starts its own servers. Before acting on an island, wait for it to hydrate (the stage's
   `data-phase`, or an `astro-island` without `ssr`).
-- The walker: `pnpm walk` (about half a minute, in `pnpm verify` and CI) follows a seeded sample of what a reader can
+- The walker: `pnpm walk` (about a minute, in `pnpm verify` and CI) follows a seeded sample of what a reader can
   do (sixteen actions: tabs, skip links, Back, Forward, links, copies the browser accepts, refuses or answers late,
-  entering and leaving a specimen) in Chromium, Firefox and WebKit, and compares the page with a model after every
-  action; `pnpm walk:all` takes every sequence of three and many longer ones (about half an hour). It is
+  entering and leaving a specimen) in Chromium, Firefox and WebKit, each walk without motion and with it, and compares
+  the page with a model after every action, once nothing on it moves any more (a movement that does not end within
+  seconds is itself a broken rule); `pnpm walk:all` takes every sequence of three and many longer ones (over an hour).
+  Another commit's server is walked with `WALK_URL`, which the two scripts clear. It is
   `tests/walk/` and `playwright.walk.config.ts`. A new action or a new promise of the stage belongs in its model, and
-  whatever the walker waits for is also a rule it checks. What must hold in the three engines and is no walk stands
-  beside it: `press.spec.ts` (a press reaches every control while things move) and `moves.spec.ts` (moves that cross
-  each other, a page that comes back by a full load, the keyboard through a specimen).
+  whatever the walker waits for is also a rule it checks. A walk waits for each step to arrive; `cross.spec.ts` takes
+  seeded bursts of the same actions without waiting (pauses of 0 to 400ms), where no model can say which step wins, and
+  judges the page once it has come to rest by the rules that need no model: the page, its stage, its copy control and
+  its history entry agree with its address (`addressViolations`). What must hold in the three engines and is no walk
+  stands beside them: `press.spec.ts` (a press reaches every control while things move) and `moves.spec.ts` (moves
+  that cross each other, with motion too, a page that comes back by a full load, the keyboard through a specimen).
 - Use `test`, never `it`. Name each test by observable behaviour. Arrange, Act, Assert, with those three comments.
   Hard-code expected values. Prefer descriptive, repeated setup over shared helpers. Use `toBeVisible()` for what is
   on screen.

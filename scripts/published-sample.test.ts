@@ -7,10 +7,12 @@ import { asInSample } from './published-sample.ts'
 test('publishes Drawer and leaves every other entry a draft, whatever their own files say', () => {
   // Arrange
   const files = [
-    ['content/atlas/components/drawer.mdx', 'draft: true\n'],
-    ['content/atlas/components/drawer.mdx', 'draft: false\n'],
-    ['content/atlas/components/modal.mdx', 'draft: true\n'],
-    ['content/atlas/patterns/search.mdx', 'draft: false\n'],
+    ['content/atlas/components/drawer.mdx', '---\ndraft: true\n---\n'],
+    ['content/atlas/components/drawer.mdx', '---\ndraft: false\n---\n'],
+    ['content/atlas/components/modal.mdx', '---\ndraft: true\n---\n'],
+    ['content/atlas/patterns/search.mdx', '---\ndraft: false\n---\n'],
+    ['content/atlas/components/z-index.mdx', '---\ndraft: false\n---\n'],
+    ['content/atlas/components/tab.md', '---\ndraft: false\n---\n'],
   ] as const
 
   // Act
@@ -18,10 +20,32 @@ test('publishes Drawer and leaves every other entry a draft, whatever their own 
 
   // Assert
   expect(texts).toEqual([
-    'draft: false\n',
-    'draft: false\n',
-    'draft: true\n',
-    'draft: true\n',
+    '---\ndraft: false\n---\n',
+    '---\ndraft: false\n---\n',
+    '---\ndraft: true\n---\n',
+    '---\ndraft: true\n---\n',
+    '---\ndraft: true\n---\n',
+    '---\ndraft: true\n---\n',
+  ])
+})
+
+test('takes an entry and a variant however an author writes them: with a comment, in quotes, in another layout', () => {
+  // Arrange
+  const files = [
+    [
+      'content/atlas/components/drawer.mdx',
+      '---\ntitle: "Drawer"\ndraft: true # pending review\n---\n',
+    ],
+    ['variants/drawer/drawer--overlay.json', '{"status":"draft","id":"a"}'],
+  ] as const
+
+  // Act
+  const texts = files.map(([path, text]) => asInSample(path, text))
+
+  // Assert
+  expect(texts).toEqual([
+    '---\ntitle: "Drawer"\ndraft: false # pending review\n---\n',
+    '{\n  "status": "checked",\n  "id": "a"\n}\n',
   ])
 })
 
@@ -47,8 +71,8 @@ test('has the owner check the Overlay variant and no other, whatever their own f
 test('leaves every other file as it is, index pages among them', () => {
   // Arrange
   const files = [
-    ['content/atlas/components/index.mdx', 'title: Components\n'],
-    ['content/index.mdx', 'title: Design World\n'],
+    ['content/atlas/components/index.mdx', '---\ntitle: Components\n---\n'],
+    ['content/index.mdx', '---\ntitle: Design World\n---\n'],
     ['README.md', 'draft: true\n'],
     ['variants/drawer/drawer--push.aria.yml', '- button "Close"\n'],
   ] as const
@@ -58,8 +82,8 @@ test('leaves every other file as it is, index pages among them', () => {
 
   // Assert
   expect(texts).toEqual([
-    'title: Components\n',
-    'title: Design World\n',
+    '---\ntitle: Components\n---\n',
+    '---\ntitle: Design World\n---\n',
     'draft: true\n',
     '- button "Close"\n',
   ])
@@ -67,28 +91,36 @@ test('leaves every other file as it is, index pages among them', () => {
 
 test('refuses an entry or a variant that does not say whether it is published: the sample would show the real state', () => {
   // Arrange
-  const entry = (): string =>
-    asInSample('content/atlas/components/drawer.mdx', 'title: Drawer\n')
-  const variant = (): string =>
-    asInSample('variants/drawer/drawer--push.json', '{}')
+  const makes = [
+    (): string =>
+      asInSample(
+        'content/atlas/components/drawer.mdx',
+        '---\ntitle: Drawer\n---\n',
+      ),
+    (): string => asInSample('variants/drawer/drawer--push.json', '{}'),
+    (): string => asInSample('variants/drawer/drawer--push.json', '[]'),
+    (): string => asInSample('variants/drawer/drawer--push.json', 'null'),
+  ]
 
   // Act
-  const messages = [entry, variant].map((make) => {
+  const messages = makes.map((make) => {
     try {
       return make()
     } catch (error) {
-      return error instanceof Error ? error.message.split(' has ')[0] : null
+      return error instanceof Error ? error.message : null
     }
   })
 
   // Assert
   expect(messages).toEqual([
-    'content/atlas/components/drawer.mdx',
-    'variants/drawer/drawer--push.json',
+    'content/atlas/components/drawer.mdx has no "draft".',
+    'variants/drawer/drawer--push.json has no "status".',
+    'variants/drawer/drawer--push.json has no "status".',
+    'variants/drawer/drawer--push.json has no "status".',
   ])
 })
 
-test('finds its lines in the real files of the entry and the variant it publishes', () => {
+test('finds what it changes in the real files of the entry and the variant it publishes', () => {
   // Arrange
   const paths = [
     'content/atlas/components/drawer.mdx',
