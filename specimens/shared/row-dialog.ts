@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import type { SpecimenState } from '../specimen-state.ts'
+import type { SpecimenState } from '../../lib/specimen-states.ts'
 
 import { fileOfRow, OPEN_FILE, rowIdOf } from './sample-files.ts'
 import type { SampleFile } from './sample-files.ts'

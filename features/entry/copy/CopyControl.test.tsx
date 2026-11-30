@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
+import type { Root } from 'react-dom/client'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { CopyControl } from './CopyControl.tsx'
@@ -8,7 +9,16 @@ import { CopyControl } from './CopyControl.tsx'
 // React's act() expects to know it runs in a test
 Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true)
 
+/** The roots the tests mounted, taken down after each test: a root left mounted keeps its listeners and timers. */
+const mountedRoots: Root[] = []
+
 afterEach(() => {
+  act(() => {
+    // Every root a test mounted goes with the test
+    for (const root of mountedRoots.splice(0)) {
+      root.unmount()
+    }
+  })
   vi.useRealTimers()
   document.body.replaceChildren()
 })
@@ -33,6 +43,7 @@ test('reads "Copied" with a tick, and says so in a polite live region, once the 
   })
   const container = document.body.appendChild(document.createElement('div'))
   const root = createRoot(container)
+  mountedRoots.push(root)
   await act(async () => {
     root.render(
       <CopyControl
@@ -68,6 +79,7 @@ test('keeps both its label and "Copied" in the button, the one not shown hidden 
   stubClipboard(async () => undefined)
   const container = document.body.appendChild(document.createElement('div'))
   const root = createRoot(container)
+  mountedRoots.push(root)
   await act(async () => {
     root.render(
       <CopyControl
@@ -103,6 +115,7 @@ test('shows its label again, and empties its live region, two seconds after copy
   stubClipboard(async () => undefined)
   const container = document.body.appendChild(document.createElement('div'))
   const root = createRoot(container)
+  mountedRoots.push(root)
   await act(async () => {
     root.render(
       <CopyControl
@@ -136,6 +149,7 @@ test('shows the text on the spot, selected, with one line asking to copy it by h
   })
   const container = document.body.appendChild(document.createElement('div'))
   const root = createRoot(container)
+  mountedRoots.push(root)
   await act(async () => {
     root.render(
       <CopyControl
@@ -178,6 +192,7 @@ test('puts the text to copy by hand away when the reader closes it', async () =>
   })
   const container = document.body.appendChild(document.createElement('div'))
   const root = createRoot(container)
+  mountedRoots.push(root)
   await act(async () => {
     root.render(
       <CopyControl
@@ -206,6 +221,7 @@ test('completes its name with what it copies, in words that are not shown, so th
   stubClipboard(async () => undefined)
   const container = document.body.appendChild(document.createElement('div'))
   const root = createRoot(container)
+  mountedRoots.push(root)
 
   // Act
   await act(async () => {
@@ -234,6 +250,7 @@ test('adds no hidden words to a control whose label already says what it copies'
   stubClipboard(async () => undefined)
   const container = document.body.appendChild(document.createElement('div'))
   const root = createRoot(container)
+  mountedRoots.push(root)
 
   // Act
   await act(async () => {
@@ -260,6 +277,7 @@ test('stops reading "Copied" when it is given another text: the clipboard still 
   stubClipboard(async () => undefined)
   const container = document.body.appendChild(document.createElement('div'))
   const root = createRoot(container)
+  mountedRoots.push(root)
   await act(async () => {
     root.render(
       <CopyControl
@@ -294,4 +312,60 @@ test('stops reading "Copied" when it is given another text: the clipboard still 
     copiedFace?.getAttribute('aria-hidden'),
     liveRegion?.textContent,
   ]).toEqual(['none', 'true', ''])
+})
+
+test('the text to copy by hand of one text does not come back, or take focus, when the reader returns to that text', async () => {
+  // Arrange
+  stubClipboard(async () => {
+    throw new DOMException('Write permission denied.', 'NotAllowedError')
+  })
+  const container = document.body.appendChild(document.createElement('div'))
+  const tab = document.body.appendChild(document.createElement('button'))
+  const root = createRoot(container)
+  mountedRoots.push(root)
+  await act(async () => {
+    root.render(
+      <CopyControl
+        announcement="Copied the Prompt for Overlay and 4 checks."
+        label="Copy prompt for Overlay + 4 checks"
+        text="Open the details in a drawer that covers the page."
+        tone="primary"
+      />,
+    )
+  })
+  await act(async () => {
+    container.querySelector('button')?.click()
+  })
+  const wasShownAfterTheRefusal = container.querySelector('textarea') !== null
+
+  // Act
+  await act(async () => {
+    root.render(
+      <CopyControl
+        announcement="Copied the Prompt for Push and 4 checks."
+        label="Copy prompt for Push + 4 checks"
+        text="Open the details in a drawer that pushes the list."
+        tone="primary"
+      />,
+    )
+  })
+  tab.focus()
+  await act(async () => {
+    root.render(
+      <CopyControl
+        announcement="Copied the Prompt for Overlay and 4 checks."
+        label="Copy prompt for Overlay + 4 checks"
+        text="Open the details in a drawer that covers the page."
+        tone="primary"
+      />,
+    )
+  })
+
+  // Assert
+  expect([
+    wasShownAfterTheRefusal,
+    container.querySelector('textarea'),
+    container.querySelector('.copy-control')?.getAttribute('data-outcome'),
+    document.activeElement === tab,
+  ]).toEqual([true, null, 'none', true])
 })

@@ -2,11 +2,12 @@
 import { expect, onTestFinished, test } from 'vitest'
 
 import {
-  addressWithVariant,
-  selectedVariantId,
-  selectVariant,
-  subscribeToVariantAddress,
   VARIANT_ATTRIBUTE,
+  addressWithVariant,
+  keepSamePageLinksInPlace,
+  selectVariant,
+  selectedVariantId,
+  subscribeToVariantAddress,
 } from './variant-address.ts'
 
 /** The Drawer's variants, the default first. */
@@ -117,4 +118,134 @@ test('stops telling the store once it unsubscribes', () => {
 
   // Assert
   expect(changes).toBe(0)
+})
+
+test('once the address was changed, a link to a place on the page is left to the browser, which moves there in place', () => {
+  // Arrange
+  window.history.replaceState(
+    { index: 3 },
+    '',
+    '/atlas/components/drawer?variant=drawer--push',
+  )
+  const stop = keepSamePageLinksInPlace(window)
+  onTestFinished(() => {
+    stop()
+    window.history.replaceState(null, '', '/')
+  })
+  const toThePrompt = Object.assign(
+    new Event('astro:before-preparation', { cancelable: true }),
+    {
+      to: new URL(
+        '/atlas/components/drawer?variant=drawer--push#drawer-first-screen-prompt',
+        window.location.href,
+      ),
+    },
+  )
+
+  // Act
+  document.dispatchEvent(toThePrompt)
+
+  // Assert
+  expect(toThePrompt.defaultPrevented).toBe(true)
+})
+
+test("leaves to the router a navigation to another page, to another variant of this page, or to this page's top", () => {
+  // Arrange
+  window.history.replaceState(
+    { index: 3 },
+    '',
+    '/atlas/components/drawer?variant=drawer--push',
+  )
+  const stop = keepSamePageLinksInPlace(window)
+  onTestFinished(() => {
+    stop()
+    window.history.replaceState(null, '', '/')
+  })
+  const navigations = [
+    '/atlas/components/modal#check',
+    '/atlas/components/drawer?variant=drawer--inline#check',
+    '/atlas/components/drawer#check',
+    '/atlas/components/drawer?variant=drawer--push',
+  ].map((address) =>
+    Object.assign(new Event('astro:before-preparation', { cancelable: true }), {
+      to: new URL(address, window.location.href),
+    }),
+  )
+
+  // Act
+  // Each navigation reaches the listener in turn
+  for (const navigation of navigations) {
+    document.dispatchEvent(navigation)
+  }
+
+  // Assert
+  expect(navigations.map((navigation) => navigation.defaultPrevented)).toEqual([
+    false,
+    false,
+    false,
+    false,
+  ])
+})
+
+test("gives the entry the browser adds for the fragment the router's state of the entry it came from", () => {
+  // Arrange
+  window.history.replaceState(
+    { index: 3, scrollX: 0, scrollY: 120 },
+    '',
+    '/atlas/components/drawer?variant=drawer--push',
+  )
+  const stop = keepSamePageLinksInPlace(window)
+  onTestFinished(() => {
+    stop()
+    window.history.replaceState(null, '', '/')
+  })
+  document.dispatchEvent(
+    Object.assign(new Event('astro:before-preparation', { cancelable: true }), {
+      to: new URL(
+        '/atlas/components/drawer?variant=drawer--push#check',
+        window.location.href,
+      ),
+    }),
+  )
+
+  // Act
+  // As the browser does for a fragment: a new entry without state, then the event
+  window.history.pushState(
+    null,
+    '',
+    '/atlas/components/drawer?variant=drawer--push#check',
+  )
+  window.dispatchEvent(new Event('hashchange'))
+
+  // Assert
+  expect(window.history.state).toEqual({ index: 3, scrollX: 0, scrollY: 120 })
+})
+
+test('stops keeping links in place once it is stopped', () => {
+  // Arrange
+  window.history.replaceState(
+    { index: 3 },
+    '',
+    '/atlas/components/drawer?variant=drawer--push',
+  )
+  onTestFinished(() => {
+    window.history.replaceState(null, '', '/')
+  })
+  const stop = keepSamePageLinksInPlace(window)
+  const toTheChecks = Object.assign(
+    new Event('astro:before-preparation', { cancelable: true }),
+    {
+      to: new URL(
+        '/atlas/components/drawer?variant=drawer--push#check',
+        window.location.href,
+      ),
+    },
+  )
+
+  // Act
+  stop()
+  document.dispatchEvent(toTheChecks)
+
+  // Assert
+  expect(toTheChecks.defaultPrevented).toBe(false)
 })

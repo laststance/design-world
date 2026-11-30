@@ -119,3 +119,49 @@ test('the Menu pill reads "Close" while the menu is open, and "Menu" again once 
   await expect(pill).toHaveAccessibleName('Menu')
   await expect(pill).toHaveAttribute('aria-expanded', 'false')
 })
+
+test('at 360 px every part of the top bar fits: the Menu pill holds its word and "GitHub" is still in the bar', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 360, height: 800 })
+
+  // Act
+  await page.goto('/atlas/components/drawer')
+  const header = page.locator('[data-blume-header]')
+  const menuWordOverflowPx = await header
+    .locator('.menu-button')
+    .evaluate((pill) => pill.scrollWidth - pill.clientWidth)
+  const githubRightEdgePx = await header
+    .getByRole('link', { name: 'GitHub' })
+    .evaluate((link) => Math.round(link.getBoundingClientRect().right))
+
+  // Assert
+  await expect(header.getByRole('link', { name: 'GitHub' })).toBeVisible()
+  expect([menuWordOverflowPx, githubRightEdgePx]).toEqual([0, 348])
+})
+
+test('at 320 px the top bar keeps the name, Menu and search, and "GitHub" is the last row of the menu', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.goto('/atlas/components/drawer')
+  const header = page.locator('[data-blume-header]')
+  const menuWordOverflowPx = await header
+    .locator('.menu-button')
+    .evaluate((pill) => pill.scrollWidth - pill.clientWidth)
+
+  // Act
+  await page.getByRole('button', { name: 'Menu' }).click()
+
+  // Assert
+  await expect(header.getByRole('link', { name: 'GitHub' })).toBeHidden()
+  await expect(
+    page.locator('#blume-nav-drawer').getByRole('link', { name: 'GitHub' }),
+  ).toBeVisible()
+  await expect(
+    page.locator('#blume-nav-drawer').getByRole('link', { name: 'GitHub' }),
+  ).toHaveAttribute('href', 'https://github.com/laststance/design-world')
+  expect(menuWordOverflowPx).toBe(0)
+})

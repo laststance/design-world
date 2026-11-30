@@ -35,8 +35,9 @@ interface StageFrame {
 /**
  * Runs the stage's frame: after hydration it creates a frame for the variant on the stage with a token of its own,
  * replaces the still only when that frame's `ready` (matching variant and token) arrives, and gives up after
- * {@link READY_TIMEOUT_MS}. It lets the reader in on "Operate the specimen" (or a press on the stage), makes the
- * frame inert again on the frame's `exit` (returning focus to that button) or when focus or a press goes elsewhere.
+ * {@link READY_TIMEOUT_MS} of the page being visible (a hidden tab's wait starts when the tab is shown). It lets
+ * the reader in on "Operate the specimen" (or a press on the stage), makes the frame inert again on the frame's
+ * `exit` (returning focus to that button) or when focus or a press goes elsewhere.
  *
  * The stage calls it while it renders, with the variant on the stage, whether it waits for Play, and the refs of the
  * frame and of the "Operate the specimen" button, which the stage attaches.
@@ -74,11 +75,23 @@ export function useStageFrame(input: {
     const token = newFrameToken((bytes) => crypto.getRandomValues(bytes))
     dispatch({ type: 'load', variantId, token })
     setEntered(false)
-    const timer = setTimeout(() => {
-      dispatch({ type: 'timeout', token })
-    }, READY_TIMEOUT_MS)
+    // The wait counts only while the page is visible: a hidden tab paints nothing, so its specimen cannot report
+    // ready, and a reader who opens the tab later must not find "Could not load" there
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const waitWhileVisible = (): void => {
+      clearTimeout(timer)
+      timer =
+        document.visibilityState === 'visible'
+          ? setTimeout(() => {
+              dispatch({ type: 'timeout', token })
+            }, READY_TIMEOUT_MS)
+          : undefined
+    }
+    waitWhileVisible()
+    document.addEventListener('visibilitychange', waitWhileVisible)
     return (): void => {
       clearTimeout(timer)
+      document.removeEventListener('visibilitychange', waitWhileVisible)
     }
   }, [variantId, isWaitingForPlay, attempt])
 

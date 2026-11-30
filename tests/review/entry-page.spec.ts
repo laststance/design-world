@@ -84,7 +84,7 @@ test('the Drawer page lists its three variants below the first screen, in its or
   ).toBeVisible()
   await expect(
     variants.getByText(
-      'Open the details in a drawer from the right that pushes the list narrower instead of covering it. Keep the list usable while the drawer is open, close it on Escape and on its close button, and return focus to the row that opened it.',
+      'Open the details in a drawer from the right that pushes the list narrower instead of covering it. Where the window is narrower than 768px, open it under the list instead, no taller than 60% of the window. Keep the list usable while the drawer is open, close it on Escape and on its close button, and return focus to the row that opened it.',
     ),
   ).toBeVisible()
 })
@@ -166,7 +166,7 @@ test("the Copy of a row of the Variants section copies that variant's one Prompt
 
   // Assert
   expect(copied).toBe(
-    'Open the details in a drawer from the right that pushes the list narrower instead of covering it. Keep the list usable while the drawer is open, close it on Escape and on its close button, and return focus to the row that opened it.',
+    'Open the details in a drawer from the right that pushes the list narrower instead of covering it. Where the window is narrower than 768px, open it under the list instead, no taller than 60% of the window. Keep the list usable while the drawer is open, close it on Escape and on its close button, and return focus to the row that opened it.',
   )
 })
 

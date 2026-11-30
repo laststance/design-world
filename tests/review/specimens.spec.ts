@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-test('a specimen page stays out of search and names its entry as its canonical address', async ({
+test('a specimen page stays out of search, and names no canonical address beside its noindex', async ({
   page,
 }) => {
   // Arrange
@@ -14,10 +14,7 @@ test('a specimen page stays out of search and names its entry as its canonical a
     'content',
     'noindex',
   )
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
-    'href',
-    '/atlas/components/drawer',
-  )
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(0)
   await expect(page).toHaveTitle('Drawer, Overlay variant - Design World')
 })
 

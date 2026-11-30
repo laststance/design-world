@@ -70,7 +70,7 @@ test('switching the stage to Push changes the Prompt, the label of the copy cont
   ).toBeHidden()
   expect(copied).toBe(
     [
-      'Open the details in a drawer from the right that pushes the list narrower instead of covering it. Keep the list usable while the drawer is open, close it on Escape and on its close button, and return focus to the row that opened it.',
+      'Open the details in a drawer from the right that pushes the list narrower instead of covering it. Where the window is narrower than 768px, open it under the list instead, no taller than 60% of the window. Keep the list usable while the drawer is open, close it on Escape and on its close button, and return focus to the row that opened it.',
       '',
       'Checks:',
       '- Escape closes the drawer.',
@@ -222,6 +222,15 @@ test('when the browser denies the clipboard, the Prompt and checks appear select
   page,
 }) => {
   // Arrange
+  // The clipboard refuses, as a browser does when the page may not write to it
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async () => Promise.reject(new Error('refused')),
+      },
+    })
+  })
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto('/atlas/components/drawer')
   await expect(page.locator('.stage-view')).toHaveAttribute(
@@ -409,4 +418,44 @@ test('a press on the lower edge of "Copy page" reaches that button, not the hidd
 
   // Assert
   expect(pressed).toBe('Copy page')
+})
+
+test('the text to copy by hand goes with its variant and does not come back, or take focus, when the reader returns', async ({
+  page,
+}) => {
+  // Arrange
+  // The clipboard refuses, as a browser does when the page may not write to it
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async () => Promise.reject(new Error('refused')),
+      },
+    })
+  })
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/atlas/components/drawer')
+  await expect(page.locator('.stage-view')).toHaveAttribute(
+    'data-phase',
+    'ready',
+  )
+  await page
+    .getByRole('button', { name: 'Copy prompt for Overlay + 4 checks' })
+    .click()
+  const textToCopy = page.getByRole('textbox', { name: 'Text to copy' })
+  await expect(textToCopy).toBeFocused()
+  await page.getByRole('tab', { name: 'Push' }).click()
+  await expect(textToCopy).toHaveCount(0)
+
+  // Act
+  const overlayTab = page.getByRole('tab', { name: 'Overlay' })
+  await overlayTab.click()
+  await expect(overlayTab).toHaveAttribute('aria-selected', 'true')
+
+  // Assert
+  await expect(
+    page.getByRole('button', { name: 'Copy prompt for Overlay + 4 checks' }),
+  ).toBeVisible()
+  await expect(textToCopy).toHaveCount(0)
+  await expect(overlayTab).toBeFocused()
 })

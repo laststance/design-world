@@ -42,6 +42,27 @@ async function recordedAnimations(page: Page): Promise<string[]> {
   })
 }
 
+/**
+ * Waits until every animation and transition the page is running has ended, and for two frames more, so that the
+ * recorder has seen whatever those ends started.
+ *
+ * @param page - The page.
+ */
+async function animationsEnded(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    await Promise.allSettled(
+      document.getAnimations().map(async (animation) => animation.finished),
+    )
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          resolve()
+        })
+      })
+    })
+  })
+}
+
 test.describe('for a reader who asked for reduced motion', () => {
   test.use({ reducedMotion: 'reduce' })
 
@@ -63,7 +84,7 @@ test.describe('for a reader who asked for reduced motion', () => {
       'data-phase',
       'ready',
     )
-    await page.waitForTimeout(600)
+    await animationsEnded(page)
     const animations = await recordedAnimations(page)
 
     // Assert
@@ -88,7 +109,11 @@ test.describe('for a reader who asked for reduced motion', () => {
       .getByRole('link', { name: 'Modal' })
       .click()
     await expect(page).toHaveURL('/atlas/components/modal')
-    await page.waitForTimeout(600)
+    await expect(page.locator('.stage-view')).toHaveAttribute(
+      'data-phase',
+      'ready',
+    )
+    await animationsEnded(page)
     const animations = await recordedAnimations(page)
 
     // Assert
@@ -109,7 +134,7 @@ test.describe('for a reader who welcomes motion', () => {
     // Arrange
     await page.setViewportSize({ width: 1280, height: 720 })
     await page.goto('/atlas/components/drawer')
-    await page.waitForTimeout(900)
+    await animationsEnded(page)
     await startRecordingAnimations(page)
 
     // Act
@@ -118,17 +143,19 @@ test.describe('for a reader who welcomes motion', () => {
       .getByRole('link', { name: 'Modal' })
       .click()
     await expect(page).toHaveURL('/atlas/components/modal')
-    await page.waitForTimeout(600)
-    const animations = await recordedAnimations(page)
 
     // Assert
-    expect(animations).toEqual(
-      expect.arrayContaining([
-        'site-content-out:160',
-        'site-content-in:180',
-        'site-arrive:620',
-      ]),
-    )
+    await expect
+      .poll(async () => recordedAnimations(page))
+      .toEqual(
+        expect.arrayContaining([
+          'site-content-out:160',
+          'site-content-in:180',
+          'site-arrive:620',
+        ]),
+      )
+    await animationsEnded(page)
+    const animations = await recordedAnimations(page)
     expect(
       animations.some((animation) => animation.includes('site-header')),
     ).toBe(false)
@@ -159,6 +186,39 @@ test.describe('for a reader who welcomes motion', () => {
       'entry-title-drawer',
       'entry-title-drawer',
     ])
+  })
+
+  // Test coverage audit of the ship workflow, pass 1.
+  // Value: protects=opening Drawer from its row on the Components index moves the row's title to the page's title
+  // over 480 ms (DESIGN.md); fails_when=the names differ, or a second rendered element on either page carries
+  // entry-title-drawer, so that Chromium skips the transition or leaves the title out of it; why_new=the test above
+  // compares the two computed names only, which can be equal while the browser runs no transition for them;
+  // seam=none; no_claim=Chromium only; it checks that the title's own group animation ran for 480 ms, not where it
+  // starts or lands
+  test("opening an entry from its row moves the row's title to the page's title over 480 ms", async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.goto('/atlas/components')
+    await animationsEnded(page)
+    await startRecordingAnimations(page)
+
+    // Act
+    await page
+      .getByRole('main')
+      .getByRole('link', { name: 'Drawer', exact: true })
+      .click()
+    await expect(page).toHaveURL('/atlas/components/drawer')
+
+    // Assert
+    await expect
+      .poll(async () => recordedAnimations(page))
+      .toEqual(
+        expect.arrayContaining([
+          '-ua-view-transition-group-anim-entry-title-drawer:480',
+        ]),
+      )
   })
 
   test("opening an area from the home page carries the area's name to the title of its index", async ({
@@ -198,15 +258,21 @@ test.describe('for a reader who welcomes motion', () => {
       'data-phase',
       'ready',
     )
-    await page.waitForTimeout(900)
+    await animationsEnded(page)
     await startRecordingAnimations(page)
 
     // Act
     await page.getByRole('tab', { name: 'Push' }).click()
-    await page.waitForTimeout(700)
+    await expect
+      .poll(async () => recordedAnimations(page))
+      .toContain('entry-stage-in:440')
+    await animationsEnded(page)
     const forward = await recordedAnimations(page)
     await page.getByRole('tab', { name: 'Overlay' }).click()
-    await page.waitForTimeout(700)
+    await expect
+      .poll(async () => recordedAnimations(page))
+      .toContain('entry-stage-in-back:440')
+    await animationsEnded(page)
     const both = await recordedAnimations(page)
 
     // Assert

@@ -70,6 +70,40 @@ test('the home page lists what is live, a link to the Components area', async ({
   await expect(list.getByText('Atlas · 2 entries')).toBeVisible()
 })
 
+// Test coverage audit of the ship workflow, pass 1.
+// Value: protects=no page offers Blume's "Open in chat", which hands the page's address to other products: the home
+// page and the indexes (ai.openInChat: false) and an entry page (its own openInChat={[]}); fails_when=the setting is
+// dropped or renamed in a Blume upgrade, or EntryPage.astro stops passing an empty list, and the chat links come back;
+// why_new=no spec looks for "Open in chat"; seam=none; no_claim=it looks for Blume's chat links (data-open-in) and the
+// words "Open in chat" in the page actions; a chat entry point under another name and markup would pass unseen
+test('no page offers "Open in chat": the home page, the indexes and an entry page keep their address to themselves', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  const paths = ['/', '/atlas', '/atlas/components', '/atlas/components/drawer']
+
+  // Act
+  const chatOffers: string[] = []
+  // Open each page once, and read what its page actions offer
+  for (const path of paths) {
+    await page.goto(path)
+    const pageActions = page.locator('[data-blume-page-actions]')
+    await expect(pageActions.locator('[data-blume-copy-page]')).toBeAttached()
+    const chatLinks = await pageActions.locator('[data-open-in]').count()
+    const chatMenus = await pageActions.getByText('Open in chat').count()
+    chatOffers.push(`${path}: ${chatLinks} chat links, ${chatMenus} chat menus`)
+  }
+
+  // Assert
+  expect(chatOffers).toEqual([
+    '/: 0 chat links, 0 chat menus',
+    '/atlas: 0 chat links, 0 chat menus',
+    '/atlas/components: 0 chat links, 0 chat menus',
+    '/atlas/components/drawer: 0 chat links, 0 chat menus',
+  ])
+})
+
 test("a press on a row's definition opens the entry: the whole row is the link's target", async ({
   page,
 }) => {
@@ -86,6 +120,31 @@ test("a press on a row's definition opens the entry: the whole row is the link's
     (box?.x ?? 0) + (box?.width ?? 0) / 2,
     (box?.y ?? 0) + (box?.height ?? 0) / 2,
   )
+
+  // Assert
+  await expect(page).toHaveURL('/atlas/components/drawer')
+})
+
+test("a press on the arrow a row shows under the pointer opens the row's page", async ({
+  page,
+}) => {
+  // Arrange
+  // Without motion the arrow stands in its place as soon as the pointer is on the row
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/atlas/components')
+  const row = page
+    .getByRole('main')
+    .getByRole('listitem')
+    .filter({ hasText: 'A drawer is a panel anchored to an edge' })
+  const box = await row.boundingBox()
+  // The arrow stands 16px from the row's right edge, on the line of the row's title
+  const arrowX = (box?.x ?? 0) + (box?.width ?? 0) - 22
+  const arrowY = (box?.y ?? 0) + 30
+  await page.mouse.move(arrowX, arrowY)
+
+  // Act
+  await page.mouse.click(arrowX, arrowY)
 
   // Assert
   await expect(page).toHaveURL('/atlas/components/drawer')

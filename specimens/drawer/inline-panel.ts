@@ -1,12 +1,12 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 
+import type { SpecimenState } from '../../lib/specimen-states.ts'
 import {
   initialRowDialogState,
   nextRowDialogState,
 } from '../shared/row-dialog.ts'
 import { fileOfRow, rowIdOf } from '../shared/sample-files.ts'
 import type { SampleFile } from '../shared/sample-files.ts'
-import type { SpecimenState } from '../specimen-state.ts'
 
 /** The key that closes the panel. */
 const CLOSE_KEY = 'Escape'

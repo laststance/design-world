@@ -88,7 +88,14 @@ test('the Drawer page with the accessibility tree on the stage has no accessibil
 }) => {
   // Arrange
   await page.goto('/atlas/components/drawer')
-  await page.getByRole('button', { name: 'Accessibility tree' }).click()
+  await expect(page.locator('.stage-view')).toHaveAttribute(
+    'data-phase',
+    'ready',
+  )
+  const treeButton = page.getByRole('button', { name: 'Accessibility tree' })
+  await treeButton.click()
+  await expect(treeButton).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByLabel('Accessibility tree of Overlay')).toBeVisible()
   // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
   await page.evaluate(async () => {
     await Promise.allSettled(

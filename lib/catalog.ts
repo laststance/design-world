@@ -4,6 +4,7 @@ import { join, sep } from 'node:path'
 import matter from 'blume/core/frontmatter.ts'
 import type { z } from 'zod'
 
+import { draftSwitchProblem } from './draft-mode.ts'
 import {
   AREA_IDS,
   AREA_LABELS,
@@ -1191,10 +1192,11 @@ export function readStill(
  * copies), and the site's components call it while a page renders. Blume runs every command from the project's
  * folder, so the working directory is the project root.
  *
- * @param options - Where the project is and which environment to read; the working directory and `process.env`
- * unless given.
+ * @param options - Where the project is, which environment to read and which command line runs; the working
+ * directory, `process.env` and `process.argv` unless given.
  * @returns The catalog, showing drafts when `DESIGN_WORLD_SHOW_DRAFTS` is `1`.
  * @throws {@link CatalogError} listing every problem with its file and key, which fails the build.
+ * @throws When `DESIGN_WORLD_SHOW_DRAFTS` and Blume's own draft switch (`blume dev`, `--preview`) disagree.
  *
  * @example
  * ```ts
@@ -1206,10 +1208,20 @@ export function loadCatalog(
   options: {
     readonly projectRoot?: string
     readonly environment?: Readonly<Record<string, string | undefined>>
+    readonly argv?: readonly string[]
   } = {},
 ): Catalog {
+  const showDrafts = showDraftsFrom(options.environment ?? process.env)
+  const draftProblem = draftSwitchProblem({
+    argv: options.argv ?? process.argv,
+    showDrafts,
+  })
+  // The catalog's draft switch and Blume's must agree before anything is built from the content
+  if (draftProblem !== null) {
+    throw new Error(draftProblem)
+  }
   return buildCatalog({
     ...readCatalogFiles(options.projectRoot ?? process.cwd()),
-    showDrafts: showDraftsFrom(options.environment ?? process.env),
+    showDrafts,
   })
 }

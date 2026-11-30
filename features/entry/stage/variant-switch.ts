@@ -31,6 +31,12 @@ export function switchDirection(
     : 'forward'
 }
 
+/**
+ * The newest switch of each page's root. A browser ends a running transition at once when the next one starts, so the
+ * end of a switch can come after a newer switch has marked the root: only the newest switch may remove the mark.
+ */
+const newestSwitchOf = new WeakMap<Element, symbol>()
+
 /** The part of the page's document a switch uses: its root, and its view transitions where the browser has them. */
 interface SwitchablePage {
   readonly documentElement: Element
@@ -42,7 +48,8 @@ interface SwitchablePage {
 /**
  * Switches the stage to another variant, in a view transition when the reader welcomes motion and the browser has
  * view transitions (the stage's CSS slides the pictures the way the reader went); otherwise the switch is instant.
- * The page stays readable and usable throughout: the update runs at once, and only its picture is animated.
+ * The page stays readable and usable throughout: the update runs at once, and only its picture is animated. The
+ * root carries the way of the switch until that switch's own transition ends, also when a quicker one followed it.
  *
  * The stage calls it when the reader picks a tab, with the update that selects the variant.
  *
@@ -67,9 +74,17 @@ export function switchVariant(
     update()
     return
   }
-  page.documentElement.setAttribute(SWITCH_ATTRIBUTE, direction)
+  const root = page.documentElement
+  const thisSwitch = Symbol('stage switch')
+  newestSwitchOf.set(root, thisSwitch)
+  root.setAttribute(SWITCH_ATTRIBUTE, direction)
   const removeMark = (): void => {
-    page.documentElement.removeAttribute(SWITCH_ATTRIBUTE)
+    // A newer switch cut this one short: the mark is that switch's own now, and it removes it
+    if (newestSwitchOf.get(root) !== thisSwitch) {
+      return
+    }
+    root.removeAttribute(SWITCH_ATTRIBUTE)
+    newestSwitchOf.delete(root)
   }
   void page.startViewTransition(update).finished.then(removeMark, removeMark)
 }

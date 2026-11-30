@@ -76,6 +76,8 @@ const { rows } = Astro.props
     line-height: 1.4;
     opacity: 0;
     translate: -6px 0;
+    /* The arrow lies over the row's stretched link: a press on it goes through to the link */
+    pointer-events: none;
     content: '→';
   }
 

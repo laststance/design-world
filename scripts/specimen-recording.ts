@@ -45,3 +45,72 @@ export function recordingJobs(catalog: Catalog): RecordingJob[] {
     treePath: accessibilityTreeFile(variant),
   }))
 }
+
+/**
+ * Makes sure nothing answers yet at the address the recording script is about to serve the review build on. The
+ * preview server takes the next free port without a word when its own is held, so a server left over from an earlier
+ * run, or one of another checkout, would otherwise be recorded into this checkout's stills and trees.
+ *
+ * The recording script calls it before it starts its server.
+ *
+ * @param origin - The address the script serves the review build on.
+ * @param request - Asks the address (the script passes `fetch`).
+ * @throws When anything answers there.
+ *
+ * @example
+ * ```ts
+ * await assertNothingAnswers('http://127.0.0.1:8823', fetch)
+ * ```
+ */
+export async function assertNothingAnswers(
+  origin: string,
+  request: (address: string) => Promise<unknown>,
+): Promise<void> {
+  const isHeld = await request(origin).then(
+    () => true,
+    () => false,
+  )
+  // Only the server the script starts itself may be recorded
+  if (isHeld) {
+    throw new Error(
+      `Something already answers at ${origin}. Stop it first: the script records only the server it starts itself.`,
+    )
+  }
+}
+
+/** The signals that end the recording script from outside: an interrupt from the keyboard, and a request to stop. */
+const STOP_SIGNALS = ['SIGINT', 'SIGTERM'] as const
+
+/**
+ * Stops the script's preview server when the script itself is interrupted or told to stop. The server runs in a
+ * process group of its own, which a signal to the script does not reach, and the script's `finally` does not run on a
+ * signal: without this, the server would stay up and a later run would record it.
+ *
+ * The recording script calls it once its server is started.
+ *
+ * @param input - Where signals arrive (the script passes `process`), what stops the server, and how the script
+ * leaves.
+ *
+ * @example
+ * ```ts
+ * stopServerOnSignal({ runner: process, stop: stopServer, exit: (code) => process.exit(code) })
+ * ```
+ */
+export function stopServerOnSignal(input: {
+  readonly runner: {
+    readonly once: (
+      signal: (typeof STOP_SIGNALS)[number],
+      handler: () => void,
+    ) => unknown
+  }
+  readonly stop: () => void
+  readonly exit: (code: number) => void
+}): void {
+  // Either signal stops the server, then ends the script as failed
+  for (const signal of STOP_SIGNALS) {
+    input.runner.once(signal, () => {
+      input.stop()
+      input.exit(1)
+    })
+  }
+}

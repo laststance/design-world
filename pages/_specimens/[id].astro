@@ -2,7 +2,7 @@
 /**
  * The specimen route: one bare page per variant the build shows, at `/specimens/<variant-id>`, where the variant
  * runs alone. The stage on the entry page frames it; "Open in a new tab" opens it. A dynamic page stays out of the
- * sitemap, which is wanted: it carries `noindex` and names its entry as canonical.
+ * sitemap, which is wanted: it carries `noindex`.
  *
  * The integration in `blume.config.ts` mounts it, and only in a build that shows a variant: a route with no page
  * still has its island bundled, so the `_` of its folder keeps Blume from mounting it in every build. Astro builds one
@@ -18,10 +18,7 @@ import { loadCatalog } from '../../lib/catalog.ts'
 import { SPECIMEN_IDS } from '../../specimens/registry.ts'
 import SpecimenDocument from '../../specimens/SpecimenDocument.astro'
 import SpecimenHost from '../../specimens/SpecimenHost.tsx'
-import {
-  specimenCanonical,
-  specimenPagePaths,
-} from '../../specimens/specimen-pages.ts'
+import { specimenPagePaths } from '../../specimens/specimen-pages.ts'
 import type { SpecimenPage } from '../../specimens/specimen-pages.ts'
 
 export function getStaticPaths() {
@@ -36,10 +33,7 @@ interface Props {
 const { page } = Astro.props
 ---
 
-<SpecimenDocument
-  canonical={specimenCanonical(page, Astro.site)}
-  title={page.title}
->
+<SpecimenDocument title={page.title}>
   <SpecimenHost
     client:only="react"
     stillState={page.stillState}

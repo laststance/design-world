@@ -1,6 +1,7 @@
-import { useState, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 
 import {
+  keepSamePageLinksInPlace,
   selectedVariantId,
   selectVariant,
   subscribeToVariantAddress,
@@ -38,7 +39,8 @@ export function useMediaQuery(query: string, serverValue: boolean): boolean {
 /**
  * Holds which variant the stage shows, read from the page's address (`?variant=<id>`) so that a shared link opens on
  * its variant; an unknown id shows the first. On the server, and while the island hydrates, it is the first variant,
- * as the server rendered; the inline head line and the page's CSS show the address's variant until then.
+ * as the server rendered; the inline head line and the page's CSS show the address's variant until then. While
+ * the stage is mounted, links to a place on the page stay on the page ({@link keepSamePageLinksInPlace}).
  *
  * The stage calls it while it renders.
  *
@@ -58,6 +60,8 @@ export function useSelectedVariant(
     () => window.location.search,
     () => '',
   )
+  // The stage changes the address behind the router's back: links to a place on this page must still stay on it
+  useEffect(() => keepSamePageLinksInPlace(window), [])
   return [
     selectedVariantId(search, variantIds),
     (variantId): void => {

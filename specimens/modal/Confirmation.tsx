@@ -12,7 +12,7 @@ import {
 } from '../shared/class-names.ts'
 import { FileList } from '../shared/FileList.tsx'
 import { useRowDialog } from '../shared/row-dialog.ts'
-import { rowIdOf } from '../shared/sample-files.ts'
+import { rowIdOf, startMarkOf } from '../shared/sample-files.ts'
 import type { SpecimenProps } from '../specimen-state.ts'
 
 /**
@@ -49,6 +49,7 @@ export default function Confirmation({
               aria-label={`Delete ${file.name}`}
               className={QUIET_BUTTON_CLASS}
               id={rowIdOf(file.id)}
+              {...startMarkOf(file.id)}
             >
               Delete
             </AlertDialog.Trigger>

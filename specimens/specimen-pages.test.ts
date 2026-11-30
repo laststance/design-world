@@ -3,7 +3,7 @@ import { expect, test } from 'vitest'
 import { buildCatalog } from '../lib/catalog.ts'
 import type { ContentFile, VariantFile } from '../lib/catalog.ts'
 
-import { specimenCanonical, specimenPagePaths } from './specimen-pages.ts'
+import { specimenPagePaths } from './specimen-pages.ts'
 
 /** Modal as its file reads: a draft entry of the Components area. */
 const MODAL_FILE: ContentFile = {
@@ -81,7 +81,6 @@ test('builds a specimen page for each variant the review build shows, titled wit
           variantId: 'modal--confirm',
           stillState: 'open',
           title: 'Modal, Confirmation variant - Design World',
-          entryAddress: '/atlas/components/modal',
         },
       },
     },
@@ -118,21 +117,4 @@ test('fails the build on a shown variant that no specimen runs, naming its file'
   expect(build).toThrow(
     'No specimen in specimens/registry.ts runs variants/modal/modal--confirm.json.',
   )
-})
-
-test("names the specimen's entry as its canonical address, absolute once the site has one", () => {
-  // Arrange
-  const page = { entryAddress: '/atlas/components/modal' }
-
-  // Act
-  const canonicals = [
-    specimenCanonical(page, undefined),
-    specimenCanonical(page, new URL('https://design-world.example')),
-  ]
-
-  // Assert
-  expect(canonicals).toEqual([
-    '/atlas/components/modal',
-    'https://design-world.example/atlas/components/modal',
-  ])
 })

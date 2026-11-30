@@ -3,12 +3,12 @@ import { expect, test } from '@playwright/test'
 /** The window height for the width checks; any height shows the same sideways overflow. */
 const WINDOW_HEIGHT_PX = 900
 
-test('no page scrolls sideways at 390, 720, 1280 and 1440 px wide', async ({
+test('no page scrolls sideways at 320, 360, 390, 720, 1280 and 1440 px wide', async ({
   page,
 }) => {
   // Arrange
   const paths = ['/', '/atlas/components', '/atlas/components/drawer']
-  const windowWidthsPx = [390, 720, 1280, 1440]
+  const windowWidthsPx = [320, 360, 390, 720, 1280, 1440]
   const sidewaysOverflowPx: Record<string, number> = {}
 
   // Act
@@ -30,14 +30,20 @@ test('no page scrolls sideways at 390, 720, 1280 and 1440 px wide', async ({
 
   // Assert
   expect(sidewaysOverflowPx).toEqual({
+    '/ at 320': 0,
+    '/ at 360': 0,
     '/ at 390': 0,
     '/ at 720': 0,
     '/ at 1280': 0,
     '/ at 1440': 0,
+    '/atlas/components at 320': 0,
+    '/atlas/components at 360': 0,
     '/atlas/components at 390': 0,
     '/atlas/components at 720': 0,
     '/atlas/components at 1280': 0,
     '/atlas/components at 1440': 0,
+    '/atlas/components/drawer at 320': 0,
+    '/atlas/components/drawer at 360': 0,
     '/atlas/components/drawer at 390': 0,
     '/atlas/components/drawer at 720': 0,
     '/atlas/components/drawer at 1280': 0,

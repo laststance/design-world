@@ -1,4 +1,4 @@
-import { absoluteAddress, shownVariants } from '../lib/catalog.ts'
+import { shownVariants } from '../lib/catalog.ts'
 import type { Catalog } from '../lib/catalog.ts'
 import { SITE_NAME } from '../lib/site.ts'
 
@@ -10,8 +10,6 @@ export interface SpecimenPage {
   readonly stillState: string
   /** The document's title. */
   readonly title: string
-  /** The root-relative address of the variant's entry, which the page names as its canonical address. */
-  readonly entryAddress: string
 }
 
 /** One page the specimen route builds, in the shape Astro's `getStaticPaths` takes. */
@@ -35,7 +33,7 @@ interface SpecimenPagePath {
  * @example
  * ```ts
  * specimenPagePaths(reviewCatalog, SPECIMEN_IDS)[0]
- * // => { params: { id: 'drawer--overlay' }, props: { page: { variantId: 'drawer--overlay', stillState: 'open', title: 'Drawer, Overlay variant - Design World', entryAddress: '/atlas/components/drawer' } } }
+ * // => { params: { id: 'drawer--overlay' }, props: { page: { variantId: 'drawer--overlay', stillState: 'open', title: 'Drawer, Overlay variant - Design World' } } }
  * ```
  */
 export function specimenPagePaths(
@@ -59,31 +57,7 @@ export function specimenPagePaths(
         variantId: variant.id,
         stillState: variant.stillState,
         title: `${entry.title}, ${variant.title} variant - ${SITE_NAME}`,
-        entryAddress: entry.address,
       },
     },
   }))
-}
-
-/**
- * Gives a specimen page's canonical address: its entry's page, absolute once the site has a base address. The
- * specimen page itself is never indexed (it carries `noindex`), so search engines are sent to the entry.
- *
- * The specimen route calls it while the page renders, with the site's address from Astro.
- *
- * @param page - The specimen page.
- * @param site - The site's base address, when the build has one.
- * @returns The entry's address.
- *
- * @example
- * ```ts
- * specimenCanonical(page, new URL('https://design-world.example')) // => 'https://design-world.example/atlas/components/drawer'
- * specimenCanonical(page, undefined) // => '/atlas/components/drawer'
- * ```
- */
-export function specimenCanonical(
-  page: Pick<SpecimenPage, 'entryAddress'>,
-  site: URL | undefined,
-): string {
-  return absoluteAddress(page.entryAddress, site?.href)
 }

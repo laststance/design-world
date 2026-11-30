@@ -53,7 +53,8 @@ A reference site about interface design for developers who build UI with a codin
   bundled, so the `_` keeps Blume from mounting it in every build. A route of its own outside `content/` needs
   `pages/**/*.astro` as a fallow entry point, which `.fallowrc.json` has.
 - `scripts/`: `record-specimens.ts` (run by `pnpm specimens:record` with `jiti`, after the review build) writes each
-  variant's still and accessibility tree from its specimen page; its logic is in `specimen-recording.ts`.
+  variant's still and accessibility tree from its specimen page; its logic is in `specimen-recording.ts`. It
+  refuses to start while anything answers on its port (8823): it records only the server it starts itself.
 - `lib/`: pure TypeScript shared across features. `lib/catalog.ts` is the one reader of content and the one builder
   of addresses; no other module reads content or builds a site address. `lib/schemas.ts` holds the Zod schemas
   (`blume.config.ts` and the catalog both use them). `lib/site.ts` holds the site name, the repository, `SITE_URL`
@@ -75,7 +76,9 @@ A reference site about interface design for developers who build UI with a codin
 
 - `pnpm build` is the production build (drafts left out); `pnpm build:review` is the review build (drafts shown,
   `DESIGN_WORLD_SHOW_DRAFTS=1`, runtime and output in `.blume-review/`). The catalog shows draft variants only when
-  `DESIGN_WORLD_SHOW_DRAFTS=1`, and counts an area or section live only with entries this build shows.
+  `DESIGN_WORLD_SHOW_DRAFTS=1`, and counts an area or section live only with entries this build shows. Blume has a
+  switch of its own for draft pages (`blume dev`, or `--preview`); `loadCatalog` fails the command when the two
+  disagree (`lib/draft-mode.ts`), so run the scripts, which set both, and never one switch alone.
 - `blume.config.ts` loads the catalog when Blume loads the configuration: a wrong file fails every command at once,
   naming the file and the key. It also leaves out the index pages that would list nothing (`content.exclude`).
 - A page's Markdown copy (`<page>.md`) comes from Blume; each of the site's tags has a serializer in

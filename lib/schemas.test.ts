@@ -361,6 +361,36 @@ test('refuses an unknown key in a variant', () => {
   ])
 })
 
+test('refuses a still state that no specimen can start in, naming the two it can', () => {
+  // Arrange
+  const variant = {
+    id: 'drawer--overlay',
+    entry: 'drawer',
+    title: 'Overlay',
+    origin: 'original',
+    credit: 'Made for this site, November 2026',
+    keptBecause: 'The page stays in view but dimmed.',
+    prompt: 'Open the details in a drawer from the right.',
+    platform: 'web',
+    movesByItself: false,
+    stillState: 'Closed',
+    status: 'draft',
+  }
+
+  // Act
+  const result = VARIANT.safeParse(variant)
+
+  // Assert
+  expect(
+    result.error?.issues.map((issue) => [issue.path, issue.message]),
+  ).toEqual([
+    [
+      ['stillState'],
+      'names no state a specimen can start in: write "open" or "closed".',
+    ],
+  ])
+})
+
 test('accepts chosen on a variant from a trial', () => {
   // Arrange
   const variant = {

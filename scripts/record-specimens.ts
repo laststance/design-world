@@ -5,7 +5,9 @@
  *
  * Run it with `pnpm specimens:record`, which makes the review build first. It serves `.blume-review/` on its own port
  * (`pnpm preview:review`, in a process group of its own), opens each specimen page in Chromium with reduced motion
- * (so that nothing is caught mid-animation), and stops the server again by the process group's id.
+ * (so that nothing is caught mid-animation), and stops the server again by the process group's id, also when the
+ * script is interrupted. It refuses to start while anything already answers on its port, so that it never records a
+ * server it did not start.
  */
 import { spawn } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
@@ -16,7 +18,11 @@ import { chromium } from '@playwright/test'
 import { accessibilityTreeText } from '../lib/accessibility-tree.ts'
 import { loadCatalog } from '../lib/catalog.ts'
 
-import { recordingJobs } from './specimen-recording.ts'
+import {
+  assertNothingAnswers,
+  recordingJobs,
+  stopServerOnSignal,
+} from './specimen-recording.ts'
 
 /** The port the script serves the review build on, apart from the end-to-end suite's 8821 and 8822. */
 const PORT = 8823
@@ -59,7 +65,8 @@ async function waitForServer(origin: string, timeoutMs: number): Promise<void> {
 /**
  * Serves the review build, records every shown variant's still and accessibility tree, and stops the server.
  *
- * @throws When the server does not start or a specimen page never becomes ready.
+ * @throws When something already answers on the script's port, the server does not start, or a specimen page never
+ * becomes ready.
  */
 async function recordSpecimens(): Promise<void> {
   const projectRoot = process.cwd()
@@ -69,12 +76,24 @@ async function recordSpecimens(): Promise<void> {
       environment: { DESIGN_WORLD_SHOW_DRAFTS: '1' },
     }),
   )
+  await assertNothingAnswers(ORIGIN, fetch)
   // The server's own process group, so that stopping the group stops pnpm and the preview server it starts
   const server = spawn(
     'pnpm',
     ['preview:review', '--host', '127.0.0.1', '--port', String(PORT)],
     { cwd: projectRoot, detached: true, stdio: 'ignore' },
   )
+  const stopServer = (): void => {
+    // A negative id names the process group the server leads
+    if (server.pid !== undefined) {
+      process.kill(-server.pid, 'SIGTERM')
+    }
+  }
+  stopServerOnSignal({
+    runner: process,
+    stop: stopServer,
+    exit: (code) => process.exit(code),
+  })
   try {
     await waitForServer(ORIGIN, SERVER_START_TIMEOUT_MS)
     const browser = await chromium.launch()
@@ -107,10 +126,7 @@ async function recordSpecimens(): Promise<void> {
       await browser.close()
     }
   } finally {
-    // A negative id names the process group the server leads
-    if (server.pid !== undefined) {
-      process.kill(-server.pid, 'SIGTERM')
-    }
+    stopServer()
   }
 }
 

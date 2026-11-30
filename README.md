@@ -48,6 +48,11 @@ Every entry and every variant starts as a draft, and only the owner's review pub
 
 `pnpm dev` shows drafts too (Blume's dev server renders them; the script sets `DESIGN_WORLD_SHOW_DRAFTS=1`).
 
+Two switches decide whether drafts show: Blume's own (`blume dev`, or `--preview`) for the pages, and
+`DESIGN_WORLD_SHOW_DRAFTS=1` for the variants (their specimen pages, JSON files and stills). The scripts above set
+both together. Set apart, they fail the command at once with the script to run (`lib/draft-mode.ts`): a build that
+left the draft pages out would otherwise still ship their specimens.
+
 ## Content model
 
 - **Entry**: one MDX file per pattern, `content/atlas/<area>/<entry-id>.mdx`, with `type: term`, `mode: wide` and a
@@ -61,8 +66,8 @@ Every entry and every variant starts as a draft, and only the owner's review pub
   and committed. An entry's optional `variantOrder` lists its variant ids in the order the stage shows them; the
   first one the build shows is the one the stage opens on.
 - **Specimen**: the running variant, a React component under `specimens/<entry-id>/` (Base UI and Tailwind), on a
-  page of its own at `/specimens/<variant-id>`: its own document with no part of the site's frame, `noindex`, its
-  entry as canonical. One route (`pages/_specimens/[id].astro`) renders one island, `specimens/SpecimenHost.tsx`,
+  page of its own at `/specimens/<variant-id>`: its own document with no part of the site's frame, `noindex` (and no
+  canonical link beside it). One route (`pages/_specimens/[id].astro`) renders one island, `specimens/SpecimenHost.tsx`,
   which loads the variant's specimen as a lazy chunk of its own from a registry each build generates:
   `specimens/registry.ts` names the file of every specimen, and the integration in `blume.config.ts` serves the host
   a module with no file (`virtual:design-world/specimen-registry`) that imports the specimens of the variants the
@@ -85,18 +90,17 @@ Every entry and every variant starts as a draft, and only the owner's review pub
 
 ## The entry page
 
-The first screen is one island rendered on the server: the stage at the left and, at the right, the copy control,
-the Prompt of the variant on the stage and the entry's checks (stacked on a narrow screen; below 1024 px the copy
-control is fixed to the bottom of the screen). The stage shows the variant's still first, then the specimen in a frame
-once the frame reports ready with its token (after 8 seconds without it: "Could not load", "Try again"). The frame
-shows the variant's window (1024 by 576, or 390 by 844 for mobile) scaled to the stage's width under a fine pointer,
-never below 0.6; on a touch screen or a narrower stage it lays out at the stage's own width. From the page the stage is
-one keyboard stop, "Operate the specimen"; inside, an Escape that no open overlay takes hands focus back to it. A
-framed specimen page keeps its own root inert until the reader enters, and again once focus is back on the entry page:
-the `inert` on the `<iframe>` stops presses and the Tab key, but not a `focus()` the specimen calls itself, as an
-overlay does when it opens.
-`?variant=<id>` opens the page on a variant and the switch keeps the address in step without adding history.
-`DESIGN.md` has the rules.
+The first screen is one island rendered on the server: the stage at the left and, at the right, the copy control, the
+Prompt of the variant on the stage and the entry's checks (where the page's column is under 900px they stack, and the
+copy control is fixed to the bottom of the screen). The stage shows the variant's still first, then the specimen in a
+frame once the frame reports ready with its token (after 8 seconds without it: "Could not load", "Try again"). The
+frame shows the variant's window (1024 by 576, or 390 by 844 for mobile) scaled to the stage's width under a fine
+pointer, never below 0.6; on a touch screen or a narrower stage it lays out at the stage's own width. From the page
+the stage is one keyboard stop, "Operate the specimen"; inside, an Escape that no open overlay takes hands focus back
+to it. A framed specimen page keeps its own root inert until the reader enters, and again once focus is back on the
+entry page: the `inert` on the `<iframe>` stops presses and the Tab key, but not a `focus()` the specimen calls
+itself, as an overlay does when it opens. `?variant=<id>` opens the page on a variant and the switch keeps the address
+in step without adding history. `DESIGN.md` has the rules.
 
 ### Adding an entry
 

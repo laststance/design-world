@@ -1,10 +1,6 @@
 import { TOKEN_PARAMETER } from '../lib/specimen-messages.ts'
-
-/** The states every specimen can start in: its overlay (drawer, panel or dialog) open, or nothing open. */
-const SPECIMEN_STATES = ['open', 'closed'] as const
-
-/** A state a specimen can start in. */
-export type SpecimenState = (typeof SPECIMEN_STATES)[number]
+import { SPECIMEN_STATES } from '../lib/specimen-states.ts'
+import type { SpecimenState } from '../lib/specimen-states.ts'
 
 /** What the specimen host hands every specimen. */
 export interface SpecimenProps {

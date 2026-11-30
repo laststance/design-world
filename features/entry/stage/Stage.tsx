@@ -37,7 +37,10 @@ interface StageProps {
  */
 export function Stage({ view, selected, onSelect }: StageProps): ReactElement {
   const [isTreeShown, setIsTreeShown] = useState(false)
-  const [isPlayPressed, setIsPlayPressed] = useState(false)
+  // "Play" is pressed for one variant: another one that moves by itself asks again
+  const [playedVariantIds, setPlayedVariantIds] = useState<readonly string[]>(
+    [],
+  )
   const [measureView, viewWidthPx] = useElementWidth()
   const pointerIsFine = useMediaQuery('(pointer: fine)', true)
   const prefersReducedMotion = useMediaQuery(
@@ -47,7 +50,7 @@ export function Stage({ view, selected, onSelect }: StageProps): ReactElement {
   const isWaitingForPlay = waitsForPlay({
     prefersReducedMotion,
     movesByItself: selected.movesByItself,
-    playPressed: isPlayPressed,
+    playPressed: playedVariantIds.includes(selected.id),
   })
   const frameRef = useRef<HTMLIFrameElement>(null)
   const operateRef = useRef<HTMLButtonElement>(null)
@@ -116,7 +119,7 @@ export function Stage({ view, selected, onSelect }: StageProps): ReactElement {
         layout={layout}
         measure={measureView}
         onPlay={() => {
-          setIsPlayPressed(true)
+          setPlayedVariantIds((played) => [...played, selected.id])
         }}
         operateRef={operateRef}
         selected={selected}

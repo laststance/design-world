@@ -13,6 +13,10 @@ export const VARIANT_PARAMETER = 'variant'
 /** The event the stage fires when it changes the address, so that its own store reads it again. */
 const VARIANT_CHANGE_EVENT = 'design-world:variant-change'
 
+/** The event Astro's router fires before it fetches the page a navigation goes to; a navigation prevented there is
+ * handed to the browser. */
+const ROUTER_PREPARATION_EVENT = 'astro:before-preparation'
+
 /**
  * Reads which variant an entry's address asks for: the one it names when the entry shows it, else the first. An
  * unknown or unpublished id falls back to the first variant without an error.
@@ -108,6 +112,66 @@ export function subscribeToVariantAddress(
     signal: listeners.signal,
   })
   view.addEventListener('popstate', onChange, { signal: listeners.signal })
+  return (): void => {
+    listeners.abort()
+  }
+}
+
+/**
+ * Keeps a link to a place on this page on this page, once the stage has changed the address. Astro's router treats
+ * a link as one to the same page only while the address has the path and the query it last navigated to;
+ * {@link selectVariant} changes the query without it, so for "Skip the specimen", "n more" or any other link to a
+ * fragment the router would fetch the page and swap it in: the specimen would load again and the page transition
+ * play. Such a navigation is prevented here, which makes the router hand it to the browser, and the browser moves
+ * to the fragment in place. The history entry the browser adds has no state, and the router ignores an entry
+ * without state when the reader comes back to it from another page; so the new entry gets the state of the entry
+ * it came from, as the router gives its own fragment entries.
+ *
+ * The stage's hook installs it while the stage is mounted.
+ *
+ * @param view - The page's window.
+ * @returns A function that stops it.
+ *
+ * @example
+ * ```ts
+ * const stop = keepSamePageLinksInPlace(window)
+ * ```
+ */
+export function keepSamePageLinksInPlace(view: Window): () => void {
+  const listeners = new AbortController()
+  view.document.addEventListener(
+    ROUTER_PREPARATION_EVENT,
+    (event) => {
+      const destination =
+        'to' in event && event.to instanceof URL ? event.to : null
+      // Only a navigation to a fragment of the page the reader is on is the browser's own
+      if (
+        destination === null ||
+        destination.hash === '' ||
+        destination.pathname !== view.location.pathname ||
+        destination.search !== view.location.search
+      ) {
+        return
+      }
+      event.preventDefault()
+      // The same fragment again adds no entry, so there is nothing to give a state to
+      if (destination.hash === view.location.hash) {
+        return
+      }
+      const routerState: unknown = view.history.state
+      view.addEventListener(
+        'hashchange',
+        () => {
+          // The browser's own entry for the fragment has no state yet
+          if (view.history.state === null) {
+            view.history.replaceState(routerState, '')
+          }
+        },
+        { once: true, signal: listeners.signal },
+      )
+    },
+    { signal: listeners.signal },
+  )
   return (): void => {
     listeners.abort()
   }

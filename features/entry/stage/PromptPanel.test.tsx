@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
+import type { Root } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { afterEach, expect, test } from 'vitest'
 
@@ -10,7 +11,16 @@ import { PromptPanel } from './PromptPanel.tsx'
 // React's act() expects to know it runs in a test
 Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true)
 
+/** The roots the tests mounted, taken down after each test: a root left mounted keeps its listeners and timers. */
+const mountedRoots: Root[] = []
+
 afterEach(() => {
+  act(() => {
+    // Every root a test mounted goes with the test
+    for (const root of mountedRoots.splice(0)) {
+      root.unmount()
+    }
+  })
   document.body.replaceChildren()
 })
 
@@ -87,6 +97,7 @@ test('copies the Prompt of the variant on the stage and every check', async () =
   })
   const container = document.body.appendChild(document.createElement('div'))
   const root = createRoot(container)
+  mountedRoots.push(root)
   await act(async () => {
     root.render(<PromptPanel selected={PUSH} view={VIEW} />)
   })
@@ -115,6 +126,7 @@ test("copies the entry's own Prompt when the build shows no variant", async () =
   })
   const container = document.body.appendChild(document.createElement('div'))
   const root = createRoot(container)
+  mountedRoots.push(root)
   await act(async () => {
     root.render(
       <PromptPanel selected={undefined} view={{ ...VIEW, variants: [] }} />,

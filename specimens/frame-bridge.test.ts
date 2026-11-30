@@ -117,6 +117,64 @@ test('marks the page ready and posts ready with its token to the stage that fram
   ])
 })
 
+test('reports ready while an animation that repeats for ever runs: only animations that end are waited for', async () => {
+  // Arrange
+  document.documentElement.removeAttribute('data-specimen-ready')
+  document.body.innerHTML = '<button type="button">Quarterly plan</button>'
+  const stage = fakeStage()
+  let hasWaitedForTheShortAnimation = false
+  Object.defineProperty(document, 'getAnimations', {
+    configurable: true,
+    // A spinner that never ends, and a fade that ends at once
+    value: (): unknown[] => [
+      {
+        effect: { getComputedTiming: () => ({ endTime: Infinity }) },
+        finished: new Promise(() => undefined),
+      },
+      {
+        effect: { getComputedTiming: () => ({ endTime: 200 }) },
+        get finished(): Promise<void> {
+          hasWaitedForTheShortAnimation = true
+          return Promise.resolve()
+        },
+      },
+    ],
+  })
+  onTestFinished(() => {
+    Object.defineProperty(document, 'getAnimations', {
+      configurable: true,
+      value: (): Animation[] => [],
+    })
+  })
+
+  // Act
+  onTestFinished(
+    connectSpecimenFrame({
+      view: window,
+      parentWindow: stage.parentWindow,
+      variantId: 'drawer--push',
+      token: 'a1',
+    }),
+  )
+  await settle()
+
+  // Assert
+  expect([
+    document.documentElement.hasAttribute('data-specimen-ready'),
+    hasWaitedForTheShortAnimation,
+    stage.posted,
+  ]).toEqual([
+    true,
+    true,
+    [
+      {
+        message: specimenMessage('ready', 'drawer--push', 'a1'),
+        targetOrigin: window.location.origin,
+      },
+    ],
+  ])
+})
+
 test('posts nothing from a page opened in a tab of its own, which has no token', async () => {
   // Arrange
   document.body.innerHTML = '<button type="button">Quarterly plan</button>'

@@ -1,6 +1,12 @@
 import { expect, test } from 'vitest'
 
-import { fileOfRow, OPEN_FILE, rowIdOf, SAMPLE_FILES } from './sample-files.ts'
+import {
+  fileOfRow,
+  OPEN_FILE,
+  rowIdOf,
+  SAMPLE_FILES,
+  startMarkOf,
+} from './sample-files.ts'
 
 test('gives every row control an id made from its file', () => {
   // Arrange
@@ -51,4 +57,15 @@ test('opens on the second row, so that rows stay in view on both sides of the op
 
   // Assert
   expect([openIndex, OPEN_FILE.name]).toEqual([1, 'Release notes'])
+})
+
+test("marks the first row's control as where the reader's work starts, and no other row", () => {
+  // Arrange
+  const fileIds = ['quarterly-plan', 'release-notes', 'launch-checklist']
+
+  // Act
+  const marks = fileIds.map((fileId) => startMarkOf(fileId))
+
+  // Assert
+  expect(marks).toEqual([{ 'data-specimen-start': '' }, {}, {}])
 })

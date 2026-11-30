@@ -47,7 +47,7 @@ export function hasOpenOverlay(root: ParentNode): boolean {
 
 /**
  * Finds where the reader's work starts in a specimen: the start control of the open overlay, else the first start
- * control of the page (the first row of the list).
+ * control of the page (the control of the list's first row, which every specimen marks).
  *
  * {@link connectSpecimenFrame} focuses it when the stage lets the reader in.
  *
@@ -56,7 +56,7 @@ export function hasOpenOverlay(root: ParentNode): boolean {
  *
  * @example
  * ```ts
- * startElementOf(document)?.textContent // => 'Close' while Overlay's drawer is open
+ * startElementOf(document)?.textContent // => 'Close' while Overlay's drawer is open, 'Quarterly plan' once it is closed
  * ```
  */
 export function startElementOf(root: ParentNode): HTMLElement | null {
@@ -127,8 +127,20 @@ export function holdFramedPage(page: FramedPage): () => void {
 }
 
 /**
- * Waits until the specimen's fonts have loaded, it has painted its first state and every animation it started has
- * ended, so that the frame replacing the still looks like the still from its first frame.
+ * Tells whether an animation ends by itself. One that repeats for ever (a spinner, a variant that moves by itself)
+ * never does: waiting for it would keep the specimen from ever reporting ready.
+ *
+ * @param animation - An animation of the specimen page.
+ * @returns Whether its end comes.
+ */
+function endsByItself(animation: Animation): boolean {
+  return animation.effect?.getComputedTiming().endTime !== Infinity
+}
+
+/**
+ * Waits until the specimen's fonts have loaded, it has painted its first state and every animation it started that
+ * ends by itself has ended, so that the frame replacing the still looks like the still from its first frame. An
+ * animation that repeats for ever is not waited for.
  *
  * @param view - The specimen page's window.
  */
@@ -142,7 +154,10 @@ async function whenSettled(view: Window): Promise<void> {
     })
   })
   await Promise.allSettled(
-    view.document.getAnimations().map(async (animation) => animation.finished),
+    view.document
+      .getAnimations()
+      .filter(endsByItself)
+      .map(async (animation) => animation.finished),
   )
 }
 

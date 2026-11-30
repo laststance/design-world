@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { SPECIMEN_STATES } from './specimen-states.ts'
 import { utcDayNumber, utcDayNumberOf } from './utc-day.ts'
 
 /**
@@ -198,7 +199,10 @@ export const VARIANT = z
     prompt: TEXT,
     platform: z.enum(PLATFORMS),
     movesByItself: z.boolean(),
-    stillState: TEXT,
+    /** The state the variant's still shows, and its specimen starts in. */
+    stillState: z.enum(SPECIMEN_STATES, {
+      error: `names no state a specimen can start in: write "${SPECIMEN_STATES.join('" or "')}".`,
+    }),
     status: z.enum(VARIANT_STATUSES),
     /** For a variant kept from a trial: whether it was the one chosen. */
     chosen: z.boolean().optional(),

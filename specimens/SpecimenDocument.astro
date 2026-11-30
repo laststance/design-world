@@ -2,7 +2,8 @@
 /**
  * The document of every specimen page: its own `<html>`, with no part of the site's frame (no header, no sidebar, no
  * router), so that a specimen runs alone, in the stage's frame or in a tab of its own. The page is kept out of search
- * (`noindex`) and names its entry as its canonical address.
+ * (`noindex`) and names no canonical address: beside `noindex`, a canonical link gives a search engine two answers,
+ * and Blume's own layouts leave it out for the same reason.
  *
  * It is the one place that brings in Blume's internal sheet for bare pages, `blume:examples-theme` (Tailwind's reset
  * and utilities, and Blume's tokens): if Blume renames that sheet, this file alone changes. It also serves Albert
@@ -12,7 +13,7 @@
  *
  * @example
  * ```astro
- * <SpecimenDocument canonical="/atlas/components/drawer" title="Drawer, Overlay variant - Design World">
+ * <SpecimenDocument title="Drawer, Overlay variant - Design World">
  *   <SpecimenHost client:only="react" variantId="drawer--overlay" stillState="open" />
  * </SpecimenDocument>
  * ```
@@ -25,11 +26,9 @@ import 'blume:examples-theme'
 interface Props {
   /** The document's title. */
   title: string
-  /** The page's canonical address: its entry's page. */
-  canonical: string
 }
 
-const { title, canonical } = Astro.props
+const { title } = Astro.props
 ---
 
 <!doctype html>
@@ -38,7 +37,6 @@ const { title, canonical } = Astro.props
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1" name="viewport" />
     <meta content="noindex" name="robots" />
-    <link href={canonical} rel="canonical" />
     <title>{title}</title>
   </head>
   <body class="specimen-body">

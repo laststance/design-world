@@ -83,6 +83,28 @@ export function rowIdOf(fileId: string): string {
 }
 
 /**
+ * Marks the control of the list's first row as the place where the reader's work starts while nothing is open
+ * (`data-specimen-start`): the specimen page puts focus there when the stage lets the reader into a specimen whose
+ * drawer, panel or dialog is closed.
+ *
+ * The specimens spread it on every row control.
+ *
+ * @param fileId - The file's id.
+ * @returns The mark for the first row's control, and nothing for the other rows.
+ *
+ * @example
+ * ```ts
+ * startMarkOf('quarterly-plan') // => { 'data-specimen-start': '' }
+ * startMarkOf('release-notes') // => {}
+ * ```
+ */
+export function startMarkOf(fileId: string): {
+  readonly 'data-specimen-start'?: ''
+} {
+  return fileId === SAMPLE_FILES[0]?.id ? { 'data-specimen-start': '' } : {}
+}
+
+/**
  * Finds the file whose row control has an id, so that a specimen shows the file the reader opened.
  *
  * The specimens call it with the id of the trigger that opened their drawer, dialog or panel.

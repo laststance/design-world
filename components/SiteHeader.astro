@@ -2,7 +2,8 @@
 /**
  * The site's top bar on every page: the site's name, the live sections as text links, Blume's search field and a
  * dark grey "GitHub" pill. Below 1024 px the section links move behind the "Menu" button, which opens Blume's own
- * navigation drawer (its contents come from {@link MobileNav}).
+ * navigation drawer (its contents come from {@link MobileNav}). Below 400 px the bar's parts sit closer, and below
+ * 360 px the "GitHub" pill gives way: the link is then the last row of the menu.
  *
  * Registered in components.ts as Blume's header part (`layout.Header`), so Blume's RootLayout renders it at build
  * time in place of its own header, with the props its own header gets. It keeps what Blume's other parts rely on:
@@ -141,6 +142,7 @@ const sectionLinks = headerSectionLinks(
   .github,
   .tools :global([data-blume-search-open]) {
     display: inline-flex;
+    flex-shrink: 0;
     align-items: center;
     justify-content: center;
     height: 36px;
@@ -200,6 +202,30 @@ const sectionLinks = headerSectionLinks(
     color: var(--fg);
     font-size: 13px;
     font-weight: 400;
+  }
+
+  /* A narrow phone: the bar's parts sit closer, so that all of them fit at 360px. No part is ever squeezed (a pill
+     narrower than its word); below 360px the "GitHub" pill leaves the bar and is the last row of the menu. */
+  @media (max-width: 399.98px) {
+    .site-header {
+      gap: 8px;
+      padding-inline: 12px;
+    }
+
+    .tools {
+      gap: 8px;
+    }
+
+    .menu-button,
+    .github {
+      padding: 0 12px;
+    }
+  }
+
+  @media (max-width: 359.98px) {
+    .github {
+      display: none;
+    }
   }
 
   /* A device with a touch screen gets controls at least 44px tall, the site's name included. */

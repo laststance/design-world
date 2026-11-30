@@ -85,6 +85,84 @@ test('runs the switch in a view transition, marking <html> with the way the read
   ])
 })
 
+// Test coverage audit of the ship workflow, pass 1.
+// Value: protects=a switch made while another one moves keeps <html> marked with its own way until its own transition
+// ends, so the stage still slides; fails_when=the end of the transition it cut short removes the mark the new switch
+// set, which turns the quick second switch into a plain cross-fade; why_new=the test above runs one switch alone and
+// motion.spec.ts waits 700 ms between switches, so no test overlaps two; seam=none; no_claim=the browser's skipping of
+// the running transition is played by a fake startViewTransition (happy-dom has none); no slide is measured
+test('a quick second switch keeps <html> marked with its own way until its own transition ends, though it cut the first one short', async () => {
+  // Arrange
+  const documentElement = document.createElement('html')
+  const endsOfTransitions: (() => void)[] = []
+  const page = {
+    documentElement,
+    // As a browser does, a transition started while another one runs skips that one, whose end then comes at once
+    startViewTransition: (update: () => void) => {
+      endsOfTransitions.at(-1)?.()
+      update()
+      return {
+        finished: new Promise<void>((resolve) => {
+          endsOfTransitions.push(resolve)
+        }),
+      }
+    },
+  }
+  switchVariant(page, () => undefined, true, 'forward')
+
+  // Act
+  switchVariant(page, () => undefined, true, 'back')
+  await Promise.resolve()
+  await Promise.resolve()
+  const markWhileSecondSwitchRuns =
+    documentElement.getAttribute('data-stage-switch')
+  endsOfTransitions.at(-1)?.()
+  await Promise.resolve()
+  await Promise.resolve()
+
+  // Assert
+  expect([
+    markWhileSecondSwitchRuns,
+    documentElement.hasAttribute('data-stage-switch'),
+  ]).toEqual(['back', false])
+})
+
+test('two quick switches the same way: the second keeps its mark until its own transition ends, not until the first one does', async () => {
+  // Arrange
+  const documentElement = document.createElement('html')
+  const endsOfTransitions: (() => void)[] = []
+  const page = {
+    documentElement,
+    // As a browser does, a transition started while another one runs skips that one, whose end then comes at once
+    startViewTransition: (update: () => void) => {
+      endsOfTransitions.at(-1)?.()
+      update()
+      return {
+        finished: new Promise<void>((resolve) => {
+          endsOfTransitions.push(resolve)
+        }),
+      }
+    },
+  }
+  switchVariant(page, () => undefined, true, 'forward')
+
+  // Act
+  switchVariant(page, () => undefined, true, 'forward')
+  await Promise.resolve()
+  await Promise.resolve()
+  const markWhileSecondSwitchRuns =
+    documentElement.getAttribute('data-stage-switch')
+  endsOfTransitions.at(-1)?.()
+  await Promise.resolve()
+  await Promise.resolve()
+
+  // Assert
+  expect([
+    markWhileSecondSwitchRuns,
+    documentElement.hasAttribute('data-stage-switch'),
+  ]).toEqual(['forward', false])
+})
+
 test('goes forward to a later tab and back to an earlier one', () => {
   // Arrange
   const variantIds = ['drawer--overlay', 'drawer--push', 'drawer--inline']

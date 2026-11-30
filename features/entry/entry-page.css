@@ -682,10 +682,6 @@
   min-width: 0;
 }
 
-[data-entry-page] .first-screen-prompt:focus {
-  outline: none;
-}
-
 [data-entry-page] .first-screen-label {
   margin-top: 8px;
   color: var(--fg-2);

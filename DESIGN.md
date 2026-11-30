@@ -21,7 +21,9 @@ colour or a radius in this file differs from it.
 - Text to read is 16px or more, and no label is under 13px.
 - Text contrast is at least 4.5:1; marks of state are at least 3:1 and never colour alone.
 - Controls are at least 44px high on a device with a touch screen (`any-pointer: coarse`, so a laptop with a touch
-  screen counts): the site's own, Blume's rows and links, and the buttons inside a specimen.
+  screen counts): the site's own, Blume's rows and links, and the buttons inside a specimen. A specimen keeps that
+  size in its own window; where the stage scales the window (a fine primary pointer, as on such a laptop) its
+  controls are drawn scaled with it, never under 26px, and "Open in a new tab" shows them at full size.
 - The focus mark is a double ring: 2px of black against the element, then 2px of white.
 
 ## The frame
@@ -31,6 +33,9 @@ colour or a radius in this file differs from it.
   The current section has heavier type and a 2px white bar under it.
 - **Below 1024px** the section links move behind a "Menu" pill, which opens Blume's navigation drawer: the section
   links, then the page tree. While the menu is open the pill reads "Close" (its name is then "Close menu").
+- **Below 400px** the bar's parts sit closer (8px apart, 12px from the edges), and no part is ever squeezed.
+  **Below 360px** the "GitHub" pill leaves the bar and is the last row of the menu, so that the bar fits a 320px
+  screen.
 - **Sidebar**: Blume's page tree. "You are here" is a 2px white bar beside the row and heavier type, on top of the
   row's shade.
 
@@ -77,12 +82,15 @@ opened by the owner"). A Prompt is set in Geist Mono at 16px in a block of its o
   otherwise the specimen lays out at the stage's own width, unscaled, so no control is ever shrunk. The scale follows
   the window.
 - The still shows first; the running specimen replaces it once its frame reports ready (fading in over 200ms where
-  motion is welcome). After 8 seconds without a ready frame: "Could not load", "Try again", "Open in a new tab". For
-  a reader who asked for reduced motion, a variant that moves by itself waits for "Play".
-- From the page the stage is one keyboard stop, "Operate the specimen", preceded by a "Skip the specimen" link; the
+  motion is welcome). After 8 seconds without a ready frame: "Could not load", "Try again", "Open in a new tab"; the
+  8 seconds count only while the page is visible, so a tab opened in the background never gives up. For a reader
+  who asked for reduced motion, a variant that moves by itself waits for "Play", each such variant for itself.
+- From the page the stage is one keyboard stop, "Operate the specimen", preceded by a "Skip the specimen" link, whose
+  target (the Prompt and the checks) shows the focus mark when the link takes the reader there; the
   frame stays inert until the reader enters it (that button, or a press on the stage), and so does the specimen
   page's own root, so that an overlay that opens with the specimen cannot take focus from the page. Inside, a ring
-  marks the stage, and an Escape that no open overlay takes hands focus back to "Operate the specimen". The frame's
+  marks the stage, and an Escape that no open overlay takes hands focus back to "Operate the specimen". Entering
+  puts focus on the open overlay's close control, or on the first row of the list when nothing is open. The frame's
   title names the variant.
 
 ### Specimens

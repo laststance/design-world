@@ -32,8 +32,9 @@ interface CopyControlProps {
 
 /**
  * A control that copies a text: on success it reads "Copied" with a tick for two seconds and a polite live region
- * says so (only while it still holds the text it copied: given another text it shows its label again); when the browser refuses the clipboard, the text appears on the spot, selected, with one line asking the
- * reader to copy it by hand.
+ * says so; when the browser refuses the clipboard, the text appears on the spot, selected, with one line asking the
+ * reader to copy it by hand. Either answer belongs to the text that was copied: given another text the control shows
+ * its label again, and the answer does not come back when the first text does.
  *
  * The stage's island renders the primary one (the Prompt and the checks of the variant on the stage); the entry
  * page renders quiet ones as small islands of their own beside each Prompt of the Variants section and the entry's
@@ -56,7 +57,11 @@ export function CopyControl({
 }: CopyControlProps): ReactElement {
   const [result, setResult] = useState<CopyResult | null>(null)
   const fallbackLineId = useId()
-  // A result belongs to the text that was copied: given another text, the control shows its label again
+  // A result belongs to the text that was copied. Given another text it is dropped for good, in this very render:
+  // neither "Copied" nor the text to copy by hand comes back, and takes focus, when the reader returns to the text
+  if (result !== null && result.text !== text) {
+    setResult(null)
+  }
   const outcome =
     result !== null && result.text === text ? result.outcome : null
 

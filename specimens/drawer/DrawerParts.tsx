@@ -8,12 +8,13 @@ import {
 } from '../shared/class-names.ts'
 import { FileDetails } from '../shared/FileDetails.tsx'
 import { FileList } from '../shared/FileList.tsx'
-import { rowIdOf } from '../shared/sample-files.ts'
+import { rowIdOf, startMarkOf } from '../shared/sample-files.ts'
 import type { SampleFile } from '../shared/sample-files.ts'
 
 /**
  * The file list of a Base UI drawer specimen: every row's name is a `Drawer.Trigger` with the row's id, so that the
- * drawer shows the file of the row that opened it and focus returns there when it closes.
+ * drawer shows the file of the row that opened it and focus returns there when it closes. The first row's trigger is
+ * where the reader's work starts while the drawer is closed.
  *
  * The Overlay and Push specimens render it inside their `Drawer.Root`.
  *
@@ -34,7 +35,11 @@ export function DrawerFileList({
     <FileList
       activeFileId={activeFileId}
       renderName={(file) => (
-        <Drawer.Trigger className={ROW_OPENER_CLASS} id={rowIdOf(file.id)}>
+        <Drawer.Trigger
+          className={ROW_OPENER_CLASS}
+          id={rowIdOf(file.id)}
+          {...startMarkOf(file.id)}
+        >
           {file.name}
         </Drawer.Trigger>
       )}

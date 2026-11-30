@@ -47,6 +47,73 @@ test('"Skip the specimen" precedes the stage and moves on to the Prompt and the 
   await expect(page.locator('#drawer-first-screen-prompt')).toBeFocused()
 })
 
+test('the Prompt and the checks show the focus mark when "Skip the specimen" takes the reader there', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/atlas/components/drawer')
+  await page.getByRole('link', { name: 'Skip the specimen' }).focus()
+
+  // Act
+  await page.keyboard.press('Enter')
+  const target = page.locator('#drawer-first-screen-prompt')
+  await expect(target).toBeFocused()
+  const focusMark = await target.evaluate((element) => {
+    const style = getComputedStyle(element)
+    return [style.outlineStyle, style.outlineWidth, style.outlineColor]
+  })
+
+  // Assert
+  expect(focusMark).toEqual(['solid', '2px', 'rgb(255, 255, 255)'])
+})
+
+test('once the stage has switched variant, "Skip the specimen" still stays on the page: the running specimen is not loaded again', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/atlas/components/drawer')
+  await expect(page.locator('.stage-view')).toHaveAttribute(
+    'data-phase',
+    'ready',
+  )
+  await page.getByRole('tab', { name: 'Push' }).click()
+  await expect(
+    page
+      .frameLocator('iframe[title="Drawer, the Push variant, running"]')
+      .getByRole('button', { name: 'Close' }),
+  ).toBeVisible()
+  const frameBeforeTheLink = await page
+    .locator('iframe.stage-frame')
+    .getAttribute('src')
+  // Astro's router swaps a page in when it takes a link for another page; the count shows whether it did
+  await page.evaluate(() => {
+    Reflect.set(window, 'pageSwaps', 0)
+    document.addEventListener('astro:after-swap', () => {
+      Reflect.set(
+        window,
+        'pageSwaps',
+        Number(Reflect.get(window, 'pageSwaps')) + 1,
+      )
+    })
+  })
+  await page.getByRole('link', { name: 'Skip the specimen' }).focus()
+
+  // Act
+  await page.keyboard.press('Enter')
+
+  // Assert
+  await expect(page.locator('#drawer-first-screen-prompt')).toBeFocused()
+  await expect(page).toHaveURL(
+    '/atlas/components/drawer?variant=drawer--push#drawer-first-screen-prompt',
+  )
+  expect(await page.evaluate(() => Reflect.get(window, 'pageSwaps'))).toBe(0)
+  expect(await page.locator('iframe.stage-frame').getAttribute('src')).toBe(
+    frameBeforeTheLink,
+  )
+})
+
 test('with the keyboard alone: "Operate the specimen" enters, Escape closes the drawer, the next Escape returns to the button', async ({
   page,
 }) => {
@@ -74,6 +141,32 @@ test('with the keyboard alone: "Operate the specimen" enters, Escape closes the 
     page.getByRole('button', { name: 'Operate the specimen' }),
   ).toBeFocused()
   await expect(page.locator('iframe.stage-frame')).toHaveAttribute('inert', '')
+})
+
+test('entering a specimen again once its drawer is closed puts focus on the first row of its list', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/atlas/components/drawer')
+  const frame = page.frameLocator('iframe.stage-frame')
+  const operate = page.getByRole('button', { name: 'Operate the specimen' })
+  await expect(operate).toBeAttached()
+  await operate.focus()
+  await page.keyboard.press('Enter')
+  await expect(frame.getByRole('button', { name: 'Close' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(frame.getByRole('dialog')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(operate).toBeFocused()
+
+  // Act
+  await page.keyboard.press('Enter')
+
+  // Assert
+  await expect(
+    frame.getByRole('button', { name: 'Quarterly plan' }),
+  ).toBeFocused()
 })
 
 test('the arrow keys move the variant switch and the stage follows', async ({
