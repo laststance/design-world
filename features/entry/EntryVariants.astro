@@ -47,6 +47,7 @@ const { rows, variantCount } = Astro.props
               announcement={row.copiedAnnouncement}
               client:idle
               label="Copy"
+              nameDetail={row.copyNameDetail}
               text={row.prompt}
               tone="quiet"
             />

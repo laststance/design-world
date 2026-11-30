@@ -207,9 +207,15 @@ export const VARIANT = z
     (variant) => variant.chosen === undefined || variant.origin === 'trial',
     { path: ['chosen'], error: 'Only a variant from a trial has chosen.' },
   )
-  .refine((variant) => variant.id.startsWith(`${variant.entry}--`), {
-    path: ['id'],
-    error: 'A variant id starts with its entry id and two hyphens.',
+  .superRefine((variant, context) => {
+    // The message quotes both values: either the id or the entry may be the one that is wrong
+    if (!variant.id.startsWith(`${variant.entry}--`)) {
+      context.addIssue({
+        code: 'custom',
+        path: ['id'],
+        message: `is "${variant.id}", but its entry is "${variant.entry}": a variant id is its entry id, two hyphens and a slug.`,
+      })
+    }
   })
 
 /** A variant's data after {@link VARIANT} has parsed it. */

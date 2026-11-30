@@ -66,6 +66,66 @@ export function startElementOf(root: ParentNode): HTMLElement | null {
   )
 }
 
+/** A specimen page as a frame sees it: its own window, the window that frames it, and the stage's token. */
+type FramedPage = Pick<FrameBridgeOptions, 'view' | 'parentWindow' | 'token'>
+
+/**
+ * Tells whether a stage frames the page: another window holds it and its address carries the stage's token. A page
+ * opened in a tab of its own is the reader's from the start, whatever its address says.
+ *
+ * {@link holdFramedPage} and {@link connectSpecimenFrame} call it before they take the page out of reach.
+ *
+ * @param page - The page's window, its parent's window and the token.
+ * @returns Whether the page runs inside a stage's frame.
+ *
+ * @example
+ * ```ts
+ * isFramedByStage({ view: window, parentWindow: window.parent, token: 'a1' }) // => true inside the stage's frame
+ * ```
+ */
+function isFramedByStage(page: FramedPage): boolean {
+  return page.parentWindow !== page.view && page.token !== null
+}
+
+/**
+ * Puts a specimen page within the reader's reach, or takes it out: while its root is inert, nothing in it can take
+ * focus. The stage's own `inert` on the `<iframe>` stops the reader's presses and the Tab key, but not a `focus()`
+ * the page calls itself, which an overlay does when it opens and a focus trap does when focus leaves it.
+ *
+ * @param view - The specimen page's window.
+ * @param isWithinReach - Whether the reader is in the specimen.
+ */
+function setReach(view: Window, isWithinReach: boolean): void {
+  view.document.documentElement.toggleAttribute('inert', !isWithinReach)
+}
+
+/**
+ * Keeps a specimen page that a stage frames out of the reader's reach until they enter it, so that a specimen that
+ * opens with an overlay cannot pull focus off the entry page and into the frame while the page loads.
+ *
+ * The specimen host calls it before its specimen exists, and calls the returned function when it unmounts;
+ * {@link connectSpecimenFrame} puts the page within reach when the stage lets the reader in.
+ *
+ * @param page - The page's window, its parent's window and the token.
+ * @returns A function that puts the page back within reach.
+ *
+ * @example
+ * ```ts
+ * const release = holdFramedPage({ view: window, parentWindow: window.parent, token: 'a1' })
+ * document.documentElement.hasAttribute('inert') // => true inside the stage's frame
+ * ```
+ */
+export function holdFramedPage(page: FramedPage): () => void {
+  // A page in a tab of its own is the reader's from the start
+  if (!isFramedByStage(page)) {
+    return (): void => undefined
+  }
+  setReach(page.view, false)
+  return (): void => {
+    setReach(page.view, true)
+  }
+}
+
 /**
  * Waits until the specimen's fonts have loaded, it has painted its first state and every animation it started has
  * ended, so that the frame replacing the still looks like the still from its first frame.
@@ -89,8 +149,9 @@ async function whenSettled(view: Window): Promise<void> {
 /**
  * Connects a specimen page to the stage that frames it: once the specimen has hydrated and painted, the page is
  * marked ready and posts `ready` with its token; an Escape that no open overlay takes posts `exit`; an `enter` from
- * the stage moves focus to where the reader's work starts. Messages go only to the page's own origin, and only
- * messages from the parent window on that origin are read.
+ * the stage puts the page within the reader's reach and moves focus to where their work starts; when focus goes back
+ * to the page that frames it, the page is out of reach again ({@link holdFramedPage} says why). Messages go only to
+ * the page's own origin, and only messages from the parent window on that origin are read.
  *
  * The specimen host calls it once its specimen has mounted, and calls the returned function when it unmounts. A page
  * opened in a tab of its own (no parent, no token) is only marked ready.
@@ -139,7 +200,22 @@ export function connectSpecimenFrame(options: FrameBridgeOptions): () => void {
         message.token === token
       // Only the stage that framed this page lets the reader in
       if (isEnterFromStage) {
+        setReach(view, true)
         startElementOf(view.document)?.focus()
+      }
+    },
+    { signal: listeners.signal },
+  )
+
+  view.addEventListener(
+    'blur',
+    () => {
+      const isReaderInside =
+        isFramedByStage(options) &&
+        !view.document.documentElement.hasAttribute('inert')
+      // Focus went back to the page that frames this one, not to another tab or application: the reader left
+      if (isReaderInside && parentWindow.document.hasFocus()) {
+        setReach(view, false)
       }
     },
     { signal: listeners.signal },

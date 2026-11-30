@@ -109,3 +109,68 @@ test('the arrow keys move the variant switch and the stage follows', async ({
       }),
   ).toBeVisible()
 })
+
+test('an entry whose specimen opens with a drawer keeps focus on the page: the first Tab reaches "Skip to content"', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/atlas/components/drawer')
+  await expect(page.locator('.stage-view')).toHaveAttribute(
+    'data-phase',
+    'ready',
+  )
+
+  // Act
+  await page.keyboard.press('Tab')
+
+  // Assert
+  await expect(
+    page.getByRole('link', { name: 'Skip to content' }),
+  ).toBeFocused()
+})
+
+test('an entry whose specimen opens with a dialog that traps focus keeps focus on the page', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/atlas/components/modal')
+  await expect(page.locator('.stage-view')).toHaveAttribute(
+    'data-phase',
+    'ready',
+  )
+
+  // Act
+  await page.keyboard.press('Tab')
+
+  // Assert
+  await expect(
+    page.getByRole('link', { name: 'Skip to content' }),
+  ).toBeFocused()
+  await expect(
+    page.frameLocator('iframe.stage-frame').locator('html'),
+  ).toHaveAttribute('inert', '')
+})
+
+test('a press on the page leaves the specimen: nothing in it holds focus or can take it back', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/atlas/components/drawer')
+  const frame = page.frameLocator('iframe.stage-frame')
+  const operate = page.getByRole('button', { name: 'Operate the specimen' })
+  await expect(operate).toBeAttached()
+  await operate.focus()
+  await page.keyboard.press('Enter')
+  await expect(frame.getByRole('button', { name: 'Close' })).toBeFocused()
+
+  // Act
+  await page.getByRole('heading', { name: 'Drawer', level: 1 }).click()
+
+  // Assert
+  await expect(frame.locator('html')).toHaveAttribute('inert', '')
+  await expect(page.locator('iframe.stage-frame')).toHaveAttribute('inert', '')
+  await expect(page.locator('iframe.stage-frame')).not.toBeFocused()
+})

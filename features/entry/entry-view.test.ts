@@ -221,6 +221,31 @@ test('lists the variants the review build publishes in the Variants section, eac
   ])
 })
 
+test("words each row's Copy after its variant: what completes its name and what it announces", () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    variantFiles: VARIANT_FILES,
+    showDrafts: true,
+  })
+
+  // Act
+  const view = entryPageView(
+    catalog,
+    '/atlas/components/drawer',
+    new Date('2026-11-30T09:00:00Z'),
+    null,
+  )
+
+  // Assert
+  expect(
+    view.variantRows.map((row) => [row.copyNameDetail, row.copiedAnnouncement]),
+  ).toEqual([
+    ['the Prompt for Overlay', 'Copied the Prompt for Overlay.'],
+    ['the Prompt for Push', 'Copied the Prompt for Push.'],
+  ])
+})
+
 test('puts the variants the review build publishes on the stage of the first screen', () => {
   // Arrange
   const catalog = buildCatalog({

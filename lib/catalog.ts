@@ -654,15 +654,18 @@ function readVariant(
 
 /**
  * Reports every id in an entry's `variantOrder` that names no variant of that entry, or names one twice: the order
- * would otherwise point the stage at a variant that is not there.
+ * would otherwise point the stage at a variant that is not there. An id whose file exists but could not be read is
+ * left out: that file's own problem is listed, and a second line here would send the reader to the wrong file.
  *
  * @param entries - Every entry.
  * @param variants - Every variant read.
+ * @param unreadVariantIds - The ids, from their file names, of the variant files that had a problem of their own.
  * @param problems - Where problems are collected.
  */
 function checkVariantOrders(
   entries: readonly Entry[],
   variants: readonly Variant[],
+  unreadVariantIds: ReadonlySet<string>,
   problems: CatalogProblem[],
 ): void {
   for (const entry of entries) {
@@ -674,6 +677,10 @@ function checkVariantOrders(
     const listedIds = new Set<string>()
     for (const [index, variantId] of entry.variantOrder.entries()) {
       const key = `variantOrder[${index}]`
+      // A variant whose file could not be read is that file's problem, not a second one of the order
+      if (unreadVariantIds.has(variantId)) {
+        continue
+      }
       // Each id names one of the entry's own variants, once
       if (!ownIds.has(variantId)) {
         problems.push({
@@ -729,13 +736,17 @@ export function buildCatalog(input: CatalogInput): Catalog {
 
   const entryIds = new Set(entries.map((entry) => entry.id))
   const variants: Variant[] = []
+  const unreadVariantIds = new Set<string>()
   for (const file of input.variantFiles) {
     const variant = readVariant(file, entryIds, problems)
     if (variant) {
       variants.push(variant)
+    } else {
+      // The file's own problem is listed already: an entry that orders this variant has nothing more to fix
+      unreadVariantIds.add(VARIANT_FILE.exec(file.path)?.groups?.id ?? '')
     }
   }
-  checkVariantOrders(entries, variants, problems)
+  checkVariantOrders(entries, variants, unreadVariantIds, problems)
 
   // One build reports every problem at once
   if (problems.length > 0) {

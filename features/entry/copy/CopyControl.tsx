@@ -13,6 +13,11 @@ interface CopyControlProps {
   readonly text: string
   /** The control's words: a string, or the stage's parts that show one variant's label at a time. */
   readonly label: ReactNode
+  /**
+   * Words that complete the control's name after its label, for assistive technology only: several controls on a
+   * page read "Copy", and "Copy the Prompt for Push" tells them apart. The name still starts with the visible words.
+   */
+  readonly nameDetail?: string
   /** What the polite live region says once the text is on the clipboard. */
   readonly announcement: string
   /** `primary`: the page's one white control; `quiet`: a small dark "Copy". */
@@ -28,17 +33,18 @@ interface CopyControlProps {
  * page renders quiet ones as small islands of their own beside each Prompt of the Variants section and the entry's
  * Prompt.
  *
- * @param props - The text, the label, the announcement and the tone.
+ * @param props - The text, the label, what completes its name, the announcement and the tone.
  * @returns The control, its live region and, after a refusal, the text to copy by hand.
  *
  * @example
  * ```astro
- * <CopyControl client:visible announcement="Prompt copied." label="Copy" text={entry.prompt} tone="quiet" />
+ * <CopyControl client:idle announcement="Copied the Prompt." label="Copy" nameDetail="the entry's Prompt" text={entry.prompt} tone="quiet" />
  * ```
  */
 export function CopyControl({
   text,
   label,
+  nameDetail,
   announcement,
   tone,
 }: CopyControlProps): ReactElement {
@@ -77,6 +83,10 @@ export function CopyControl({
           data-face="label"
         >
           {label}
+          {/* Not shown: it tells this control from the others that read the same */}
+          {nameDetail !== undefined && (
+            <span className="entry-visually-hidden"> {nameDetail}</span>
+          )}
         </span>
         <span
           aria-hidden={outcome === 'copied' ? undefined : true}

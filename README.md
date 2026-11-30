@@ -16,8 +16,8 @@ pnpm install          # install the pinned dependencies
 pnpm dev              # serve the site with hot reload at http://localhost:4321, drafts shown
 pnpm build            # the production build: dist/, drafts left out
 pnpm build:review     # the review build: .blume-review/dist/, drafts shown
-pnpm preview          # serve the production build
-pnpm preview:review   # serve the review build
+pnpm preview          # serve the production build at http://localhost:4321
+pnpm preview:review   # serve the review build at http://localhost:4321 (Astro takes the next free port if it is taken)
 pnpm specimens:record # make the review build, then record each variant's still and accessibility tree
 ```
 
@@ -84,7 +84,10 @@ control is fixed to the bottom of the screen). The stage shows the variant's sti
 once the frame reports ready with its token (after 8 seconds without it: "Could not load", "Try again"). The frame
 shows the variant's window (1024 by 576, or 390 by 844 for mobile) scaled to the stage's width under a fine pointer,
 never below 0.6; on a touch screen or a narrower stage it lays out at the stage's own width. From the page the stage is
-one keyboard stop, "Operate the specimen"; inside, an Escape that no open overlay takes hands focus back to it.
+one keyboard stop, "Operate the specimen"; inside, an Escape that no open overlay takes hands focus back to it. A
+framed specimen page keeps its own root inert until the reader enters, and again once focus is back on the entry page:
+the `inert` on the `<iframe>` stops presses and the Tab key, but not a `focus()` the specimen calls itself, as an
+overlay does when it opens.
 `?variant=<id>` opens the page on a variant and the switch keeps the address in step without adding history.
 `DESIGN.md` has the rules.
 

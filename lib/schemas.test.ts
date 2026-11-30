@@ -432,6 +432,31 @@ test('refuses a variant id that does not start with its entry id', () => {
   expect(result.error?.issues.map((issue) => issue.path)).toEqual([['id']])
 })
 
+test('quotes both the id and the entry when a variant id does not start with its entry id', () => {
+  // Arrange
+  const variant = {
+    id: 'drawer--push',
+    entry: 'drawr',
+    title: 'Push',
+    origin: 'original',
+    credit: 'Made for this site, November 2026',
+    keptBecause: 'The list stays readable.',
+    prompt: 'Open the details in a drawer that pushes the list.',
+    platform: 'web',
+    movesByItself: false,
+    stillState: 'open',
+    status: 'draft',
+  }
+
+  // Act
+  const result = VARIANT.safeParse(variant)
+
+  // Assert
+  expect(result.error?.issues.map((issue) => issue.message)).toEqual([
+    'is "drawer--push", but its entry is "drawr": a variant id is its entry id, two hyphens and a slug.',
+  ])
+})
+
 test('refuses a reason for keeping a variant that runs over one line', () => {
   // Arrange
   const variant = {

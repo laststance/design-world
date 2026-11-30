@@ -6,23 +6,29 @@ import { specimenMessage } from '../lib/specimen-messages.ts'
 import {
   connectSpecimenFrame,
   hasOpenOverlay,
+  holdFramedPage,
   startElementOf,
 } from './frame-bridge.ts'
 
 /**
- * A stand-in for the stage's window: it records what the specimen page posts to it.
+ * A stand-in for the stage's window: it records what the specimen page posts to it, and says whether focus is on
+ * the page that frames the specimen.
  *
+ * @param isPageFocused - Whether the framing page has focus (`false`: another tab or application has it).
  * @returns The fake parent window and the messages it received with their target origins.
  */
-function fakeStage(): {
+function fakeStage(isPageFocused = true): {
   readonly parentWindow: Window
   readonly posted: { message: unknown; targetOrigin: string }[]
 } {
   const posted: { message: unknown; targetOrigin: string }[] = []
-  const parentWindow = Object.assign(Object.create(window), {
-    postMessage: (message: unknown, targetOrigin: string): void => {
-      posted.push({ message, targetOrigin })
+  const parentWindow: Window = Object.create(window, {
+    postMessage: {
+      value: (message: unknown, targetOrigin: string): void => {
+        posted.push({ message, targetOrigin })
+      },
     },
+    document: { value: { hasFocus: (): boolean => isPageFocused } },
   })
   return { parentWindow, posted }
 }
@@ -273,4 +279,180 @@ test('announces nothing once disconnected before it settled', async () => {
     document.documentElement.hasAttribute('data-specimen-ready'),
     stage.posted,
   ]).toEqual([false, []])
+})
+
+test('holds a framed page out of reach, so that nothing in it takes focus before the reader enters', () => {
+  // Arrange
+  const stage = fakeStage()
+
+  // Act
+  onTestFinished(
+    holdFramedPage({
+      view: window,
+      parentWindow: stage.parentWindow,
+      token: 'a1',
+    }),
+  )
+
+  // Assert
+  expect(document.documentElement.hasAttribute('inert')).toBe(true)
+})
+
+test('leaves a page opened in a tab of its own within reach, with or without a token in its address', () => {
+  // Arrange
+  const stage = fakeStage()
+
+  // Act
+  onTestFinished(
+    holdFramedPage({ view: window, parentWindow: window, token: 'a1' }),
+  )
+  onTestFinished(
+    holdFramedPage({
+      view: window,
+      parentWindow: stage.parentWindow,
+      token: null,
+    }),
+  )
+
+  // Assert
+  expect(document.documentElement.hasAttribute('inert')).toBe(false)
+})
+
+test('puts a held page back within reach when the host lets go of it', () => {
+  // Arrange
+  const stage = fakeStage()
+  const release = holdFramedPage({
+    view: window,
+    parentWindow: stage.parentWindow,
+    token: 'a1',
+  })
+
+  // Act
+  release()
+
+  // Assert
+  expect(document.documentElement.hasAttribute('inert')).toBe(false)
+})
+
+test('puts the held page within reach when the stage lets the reader in', () => {
+  // Arrange
+  document.body.innerHTML =
+    '<button data-specimen-start type="button">Close</button>'
+  const stage = fakeStage()
+  onTestFinished(
+    holdFramedPage({
+      view: window,
+      parentWindow: stage.parentWindow,
+      token: 'a1',
+    }),
+  )
+  onTestFinished(
+    connectSpecimenFrame({
+      view: window,
+      parentWindow: stage.parentWindow,
+      variantId: 'drawer--overlay',
+      token: 'a1',
+    }),
+  )
+
+  // Act
+  window.dispatchEvent(
+    new MessageEvent('message', {
+      data: specimenMessage('enter', 'drawer--overlay', 'a1'),
+      origin: window.location.origin,
+      source: stage.parentWindow,
+    }),
+  )
+
+  // Assert
+  expect(document.documentElement.hasAttribute('inert')).toBe(false)
+})
+
+test('takes the page out of reach again when focus goes back to the page that frames it', () => {
+  // Arrange
+  document.body.innerHTML =
+    '<button data-specimen-start type="button">Close</button>'
+  const stage = fakeStage(true)
+  onTestFinished(
+    holdFramedPage({
+      view: window,
+      parentWindow: stage.parentWindow,
+      token: 'a1',
+    }),
+  )
+  onTestFinished(
+    connectSpecimenFrame({
+      view: window,
+      parentWindow: stage.parentWindow,
+      variantId: 'drawer--overlay',
+      token: 'a1',
+    }),
+  )
+  window.dispatchEvent(
+    new MessageEvent('message', {
+      data: specimenMessage('enter', 'drawer--overlay', 'a1'),
+      origin: window.location.origin,
+      source: stage.parentWindow,
+    }),
+  )
+
+  // Act
+  window.dispatchEvent(new Event('blur'))
+
+  // Assert
+  expect(document.documentElement.hasAttribute('inert')).toBe(true)
+})
+
+test('keeps the reader in the specimen when focus goes to another tab or application', () => {
+  // Arrange
+  document.body.innerHTML =
+    '<button data-specimen-start type="button">Close</button>'
+  const stage = fakeStage(false)
+  onTestFinished(
+    holdFramedPage({
+      view: window,
+      parentWindow: stage.parentWindow,
+      token: 'a1',
+    }),
+  )
+  onTestFinished(
+    connectSpecimenFrame({
+      view: window,
+      parentWindow: stage.parentWindow,
+      variantId: 'drawer--overlay',
+      token: 'a1',
+    }),
+  )
+  window.dispatchEvent(
+    new MessageEvent('message', {
+      data: specimenMessage('enter', 'drawer--overlay', 'a1'),
+      origin: window.location.origin,
+      source: stage.parentWindow,
+    }),
+  )
+
+  // Act
+  window.dispatchEvent(new Event('blur'))
+
+  // Assert
+  expect(document.documentElement.hasAttribute('inert')).toBe(false)
+})
+
+test('a page in a tab of its own stays within reach when its window loses focus', () => {
+  // Arrange
+  document.body.innerHTML = '<button type="button">Quarterly plan</button>'
+  onTestFinished(
+    connectSpecimenFrame({
+      view: window,
+      parentWindow: window,
+      variantId: 'drawer--overlay',
+      token: null,
+    }),
+  )
+
+  // Act
+  window.dispatchEvent(new Event('blur'))
+
+  // Assert
+  expect(document.documentElement.hasAttribute('inert')).toBe(false)
 })

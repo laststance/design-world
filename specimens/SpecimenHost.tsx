@@ -1,7 +1,7 @@
-import { Suspense, useEffect } from 'react'
+import { Suspense, useEffect, useLayoutEffect } from 'react'
 import type { ReactElement } from 'react'
 
-import { connectSpecimenFrame } from './frame-bridge.ts'
+import { connectSpecimenFrame, holdFramedPage } from './frame-bridge.ts'
 import { SPECIMENS } from './registry.ts'
 import { readSpecimenAddress } from './specimen-state.ts'
 
@@ -16,7 +16,8 @@ interface SpecimenHostProps {
 /**
  * The one island of a specimen page: it takes the variant's specimen from the registry ({@link SPECIMENS}), which
  * loads it as a chunk of its own, starts it in the state the address or the variant names, and connects the page to
- * the stage that frames it ({@link connectSpecimenFrame}) once the specimen has mounted.
+ * the stage that frames it ({@link connectSpecimenFrame}) once the specimen has mounted. A framed page is held out
+ * of the reader's reach from before its specimen exists ({@link holdFramedPage}).
  *
  * Rendered by the specimen route (`pages/specimens/[id].astro`) with `client:only="react"`: a specimen page shows
  * nothing until its specimen runs, and the stage keeps showing the still until it does.
@@ -35,6 +36,16 @@ export default function SpecimenHost({
 }: SpecimenHostProps): ReactElement {
   const Specimen = SPECIMENS[variantId]
   const address = readSpecimenAddress(window.location.search, stillState)
+  // Before the specimen exists: nothing in a framed page takes focus until the reader enters it
+  useLayoutEffect(
+    () =>
+      holdFramedPage({
+        view: window,
+        parentWindow: window.parent,
+        token: address.token,
+      }),
+    [address.token],
+  )
   // The route builds pages only for variants with a specimen; this covers a registry out of step with it
   if (!Specimen) {
     return <p>No specimen runs this variant.</p>

@@ -200,3 +200,57 @@ test('puts the text to copy by hand away when the reader closes it', async () =>
   // Assert
   expect(container.querySelector('textarea')).toBeNull()
 })
+
+test('completes its name with what it copies, in words that are not shown, so that controls reading "Copy" can be told apart', async () => {
+  // Arrange
+  stubClipboard(async () => undefined)
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+
+  // Act
+  await act(async () => {
+    root.render(
+      <CopyControl
+        announcement="Copied the Prompt for Push."
+        label="Copy"
+        nameDetail="the Prompt for Push"
+        text="Open the details."
+        tone="quiet"
+      />,
+    )
+  })
+  const labelFace = container.querySelector('.copy-face[data-face="label"]')
+  const hiddenWords = labelFace?.querySelector('.entry-visually-hidden')
+
+  // Assert
+  expect([labelFace?.textContent, hiddenWords?.textContent]).toEqual([
+    'Copy the Prompt for Push',
+    ' the Prompt for Push',
+  ])
+})
+
+test('adds no hidden words to a control whose label already says what it copies', async () => {
+  // Arrange
+  stubClipboard(async () => undefined)
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+
+  // Act
+  await act(async () => {
+    root.render(
+      <CopyControl
+        announcement="Copied the Prompt for Push and 4 checks."
+        label="Copy prompt for Push + 4 checks"
+        text="Open the details."
+        tone="primary"
+      />,
+    )
+  })
+  const labelFace = container.querySelector('.copy-face[data-face="label"]')
+
+  // Assert
+  expect([
+    labelFace?.textContent,
+    labelFace?.querySelector('.entry-visually-hidden'),
+  ]).toEqual(['Copy prompt for Push + 4 checks', null])
+})

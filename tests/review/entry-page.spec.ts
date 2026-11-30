@@ -110,6 +110,42 @@ test('each row of the Variants section links the Drawer page on that variant', a
   ])
 })
 
+test('each small Copy of the Drawer page has a name of its own that starts with the word it shows', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/atlas/components/drawer')
+  const variants = page.getByRole('region', { name: 'Variants', exact: true })
+  const promptSection = page.getByRole('region', {
+    name: 'Prompt',
+    exact: true,
+  })
+
+  // Act
+  const overlayCopy = variants.getByRole('button', {
+    name: 'Copy the Prompt for Overlay',
+    exact: true,
+  })
+  const pushCopy = variants.getByRole('button', {
+    name: 'Copy the Prompt for Push',
+    exact: true,
+  })
+  const inlineCopy = variants.getByRole('button', {
+    name: 'Copy the Prompt for Inline',
+    exact: true,
+  })
+  const entryCopy = promptSection.getByRole('button', {
+    name: "Copy the entry's Prompt",
+    exact: true,
+  })
+
+  // Assert
+  await expect(overlayCopy).toBeVisible()
+  await expect(pushCopy).toBeVisible()
+  await expect(inlineCopy).toBeVisible()
+  await expect(entryCopy).toBeVisible()
+})
+
 test("the Copy of a row of the Variants section copies that variant's one Prompt", async ({
   page,
   context,

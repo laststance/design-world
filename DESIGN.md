@@ -69,9 +69,10 @@ opened by the owner"). A Prompt is set in Geist Mono at 16px in a block of its o
   motion is welcome). After 8 seconds without a ready frame: "Could not load", "Try again", "Open in a new tab". For
   a reader who asked for reduced motion, a variant that moves by itself waits for "Play".
 - From the page the stage is one keyboard stop, "Operate the specimen", preceded by a "Skip the specimen" link; the
-  frame stays inert until the reader enters it (that button, or a press on the stage). Inside, a ring marks the stage,
-  and an Escape that no open overlay takes hands focus back to "Operate the specimen". The frame's title names the
-  variant.
+  frame stays inert until the reader enters it (that button, or a press on the stage), and so does the specimen
+  page's own root, so that an overlay that opens with the specimen cannot take focus from the page. Inside, a ring
+  marks the stage, and an Escape that no open overlay takes hands focus back to "Operate the specimen". The frame's
+  title names the variant.
 
 ### Specimens
 

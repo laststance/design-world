@@ -8,7 +8,9 @@ A reference site about interface design for developers who build UI with a codin
 - Never commit, move, change or delete `reference/` (third-party screenshots, 7.6 GB) or `.gstack/` (private scratch).
 - Never run a command that walks `reference/`. Name folders in every glob (Vitest, `tsconfig.json`), or exclude it as
   the scripts do (Prettier's `'!reference/**'`, ESLint's ignores read from `.gitignore`). Git, fallow and Tailwind's
-  scanner skip what `.gitignore` lists.
+  scanner skip what `.gitignore` lists. One walk cannot be stopped from here: on every build Blume globs the project
+  root for `*.tsx`, `*.jsx`, `*.md` and `*.mdx` (to detect React and math) and reads the Markdown it finds,
+  `reference/` included; it skips folders whose name starts with a dot, and no setting excludes a folder.
 - No licence file: the owner has not chosen a licence.
 - Never publish content: everything written is a draft. Only the owner removes `draft: true`, marks a variant
   `"checked"` or writes a source's `lastSeen`.
@@ -88,8 +90,9 @@ A reference site about interface design for developers who build UI with a codin
   which `pnpm health` scores from: a component with branches needs a test, or its CRAP score fails `pnpm health`.
 - End-to-end tests: `pnpm test:e2e`, both builds, then Playwright in Chromium: the production build served by
   `blume preview` on 127.0.0.1:8821, the review build by Astro's preview server on 127.0.0.1:8822
-  (`pnpm preview:review`; `--ignore-lock` keeps it in the foreground, which Astro otherwise drops when an agent runs
-  it). Specs are `tests/review/*.spec.ts` and `tests/production/*.spec.ts`. Nothing else may hold port 8822 when
+  (the suite adds `--host 127.0.0.1 --port <port>` to `pnpm preview` and `pnpm preview:review`; run by hand, each
+  serves at http://localhost:4321, which answers on `localhost` and not on `127.0.0.1`; `--ignore-lock` keeps the
+  review server in the foreground, which Astro otherwise drops when an agent runs it). Specs are `tests/review/*.spec.ts` and `tests/production/*.spec.ts`. Nothing else may hold port 8822 when
   they start: Playwright starts its own servers. Before acting on an island, wait for it to hydrate (the stage's
   `data-phase`, or an `astro-island` without `ssr`).
 - Use `test`, never `it`. Name each test by observable behaviour. Arrange, Act, Assert, with those three comments.

@@ -1295,6 +1295,42 @@ test("fails on an order that names another entry's variant or one that does not 
   )
 })
 
+test('reports a variant file with a wrong key once, without a second line on the entry that orders it', () => {
+  // Arrange
+  const orderedDrawerFile: ContentFile = {
+    ...DRAWER_FILE,
+    frontmatter: {
+      ...DRAWER_FILE.frontmatter,
+      variantOrder: ['drawer--overlay', 'drawer--push'],
+    },
+  }
+  const pushFileWithUnknownKey: VariantFile = {
+    path: 'variants/drawer/drawer--push.json',
+    data: {
+      ...OVERLAY_DATA,
+      id: 'drawer--push',
+      title: 'Push',
+      colour: 'red',
+    },
+  }
+
+  // Act
+  const build = () =>
+    buildCatalog({
+      contentFiles: [orderedDrawerFile, MODAL_FILE],
+      variantFiles: [OVERLAY_FILE, pushFileWithUnknownKey],
+      showDrafts: true,
+    })
+
+  // Assert
+  expect(build).toThrow(
+    [
+      'The content has a problem:',
+      '- variants/drawer/drawer--push.json, colour: is not a key this file can have.',
+    ].join('\n'),
+  )
+})
+
 test('fails on an order that lists a variant twice', () => {
   // Arrange
   const twiceOrderedDrawerFile: ContentFile = {

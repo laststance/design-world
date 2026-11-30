@@ -41,6 +41,8 @@ export interface VariantRow {
   readonly credit: string
   readonly keptBecause: string
   readonly prompt: string
+  /** What completes the name of the row's "Copy" for assistive technology: "the Prompt for Push". */
+  readonly copyNameDetail: string
   /** What the row's "Copy" announces once the Prompt is on the clipboard. */
   readonly copiedAnnouncement: string
 }
@@ -138,6 +140,7 @@ export function entryPageView(
       credit: variant.credit,
       keptBecause: variant.keptBecause,
       prompt: variant.prompt,
+      copyNameDetail: `the Prompt for ${variant.title}`,
       copiedAnnouncement: `Copied the Prompt for ${variant.title}.`,
     })),
     variantCount: countWords(variants.length, 'variant', 'variants'),
