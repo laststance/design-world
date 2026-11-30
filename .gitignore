@@ -1,6 +1,8 @@
 # Third-party screenshots (7.6 GB) and private scratch files: never committed.
 reference/
-.gstack/
+# Local agent state; only the gstack pre-gate's policy is shared
+.gstack/*
+!.gstack/pregate.json
 
 # Local agent and editor state.
 .claude/
