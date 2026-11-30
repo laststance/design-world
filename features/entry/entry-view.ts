@@ -10,6 +10,10 @@ import { countWords } from '../../lib/count-words.ts'
 import { linkState } from '../../lib/link-state.ts'
 import type { LinkState } from '../../lib/link-state.ts'
 import type { Source } from '../../lib/schemas.ts'
+import {
+  pageTitleStyles,
+  sharedTitleName,
+} from '../../lib/shared-transitions.ts'
 
 import { reportProblemAddress } from './report-problem.ts'
 import {
@@ -57,6 +61,8 @@ interface EntryPageView {
   readonly firstScreen: FirstScreenView
   /** The rules that show the variant the address names on the first screen; empty without variants. */
   readonly firstScreenStyles: string
+  /** The rule that names the page's title, which the entry's row on its area's index shares. */
+  readonly sharedTitleStyles: string
   /** The rows of the Variants section, in the entry's order; empty when the build shows no variant. */
   readonly variantRows: readonly VariantRow[]
   /** "3 variants". */
@@ -133,6 +139,7 @@ export function entryPageView(
     nearEntries: nearEntries(catalog, entry),
     firstScreen,
     firstScreenStyles: firstScreenStyles(firstScreen),
+    sharedTitleStyles: pageTitleStyles(sharedTitleName('entry', entry.id)),
     variantRows: variants.map((variant) => ({
       id: variant.id,
       title: variant.title,

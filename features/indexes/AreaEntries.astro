@@ -12,7 +12,7 @@
  * ```
  */
 import { loadCatalog } from '../../lib/catalog.ts'
-import { areaEntryLinks } from './index-lists.ts'
+import { areaEntryLinks, areaTitleStyles } from './index-lists.ts'
 import LinkRows from './LinkRows.astro'
 
 interface Props {
@@ -28,7 +28,10 @@ const rows = areaEntryLinks(
   title: link.title,
   address: link.address,
   note: link.definition,
+  titleStyle: link.titleStyle,
 }))
+const titleStyles = areaTitleStyles(Astro.props.area)
 ---
 
+<style is:inline set:html={titleStyles}></style>
 <LinkRows rows={rows} />

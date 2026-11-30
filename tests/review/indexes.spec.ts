@@ -69,3 +69,24 @@ test('the home page lists what is live, a link to the Components area', async ({
   )
   await expect(list.getByText('Atlas · 2 entries')).toBeVisible()
 })
+
+test("a press on a row's definition opens the entry: the whole row is the link's target", async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/atlas/components')
+  const definition = page.getByText(
+    'A drawer is a panel anchored to an edge of the screen that slides in over or beside the page while the page behind it stays in view.',
+  )
+  const box = await definition.boundingBox()
+
+  // Act
+  await page.mouse.click(
+    (box?.x ?? 0) + (box?.width ?? 0) / 2,
+    (box?.y ?? 0) + (box?.height ?? 0) / 2,
+  )
+
+  // Assert
+  await expect(page).toHaveURL('/atlas/components/drawer')
+})

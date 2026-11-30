@@ -3,6 +3,11 @@ import type { Catalog } from '../../lib/catalog.ts'
 import { countWords } from '../../lib/count-words.ts'
 import { AREA } from '../../lib/schemas.ts'
 import type { AreaId } from '../../lib/schemas.ts'
+import {
+  pageTitleStyles,
+  sharedTitleName,
+  sharedTitleStyle,
+} from '../../lib/shared-transitions.ts'
 
 /** What a list shows when nothing in it is published: the honest empty state of the production site. */
 export const NOTHING_PUBLISHED = 'Nothing is published yet.'
@@ -18,6 +23,8 @@ interface AreaLink {
   readonly section: string
   /** "2 entries". */
   readonly entryCount: string
+  /** The inline style of the row's title: the name it shares with the title of the area's index. */
+  readonly titleStyle: string
 }
 
 /** An entry as an area's list links to it, with its definition. */
@@ -25,6 +32,8 @@ interface EntryLink {
   readonly title: string
   readonly address: string
   readonly definition: string
+  /** The inline style of the row's title: the name it shares with the title of the entry's page. */
+  readonly titleStyle: string
 }
 
 /**
@@ -49,6 +58,7 @@ export function liveAreaLinks(catalog: Catalog): AreaLink[] {
     address: area.address,
     section: ATLAS_LABEL,
     entryCount: countWords(area.entryCount, 'entry', 'entries'),
+    titleStyle: sharedTitleStyle(sharedTitleName('area', area.id)),
   }))
 }
 
@@ -112,5 +122,25 @@ export function areaEntryLinks(
     title: entry.title,
     address: entry.address,
     definition: entry.definition,
+    titleStyle: sharedTitleStyle(sharedTitleName('entry', entry.id)),
   }))
+}
+
+/**
+ * Writes the rule that names the title of an area's index page, which the area's row on the home page and on the
+ * Atlas shares (`lib/shared-transitions.ts` says what sharing does).
+ *
+ * {@link AreaEntries} calls it while it renders and puts the result in a `<style>` of its own.
+ *
+ * @param area - The `area` given to `<AreaEntries>`.
+ * @returns The CSS rule.
+ * @throws When `area` is no area.
+ *
+ * @example
+ * ```ts
+ * areaTitleStyles('components').includes('area-title-components') // => true
+ * ```
+ */
+export function areaTitleStyles(area: unknown): string {
+  return pageTitleStyles(sharedTitleName('area', areaNamed(area)))
 }

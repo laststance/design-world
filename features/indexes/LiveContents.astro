@@ -19,6 +19,7 @@ const rows = liveAreaLinks(loadCatalog()).map((link) => ({
   title: link.label,
   address: link.address,
   note: `${link.section} · ${link.entryCount}`,
+  titleStyle: link.titleStyle,
 }))
 ---
 

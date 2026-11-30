@@ -150,7 +150,7 @@
   font-size: 14px;
 }
 
-@media (pointer: coarse) {
+@media (any-pointer: coarse) {
   [data-entry-page] .entry-actions [data-blume-copy-page] {
     height: 44px;
   }
@@ -162,8 +162,10 @@
   }
 }
 
-/* Sections: a heading at the documentation section size, its count beside it, a rule under both. */
+/* Sections: a heading at the documentation section size, its count beside it, a rule under both. A section is
+   text to read: it keeps the measure of the definition above, whatever the width of the first screen. */
 [data-entry-page] .entry-section {
+  max-width: 760px;
   margin-top: 56px;
 }
 
@@ -319,7 +321,7 @@
   justify-self: start;
   padding: 2px 8px;
   border-radius: 6px;
-  background: var(--s3);
+  background: var(--s4);
   color: var(--fg);
   font-size: 13px;
   line-height: 1.5;
@@ -342,8 +344,13 @@
 /* ---------- The first screen: the stage at the left; the Prompt, the checks and the copy control at the right ---------- */
 
 /* One column (stage, then Prompt and checks) until the page is wide enough for the stage to keep at least 0.6 of a
-   1024px window (615px) beside a column of the Prompt; then two. */
+   1024px window (615px) beside a column of the Prompt; then two. Beside the Prompt the first screen is never wider
+   than lets the stage's whole picture show under the title and the definition: the stage takes 68% of it less the
+   gap, and --first-screen-top is where the stage's view starts, with 8px to spare. A wide, short window therefore
+   still shows the whole stage. */
 [data-entry-page] .entry-first-screen {
+  --first-screen-top: 374px;
+
   display: grid;
   gap: 24px;
   margin-top: 20px;
@@ -353,6 +360,10 @@
   [data-entry-page] .entry-first-screen {
     grid-template-columns: minmax(615px, 1fr) minmax(260px, 32%);
     align-items: start;
+    max-inline-size: max(
+      900px,
+      calc(((100svh - var(--first-screen-top)) * 1024 / 576 + 24px) / 0.68)
+    );
   }
 }
 
@@ -379,11 +390,14 @@
   text-decoration: none;
   transform: translateY(-120%);
   opacity: 0;
+  /* Out of sight it lies over the page's actions: it takes no press there */
+  pointer-events: none;
 }
 
 .entry-page[data-entry-page] .stage-skip:focus-visible {
   transform: none;
   opacity: 1;
+  pointer-events: auto;
 }
 
 [data-entry-page] .stage-bar {
@@ -465,6 +479,17 @@
   box-shadow: inset 0 0 0 1px var(--fg-3);
 }
 
+/* A part with a shadow of its own keeps the focus mark's black ring (theme.css draws that ring as a shadow). */
+.entry-page[data-entry-page] .stage-tool[aria-pressed='true']:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    inset 0 0 0 1px var(--fg-3);
+}
+
+.entry-page[data-entry-page] .stage-tab:focus-visible {
+  box-shadow: 0 0 0 2px var(--bg);
+}
+
 /* The view: the variant's window, scaled to the stage's width (its height follows the scaled window). The window's
    size comes from the rules that follow the address; 1024 by 576 until then. */
 [data-entry-page] .stage-view {
@@ -474,8 +499,8 @@
   max-width: calc(var(--window-width, 1024) * 1px);
   margin-inline: auto;
   aspect-ratio: var(--window-width, 1024) / var(--window-height, 576);
-  border-radius: var(--r-card);
-  background: var(--s1);
+  border-radius: var(--r-panel);
+  background: var(--s2);
   box-shadow: 0 0 0 1px var(--line-2);
 }
 
@@ -562,8 +587,8 @@
   background: var(--s1);
   color: var(--fg);
   font-family: var(--blume-font-mono);
-  font-size: 14px;
-  line-height: 1.7;
+  font-size: 16px;
+  line-height: 1.6;
   letter-spacing: 0;
   white-space: pre;
 }
@@ -637,9 +662,10 @@
   gap: 8px;
 }
 
+/* The caption says why the variant was kept: text to read, at the compact reading size. */
 [data-entry-page] .stage-caption {
   color: var(--fg-2);
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.5;
 }
 
@@ -717,6 +743,7 @@
 
 [data-entry-page] .copy-button {
   display: inline-grid;
+  text-wrap: balance;
   border: 0;
   border-radius: var(--r-pill);
   font: inherit;
@@ -754,7 +781,7 @@
 }
 
 [data-entry-page] .copy-control[data-tone='primary'] .copy-button:hover {
-  background: #e6e6e6;
+  background: color-mix(in srgb, var(--fg) 90%, var(--bg));
 }
 
 /* The small dark "Copy" beside a single Prompt. */
@@ -770,11 +797,18 @@
   background: var(--line-2);
 }
 
-@media (pointer: coarse) {
+@media (any-pointer: coarse) {
   [data-entry-page] .copy-control[data-tone='quiet'] .copy-button,
+  [data-entry-page] .copy-by-hand-close,
   [data-entry-page] .stage-tab,
   .entry-page[data-entry-page] .stage-tool,
   .entry-page[data-entry-page] .stage-pill {
+    min-height: 44px;
+  }
+
+  .entry-page[data-entry-page] .first-screen-more {
+    display: inline-flex;
+    align-items: center;
     min-height: 44px;
   }
 }
@@ -792,7 +826,7 @@
 
 [data-entry-page] .copy-by-hand-line {
   color: var(--fg);
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.5;
 }
 
@@ -800,13 +834,17 @@
   width: 100%;
   padding: 10px 12px;
   border: 1px solid var(--line-2);
-  border-radius: 10px;
+  border-radius: var(--r-card);
   background: var(--s1);
   color: var(--fg);
   font-family: var(--blume-font-mono);
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.6;
   resize: vertical;
+}
+
+[data-entry-page] .copy-by-hand-close:hover {
+  background: var(--line-2);
 }
 
 [data-entry-page] .copy-by-hand-close {
@@ -822,11 +860,12 @@
   cursor: pointer;
 }
 
-/* Below 1024px the copy control is fixed to the bottom of the screen, so that it can always be pressed; the page
-   keeps room for it at its end. */
-@media (max-width: 1023.98px) {
-  [data-entry-page] {
-    padding-bottom: 88px;
+/* Where the stage and the Prompt stack (a column under 900px: a phone, a tablet, and a window under about 1240px
+   that shows the sidebar), the copy control is fixed to the bottom of the screen, so that it can always be pressed;
+   it is never wider than 448px, and the page keeps room for it at its end. */
+@container entry-page (max-width: 899.98px) {
+  [data-entry-page] > :last-child {
+    margin-bottom: 88px;
   }
 
   [data-entry-page] .copy-control[data-tone='primary'] {
@@ -837,11 +876,21 @@
     z-index: 30;
     flex-direction: column-reverse;
     align-items: stretch;
+    max-width: 448px;
+    margin-inline: auto;
   }
 
   [data-entry-page] .copy-control[data-tone='primary'] .copy-button {
     box-shadow:
       0 0 0 1px rgb(0 0 0 / 0.6),
+      0 10px 30px rgb(0 0 0 / 0.7);
+  }
+
+  .entry-page[data-entry-page]
+    .copy-control[data-tone='primary']
+    .copy-button:focus-visible {
+    box-shadow:
+      0 0 0 2px var(--bg),
       0 10px 30px rgb(0 0 0 / 0.7);
   }
 
@@ -878,24 +927,164 @@
     animation: entry-copy-tick 260ms ease-out 80ms forwards;
   }
 
-  /* A switch of variant cross-fades the stage's view (variant-switch.ts names it for the view transition). */
-  ::view-transition-group(entry-stage-view),
-  ::view-transition-old(entry-stage-view),
-  ::view-transition-new(entry-stage-view) {
-    animation-duration: 280ms;
-    animation-timing-function: ease-out;
+  /* A switch of variant (variant-switch.ts names these parts for the view transition and says which way the reader
+     went). The stage is a strip: the picture on it leaves to the side the reader came from as the next one comes in
+     from the side they went to, both inside the stage's own corners. The mark of the selected tab slides to the tab
+     pressed, the copy control takes the width of its new words, and the Prompt gives way to the next one. */
+  ::view-transition-group(entry-stage-view) {
+    overflow: clip;
+    border-radius: var(--r-panel);
+    animation-duration: 440ms;
+    animation-timing-function: var(--ease-out);
+  }
+
+  :root[data-stage-switch]::view-transition-old(entry-stage-view) {
+    animation: 440ms var(--ease-out) both entry-stage-out;
+  }
+
+  :root[data-stage-switch]::view-transition-new(entry-stage-view) {
+    animation: 440ms var(--ease-out) both entry-stage-in;
+  }
+
+  :root[data-stage-switch='back']::view-transition-old(entry-stage-view) {
+    animation-name: entry-stage-out-back;
+  }
+
+  :root[data-stage-switch='back']::view-transition-new(entry-stage-view) {
+    animation-name: entry-stage-in-back;
+  }
+
+  /* The mark carries the pressed tab's name from the start; each picture keeps its own width inside the mark's
+     moving box, so that no word is squeezed. */
+  ::view-transition-group(entry-stage-tab),
+  ::view-transition-group(entry-stage-copy) {
+    overflow: clip;
+    border-radius: var(--r-pill);
+    animation-duration: 360ms;
+    animation-timing-function: var(--ease-out);
+  }
+
+  ::view-transition-old(entry-stage-tab) {
+    display: none;
+  }
+
+  ::view-transition-new(entry-stage-tab) {
+    animation: none;
+  }
+
+  ::view-transition-new(entry-stage-tab),
+  ::view-transition-old(entry-stage-copy),
+  ::view-transition-new(entry-stage-copy) {
+    width: auto;
+    height: 100%;
+  }
+
+  /* The copy control stays one white shape while its words change: the old ones go before the new ones come, on
+     the mark's own white. */
+  ::view-transition-group(entry-stage-copy) {
+    background: var(--fg);
+  }
+
+  ::view-transition-old(entry-stage-copy) {
+    animation: 90ms ease-out both entry-fade-out;
+  }
+
+  ::view-transition-new(entry-stage-copy) {
+    animation: 200ms ease-out 80ms both entry-fade-in;
+  }
+
+  ::view-transition-old(entry-stage-prompt) {
+    animation: 140ms var(--ease-out) both site-content-out;
+  }
+
+  ::view-transition-new(entry-stage-prompt) {
+    animation: 460ms var(--ease-out) 40ms backwards site-arrive;
+  }
+
+  /* Each Prompt's picture keeps its own height: a longer and a shorter Prompt are not stretched to each other. */
+  ::view-transition-old(entry-stage-prompt),
+  ::view-transition-new(entry-stage-prompt) {
+    height: auto;
+  }
+
+  /* Arrival (theme.css says how): after the title and the definition come the names and the page's actions, the
+     stage, the Prompt and the checks, then each section. */
+  [data-entry-page] > :is(.entry-top, section),
+  [data-entry-page] .entry-first-screen > * {
+    animation: 620ms var(--ease-out) calc(40ms + var(--arrive-step, 0) * 45ms)
+      backwards site-arrive;
+  }
+
+  [data-entry-page] > .entry-top {
+    --arrive-step: 2;
+  }
+
+  [data-entry-page] .entry-first-screen > .stage {
+    --arrive-step: 3;
+  }
+
+  [data-entry-page] .entry-first-screen > .first-screen-prompt {
+    --arrive-step: 4;
+  }
+
+  /* Stacked, the Prompt's column holds the copy control that is fixed to the screen: a block that moves would carry
+     the control with it, so this one only fades in. */
+  @container entry-page (max-width: 899.98px) {
+    [data-entry-page] .entry-first-screen > .first-screen-prompt {
+      animation-name: site-content-in;
+    }
+  }
+
+  [data-entry-page] > section {
+    --arrive-step: 5;
+  }
+
+  [data-entry-page] > section ~ section {
+    --arrive-step: 6;
+  }
+
+  [data-entry-page] > section ~ section ~ section {
+    --arrive-step: 7;
+  }
+
+  [data-entry-page] > section ~ section ~ section ~ section {
+    --arrive-step: 8;
   }
 }
 
-@keyframes entry-copy-confirm {
-  40% {
-    scale: 1.06;
-  }
-}
-
-@keyframes entry-copy-tick {
+@keyframes entry-fade-out {
   to {
-    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes entry-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes entry-stage-out {
+  to {
+    translate: -100% 0;
+  }
+}
+
+@keyframes entry-stage-in {
+  from {
+    translate: 100% 0;
+  }
+}
+
+@keyframes entry-stage-out-back {
+  to {
+    translate: 100% 0;
+  }
+}
+
+@keyframes entry-stage-in-back {
+  from {
+    translate: -100% 0;
   }
 }
 
@@ -903,4 +1092,19 @@
    transition moves it with the rest of the page. */
 :root[data-stage-switch] [data-entry-stage] .stage-view {
   view-transition-name: entry-stage-view;
+}
+
+:root[data-stage-switch] [data-entry-stage] .stage-tab[aria-selected='true'] {
+  view-transition-name: entry-stage-tab;
+}
+
+:root[data-stage-switch] [data-entry-stage] .first-screen-prompt-text {
+  view-transition-name: entry-stage-prompt;
+}
+
+:root[data-stage-switch]
+  [data-entry-stage]
+  .copy-control[data-tone='primary']
+  .copy-button {
+  view-transition-name: entry-stage-copy;
 }

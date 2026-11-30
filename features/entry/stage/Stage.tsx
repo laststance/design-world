@@ -9,7 +9,7 @@ import { useElementWidth, useMediaQuery } from './stage-hooks.ts'
 import { StageBar } from './StageBar.tsx'
 import { StageView } from './StageView.tsx'
 import { useStageFrame } from './use-stage-frame.ts'
-import { switchVariant } from './variant-switch.ts'
+import { switchDirection, switchVariant } from './variant-switch.ts'
 
 /** What {@link Stage} shows. */
 interface StageProps {
@@ -81,6 +81,11 @@ export function Stage({ view, selected, onSelect }: StageProps): ReactElement {
         })
       },
       !prefersReducedMotion,
+      switchDirection(
+        view.variants.map((variant) => variant.id),
+        selected.id,
+        variantId,
+      ),
     )
   }
 

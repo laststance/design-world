@@ -8,7 +8,7 @@
  *
  * @example
  * ```astro
- * <LinkRows rows={[{ title: 'Components', address: '/atlas/components', note: '2 entries' }]} />
+ * <LinkRows rows={[{ title: 'Components', address: '/atlas/components', note: '2 entries', titleStyle: 'view-transition-name: area-title-components; view-transition-class: site-shared' }]} />
  * ```
  */
 import { NOTHING_PUBLISHED } from './index-lists.ts'
@@ -19,6 +19,8 @@ interface Props {
     readonly title: string
     readonly address: string
     readonly note: string
+    /** The title's inline style: the name it shares with the title of the page it opens. */
+    readonly titleStyle: string
   }[]
 }
 
@@ -30,7 +32,9 @@ const { rows } = Astro.props
     <ul class="link-rows">
       {rows.map((row) => (
         <li>
-          <a href={row.address}>{row.title}</a>
+          <a href={row.address} style={row.titleStyle}>
+            {row.title}
+          </a>
           <p>{row.note}</p>
         </li>
       ))}
@@ -55,24 +59,48 @@ const { rows } = Astro.props
     border-bottom: 1px solid var(--line);
   }
 
-  /* A row the pointer or the keyboard is on is lifted: a shade of its own, and a short rise where motion is
-     welcome. */
+  /* A row the pointer or the keyboard is on is lifted: a lighter shade with a ring of its own, which read on black
+     where a shadow cannot, an arrow at its end, and a short rise where motion is welcome. */
   li:hover,
   li:focus-within {
-    background: var(--s1);
+    background: var(--s2);
+    box-shadow: inset 0 0 0 1px var(--line-2);
+  }
+
+  li::after {
+    position: absolute;
+    top: 18px;
+    right: 16px;
+    color: var(--fg-2);
+    font-size: 17px;
+    line-height: 1.4;
+    opacity: 0;
+    translate: -6px 0;
+    content: '→';
+  }
+
+  li:hover::after,
+  li:focus-within::after {
+    opacity: 1;
+    translate: 0 0;
   }
 
   @media (prefers-reduced-motion: no-preference) {
     li {
       transition:
-        transform 180ms ease-out,
+        transform 180ms var(--ease-out),
         background-color 180ms ease-out,
         box-shadow 180ms ease-out;
     }
 
+    li::after {
+      transition:
+        opacity 180ms ease-out,
+        translate 240ms var(--ease-out);
+    }
+
     li:hover,
     li:focus-within {
-      box-shadow: 0 10px 24px rgb(0 0 0 / 0.55);
       transform: translateY(-3px);
     }
   }

@@ -6,6 +6,12 @@ test('the home page has no accessibility violations that axe finds', async ({
 }) => {
   // Arrange
   await page.goto('/')
+  // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
+  await page.evaluate(async () => {
+    await Promise.allSettled(
+      document.getAnimations().map(async (animation) => animation.finished),
+    )
+  })
 
   // Act
   const results = await new AxeBuilder({ page }).analyze()
@@ -19,6 +25,12 @@ test('the Components index has no accessibility violations that axe finds', asyn
 }) => {
   // Arrange
   await page.goto('/atlas/components')
+  // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
+  await page.evaluate(async () => {
+    await Promise.allSettled(
+      document.getAnimations().map(async (animation) => animation.finished),
+    )
+  })
 
   // Act
   const results = await new AxeBuilder({ page }).analyze()
@@ -36,6 +48,12 @@ test('the Drawer page has no accessibility violations that axe finds', async ({
     'data-phase',
     'ready',
   )
+  // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
+  await page.evaluate(async () => {
+    await Promise.allSettled(
+      document.getAnimations().map(async (animation) => animation.finished),
+    )
+  })
 
   // Act
   const results = await new AxeBuilder({ page }).analyze()
@@ -51,6 +69,12 @@ test('the Drawer page with the menu open has no accessibility violations that ax
   await page.setViewportSize({ width: 720, height: 900 })
   await page.goto('/atlas/components/drawer')
   await page.getByRole('button', { name: 'Menu' }).click()
+  // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
+  await page.evaluate(async () => {
+    await Promise.allSettled(
+      document.getAnimations().map(async (animation) => animation.finished),
+    )
+  })
 
   // Act
   const results = await new AxeBuilder({ page }).analyze()
@@ -65,6 +89,12 @@ test('the Drawer page with the accessibility tree on the stage has no accessibil
   // Arrange
   await page.goto('/atlas/components/drawer')
   await page.getByRole('button', { name: 'Accessibility tree' }).click()
+  // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
+  await page.evaluate(async () => {
+    await Promise.allSettled(
+      document.getAnimations().map(async (animation) => animation.finished),
+    )
+  })
 
   // Act
   const results = await new AxeBuilder({ page }).analyze()

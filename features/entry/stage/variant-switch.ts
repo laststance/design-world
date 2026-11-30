@@ -1,6 +1,35 @@
-/** The attribute `<html>` carries while the stage cross-fades from one variant to another; the stage's CSS names
- * the stage's view for the view transition only then, so that a page transition moves the stage with the page. */
+/** The attribute `<html>` carries while the stage moves from one variant to another, with the way the reader went
+ * as its value; the stage's CSS names the stage's parts for the view transition only then, so that a page
+ * transition moves the stage with the page. */
 const SWITCH_ATTRIBUTE = 'data-stage-switch'
+
+/** The way a switch goes along the tabs: to a later variant, or back to an earlier one. */
+type SwitchDirection = 'forward' | 'back'
+
+/**
+ * Tells which way a switch goes along the tabs, so that the stage's picture can leave and arrive on the right sides.
+ *
+ * The stage calls it when the reader picks a tab.
+ *
+ * @param variantIds - The variants' ids, in the order of their tabs.
+ * @param fromId - The variant on the stage.
+ * @param toId - The variant the reader picked.
+ * @returns `back` when the picked tab stands before the current one, else `forward`.
+ *
+ * @example
+ * ```ts
+ * switchDirection(['drawer--overlay', 'drawer--push'], 'drawer--push', 'drawer--overlay') // => 'back'
+ * ```
+ */
+export function switchDirection(
+  variantIds: readonly string[],
+  fromId: string,
+  toId: string,
+): SwitchDirection {
+  return variantIds.indexOf(toId) < variantIds.indexOf(fromId)
+    ? 'back'
+    : 'forward'
+}
 
 /** The part of the page's document a switch uses: its root, and its view transitions where the browser has them. */
 interface SwitchablePage {
@@ -11,32 +40,34 @@ interface SwitchablePage {
 }
 
 /**
- * Switches the stage to another variant, cross-fading the stage's view when the reader welcomes motion and the
- * browser has view transitions; otherwise the switch is instant. The page stays readable and usable throughout:
- * the update runs at once, and only its picture is animated.
+ * Switches the stage to another variant, in a view transition when the reader welcomes motion and the browser has
+ * view transitions (the stage's CSS slides the pictures the way the reader went); otherwise the switch is instant.
+ * The page stays readable and usable throughout: the update runs at once, and only its picture is animated.
  *
  * The stage calls it when the reader picks a tab, with the update that selects the variant.
  *
  * @param page - The page's document.
  * @param update - Selects the variant, synchronously (the stage flushes React's render inside it).
  * @param allowMotion - Whether the reader welcomes motion (`prefers-reduced-motion: no-preference`).
+ * @param direction - The way the switch goes along the tabs.
  *
  * @example
  * ```ts
- * switchVariant(document, () => flushSync(() => select('drawer--push')), true)
+ * switchVariant(document, () => flushSync(() => select('drawer--push')), true, 'forward')
  * ```
  */
 export function switchVariant(
   page: SwitchablePage,
   update: () => void,
   allowMotion: boolean,
+  direction: SwitchDirection,
 ): void {
   // Without motion, or without view transitions, the stage switches at once
   if (!allowMotion || typeof page.startViewTransition !== 'function') {
     update()
     return
   }
-  page.documentElement.setAttribute(SWITCH_ATTRIBUTE, '')
+  page.documentElement.setAttribute(SWITCH_ATTRIBUTE, direction)
   const removeMark = (): void => {
     page.documentElement.removeAttribute(SWITCH_ATTRIBUTE)
   }

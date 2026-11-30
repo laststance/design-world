@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { expect, test } from 'vitest'
 
-import { switchVariant } from './variant-switch.ts'
+import { switchDirection, switchVariant } from './variant-switch.ts'
 
 test('switches at once, with no view transition, for a reader who asked for reduced motion', () => {
   // Arrange
@@ -22,6 +22,7 @@ test('switches at once, with no view transition, for a reader who asked for redu
       updates.push('drawer--push')
     },
     false,
+    'forward',
   )
 
   // Assert
@@ -40,15 +41,16 @@ test('switches at once in a browser without view transitions', () => {
       updates.push('drawer--push')
     },
     true,
+    'forward',
   )
 
   // Assert
   expect(updates).toEqual(['drawer--push'])
 })
 
-test('cross-fades the switch in a view transition, marking <html> only while it runs', async () => {
+test('runs the switch in a view transition, marking <html> with the way the reader went only while it runs', async () => {
   // Arrange
-  const marks: boolean[] = []
+  const marks: (string | null)[] = []
   const documentElement = document.createElement('html')
   let finish = (): void => undefined
   const page = {
@@ -67,9 +69,10 @@ test('cross-fades the switch in a view transition, marking <html> only while it 
   switchVariant(
     page,
     () => {
-      marks.push(documentElement.hasAttribute('data-stage-switch'))
+      marks.push(documentElement.getAttribute('data-stage-switch'))
     },
     true,
+    'back',
   )
   finish()
   await Promise.resolve()
@@ -77,7 +80,22 @@ test('cross-fades the switch in a view transition, marking <html> only while it 
 
   // Assert
   expect([marks, documentElement.hasAttribute('data-stage-switch')]).toEqual([
-    [true],
+    ['back'],
     false,
   ])
+})
+
+test('goes forward to a later tab and back to an earlier one', () => {
+  // Arrange
+  const variantIds = ['drawer--overlay', 'drawer--push', 'drawer--inline']
+
+  // Act
+  const directions = [
+    switchDirection(variantIds, 'drawer--overlay', 'drawer--inline'),
+    switchDirection(variantIds, 'drawer--inline', 'drawer--push'),
+    switchDirection(variantIds, 'drawer--push', 'drawer--overlay'),
+  ]
+
+  // Assert
+  expect(directions).toEqual(['forward', 'back', 'back'])
 })

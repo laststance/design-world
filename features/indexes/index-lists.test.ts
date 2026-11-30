@@ -3,7 +3,12 @@ import { expect, test } from 'vitest'
 import { buildCatalog } from '../../lib/catalog.ts'
 import type { ContentFile } from '../../lib/catalog.ts'
 
-import { areaEntryLinks, areaNamed, liveAreaLinks } from './index-lists.ts'
+import {
+  areaEntryLinks,
+  areaNamed,
+  areaTitleStyles,
+  liveAreaLinks,
+} from './index-lists.ts'
 
 /** Drawer as its file reads: a draft of the Components area. */
 const DRAWER_FILE: ContentFile = {
@@ -65,6 +70,8 @@ test('links each live area with its section and its number of entries', () => {
       address: '/atlas/components',
       section: 'Atlas',
       entryCount: '2 entries',
+      titleStyle:
+        'view-transition-name: area-title-components; view-transition-class: site-shared',
     },
   ])
 })
@@ -125,11 +132,15 @@ test("lists an area's entries with their definitions on the area's own page", ()
       title: 'Drawer',
       address: '/atlas/components/drawer',
       definition: 'A drawer is a panel anchored to an edge of the screen.',
+      titleStyle:
+        'view-transition-name: entry-title-drawer; view-transition-class: site-shared',
     },
     {
       title: 'Modal',
       address: '/atlas/components/modal',
       definition: 'A modal is a dialog that blocks the page behind it.',
+      titleStyle:
+        'view-transition-name: entry-title-modal; view-transition-class: site-shared',
     },
   ])
 })
@@ -164,4 +175,30 @@ test('lists no entry of an area whose entries are all drafts in the production b
 
   // Assert
   expect(links).toEqual([])
+})
+
+test("names the title of an area's index page after the area, as its row on the home page does", () => {
+  // Arrange
+  const area = 'components'
+
+  // Act
+  const styles = areaTitleStyles(area)
+
+  // Assert
+  expect(styles).toBe(
+    '#blume-content article > h1 { width: fit-content; animation: none; view-transition-name: area-title-components; view-transition-class: site-shared; }',
+  )
+})
+
+test('refuses to name the title of a page that names no area', () => {
+  // Arrange
+  const area = 'gadgets'
+
+  // Act
+  const name = () => areaTitleStyles(area)
+
+  // Assert
+  expect(name).toThrow(
+    '<AreaEntries area="gadgets" /> names no area of the Atlas.',
+  )
 })

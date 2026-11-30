@@ -13,12 +13,15 @@ colour or a radius in this file differs from it.
 - The word is "Prompt", never "Say".
 - Links, lists and chips show only what is live: nothing links to a section or an area with nothing published. A list
   with nothing published reads "Nothing is published yet."
-- The site's own frame may move (page transitions, the stage's cross-fade, the "Copied" confirmation, the lift of an
-  index row) only under `prefers-reduced-motion: no-preference`, eased out over 150 to 400ms; under reduced motion
-  nothing of it animates. A specimen keeps its own motion: it is the thing shown.
+- The site's own frame moves, and shows it: a page arrives block by block, a title travels between an index row and
+  its page, the stage slides from one variant to the next, a control answers the press. All of it only under
+  `prefers-reduced-motion: no-preference`, on one easing (`--ease-out`, fast away from the start, then a long
+  settle); a single movement takes 90 to 620ms and a page has arrived within a second. Under reduced motion nothing
+  of it animates. A specimen keeps its own motion: it is the thing shown.
 - Text to read is 16px or more, and no label is under 13px.
 - Text contrast is at least 4.5:1; marks of state are at least 3:1 and never colour alone.
-- Controls are at least 44px on touch screens.
+- Controls are at least 44px high on a device with a touch screen (`any-pointer: coarse`, so a laptop with a touch
+  screen counts): the site's own, Blume's rows and links, and the buttons inside a specimen.
 - The focus mark is a double ring: 2px of black against the element, then 2px of white.
 
 ## The frame
@@ -27,7 +30,7 @@ colour or a radius in this file differs from it.
   links, then at the right the search field (Blume's search button shown as a field) and a dark grey "GitHub" pill.
   The current section has heavier type and a 2px white bar under it.
 - **Below 1024px** the section links move behind a "Menu" pill, which opens Blume's navigation drawer: the section
-  links, then the page tree.
+  links, then the page tree. While the menu is open the pill reads "Close" (its name is then "Close menu").
 - **Sidebar**: Blume's page tree. "You are here" is a 2px white bar beside the row and heavier type, on top of the
   row's shade.
 
@@ -45,22 +48,30 @@ opened by the owner"). A Prompt is set in Geist Mono at 16px in a block of its o
 ### The first screen
 
 - The stage at the left; at the right the copy control, the Prompt of the variant on the stage and the entry's checks,
-  one per line (from six checks on, the first five and an "n more" link to Check). Below 1024px they stack: the stage,
-  then the Prompt and the checks, and the copy control is fixed 16px above the bottom of the screen.
+  one per line (from six checks on, the first five and an "n more" link to Check). Where the page's column is under
+  900px (a phone, a tablet, and a window under about 1240px that shows the sidebar) they stack: the stage, then the
+  Prompt and the checks, and the copy control is fixed 16px above the bottom of the screen, never wider than 448px.
+  Stacked and fixed always go together.
 - At 1280 by 720 and above, the definition, the whole stage and the copy control are in the first screen, and the
-  stage is at least 614px wide.
+  stage is at least 614px wide. On a wide, short window the first screen is narrowed so that the stage's whole
+  picture still shows.
+- The sections below the first screen (Variants, Read, See, Prompt, Check) keep the definition's measure, 760px,
+  whatever the width of the first screen.
 - The copy control is the page's one white control: "Copy prompt for <variant> + <n> checks" (without a variant,
   "Copy prompt + <n> checks"). It copies the Prompt and the checks as plain text. Copied: it reads "Copied" with a tick
   for 2 seconds, and a polite live region says so. Refused by the browser: the text shows on the spot, selected, on
   one line, ready for the reader to copy.
-- Every variant's still, Prompt and label are in the page's HTML; `?variant=<id>` names the one shown, before any
-  script runs. An unknown id shows the first variant. Switching keeps the address in step without adding history.
+- Every variant's still, Prompt and label are in the page's HTML; `?variant=<id>` names the one shown, and one line
+  of script in the head marks it before the first paint. Without scripts, and for an unknown id, the page shows the
+  first variant. Switching keeps the address in step without adding history.
+- "Copied" belongs to the text that was copied: when the reader switches variant the control shows its label again.
 
 ### The stage
 
 - A bar on top: the variants as tabs (arrow keys move between them), "Accessibility tree" (the committed tree in
-  place of the specimen) and "Open in a new tab" (the specimen page). Under the stage: the variant's credit and why
-  it was kept.
+  place of the specimen) and "Open in a new tab" (the specimen page). The selected tab is the raised segment with a
+  short white bar under its name, as the top bar marks the current section. Under the stage: the variant's credit and
+  why it was kept, at the compact reading size.
 - The stage shows the variant's window: 1024 by 576 for web and desktop, 390 by 844 for mobile. Under a fine pointer
   the window is scaled to the stage's width (never above 1, never below 0.6) and the stage takes the scaled height;
   otherwise the specimen lays out at the stage's own width, unscaled, so no control is ever shrunk. The scale follows
@@ -125,9 +136,12 @@ Black text on the white control: 21.00:1.
 | Heading 3 | 30px | 1.2                               | -0.02em  | 500    | Article headings, large tile titles |
 | Heading 4 | 22px | 1.3                               | -0.015em | 500    | Sub-headings                        |
 | Lead      | 17px | 1.65 for reading, 1.4 for heading | -0.01em  | 400    | Text to read; small headings (500)  |
+| Compact   | 16px | 1.45 to 1.6                       | 0        | 400    | Text to read beside the stage       |
 | UI        | 14px | 1.4, or 1.6 for meta lines        | -0.01em  | 400    | Labels, links, meta lines           |
 
-Text to read is set at the 17px step. The 14px step is for labels and controls only; nothing goes below 13px.
+Text to read is set at the 17px step, and at the compact 16px step where it stands beside or under the stage (the
+checks, the near entries, the stage's caption, the accessibility tree and a Prompt, which are set in Geist Mono).
+The 14px step is for labels, controls and meta lines only; nothing goes below 13px.
 Documentation pages (the entries and the indexes) take their title and section sizes from the approved mockups'
 `site.css` (`.doc h1`, `.doc h2`). `theme.css` raises Tailwind's smallest step, which Blume's chrome uses for small
 print, from 12px to 13px.
@@ -166,12 +180,21 @@ passed on keeps its copyright notice and the licence.
 
 - `theme.css` draws the focus mark on `:focus-visible`: `box-shadow: 0 0 0 2px var(--bg)` for the black ring and
   `outline: 2px solid var(--fg)` with a 2px offset for the white ring.
-- Page transition (`theme.css`, under `no-preference`): the page's content (`#blume-content`) leaves upwards and
-  fades in 160ms and the next page's content rises into place in 320ms (down when going back); the top bar has a
-  view-transition name of its own and stays still; the rest of the page cross-fades in 250ms. Each picture keeps its
-  own size, so pages of different widths are not stretched.
-- A switch of variant cross-fades the stage in 280ms; the "Copied" confirmation pulses once (320ms) and draws its tick
-  (260ms); an index row under the pointer or the keyboard lifts by 3px with a shadow in 180ms.
+- A change of page (`theme.css`, under `no-preference`): the page the reader leaves goes first, upwards, fading in
+  160ms; the next page's column fades in behind it (180ms) while its blocks rise 28px into place one after the
+  other, 45ms apart, each over 620ms; the top bar has a view-transition name of its own and stays still; the rest of
+  the page cross-fades in 250ms. Each picture keeps its own size, so pages of different widths are not stretched.
+  The same arrival plays when a page is opened directly.
+- What two pages share moves from its place on the one to its place on the other, over 480ms: "you are here" in the
+  sidebar, and the title of an entry or of an area between its row on an index and its own page
+  (`lib/shared-transitions.ts` names them). A definition is not shared: its lines break differently in a row.
+- A switch of variant (`entry-page.css`): the stage is a strip, and the picture on it leaves to the side the reader
+  came from as the next one comes in from the side they went to (440ms), inside the stage's corners; the mark of the
+  selected tab slides to the tab pressed and the copy control takes the width of its new words (360ms); the Prompt
+  gives way to the next one.
+- The "Copied" confirmation pulses once (320ms) and draws its tick (260ms). An index row under the pointer or the
+  keyboard takes a lighter shade with a ring, shows an arrow at its end and rises by 3px (180ms). A button gives a
+  little under the press (it is drawn at 0.97 of its size).
 - Under `prefers-reduced-motion: reduce`, `theme.css` stops every view-transition animation (`::view-transition-group`,
   `-old` and `-new` of every name) and hides every old picture, so page changes and switches are instant with no
   double frame. It turns every transition off (Blume's menu slide and colour fades included; a transition of any

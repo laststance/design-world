@@ -103,12 +103,13 @@ test.describe('for a reader who asked for reduced motion', () => {
 test.describe('for a reader who welcomes motion', () => {
   test.use({ reducedMotion: 'no-preference' })
 
-  test('a navigation moves the content in and out while the top bar stays still', async ({
+  test('a navigation takes the page away, brings the next one in block by block, and keeps the top bar still', async ({
     page,
   }) => {
     // Arrange
     await page.setViewportSize({ width: 1280, height: 720 })
     await page.goto('/atlas/components/drawer')
+    await page.waitForTimeout(900)
     await startRecordingAnimations(page)
 
     // Act
@@ -122,14 +123,74 @@ test.describe('for a reader who welcomes motion', () => {
 
     // Assert
     expect(animations).toEqual(
-      expect.arrayContaining(['site-content-out:160', 'site-content-in:320']),
+      expect.arrayContaining([
+        'site-content-out:160',
+        'site-content-in:180',
+        'site-arrive:620',
+      ]),
     )
     expect(
       animations.some((animation) => animation.includes('site-header')),
     ).toBe(false)
   })
 
-  test('a switch of variant cross-fades the stage', async ({ page }) => {
+  test("opening an entry from its row carries the row's title to the page's title: both bear one name", async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.goto('/atlas/components')
+    const rowTitle = page
+      .getByRole('main')
+      .getByRole('link', { name: 'Drawer', exact: true })
+    const nameOnRow = await rowTitle.evaluate(
+      (link) => getComputedStyle(link).viewTransitionName,
+    )
+
+    // Act
+    await rowTitle.click()
+    await expect(page).toHaveURL('/atlas/components/drawer')
+    const nameOnPage = await page
+      .getByRole('heading', { level: 1, name: 'Drawer' })
+      .evaluate((title) => getComputedStyle(title).viewTransitionName)
+
+    // Assert
+    expect([nameOnRow, nameOnPage]).toEqual([
+      'entry-title-drawer',
+      'entry-title-drawer',
+    ])
+  })
+
+  test("opening an area from the home page carries the area's name to the title of its index", async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.goto('/')
+    const rowTitle = page
+      .getByRole('main')
+      .getByRole('link', { name: 'Components', exact: true })
+    const nameOnRow = await rowTitle.evaluate(
+      (link) => getComputedStyle(link).viewTransitionName,
+    )
+
+    // Act
+    await rowTitle.click()
+    await expect(page).toHaveURL('/atlas/components')
+    const nameOnPage = await page
+      .getByRole('heading', { level: 1, name: 'Components' })
+      .evaluate((title) => getComputedStyle(title).viewTransitionName)
+
+    // Assert
+    expect([nameOnRow, nameOnPage]).toEqual([
+      'area-title-components',
+      'area-title-components',
+    ])
+  })
+
+  test('a switch to a later variant slides the stage as a strip, and a switch back slides it the other way', async ({
+    page,
+  }) => {
     // Arrange
     await page.setViewportSize({ width: 1280, height: 720 })
     await page.goto('/atlas/components/drawer')
@@ -137,18 +198,28 @@ test.describe('for a reader who welcomes motion', () => {
       'data-phase',
       'ready',
     )
+    await page.waitForTimeout(900)
     await startRecordingAnimations(page)
 
     // Act
     await page.getByRole('tab', { name: 'Push' }).click()
-    await page.waitForTimeout(600)
-    const animations = await recordedAnimations(page)
+    await page.waitForTimeout(700)
+    const forward = await recordedAnimations(page)
+    await page.getByRole('tab', { name: 'Overlay' }).click()
+    await page.waitForTimeout(700)
+    const both = await recordedAnimations(page)
 
     // Assert
-    expect(animations).toEqual(
+    expect(forward).toEqual(
+      expect.arrayContaining(['entry-stage-out:440', 'entry-stage-in:440']),
+    )
+    expect(
+      forward.some((animation) => animation.includes('entry-stage-out-back')),
+    ).toBe(false)
+    expect(both).toEqual(
       expect.arrayContaining([
-        '-ua-view-transition-fade-out:280',
-        '-ua-view-transition-fade-in:280',
+        'entry-stage-out-back:440',
+        'entry-stage-in-back:440',
       ]),
     )
   })

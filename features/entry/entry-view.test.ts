@@ -246,6 +246,28 @@ test("words each row's Copy after its variant: what completes its name and what 
   ])
 })
 
+test("names the page's title as the entry's row on its area's index names it", () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    variantFiles: VARIANT_FILES,
+    showDrafts: true,
+  })
+
+  // Act
+  const view = entryPageView(
+    catalog,
+    '/atlas/components/drawer',
+    new Date('2026-11-30T09:00:00Z'),
+    null,
+  )
+
+  // Assert
+  expect(view.sharedTitleStyles).toBe(
+    '#blume-content article > h1 { width: fit-content; animation: none; view-transition-name: entry-title-drawer; view-transition-class: site-shared; }',
+  )
+})
+
 test('puts the variants the review build publishes on the stage of the first screen', () => {
   // Arrange
   const catalog = buildCatalog({

@@ -95,16 +95,64 @@
   content: '';
 }
 
+/* Headings break into even lines, and a paragraph never leaves one word alone on its last line. */
+.prose :where(h1, h2, h3),
+[data-entry-page] :where(h2, h3) {
+  text-wrap: balance;
+}
+
+.prose :where(p),
+[data-entry-page] :where(p, li) {
+  text-wrap: pretty;
+}
+
+/* Selected text takes the page's own two colours, turned round. */
+::selection {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+/* On a device with a touch screen Blume's own rows and links are 44px targets too: the page tree (the menu below
+   1024px), the path above a title, and the page's actions. */
+@media (any-pointer: coarse) {
+  [data-blume-nav-tree] a,
+  [data-blume-page-actions] :is(a, button, summary),
+  #blume-content > nav:first-child a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  #blume-content > nav:first-child a {
+    display: inline-flex;
+  }
+}
+
 /* The search dialog's key hints, which Blume sets under 11px, at the smallest label size. */
 [data-blume-search-dialog] kbd {
   font-size: 13px;
 }
 
-/* The page transition between documentation pages (Astro's router runs a view transition on each navigation): the
-   page's content leaves upwards and fades, the next page's content rises into place, and the top bar stays still.
-   Only for a reader who has not asked for less motion; the content is in place at once, only its picture moves. */
+/* The site's own movement (DESIGN.md, "Focus and motion"): only for a reader who has not asked for less motion, and
+   always of a picture or of a block that is already in the page, so that nothing waits for an animation to be read
+   or used. One easing for all of it: fast away from the start, then a long settle. */
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* A change of page (Astro's router runs a view transition on each navigation). The content column has a picture of
+   its own, so that it can leave and arrive while the top bar stays still. */
 #blume-content {
   view-transition-name: page-content;
+}
+
+/* "You are here" slides from the row the reader left to the row they opened. Only the sidebar: below 1024px the
+   page tree is in the menu, which is closed while the page changes. */
+@media (min-width: 1024px) {
+  [data-blume-nav-tree] a[aria-current='page'] {
+    view-transition-name: site-nav-current;
+    view-transition-class: site-shared;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -120,16 +168,14 @@
     height: auto;
   }
 
+  /* The page the reader leaves goes first, upwards; the next page's column fades in behind it while its blocks rise
+     one after the other (below), so that the two never cross. */
   :root[data-astro-transition]::view-transition-old(page-content) {
-    animation: 160ms ease-out both site-content-out;
+    animation: 160ms var(--ease-out) both site-content-out;
   }
 
   :root[data-astro-transition]::view-transition-new(page-content) {
-    animation: 320ms ease-out both site-content-in;
-  }
-
-  :root[data-astro-transition='back']::view-transition-new(page-content) {
-    animation-name: site-content-in-back;
+    animation: 180ms ease-out 60ms both site-content-in;
   }
 
   ::view-transition-group(site-header),
@@ -149,26 +195,100 @@
   ::view-transition-old(site-header) {
     display: none;
   }
+
+  /* What two pages share moves from its place on the one to its place on the other: "you are here" in the sidebar,
+     and an entry's or an area's title between its row on an index and its own page. */
+  ::view-transition-group(.site-shared) {
+    animation-duration: 480ms;
+    animation-timing-function: var(--ease-out);
+  }
+
+  /* A shared part that only one of the two pages has leaves and arrives with the content it belongs to. */
+  ::view-transition-old(.site-shared):only-child {
+    animation: 160ms var(--ease-out) both site-content-out;
+  }
+
+  ::view-transition-new(.site-shared):only-child {
+    animation: 620ms var(--ease-out) 40ms backwards site-arrive;
+  }
+
+  /* Arrival: each block of a page's content rises into place, one after the other. The blocks are in the page from
+     the start; only their first 0.7s is drawn on the way. A title that the page shares with an index row is left
+     out by the page's own rule (lib/shared-transitions.ts): it moves in from that row. */
+  #blume-content > nav:first-child,
+  #blume-content article > :is(h1, p, h2, h3, ul, ol, pre, table, blockquote),
+  #blume-content > [data-blume-page-end],
+  .link-rows > li,
+  .not-prose > .empty {
+    animation: 620ms var(--ease-out) calc(40ms + var(--arrive-step, 0) * 45ms)
+      backwards site-arrive;
+  }
+
+  #blume-content article > p.text-lg {
+    --arrive-step: 1;
+  }
+
+  #blume-content
+    article
+    > :is(p, h2, h3, ul, ol, pre, table, blockquote):not(.text-lg) {
+    --arrive-step: 2;
+  }
+
+  .not-prose > .empty {
+    --arrive-step: 3;
+  }
+
+  .link-rows > li:nth-child(1) {
+    --arrive-step: 3;
+  }
+
+  .link-rows > li:nth-child(2) {
+    --arrive-step: 4;
+  }
+
+  .link-rows > li:nth-child(3) {
+    --arrive-step: 5;
+  }
+
+  .link-rows > li:nth-child(4) {
+    --arrive-step: 6;
+  }
+
+  .link-rows > li:nth-child(5) {
+    --arrive-step: 7;
+  }
+
+  .link-rows > li:nth-child(n + 6) {
+    --arrive-step: 8;
+  }
+
+  #blume-content > [data-blume-page-end] {
+    --arrive-step: 9;
+  }
+
+  /* A control answers the press: it gives a little under the pointer or the finger. */
+  :is(button, [role='tab'], summary):active {
+    scale: 0.97;
+  }
 }
 
 @keyframes site-content-out {
   to {
     opacity: 0;
-    transform: translateY(-12px);
+    translate: 0 -16px;
   }
 }
 
 @keyframes site-content-in {
   from {
     opacity: 0;
-    transform: translateY(28px);
   }
 }
 
-@keyframes site-content-in-back {
+@keyframes site-arrive {
   from {
     opacity: 0;
-    transform: translateY(-28px);
+    translate: 0 28px;
   }
 }
 
