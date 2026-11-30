@@ -5,8 +5,11 @@ import { loadCatalog } from '../lib/catalog.ts'
 import {
   assertNothingAnswers,
   recordingJobs,
+  recordJobs,
   stopServerOnSignal,
+  waitForOwnServer,
 } from './specimen-recording.ts'
+import type { RecordingJob } from './specimen-recording.ts'
 
 test("records every variant the review build shows, at its window size and at a phone's stage, in its forced still state", () => {
   // Arrange
@@ -136,4 +139,138 @@ test('stops its server and leaves as failed when the script is interrupted or to
     ['SIGINT', 'SIGTERM'],
     ['server stopped', 'left with 1', 'server stopped', 'left with 1'],
   ])
+})
+
+test('goes on once its own server hands out the text the script has put into its build', async () => {
+  // Arrange
+  const answers = ['', 'the token']
+  const request = async (): Promise<{ text: () => Promise<string> }> => {
+    const answer = answers.shift() ?? ''
+    return { text: async () => answer }
+  }
+
+  // Act
+  const wait = waitForOwnServer({
+    address: 'http://127.0.0.1:8823/recording-1.txt',
+    text: 'the token',
+    request,
+    ended: () => null,
+    timeoutMs: 1000,
+    pauseMs: 1,
+  })
+
+  // Assert
+  await expect(wait).resolves.toBeUndefined()
+})
+
+test('records no other server: one that answers without the text of this build is not its own', async () => {
+  // Arrange
+  const otherCheckout = async (): Promise<{ text: () => Promise<string> }> => ({
+    text: async () => 'Not found',
+  })
+
+  // Act
+  const wait = waitForOwnServer({
+    address: 'http://127.0.0.1:8823/recording-1.txt',
+    text: 'the token',
+    request: otherCheckout,
+    ended: () => null,
+    timeoutMs: 20,
+    pauseMs: 1,
+  })
+
+  // Assert
+  await expect(wait).rejects.toThrow(
+    "This checkout's review build did not answer at http://127.0.0.1:8823 in time: its server is slow, or another server has taken the port.",
+  )
+})
+
+test('says at once why its server ended, instead of waiting for one that never answers', async () => {
+  // Arrange
+  const nothingListens = async (): Promise<never> => {
+    throw new TypeError('fetch failed')
+  }
+
+  // Act
+  const wait = waitForOwnServer({
+    address: 'http://127.0.0.1:8823/recording-1.txt',
+    text: 'the token',
+    request: nothingListens,
+    ended: () => 'It left with 1, and said:\nCannot find the review build.',
+    timeoutMs: 60_000,
+    pauseMs: 1,
+  })
+
+  // Assert
+  await expect(wait).rejects.toThrow(
+    'The preview server ended before it answered. It left with 1, and said:\nCannot find the review build.',
+  )
+})
+
+/** Two recordings of one variant, as the script makes them. */
+const TWO_JOBS: readonly RecordingJob[] = [
+  {
+    variantId: 'drawer--push',
+    address: '/specimens/drawer--push?state=open',
+    window: { widthPx: 1024, heightPx: 576 },
+    stillPath: 'variants/drawer/drawer--push.png',
+    treePath: 'variants/drawer/drawer--push.aria.yml',
+  },
+  {
+    variantId: 'drawer--push',
+    address: '/specimens/drawer--push?state=open',
+    window: { widthPx: 342, heightPx: 576 },
+    stillPath: 'variants/drawer/drawer--push.narrow.png',
+    treePath: null,
+  },
+]
+
+test('gives every still, the tree once, and the fingerprints of all looks in one file', async () => {
+  // Arrange
+  const take = async (
+    job: RecordingJob,
+  ): Promise<{ still: Uint8Array; look: string; tree: string }> => ({
+    still: new Uint8Array([job.window.widthPx % 256]),
+    look: `look at ${job.window.widthPx}`,
+    tree: '- button "Close"\n',
+  })
+
+  // Act
+  const files = await recordJobs(TWO_JOBS, take)
+
+  // Assert
+  expect(files).toEqual([
+    { path: 'variants/drawer/drawer--push.png', content: new Uint8Array([0]) },
+    {
+      path: 'variants/drawer/drawer--push.aria.yml',
+      content: '- button "Close"\n',
+    },
+    {
+      path: 'variants/drawer/drawer--push.narrow.png',
+      content: new Uint8Array([86]),
+    },
+    {
+      path: 'tests/review/still-looks.json',
+      content:
+        '{\n  "variants/drawer/drawer--push.png": "look at 1024",\n  "variants/drawer/drawer--push.narrow.png": "look at 342"\n}\n',
+    },
+  ])
+})
+
+test('gives no file at all when a later specimen never becomes ready, so that old and new recordings never mix', async () => {
+  // Arrange
+  const take = async (
+    job: RecordingJob,
+  ): Promise<{ still: Uint8Array; look: string; tree: string }> => {
+    if (job.treePath === null) {
+      throw new Error('Timeout 30000ms exceeded.')
+    }
+    return { still: new Uint8Array([1]), look: 'a look', tree: '' }
+  }
+
+  // Act
+  const files = recordJobs(TWO_JOBS, take)
+
+  // Assert
+  await expect(files).rejects.toThrow('Timeout 30000ms exceeded.')
 })

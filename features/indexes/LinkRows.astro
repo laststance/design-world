@@ -32,8 +32,11 @@ const { rows } = Astro.props
     <ul class="link-rows">
       {rows.map((row) => (
         <li>
-          <a href={row.address} style={row.titleStyle}>
-            {row.title}
+          {/* The words alone are shared with the page: the link, whose target is the whole row, takes a press always */}
+          <a href={row.address}>
+            <span class="row-title" style={row.titleStyle}>
+              {row.title}
+            </span>
           </a>
           <p>{row.note}</p>
         </li>
@@ -121,10 +124,17 @@ const { rows } = Astro.props
     text-decoration-color: var(--fg);
   }
 
-  /* The whole row is the link's target, as its shade suggests. */
+  /* One box of its own, which a picture can be taken of; a long title still breaks into lines. */
+  .row-title {
+    display: inline-block;
+    text-decoration: inherit;
+  }
+
+  /* The whole row is the link's target, as its shade suggests; it reaches below the row by its 1px line and as much as
+     a lifted row rises (3px), so that a row never rises off the pointer that lifts it. */
   a::after {
     position: absolute;
-    inset: 0;
+    inset: 0 0 -4px;
     content: '';
   }
 

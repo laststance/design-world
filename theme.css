@@ -32,8 +32,10 @@
   --text-xs: 0.8125rem;
 }
 
-/* Blume declares its colour tokens again under the dark selector, which outranks :root, so the mapping sits here.
-   blume.config.ts sets the background and the accent from --bg and --fg. */
+/* Blume declares its colour tokens for light pages under :root, and again under the dark selector, which outranks it:
+   the mapping sits under both, because the script that sets data-theme may not run. blume.config.ts sets the
+   background and the accent from --bg and --fg. */
+:root,
 :root[data-theme='dark'] {
   --blume-foreground: var(--fg);
   --blume-muted: var(--s2);
@@ -140,15 +142,27 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* A change of page (Astro's router runs a view transition on each navigation). The content column has a picture of
-   its own, so that it can leave and arrive while the top bar stays still. */
-#blume-content {
+/* A change of page (Astro's router runs a view transition on each navigation). An element the browser shows a picture
+   of takes no press, so only what has to move between the two pages is a picture: the content column of the page the
+   reader leaves, "you are here" in the sidebar and a title both pages share. The page they reach is there itself from
+   the first moment (lib/page-moves-line.ts marks it), and so is the rest of the site's frame. */
+:root {
+  view-transition-name: none;
+}
+
+:root[data-page-asked][data-page-move='leaving'] #blume-content {
   view-transition-name: page-content;
 }
 
-/* "You are here" slides from the row the reader left to the row they opened. Only the sidebar: below 1024px the
+/* The pictures lie over the page: a press goes through them, and they stay below the top bar. */
+::view-transition {
+  pointer-events: none;
+  clip-path: inset(64px 0 0);
+}
+
+/* "You are here" slides from the row the reader left to the row they opened. Only the sidebar: below 64rem the
    page tree is in the menu, which is closed while the page changes. */
-@media (min-width: 1024px) {
+@media (min-width: 64rem) {
   [data-blume-nav-tree] a[aria-current='page'] {
     view-transition-name: site-nav-current;
     view-transition-class: site-shared;
@@ -156,44 +170,16 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :root[data-astro-transition]::view-transition-group(page-content) {
-    animation: none;
-  }
-
-  /* Each page's picture keeps its own size: pages of different widths (with and without the contents column) would
-     otherwise be stretched to each other's width. */
-  :root[data-astro-transition]::view-transition-old(page-content),
-  :root[data-astro-transition]::view-transition-new(page-content) {
-    width: auto;
-    height: auto;
-  }
-
   /* The page the reader leaves goes first, upwards; the next page's column fades in behind it while its blocks rise
      one after the other (below), so that the two never cross. */
-  :root[data-astro-transition]::view-transition-old(page-content) {
+  ::view-transition-old(page-content) {
     animation: 160ms var(--ease-out) both site-content-out;
   }
 
-  :root[data-astro-transition]::view-transition-new(page-content) {
-    animation: 180ms ease-out 60ms both site-content-in;
-  }
-
-  ::view-transition-group(site-header),
-  ::view-transition-new(site-header) {
-    animation: none;
-  }
-
-  /* The rest of the page (the sidebar, the contents column) cross-fades with the browser's own animation, eased out
-     like the site's. */
-  ::view-transition-group(root),
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation-duration: 250ms;
-    animation-timing-function: ease-out;
-  }
-
-  ::view-transition-old(site-header) {
-    display: none;
+  /* Over once it has run: an animation that went on filling would keep the column a layer of its own, under the top
+     bar with everything in it. */
+  :root[data-page-move='arrived'] #blume-content {
+    animation: 180ms ease-out 60ms backwards site-content-in;
   }
 
   /* What two pages share moves from its place on the one to its place on the other: "you are here" in the sidebar,
@@ -266,8 +252,13 @@
     --arrive-step: 9;
   }
 
-  /* A control answers the press: it gives a little under the pointer or the finger. */
+  /* A control answers the press: its face darkens and what is on it gives a little. The control itself keeps its size,
+     because one that shrank would slip away from a press near its edge. */
   :is(button, [role='tab'], summary):active {
+    filter: brightness(0.82);
+  }
+
+  :is(button, [role='tab'], summary):active > * {
     scale: 0.97;
   }
 }

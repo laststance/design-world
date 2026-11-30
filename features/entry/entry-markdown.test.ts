@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest'
+import { expect, onTestFinished, test, vi } from 'vitest'
 
 import { buildCatalog, entryTitled } from '../../lib/catalog.ts'
 import type { ContentFile, VariantFile } from '../../lib/catalog.ts'
@@ -59,6 +59,7 @@ const MODAL_FILE: ContentFile = {
     title: 'Modal',
     description: 'A modal is a dialog that blocks the page behind it.',
     type: 'term',
+    draft: false,
     mode: 'wide',
     area: 'components',
     otherNames: [],
@@ -88,6 +89,15 @@ const MODAL_FILE: ContentFile = {
     search: { keywords: ['popup', 'blocks', 'page'] },
   },
 }
+
+/** The index pages every entry needs: the Atlas's and the one of its area. */
+const INDEX_FILES: readonly ContentFile[] = [
+  { path: 'content/atlas/index.mdx', frontmatter: { title: 'Atlas' } },
+  {
+    path: 'content/atlas/components/index.mdx',
+    frontmatter: { title: 'Components' },
+  },
+]
 
 /** Two draft variants of Drawer. */
 const VARIANT_FILES: VariantFile[] = [
@@ -129,7 +139,7 @@ const VARIANT_FILES: VariantFile[] = [
 test('writes the whole entry as plain Markdown: definition, names, near entries, variants, sources, Prompt and checks', () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: VARIANT_FILES,
     showDrafts: true,
   })
@@ -200,10 +210,60 @@ test('writes the whole entry as plain Markdown: definition, names, near entries,
   )
 })
 
+test('once the site has a base address every address of the copy is absolute: an agent opens them from wherever the copy was pasted', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    variantFiles: VARIANT_FILES,
+    showDrafts: true,
+  })
+  const drawer = entryTitled(catalog, 'Drawer')
+
+  // Act
+  const markdown = drawer
+    ? entryMarkdown(
+        catalog,
+        drawer,
+        new Date('2026-11-30T09:00:00Z'),
+        'https://design-world.example',
+      )
+    : 'no drawer'
+
+  // Assert
+  expect(
+    markdown
+      .split('\n')
+      .filter((line) => /^- \[Modal\]|^Address:|^Data:/u.test(line)),
+  ).toEqual([
+    '- [Modal](https://design-world.example/atlas/components/modal): blocks the page behind it until it is closed',
+    'Address: https://design-world.example/atlas/components/drawer?variant=drawer--overlay',
+    'Data: https://design-world.example/api/variant/drawer--overlay.json',
+    'Address: https://design-world.example/atlas/components/drawer?variant=drawer--push',
+    'Data: https://design-world.example/api/variant/drawer--push.json',
+  ])
+})
+
+test("the copy Blume writes takes the base address from the build's SITE_URL", () => {
+  // Arrange
+  vi.stubEnv('DESIGN_WORLD_SHOW_DRAFTS', '1')
+  vi.stubEnv('SITE_URL', 'https://design-world.example')
+  onTestFinished(() => {
+    vi.unstubAllEnvs()
+  })
+
+  // Act
+  const markdown = entryPageMarkdown({ frontmatter: { title: 'Drawer' } })
+
+  // Assert
+  expect(markdown).toContain(
+    'Data: https://design-world.example/api/variant/drawer--push.json',
+  )
+})
+
 test('names a near entry without a link, and lists no variants, when the production build leaves them out', () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: VARIANT_FILES,
     showDrafts: false,
   })

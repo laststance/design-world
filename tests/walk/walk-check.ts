@@ -12,6 +12,12 @@ export interface Observation {
   readonly copyLabel: string | null
   readonly frameTitle: string | null
   readonly frameAddress: string | null
+  /** Where the stage's frame stands (`ready` once its specimen runs), or `null` on a page without a stage. */
+  readonly phase: string | null
+  /** Whether the specimen's own page is out of the reader's reach, or `null` without one. */
+  readonly isFrameHeld: boolean | null
+  /** The words of the element the stage's view is named after. */
+  readonly viewName: string | null
   readonly isEntered: boolean
   readonly focus: string
   readonly outcome: string | null
@@ -25,6 +31,12 @@ export interface SeenFrame {
   readonly address: string | null
 }
 
+/** What a variant's file says of it: the Prompt the page shows, and the whole text a copy puts on the clipboard. */
+export interface VariantTexts {
+  readonly prompt: string
+  readonly copyText: string
+}
+
 /** How long a page may take to become what the model says before the walker compares it anyway. */
 const ARRIVAL_TIMEOUT_MS = 4000
 
@@ -33,7 +45,8 @@ const GRACE_MS = 40
 
 /**
  * Waits until the page is where the model says (its address, its title, its specimen running), then a little longer.
- * A page that never gets there is compared all the same, and the comparison says what is wrong.
+ * A page that never gets there is compared all the same: each thing waited for here is a rule of its own ({@link RULES}),
+ * so the comparison says what is wrong.
  *
  * The walker calls it after every action.
  *
@@ -135,6 +148,42 @@ async function placeOfFocus(page: Page): Promise<string> {
 }
 
 /**
+ * Reads the stage's frame and its view: the frame's address and title, where it stands, whether the specimen's own
+ * page (of the same origin) is out of reach, and what the view is named after.
+ *
+ * @param page - The page.
+ * @returns What the stage says of itself; `null` each on a page without a stage.
+ */
+async function stageFacts(
+  page: Page,
+): Promise<
+  Pick<
+    Observation,
+    | 'frameAddress'
+    | 'frameTitle'
+    | 'phase'
+    | 'isFrameHeld'
+    | 'isEntered'
+    | 'viewName'
+  >
+> {
+  return page.evaluate(() => {
+    const frame = document.querySelector<HTMLIFrameElement>('.stage-frame')
+    const view = document.querySelector('.stage-view')
+    const nameId = view?.getAttribute('aria-labelledby') ?? ''
+    return {
+      frameAddress: frame?.getAttribute('src') ?? null,
+      frameTitle: frame?.title ?? null,
+      phase: view?.getAttribute('data-phase') ?? null,
+      isFrameHeld:
+        frame?.contentDocument?.documentElement.hasAttribute('inert') ?? null,
+      isEntered: view?.hasAttribute('data-entered') === true,
+      viewName: document.getElementById(nameId)?.textContent.trim() ?? null,
+    }
+  })
+}
+
+/**
  * Reads the page as a reader finds it.
  *
  * The walker calls it after every action, once {@link arrival} has let the page settle.
@@ -165,10 +214,7 @@ export async function observe(page: Page): Promise<Observation> {
       page,
       '.first-screen-prompt > .copy-control [data-face="label"] :not(:has(*))',
     ),
-    frameTitle: await attributeOf(page, '.stage-frame', 'title'),
-    frameAddress: await attributeOf(page, '.stage-frame', 'src'),
-    isEntered:
-      (await attributeOf(page, '.stage-view', 'data-entered')) !== null,
+    ...(await stageFacts(page)),
     focus: await placeOfFocus(page),
     outcome: await attributeOf(
       page,
@@ -182,7 +228,7 @@ export async function observe(page: Page): Promise<Observation> {
 type Rule = (
   seen: Observation,
   state: WalkState,
-  prompts: ReadonlyMap<string, string>,
+  texts: ReadonlyMap<string, VariantTexts>,
 ) => string | null
 
 /**
@@ -220,12 +266,31 @@ const RULES: readonly Rule[] = [
       ? differs('selected tab', seen.selectedTab, titleOf(state))
       : null
   },
-  (seen, state, prompts) => {
+  (seen, state, texts) => {
     const id = variantAt(entryOf(state))?.id
     return id === undefined
       ? null
-      : differs('Prompt', seen.prompt, prompts.get(id))
+      : differs('Prompt', seen.prompt, texts.get(id)?.prompt)
   },
+  (seen, state) => {
+    const title = titleOf(state)
+    return title === undefined
+      ? null
+      : differs('name of the view', seen.viewName, title)
+  },
+  // The specimen of that variant runs
+  (seen, state) => {
+    const id = variantAt(entryOf(state))?.id
+    return id === undefined
+      ? null
+      : differs(
+          'specimen',
+          seen.frameAddress?.split('?')[0],
+          `/specimens/${id}`,
+        )
+  },
+  (seen, state) =>
+    titleOf(state) === undefined ? null : differs('stage', seen.phase, 'ready'),
   (seen, state) => {
     const title = titleOf(state)
     const isNamed =
@@ -249,6 +314,14 @@ const RULES: readonly Rule[] = [
   // The reader is in the specimen when they went in, and not otherwise
   (seen, state) =>
     differs('inside the specimen', seen.isEntered, state.isEntered),
+  (seen, state) =>
+    titleOf(state) === undefined
+      ? null
+      : differs(
+          "the specimen's page out of reach",
+          seen.isFrameHeld,
+          !state.isEntered,
+        ),
   // Focus is where the reader put it
   (seen, state) => {
     const isAllowedGone = state.mayFocusBeGone && seen.focus === 'elsewhere'
@@ -262,11 +335,20 @@ const RULES: readonly Rule[] = [
     !state.isEntered
       ? `focus: it went into the ${seen.focus} by itself`
       : null,
-  // "Copied" is said only of what the clipboard holds, and the text to copy by hand is there only after a refusal
-  (seen, state, prompts) => {
-    const prompt = prompts.get(variantAt(entryOf(state))?.id ?? '') ?? ''
-    return seen.outcome === 'copied' &&
-      !(seen.clipboard ?? '').startsWith(prompt)
+  // The clipboard holds the whole text of the last copy the browser accepted, and nothing else
+  (seen, state, texts) =>
+    differs(
+      'clipboard',
+      seen.clipboard,
+      texts.get(state.clipboard ?? '')?.copyText ?? null,
+    ),
+  // "Copied" is said of a copy that has just been accepted, and only of what the clipboard holds; the text to copy by
+  // hand is there only after a refusal
+  (seen, state) =>
+    state.isJustCopied ? differs('outcome', seen.outcome, 'copied') : null,
+  (seen, state, texts) => {
+    const shown = texts.get(variantAt(entryOf(state))?.id ?? '')
+    return seen.outcome === 'copied' && seen.clipboard !== shown?.copyText
       ? 'copied: the clipboard holds another text'
       : null
   },
@@ -287,22 +369,22 @@ const RULES: readonly Rule[] = [
  *
  * @param seen - What the page shows.
  * @param state - Where the model says the walk stands.
- * @param prompts - Each variant's Prompt, by the variant's id.
+ * @param texts - Each variant's texts, by the variant's id.
  * @param last - The frame the walk saw before this action, or `null` at its start.
  * @returns The broken rules in words; none when the page is right.
  *
  * @example
  * ```ts
- * violations(seen, START, prompts, null) // => []
+ * violations(seen, START, texts, null) // => []
  * ```
  */
 export function violations(
   seen: Observation,
   state: WalkState,
-  prompts: ReadonlyMap<string, string>,
+  texts: ReadonlyMap<string, VariantTexts>,
   last: SeenFrame | null,
 ): string[] {
-  const broken = RULES.map((rule) => rule(seen, state, prompts))
+  const broken = RULES.map((rule) => rule(seen, state, texts))
   const isSameStay = last?.stay === state.stay
   // While the reader stays on a page and a variant, the specimen is not loaded again
   if (isSameStay) {

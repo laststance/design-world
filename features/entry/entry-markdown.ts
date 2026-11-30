@@ -1,6 +1,7 @@
 import type { ComponentMarkdownContext } from 'blume'
 
 import {
+  absoluteAddress,
   entryOnVariantAddress,
   entryTitled,
   loadCatalog,
@@ -12,6 +13,7 @@ import type { Catalog, Entry } from '../../lib/catalog.ts'
 import { linkState } from '../../lib/link-state.ts'
 import { markdownLink, markdownQuote } from '../../lib/markdown.ts'
 import type { Source } from '../../lib/schemas.ts'
+import { siteUrlFrom } from '../../lib/site.ts'
 
 /**
  * Writes one Read or See source as a Markdown list item: its title linked, its publisher and kind, what to look for,
@@ -28,7 +30,8 @@ function sourceItem(source: Source, today: Date): string {
 /**
  * Writes the Markdown copy of an entry page: the definition, "Also called", "Not the same as" with links, each
  * variant with its title, address, JSON file and Prompt, the sources with what to look for, the entry's Prompt and
- * its checks. It holds no component tag, so an agent reads it as plain Markdown.
+ * its checks. It holds no component tag, so an agent reads it as plain Markdown, and its addresses are absolute once
+ * the site has a base address: the copy is read wherever it was pasted.
  *
  * {@link entryPageMarkdown} calls it for the `.md` copy Blume writes beside the page (and for `llms-full.txt` and
  * the search index); tests call it with a catalog of plain objects.
@@ -36,6 +39,7 @@ function sourceItem(source: Source, today: Date): string {
  * @param catalog - The catalog, which decides which variants and near entries this build shows.
  * @param entry - The entry.
  * @param today - The moment of the build, for the state of each source.
+ * @param siteUrl - The site's base address, or nothing while no domain is chosen.
  * @returns The Markdown that replaces `<EntryPage />` in the copy.
  *
  * @example
@@ -48,6 +52,7 @@ export function entryMarkdown(
   catalog: Catalog,
   entry: Entry,
   today: Date,
+  siteUrl?: string,
 ): string {
   const blocks: string[] = [entry.definition]
 
@@ -61,7 +66,7 @@ export function entryMarkdown(
     const name =
       near.address === null
         ? near.title
-        : markdownLink(near.title, near.address)
+        : markdownLink(near.title, absoluteAddress(near.address, siteUrl))
     return `- ${name}: ${near.difference}`
   })
   blocks.push(['Not the same as:', '', ...nearItems].join('\n'))
@@ -74,8 +79,8 @@ export function entryMarkdown(
       blocks.push(
         `### ${variant.title}`,
         [
-          `Address: ${entryOnVariantAddress(entry, variant.id)}`,
-          `Data: ${variantDataAddress(variant.id)}`,
+          `Address: ${absoluteAddress(entryOnVariantAddress(entry, variant.id), siteUrl)}`,
+          `Data: ${absoluteAddress(variantDataAddress(variant.id), siteUrl)}`,
           `Credit: ${variant.credit}`,
           `Kept because: ${variant.keptBecause}`,
         ].join('\n\n'),
@@ -141,5 +146,5 @@ export function entryPageMarkdown(
       `<EntryPage /> is on a page titled ${JSON.stringify(title)}, which is no entry. It belongs in the files under content/atlas/<area>/ with type: term.`,
     )
   }
-  return entryMarkdown(catalog, entry, new Date())
+  return entryMarkdown(catalog, entry, new Date(), siteUrlFrom(process.env))
 }

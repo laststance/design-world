@@ -5,7 +5,6 @@
    section headings, 22px variant titles. */
 
 [data-entry-page] {
-  container: entry-page / inline-size;
   color: var(--fg-2);
   font-size: 17px;
   line-height: 1.65;
@@ -344,10 +343,13 @@
 /* ---------- The first screen: the stage at the left; the Prompt, the checks and the copy control at the right ---------- */
 
 /* One column (stage, then Prompt and checks) until the page is wide enough for the stage to keep at least 0.6 of a
-   1024px window (615px) beside a column of the Prompt; then two. Beside the Prompt the first screen is never wider
-   than lets the stage's whole picture show under the title and the definition: the stage takes 68% of it less the
-   gap, and --first-screen-top is where the stage's view starts, with 8px to spare. A wide, short window therefore
-   still shows the whole stage. */
+   1024px window (615px) beside a column of the Prompt; then two. That takes 900px, which the page has beside the
+   sidebar from a window of 1264px on; the width in rem follows the sidebar, which grows with the reader's text. It is
+   the window that is asked, not a container: the copy control is fixed to the screen where the two stack, and before
+   Safari 18.4, Chrome 129 and Firefox 133 a size container holds what is fixed inside it. Beside the Prompt the first
+   screen is never wider than lets the stage's whole picture show under the title and the definition: the stage takes
+   68% of it less the gap, and --first-screen-top is where the stage's view starts, with 8px to spare. A wide, short
+   window therefore still shows the whole stage. */
 [data-entry-page] .entry-first-screen {
   --first-screen-top: 374px;
 
@@ -356,7 +358,7 @@
   margin-top: 20px;
 }
 
-@container entry-page (min-width: 900px) {
+@media (min-width: 1264px) and (min-width: 79rem) {
   [data-entry-page] .entry-first-screen {
     grid-template-columns: minmax(615px, 1fr) minmax(260px, 32%);
     align-items: start;
@@ -416,9 +418,12 @@
   padding: 3px;
   border-radius: var(--r-pill);
   background: var(--s3);
+  /* The mark slides behind every tab's word, also another tab's: the list is what it is stacked in, not its own tab */
+  isolation: isolate;
 }
 
 [data-entry-page] .stage-tab {
+  position: relative;
   height: 30px;
   padding: 0 14px;
   border: 0;
@@ -430,6 +435,15 @@
   font-weight: 500;
   line-height: 1;
   cursor: pointer;
+}
+
+/* The mark of the selected tab; its look comes from the rules that follow the address. */
+[data-entry-page] .stage-tab::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  content: '';
 }
 
 [data-entry-page] .stage-tab:hover {
@@ -539,25 +553,16 @@
   box-shadow: 0 0 0 2px var(--fg-2);
 }
 
-/* The still fills the view: at the window's own shape in the scaled layout, and as the narrow still on a phone, whose
-   stage is within a few pixels of the width it was taken at. */
+/* The still is shown whole, so that nothing of the pattern is ever cut off: it fills the view in the scaled layout,
+   which has the window's own shape, and on a phone, whose stage is about as wide as its narrow still; on every stage
+   in between it stands at the top, in the middle. */
 [data-entry-page] .stage-still {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   object-position: top center;
-}
-
-/* A tablet's stage is too wide for the narrow still and narrower than the window: the still is shown whole, at the
-   stage's width, so that nothing of the pattern is cut off. */
-@media not (pointer: fine) {
-  @container entry-stage (width >= 614.4px) {
-    [data-entry-page] .stage-still {
-      object-fit: contain;
-    }
-  }
 }
 
 /* The frame: hidden until its ready message; then it covers the still. */
@@ -848,6 +853,8 @@
   font-size: 16px;
   line-height: 1.6;
   resize: vertical;
+  /* Two lines of it at least, also in a window that is too short for the box */
+  min-height: 72px;
 }
 
 [data-entry-page] .copy-by-hand-close:hover {
@@ -867,12 +874,16 @@
   cursor: pointer;
 }
 
-/* Where the stage and the Prompt stack (a column under 900px: a phone, a tablet, and a window under about 1240px
-   that shows the sidebar), the copy control is fixed to the bottom of the screen, so that it can always be pressed;
-   it is never wider than 448px, and the page keeps room for it at its end. */
-@container entry-page (max-width: 899.98px) {
-  [data-entry-page] > :last-child {
-    margin-bottom: 88px;
+/* Where the stage and the Prompt stack (a window under 1264px: a phone, a tablet, a small laptop), the copy control is
+   fixed to the bottom of the screen, so that it can always be pressed; it is never wider than 448px. The page keeps
+   room for it under everything else it holds, and a control the keyboard goes to comes to rest above it. */
+@media (max-width: 1263.98px), (max-width: 78.99rem) {
+  :root:has([data-entry-page]) {
+    scroll-padding-block-end: 88px;
+  }
+
+  #blume-content:has([data-entry-page]) {
+    padding-bottom: 88px;
   }
 
   [data-entry-page] .copy-control[data-tone='primary'] {
@@ -884,10 +895,24 @@
     flex-direction: column-reverse;
     align-items: stretch;
     max-width: 448px;
+    max-height: calc(100dvh - 32px);
     margin-inline: auto;
   }
 
+  /* The text to copy by hand scrolls inside the window, however short it is (a phone on its side, a page zoomed to
+     400%), and lies over the top bar, so that its line and its button can always be reached. */
+  [data-entry-page] .copy-control[data-tone='primary']:has(.copy-by-hand) {
+    z-index: 41;
+  }
+
+  [data-entry-page] .copy-control[data-tone='primary'] .copy-by-hand {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
   [data-entry-page] .copy-control[data-tone='primary'] .copy-button {
+    flex: none;
     box-shadow:
       0 0 0 1px rgb(0 0 0 / 0.6),
       0 10px 30px rgb(0 0 0 / 0.7);
@@ -934,10 +959,9 @@
     animation: entry-copy-tick 260ms ease-out 80ms forwards;
   }
 
-  /* A switch of variant (variant-switch.ts names these parts for the view transition and says which way the reader
-     went). The stage is a strip: the picture on it leaves to the side the reader came from as the next one comes in
-     from the side they went to, both inside the stage's own corners. The mark of the selected tab slides to the tab
-     pressed, the copy control takes the width of its new words, and the Prompt gives way to the next one. */
+  /* A switch of variant (variant-switch.ts says which way the reader went). The stage is a strip: the picture on it
+     leaves to the side the reader came from as the next one comes in from the side they went to, both inside the
+     stage's own corners. The rest of the first screen moves as itself (live-switch.ts). */
   ::view-transition-group(entry-stage-view) {
     overflow: clip;
     border-radius: var(--r-panel);
@@ -959,59 +983,6 @@
 
   :root[data-stage-switch='back']::view-transition-new(entry-stage-view) {
     animation-name: entry-stage-in-back;
-  }
-
-  /* The mark carries the pressed tab's name from the start; each picture keeps its own width inside the mark's
-     moving box, so that no word is squeezed. */
-  ::view-transition-group(entry-stage-tab),
-  ::view-transition-group(entry-stage-copy) {
-    overflow: clip;
-    border-radius: var(--r-pill);
-    animation-duration: 360ms;
-    animation-timing-function: var(--ease-out);
-  }
-
-  ::view-transition-old(entry-stage-tab) {
-    display: none;
-  }
-
-  ::view-transition-new(entry-stage-tab) {
-    animation: none;
-  }
-
-  ::view-transition-new(entry-stage-tab),
-  ::view-transition-old(entry-stage-copy),
-  ::view-transition-new(entry-stage-copy) {
-    width: auto;
-    height: 100%;
-  }
-
-  /* The copy control stays one white shape while its words change: the old ones go before the new ones come, on
-     the mark's own white. */
-  ::view-transition-group(entry-stage-copy) {
-    background: var(--fg);
-  }
-
-  ::view-transition-old(entry-stage-copy) {
-    animation: 90ms ease-out both entry-fade-out;
-  }
-
-  ::view-transition-new(entry-stage-copy) {
-    animation: 200ms ease-out 80ms both entry-fade-in;
-  }
-
-  ::view-transition-old(entry-stage-prompt) {
-    animation: 140ms var(--ease-out) both site-content-out;
-  }
-
-  ::view-transition-new(entry-stage-prompt) {
-    animation: 460ms var(--ease-out) 40ms backwards site-arrive;
-  }
-
-  /* Each Prompt's picture keeps its own height: a longer and a shorter Prompt are not stretched to each other. */
-  ::view-transition-old(entry-stage-prompt),
-  ::view-transition-new(entry-stage-prompt) {
-    height: auto;
   }
 
   /* Arrival (theme.css says how): after the title and the definition come the names and the page's actions, the
@@ -1036,7 +1007,7 @@
 
   /* Stacked, the Prompt's column holds the copy control that is fixed to the screen: a block that moves would carry
      the control with it, so this one only fades in. */
-  @container entry-page (max-width: 899.98px) {
+  @media (max-width: 1263.98px), (max-width: 78.99rem) {
     [data-entry-page] .entry-first-screen > .first-screen-prompt {
       animation-name: site-content-in;
     }
@@ -1059,15 +1030,15 @@
   }
 }
 
-@keyframes entry-fade-out {
-  to {
-    opacity: 0;
+@keyframes entry-copy-confirm {
+  40% {
+    scale: 1.06;
   }
 }
 
-@keyframes entry-fade-in {
-  from {
-    opacity: 0;
+@keyframes entry-copy-tick {
+  to {
+    stroke-dashoffset: 0;
   }
 }
 
@@ -1095,23 +1066,13 @@
   }
 }
 
-/* The stage's view carries its own view-transition name only while the stage switches variant, so that a page
-   transition moves it with the rest of the page. */
+/* The stage's view carries its own view-transition name only while the stage switches variant, and then it alone is
+   taken as a picture: an element the browser shows a picture of takes no press. */
 :root[data-stage-switch] [data-entry-stage] .stage-view {
   view-transition-name: entry-stage-view;
 }
 
-:root[data-stage-switch] [data-entry-stage] .stage-tab[aria-selected='true'] {
-  view-transition-name: entry-stage-tab;
-}
-
-:root[data-stage-switch] [data-entry-stage] .first-screen-prompt-text {
-  view-transition-name: entry-stage-prompt;
-}
-
-:root[data-stage-switch]
-  [data-entry-stage]
-  .copy-control[data-tone='primary']
-  .copy-button {
-  view-transition-name: entry-stage-copy;
+:root[data-stage-switch] #blume-content article > h1,
+:root[data-stage-switch] [data-blume-nav-tree] a[aria-current='page'] {
+  view-transition-name: none;
 }

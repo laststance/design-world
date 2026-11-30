@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { expect, onTestFinished, test } from 'vitest'
+import { expect, onTestFinished, test, vi } from 'vitest'
 
 import { specimenMessage } from '../lib/specimen-messages.ts'
 
@@ -31,6 +31,20 @@ function fakeStage(isPageFocused = true): {
     document: { value: { hasFocus: (): boolean => isPageFocused } },
   })
   return { parentWindow, posted }
+}
+
+/**
+ * Takes focus away from the specimen page, as a press outside it or a switch of tabs does, and lets the task in which
+ * the page looks where focus went run.
+ */
+async function loseFocus(): Promise<void> {
+  Object.defineProperty(document, 'hasFocus', {
+    configurable: true,
+    value: () => false,
+  })
+  window.dispatchEvent(new Event('blur'))
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  Reflect.deleteProperty(document, 'hasFocus')
 }
 
 /**
@@ -173,6 +187,40 @@ test('reports ready while an animation that repeats for ever runs: only animatio
       },
     ],
   ])
+})
+
+test('reports ready a second later where the browser paints nothing of it, as Safari does with a frame scrolled out of sight', async () => {
+  // Arrange
+  document.documentElement.removeAttribute('data-specimen-ready')
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  const paint = vi
+    .spyOn(window, 'requestAnimationFrame')
+    .mockImplementation(() => 0)
+  const { parentWindow, posted } = fakeStage()
+  const disconnect = connectSpecimenFrame({
+    view: window,
+    parentWindow,
+    variantId: 'drawer--push',
+    token: 'a1b2',
+  })
+  onTestFinished(() => {
+    disconnect()
+    paint.mockRestore()
+    vi.useRealTimers()
+    document.documentElement.removeAttribute('data-specimen-ready')
+  })
+
+  // Act
+  await vi.advanceTimersByTimeAsync(900)
+  const postedBefore = posted.length
+  await vi.advanceTimersByTimeAsync(200)
+
+  // Assert
+  expect([
+    postedBefore,
+    posted.map(({ message }) => message),
+    document.documentElement.hasAttribute('data-specimen-ready'),
+  ]).toEqual([0, [specimenMessage('ready', 'drawer--push', 'a1b2')], true])
 })
 
 test('posts nothing from a page opened in a tab of its own, which has no token', async () => {
@@ -426,7 +474,7 @@ test('puts the held page within reach when the stage lets the reader in', () => 
   expect(document.documentElement.hasAttribute('inert')).toBe(false)
 })
 
-test('takes the page out of reach again when focus goes back to the page that frames it', () => {
+test('takes the page out of reach again when focus goes back to the page that frames it', async () => {
   // Arrange
   document.body.innerHTML =
     '<button data-specimen-start type="button">Close</button>'
@@ -455,13 +503,13 @@ test('takes the page out of reach again when focus goes back to the page that fr
   )
 
   // Act
-  window.dispatchEvent(new Event('blur'))
+  await loseFocus()
 
   // Assert
   expect(document.documentElement.hasAttribute('inert')).toBe(true)
 })
 
-test('keeps the reader in the specimen when focus goes to another tab or application', () => {
+test('keeps the reader in the specimen when focus goes to another tab or application', async () => {
   // Arrange
   document.body.innerHTML =
     '<button data-specimen-start type="button">Close</button>'
@@ -490,13 +538,13 @@ test('keeps the reader in the specimen when focus goes to another tab or applica
   )
 
   // Act
-  window.dispatchEvent(new Event('blur'))
+  await loseFocus()
 
   // Assert
   expect(document.documentElement.hasAttribute('inert')).toBe(false)
 })
 
-test('a page in a tab of its own stays within reach when its window loses focus', () => {
+test('a page in a tab of its own stays within reach when its window loses focus', async () => {
   // Arrange
   document.body.innerHTML = '<button type="button">Quarterly plan</button>'
   onTestFinished(
@@ -509,8 +557,107 @@ test('a page in a tab of its own stays within reach when its window loses focus'
   )
 
   // Act
-  window.dispatchEvent(new Event('blur'))
+  await loseFocus()
 
   // Assert
   expect(document.documentElement.hasAttribute('inert')).toBe(false)
+})
+
+test("takes the page out of reach also where the browser moves focus to the framing page only after the specimen page has lost it, as Safari's engine does", async () => {
+  // Arrange
+  document.body.innerHTML =
+    '<button data-specimen-start type="button">Close</button>'
+  let isPageFocused = false
+  const parentWindow: Window = Object.create(window, {
+    postMessage: { value: () => undefined },
+    document: { value: { hasFocus: (): boolean => isPageFocused } },
+  })
+  onTestFinished(holdFramedPage({ view: window, parentWindow, token: 'a1' }))
+  onTestFinished(
+    connectSpecimenFrame({
+      view: window,
+      parentWindow,
+      variantId: 'drawer--overlay',
+      token: 'a1',
+    }),
+  )
+  window.dispatchEvent(
+    new MessageEvent('message', {
+      data: specimenMessage('enter', 'drawer--overlay', 'a1'),
+      origin: window.location.origin,
+      source: parentWindow,
+    }),
+  )
+
+  // Act
+  const lost = loseFocus()
+  isPageFocused = true
+  await lost
+
+  // Assert
+  expect(document.documentElement.hasAttribute('inert')).toBe(true)
+})
+
+test('keeps the reader in the specimen when focus is back in it before the page has looked where it went', async () => {
+  // Arrange
+  document.body.innerHTML =
+    '<button data-specimen-start type="button">Close</button>'
+  const stage = fakeStage(true)
+  onTestFinished(
+    holdFramedPage({
+      view: window,
+      parentWindow: stage.parentWindow,
+      token: 'a1',
+    }),
+  )
+  onTestFinished(
+    connectSpecimenFrame({
+      view: window,
+      parentWindow: stage.parentWindow,
+      variantId: 'drawer--overlay',
+      token: 'a1',
+    }),
+  )
+  window.dispatchEvent(
+    new MessageEvent('message', {
+      data: specimenMessage('enter', 'drawer--overlay', 'a1'),
+      origin: window.location.origin,
+      source: stage.parentWindow,
+    }),
+  )
+
+  // Act
+  const lost = loseFocus()
+  Object.defineProperty(document, 'hasFocus', {
+    configurable: true,
+    value: () => true,
+  })
+  await lost
+
+  // Assert
+  expect(document.documentElement.hasAttribute('inert')).toBe(false)
+})
+
+test('an Escape that only puts away what an input method is composing does not leave the specimen', () => {
+  // Arrange
+  document.body.innerHTML = '<textarea></textarea>'
+  const stage = fakeStage()
+  onTestFinished(
+    connectSpecimenFrame({
+      view: window,
+      parentWindow: stage.parentWindow,
+      variantId: 'drawer--overlay',
+      token: 'a1',
+    }),
+  )
+
+  // Act
+  window.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'Escape', isComposing: true }),
+  )
+  const postedWhileComposing = stage.posted.length
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+
+  // Assert
+  expect([postedWhileComposing, stage.posted.length]).toEqual([0, 1])
 })

@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest'
+import { expect, onTestFinished, test, vi } from 'vitest'
 
 import { buildCatalog } from '../../lib/catalog.ts'
 import type { ContentFile } from '../../lib/catalog.ts'
@@ -7,7 +7,9 @@ import {
   areaEntriesList,
   areaEntriesMarkdown,
   atlasAreasList,
+  atlasAreasMarkdown,
   liveContentsList,
+  liveContentsMarkdown,
 } from './index-markdown.ts'
 
 /** Drawer as its file reads: a draft of the Components area. */
@@ -52,10 +54,19 @@ const MODAL_FILE: ContentFile = {
   },
 }
 
+/** The index pages every entry needs: the Atlas's and the one of its area. */
+const INDEX_FILES: readonly ContentFile[] = [
+  { path: 'content/atlas/index.mdx', frontmatter: { title: 'Atlas' } },
+  {
+    path: 'content/atlas/components/index.mdx',
+    frontmatter: { title: 'Components' },
+  },
+]
+
 test("writes the home page's list of what is live as Markdown links", () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [],
     showDrafts: true,
   })
@@ -72,7 +83,7 @@ test("writes the home page's list of what is live as Markdown links", () => {
 test('writes the empty state on the home page while nothing is published', () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [],
     showDrafts: false,
   })
@@ -87,7 +98,7 @@ test('writes the empty state on the home page while nothing is published', () =>
 test("writes the Atlas index's live areas with their number of entries", () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [],
     showDrafts: true,
   })
@@ -102,7 +113,7 @@ test("writes the Atlas index's live areas with their number of entries", () => {
 test('writes the empty state on the Atlas index while nothing is published', () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [],
     showDrafts: false,
   })
@@ -117,7 +128,7 @@ test('writes the empty state on the Atlas index while nothing is published', () 
 test("writes an area's entries with their definitions", () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [],
     showDrafts: true,
   })
@@ -134,10 +145,57 @@ test("writes an area's entries with their definitions", () => {
   )
 })
 
+test('once the site has a base address every list links absolute addresses', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    variantFiles: [],
+    showDrafts: true,
+  })
+  const siteUrl = 'https://design-world.example'
+
+  // Act
+  const lists = [
+    liveContentsList(catalog, siteUrl),
+    atlasAreasList(catalog, siteUrl),
+    areaEntriesList(catalog, 'components', siteUrl).split('\n')[0],
+  ]
+
+  // Assert
+  expect(lists).toEqual([
+    '- [Components](https://design-world.example/atlas/components), in the Atlas: 2 entries',
+    '- [Components](https://design-world.example/atlas/components): 2 entries',
+    '- [Drawer](https://design-world.example/atlas/components/drawer): A drawer is a panel anchored to an edge of the screen.',
+  ])
+})
+
+test("the lists Blume writes take the base address from the build's SITE_URL", () => {
+  // Arrange
+  vi.stubEnv('DESIGN_WORLD_SHOW_DRAFTS', '1')
+  vi.stubEnv('SITE_URL', 'https://design-world.example')
+  onTestFinished(() => {
+    vi.unstubAllEnvs()
+  })
+
+  // Act
+  const lists = [
+    liveContentsMarkdown(),
+    atlasAreasMarkdown(),
+    areaEntriesMarkdown({ props: { area: 'components' } }).split('\n')[1],
+  ]
+
+  // Assert
+  expect(lists).toEqual([
+    '- [Components](https://design-world.example/atlas/components), in the Atlas: 2 entries',
+    '- [Components](https://design-world.example/atlas/components): 2 entries',
+    '- [Modal](https://design-world.example/atlas/components/modal): A modal is a dialog that takes over the screen and blocks the page behind it until the reader answers or closes it.',
+  ])
+})
+
 test('writes the empty state on an area index while its entries are drafts', () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [],
     showDrafts: false,
   })

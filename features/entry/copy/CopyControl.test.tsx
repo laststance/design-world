@@ -565,3 +565,180 @@ test('a second refusal of the same text selects the text to copy by hand again',
     field?.selectionEnd,
   ]).toEqual([true, 0, 17])
 })
+
+test('a second copy of the same text reads "Copied" for two seconds of its own', async () => {
+  // Arrange
+  vi.useFakeTimers()
+  stubClipboard(async () => undefined)
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  mountedRoots.push(root)
+  await act(async () => {
+    root.render(
+      <CopyControl
+        announcement="Copied the Prompt."
+        label="Copy"
+        text="Open the details."
+        tone="quiet"
+      />,
+    )
+  })
+  await act(async () => {
+    container.querySelector('button')?.click()
+  })
+  await act(async () => {
+    vi.advanceTimersByTime(1900)
+  })
+
+  // Act
+  await act(async () => {
+    container.querySelector('button')?.click()
+  })
+  await act(async () => {
+    vi.advanceTimersByTime(1900)
+  })
+  const wordsBeforeItsTwoSeconds = container.querySelector(
+    '.copy-face:not([aria-hidden])',
+  )?.textContent
+  await act(async () => {
+    vi.advanceTimersByTime(100)
+  })
+  const wordsAfterItsTwoSeconds = container.querySelector(
+    '.copy-face:not([aria-hidden])',
+  )?.textContent
+
+  // Assert
+  expect([wordsBeforeItsTwoSeconds, wordsAfterItsTwoSeconds]).toEqual([
+    'Copied',
+    'Copy',
+  ])
+})
+
+test('a refusal still on its way does not open the text to copy by hand again once the reader has closed it', async () => {
+  // Arrange
+  let refuse: (() => void) | undefined
+  let presses = 0
+  stubClipboard(async () => {
+    presses += 1
+    // The first press is refused at once, the second only after the reader has closed the box
+    if (presses === 1) {
+      throw new DOMException('Write permission denied.', 'NotAllowedError')
+    }
+    return new Promise((_, reject) => {
+      refuse = (): void => {
+        reject(new DOMException('Write permission denied.', 'NotAllowedError'))
+      }
+    })
+  })
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  mountedRoots.push(root)
+  await act(async () => {
+    root.render(
+      <CopyControl
+        announcement="Copied the Prompt."
+        label="Copy"
+        text="Open the details."
+        tone="quiet"
+      />,
+    )
+  })
+  await act(async () => {
+    container.querySelector('button')?.click()
+  })
+  await act(async () => {
+    container.querySelector('button')?.click()
+  })
+  await act(async () => {
+    container.querySelector<HTMLButtonElement>('.copy-by-hand-close')?.click()
+  })
+
+  // Act
+  await act(async () => {
+    refuse?.()
+  })
+
+  // Assert
+  expect([
+    container.querySelector('.copy-by-hand'),
+    container.querySelector('.copy-control')?.getAttribute('data-outcome'),
+  ]).toEqual([null, 'none'])
+})
+
+// The two ways a reader puts the text away
+for (const way of ['Close', 'Escape']) {
+  test(`${way} puts the text to copy by hand away, and focus is back on the control the reader pressed`, async () => {
+    // Arrange
+    stubClipboard(async () => {
+      throw new DOMException('Write permission denied.', 'NotAllowedError')
+    })
+    const container = document.body.appendChild(document.createElement('div'))
+    const root = createRoot(container)
+    mountedRoots.push(root)
+    await act(async () => {
+      root.render(
+        <CopyControl
+          announcement="Copied the Prompt."
+          label="Copy"
+          text="Open the details."
+          tone="quiet"
+        />,
+      )
+    })
+    await act(async () => {
+      container.querySelector('button')?.click()
+    })
+
+    // Act
+    await act(async () => {
+      if (way === 'Close') {
+        container
+          .querySelector<HTMLButtonElement>('.copy-by-hand-close')
+          ?.click()
+      } else {
+        document.activeElement?.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+        )
+      }
+    })
+
+    // Assert
+    expect([
+      container.querySelector('.copy-by-hand'),
+      document.activeElement?.className,
+    ]).toEqual([null, 'copy-button'])
+  })
+}
+
+test('any other key leaves the text to copy by hand where it is', async () => {
+  // Arrange
+  stubClipboard(async () => {
+    throw new DOMException('Write permission denied.', 'NotAllowedError')
+  })
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  mountedRoots.push(root)
+  await act(async () => {
+    root.render(
+      <CopyControl
+        announcement="Copied the Prompt."
+        label="Copy"
+        text="Open the details."
+        tone="quiet"
+      />,
+    )
+  })
+  await act(async () => {
+    container.querySelector('button')?.click()
+  })
+
+  // Act
+  await act(async () => {
+    document.activeElement?.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'c', ctrlKey: true, bubbles: true }),
+    )
+  })
+
+  // Assert
+  expect(container.querySelector('.copy-by-hand')).not.toBeNull()
+})

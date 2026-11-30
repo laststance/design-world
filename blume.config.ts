@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { defineConfig } from 'blume'
@@ -19,6 +20,7 @@ import {
   unpublishedIndexPages,
 } from './lib/catalog.ts'
 import { readCustomProperty } from './lib/custom-property.ts'
+import { PAGE_MOVES_LINE } from './lib/page-moves-line.ts'
 import { TERM_KEYS } from './lib/schemas.ts'
 import { SITE_DESCRIPTION, SITE_NAME, siteUrlFrom } from './lib/site.ts'
 import {
@@ -26,12 +28,13 @@ import {
   specimenRegistrySource,
 } from './specimens/registry-module.ts'
 
+/** The project's folder. */
+const PROJECT_ROOT = fileURLToPath(new URL('.', import.meta.url))
+
 // The catalog reads every entry and variant when Blume loads this file, so that a wrong file (an unknown entry, a
 // near entry or a variant's entry that does not exist, keywords out of step) fails every command at once, naming
 // the file and the key. It shows drafts only when DESIGN_WORLD_SHOW_DRAFTS is 1 (the review build and dev).
-const catalog = loadCatalog({
-  projectRoot: fileURLToPath(new URL('.', import.meta.url)),
-})
+const catalog = loadCatalog({ projectRoot: PROJECT_ROOT })
 
 // theme.css holds the palette; the colours Blume's own settings take are read from it, not written twice.
 const themeStylesheet = readFileSync(
@@ -54,8 +57,10 @@ const GEIST_MONO_FILES = new URL(
   import.meta.resolve('@fontsource/geist-mono/package.json'),
 )
 
+// Named from the project's folder: Blume writes a font's path into every page, and an absolute one would publish the
+// folders of the machine that built the site.
 const fontFile = (folder: URL, fileName: string): string =>
-  fileURLToPath(new URL(fileName, folder))
+  relative(PROJECT_ROOT, fileURLToPath(new URL(fileName, folder)))
 
 // Latin only, and only the faces DESIGN.md uses.
 const ALBERT_SANS: LocalFontConfig = {
@@ -127,10 +132,10 @@ const specimenRegistry = specimenRegistrySource(
 )
 
 // The site's own build steps, which Blume has no setting for: a JSON file per shown variant (for agents), a copy of
-// each shown variant's still (for the stage), the specimen route, the inline head line that marks <html> with the
-// variant an entry's address asks for before the first paint, and the registry the specimen host imports, served to
-// Vite as a module with no file. The routes are prerendered from the catalog and the registry is built from it, so
-// the production build holds nothing of a draft.
+// each shown variant's still (for the stage), the specimen route, the two inline head lines (one marks <html> with the
+// variant an entry's address asks for before the first paint, the other with where a move inside the site stands), and
+// the registry the specimen host imports, served to Vite as a module with no file. The routes are prerendered from the
+// catalog and the registry is built from it, so the production build holds nothing of a draft.
 const buildSteps: AstroIntegration = {
   name: 'design-world-build-steps',
   hooks: {
@@ -154,6 +159,7 @@ const buildSteps: AstroIntegration = {
         })
       }
       injectScript('head-inline', VARIANT_ADDRESS_LINE)
+      injectScript('head-inline', PAGE_MOVES_LINE)
       updateConfig({
         vite: {
           plugins: [

@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 
 import type { SpecimenState } from '../../lib/specimen-states.ts'
+import { isEscapeOfPage } from '../escape-key.ts'
 import {
   initialRowDialogState,
   nextRowDialogState,
@@ -8,32 +9,34 @@ import {
 import { fileOfRow, rowIdOf } from '../shared/sample-files.ts'
 import type { SampleFile } from '../shared/sample-files.ts'
 
-/** The key that closes the panel. */
-const CLOSE_KEY = 'Escape'
+/** A panel that stands in the layout beside the list of files: what it shows, and what opens and closes it. */
+export interface RowPanel {
+  readonly isOpen: boolean
+  /** The file whose details it shows; while it is closed, the one it showed last. */
+  readonly file: SampleFile
+  /** Opens it on a file, from the file's row. */
+  readonly open: (fileId: string) => void
+  /** Closes it, and puts focus back on the row that opened it. */
+  readonly close: () => void
+}
 
 /**
- * Holds the inline panel of the Inline specimen: whether it shows a file's details and which file, opened in place
- * from a row (focus stays in the list, where the reader works) and closed with its button or Escape, focus going
- * back to the row that opened it.
+ * Holds the panel of a specimen whose details stand in the layout: whether it shows a file's details and which file,
+ * opened from a row and closed with its button or Escape, focus going back to the row that opened it. The panel is a
+ * part of the page like any other, so the keyboard goes into it and out of it in the order of the page.
  *
- * The Inline specimen calls it when it renders.
+ * The Push and Inline specimens call it when they render.
  *
  * @param initialState - The state the specimen starts in.
- * @returns Whether the panel is open, its file, the id of the row that opened it, and the two actions.
+ * @returns The panel.
  *
  * @example
  * ```tsx
- * const panel = useInlinePanel('open')
+ * const panel = useRowPanel('open')
  * <button onClick={() => panel.open('budget-sheet')}>Budget sheet</button>
  * ```
  */
-export function useInlinePanel(initialState: SpecimenState): {
-  readonly isOpen: boolean
-  readonly file: SampleFile
-  readonly triggerId: string
-  readonly open: (fileId: string) => void
-  readonly close: () => void
-} {
+export function useRowPanel(initialState: SpecimenState): RowPanel {
   const [state, setState] = useState(() => initialRowDialogState(initialState))
 
   const close = (): void => {
@@ -43,8 +46,8 @@ export function useInlinePanel(initialState: SpecimenState): {
   }
 
   const closeOnEscape = useEffectEvent((event: KeyboardEvent): void => {
-    // Only Escape closes the panel; every other key is the list's
-    if (event.key === CLOSE_KEY) {
+    // Every other key is the page's
+    if (isEscapeOfPage(event)) {
       close()
     }
   })
@@ -63,7 +66,6 @@ export function useInlinePanel(initialState: SpecimenState): {
   return {
     isOpen: state.isOpen,
     file: fileOfRow(state.triggerId),
-    triggerId: state.triggerId,
     open: (fileId): void => {
       setState((current) =>
         nextRowDialogState(current, true, { id: rowIdOf(fileId) }),

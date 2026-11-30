@@ -53,27 +53,58 @@ const LOOK = [
 export const LOOK_PROPERTIES: readonly string[] = LOOK
 
 /**
- * Reads the look of every element under a root, one line each, in document order: its depth, its name and its styles.
- * It runs in the page, so it uses nothing from outside its body.
+ * The elements with words in them whose whole box belongs to the look: the overlay with the parts directly in it, the
+ * screen's regions and the list's rows. Their widths are set, not made by the words in them.
+ */
+export const BOXED_ELEMENTS =
+  '[data-specimen-overlay], [data-specimen-overlay] > *, main, main li, aside, nav, header'
+
+/** What of a specimen's look to read. */
+interface LookToRead {
+  /** The styles of every element. */
+  readonly properties: readonly string[]
+  /** The selector of the elements with words whose whole boxes are read. */
+  readonly boxed: string
+}
+
+/**
+ * Reads the look of every element of the page, one line each, in document order: its depth, its name, its styles and
+ * its place in whole pixels. An element without words (an icon, a field, a rule), and one whose width is set, has its
+ * whole box (left, top, width, height); any other only its top and height, which come from line heights, because how
+ * wide letters are drawn differs from machine to machine. An inline element, whose height is the letters' own, has
+ * none. It runs in the page, so it uses nothing from outside its body.
  *
  * The recording script calls it when it takes a still, the still's test when it compares one, both through
- * `page.evaluate` with {@link LOOK_PROPERTIES}.
+ * `page.evaluate` with {@link LOOK_PROPERTIES} and {@link BOXED_ELEMENTS}.
  *
- * @param properties - The styles to read.
+ * @param toRead - The styles and the elements to read.
  * @returns The lines.
  *
  * @example
  * ```ts
- * await page.evaluate(readLook, LOOK_PROPERTIES) // => ['0 body display:block; position:static; …', …]
+ * await page.evaluate(readLook, { properties: LOOK_PROPERTIES, boxed: BOXED_ELEMENTS })
+ * // => ['0 body display:block; position:static; …; band:0,576', …]
  * ```
  */
-export function readLook(properties: readonly string[]): string[] {
+export function readLook(toRead: LookToRead): string[] {
+  const placeOf = (element: Element, display: string): string => {
+    const { left, top, width, height } = element.getBoundingClientRect()
+    const isBoxed =
+      element.textContent.trim() === '' || element.matches(toRead.boxed)
+    // The letters of an inline element are the machine's own, and its box with them
+    if (display === 'inline') {
+      return ''
+    }
+    return isBoxed
+      ? `; box:${[left, top, width, height].map(Math.round).join(',')}`
+      : `; band:${[top, height].map(Math.round).join(',')}`
+  }
   const lineOf = (element: Element, depth: number): string => {
     const styles = getComputedStyle(element)
-    const look = properties.map(
+    const look = toRead.properties.map(
       (property) => `${property}:${styles.getPropertyValue(property)}`,
     )
-    return `${depth} ${element.tagName.toLowerCase()} ${look.join('; ')}`
+    return `${depth} ${element.tagName.toLowerCase()} ${look.join('; ')}${placeOf(element, styles.display)}`
   }
   const linesUnder = (element: Element, depth: number): string[] => [
     lineOf(element, depth),

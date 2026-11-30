@@ -81,6 +81,7 @@ test('refuses an entry frontmatter without a Prompt, naming the key', () => {
   const frontmatter = {
     title: 'Drawer',
     description: 'A drawer is a panel anchored to an edge of the screen.',
+    draft: true,
     area: 'components',
     otherNames: [],
     describedAs: ['panel that slides in from the right'],
@@ -102,6 +103,7 @@ test('refuses an entry with fewer than three checks', () => {
   const frontmatter = {
     title: 'Drawer',
     description: 'A drawer is a panel anchored to an edge of the screen.',
+    draft: true,
     area: 'components',
     otherNames: [],
     describedAs: ['panel that slides in from the right'],
@@ -125,6 +127,7 @@ test('refuses an entry that names no near entry, or more than three', () => {
   const withNoNearEntry = {
     title: 'Drawer',
     description: 'A drawer is a panel anchored to an edge of the screen.',
+    draft: true,
     area: 'components',
     otherNames: [],
     describedAs: ['panel that slides in from the right'],
@@ -153,6 +156,7 @@ test('refuses an area outside the twelve', () => {
   const frontmatter = {
     title: 'Drawer',
     description: 'A drawer is a panel anchored to an edge of the screen.',
+    draft: true,
     area: 'widgets',
     otherNames: [],
     describedAs: ['panel that slides in from the right'],
@@ -512,27 +516,48 @@ test('refuses a reason for keeping a variant that runs over one line', () => {
   ])
 })
 
-test("accepts an entry's order of variants by variant id", () => {
+test("accepts a variant's place among its entry's variants, and a variant without one", () => {
   // Arrange
-  const variantOrder = ['drawer--overlay', 'drawer--push', 'drawer--inline']
+  const places: unknown[] = [1, 12, undefined]
 
   // Act
-  const result = TERM_PAGE.shape.variantOrder.safeParse(variantOrder)
-
-  // Assert
-  expect(result.success).toBe(true)
-})
-
-test('refuses an order of variants that is empty or names something that is no variant id', () => {
-  // Arrange
-  const orders: unknown[] = [[], ['overlay']]
-
-  // Act
-  const results = orders.map(
-    (variantOrder) =>
-      TERM_PAGE.shape.variantOrder.safeParse(variantOrder).success,
+  const results = places.map(
+    (position) => VARIANT.shape.position.safeParse(position).success,
   )
 
   // Assert
-  expect(results).toEqual([false, false])
+  expect(results).toEqual([true, true, true])
+})
+
+test('refuses a place that is no whole number from 1', () => {
+  // Arrange
+  const places: unknown[] = [0, -1, 1.5, '1', null]
+
+  // Act
+  const results = places.map(
+    (position) => VARIANT.shape.position.safeParse(position).success,
+  )
+
+  // Assert
+  expect(results).toEqual([false, false, false, false, false])
+})
+
+test('names the key of a lastSeen that is no date, instead of failing without one', () => {
+  // Arrange
+  const source = {
+    title: 'Side sheets',
+    url: 'https://m3.material.io/components/side-sheets/overview',
+    publisher: 'Material Design 3',
+    kind: 'Guidelines',
+    lookFor: 'the difference between a standard and a modal side sheet',
+    lastSeen: 'yesterday',
+  }
+
+  // Act
+  const result = SOURCE.safeParse(source)
+
+  // Assert
+  expect(
+    result.error?.issues.map((issue) => [issue.path, issue.message]),
+  ).toEqual([[['lastSeen'], 'Write lastSeen as a quoted YYYY-MM-DD day.']])
 })

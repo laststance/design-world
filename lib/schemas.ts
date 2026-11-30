@@ -107,7 +107,8 @@ export function isNotLaterThanTomorrow(isoDay: string, now: Date): boolean {
  * writes it, quoted, because YAML would turn an unquoted date into a date object.
  */
 const LAST_SEEN = z.iso
-  .date({ error: 'Write lastSeen as a quoted YYYY-MM-DD day.' })
+  // A text that is no date ends here: the rule below works with a date only
+  .date({ error: 'Write lastSeen as a quoted YYYY-MM-DD day.', abort: true })
   .refine((isoDay) => isNotLaterThanTomorrow(isoDay, new Date()), {
     error: 'lastSeen is later than tomorrow (UTC).',
   })
@@ -153,22 +154,21 @@ export const TERM_KEYS = {
   read: z.array(SOURCE),
   /** Places to look at the pattern in use. */
   see: z.array(SOURCE),
-  /**
-   * The order the entry's variants appear in, by variant id; the first one this build shows is the one the stage
-   * opens on. Optional: variants it leaves out follow it, by title.
-   */
-  variantOrder: z.array(VARIANT_ID).min(1).optional(),
 }
 
 /**
  * An entry's whole frontmatter as the catalog reads it: {@link TERM_KEYS} plus the Blume keys the catalog uses.
- * The title is the entry's name and the description its one-sentence definition; both are required for an entry,
- * although Blume leaves them optional on other pages. Other Blume keys (`type`, `mode`, ...) pass through.
+ * The title is the entry's name and the description its one-sentence definition; both are required for an entry, and
+ * so is `draft`, although Blume leaves them optional on other pages. Other Blume keys (`type`, `mode`, ...) pass through.
  */
 export const TERM_PAGE = z.looseObject({
   title: TEXT,
   description: TEXT,
-  draft: z.boolean().default(false),
+  // Required, although Blume takes a page without it for a published one: an entry that forgot it must not be published
+  draft: z.boolean({
+    error:
+      'does not say whether the entry is published: write `draft: true`. Only the owner publishes an entry, by writing `draft: false`.',
+  }),
   search: z
     .looseObject({ keywords: z.array(z.string()).default([]) })
     .default({ keywords: [] }),
@@ -204,6 +204,12 @@ export const VARIANT = z
       error: `names no state a specimen can start in: write "${SPECIMEN_STATES.join('" or "')}".`,
     }),
     status: z.enum(VARIANT_STATUSES),
+    /**
+     * Where the variant comes among its entry's: 1 is first, and the first one a build shows is the one the stage
+     * opens on. Optional: variants without it follow those that have it, by title. It is in the variant's own file
+     * because an entry's frontmatter is published whole, in the page's Markdown copy, and must name no draft.
+     */
+    position: z.int().min(1).optional(),
     /** For a variant kept from a trial: whether it was the one chosen. */
     chosen: z.boolean().optional(),
   })

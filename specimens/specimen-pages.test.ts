@@ -30,6 +30,15 @@ const MODAL_FILE: ContentFile = {
   },
 }
 
+/** The index pages every entry needs: the Atlas's and the one of its area. */
+const INDEX_FILES: readonly ContentFile[] = [
+  { path: 'content/atlas/index.mdx', frontmatter: { title: 'Atlas' } },
+  {
+    path: 'content/atlas/components/index.mdx',
+    frontmatter: { title: 'Components' },
+  },
+]
+
 /** Drawer as its file reads, so that Modal's near entry exists. */
 const DRAWER_FILE: ContentFile = {
   path: 'content/atlas/components/drawer.mdx',
@@ -64,7 +73,7 @@ const CONFIRM_FILE: VariantFile = {
 test('builds a specimen page for each variant the review build shows, titled with its entry and variant', () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [CONFIRM_FILE],
     showDrafts: true,
   })
@@ -90,7 +99,7 @@ test('builds a specimen page for each variant the review build shows, titled wit
 test('builds no specimen page of a draft in the production build', () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [CONFIRM_FILE],
     showDrafts: false,
   })
@@ -105,7 +114,7 @@ test('builds no specimen page of a draft in the production build', () => {
 test('fails the build on a shown variant that no specimen runs, naming its file', () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [CONFIRM_FILE],
     showDrafts: true,
   })

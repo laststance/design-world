@@ -8,7 +8,9 @@ tone_instructions: >-
 
 reviews:
   profile: assertive
-  request_changes_workflow: true
+  # No approval by the bot: it reads a pull request once, when it opens (below), so an approval it gave when its
+  # comments are resolved could stand on commits it has never read. The merge asks for a review of the final head.
+  request_changes_workflow: false
   high_level_summary: true
   review_status: true
   review_details: true
@@ -33,15 +35,13 @@ reviews:
     - '!**/.astro/**'
     - '!**/coverage/**'
     - '!**/*.tsbuildinfo'
-    - '!.gstack/**'
     - '!.claude/**'
     - '!.serena/**'
     - '!**/.DS_Store'
     # Browser-generated reports.
     - '!**/test-results/**'
     - '!**/playwright-report/**'
-    # Private reference material that is never committed; listed so that a mistake is not reviewed as content.
-    - '!reference/**'
+    # reference/ and .gstack/ are not left out: a file there that appears in a diff has to be seen (below).
 
   path_instructions:
     - path: '**/*'
@@ -57,7 +57,9 @@ reviews:
         tests before asserting a defect, and separate a reproduced issue from a
         hypothesis. Do not reopen a design rule of DESIGN.md as a matter of style.
         Flag any file under reference/ or .gstack/ that appears in a diff: neither
-        may ever be committed.
+        may ever be committed. The one exception is .gstack/pregate.json, the policy
+        of the pre-gate: review it, and flag an allowlist entry that is wider than
+        the finding it is for.
         Content is published only after the owner's review: flag an entry or a
         variant marked as checked, or a lastSeen date, added by an automated change.
 

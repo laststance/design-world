@@ -1,11 +1,11 @@
 ---
 /**
- * What Blume's navigation drawer holds below 1024 px, where the "Menu" button of {@link SiteHeader} opens it: the
+ * What Blume's navigation drawer holds below 64rem, where the "Menu" button of {@link SiteHeader} opens it: the
  * live sections' links, then Blume's own page tree and, below 360 px, where the top bar has no room for its
  * "GitHub" pill, the link to the repository as the last row.
  *
  * Registered in components.ts as Blume's mobile navigation part (`layout.MobileNav`); Blume's RootLayout renders
- * it inside the drawer at build time, with the props of its sidebar, and keeps its own sidebar from 1024 px up,
+ * it inside the drawer at build time, with the props of its sidebar, and keeps its own sidebar from 64rem up,
  * where the sections are in the top bar instead.
  *
  * @example

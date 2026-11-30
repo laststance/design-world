@@ -25,7 +25,6 @@ const DRAWER: Entry = {
   ],
   read: [],
   see: [],
-  variantOrder: ['drawer--overlay'],
 }
 
 /** Overlay as the catalog reads it, with its still and its tree. */
@@ -164,5 +163,5 @@ test("writes the rules that show the address's variant for the stage's variants,
   ]
 
   // Assert
-  expect([styles[0]?.split('\n').length, styles[1]]).toEqual([6, ''])
+  expect([styles[0]?.split('\n').length, styles[1]]).toEqual([8, ''])
 })

@@ -3,14 +3,19 @@
  * and again after every client-side navigation of Astro's router, which replaces the attributes of `<html>` with the
  * next page's. The page's CSS shows the variant the mark names, so a link to a variant never shows another first.
  *
+ * The server's HTML selects the first variant's tab. Where the address asks for another one that the entry has, the
+ * tab list and the stage's view say so too, as soon as they are in the page: what assistive technology hears agrees
+ * with what the page shows while the stage's own script is still on its way, also where it never comes. Where no tab is
+ * the one asked for, the first one stays selected.
+ *
  * It also hands every move through history to the stage before Astro's router hears of it, as an event on the
  * document that carries the move. Listeners of the window's `popstate` run in the order they were added (in Chromium
  * whatever their phase), and only a line in the head is there before the router; what to do with a move is the
  * stage's to say (`variant-address.ts`).
  *
- * Its own source is the inline line in every page's head ({@link VARIANT_ADDRESS_LINE}), so it holds no branch and
- * reads nothing from outside its body: the attribute, the parameter and the event are written out, and the stage's
- * module (`variant-address.ts`) names the same three, which unit tests keep in step.
+ * Its own source is the inline line in every page's head ({@link VARIANT_ADDRESS_LINE}), so it holds no branch and no
+ * comment, and reads nothing from outside its body: the attributes, the parameter and the event are written out, and the stage's
+ * modules (`variant-address.ts`, `StageBar.tsx`) name the same, which unit tests keep in step.
  *
  * @param page - The page's document.
  * @param view - The page's window.
@@ -22,12 +27,27 @@
  */
 export function markVariantFromAddress(page: Document, view: Window): void {
   const mark = (): void => {
-    page.documentElement.setAttribute(
-      'data-entry-variant',
-      String(new URLSearchParams(page.location.search).get('variant')),
+    const asked = String(
+      new URLSearchParams(page.location.search).get('variant'),
     )
+    page.documentElement.setAttribute('data-entry-variant', asked)
+    const tabs = [...page.querySelectorAll('[data-variant-tab]')]
+    const idOf = (tab: Element): string =>
+      String(tab.getAttribute('data-variant-tab'))
+    tabs
+      .filter((tab) => idOf(tab) === asked)
+      .forEach((askedTab) => {
+        tabs.forEach((tab) => {
+          tab.setAttribute('aria-selected', String(tab === askedTab))
+          tab.setAttribute('tabindex', String(Number(tab === askedTab) - 1))
+        })
+        page
+          .querySelectorAll('.stage-view')
+          .forEach((view) => view.setAttribute('aria-labelledby', askedTab.id))
+      })
   }
   mark()
+  page.addEventListener('DOMContentLoaded', mark)
   page.addEventListener('astro:after-swap', mark)
   view.addEventListener('popstate', (move) => {
     page.dispatchEvent(

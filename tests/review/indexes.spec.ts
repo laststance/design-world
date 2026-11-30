@@ -149,3 +149,50 @@ test("a press on the arrow a row shows under the pointer opens the row's page", 
   // Assert
   await expect(page).toHaveURL('/atlas/components/drawer')
 })
+
+test('a row that rises under the pointer stays under it: a press on its lower edge opens its page', async ({
+  page,
+}) => {
+  // Arrange
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/atlas/components')
+  // The page has arrived: its rows rise in over their first second
+  await page.evaluate(async () => {
+    await Promise.allSettled(
+      document.getAnimations().map(async (animation) => animation.finished),
+    )
+  })
+  const row = page
+    .getByRole('main')
+    .getByRole('listitem')
+    .filter({ hasText: 'A drawer is a panel anchored to an edge' })
+  const box = await row.boundingBox()
+  const { x = 0, y = 0, width = 0, height = 0 } = box ?? {}
+
+  // Act
+  await page.mouse.move(x + width / 2, y + height - 1)
+  const rowsUnderPointer: (string | undefined)[] = []
+  // While the row rises, and after it has
+  for (let look = 0; look < 12; look += 1) {
+    await page.waitForTimeout(40)
+    rowsUnderPointer.push(
+      await page.evaluate(
+        ([left = 0, top = 0]) =>
+          document
+            .elementFromPoint(left, top)
+            ?.closest('li')
+            ?.querySelector('a')
+            ?.textContent.trim(),
+        [x + width / 2, y + height - 1],
+      ),
+    )
+  }
+  await page.mouse.down()
+  await page.waitForTimeout(80)
+  await page.mouse.up()
+
+  // Assert
+  await expect(page).toHaveURL('/atlas/components/drawer')
+  expect([...new Set(rowsUnderPointer)]).toEqual(['Drawer'])
+})

@@ -4,6 +4,8 @@ import {
   specimenMessage,
 } from '../lib/specimen-messages.ts'
 
+import { isEscapeOfPage } from './escape-key.ts'
+
 /** An overlay of a specimen (drawer, dialog or panel) while it is open: Base UI marks an open popup `data-open`. */
 const OPEN_OVERLAY = '[data-specimen-overlay][data-open]'
 
@@ -13,8 +15,11 @@ const START = '[data-specimen-start]'
 /** The attribute a specimen page carries once it is ready; the still script and the tests wait for it. */
 const READY_ATTRIBUTE = 'data-specimen-ready'
 
-/** The key that closes an open overlay, and leaves the specimen when nothing is open. */
-const EXIT_KEY = 'Escape'
+/**
+ * How long a specimen waits for the browser to paint it. A browser may hold back the frames of a page nobody sees:
+ * Safari paints a frame that is scrolled out of sight once in ten seconds, and the stage would wait for two of them.
+ */
+const PAINT_WAIT_MS = 1000
 
 /** What {@link connectSpecimenFrame} connects: the specimen page's window, its parent's, and what it runs. */
 interface FrameBridgeOptions {
@@ -138,6 +143,22 @@ function endsByItself(animation: Animation): boolean {
 }
 
 /**
+ * Waits until the browser has painted the specimen, or {@link PAINT_WAIT_MS} where it holds its frames back.
+ *
+ * @param view - The specimen page's window.
+ */
+async function whenPainted(view: Window): Promise<void> {
+  await new Promise<void>((resolve) => {
+    view.setTimeout(resolve, PAINT_WAIT_MS)
+    view.requestAnimationFrame(() => {
+      view.requestAnimationFrame(() => {
+        resolve()
+      })
+    })
+  })
+}
+
+/**
  * Waits until the specimen's fonts have loaded, it has painted its first state and every animation it started that
  * ends by itself has ended, so that the frame replacing the still looks like the still from its first frame. An
  * animation that repeats for ever is not waited for.
@@ -146,13 +167,7 @@ function endsByItself(animation: Animation): boolean {
  */
 async function whenSettled(view: Window): Promise<void> {
   await view.document.fonts.ready
-  await new Promise<void>((resolve) => {
-    view.requestAnimationFrame(() => {
-      view.requestAnimationFrame(() => {
-        resolve()
-      })
-    })
-  })
+  await whenPainted(view)
   await Promise.allSettled(
     view.document
       .getAnimations()
@@ -198,7 +213,7 @@ export function connectSpecimenFrame(options: FrameBridgeOptions): () => void {
     'keydown',
     (event) => {
       // Captured before the overlay handles it: Escape leaves only when no overlay was open to take it
-      if (event.key === EXIT_KEY && !hasOpenOverlay(view.document)) {
+      if (isEscapeOfPage(event) && !hasOpenOverlay(view.document)) {
         post('exit')
       }
     },
@@ -225,13 +240,19 @@ export function connectSpecimenFrame(options: FrameBridgeOptions): () => void {
   view.addEventListener(
     'blur',
     () => {
-      const isReaderInside =
-        isFramedByStage(options) &&
-        !view.document.documentElement.hasAttribute('inert')
-      // Focus went back to the page that frames this one, not to another tab or application: the reader left
-      if (isReaderInside && parentWindow.document.hasFocus()) {
-        setReach(view, false)
-      }
+      // A task later, because WebKit moves focus to the page that frames this one only once this event is over
+      view.setTimeout(() => {
+        const isReaderInside =
+          isFramedByStage(options) &&
+          !view.document.documentElement.hasAttribute('inert')
+        // The framing page counts as focused while its frame is: it alone is when this page is not
+        const isOnFramingPage =
+          parentWindow.document.hasFocus() && !view.document.hasFocus()
+        // Focus went back to the page that frames this one, not to another tab or application: the reader left
+        if (!listeners.signal.aborted && isReaderInside && isOnFramingPage) {
+          setReach(view, false)
+        }
+      }, 0)
     },
     { signal: listeners.signal },
   )

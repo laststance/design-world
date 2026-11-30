@@ -235,6 +235,31 @@ test('the arrow keys move the variant switch and the stage follows', async ({
   ).toBeVisible()
 })
 
+test('after a press on a tab the down arrow still scrolls the page, and the variant stays', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/atlas/components/drawer')
+  await expect(page.locator('.stage-view')).toHaveAttribute(
+    'data-phase',
+    'ready',
+  )
+  await page.getByRole('tab', { name: 'Push' }).click()
+  await expect(page).toHaveURL('/atlas/components/drawer?variant=drawer--push')
+
+  // Act
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('ArrowDown')
+
+  // Assert
+  await expect
+    .poll(async () => page.evaluate(() => window.scrollY))
+    .toBeGreaterThan(0)
+  await expect(page.getByRole('tab', { name: 'Push' })).toBeFocused()
+  await expect(page).toHaveURL('/atlas/components/drawer?variant=drawer--push')
+})
+
 test('an entry whose specimen opens with a drawer keeps focus on the page: the first Tab reaches "Skip to content"', async ({
   page,
 }) => {

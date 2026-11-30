@@ -6,6 +6,7 @@ import { markVariantFromAddress } from '../variant-address-line.ts'
 import {
   VARIANT_ATTRIBUTE,
   addressWithVariant,
+  askedVariantId,
   keepSamePageHistoryInPlace,
   keepSamePageLinksInPlace,
   selectVariant,
@@ -21,10 +22,10 @@ markVariantFromAddress(document, window)
 
 test('shows the variant an entry address names', () => {
   // Arrange
-  const search = '?variant=drawer--push'
+  const asked = 'drawer--push'
 
   // Act
-  const variantId = selectedVariantId(search, DRAWER_VARIANTS)
+  const variantId = selectedVariantId(asked, DRAWER_VARIANTS)
 
   // Assert
   expect(variantId).toBe('drawer--push')
@@ -32,15 +33,17 @@ test('shows the variant an entry address names', () => {
 
 test('falls back to the first variant without an error for no id, an unknown id or an unpublished one', () => {
   // Arrange
-  const searches = ['', '?variant=drawer--gone', '?variant=modal--confirm']
+  const askedIds = [null, 'null', '', 'drawer--gone', 'modal--confirm']
 
   // Act
-  const variantIds = searches.map((search) =>
-    selectedVariantId(search, DRAWER_VARIANTS),
+  const variantIds = askedIds.map((asked) =>
+    selectedVariantId(asked, DRAWER_VARIANTS),
   )
 
   // Assert
   expect(variantIds).toEqual([
+    'drawer--overlay',
+    'drawer--overlay',
     'drawer--overlay',
     'drawer--overlay',
     'drawer--overlay',
@@ -49,10 +52,10 @@ test('falls back to the first variant without an error for no id, an unknown id 
 
 test('shows no variant on an entry whose build shows none', () => {
   // Arrange
-  const search = '?variant=drawer--push'
+  const asked = 'drawer--push'
 
   // Act
-  const variantId = selectedVariantId(search, [])
+  const variantId = selectedVariantId(asked, [])
 
   // Assert
   expect(variantId).toBeUndefined()
@@ -96,7 +99,37 @@ test('switches the variant in place: the address, the mark on <html>, and no new
 
 test("tells the stage's store when the stage switches the variant and when history moves", () => {
   // Arrange
+  const asked: (string | null)[] = []
+  onTestFinished(keepSamePageHistoryInPlace(window))
+  onTestFinished(
+    subscribeToVariantAddress(window, () => {
+      asked.push(askedVariantId(window))
+    }),
+  )
+
+  // Act
+  selectVariant(window, 'drawer--inline')
+  window.history.replaceState(
+    window.history.state,
+    '',
+    '?variant=drawer--overlay',
+  )
+  window.dispatchEvent(new PopStateEvent('popstate'))
+
+  // Assert
+  expect(asked).toEqual(['drawer--inline', 'drawer--overlay'])
+})
+
+test('a move through history to another page leaves the variant on the stage until that page is there', () => {
+  // Arrange
+  window.history.replaceState(
+    null,
+    '',
+    '/atlas/components/drawer?variant=drawer--push',
+  )
+  document.documentElement.setAttribute(VARIANT_ATTRIBUTE, 'drawer--push')
   let changes = 0
+  onTestFinished(keepSamePageHistoryInPlace(window))
   onTestFinished(
     subscribeToVariantAddress(window, () => {
       changes += 1
@@ -104,11 +137,90 @@ test("tells the stage's store when the stage switches the variant and when histo
   )
 
   // Act
-  selectVariant(window, 'drawer--inline')
+  window.history.replaceState(null, '', '/atlas/components')
   window.dispatchEvent(new PopStateEvent('popstate'))
 
   // Assert
-  expect(changes).toBe(2)
+  expect([changes, askedVariantId(window)]).toEqual([0, 'drawer--push'])
+})
+
+test('asks for the variant the address names where the inline head line has not marked the page', () => {
+  // Arrange
+  document.documentElement.removeAttribute(VARIANT_ATTRIBUTE)
+  const asked: (string | null)[] = []
+
+  // Act
+  // The two addresses a reader can open: one that names a variant, and one that does not
+  for (const search of ['?variant=drawer--push', '?']) {
+    window.history.replaceState(null, '', `/atlas/components/drawer${search}`)
+    asked.push(askedVariantId(window))
+  }
+
+  // Assert
+  expect(asked).toEqual(['drawer--push', null])
+})
+
+test('shows every variant a reader switches to, however fast, and leaves the router the history calls a browser allows', () => {
+  // Arrange
+  vi.useFakeTimers()
+  const replaceState = vi.spyOn(window.history, 'replaceState')
+  onTestFinished(() => {
+    replaceState.mockRestore()
+    vi.useRealTimers()
+  })
+  // The writes of the tests before this one no longer count
+  vi.advanceTimersByTime(10_000)
+  window.history.replaceState(null, '', '/atlas/components/drawer')
+  replaceState.mockClear()
+  const shown = new Set<string | null>()
+
+  // Act
+  // A hundred and twenty switches in four seconds, as a key held down would make them
+  for (let press = 0; press < 120; press += 1) {
+    selectVariant(window, press % 2 === 0 ? 'drawer--push' : 'drawer--inline')
+    shown.add(askedVariantId(window))
+    vi.advanceTimersByTime(33)
+  }
+  const callsWhileSwitching = replaceState.mock.calls.length
+  vi.advanceTimersByTime(10_000)
+
+  // Assert
+  expect([
+    [...shown],
+    callsWhileSwitching,
+    askedVariantId(window),
+    window.location.search,
+  ]).toEqual([
+    ['drawer--push', 'drawer--inline'],
+    40,
+    'drawer--inline',
+    '?variant=drawer--inline',
+  ])
+})
+
+test('an address that had to wait is not written once the page shows another variant, or is another page', () => {
+  // Arrange
+  vi.useFakeTimers()
+  onTestFinished(() => {
+    vi.useRealTimers()
+    window.history.replaceState(null, '', '/')
+  })
+  vi.advanceTimersByTime(10_000)
+  window.history.replaceState(null, '', '/atlas/components/drawer')
+  // Forty switches use the stage's share up, so the next one's address waits
+  for (let press = 0; press < 41; press += 1) {
+    selectVariant(window, 'drawer--push')
+  }
+  selectVariant(window, 'drawer--inline')
+
+  // Act
+  window.history.replaceState(null, '', '/atlas/components/modal')
+  vi.advanceTimersByTime(10_000)
+
+  // Assert
+  expect(window.location.pathname + window.location.search).toBe(
+    '/atlas/components/modal',
+  )
 })
 
 test('stops telling the store once it unsubscribes', () => {
@@ -456,20 +568,116 @@ test('leaves every move to the router while it is on its way to another page, an
     stop()
     window.removeEventListener('popstate', router)
     document.documentElement.removeAttribute('data-entry-variant')
+    document.documentElement.removeAttribute('data-page-asked')
     window.history.replaceState(null, '', '/')
   })
 
   // Act
-  document.dispatchEvent(
-    new Event('astro:before-preparation', { cancelable: true }),
-  )
+  // As the inline head line marks it from the press on a link on
+  document.documentElement.toggleAttribute('data-page-asked', true)
+  window.dispatchEvent(new PopStateEvent('popstate', { state: { index: 1 } }))
+  // The window's own load event ends in this one too, whatever the router is on its way to
+  moment = 'on its way, with the window loaded'
+  document.dispatchEvent(new Event('astro:page-load'))
   window.dispatchEvent(new PopStateEvent('popstate', { state: { index: 1 } }))
   moment = 'arrived'
-  document.dispatchEvent(new Event('astro:page-load'))
+  document.documentElement.toggleAttribute('data-page-asked', false)
   window.dispatchEvent(new PopStateEvent('popstate', { state: { index: 1 } }))
 
   // Assert
-  expect(movesTheRouterSaw).toEqual(['on its way'])
+  expect(movesTheRouterSaw).toEqual([
+    'on its way',
+    'on its way, with the window loaded',
+  ])
+})
+
+test('a stage that arrives while the router is on its way leaves every move to it as well', () => {
+  // Arrange
+  window.history.replaceState(null, '', '/atlas/components/drawer')
+  document.documentElement.toggleAttribute('data-page-asked', true)
+  let movesTheRouterSaw = 0
+  const router = (): void => {
+    movesTheRouterSaw += 1
+  }
+
+  // Act
+  const stop = keepSamePageHistoryInPlace(window)
+  window.addEventListener('popstate', router)
+  onTestFinished(() => {
+    stop()
+    window.removeEventListener('popstate', router)
+    document.documentElement.removeAttribute('data-page-asked')
+    window.history.replaceState(null, '', '/')
+  })
+  window.dispatchEvent(new PopStateEvent('popstate', { state: { index: 1 } }))
+
+  // Assert
+  expect(movesTheRouterSaw).toBe(1)
+})
+
+test('a stage that arrives while Back to another page is on its way leaves moves on that page to the router', () => {
+  // Arrange
+  // The address is the other page's already, the page on screen is still this one
+  window.history.replaceState(null, '', '/atlas/components/modal')
+  document.documentElement.setAttribute(
+    'data-page-path',
+    '/atlas/components/drawer',
+  )
+  let movesTheRouterSaw = 0
+  const router = (): void => {
+    movesTheRouterSaw += 1
+  }
+
+  // Act
+  const stop = keepSamePageHistoryInPlace(window)
+  window.addEventListener('popstate', router)
+  onTestFinished(() => {
+    stop()
+    window.removeEventListener('popstate', router)
+    document.documentElement.removeAttribute('data-page-path')
+    window.history.replaceState(null, '', '/')
+  })
+  window.dispatchEvent(new PopStateEvent('popstate', { state: { index: 1 } }))
+
+  // Assert
+  expect(movesTheRouterSaw).toBe(1)
+})
+
+test("while Back to another page is on its way, a switch changes the stage and not that page's address, nor does a link to a place on it", () => {
+  // Arrange
+  window.history.replaceState(null, '', '/atlas/components/drawer')
+  document.documentElement.setAttribute(
+    'data-page-path',
+    '/atlas/components/drawer',
+  )
+  const stop = keepSamePageLinksInPlace(window)
+  onTestFinished(() => {
+    stop()
+    document.documentElement.removeAttribute('data-page-path')
+    document.documentElement.removeAttribute('data-entry-variant')
+    window.history.replaceState(null, '', '/')
+  })
+  window.history.replaceState(null, '', '/atlas/components/modal')
+  const toThePrompt = Object.assign(
+    new Event('astro:before-preparation', { cancelable: true }),
+    {
+      to: new URL(
+        '/atlas/components/modal#drawer-first-screen-prompt',
+        window.location.href,
+      ),
+    },
+  )
+
+  // Act
+  selectVariant(window, 'drawer--push')
+  document.dispatchEvent(toThePrompt)
+
+  // Assert
+  expect([
+    window.location.pathname + window.location.search,
+    askedVariantId(window),
+    toThePrompt.defaultPrevented,
+  ]).toEqual(['/atlas/components/modal', 'drawer--push', false])
 })
 
 test('keeps no move from the router once it is stopped', () => {

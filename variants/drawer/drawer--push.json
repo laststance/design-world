@@ -9,5 +9,6 @@
   "platform": "web",
   "movesByItself": false,
   "stillState": "open",
-  "status": "draft"
+  "status": "draft",
+  "position": 2
 }

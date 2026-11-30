@@ -103,7 +103,7 @@ export function frameReducer(state: FrameState, event: FrameEvent): FrameState {
  * The stage's frame hook calls it while the stage renders.
  *
  * @param state - Where the frame stands.
- * @param variantId - The variant on the stage, or `undefined` without one.
+ * @param variantId - The variant the stage runs, or `undefined` while it runs none.
  * @returns The frame, or `idle` when it belongs to another variant.
  *
  * @example

@@ -1,9 +1,10 @@
 ---
 /**
  * The site's top bar on every page: the site's name, the live sections as text links, Blume's search field and a
- * dark grey "GitHub" pill. Below 1024 px the section links move behind the "Menu" button, which opens Blume's own
- * navigation drawer (its contents come from {@link MobileNav}). Below 400 px the bar's parts sit closer, and below
- * 360 px the "GitHub" pill gives way: the link is then the last row of the menu.
+ * dark grey "GitHub" pill. Below 64rem (1024 px, or more for a reader whose browser has larger letters) the section
+ * links move behind the "Menu" button, which opens Blume's own navigation drawer (its contents come from
+ * {@link MobileNav}). Below 400 px the bar's parts sit closer, and below 360 px the "GitHub" pill gives way: the link
+ * is then the last row of the menu.
  *
  * Registered in components.ts as Blume's header part (`layout.Header`), so Blume's RootLayout renders it at build
  * time in place of its own header, with the props its own header gets. It keeps what Blume's other parts rely on:
@@ -103,10 +104,9 @@ const sectionLinks = headerSectionLinks(
 </script>
 
 <style>
-  /* The bar Blume's layouts expect: sticky, 64px high (their sidebar and contents stick at 4rem below it). Its own
-     view-transition name keeps it still while a page transition moves the content (theme.css). */
+  /* The bar Blume's layouts expect: sticky, 64px high (their sidebar and contents stick at 4rem below it). It takes no
+     part in a change of page: it stays still, and takes a press, while the content moves (theme.css). */
   .site-header {
-    view-transition-name: site-header;
     position: sticky;
     top: 0;
     z-index: 40;
@@ -273,8 +273,9 @@ const sectionLinks = headerSectionLinks(
     }
   }
 
-  /* From 1024 px the section links are in the bar and Blume's drawer is the sidebar, so Menu goes. */
-  @media (min-width: 1024px) {
+  /* From 64rem, where Blume's drawer becomes the sidebar, the section links are in the bar and Menu goes. The width is
+     Blume's own, in rem: at a larger default font size the drawer stays a drawer for longer, and Menu stays with it. */
+  @media (min-width: 64rem) {
     .site-header {
       gap: 40px;
     }

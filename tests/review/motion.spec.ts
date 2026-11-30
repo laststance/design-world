@@ -20,7 +20,7 @@ async function startRecordingAnimations(page: Page): Promise<void> {
             ? animation.animationName
             : animation instanceof CSSTransition
               ? animation.transitionProperty
-              : 'script'
+              : animation.id || 'script'
         seen.add(`${name}:${animation.effect?.getComputedTiming().duration}`)
       }
       requestAnimationFrame(record)
@@ -170,9 +170,9 @@ test.describe('for a reader who welcomes motion', () => {
     const rowTitle = page
       .getByRole('main')
       .getByRole('link', { name: 'Drawer', exact: true })
-    const nameOnRow = await rowTitle.evaluate(
-      (link) => getComputedStyle(link).viewTransitionName,
-    )
+    const nameOnRow = await rowTitle
+      .locator('.row-title')
+      .evaluate((title) => getComputedStyle(title).viewTransitionName)
 
     // Act
     await rowTitle.click()
@@ -230,9 +230,9 @@ test.describe('for a reader who welcomes motion', () => {
     const rowTitle = page
       .getByRole('main')
       .getByRole('link', { name: 'Components', exact: true })
-    const nameOnRow = await rowTitle.evaluate(
-      (link) => getComputedStyle(link).viewTransitionName,
-    )
+    const nameOnRow = await rowTitle
+      .locator('.row-title')
+      .evaluate((title) => getComputedStyle(title).viewTransitionName)
 
     // Act
     await rowTitle.click()
@@ -288,5 +288,76 @@ test.describe('for a reader who welcomes motion', () => {
         'entry-stage-in-back:440',
       ]),
     )
+  })
+
+  test('a copy that reached the clipboard pulses the control once and draws its tick, which stays drawn', async ({
+    page,
+    context,
+  }) => {
+    // Arrange
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.goto('/atlas/components/drawer')
+    await expect(page.locator('.stage-view')).toHaveAttribute(
+      'data-phase',
+      'ready',
+    )
+    await animationsEnded(page)
+    await startRecordingAnimations(page)
+    const control = page.locator('.first-screen-prompt > .copy-control')
+
+    // Act
+    await control.locator('> .copy-button').click()
+    await expect(control).toHaveAttribute('data-outcome', 'copied')
+    await animationsEnded(page)
+    const animations = await recordedAnimations(page)
+    const tickDrawn = await control
+      .locator('.copy-tick path')
+      .evaluate((path) => getComputedStyle(path).strokeDashoffset)
+
+    // Assert
+    expect(animations).toEqual(
+      expect.arrayContaining(['entry-copy-confirm:320', 'entry-copy-tick:260']),
+    )
+    expect(tickDrawn).toBe('0px')
+  })
+
+  test('a switch moves the mark of the selected tab, the copy control and the Prompt as themselves, beside the one picture it takes', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.goto('/atlas/components/drawer')
+    await expect(page.locator('.stage-view')).toHaveAttribute(
+      'data-phase',
+      'ready',
+    )
+    await animationsEnded(page)
+    await startRecordingAnimations(page)
+
+    // Act
+    await page.getByRole('tab', { name: 'Push' }).click()
+    await expect
+      .poll(async () => recordedAnimations(page))
+      .toContain('entry-stage-in:440')
+    await animationsEnded(page)
+    const animations = await recordedAnimations(page)
+
+    // Assert
+    expect(animations).toEqual(
+      expect.arrayContaining([
+        'entry-stage-tab:360',
+        'entry-stage-copy:360',
+        'entry-stage-copy-words:200',
+        'entry-stage-prompt:460',
+      ]),
+    )
+    expect(
+      animations.filter(
+        (animation) =>
+          animation.startsWith('-ua-view-transition-group') &&
+          !animation.includes('entry-stage-view'),
+      ),
+    ).toEqual([])
   })
 })

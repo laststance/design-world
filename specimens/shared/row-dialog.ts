@@ -16,7 +16,7 @@ interface RowDialogState {
  * Gives the state a row's drawer or dialog starts in: open on the open state's file, or closed with that file's row
  * as the one focus would return to.
  *
- * {@link useRowDialog} calls it once when a specimen mounts.
+ * {@link useRowDialog} and the panel of Push and Inline (`row-panel.ts`) call it once when a specimen mounts.
  *
  * @param initialState - The state the specimen starts in.
  * @returns The starting state.
@@ -33,11 +33,11 @@ export function initialRowDialogState(
 }
 
 /**
- * Works out the state after Base UI opens or closes a row's drawer or dialog: opening from a row makes that row the
+ * Works out the state after a row's drawer, dialog or panel opens or closes: opening from a row makes that row the
  * one shown and the one focus returns to; closing keeps the last row, so that the content stays while it animates
  * out.
  *
- * {@link useRowDialog} calls it from Base UI's `onOpenChange`.
+ * {@link useRowDialog} calls it from Base UI's `onOpenChange`, and the panel of Push and Inline when it opens or closes.
  *
  * @param state - The state before the change.
  * @param isOpen - Whether it is now open.
@@ -63,7 +63,7 @@ export function nextRowDialogState(
  * Holds the open state of a specimen's drawer or dialog whose triggers are the rows of the file list, in the shape
  * Base UI's controlled `Root` takes (`open`, `triggerId`, `onOpenChange`).
  *
- * The Overlay, Push and Confirmation specimens call it when they render.
+ * The Overlay and Confirmation specimens call it when they render.
  *
  * @param initialState - The state the specimen starts in.
  * @returns Whether it is open, the active row's id, that row's file and the change handler.

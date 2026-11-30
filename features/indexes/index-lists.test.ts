@@ -52,10 +52,19 @@ const MODAL_FILE: ContentFile = {
   },
 }
 
+/** The index pages every entry needs: the Atlas's and the one of its area. */
+const INDEX_FILES: readonly ContentFile[] = [
+  { path: 'content/atlas/index.mdx', frontmatter: { title: 'Atlas' } },
+  {
+    path: 'content/atlas/components/index.mdx',
+    frontmatter: { title: 'Components' },
+  },
+]
+
 test('links each live area with its section and its number of entries', () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [],
     showDrafts: true,
   })
@@ -79,7 +88,7 @@ test('links each live area with its section and its number of entries', () => {
 test('links no area while every entry is a draft in the production build', () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [],
     showDrafts: false,
   })
@@ -118,7 +127,7 @@ test('refuses an area index page that names no area', () => {
 test("lists an area's entries with their definitions on the area's own page", () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [],
     showDrafts: true,
   })
@@ -148,7 +157,7 @@ test("lists an area's entries with their definitions on the area's own page", ()
 test("refuses to list an area's entries on another area's page", () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [],
     showDrafts: true,
   })
@@ -165,7 +174,7 @@ test("refuses to list an area's entries on another area's page", () => {
 test('lists no entry of an area whose entries are all drafts in the production build', () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [],
     showDrafts: false,
   })

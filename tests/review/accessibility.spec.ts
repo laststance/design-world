@@ -1,6 +1,8 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
+import { recordedVariants } from './recorded-variants.ts'
+
 test('the home page has no accessibility violations that axe finds', async ({
   page,
 }) => {
@@ -110,12 +112,8 @@ test('the Drawer page with the accessibility tree on the stage has no accessibil
   expect(results.violations).toEqual([])
 })
 
-for (const specimenId of [
-  'drawer--overlay',
-  'drawer--push',
-  'drawer--inline',
-  'modal--confirm',
-]) {
+// Every variant that has a file
+for (const { id: specimenId } of recordedVariants()) {
   test(`the specimen page of ${specimenId} has no accessibility violations that axe finds`, async ({
     page,
   }) => {

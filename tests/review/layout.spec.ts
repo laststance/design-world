@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import type { Locator } from '@playwright/test'
 
 /** The window height for the width checks; any height shows the same sideways overflow. */
 const WINDOW_HEIGHT_PX = 900
@@ -81,4 +82,41 @@ test('no text on the Drawer page is set smaller than the smallest label, 13 px',
 
   // Assert
   expect(smallTexts).toEqual([])
+})
+
+test.describe('without scripts', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test('the sidebar is the dark page\'s: its groups, its rows and "you are here" can be read', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1440, height: WINDOW_HEIGHT_PX })
+
+    // Act
+    await page.goto('/atlas/components/drawer')
+    const row = (link: string): Locator =>
+      page
+        .locator(`[data-blume-nav-tree] a${link}`)
+        .locator('visible=true')
+        .first()
+
+    // Assert
+    await expect(row('[href="/atlas/components"]')).toHaveCSS(
+      'color',
+      'rgb(255, 255, 255)',
+    )
+    await expect(row('[aria-current="page"]')).toHaveCSS(
+      'color',
+      'rgb(255, 255, 255)',
+    )
+    await expect(row('[href="/atlas/components/modal"]')).toHaveCSS(
+      'color',
+      'rgb(182, 182, 182)',
+    )
+    await expect(page.locator('body')).toHaveCSS(
+      'background-color',
+      'rgb(0, 0, 0)',
+    )
+  })
 })

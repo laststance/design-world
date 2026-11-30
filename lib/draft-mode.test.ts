@@ -1,6 +1,12 @@
+import { readFileSync } from 'node:fs'
+
 import { expect, test } from 'vitest'
 
-import { blumeShowsDrafts, draftSwitchProblem } from './draft-mode.ts'
+import {
+  blumeShowsDrafts,
+  draftSwitchProblem,
+  isOneOffBlumeCommand,
+} from './draft-mode.ts'
 
 test('Blume shows drafts in dev, in sync and under --preview, and leaves them out of a plain build or check', () => {
   // Arrange
@@ -85,4 +91,73 @@ test('finds nothing wrong when the two switches agree, or outside Blume', () => 
 
   // Assert
   expect(problems).toEqual([null, null, null, null])
+})
+
+test("knows the program of the installed Blume: one it took for another program would turn the drafts' check off", () => {
+  // Arrange
+  const installed: unknown = JSON.parse(
+    readFileSync('node_modules/blume/package.json', 'utf8'),
+  )
+  const program =
+    typeof installed === 'object' && installed !== null && 'bin' in installed
+      ? Object.values(installed.bin ?? {})
+      : []
+
+  // Act
+  const shown = program.map((path) =>
+    blumeShowsDrafts([
+      'node',
+      `/project/node_modules/blume/${String(path)}`,
+      'dev',
+    ]),
+  )
+
+  // Assert
+  expect(shown).toEqual([true])
+})
+
+test('refuses --preview with a value or taken back, whatever the draft variable says: the check reads only whether it is there', () => {
+  // Arrange
+  const blume = '/project/node_modules/blume/bin/blume.mjs'
+  const runs = [
+    { argv: ['node', blume, 'build', '--preview=true'], showDrafts: false },
+    { argv: ['node', blume, 'build', '--preview=false'], showDrafts: true },
+    { argv: ['node', blume, 'build', '--no-preview=0'], showDrafts: false },
+    {
+      argv: ['node', blume, 'build', '--preview', '--no-preview'],
+      showDrafts: true,
+    },
+    { argv: ['node', blume, 'build', '--no-preview'], showDrafts: false },
+  ]
+
+  // Act
+  const problems = runs.map((run) => draftSwitchProblem(run))
+
+  // Assert
+  expect(problems).toEqual([
+    'Write --preview without a value, or leave it out: a value or --no-preview would decide whether the build holds drafts without this check seeing it.',
+    'Write --preview without a value, or leave it out: a value or --no-preview would decide whether the build holds drafts without this check seeing it.',
+    'Write --preview without a value, or leave it out: a value or --no-preview would decide whether the build holds drafts without this check seeing it.',
+    'Write --preview without a value, or leave it out: a value or --no-preview would decide whether the build holds drafts without this check seeing it.',
+    'Write --preview without a value, or leave it out: a value or --no-preview would decide whether the build holds drafts without this check seeing it.',
+  ])
+})
+
+test('a command of Blume that ends reads the content once; the dev server, and any other program, each time', () => {
+  // Arrange
+  const blume = '/project/node_modules/blume/bin/blume.mjs'
+  const runs = [
+    ['node', blume, 'build'],
+    ['node', blume, 'check', '--strict'],
+    ['node', blume, 'sync'],
+    ['node', blume, 'dev'],
+    ['node', '/project/node_modules/vitest/vitest.mjs', 'run'],
+    ['node'],
+  ]
+
+  // Act
+  const once = runs.map((argv) => isOneOffBlumeCommand(argv))
+
+  // Assert
+  expect(once).toEqual([true, true, true, false, false, false])
 })

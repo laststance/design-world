@@ -1,6 +1,7 @@
+import { switchLiveParts } from './live-switch.ts'
+
 /** The attribute `<html>` carries while the stage moves from one variant to another, with the way the reader went
- * as its value; the stage's CSS names the stage's parts for the view transition only then, so that a page
- * transition moves the stage with the page. */
+ * as its value; only then does the stage's CSS name the stage's view, and nothing else, for the view transition. */
 const SWITCH_ATTRIBUTE = 'data-stage-switch'
 
 /** The way a switch goes along the tabs: to a later variant, or back to an earlier one. */
@@ -37,19 +38,21 @@ export function switchDirection(
  */
 const newestSwitchOf = new WeakMap<Element, symbol>()
 
-/** The part of the page's document a switch uses: its root, and its view transitions where the browser has them. */
-interface SwitchablePage {
+/** The part of the page's document a switch uses: its elements, and its view transitions where the browser has them. */
+interface SwitchablePage extends Pick<ParentNode, 'querySelector'> {
   readonly documentElement: Element
   readonly startViewTransition?: (update: () => void) => {
     readonly finished: Promise<unknown>
+    readonly ready: Promise<unknown>
   }
 }
 
 /**
  * Switches the stage to another variant, in a view transition when the reader welcomes motion and the browser has
  * view transitions (the stage's CSS slides the pictures the way the reader went); otherwise the switch is instant.
- * The page stays readable and usable throughout: the update runs at once, and only its picture is animated. The
- * root carries the way of the switch until that switch's own transition ends, also when a quicker one followed it.
+ * The page stays readable and usable throughout: the browser takes a picture of the stage's view alone, and the rest
+ * of the first screen moves as itself ({@link switchLiveParts}), so every other control takes a press all the while.
+ * The root carries the way of the switch until that switch's own transition ends, also when a quicker one followed it.
  *
  * The stage calls it when the reader picks a tab, with the update that selects the variant.
  *
@@ -86,5 +89,10 @@ export function switchVariant(
     root.removeAttribute(SWITCH_ATTRIBUTE)
     newestSwitchOf.delete(root)
   }
-  void page.startViewTransition(update).finished.then(removeMark, removeMark)
+  const transition = page.startViewTransition(() => {
+    switchLiveParts(page, update)
+  })
+  void transition.finished.then(removeMark, removeMark)
+  // A newer switch skips this one's animation, which is not an error of anything
+  transition.ready.catch(() => undefined)
 }

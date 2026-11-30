@@ -1,7 +1,10 @@
+import { isPageAsked, pagePath } from '../../../lib/page-moves.ts'
+
 /**
  * The address of an entry on one variant (`?variant=<id>`) as the stage reads and writes it. The inline head line
  * (`variant-address-line.ts`) marks `<html>` with the same parameter under the same attribute before the first
- * paint; the stage keeps the two in step when the reader switches variant.
+ * paint. The mark is what the page shows: the stage changes it when the reader switches variant, and writes the
+ * address after it as far as the browser lets it.
  */
 
 /** The attribute on `<html>` that names the variant the address asks for; the page's CSS shows that variant. */
@@ -17,42 +20,59 @@ const VARIANT_CHANGE_EVENT = 'design-world:variant-change'
  * handed to the browser. */
 const ROUTER_PREPARATION_EVENT = 'astro:before-preparation'
 
-/** The event Astro's router fires once a navigation is over and the page it went to is there. */
-const ROUTER_ARRIVAL_EVENT = 'astro:page-load'
-
 /** The event the inline head line fires for every move through history, before the router hears of the move; its
  * detail is the window's `popstate` event. */
 export const HISTORY_MOVE_EVENT = 'design-world:history-move'
 
 /**
- * Reads which variant an entry's address asks for: the one it names when the entry shows it, else the first. An
- * unknown or unpublished id falls back to the first variant without an error.
+ * Decides which variant the stage shows: the one asked for when the entry shows it, else the first. An unknown or
+ * unpublished id falls back to the first variant without an error.
  *
- * The stage calls it while it renders, with the page's query.
+ * The stage calls it while it renders, with {@link askedVariantId}'s answer.
  *
- * @param search - The address's query (`?variant=drawer--push`), or an empty string.
+ * @param asked - The id asked for, or `null`.
  * @param variantIds - The ids of the variants the stage shows, the default first.
  * @returns The id of the variant to show, or `undefined` when the stage shows none.
  *
  * @example
  * ```ts
- * selectedVariantId('?variant=drawer--push', ['drawer--overlay', 'drawer--push']) // => 'drawer--push'
- * selectedVariantId('?variant=drawer--gone', ['drawer--overlay', 'drawer--push']) // => 'drawer--overlay'
+ * selectedVariantId('drawer--push', ['drawer--overlay', 'drawer--push']) // => 'drawer--push'
+ * selectedVariantId('drawer--gone', ['drawer--overlay', 'drawer--push']) // => 'drawer--overlay'
  * ```
  */
 export function selectedVariantId(
-  search: string,
+  asked: string | null,
   variantIds: readonly string[],
 ): string | undefined {
-  const named = new URLSearchParams(search).get(VARIANT_PARAMETER)
-  return variantIds.find((variantId) => variantId === named) ?? variantIds[0]
+  return variantIds.find((variantId) => variantId === asked) ?? variantIds[0]
+}
+
+/**
+ * Reads which variant the page is asked to show: the mark on `<html>` (the inline head line's, or the stage's since),
+ * else the address.
+ *
+ * The stage's store reads it.
+ *
+ * @param view - The page's window.
+ * @returns The id asked for (it can be one the entry does not show), or `null`.
+ *
+ * @example
+ * ```ts
+ * askedVariantId(window) // => 'drawer--push' on /atlas/components/drawer?variant=drawer--push
+ * ```
+ */
+export function askedVariantId(view: Window): string | null {
+  return (
+    view.document.documentElement.getAttribute(VARIANT_ATTRIBUTE) ??
+    new URLSearchParams(view.location.search).get(VARIANT_PARAMETER)
+  )
 }
 
 /**
  * Writes the address of the page on another variant, keeping the rest of the address (other parameters, the
  * fragment) as it is.
  *
- * {@link selectVariant} calls it when the reader switches variant.
+ * The stage writes it to the history entry when the reader switches variant.
  *
  * @param href - The page's whole address.
  * @param variantId - The variant to show.
@@ -70,9 +90,62 @@ export function addressWithVariant(href: string, variantId: string): string {
   return address.href
 }
 
+/** The time the browser counts a page's history calls in: Safari refuses the hundred-and-first in ten seconds. */
+const HISTORY_CALLS_SPAN_MS = 10_000
+
+/** How many of those calls the stage makes at most: the rest are the router's, which fails without them. */
+const ADDRESS_WRITES_PER_SPAN = 40
+
+/** When the stage last wrote addresses, the oldest first; only the times that still count. */
+let addressWriteTimes: readonly number[] = []
+
+/** The write that waits until the browser has room for it. */
+let waitingAddressWrite: ReturnType<typeof setTimeout> | undefined
+
 /**
- * Shows another variant: replaces the current history entry with the page on that variant (so that one Back still
- * leaves the page), marks `<html>` with it for the page's CSS, and tells the stage's store.
+ * Writes a variant into the current history entry's address (so that one Back still leaves the page). A browser takes
+ * only so many such calls in a time, the router's among them, and throws at the next one: past its share the stage
+ * writes later, unless by then the page shows something else.
+ *
+ * @param view - The page's window.
+ * @param variantId - The variant the page shows.
+ */
+function writeVariantToAddress(view: Window, variantId: string): void {
+  clearTimeout(waitingAddressWrite)
+  const now = performance.now()
+  addressWriteTimes = addressWriteTimes.filter(
+    (time) => now - time < HISTORY_CALLS_SPAN_MS,
+  )
+  const [oldest = now] = addressWriteTimes
+  // Enough for now: the address follows when the oldest write no longer counts
+  if (addressWriteTimes.length >= ADDRESS_WRITES_PER_SPAN) {
+    const path = view.location.pathname
+    waitingAddressWrite = setTimeout(
+      () => {
+        const isStillShown =
+          view.location.pathname === path && askedVariantId(view) === variantId
+        // The reader may have left the page, or have gone through history to another variant
+        if (isStillShown) {
+          writeVariantToAddress(view, variantId)
+        }
+      },
+      HISTORY_CALLS_SPAN_MS - (now - oldest),
+    )
+    return
+  }
+  addressWriteTimes = [...addressWriteTimes, now]
+  // Astro's router keeps its own state in the history entry, so the entry's state stays as it is
+  view.history.replaceState(
+    view.history.state,
+    '',
+    addressWithVariant(view.location.href, variantId),
+  )
+}
+
+/**
+ * Shows another variant: marks `<html>` with it for the page's CSS, tells the stage's store, and writes the address of
+ * the page on that variant into the current history entry. While Back or Forward to another page is on its way the
+ * address is that page's already: then nothing is written into it.
  *
  * The stage calls it when the reader picks a tab.
  *
@@ -85,32 +158,31 @@ export function addressWithVariant(href: string, variantId: string): string {
  * ```
  */
 export function selectVariant(view: Window, variantId: string): void {
-  // Astro's router keeps its own state in the history entry, so the entry's state stays as it is
-  view.history.replaceState(
-    view.history.state,
-    '',
-    addressWithVariant(view.location.href, variantId),
-  )
-  showVariantOfAddress(view)
+  markVariant(view, variantId)
+  // The address can be that of the page a move through history goes to
+  if (view.location.pathname === pagePath(view)) {
+    writeVariantToAddress(view, variantId)
+  }
 }
 
 /**
- * Shows the variant the address names: marks `<html>` with it for the page's CSS, as the inline head line does, and
- * tells the stage's store.
+ * Marks `<html>` with the variant to show, for the page's CSS, and tells the stage's store.
  *
  * @param view - The page's window.
+ * @param variantId - The id asked for, or `null` when the address names none.
  */
-function showVariantOfAddress(view: Window): void {
+function markVariant(view: Window, variantId: string | null): void {
+  // An address without a variant is marked as the inline head line marks it
   view.document.documentElement.setAttribute(
     VARIANT_ATTRIBUTE,
-    String(new URLSearchParams(view.location.search).get(VARIANT_PARAMETER)),
+    String(variantId),
   )
   view.dispatchEvent(new Event(VARIANT_CHANGE_EVENT))
 }
 
 /**
- * Calls back whenever the variant in the address may have changed: when the stage switches it, and when the browser
- * moves through history.
+ * Calls back whenever the mark that names the variant to show has changed: when the stage switches it, and when a move
+ * through history stays on the stage's page ({@link keepSamePageHistoryInPlace}).
  *
  * The stage's store passes it to `useSyncExternalStore`.
  *
@@ -127,13 +199,9 @@ export function subscribeToVariantAddress(
   view: Window,
   onChange: () => void,
 ): () => void {
-  const listeners = new AbortController()
-  view.addEventListener(VARIANT_CHANGE_EVENT, onChange, {
-    signal: listeners.signal,
-  })
-  view.addEventListener('popstate', onChange, { signal: listeners.signal })
+  view.addEventListener(VARIANT_CHANGE_EVENT, onChange)
   return (): void => {
-    listeners.abort()
+    view.removeEventListener(VARIANT_CHANGE_EVENT, onChange)
   }
 }
 
@@ -172,10 +240,12 @@ export function keepSamePageLinksInPlace(view: Window): () => void {
       }
       const destination =
         'to' in event && event.to instanceof URL ? event.to : null
-      // Only a link to a fragment of the page the reader is on is the browser's own
+      // Only a link to a fragment of the page the reader is on is the browser's own: not one to a fragment of the
+      // page that a move through history goes to, whose address it already is
       if (
         destination === null ||
         destination.hash === '' ||
+        destination.pathname !== pagePath(view) ||
         destination.pathname !== view.location.pathname ||
         destination.search !== view.location.search
       ) {
@@ -226,8 +296,8 @@ function scrollPositionOf(state: unknown): ScrollPosition | null {
  * into it since, so it would fetch the same page and swap it in: the specimen would load again and the page
  * transition play. Such a move is kept from the router: the page is already there, so the stage reads the variant
  * from the address and the page goes back to where it was scrolled to. While the router is on its way to another
- * page, every move is its own. The move comes from the inline head line, the one listener that is there before the
- * router's.
+ * page, every move is its own: it calls that one off. Both come from the inline head lines, which are there before the
+ * router and before the stage: the move, and whether another page was asked for.
  *
  * The stage's hook installs it while the stage is mounted.
  *
@@ -241,24 +311,7 @@ function scrollPositionOf(state: unknown): ScrollPosition | null {
  */
 export function keepSamePageHistoryInPlace(view: Window): () => void {
   const listeners = new AbortController()
-  const { signal } = listeners
-  const ownPath = view.location.pathname
-  let isRouterOnItsWay = false
-  view.document.addEventListener(
-    ROUTER_PREPARATION_EVENT,
-    (event) => {
-      // A navigation that was prevented goes nowhere through the router
-      isRouterOnItsWay = !event.defaultPrevented
-    },
-    { signal },
-  )
-  view.document.addEventListener(
-    ROUTER_ARRIVAL_EVENT,
-    () => {
-      isRouterOnItsWay = false
-    },
-    { signal },
-  )
+  const ownPath = pagePath(view)
   view.document.addEventListener(
     HISTORY_MOVE_EVENT,
     (event) => {
@@ -266,13 +319,16 @@ export function keepSamePageHistoryInPlace(view: Window): () => void {
       // Another page, or a router that already goes somewhere: the move is the router's
       if (
         !(move instanceof PopStateEvent) ||
-        isRouterOnItsWay ||
+        isPageAsked(view.document) ||
         view.location.pathname !== ownPath
       ) {
         return
       }
       move.stopImmediatePropagation()
-      showVariantOfAddress(view)
+      markVariant(
+        view,
+        new URLSearchParams(view.location.search).get(VARIANT_PARAMETER),
+      )
       const position = scrollPositionOf(move.state)
       // An entry the browser made for a fragment can be without a position: the browser has scrolled to the fragment
       if (position !== null) {
@@ -283,7 +339,7 @@ export function keepSamePageHistoryInPlace(view: Window): () => void {
         })
       }
     },
-    { signal },
+    { signal: listeners.signal },
   )
   return (): void => {
     listeners.abort()

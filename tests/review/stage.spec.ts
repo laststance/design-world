@@ -141,10 +141,16 @@ test('a link to the Drawer on Push shows Push from the first paint, before any s
   await expect(
     page.getByRole('button', { name: 'Copy prompt for Push + 4 checks' }),
   ).toBeVisible()
-  await expect(page.locator('[data-variant-tab="drawer--push"]')).toHaveCSS(
-    'background-color',
+  const markColours = await page
+    .locator('[data-variant-tab]')
+    .evaluateAll((tabs) =>
+      tabs.map((tab) => getComputedStyle(tab, '::before').backgroundColor),
+    )
+  expect(markColours).toEqual([
+    'rgba(0, 0, 0, 0)',
     'rgb(46, 46, 46)',
-  )
+    'rgba(0, 0, 0, 0)',
+  ])
 })
 
 test('a link to the Drawer on Push keeps Push once the stage runs', async ({
@@ -527,12 +533,15 @@ test("the still shows the whole pattern at every screen: the window's on a deskt
     },
     { viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true },
     { viewport: { width: 1000, height: 800 }, hasTouch: true, isMobile: true },
+    { viewport: { width: 600, height: 900 }, hasTouch: true, isMobile: true },
+    { viewport: { width: 600, height: 900 }, hasTouch: false, isMobile: false },
     { viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true },
+    { viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true },
   ]
   const pictures: (readonly [string, number] | null)[] = []
 
   // Act
-  // Each screen in turn, with a specimen that never loads: the picture, and how much of its width the stage shows
+  // Each screen in turn, with a specimen that never loads: the picture, and how much of its area the stage shows
   for (const screen of screens) {
     const context = await browser.newContext(screen)
     const page = await context.newPage()
@@ -554,7 +563,9 @@ test("the still shows the whole pattern at every screen: the window's on a deskt
               box.width / still.naturalWidth,
               box.height / still.naturalHeight,
             )
-        const shownShare = Math.min(1, box.width / (still.naturalWidth * scale))
+        const shownShare =
+          Math.min(1, box.width / (still.naturalWidth * scale)) *
+          Math.min(1, box.height / (still.naturalHeight * scale))
         return [
           new URL(still.currentSrc).pathname,
           Math.round(shownShare * 100),
@@ -569,6 +580,157 @@ test("the still shows the whole pattern at every screen: the window's on a deskt
     ['/stills/drawer--overlay.png', 100],
     ['/stills/drawer--overlay.png', 100],
     ['/stills/drawer--overlay.png', 100],
-    ['/stills/drawer--overlay.narrow.png', 91],
+    ['/stills/drawer--overlay.narrow.png', 100],
+    ['/stills/drawer--overlay.narrow.png', 100],
+    ['/stills/drawer--overlay.narrow.png', 100],
+    ['/stills/drawer--overlay.narrow.png', 100],
   ])
 })
+
+test("a link to a variant selects that variant's tab for assistive technology too, while the stage's own script has not come", async ({
+  page,
+}) => {
+  // Arrange
+  // None of the stage's code ever arrives
+  await page.route('**/_astro/**.js', async (route) => route.abort())
+
+  // Act
+  await page.goto('/atlas/components/drawer?variant=drawer--push', {
+    waitUntil: 'domcontentloaded',
+  })
+
+  // Assert
+  await expect(
+    page.getByRole('tab', { name: 'Push', selected: true }),
+  ).toBeVisible()
+  await expect(page.getByRole('tab', { selected: true })).toHaveCount(1)
+  await expect(page.getByRole('tabpanel', { name: 'Push' })).toBeVisible()
+  await expect(
+    page.getByRole('img', { name: 'Drawer, the Push variant' }),
+  ).toBeVisible()
+})
+
+// The edges of the stage and of the copy control, where a control that gave way under the press would lose it
+for (const edge of ['left', 'right'] as const) {
+  test(`a press 2px from the ${edge} edge of the stage lets the reader in, and one 2px from the ${edge} edge of the copy control copies`, async ({
+    page,
+    context,
+  }) => {
+    // Arrange
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.goto('/atlas/components/drawer')
+    const view = page.locator('.stage-view')
+    await expect(view).toHaveAttribute('data-phase', 'ready')
+    // The page has arrived: its blocks rise in over their first second
+    await page.evaluate(async () => {
+      await Promise.allSettled(
+        document.getAnimations().map(async (animation) => animation.finished),
+      )
+    })
+    const copyButton = page.locator(
+      '.first-screen-prompt > .copy-control > .copy-button',
+    )
+    const pressNearEdge = async (
+      box: { x: number; y: number; width: number; height: number } | null,
+    ): Promise<void> => {
+      const { x = 0, y = 0, width = 0, height = 0 } = box ?? {}
+      await page.mouse.move(
+        edge === 'left' ? x + 2 : x + width - 2,
+        y + height / 2,
+      )
+      await page.mouse.down()
+      // A press takes a while: the control has answered it by the time it is let go
+      await page.waitForTimeout(120)
+      await page.mouse.up()
+    }
+
+    // Act
+    await pressNearEdge(await copyButton.boundingBox())
+    const outcome = await page
+      .locator('.first-screen-prompt > .copy-control')
+      .getAttribute('data-outcome')
+    await pressNearEdge(await view.boundingBox())
+
+    // Assert
+    expect(outcome).toBe('copied')
+    await expect(view).toHaveAttribute('data-entered', '')
+  })
+}
+
+// A page zoomed to 400% (twice), and a phone on its side; opened directly, and reached by a link of the site, which
+// leaves the page in another state than its own opening does
+for (const { width, height, way } of [
+  { width: 320, height: 180, way: 'opened directly' },
+  { width: 320, height: 256, way: 'opened directly' },
+  { width: 667, height: 375, way: 'opened directly' },
+  { width: 320, height: 180, way: 'reached by a link' },
+  { width: 667, height: 375, way: 'reached by a link' },
+]) {
+  test(`in a window of ${width} by ${height} the line, the text and the button of the text to copy by hand can all be reached, on a page ${way}`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: {
+          writeText: async (): Promise<never> => {
+            throw new DOMException('refused', 'NotAllowedError')
+          },
+        },
+      })
+    })
+    await page.setViewportSize({ width, height })
+    if (way === 'opened directly') {
+      await page.goto('/atlas/components/drawer')
+    } else {
+      await page.goto('/atlas/components')
+      await page
+        .getByRole('main')
+        .getByRole('link', { name: 'Drawer', exact: true })
+        .click()
+      await expect(page).toHaveURL('/atlas/components/drawer')
+    }
+    await expect(page.locator('.stage-view')).not.toHaveAttribute(
+      'data-phase',
+      'idle',
+    )
+    // The page has arrived: until then its blocks, the control's among them, are layers of their own under the top bar
+    await page.evaluate(async () => {
+      await Promise.allSettled(
+        document.getAnimations().map(async (animation) => animation.finished),
+      )
+    })
+    const control = page.locator('.first-screen-prompt > .copy-control')
+    await control.locator('> .copy-button').click()
+    const parts = [
+      control.locator('.copy-by-hand-line'),
+      control.locator('.copy-by-hand-text'),
+      control.locator('.copy-by-hand-close'),
+      control.locator('> .copy-button'),
+    ]
+
+    // Act
+    const hits: boolean[] = []
+    // Each part in turn, scrolled to: what lies at its upper edge, where a line too high for its window would be cut
+    for (const part of parts) {
+      await part.scrollIntoViewIfNeeded()
+      hits.push(
+        await part.evaluate((element) => {
+          element.scrollIntoView({ block: 'start' })
+          const box = element.getBoundingClientRect()
+          const hit = document.elementFromPoint(
+            box.left + box.width / 2,
+            box.top + Math.min(8, box.height / 2),
+          )
+          return element.contains(hit)
+        }),
+      )
+    }
+
+    // Assert
+    expect(hits).toEqual([true, true, true, true])
+  })
+}

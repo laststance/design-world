@@ -11,11 +11,12 @@ A reference site about interface design for developers who build UI with a codin
   other repositories.
 - Never run a command that walks `reference/`. Name folders in every glob (Vitest, `tsconfig.json`), or exclude it as
   the scripts do (Prettier's `'!reference/**'`, ESLint's ignores read from `.gitignore`). Git, fallow and Tailwind's
-  scanner skip what `.gitignore` lists. One walk cannot be stopped from here: on every build Blume globs the project
-  root for `*.tsx`, `*.jsx`, `*.md` and `*.mdx` (to detect React and math) and reads the Markdown it finds,
-  `reference/` included; it skips folders whose name starts with a dot, and no setting excludes a folder.
+  scanner skip what `.gitignore` lists. On every build Blume globs the project root for `*.tsx`, `*.jsx`, `*.md` and
+  `*.mdx` (to detect React and math) and no setting of its own excludes a folder: `scripts/patches/` patches it to leave
+  `reference/` out (`patchedDependencies` in `pnpm-workspace.yaml`). An upgrade of Blume needs the patch made anew;
+  `tests/production/published.spec.ts` fails without it.
 - No licence file: the owner has not chosen a licence.
-- Never publish content: everything written is a draft. Only the owner removes `draft: true`, marks a variant
+- Never publish content: everything written is a draft. Only the owner writes `draft: false`, marks a variant
   `"checked"` or writes a source's `lastSeen`.
 
 ## Layout
@@ -29,7 +30,8 @@ A reference site about interface design for developers who build UI with a codin
 - `components.ts`: Blume's component registry. `layout` replaces Blume's `Header` and `MobileNav`; `mdx` adds the
   tags the content uses (`EntryPage`, `LiveContents`, `AtlasAreas`, `AreaEntries`). A file under `specimens/` never
   goes in it (`component-registry.test.ts` fails if one does).
-- `components/`: the site's chrome. `SiteHeader.astro` (the top bar), `MobileNav.astro` (the menu below 1024px),
+- `components/`: the site's chrome. `SiteHeader.astro` (the top bar), `MobileNav.astro` (the menu below 64rem, the
+  width at which Blume's drawer becomes the sidebar; use that width, never 1024px, for what goes with it),
   `SectionLinks.astro`, and their logic in `header-links.ts` and `menu-toggle.ts`.
 - `features/<feature>/`: a feature's own components, logic and tests. `features/entry/`: the entry page
   (`EntryPage.astro`, `EntryFirstScreen.astro`, `EntryVariants.astro`, `EntrySources.astro`, its view in
@@ -42,9 +44,11 @@ A reference site about interface design for developers who build UI with a codin
   `specimens/shared/` the fake application and the sample data they share, `registry.ts` the file of each specimen
   by its variant's id (data, no import), `registry-module.ts` the text of the registry module the host imports
   (`virtual:design-world/specimen-registry`: a lazy import of each variant the build shows; `specimen-registry.d.ts`
-  is its type), `SpecimenHost.tsx` the one island that runs one, `SpecimenDocument.astro` the bare document with
-  Blume's examples theme (imported nowhere else), `frame-bridge.ts` the specimen's side of the frame protocol. Only
-  `pages/` imports from `specimens/`, and only those public files (`.fallowrc.json`); `registry.ts` and
+  is its type), `SpecimenHost.tsx` the one island that runs one, `SpecimenBoundary.tsx` what it shows when that one
+  cannot load, `SpecimenDocument.astro` the bare document with Blume's examples theme (imported nowhere else),
+  `frame-bridge.ts` the specimen's side of the frame protocol (same origin, no security boundary: nothing but a
+  specimen goes in the frame), `escape-key.ts` what an Escape of the page's own is. A drawer that stands in the layout
+  (Push, Inline) is a plain panel (`drawer/PanelParts.tsx`, `row-panel.ts`): Base UI's portal keeps Tab going round it. Only `pages/` imports from `specimens/`, and only those public files (`.fallowrc.json`); `registry.ts` and
   `registry-module.ts` are a zone of their own, which `blume.config.ts` reads too. Nothing imports a specimen but the
   generated module, so `.fallowrc.json` names each specimen's file in `dynamicallyLoaded`, in step with the registry
   (`registry.test.ts` fails otherwise); a specimen never goes in `components.ts`.
@@ -54,18 +58,26 @@ A reference site about interface design for developers who build UI with a codin
   bundled, so the `_` keeps Blume from mounting it in every build. A route of its own outside `content/` needs
   `pages/**/*.astro` as a fallow entry point, which `.fallowrc.json` has.
 - `scripts/`: `record-specimens.ts` (run by `pnpm specimens:record` with `jiti`, after the review build) writes each
-  variant's stills, their looks' fingerprints and its accessibility tree from its specimen page; its logic is in
-  `specimen-recording.ts`. It
-  refuses to start while anything answers on its port (8823): it records only the server it starts itself.
+  variant's stills, their looks' fingerprints and its accessibility tree from its specimen page, all at once when the
+  last one is taken; its logic is in `specimen-recording.ts`. It refuses to start while anything answers on its port
+  (8823), and records only a server that hands out the file it has put into this checkout's build.
+  `build-published-sample.ts` (run by `pnpm build:published`; what the sample is: `published-sample.ts`) builds the
+  site with one entry published and one of its variants checked, for `tests/production/published.spec.ts`.
+  `check-content.ts` (run by `pnpm check`) runs Blume's check without drafts and with them, and fails on any diagnostic
+  (`content-diagnostics.ts`), which Blume's `--strict` does not. A script is named in `.fallowrc.json` as an entry
+  point, one by one. `scripts/patches/` holds the patch of Blume.
 - `lib/`: pure TypeScript shared across features. `lib/catalog.ts` is the one reader of content and the one builder
   of addresses; no other module reads content or builds a site address. `lib/schemas.ts` holds the Zod schemas
   (`blume.config.ts` and the catalog both use them). `lib/site.ts` holds the site name, the repository, `SITE_URL`
-  and the seven sections; a section is linked only when the catalog reports it live.
+  and the seven sections; a section is linked only when the catalog reports it live. `lib/page-moves-line.ts` is the
+  inline head line that marks where a move inside the site stands, `lib/page-moves.ts` what reads its marks (an island
+  imports only the reader, so that the line is not bundled with it).
 - `tests/`: Playwright specs only: `tests/review/` runs against the review build, `tests/production/` against the
   production build. A spec imports no module that imports `blume/core/*` (Node cannot strip types inside
-  `node_modules`); the lens reads the committed trees with `node:fs`.
+  `node_modules`); the lens reads the committed trees with `node:fs`, and the specs take their cases from the
+  variants' and the entries' files (`recorded-variants.ts`, `content-state.ts`), never from a list written by hand.
 - Root: `blume.config.ts` (with the integration that injects the variant files' routes, the specimen route and the
-  head line, and serves the specimen host its registry module, built from the variants the build shows),
+  two head lines, and serves the specimen host its registry module, built from the variants the build shows),
   `components.ts`, `theme.css` (the palette, the overrides of Blume's chrome and the page transition;
   `blume.config.ts` reads Blume's two colours from it), `astro-components.d.ts` (the `.astro` module type for `tsc`),
   `vercel.json` (the specimen pages' `frame-ancestors 'self'`), `DESIGN.md` and `design-document.test.ts`, which
@@ -82,7 +94,11 @@ A reference site about interface design for developers who build UI with a codin
   switch of its own for draft pages (`blume dev`, `blume sync`, or `--preview`); `loadCatalog` fails the command when
   the two disagree (`lib/draft-mode.ts`), so run the scripts, which set both, and never one switch alone.
 - `blume.config.ts` loads the catalog when Blume loads the configuration: a wrong file fails every command at once,
-  naming the file and the key. It also leaves out the index pages that would list nothing (`content.exclude`).
+  naming the file and the key. It also leaves out the index pages that would list nothing (`content.exclude`); an area
+  with an entry must have its index page, without `draft`.
+- Every entry says `draft: true` or `draft: false` (Blume would publish one that says nothing), and its frontmatter
+  names no variant: it is published whole, in the Markdown copy, so the order of an entry's variants is `position` in
+  the variants' own files.
 - A page's Markdown copy (`<page>.md`) comes from Blume; each of the site's tags has a serializer in
   `blume.config.ts` (`agents.markdownComponents`) so that no copy carries a component tag. A serializer gets the
   page's frontmatter only, so the entry's copy finds the entry by its title, which the catalog keeps unique.
@@ -92,18 +108,26 @@ A reference site about interface design for developers who build UI with a codin
   inside an article carry their root (`[data-entry-page] ...`) to outrank them.
 - Specimen pages, the specimens' code, variant JSON files and stills exist only for the variants a build shows: the
   production build has none while every variant is a draft (`tests/production/drafts.spec.ts` reads every file of
-  `dist/` for the drafts' ids and sample text). The specimen host's registry is a module with no file, which the
+  `dist/` for the drafts' addresses, definitions, ids and Prompts, and the sample of a partly published site is read
+  the same way). The specimen host's registry is a module with no file, which the
   integration in `blume.config.ts` builds from the catalog's shown variants for each build, so a specimen the build
   leaves out is not bundled; a build that shows no variant has no specimen route, so not even the host is bundled.
   A shown variant with no specimen in `specimens/registry.ts` fails the build.
 - After changing a specimen, run `pnpm specimens:record`, look at the stills and commit what it writes: the lens test
   fails on any difference of the tree, `tests/review/stills.spec.ts` on a still that no longer pictures its specimen
-  (the specimen's computed styles are compared exactly with the fingerprints in `tests/review/still-looks.json`, the
-  picture with a tolerance for letters, which Linux draws differently), and `specimen-files.test.ts` on a missing
-  file.
+  (the specimen's computed styles, sizes and places are compared exactly with the fingerprints in
+  `tests/review/still-looks.json`, the picture with a tolerance for letters, which Linux draws differently), and
+  `specimen-files.test.ts` on a missing file.
 - The entry's first screen is rendered on the server for every variant at once, and CSS shows the one the `<html>`
-  attribute `data-entry-variant` names, which the inline head line sets from `?variant=` before the first paint.
-  Keep that line free of branches (it is generated from `markVariantFromAddress`).
+  attribute `data-entry-variant` names, which the inline head line sets from `?variant=` before the first paint; the
+  attribute is also what the stage's own store reads, and the address follows it. The other head line marks `<html>`
+  with where a move inside the site stands: whether another page was asked for, and the path of the page on screen (on
+  Back the address is the other page's before that page is there). Read the marks through `lib/page-moves.ts`; never
+  follow the router from an island, which misses what came before it. Keep both head lines free of branches and comments
+  (they are generated from `markVariantFromAddress` and `markPageMoves`).
+- An element that takes part in a view transition takes no press while it runs. Name only what has to be a picture
+  (the content the reader leaves, "you are here", a shared title's words, the stage's view), and never a control; move
+  the rest as itself (`live-switch.ts`). `tests/walk/press.spec.ts` looks at every control in every frame.
 
 ## Testing
 
@@ -122,7 +146,10 @@ A reference site about interface design for developers who build UI with a codin
   do (sixteen actions: tabs, skip links, Back, Forward, links, copies the browser accepts, refuses or answers late,
   entering and leaving a specimen) in Chromium, Firefox and WebKit, and compares the page with a model after every
   action; `pnpm walk:all` takes every sequence of three and many longer ones (about half an hour). It is
-  `tests/walk/` and `playwright.walk.config.ts`. A new action or a new promise of the stage belongs in its model.
+  `tests/walk/` and `playwright.walk.config.ts`. A new action or a new promise of the stage belongs in its model, and
+  whatever the walker waits for is also a rule it checks. What must hold in the three engines and is no walk stands
+  beside it: `press.spec.ts` (a press reaches every control while things move) and `moves.spec.ts` (moves that cross
+  each other, a page that comes back by a full load, the keyboard through a specimen).
 - Use `test`, never `it`. Name each test by observable behaviour. Arrange, Act, Assert, with those three comments.
   Hard-code expected values. Prefer descriptive, repeated setup over shared helpers. Use `toBeVisible()` for what is
   on screen.

@@ -27,10 +27,11 @@ interface CopyState {
 }
 
 /**
- * Holds what a press on a copy control led to. "Copied" goes after two seconds; a refusal stays until the reader
- * closes it. An answer belongs to the text that was copied: given another text it is dropped for good, and it does not
- * come back when the first text does. The browser may answer late: an answer counts only while the text is the one it
- * was asked for, without a break, and no later press was made.
+ * Holds what a press on a copy control led to. "Copied" goes two seconds after the press that copied; a refusal stays
+ * until the reader closes it. An answer belongs to the text that was copied: given another text it is dropped for
+ * good, and it does not come back when the first text does. The browser may answer late: an answer counts only while
+ * the text is the one it was asked for, without a break, no later press was made and the reader has not closed the
+ * text to copy by hand since.
  *
  * The copy control calls it while it renders.
  *
@@ -51,7 +52,9 @@ export function useCopy(text: string): CopyState {
   }
   const current = result?.text === text ? result : null
   const outcome = current?.outcome
+  const press = current?.press
 
+  // The time starts again with every press that copied, so a second "Copied" does not go with the first one's
   useEffect(() => {
     // Only "Copied" goes back to the label, after a while; a refusal stays until the reader closes it
     if (outcome !== 'copied') {
@@ -63,7 +66,7 @@ export function useCopy(text: string): CopyState {
     return (): void => {
       clearTimeout(timer)
     }
-  }, [outcome])
+  }, [outcome, press])
 
   // An answer that is still on its way when the text changes, or the control goes, is an answer to nothing
   useEffect(
@@ -93,6 +96,8 @@ export function useCopy(text: string): CopyState {
     result: current,
     copy,
     close: (): void => {
+      // An answer still on its way would open again what the reader has just put away
+      latestPress.current += 1
       setResult(null)
     },
   }

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { act } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { afterEach, expect, onTestFinished, test, vi } from 'vitest'
@@ -24,6 +24,7 @@ afterEach(() => {
     }
   })
   document.body.replaceChildren()
+  document.documentElement.removeAttribute('data-entry-variant')
   window.history.replaceState(null, '', '/')
 })
 
@@ -488,4 +489,287 @@ test('a stage in a hidden tab does not give up on its specimen: the 8 seconds co
     noticeJustBeforeTheWaitEnds,
     container.querySelector('.stage-notice p')?.textContent,
   ]).toEqual([null, null, 'Could not load'])
+})
+
+test('a server-rendered variant that moves by itself is never loaded before "Play", not even for a moment while the page comes alive, for a reader who asked for reduced motion', async () => {
+  // Arrange
+  const browserMatchMedia = window.matchMedia
+  Object.defineProperty(window, 'matchMedia', {
+    configurable: true,
+    // The reader asked for reduced motion; every other query gets the browser's own answer
+    value: (query: string) =>
+      query === '(prefers-reduced-motion: reduce)'
+        ? {
+            matches: true,
+            media: query,
+            addEventListener: () => undefined,
+            removeEventListener: () => undefined,
+          }
+        : browserMatchMedia.call(window, query),
+  })
+  onTestFinished(() => {
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: browserMatchMedia,
+    })
+  })
+  window.history.replaceState(null, '', '/atlas/components/drawer')
+  const view = {
+    ...VIEW,
+    variants: [{ ...OVERLAY, movesByItself: true }, PUSH],
+  }
+  const container = document.body.appendChild(document.createElement('div'))
+  container.append(
+    ...new DOMParser().parseFromString(
+      renderToString(<EntryStage view={view} />),
+      'text/html',
+    ).body.childNodes,
+  )
+  const framesAdded: Node[] = []
+  const keepFrames = (records: readonly MutationRecord[]): void => {
+    framesAdded.push(
+      ...records
+        .flatMap((record) => [...record.addedNodes])
+        .filter((node) => node instanceof HTMLIFrameElement),
+    )
+  }
+  const observer = new MutationObserver(keepFrames)
+  observer.observe(container, { childList: true, subtree: true })
+
+  // Act
+  await act(async () => {
+    mountedRoots.push(hydrateRoot(container, <EntryStage view={view} />))
+  })
+  keepFrames(observer.takeRecords())
+
+  // Assert
+  expect([
+    framesAdded.length,
+    container.querySelector('iframe'),
+    [...container.querySelectorAll('button')].some(
+      (button) => button.textContent === 'Play',
+    ),
+  ]).toEqual([0, null, true])
+})
+
+test('the accessibility tree is not covered by "Could not load" when its specimen fails, and the notice is there again with the picture', async () => {
+  // Arrange
+  vi.useFakeTimers()
+  onTestFinished(() => {
+    vi.useRealTimers()
+  })
+  window.history.replaceState(null, '', '/atlas/components/drawer')
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  mountedRoots.push(root)
+  await act(async () => {
+    root.render(<EntryStage view={VIEW} />)
+  })
+  const pressTree = async (): Promise<void> =>
+    act(async () => {
+      ;[...container.querySelectorAll('button')]
+        .find((button) => button.textContent === 'Accessibility tree')
+        ?.click()
+    })
+  await pressTree()
+
+  // Act
+  await act(async () => {
+    vi.advanceTimersByTime(8000)
+  })
+  const noticeOverTheTree = container.querySelector('.stage-notice')
+  await pressTree()
+  const noticeOverThePicture =
+    container.querySelector('.stage-notice p')?.textContent
+
+  // Assert
+  expect([noticeOverTheTree, noticeOverThePicture]).toEqual([
+    null,
+    'Could not load',
+  ])
+})
+
+test('the accessibility tree is not covered by "Play" while a variant waits for it', async () => {
+  // Arrange
+  const browserMatchMedia = window.matchMedia
+  Object.defineProperty(window, 'matchMedia', {
+    configurable: true,
+    // The reader asked for reduced motion; every other query gets the browser's own answer
+    value: (query: string) =>
+      query === '(prefers-reduced-motion: reduce)'
+        ? {
+            matches: true,
+            media: query,
+            addEventListener: () => undefined,
+            removeEventListener: () => undefined,
+          }
+        : browserMatchMedia.call(window, query),
+  })
+  onTestFinished(() => {
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: browserMatchMedia,
+    })
+  })
+  window.history.replaceState(null, '', '/atlas/components/drawer')
+  const view = {
+    ...VIEW,
+    variants: [{ ...OVERLAY, movesByItself: true }, PUSH],
+  }
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  mountedRoots.push(root)
+  await act(async () => {
+    root.render(<EntryStage view={view} />)
+  })
+  const isPlayThere = (): boolean =>
+    [...container.querySelectorAll('button')].some(
+      (button) => button.textContent === 'Play',
+    )
+  const overThePicture = isPlayThere()
+
+  // Act
+  await act(async () => {
+    ;[...container.querySelectorAll('button')]
+      .find((button) => button.textContent === 'Accessibility tree')
+      ?.click()
+  })
+
+  // Assert
+  expect([overThePicture, isPlayThere()]).toEqual([true, false])
+})
+
+test('a second key pressed before the first switch shows is not lost: the stage ends on the variant asked for last, where focus is', async () => {
+  // Arrange
+  const updates: (() => void)[] = []
+  Object.defineProperty(document, 'startViewTransition', {
+    configurable: true,
+    // As a browser does, the update runs a moment after the call, once the old picture is taken
+    value: (update: () => void) => {
+      updates.push(update)
+      return { finished: Promise.resolve(), ready: Promise.resolve() }
+    },
+  })
+  onTestFinished(() => {
+    Reflect.deleteProperty(document, 'startViewTransition')
+  })
+  window.history.replaceState(null, '', '/atlas/components/drawer')
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  mountedRoots.push(root)
+  await act(async () => {
+    root.render(<EntryStage view={VIEW} />)
+  })
+  container
+    .querySelector<HTMLElement>('[data-variant-tab="drawer--overlay"]')
+    ?.focus()
+
+  // Act
+  await act(async () => {
+    document.activeElement?.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }),
+    )
+    document.activeElement?.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }),
+    )
+  })
+  const addressesShown: string[] = []
+  // The browser runs both updates, the first one's too
+  for (const update of updates) {
+    await act(async () => {
+      update()
+    })
+    addressesShown.push(window.location.search)
+  }
+
+  // Assert
+  expect([
+    updates.length,
+    addressesShown,
+    container.querySelector('[role="tab"][aria-selected="true"]')?.textContent,
+    document.activeElement?.textContent,
+  ]).toEqual([2, ['', '?variant=drawer--overlay'], 'Overlay', 'Overlay'])
+})
+
+test('focus stays on the stage when "Try again" goes with the notice it was on', async () => {
+  // Arrange
+  vi.useFakeTimers()
+  onTestFinished(() => {
+    vi.useRealTimers()
+  })
+  window.history.replaceState(null, '', '/atlas/components/drawer')
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  mountedRoots.push(root)
+  await act(async () => {
+    root.render(<EntryStage view={VIEW} />)
+  })
+  await act(async () => {
+    vi.advanceTimersByTime(8000)
+  })
+  const tryAgain = [...container.querySelectorAll('button')].find(
+    (button) => button.textContent === 'Try again',
+  )
+  tryAgain?.focus()
+
+  // Act
+  await act(async () => {
+    tryAgain?.click()
+  })
+
+  // Assert
+  expect([
+    tryAgain?.isConnected,
+    document.activeElement === container.querySelector('.stage-view'),
+  ]).toEqual([false, true])
+})
+
+test('focus stays on the stage when "Play" goes once it is pressed', async () => {
+  // Arrange
+  const browserMatchMedia = window.matchMedia
+  Object.defineProperty(window, 'matchMedia', {
+    configurable: true,
+    // The reader asked for reduced motion; every other query gets the browser's own answer
+    value: (query: string) =>
+      query === '(prefers-reduced-motion: reduce)'
+        ? {
+            matches: true,
+            media: query,
+            addEventListener: () => undefined,
+            removeEventListener: () => undefined,
+          }
+        : browserMatchMedia.call(window, query),
+  })
+  onTestFinished(() => {
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: browserMatchMedia,
+    })
+  })
+  window.history.replaceState(null, '', '/atlas/components/drawer')
+  const view = {
+    ...VIEW,
+    variants: [{ ...OVERLAY, movesByItself: true }, PUSH],
+  }
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  mountedRoots.push(root)
+  await act(async () => {
+    root.render(<EntryStage view={view} />)
+  })
+  const play = [...container.querySelectorAll('button')].find(
+    (button) => button.textContent === 'Play',
+  )
+  play?.focus()
+
+  // Act
+  await act(async () => {
+    play?.click()
+  })
+
+  // Assert
+  expect([
+    play?.isConnected,
+    document.activeElement === container.querySelector('.stage-view'),
+  ]).toEqual([false, true])
 })

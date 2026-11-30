@@ -11,7 +11,7 @@ const NAV_TOGGLE = '[data-blume-nav-toggle]'
 /** The header the drawer hangs from. */
 const HEADER = '[data-blume-header]'
 
-/** The width from which Blume shows the drawer as the sidebar (Tailwind's `lg`, 1024 px). */
+/** The width from which Blume shows the drawer as the sidebar (Tailwind's `lg`, 1024 px at the default font size). */
 const DESKTOP_QUERY = '(min-width: 64rem)'
 
 /**

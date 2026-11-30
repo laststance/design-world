@@ -94,9 +94,13 @@ function VariantTabs({
     event: KeyboardEvent<HTMLButtonElement>,
     index: number,
   ): void => {
-    const nextIndex = tabIndexAfterKey(event.key, index, view.variants.length)
+    const nextIndex = tabIndexAfterKey(
+      event.nativeEvent,
+      index,
+      view.variants.length,
+    )
     const next = nextIndex === null ? undefined : view.variants[nextIndex]
-    // Only the tab list's own keys move it; every other key keeps its meaning
+    // Only the tab list's own keys move it; every other key, and every shortcut, keeps its meaning
     if (next === undefined) {
       return
     }
@@ -129,6 +133,8 @@ function VariantTabs({
             onKeyDown(event, index)
           }}
           role="tab"
+          // The inline head line selects the address's tab before this renders in the browser for the first time
+          suppressHydrationWarning
           tabIndex={variant.id === selected.id ? 0 : -1}
           type="button"
         >

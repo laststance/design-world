@@ -1,8 +1,8 @@
 import type { ReactElement, RefObject } from 'react'
 
 import type { FirstScreenView, StageVariantView } from './first-screen-view.ts'
+import { giveFrameItsAddress } from './frame-address.ts'
 import type { FrameLayout } from './frame-layout.ts'
-import type { FrameState } from './frame-readiness.ts'
 import type { useStageFrame } from './use-stage-frame.ts'
 
 /** What {@link StageView} shows. */
@@ -21,6 +21,7 @@ interface StageViewProps {
   /** Attach to the view, so that the stage follows its width. */
   readonly measure: (element: HTMLElement | null) => () => void
   readonly onPlay: () => void
+  readonly onRetry: () => void
 }
 
 /**
@@ -50,6 +51,7 @@ export function StageView({
   isWaitingForPlay,
   measure,
   onPlay,
+  onRetry,
 }: StageViewProps): ReactElement {
   return (
     <div
@@ -62,6 +64,10 @@ export function StageView({
       id={`${view.entryId}-stage-view`}
       ref={measure}
       role={view.variants.length > 1 ? 'tabpanel' : 'group'}
+      // The inline head line names the view after the address's tab before this renders in the browser
+      suppressHydrationWarning
+      // Where focus goes when a button on the view has done its work and is gone (Play, Try again)
+      tabIndex={-1}
     >
       {view.variants.map((variant) => (
         <StageStill key={variant.id} variant={variant} />
@@ -74,11 +80,11 @@ export function StageView({
         selected={selected}
       />
       <StageNotice
-        frame={frame.state}
-        onRetry={frame.retry}
+        isShown={frame.state.phase === 'failed' && !isTreeShown}
+        onRetry={onRetry}
         selected={selected}
       />
-      <PlayButton isShown={isWaitingForPlay} onPlay={onPlay} />
+      <PlayButton isShown={isWaitingForPlay && !isTreeShown} onPlay={onPlay} />
       <OperateButton
         isShown={
           frame.state.phase === 'ready' && !frame.entered && !isTreeShown
@@ -172,6 +178,9 @@ function StageFrame({
       // A new element for every frame: changing an existing frame's address would add a history entry, and Back
       // would then step through the stage's frames instead of leaving the page
       key={address}
+      onLoad={(event) => {
+        giveFrameItsAddress(event.currentTarget)
+      }}
       ref={frameRef}
       src={address}
       style={
@@ -190,22 +199,22 @@ function StageFrame({
 
 /**
  * What the stage says when the frame could not load in time: the still stays, with "Try again" and the variant's
- * own page.
+ * own page. The accessibility tree needs no frame, so the notice does not lie over it.
  *
- * @param props - The frame's state, the variant on the stage and what "Try again" does.
- * @returns The notice, or nothing unless the frame failed.
+ * @param props - Whether it shows, the variant on the stage and what "Try again" does.
+ * @returns The notice, or nothing unless the frame failed and the picture shows.
  */
 function StageNotice({
-  frame,
+  isShown,
   selected,
   onRetry,
 }: {
-  readonly frame: FrameState
+  readonly isShown: boolean
   readonly selected: StageVariantView
   readonly onRetry: () => void
 }): ReactElement | null {
   // Only a frame that gave no sign in time gets the notice
-  if (frame.phase !== 'failed') {
+  if (!isShown) {
     return null
   }
   return (
@@ -229,8 +238,8 @@ function StageNotice({
 }
 
 /**
- * The "Play" button for a variant that moves by itself, shown to a reader who asked for reduced motion: the frame
- * is created only once the reader presses it.
+ * The "Play" button for a variant that moves by itself, shown over the picture to a reader who asked for reduced
+ * motion: the frame is created only once the reader presses it.
  *
  * @param props - Whether it shows, and what pressing it does.
  * @returns The button, or nothing.

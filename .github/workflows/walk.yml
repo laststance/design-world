@@ -31,6 +31,7 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium firefox webkit
 
       # Builds the review site, serves it on 127.0.0.1 and follows a seeded sample of what a reader can do (the same
-      # walks in every run), comparing the page with the walker's model after every action.
+      # walks in every run), comparing the page with the walker's model after every action; then what else must hold in
+      # the three engines (tests/walk/).
       - name: Walk
         run: pnpm walk

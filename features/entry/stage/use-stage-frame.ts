@@ -16,6 +16,7 @@ import {
   READY_TIMEOUT_MS,
 } from './frame-readiness.ts'
 import type { FrameState } from './frame-readiness.ts'
+import { afterSeenTime } from './visible-wait.ts'
 
 /** The stage's frame as the stage renders it, and what the reader can do with it. */
 interface StageFrame {
@@ -35,26 +36,29 @@ interface StageFrame {
 /**
  * Runs the stage's frame: after hydration it creates a frame for the variant on the stage with a token of its own,
  * replaces the still only when that frame's `ready` (matching variant and token) arrives, and gives up after
- * {@link READY_TIMEOUT_MS} of the page being visible (a hidden tab's wait starts when the tab is shown). It lets
+ * {@link READY_TIMEOUT_MS} of the stage being on the reader's screen (a hidden tab's wait starts when the tab is
+ * shown, and a stage further up or down the page waits for the reader to come to it). It lets
  * the reader in on "Operate the specimen" (or a press on the stage), makes the frame inert again on the frame's
  * `exit` (returning focus to that button) or when focus or a press goes elsewhere.
  *
  * The stage calls it while it renders, with the variant on the stage, whether it waits for Play, and the refs of the
  * frame and of the "Operate the specimen" button, which the stage attaches.
  *
- * @param input - The variant on the stage, its specimen page's address, whether the frame waits for Play, and the
- * two refs.
+ * @param input - The variant on the stage, its specimen page's address, whether the frame waits for Play, the view's
+ * id, and the two refs.
  * @returns The frame's state and address, whether the reader is in, and the three actions.
  *
  * @example
  * ```ts
- * const frame = useStageFrame({ variantId: 'drawer--overlay', specimenAddress: '/specimens/drawer--overlay', isWaitingForPlay: false, frameRef, operateRef })
+ * const frame = useStageFrame({ variantId: 'drawer--overlay', specimenAddress: '/specimens/drawer--overlay', isWaitingForPlay: false, viewId: 'drawer-stage-view', frameRef, operateRef })
  * ```
  */
 export function useStageFrame(input: {
   readonly variantId: string | undefined
   readonly specimenAddress: string | undefined
   readonly isWaitingForPlay: boolean
+  /** The id of the stage's view, which holds the frame. */
+  readonly viewId: string
   /** The ref the stage attaches to the `<iframe>`. */
   readonly frameRef: RefObject<HTMLIFrameElement | null>
   /** The ref the stage attaches to "Operate the specimen", where focus returns when the reader leaves with Escape. */
@@ -63,7 +67,7 @@ export function useStageFrame(input: {
   const [state, dispatch] = useReducer(frameReducer, { phase: 'idle' })
   const [attempt, setAttempt] = useState(0)
   const [entered, setEntered] = useState(false)
-  const { variantId, isWaitingForPlay, frameRef, operateRef } = input
+  const { variantId, isWaitingForPlay, viewId, frameRef, operateRef } = input
 
   useEffect(() => {
     // No frame without a variant, or while the stage waits for Play
@@ -75,25 +79,18 @@ export function useStageFrame(input: {
     const token = newFrameToken((bytes) => crypto.getRandomValues(bytes))
     dispatch({ type: 'load', variantId, token })
     setEntered(false)
-    // The wait counts only while the page is visible: a hidden tab paints nothing, so its specimen cannot report
-    // ready, and a reader who opens the tab later must not find "Could not load" there
-    let timer: ReturnType<typeof setTimeout> | undefined
-    const waitWhileVisible = (): void => {
-      clearTimeout(timer)
-      timer =
-        document.visibilityState === 'visible'
-          ? setTimeout(() => {
-              dispatch({ type: 'timeout', token })
-            }, READY_TIMEOUT_MS)
-          : undefined
+    const part = document.getElementById(viewId)
+    // A stage that renders has its view; without one there is nothing to give up on
+    if (part === null) {
+      return undefined
     }
-    waitWhileVisible()
-    document.addEventListener('visibilitychange', waitWhileVisible)
-    return (): void => {
-      clearTimeout(timer)
-      document.removeEventListener('visibilitychange', waitWhileVisible)
-    }
-  }, [variantId, isWaitingForPlay, attempt])
+    // The wait counts only while the stage is on the reader's screen: elsewhere (a tab in the background, a page
+    // opened further down) the browser may paint nothing of the frame, so its specimen cannot report ready, and the
+    // reader must not find "Could not load" when they come to it
+    return afterSeenTime({ page: document, part }, READY_TIMEOUT_MS, () => {
+      dispatch({ type: 'timeout', token })
+    })
+  }, [variantId, isWaitingForPlay, attempt, viewId])
 
   const leaveWithEscape = (message: SpecimenMessage): void => {
     // Only the frame on the stage can hand focus back
@@ -150,8 +147,9 @@ export function useStageFrame(input: {
     }
   }, [entered])
 
-  // The frame as the stage shows it: only one that runs the variant on the stage
-  const shown = frameOfVariant(state, variantId)
+  // The frame as the stage shows it: only one that runs the variant on the stage, and none while the stage waits for
+  // Play (the first render after hydration can still hold the frame that the render before it asked for)
+  const shown = frameOfVariant(state, isWaitingForPlay ? undefined : variantId)
 
   const enter = (): void => {
     // There is nothing to operate until the running specimen replaced the still

@@ -8,3 +8,9 @@ allowBuilds:
 # astro would install a second copy beside Blume's.
 publicHoistPattern:
   - astro
+
+# On every build Blume looks through the project's folder for Markdown (does it hold math?) and for components (does it
+# use React?), and no setting of its own leaves a folder out. The patch leaves out reference/, which no command may walk;
+# tests/production/published.spec.ts fails on a Blume without it.
+patchedDependencies:
+  blume@2.2.7: scripts/patches/blume@2.2.7.patch

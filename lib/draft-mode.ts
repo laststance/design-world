@@ -11,8 +11,41 @@ const BLUME_PROGRAM = /[\\/]blume[\\/]bin[\\/]blume\.[cm]?js$/u
 /** The flag that makes a Blume command include drafts. */
 const PREVIEW_FLAG = '--preview'
 
+/**
+ * The other ways to write the flag, which Blume takes too: with a value (`--preview=true`), and the one that takes it
+ * back (`--no-preview`). They are refused: one way to write it is one to check.
+ */
+const OTHER_PREVIEW_FLAG = /^--(?:preview=|no-preview(?:=|$))/u
+
+/** The Blume command that goes on while the content changes. */
+const DEV_COMMAND = 'dev'
+
 /** The Blume commands that always show drafts: the dev server, and the command that regenerates its runtime. */
-const DRAFT_COMMANDS: readonly (string | undefined)[] = ['dev', 'sync']
+const DRAFT_COMMANDS: readonly (string | undefined)[] = [DEV_COMMAND, 'sync']
+
+/**
+ * Tells whether the process is a command of Blume's that reads the content as it is and ends (a build, a check): the
+ * catalog, which every page asks for several times, is then read once.
+ *
+ * The catalog's loader calls it with the process's arguments.
+ *
+ * @param argv - The process's arguments (`process.argv`): Node, the program, the command and its flags.
+ * @returns Whether it is; `false` for the dev server and for any other program.
+ *
+ * @example
+ * ```ts
+ * isOneOffBlumeCommand(['node', '/x/node_modules/blume/bin/blume.mjs', 'build']) // => true
+ * isOneOffBlumeCommand(['node', '/x/node_modules/blume/bin/blume.mjs', 'dev']) // => false
+ * ```
+ */
+export function isOneOffBlumeCommand(argv: readonly string[]): boolean {
+  const [, program, command] = argv
+  return (
+    program !== undefined &&
+    BLUME_PROGRAM.test(program) &&
+    command !== DEV_COMMAND
+  )
+}
 
 /**
  * Tells whether a run of Blume's command line shows draft pages: `blume dev` and `blume sync` (which regenerates the
@@ -48,6 +81,7 @@ export function blumeShowsDrafts(argv: readonly string[]): boolean | undefined {
  *
  * @param input - The process's arguments, and whether the catalog shows drafts (`DESIGN_WORLD_SHOW_DRAFTS=1`).
  * @returns The problem in one sentence with its next step, or `null` when the two agree or the program is not Blume.
+ * `--preview` written in any other way is a problem of its own.
  *
  * @example
  * ```ts
@@ -61,6 +95,13 @@ export function draftSwitchProblem(input: {
   readonly showDrafts: boolean
 }): string | null {
   const blumeShows = blumeShowsDrafts(input.argv)
+  const isWrittenOtherwise = input.argv.some((part) =>
+    OTHER_PREVIEW_FLAG.test(part),
+  )
+  // Whether Blume shows drafts is read from the flag's presence, so one written otherwise would pass unread
+  if (blumeShows !== undefined && isWrittenOtherwise) {
+    return 'Write --preview without a value, or leave it out: a value or --no-preview would decide whether the build holds drafts without this check seeing it.'
+  }
   // Nothing to compare outside Blume's command line, and nothing wrong when the two agree
   if (blumeShows === undefined || blumeShows === input.showDrafts) {
     return null

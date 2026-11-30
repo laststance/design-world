@@ -8,10 +8,15 @@ interface SelectableVariant {
   readonly window: SpecimenWindow
 }
 
-/** How the selected variant's tab looks: the segmented control's raised segment, and a white line under its name,
- * so that the selection never rests on a shade alone (the top bar marks the current section the same way). */
+/** How the selected variant's tab looks: a white line under its name, so that the selection never rests on a shade
+ * alone (the top bar marks the current section the same way). */
 const SELECTED_TAB_DECLARATIONS =
-  'background: var(--s4); color: var(--fg); box-shadow: inset 0 0 0 1px var(--line-2); text-decoration: underline 2px var(--fg); text-underline-offset: 5px;'
+  'color: var(--fg); text-decoration: underline 2px var(--fg); text-underline-offset: 5px;'
+
+/** How the mark behind the selected tab looks, the segmented control's raised segment: it is the tab's `::before`, so
+ * that it can slide to the tab pressed while the tab itself stays where it is. */
+const SELECTED_MARK_DECLARATIONS =
+  'background: var(--s4); box-shadow: inset 0 0 0 1px var(--line-2);'
 
 /**
  * Writes the rules that show one variant on the stage according to the mark on `<html>`, which the inline head line
@@ -52,6 +57,7 @@ export function variantSelectionStyles(
       return [
         `${scope} [data-variant-part]:not([data-variant-part=${id}]) { display: none; }`,
         `${scope} [data-variant-tab=${id}] { ${SELECTED_TAB_DECLARATIONS} }`,
+        `${scope} [data-variant-tab=${id}]::before { ${SELECTED_MARK_DECLARATIONS} }`,
         `${scope} [data-entry-stage] { --window-width: ${variant.window.widthPx}; --window-height: ${variant.window.heightPx}; }`,
       ]
     })

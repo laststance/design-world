@@ -1,18 +1,20 @@
-import { Drawer } from '@base-ui/react/drawer'
-import { useRef } from 'react'
+import { useId, useRef } from 'react'
 import type { ReactElement } from 'react'
+import { flushSync } from 'react-dom'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
 import { PANEL_SURFACE_CLASS } from '../shared/class-names.ts'
-import { useRowDialog } from '../shared/row-dialog.ts'
+import { useFileNotes } from '../shared/file-notes.ts'
 import type { SpecimenProps } from '../specimen-state.ts'
 
-import { DrawerFileDetails, DrawerFileList } from './DrawerParts.tsx'
+import { PanelDetails, PanelFileList } from './PanelParts.tsx'
+import { useRowPanel } from './row-panel.ts'
 
 /**
  * Drawer, Push: a drawer from the right that pushes the list narrower instead of covering it. It is not modal: the
- * list stays usable while it is open (another row shows that file's details), and Escape or its close button close
- * it, focus returning to the row that opened it. Below 768 px it opens under the list, at the full width.
+ * list stays usable while it is open (another row shows that file's details), the keyboard goes from the list into it
+ * and out of it in the order of the page, and Escape or its close button close it, focus returning to the row that
+ * opened it. Below 768 px it opens under the list, at the full width.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of `drawer--push`.
  *
@@ -25,28 +27,53 @@ import { DrawerFileDetails, DrawerFileList } from './DrawerParts.tsx'
  * ```
  */
 export default function Push({ initialState }: SpecimenProps): ReactElement {
-  const dialog = useRowDialog(initialState)
-  const drawerColumn = useRef<HTMLDivElement>(null)
+  const panel = useRowPanel(initialState)
+  const notes = useFileNotes()
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const panelId = useId()
+  const headingId = useId()
+
+  const open = (fileId: string): void => {
+    const wasClosed = !panel.isOpen
+    flushSync(() => {
+      panel.open(fileId)
+    })
+    // The drawer that opens takes focus; in one that is open the reader goes on in the list, from file to file
+    if (wasClosed) {
+      closeRef.current?.focus()
+    }
+  }
+
   return (
-    <Drawer.Root
-      disablePointerDismissal
-      modal={false}
-      onOpenChange={dialog.onOpenChange}
-      open={dialog.isOpen}
-      swipeDirection="right"
-      triggerId={dialog.triggerId}
-    >
-      <AppScreen aside={<div className="flex md:h-full" ref={drawerColumn} />}>
-        <DrawerFileList activeFileId={dialog.isOpen ? dialog.file.id : null} />
-      </AppScreen>
-      <Drawer.Portal className="contents" container={drawerColumn}>
-        <Drawer.Popup
-          className={`${PANEL_SURFACE_CLASS} max-h-[60dvh] w-full overflow-hidden border-t border-white/10 outline-none md:h-full md:max-h-none md:w-[360px] md:border-t-0 md:border-l md:data-ending-style:w-0 md:data-starting-style:w-0 motion-safe:md:transition-[width] motion-safe:md:duration-300 motion-safe:md:ease-out`}
+    <AppScreen
+      aside={
+        // Closed it keeps its place in the page, hidden and without a width, so that it can push and give way
+        <div
+          aria-labelledby={headingId}
+          className={`${PANEL_SURFACE_CLASS} invisible max-h-[60dvh] w-full shrink-0 overflow-y-auto border-t border-white/10 outline-none not-data-open:max-md:hidden data-open:visible md:h-full md:max-h-none md:w-0 md:overflow-hidden md:border-t-0 md:data-open:w-[360px] md:data-open:border-l motion-safe:md:transition-[width,visibility] motion-safe:md:duration-300 motion-safe:md:ease-out motion-safe:md:data-open:transition-[width]`}
+          data-open={panel.isOpen ? '' : undefined}
           data-specimen-overlay=""
+          id={panelId}
+          role="dialog"
+          tabIndex={-1}
         >
-          <DrawerFileDetails file={dialog.file} />
-        </Drawer.Popup>
-      </Drawer.Portal>
-    </Drawer.Root>
+          <div className="h-full min-w-[min(320px,90vw)]">
+            <PanelDetails
+              closeRef={closeRef}
+              headingId={headingId}
+              notes={notes}
+              panel={panel}
+            />
+          </div>
+        </div>
+      }
+    >
+      <PanelFileList
+        onOpen={open}
+        opensDialog
+        panel={panel}
+        panelId={panelId}
+      />
+    </AppScreen>
   )
 }

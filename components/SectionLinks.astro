@@ -1,6 +1,6 @@
 ---
 /**
- * The links to the live sections, as the top bar shows them (`bar`) and as the menu below 1024 px shows them
+ * The links to the live sections, as the top bar shows them (`bar`) and as the menu below 64rem shows them
  * (`menu`). The section the page is in carries `aria-current` and a white bar beside or under its name, so the mark
  * never rests on colour alone.
  *
@@ -17,7 +17,7 @@ import type { SectionLink } from './header-links.ts'
 interface Props {
   /** The live sections' links, in navigation order. */
   links: readonly SectionLink[]
-  /** Where the links sit: the top bar from 1024 px, or the menu below it. */
+  /** Where the links sit: the top bar from 64rem, or the menu below it. */
   variant: 'bar' | 'menu'
 }
 
@@ -69,7 +69,7 @@ const { links, variant } = Astro.props
     content: '';
   }
 
-  /* The top bar: plain text links in a row, shown from 1024 px; the menu holds them below that width. */
+  /* The top bar: plain text links in a row, shown from 64rem, where Menu goes; the menu holds them below that width. */
   .bar {
     display: none;
   }
@@ -90,7 +90,7 @@ const { links, variant } = Astro.props
     height: 2px;
   }
 
-  @media (min-width: 1024px) {
+  @media (min-width: 64rem) {
     .bar {
       display: block;
     }

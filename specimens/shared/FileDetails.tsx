@@ -1,12 +1,15 @@
 import { useId } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 
+import type { FileNotes } from './file-notes.ts'
 import type { SampleFile } from './sample-files.ts'
 
 /** What {@link FileDetails} shows around a file's facts. */
 interface FileDetailsProps {
   /** The file whose details show. */
   readonly file: SampleFile
+  /** The reader's notes: the field shows, and changes, the one on this file. */
+  readonly notes: FileNotes
   /** The heading with the file's name: Base UI's drawer title, or a plain heading in a panel. */
   readonly title: ReactNode
   /** The visible close control of the drawer or panel. */
@@ -20,16 +23,17 @@ interface FileDetailsProps {
  *
  * The Overlay, Push and Inline specimens render it inside their drawer or panel.
  *
- * @param props - The file, its heading and the close control.
+ * @param props - The file, the reader's notes, the file's heading and the close control.
  * @returns The details.
  *
  * @example
  * ```tsx
- * <FileDetails file={file} title={<Drawer.Title>{file.name}</Drawer.Title>} closeControl={<Drawer.Close>Close</Drawer.Close>} />
+ * <FileDetails file={file} notes={notes} title={<Drawer.Title>{file.name}</Drawer.Title>} closeControl={<Drawer.Close>Close</Drawer.Close>} />
  * ```
  */
 export function FileDetails({
   file,
+  notes,
   title,
   closeControl,
 }: FileDetailsProps): ReactElement {
@@ -63,8 +67,12 @@ export function FileDetails({
         <textarea
           className="mt-2 block w-full resize-none rounded-md border border-white/15 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 placeholder:text-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           id={notesId}
+          onChange={(event) => {
+            notes.writeNote(file, event.target.value)
+          }}
           placeholder="Add a note for the team"
           rows={4}
+          value={notes.noteOn(file)}
         />
       </div>
     </div>

@@ -1,8 +1,9 @@
 import type { ComponentMarkdownContext } from 'blume'
 
-import { loadCatalog } from '../../lib/catalog.ts'
+import { absoluteAddress, loadCatalog } from '../../lib/catalog.ts'
 import type { Catalog } from '../../lib/catalog.ts'
 import { markdownLink } from '../../lib/markdown.ts'
+import { siteUrlFrom } from '../../lib/site.ts'
 
 import {
   areaEntryLinks,
@@ -17,6 +18,7 @@ import {
  * {@link liveContentsMarkdown} calls it for the home page's Markdown copy; tests call it with plain catalogs.
  *
  * @param catalog - The catalog.
+ * @param siteUrl - The site's base address, or nothing while no domain is chosen.
  * @returns A Markdown list, or "Nothing is published yet."
  *
  * @example
@@ -24,7 +26,7 @@ import {
  * liveContentsList(reviewCatalog) // => '- [Components](/atlas/components), in the Atlas: 2 entries'
  * ```
  */
-export function liveContentsList(catalog: Catalog): string {
+export function liveContentsList(catalog: Catalog, siteUrl?: string): string {
   const links = liveAreaLinks(catalog)
   // The production site with nothing published shows that, and links nowhere
   if (links.length === 0) {
@@ -33,7 +35,7 @@ export function liveContentsList(catalog: Catalog): string {
   return links
     .map(
       (link) =>
-        `- ${markdownLink(link.label, link.address)}, in the ${link.section}: ${link.entryCount}`,
+        `- ${markdownLink(link.label, absoluteAddress(link.address, siteUrl))}, in the ${link.section}: ${link.entryCount}`,
     )
     .join('\n')
 }
@@ -44,6 +46,7 @@ export function liveContentsList(catalog: Catalog): string {
  * {@link atlasAreasMarkdown} calls it for the Atlas index's Markdown copy; tests call it with plain catalogs.
  *
  * @param catalog - The catalog.
+ * @param siteUrl - The site's base address, or nothing while no domain is chosen.
  * @returns A Markdown list, or "Nothing is published yet."
  *
  * @example
@@ -51,7 +54,7 @@ export function liveContentsList(catalog: Catalog): string {
  * atlasAreasList(reviewCatalog) // => '- [Components](/atlas/components): 2 entries'
  * ```
  */
-export function atlasAreasList(catalog: Catalog): string {
+export function atlasAreasList(catalog: Catalog, siteUrl?: string): string {
   const links = liveAreaLinks(catalog)
   if (links.length === 0) {
     return NOTHING_PUBLISHED
@@ -59,7 +62,7 @@ export function atlasAreasList(catalog: Catalog): string {
   return links
     .map(
       (link) =>
-        `- ${markdownLink(link.label, link.address)}: ${link.entryCount}`,
+        `- ${markdownLink(link.label, absoluteAddress(link.address, siteUrl))}: ${link.entryCount}`,
     )
     .join('\n')
 }
@@ -71,6 +74,7 @@ export function atlasAreasList(catalog: Catalog): string {
  *
  * @param catalog - The catalog.
  * @param area - The `area` given to `<AreaEntries>`.
+ * @param siteUrl - The site's base address, or nothing while no domain is chosen.
  * @returns A Markdown list, or "Nothing is published yet."
  * @throws When `area` is no area of the Atlas.
  *
@@ -80,7 +84,11 @@ export function atlasAreasList(catalog: Catalog): string {
  * // => '- [Drawer](/atlas/components/drawer): A drawer is a panel anchored to an edge of the screen ...'
  * ```
  */
-export function areaEntriesList(catalog: Catalog, area: unknown): string {
+export function areaEntriesList(
+  catalog: Catalog,
+  area: unknown,
+  siteUrl?: string,
+): string {
   const links = areaEntryLinks(catalog, area)
   if (links.length === 0) {
     return NOTHING_PUBLISHED
@@ -88,7 +96,7 @@ export function areaEntriesList(catalog: Catalog, area: unknown): string {
   return links
     .map(
       (link) =>
-        `- ${markdownLink(link.title, link.address)}: ${link.definition}`,
+        `- ${markdownLink(link.title, absoluteAddress(link.address, siteUrl))}: ${link.definition}`,
     )
     .join('\n')
 }
@@ -108,7 +116,7 @@ export function areaEntriesList(catalog: Catalog, area: unknown): string {
  * ```
  */
 export function liveContentsMarkdown(): string {
-  return liveContentsList(loadCatalog())
+  return liveContentsList(loadCatalog(), siteUrlFrom(process.env))
 }
 
 /**
@@ -124,7 +132,7 @@ export function liveContentsMarkdown(): string {
  * ```
  */
 export function atlasAreasMarkdown(): string {
-  return atlasAreasList(loadCatalog())
+  return atlasAreasList(loadCatalog(), siteUrlFrom(process.env))
 }
 
 /**
@@ -145,5 +153,9 @@ export function atlasAreasMarkdown(): string {
 export function areaEntriesMarkdown(
   context: Pick<ComponentMarkdownContext, 'props'>,
 ): string {
-  return areaEntriesList(loadCatalog(), context.props.area)
+  return areaEntriesList(
+    loadCatalog(),
+    context.props.area,
+    siteUrlFrom(process.env),
+  )
 }

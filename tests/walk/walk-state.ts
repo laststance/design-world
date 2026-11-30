@@ -66,6 +66,8 @@ export interface WalkState {
   readonly isOverlayOpen: boolean
   /** The variant whose text is on the clipboard. */
   readonly clipboard: string | null
+  /** Whether the last action was a copy the browser accepted: the control must be saying so. */
+  readonly isJustCopied: boolean
   readonly isBoxOpen: boolean
   readonly pending: PendingCopy | null
   /** Where focus is (`tab:Push`, `copy`, `box`, `prompt`, `frame`, `operate`), or `null` when an action leaves it open. */
@@ -90,6 +92,7 @@ export const START: WalkState = {
   isEntered: false,
   isOverlayOpen: true,
   clipboard: null,
+  isJustCopied: false,
   isBoxOpen: false,
   pending: null,
   focus: null,

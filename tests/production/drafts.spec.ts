@@ -1,102 +1,160 @@
-import { readdirSync, readFileSync } from 'node:fs'
-import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { expect, test } from '@playwright/test'
+import type { APIRequestContext } from '@playwright/test'
 
-/** A mention of either draft entry, by name or by address. */
-const DRAFT_ENTRY = /drawer|modal/iu
+import { findInBuild } from './built-files.ts'
+import { entryStates, variantStates } from './content-state.ts'
 
 /** The folder of the production build, which the suite serves. */
 const PRODUCTION_OUTPUT = fileURLToPath(new URL('../../dist/', import.meta.url))
 
-test('the production build has no page, Markdown copy or JSON page for either draft entry', async ({
+/** What the content files say of each entry and variant: the build must hold what is published, and nothing else. */
+const ENTRIES = entryStates()
+const VARIANTS = variantStates()
+
+/** Whether anything at all is published. */
+const IS_ANYTHING_PUBLISHED = ENTRIES.some(({ isPublished }) => isPublished)
+
+/** The texts that only a draft has: its page's address and definition, or its id, Prompt and reason. */
+const DRAFT_TEXTS = [
+  ...ENTRIES.filter(({ isPublished }) => !isPublished).flatMap(
+    ({ address, definition }) => [address, definition],
+  ),
+  ...VARIANTS.filter(({ isShown }) => !isShown).flatMap(
+    ({ id, prompt, keptBecause }) => [id, prompt, keptBecause],
+  ),
+]
+
+/**
+ * Asks the production build for addresses.
+ *
+ * @param request - The test's requests.
+ * @param addresses - The addresses.
+ * @returns Each address with its status, as one line.
+ */
+async function statusesOf(
+  request: APIRequestContext,
+  addresses: readonly string[],
+): Promise<string[]> {
+  return Promise.all(
+    addresses.map(
+      async (address) => `${address} ${(await request.get(address)).status()}`,
+    ),
+  )
+}
+
+/**
+ * Writes what {@link statusesOf} must give: each address with the status its state asks for.
+ *
+ * @param addresses - The addresses.
+ * @param isThere - Whether they are in the build.
+ * @returns Each address with its status, as one line.
+ */
+function expectedStatuses(
+  addresses: readonly string[],
+  isThere: boolean,
+): string[] {
+  return addresses.map((address) => `${address} ${isThere ? 200 : 404}`)
+}
+
+// Every entry of the Atlas, whether it is a draft or published
+for (const { address, isPublished } of ENTRIES) {
+  test(`the production build has ${isPublished ? 'the' : 'no'} page, Markdown copy and JSON page of ${address}, which is ${isPublished ? 'published' : 'a draft'}`, async ({
+    request,
+  }) => {
+    // Arrange
+    const addresses = [
+      address,
+      `${address}.md`,
+      `${address}.mdx`,
+      `/api/docs/pages${address}.json`,
+    ]
+
+    // Act
+    const statuses = await statusesOf(request, addresses)
+
+    // Assert
+    expect(statuses).toEqual(expectedStatuses(addresses, isPublished))
+  })
+}
+
+test('the production build has the index of the Atlas, and of each area, exactly when it lists something', async ({
   request,
 }) => {
   // Arrange
-  const paths = [
-    '/atlas/components/drawer',
-    '/atlas/components/drawer.md',
-    '/atlas/components/drawer.mdx',
-    '/api/docs/pages/atlas/components/drawer.json',
-    '/atlas/components/modal',
-    '/atlas/components/modal.md',
-    '/atlas/components/modal.mdx',
-    '/api/docs/pages/atlas/components/modal.json',
+  const areas = [...new Set(ENTRIES.map(({ area }) => area))]
+  const expected = [
+    ...expectedStatuses(['/atlas', '/atlas.md'], IS_ANYTHING_PUBLISHED),
+    ...areas.flatMap((area) =>
+      expectedStatuses(
+        [`/atlas/${area}`, `/atlas/${area}.md`],
+        ENTRIES.some((entry) => entry.area === area && entry.isPublished),
+      ),
+    ),
   ]
+  const addresses = expected.map((line) => line.split(' ')[0] ?? '')
 
   // Act
-  const statuses = await Promise.all(
-    paths.map(async (path) => (await request.get(path)).status()),
-  )
+  const statuses = await statusesOf(request, addresses)
 
   // Assert
-  expect(statuses).toEqual([404, 404, 404, 404, 404, 404, 404, 404])
+  expect(statuses).toEqual(expected)
 })
 
-test('the production build leaves out the Atlas and Components indexes, which would list nothing', async ({
-  request,
-}) => {
-  // Arrange
-  const paths = [
-    '/atlas',
-    '/atlas.md',
-    '/atlas/components',
-    '/atlas/components.md',
-  ]
+// Everything the build offers to search engines and agents at once, where a draft would be easiest to miss
+for (const address of [
+  '/blume-search.json',
+  '/llms.txt',
+  '/llms-full.txt',
+  '/api/docs/pages.json',
+]) {
+  test(`${address} of the production build names the home page and no draft`, async ({
+    request,
+  }) => {
+    // Arrange
+    const path = address
 
-  // Act
-  const statuses = await Promise.all(
-    paths.map(async (path) => (await request.get(path)).status()),
-  )
+    // Act
+    const text = await (await request.get(path)).text()
 
-  // Assert
-  expect(statuses).toEqual([404, 404, 404, 404])
-})
+    // Assert
+    expect(text).toContain('Design World')
+    expect(DRAFT_TEXTS.filter((draftText) => text.includes(draftText))).toEqual(
+      [],
+    )
+  })
+}
 
-test('the search index of the production build holds neither draft entry', async ({
-  request,
-}) => {
-  // Arrange
-  const indexPath = '/blume-search.json'
-
-  // Act
-  const searchIndex = await (await request.get(indexPath)).text()
-
-  // Assert
-  expect(searchIndex).not.toMatch(DRAFT_ENTRY)
-})
-
-test('llms.txt and llms-full.txt of the production build name neither draft entry', async ({
-  request,
-}) => {
-  // Arrange
-  const paths = ['/llms.txt', '/llms-full.txt']
-
-  // Act
-  const texts = await Promise.all(
-    paths.map(async (path) => (await request.get(path)).text()),
-  )
-
-  // Assert
-  expect(texts.map((text) => DRAFT_ENTRY.test(text))).toEqual([false, false])
-})
-
-test('the sidebar of the production build lists no draft entry and no empty section', async ({
+test('the sidebar of the production build lists the home page and what is published, and nothing else', async ({
   page,
 }) => {
   // Arrange
   await page.setViewportSize({ width: 1440, height: 900 })
+  const draftTitles = ENTRIES.filter(({ isPublished }) => !isPublished).map(
+    ({ title }) => title,
+  )
+  const publishedTitles = ENTRIES.filter(({ isPublished }) => isPublished).map(
+    ({ title }) => title,
+  )
 
   // Act
   await page.goto('/')
-  const sidebarLinks = page.locator('#blume-nav-drawer').getByRole('link')
+  const links = await page
+    .locator('#blume-nav-drawer')
+    .getByRole('link')
+    .allTextContents()
+  const titles = links.map((title) => title.trim())
 
   // Assert
-  await expect(sidebarLinks).toHaveText(['Design World'])
+  expect(titles[0]).toBe('Design World')
+  expect(titles.filter((title) => draftTitles.includes(title))).toEqual([])
+  expect(titles).toEqual(expect.arrayContaining(publishedTitles))
+  // With nothing published there is nothing beside the home page, no empty section either
+  expect(IS_ANYTHING_PUBLISHED || titles.length === 1).toBe(true)
 })
 
-test('the production home page shows honestly that nothing is published yet', async ({
+test('the production home page says so honestly while nothing is published, and only then', async ({
   page,
 }) => {
   // Arrange
@@ -106,10 +164,12 @@ test('the production home page shows honestly that nothing is published yet', as
   await page.goto(homePath)
 
   // Assert
-  await expect(page.getByText('Nothing is published yet.')).toBeVisible()
+  await expect(page.getByText('Nothing is published yet.')).toHaveCount(
+    IS_ANYTHING_PUBLISHED ? 0 : 1,
+  )
 })
 
-test('the top bar of the production build links no section while nothing is published', async ({
+test('the top bar of the production build links the sections once something is published, and none before', async ({
   page,
 }) => {
   // Arrange
@@ -123,10 +183,10 @@ test('the top bar of the production build links no section while nothing is publ
     page
       .locator('[data-blume-header]')
       .getByRole('navigation', { name: 'Sections' }),
-  ).toHaveCount(0)
+  ).toHaveCount(IS_ANYTHING_PUBLISHED ? 1 : 0)
 })
 
-test('every link on the production home page opens a page, and none leads into the empty Atlas', async ({
+test('every link on the production home page opens a page, and none leads into an empty Atlas', async ({
   page,
   request,
 }) => {
@@ -142,92 +202,79 @@ test('every link on the production home page opens a page, and none leads into t
   ]
 
   // Act
-  const deadOrEmptyLinks: string[] = []
-  // Follow every internal link once
-  for (const path of internalPaths) {
-    const status = (await request.get(path)).status()
-    // A link is wrong when it opens nothing, or opens the Atlas, which has nothing published
-    if (status !== 200 || path.startsWith('/atlas')) {
-      deadOrEmptyLinks.push(`${path} (${status})`)
-    }
-  }
+  const statuses = await statusesOf(request, internalPaths)
 
   // Assert
   expect(internalPaths.length).toBeGreaterThan(0)
-  expect(deadOrEmptyLinks).toEqual([])
+  expect(statuses).toEqual(expectedStatuses(internalPaths, true))
+  expect(internalPaths.some((path) => path.startsWith('/atlas'))).toBe(
+    IS_ANYTHING_PUBLISHED,
+  )
 })
 
-test('the production build has no specimen page, no JSON file and no still of a draft variant', async ({
-  request,
-}) => {
+// Every variant that has a file, whether the owner has checked it or not
+for (const { id, isShown, hasNarrowStill } of VARIANTS) {
+  test(`the production build has ${isShown ? 'the' : 'no'} specimen page, JSON file and still of ${id}, which it ${isShown ? 'shows' : 'does not show'}`, async ({
+    request,
+  }) => {
+    // Arrange
+    const addresses = [
+      `/specimens/${id}`,
+      `/api/variant/${id}.json`,
+      `/stills/${id}.png`,
+      ...(hasNarrowStill ? [`/stills/${id}.narrow.png`] : []),
+    ]
+
+    // Act
+    const statuses = await statusesOf(request, addresses)
+
+    // Assert
+    expect(statuses).toEqual(expectedStatuses(addresses, isShown))
+  })
+}
+
+test('no file of the production build carries the address, definition, id, Prompt or reason of a draft', () => {
   // Arrange
-  const paths = [
-    '/specimens/drawer--overlay',
-    '/specimens/modal--confirm',
-    '/api/variant/drawer--overlay.json',
-    '/api/variant/modal--confirm.json',
-    '/stills/drawer--overlay.png',
-    '/stills/drawer--overlay.narrow.png',
-    '/stills/modal--confirm.png',
-  ]
+  const texts = DRAFT_TEXTS
 
   // Act
-  const statuses = await Promise.all(
-    paths.map(async (path) => (await request.get(path)).status()),
-  )
+  const { fileCount, found } = findInBuild(PRODUCTION_OUTPUT, texts)
 
   // Assert
-  expect(statuses).toEqual([404, 404, 404, 404, 404, 404, 404])
+  expect(fileCount).toBeGreaterThan(0)
+  expect(found).toEqual([])
 })
 
-test('no file of the production build carries code or sample text of a draft specimen', () => {
+test('while it shows no variant, the production build bundles no specimen: neither its sample text nor the host that runs one', () => {
   // Arrange
-  // The bundler names its chunks by hash, so the build's files are read from disk rather than asked for by address
-  const draftTexts = [
-    'drawer--overlay',
-    'drawer--push',
-    'drawer--inline',
-    'modal--confirm',
+  const isAnyVariantShown = VARIANTS.some(({ isShown }) => isShown)
+  // The frame protocol's mark of a specimen's overlay, which the specimen host and every specimen carry, and two rows
+  // of the fake application
+  const specimenTexts = [
+    'data-specimen-overlay',
     'Release notes',
     'Quarterly plan',
   ]
-  const files = readdirSync(PRODUCTION_OUTPUT, {
-    recursive: true,
-    withFileTypes: true,
-  })
-    .filter((entry) => entry.isFile())
-    .map((entry) => join(entry.parentPath, entry.name))
 
   // Act
-  const draftTextsFound = files.flatMap((file) => {
-    const bytes = readFileSync(file)
-    return draftTexts
-      .filter((text) => bytes.includes(text))
-      .map((text) => `${relative(PRODUCTION_OUTPUT, file)}: ${text}`)
-  })
+  const { fileCount, found } = findInBuild(
+    PRODUCTION_OUTPUT,
+    isAnyVariantShown ? [] : specimenTexts,
+  )
 
   // Assert
-  expect(files.length).toBeGreaterThan(0)
-  expect(draftTextsFound).toEqual([])
+  expect(fileCount).toBeGreaterThan(0)
+  expect(found).toEqual([])
 })
 
-test('while it shows no variant, the production build bundles no specimen route, not even the host that runs one', () => {
+test('no file of the production build names a folder of the machine that built it', () => {
   // Arrange
-  // The frame protocol's mark of a specimen's overlay: the specimen host and every specimen carry it
-  const specimenMark = 'data-specimen-overlay'
-  const files = readdirSync(PRODUCTION_OUTPUT, {
-    recursive: true,
-    withFileTypes: true,
-  })
-    .filter((entry) => entry.isFile())
-    .map((entry) => join(entry.parentPath, entry.name))
+  const projectRoot = fileURLToPath(new URL('../..', import.meta.url))
 
   // Act
-  const filesWithSpecimenCode = files
-    .filter((file) => readFileSync(file).includes(specimenMark))
-    .map((file) => relative(PRODUCTION_OUTPUT, file))
+  const { fileCount, found } = findInBuild(PRODUCTION_OUTPUT, [projectRoot])
 
   // Assert
-  expect(files.length).toBeGreaterThan(0)
-  expect(filesWithSpecimenCode).toEqual([])
+  expect(fileCount).toBeGreaterThan(0)
+  expect(found).toEqual([])
 })

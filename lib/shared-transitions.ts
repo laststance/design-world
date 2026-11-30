@@ -5,7 +5,8 @@
  * on the page they open moves from its place on the one to its place on the other (`theme.css` says how, under
  * `prefers-reduced-motion: no-preference`).
  *
- * A name may stand on one rendered element of a page only, so only index rows and page titles carry these names;
+ * A name may stand on one rendered element of a page only, so only the words of an index row (not its link, which has
+ * to take a press while they move) and page titles carry these names;
  * the sidebar and the pager, which name the same entries, do not. A definition is not shared: its lines break
  * differently in a row and under a title, and two pictures of it would not lie on each other.
  */

@@ -4,7 +4,7 @@ import { join, sep } from 'node:path'
 import matter from 'blume/core/frontmatter.ts'
 import type { z } from 'zod'
 
-import { draftSwitchProblem } from './draft-mode.ts'
+import { draftSwitchProblem, isOneOffBlumeCommand } from './draft-mode.ts'
 import {
   AREA_IDS,
   AREA_LABELS,
@@ -111,8 +111,6 @@ export interface Entry {
   readonly checks: readonly string[]
   readonly read: readonly Source[]
   readonly see: readonly Source[]
-  /** The variant ids the entry lists first, in its order (`variantOrder`); empty when it lists none. */
-  readonly variantOrder: readonly string[]
 }
 
 /** One variant of an entry, read and checked. */
@@ -542,7 +540,6 @@ function readEntry(
     checks: page.checks,
     read: page.read,
     see: page.see,
-    variantOrder: page.variantOrder ?? [],
   }
 }
 
@@ -677,49 +674,73 @@ function readVariant(
 }
 
 /**
- * Reports every id in an entry's `variantOrder` that names no variant of that entry, or names one twice: the order
- * would otherwise point the stage at a variant that is not there. An id whose file exists but could not be read is
- * left out: that file's own problem is listed, and a second line here would send the reader to the wrong file.
+ * Reports the second and later variants of an entry that claim a place another one has (`position`): which of them
+ * the stage opens on would otherwise hang on their titles.
  *
- * @param entries - Every entry.
  * @param variants - Every variant read.
- * @param unreadVariantIds - The ids, from their file names, of the variant files that had a problem of their own.
  * @param problems - Where problems are collected.
  */
-function checkVariantOrders(
-  entries: readonly Entry[],
+function checkPositions(
   variants: readonly Variant[],
-  unreadVariantIds: ReadonlySet<string>,
   problems: CatalogProblem[],
 ): void {
-  for (const entry of entries) {
-    const ownIds = new Set(
-      variants
-        .filter((variant) => variant.entry === entry.id)
-        .map((variant) => variant.id),
+  const fileByPlace = new Map<string, string>()
+  for (const { entry, position, file } of variants) {
+    // A variant without a position follows the others, so it takes no place
+    if (position === undefined) {
+      continue
+    }
+    const place = `${entry} ${position}`
+    const other = fileByPlace.get(place)
+    if (other === undefined) {
+      fileByPlace.set(place, file)
+    } else {
+      problems.push({
+        file,
+        key: 'position',
+        message: `is ${position}, which ${other} has too: give each variant of an entry a place of its own.`,
+      })
+    }
+  }
+}
+
+/**
+ * Reports an index page that is missing, or is a draft, although entries make the site link to it: the Atlas's own,
+ * and the one of each area that holds an entry. An index needs no draft of its own, because a build that shows none of
+ * its entries leaves it out ({@link unpublishedIndexPages}).
+ *
+ * @param entries - Every entry, shown or not: a draft's area is linked to in the review build.
+ * @param contentFiles - Every page file.
+ * @param problems - Where problems are collected.
+ */
+function checkIndexPages(
+  entries: readonly Entry[],
+  contentFiles: readonly ContentFile[],
+  problems: CatalogProblem[],
+): void {
+  const atlasRoot = `${CONTENT_FOLDER}/${ATLAS_FOLDER}`
+  const indexFolders = new Set(
+    entries.flatMap((entry) => [atlasRoot, `${atlasRoot}/${entry.area}`]),
+  )
+  for (const folder of indexFolders) {
+    const page = contentFiles.find(
+      ({ path }) =>
+        path === `${folder}/index.mdx` || path === `${folder}/index.md`,
     )
-    const listedIds = new Set<string>()
-    for (const [index, variantId] of entry.variantOrder.entries()) {
-      const key = `variantOrder[${index}]`
-      // A variant whose file could not be read is that file's problem, not a second one of the order
-      if (unreadVariantIds.has(variantId)) {
-        continue
-      }
-      // Each id names one of the entry's own variants, once
-      if (!ownIds.has(variantId)) {
-        problems.push({
-          file: entry.file,
-          key,
-          message: `no variant "${variantId}" of this entry exists: a variant id is the name of its file under variants/${entry.id}/.`,
-        })
-      } else if (listedIds.has(variantId)) {
-        problems.push({
-          file: entry.file,
-          key,
-          message: `lists "${variantId}" a second time.`,
-        })
-      }
-      listedIds.add(variantId)
+    if (page === undefined) {
+      problems.push({
+        file: `${folder}/index.mdx`,
+        key: '(whole file)',
+        message:
+          'is missing, and the site links to it because its folder holds an entry: copy the index page of another area.',
+      })
+    } else if (page.frontmatter.draft === true) {
+      problems.push({
+        file: page.path,
+        key: 'draft',
+        message:
+          'is not for an index page: a build that shows none of its entries leaves the page out by itself.',
+      })
     }
   }
 }
@@ -734,7 +755,7 @@ function checkVariantOrders(
  * @returns The catalog: every entry by title, every variant by entry and title.
  * @throws {@link CatalogError} listing every problem (file and key) when any file is wrong: a misplaced or invalid
  * entry or variant, a `notTheSameAs` or a variant `entry` that names no entry, keywords that differ from the
- * derived ones, or a repeated id or title.
+ * derived ones, a repeated id, title or position, or an index page that is missing or a draft.
  *
  * @example
  * ```ts
@@ -758,19 +779,17 @@ export function buildCatalog(input: CatalogInput): Catalog {
   checkUniqueness(entries, problems)
   checkNearEntries(entries, problems)
 
+  checkIndexPages(entries, input.contentFiles, problems)
+
   const entryIds = new Set(entries.map((entry) => entry.id))
   const variants: Variant[] = []
-  const unreadVariantIds = new Set<string>()
   for (const file of input.variantFiles) {
     const variant = readVariant(file, entryIds, problems)
     if (variant) {
       variants.push(variant)
-    } else {
-      // The file's own problem is listed already: an entry that orders this variant has nothing more to fix
-      unreadVariantIds.add(VARIANT_FILE.exec(file.path)?.groups?.id ?? '')
     }
   }
-  checkVariantOrders(entries, variants, unreadVariantIds, problems)
+  checkPositions(variants, problems)
 
   // One build reports every problem at once
   if (problems.length > 0) {
@@ -826,35 +845,29 @@ export function shownEntries(catalog: Catalog, area?: AreaId): Entry[] {
 }
 
 /**
- * Puts an entry's variants in the entry's order: the ids its `variantOrder` lists first, in that order, then the
- * others in the order they came (by title).
+ * Puts an entry's variants in their order: those with a `position` first, by it, then the others in the order they
+ * came (by title).
  *
  * @param variants - The entry's variants, by title.
- * @param order - The entry's `variantOrder`.
  * @returns The same variants, reordered.
  */
-function orderVariants(
-  variants: readonly Variant[],
-  order: readonly string[],
-): Variant[] {
-  const rank = (variant: Variant): number => {
-    const position = order.indexOf(variant.id)
-    // An unlisted variant follows every listed one
-    return position === -1 ? order.length : position
-  }
-  return variants.toSorted((first, second) => rank(first) - rank(second))
+function orderVariants(variants: readonly Variant[]): Variant[] {
+  // A variant without a position follows every one that has one
+  const place = (variant: Variant): number =>
+    variant.position ?? Number.MAX_SAFE_INTEGER
+  return variants.toSorted((first, second) => place(first) - place(second))
 }
 
 /**
  * Lists the variants of an entry that this build shows: none when the entry itself is not shown, checked ones in
- * production, all of them in the review build. They come in the entry's `variantOrder`, then by title, so the first
- * is the one the stage opens on.
+ * production, all of them in the review build. They come by their `position`, then by title, so the first is the one
+ * the stage opens on.
  *
  * The entry page's first screen and its Markdown copy call it.
  *
  * @param catalog - The catalog.
  * @param entry - The entry.
- * @returns The shown variants, in the entry's order.
+ * @returns The shown variants, in their order.
  *
  * @example
  * ```ts
@@ -873,7 +886,6 @@ export function shownVariantsOf(catalog: Catalog, entry: Entry): Variant[] {
         variant.entry === entry.id &&
         (catalog.showDrafts || variant.status === 'checked'),
     ),
-    entry.variantOrder,
   )
 }
 
@@ -1212,12 +1224,16 @@ export function readStill(
   return readFileSync(join(projectRoot, stillFile(variant, size)))
 }
 
+/** The catalogs a command that ends has read, by the project's folder and the draft switch. */
+const readCatalogs = new Map<string, Catalog>()
+
 /**
  * Reads the content from disk and builds the catalog: the one way any part of the site reads entries and variants.
  *
  * `blume.config.ts` calls it when Blume loads the configuration (for the pages to leave out and the Markdown
- * copies), and the site's components call it while a page renders. Blume runs every command from the project's
- * folder, so the working directory is the project root.
+ * copies), and the site's components call it while a page renders, several times a page: a command of Blume's that
+ * ends (a build, a check) reads the content once, the dev server and every other program each time. Blume runs every
+ * command from the project's folder, so the working directory is the project root.
  *
  * @param options - Where the project is, which environment to read and which command line runs; the working
  * directory, `process.env` and `process.argv` unless given.
@@ -1239,17 +1255,20 @@ export function loadCatalog(
     readonly argv?: readonly string[]
   } = {},
 ): Catalog {
+  const { projectRoot = process.cwd(), argv = process.argv } = options
   const showDrafts = showDraftsFrom(options.environment ?? process.env)
-  const draftProblem = draftSwitchProblem({
-    argv: options.argv ?? process.argv,
-    showDrafts,
-  })
+  const draftProblem = draftSwitchProblem({ argv, showDrafts })
   // The catalog's draft switch and Blume's must agree before anything is built from the content
   if (draftProblem !== null) {
     throw new Error(draftProblem)
   }
-  return buildCatalog({
-    ...readCatalogFiles(options.projectRoot ?? process.cwd()),
-    showDrafts,
-  })
+  const key = `${projectRoot} ${String(showDrafts)}`
+  const read = readCatalogs.get(key)
+  // The content cannot change under a command that ends
+  if (read !== undefined && isOneOffBlumeCommand(argv)) {
+    return read
+  }
+  const catalog = buildCatalog({ ...readCatalogFiles(projectRoot), showDrafts })
+  readCatalogs.set(key, catalog)
+  return catalog
 }

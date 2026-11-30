@@ -9,7 +9,9 @@
         "content/**/*.{md,mdx}",
         "pages/**/*.astro",
         "features/variant-files/*-endpoint.ts",
-        "scripts/*.ts"
+        "scripts/build-published-sample.ts",
+        "scripts/check-content.ts",
+        "scripts/record-specimens.ts"
       ],
       "configPatterns": ["blume.config.ts", "components.ts"],
       "entryPointRole": "runtime",

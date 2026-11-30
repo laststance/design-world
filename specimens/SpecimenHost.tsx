@@ -4,6 +4,7 @@ import { SPECIMENS } from 'virtual:design-world/specimen-registry'
 
 import { connectSpecimenFrame, holdFramedPage } from './frame-bridge.ts'
 import { readSpecimenAddress } from './specimen-state.ts'
+import { SpecimenBoundary } from './SpecimenBoundary.tsx'
 
 /** What the specimen route hands the host. */
 interface SpecimenHostProps {
@@ -17,7 +18,8 @@ interface SpecimenHostProps {
  * The one island of a specimen page: it takes the variant's specimen from the registry ({@link SPECIMENS}), which
  * loads it as a chunk of its own, starts it in the state the address or the variant names, and connects the page to
  * the stage that frames it ({@link connectSpecimenFrame}) once the specimen has mounted. A framed page is held out
- * of the reader's reach from before its specimen exists ({@link holdFramedPage}). The registry is a module the build
+ * of the reader's reach from before its specimen exists ({@link holdFramedPage}), and a specimen that cannot load says
+ * so on the page ({@link SpecimenBoundary}). The registry is a module the build
  * generates ({@link specimenRegistrySource}) with the specimens of the variants it shows and no others, so the host
  * bundles no specimen that the build leaves out.
  *
@@ -53,10 +55,12 @@ export default function SpecimenHost({
     return <p>No specimen runs this variant.</p>
   }
   return (
-    <Suspense fallback={null}>
-      <Specimen initialState={address.state} />
-      <FrameBridge token={address.token} variantId={variantId} />
-    </Suspense>
+    <SpecimenBoundary>
+      <Suspense fallback={null}>
+        <Specimen initialState={address.state} />
+        <FrameBridge token={address.token} variantId={variantId} />
+      </Suspense>
+    </SpecimenBoundary>
   )
 }
 

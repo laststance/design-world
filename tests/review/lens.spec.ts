@@ -4,13 +4,10 @@ import { expect, test } from '@playwright/test'
 
 import { compareAccessibilityTree } from '../../lib/accessibility-tree.ts'
 
-/** Every specimen of the review build, with its committed accessibility tree. */
-const SPECIMENS = [
-  { id: 'drawer--overlay', tree: 'variants/drawer/drawer--overlay.aria.yml' },
-  { id: 'drawer--push', tree: 'variants/drawer/drawer--push.aria.yml' },
-  { id: 'drawer--inline', tree: 'variants/drawer/drawer--inline.aria.yml' },
-  { id: 'modal--confirm', tree: 'variants/modal/modal--confirm.aria.yml' },
-]
+import { recordedVariants, recordingAtOwnWindow } from './recorded-variants.ts'
+
+/** Every variant that has a file, as its tree was recorded. */
+const RECORDINGS = recordedVariants().map(recordingAtOwnWindow)
 
 /**
  * Reads a committed accessibility tree.
@@ -23,13 +20,28 @@ function committedTree(path: string): string | null {
   return existsSync(file) ? readFileSync(file, 'utf8') : null
 }
 
-for (const specimen of SPECIMENS) {
-  test(`the running ${specimen.id} has exactly its committed accessibility tree`, async ({
+test('there are accessibility trees to compare', () => {
+  // Arrange
+  const recordings = RECORDINGS
+
+  // Act
+  const count = recordings.length
+
+  // Assert
+  expect(count).toBeGreaterThan(0)
+})
+
+// One test per variant, named after its tree's file
+for (const recording of RECORDINGS) {
+  test(`the running specimen has exactly its committed accessibility tree ${recording.path}.aria.yml`, async ({
     page,
   }) => {
     // Arrange
-    await page.setViewportSize({ width: 1024, height: 576 })
-    await page.goto(`/specimens/${specimen.id}`)
+    await page.setViewportSize({
+      width: recording.window.widthPx,
+      height: recording.window.heightPx,
+    })
+    await page.goto(recording.address)
     await expect(page.locator('html')).toHaveAttribute(
       'data-specimen-ready',
       '',
@@ -38,7 +50,7 @@ for (const specimen of SPECIMENS) {
     // Act
     const comparison = compareAccessibilityTree(
       await page.locator('body').ariaSnapshot(),
-      committedTree(specimen.tree),
+      committedTree(`${recording.path}.aria.yml`),
     )
 
     // Assert

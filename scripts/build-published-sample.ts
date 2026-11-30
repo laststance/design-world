@@ -1,0 +1,55 @@
+/**
+ * Builds the sample of a partly published site (`published-sample.ts` says what it is) into `.published-sample/dist/`,
+ * for the production tests that look for anything of a draft in it.
+ *
+ * Run it with `pnpm build:published`; the end-to-end suite does. It copies the project's files, those git tracks and
+ * those it would (never an ignored one), into a folder of its own, and runs the production build there.
+ */
+import { execFileSync } from 'node:child_process'
+import {
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+
+import { asInSample } from './published-sample.ts'
+
+/** The sample's folder. Git ignores it, and its leading dot keeps Blume's own search for pages out of it. */
+const SAMPLE = '.published-sample'
+
+/** The files whose text the sample may change; everything else is copied as bytes (the stills are pictures). */
+const CONTENT_FILE = /^(?:content|variants)\/.*\.(?:mdx|json)$/u
+
+rmSync(SAMPLE, { recursive: true, force: true })
+const paths = execFileSync(
+  'git',
+  ['ls-files', '-z', '--cached', '--others', '--exclude-standard'],
+  { encoding: 'utf8' },
+)
+  .split('\0')
+  .filter((path) => path !== '')
+// Every file of the project, in its place in the sample
+for (const path of paths) {
+  const copy = join(SAMPLE, path)
+  mkdirSync(dirname(copy), { recursive: true })
+  writeFileSync(
+    copy,
+    CONTENT_FILE.test(path)
+      ? asInSample(path, readFileSync(path, 'utf8'))
+      : readFileSync(path),
+  )
+}
+symlinkSync('../node_modules', join(SAMPLE, 'node_modules'))
+// A page with math in a folder of the private folder's name, which a build must never look into: if it does, it finds
+// the math and ships the styles that draw it
+mkdirSync(join(SAMPLE, 'reference'))
+writeFileSync(join(SAMPLE, 'reference', 'probe.mdx'), '$$\nx^2\n$$\n')
+// Blume's own program, not pnpm: in a folder whose packages are another folder's, pnpm would install them anew
+execFileSync(
+  process.execPath,
+  [resolve('node_modules/blume/bin/blume.mjs'), 'build'],
+  { cwd: SAMPLE, stdio: 'inherit' },
+)

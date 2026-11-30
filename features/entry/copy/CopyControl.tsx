@@ -1,7 +1,10 @@
-import { useId } from 'react'
-import type { ReactElement, ReactNode } from 'react'
+import { useId, useRef } from 'react'
+import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
 
 import { useCopy } from './use-copy.ts'
+
+/** The key that puts the text to copy by hand away, as its Close button does. */
+const CLOSE_KEY = 'Escape'
 
 /** What {@link CopyControl} copies and how it looks. */
 interface CopyControlProps {
@@ -49,6 +52,7 @@ export function CopyControl({
 }: CopyControlProps): ReactElement {
   const { result, copy, close } = useCopy(text)
   const fallbackLineId = useId()
+  const button = useRef<HTMLButtonElement>(null)
   const outcome = result?.outcome
 
   return (
@@ -57,7 +61,7 @@ export function CopyControl({
       data-outcome={outcome ?? 'none'}
       data-tone={tone}
     >
-      <button className="copy-button" onClick={copy} type="button">
+      <button className="copy-button" onClick={copy} ref={button} type="button">
         {/* Both faces keep their place in one cell, so the control keeps its width when it reads "Copied"; the face
             not shown is hidden from assistive technology too */}
         <span
@@ -87,7 +91,11 @@ export function CopyControl({
           isReaderThere={result?.isReaderThere === true}
           key={result?.press}
           lineId={fallbackLineId}
-          onClose={close}
+          onClose={() => {
+            close()
+            // What had focus is gone with the text: the reader goes on from the control
+            button.current?.focus()
+          }}
           text={text}
         />
       )}
@@ -137,7 +145,7 @@ function CopiedLabel(): ReactElement {
 /**
  * What the control shows when the browser refuses the clipboard: the text, selected so that the reader's own copy
  * takes it, with one line saying so, and a button to put it away. When the answer came after the reader had moved on,
- * the text leaves focus where they are, and the line says how to select it.
+ * the text leaves focus where they are, and the line says how to select it. Escape closes it as the button does.
  *
  * @param props - The text, the id of its line, and what closing does.
  * @returns The text to copy by hand.
@@ -153,8 +161,14 @@ function CopyByHand({
   readonly isReaderThere: boolean
   readonly onClose: () => void
 }): ReactElement {
+  const closeOnEscape = (event: KeyboardEvent): void => {
+    // Every other key is the text field's, or the button's
+    if (event.key === CLOSE_KEY) {
+      onClose()
+    }
+  }
   return (
-    <div className="copy-by-hand">
+    <div className="copy-by-hand" onKeyDown={closeOnEscape}>
       <p className="copy-by-hand-line" id={lineId}>
         The browser did not let the page copy.{' '}
         {isReaderThere ? 'The text is selected' : 'Press the text to select it'}

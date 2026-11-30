@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 
 import {
+  askedVariantId,
   keepSamePageHistoryInPlace,
   keepSamePageLinksInPlace,
   selectedVariantId,
@@ -38,11 +39,11 @@ export function useMediaQuery(query: string, serverValue: boolean): boolean {
 }
 
 /**
- * Holds which variant the stage shows, read from the page's address (`?variant=<id>`) so that a shared link opens on
- * its variant; an unknown id shows the first. On the server, and while the island hydrates, it is the first variant,
- * as the server rendered; the inline head line and the page's CSS show the address's variant until then. While
- * the stage is mounted, links to a place on the page and moves through history that stay on it do not load the page
- * again ({@link keepSamePageLinksInPlace}, {@link keepSamePageHistoryInPlace}).
+ * Holds which variant the stage shows, read from the mark that the page's address (`?variant=<id>`) puts on `<html>`,
+ * so that a shared link opens on its variant; an unknown id shows the first. On the server, and while the island
+ * hydrates, it is the first variant, as the server rendered; the inline head line and the page's CSS show the
+ * address's variant until then. While the stage is mounted, links to a place on the page and moves through history
+ * that stay on it do not load the page again ({@link keepSamePageLinksInPlace}, {@link keepSamePageHistoryInPlace}).
  *
  * The stage calls it while it renders.
  *
@@ -57,17 +58,17 @@ export function useMediaQuery(query: string, serverValue: boolean): boolean {
 export function useSelectedVariant(
   variantIds: readonly string[],
 ): readonly [string | undefined, (variantId: string) => void] {
-  const search = useSyncExternalStore(
+  const asked = useSyncExternalStore(
     (onChange) => subscribeToVariantAddress(window, onChange),
-    () => window.location.search,
-    () => '',
+    () => askedVariantId(window),
+    () => null,
   )
   // The stage changes the address behind the router's back: links to a place on this page, and moves through history
   // that stay on it, must still stay on it
   useEffect(() => keepSamePageLinksInPlace(window), [])
   useEffect(() => keepSamePageHistoryInPlace(window), [])
   return [
-    selectedVariantId(search, variantIds),
+    selectedVariantId(asked, variantIds),
     (variantId): void => {
       selectVariant(window, variantId)
     },

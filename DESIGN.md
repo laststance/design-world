@@ -31,8 +31,9 @@ colour or a radius in this file differs from it.
 - **Top bar** (`components/SiteHeader.astro`, 64px high): the site's name at the left, then the live sections as text
   links, then at the right the search field (Blume's search button shown as a field) and a dark grey "GitHub" pill.
   The current section has heavier type and a 2px white bar under it.
-- **Below 1024px** the section links move behind a "Menu" pill, which opens Blume's navigation drawer: the section
-  links, then the page tree. While the menu is open the pill reads "Close" (its name is then "Close menu").
+- **Below 64rem** (1024px, or more for a reader whose browser has larger letters: the width from which Blume shows
+  its navigation drawer as the sidebar) the section links move behind a "Menu" pill, which opens that drawer: the
+  section links, then the page tree. While the menu is open the pill reads "Close" (its name is then "Close menu").
 - **Below 400px** the bar's parts sit closer (8px apart, 12px from the edges), and no part is ever squeezed.
   **Below 360px** the "GitHub" pill leaves the bar and is the last row of the menu, so that the bar fits a 320px
   screen; where no script runs, and the menu cannot open, it stands in the bar in the Menu pill's place.
@@ -53,10 +54,11 @@ opened by the owner"). A Prompt is set in Geist Mono at 16px in a block of its o
 ### The first screen
 
 - The stage at the left; at the right the copy control, the Prompt of the variant on the stage and the entry's checks,
-  one per line (from six checks on, the first five and an "n more" link to Check). Where the page's column is under
-  900px (a phone, a tablet, and a window under about 1240px that shows the sidebar) they stack: the stage, then the
-  Prompt and the checks, and the copy control is fixed 16px above the bottom of the screen, never wider than 448px.
-  Stacked and fixed always go together.
+  one per line (from six checks on, the first five and an "n more" link to Check). In a window under 1264px (a phone, a
+  tablet, a small laptop) they stack: the stage, then the Prompt and the checks, and the copy control is fixed 16px
+  above the bottom of the screen, never wider than 448px. Stacked and fixed always go together; the page then ends
+  above the control, and a control the keyboard goes to comes to rest above it. Nothing around the copy control may be
+  a container, or anything else that holds what is fixed inside it.
 - At 1280 by 720 and above, the definition, the whole stage and the copy control are in the first screen, and the
   stage is at least 614px wide. On a wide, short window the first screen is narrowed so that the stage's whole
   picture still shows.
@@ -64,16 +66,19 @@ opened by the owner"). A Prompt is set in Geist Mono at 16px in a block of its o
   whatever the width of the first screen.
 - The copy control is the page's one white control: "Copy prompt for <variant> + <n> checks" (without a variant,
   "Copy prompt + <n> checks"). It copies the Prompt and the checks as plain text. Copied: it reads "Copied" with a tick
-  for 2 seconds, and a polite live region says so. Refused by the browser: the text shows on the spot, selected, on
-  one line, ready for the reader to copy.
+  for 2 seconds from the press, and a polite live region says so. Refused by the browser: the text shows on the spot,
+  selected, under one line that asks the reader to copy it. "Close" and Escape put it away, with focus back on the
+  control; in a short window it scrolls inside the window, above the top bar.
 - Every variant's still, Prompt and label are in the page's HTML; `?variant=<id>` names the one shown, and one line
-  of script in the head marks it before the first paint. Without scripts, and for an unknown id, the page shows the
-  first variant. Switching keeps the address in step without adding history.
+  of script in the head marks it before the first paint and selects its tab as soon as the tab is there. Without
+  scripts, and for an unknown id, the page shows the first variant. Switching keeps the address in step without adding
+  history.
 - "Copied" belongs to the text that was copied: when the reader switches variant the control shows its label again.
 
 ### The stage
 
-- A bar on top: the variants as tabs (arrow keys move between them), "Accessibility tree" (the committed tree in
+- A bar on top: the variants as tabs (Left, Right, Home and End move between them, once while a key is held; with a
+  modifier they are the browser's), "Accessibility tree" (the committed tree in
   place of the specimen) and "Open in a new tab" (the specimen page). The selected tab is the raised segment with a
   white line under its name, as the top bar marks the current section. Under the stage: the variant's credit and
   why it was kept, at the compact reading size.
@@ -81,12 +86,15 @@ opened by the owner"). A Prompt is set in Geist Mono at 16px in a block of its o
   the window is scaled to the stage's width (never above 1, never below 0.6) and the stage takes the scaled height;
   otherwise the specimen lays out at the stage's own width, unscaled, so no control is ever shrunk. The scale follows
   the window.
-- The still shows first, and the pattern is in it at every screen: the one at the variant's window, shown whole on a
-  tablet, or the one taken at a phone's stage (342 by 576) on a screen under 663px. The running specimen replaces it
-  once its frame reports ready (fading in over 200ms where
-  motion is welcome). After 8 seconds without a ready frame: "Could not load", "Try again", "Open in a new tab"; the
-  8 seconds count only while the page is visible, so a tab opened in the background never gives up. For a reader
-  who asked for reduced motion, a variant that moves by itself waits for "Play", each such variant for itself.
+- The still shows first, and the whole pattern is in it at every screen, never cropped: the one at the variant's
+  window, or the one taken at a phone's stage (342 by 576) on a screen under 663px. The running specimen replaces it
+  once its frame reports ready (fading in over 200ms where motion is welcome). After 8 seconds without a ready frame:
+  "Could not load", "Try again", "Open in a new tab"; only the time the stage is on the reader's screen counts, all of
+  it together, so a tab opened in the background or a page opened further down never gives up, and a reader who looks
+  away and back does not wait again. A button that goes once it is pressed ("Play", "Try again") leaves focus on the
+  stage's view. For a
+  reader who asked for reduced motion, a variant that moves by itself waits for "Play", each such variant for itself.
+  While the accessibility tree shows, neither that notice nor "Play" lies over it.
 - From the page the stage is one keyboard stop, "Operate the specimen", preceded by a "Skip the specimen" link, whose
   target (the Prompt and the checks) shows the focus mark when the link takes the reader there; the
   frame stays inert until the reader enters it (that button, or a press on the stage), and so does the specimen
@@ -98,11 +106,13 @@ opened by the owner"). A Prompt is set in Geist Mono at 16px in a block of its o
 ### Specimens
 
 - A specimen is a page of its own: no part of the site's frame, Blume's examples theme, React with Base UI and
-  Tailwind. It shows neutral sample content only: no real person, no e-mail address, phone number or street address,
+  Tailwind. The stage frames it from the same origin: the frame keeps the reader's keyboard out until they enter, and
+  is no security boundary (a specimen is the site's own code; nothing else may ever be put in the frame). It shows neutral sample content only: no real person, no e-mail address, phone number or street address,
   no real product's copy, no brand name, no outside picture.
 - Sibling variants share one fake application (`specimens/shared/`) and its sample data, so they differ only in the
   pattern itself.
 - A specimen's overlay animates under `motion-safe` only, as the pattern would in a product.
+- A specimen that cannot load says so on its page. What a reader writes in one stays with the file it was written on.
 
 ## Colours
 
@@ -190,21 +200,26 @@ passed on keeps its copyright notice and the licence.
 
 - `theme.css` draws the focus mark on `:focus-visible`: `box-shadow: 0 0 0 2px var(--bg)` for the black ring and
   `outline: 2px solid var(--fg)` with a 2px offset for the white ring.
+- While something moves, every control takes a press. A browser shows an element that moves between two states of a
+  page as a picture, and an element that is a picture takes none; so only these are ever pictures: the content of the
+  page the reader leaves, "you are here", a title two pages share, and the stage's view. Everything else moves as
+  itself, or stands still. The pictures lie below the top bar.
 - A change of page (`theme.css`, under `no-preference`): the page the reader leaves goes first, upwards, fading in
   160ms; the next page's column fades in behind it (180ms) while its blocks rise 28px into place one after the
-  other, 45ms apart, each over 620ms; the top bar has a view-transition name of its own and stays still; the rest of
-  the page cross-fades in 250ms. Each picture keeps its own size, so pages of different widths are not stretched.
-  The same arrival plays when a page is opened directly.
+  other, 45ms apart, each over 620ms; the site's frame (the top bar, the sidebar) is simply there. The same arrival
+  plays when a page is opened directly.
 - What two pages share moves from its place on the one to its place on the other, over 480ms: "you are here" in the
   sidebar, and the title of an entry or of an area between its row on an index and its own page
   (`lib/shared-transitions.ts` names them). A definition is not shared: its lines break differently in a row.
-- A switch of variant (`entry-page.css`): the stage is a strip, and the picture on it leaves to the side the reader
-  came from as the next one comes in from the side they went to (440ms), inside the stage's corners; the mark of the
-  selected tab slides to the tab pressed and the copy control takes the width of its new words (360ms); the Prompt
-  gives way to the next one.
+- A switch of variant (`entry-page.css`, `live-switch.ts`): the stage is a strip, and the picture on it leaves to the
+  side the reader came from as the next one comes in from the side they went to (440ms), inside the stage's corners;
+  the mark of the selected tab slides to the tab pressed and the copy control takes the width of its new words
+  (360ms), which fade in (200ms); the next Prompt rises into place (460ms). A press made while a switch is on its way
+  starts from the variant asked for last.
 - The "Copied" confirmation pulses once (320ms) and draws its tick (260ms). An index row under the pointer or the
-  keyboard takes a lighter shade with a ring, shows an arrow at its end and rises by 3px (180ms). A button gives a
-  little under the press (it is drawn at 0.97 of its size).
+  keyboard takes a lighter shade with a ring, shows an arrow at its end and rises by 3px (180ms). Under the
+  press a button darkens and what is on it gives a little (it is drawn at 0.97 of its size); the button itself keeps
+  its size, so that a press near its edge is not lost.
 - Under `prefers-reduced-motion: reduce`, `theme.css` stops every view-transition animation (`::view-transition-group`,
   `-old` and `-new` of every name) and hides every old picture, so page changes and switches are instant with no
   double frame. It turns every transition off (Blume's menu slide and colour fades included; a transition of any

@@ -211,3 +211,305 @@ test('Confirmation keeps Tab inside the dialog, going round its answers, and Esc
   await expect(dialog).toBeHidden()
   await expect(deleteBudget).toBeFocused()
 })
+
+// Both let the reader go from file to file with the details open
+for (const specimen of ['drawer--push', 'drawer--inline']) {
+  test(`${specimen}: a note stays with the file it was written on when the reader chooses another file`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto(`/specimens/${specimen}`)
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-specimen-ready',
+      '',
+    )
+    const notes = page.getByRole('textbox', { name: 'Notes' })
+    await notes.fill('Ship it on Friday.')
+
+    // Act
+    await page.getByRole('button', { name: 'Budget sheet' }).click()
+    await expect(
+      page.getByRole('heading', { name: 'Budget sheet' }),
+    ).toBeVisible()
+    const noteOnTheOtherFile = await notes.inputValue()
+    await page.getByRole('button', { name: 'Release notes' }).click()
+    await expect(
+      page.getByRole('heading', { name: 'Release notes' }),
+    ).toBeVisible()
+    const noteOnItsOwnFile = await notes.inputValue()
+
+    // Assert
+    expect([noteOnTheOtherFile, noteOnItsOwnFile]).toEqual([
+      '',
+      'Ship it on Friday.',
+    ])
+  })
+}
+
+test('Overlay: a note is still on its file when the reader closes the drawer and opens the file again', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/specimens/drawer--overlay')
+  await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
+  await page.getByRole('textbox', { name: 'Notes' }).fill('Ship it on Friday.')
+  await page.getByRole('button', { name: 'Close' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  // Act
+  await page.getByRole('button', { name: 'Release notes' }).click()
+
+  // Assert
+  await expect(page.getByRole('textbox', { name: 'Notes' })).toHaveValue(
+    'Ship it on Friday.',
+  )
+})
+
+test('a specimen whose code does not arrive says so on its page, instead of leaving it empty', async ({
+  page,
+}) => {
+  // Arrange
+  await page.route('**/_astro/Overlay*.js', async (route) => route.abort())
+
+  // Act
+  await page.goto('/specimens/drawer--overlay')
+
+  // Assert
+  await expect(page.getByRole('alert')).toHaveText(
+    'This specimen could not load. Load the page again to try once more.',
+  )
+})
+
+test('Inline stays open on an Escape that only puts away what an input method is composing in its notes', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/specimens/drawer--inline')
+  await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
+  const panel = page.getByRole('region', { name: 'Release notes' })
+  await expect(panel).toBeVisible()
+
+  // Act
+  await page.getByRole('textbox', { name: 'Notes' }).evaluate((field) => {
+    field.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Escape',
+        isComposing: true,
+        bubbles: true,
+      }),
+    )
+  })
+
+  // Assert
+  await expect(panel).toBeVisible()
+})
+
+test.describe('Overlay on a touch screen', () => {
+  test.use({ hasTouch: true, viewport: { width: 1024, height: 576 } })
+
+  test('closes on a swipe to the right, with focus back on its row, and stays open on a drag up or down', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/specimens/drawer--overlay')
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-specimen-ready',
+      '',
+    )
+    const drawer = page.getByRole('dialog', { name: 'Release notes' })
+    const box = await drawer.boundingBox()
+    const start = { x: (box?.x ?? 0) + 40, y: (box?.y ?? 0) + 200 }
+    const touch = await page.context().newCDPSession(page)
+    const drag = async (dx: number, dy: number): Promise<void> => {
+      await touch.send('Input.dispatchTouchEvent', {
+        type: 'touchStart',
+        touchPoints: [start],
+      })
+      // In steps, as a finger moves
+      for (let step = 1; step <= 10; step += 1) {
+        await touch.send('Input.dispatchTouchEvent', {
+          type: 'touchMove',
+          touchPoints: [
+            { x: start.x + (dx * step) / 10, y: start.y + (dy * step) / 10 },
+          ],
+        })
+        await page.waitForTimeout(16)
+      }
+      await touch.send('Input.dispatchTouchEvent', {
+        type: 'touchEnd',
+        touchPoints: [],
+      })
+    }
+
+    // Act
+    await drag(0, 180)
+    await page.waitForTimeout(400)
+    const isOpenAfterDragDown = await drawer.isVisible()
+    await drag(260, 0)
+
+    // Assert
+    expect(isOpenAfterDragDown).toBe(true)
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(
+      page.getByRole('button', { name: 'Release notes' }),
+    ).toBeFocused()
+  })
+})
+
+// The drawers that stand in the layout: nothing holds the keyboard in them
+for (const specimen of ['drawer--push', 'drawer--inline']) {
+  test(`${specimen}: Tab goes through the list into the open panel and out of it, and Shift+Tab the same way back`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto(`/specimens/${specimen}`)
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-specimen-ready',
+      '',
+    )
+    const stops: string[] = []
+    const noteStop = async (): Promise<void> => {
+      stops.push(
+        await page.evaluate(() => {
+          const stop = document.activeElement
+          return stop === null || stop === document.body
+            ? 'left'
+            : `${stop.tagName.toLowerCase()} ${stop.textContent}`.trim()
+        }),
+      )
+    }
+
+    // Act
+    for (let press = 0; press < 9; press += 1) {
+      await page.keyboard.press('Tab')
+      await noteStop()
+    }
+    for (let press = 0; press < 3; press += 1) {
+      await page.keyboard.press('Shift+Tab')
+      await noteStop()
+    }
+
+    // Assert
+    expect(stops).toEqual([
+      'button Quarterly plan',
+      'button Release notes',
+      'button Team handbook',
+      'button Budget sheet',
+      'button Design review',
+      'button Launch checklist',
+      'button Close',
+      'textarea',
+      'left',
+      'textarea',
+      'button Close',
+      'button Launch checklist',
+    ])
+  })
+}
+
+test('Push takes focus when it opens, leaves it in the list when another row is chosen, and is out of reach once closed', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1024, height: 576 })
+  await page.goto('/specimens/drawer--push?state=closed')
+  await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
+  const close = page.getByRole('button', { name: 'Close' })
+  const otherRow = page.getByRole('button', { name: 'Team handbook' })
+
+  // Act
+  await page.getByRole('button', { name: 'Budget sheet' }).press('Enter')
+  await expect(close).toBeFocused()
+  await otherRow.press('Enter')
+  await expect(
+    page.getByRole('dialog', { name: 'Team handbook' }),
+  ).toBeVisible()
+  await expect(otherRow).toBeFocused()
+  await page.keyboard.press('Escape')
+
+  // Assert
+  await expect(close).toBeHidden()
+  await expect(otherRow).toBeFocused()
+  await page.getByRole('button', { name: 'Launch checklist' }).focus()
+  await page.keyboard.press('Tab')
+  await expect(page.locator(':focus')).toHaveCount(0)
+})
+
+test("Push's drawer gives way in its own time when it closes, and takes none of the list's room once it has", async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1024, height: 576 })
+  await page.goto('/specimens/drawer--push')
+  await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
+  const drawer = page.locator('[data-specimen-overlay]')
+  await expect(drawer).toHaveCSS('width', '360px')
+
+  // Act
+  await page.keyboard.press('Escape')
+  const movesWhenItCloses = await drawer.evaluate((element) =>
+    element
+      .getAnimations()
+      .map((move) =>
+        move instanceof CSSTransition ? move.transitionProperty : '',
+      ),
+  )
+
+  // Assert
+  expect(movesWhenItCloses).toContain('width')
+  await expect(drawer).toHaveCSS('width', '0px')
+  await expect(drawer).toBeHidden()
+})
+
+test("under the list, Push's drawer takes no room while it is closed, and in a short window all of it can be reached", async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 568, height: 320 })
+  await page.goto('/specimens/drawer--push?state=closed')
+  await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
+  const roomOfTheList = await page
+    .locator('main')
+    .evaluate((list) => list.getBoundingClientRect().height)
+
+  // Act
+  await page.getByRole('button', { name: 'Budget sheet' }).press('Enter')
+  const notes = page.getByRole('textbox', { name: 'Notes' })
+  await notes.focus()
+
+  // Assert
+  expect(roomOfTheList).toBe(320)
+  await expect(notes).toBeInViewport({ ratio: 0.5 })
+})
+
+test('Push and Inline stay open on the Escape that Safari reports after the input method has put its text away', async ({
+  page,
+}) => {
+  // Arrange
+  const open: boolean[] = []
+
+  // Act
+  for (const specimen of ['drawer--push', 'drawer--inline']) {
+    await page.goto(`/specimens/${specimen}`)
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-specimen-ready',
+      '',
+    )
+    await page.getByRole('textbox', { name: 'Notes' }).evaluate((field) => {
+      field.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'Escape',
+          keyCode: 229,
+          isComposing: false,
+          bubbles: true,
+        }),
+      )
+    })
+    open.push(
+      await page.getByRole('heading', { name: 'Release notes' }).isVisible(),
+    )
+  }
+
+  // Assert
+  expect(open).toEqual([true, true])
+})

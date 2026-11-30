@@ -81,6 +81,7 @@ function viewHtml(
       layout={{ mode: 'scaled', scale: 0.625 }}
       measure={() => () => undefined}
       onPlay={() => undefined}
+      onRetry={() => undefined}
       operateRef={createRef()}
       selected={OVERLAY}
       view={VIEW}

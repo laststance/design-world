@@ -16,6 +16,7 @@ pnpm install          # install the pinned dependencies
 pnpm dev              # serve the site with hot reload at http://localhost:4321, drafts shown
 pnpm build            # the production build: dist/, drafts left out
 pnpm build:review     # the review build: .blume-review/dist/, drafts shown
+pnpm build:published  # a sample of the site once part of it is published: .published-sample/dist/ (for the tests)
 pnpm preview          # serve the production build at http://localhost:4321
 pnpm preview:review   # serve the review build at http://localhost:4321 (Astro takes the next free port if it is taken)
 pnpm specimens:record # make the review build, then record each variant's still and accessibility tree
@@ -63,8 +64,10 @@ left the draft pages out would otherwise still ship their specimens.
 - **Variant**: one JSON file per variant, `variants/<entry-id>/<variant-id>.json`, with the id `<entry-id>--<slug>`,
   which never changes once published. Its schema is `VARIANT` in `lib/schemas.ts`. Beside it are its still
   (`<variant-id>.png`), the still a phone's stage shows (`<variant-id>.narrow.png`, none for a mobile variant) and its
-  accessibility tree (`<variant-id>.aria.yml`), all written by `pnpm specimens:record` and committed. An entry's optional `variantOrder` lists its variant ids in the order the stage shows them; the
-  first one the build shows is the one the stage opens on.
+  accessibility tree (`<variant-id>.aria.yml`), all written by `pnpm specimens:record` and committed. Its optional
+  `position` says where it comes among its entry's variants (1 is first); the first one the build shows is the one the
+  stage opens on. The order is in the variants' files because an entry's frontmatter is published whole, in the page's
+  Markdown copy, and must name no draft.
 - **Specimen**: the running variant, a React component under `specimens/<entry-id>/` (Base UI and Tailwind), on a
   page of its own at `/specimens/<variant-id>`: its own document with no part of the site's frame, `noindex` (and no
   canonical link beside it). One route (`pages/_specimens/[id].astro`) renders one island, `specimens/SpecimenHost.tsx`,
@@ -79,39 +82,47 @@ left the draft pages out would otherwise still ship their specimens.
 - **Variant files for agents**: `/api/variant/<variant-id>.json` (the variant, its Prompt, the entry's checks and its
   two addresses) and `/stills/<variant-id>.png`, written by two prerendered routes that the integration in
   `blume.config.ts` injects (`features/variant-files/`), one file per variant the build shows. The integration also
-  puts the inline head line that marks `<html>` with the variant an address names (`?variant=<id>`).
+  puts two inline head lines: one marks `<html>` with the variant an address names (`?variant=<id>`) and selects its
+  tab, the other marks where a move inside the site stands (`lib/page-moves-line.ts`), which `theme.css` and the stage
+  read.
 - **Catalog**: `lib/catalog.ts` is the one reader of content and the one builder of addresses. It parses every
   entry and variant again with the same schemas, applies the drafts rule, knows which areas and sections are live,
   and fails the build, naming the file and the key, when a variant or a `notTheSameAs` names no entry, when
-  `search.keywords` differ from the words derived from `otherNames` and `describedAs`, or when a file is misplaced.
+  `search.keywords` differ from the words derived from `otherNames` and `describedAs`, when an entry does not say
+  whether it is a draft, when two variants of an entry have one `position`, when an area with an entry has no index
+  page, or when a file is misplaced.
 - **Markdown copy**: Blume writes `<page>.md` beside every page. Serializers in `blume.config.ts`
   (`agents.markdownComponents`) turn the site's tags into plain Markdown there, so an entry's copy carries the whole
-  entry and no component tag; each variant comes with its address on the entry and its JSON file.
+  entry and no component tag; each variant comes with its address on the entry and its JSON file, absolute once the
+  site has a base address (`SITE_URL`).
 
 ## The entry page
 
 The first screen is one island rendered on the server: the stage at the left and, at the right, the copy control, the
-Prompt of the variant on the stage and the entry's checks (where the page's column is under 900px they stack, and the
-copy control is fixed to the bottom of the screen). The stage shows the variant's still first, then the specimen in a
-frame once the frame reports ready with its token (after 8 seconds without it: "Could not load", "Try again"). The
+Prompt of the variant on the stage and the entry's checks (in a window under 1264px they stack, and the copy control
+is fixed to the bottom of the screen). The stage shows the variant's still first, then the specimen in a frame once
+the frame reports ready with its token (after 8 seconds on the screen without it: "Could not load", "Try again"). The
 frame shows the variant's window (1024 by 576, or 390 by 844 for mobile) scaled to the stage's width under a fine
 pointer, never below 0.6; on a touch screen or a narrower stage it lays out at the stage's own width. From the page
 the stage is one keyboard stop, "Operate the specimen"; inside, an Escape that no open overlay takes hands focus back
 to it. A framed specimen page keeps its own root inert until the reader enters, and again once focus is back on the
 entry page: the `inert` on the `<iframe>` stops presses and the Tab key, but not a `focus()` the specimen calls
-itself, as an overlay does when it opens. `?variant=<id>` opens the page on a variant and the switch keeps the address
-in step without adding history. `DESIGN.md` has the rules.
+itself, as an overlay does when it opens. The frame is of the site's own origin: it keeps the reader's keyboard out,
+and is no security boundary. `?variant=<id>` opens the page on a variant and the switch keeps the address in step
+without adding history. `DESIGN.md` has the rules.
 
 ### Adding an entry
 
-1. Copy `content/atlas/components/drawer.mdx` to `content/atlas/<area>/<entry-id>.mdx` (an area from `AREA_IDS`).
-2. Fill in the frontmatter; keep `draft: true`. Run `pnpm build` once: if `search.keywords` are out of step, the
+1. Copy `content/atlas/components/drawer.mdx` to `content/atlas/<area>/<entry-id>.mdx` (an area from `AREA_IDS`). The
+   first entry of an area needs the area's index page too, `content/atlas/<area>/index.mdx` (without `draft`: a build
+   that shows none of its entries leaves it out); the build fails until it is there.
+2. Fill in the frontmatter; keep `draft: true` (an entry without the key fails the build). Run `pnpm build` once: if `search.keywords` are out of step, the
    error gives the list to paste.
-3. Add its variants as `variants/<entry-id>/<entry-id>--<slug>.json`, each with `"status": "draft"`, and list their
-   order in `variantOrder` when the first by title is not the one to open on.
+3. Add its variants as `variants/<entry-id>/<entry-id>--<slug>.json`, each with `"status": "draft"`, and give them a
+   `position` when the first by title is not the one to open on.
 4. Add a specimen for each variant (below), then run `pnpm specimens:record` for the stills and the trees.
 5. Read it in the review build (`pnpm build:review && pnpm preview:review`).
-6. Only the owner publishes: removing `draft: true`, marking a variant `"checked"`, writing a source's `lastSeen`.
+6. Only the owner publishes: writing `draft: false`, marking a variant `"checked"`, writing a source's `lastSeen`.
 
 ### Adding a specimen
 
@@ -131,22 +142,22 @@ in step without adding history. `DESIGN.md` has the rules.
 
 ## Checks
 
-| Check            | Command             | What runs                                                                                                                                        |
-| ---------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Format           | `pnpm format:check` | Prettier with the Astro plugin                                                                                                                   |
-| Types            | `pnpm typecheck`    | `tsc` over the TypeScript sources                                                                                                                |
-| Lint             | `pnpm lint`         | ESLint with `eslint-config-ts-prefixer`; a warning fails it                                                                                      |
-| Unit tests       | `pnpm test:unit`    | Vitest with V8 coverage; writes `coverage/coverage-final.json`                                                                                   |
-| Astro types      | `pnpm check`        | `blume check --strict`: `astro check` of the components, and content diagnostics                                                                 |
-| Links            | `pnpm validate`     | `blume validate --strict`: internal links, anchors and assets; warnings fail it                                                                  |
-| Builds           | `pnpm build`        | `blume build`, the production build (`pnpm build:review` makes the review build)                                                                 |
-| End-to-end tests | `pnpm test:e2e`     | Both builds, then Playwright (Chromium): `tests/review/` and `tests/production/`, served locally                                                 |
-| Walker           | `pnpm walk`         | The review build, then Playwright (Chromium, Firefox, WebKit): what a reader can do, step by step, against a model; `pnpm walk:all` takes it all |
-| Dead code        | `pnpm dead-code`    | `fallow dead-code`                                                                                                                               |
-| Duplication      | `pnpm dupes`        | `fallow dupes`                                                                                                                                   |
-| Architecture     | `pnpm architecture` | `fallow architecture`: import cycles, the zone rules, every source file in a zone                                                                |
-| Health           | `pnpm health`       | `fallow health`, scored from the coverage of `pnpm test:unit` (run that first)                                                                   |
-| Everything       | `pnpm verify`       | Every check above, in that order                                                                                                                 |
+| Check                | Command             | What runs                                                                                                                                                         |
+| -------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Format               | `pnpm format:check` | Prettier with the Astro plugin                                                                                                                                    |
+| Types                | `pnpm typecheck`    | `tsc` over the TypeScript sources                                                                                                                                 |
+| Lint                 | `pnpm lint`         | ESLint with `eslint-config-ts-prefixer`; a warning fails it                                                                                                       |
+| Unit tests           | `pnpm test:unit`    | Vitest with V8 coverage; writes `coverage/coverage-final.json`                                                                                                    |
+| Content, Astro types | `pnpm check`        | `blume check --strict`, without drafts and with them: `astro check` of the components, and content diagnostics; a warning fails it too                            |
+| Links                | `pnpm validate`     | `blume validate --strict`: internal links, anchors and assets of what is published; warnings fail it (the end-to-end tests follow every link of the review build) |
+| Builds               | `pnpm build`        | `blume build`, the production build (`pnpm build:review` makes the review build)                                                                                  |
+| End-to-end tests     | `pnpm test:e2e`     | Both builds and the sample of a partly published site, then Playwright (Chromium): `tests/review/` and `tests/production/`, served locally                        |
+| Walker               | `pnpm walk`         | The review build, then Playwright (Chromium, Firefox, WebKit): what a reader can do, step by step, against a model; `pnpm walk:all` takes it all                  |
+| Dead code            | `pnpm dead-code`    | `fallow dead-code`                                                                                                                                                |
+| Duplication          | `pnpm dupes`        | `fallow dupes`                                                                                                                                                    |
+| Architecture         | `pnpm architecture` | `fallow architecture`: import cycles, the zone rules, every source file in a zone                                                                                 |
+| Health               | `pnpm health`       | `fallow health`, scored from the coverage of `pnpm test:unit` (run that first)                                                                                    |
+| Everything           | `pnpm verify`       | Every check above, in that order                                                                                                                                  |
 
 The fallow checks fail on any finding at fallow's default thresholds. There are no baseline files and no suppression
 comments. The zones of `.fallowrc.json` let only the specimen route import `specimens/`, and only through its public
@@ -156,8 +167,13 @@ module are a zone of their own, which the route and `blume.config.ts` read. The 
 
 The end-to-end tests include the lens: each specimen page's `ariaSnapshot()` must equal its committed `.aria.yml`
 exactly. After changing a specimen, run `pnpm specimens:record` and review the tree's diff with the still. The
-stills are compared too, the styles they show exactly and the pictures with a tolerance for letters, so a still that
-no longer pictures its specimen fails the suite.
+stills are compared too, the styles, sizes and places they show exactly and the pictures with a tolerance for letters,
+so a still that no longer pictures its specimen fails the suite. The tests take their cases from the variants' files.
+
+The production tests read from the content what is published, and the build must hold that and nothing else, so they
+stay as they are when the owner publishes. One more build, the sample (`scripts/published-sample.ts`), publishes one
+entry with one of its variants checked, and a test looks through every file of it for anything of the drafts beside
+them.
 
 CI runs the same checks on every push to `main` and every pull request to `main` (`.github/workflows/`), both builds
 included, plus a report-only fallow job (audit, flags, security, suppressions) that writes to the job summary.

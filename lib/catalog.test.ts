@@ -1,6 +1,9 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { expect, test } from 'vitest'
+import { expect, onTestFinished, test } from 'vitest'
 
 import {
   absoluteAddress,
@@ -71,6 +74,7 @@ const MODAL_FILE: ContentFile = {
     description: 'A modal is a dialog that blocks the page behind it.',
     type: 'term',
     mode: 'wide',
+    draft: false,
     area: 'components',
     otherNames: ['dialog'],
     describedAs: ['popup that blocks the page'],
@@ -91,6 +95,15 @@ const MODAL_FILE: ContentFile = {
     search: { keywords: ['dialog', 'popup', 'blocks', 'page'] },
   },
 }
+
+/** The index pages every entry needs: the Atlas's and the one of its area. */
+const INDEX_FILES: readonly ContentFile[] = [
+  { path: 'content/atlas/index.mdx', frontmatter: { title: 'Atlas' } },
+  {
+    path: 'content/atlas/components/index.mdx',
+    frontmatter: { title: 'Components' },
+  },
+]
 
 /** The home page: a page of the site, but no entry. */
 const HOME_FILE: ContentFile = {
@@ -119,28 +132,31 @@ const OVERLAY_FILE: VariantFile = {
   data: OVERLAY_DATA,
 }
 
+/** The JSON of Modal's checked variant. */
+const CONFIRM_DATA = {
+  id: 'modal--confirm',
+  entry: 'modal',
+  title: 'Confirmation',
+  origin: 'original',
+  credit: 'Made for this site, November 2026',
+  keptBecause: 'One question, two answers, nothing else on the screen.',
+  prompt: 'Ask for the confirmation in a modal dialog with two buttons.',
+  platform: 'web',
+  movesByItself: false,
+  stillState: 'open',
+  status: 'checked',
+}
+
 /** A checked variant of Modal. */
 const CONFIRM_FILE: VariantFile = {
   path: 'variants/modal/modal--confirm.json',
-  data: {
-    id: 'modal--confirm',
-    entry: 'modal',
-    title: 'Confirmation',
-    origin: 'original',
-    credit: 'Made for this site, November 2026',
-    keptBecause: 'One question, two answers, nothing else on the screen.',
-    prompt: 'Ask for the confirmation in a modal dialog with two buttons.',
-    platform: 'web',
-    movesByItself: false,
-    stillState: 'open',
-    status: 'checked',
-  },
+  data: CONFIRM_DATA,
 }
 
 test('gives every entry the address Blume gives its file, by title', () => {
   // Arrange
   const input = {
-    contentFiles: [MODAL_FILE, DRAWER_FILE],
+    contentFiles: [...INDEX_FILES, MODAL_FILE, DRAWER_FILE],
     variantFiles: [],
     showDrafts: true,
   }
@@ -160,7 +176,7 @@ test('gives every entry the address Blume gives its file, by title', () => {
 test('reads the definition from the description and keeps the file it came from', () => {
   // Arrange
   const input = {
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [],
     showDrafts: true,
   }
@@ -179,7 +195,7 @@ test('reads the definition from the description and keeps the file it came from'
 test('leaves pages that are not entries out of the catalog', () => {
   // Arrange
   const input = {
-    contentFiles: [HOME_FILE, DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, HOME_FILE, DRAWER_FILE, MODAL_FILE],
     variantFiles: [],
     showDrafts: true,
   }
@@ -194,7 +210,7 @@ test('leaves pages that are not entries out of the catalog', () => {
 test('shows only published entries in the production build', () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [],
     showDrafts: false,
   })
@@ -209,7 +225,7 @@ test('shows only published entries in the production build', () => {
 test('shows draft entries in the review build', () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [],
     showDrafts: true,
   })
@@ -224,7 +240,7 @@ test('shows draft entries in the review build', () => {
 test('shows no entry of an area that has none', () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [],
     showDrafts: true,
   })
@@ -239,7 +255,7 @@ test('shows no entry of an area that has none', () => {
 test('shows a checked variant of a published entry in the production build', () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [OVERLAY_FILE, CONFIRM_FILE],
     showDrafts: false,
   })
@@ -261,7 +277,7 @@ test('hides a draft variant in the production build', () => {
     frontmatter: { ...DRAWER_FILE.frontmatter, draft: false },
   }
   const catalog = buildCatalog({
-    contentFiles: [publishedDrawerFile, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, publishedDrawerFile, MODAL_FILE],
     variantFiles: [OVERLAY_FILE],
     showDrafts: false,
   })
@@ -283,7 +299,7 @@ test('hides even a checked variant while its entry is a draft', () => {
     data: { ...OVERLAY_DATA, status: 'checked' },
   }
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [checkedOverlayFile],
     showDrafts: false,
   })
@@ -301,7 +317,7 @@ test('hides even a checked variant while its entry is a draft', () => {
 test('shows draft variants in the review build', () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [OVERLAY_FILE, CONFIRM_FILE],
     showDrafts: true,
   })
@@ -319,7 +335,7 @@ test('shows draft variants in the review build', () => {
 test('counts an area live with the entries the review build shows', () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [],
     showDrafts: true,
   })
@@ -341,7 +357,7 @@ test('counts an area live with the entries the review build shows', () => {
 test('counts only published entries towards a live area in the production build', () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [],
     showDrafts: false,
   })
@@ -363,7 +379,7 @@ test('counts only published entries towards a live area in the production build'
 test('makes the Atlas a live section once one of its entries is published', () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [],
     showDrafts: false,
   })
@@ -382,7 +398,7 @@ test('leaves every section unlinked while every entry is a draft', () => {
     frontmatter: { ...MODAL_FILE.frontmatter, draft: true },
   }
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, draftModalFile],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, draftModalFile],
     variantFiles: [],
     showDrafts: false,
   })
@@ -401,7 +417,7 @@ test('leaves out the Atlas index and every area index while nothing is published
     frontmatter: { ...MODAL_FILE.frontmatter, draft: true },
   }
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, draftModalFile],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, draftModalFile],
     variantFiles: [],
     showDrafts: false,
   })
@@ -430,7 +446,7 @@ test('leaves out the Atlas index and every area index while nothing is published
 test('keeps the Atlas index and the index of every live area', () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [],
     showDrafts: true,
   })
@@ -457,7 +473,7 @@ test('keeps the Atlas index and the index of every live area', () => {
 test('links a near entry whose page is in the build', () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [],
     showDrafts: true,
   })
@@ -479,7 +495,7 @@ test('links a near entry whose page is in the build', () => {
 test('names a near entry without a link while its page is a draft the build leaves out', () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [],
     showDrafts: false,
   })
@@ -501,7 +517,7 @@ test('names a near entry without a link while its page is a draft the build leav
 test('skips a near entry that the catalog does not hold', () => {
   // Arrange
   const reviewCatalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [],
     showDrafts: true,
   })
@@ -521,7 +537,7 @@ test('skips a near entry that the catalog does not hold', () => {
 test('finds an entry by its page address, with or without a trailing slash or a query', () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [],
     showDrafts: true,
   })
@@ -544,7 +560,7 @@ test('finds an entry by its page address, with or without a trailing slash or a 
 test('finds an entry by its title, and none by a title no entry has', () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [],
     showDrafts: true,
   })
@@ -568,7 +584,7 @@ test('fails on an entry outside content/atlas/<area>/, naming the file', () => {
   // Act
   const build = () =>
     buildCatalog({
-      contentFiles: [misplacedFile, MODAL_FILE],
+      contentFiles: [...INDEX_FILES, misplacedFile, MODAL_FILE],
       variantFiles: [],
       showDrafts: true,
     })
@@ -589,7 +605,7 @@ test('fails on an entry in a folder that is no area', () => {
   // Act
   const build = () =>
     buildCatalog({
-      contentFiles: [misplacedFile, MODAL_FILE],
+      contentFiles: [...INDEX_FILES, misplacedFile, MODAL_FILE],
       variantFiles: [],
       showDrafts: true,
     })
@@ -608,7 +624,7 @@ test('fails on an entry in an index file, which is the area page', () => {
   // Act
   const build = () =>
     buildCatalog({
-      contentFiles: [indexFile, MODAL_FILE],
+      contentFiles: [...INDEX_FILES, indexFile, MODAL_FILE],
       variantFiles: [],
       showDrafts: true,
     })
@@ -627,7 +643,7 @@ test('fails on an entry whose area key differs from its folder', () => {
   // Act
   const build = () =>
     buildCatalog({
-      contentFiles: [disagreeingFile, MODAL_FILE],
+      contentFiles: [...INDEX_FILES, disagreeingFile, MODAL_FILE],
       variantFiles: [],
       showDrafts: true,
     })
@@ -648,7 +664,7 @@ test('fails on an entry that sets a slug, which would move its page', () => {
   // Act
   const build = () =>
     buildCatalog({
-      contentFiles: [sluggedFile, MODAL_FILE],
+      contentFiles: [...INDEX_FILES, sluggedFile, MODAL_FILE],
       variantFiles: [],
       showDrafts: true,
     })
@@ -672,7 +688,7 @@ test('fails on a missing key, naming the file and the key', () => {
   // Act
   const build = () =>
     buildCatalog({
-      contentFiles: [fileWithoutPrompt, MODAL_FILE],
+      contentFiles: [...INDEX_FILES, fileWithoutPrompt, MODAL_FILE],
       variantFiles: [],
       showDrafts: true,
     })
@@ -696,7 +712,7 @@ test('fails on a nested key, naming its place in the list', () => {
   // Act
   const build = () =>
     buildCatalog({
-      contentFiles: [fileWithEmptyDifference, MODAL_FILE],
+      contentFiles: [...INDEX_FILES, fileWithEmptyDifference, MODAL_FILE],
       variantFiles: [],
       showDrafts: true,
     })
@@ -729,7 +745,7 @@ test('fails on an unknown key in a source, naming that key', () => {
   // Act
   const build = () =>
     buildCatalog({
-      contentFiles: [fileWithUnknownKey, MODAL_FILE],
+      contentFiles: [...INDEX_FILES, fileWithUnknownKey, MODAL_FILE],
       variantFiles: [],
       showDrafts: true,
     })
@@ -753,7 +769,7 @@ test('fails on search keywords that differ from the derived ones, giving the rig
   // Act
   const build = () =>
     buildCatalog({
-      contentFiles: [fileWithStaleKeywords, MODAL_FILE],
+      contentFiles: [...INDEX_FILES, fileWithStaleKeywords, MODAL_FILE],
       variantFiles: [],
       showDrafts: true,
     })
@@ -774,7 +790,7 @@ test('fails on two entries with the same title', () => {
   // Act
   const build = () =>
     buildCatalog({
-      contentFiles: [DRAWER_FILE, secondDrawerFile],
+      contentFiles: [...INDEX_FILES, DRAWER_FILE, secondDrawerFile],
       variantFiles: [],
       showDrafts: true,
     })
@@ -799,7 +815,7 @@ test('fails on two entries with the same id in different areas', () => {
   // Act
   const build = () =>
     buildCatalog({
-      contentFiles: [DRAWER_FILE, layoutDrawerFile, MODAL_FILE],
+      contentFiles: [...INDEX_FILES, DRAWER_FILE, layoutDrawerFile, MODAL_FILE],
       variantFiles: [],
       showDrafts: true,
     })
@@ -823,7 +839,7 @@ test('fails on a near entry that does not exist, naming the file and the key', (
   // Act
   const build = () =>
     buildCatalog({
-      contentFiles: [fileWithTypo, MODAL_FILE],
+      contentFiles: [...INDEX_FILES, fileWithTypo, MODAL_FILE],
       variantFiles: [],
       showDrafts: true,
     })
@@ -847,7 +863,7 @@ test('fails on an entry that names itself as a near entry', () => {
   // Act
   const build = () =>
     buildCatalog({
-      contentFiles: [selfNamingFile, MODAL_FILE],
+      contentFiles: [...INDEX_FILES, selfNamingFile, MODAL_FILE],
       variantFiles: [],
       showDrafts: true,
     })
@@ -880,7 +896,7 @@ test('fails on a variant of an entry that does not exist, naming the file and th
   // Act
   const build = () =>
     buildCatalog({
-      contentFiles: [DRAWER_FILE, MODAL_FILE],
+      contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
       variantFiles: [orphanFile],
       showDrafts: true,
     })
@@ -901,7 +917,7 @@ test('fails on a variant whose file name differs from its id', () => {
   // Act
   const build = () =>
     buildCatalog({
-      contentFiles: [DRAWER_FILE, MODAL_FILE],
+      contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
       variantFiles: [renamedFile],
       showDrafts: true,
     })
@@ -922,7 +938,7 @@ test('fails on a variant in the folder of another entry', () => {
   // Act
   const build = () =>
     buildCatalog({
-      contentFiles: [DRAWER_FILE, MODAL_FILE],
+      contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
       variantFiles: [strayFile],
       showDrafts: true,
     })
@@ -943,7 +959,7 @@ test('fails on a variant file outside a folder of its entry', () => {
   // Act
   const build = () =>
     buildCatalog({
-      contentFiles: [DRAWER_FILE, MODAL_FILE],
+      contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
       variantFiles: [looseFile],
       showDrafts: true,
     })
@@ -964,7 +980,7 @@ test('fails on a variant that breaks its schema, naming the key', () => {
   // Act
   const build = () =>
     buildCatalog({
-      contentFiles: [DRAWER_FILE, MODAL_FILE],
+      contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
       variantFiles: [badPlatformFile],
       showDrafts: true,
     })
@@ -991,7 +1007,7 @@ test('reports every problem of a build at once', () => {
   // Act
   try {
     buildCatalog({
-      contentFiles: [fileWithTypo, MODAL_FILE],
+      contentFiles: [...INDEX_FILES, fileWithTypo, MODAL_FILE],
       variantFiles: [renamedFile],
       showDrafts: true,
     })
@@ -1167,7 +1183,7 @@ test('fails on a variant file whose JSON is not an object, naming the whole file
   // Act
   const build = () =>
     buildCatalog({
-      contentFiles: [DRAWER_FILE, MODAL_FILE],
+      contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
       variantFiles: [listFile],
       showDrafts: true,
     })
@@ -1189,42 +1205,45 @@ test('reads no files from a folder without content or variants, rather than fail
   expect(files).toEqual({ contentFiles: [], variantFiles: [] })
 })
 
+/** The JSON of a draft variant of Drawer that pushes the list. */
+const PUSH_DATA = {
+  ...OVERLAY_DATA,
+  id: 'drawer--push',
+  title: 'Push',
+  keptBecause: 'The list stays readable and usable while one row is edited.',
+  prompt: 'Open the details in a drawer that pushes the list narrower.',
+}
+
 /** A draft variant of Drawer that pushes the list, in its file. */
 const PUSH_FILE: VariantFile = {
   path: 'variants/drawer/drawer--push.json',
-  data: {
-    ...OVERLAY_DATA,
-    id: 'drawer--push',
-    title: 'Push',
-    keptBecause: 'The list stays readable and usable while one row is edited.',
-    prompt: 'Open the details in a drawer that pushes the list narrower.',
-  },
+  data: PUSH_DATA,
+}
+
+/** The JSON of a draft variant of Drawer that is part of the layout. */
+const INLINE_DATA = {
+  ...OVERLAY_DATA,
+  id: 'drawer--inline',
+  title: 'Inline',
+  keptBecause: 'Nothing moves over the content.',
+  prompt: 'Show the details in a panel that is part of the layout.',
 }
 
 /** A draft variant of Drawer that is part of the layout, in its file. */
 const INLINE_FILE: VariantFile = {
   path: 'variants/drawer/drawer--inline.json',
-  data: {
-    ...OVERLAY_DATA,
-    id: 'drawer--inline',
-    title: 'Inline',
-    keptBecause: 'Nothing moves over the content.',
-    prompt: 'Show the details in a panel that is part of the layout.',
-  },
+  data: INLINE_DATA,
 }
 
-test("shows an entry's variants in the order its frontmatter lists, the first being the stage's default", () => {
+test("shows an entry's variants by their positions, the first being the stage's default", () => {
   // Arrange
-  const orderedDrawerFile: ContentFile = {
-    ...DRAWER_FILE,
-    frontmatter: {
-      ...DRAWER_FILE.frontmatter,
-      variantOrder: ['drawer--overlay', 'drawer--push', 'drawer--inline'],
-    },
-  }
   const catalog = buildCatalog({
-    contentFiles: [orderedDrawerFile, MODAL_FILE],
-    variantFiles: [INLINE_FILE, OVERLAY_FILE, PUSH_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    variantFiles: [
+      { ...INLINE_FILE, data: { ...INLINE_DATA, position: 3 } },
+      { ...OVERLAY_FILE, data: { ...OVERLAY_DATA, position: 1 } },
+      { ...PUSH_FILE, data: { ...PUSH_DATA, position: 2 } },
+    ],
     showDrafts: true,
   })
   const drawer = entryTitled(catalog, 'Drawer')
@@ -1242,15 +1261,15 @@ test("shows an entry's variants in the order its frontmatter lists, the first be
   ])
 })
 
-test('shows the variants an order leaves out after the listed ones, by title', () => {
+test('shows the variants without a position after those that have one, by title', () => {
   // Arrange
-  const partlyOrderedDrawerFile: ContentFile = {
-    ...DRAWER_FILE,
-    frontmatter: { ...DRAWER_FILE.frontmatter, variantOrder: ['drawer--push'] },
-  }
   const catalog = buildCatalog({
-    contentFiles: [partlyOrderedDrawerFile, MODAL_FILE],
-    variantFiles: [INLINE_FILE, OVERLAY_FILE, PUSH_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    variantFiles: [
+      OVERLAY_FILE,
+      INLINE_FILE,
+      { ...PUSH_FILE, data: { ...PUSH_DATA, position: 1 } },
+    ],
     showDrafts: true,
   })
   const drawer = entryTitled(catalog, 'Drawer')
@@ -1268,58 +1287,18 @@ test('shows the variants an order leaves out after the listed ones, by title', (
   ])
 })
 
-test("fails on an order that names another entry's variant or one that does not exist, naming the key", () => {
+test('fails on two variants of an entry at the same place, naming the second file and the first', () => {
   // Arrange
-  const wronglyOrderedDrawerFile: ContentFile = {
-    ...DRAWER_FILE,
-    frontmatter: {
-      ...DRAWER_FILE.frontmatter,
-      variantOrder: ['drawer--overlay', 'modal--confirm', 'drawer--gone'],
-    },
-  }
+  const variantFiles: VariantFile[] = [
+    { ...OVERLAY_FILE, data: { ...OVERLAY_DATA, position: 1 } },
+    { ...PUSH_FILE, data: { ...PUSH_DATA, position: 1 } },
+  ]
 
   // Act
   const build = () =>
     buildCatalog({
-      contentFiles: [wronglyOrderedDrawerFile, MODAL_FILE],
-      variantFiles: [OVERLAY_FILE, CONFIRM_FILE],
-      showDrafts: true,
-    })
-
-  // Assert
-  expect(build).toThrow(
-    [
-      'The content has 2 problems:',
-      '- content/atlas/components/drawer.mdx, variantOrder[1]: no variant "modal--confirm" of this entry exists: a variant id is the name of its file under variants/drawer/.',
-      '- content/atlas/components/drawer.mdx, variantOrder[2]: no variant "drawer--gone" of this entry exists: a variant id is the name of its file under variants/drawer/.',
-    ].join('\n'),
-  )
-})
-
-test('reports a variant file with a wrong key once, without a second line on the entry that orders it', () => {
-  // Arrange
-  const orderedDrawerFile: ContentFile = {
-    ...DRAWER_FILE,
-    frontmatter: {
-      ...DRAWER_FILE.frontmatter,
-      variantOrder: ['drawer--overlay', 'drawer--push'],
-    },
-  }
-  const pushFileWithUnknownKey: VariantFile = {
-    path: 'variants/drawer/drawer--push.json',
-    data: {
-      ...OVERLAY_DATA,
-      id: 'drawer--push',
-      title: 'Push',
-      colour: 'red',
-    },
-  }
-
-  // Act
-  const build = () =>
-    buildCatalog({
-      contentFiles: [orderedDrawerFile, MODAL_FILE],
-      variantFiles: [OVERLAY_FILE, pushFileWithUnknownKey],
+      contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+      variantFiles,
       showDrafts: true,
     })
 
@@ -1327,39 +1306,126 @@ test('reports a variant file with a wrong key once, without a second line on the
   expect(build).toThrow(
     [
       'The content has a problem:',
-      '- variants/drawer/drawer--push.json, colour: is not a key this file can have: remove it, or declare it in lib/schemas.ts.',
+      '- variants/drawer/drawer--push.json, position: is 1, which variants/drawer/drawer--overlay.json has too: give each variant of an entry a place of its own.',
     ].join('\n'),
   )
 })
 
-test('fails on an order that lists a variant twice', () => {
+test('lets variants of two entries have the same position', () => {
   // Arrange
-  const twiceOrderedDrawerFile: ContentFile = {
-    ...DRAWER_FILE,
-    frontmatter: {
-      ...DRAWER_FILE.frontmatter,
-      variantOrder: ['drawer--overlay', 'drawer--overlay'],
+  const variantFiles: VariantFile[] = [
+    { ...OVERLAY_FILE, data: { ...OVERLAY_DATA, position: 1 } },
+    { ...CONFIRM_FILE, data: { ...CONFIRM_DATA, position: 1 } },
+  ]
+
+  // Act
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    variantFiles,
+    showDrafts: true,
+  })
+
+  // Assert
+  expect(shownVariants(catalog).map(({ variant }) => variant.id)).toEqual([
+    'drawer--overlay',
+    'modal--confirm',
+  ])
+})
+
+test('fails on a first entry of an area whose index page is missing, naming the page to add', () => {
+  // Arrange
+  const atlasIndexOnly: ContentFile[] = [
+    { path: 'content/atlas/index.mdx', frontmatter: { title: 'Atlas' } },
+  ]
+
+  // Act
+  const build = () =>
+    buildCatalog({
+      contentFiles: [...atlasIndexOnly, DRAWER_FILE, MODAL_FILE],
+      variantFiles: [],
+      showDrafts: false,
+    })
+
+  // Assert
+  expect(build).toThrow(
+    [
+      'The content has a problem:',
+      '- content/atlas/components/index.mdx, (whole file): is missing, and the site links to it because its folder holds an entry: copy the index page of another area.',
+    ].join('\n'),
+  )
+})
+
+test('fails on an index page that is a draft, which a published entry would leave without its index', () => {
+  // Arrange
+  const pages: ContentFile[] = [
+    {
+      path: 'content/atlas/index.mdx',
+      frontmatter: { title: 'Atlas', draft: true },
     },
+    {
+      path: 'content/atlas/components/index.md',
+      frontmatter: { title: 'Components' },
+    },
+  ]
+
+  // Act
+  const build = () =>
+    buildCatalog({
+      contentFiles: [...pages, DRAWER_FILE, MODAL_FILE],
+      variantFiles: [],
+      showDrafts: false,
+    })
+
+  // Assert
+  expect(build).toThrow(
+    [
+      'The content has a problem:',
+      '- content/atlas/index.mdx, draft: is not for an index page: a build that shows none of its entries leaves the page out by itself.',
+    ].join('\n'),
+  )
+})
+
+test('asks for no index page while there is no entry', () => {
+  // Arrange
+  const pages: ContentFile[] = [HOME_FILE]
+
+  // Act
+  const catalog = buildCatalog({
+    contentFiles: pages,
+    variantFiles: [],
+    showDrafts: false,
+  })
+
+  // Assert
+  expect(catalog.entries).toEqual([])
+})
+
+test('refuses an entry that does not say whether it is a draft, which Blume would publish', () => {
+  // Arrange
+  const { draft: _left, ...frontmatterWithoutDraft } = DRAWER_FILE.frontmatter
+  const fileWithoutDraft: ContentFile = {
+    ...DRAWER_FILE,
+    frontmatter: frontmatterWithoutDraft,
   }
 
   // Act
   const build = () =>
     buildCatalog({
-      contentFiles: [twiceOrderedDrawerFile, MODAL_FILE],
-      variantFiles: [OVERLAY_FILE],
-      showDrafts: true,
+      contentFiles: [...INDEX_FILES, fileWithoutDraft, MODAL_FILE],
+      variantFiles: [],
+      showDrafts: false,
     })
 
   // Assert
   expect(build).toThrow(
-    '- content/atlas/components/drawer.mdx, variantOrder[1]: lists "drawer--overlay" a second time.',
+    '- content/atlas/components/drawer.mdx, draft: does not say whether the entry is published: write `draft: true`. Only the owner publishes an entry, by writing `draft: false`.',
   )
 })
 
 test('lists every variant the review build shows, entry by entry, with its entry', () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [PUSH_FILE, CONFIRM_FILE, OVERLAY_FILE],
     showDrafts: true,
   })
@@ -1381,7 +1447,7 @@ test('lists every variant the review build shows, entry by entry, with its entry
 test('lists only the checked variants of published entries in the production build', () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [PUSH_FILE, CONFIRM_FILE, OVERLAY_FILE],
     showDrafts: false,
   })
@@ -1403,7 +1469,7 @@ test('keeps whether a variant has a still and its committed accessibility tree, 
 
   // Act
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [recordedOverlayFile, CONFIRM_FILE],
     showDrafts: true,
   })
@@ -1490,4 +1556,56 @@ test('loads nothing for a production build with the draft variable set: it would
   expect(load).toThrow(
     'DESIGN_WORLD_SHOW_DRAFTS=1 is set, but this command leaves draft pages out',
   )
+})
+
+test('a build reads the content once, however many pages ask for it; the dev server reads it again each time', () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-catalog-'))
+  onTestFinished(() => {
+    rmSync(projectRoot, { recursive: true })
+  })
+  mkdirSync(join(projectRoot, 'content/atlas/components'), { recursive: true })
+  mkdirSync(join(projectRoot, 'variants'))
+  writeFileSync(
+    join(projectRoot, 'content/index.mdx'),
+    '---\ntitle: Design World\ndraft: false\n---\n',
+  )
+  writeFileSync(
+    join(projectRoot, 'content/atlas/index.mdx'),
+    '---\ntitle: Atlas\ndraft: false\n---\n',
+  )
+  const blume = '/project/node_modules/blume/bin/blume.mjs'
+  const build = ['node', blume, 'build']
+  const dev = ['node', blume, 'dev']
+
+  // Act
+  const firstOfBuild = loadCatalog({
+    projectRoot,
+    argv: build,
+    environment: {},
+  })
+  const secondOfBuild = loadCatalog({
+    projectRoot,
+    argv: build,
+    environment: {},
+  })
+  const drafts = { DESIGN_WORLD_SHOW_DRAFTS: '1' }
+  const firstOfDev = loadCatalog({
+    projectRoot,
+    argv: dev,
+    environment: drafts,
+  })
+  const secondOfDev = loadCatalog({
+    projectRoot,
+    argv: dev,
+    environment: drafts,
+  })
+
+  // Assert
+  expect([
+    secondOfBuild === firstOfBuild,
+    secondOfDev === firstOfDev,
+    firstOfBuild.showDrafts,
+    firstOfDev.showDrafts,
+  ]).toEqual([true, false, false, true])
 })

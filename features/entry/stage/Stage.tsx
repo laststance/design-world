@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
 import { flushSync } from 'react-dom'
 
@@ -52,12 +52,14 @@ export function Stage({ view, selected, onSelect }: StageProps): ReactElement {
     movesByItself: selected.movesByItself,
     playPressed: playedVariantIds.includes(selected.id),
   })
+  const viewId = `${view.entryId}-stage-view`
   const frameRef = useRef<HTMLIFrameElement>(null)
   const operateRef = useRef<HTMLButtonElement>(null)
   const frame = useStageFrame({
     variantId: selected.id,
     specimenAddress: selected.specimenAddress,
     isWaitingForPlay,
+    viewId,
     frameRef,
     operateRef,
   })
@@ -71,14 +73,27 @@ export function Stage({ view, selected, onSelect }: StageProps): ReactElement {
           pointerIsFine,
         })
 
+  // The variant the reader asked for last. A switch shows it a moment later (the browser takes its picture of the
+  // stage first), and a press made meanwhile starts from what they asked for, not from what is still on the stage
+  const requestedId = useRef(selected.id)
+  useEffect(() => {
+    requestedId.current = selected.id
+  }, [selected.id])
+
   const select = (variantId: string): void => {
-    // The variant on the stage is already shown
-    if (variantId === selected.id) {
+    const fromId = requestedId.current
+    // The variant asked for is the one already asked for
+    if (variantId === fromId) {
       return
     }
+    requestedId.current = variantId
     switchVariant(
       document,
       () => {
+        // A press that came since has asked for another variant: this one is not shown on the way there
+        if (requestedId.current !== variantId) {
+          return
+        }
         flushSync(() => {
           onSelect(variantId)
         })
@@ -86,10 +101,15 @@ export function Stage({ view, selected, onSelect }: StageProps): ReactElement {
       !prefersReducedMotion,
       switchDirection(
         view.variants.map((variant) => variant.id),
-        selected.id,
+        fromId,
         variantId,
       ),
     )
+  }
+
+  // "Play" and "Try again" go once they are pressed: the reader goes on from the stage's view, where they were
+  const focusView = (): void => {
+    document.getElementById(viewId)?.focus({ preventScroll: true })
   }
 
   return (
@@ -119,7 +139,12 @@ export function Stage({ view, selected, onSelect }: StageProps): ReactElement {
         layout={layout}
         measure={measureView}
         onPlay={() => {
+          focusView()
           setPlayedVariantIds((played) => [...played, selected.id])
+        }}
+        onRetry={() => {
+          focusView()
+          frame.retry()
         }}
         operateRef={operateRef}
         selected={selected}

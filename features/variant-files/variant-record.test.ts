@@ -61,6 +61,15 @@ const MODAL_FILE: ContentFile = {
   },
 }
 
+/** The index pages every entry needs: the Atlas's and the one of its area. */
+const INDEX_FILES: readonly ContentFile[] = [
+  { path: 'content/atlas/index.mdx', frontmatter: { title: 'Atlas' } },
+  {
+    path: 'content/atlas/components/index.mdx',
+    frontmatter: { title: 'Components' },
+  },
+]
+
 /** Push, a draft variant of Drawer with its still and its tree recorded. */
 const PUSH_FILE: VariantFile = {
   path: 'variants/drawer/drawer--push.json',
@@ -102,7 +111,7 @@ const CONFIRM_FILE: VariantFile = {
 test("gives an agent a variant's facts, its Prompt, its entry's checks and its two addresses", () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [PUSH_FILE],
     showDrafts: true,
   })
@@ -136,7 +145,7 @@ test("gives an agent a variant's facts, its Prompt, its entry's checks and its t
 test("makes a record's addresses absolute once the site has a base address", () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [PUSH_FILE],
     showDrafts: true,
   })
@@ -161,7 +170,7 @@ test("makes a record's addresses absolute once the site has a base address", () 
 test('writes a JSON file for every variant the review build shows and for no other id', () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [PUSH_FILE, CONFIRM_FILE],
     showDrafts: true,
   })
@@ -176,7 +185,7 @@ test('writes a JSON file for every variant the review build shows and for no oth
 test('writes no JSON file and copies no still of a draft in the production build', () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [PUSH_FILE, CONFIRM_FILE],
     showDrafts: false,
   })
@@ -191,7 +200,7 @@ test('writes no JSON file and copies no still of a draft in the production build
 test('copies each still of the shown variants that have them, the narrow one under an id of its own', () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [{ ...PUSH_FILE, hasNarrowStill: true }, CONFIRM_FILE],
     showDrafts: true,
   })
@@ -213,7 +222,7 @@ test('copies each still of the shown variants that have them, the narrow one und
 test('names every shown variant that has no still or no committed accessibility tree', () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [{ ...PUSH_FILE, hasNarrowStill: true }, CONFIRM_FILE],
     showDrafts: true,
   })
@@ -234,7 +243,7 @@ test('names every shown variant that has no still or no committed accessibility 
 test("names a shown variant that has no still for a phone's stage, unless its own window is a phone's", () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [
       { ...PUSH_FILE, hasStill: true, hasNarrowStill: false },
       {

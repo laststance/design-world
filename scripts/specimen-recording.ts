@@ -93,6 +93,112 @@ export async function assertNothingAnswers(
   }
 }
 
+/**
+ * Waits until the preview server the recording script started answers, and makes sure that it is that server: two
+ * checkouts that record at the same time both find the port free, the second server takes the next one without a word,
+ * and both scripts would read the first. So the script puts a file with a text of its own into the build it serves, and
+ * only a server that hands that text out is its own.
+ *
+ * The recording script calls it once it has started its server.
+ *
+ * @param input - The address of the file and its text, how to ask for it (the script passes `fetch`), what says that
+ * the server has ended (`null` while it runs), how long to wait at most, and how long between two tries.
+ * @throws When the server has ended, with what it said; when it has not answered in time, or another one answers.
+ *
+ * @example
+ * ```ts
+ * await waitForOwnServer({ address: 'http://127.0.0.1:8823/recording-1.txt', text: '1', request: fetch, ended: () => null, timeoutMs: 30_000, pauseMs: 250 })
+ * ```
+ */
+export async function waitForOwnServer(input: {
+  readonly address: string
+  readonly text: string
+  readonly request: (
+    address: string,
+  ) => Promise<{ readonly text: () => Promise<string> }>
+  readonly ended: () => string | null
+  readonly timeoutMs: number
+  readonly pauseMs: number
+}): Promise<void> {
+  const deadline = Date.now() + input.timeoutMs
+  // Ask until this build answers, its server ends or the time is up
+  while (Date.now() < deadline) {
+    const end = input.ended()
+    // A server that has ended never answers: what it said is the reason
+    if (end !== null) {
+      throw new Error(`The preview server ended before it answered. ${end}`)
+    }
+    const answer = await input.request(input.address).then(
+      async (response) => response.text(),
+      () => null,
+    )
+    if (answer === input.text) {
+      return
+    }
+    await new Promise((resolve) => setTimeout(resolve, input.pauseMs))
+  }
+  throw new Error(
+    `This checkout's review build did not answer at ${new URL(input.address).origin} in time: its server is slow, or another server has taken the port.`,
+  )
+}
+
+/** What a recording of one job gives: the still's picture, its look and, with the still at the variant's own window, the tree. */
+export interface Recording {
+  readonly still: Uint8Array
+  /** The fingerprint of the still's look. */
+  readonly look: string
+  readonly tree: string
+}
+
+/** One file a recording writes. */
+interface RecordedFile {
+  /** The file's path from the project root. */
+  readonly path: string
+  readonly content: Uint8Array | string
+}
+
+/** Where the fingerprints of the stills' looks go, which the test of the stills compares. */
+const LOOKS_FILE = 'tests/review/still-looks.json'
+
+/**
+ * Takes every recording and gives the files to write once the last one is taken, none before: a specimen that never
+ * becomes ready would otherwise leave new stills and trees beside the old ones' fingerprints.
+ *
+ * The recording script calls it and writes the files.
+ *
+ * @param jobs - What to record.
+ * @param take - Records one job.
+ * @returns The files: each job's still, its tree where it has one, and the fingerprints of all looks.
+ * @throws What a recording throws; nothing is written then.
+ *
+ * @example
+ * ```ts
+ * const files = await recordJobs(jobs, async (job) => record(job))
+ * files.at(-1)?.path // => 'tests/review/still-looks.json'
+ * ```
+ */
+export async function recordJobs(
+  jobs: readonly RecordingJob[],
+  take: (job: RecordingJob) => Promise<Recording>,
+): Promise<RecordedFile[]> {
+  const files: RecordedFile[] = []
+  const looks: Record<string, string> = {}
+  // One after the other, so that each specimen has the machine to itself
+  for (const job of jobs) {
+    const recording = await take(job)
+    files.push({ path: job.stillPath, content: recording.still })
+    looks[job.stillPath] = recording.look
+    // The tree is recorded once, with the still at the variant's own window
+    if (job.treePath !== null) {
+      files.push({ path: job.treePath, content: recording.tree })
+    }
+  }
+  return [
+    ...files,
+    { path: LOOKS_FILE, content: `${JSON.stringify(looks, null, 2)}\n` },
+  ]
+}
+
 /** The signals that end the recording script from outside: an interrupt from the keyboard, and a request to stop. */
 const STOP_SIGNALS = ['SIGINT', 'SIGTERM'] as const
 

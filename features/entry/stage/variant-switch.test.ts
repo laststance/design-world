@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { expect, test } from 'vitest'
+import { expect, onTestFinished, test } from 'vitest'
 
 import { switchDirection, switchVariant } from './variant-switch.ts'
 
@@ -9,9 +9,10 @@ test('switches at once, with no view transition, for a reader who asked for redu
   let transitions = 0
   const page = {
     documentElement: document.createElement('html'),
+    querySelector: () => null,
     startViewTransition: () => {
       transitions += 1
-      return { finished: Promise.resolve() }
+      return { finished: Promise.resolve(), ready: Promise.resolve() }
     },
   }
 
@@ -32,7 +33,10 @@ test('switches at once, with no view transition, for a reader who asked for redu
 test('switches at once in a browser without view transitions', () => {
   // Arrange
   const updates: string[] = []
-  const page = { documentElement: document.createElement('html') }
+  const page = {
+    documentElement: document.createElement('html'),
+    querySelector: () => null,
+  }
 
   // Act
   switchVariant(
@@ -55,9 +59,11 @@ test('runs the switch in a view transition, marking <html> with the way the read
   let finish = (): void => undefined
   const page = {
     documentElement,
+    querySelector: () => null,
     startViewTransition: (update: () => void) => {
       update()
       return {
+        ready: Promise.resolve(),
         finished: new Promise<void>((resolve) => {
           finish = resolve
         }),
@@ -97,11 +103,13 @@ test('a quick second switch keeps <html> marked with its own way until its own t
   const endsOfTransitions: (() => void)[] = []
   const page = {
     documentElement,
+    querySelector: () => null,
     // As a browser does, a transition started while another one runs skips that one, whose end then comes at once
     startViewTransition: (update: () => void) => {
       endsOfTransitions.at(-1)?.()
       update()
       return {
+        ready: Promise.resolve(),
         finished: new Promise<void>((resolve) => {
           endsOfTransitions.push(resolve)
         }),
@@ -133,11 +141,13 @@ test('two quick switches the same way: the second keeps its mark until its own t
   const endsOfTransitions: (() => void)[] = []
   const page = {
     documentElement,
+    querySelector: () => null,
     // As a browser does, a transition started while another one runs skips that one, whose end then comes at once
     startViewTransition: (update: () => void) => {
       endsOfTransitions.at(-1)?.()
       update()
       return {
+        ready: Promise.resolve(),
         finished: new Promise<void>((resolve) => {
           endsOfTransitions.push(resolve)
         }),
@@ -176,4 +186,39 @@ test('goes forward to a later tab and back to an earlier one', () => {
 
   // Assert
   expect(directions).toEqual(['forward', 'back', 'back'])
+})
+
+test('a switch that a newer one skips leaves no rejected promise behind', async () => {
+  // Arrange
+  const unhandled: unknown[] = []
+  const keepUnhandled = (reason: unknown): void => {
+    unhandled.push(reason)
+  }
+  process.on('unhandledRejection', keepUnhandled)
+  onTestFinished(() => {
+    process.off('unhandledRejection', keepUnhandled)
+  })
+  const page = {
+    documentElement: document.createElement('html'),
+    querySelector: () => null,
+    // As a browser does with a transition it skips: its end comes at once, and it is never ready
+    startViewTransition: (update: () => void) => {
+      update()
+      return {
+        finished: Promise.resolve(),
+        ready: Promise.reject(
+          new DOMException('Transition was skipped', 'AbortError'),
+        ),
+      }
+    },
+  }
+
+  // Act
+  switchVariant(page, () => undefined, true, 'forward')
+  await new Promise((resolve) => {
+    setTimeout(resolve, 0)
+  })
+
+  // Assert
+  expect(unhandled).toEqual([])
 })
