@@ -24,7 +24,8 @@ pnpm specimens:record # make the review build, then record each variant's still 
 The site runs on Blume 2.2.7 (Astro 7): Markdown and MDX pages live in `content/`, the theme in `blume.config.ts`
 and `theme.css`, and the site's own components in `components/` (the header) and `features/` (the entry page with
 its stage, the index lists, the variant files). The specimens (React, Base UI and Tailwind) live in `specimens/`, and
-their one route in `pages/specimens/[id].astro`. `DESIGN.md` holds the design values and rules.
+their one route in `pages/_specimens/[id].astro`, which the integration in `blume.config.ts` mounts only in a build
+that shows a variant. `DESIGN.md` holds the design values and rules.
 
 The build reads its public base address from `SITE_URL` (`SITE_URL=https://example.com pnpm build`). With it, the
 build writes `sitemap.xml` and the social cards; without it, it writes neither. Blume's documentation describes
@@ -39,7 +40,7 @@ Every entry and every variant starts as a draft, and only the owner's review pub
   draft the site is the home page alone, showing "Nothing is published yet.", and links nowhere empty: the Atlas
   index and the area indexes are left out of the build too (`content.exclude`, from the catalog). A variant gets its
   specimen page, its specimen's code, its JSON file and its still only in a build that shows it, so this build has
-  none of them yet.
+  none of them yet, nor the specimen route itself.
 - **Review** (`pnpm build:review`, into `.blume-review/dist/`): `blume build --preview` with
   `DESIGN_WORLD_SHOW_DRAFTS=1`, in a runtime folder of its own (`BLUME_RUNTIME_DIR=.blume-review`), so that both
   builds exist side by side. It shows every draft, for the owner to read before publishing. Blume skips its deploy
@@ -61,13 +62,15 @@ Every entry and every variant starts as a draft, and only the owner's review pub
   first one the build shows is the one the stage opens on.
 - **Specimen**: the running variant, a React component under `specimens/<entry-id>/` (Base UI and Tailwind), on a
   page of its own at `/specimens/<variant-id>`: its own document with no part of the site's frame, `noindex`, its
-  entry as canonical. One route (`pages/specimens/[id].astro`) renders one island, `specimens/SpecimenHost.tsx`,
+  entry as canonical. One route (`pages/_specimens/[id].astro`) renders one island, `specimens/SpecimenHost.tsx`,
   which loads the variant's specimen as a lazy chunk of its own from a registry each build generates:
   `specimens/registry.ts` names the file of every specimen, and the integration in `blume.config.ts` serves the host
   a module with no file (`virtual:design-world/specimen-registry`) that imports the specimens of the variants the
-  build shows and no others, so a build holds no code of a specimen it leaves out. `?state=open|closed` forces the
-  state it starts in (else the variant's `stillState`); the stage frames it with `?token=`. Sibling specimens share
-  the fake application (`specimens/shared/`) and its neutral sample data.
+  build shows and no others, so a build holds no code of a specimen it leaves out. The integration mounts the route
+  only in a build that shows a variant (the `_` keeps Blume from mounting it in every build): a route with no page
+  would still have its island bundled. `?state=open|closed` forces the state it starts in (else the variant's
+  `stillState`); the stage frames it with `?token=`. Sibling specimens share the fake application
+  (`specimens/shared/`) and its neutral sample data.
 - **Variant files for agents**: `/api/variant/<variant-id>.json` (the variant, its Prompt, the entry's checks and its
   two addresses) and `/stills/<variant-id>.png`, written by two prerendered routes that the integration in
   `blume.config.ts` injects (`features/variant-files/`), one file per variant the build shows. The integration also

@@ -24,7 +24,7 @@ interface SpecimenPagePath {
  * Lists the specimen pages a build has: one per variant the build shows, so that a draft's page is absent from the
  * production build, and none for any other id.
  *
- * The specimen route (`pages/specimens/[id].astro`) returns it from `getStaticPaths`, with the catalog and the
+ * The specimen route (`pages/_specimens/[id].astro`) returns it from `getStaticPaths`, with the catalog and the
  * registry's ids.
  *
  * @param catalog - The catalog, which decides what this build shows.

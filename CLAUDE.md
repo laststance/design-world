@@ -44,9 +44,11 @@ A reference site about interface design for developers who build UI with a codin
   `registry-module.ts` are a zone of their own, which `blume.config.ts` reads too. Nothing imports a specimen but the
   generated module, so `.fallowrc.json` names each specimen's file in `dynamicallyLoaded`, in step with the registry
   (`registry.test.ts` fails otherwise); a specimen never goes in `components.ts`.
-- `pages/specimens/[id].astro`: the one custom page, one specimen page for each variant the build shows
-  (`specimens/specimen-pages.ts` lists them). A route of its own outside `content/` needs `pages/**/*.astro` as a
-  fallow entry point, which `.fallowrc.json` has.
+- `pages/_specimens/[id].astro`: the one custom page, one specimen page for each variant the build shows
+  (`specimens/specimen-pages.ts` lists them). The integration in `blume.config.ts` mounts it at
+  `/specimens/<variant-id>`, and only in a build that shows a variant: a route with no page still has its island
+  bundled, so the `_` keeps Blume from mounting it in every build. A route of its own outside `content/` needs
+  `pages/**/*.astro` as a fallow entry point, which `.fallowrc.json` has.
 - `scripts/`: `record-specimens.ts` (run by `pnpm specimens:record` with `jiti`, after the review build) writes each
   variant's still and accessibility tree from its specimen page; its logic is in `specimen-recording.ts`.
 - `lib/`: pure TypeScript shared across features. `lib/catalog.ts` is the one reader of content and the one builder
@@ -56,13 +58,13 @@ A reference site about interface design for developers who build UI with a codin
 - `tests/`: Playwright specs only: `tests/review/` runs against the review build, `tests/production/` against the
   production build. A spec imports no module that imports `blume/core/*` (Node cannot strip types inside
   `node_modules`); the lens reads the committed trees with `node:fs`.
-- Root: `blume.config.ts` (with the integration that injects the variant files' routes and the head line, and
-  serves the specimen host its registry module, built from the variants the build shows), `components.ts`,
-  `theme.css` (the palette, the overrides of Blume's chrome and the page transition; `blume.config.ts` reads Blume's
-  two colours from it), `astro-components.d.ts` (the `.astro` module type for `tsc`), `vercel.json` (the specimen
-  pages' `frame-ancestors 'self'`), `DESIGN.md` and `design-document.test.ts`, which keeps the two in step, and the
-  root guard tests (`host-headers.test.ts` for `vercel.json`, `specimen-files.test.ts` for the committed stills and
-  trees).
+- Root: `blume.config.ts` (with the integration that injects the variant files' routes, the specimen route and the
+  head line, and serves the specimen host its registry module, built from the variants the build shows),
+  `components.ts`, `theme.css` (the palette, the overrides of Blume's chrome and the page transition;
+  `blume.config.ts` reads Blume's two colours from it), `astro-components.d.ts` (the `.astro` module type for `tsc`),
+  `vercel.json` (the specimen pages' `frame-ancestors 'self'`), `DESIGN.md` and `design-document.test.ts`, which
+  keeps the two in step, and the root guard tests (`host-headers.test.ts` for `vercel.json`, `specimen-files.test.ts`
+  for the committed stills and trees).
 - Every source file must be in a zone of `.fallowrc.json` (`coverage.requireAllFiles` fails on any file outside
   one): a new folder needs a zone and a rule before fallow passes.
 
@@ -84,7 +86,8 @@ A reference site about interface design for developers who build UI with a codin
   production build has none while every variant is a draft (`tests/production/drafts.spec.ts` reads every file of
   `dist/` for the drafts' ids and sample text). The specimen host's registry is a module with no file, which the
   integration in `blume.config.ts` builds from the catalog's shown variants for each build, so a specimen the build
-  leaves out is not bundled. A shown variant with no specimen in `specimens/registry.ts` fails the build.
+  leaves out is not bundled; a build that shows no variant has no specimen route, so not even the host is bundled.
+  A shown variant with no specimen in `specimens/registry.ts` fails the build.
 - After changing a specimen, run `pnpm specimens:record` and commit the still and the tree it writes: the lens test
   fails on any difference, and `specimen-files.test.ts` on a missing file.
 - The entry's first screen is rendered on the server for every variant at once, and CSS shows the one the `<html>`

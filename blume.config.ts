@@ -116,18 +116,21 @@ const projectFile = (path: string): string =>
 /** The id Vite knows the specimen registry by once it is resolved; the NUL keeps other plugins from reading a file. */
 const RESOLVED_SPECIMEN_REGISTRY = `\0${SPECIMEN_REGISTRY_MODULE}`
 
+// The variants this build shows: the only ones with a specimen page, and the only specimens it bundles.
+const shownVariantIds = shownVariants(catalog).map(({ variant }) => variant.id)
+
 // The text of the specimen host's registry for this build: a lazy import of each variant the catalog shows, and
 // nothing of the others, so that the bundler leaves every other specimen out of the build.
 const specimenRegistry = specimenRegistrySource(
-  shownVariants(catalog).map(({ variant }) => variant.id),
+  shownVariantIds,
   projectFile('./specimens'),
 )
 
 // The site's own build steps, which Blume has no setting for: a JSON file per shown variant (for agents), a copy of
-// each shown variant's still (for the stage), the inline head line that marks <html> with the variant an entry's
-// address asks for before the first paint, and the registry the specimen host imports, served to Vite as a module
-// with no file. The routes are prerendered from the catalog and the registry is built from it, so the production
-// build holds nothing of a draft.
+// each shown variant's still (for the stage), the specimen route, the inline head line that marks <html> with the
+// variant an entry's address asks for before the first paint, and the registry the specimen host imports, served to
+// Vite as a module with no file. The routes are prerendered from the catalog and the registry is built from it, so
+// the production build holds nothing of a draft.
 const buildSteps: AstroIntegration = {
   name: 'design-world-build-steps',
   hooks: {
@@ -142,6 +145,14 @@ const buildSteps: AstroIntegration = {
         entrypoint: projectFile('./features/variant-files/still-endpoint.ts'),
         prerender: true,
       })
+      // A route with no page still has its island bundled, so a build that shows no variant has no specimen route
+      if (shownVariantIds.length > 0) {
+        injectRoute({
+          pattern: '/specimens/[id]',
+          entrypoint: projectFile('./pages/_specimens/[id].astro'),
+          prerender: true,
+        })
+      }
       injectScript('head-inline', VARIANT_ADDRESS_LINE)
       updateConfig({
         vite: {

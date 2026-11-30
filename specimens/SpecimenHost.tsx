@@ -21,7 +21,7 @@ interface SpecimenHostProps {
  * generates ({@link specimenRegistrySource}) with the specimens of the variants it shows and no others, so the host
  * bundles no specimen that the build leaves out.
  *
- * Rendered by the specimen route (`pages/specimens/[id].astro`) with `client:only="react"`: a specimen page shows
+ * Rendered by the specimen route (`pages/_specimens/[id].astro`) with `client:only="react"`: a specimen page shows
  * nothing until its specimen runs, and the stage keeps showing the still until it does.
  *
  * @param props - The variant's id and its still state.

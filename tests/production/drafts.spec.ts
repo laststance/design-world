@@ -209,3 +209,24 @@ test('no file of the production build carries code or sample text of a draft spe
   expect(files.length).toBeGreaterThan(0)
   expect(draftTextsFound).toEqual([])
 })
+
+test('while it shows no variant, the production build bundles no specimen route, not even the host that runs one', () => {
+  // Arrange
+  // The frame protocol's mark of a specimen's overlay: the specimen host and every specimen carry it
+  const specimenMark = 'data-specimen-overlay'
+  const files = readdirSync(PRODUCTION_OUTPUT, {
+    recursive: true,
+    withFileTypes: true,
+  })
+    .filter((entry) => entry.isFile())
+    .map((entry) => join(entry.parentPath, entry.name))
+
+  // Act
+  const filesWithSpecimenCode = files
+    .filter((file) => readFileSync(file).includes(specimenMark))
+    .map((file) => relative(PRODUCTION_OUTPUT, file))
+
+  // Assert
+  expect(files.length).toBeGreaterThan(0)
+  expect(filesWithSpecimenCode).toEqual([])
+})

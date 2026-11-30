@@ -4,8 +4,10 @@
  * runs alone. The stage on the entry page frames it; "Open in a new tab" opens it. A dynamic page stays out of the
  * sitemap, which is wanted: it carries `noindex` and names its entry as canonical.
  *
- * Blume mounts it from `pages/`; Astro builds one page per path that `getStaticPaths` lists, so a draft variant has no
- * page in the production build. The page renders one island, the specimen host, which loads the variant's specimen.
+ * The integration in `blume.config.ts` mounts it, and only in a build that shows a variant: a route with no page
+ * still has its island bundled, so the `_` of its folder keeps Blume from mounting it in every build. Astro builds one
+ * page per path that `getStaticPaths` lists, so a draft variant has no page in the production build. The page renders
+ * one island, the specimen host, which loads the variant's specimen.
  *
  * @example
  * ```text
