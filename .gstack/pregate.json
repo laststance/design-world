@@ -1,0 +1,32 @@
+{
+  "strays": {
+    "allow": [
+      ".gstack",
+      "astro-components.d.ts",
+      "component-registry.test.ts",
+      "components.ts",
+      "content.test.ts",
+      "host-headers.test.ts",
+      "specimen-files.test.ts",
+      "vercel.json",
+      "features",
+      "scripts",
+      "specimens",
+      "variants"
+    ]
+  },
+  "allowlist": [
+    {
+      "finding": "env.kv",
+      "paths": ["lib/catalog.ts"],
+      "pattern": "search\\.keywords",
+      "reason": "the name of a frontmatter key (key: 'search.keywords') in a content problem; no secret value"
+    },
+    {
+      "finding": "env.kv",
+      "paths": ["vercel.json"],
+      "pattern": "Content-Security-Policy",
+      "reason": "the name of a response header in the host's header rule, whose field is called key; no secret value"
+    }
+  ]
+}

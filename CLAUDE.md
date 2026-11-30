@@ -6,6 +6,9 @@ A reference site about interface design for developers who build UI with a codin
 ## Never
 
 - Never commit, move, change or delete `reference/` (third-party screenshots, 7.6 GB) or `.gstack/` (private scratch).
+  One file there is tracked: `.gstack/pregate.json`, the policy of gstack's pre-gate (which root files and folders
+  `/gstack-ship` expects, and which findings of its secret scan are known to be harmless), shared as in the owner's
+  other repositories.
 - Never run a command that walks `reference/`. Name folders in every glob (Vitest, `tsconfig.json`), or exclude it as
   the scripts do (Prettier's `'!reference/**'`, ESLint's ignores read from `.gitignore`). Git, fallow and Tailwind's
   scanner skip what `.gitignore` lists.
