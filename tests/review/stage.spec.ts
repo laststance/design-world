@@ -344,3 +344,69 @@ test('the stage shows its variant under it: the credit and why it was kept', asy
     'Made for this site, November 2026 · Kept because: The list stays readable and usable while one row is edited.',
   )
 })
+
+test('the stage of an entry with one variant is named after that variant', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+
+  // Act
+  await page.goto('/atlas/components/modal')
+  const stageView = page.getByRole('group', {
+    name: 'Confirmation',
+    exact: true,
+  })
+
+  // Assert
+  await expect(stageView).toBeVisible()
+})
+
+test('"Copied" goes when the reader switches variant: the clipboard still holds the first Prompt', async ({
+  page,
+  context,
+}) => {
+  // Arrange
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/atlas/components/drawer')
+  await expect(page.locator('.stage-view')).toHaveAttribute(
+    'data-phase',
+    'ready',
+  )
+  await page
+    .getByRole('button', { name: 'Copy prompt for Overlay + 4 checks' })
+    .click()
+  await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible()
+
+  // Act
+  await page.getByRole('tab', { name: 'Push' }).click()
+
+  // Assert
+  await expect(
+    page.getByRole('button', { name: 'Copy prompt for Push + 4 checks' }),
+  ).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Copied' })).toHaveCount(0)
+})
+
+test('a press on the lower edge of "Copy page" reaches that button, not the hidden skip link above the stage', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 720, height: 900 })
+  await page.goto('/atlas/components/drawer')
+  const copyPage = page.getByRole('button', { name: 'Copy page' })
+  const box = await copyPage.boundingBox()
+
+  // Act
+  const pressed = await page.evaluate(
+    (point) => document.elementFromPoint(point.x, point.y)?.textContent?.trim(),
+    {
+      x: (box?.x ?? 0) + (box?.width ?? 0) / 2,
+      y: (box?.y ?? 0) + (box?.height ?? 0) - 4,
+    },
+  )
+
+  // Assert
+  expect(pressed).toBe('Copy page')
+})

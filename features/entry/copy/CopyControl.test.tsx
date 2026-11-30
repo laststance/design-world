@@ -254,3 +254,44 @@ test('adds no hidden words to a control whose label already says what it copies'
     labelFace?.querySelector('.entry-visually-hidden'),
   ]).toEqual(['Copy prompt for Push + 4 checks', null])
 })
+
+test('stops reading "Copied" when it is given another text: the clipboard still holds the first one', async () => {
+  // Arrange
+  stubClipboard(async () => undefined)
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  await act(async () => {
+    root.render(
+      <CopyControl
+        announcement="Copied the Prompt for Overlay and 4 checks."
+        label="Copy prompt for Overlay + 4 checks"
+        text="Open the details in a drawer that covers the page."
+        tone="primary"
+      />,
+    )
+  })
+  await act(async () => {
+    container.querySelector('button')?.click()
+  })
+
+  // Act
+  await act(async () => {
+    root.render(
+      <CopyControl
+        announcement="Copied the Prompt for Push and 4 checks."
+        label="Copy prompt for Push + 4 checks"
+        text="Open the details in a drawer that pushes the list."
+        tone="primary"
+      />,
+    )
+  })
+  const copiedFace = container.querySelector('.copy-face[data-face="copied"]')
+  const liveRegion = container.querySelector('[aria-live="polite"]')
+
+  // Assert
+  expect([
+    container.querySelector('.copy-control')?.getAttribute('data-outcome'),
+    copiedFace?.getAttribute('aria-hidden'),
+    liveRegion?.textContent,
+  ]).toEqual(['none', 'true', ''])
+})

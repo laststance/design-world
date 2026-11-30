@@ -7,6 +7,12 @@ import type { CopyOutcome } from '../stage/copy-text.ts'
 /** How long the control reads "Copied" before it shows its label again. */
 const COPIED_DURATION_MS = 2000
 
+/** What a press on the control led to, and the text it was for: the control says "Copied" only of that text. */
+interface CopyResult {
+  readonly outcome: CopyOutcome
+  readonly text: string
+}
+
 /** What {@link CopyControl} copies and how it looks. */
 interface CopyControlProps {
   /** The text the control puts on the clipboard. */
@@ -26,7 +32,7 @@ interface CopyControlProps {
 
 /**
  * A control that copies a text: on success it reads "Copied" with a tick for two seconds and a polite live region
- * says so; when the browser refuses the clipboard, the text appears on the spot, selected, with one line asking the
+ * says so (only while it still holds the text it copied: given another text it shows its label again); when the browser refuses the clipboard, the text appears on the spot, selected, with one line asking the
  * reader to copy it by hand.
  *
  * The stage's island renders the primary one (the Prompt and the checks of the variant on the stage); the entry
@@ -48,8 +54,11 @@ export function CopyControl({
   announcement,
   tone,
 }: CopyControlProps): ReactElement {
-  const [outcome, setOutcome] = useState<CopyOutcome | null>(null)
+  const [result, setResult] = useState<CopyResult | null>(null)
   const fallbackLineId = useId()
+  // A result belongs to the text that was copied: given another text, the control shows its label again
+  const outcome =
+    result !== null && result.text === text ? result.outcome : null
 
   useEffect(() => {
     // Only "Copied" goes back to the label, after a while; a refusal stays until the reader closes it
@@ -57,7 +66,7 @@ export function CopyControl({
       return undefined
     }
     const timer = setTimeout(() => {
-      setOutcome(null)
+      setResult(null)
     }, COPIED_DURATION_MS)
     return (): void => {
       clearTimeout(timer)
@@ -65,7 +74,10 @@ export function CopyControl({
   }, [outcome])
 
   const copy = async (): Promise<void> => {
-    setOutcome(await copyToClipboard(text, navigator.clipboard))
+    setResult({
+      outcome: await copyToClipboard(text, navigator.clipboard),
+      text,
+    })
   }
 
   return (
@@ -103,7 +115,7 @@ export function CopyControl({
         <CopyByHand
           lineId={fallbackLineId}
           onClose={() => {
-            setOutcome(null)
+            setResult(null)
           }}
           text={text}
         />

@@ -42,7 +42,12 @@ export function StageBar({
       {view.variants.length > 1 ? (
         <VariantTabs onSelect={onSelect} selected={selected} view={view} />
       ) : (
-        <p className="stage-single">{selected.title}</p>
+        <p
+          className="stage-single"
+          id={`${view.entryId}-stage-tab-${selected.id}`}
+        >
+          {selected.title}
+        </p>
       )}
       <div className="stage-tools">
         <button
