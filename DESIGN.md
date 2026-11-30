@@ -70,7 +70,7 @@ opened by the owner"). A Prompt is set in Geist Mono at 16px in a block of its o
 
 - A bar on top: the variants as tabs (arrow keys move between them), "Accessibility tree" (the committed tree in
   place of the specimen) and "Open in a new tab" (the specimen page). The selected tab is the raised segment with a
-  short white bar under its name, as the top bar marks the current section. Under the stage: the variant's credit and
+  white line under its name, as the top bar marks the current section. Under the stage: the variant's credit and
   why it was kept, at the compact reading size.
 - The stage shows the variant's window: 1024 by 576 for web and desktop, 390 by 844 for mobile. Under a fine pointer
   the window is scaled to the stage's width (never above 1, never below 0.6) and the stage takes the scaled height;

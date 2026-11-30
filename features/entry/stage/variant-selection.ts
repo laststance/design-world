@@ -8,10 +8,10 @@ interface SelectableVariant {
   readonly window: SpecimenWindow
 }
 
-/** How the selected variant's tab looks: the segmented control's raised segment, and a short white bar under its
- * name, so that the selection never rests on a shade alone (the top bar marks the current section the same way). */
+/** How the selected variant's tab looks: the segmented control's raised segment, and a white line under its name,
+ * so that the selection never rests on a shade alone (the top bar marks the current section the same way). */
 const SELECTED_TAB_DECLARATIONS =
-  'background: linear-gradient(var(--fg), var(--fg)) center calc(100% - 4px) / 16px 2px no-repeat var(--s4); color: var(--fg); box-shadow: inset 0 0 0 1px var(--line-2);'
+  'background: var(--s4); color: var(--fg); box-shadow: inset 0 0 0 1px var(--line-2); text-decoration: underline 2px var(--fg); text-underline-offset: 5px;'
 
 /**
  * Writes the rules that show one variant on the stage according to the mark on `<html>`, which the inline head line
