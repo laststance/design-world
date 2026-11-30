@@ -887,6 +887,168 @@ test('leaves a file that another writer has put where a new file went, and names
   ])
 })
 
+test('leaves a folder that another writer has put where a new file went also on a disk that gives the folder the inode the new file had, as Linux gives a freed inode to the next file at once', () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-recording-'))
+  onTestFinished(() => {
+    rmSync(projectRoot, { recursive: true })
+  })
+  mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
+  mkdirSync(join(projectRoot, 'tests/review'), { recursive: true })
+  writeFileSync(join(projectRoot, 'tests/review/still-looks.json'), '{"a":1}')
+  const treePlace = join(projectRoot, 'variants/drawer/drawer--push.aria.yml')
+  const looksPlace = join(projectRoot, 'tests/review/still-looks.json')
+  // The identity the disk gives the other writer's folder: the new tree's, once no name keeps the tree's inode
+  let reusedIdentity: string | null = null
+
+  // Act
+  const put = (): void => {
+    putInPlace(
+      [
+        { path: 'variants/drawer/drawer--push.aria.yml', content: 'new tree' },
+        { path: 'tests/review/still-looks.json', content: '{}' },
+      ],
+      projectRoot,
+      {
+        ...NODE_DISK,
+        identityOf: (path) =>
+          path === treePlace && reusedIdentity !== null
+            ? reusedIdentity
+            : NODE_DISK.identityOf(path),
+        rename: (from, to) => {
+          // The new fingerprints cannot take their place, and by then another writer has put a folder of its own where
+          // the new tree went: the disk frees the tree's inode when its last name goes, and gives it to that folder
+          if (to === looksPlace) {
+            const isLastName = lstatSync(treePlace).nlink === 1
+            const treeIdentity = NODE_DISK.identityOf(treePlace)
+            rmSync(treePlace)
+            mkdirSync(treePlace)
+            writeFileSync(join(treePlace, 'theirs.txt'), 'theirs')
+            reusedIdentity = isLastName ? treeIdentity : null
+            throw new Error('EACCES: permission denied')
+          }
+          NODE_DISK.rename(from, to)
+        },
+      },
+    )
+  }
+
+  // Assert
+  expect(put).toThrow(
+    `The recorded files could not take their places (Error: EACCES: permission denied), and not every place could be given back what it had (Error: ${treePlace} is no longer the file the run put there: it stays as it is.).`,
+  )
+  expect([
+    readFileSync(join(treePlace, 'theirs.txt'), 'utf8'),
+    readFileSync(looksPlace, 'utf8'),
+    readdirSync(join(projectRoot, 'variants/drawer')).toSorted(),
+    readdirSync(join(projectRoot, 'tests/review')).toSorted(),
+  ]).toEqual([
+    'theirs',
+    '{"a":1}',
+    ['drawer--push.aria.yml'],
+    ['still-looks.json'],
+  ])
+})
+
+test('leaves a file that another writer has written where a new file went also on a disk that gives that file the inode the new file had, as Linux gives a freed inode to the next file at once', () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-recording-'))
+  onTestFinished(() => {
+    rmSync(projectRoot, { recursive: true })
+  })
+  mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
+  mkdirSync(join(projectRoot, 'tests/review'), { recursive: true })
+  writeFileSync(join(projectRoot, 'tests/review/still-looks.json'), '{"a":1}')
+  const treePlace = join(projectRoot, 'variants/drawer/drawer--push.aria.yml')
+  const looksPlace = join(projectRoot, 'tests/review/still-looks.json')
+  // The identity the disk gives the other writer's file: the new tree's, once no name keeps the tree's inode
+  let reusedIdentity: string | null = null
+
+  // Act
+  const put = (): void => {
+    putInPlace(
+      [
+        { path: 'variants/drawer/drawer--push.aria.yml', content: 'new tree' },
+        { path: 'tests/review/still-looks.json', content: '{}' },
+      ],
+      projectRoot,
+      {
+        ...NODE_DISK,
+        identityOf: (path) =>
+          path === treePlace && reusedIdentity !== null
+            ? reusedIdentity
+            : NODE_DISK.identityOf(path),
+        rename: (from, to) => {
+          // The new fingerprints cannot take their place, and by then another writer has removed the new tree and
+          // written a tree of its own there: the disk frees the new tree's inode when its last name goes, and gives it
+          // to that file
+          if (to === looksPlace) {
+            const isLastName = lstatSync(treePlace).nlink === 1
+            const treeIdentity = NODE_DISK.identityOf(treePlace)
+            rmSync(treePlace)
+            writeFileSync(treePlace, 'their tree')
+            reusedIdentity = isLastName ? treeIdentity : null
+            throw new Error('EACCES: permission denied')
+          }
+          NODE_DISK.rename(from, to)
+        },
+      },
+    )
+  }
+
+  // Assert
+  expect(put).toThrow(
+    `The recorded files could not take their places (Error: EACCES: permission denied), and not every place could be given back what it had (Error: ${treePlace} is no longer the file the run put there: it stays as it is.).`,
+  )
+  expect([
+    readFileSync(treePlace, 'utf8'),
+    readFileSync(looksPlace, 'utf8'),
+    readdirSync(join(projectRoot, 'variants/drawer')).toSorted(),
+    readdirSync(join(projectRoot, 'tests/review')).toSorted(),
+  ]).toEqual([
+    'their tree',
+    '{"a":1}',
+    ['drawer--push.aria.yml'],
+    ['still-looks.json'],
+  ])
+})
+
+test('never replaces a file that another writer puts in an empty place between the look at it and the move into it: the run stops, and the file stays theirs', () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-recording-'))
+  onTestFinished(() => {
+    rmSync(projectRoot, { recursive: true })
+  })
+  mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
+  const treePlace = join(projectRoot, 'variants/drawer/drawer--push.aria.yml')
+
+  // Act
+  const put = (): void => {
+    putInPlace(
+      [{ path: 'variants/drawer/drawer--push.aria.yml', content: 'new tree' }],
+      projectRoot,
+      {
+        ...NODE_DISK,
+        whatIsAt: (path) => {
+          const found = NODE_DISK.whatIsAt(path)
+          // Right after the run has seen the place empty, another writer writes a tree of its own there
+          if (path === treePlace) {
+            writeFileSync(treePlace, 'their tree')
+          }
+          return found
+        },
+      },
+    )
+  }
+
+  // Assert
+  expect(put).toThrow(/^EEXIST: file already exists, link /u)
+  expect([
+    readFileSync(treePlace, 'utf8'),
+    readdirSync(join(projectRoot, 'variants/drawer')).toSorted(),
+  ]).toEqual(['their tree', ['drawer--push.aria.yml']])
+})
+
 test('gives back every old file it can when one cannot go back, and says where that one waits, keeping it there', () => {
   // Arrange
   const happened: string[] = []

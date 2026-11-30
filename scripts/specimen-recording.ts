@@ -479,8 +479,12 @@ interface PlaceThatHadAFile {
 interface PlaceThatHadNone {
   readonly place: string
   readonly backup: null
-  /** The identity of the very file the run put there, noted right after it took the place. */
-  readonly newFile: string
+  /**
+   * The run's own name of the very file it put there, in the run's folder beside the place. While the run keeps it,
+   * the file's device and inode stay its own: a disk gives a freed inode to the next file or folder it makes (Linux
+   * does at once), so the place alone could not tell the run's file from what another writer has put there since.
+   */
+  readonly secondName: string
 }
 
 /** A place a recorded file has taken. */
@@ -507,11 +511,12 @@ function takePlace(
   if (found === 'folder') {
     throw new Error(`${place} is a folder: a recorded file goes there.`)
   }
-  // The first recording of a variant: taken back, the new file goes again, and only that very file
+  // The first recording of a variant: taken back, the new file goes again, and only that very file. It takes the place
+  // as a second name of the waiting one, which the run keeps until it is over, and which fails where something has come
+  // into the place since the look
   if (found === 'nothing') {
-    disk.rename(waiting, place)
-    // Noted right after the move: a file there with another identity later is another writer's
-    taken.push({ place, backup: null, newFile: disk.identityOf(place) })
+    disk.link(waiting, place)
+    taken.push({ place, backup: null, secondName: waiting })
     return
   }
   // A link in the place is no file of the project (content files are never links, so this is an anomaly): it is moved
@@ -548,8 +553,11 @@ function takePlaceBack(takenPlace: TakenPlace, disk: FileSystem): void {
     disk.rename(takenPlace.backup, takenPlace.place)
     return
   }
-  // The place had none: only the very file the run put there goes, never what another writer has put there since
-  if (disk.identityOf(takenPlace.place) !== takenPlace.newFile) {
+  // The place had none: only the very file the run put there goes (the one of the run's second name), never what
+  // another writer has put there since
+  if (
+    disk.identityOf(takenPlace.place) !== disk.identityOf(takenPlace.secondName)
+  ) {
     throw new Error(
       `${takenPlace.place} is no longer the file the run put there: it stays as it is.`,
     )
@@ -641,7 +649,8 @@ function takePlaces(
  * it), and every folder on the way to each place must be a real folder of the project, never a link, which could lead
  * out of it. A link in a file's place is replaced, never written through, and nothing the run did not make is written
  * or removed, but the old files it replaces: where a place had no file, taking it back removes only the very file the
- * run put there (the same device and inode), never another writer's file or folder.
+ * run put there (the same device and inode as the second name of it that the run keeps until it is over, so that no
+ * other file can be given them meanwhile), never another writer's file or folder.
  *
  * The recording script calls it with what {@link recordJobs} gave.
  *
