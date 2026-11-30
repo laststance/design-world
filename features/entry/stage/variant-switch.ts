@@ -1,3 +1,5 @@
+import { isPageAsked } from '../../../lib/page-moves.ts'
+
 import { switchLiveParts } from './live-switch.ts'
 
 /** The attribute `<html>` carries while the stage moves from one variant to another, with the way the reader went
@@ -49,7 +51,10 @@ interface SwitchablePage extends Pick<ParentNode, 'querySelector'> {
 
 /**
  * Switches the stage to another variant, in a view transition when the reader welcomes motion and the browser has
- * view transitions (the stage's CSS slides the pictures the way the reader went); otherwise the switch is instant.
+ * view transitions (the stage's CSS slides the pictures the way the reader went); otherwise the switch is instant. It is
+ * instant too while another page is on its way ({@link isPageAsked}): a browser runs one view transition at a time, so
+ * one of the stage's own would end the router's, whose page would then come without it (and WebKit reports the ended
+ * transition as an error that nothing handles).
  * The page stays readable and usable throughout: the browser takes a picture of the stage's view alone, and the rest
  * of the first screen moves as itself ({@link switchLiveParts}), so every other control takes a press all the while.
  * The root carries the way of the switch until that switch's own transition ends, also when a quicker one followed it.
@@ -72,8 +77,12 @@ export function switchVariant(
   allowMotion: boolean,
   direction: SwitchDirection,
 ): void {
-  // Without motion, or without view transitions, the stage switches at once
-  if (!allowMotion || typeof page.startViewTransition !== 'function') {
+  // Without motion, without view transitions, or while the router moves to another page, the stage switches at once
+  if (
+    !allowMotion ||
+    typeof page.startViewTransition !== 'function' ||
+    isPageAsked(page)
+  ) {
     update()
     return
   }

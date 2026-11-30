@@ -56,19 +56,70 @@ const ARRIVAL_TIMEOUT_MS = 4000
 const GRACE_MS = 40
 
 /**
- * Tells, in the page, whether nothing on it moves any more: every animation that ends (a view transition's, a CSS
- * animation's or transition's) has ended. One that never ends is the page's own business, never a step's.
- *
- * @returns Whether the page is still.
+ * How long a page must have gone without scrolling to be still: a smooth scroll (the site's, with motion) is no
+ * animation of the page's, and carries what lies under a resting pointer into its hover.
  */
-function isPageStill(): boolean {
-  return document
-    .getAnimations()
-    .every(
-      (animation) =>
-        animation.playState !== 'running' ||
-        animation.effect?.getComputedTiming().iterations === Infinity,
-    )
+export const SCROLL_QUIET_MS = 100
+
+/**
+ * Tells, in the page, whether nothing on it moves any more: it has not scrolled for a while (the walker's page notes
+ * when it last did, `walk-page.ts`), and every animation that ends (a view transition's, a CSS animation's or
+ * transition's) has ended. One that never ends is the page's own business, never a step's.
+ *
+ * The walker waits for it before it compares the page with its model ({@link arrival}), and the walk of steps that
+ * cross each other before it judges the page (`cross.spec.ts`); it runs in the page, through `page.waitForFunction`.
+ *
+ * @param quietMs - How long the page must have gone without scrolling ({@link SCROLL_QUIET_MS}).
+ * @returns Whether the page is still.
+ *
+ * @example
+ * ```ts
+ * await page.waitForFunction(isPageStill, SCROLL_QUIET_MS) // once the scroll, the slide and the fade are over
+ * ```
+ */
+export function isPageStill(quietMs: number): boolean {
+  const lastScrollAt: unknown = Reflect.get(window, 'walkLastScrollAt')
+  const isScrolling =
+    typeof lastScrollAt === 'number' &&
+    performance.now() - lastScrollAt < quietMs
+  return (
+    !isScrolling &&
+    document
+      .getAnimations()
+      .every(
+        (animation) =>
+          animation.playState !== 'running' ||
+          animation.effect?.getComputedTiming().iterations === Infinity,
+      )
+  )
+}
+
+/**
+ * Tells, in the page, whether it is at rest as far as a step can move it: no other page asked for, the window loaded,
+ * no switch of the stage under way (with motion the stage shows the variant a frame after the press, once the browser
+ * has its picture), and the stage's specimen running on an entry.
+ *
+ * The walk of steps that cross each other waits for it, and for {@link isPageStill}, before it judges the page
+ * (`cross.spec.ts`); it runs in the page, through `page.waitForFunction`.
+ *
+ * @returns Whether the page is at rest.
+ *
+ * @example
+ * ```ts
+ * await page.waitForFunction(isAtRest) // once the variant the reader pressed runs on the stage
+ * ```
+ */
+export function isAtRest(): boolean {
+  const root = document.documentElement
+  const phase = document
+    .querySelector('.stage-view')
+    ?.getAttribute('data-phase')
+  return (
+    !root.hasAttribute('data-page-asked') &&
+    !root.hasAttribute('data-stage-switch') &&
+    document.readyState === 'complete' &&
+    (phase === undefined || phase === 'ready')
+  )
 }
 
 /**
@@ -143,7 +194,7 @@ export async function arrival(page: Page, state: WalkState): Promise<void> {
     )
     .catch(() => undefined)
   await page
-    .waitForFunction(isPageStill, undefined, {
+    .waitForFunction(isPageStill, SCROLL_QUIET_MS, {
       timeout: ARRIVAL_TIMEOUT_MS,
       polling: 20,
     })
@@ -325,7 +376,7 @@ export async function observe(page: Page): Promise<Observation> {
  */
 async function partsStillMoving(page: Page): Promise<string[]> {
   await page
-    .waitForFunction(isPageStill, undefined, {
+    .waitForFunction(isPageStill, SCROLL_QUIET_MS, {
       timeout: ARRIVAL_TIMEOUT_MS,
       polling: 20,
     })
@@ -520,9 +571,13 @@ export function violations(
   return broken.filter((words) => words !== null)
 }
 
+/** The address of the page every walk's page has before its first one (`about:blank`): Back past that one leads there. */
+const BEFORE_THE_WALK = 'blank'
+
 /**
  * Says how a page breaks the rules that hold whatever came before ({@link ADDRESS_RULES}): the page on screen, its
- * stage, its Prompt, its copy control and its history entry all agree with its address.
+ * stage, its Prompt, its copy control and its history entry all agree with its address. Back past the walk's first page
+ * leaves the site for the page before it, which then shows nothing of the site: no title and no stage.
  *
  * The walk of steps that cross each other calls it once its steps have come to rest, where no model can say which of
  * them won.
@@ -540,8 +595,16 @@ export function addressViolations(
   seen: Observation,
   texts: ReadonlyMap<string, VariantTexts>,
 ): string[] {
+  // Back has left the site: what agrees with that address is a page with nothing of the site on it
+  if (seen.address === BEFORE_THE_WALK) {
+    return seen.title === null && seen.phase === null
+      ? []
+      : [
+          `before the walk: the page still shows ${String(seen.title)}, with a stage that is ${String(seen.phase)}`,
+        ]
+  }
   const entry = entryAtAddress(seen.address)
-  // An address outside the walk's pages is a place no step leads to
+  // Any other address outside the walk's pages is a place no step leads to
   if (entry === null) {
     return [`address: ${seen.address} is none of the walk's pages`]
   }

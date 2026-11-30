@@ -52,6 +52,40 @@ test('switches at once in a browser without view transitions', () => {
   expect(updates).toEqual(['drawer--push'])
 })
 
+test("switches at once while another page is on its way, so that no view transition of the stage's ends the router's", () => {
+  // Arrange
+  const updates: string[] = []
+  let transitions = 0
+  const documentElement = document.createElement('html')
+  // The inline head line marks <html> from the press on a link, or Back to another page, until that page is there
+  documentElement.setAttribute('data-page-asked', '')
+  const page = {
+    documentElement,
+    querySelector: () => null,
+    startViewTransition: () => {
+      transitions += 1
+      return { finished: Promise.resolve(), ready: Promise.resolve() }
+    },
+  }
+
+  // Act
+  switchVariant(
+    page,
+    () => {
+      updates.push('drawer--push')
+    },
+    true,
+    'forward',
+  )
+
+  // Assert
+  expect([
+    updates,
+    transitions,
+    documentElement.hasAttribute('data-stage-switch'),
+  ]).toEqual([['drawer--push'], 0, false])
+})
+
 test('runs the switch in a view transition, marking <html> with the way the reader went only while it runs', async () => {
   // Arrange
   const marks: (string | null)[] = []

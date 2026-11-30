@@ -2,7 +2,13 @@ import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 import { ACTIONS } from './walk-actions.ts'
-import { addressViolations, observe } from './walk-check.ts'
+import {
+  addressViolations,
+  isAtRest,
+  isPageStill,
+  observe,
+  SCROLL_QUIET_MS,
+} from './walk-check.ts'
 import type { VariantTexts } from './walk-check.ts'
 import { prepareWalkPage, refuseWaitingCopies } from './walk-page.ts'
 import { seededChoices } from './walk-seed.ts'
@@ -30,6 +36,9 @@ const STEP_TIMEOUT_MS = 300
 /** How long a page may take to come to rest once the steps are over. */
 const REST_TIMEOUT_MS = 15_000
 
+/** The moment between the two looks that find a page at rest: what a step starts can begin a frame or two later. */
+const REST_MOMENT_MS = 300
+
 /** The seed of every choice: the same bursts in every run and every engine. */
 const SEED = 20_261_201
 
@@ -37,6 +46,12 @@ const SEED = 20_261_201
 interface Step {
   readonly action: number
   readonly pauseMs: number
+}
+
+/** What a burst did and what it left: its steps in words, and the rules the page then breaks. */
+interface BurstResult {
+  readonly taken: string
+  readonly broken: readonly string[]
 }
 
 /**
@@ -68,47 +83,52 @@ function stateAt(page: Page): WalkState {
 }
 
 /**
- * Waits until the page has come to rest: no other page asked for, the window loaded, the stage's specimen running on
- * an entry, and a moment more.
+ * Waits until the page is at rest and nothing on it moves, and a moment more.
+ *
+ * @param page - The page.
+ */
+async function settle(page: Page): Promise<void> {
+  await page
+    .waitForFunction(isAtRest, undefined, {
+      timeout: REST_TIMEOUT_MS,
+      polling: 50,
+    })
+    .catch(() => undefined)
+  await page
+    .waitForFunction(isPageStill, SCROLL_QUIET_MS, {
+      timeout: REST_TIMEOUT_MS,
+      polling: 50,
+    })
+    .catch(() => undefined)
+  await page.waitForTimeout(REST_MOMENT_MS)
+}
+
+/**
+ * Waits until the page has come to rest: found so twice, a moment apart, since a step pressed just before can start a
+ * move only a frame later (a switch shows its variant once the browser has taken its picture of the stage).
  *
  * @param page - The page.
  */
 async function rest(page: Page): Promise<void> {
-  await page
-    .waitForFunction(
-      () => {
-        const isEntry = document.querySelector('.stage-view') !== null
-        const isRunning =
-          document.querySelector('.stage-view')?.getAttribute('data-phase') ===
-          'ready'
-        return (
-          !document.documentElement.hasAttribute('data-page-asked') &&
-          document.readyState === 'complete' &&
-          (!isEntry || isRunning)
-        )
-      },
-      undefined,
-      { timeout: REST_TIMEOUT_MS, polling: 50 },
-    )
-    .catch(() => undefined)
-  await page.waitForTimeout(300)
+  await settle(page)
+  await settle(page)
 }
 
 /**
  * Takes a burst of steps from the Drawer without waiting for the page between them, lets it come to rest, refuses the
  * copies still waiting, and judges the page by its own address.
  *
- * @param page - The page.
+ * @param page - A page of its own, which has loaded nothing yet: Back past the index leaves the site, as it would for a
+ * reader who came from elsewhere.
  * @param steps - The steps.
  * @param texts - Each variant's texts.
- * @returns The steps and the broken rules in words, or `null` when the page agrees with its address.
+ * @returns The steps in words, with their pauses, and the rules the page breaks once it is at rest.
  */
-async function counterexample(
+async function takeBurst(
   page: Page,
   steps: readonly Step[],
   texts: ReadonlyMap<string, VariantTexts>,
-): Promise<string | null> {
-  await page.goto('about:blank')
+): Promise<BurstResult> {
   await page.goto(PAGES.index.path)
   await page.locator(`main a[href="${PAGES.drawer.path}"]`).first().click()
   await rest(page)
@@ -130,10 +150,10 @@ async function counterexample(
   if ((await refuseWaitingCopies(page)) > 0) {
     await rest(page)
   }
-  const broken = addressViolations(await observe(page), texts)
-  return broken.length === 0
-    ? null
-    : `${taken.join(' > ')} | ${broken.join('; ')}`
+  return {
+    taken: taken.join(' > '),
+    broken: addressViolations(await observe(page), texts),
+  }
 }
 
 const ALL_BURSTS = makeBursts()
@@ -157,19 +177,23 @@ for (const { motion, reducedMotion } of [
     // One test per group of bursts; a burst that leaves the page wrong is reported with its steps and their pauses
     for (const [group, bursts] of BURST_GROUPS.entries()) {
       test(`steps that cross each other leave the page, its stage, its copy control and its history agreeing with its address (bursts ${group * BURSTS_PER_TEST + 1} to ${group * BURSTS_PER_TEST + bursts.length})`, async ({
-        page,
+        context,
       }) => {
         // Arrange
         test.setTimeout(bursts.length * 60_000)
-        const { errors, texts } = await prepareWalkPage(page)
 
         // Act
         const found: string[] = []
-        // Every burst of the group, each from the start
+        // Every burst of the group, each in a page of its own, so that nothing of an earlier burst is left in it
         for (const steps of bursts) {
-          const words = await counterexample(page, steps, texts)
-          found.push(...(words === null ? [] : [words]))
-          found.push(...errors.splice(0).map((text) => `console: ${text}`))
+          const page = await context.newPage()
+          const { errors, texts } = await prepareWalkPage(page)
+          const { taken, broken } = await takeBurst(page, steps, texts)
+          found.push(
+            ...broken.map((words) => `${taken} | ${words}`),
+            ...errors.map((text) => `${taken} | console: ${text}`),
+          )
+          await page.close()
         }
 
         // Assert

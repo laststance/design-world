@@ -182,6 +182,7 @@ settings:
   excludeLinksFromLockfile: false
 
 patchedDependencies:
+  astro@7.4.13: 202a936891e28abd36f7463cb14a747a44866ac0ab4c2e043ce2cbafe3ff542e
   blume@2.2.7: a73c6018e148cc274c45c6cbc0de0d35435c011bb4f2edb294caa4155d833bc1
 
 importers:
@@ -5175,17 +5176,17 @@ snapshots:
       github-slugger: 2.0.0
       satteri: 0.11.7
 
-  '@astrojs/mdx@8.1.6(@astrojs/markdown-satteri@0.4.10)(astro@7.4.13(@types/node@22.20.7)(@vercel/functions@3.12.0(ws@8.23.1))(jiti@2.7.0)(yaml@2.9.1))':
+  '@astrojs/mdx@8.1.6(@astrojs/markdown-satteri@0.4.10)(astro@7.4.13(patch_hash=202a936891e28abd36f7463cb14a747a44866ac0ab4c2e043ce2cbafe3ff542e)(@types/node@22.20.7)(@vercel/functions@3.12.0(ws@8.23.1))(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@astrojs/internal-helpers': 0.13.2
       '@astrojs/markdown-satteri': 0.4.10
-      astro: 7.4.13(@types/node@22.20.7)(@vercel/functions@3.12.0(ws@8.23.1))(jiti@2.7.0)(yaml@2.9.1)
+      astro: 7.4.13(patch_hash=202a936891e28abd36f7463cb14a747a44866ac0ab4c2e043ce2cbafe3ff542e)(@types/node@22.20.7)(@vercel/functions@3.12.0(ws@8.23.1))(jiti@2.7.0)(yaml@2.9.1)
       es-module-lexer: 3.0.5
 
-  '@astrojs/node@11.1.14(astro@7.4.13(@types/node@22.20.7)(@vercel/functions@3.12.0(ws@8.23.1))(jiti@2.7.0)(yaml@2.9.1))':
+  '@astrojs/node@11.1.14(astro@7.4.13(patch_hash=202a936891e28abd36f7463cb14a747a44866ac0ab4c2e043ce2cbafe3ff542e)(@types/node@22.20.7)(@vercel/functions@3.12.0(ws@8.23.1))(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@astrojs/internal-helpers': 0.13.2
-      astro: 7.4.13(@types/node@22.20.7)(@vercel/functions@3.12.0(ws@8.23.1))(jiti@2.7.0)(yaml@2.9.1)
+      astro: 7.4.13(patch_hash=202a936891e28abd36f7463cb14a747a44866ac0ab4c2e043ce2cbafe3ff542e)(@types/node@22.20.7)(@vercel/functions@3.12.0(ws@8.23.1))(jiti@2.7.0)(yaml@2.9.1)
       send: 1.2.1
       server-destroy: 1.0.1
     transitivePeerDependencies:
@@ -5239,14 +5240,14 @@ snapshots:
       is-docker: 4.0.0
       package-manager-detector: 1.9.0
 
-  '@astrojs/vercel@11.0.22(astro@7.4.13(@types/node@22.20.7)(@vercel/functions@3.12.0(ws@8.23.1))(jiti@2.7.0)(yaml@2.9.1))(react@19.3.1)(ws@8.23.1)':
+  '@astrojs/vercel@11.0.22(astro@7.4.13(patch_hash=202a936891e28abd36f7463cb14a747a44866ac0ab4c2e043ce2cbafe3ff542e)(@types/node@22.20.7)(@vercel/functions@3.12.0(ws@8.23.1))(jiti@2.7.0)(yaml@2.9.1))(react@19.3.1)(ws@8.23.1)':
     dependencies:
       '@astrojs/internal-helpers': 0.13.2
       '@vercel/analytics': 2.0.1(react@19.3.1)
       '@vercel/functions': 3.12.0(ws@8.23.1)
       '@vercel/nft': 1.11.16
       '@vercel/routing-utils': 6.6.1
-      astro: 7.4.13(@types/node@22.20.7)(@vercel/functions@3.12.0(ws@8.23.1))(jiti@2.7.0)(yaml@2.9.1)
+      astro: 7.4.13(patch_hash=202a936891e28abd36f7463cb14a747a44866ac0ab4c2e043ce2cbafe3ff542e)(@types/node@22.20.7)(@vercel/functions@3.12.0(ws@8.23.1))(jiti@2.7.0)(yaml@2.9.1)
       rolldown: 1.2.19
       tinyglobby: 0.2.17
     transitivePeerDependencies:
@@ -6066,10 +6067,10 @@ snapshots:
       estree-walker: 2.0.2
       picomatch: 4.0.7
 
-  '@scalar/astro@0.4.43(astro@7.4.13(@types/node@22.20.7)(@vercel/functions@3.12.0(ws@8.23.1))(jiti@2.7.0)(yaml@2.9.1))':
+  '@scalar/astro@0.4.43(astro@7.4.13(patch_hash=202a936891e28abd36f7463cb14a747a44866ac0ab4c2e043ce2cbafe3ff542e)(@types/node@22.20.7)(@vercel/functions@3.12.0(ws@8.23.1))(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@scalar/client-side-rendering': 0.4.25
-      astro: 7.4.13(@types/node@22.20.7)(@vercel/functions@3.12.0(ws@8.23.1))(jiti@2.7.0)(yaml@2.9.1)
+      astro: 7.4.13(patch_hash=202a936891e28abd36f7463cb14a747a44866ac0ab4c2e043ce2cbafe3ff542e)(@types/node@22.20.7)(@vercel/functions@3.12.0(ws@8.23.1))(jiti@2.7.0)(yaml@2.9.1)
 
   '@scalar/client-side-rendering@0.4.25':
     dependencies:
@@ -6920,7 +6921,7 @@ snapshots:
       estree-walker: 3.0.3
       js-tokens: 10.0.2
 
-  astro@7.4.13(@types/node@22.20.7)(@vercel/functions@3.12.0(ws@8.23.1))(jiti@2.7.0)(yaml@2.9.1):
+  astro@7.4.13(patch_hash=202a936891e28abd36f7463cb14a747a44866ac0ab4c2e043ce2cbafe3ff542e)(@types/node@22.20.7)(@vercel/functions@3.12.0(ws@8.23.1))(jiti@2.7.0)(yaml@2.9.1):
     dependencies:
       '@astrojs/compiler-rs': 0.5.3
       '@astrojs/internal-helpers': 0.13.2
@@ -7031,10 +7032,10 @@ snapshots:
     dependencies:
       '@astrojs/check': 0.9.12(prettier-plugin-astro@1.1.2(prettier@3.10.1))(prettier@3.10.1)(typescript@6.0.3)
       '@astrojs/markdown-satteri': 0.4.10
-      '@astrojs/mdx': 8.1.6(@astrojs/markdown-satteri@0.4.10)(astro@7.4.13(@types/node@22.20.7)(@vercel/functions@3.12.0(ws@8.23.1))(jiti@2.7.0)(yaml@2.9.1))
-      '@astrojs/node': 11.1.14(astro@7.4.13(@types/node@22.20.7)(@vercel/functions@3.12.0(ws@8.23.1))(jiti@2.7.0)(yaml@2.9.1))
+      '@astrojs/mdx': 8.1.6(@astrojs/markdown-satteri@0.4.10)(astro@7.4.13(patch_hash=202a936891e28abd36f7463cb14a747a44866ac0ab4c2e043ce2cbafe3ff542e)(@types/node@22.20.7)(@vercel/functions@3.12.0(ws@8.23.1))(jiti@2.7.0)(yaml@2.9.1))
+      '@astrojs/node': 11.1.14(astro@7.4.13(patch_hash=202a936891e28abd36f7463cb14a747a44866ac0ab4c2e043ce2cbafe3ff542e)(@types/node@22.20.7)(@vercel/functions@3.12.0(ws@8.23.1))(jiti@2.7.0)(yaml@2.9.1))
       '@astrojs/react': 7.1.9(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(oxc-transform-react@0.145.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.0(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))
-      '@astrojs/vercel': 11.0.22(astro@7.4.13(@types/node@22.20.7)(@vercel/functions@3.12.0(ws@8.23.1))(jiti@2.7.0)(yaml@2.9.1))(react@19.3.1)(ws@8.23.1)
+      '@astrojs/vercel': 11.0.22(astro@7.4.13(patch_hash=202a936891e28abd36f7463cb14a747a44866ac0ab4c2e043ce2cbafe3ff542e)(@types/node@22.20.7)(@vercel/functions@3.12.0(ws@8.23.1))(jiti@2.7.0)(yaml@2.9.1))(react@19.3.1)(ws@8.23.1)
       '@clack/prompts': 1.9.0
       '@iconify-json/lucide': 1.2.161
       '@iconify/types': 2.0.0
@@ -7042,7 +7043,7 @@ snapshots:
       '@modelcontextprotocol/sdk': 1.32.2(zod@4.6.7)
       '@orama/orama': 3.1.18
       '@pierre/diffs': 1.7.2(@shikijs/themes@4.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@scalar/astro': 0.4.43(astro@7.4.13(@types/node@22.20.7)(@vercel/functions@3.12.0(ws@8.23.1))(jiti@2.7.0)(yaml@2.9.1))
+      '@scalar/astro': 0.4.43(astro@7.4.13(patch_hash=202a936891e28abd36f7463cb14a747a44866ac0ab4c2e043ce2cbafe3ff542e)(@types/node@22.20.7)(@vercel/functions@3.12.0(ws@8.23.1))(jiti@2.7.0)(yaml@2.9.1))
       '@scalar/openapi-parser': 0.29.29
       '@scalar/openapi-types': 0.9.10
       '@shikijs/transformers': 4.6.0
@@ -7054,7 +7055,7 @@ snapshots:
       '@vercel/analytics': 2.0.1(react@19.3.1)
       '@vitejs/plugin-react': 6.1.1(oxc-transform-react@0.145.0)(vite@8.4.0(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))
       ai: 7.0.184(zod@4.6.7)
-      astro: 7.4.13(@types/node@22.20.7)(@vercel/functions@3.12.0(ws@8.23.1))(jiti@2.7.0)(yaml@2.9.1)
+      astro: 7.4.13(patch_hash=202a936891e28abd36f7463cb14a747a44866ac0ab4c2e043ce2cbafe3ff542e)(@types/node@22.20.7)(@vercel/functions@3.12.0(ws@8.23.1))(jiti@2.7.0)(yaml@2.9.1)
       chokidar: 5.0.0
       citty: 0.2.2
       consola: 3.4.2

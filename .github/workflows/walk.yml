@@ -15,9 +15,15 @@ concurrency:
 
 jobs:
   walk:
-    name: Walk
+    name: Walk (${{ matrix.shard }}/2)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    strategy:
+      # Each half reports on its own, also when the other fails
+      fail-fast: false
+      matrix:
+        # The walker's tests in two halves at once, so that the walk takes no longer than the other checks
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -33,6 +39,6 @@ jobs:
       # Builds the review site, serves it on 127.0.0.1 and follows a seeded sample of what a reader can do (the same
       # walks in every run), without motion and with it, comparing the page with the walker's model after every action;
       # takes seeded bursts of the same actions without waiting and judges the page by its address once it has come to
-      # rest; then what else must hold in the three engines (tests/walk/).
+      # rest; then what else must hold in the three engines (tests/walk/). Playwright gives each half its share.
       - name: Walk
-        run: pnpm walk
+        run: pnpm walk --shard ${{ matrix.shard }}/2

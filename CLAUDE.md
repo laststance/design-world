@@ -14,7 +14,10 @@ A reference site about interface design for developers who build UI with a codin
   scanner skip what `.gitignore` lists. On every build Blume globs the project root for `*.tsx`, `*.jsx`, `*.md` and
   `*.mdx` (to detect React and math) and no setting of its own excludes a folder: `scripts/patches/` patches it to leave
   `reference/` out (`patchedDependencies` in `pnpm-workspace.yaml`). An upgrade of Blume needs the patch made anew;
-  `tests/production/published.spec.ts` fails without it.
+  `tests/production/published.spec.ts` fails without it. Astro's router is patched too: a navigation that a newer one
+  called off before its page came changes nothing (no swap, no history entry of its own, which left the address and
+  the page apart), and a transition the browser skips is no error. An upgrade of Astro needs that patch made anew;
+  `tests/walk/moves.spec.ts` fails without it.
 - No licence file: the owner has not chosen a licence.
 - Never publish content: everything written is a draft. Only the owner writes `draft: false`, marks a variant
   `"checked"` or writes a source's `lastSeen`.
@@ -68,7 +71,8 @@ A reference site about interface design for developers who build UI with a codin
   site with one entry published and one of its variants checked, for `tests/production/published.spec.ts`.
   `check-content.ts` (run by `pnpm check`) runs Blume's check without drafts and with them, and fails on any diagnostic
   and any warning (`content-diagnostics.ts`), which Blume's `--strict` does not. A script is named in `.fallowrc.json`
-  as an entry point, one by one. `scripts/patches/` holds the patch of Blume (`blume-patch.test.ts`).
+  as an entry point, one by one. `scripts/patches/` holds the patches of Blume (`blume-patch.test.ts`) and of Astro's
+  router (`tests/walk/moves.spec.ts`).
 - `lib/`: pure TypeScript shared across features. `lib/catalog.ts` is the one reader of content and the one builder
   of addresses; no other module reads content or builds a site address. `lib/schemas.ts` holds the Zod schemas
   (`blume.config.ts` and the catalog both use them). `lib/site.ts` holds the site name, the repository, `SITE_URL`
@@ -136,7 +140,9 @@ A reference site about interface design for developers who build UI with a codin
   screen and has the first one select the address's tab there: the end of the page comes only after every script.
 - An element that takes part in a view transition takes no press while it runs. Name only what has to be a picture
   (the content the reader leaves, "you are here", a shared title's words, the stage's view), and never a control; move
-  the rest as itself (`live-switch.ts`). `tests/walk/press.spec.ts` looks at every control in every frame.
+  the rest as itself (`live-switch.ts`). `tests/walk/press.spec.ts` looks at every control in every frame. A browser
+  runs one view transition at a time: while another page is on its way the stage switches at once, since a transition
+  of its own would end the router's (`variant-switch.ts`, `isPageAsked`).
 
 ## Testing
 
@@ -151,19 +157,23 @@ A reference site about interface design for developers who build UI with a codin
   review server in the foreground, which Astro otherwise drops when an agent runs it). Specs are `tests/review/*.spec.ts` and `tests/production/*.spec.ts`. Nothing else may hold port 8822 when
   they start: Playwright starts its own servers. Before acting on an island, wait for it to hydrate (the stage's
   `data-phase`, or an `astro-island` without `ssr`).
-- The walker: `pnpm walk` (about a minute, in `pnpm verify` and CI) follows a seeded sample of what a reader can
-  do (sixteen actions: tabs, skip links, Back, Forward, links, copies the browser accepts, refuses or answers late,
-  entering and leaving a specimen) in Chromium, Firefox and WebKit, each walk without motion and with it, and compares
-  the page with a model after every action, once nothing on it moves any more (a movement that does not end within
-  seconds is itself a broken rule); `pnpm walk:all` takes every sequence of three and many longer ones (over an hour).
-  Another commit's server is walked with `WALK_URL`, which the two scripts clear. It is
+- The walker: `pnpm walk` (about three minutes, in `pnpm verify`, and in CI in two halves at once) follows a seeded
+  sample of what a reader can do (sixteen actions: tabs, skip links, Back, Forward, links, copies the browser accepts,
+  refuses or answers late, entering and leaving a specimen) in Chromium, Firefox and WebKit, each walk without motion
+  and with it, and compares the page with a model after every action, once nothing on it moves any more (a movement
+  that does not end within seconds is itself a broken rule); `pnpm walk:all` takes every sequence of three and many
+  longer ones (over an hour). Another commit's server is walked with `WALK_URL`, which the two scripts clear. It is
   `tests/walk/` and `playwright.walk.config.ts`. A new action or a new promise of the stage belongs in its model, and
   whatever the walker waits for is also a rule it checks. A walk waits for each step to arrive; `cross.spec.ts` takes
-  seeded bursts of the same actions without waiting (pauses of 0 to 400ms), where no model can say which step wins, and
-  judges the page once it has come to rest by the rules that need no model: the page, its stage, its copy control and
-  its history entry agree with its address (`addressViolations`). What must hold in the three engines and is no walk
-  stands beside them: `press.spec.ts` (a press reaches every control while things move) and `moves.spec.ts` (moves
-  that cross each other, with motion too, a page that comes back by a full load, the keyboard through a specimen).
+  seeded bursts of the same actions without waiting (pauses of 0 to 400ms), each burst in a page of its own, where no
+  model can say which step wins, and judges the page once it has come to rest (no page asked for, no switch of the
+  stage under way, no scroll and nothing else that ends still moving) by the rules that need no model: the page, its
+  stage, its copy control and its history entry agree with its address, and a page Back took out of the site shows
+  nothing of it (`addressViolations`). Every console error is reported with the steps of its burst.
+  `stillness.spec.ts` holds the walker's own waits to what a page with motion does. What must hold in the three engines
+  and is no walk stands beside them: `press.spec.ts` (a press reaches every control while things move) and
+  `moves.spec.ts` (moves that cross each other, with motion too, a page that comes back by a full load, the keyboard
+  through a specimen).
 - Use `test`, never `it`. Name each test by observable behaviour. Arrange, Act, Assert, with those three comments.
   Hard-code expected values. Prefer descriptive, repeated setup over shared helpers. Use `toBeVisible()` for what is
   on screen.

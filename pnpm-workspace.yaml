@@ -12,5 +12,12 @@ publicHoistPattern:
 # On every build Blume looks through the project's folder for Markdown (does it hold math?) and for components (does it
 # use React?), and no setting of its own leaves a folder out. The patch leaves out reference/, which no command may walk;
 # tests/production/published.spec.ts fails on a Blume without it.
+# Astro's router runs the update of a navigation that a newer one called off before its page came (a second link
+# pressed, or Back, while the first page was on its way): it put that page in place and gave it a history entry of its
+# own, so that the address and the page on screen parted. The patch has such a navigation change nothing, and the one
+# that called it off put its own page in place. It also takes a transition that the browser skips (a newer one started,
+# or the tab was hidden) for no error, as the router already does for the ones it skips itself. tests/walk/moves.spec.ts
+# fails on an Astro without either.
 patchedDependencies:
+  astro@7.4.13: scripts/patches/astro@7.4.13.patch
   blume@2.2.7: scripts/patches/blume@2.2.7.patch

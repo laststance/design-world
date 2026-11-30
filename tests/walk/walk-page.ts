@@ -43,7 +43,8 @@ async function readTexts(page: Page): Promise<Map<string, VariantTexts>> {
 /**
  * Makes a page ready for walking: its errors and console errors are written down, its clipboard is the walker's
  * stand-in (which accepts, refuses, or keeps its answer until {@link refuseWaitingCopies}, as `walkClipboardAnswer`
- * says), and each variant's texts are read from the site.
+ * says), it notes when it last scrolled (`walkLastScrollAt`, for the walker's stillness check), and each variant's texts
+ * are read from the site.
  *
  * The walk of the model (`walk.spec.ts`) and the walk of steps that cross each other (`cross.spec.ts`) call it before
  * their first step.
@@ -65,6 +66,14 @@ export async function prepareWalkPage(page: Page): Promise<WalkPage> {
     }
   })
   await page.addInitScript(() => {
+    // When the page last scrolled, for the walker's stillness check: a smooth scroll is no animation of the page's
+    addEventListener(
+      'scroll',
+      () => {
+        Reflect.set(window, 'walkLastScrollAt', performance.now())
+      },
+      { capture: true, passive: true },
+    )
     const waiting: (() => void)[] = []
     Reflect.set(window, 'walkRefuse', (): number => {
       const refusals = waiting.splice(0)

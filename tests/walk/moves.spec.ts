@@ -162,6 +162,87 @@ test.describe('with motion', () => {
       '/atlas/components/modal null',
     ])
   })
+
+  test("a tab pressed while the router puts the page Back went to in place leaves the router's view transition to run, and that page comes in it", async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/atlas/components/modal')
+    await stageReady(page)
+    await follow(page, '.entry-near a[href="/atlas/components/drawer"]')
+    await expect(page.locator('h1')).toHaveText('Drawer')
+    await stageReady(page)
+    const hasViewTransitions = await page.evaluate(
+      () => typeof Reflect.get(document, 'startViewTransition') === 'function',
+    )
+    // The tab is pressed in the moment between the start of the router's view transition and the swap of the pages;
+    // a browser without view transitions swaps at once, so it is pressed as the swap begins
+    await page.evaluate(() => {
+      const pressTheTab = (): void => {
+        Reflect.set(
+          window,
+          'walkPressedWhileAsked',
+          document.documentElement.hasAttribute('data-page-asked'),
+        )
+        document
+          .querySelector<HTMLElement>('[data-variant-tab="drawer--push"]')
+          ?.click()
+      }
+      const start: unknown = Reflect.get(document, 'startViewTransition')
+      if (typeof start !== 'function') {
+        Reflect.set(window, 'walkRouterTransition', 'none')
+        document.addEventListener('astro:before-swap', pressTheTab, {
+          once: true,
+        })
+        return
+      }
+      Reflect.set(document, 'startViewTransition', (...input: unknown[]) => {
+        Reflect.deleteProperty(document, 'startViewTransition')
+        const transition: unknown = Reflect.apply(start, document, input)
+        const ready: unknown = Reflect.get(Object(transition), 'ready')
+        // The router's transition is ready once its new page is in place, unless a newer transition ended it
+        if (ready instanceof Promise) {
+          ready.then(
+            () => Reflect.set(window, 'walkRouterTransition', 'ready'),
+            (error: unknown) =>
+              Reflect.set(
+                window,
+                'walkRouterTransition',
+                error instanceof Error ? error.name : String(error),
+              ),
+          )
+        }
+        pressTheTab()
+        return transition
+      })
+    })
+
+    // Act
+    await page.evaluate(() => history.back())
+    await expect(page.locator('h1')).toHaveText('Modal')
+    await expect
+      .poll(async () =>
+        page.evaluate(() => Reflect.get(window, 'walkRouterTransition')),
+      )
+      .not.toBeUndefined()
+    await page.waitForTimeout(700)
+
+    // Assert
+    expect(
+      await page.evaluate(() => [
+        Reflect.get(window, 'walkPressedWhileAsked'),
+        Reflect.get(window, 'walkRouterTransition'),
+        `${location.pathname}${location.search}`,
+        document.documentElement.getAttribute('data-entry-variant'),
+      ]),
+    ).toEqual([
+      true,
+      hasViewTransitions ? 'ready' : 'none',
+      '/atlas/components/modal',
+      // What the head line marks for an address that asks for no variant
+      'null',
+    ])
+  })
 })
 
 test('a link to a place on the page, pressed while Back to another page is on its way, leaves address and page together, and the router shows that page', async ({
@@ -217,7 +298,7 @@ test("Back to an entry the router knows nothing of, because a link was pressed b
   await expect(page.locator('h1')).toHaveText('Drawer')
 })
 
-test('a second link pressed while the first one waits to be shown is still on its way once the first page is there, and Back calls it off', async ({
+test("a second link pressed while the first one's page waits to be put in place calls that one off: its page never comes, the second is on its way, and Back calls that one off too", async ({
   page,
 }) => {
   // Arrange
@@ -230,20 +311,28 @@ test('a second link pressed while the first one waits to be shown is still on it
   await stageReady(page)
   const letTheIndexCome = await holdBack(page, '**/atlas/components')
   // The second link is pressed in the frame between the start of the first one's view transition and the moment its
-  // page is put in place; a browser without view transitions puts the page in place at once, so it is pressed then
+  // page is put in place; a browser without view transitions puts the page in place at once, so it is pressed while
+  // that page is still on its way
   await page.evaluate(() => {
     const pressTheSecond = (): void => {
-      document
-        .querySelector<HTMLElement>(
+      // The sidebar's link; the menu, which is closed, holds a copy of it
+      ;[
+        ...document.querySelectorAll<HTMLElement>(
           '[data-blume-nav-tree] a[href="/atlas/components"]',
-        )
+        ),
+      ]
+        .find((link) => link.checkVisibility())
         ?.click()
     }
     const start: unknown = Reflect.get(document, 'startViewTransition')
     if (typeof start !== 'function') {
-      document.addEventListener('astro:before-swap', pressTheSecond, {
-        once: true,
-      })
+      document.addEventListener(
+        'astro:before-preparation',
+        () => {
+          queueMicrotask(pressTheSecond)
+        },
+        { once: true },
+      )
       return
     }
     Reflect.set(document, 'startViewTransition', (...input: unknown[]) => {
@@ -254,23 +343,155 @@ test('a second link pressed while the first one waits to be shown is still on it
     })
   })
   await follow(page, TO_MODAL)
-  await expect(page.locator('h1')).toHaveText('Modal')
-  await stageReady(page)
-  const isAsked = await page.evaluate(() =>
-    document.documentElement.hasAttribute('data-page-asked'),
-  )
+  await page.waitForTimeout(700)
+  const meanwhile = [
+    await page.locator('h1').textContent(),
+    new URL(page.url()).pathname,
+    await page.evaluate(() =>
+      document.documentElement.hasAttribute('data-page-asked'),
+    ),
+  ]
 
   // Act
-  // Back to the place on this page that the reader skipped to before
-  await page.evaluate(() => history.go(-2))
+  // Back to the place on the Modal that the reader skipped to before
+  await page.evaluate(() => history.back())
   await expect(page).toHaveURL(/\/modal#modal-first-screen-prompt$/u)
   letTheIndexCome()
   await page.waitForTimeout(700)
 
   // Assert
-  expect(isAsked).toBe(true)
+  expect(meanwhile).toEqual(['Drawer', '/atlas/components/drawer', true])
   await expect(page).toHaveURL(/\/modal#modal-first-screen-prompt$/u)
   await expect(page.locator('h1')).toHaveText('Modal')
+})
+
+test('a link pressed again, and Back, each before the page of the move before them is in place, leave the page the address names on screen', async ({
+  page,
+}) => {
+  // Arrange
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.goto('/atlas/components')
+  await follow(page, 'main a[href="/atlas/components/drawer"]')
+  await expect(page.locator('h1')).toHaveText('Drawer')
+  await stageReady(page)
+  // The router's update of each of the first two moves comes late, once a newer move has called that one off, as it
+  // can on a busy machine; the link is pressed again, and Back, the moment each of those moves starts its transition
+  await page.evaluate(() => {
+    const start: unknown = Reflect.get(document, 'startViewTransition')
+    if (typeof start !== 'function') {
+      return
+    }
+    const signals: AbortSignal[] = []
+    document.addEventListener('astro:before-preparation', (event) => {
+      const signal: unknown = Reflect.get(event, 'signal')
+      if (signal instanceof AbortSignal) {
+        signals.push(signal)
+      }
+    })
+    const nextMoves = [
+      (): void => {
+        // The sidebar's link; the menu, which is closed, holds a copy of it
+        ;[
+          ...document.querySelectorAll<HTMLElement>(
+            '[data-blume-nav-tree] a[href="/atlas/components"]',
+          ),
+        ]
+          .find((link) => link.checkVisibility())
+          ?.click()
+      },
+      (): void => {
+        history.back()
+      },
+    ]
+    Reflect.set(
+      document,
+      'startViewTransition',
+      (update: () => Promise<void>) => {
+        const signal = signals.at(-1)
+        const nextMove = nextMoves.shift()
+        // The last move's transition runs as it comes
+        if (nextMove === undefined || signal === undefined) {
+          Reflect.deleteProperty(document, 'startViewTransition')
+          return Reflect.apply(start, document, [update])
+        }
+        const calledOff = new Promise<void>((resolve) => {
+          signal.addEventListener('abort', () => resolve(), { once: true })
+        })
+        const transition: unknown = Reflect.apply(start, document, [
+          async (): Promise<void> => {
+            await calledOff
+            await update()
+          },
+        ])
+        queueMicrotask(nextMove)
+        return transition
+      },
+    )
+  })
+
+  // Act
+  await follow(
+    page,
+    '[data-blume-nav-tree] a[href="/atlas/components"]:visible',
+  )
+  await page.waitForFunction(
+    () => !document.documentElement.hasAttribute('data-page-asked'),
+  )
+  await page.waitForTimeout(700)
+
+  // Assert
+  expect([
+    new URL(page.url()).pathname,
+    await page.locator('h1').textContent(),
+    errors,
+  ]).toEqual(['/atlas/components', 'Components', []])
+})
+
+test('a change of page whose transition the browser skips, as it does when the tab is hidden, still shows that page and reports no error', async ({
+  page,
+}) => {
+  // Arrange
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('console', (message) => {
+    if (message.type() === 'error') {
+      errors.push(message.text())
+    }
+  })
+  await page.goto('/atlas/components/drawer')
+  await stageReady(page)
+  // The browser skips the router's transition the moment it starts; one without view transitions has none to skip
+  await page.evaluate(() => {
+    const start: unknown = Reflect.get(document, 'startViewTransition')
+    if (typeof start !== 'function') {
+      return
+    }
+    Reflect.set(document, 'startViewTransition', (...input: unknown[]) => {
+      Reflect.deleteProperty(document, 'startViewTransition')
+      const transition: unknown = Reflect.apply(start, document, input)
+      const skip: unknown = Reflect.get(Object(transition), 'skipTransition')
+      queueMicrotask(() => {
+        // A function of the transition's own, called on it
+        if (typeof skip === 'function') {
+          Reflect.apply(skip, transition, [])
+        }
+      })
+      return transition
+    })
+  })
+
+  // Act
+  await follow(page, TO_MODAL)
+  await expect(page.locator('h1')).toHaveText('Modal')
+  await stageReady(page)
+  await page.waitForTimeout(700)
+
+  // Assert
+  expect([new URL(page.url()).pathname, errors]).toEqual([
+    '/atlas/components/modal',
+    [],
+  ])
 })
 
 test('a page that comes back through history by a full load runs its specimen, however late its still is', async ({

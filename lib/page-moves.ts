@@ -8,9 +8,10 @@ const PATH_ATTRIBUTE = 'data-page-path'
  * Tells whether another page was asked for and is neither there nor given up: until then every move through history is
  * the router's, which calls the one under way off.
  *
- * The stage asks it when a move through history stays on its page.
+ * The stage asks it when a move through history stays on its page, and before a switch would start a view transition
+ * of its own, which would end the router's.
  *
- * @param page - The page's document.
+ * @param page - The page's document, or what of it holds the marks.
  * @returns Whether another page is on its way.
  *
  * @example
@@ -18,7 +19,9 @@ const PATH_ATTRIBUTE = 'data-page-path'
  * isPageAsked(document) // => true between a press on a link and the page it leads to
  * ```
  */
-export function isPageAsked(page: Document): boolean {
+export function isPageAsked(page: {
+  readonly documentElement: Element
+}): boolean {
   return page.documentElement.hasAttribute(ASKED_ATTRIBUTE)
 }
 
