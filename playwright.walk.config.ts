@@ -13,6 +13,8 @@ export default defineConfig({
   outputDir: './test-results/walk',
   forbidOnly: true,
   fullyParallel: true,
+  // A walk waits for the page more than it works: as many at a time as the CI runner has cores
+  workers: 4,
   reporter: [['list']],
   use: { baseURL: WALK_URL },
   projects: [
