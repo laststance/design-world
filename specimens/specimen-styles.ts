@@ -728,16 +728,19 @@ export function modulesInUse(
 }
 
 /**
- * Gives the files the walk reaches from the specimens a build leaves out, walked as the shown ones are, but without
- * the specimen route: what only they would bring into the build. Read once a build is done ({@link scanJudge}).
+ * Gives the files that what a build leaves out imports, however deep, walked as what it runs is ({@link modulesInUse}):
+ * what it leaves out is the specimens of the variants it does not show, and, in a build that shows none, the specimen
+ * route ({@link SPECIMEN_ROUTE}), which such a build does not mount, so that no page of it runs the route, the specimen
+ * host or anything they import. What only they import would come into the build by nothing it runs. The route and the
+ * specimens themselves are what is left out, not what it imports. Read once a build is done ({@link scanJudge}).
  *
  * @param projectRoot - The absolute path of the project.
  * @param shownVariantIds - The ids of the variants the build shows.
  * @param specimenFiles - The file of each specimen by its variant's id.
  * @returns The absolute paths of those files.
- * @throws As {@link modulesInUse} does, for the specimens the build leaves out.
+ * @throws As {@link modulesInUse} does, for what the build leaves out.
  */
-function filesOfLeftOutSpecimens(
+function filesBehindWhatIsLeftOut(
   projectRoot: string,
   shownVariantIds: readonly string[],
   specimenFiles: Readonly<Record<string, string>>,
@@ -745,14 +748,21 @@ function filesOfLeftOutSpecimens(
   const leftOutVariantIds = Object.keys(specimenFiles).filter(
     (variantId) => !shownVariantIds.includes(variantId),
   )
+  const showsNone =
+    specimenFilesOf(projectRoot, shownVariantIds, specimenFiles).length === 0
+  const route = join(projectRoot, SPECIMEN_ROUTE)
   const reached = reachedFrom(
-    specimenFilesOf(projectRoot, leftOutVariantIds, specimenFiles).filter(
-      isFile,
-    ),
+    [
+      ...specimenFilesOf(projectRoot, leftOutVariantIds, specimenFiles),
+      // A build that shows no variant has no specimen route: none of its pages runs the route or what it imports
+      ...(showsNone ? [route] : []),
+    ].filter(isFile),
     { projectRoot, realProjectRoot: realpathSync(projectRoot) },
     new Map(),
   )
-  return new Set(reached.keys())
+  return new Set(
+    [...reached.values()].flatMap((imports) => imports.map(({ file }) => file)),
+  )
 }
 
 /**
@@ -959,37 +969,51 @@ const MODULE_QUERY = /\?[\s\S]*$/u
  * The integration in `blume.config.ts` makes it when Astro sets up, for the two style sheets Blume generates in its
  * runtime folder (the site's and the specimens'), and Vite runs it on every module it loads, before Tailwind's own
  * transform reads them. Both sides of the comparison are in Vite's form ({@link toVitePath}): on Windows Node names the
- * style sheets with backslashes and Vite its modules with slashes.
+ * style sheets with backslashes and Vite its modules with slashes. And both are compared as paths from the project's
+ * folder ({@link fromProjectFolder}): Vite names a module by its real path as the disk spells it, which may spell the
+ * project's folder otherwise than the style sheets' paths were given (another letter case, another Unicode form, a link
+ * on the way).
  *
  * @param stylesheets - The paths of the style sheets, as the system writes them.
  * @param sources - The paths to leave out.
+ * @param folders - The project's folder as given and as Vite spells it, in Vite's form ({@link projectFoldersOf}).
  * @param platform - The system, which the tests set to Windows.
  * @returns The transform: given a module's code and id, the style sheet with the lines, or `undefined` for any other
  * module and for a style sheet asked for as a script (`?raw`, `?url`, `?worker`).
  *
  * @example
  * ```ts
- * const transform = leftOutSourcesTransform(['/project/.blume/src/generated/app.css'], ['/project/tests'])
- * transform('@import "tailwindcss";\n', '/project/.blume/src/generated/app.css?direct')
+ * const transform = leftOutSourcesTransform(['/project/.blume/src/generated/app.css'], ['/project/tests'], {
+ *   given: '/project',
+ *   real: '/disk/project',
+ * })
+ * transform('@import "tailwindcss";\n', '/disk/project/.blume/src/generated/app.css?direct')
  * // => '@import "tailwindcss";\n@source not "/project/tests";\n'
- * transform('@import "tailwindcss";\n', '/project/.blume/src/generated/app.css?raw') // => undefined
+ * transform('@import "tailwindcss";\n', '/disk/project/.blume/src/generated/app.css?raw') // => undefined
  * ```
  */
 export function leftOutSourcesTransform(
   stylesheets: readonly string[],
   sources: readonly string[],
+  folders: ProjectFolders,
   platform: NodeJS.Platform = process.platform,
 ): (code: string, id: string) => string | undefined {
-  const stylesheetIds = new Set(
-    stylesheets.map((stylesheet) => toVitePath(stylesheet, platform)),
+  const stylesheetFiles = new Set(
+    stylesheets.map((stylesheet) =>
+      fromProjectFolder(toVitePath(stylesheet, platform), folders),
+    ),
   )
   return (code, id) => {
     // A style sheet asked for as its text, its address or a worker is a script, which Tailwind does not read either
     if (SCRIPT_QUERY.test(id)) {
       return undefined
     }
+    const file = fromProjectFolder(
+      toVitePath(id.replace(MODULE_QUERY, ''), platform),
+      folders,
+    )
     // Only Blume's two style sheets get the paths this build leaves out; any other module stays as it is
-    return stylesheetIds.has(toVitePath(id.replace(MODULE_QUERY, ''), platform))
+    return stylesheetFiles.has(file)
       ? withSourcesLeftOut(code, sources)
       : undefined
   }
@@ -1013,23 +1037,94 @@ function fileOfModule(
     : toVitePath(id.replace(MODULE_QUERY, ''), platform)
 }
 
-/** The project's folder twice, in Vite's form: as the scan names its files, and as Vite may name a module. */
+/** The project's folder twice, in Vite's form: as the scan names its files, and as Vite names a module. */
 interface ProjectFolders {
   /** The folder as given, from which the scan names its files. */
   readonly given: string
-  /** Its real path, its links resolved, from which Vite names a module once it has resolved them. */
+  /**
+   * Its real path as Vite spells it ({@link realPathAsVite}): its links resolved and each name as the disk spells it,
+   * from which Vite names a module.
+   */
   readonly real: string
+}
+
+/** A path that begins with a drive, as Windows writes one (`C:`). */
+const WINDOWS_DRIVE = /^[A-Za-z]:/u
+
+/**
+ * Spells a real path as Vite 8.4.0 names a module (its `safeRealpathSync`): as the disk spells it, which Node's
+ * `realpathSync.native` gives (each name in the disk's own letter case and Unicode form, where Node's `realpathSync`
+ * keeps the spelling it was given), and on Windows with the drive letter as given where the disk writes it in the other
+ * case, as Vite's `windowsNativeRealpathSync` keeps it.
+ *
+ * Called by {@link projectFoldersOf}, with the disk's spelling it takes.
+ *
+ * @param given - The path as given.
+ * @param disk - Its real path as the disk spells it (`realpathSync.native`).
+ * @param platform - The system, which the tests set to Windows.
+ * @returns The real path as Vite spells it.
+ *
+ * @example
+ * ```ts
+ * realPathAsVite('/users/author/project', '/Users/author/Project', 'darwin') // => '/Users/author/Project'
+ * realPathAsVite('c:\\work\\project', 'C:\\Work\\Project', 'win32') // => 'c:\\Work\\Project'
+ * ```
+ */
+export function realPathAsVite(
+  given: string,
+  disk: string,
+  platform: NodeJS.Platform = process.platform,
+): string {
+  const givenDrive = given.slice(0, 1)
+  // On Windows Vite keeps the drive letter it was given, whichever case the disk writes it in
+  return platform === 'win32' &&
+    WINDOWS_DRIVE.test(given) &&
+    WINDOWS_DRIVE.test(disk) &&
+    givenDrive.toLowerCase() === disk.slice(0, 1).toLowerCase()
+    ? `${givenDrive}${disk.slice(1)}`
+    : disk
+}
+
+/**
+ * Gives the project's folder twice, in Vite's form ({@link toVitePath}): as given, from which the scan names its
+ * files, and as Vite names a module ({@link realPathAsVite}), from the spelling the disk gives the folder
+ * (`realpathSync.native`, the call Vite names its modules with). Taken once by the judge ({@link scanJudge}), and by
+ * the integration in `blume.config.ts` for the transform that finds Blume's style sheets ({@link leftOutSourcesTransform}).
+ *
+ * @param projectRoot - The project's folder, as given.
+ * @param platform - The system, the one that runs the command unless given: the folder is read from its disk.
+ * @returns The two spellings of the folder.
+ * @throws When the folder is not there.
+ *
+ * @example
+ * ```ts
+ * projectFoldersOf('/users/author/project') // => { given: '/users/author/project', real: '/Users/author/Project' }
+ * ```
+ */
+export function projectFoldersOf(
+  projectRoot: string,
+  platform: NodeJS.Platform = process.platform,
+): ProjectFolders {
+  const given = resolve(projectRoot)
+  return {
+    given: toVitePath(given, platform),
+    real: toVitePath(
+      realPathAsVite(given, realpathSync.native(given), platform),
+      platform,
+    ),
+  }
 }
 
 /**
  * Writes a path as a path from the project's folder, whichever way it reaches the folder: through the folder as given,
- * as the scan names its files, or through its real path, as Vite names a module once it has resolved the folder's links
- * (a home or a projects folder that is a link). A path under neither stays as it is: a package's file elsewhere, a
- * virtual module. The judge compares paths in this form alone, so that a checkout reached through a link is judged as
- * a plain one.
+ * as the scan names its files, or through its real path as the disk spells it, as Vite names a module once it has
+ * resolved the folder's links (a home or a projects folder that is a link) and taken each name's spelling from the disk
+ * (a folder given in another letter case or Unicode form than the disk's). A path under neither stays as it is: a
+ * package's file elsewhere, a virtual module. The judge compares paths in this form alone, so that a checkout reached
+ * through a link, or by another spelling, is judged as a plain one.
  *
  * @param path - The path, in Vite's form.
- * @param folders - The project's folder as given and its real path.
+ * @param folders - The project's folder as given and as Vite spells it.
  * @returns The path from the project's folder, with slashes; the path itself when it lies under neither.
  */
 function fromProjectFolder(path: string, folders: ProjectFolders): string {
@@ -1050,7 +1145,7 @@ function fromProjectFolder(path: string, folders: ProjectFolders): string {
  *
  * @param id - The module's id, as Vite gives it to a plugin's transform.
  * @param sources - The paths the build leaves out ({@link sourcesLeftOutOfStyles}), in Vite's form.
- * @param folders - The project's folder as given and its real path, in Vite's form.
+ * @param folders - The project's folder as given and as Vite spells it, in Vite's form ({@link projectFoldersOf}).
  * @param platform - The system, which the tests set to Windows.
  * @returns The module's file, as a path from the project's folder, when the scan left it out; `undefined` otherwise,
  * and for a virtual module.
@@ -1098,7 +1193,7 @@ export function leftOutFileOf(
  *
  * @param kept - The files the build runs by the scan's walk ({@link modulesInUse}), in Vite's form.
  * @param loaded - The files of the modules Vite loaded in the build (the server's and the client's), in Vite's form.
- * @param folders - The project's folder as given and its real path, in Vite's form.
+ * @param folders - The project's folder as given and as Vite spells it, in Vite's form ({@link projectFoldersOf}).
  * @returns Those never loaded, as paths from the project's folder, in order.
  *
  * @example
@@ -1123,23 +1218,82 @@ export function keptFilesNeverLoaded(
     .toSorted()
 }
 
+/**
+ * The kinds of file Tailwind's scanner never reads for classes, by the extension a file's name ends with, as the
+ * installed scanner (`@tailwindcss/oxide` 4.3.5, in its native binary) holds them: the extensions of its
+ * `crates/oxide/src/scanner/fixtures/binary-extensions.txt` (pictures, fonts, films, sounds, archives, documents,
+ * compiled code) and of `ignored-extensions.txt` beside it (other style sheets, lock files, logs), which
+ * `auto_source_detection.rs` makes rules that every walk of its sources leaves out, and `css`, whose files
+ * `scanner/mod.rs` reads for the CSS variables they use and never for classes. Its documentation says the same in prose
+ * ("Detecting classes in source files": binary files like images, videos or zip files, CSS files, lock files). An
+ * `@source` pattern that names such an extension itself would have it read; neither of Blume's two style sheets has one
+ * (theirs name `astro`, `jsx`, `mdx`, `svelte`, `ts`, `tsx` and `vue` files). Copied from the scanner's lists; an
+ * upgrade of Tailwind needs them compared anew.
+ */
+const NEVER_READ_FOR_CLASSES: ReadonlySet<string> = new Set(
+  [
+    // binary-extensions.txt
+    '3dm 3ds 3g2 3gp 7z a aac adp ai aif aiff alz ape apk appimage ar arj asf',
+    'au avi avif bak baml bh bin bk bmp btif bz2 bzip2 cab caf cgm class cmx',
+    'cpio cr2 cur dat db dcm deb dex djvu dll dmg dng doc docm docx dot dotm',
+    'dra DS_Store dsk dts dtshd dvb dwg dxf ecelp4800 ecelp7470 ecelp9600 egg',
+    'eol eot epub exe exr f4v fbs fh fla flac flatpak fli flv fpx fst fvt g3',
+    'geojson gh gif graffle gz gzip h261 h263 h264 hdr icns ico ief img ipa',
+    'iso jar jpeg jpg jpgv jpm jxr key ktx lha lib lockb lvp lz lzh lzma lzo',
+    'm3u m4a m4v mar mdi mht mid midi mj2 mka mkv mmr mng mobi mov movie mp3',
+    'mp4 mp4a mpeg mpg mpga mxu nef node npx numbers nupkg o oa odp ods odt',
+    'oga ogg ogv otf ott pages pbm pcx pdb pdf pea pgm pic plist png pnm pot',
+    'potm potx ppa ppam ppm pps ppsm ppsx ppt pptm pptx psd pya pyc pyo pyv',
+    'qt rar ras raw resources rgb rip rlc rmf rmvb rpm rtf rz s3m s7z scpt',
+    'sgi shar sil sketch slk smv snap snk so sqlite sqlite3 stl storedata sub',
+    'suo swf symbolsarchive tar tbz tbz2 tga tgz thmx tif tiff tlz ttc ttf',
+    'txz udf uvh uvi uvm uvp uvs uvu viv vob war wasm wav wax wbmp wdp weba',
+    'webm webp whl wim wm wma wmv wmx woff woff2 wrm wvx xbm xif xla xlam xls',
+    'xlsb xlsm xlsx xlt xltm xltx xm xmind xpi xpm xwd xz z zip zipx',
+    // ignored-extensions.txt
+    'less lock sass scss styl log',
+    // A style sheet, which the scanner reads for the CSS variables it uses alone
+    'css',
+  ].flatMap((line) => line.split(' ')),
+)
+
+/**
+ * Tells whether Tailwind's scanner never reads a file for classes, by its kind ({@link NEVER_READ_FOR_CLASSES}): the
+ * text after the last dot of its name, in its own letter case, as the scanner's rules match it (`*.png` matches
+ * `still.png` and not `still.PNG`, and `*.DS_Store` matches `.DS_Store`). A name without a dot is of no kind the list
+ * knows.
+ *
+ * @param file - The file's path, with slashes.
+ * @returns Whether the scanner never reads it for classes.
+ */
+function isNeverReadForClasses(file: string): boolean {
+  const name = posix.basename(file)
+  const lastDot = name.lastIndexOf('.')
+  // A name without a dot has no extension for the scanner's rules to match
+  return lastDot !== -1 && NEVER_READ_FOR_CLASSES.has(name.slice(lastDot + 1))
+}
+
 /** What {@link filesOnlyLeftOutSpecimensLoad} compares, each path in Vite's form. */
 interface LeftOutSpecimensReading {
   /** The files the build runs by the scan's walk ({@link modulesInUse}). */
   readonly kept: Iterable<string>
-  /** The files the walk reaches from the specimens the build leaves out ({@link filesOfLeftOutSpecimens}). */
+  /** The files that what the build leaves out imports, however deep ({@link filesBehindWhatIsLeftOut}). */
   readonly fromLeftOut: Iterable<string>
   /** The files of the modules Vite loaded in the build. */
   readonly loaded: Iterable<string>
-  /** The project's folder as given and its real path. */
+  /** The project's folder as given and as Vite spells it. */
   readonly folders: ProjectFolders
 }
 
 /**
- * Lists the files outside `specimens/` that only the specimens a build leaves out import and that the build never
- * loaded: Tailwind reads such a file for classes in every build, while only a specimen this build leaves out runs it, so
- * that a class it holds for that specimen gets a rule here. Under `specimens/` a build that does not show the specimen
- * leaves it out. Every path is compared as a path from the project's folder ({@link fromProjectFolder}).
+ * Lists the files outside `specimens/` that only what a build leaves out imports, that the build never loaded and that
+ * Tailwind reads for classes: Tailwind reads such a file in every build, while only code this build leaves out runs it,
+ * so that a class it holds for that code gets a rule here. What a build leaves out is the specimens of the variants it
+ * does not show, and in a build that shows none the specimen route too, with the host and all they import
+ * ({@link filesBehindWhatIsLeftOut}). Under `specimens/` a build that runs none of it leaves it out; and a file Tailwind
+ * never reads for classes, by its kind (a picture, a font, a style sheet: {@link isNeverReadForClasses}), brings no class
+ * into any build, whatever imports it. Every path is compared as a path from the project's folder
+ * ({@link fromProjectFolder}).
  *
  * Called by {@link scanJudge} once a build is done.
  *
@@ -1150,7 +1304,7 @@ interface LeftOutSpecimensReading {
  * ```ts
  * filesOnlyLeftOutSpecimensLoad({
  *   kept: [],
- *   fromLeftOut: ['/project/specimens/drawer/Push.tsx', '/project/lib/drawer-classes.ts'],
+ *   fromLeftOut: ['/project/specimens/drawer/Push.tsx', '/project/lib/drawer-classes.ts', '/project/variants/push.png'],
  *   loaded: ['/project/lib/site.ts'],
  *   folders: { given: '/project', real: '/project' },
  * }) // => ['lib/drawer-classes.ts']
@@ -1167,7 +1321,11 @@ export function filesOnlyLeftOutSpecimensLoad(
     .filter(
       (file) =>
         // A file of specimens/ is left out with the specimens a build does not show
-        !file.startsWith('specimens/') && !kept.has(file) && !loaded.has(file),
+        !file.startsWith('specimens/') &&
+        // A file Tailwind never reads for classes holds none for any build, whatever imports it
+        !isNeverReadForClasses(file) &&
+        !kept.has(file) &&
+        !loaded.has(file),
     )
     .toSorted()
 }
@@ -1176,7 +1334,7 @@ export function filesOnlyLeftOutSpecimensLoad(
 interface ScanJudge {
   /** For the plugin's transform, on every module Vite loads: stops at one the scan left out, and notes the rest. */
   readonly moduleLoaded: (id: string) => void
-  /** For `astro:build:done`: stops at a file the scan kept, or one only left-out specimens import, never loaded. */
+  /** For `astro:build:done`: stops at a file the scan kept, or one only left-out code imports, never loaded. */
   readonly buildDone: () => void
 }
 
@@ -1190,7 +1348,7 @@ interface ScanJudgeInput {
   readonly sources: readonly string[]
   /** The file of each specimen by its variant's id: the registry's ({@link SPECIMEN_FILES}), or a test's own. */
   readonly specimenFiles?: Readonly<Record<string, string>>
-  /** The system, which the tests set to Windows. */
+  /** The system, the one that runs the command unless given: the judge reads the project's folder from its disk. */
   readonly platform?: NodeJS.Platform
 }
 
@@ -1199,19 +1357,23 @@ interface ScanJudgeInput {
  * Every module Vite loads, in a build and in the dev server, must be no file the scan left out ({@link leftOutFileOf}):
  * one that is was imported in a way the scan does not follow. Once a build is done, every file the scan kept must have
  * been loaded ({@link keptFilesNeverLoaded}): one that was not holds an import the scan read and the build does not
- * run. And every file outside `specimens/` that only the specimens the build leaves out import must have been loaded,
- * the site running it itself ({@link filesOnlyLeftOutSpecimensLoad}): one that was not belongs under `specimens/`. The
- * review build, which shows every variant and which CI always builds, is where the first two hold the walk of every
- * specimen to what Vite loads. The dev server loads a module only when a page asks for it, so it gets the first alone.
+ * run. And every file outside `specimens/` that only what the build leaves out imports (the specimens of the variants
+ * it does not show, and in a build that shows none the specimen route, the host and what they import) must have been
+ * loaded, the site running it itself, unless Tailwind never reads it for classes ({@link filesOnlyLeftOutSpecimensLoad}):
+ * one that was not belongs under `specimens/`. The review build, which shows every variant and which CI always builds,
+ * is where the first two hold the walk of every specimen to what Vite loads. The dev server loads a module only when a
+ * page asks for it, so it gets the first alone. Every path is compared as a path from the project's folder, which the
+ * judge takes once, as given and as Vite spells it ({@link projectFoldersOf}), so that a checkout reached through a
+ * link or by another spelling than the disk's is judged as a plain one.
  *
  * Made when the configuration is loaded, by the integration in `blume.config.ts`, whose plugin calls
  * {@link ScanJudge.moduleLoaded} in its transform and whose `astro:build:done` calls {@link ScanJudge.buildDone}.
  *
  * @param input - The project, the variants the command shows, the paths it leaves out and the registry.
  * @returns The judge.
- * @throws From {@link ScanJudge.moduleLoaded}, at a module the scan left out, naming it; from
- * {@link ScanJudge.buildDone}, naming each file the scan kept that the build never loaded, else each file outside
- * `specimens/` that only left-out specimens import and that the build never loaded.
+ * @throws When the project's folder is not there; from {@link ScanJudge.moduleLoaded}, at a module the scan left out,
+ * naming it; from {@link ScanJudge.buildDone}, naming each file the scan kept that the build never loaded, else each
+ * file outside `specimens/` that only what the build leaves out imports and that the build never loaded.
  *
  * @example
  * ```ts
@@ -1222,11 +1384,8 @@ interface ScanJudgeInput {
 export function scanJudge(input: ScanJudgeInput): ScanJudge {
   const specimenFiles = input.specimenFiles ?? SPECIMEN_FILES
   const platform = input.platform ?? process.platform
-  // The project's folder as given and as the disk names it, taken once: Vite names a module by its real path
-  const folders = {
-    given: toVitePath(resolve(input.projectRoot), platform),
-    real: toVitePath(realpathSync(input.projectRoot), platform),
-  }
+  // The project's folder as given and as Vite spells it, taken once: Vite names a module by its real path
+  const folders = projectFoldersOf(input.projectRoot, platform)
   const loaded = new Set<string>()
   return {
     moduleLoaded: (id): void => {
@@ -1261,7 +1420,7 @@ export function scanJudge(input: ScanJudgeInput): ScanJudge {
       const onlyLeftOut = filesOnlyLeftOutSpecimensLoad({
         kept,
         fromLeftOut: [
-          ...filesOfLeftOutSpecimens(
+          ...filesBehindWhatIsLeftOut(
             input.projectRoot,
             input.shownVariantIds,
             specimenFiles,
@@ -1270,10 +1429,10 @@ export function scanJudge(input: ScanJudgeInput): ScanJudge {
         loaded,
         folders,
       })
-      // Tailwind reads a file for classes that only specimens this build leaves out import
+      // Tailwind reads a file for classes that only code this build leaves out imports
       if (onlyLeftOut.length > 0) {
         throw new Error(
-          `Only specimens this build leaves out import ${onlyLeftOut.join(', ')}, and the build runs nothing of it, yet Tailwind reads it for classes in every build. Move each such file under specimens/, where a build that does not show its specimens leaves it out of its styles.`,
+          `Only what this build leaves out imports ${onlyLeftOut.join(', ')} (the specimens of the variants it does not show, and in a build that shows none the specimen route and the host), and the build runs nothing of it, yet Tailwind reads it for classes in every build. Move each such file under specimens/, where a build that runs none of it leaves it out of its styles.`,
         )
       }
     },

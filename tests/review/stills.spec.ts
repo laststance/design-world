@@ -14,8 +14,9 @@ import { recordedVariants, stillRecordings } from './recorded-variants.ts'
 /**
  * The share of a still's pixels that may differ from the specimen: the edges of letters, which another operating
  * system draws a little differently (the stills are taken on macOS, CI runs on Linux, where the still with the most
- * text to its size, Inline's narrow one, differs by 3.04%). What such a tolerance hides (a corner, a border, an icon's
- * shape, a panel's size or place) shows in the look, which is compared exactly.
+ * text to its size, Inline's narrow one, differs by 3.04%). What such a tolerance hides shows in the look, compared
+ * exactly, where it is a computed style, size or place the look reads from an element (a corner, a border, an icon's
+ * fill, a panel's size or place), never from a pseudo-element; a difference outside those is not seen.
  */
 const LETTER_EDGES_SHARE = 0.035
 

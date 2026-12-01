@@ -37,6 +37,7 @@ import {
 } from './specimens/registry-module.ts'
 import {
   leftOutSourcesTransform,
+  projectFoldersOf,
   scanJudge,
   sourcesLeftOutOfStyles,
   SPECIMEN_ROUTE,
@@ -168,7 +169,8 @@ const specimenRegistry = specimenRegistrySource(
 const sourcesLeftOut = sourcesLeftOutOfStyles(PROJECT_ROOT, shownVariantIds)
 
 // Vite's own loading judges that forecast: a module the command runs that it left out, and once a build is done a file
-// it kept that the build never ran, or a file outside specimens/ that only left-out specimens import, stop the command.
+// it kept that the build never ran, or a file outside specimens/ that only what the build leaves out imports (the
+// left-out specimens, and in a build that shows no variant the specimen route), stop the command.
 const styleScanJudge = scanJudge({
   projectRoot: PROJECT_ROOT,
   shownVariantIds,
@@ -181,10 +183,10 @@ const styleScanJudge = scanJudge({
 // the registry the specimen host imports, served to Vite as a module with no file, and the paths Tailwind leaves out of
 // Blume's two style sheets. The routes are prerendered from the catalog and the registry and the paths are built from
 // it, so the production build holds nothing of a draft, not even a style rule. Once the build is done
-// the host files Blume wrote into it get the specimen pages' frame-ancestors, the build stops unless one of them was
-// there to get it (or Blume publishes none: a build in a runtime folder of its own), it is a static one and the
-// checkout's root lets only the site frame a specimen page, and its runtime folder gets the record of
-// the moment it judged the sources from, which the review tests read.
+// the host files Blume wrote into it get the specimen pages' frame-ancestors, the build stops unless both were there
+// to get it (nothing in a build says which host it goes to; Blume publishes no build in a runtime folder of its own),
+// it is a static one and the checkout's root lets only the site frame a specimen page, and its runtime folder gets the
+// record of the moment it judged the sources from, which the review tests read.
 const buildSteps: AstroIntegration = {
   name: 'design-world-build-steps',
   hooks: {
@@ -192,7 +194,7 @@ const buildSteps: AstroIntegration = {
     'astro:build:done': ({ dir }) => {
       styleScanJudge.buildDone()
       addSpecimenFrameRule(fileURLToPath(dir))
-      // A build Blume publishes must carry the rule in one of its host files, or the rule lands nowhere
+      // A build Blume publishes must carry the rule in both host files, or a host it goes to would send none
       assertOutputCarriesTheRule(fileURLToPath(dir), runtimeFolder)
       // These checks read only what a static build writes, and a host that builds from the checkout reads its root too
       assertStaticBuild(buildOutput)
@@ -216,9 +218,11 @@ const buildSteps: AstroIntegration = {
       const blumeStylesheets = ['app.css', 'examples.css'].map((name) =>
         fileURLToPath(new URL(`src/generated/${name}`, config.root)),
       )
+      // Compared from the project's folder as Vite spells it, the disk's spelling, which may differ from the one given
       const withSourcesLeftOut = leftOutSourcesTransform(
         blumeStylesheets,
         sourcesLeftOut,
+        projectFoldersOf(PROJECT_ROOT),
       )
       injectRoute({
         pattern: '/variants/[id].json',

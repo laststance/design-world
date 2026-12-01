@@ -855,7 +855,7 @@ test("puts the specimen pages' frame-ancestors into the vercel.json and the _hea
   ])
 })
 
-test("stops a build Blume publishes whose output has neither vercel.json nor _headers, where the specimen pages' rule would land nowhere, and passes one with either of them, the rule written into it, and one in a runtime folder of its own, which Blume never publishes", () => {
+test('stops a build Blume publishes whose output lacks vercel.json or _headers, naming what it lacks, since nothing in a build says which host it goes to; passes one with both, the rule written into both, and one in a runtime folder of its own, which Blume never publishes', () => {
   // Arrange
   const projects = mkdtempSync(join(tmpdir(), 'design-world-host-'))
   onTestFinished(() => {
@@ -870,6 +870,12 @@ test("stops a build Blume publishes whose output has neither vercel.json nor _he
   )
   mkdirSync(join(projects, 'vercel/dist'), { recursive: true })
   writeFileSync(join(projects, 'vercel/dist/vercel.json'), '{"headers":[]}')
+  mkdirSync(join(projects, 'both/dist'), { recursive: true })
+  writeFileSync(
+    join(projects, 'both/dist/_headers'),
+    '/*\n  X-Powered-By: Blume\n',
+  )
+  writeFileSync(join(projects, 'both/dist/vercel.json'), '{"headers":[]}')
   mkdirSync(join(projects, 'review/.blume-review/dist'), { recursive: true })
   writeFileSync(
     join(projects, 'review/.blume-review/dist/index.html'),
@@ -879,6 +885,7 @@ test("stops a build Blume publishes whose output has neither vercel.json nor _he
     [join(projects, 'neither/dist'), join(projects, 'neither/.blume')],
     [join(projects, 'headers/dist'), join(projects, 'headers/.blume')],
     [join(projects, 'vercel/dist'), join(projects, 'vercel/.blume')],
+    [join(projects, 'both/dist'), join(projects, 'both/.blume')],
     [
       join(projects, 'review/.blume-review/dist'),
       join(projects, 'review/.blume-review'),
@@ -899,8 +906,8 @@ test("stops a build Blume publishes whose output has neither vercel.json nor _he
   // Assert
   expect([
     outcomes,
-    readFileSync(join(projects, 'headers/dist/_headers'), 'utf8'),
-    JSON.parse(readFileSync(join(projects, 'vercel/dist/vercel.json'), 'utf8')),
+    readFileSync(join(projects, 'both/dist/_headers'), 'utf8'),
+    JSON.parse(readFileSync(join(projects, 'both/dist/vercel.json'), 'utf8')),
     [
       'neither/dist/vercel.json',
       'neither/dist/_headers',
@@ -909,8 +916,9 @@ test("stops a build Blume publishes whose output has neither vercel.json nor _he
     ].filter((file) => existsSync(join(projects, file))),
   ]).toEqual([
     [
-      "The build's output has neither vercel.json nor _headers, the two host files these checks can put the specimen pages' frame-ancestors 'self' into, so the rule landed nowhere and any site could frame a specimen page. Build for a host whose files they read (deployment: { site }, or netlify(), vercel() or cloudflare() with output: \"static\"), or teach lib/host-headers.ts to put the rule where this build's host reads it.",
-      'passed',
+      "The build's output lacks vercel.json and _headers. Blume's default static build (deployment: { site }) writes both vercel.json and _headers, and nothing in a build's output says which host it will go to: a deploy of it to Vercel reads vercel.json, one to Netlify or Cloudflare Pages reads _headers, so each must carry the specimen pages' frame-ancestors 'self', or the host whose file is missing sends no rule and any site can frame a specimen page. A build for one host alone (a host adapter with output: \"static\") needs lib/host-headers.ts taught which host it is for.",
+      "The build's output lacks vercel.json. Blume's default static build (deployment: { site }) writes both vercel.json and _headers, and nothing in a build's output says which host it will go to: a deploy of it to Vercel reads vercel.json, one to Netlify or Cloudflare Pages reads _headers, so each must carry the specimen pages' frame-ancestors 'self', or the host whose file is missing sends no rule and any site can frame a specimen page. A build for one host alone (a host adapter with output: \"static\") needs lib/host-headers.ts taught which host it is for.",
+      "The build's output lacks _headers. Blume's default static build (deployment: { site }) writes both vercel.json and _headers, and nothing in a build's output says which host it will go to: a deploy of it to Vercel reads vercel.json, one to Netlify or Cloudflare Pages reads _headers, so each must carry the specimen pages' frame-ancestors 'self', or the host whose file is missing sends no rule and any site can frame a specimen page. A build for one host alone (a host adapter with output: \"static\") needs lib/host-headers.ts taught which host it is for.",
       'passed',
       'passed',
     ],

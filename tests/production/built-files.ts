@@ -241,21 +241,41 @@ function addressesOf(
 }
 
 /**
+ * Gives the address at which the browser visits a page of a build: the address a static host gives it
+ * ({@link pageAddressOf}), or the page's own path where that address gives another file of the build (`/atlas` gives
+ * `atlas/index.html`, not `atlas.html` beside it), so that every page of the build is read as itself, at least once.
+ *
+ * @param fileAt - Each address's path, with its file ({@link addressesOf}).
+ * @param output - The build's folder.
+ * @param file - The page's path.
+ * @returns The page's address, at the build's origin.
+ */
+function visitAddressOf(
+  fileAt: ReadonlyMap<string, string>,
+  output: string,
+  file: string,
+): string {
+  const path = pathOf(output, file)
+  const hostAddress = new URL(pageAddressOf(path), `${BUILD_ORIGIN}/`)
+  // The other file at the host's address is visited there under its own name; this page is visited at its own path
+  return fileAt.get(hostAddress.pathname) === file
+    ? hostAddress.href
+    : new URL(`/${path}`, `${BUILD_ORIGIN}/`).href
+}
+
+/**
  * Has the page given a build's files as a static host gives them ({@link addressesOf}), whatever an address's query,
  * with the content type of each file's extension, and the build's `404.html` with 404 at any other address, of the
  * build's origin or another, so that nothing reaches the network. The suite serves no sample of a partly published
  * site, nor a build a test writes itself, so every build is given to the browser so. The route stays with the page.
  *
  * @param page - A page of the tests.
- * @param output - The build's folder.
- * @param files - The build's files.
+ * @param fileAt - Each address's path in the build, with its file ({@link addressesOf}).
  */
 async function serveBuild(
   page: Page,
-  output: string,
-  files: readonly string[],
+  fileAt: ReadonlyMap<string, string>,
 ): Promise<void> {
-  const fileAt = addressesOf(output, files)
   const notFound = fileAt.get('/404.html')
   await page.route('**/*', async (route: Route): Promise<void> => {
     const address = new URL(route.request().url())
@@ -289,7 +309,7 @@ export async function openBuildPage(
   output: string,
   address: string,
 ): Promise<void> {
-  await serveBuild(page, output, filesOf(output))
+  await serveBuild(page, addressesOf(output, filesOf(output)))
   await page.goto(new URL(address, `${BUILD_ORIGIN}/`).href)
 }
 
@@ -314,6 +334,34 @@ async function openScriptlessPage(page: Page): Promise<Page> {
     viewport: page.viewportSize(),
   })
   return context.newPage()
+}
+
+/**
+ * Runs a reading of a build with the test's page and a page without scripts beside it ({@link openScriptlessPage}),
+ * both given the build's files ({@link serveBuild}), and closes the page without scripts however the reading ends.
+ *
+ * {@link findInBuild} and {@link classRulesIn} read every page through it, as a reader with scripts gets it and as one
+ * without them does.
+ *
+ * @param page - The test's page.
+ * @param fileAt - Each address's path in the build, with its file ({@link addressesOf}).
+ * @param read - The reading, given the page without scripts.
+ * @returns What the reading gives.
+ */
+async function withScriptlessPage<Reading>(
+  page: Page,
+  fileAt: ReadonlyMap<string, string>,
+  read: (scriptless: Page) => Promise<Reading>,
+): Promise<Reading> {
+  const scriptless = await openScriptlessPage(page)
+  // The page without scripts goes with the reading, however the reading ends
+  try {
+    await serveBuild(page, fileAt)
+    await serveBuild(scriptless, fileAt)
+    return await read(scriptless)
+  } finally {
+    await scriptless.context().close()
+  }
 }
 
 /** What the browser parsed of some style sheets. */
@@ -367,13 +415,74 @@ function rulesOf(styleSheetText: string | null): ParsedRules {
   return { rules, selectors }
 }
 
+/**
+ * How many levels of markup inside a page (a comment's text, a frame's `srcdoc`) the parsed reading of a page parses
+ * again ({@link parsedTextOf}): the markup in the page, the markup in that markup, and the markup in that one. Markup
+ * below them is read as it is written.
+ */
+const MARKUP_DEPTH = 3
+
+/** What the parsed reading of a page is given ({@link parsedTextOf}). */
+interface ParsedTextInput {
+  /** The page's file as it is written. */
+  readonly html: string
+  /** How many levels of markup inside the page to parse again ({@link MARKUP_DEPTH}). */
+  readonly markupDepth: number
+}
+
+/**
+ * Gives the text of every text node of the document the browser's parser makes of a page's file (`DOMParser`: no
+ * script runs in it, and a `noscript` element holds markup there), in the document's order, going into the content of
+ * each `template`, however deep, into each comment, whose text the parser reads as markup once more, and into each
+ * frame's `srcdoc`, the markup of the document the frame shows, which the parser reads as it reads a comment's text,
+ * before the frame's own children. So a sentence a tag parts inside a template, a comment or a `srcdoc` is read whole,
+ * as the parser holds it. No reading opens an address that holds a document in itself (`data:`), nor words a script
+ * puts together when it runs, beyond what the page holds once it has loaded: a sentence there is found only as it is
+ * written. It runs in the page (Playwright hands it over as its source), so it uses nothing from outside its body.
+ *
+ * @param input - The page's file, and how many levels of markup inside it to parse again.
+ * @returns The text of the document's text nodes, one after another.
+ */
+function parsedTextOf({ html, markupDepth }: ParsedTextInput): string {
+  const parser = new DOMParser()
+  const textOf = (node: Node, depth: number): string => {
+    // Markup inside the page is parsed once more, down to the last level, below which it is read as written
+    const textOfMarkup = (markup: string): string =>
+      depth < markupDepth
+        ? textOf(parser.parseFromString(markup, 'text/html'), depth + 1)
+        : markup
+    return Array.from(node.childNodes, (child) => {
+      // A text node gives its text
+      if (child instanceof Text) {
+        return child.data
+      }
+      // A comment's text is markup to the parser once more
+      if (child instanceof Comment) {
+        return textOfMarkup(child.data)
+      }
+      // A frame's srcdoc, as the browser gives it, is the markup of the document the frame shows
+      const srcdoc =
+        child instanceof HTMLIFrameElement ? child.getAttribute('srcdoc') : null
+      // A template holds its content in a fragment of its own, which no list of children reaches
+      const children =
+        child instanceof HTMLTemplateElement ? child.content : child
+      return (
+        (srcdoc === null ? '' : textOfMarkup(srcdoc)) + textOf(children, depth)
+      )
+    }).join('')
+  }
+  return textOf(parser.parseFromString(html, 'text/html'), 0)
+}
+
 /** The readings of one file of a build in which a reader may meet a text, by how a text is looked for in them. */
 interface FileReadings {
   /** The file as it is written ({@link readingsOf}), where a text is looked for as it is. */
   readonly asIs: readonly string[]
   /**
-   * The same on one line, and a page's head's `title` and body as the browser holds them (`textContent`, hidden text
-   * too), with scripts and without, on one line: a text is looked for on one line there.
+   * The same on one line, a page's head's `title` and body as the browser holds them (`textContent`, hidden text too),
+   * with scripts and without, and the text of the document the browser's parser makes of a page's file, its templates'
+   * content, its comments' markup and its frames' `srcdoc` too ({@link parsedTextOf}), each on one line: a text is
+   * looked for on one line there.
    */
   readonly onOneLine: readonly string[]
   /**
@@ -443,11 +552,14 @@ async function pageTextsOf(page: Page, address: string): Promise<PageTexts> {
 /**
  * Reads one file of a build every way a reader may meet a text in it: as it is written ({@link writtenReadingsOf}),
  * a style sheet file also as the browser parses it alone, and a page also as the browser gives it once it has loaded
- * it with the build's files, as a reader with scripts has it and as one without has it (a `noscript` element's
- * content), so that a sentence a tag parts, or one a style sheet writes into the page, is read as the reader reads it.
+ * it with the build's files at the address it visits ({@link visitAddressOf}), as a reader with scripts has it and as
+ * one without has it (a `noscript` element's content), and as the browser's parser makes a document of its file
+ * ({@link parsedTextOf}), so that a sentence a tag parts, wherever the parser puts it, or one a style sheet writes into
+ * the page, is read as the reader reads it.
  *
  * @param scripted - The test's page, which is given the build's files.
  * @param scriptless - A page without scripts, which is given the build's files.
+ * @param fileAt - Each address's path in the build, with its file ({@link addressesOf}).
  * @param output - The build's folder.
  * @param file - The file's path.
  * @returns Its readings.
@@ -455,6 +567,7 @@ async function pageTextsOf(page: Page, address: string): Promise<PageTexts> {
 async function readingsOfFile(
   scripted: Page,
   scriptless: Page,
+  fileAt: ReadonlyMap<string, string>,
   output: string,
   file: string,
 ): Promise<FileReadings> {
@@ -471,18 +584,21 @@ async function readingsOfFile(
   if (!file.endsWith('.html')) {
     return written
   }
-  const address = new URL(
-    pageAddressOf(pathOf(output, file)),
-    `${BUILD_ORIGIN}/`,
-  ).href
+  const address = visitAddressOf(fileAt, output, file)
   const withScripts = await pageTextsOf(scripted, address)
   const withoutScripts = await pageTextsOf(scriptless, address)
+  // Parsed in the page without scripts, where no script of the build's stands in the reading's way
+  const parsed = await scriptless.evaluate(parsedTextOf, {
+    html: readFileSync(file, 'utf8'),
+    markupDepth: MARKUP_DEPTH,
+  })
   return {
     asIs: written.asIs,
     onOneLine: [
       ...written.onOneLine,
       ...withScripts.content,
       ...withoutScripts.content,
+      asOneLine(parsed),
     ],
     laidOut: [withScripts.laidOut, withoutScripts.laidOut],
     rules: [...withScripts.rules, ...withoutScripts.rules],
@@ -554,9 +670,11 @@ export function whole(value: string): RegExp {
 /**
  * Looks through every file of a build for what must not be in it: each file as it is written, as a browser shows it
  * and as JSON or a script gives it, as it is and on one line; a style sheet file also as the browser parses it alone;
- * each page also as the browser gives it once it has loaded it with the build's files, with scripts and without (its
- * laid-out text whatever the case of its letters, its title's and its body's text, hidden text too), and its style
- * sheets' rules as the browser writes them back, where a text is looked for also as the browser writes a name.
+ * each page also as the browser gives it once it has loaded it with the build's files, at the address a host gives it
+ * or at its own path where that address gives another file, with scripts and without (its laid-out text whatever the
+ * case of its letters, its title's and its body's text, hidden text too), its style sheets' rules as the browser writes
+ * them back, where a text is looked for also as the browser writes a name, and the text of the document the browser's
+ * parser makes of its file, its templates' content, its comments' markup and its frames' `srcdoc` too, on one line.
  *
  * The production tests call it with what belongs to drafts.
  *
@@ -580,6 +698,7 @@ export async function findInBuild(
   needles: readonly Needle[],
 ): Promise<{ readonly fileCount: number; readonly found: readonly string[] }> {
   const files = filesOf(output)
+  const fileAt = addressesOf(output, files)
   const texts = needles.filter((needle) => typeof needle === 'string')
   const escapedTexts = await page.evaluate(
     (names) => names.map((name) => CSS.escape(name)),
@@ -588,16 +707,18 @@ export async function findInBuild(
   const escapedOf = new Map(
     texts.map((text, index) => [text, escapedTexts[index]]),
   )
-  const scriptless = await openScriptlessPage(page)
-  // The page without scripts goes with the scan, however the scan ends
-  try {
-    await serveBuild(page, output, files)
-    await serveBuild(scriptless, output, files)
-    const found: string[] = []
+  const found = await withScriptlessPage(page, fileAt, async (scriptless) => {
+    const findings: string[] = []
     // One file after another: a page shows one document at a time
     for (const file of files) {
-      const readings = await readingsOfFile(page, scriptless, output, file)
-      found.push(
+      const readings = await readingsOfFile(
+        page,
+        scriptless,
+        fileAt,
+        output,
+        file,
+      )
+      findings.push(
         ...needles
           .filter((needle) =>
             isFoundIn(
@@ -609,10 +730,9 @@ export async function findInBuild(
           .map((needle) => findingOf(output, file, needle)),
       )
     }
-    return { fileCount: files.length, found }
-  } finally {
-    await scriptless.context().close()
-  }
+    return findings
+  })
+  return { fileCount: files.length, found }
 }
 
 /**
@@ -683,35 +803,61 @@ interface EscapedClass {
 interface DocumentRules {
   /** The document's path in the build. */
   readonly path: string
-  /** Its style rules' selectors, one to a line. */
-  readonly selectors: string
-  /** How many style rules it holds. */
+  /** Its style rules' selectors as a reader with scripts gets them, one to a line. */
+  readonly selectorsWithScripts: string
+  /**
+   * Its style rules' selectors as a reader without scripts gets them (a style element in a page's `noscript` too), one
+   * to a line; a style sheet file alone gives both readers the same.
+   */
+  readonly selectorsWithoutScripts: string
+  /** How many style rules it holds for a reader with scripts. */
   readonly ruleCount: number
-  /** The classes its elements bear, for a page; none for a style sheet. */
+  /** The classes its elements bear with scripts, for a page; none for a style sheet. */
   readonly classes: readonly EscapedClass[]
 }
 
 /**
+ * Loads a page of a build in a page of the browser and gives the selectors of the style rules the browser parsed of
+ * the page's style sheets, its style elements and the sheets it links ({@link rulesOf}).
+ *
+ * @param page - A page that is given the build's files ({@link serveBuild}), with scripts or without.
+ * @param address - The page's address, at the build's origin.
+ * @returns The selectors, as the browser writes them back.
+ */
+async function selectorsAt(
+  page: Page,
+  address: string,
+): Promise<readonly string[]> {
+  await page.goto(address)
+  const { selectors } = await page.evaluate(rulesOf, null)
+  return selectors
+}
+
+/**
  * Tells which of some classes a build has a style rule for, from the rules the browser parsed ({@link rulesOf}) of
- * every page of the build, as a host gives it, and of each style sheet file alone, so that a sheet no page links is
- * read too: a class has a rule where a style rule's selector names it ({@link namesClass}), whatever the rule's
+ * every page of the build, at the address a host gives it or at its own path where that address gives another file
+ * ({@link visitAddressOf}), as a reader with scripts gets it and as one without does (a style element in a `noscript`
+ * element counts for the second), and of each style sheet file alone, so that a sheet no page links is read too: a
+ * class has a rule where a style rule's selector names it ({@link namesClass}) for either reader, whatever the rule's
  * condition, so the window's size and an element's state do not matter. The tests read no selector, comment, string or
  * declaration of an author themselves: a class a page or a style sheet only names (in a comment, a script, an element
  * whose content is text, an attribute's value, a custom property's value) has no rule, as in a browser.
  *
  * The production tests call it to tell which variants' specimens a build styles, by a class only one specimen asks
- * for, and to see first that it read the build's rules at all: style rules, and one for a class the home page bears.
+ * for, and to see first that it read the build's rules at all: style rules, and, among the rules the home page's own
+ * document loads with scripts (its style elements and the sheets it links), one for a class the home page bears.
  *
  * @param page - The test's page.
  * @param output - The build's folder.
  * @param classes - The classes.
- * @returns How many style rules the walk read, a class an element of the build's home page bears that has a rule (none
- *   when it found no such class), and each class asked for that has a rule with the documents that hold one.
+ * @returns How many style rules the walk read with scripts, a class an element of the build's home page bears that has
+ *   a rule among the home page's own (none when it found no such class), and each class asked for that has a rule with
+ *   the documents that hold one.
  *
  * @example
  * ```ts
  * await classRulesIn(page, '/project/dist', ['md:data-open:w-[360px]'])
- * // => { ruleCount: 5321, homeClass: 'blume-shell', ruled: Map {} } while Push is a draft
+ * // => { ruleCount: 7239, homeClass: 'bg-background', ruled: Map {} } while Push is a draft
  * ```
  */
 export async function classRulesIn(
@@ -724,59 +870,76 @@ export async function classRulesIn(
   readonly ruled: ReadonlyMap<string, readonly string[]>
 }> {
   const files = filesOf(output)
-  await serveBuild(page, output, files)
-  const documents: DocumentRules[] = []
-  // Every page as a host gives it, with its style elements and the sheets it links, and the classes its elements bear
-  for (const file of files.filter((page) => page.endsWith('.html'))) {
-    const path = pathOf(output, file)
-    await page.goto(new URL(pageAddressOf(path), `${BUILD_ORIGIN}/`).href)
-    const { selectors } = await page.evaluate(rulesOf, null)
-    const borne = await page.evaluate(() =>
-      [
-        ...new Set(
-          Array.from(document.querySelectorAll('[class]'), (element) => [
-            ...element.classList,
-          ]).flat(),
-        ),
-      ].map((name) => ({ name, escaped: CSS.escape(name) })),
-    )
-    documents.push({
-      path,
-      selectors: selectors.join('\n'),
-      ruleCount: selectors.length,
-      classes: borne,
-    })
-  }
-  // Every style sheet file alone, as a sheet the browser makes of its text
+  const fileAt = addressesOf(output, files)
+  const pages = await withScriptlessPage(page, fileAt, async (scriptless) => {
+    const read: DocumentRules[] = []
+    // Every page where it is visited, with its style elements and the sheets it links, for a reader with scripts and
+    // for one without, and the classes its elements bear
+    for (const file of files.filter((path) => path.endsWith('.html'))) {
+      const address = visitAddressOf(fileAt, output, file)
+      const withScripts = await selectorsAt(page, address)
+      const borne = await page.evaluate(() =>
+        [
+          ...new Set(
+            Array.from(document.querySelectorAll('[class]'), (element) => [
+              ...element.classList,
+            ]).flat(),
+          ),
+        ].map((name) => ({ name, escaped: CSS.escape(name) })),
+      )
+      const withoutScripts = await selectorsAt(scriptless, address)
+      read.push({
+        path: pathOf(output, file),
+        selectorsWithScripts: withScripts.join('\n'),
+        selectorsWithoutScripts: withoutScripts.join('\n'),
+        ruleCount: withScripts.length,
+        classes: borne,
+      })
+    }
+    return read
+  })
+  const sheets: DocumentRules[] = []
+  // Every style sheet file alone, as a sheet the browser makes of its text, the same for either reader
   for (const file of files.filter((sheet) => sheet.endsWith('.css'))) {
     const { selectors } = await page.evaluate(
       rulesOf,
       readFileSync(file, 'utf8'),
     )
-    documents.push({
+    const selectorsOfSheet = selectors.join('\n')
+    sheets.push({
       path: pathOf(output, file),
-      selectors: selectors.join('\n'),
+      selectorsWithScripts: selectorsOfSheet,
+      selectorsWithoutScripts: selectorsOfSheet,
       ruleCount: selectors.length,
       classes: [],
     })
   }
+  const documents = [...pages, ...sheets]
   const asked = await page.evaluate(
     (names) => names.map((name) => ({ name, escaped: CSS.escape(name) })),
     classes,
   )
-  const everySelector = documents.map(({ selectors }) => selectors).join('\n')
   const home = documents.find(({ path }) => path === 'index.html')
   return {
     ruleCount: documents.reduce((count, { ruleCount }) => count + ruleCount, 0),
-    homeClass: home?.classes.find(({ escaped }) =>
-      namesClass(everySelector, escaped),
-    )?.name,
+    // The home page's class counts by a rule of its own document alone, with scripts: none of another page or sheet
+    homeClass:
+      home === undefined
+        ? undefined
+        : home.classes.find(({ escaped }) =>
+            namesClass(home.selectorsWithScripts, escaped),
+          )?.name,
     ruled: new Map(
       asked
         .map(({ name, escaped }) => ({
           name,
+          // A document holds a rule of the class where either reader gets one
           holders: documents
-            .filter(({ selectors }) => namesClass(selectors, escaped))
+            .filter(
+              ({ selectorsWithScripts, selectorsWithoutScripts }) =>
+                namesClass(selectorsWithScripts, escaped) ||
+                namesClass(selectorsWithoutScripts, escaped),
+            )
             .map(({ path }) => path),
         }))
         .filter(({ holders }) => holders.length > 0)

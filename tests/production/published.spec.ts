@@ -290,7 +290,7 @@ test("a page's style element gives a class a rule, and one that the page's comme
   expect(classes.map((name) => ruled.has(name))).toEqual([true, false, false])
 })
 
-test('a style element that a page writes inside an element whose content is text (textarea, title, iframe, noembed, noframes, noscript, xmp, plaintext) gives no class a rule', async ({
+test('a style element that a page writes inside an element whose content is text (textarea, title, iframe, noembed, noframes, xmp, plaintext) gives no class a rule, and one inside noscript gives its class a rule, as a reader without scripts gets it', async ({
   page,
 }) => {
   // Arrange
@@ -328,7 +328,8 @@ test('a style element that a page writes inside an element whose content is text
   const { ruled } = await classRulesIn(page, output, classes)
 
   // Assert
-  // The page's one style element stands before <plaintext>, after which the whole page is text
+  // The page's own style element stands before <plaintext>, after which the whole page is text, and a reader without
+  // scripts gets the content of noscript as markup, its style element too
   expect(classes.map((name) => ruled.has(name))).toEqual([
     true,
     false,
@@ -336,7 +337,7 @@ test('a style element that a page writes inside an element whose content is text
     false,
     false,
     false,
-    false,
+    true,
     false,
     false,
   ])
@@ -475,6 +476,29 @@ test("a class name a page's style element writes with backslashes has a rule as 
   expect(ruled.get('md:data-open:w-[360px]')).toEqual([
     'specimens/drawer--overlay/index.html',
   ])
+})
+
+test("a page of a build that a folder's index of the same address hides (atlas.html beside atlas/index.html) is read at its own path: its style element gives its class a rule", async ({
+  page,
+}) => {
+  // Arrange
+  const output = test.info().outputPath('build')
+  mkdirSync(join(output, 'atlas'), { recursive: true })
+  // A host gives /atlas as atlas/index.html; atlas.html is given at its own path alone
+  writeFileSync(
+    join(output, 'atlas/index.html'),
+    '<!doctype html><p>Atlas</p>\n',
+  )
+  writeFileSync(
+    join(output, 'atlas.html'),
+    '<!doctype html><style>.text-neutral-950{color:#0a0a0a}</style><p class="text-neutral-950">Atlas</p>\n',
+  )
+
+  // Act
+  const { ruled } = await classRulesIn(page, output, ['text-neutral-950'])
+
+  // Assert
+  expect(ruled.get('text-neutral-950')).toEqual(['atlas.html'])
 })
 
 test("the published entry's page says where its opened source stands as of the moment the sample's build is pinned at, not as of the day it is read", async ({

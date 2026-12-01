@@ -5,7 +5,11 @@
  * - `ready`: the specimen has hydrated and painted its first state; it carries the token the stage put in the
  *   frame's address, so that the stage ignores a page it did not load.
  * - `exit`: the reader pressed Escape and nothing in the specimen took it; the stage makes the frame inert again.
- * - `enter`: the stage let the reader in; the specimen moves focus to where its work starts.
+ * - `enter`: the stage let the reader in. It opens the frame first (takes the `<iframe>`'s `inert` off) and posts the
+ *   message after; the specimen then puts its page within the reader's reach and moves focus to where its work starts,
+ *   but only while neither the frame element nor anything above it is inert: an `enter` that finds the frame inert (one
+ *   posted before the stage opened it, or still on its way when the reader has left again) lets nobody in, and says
+ *   nothing.
  */
 
 /** Marks a message as the specimen frame's, so that every other message a page receives is ignored. */

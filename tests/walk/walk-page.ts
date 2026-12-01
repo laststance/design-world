@@ -11,6 +11,88 @@ interface WalkPage {
 }
 
 /**
+ * What a keyboard press of the walker notes of its key as the key comes to the control's window, before any handler of
+ * the page has run: the names are the elements' tags and classes, the hindrance what kept the control from the key, in
+ * Playwright's words.
+ */
+export interface KeyNote {
+  /** Whether the key came to the control the step meant. */
+  readonly isOnControl: boolean
+  /** The element the key came to. */
+  readonly recipient: string
+  /** The control the step meant. */
+  readonly meant: string
+  /** What kept the control from the key as it came (gone, hidden, not enabled, inert), or `null`. */
+  readonly hindrance: string | null
+}
+
+/** The note of the last keyboard step of each page the walker made ready, as the page handed it to the runner. */
+const keyNotes = new WeakMap<Page, KeyNote>()
+
+/**
+ * Reads what a page handed to the runner as a note of a keyboard step's key, refusing anything else.
+ *
+ * The function {@link prepareWalkPage} exposes to the page calls it on every note.
+ *
+ * @param value - What the page handed over.
+ * @returns The note, or `null` when the value is none.
+ */
+function readKeyNote(value: unknown): KeyNote | null {
+  // Only an object can be a note
+  if (typeof value !== 'object' || value === null) {
+    return null
+  }
+  const isOnControl: unknown = Reflect.get(value, 'isOnControl')
+  const recipient: unknown = Reflect.get(value, 'recipient')
+  const meant: unknown = Reflect.get(value, 'meant')
+  const hindrance: unknown = Reflect.get(value, 'hindrance')
+  const isNote =
+    typeof isOnControl === 'boolean' &&
+    typeof recipient === 'string' &&
+    typeof meant === 'string' &&
+    (typeof hindrance === 'string' || hindrance === null)
+  return isNote ? { isOnControl, recipient, meant, hindrance } : null
+}
+
+/**
+ * Forgets the note of a page's last keyboard step, so that a note of an earlier step is never taken for the next one's.
+ *
+ * A keyboard press of the walker (`walk-actions.ts`) calls it before it arms its step.
+ *
+ * @param page - The page.
+ *
+ * @example
+ * ```ts
+ * forgetKeyNote(page)
+ * ```
+ */
+export function forgetKeyNote(page: Page): void {
+  keyNotes.delete(page)
+}
+
+/**
+ * Takes the note of a keyboard step's key that the page handed to the runner as the key came (`walkKeyNoted`, which
+ * {@link prepareWalkPage} exposes to the page): it outlives the document it was taken in, also one that the key itself
+ * replaced.
+ *
+ * A keyboard press of the walker (`walk-actions.ts`) calls it once its key is pressed.
+ *
+ * @param page - The page.
+ * @returns The note, or `undefined` when none came: the key never came to the control's window, or that window went
+ * before it came.
+ *
+ * @example
+ * ```ts
+ * takeKeyNote(page) // => { isOnControl: false, recipient: 'a.walk-key-link', meant: 'button.stage-tab', hindrance: null }
+ * ```
+ */
+export function takeKeyNote(page: Page): KeyNote | undefined {
+  const note = keyNotes.get(page)
+  keyNotes.delete(page)
+  return note
+}
+
+/**
  * The addresses of a variant's own file, the site's first: a build of an older commit, which the walker walks with
  * `WALK_URL`, served it under Blume's `/api/` before the files moved out of it.
  */
@@ -166,7 +248,9 @@ function tellFrameRequests(page: Page): void {
  * as a movement the moment it is asked for, and waited for while its request is on its way ({@link tellFrameRequests},
  * `walkFramesOnTheirWay`: the frame shows its old document, long loaded, all the while). Its window hears a keyboard
  * press of the walker first: a listener in the capture phase, added before any script of the page, hands each key the
- * browser delivers to the step that waits for one (`walkKeyStep`). Each variant's texts are read from the site.
+ * browser delivers to the step that waits for one (`walkKeyStep`), and the step's note of its key to the runner at once,
+ * through a function the walker exposes to the page (`walkKeyNoted`, read by {@link takeKeyNote}), so that a key that
+ * loads another document takes nothing of the note along. Each variant's texts are read from the site.
  *
  * The walk of the model (`walk.spec.ts`) and the walk of steps that cross each other (`cross.spec.ts`) call it before
  * their first step.
@@ -191,6 +275,14 @@ export async function prepareWalkPage(page: Page): Promise<WalkPage> {
   // (Firefox and WebKit keep the old document), nor does one whose document is still on its way: the network tells of
   // both
   tellFrameRequests(page)
+  // The note of a keyboard step's key, handed over by the page's own window as the key comes
+  await page.exposeBinding('walkKeyNoted', ({ frame }, value: unknown) => {
+    const note = readKeyNote(value)
+    // Only the page's own window notes a key, and only a note counts
+    if (frame === page.mainFrame() && note !== null) {
+      keyNotes.set(page, note)
+    }
+  })
   await page.addInitScript(() => {
     // The script runs in the page and in each of its frames. A frame of the same origin (the specimen on the stage)
     // notes its motion in the page that holds it, by that page's clock: the frame's document, with all it noted, is
@@ -249,17 +341,26 @@ export async function prepareWalkPage(page: Page): Promise<WalkPage> {
     }
     // A keyboard press of the walker hears its key before anything of the page can: on the window, in the capture
     // phase, added here before any script of the page runs, and only a key the browser itself delivered. A step arms it
-    // with what it means to press (`walkKeyStep`, which `walk-actions.ts` sets) and reads what it noted. The note lives
-    // in the page: a key that goes astray and loads another document takes it along, and the step finds none (a limit
-    // of the walker, which then counts the press as one whose control went away)
+    // with what it means to press (`walkKeyStep`, which `walk-actions.ts` sets), and the note the step takes of its key
+    // goes to the runner at once (`walkKeyNoted`, exposed by the walker), before the key's own work can replace the
+    // document: a key that goes astray and loads another document takes nothing of it along
     if (holder === window) {
       addEventListener(
         'keydown',
         (event) => {
           const step: unknown = Reflect.get(window, 'walkKeyStep')
-          // Only the browser's own key, while a step listens for one
-          if (event.isTrusted && typeof step === 'function') {
-            step(event)
+          const noted: unknown = Reflect.get(window, 'walkKeyNoted')
+          // Only the browser's own key, while a step listens for one and the runner hears its note
+          if (
+            event.isTrusted &&
+            typeof step === 'function' &&
+            typeof noted === 'function'
+          ) {
+            const note: unknown = step(event)
+            // The step's key, the first time it comes
+            if (note !== null) {
+              noted(note)
+            }
           }
         },
         { capture: true },

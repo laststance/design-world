@@ -24,10 +24,15 @@ pnpm specimens:record # make the review build, then record each variant's still 
 ```
 
 `pnpm specimens:record` writes each file it records into a folder of its own beside the file's place (`.recording-*`),
-then moves each over its place in one step, one place after the other, and removes its folders once they are empty; it
-assumes those folders are its own. A failed write leaves every place as it was. A failed move leaves a set part new
-and part old, which the error names place by place and the tests fail on: `git restore` of the paths it names, or a
-new run, gives a whole set back.
+then moves each over its place in one step, one place after the other, and removes its folders once they are empty. It
+assumes that no other writer changes the project's folders while it runs, those folders among them: it looks at the
+paths and the folders on the way once, before it writes, so a folder on the way that is swapped for a link after that
+look is not seen. A failed write leaves every place as it was. A failed move leaves a set part new and part old, which
+the error names place by place. The tests fail on such a set only where an old file differs from the specimen as it
+runs now in what they compare (a look its fingerprint reads, a tree, a still's picture beyond its tolerance), and any
+other difference is not seen, so make the set whole rather than judge it by a green suite: git gives back what was
+committed or staged, one path at a time (`git restore -- <path>`), and a recording git never had is made again only by
+a new run, from the code as it is then.
 
 The site runs on Blume 2.2.7 (Astro 7): Markdown and MDX pages live in `content/`, the theme in `blume.config.ts`
 and `theme.css`, and the site's own components in `components/` (the header) and `features/` (the entry page with
@@ -106,15 +111,20 @@ place only (plain, after the command): any other way fails the command too.
   in `tsconfig.json`, or one TypeScript cannot read whole, since it takes every bare specifier for a package). That
   list is a forecast, which Vite's own loading judges: a module a build or the dev server loads that it left out stops
   the command, and so, once a build is done, does a file it kept that the build never loaded, or a file outside
-  `specimens/` that only the specimens the build leaves out import. The integration mounts the route
+  `specimens/` that only what the build leaves out imports (the specimens it does not show, and in a build that shows
+  none the specimen route with its host), unless Tailwind never reads such a file for classes (a picture, a font, a style
+  sheet). The judge compares paths from the project's folder, which it takes as given and as the disk spells it, as
+  Vite names its modules. The integration mounts the route
   only in a build that shows a variant (the `_` keeps Blume from mounting it in every build): a route with no page
   would still have its island bundled. `?state=open|closed` forces the state it starts in (else the variant's
   `stillState`); the stage frames it with `?token=`. Until the island is there the page holds words, which show when
   its script has not come after four seconds, and at once where no script runs, with the variant's still once it has
   one (until then they promise no picture). Sibling specimens share the fake application (`specimens/shared/`) and its
   neutral sample data; a list of classes lives in a file that only the specimens using it load, so that a build that
-  shows another one holds none of its rules (`specimens/specimen-styles.test.ts` fails otherwise), and a module that
-  only specimens load lives in `specimens/` (a build that leaves them out stops otherwise).
+  shows another one holds none of its rules (`specimens/specimen-styles.test.ts` fails otherwise), and a file of
+  `specimens/` named `class-names.ts` or ending in `-class-names.ts` holds such lists alone, each
+  `export const NAME = '<classes>'`; a module that only specimens load lives in `specimens/` (a build that leaves them
+  out stops otherwise).
 - **Variant files for agents**: `/variants/<variant-id>.json` (the variant, its Prompt, the entry's checks and its
   two addresses) and `/stills/<variant-id>.png`, written by two prerendered routes that the integration in
   `blume.config.ts` injects (`features/variant-files/`), one file per variant the build shows. An agent finds them
@@ -211,16 +221,23 @@ module and the one that lists what each build's style sheets leave out are a zon
 
 The end-to-end tests include the lens: each specimen page's `ariaSnapshot()` must equal its committed `.aria.yml`
 exactly. After changing a specimen, run `pnpm specimens:record` and review the tree's diff with the still. The
-stills are compared too, the styles, sizes and places they show exactly and the pictures with a tolerance for letters,
-so a still that no longer pictures its specimen fails the suite. The tests take their cases from the variants' files.
+stills are compared too, the computed styles, sizes and places the test reads from the specimen's elements (not from
+their pseudo-elements) exactly and the pictures beyond a tolerance for letters: a difference outside those is not
+seen. The tests take their cases from the variants' files.
 
 The production tests read from the content what is published, and the build must hold that and nothing else, so they
 stay as they are when the owner publishes. One more build, the sample (`scripts/published-sample.ts`), publishes one
 entry with one of its variants checked, and a test looks through every file of it for anything of the drafts beside
 them, each file read as it is written, also on one line, and each page also as the browser shows it, with scripts and
-without, with the rules of its style sheets as the browser writes them back; another reads the build's rules for a
-class of each specimen in the selectors of the rules the browser parsed, of every page and of each style sheet alone,
-which must hold the rules of that variant's specimen and none of a draft's. The tests parse no HTML or CSS themselves. The sample also has the owner open that entry's first source to read on 2026-05-31, and no other source, and
+without, with the rules of its style sheets as the browser writes them back, and as the browser's parser makes a
+document of its file, the content of its templates and the markup of its comments and of its frames' `srcdoc` too (no
+reading opens an address that holds a document in itself, `data:`, nor words a script puts together when it runs,
+beyond what the page holds once it has loaded: a sentence there is found only as it is written); another reads the
+build's rules for a class of each specimen in the selectors of the rules the browser parsed, of every page, with
+scripts and without, and of each style sheet alone, which must hold the rules of that variant's specimen and none of a
+draft's.
+Each page is visited at the address a host gives it, or at its own path where that address gives another file. The
+tests parse no HTML or CSS themselves. The sample also has the owner open that entry's first source to read on 2026-05-31, and no other source, and
 is built at a moment of its own, 2026-11-27T12:00:00.000Z, 180 days later: its page and its Markdown copy must say
 "Seen May 31, 2026", where one that judged from its own clock (any later day) would add "over 180 days ago". It
 copies the project's files and stops at one that is a link or lies behind one, that is no regular file, or that
@@ -244,7 +261,11 @@ reads, carries it beside the header rules Blume writes for its hosts (Blume's de
 and a build puts it into the host files Blume writes into `dist/` (`vercel.json`, which a deploy of that folder with
 Vercel's command line reads, and `_headers`, which Netlify and Cloudflare read; `lib/host-headers.ts`, which reads
 each file as its host does, so that a rule in a comment, or a rule for the specimen pages without the policy, does not
-count). Every rule whose address may match a specimen page counts: a later `/(.*)` rule whose policy says
+count). Nothing in a build says which host it will go to, so a build Blume publishes must hold both files (Blume's
+default static build writes both) and stops, naming the one it lacks; a build for one host alone (a host adapter with
+`output: "static"`) needs `lib/host-headers.ts` taught which host it is for. The review build, in a runtime folder of
+its own, is never published and holds neither. Every rule whose address may match a specimen page counts: a later
+`/(.*)` rule whose policy says
 `frame-ancestors 'none'`, a first `frame-ancestors` of another value in the same policy (a browser applies the first),
 or a later `! Content-Security-Policy` line (Cloudflare's) undoes the rule. A specimen page's address is
 `/specimens/<variant-id>`, with a slash after it or as its folder's `index.html`, so a rule for `/(.*).html` reaches it

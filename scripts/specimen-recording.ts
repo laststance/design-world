@@ -478,8 +478,6 @@ function onceFor<Value>(
 
 /** A recorded file written into the run's folder beside its place, which it moves over in one step. */
 interface StagedFile {
-  /** Its path from the project's folder, as the run was given it, for the command that gives an old file back. */
-  readonly path: string
   /** Its place. */
   readonly place: string
   /** Where the run wrote it, in its folder beside the place. */
@@ -522,19 +520,24 @@ function tidyRunFolders(
 }
 
 /**
- * Names the run's folders that stay, and why, for the end of an error.
+ * Names the run's folders that stay, and why, for the end of an error, then what they hold where the step that failed
+ * knows it.
  *
  * {@link stageFiles}, {@link placeFiles} and {@link putInPlace} call it with what {@link tidyRunFolders} gave.
  *
  * @param stay - The folders that stay.
- * @returns A sentence that names each, or nothing when every one has gone.
+ * @param whatTheyHold - A sentence that says what they hold, put after their names; none unless the caller gives one.
+ * @returns A sentence that names each, then what they hold, or nothing when every one has gone.
  */
-function foldersThatStay(stay: readonly FolderThatStays[]): string {
-  // Every folder of the run has gone: nothing to name
+function foldersThatStay(
+  stay: readonly FolderThatStays[],
+  whatTheyHold = '',
+): string {
+  // Every folder of the run has gone: nothing to name, and nothing held
   if (stay.length === 0) {
     return ''
   }
-  return ` These folders of the run stay: ${stay.map(({ folder, error }) => `${folder} (${String(error)})`).join('; ')}.`
+  return ` These folders of the run stay: ${stay.map(({ folder, error }) => `${folder} (${String(error)})`).join('; ')}.${whatTheyHold}`
 }
 
 /**
@@ -550,7 +553,8 @@ function foldersThatStay(stay: readonly FolderThatStays[]): string {
  * @param disk - What makes folders, writes files and removes empty folders.
  * @returns Each file, written in the run's folder beside its place.
  * @throws When a folder or a file cannot be made, once the empty folders of the run have gone: saying that no place was
- * touched, and naming the folders that stay with what the run wrote.
+ * touched, and naming the folders that stay, which hold nothing but the files the run wrote so far and may be deleted
+ * (the run itself removes no file).
  */
 function stageFiles(
   files: readonly RecordedFile[],
@@ -568,12 +572,13 @@ function stageFiles(
       )
       const stagedPath = join(runFolder, basename(place))
       disk.write(stagedPath, content, { flag: 'wx' })
-      staged.push({ path, place, staged: stagedPath })
+      staged.push({ place, staged: stagedPath })
     }
   } catch (error) {
-    // Nothing has moved yet: what was written stays in the run's folders, which the error names
+    // Nothing has moved yet: what was written stays in the run's folders, which the error names for the author to
+    // delete, since the run itself removes no file
     throw new Error(
-      `The recorded files could not be written (${String(error)}): no place was touched.${foldersThatStay(tidyRunFolders(runFolders.values(), disk))}`,
+      `The recorded files could not be written (${String(error)}): no place was touched.${foldersThatStay(tidyRunFolders(runFolders.values(), disk), ' They hold nothing but the files written so far, and may be deleted.')}`,
       { cause: error },
     )
   }
@@ -582,8 +587,11 @@ function stageFiles(
 
 /**
  * Says what a failed move left: no place touched where the first move failed; else a mixed set, place by place, with
- * how to get a whole one back: `git restore` for the places whose old file the run replaced (it gives back nothing at
- * all where it is asked for a path it does not know, such as a first recording), or a new run.
+ * how to get a whole one back, in words rather than in one git command. The run does not know which places git tracks,
+ * and git refuses a whole command over one path it does not track. So, where a place whose old file the run replaced
+ * already holds its new one (a first recording had nothing there for git to give back), the words say that
+ * `git restore -- <path>` gives a place back the file git has for it, one path at a time; and they always say that a
+ * new run records a whole new set.
  *
  * {@link placeFiles} calls it.
  *
@@ -605,14 +613,11 @@ function whatPlacingLeft(
   }
   const isNew = staged.slice(0, placed)
   const isAsItWas = staged.slice(placed)
-  const toGiveBack = isNew
-    .filter(({ place }) => withFiles.has(place))
-    .map(({ path }) => path)
-  // Only a place whose old file the run replaced has one that git may give back
-  const gitRestore =
-    toGiveBack.length > 0
-      ? ` \`git restore -- ${toGiveBack.join(' ')}\`, in the project's folder, gives the old files back where git has them;`
-      : ''
+  // Only a place whose old file the run replaced has one that git may give back, and only where git tracks it, which
+  // the run does not know: so the words name no path, and git is asked one path at a time
+  const gitRestore = isNew.some(({ place }) => withFiles.has(place))
+    ? " Where git tracks a place, `git restore -- <path>`, in the project's folder, gives it back the file git has for it, committed or staged: one path at a time, or only the paths `git status` lists as modified, since git refuses the whole command over one path it does not track."
+    : ''
   return `The recorded files could not all take their places (${String(error)}), so the set is mixed. Already new: ${isNew.map(({ place }) => place).join(', ')}. Still as they were: ${isAsItWas.map(({ place }) => place).join(', ')}.${gitRestore} \`pnpm specimens:record\` records a whole new set.`
 }
 
@@ -654,8 +659,9 @@ function placeFiles(
 
 /**
  * Puts the recorded files in their places. Each one is made from the code (a still, its phone's still, its
- * accessibility tree, the fingerprints of the looks), git keeps the old ones and a new run writes them again: none is
- * anyone's only copy, so the run has no way back of its own. It takes four steps.
+ * accessibility tree, the fingerprints of the looks), so every file the run writes can be made again from the code,
+ * and the run has no way back of its own: git gives back what was committed or staged, and a recording git never had
+ * is made again only by recording, from the code as it is then. It takes four steps.
  *
  * 1. It looks at the paths: each must stay inside the project (from its folder, with no `..` part, to a place below
  * it), each folder on the way must be a real folder of the project, never a link, which could lead out of it, and each
@@ -663,16 +669,21 @@ function placeFiles(
  * anything.
  * 2. It stages: in each folder a file goes to it makes one folder of its own (`.recording-` and a random part, made
  * only where nothing is), and writes each new file into it, only where nothing is yet. A failure stops the run with
- * every place untouched.
+ * every place untouched, naming its folders that stay, which hold nothing but the files written so far and may be
+ * deleted.
  * 3. It places: each staged file moves over its place in one step, so that a place holds its old file or its new one,
  * never nothing; but the places change one after the other, not all at once. A failure stops the run with a mixed set,
  * which the error names place by place, with how to get a whole set back.
  * 4. It tidies: it removes each of its folders that is empty; one that is not stays, with what it holds, and is named.
  * It never removes a file, nor a folder that holds anything.
  *
- * It assumes that its folders are its own: it does not look for another writer in them, nor at a place between its
- * steps. After a failed run the tests fail on a mixed set (`tests/review/stills.spec.ts` compares each still with its
- * fingerprint, the lens test each tree), and `git restore` or a new run gives a whole set back.
+ * It assumes that no other writer changes the project's folders while it runs, its own among them: it looks at the
+ * paths and the folders on the way once, before it writes, so a folder on the way that is swapped for a link after that
+ * look is not seen, and it looks for no other writer in its folders, nor at a place between its steps. After a failed
+ * run the tests fail on a mixed set only where an old file differs from the specimen as it runs now in what they
+ * compare (`tests/review/stills.spec.ts` a look its fingerprint reads and a still's picture beyond its tolerance, the
+ * lens test a tree), and any other difference is not seen: such a set is made whole (git, or a new run), not judged by
+ * a green suite.
  *
  * The recording script calls it with what {@link recordJobs} gave.
  *
@@ -681,10 +692,10 @@ function placeFiles(
  * @param disk - What looks at paths, makes the run's folders, writes new files, moves them and removes empty folders.
  * @throws When a path does not stay inside the project, a folder on the way to a place is not a real folder, or a place
  * holds a folder, a link or anything else that is no regular file, naming it; nothing is written then. When a file
- * cannot be written, saying that no place was touched. When a file cannot take its place, naming the places that hold
- * their new files and those that still hold what they had, and how to get a whole set back. Each of these names the
- * run's folders that stay, and so does the error thrown once every file is in its place, when a folder of the run
- * could not be removed.
+ * cannot be written, saying that no place was touched, and that the run's folders that stay hold nothing but the files
+ * written so far and may be deleted. When a file cannot take its place, naming the places that hold their new files and
+ * those that still hold what they had, and how to get a whole set back. These two name the run's folders that stay,
+ * and so does the error thrown once every file is in its place, when a folder of the run could not be removed.
  *
  * @example
  * ```ts

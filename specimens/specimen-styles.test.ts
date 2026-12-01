@@ -1,7 +1,9 @@
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  realpathSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -20,6 +22,8 @@ import {
   leftOutFileOf,
   leftOutSourcesTransform,
   modulesInUse,
+  projectFoldersOf,
+  realPathAsVite,
   scanJudge,
   sourcesLeftOutOfStyles,
   toVitePath,
@@ -1023,6 +1027,7 @@ test('a style sheet Tailwind reads gets an @source not line for each path the bu
   const transform = leftOutSourcesTransform(
     ['/project/.blume/src/generated/app.css'],
     ['/project/tests', '/project/specimens/drawer/Push.tsx'],
+    { given: '/project', real: '/project' },
   )
 
   // Act
@@ -1043,6 +1048,7 @@ test("Blume's style sheet gets the lines on Windows too, where Node writes the s
   const transform = leftOutSourcesTransform(
     ['C:\\project\\.blume\\src\\generated\\app.css'],
     ['C:/project/tests'],
+    { given: 'C:/project', real: 'C:/project' },
     'win32',
   )
   const stylesheet = '@import "tailwindcss";\n'
@@ -1060,6 +1066,35 @@ test("Blume's style sheet gets the lines on Windows too, where Node writes the s
     '@import "tailwindcss";\n@source not "C:/project/tests";\n',
     undefined,
   ])
+})
+
+test("Blume's style sheet gets the lines when the checkout is given in another letter case than its folder has on the disk, since Vite names the sheet as the disk spells it", () => {
+  // Arrange
+  const projectRoot = writeProject({
+    '.blume/src/generated/app.css': '@import "tailwindcss";\n',
+  })
+  const givenOtherwise = join(dirname(projectRoot), 'PROJECT')
+  // A disk that folds letter case (macOS) reaches the folder by the other spelling; on another, a link leads there
+  if (!existsSync(givenOtherwise)) {
+    symlinkSync('project', givenOtherwise)
+  }
+  const transform = leftOutSourcesTransform(
+    [join(givenOtherwise, '.blume/src/generated/app.css')],
+    ['/project/tests'],
+    projectFoldersOf(givenOtherwise),
+  )
+  // Vite names a module by its real path as the disk spells it
+  const id = toVitePath(
+    realpathSync.native(join(givenOtherwise, '.blume/src/generated/app.css')),
+  )
+
+  // Act
+  const transformed = transform('@import "tailwindcss";\n', `${id}?direct`)
+
+  // Assert
+  expect(transformed).toBe(
+    '@import "tailwindcss";\n@source not "/project/tests";\n',
+  )
 })
 
 test('a path of Windows is written as Vite writes a module: slashes, the drive kept, so that the glob of the test files keeps its stars, while a backslash elsewhere stays part of a name', () => {
@@ -1088,6 +1123,7 @@ test('a Blume style sheet asked for as a script (its text, its address, a worker
   const transform = leftOutSourcesTransform(
     ['/project/.blume/src/generated/app.css'],
     ['/project/tests'],
+    { given: '/project', real: '/project' },
   )
   const queries = [
     '?raw',
@@ -1191,6 +1227,60 @@ test("a module Vite names by the real path of a checkout reached through a link 
     'specimens/drawer/Push.tsx',
     undefined,
     undefined,
+  ])
+})
+
+test("a module of Windows is judged by its path from the project's folder, whether its id is written with Vite's slashes or with Node's backslashes", () => {
+  // Arrange
+  // The paths a build leaves out and the project's folders, in Vite's form, as the judge holds them on Windows
+  const sources = [
+    'C:/project/specimens/drawer/Push.tsx',
+    'C:/project/**/*.test.{ts,tsx}',
+  ]
+  const folders = { given: 'C:/project', real: 'D:/disk/project' }
+  const ids = [
+    'C:/project/specimens/drawer/Push.tsx?v=1',
+    'C:\\project\\specimens\\drawer\\Push.tsx',
+    'D:\\disk\\project\\specimens\\drawer\\Push.tsx?astro&type=script&index=0&lang.ts',
+    'D:\\disk\\project\\lib\\site.test.ts',
+    'C:\\project\\specimens\\drawer\\Overlay.tsx',
+  ]
+
+  // Act
+  const leftOut = ids.map((id) => leftOutFileOf(id, sources, folders, 'win32'))
+
+  // Assert
+  expect(leftOut).toEqual([
+    'specimens/drawer/Push.tsx',
+    'specimens/drawer/Push.tsx',
+    'specimens/drawer/Push.tsx',
+    'lib/site.test.ts',
+    undefined,
+  ])
+})
+
+test('the real path of the project is spelled as Vite names a module: as the disk spells it, and on Windows with the drive letter it was given in', () => {
+  // Arrange
+  const paths = [
+    ['/users/author/project', '/Users/author/Project', 'darwin'],
+    ['c:\\work\\project', 'C:\\Work\\Project', 'win32'],
+    ['C:\\work\\project', 'C:\\Work\\Project', 'win32'],
+    ['c:\\work\\link', 'D:\\disk\\project', 'win32'],
+    ['c:\\work\\project', 'C:\\Work\\Project', 'linux'],
+  ] as const
+
+  // Act
+  const spelled = paths.map(([given, disk, platform]) =>
+    realPathAsVite(given, disk, platform),
+  )
+
+  // Assert
+  expect(spelled).toEqual([
+    '/Users/author/Project',
+    'c:\\Work\\Project',
+    'C:\\Work\\Project',
+    'D:\\disk\\project',
+    'C:\\Work\\Project',
   ])
 })
 
@@ -1305,6 +1395,53 @@ test('the judge stops a build at a file the scan kept that the build never ran: 
   )
 })
 
+test('the judge holds a checkout given in another letter case than its folder has on the disk to what Vite loads, as a plain one: Vite names each module as the disk spells it', () => {
+  // Arrange
+  const projectRoot = writeProject(PROJECT_FILES)
+  const givenOtherwise = join(dirname(projectRoot), 'PROJECT')
+  // A disk that folds letter case (macOS) reaches the folder by the other spelling; on another, a link leads there
+  if (!existsSync(givenOtherwise)) {
+    symlinkSync('project', givenOtherwise)
+  }
+  const judge = scanJudge({
+    projectRoot: givenOtherwise,
+    shownVariantIds: ['modal--confirm'],
+    sources: sourcesLeftOutOfStyles(givenOtherwise, ['modal--confirm']),
+  })
+  // Vite names a module by its real path as the disk spells it
+  const asVite = (file: string): string =>
+    realpathSync.native(join(givenOtherwise, file))
+  const loadedByVite = [
+    'pages/_specimens/[id].astro',
+    'lib/catalog.ts',
+    'specimens/registry.ts',
+    'specimens/SpecimenDocument.astro',
+    'specimens/SpecimenHost.tsx',
+    'specimens/frame-bridge.ts',
+    'specimens/specimen-pages.ts',
+    'specimens/modal/Confirmation.tsx',
+    'specimens/shared/AppScreen.tsx',
+  ]
+  // The plugin's transform hands the judge each module as Vite loads it
+  for (const file of loadedByVite) {
+    judge.moduleLoaded(asVite(file))
+  }
+
+  // Act
+  const outcomes = [
+    stoppedBy(judge.buildDone),
+    stoppedBy(() => {
+      judge.moduleLoaded(asVite('specimens/drawer/Push.tsx'))
+    }),
+  ]
+
+  // Assert
+  expect(outcomes).toEqual([
+    'no failure',
+    "specimens/drawer/Push.tsx is left out of this build's styles, yet the build runs it: it is imported in a way specimens/specimen-styles.ts does not follow, and a class only it names would get no style rule. Write the import plainly (a relative path written out, in an import of the code), or teach specimens/specimen-styles.ts to read it.",
+  ])
+})
+
 test('a file outside specimens/ that only the specimens a build leaves out import is named when the build never loaded it, and not when the build loaded it, runs it by the scan or keeps it in specimens/', () => {
   // Arrange
   const fromLeftOut = [
@@ -1368,6 +1505,10 @@ test('the judge stops a build that shows no variant at a file outside specimens/
     shownVariantIds: [],
     sources,
   })
+  // Every build's own pages load the catalog, which the specimen route imports too
+  for (const judge of [homeAlone, withSiteModule]) {
+    judge.moduleLoaded(join(projectRoot, 'lib/catalog.ts'))
+  }
   // In the second build a module of the site loads the file too
   withSiteModule.moduleLoaded(join(projectRoot, 'lib/drawer-classes.ts'))
 
@@ -1378,9 +1519,105 @@ test('the judge stops a build that shows no variant at a file outside specimens/
 
   // Assert
   expect(failures).toEqual([
-    'Only specimens this build leaves out import lib/drawer-classes.ts, and the build runs nothing of it, yet Tailwind reads it for classes in every build. Move each such file under specimens/, where a build that does not show its specimens leaves it out of its styles.',
+    'Only what this build leaves out imports lib/drawer-classes.ts (the specimens of the variants it does not show, and in a build that shows none the specimen route and the host), and the build runs nothing of it, yet Tailwind reads it for classes in every build. Move each such file under specimens/, where a build that runs none of it leaves it out of its styles.',
     'no failure',
   ])
+})
+
+test('the judge stops a build that shows no variant at a file outside specimens/ that only the specimen host imports, since such a build has no specimen route, and lets it pass once the site loads the file too or a build shows a variant, which runs the host', () => {
+  // Arrange
+  const projectRoot = writeProject({
+    ...PROJECT_FILES,
+    'lib/specimen-waiting.ts':
+      "export const SPECIMEN_WAITING_CLASS = 'p-[173px]'\n",
+    'specimens/SpecimenHost.tsx': [
+      "import { SPECIMENS } from 'virtual:design-world/specimen-registry'",
+      "import { connect } from './frame-bridge.ts'",
+      "import { SPECIMEN_WAITING_CLASS } from '../lib/specimen-waiting.ts'",
+      '',
+    ].join('\n'),
+  })
+  const homeAlone = scanJudge({
+    projectRoot,
+    shownVariantIds: [],
+    sources: sourcesLeftOutOfStyles(projectRoot, []),
+  })
+  const withSiteModule = scanJudge({
+    projectRoot,
+    shownVariantIds: [],
+    sources: sourcesLeftOutOfStyles(projectRoot, []),
+  })
+  const withVariant = scanJudge({
+    projectRoot,
+    shownVariantIds: ['modal--confirm'],
+    sources: sourcesLeftOutOfStyles(projectRoot, ['modal--confirm']),
+  })
+  // Every build's own pages load the catalog, which the specimen route imports too
+  for (const judge of [homeAlone, withSiteModule]) {
+    judge.moduleLoaded(join(projectRoot, 'lib/catalog.ts'))
+  }
+  // In the second build a module of the site loads the file too
+  withSiteModule.moduleLoaded(join(projectRoot, 'lib/specimen-waiting.ts'))
+  // The third build mounts the specimen route, and Vite loads it with all it imports
+  const loadedWithVariant = [
+    'pages/_specimens/[id].astro',
+    'lib/catalog.ts',
+    'lib/specimen-waiting.ts',
+    'specimens/registry.ts',
+    'specimens/SpecimenDocument.astro',
+    'specimens/SpecimenHost.tsx',
+    'specimens/frame-bridge.ts',
+    'specimens/specimen-pages.ts',
+    'specimens/modal/Confirmation.tsx',
+    'specimens/shared/AppScreen.tsx',
+  ]
+  for (const file of loadedWithVariant) {
+    withVariant.moduleLoaded(join(projectRoot, file))
+  }
+
+  // Act
+  const failures = [homeAlone, withSiteModule, withVariant].map((judge) =>
+    stoppedBy(judge.buildDone),
+  )
+
+  // Assert
+  expect(failures).toEqual([
+    'Only what this build leaves out imports lib/specimen-waiting.ts (the specimens of the variants it does not show, and in a build that shows none the specimen route and the host), and the build runs nothing of it, yet Tailwind reads it for classes in every build. Move each such file under specimens/, where a build that runs none of it leaves it out of its styles.',
+    'no failure',
+    'no failure',
+  ])
+})
+
+test('the judge lets a build pass when only a specimen it leaves out imports a picture under variants/ or a style sheet outside specimens/, which Tailwind never reads for classes, and stops it at a module beside them', () => {
+  // Arrange
+  const projectRoot = writeProject({
+    ...PROJECT_FILES,
+    'variants/drawer/drawer--push.png': 'PNG\n',
+    'lib/drawer-panel.css': '.panel {\n  color: white;\n}\n',
+    'lib/drawer-classes.ts': "export const PUSH_PADDING_CLASS = 'p-[137px]'\n",
+    'specimens/drawer/Push.tsx': [
+      "import { PanelDetails } from './PanelParts.tsx'",
+      "import pushStill from '../../variants/drawer/drawer--push.png'",
+      "import '../../lib/drawer-panel.css'",
+      "import { PUSH_PADDING_CLASS } from '../../lib/drawer-classes.ts'",
+      '',
+    ].join('\n'),
+  })
+  const judge = scanJudge({
+    projectRoot,
+    shownVariantIds: [],
+    sources: sourcesLeftOutOfStyles(projectRoot, []),
+  })
+  // Every build's own pages load the catalog, which the specimen route imports too
+  judge.moduleLoaded(join(projectRoot, 'lib/catalog.ts'))
+
+  // Act
+  const failure = stoppedBy(judge.buildDone)
+
+  // Assert
+  expect(failure).toBe(
+    'Only what this build leaves out imports lib/drawer-classes.ts (the specimens of the variants it does not show, and in a build that shows none the specimen route and the host), and the build runs nothing of it, yet Tailwind reads it for classes in every build. Move each such file under specimens/, where a build that runs none of it leaves it out of its styles.',
+  )
 })
 
 /** What the guard of shared class lists reads of one module a variant's build runs. */
@@ -1412,26 +1649,121 @@ const SCRIPT_FILE = /\.[cm]?[jt]sx?$/u
 /** The target of a CommonJS export: `exports`, `module.exports`, or a property of either. */
 const COMMONJS_EXPORTS = /^(?:module\.)?exports\b/u
 
+/** A file of specimens/ that holds lists of classes alone, by its name: `class-names.ts`, or a name ending in `-class-names.ts`. */
+const CLASS_LIST_FILE = /[\\/-]class-names\.ts$/u
+
 /**
- * Lists the constants of a string that a script exports, the form a list of classes the specimens share takes.
+ * Gives the value an expression holds when the code runs, looking through what does not change it: parentheses, a type
+ * assertion (`as const`, `as T`, `<T>`), `satisfies` and a non-null mark, however deep.
+ *
+ * @param expression - The expression.
+ * @returns The expression inside them all.
+ */
+function valueOf(expression: ts.Expression): ts.Expression {
+  // A wrapper that leaves the value as it is is looked through
+  return ts.isParenthesizedExpression(expression) ||
+    ts.isAsExpression(expression) ||
+    ts.isTypeAssertionExpression(expression) ||
+    ts.isSatisfiesExpression(expression) ||
+    ts.isNonNullExpression(expression)
+    ? valueOf(expression.expression)
+    : expression
+}
+
+/**
+ * Tells whether a statement is exported (`export const …`).
+ *
+ * @param statement - A variable statement.
+ * @returns Whether it carries `export`.
+ */
+function isExported(statement: ts.VariableStatement): boolean {
+  return (
+    statement.modifiers?.some(
+      (modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword,
+    ) === true
+  )
+}
+
+/**
+ * Lists the constants of a string that a script exports, the form a list of classes the specimens share takes, read
+ * whatever TypeScript wraps the string in ({@link valueOf}).
  *
  * @param source - The script, read by TypeScript's parser.
  * @returns Their names.
  */
 function exportedStringsOf(source: ts.SourceFile): string[] {
   return source.statements.flatMap((statement) =>
-    ts.isVariableStatement(statement) &&
-    statement.modifiers?.some(
-      (modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword,
-    ) === true
+    ts.isVariableStatement(statement) && isExported(statement)
       ? statement.declarationList.declarations.flatMap((declaration) =>
           ts.isIdentifier(declaration.name) &&
           declaration.initializer !== undefined &&
-          ts.isStringLiteralLike(declaration.initializer)
+          ts.isStringLiteralLike(valueOf(declaration.initializer))
             ? [declaration.name.text]
             : [],
         )
       : [],
+  )
+}
+
+/**
+ * Tells whether a statement of a class-list file is a list of classes as one is written: `export const NAME =
+ * '<classes>'`, one constant of one string literal, read through what does not change its value ({@link valueOf}).
+ *
+ * @param statement - A statement of the file.
+ * @returns Whether it is such a list.
+ */
+function isClassList(statement: ts.Statement): boolean {
+  // Only an exported constant can be a list
+  if (
+    !ts.isVariableStatement(statement) ||
+    !isExported(statement) ||
+    (statement.declarationList.flags & ts.NodeFlags.BlockScoped) !==
+      ts.NodeFlags.Const
+  ) {
+    return false
+  }
+  const [declaration, ...others] = statement.declarationList.declarations
+  return (
+    others.length === 0 &&
+    declaration !== undefined &&
+    ts.isIdentifier(declaration.name) &&
+    declaration.initializer !== undefined &&
+    ts.isStringLiteral(valueOf(declaration.initializer))
+  )
+}
+
+/**
+ * Lists the statements of a class-list file that are no list of classes as one is written ({@link isClassList}), in
+ * the guard's words, each named by its text on one line: a template, an object, a list, a function, a re-export, a
+ * constant that is not exported. The guard reads a list only in that form, so a file of lists holds nothing else.
+ *
+ * @param source - The class-list file.
+ * @returns The refusals, in the file's order.
+ */
+function strayStatementsOf(source: ts.SourceFile): string[] {
+  return source.statements
+    .filter((statement) => !isClassList(statement))
+    .map(
+      (statement) =>
+        `holds ${statement.getText(source).replaceAll(/\s+/gu, ' ')}, which is no list of classes: a file of class lists holds lists alone, each written as export const NAME = '<classes>'`,
+    )
+}
+
+/**
+ * Tells whether an export from another module hands on types alone: a list whose every name is marked `type`
+ * (`export { type A, type B } from '…'`), which hands a module that takes a name from it no value, as a declaration
+ * marked `type` does.
+ *
+ * @param statement - An export from another module.
+ * @returns Whether it hands on no value.
+ */
+function exportsTypesAlone(statement: ts.ExportDeclaration): boolean {
+  const clause = statement.exportClause
+  // Only a list names what it hands on: `export *` and `export * as` hand on every value of the module
+  return (
+    clause !== undefined &&
+    ts.isNamedExports(clause) &&
+    clause.elements.every((element) => element.isTypeOnly)
   )
 }
 
@@ -1464,9 +1796,10 @@ function assignsCommonJsExport(node: ts.Node, source: ts.SourceFile): boolean {
 /**
  * Lists what a module does that the guard of shared class lists reads no list through, so that the guard refuses it
  * rather than read it wrong: a file of `specimens/` that is CommonJS (a `.cjs` file, or one that assigns to `exports`
- * or `module.exports`), whose lists are no `export const`; and any file that re-exports names from another module
- * (`export { … } from`, `export * from`; a type's aside), since a module that takes a name from it takes none from the
- * file that writes the list.
+ * or `module.exports`), whose lists are no `export const`; any file that re-exports names from another module
+ * (`export { … } from`, `export * from`; one of types alone aside, {@link exportsTypesAlone}), since a module that takes
+ * a name from it takes none from the file that writes the list; and each statement of a class-list file of
+ * `specimens/` ({@link CLASS_LIST_FILE}) that is no list as one is written ({@link strayStatementsOf}).
  *
  * @param file - The module's path.
  * @param source - The module's script, or nothing for a file that is no script (an Astro component).
@@ -1487,8 +1820,10 @@ function refusalsOf(
       (statement) =>
         ts.isExportDeclaration(statement) &&
         statement.moduleSpecifier !== undefined &&
-        !statement.isTypeOnly,
+        !statement.isTypeOnly &&
+        !exportsTypesAlone(statement),
     ) === true
+  const isClassListFile = isSpecimens && CLASS_LIST_FILE.test(file)
   return [
     // A CommonJS file writes its lists where the guard reads none
     ...(isCommonJs
@@ -1499,6 +1834,10 @@ function refusalsOf(
       ? [
           're-exports from another module: export a list of classes where it is written',
         ]
+      : []),
+    // A file of lists holds lists alone, each in the one form the guard reads
+    ...(isClassListFile && source !== undefined
+      ? strayStatementsOf(source)
       : []),
   ]
 }
@@ -1799,15 +2138,132 @@ test('the guard of shared class lists names a file a build runs that re-exports 
   )
 
   // Assert
-  // Overlay takes the list from the file that re-exports it, so the file that writes it seems unused as well
+  // Overlay takes the list from the file that re-exports it, so the file that writes it seems unused as well; and the
+  // file that re-exports is a file of class lists, which holds lists alone
   expect(unused).toEqual([
     [
       'drawer--overlay: specimens/drawer/class-names.ts re-exports from another module: export a list of classes where it is written',
+      "drawer--overlay: specimens/drawer/class-names.ts holds export { QUIET_CLASS } from '../shared/class-names.ts', which is no list of classes: a file of class lists holds lists alone, each written as export const NAME = '<classes>'",
       'drawer--overlay: specimens/shared/class-names.ts QUIET_CLASS',
     ],
     [
       'drawer--overlay: specimens/drawer/class-names.ts re-exports from another module: export a list of classes where it is written',
+      "drawer--overlay: specimens/drawer/class-names.ts holds export * from '../shared/class-names.ts', which is no list of classes: a file of class lists holds lists alone, each written as export const NAME = '<classes>'",
       'drawer--overlay: specimens/shared/class-names.ts QUIET_CLASS',
+    ],
+  ])
+})
+
+test('the guard of shared class lists names a list used by Push alone whatever TypeScript wraps its string in (as const, as, satisfies, parentheses), as a build keeps its class for Overlay too', () => {
+  // Arrange
+  const projectRoot = writeProject({
+    ...PROJECT_FILES,
+    'specimens/shared/class-names.ts': [
+      "export const QUIET_CLASS = 'rounded-md border'",
+      "export const PUSH_PADDING = 'p-[173px]' as const",
+      "export const PUSH_MARGIN = 'm-[173px]' as string",
+      "export const PUSH_GAP = 'gap-[173px]' satisfies string",
+      "export const PUSH_WIDTH = ('w-[173px]')",
+      '',
+    ].join('\n'),
+    'specimens/drawer/Overlay.tsx':
+      "import { QUIET_CLASS } from '../shared/class-names.ts'\n",
+    'specimens/drawer/Push.tsx':
+      "import { PUSH_GAP, PUSH_MARGIN, PUSH_PADDING, PUSH_WIDTH, QUIET_CLASS } from '../shared/class-names.ts'\n",
+  })
+
+  // Act
+  const unused = classListsUnused(projectRoot, [
+    'drawer--overlay',
+    'drawer--push',
+  ])
+
+  // Assert
+  expect(unused).toEqual([
+    'drawer--overlay: specimens/shared/class-names.ts PUSH_PADDING',
+    'drawer--overlay: specimens/shared/class-names.ts PUSH_MARGIN',
+    'drawer--overlay: specimens/shared/class-names.ts PUSH_GAP',
+    'drawer--overlay: specimens/shared/class-names.ts PUSH_WIDTH',
+  ])
+})
+
+test('the guard of shared class lists names each statement of a class-list file that is no export const of one string (an object of classes, a list, a template, a function, a constant not exported), and says how a list is written', () => {
+  // Arrange
+  const statements = [
+    "export const PANEL_CLASSES = { quiet: 'rounded-md border' }",
+    "export const ROW_CLASSES = ['rounded-md', 'border']",
+    'export const LABEL_CLASS = `${QUIET_CLASS} text-sm`',
+    "export function rowClass(): string {\n  return 'rounded-md border'\n}",
+    "const BORDER_CLASS = 'border'",
+  ]
+  const projects = statements.map((statement) =>
+    writeProject({
+      ...PROJECT_FILES,
+      'specimens/drawer/class-names.ts': `export const QUIET_CLASS = 'rounded-md'\n${statement}\n`,
+      'specimens/drawer/Overlay.tsx':
+        "import { QUIET_CLASS } from './class-names.ts'\n",
+    }),
+  )
+  const withSuffix = writeProject({
+    ...PROJECT_FILES,
+    'specimens/shared/panel-class-names.ts': `export const QUIET_CLASS = 'rounded-md'\n${statements[0] ?? ''}\n`,
+    'specimens/drawer/Overlay.tsx':
+      "import { QUIET_CLASS } from '../shared/panel-class-names.ts'\n",
+  })
+
+  // Act
+  const unused = [...projects, withSuffix].map((projectRoot) =>
+    classListsUnused(projectRoot, ['drawer--overlay']),
+  )
+
+  // Assert
+  expect(unused).toEqual([
+    [
+      "drawer--overlay: specimens/drawer/class-names.ts holds export const PANEL_CLASSES = { quiet: 'rounded-md border' }, which is no list of classes: a file of class lists holds lists alone, each written as export const NAME = '<classes>'",
+    ],
+    [
+      "drawer--overlay: specimens/drawer/class-names.ts holds export const ROW_CLASSES = ['rounded-md', 'border'], which is no list of classes: a file of class lists holds lists alone, each written as export const NAME = '<classes>'",
+    ],
+    [
+      "drawer--overlay: specimens/drawer/class-names.ts holds export const LABEL_CLASS = `${QUIET_CLASS} text-sm`, which is no list of classes: a file of class lists holds lists alone, each written as export const NAME = '<classes>'",
+    ],
+    [
+      "drawer--overlay: specimens/drawer/class-names.ts holds export function rowClass(): string { return 'rounded-md border' }, which is no list of classes: a file of class lists holds lists alone, each written as export const NAME = '<classes>'",
+    ],
+    [
+      "drawer--overlay: specimens/drawer/class-names.ts holds const BORDER_CLASS = 'border', which is no list of classes: a file of class lists holds lists alone, each written as export const NAME = '<classes>'",
+    ],
+    [
+      "drawer--overlay: specimens/shared/panel-class-names.ts holds export const PANEL_CLASSES = { quiet: 'rounded-md border' }, which is no list of classes: a file of class lists holds lists alone, each written as export const NAME = '<classes>'",
+    ],
+  ])
+})
+
+test('the guard of shared class lists takes an export from another module whose every name is marked type for no re-export, as it takes a declaration marked type, and still names a list that hands on a value beside its types', () => {
+  // Arrange
+  const reExports = [
+    "export { type SampleFile } from '../shared/sample-files.ts'\n",
+    "export { type SampleFile, OPEN_FILE } from '../shared/sample-files.ts'\n",
+  ]
+  const projects = reExports.map((reExport) =>
+    writeProject({
+      ...PROJECT_FILES,
+      'specimens/shared/sample-files.ts':
+        "export interface SampleFile {\n  readonly name: string\n}\n\nexport const OPEN_FILE: SampleFile = { name: 'Notes' }\n",
+      'specimens/drawer/Overlay.tsx': `import { AppScreen } from '../shared/AppScreen.tsx'\n${reExport}`,
+    }),
+  )
+
+  // Act
+  const unused = projects.map((projectRoot) =>
+    classListsUnused(projectRoot, ['drawer--overlay']),
+  )
+
+  // Assert
+  expect(unused).toEqual([
+    [],
+    [
+      'drawer--overlay: specimens/drawer/Overlay.tsx re-exports from another module: export a list of classes where it is written',
     ],
   ])
 })

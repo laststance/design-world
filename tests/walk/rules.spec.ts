@@ -796,6 +796,64 @@ test('a keyboard press of a burst whose key goes to another element fails the bu
   })
 })
 
+test('a keyboard press of a burst whose control hands the focus on to a link, whose Enter loads another document, fails the burst, which names the link and the control, though that document agrees with its own address: the walker hears where the key went before the document goes', async ({
+  page,
+}) => {
+  // Arrange
+  const { texts } = await prepareWalkPage(page)
+  const tabPush = ACTIONS.find(({ name }) => name === 'tab Push')
+  // The walker's own keyboard press of the Push tab of the Drawer
+  if (tabPush === undefined) {
+    throw new Error('The walker has no press of the Push tab of the Drawer.')
+  }
+  const actions: WalkAction[] = [
+    {
+      name: 'the Push tab hands the focus on a moment after it takes it to a link to the Components index, which the router leaves to the browser',
+      isPossible: () => true,
+      perform: async (onPage): Promise<void> =>
+        onPage.evaluate((indexPath) => {
+          const link = document.createElement('a')
+          link.className = 'walk-key-link'
+          link.href = indexPath
+          // Its Enter loads the index as a document of its own, not by the router's swap
+          link.dataset.astroReload = ''
+          link.textContent = 'Components'
+          document.body.append(link)
+          document
+            .querySelector('[data-variant-tab="drawer--push"]')
+            ?.addEventListener('focusin', () => {
+              // Once the script that gave the tab the focus is over, before anything else can come
+              queueMicrotask(() => {
+                link.focus()
+              })
+            })
+        }, PAGES.index.path),
+      next: (state) => state,
+    },
+    tabPush,
+  ]
+
+  // Act
+  const result = await takeBurst(
+    page,
+    [
+      { action: 0, pauseMs: 0 },
+      { action: 1, pauseMs: 0 },
+    ],
+    texts,
+    actions,
+  )
+
+  // Assert
+  expect(result).toEqual({
+    taken:
+      'the Push tab hands the focus on a moment after it takes it to a link to the Components index, which the router leaves to the browser (0ms) > tab Push (0ms)',
+    broken: [
+      'tab Push (0ms): could not be done: the key went to a.walk-key-link, not to button.stage-tab',
+    ],
+  })
+})
+
 test("the walker finds a stage on a page that has none, as the Drawer's stage left behind on the Components index while it still loads", async ({
   page,
 }) => {

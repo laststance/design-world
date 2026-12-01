@@ -62,25 +62,36 @@ async function statusesOf(
   )
 }
 
+/** The content type the production build's server sends a text file of the agents with (`/llms.txt`, `/llms-full.txt`). */
+const TEXT_FILE_TYPE = 'text/plain'
+
+/** How a page of HTML begins: its doctype or its `html` element, after any white space, whatever the case of letters. */
+const HTML_PAGE_START = /^\s*<(?:!doctype\s+html|html)[\s>]/iu
+
 /**
  * Reads a file of the production build at its own address, once the build's server has answered that it has it there:
  * for a file the build does not write it answers with the site's 404 page, and a redirect leads to another page, both
  * of which name the site too and no draft, so a missing or moved file would otherwise pass for one that names no
- * draft. A JSON file must be JSON, which no page of HTML at its address is.
+ * draft. A JSON file must be JSON, which no page of HTML at its address is; any other file is a text file of the agents
+ * and must be text: a page of HTML that a host gives with 200 in its place (its 404 page) is none, whatever type it is
+ * sent as, and neither is a file sent as another type than the build's server sends such a file with.
  *
  * The test of the search file and the agents' files reads each of them with it.
  *
  * @param request - The test's requests.
  * @param address - The file's address.
- * @param isJson - Whether the file is JSON.
+ * @param isJson - Whether the file is JSON; if not, it is a text file of the agents.
  * @returns The file's text.
- * @throws When the server answers the address with another status than 200 (a redirect too), or a JSON file is none.
+ * @throws When the server answers the address with another status than 200 (a redirect too), a JSON file is none, or a
+ *   text file begins as a page of HTML or comes with another type than {@link TEXT_FILE_TYPE}.
  *
  * @example
  * ```ts
  * await builtFileText(request, '/llms.txt', false) // => '# Design World\n\n…'
  * await builtFileText(request, '/llms-nowhere.txt', false) // throws: '/llms-nowhere.txt is not in the build'
  * await builtFileText(request, '/404', true) // throws: '/404 is no JSON'
+ * await builtFileText(request, '/404', false) // throws: '/404 begins as a page of HTML, which is no text file'
+ * await builtFileText(request, '/index.md', false) // throws: '/index.md comes with another type than a text file'
  * ```
  */
 async function builtFileText(
@@ -97,6 +108,17 @@ async function builtFileText(
     () => isJson && JSON.parse(text),
     `${address} is no JSON`,
   ).not.toThrow()
+  // A text file of the agents is text: a page of HTML in its place is told first, whatever type it comes with
+  if (!isJson) {
+    expect(
+      HTML_PAGE_START.test(text),
+      `${address} begins as a page of HTML, which is no text file`,
+    ).toBe(false)
+    expect(
+      response.headers()['content-type'],
+      `${address} comes with another type than a text file`,
+    ).toBe(TEXT_FILE_TYPE)
+  }
   return text
 }
 
@@ -233,6 +255,52 @@ test("the test of the search file and the agents' files reads a file only at its
     expect.stringContaining('/llms.txt/ is not in the build'),
     expect.stringContaining('/404 is no JSON'),
   ])
+})
+
+test("the test of the agents' text files refuses a page of HTML that a server gives with 200 in a text file's place: the site's 404 page given as the body is no text file", async ({
+  request,
+}) => {
+  // Arrange
+  // The build's server answers /404 with 200 and the site's 404 page, which names the site, as a host's fallback would
+  const pageOfHtml = '/404'
+
+  // Act
+  const answer = await request.get(pageOfHtml)
+  const body = await answer.text()
+  const reading = await builtFileText(request, pageOfHtml, false).then(
+    () => 'read',
+    (error: unknown) => String(error),
+  )
+
+  // Assert
+  expect([answer.status(), body.includes('Design World')]).toEqual([200, true])
+  expect(reading).toContain(
+    '/404 begins as a page of HTML, which is no text file',
+  )
+})
+
+test("the test of the agents' text files refuses a file that comes with another type than a text file's: the home page's Markdown copy, sent as text/markdown, is none", async ({
+  request,
+}) => {
+  // Arrange
+  // The build's server sends the home page's Markdown copy with 200 as text/markdown, a body that is no page of HTML
+  const markdownCopy = '/index.md'
+
+  // Act
+  const answer = await request.get(markdownCopy)
+  const reading = await builtFileText(request, markdownCopy, false).then(
+    () => 'read',
+    (error: unknown) => String(error),
+  )
+
+  // Assert
+  expect([answer.status(), answer.headers()['content-type']]).toEqual([
+    200,
+    'text/markdown',
+  ])
+  expect(reading).toContain(
+    '/index.md comes with another type than a text file',
+  )
 })
 
 test('the sidebar of the production build lists the home page and what is published, and nothing else', async ({
@@ -974,6 +1042,207 @@ test("a page of a build whose noscript element parts a draft's sentence with a t
   ])
 })
 
+test("a page of a build whose template element parts a draft's sentence with a tag is found, as the browser's parser holds the template's content", async ({
+  page,
+}) => {
+  // Arrange
+  const confirm = {
+    id: 'modal--confirm',
+    prompt:
+      'Ask before deleting a file in a modal dialog centred on the screen.',
+    keptBecause: 'One question, two answers, nothing else on the screen.',
+    hasNarrowStill: true,
+    isShown: false,
+    readerTexts: [
+      'Ask before deleting a file in a modal dialog centred on the screen.',
+      'One question, two answers, nothing else on the screen.',
+    ],
+  }
+  const output = test.info().outputPath('build')
+  mkdirSync(output, { recursive: true })
+  writeFileSync(
+    join(output, 'index.html'),
+    '<!doctype html><template>One question, <em>two answers</em>, nothing else on the screen.</template>\n',
+  )
+
+  // Act
+  const { found } = await findInBuild(
+    page,
+    output,
+    draftOnlyProse(
+      { entries: [], variants: [confirm] },
+      { entries: [], variants: [] },
+    ),
+  )
+
+  // Assert
+  expect(found).toEqual([
+    'index.html: One question, two answers, nothing else on the screen.',
+  ])
+})
+
+test("a page of a build whose template element inside a template element parts a draft's sentence with a tag is found, however deep the browser's parser holds the content", async ({
+  page,
+}) => {
+  // Arrange
+  const confirm = {
+    id: 'modal--confirm',
+    prompt:
+      'Ask before deleting a file in a modal dialog centred on the screen.',
+    keptBecause: 'One question, two answers, nothing else on the screen.',
+    hasNarrowStill: true,
+    isShown: false,
+    readerTexts: [
+      'Ask before deleting a file in a modal dialog centred on the screen.',
+      'One question, two answers, nothing else on the screen.',
+    ],
+  }
+  const output = test.info().outputPath('build')
+  mkdirSync(output, { recursive: true })
+  writeFileSync(
+    join(output, 'index.html'),
+    '<!doctype html><template><template>One question, <em>two answers</em>, nothing else on the screen.</template></template>\n',
+  )
+
+  // Act
+  const { found } = await findInBuild(
+    page,
+    output,
+    draftOnlyProse(
+      { entries: [], variants: [confirm] },
+      { entries: [], variants: [] },
+    ),
+  )
+
+  // Assert
+  expect(found).toEqual([
+    'index.html: One question, two answers, nothing else on the screen.',
+  ])
+})
+
+test("a page of a build whose comment parts a draft's sentence with a tag is found, as the browser's parser reads the comment's text as markup", async ({
+  page,
+}) => {
+  // Arrange
+  const confirm = {
+    id: 'modal--confirm',
+    prompt:
+      'Ask before deleting a file in a modal dialog centred on the screen.',
+    keptBecause: 'One question, two answers, nothing else on the screen.',
+    hasNarrowStill: true,
+    isShown: false,
+    readerTexts: [
+      'Ask before deleting a file in a modal dialog centred on the screen.',
+      'One question, two answers, nothing else on the screen.',
+    ],
+  }
+  const output = test.info().outputPath('build')
+  mkdirSync(output, { recursive: true })
+  writeFileSync(
+    join(output, 'index.html'),
+    '<!doctype html><!-- One question, <em>two answers</em>, nothing else on the screen. -->\n',
+  )
+
+  // Act
+  const { found } = await findInBuild(
+    page,
+    output,
+    draftOnlyProse(
+      { entries: [], variants: [confirm] },
+      { entries: [], variants: [] },
+    ),
+  )
+
+  // Assert
+  expect(found).toEqual([
+    'index.html: One question, two answers, nothing else on the screen.',
+  ])
+})
+
+test("a page of a build whose frame's srcdoc parts a draft's sentence with a tag is found, as the browser's parser reads the srcdoc as markup", async ({
+  page,
+}) => {
+  // Arrange
+  const confirm = {
+    id: 'modal--confirm',
+    prompt:
+      'Ask before deleting a file in a modal dialog centred on the screen.',
+    keptBecause: 'One question, two answers, nothing else on the screen.',
+    hasNarrowStill: true,
+    isShown: false,
+    readerTexts: [
+      'Ask before deleting a file in a modal dialog centred on the screen.',
+      'One question, two answers, nothing else on the screen.',
+    ],
+  }
+  const output = test.info().outputPath('build')
+  mkdirSync(output, { recursive: true })
+  // The frame shows the document its srcdoc writes, which is no part of the page's own text
+  writeFileSync(
+    join(output, 'index.html'),
+    '<!doctype html><iframe srcdoc="<p>One question, <em>two answers</em>, nothing else on the screen.</p>"></iframe>\n',
+  )
+
+  // Act
+  const { found } = await findInBuild(
+    page,
+    output,
+    draftOnlyProse(
+      { entries: [], variants: [confirm] },
+      { entries: [], variants: [] },
+    ),
+  )
+
+  // Assert
+  expect(found).toEqual([
+    'index.html: One question, two answers, nothing else on the screen.',
+  ])
+})
+
+test("a page of a build that a folder's index of the same address hides (atlas.html beside atlas/index.html) is read at its own path: a draft's sentence it lays out across an <em> and a <br> is found", async ({
+  page,
+}) => {
+  // Arrange
+  const confirm = {
+    id: 'modal--confirm',
+    prompt:
+      'Ask before deleting a file in a modal dialog centred on the screen.',
+    keptBecause: 'One question, two answers, nothing else on the screen.',
+    hasNarrowStill: true,
+    isShown: false,
+    readerTexts: [
+      'Ask before deleting a file in a modal dialog centred on the screen.',
+      'One question, two answers, nothing else on the screen.',
+    ],
+  }
+  const output = test.info().outputPath('build')
+  mkdirSync(join(output, 'atlas'), { recursive: true })
+  // A host gives /atlas as atlas/index.html; atlas.html is given at its own path alone
+  writeFileSync(
+    join(output, 'atlas/index.html'),
+    '<!doctype html><p>Atlas</p>\n',
+  )
+  writeFileSync(
+    join(output, 'atlas.html'),
+    '<!doctype html><p>One question, <em>two answers</em>,<br>nothing else on the screen.</p>\n',
+  )
+
+  // Act
+  const { found } = await findInBuild(
+    page,
+    output,
+    draftOnlyProse(
+      { entries: [], variants: [confirm] },
+      { entries: [], variants: [] },
+    ),
+  )
+
+  // Assert
+  expect(found).toEqual([
+    'atlas.html: One question, two answers, nothing else on the screen.',
+  ])
+})
+
 test("the style check of a build reads style rules, and one for a class the home page bears, before no specimen's class having a rule counts: a build whose style sheets were emptied has neither", async ({
   page,
 }) => {
@@ -1005,5 +1274,34 @@ test("the style check of a build reads style rules, and one for a class the home
   ]).toEqual([
     [0, undefined, 0],
     [3, 'lead', 0],
+  ])
+})
+
+test("the style check of a build takes a class the home page bears for styled only by a rule its own document loads: a style sheet no page links gives it none, and still counts for a draft's class", async ({
+  page,
+}) => {
+  // Arrange
+  const output = test.info().outputPath('build')
+  mkdirSync(join(output, '_astro'), { recursive: true })
+  // The home page links no style sheet; the one sheet of the build is no page's
+  writeFileSync(
+    join(output, 'index.html'),
+    '<!doctype html><main class="lead">Design World</main>\n',
+  )
+  writeFileSync(
+    join(output, '_astro/orphan.css'),
+    '.lead{color:red}.text-neutral-950{color:#0a0a0a}\n',
+  )
+
+  // Act
+  const { ruleCount, homeClass, ruled } = await classRulesIn(page, output, [
+    'text-neutral-950',
+  ])
+
+  // Assert
+  expect([ruleCount, homeClass, ruled.get('text-neutral-950')]).toEqual([
+    2,
+    undefined,
+    ['_astro/orphan.css'],
   ])
 })

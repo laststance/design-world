@@ -292,3 +292,42 @@ for (const { from, press } of [
     expect(missed).toEqual([])
   })
 }
+
+test.describe('on a device with a touch screen', () => {
+  // Each engine's own touch emulation, the same in all three: the screen is the one pointer, coarse, as a tablet's,
+  // which shows the stage's strip as a laptop with a touch screen does; the press comes from the mouse, a trackpad's
+  test.use({ hasTouch: true })
+
+  test('"Leave the specimen" answers a press held on it as every button does, in every engine: its face darkens and its label gives a little, while the specimen keeps the focus', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/atlas/components/drawer')
+    const view = page.locator('.stage-view')
+    await expect(view).toHaveAttribute('data-phase', 'ready')
+    await page.getByRole('button', { name: 'Operate the specimen' }).click()
+    await expect(view).toHaveAttribute('data-entered', '')
+    const leave = page.getByRole('button', { name: 'Leave the specimen' })
+
+    // Act
+    await leave.hover()
+    await page.mouse.down()
+    // The control's face and its label, and where the focus is, while the pointer is down on it
+    const whilePressed = await leave.evaluate((control) => ({
+      face: getComputedStyle(control).filter,
+      label:
+        control.firstElementChild === null
+          ? null
+          : getComputedStyle(control.firstElementChild).scale,
+      focus: document.activeElement?.className ?? null,
+    }))
+    await page.mouse.up()
+
+    // Assert
+    expect(whilePressed).toEqual({
+      face: 'brightness(0.82)',
+      label: '0.97',
+      focus: 'stage-frame',
+    })
+  })
+})

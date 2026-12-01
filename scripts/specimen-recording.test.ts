@@ -308,7 +308,7 @@ test('puts each recorded file in its place with the very bytes it was given, its
   ])
 })
 
-test('touches no place when a recorded file cannot be written, and names the folders of the run that stay with what it wrote', () => {
+test('touches no place when a recorded file cannot be written, and names the folders of the run that stay with what it wrote, which may be deleted', () => {
   // Arrange
   const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-recording-'))
   onTestFinished(() => {
@@ -354,7 +354,7 @@ test('touches no place when a recorded file cannot be written, and names the fol
   // Assert
   expect(put).toThrow(
     new Error(
-      `The recorded files could not be written (Error: ENOSPC: no space left on device, open '${join(reviewRunFolder, 'still-looks.json')}'): no place was touched. These folders of the run stay: ${drawerRunFolder} (Error: ENOTEMPTY: directory not empty, rmdir '${drawerRunFolder}').`,
+      `The recorded files could not be written (Error: ENOSPC: no space left on device, open '${join(reviewRunFolder, 'still-looks.json')}'): no place was touched. These folders of the run stay: ${drawerRunFolder} (Error: ENOTEMPTY: directory not empty, rmdir '${drawerRunFolder}'). They hold nothing but the files written so far, and may be deleted.`,
     ),
   )
   expect([
@@ -885,7 +885,7 @@ test('touches no place when the first file cannot take its place, and names the 
   ]).toEqual(['old picture', '{"a":1}', 'new picture', '{}'])
 })
 
-test('says which places already hold their new files and which are as they were when a file cannot take its place, that the set is mixed and how to get a whole one back, and names the folders that stay', () => {
+test('says which places already hold their new files and which are as they were when a file cannot take its place, that the set is mixed and how to get a whole one back, with no git command that one path git does not track would make it refuse, and names the folders that stay', () => {
   // Arrange
   const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-recording-'))
   onTestFinished(() => {
@@ -934,7 +934,7 @@ test('says which places already hold their new files and which are as they were 
   // Assert
   expect(put).toThrow(
     new Error(
-      `The recorded files could not all take their places (Error: EACCES: permission denied, rename '${join(reviewRunFolder, 'still-looks.json')}' -> '${looksPlace}'), so the set is mixed. Already new: ${treePlace}, ${stillPlace}. Still as they were: ${looksPlace}. \`git restore -- variants/drawer/drawer--push.png\`, in the project's folder, gives the old files back where git has them; \`pnpm specimens:record\` records a whole new set. These folders of the run stay: ${reviewRunFolder} (Error: ENOTEMPTY: directory not empty, rmdir '${reviewRunFolder}').`,
+      `The recorded files could not all take their places (Error: EACCES: permission denied, rename '${join(reviewRunFolder, 'still-looks.json')}' -> '${looksPlace}'), so the set is mixed. Already new: ${treePlace}, ${stillPlace}. Still as they were: ${looksPlace}. Where git tracks a place, \`git restore -- <path>\`, in the project's folder, gives it back the file git has for it, committed or staged: one path at a time, or only the paths \`git status\` lists as modified, since git refuses the whole command over one path it does not track. \`pnpm specimens:record\` records a whole new set. These folders of the run stay: ${reviewRunFolder} (Error: ENOTEMPTY: directory not empty, rmdir '${reviewRunFolder}').`,
     ),
   )
   expect([

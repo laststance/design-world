@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
 // A laptop with a touch screen: its primary pointer is fine (a trackpad) and a coarse one is there beside it (the
@@ -258,6 +259,34 @@ test('on a laptop with a touch screen the Tab key passes "Leave the specimen" by
     [true, false],
     [true, false],
   ])
+})
+
+test('the Drawer page on a laptop with a touch screen, with the reader inside the specimen and its strip offering "Leave the specimen", has no accessibility violations that axe finds', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/atlas/components/drawer')
+  await expect(page.locator('.stage-view')).toHaveAttribute(
+    'data-phase',
+    'ready',
+  )
+  await page.getByRole('button', { name: 'Operate the specimen' }).click()
+  await expect(
+    page.getByRole('button', { name: 'Leave the specimen' }),
+  ).toBeVisible()
+  // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
+  await page.evaluate(async () => {
+    await Promise.allSettled(
+      document.getAnimations().map(async (animation) => animation.finished),
+    )
+  })
+
+  // Act
+  const results = await new AxeBuilder({ page }).analyze()
+
+  // Assert
+  expect(results.violations).toEqual([])
 })
 
 test('on a laptop with a touch screen at 1280 by 837 the definition, the whole stage with its strip and the copy control are in the first screen', async ({

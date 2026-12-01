@@ -1598,7 +1598,7 @@ export function hostRewriteFilesIn(
  * checkout's root, since the output can be deployed as a project of its own, a `_worker.js` and a `_routes.json`), and
  * so does a `_redirects` of the build with a rule that is no redirect ({@link nonRedirectRulesOf}), as rewrites in
  * `vercel.json` do ({@link withSpecimenFrameRule}): these checks do not read where such a rewrite leads. A build that
- * has neither of the two host files is stopped next, by {@link assertOutputCarriesTheRule}.
+ * lacks either of the two host files is stopped next, by {@link assertOutputCarriesTheRule}.
  *
  * The site's integration in `blume.config.ts` calls it once Astro and Blume are done with a build (its hook runs after
  * Blume's, which writes those files).
@@ -1650,24 +1650,30 @@ export function addSpecimenFrameRule(outputFolder: string): void {
   }
 }
 
+/** The host files {@link addSpecimenFrameRule} puts the rule into, both of which Blume's default static build writes. */
+const HOST_FILES: readonly string[] = ['vercel.json', '_headers']
+
 /**
- * Makes sure that a build Blume publishes carries the rule that lets only the site itself frame a specimen page: its
- * output holds `vercel.json` or `_headers`, the two host files {@link addSpecimenFrameRule} puts the rule into. Without
- * either the rule lands nowhere. A static build for one host has that host's file alone (Blume writes `_headers` alone
- * for `netlify()` and `cloudflare()`, and `vercel.json` alone for `vercel()`), and one for `node()` has neither. A
- * build in a runtime folder of its own (`BLUME_RUNTIME_DIR`, as the review build, or `--isolated`) keeps its output in
- * that folder's `dist/`, which Blume never publishes and writes no host file into, so it passes.
+ * Makes sure that a build Blume publishes carries the rule that lets only the site itself frame a specimen page in
+ * each host file {@link addSpecimenFrameRule} puts it into: its output holds both `vercel.json` and `_headers`. This
+ * project's build is Blume's default static one (`deployment: { site }`), which writes both, and nothing in a build's
+ * output says which host it will go to: a deploy of the folder to Vercel reads `vercel.json`, one to Netlify or
+ * Cloudflare Pages reads `_headers`, and the host whose file is missing would send no rule. A static build for one host
+ * alone has that host's file alone (Blume writes `_headers` alone for `netlify()` and `cloudflare()`, and `vercel.json`
+ * alone for `vercel()`), and one for `node()` neither, so such a build stops until `lib/host-headers.ts` is taught which
+ * host it is for. A build in a runtime folder of its own (`BLUME_RUNTIME_DIR`, as the review build, or `--isolated`)
+ * keeps its output in that folder's `dist/`, which Blume never publishes and writes no host file into, so it passes.
  *
  * The site's integration in `blume.config.ts` calls it right after {@link addSpecimenFrameRule}, with Astro's root.
  *
  * @param outputFolder - The build's folder.
  * @param runtimeFolder - Astro's root, Blume's runtime folder for this build, if known; unknown, the build is checked.
- * @throws When the output of a build Blume publishes has neither `vercel.json` nor `_headers`, saying that the rule
- * landed nowhere and what to do.
+ * @throws When the output of a build Blume publishes lacks `vercel.json` or `_headers`, naming what it lacks and saying
+ * that a build for one host alone needs `lib/host-headers.ts` taught which host it is for.
  *
  * @example
  * ```ts
- * assertOutputCarriesTheRule('/project/dist', '/project/.blume') // passes when dist/ has vercel.json or _headers
+ * assertOutputCarriesTheRule('/project/dist', '/project/.blume') // passes when dist/ has vercel.json and _headers
  * assertOutputCarriesTheRule('/project/.blume-review/dist', '/project/.blume-review') // passes: never published
  * ```
  */
@@ -1682,13 +1688,13 @@ export function assertOutputCarriesTheRule(
   ) {
     return
   }
-  // A build with neither host file would carry the rule nowhere, and no host would send it
-  if (
-    !existsSync(join(outputFolder, 'vercel.json')) &&
-    !existsSync(join(outputFolder, '_headers'))
-  ) {
+  const missing = HOST_FILES.filter(
+    (name) => !existsSync(join(outputFolder, name)),
+  )
+  // Nothing in a build's output says which host it goes to, and a host whose file is missing would send no rule
+  if (missing.length > 0) {
     throw new Error(
-      `The build's output has neither vercel.json nor _headers, the two host files these checks can put the specimen pages' ${FRAME_ANCESTORS_SELF} into, so the rule landed nowhere and any site could frame a specimen page. Build for a host whose files they read (deployment: { site }, or netlify(), vercel() or cloudflare() with output: "static"), or teach lib/host-headers.ts to put the rule where this build's host reads it.`,
+      `The build's output lacks ${missing.join(' and ')}. Blume's default static build (deployment: { site }) writes both vercel.json and _headers, and nothing in a build's output says which host it will go to: a deploy of it to Vercel reads vercel.json, one to Netlify or Cloudflare Pages reads _headers, so each must carry the specimen pages' ${FRAME_ANCESTORS_SELF}, or the host whose file is missing sends no rule and any site can frame a specimen page. A build for one host alone (a host adapter with output: "static") needs lib/host-headers.ts taught which host it is for.`,
     )
   }
 }
