@@ -701,9 +701,10 @@
   opacity: 1;
 }
 
-/* How to leave the specimen once the reader is inside: words for the label's strip, which only a device with a touch
-   screen has (below). Without one nothing lies over the specimen, and the view's ring says the reader is inside. */
-[data-entry-page] .stage-leave-hint {
+/* How to leave the specimen once the reader is inside: "Leave the specimen" and its words, in the label's strip, which
+   only a device with a touch screen has (below). Without one nothing lies over the specimen, the view's ring says the
+   reader is inside, and the strip, button and all, is out of the tab order and the accessibility tree. */
+[data-entry-page] .stage-leave {
   display: none;
 }
 
@@ -713,9 +714,10 @@
    that a tap only lets them in; standing above the specimen, the label hides nothing of it (an open drawer's heading
    is at its top). The whole view, strip and specimen, still takes the press. The strip holds the 44px label with 8px
    above and below it. It is the view's padding, over the window's own box, so that it adds to the height the layout
-   gives the window, scaled under a fine primary pointer or not. Once the reader is inside the specimen, the strip says
-   how to leave it, in the label's place, and the specimen stays where it stood. The accessibility tree has no label
-   over it: it fills the view from its top, strip and all. */
+   gives the window, scaled under a fine primary pointer or not. Once the reader is inside the specimen, the strip is
+   "Leave the specimen", its label in the place of the other, with words that say a press outside leaves too, and the
+   specimen stays where it stood. The accessibility tree has no label over it: it fills the view from its top, strip
+   and all. */
 @media (any-pointer: coarse) {
   [data-entry-page] {
     --stage-label-strip: 60px;
@@ -741,20 +743,54 @@
     opacity: 1;
   }
 
-  [data-entry-page] .stage-leave-hint {
+  [data-entry-page] .stage-leave {
     position: absolute;
     top: 0;
     right: 0;
     left: 0;
     display: flex;
+    height: var(--stage-label-strip);
+  }
+
+  /* "Leave the specimen" is the whole strip, as "Operate the specimen" is the whole view: a press anywhere on it, its
+     words included, is the button's, which leaves on its click. One that left the specimen on its way down would bring
+     "Operate the specimen" under the finger, and the press's click would let the reader back in. */
+  [data-entry-page] .stage-leave-button {
+    display: flex;
+    flex: 1;
     align-items: center;
     justify-content: center;
-    height: var(--stage-label-strip);
+    gap: 12px;
+    min-width: 0;
     padding: 0 16px;
+    border: 0;
+    border-radius: var(--r-card);
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  /* The strip's edge is the view's: the focus mark stands inside it. */
+  [data-entry-page] .stage-leave-button:focus-visible {
+    outline-offset: -4px;
+    box-shadow: inset 0 0 0 2px var(--bg);
+  }
+
+  /* The label keeps its words on one line; the words beside it break into lines on a narrow stage. */
+  [data-entry-page] .stage-leave-button .stage-pill {
+    flex: none;
+  }
+
+  [data-entry-page] .stage-leave-button:hover .stage-pill {
+    background: var(--line-2);
+  }
+
+  [data-entry-page] .stage-leave-hint {
+    min-width: 0;
     color: var(--fg-2);
     font-size: 14px;
     line-height: 1.4;
-    text-align: center;
+    text-align: left;
   }
 }
 
@@ -1102,11 +1138,12 @@
   }
 
   /* Arrival (theme.css says how): after the title and the definition come the names and the page's actions, the
-     stage, the Prompt and the checks, then each section. */
+     stage, the Prompt and the checks, then each section, none of them later than 380ms. */
   [data-entry-page] > :is(.entry-top, section),
   [data-entry-page] .entry-first-screen > * {
-    animation: 620ms var(--ease-out) calc(40ms + var(--arrive-step, 0) * 45ms)
-      backwards site-arrive;
+    animation: 620ms var(--ease-out)
+      min(380ms, calc(40ms + var(--arrive-step, 0) * 45ms)) backwards
+      site-arrive;
   }
 
   [data-entry-page] > .entry-top {

@@ -11,6 +11,7 @@ import { VARIANT_ADDRESS_LINE } from './features/entry/variant-address-line.ts'
 import {
   areaEntriesMarkdown,
   atlasAreasMarkdown,
+  entryPageDirectionsMarkdown,
   liveContentsMarkdown,
 } from './features/indexes/index-markdown.ts'
 import { recordBuildMoment, takeBuildMoment } from './lib/build-moment.ts'
@@ -283,6 +284,7 @@ export default defineConfig({
     // search index), so that no copy carries a component tag.
     markdownComponents: {
       EntryPage: entryPageMarkdown,
+      EntryPageDirections: entryPageDirectionsMarkdown,
       LiveContents: liveContentsMarkdown,
       AtlasAreas: atlasAreasMarkdown,
       AreaEntries: areaEntriesMarkdown,

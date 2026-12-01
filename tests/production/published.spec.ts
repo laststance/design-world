@@ -171,6 +171,148 @@ test('a build styles a class only where a style sheet holds a rule for it, whole
   expect(styled).toEqual([true, true, false, false])
 })
 
+test("a build's style sheet gives a class a rule only in a rule's selector: not in a comment, a declaration's value or a string, nor in an at-rule's condition or a keyframe", () => {
+  // Arrange
+  const output = test.info().outputPath('build')
+  mkdirSync(join(output, '_astro'), { recursive: true })
+  writeFileSync(
+    join(output, '_astro/site.css'),
+    [
+      '/* .text-neutral-950 */',
+      '.panel{background:url(close.invisible);content:".max-h-\\[55\\%\\]"}',
+      '[data-note=".hidden"]{display:none}',
+      '@supports selector(.size-8){.row{gap:8px}}',
+      '@keyframes fade{.5%{opacity:0}}',
+      '@media (width>=48rem){.md\\:data-open\\:w-\\[360px\\][data-open]{width:360px}}',
+      '',
+    ].join('\n'),
+  )
+
+  // Act
+  const selected = classesSelectedIn(output)
+  const styled = [
+    'md:data-open:w-[360px]',
+    'panel',
+    'row',
+    'text-neutral-950',
+    'invisible',
+    'max-h-[55%]',
+    'hidden',
+    'size-8',
+    '5',
+  ].map((name) => selected.has(name))
+
+  // Assert
+  expect(styled).toEqual([
+    true,
+    true,
+    true,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+  ])
+})
+
+test("a page's style element gives a class a rule, and one that the page's comment or script writes gives it none", () => {
+  // Arrange
+  const output = test.info().outputPath('build')
+  mkdirSync(output, { recursive: true })
+  writeFileSync(
+    join(output, 'index.html'),
+    [
+      '<!doctype html>',
+      '<!-- <style>.text-neutral-950{color:#0a0a0a}</style> -->',
+      '<script>const example = "<style>.invisible{visibility:hidden}</style>"</script>',
+      '<style>.max-h-\\[55\\%\\]{max-height:55%}</style>',
+      '',
+    ].join('\n'),
+  )
+
+  // Act
+  const selected = classesSelectedIn(output)
+  const styled = ['max-h-[55%]', 'text-neutral-950', 'invisible'].map((name) =>
+    selected.has(name),
+  )
+
+  // Assert
+  expect(styled).toEqual([true, false, false])
+})
+
+test('a style element that a page writes inside an element whose content is text (textarea, title, iframe, noembed, noframes, noscript, xmp, plaintext) gives no class a rule', () => {
+  // Arrange
+  const output = test.info().outputPath('build')
+  mkdirSync(output, { recursive: true })
+  writeFileSync(
+    join(output, 'index.html'),
+    [
+      '<!doctype html>',
+      '<title><style>.invisible{visibility:hidden}</style></title>',
+      '<textarea><style>.hidden{display:none}</style></textarea>',
+      '<iframe><style>.size-8{width:2rem}</style></iframe>',
+      '<noembed><style>.row{gap:8px}</style></noembed>',
+      '<noframes><style>.panel{color:#fff}</style></noframes>',
+      '<noscript><style>.text-neutral-950{color:#0a0a0a}</style></noscript>',
+      '<xmp><style>.rounded-md{border-radius:6px}</style></xmp>',
+      '<style>.max-h-\\[55\\%\\]{max-height:55%}</style>',
+      '<plaintext><style>.border{border-width:1px}</style>',
+      '',
+    ].join('\n'),
+  )
+
+  // Act
+  const selected = classesSelectedIn(output)
+  const styled = [
+    'max-h-[55%]',
+    'invisible',
+    'hidden',
+    'size-8',
+    'row',
+    'panel',
+    'text-neutral-950',
+    'rounded-md',
+    'border',
+  ].map((name) => selected.has(name))
+
+  // Assert
+  // The page's one style element stands before <plaintext>, after which the whole page is text
+  expect(styled).toEqual([
+    true,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+  ])
+})
+
+test("a style sheet's url() without quotes is one value: a brace inside it opens and closes no block, so that the rules after it are read where they stand", () => {
+  // Arrange
+  const output = test.info().outputPath('build')
+  mkdirSync(join(output, '_astro'), { recursive: true })
+  writeFileSync(
+    join(output, '_astro/fade.css'),
+    '@keyframes fade{0%{background:url(x{y)}}.text-neutral-950{color:#0a0a0a}\n',
+  )
+  writeFileSync(
+    join(output, '_astro/glow.css'),
+    '@keyframes glow{0%{background:url(x}y)}.5%{opacity:0}}\n',
+  )
+
+  // Act
+  const selected = classesSelectedIn(output)
+  const styled = ['text-neutral-950', '5'].map((name) => selected.has(name))
+
+  // Assert
+  // A rule after the keyframes is a rule, and a keyframe after the url() is still a keyframe
+  expect(styled).toEqual([true, false])
+})
+
 test("a link of a partly published build that writes each slash of a draft's address as &sol; is found, as a browser reads the link", () => {
   // Arrange
   const output = test.info().outputPath('build')

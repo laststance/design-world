@@ -15,7 +15,7 @@ import { SPECIMEN_FILES } from './registry.ts'
 
 /**
  * The specimen route, as a path from the project's folder. The integration in `blume.config.ts` mounts it, and what it
- * imports of `specimens/` is what every build that shows a variant runs, whichever variant it shows.
+ * imports, however deep, is what every build that shows a variant runs, whichever variant it shows.
  */
 export const SPECIMEN_ROUTE = 'pages/_specimens/[id].astro'
 
@@ -31,6 +31,29 @@ const IMPORT_POSTFIX = /[?#][\s\S]*$/u
 /** A path from the importer's own folder, the one kind of import that names a file of the project. */
 const RELATIVE_PATH = /^\.{1,2}(?:\/|$)/u
 
+/** A specifier Vite reads from the project's root (`/…`) or from the `imports` of package.json (`#…`). */
+const ROOT_OR_SUBPATH = /^[/#]/u
+
+/** A Markdown or MDX page, by the extensions Astro reads as one: its own imports, and its layout, are not read. */
+const MARKDOWN_FILE = /\.(?:mdx?|markdown|mdown|mkdn|mkd|mdwn)$/iu
+
+/** The configurations from which Blume gives Vite the project's path aliases: the first one there, in this order. */
+const ALIAS_CONFIGS = ['tsconfig.json', 'jsconfig.json']
+
+/** What TypeScript reports of a configuration whose `include` finds no file, as it does when it may list no folder. */
+const NO_INPUTS_FOUND = 18003
+
+/**
+ * The host the scan reads a configuration with, as Blume reads it: files as the disk has them, and no folder listed,
+ * so that no folder is walked (`reference/` never may be).
+ */
+const CONFIG_HOST: ts.ParseConfigHost = {
+  fileExists: (path) => ts.sys.fileExists(path),
+  readDirectory: () => [],
+  readFile: (path) => ts.sys.readFile(path),
+  useCaseSensitiveFileNames: ts.sys.useCaseSensitiveFileNames,
+}
+
 /** The extension of a script that may be TypeScript's output, which Vite also looks for as its TypeScript source. */
 const TYPESCRIPT_OUTPUT = /^\.(?:js|mjs|cjs|jsx)$/u
 
@@ -42,6 +65,15 @@ const ASTRO_FRONTMATTER = /^\s*---\r?\n([\s\S]*?)\r?\n---/u
 
 /** A script element of an Astro component, which Astro bundles with what it imports. */
 const ASTRO_SCRIPT = /<script\b[^>]*>([\s\S]*?)<\/script\s*>/giu
+
+/** The attributes of a script element's start tag in an Astro component, read up to the first `>`. */
+const ASTRO_SCRIPT_START = /<script\b([^>]*)/giu
+
+/** The word `src` in a start tag: the attribute by which Astro bundles the file a script element names. */
+const SOURCE_ATTRIBUTE = /\bsrc\b/iu
+
+/** The quotes around an attribute's value in an Astro component's template, a template literal's among them. */
+const QUOTES = ['"', "'", '`']
 
 /**
  * Tells whether a path leads to a file, as Vite asks it: through a link too, which {@link assertFileOfProject} then
@@ -55,22 +87,100 @@ function isFile(path: string): boolean {
 }
 
 /**
- * Gives the code of a module that may import others: a script whole, and of an Astro component its frontmatter and its
- * script elements (its template is HTML, which imports nothing).
+ * Names a file from the project's folder, with slashes, as the scan's errors name it.
+ *
+ * @param file - The file's path.
+ * @param projectRoot - The absolute path of the project.
+ * @returns The path from the project's folder.
+ */
+function pathFromProject(file: string, projectRoot: string): string {
+  return relative(projectRoot, file).split(sep).join('/')
+}
+
+/** What the scan's error says to do about an import it does not read. */
+const IMPORT_REMEDY =
+  'Write the import plainly (a relative path written out, without a query, in an import of the code), or teach specimens/specimen-styles.ts to read it.'
+
+/** What the scan's error says to do about a configuration that gives Vite path aliases. */
+const ALIAS_REMEDY =
+  'Take paths and baseUrl out of it and write each import of a file of the project as a relative path, or teach specimens/specimen-styles.ts to read the aliases.'
+
+/** What the scan's error says to do about a configuration TypeScript cannot read whole. */
+const UNREAD_CONFIG_REMEDY =
+  'Make it readable whole, every configuration it extends installed, or teach specimens/specimen-styles.ts to read it.'
+
+/**
+ * Makes the error with which the scan stops at what it does not read, rather than guess: a guess that missed a file
+ * the specimen route or a shown specimen runs would leave that file's classes out of the build's styles without a word.
+ *
+ * @param file - The file that holds the construct.
+ * @param projectRoot - The absolute path of the project.
+ * @param construct - What the file does, as the error says it.
+ * @param remedy - What to do, by default about an import ({@link IMPORT_REMEDY}).
+ * @returns The error, naming the file and the construct, and saying what to do.
+ */
+function unreadConstruct(
+  file: string,
+  projectRoot: string,
+  construct: string,
+  remedy = IMPORT_REMEDY,
+): Error {
+  return new Error(
+    `${pathFromProject(file, projectRoot)} ${construct}: specimens/specimen-styles.ts does not read that, and a build keeps in its styles only the files of specimens/ that it follows from the specimen route and the shown specimens. ${remedy}`,
+  )
+}
+
+/**
+ * Tells whether a script element's start tag may have Astro bundle a file: when it names a `src`, and when the reader
+ * cannot see all of the tag, for an expression or a spread in braces (which may give it a `src`) or a quote the reader
+ * found no end of (the `>` it stopped at stood inside a value, and the tag goes on after it).
+ *
+ * @param attributes - The start tag's text after `<script`, up to its first `>`.
+ * @returns Whether the scan refuses the element.
+ */
+function mayLoadScriptFile(attributes: string): boolean {
+  return (
+    SOURCE_ATTRIBUTE.test(attributes) ||
+    attributes.includes('{') ||
+    QUOTES.some((quote) => attributes.split(quote).length % 2 === 0)
+  )
+}
+
+/**
+ * Gives the code of a module that may import others: a script whole, and of an Astro component its frontmatter and the
+ * script elements of its template (the rest of its template is HTML, which imports nothing).
  *
  * @param file - The module's path.
+ * @param projectRoot - The absolute path of the project, from which an error names the file.
  * @returns Its code.
+ * @throws When a script element of an Astro component has a `src`, or may have one ({@link mayLoadScriptFile}): Astro
+ * bundles the file it names, which the scan does not follow.
  */
-function codeOf(file: string): string {
+function codeOf(file: string, projectRoot: string): string {
   const text = readFileSync(file, 'utf8')
-  // Only a component's frontmatter and its scripts are code
-  if (file.endsWith('.astro')) {
-    return [
-      ASTRO_FRONTMATTER.exec(text)?.[1] ?? '',
-      ...[...text.matchAll(ASTRO_SCRIPT)].map(([, script]) => script ?? ''),
-    ].join('\n')
+  // A script is code whole
+  if (!file.endsWith('.astro')) {
+    return text
   }
-  return text
+  const frontmatter = ASTRO_FRONTMATTER.exec(text)
+  // The template follows the frontmatter: only there does a script element stand
+  const template = text.slice(frontmatter?.[0].length ?? 0)
+  // A script element that loads a file by its src brings in code that the scan does not follow
+  if (
+    [...template.matchAll(ASTRO_SCRIPT_START)].some(([, attributes]) =>
+      mayLoadScriptFile(attributes ?? ''),
+    )
+  ) {
+    throw unreadConstruct(
+      file,
+      projectRoot,
+      'has a script element that may load a file by its src (<script src>)',
+    )
+  }
+  return [
+    frontmatter?.[1] ?? '',
+    ...[...template.matchAll(ASTRO_SCRIPT)].map(([, script]) => script ?? ''),
+  ].join('\n')
 }
 
 /**
@@ -112,16 +222,91 @@ function importedPathOf(node: ts.Node): string | undefined {
 }
 
 /**
+ * Tells whether a node of code is a property of `import.meta`.
+ *
+ * @param node - A node of the code, or nothing.
+ * @param name - The property's name (`glob`, `url`).
+ * @returns Whether the node is `import.meta.<name>`.
+ */
+function isImportMeta(node: ts.Node | undefined, name: string): boolean {
+  return (
+    node !== undefined &&
+    ts.isPropertyAccessExpression(node) &&
+    ts.isMetaProperty(node.expression) &&
+    node.expression.keywordToken === ts.SyntaxKind.ImportKeyword &&
+    node.name.text === name
+  )
+}
+
+/**
+ * Names what a `new` expression loads that the scan does not follow: a worker's module (`new Worker(…)`,
+ * `new SharedWorker(…)`), which Vite bundles apart, and a file named by its address next to the module
+ * (`new URL(…, import.meta.url)`), which Vite emits apart, as an asset or as a worker's code.
+ *
+ * @param node - A `new` expression.
+ * @returns The construct, as the scan's error says it, or `undefined` for one that loads nothing.
+ */
+function unreadLoadOf(node: ts.NewExpression): string | undefined {
+  const name = ts.isIdentifier(node.expression) ? node.expression.text : ''
+  // A worker's module is bundled apart, by a path the scan does not follow
+  if (name === 'Worker' || name === 'SharedWorker') {
+    return `starts a worker (new ${name}(…)), whose module Vite bundles apart`
+  }
+  // A file named by its address next to the module is emitted apart, whatever the address
+  return name === 'URL' && isImportMeta(node.arguments?.[1], 'url')
+    ? 'names a file by its address next to the module (new URL(…, import.meta.url)), which Vite emits apart'
+    : undefined
+}
+
+/**
+ * Names an import in a node of code that the scan does not follow: an `import()` of a path that is not written out,
+ * known only when the code runs, `import.meta.glob()`, which imports every file its pattern matches, and what a `new`
+ * expression loads ({@link unreadLoadOf}).
+ *
+ * @param node - A node of the code.
+ * @returns The construct, as the scan's error says it, or `undefined` for a node the scan reads.
+ */
+function unreadImportOf(node: ts.Node): string | undefined {
+  // An import() of a value: its path is known only when the code runs
+  if (
+    ts.isCallExpression(node) &&
+    node.expression.kind === ts.SyntaxKind.ImportKeyword &&
+    writtenString(node.arguments[0]) === undefined
+  ) {
+    return 'imports a module by a path that is not written out (an import() of a value)'
+  }
+  // A worker, or a file named by its address, is loaded apart from the imports
+  if (ts.isNewExpression(node)) {
+    return unreadLoadOf(node)
+  }
+  // import.meta.glob() imports every file its pattern matches
+  return isImportMeta(node, 'glob')
+    ? 'imports the files a pattern matches (import.meta.glob)'
+    : undefined
+}
+
+/**
  * Lists the paths a module's code imports when it runs, read by TypeScript's parser, so that an import in a comment or
  * in a string names nothing ({@link importedPathOf}).
  *
  * @param file - The module's path, whose extension tells the parser the language (TSX for `.tsx`).
  * @param code - Its code.
+ * @param projectRoot - The absolute path of the project, from which an error names the file.
  * @returns The paths as written, in order.
+ * @throws When the code imports in a way the scan does not follow ({@link unreadImportOf}).
  */
-function importedPaths(file: string, code: string): string[] {
+function importedPaths(
+  file: string,
+  code: string,
+  projectRoot: string,
+): string[] {
   const paths: string[] = []
   const visit = (node: ts.Node): void => {
+    const unread = unreadImportOf(node)
+    // What the scan cannot follow stops it: a guess could leave out a file a shown specimen runs
+    if (unread !== undefined) {
+      throw unreadConstruct(file, projectRoot, unread)
+    }
     const path = importedPathOf(node)
     // A node that imports a module adds its path; any node may hold an import() deeper down
     if (path !== undefined) {
@@ -155,49 +340,137 @@ function typeScriptSourcesOf(file: string): string[] {
 }
 
 /**
- * Finds the file a module imports by a path, as Vite's resolver finds it (`tryCleanFsResolve`): the path's query and
- * fragment taken off (`?raw`, `#…`), then the file itself, the TypeScript source of a script's output, the path with
- * each of {@link VITE_EXTENSIONS}, and a folder's `index` with each of them. A folder of the specimens holds no
- * package, so a `package.json` there, which Vite would read first, is not looked for.
+ * Finds a file at a path as Vite's resolver looks for a file before a folder (`tryCleanFsResolve`): the file itself,
+ * the TypeScript source of a script's output, and the path with each of {@link VITE_EXTENSIONS}.
  *
- * @param importer - The importing module's path.
- * @param path - The path it imports, as written.
- * @returns The file's path; `undefined` for a module that is no file of the project (a package, a virtual module) and
- * for a path that names no file, which the bundler reports itself.
+ * @param file - The absolute path, its query and fragment taken off.
+ * @returns The file's path, or `undefined` when none is there.
  */
-function fileImported(importer: string, path: string): string | undefined {
-  // A package or a virtual module is no file of the project
-  if (!RELATIVE_PATH.test(path)) {
-    return undefined
-  }
-  const file = resolve(dirname(importer), path.replace(IMPORT_POSTFIX, ''))
+function fileFoundAt(file: string): string | undefined {
   return [
     file,
     ...typeScriptSourcesOf(file),
     ...VITE_EXTENSIONS.map((extension) => `${file}${extension}`),
-    ...VITE_EXTENSIONS.map((extension) => join(file, `index${extension}`)),
   ].find(isFile)
+}
+
+/**
+ * Finds a folder's index as Vite does when no file is at the path: `index` with each of {@link VITE_EXTENSIONS}.
+ *
+ * @param folder - The folder's absolute path.
+ * @returns The index's path, or `undefined` when none is there.
+ */
+function indexFoundIn(folder: string): string | undefined {
+  return VITE_EXTENSIONS.map((extension) =>
+    join(folder, `index${extension}`),
+  ).find(isFile)
+}
+
+/**
+ * Finds the file a module imports by a path, as Vite finds it ({@link fileFoundAt}, then {@link indexFoundIn}), its
+ * query and fragment taken off: a style sheet or an asset imported with one (`?inline`, `?url`) is a leaf, whose text
+ * is never read. What it cannot find as Vite does it refuses: a path from the project's root or a subpath import, a
+ * folder that holds a `package.json` (Vite reads that file before the folder's index), a path that names no file (the
+ * bundler may find one there, whose classes the build's styles would then leave out), a Markdown or MDX page (whose own
+ * imports are not read), and a code file with a query, which Vite may load as its text, its address or a worker.
+ *
+ * Called for each import the scan follows from the specimen route and the shown specimens ({@link filesImportedBy}),
+ * and by the guard of shared class lists in `specimen-styles.test.ts`, which finds the module of each name a specimen
+ * imports as the build finds it.
+ *
+ * @param importer - The importing module's path.
+ * @param path - The path it imports, as written.
+ * @param projectRoot - The absolute path of the project, from which an error names the importer.
+ * @returns The file's path, as the system writes it; `undefined` for a module that is no file of the project (a
+ * package, a virtual module).
+ * @throws When the path is one the scan refuses, naming the importer and the path.
+ *
+ * @example
+ * ```ts
+ * fileImported('/project/specimens/drawer/Overlay.tsx', '../shared/class-names', '/project')
+ * // => '/project/specimens/shared/class-names.ts'
+ * fileImported('/project/specimens/drawer/Overlay.tsx', '@base-ui/react/drawer', '/project') // => undefined
+ * fileImported('/project/specimens/drawer/Overlay.tsx', './Help.tsx?raw', '/project') // throws, naming the import
+ * ```
+ */
+export function fileImported(
+  importer: string,
+  path: string,
+  projectRoot: string,
+): string | undefined {
+  // A path from the project's root, or a subpath import, is found by Vite from elsewhere than the importer's folder
+  if (ROOT_OR_SUBPATH.test(path)) {
+    throw unreadConstruct(
+      importer,
+      projectRoot,
+      `imports '${path}', which Vite finds from the project's root or from the imports of package.json, not from the importer's folder`,
+    )
+  }
+  // A package or a virtual module is no file of the project
+  if (!RELATIVE_PATH.test(path)) {
+    return undefined
+  }
+  const base = resolve(dirname(importer), path.replace(IMPORT_POSTFIX, ''))
+  const asFile = fileFoundAt(base)
+  // A folder that holds a package.json is a package to Vite, which reads that file before the folder's index
+  if (asFile === undefined && isFile(join(base, 'package.json'))) {
+    throw unreadConstruct(
+      importer,
+      projectRoot,
+      `imports '${path}', a folder that holds a package.json, which Vite reads before the folder's index`,
+    )
+  }
+  const file = asFile ?? indexFoundIn(base)
+  // A path the scan finds no file for may be one the bundler finds, which the build's styles would then leave out
+  if (file === undefined) {
+    throw unreadConstruct(
+      importer,
+      projectRoot,
+      `imports '${path}', which names no file`,
+    )
+  }
+  // A Markdown page imports what the scan does not read
+  if (MARKDOWN_FILE.test(file)) {
+    throw unreadConstruct(
+      importer,
+      projectRoot,
+      `imports a Markdown page ('${path}'), whose own imports the scan does not read`,
+    )
+  }
+  // A query makes a code file its text, its address or a worker, which the scan cannot tell apart
+  if (IMPORT_POSTFIX.test(path) && MODULE_FILE.test(file)) {
+    throw unreadConstruct(
+      importer,
+      projectRoot,
+      `imports a code file with a query ('${path}'), which Vite may load as its text, its address or a worker`,
+    )
+  }
+  return file
 }
 
 /**
  * Lists the files a module imports when it runs ({@link importedPaths}, {@link fileImported}).
  *
  * @param file - The module's path.
+ * @param projectRoot - The absolute path of the project, from which an error names the file.
  * @returns The files it imports, in order; none for a file that is no module (a style sheet, a picture).
+ * @throws When the module imports in a way the scan does not read ({@link codeOf}, {@link importedPaths},
+ * {@link fileImported}).
  */
-function filesImportedBy(file: string): string[] {
+function filesImportedBy(file: string, projectRoot: string): string[] {
   // A style sheet, a picture or a JSON file imports nothing the build runs
   if (!MODULE_FILE.test(file)) {
     return []
   }
-  return importedPaths(file, codeOf(file)).flatMap(
-    (path) => fileImported(file, path) ?? [],
+  return importedPaths(file, codeOf(file, projectRoot), projectRoot).flatMap(
+    (path) => fileImported(file, path, projectRoot) ?? [],
   )
 }
 
 /**
- * Refuses a file of `specimens/` that a build needs when it is a link or lies behind one (a folder on its way that is a
- * link): the bundler would read the file the link leads to, a file of the machine that builds the site.
+ * Refuses a file a build needs when it is a link or lies behind one (a folder on its way that is a link): the bundler
+ * would read the file the link leads to, a file of the machine that builds the site, under a path that is not the one
+ * the scan compares with the files of `specimens/`.
  *
  * @param file - The file's path.
  * @param projectRoot - The absolute path of the project.
@@ -209,49 +482,42 @@ function assertFileOfProject(
   projectRoot: string,
   realProjectRoot: string,
 ): void {
-  const path = relative(projectRoot, file)
   // Reached through real folders, the file's own path is its path on the disk
-  if (realpathSync(file) !== join(realProjectRoot, path)) {
+  if (
+    realpathSync(file) !== join(realProjectRoot, relative(projectRoot, file))
+  ) {
     throw new Error(
-      `${path.split(sep).join('/')} is a link, or lies behind one, and a specimen this build shows needs it: a file of specimens/ is a file of the project, never a link, which would bring a file of the machine that builds the site into the build. Put the file itself there.`,
+      `${pathFromProject(file, projectRoot)} is a link, or lies behind one, and a specimen this build shows needs it: a file the specimen route or a shown specimen loads is a file of the project, never a link, which would bring a file of the machine that builds the site into the build and leave the file of the project out of its styles. Put the file itself there.`,
     )
   }
 }
 
-/** Where a walk through the files a build runs starts and what it keeps to. */
+/** Where a walk through the files a build runs starts from. */
 interface Walk {
   /** The absolute path of the project. */
   readonly projectRoot: string
   /** The same folder as the disk names it, its own links resolved. */
   readonly realProjectRoot: string
-  /** The absolute path of `specimens/`, the one folder whose files the walk follows. */
-  readonly specimensFolder: string
 }
 
 /**
- * Gives the files of `specimens/` reached from some files, through what each imports when it runs. Only `pages/` and
- * `specimens/` may import `specimens/` (the zones of `.fallowrc.json`), so the walk keeps to `specimens/`.
+ * Gives the files reached from some files, through what each imports when it runs, wherever each file is: a helper of
+ * the specimen route under `pages/` is read like a file of `specimens/`, so that what it imports of `specimens/` is
+ * known too.
  *
- * @param files - The files reached last, inside `specimens/` or not.
- * @param walk - The project's folders.
+ * @param files - The files reached last.
+ * @param walk - The project's folder.
  * @param reached - The files reached before them.
- * @returns Every file of `specimens/` reached.
- * @throws When a file reached is a link or lies behind one ({@link assertFileOfProject}).
+ * @returns Every file reached.
+ * @throws When a file reached is a link or lies behind one ({@link assertFileOfProject}), or imports in a way the scan
+ * does not read ({@link filesImportedBy}).
  */
 function reachedFrom(
   files: readonly string[],
   walk: Walk,
   reached: ReadonlySet<string>,
 ): ReadonlySet<string> {
-  const fresh = [
-    ...new Set(
-      files.filter(
-        (file) =>
-          file.startsWith(`${walk.specimensFolder}${sep}`) &&
-          !reached.has(file),
-      ),
-    ),
-  ]
+  const fresh = [...new Set(files.filter((file) => !reached.has(file)))]
   // Nothing new is reached: every file in use is known
   if (fresh.length === 0) {
     return reached
@@ -261,23 +527,24 @@ function reachedFrom(
     assertFileOfProject(file, walk.projectRoot, walk.realProjectRoot)
   }
   return reachedFrom(
-    fresh.flatMap(filesImportedBy),
+    fresh.flatMap((file) => filesImportedBy(file, walk.projectRoot)),
     walk,
     new Set([...reached, ...fresh]),
   )
 }
 
 /**
- * Lists the files of `specimens/` a build runs: when it shows a variant, what the specimen route imports of
- * `specimens/` ({@link SPECIMEN_ROUTE}) and the shown variants' specimens, with every file of `specimens/` they import,
- * however deep; when it shows none, nothing, since it has no specimen route.
+ * Lists the files a build runs: when it shows a variant, the specimen route ({@link SPECIMEN_ROUTE}) and the shown
+ * variants' specimens, with every file of the project they import, however deep; when it shows none, nothing, since
+ * it has no specimen route.
  *
  * @param projectRoot - The absolute path of the project.
  * @param shownVariantIds - The ids of the variants the build shows.
  * @returns The absolute paths of those files.
- * @throws When one of them is a link or lies behind one ({@link assertFileOfProject}).
+ * @throws When one of them is a link or lies behind one ({@link assertFileOfProject}), or imports in a way the scan
+ * does not read ({@link filesImportedBy}).
  */
-function specimenFilesInUse(
+function filesInUse(
   projectRoot: string,
   shownVariantIds: readonly string[],
 ): ReadonlySet<string> {
@@ -295,17 +562,66 @@ function specimenFilesInUse(
   return reachedFrom(
     [
       // A route's file that is not there imports nothing: Astro fails the build on the route itself
-      ...(isFile(route) ? filesImportedBy(route) : []),
+      ...(isFile(route) ? [route] : []),
       // A registered file that is not there is the bundler's to report
       ...shownSpecimens.filter(isFile),
     ],
-    {
-      projectRoot,
-      realProjectRoot: realpathSync(projectRoot),
-      specimensFolder,
-    },
+    { projectRoot, realProjectRoot: realpathSync(projectRoot) },
     new Set(),
   )
+}
+
+/**
+ * Refuses a project whose configuration gives Vite path aliases. Blume reads `paths` from the project's
+ * `tsconfig.json` (else its `jsconfig.json`), its `extends` included, and hands each to Vite as an alias, and `baseUrl`
+ * has TypeScript read bare specifiers from a folder: through either, a specifier the scan takes for a package
+ * (`@/specimens/…`) may name a file of the project. A configuration TypeScript cannot read whole, or whose `extends` it
+ * cannot follow, may hold either, so it is refused too.
+ *
+ * @param projectRoot - The absolute path of the project.
+ * @throws When the configuration holds `paths` or `baseUrl`, or cannot be read whole, naming it.
+ */
+function assertNoPathAliases(projectRoot: string): void {
+  const config = ALIAS_CONFIGS.map((name) => join(projectRoot, name)).find(
+    isFile,
+  )
+  // A project without a configuration has no aliases
+  if (config === undefined) {
+    return
+  }
+  const read = ts.readConfigFile(config, (path) => ts.sys.readFile(path))
+  const parsed = ts.parseJsonConfigFileContent(
+    read.error === undefined ? read.config : {},
+    CONFIG_HOST,
+    dirname(config),
+    undefined,
+    config,
+  )
+  const unreadable = [read.error, ...parsed.errors].find(
+    (diagnostic) =>
+      diagnostic !== undefined && diagnostic.code !== NO_INPUTS_FOUND,
+  )
+  // What TypeScript cannot read, or an extends it cannot follow, may hold aliases the scan cannot see
+  if (unreadable !== undefined) {
+    throw unreadConstruct(
+      config,
+      projectRoot,
+      `cannot be read whole by TypeScript (${ts.flattenDiagnosticMessageText(unreadable.messageText, ' ')}), so the scan cannot tell whether it gives Vite path aliases`,
+      UNREAD_CONFIG_REMEDY,
+    )
+  }
+  // An alias may lead a specifier the scan takes for a package to a file of the project
+  if (
+    parsed.options.paths !== undefined ||
+    parsed.options.baseUrl !== undefined
+  ) {
+    throw unreadConstruct(
+      config,
+      projectRoot,
+      'holds paths or baseUrl, through which Blume and TypeScript read a bare specifier as a file of the project, which the scan takes for a package',
+      ALIAS_REMEDY,
+    )
+  }
 }
 
 /**
@@ -329,7 +645,7 @@ function entriesUnder(folder: string): string[] {
  * ids only in this form, and a glob keeps its stars only with slashes: a backslash before a star escapes it.
  *
  * Called for the paths {@link sourcesLeftOutOfStyles} gives and for both sides of {@link leftOutSourcesTransform}'s
- * comparison.
+ * comparison, and by the tests, which compare paths in this form.
  *
  * @param path - The path, as the system writes it.
  * @param platform - The system, which the tests set to Windows.
@@ -355,8 +671,11 @@ export function toVitePath(
  * Lists the paths a build's style sheets must not read for classes, beside what Blume has them read (the whole
  * project): the tests, the scripts and every test file, none of them a source of the site's styles (the production
  * tests name each specimen's classes), and each file or link of `specimens/` the build runs none of
- * ({@link specimenFilesInUse}). Tailwind would otherwise write a rule for a class that only the specimen of a variant
- * the build leaves out asks for. A link is listed, never followed, so that one leading nowhere fails no build.
+ * ({@link filesInUse}, which follows the specimen route and the shown specimens wherever their imports lead). Tailwind
+ * would otherwise write a rule for a class that only the specimen of a variant the build leaves out asks for. A link is
+ * listed, never followed, so that one leading nowhere fails no build. What the scan cannot read fails the build rather
+ * than leave out a file a shown specimen runs, and so does a project whose configuration gives Vite path aliases
+ * ({@link assertNoPathAliases}), through which a specifier the scan takes for a package may name a file of the project.
  *
  * Read when the build starts, by the integration in `blume.config.ts`, which hands the paths to Tailwind
  * ({@link leftOutSourcesTransform}).
@@ -365,7 +684,12 @@ export function toVitePath(
  * @param shownVariantIds - The ids of the variants the build shows.
  * @returns The paths, each absolute and in Vite's form ({@link toVitePath}): folders, files, links, and a pattern for
  * the test files.
- * @throws When a file the build runs is a link or lies behind one, naming it.
+ * @throws When the project's `tsconfig.json` (else `jsconfig.json`) holds `paths` or `baseUrl` or cannot be read whole;
+ * when a file the build runs is a link or lies behind one, naming it; and when a file it runs imports in a way the scan
+ * does not read (a code file with a query, `import.meta.glob()`, an `import()` of a path not written out, a script
+ * element with a `src` in an Astro component, a path from the project's root or a subpath import, a Markdown page,
+ * `new URL(…, import.meta.url)`, a worker, a folder that holds a `package.json`, a relative path that names no file),
+ * naming the file and the construct.
  *
  * @example
  * ```ts
@@ -378,11 +702,13 @@ export function sourcesLeftOutOfStyles(
   projectRoot: string,
   shownVariantIds: readonly string[],
 ): string[] {
-  const inUse = specimenFilesInUse(projectRoot, shownVariantIds)
+  assertNoPathAliases(projectRoot)
+  const inUse = filesInUse(projectRoot, shownVariantIds)
   return [
     join(projectRoot, 'tests'),
     join(projectRoot, 'scripts'),
     join(projectRoot, '**', '*.test.{ts,tsx}'),
+    // Of what the build runs only specimens/ is in question: every other file is the site's own, read in every build
     ...entriesUnder(join(projectRoot, 'specimens'))
       .filter((entry) => !inUse.has(entry))
       .toSorted(),

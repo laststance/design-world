@@ -1,8 +1,10 @@
 import {
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -14,7 +16,8 @@ import {
   addSpecimenFrameRule,
   headersFileHasSpecimenFrameRule,
   headersFileWithSpecimenFrameRule,
-  specimenRewritesOf,
+  hostRewriteFilesIn,
+  nonRedirectRulesOf,
   vercelConfigHasSpecimenFrameRule,
   vercelSourcesMayMatchOneAddress,
   withSpecimenFrameRule,
@@ -630,10 +633,10 @@ test('fails rather than write a Vercel configuration or a _headers file whose ru
 
   // Assert
   expect(repairVercelConfig).toThrow(
-    "vercel.json: the rule for /(.*) covers the specimen pages beside other pages, and its Content-Security-Policy gives them another frame-ancestors than 'self' alone. Give that policy frame-ancestors 'self', or keep the rule off /specimens/.",
+    "vercel.json: the rule for /(.*) covers the specimen pages beside other pages, and its Content-Security-Policy does not let the site alone frame them: each policy of it with a frame-ancestors must let the site in, by 'self' or * (these checks do not read a host name or a scheme as the site), and one of them must let in 'self' alone. Give that policy frame-ancestors 'self', or keep the rule off /specimens/.",
   )
   expect(repairHeadersFile).toThrow(
-    "_headers: the rule for /* covers the specimen pages beside other pages, and its Content-Security-Policy gives them another frame-ancestors than 'self' alone. Give that policy frame-ancestors 'self', or keep the rule off /specimens/.",
+    "_headers: the rule for /* covers the specimen pages beside other pages, and its Content-Security-Policy does not let the site alone frame them: each policy of it with a frame-ancestors must let the site in, by 'self' or * (these checks do not read a host name or a scheme as the site), and one of them must let in 'self' alone. Give that policy frame-ancestors 'self', or keep the rule off /specimens/.",
   )
 })
 
@@ -798,13 +801,13 @@ test('fails rather than judge or repair a Vercel configuration with routes or a 
 
   // Assert
   expect(judgeWithRoutes).toThrow(
-    'vercel.json has routes (a route matches by a regular expression and can set or take off any header), which these checks do not read, so they cannot tell what a specimen page gets. Write such rules as headers, redirects or rewrites instead.',
+    'vercel.json has routes (a route matches by a regular expression and can set or take off any header), which these checks do not read, so they cannot tell what a specimen page gets. Remove what they do not read, or teach lib/host-headers.ts to read it.',
   )
   expect(repairWithRoutes).toThrow(
-    'vercel.json has routes (a route matches by a regular expression and can set or take off any header), which these checks do not read, so they cannot tell what a specimen page gets. Write such rules as headers, redirects or rewrites instead.',
+    'vercel.json has routes (a route matches by a regular expression and can set or take off any header), which these checks do not read, so they cannot tell what a specimen page gets. Remove what they do not read, or teach lib/host-headers.ts to read it.',
   )
   expect(judgeWithProxy).toThrow(
-    'vercel.json has proxy (it runs Routing Middleware, code that can answer a request with any header), which these checks do not read, so they cannot tell what a specimen page gets. Write such rules as headers, redirects or rewrites instead.',
+    'vercel.json has proxy (it runs Routing Middleware, code that can answer a request with any header), which these checks do not read, so they cannot tell what a specimen page gets. Remove what they do not read, or teach lib/host-headers.ts to read it.',
   )
 })
 
@@ -928,8 +931,8 @@ test('counts a Vercel rule that reaches a specimen page once its optional parame
   expect([judged, repairs]).toEqual([
     [false, false],
     [
-      "vercel.json: the rule for /specimens.:format?/drawer--push covers the specimen pages beside other pages, and its Content-Security-Policy gives them another frame-ancestors than 'self' alone. Give that policy frame-ancestors 'self', or keep the rule off /specimens/.",
-      "vercel.json: the rule for /specimens/(( covers the specimen pages beside other pages, and its Content-Security-Policy gives them another frame-ancestors than 'self' alone. Give that policy frame-ancestors 'self', or keep the rule off /specimens/.",
+      "vercel.json: the rule for /specimens.:format?/drawer--push covers the specimen pages beside other pages, and its Content-Security-Policy does not let the site alone frame them: each policy of it with a frame-ancestors must let the site in, by 'self' or * (these checks do not read a host name or a scheme as the site), and one of them must let in 'self' alone. Give that policy frame-ancestors 'self', or keep the rule off /specimens/.",
+      "vercel.json: the rule for /specimens/(( covers the specimen pages beside other pages, and its Content-Security-Policy does not let the site alone frame them: each policy of it with a frame-ancestors must let the site in, by 'self' or * (these checks do not read a host name or a scheme as the site), and one of them must let in 'self' alone. Give that policy frame-ancestors 'self', or keep the rule off /specimens/.",
     ],
   ])
 })
@@ -1031,7 +1034,7 @@ test('reads a _headers header line whose value is a full address as Netlify does
   // Assert
   expect(hasRule).toBe(false)
   expect(repair).toThrow(
-    "_headers: the rule for /* covers the specimen pages beside other pages, and its Content-Security-Policy gives them another frame-ancestors than 'self' alone. Give that policy frame-ancestors 'self', or keep the rule off /specimens/.",
+    "_headers: the rule for /* covers the specimen pages beside other pages, and its Content-Security-Policy does not let the site alone frame them: each policy of it with a frame-ancestors must let the site in, by 'self' or * (these checks do not read a host name or a scheme as the site), and one of them must let in 'self' alone. Give that policy frame-ancestors 'self', or keep the rule off /specimens/.",
   )
 })
 
@@ -1151,7 +1154,140 @@ test("adds the specimen pages' rule beside a catch-all policy whose list lets in
   ])
 })
 
-test('fails rather than judge or repair a Vercel configuration whose rewrite may serve a specimen page at another address, where Vercel gives it the headers of that address, and names the rewrite', () => {
+test("reads a list of policies by what they let in together also where one lets in any page (*): beside one that lets in the site alone it lets in the site alone, in both host files, and alone or beside a partner's it does not", () => {
+  // Arrange
+  const values = [
+    "frame-ancestors 'self', frame-ancestors *",
+    "frame-ancestors *, frame-ancestors 'self'",
+    'frame-ancestors *',
+    "frame-ancestors 'self' https://partner.example, frame-ancestors *",
+  ]
+
+  // Act
+  const judged = values.map((value) => [
+    vercelConfigHasSpecimenFrameRule(
+      JSON.stringify({
+        headers: [
+          {
+            source: '/specimens/(.*)',
+            headers: [{ key: 'Content-Security-Policy', value }],
+          },
+        ],
+      }),
+    ),
+    headersFileHasSpecimenFrameRule(
+      `/specimens/*\n  Content-Security-Policy: ${value}\n`,
+    ),
+  ])
+
+  // Assert
+  expect(judged).toEqual([
+    [true, true],
+    [true, true],
+    [false, false],
+    [false, false],
+  ])
+})
+
+test("adds the specimen pages' rule beside a catch-all policy whose list lets in the site alone together with one that lets in any page, in both host files, instead of failing the build", () => {
+  // Arrange
+  const value = "frame-ancestors 'self', frame-ancestors *"
+  const config = JSON.stringify({
+    headers: [
+      { source: '/(.*)', headers: [{ key: 'Content-Security-Policy', value }] },
+    ],
+  })
+  const headersFile = `/*\n  Content-Security-Policy: ${value}\n`
+
+  // Act
+  const repaired = [
+    JSON.parse(withSpecimenFrameRule(config)),
+    headersFileWithSpecimenFrameRule(headersFile),
+  ]
+
+  // Assert
+  expect(repaired).toEqual([
+    {
+      headers: [
+        {
+          source: '/(.*)',
+          headers: [
+            {
+              key: 'Content-Security-Policy',
+              value: "frame-ancestors 'self', frame-ancestors *",
+            },
+          ],
+        },
+        {
+          source: '/specimens/(.*)',
+          headers: [
+            {
+              key: 'Content-Security-Policy',
+              value: "frame-ancestors 'self'",
+            },
+          ],
+        },
+      ],
+    },
+    "/*\n  Content-Security-Policy: frame-ancestors 'self', frame-ancestors *\n/specimens/*\n  Content-Security-Policy: frame-ancestors 'self'\n",
+  ])
+})
+
+test('does not read a host name or a scheme as letting the site in, in both host files, and fails the build on a catch-all policy that needs it, saying so', () => {
+  // Arrange
+  const values = [
+    "frame-ancestors 'self', frame-ancestors https://design-world.example",
+    "frame-ancestors 'self', frame-ancestors https:",
+  ]
+  const config = JSON.stringify({
+    headers: [
+      {
+        source: '/(.*)',
+        headers: [
+          {
+            key: 'Content-Security-Policy',
+            value: "frame-ancestors 'self', frame-ancestors https:",
+          },
+        ],
+      },
+    ],
+  })
+  const headersFile =
+    "/*\n  Content-Security-Policy: frame-ancestors 'self', frame-ancestors https:\n"
+
+  // Act
+  const judged = values.map((value) => [
+    vercelConfigHasSpecimenFrameRule(
+      JSON.stringify({
+        headers: [
+          {
+            source: '/specimens/(.*)',
+            headers: [{ key: 'Content-Security-Policy', value }],
+          },
+        ],
+      }),
+    ),
+    headersFileHasSpecimenFrameRule(
+      `/specimens/*\n  Content-Security-Policy: ${value}\n`,
+    ),
+  ])
+  const repairVercelConfig = () => withSpecimenFrameRule(config)
+  const repairHeadersFile = () => headersFileWithSpecimenFrameRule(headersFile)
+
+  // Assert
+  expect(judged).toEqual([
+    [false, false],
+    [false, false],
+  ])
+  expect(repairVercelConfig).toThrow(
+    "vercel.json: the rule for /(.*) covers the specimen pages beside other pages, and its Content-Security-Policy does not let the site alone frame them: each policy of it with a frame-ancestors must let the site in, by 'self' or * (these checks do not read a host name or a scheme as the site), and one of them must let in 'self' alone. Give that policy frame-ancestors 'self', or keep the rule off /specimens/.",
+  )
+  expect(repairHeadersFile).toThrow(
+    "_headers: the rule for /* covers the specimen pages beside other pages, and its Content-Security-Policy does not let the site alone frame them: each policy of it with a frame-ancestors must let the site in, by 'self' or * (these checks do not read a host name or a scheme as the site), and one of them must let in 'self' alone. Give that policy frame-ancestors 'self', or keep the rule off /specimens/.",
+  )
+})
+
+test('fails rather than judge or repair a Vercel configuration with rewrites, which these checks do not read, also one that serves a specimen page at another address, and says why', () => {
   // Arrange
   const specimenRule = {
     source: '/specimens/(.*)',
@@ -1184,18 +1320,18 @@ test('fails rather than judge or repair a Vercel configuration whose rewrite may
 
   // Assert
   expect(outcomes).toEqual([
-    "vercel.json rewrites /demo/:id to /specimens/:id, which may be a specimen page: Vercel matches headers against the path a request asks for, so the page would arrive there without frame-ancestors 'self'. Keep the destinations of rewrites off /specimens/.",
-    "vercel.json rewrites /demo/:id to /specimens/:id, which may be a specimen page: Vercel matches headers against the path a request asks for, so the page would arrive there without frame-ancestors 'self'. Keep the destinations of rewrites off /specimens/.",
-    "vercel.json rewrites /:path* to /:path*, which may be a specimen page: Vercel matches headers against the path a request asks for, so the page would arrive there without frame-ancestors 'self'. Keep the destinations of rewrites off /specimens/.",
-    "vercel.json rewrites /:path* to /:path*, which may be a specimen page: Vercel matches headers against the path a request asks for, so the page would arrive there without frame-ancestors 'self'. Keep the destinations of rewrites off /specimens/.",
-    "vercel.json rewrites /push to https://design-world.example/specimens/drawer--push, which may be a specimen page: Vercel matches headers against the path a request asks for, so the page would arrive there without frame-ancestors 'self'. Keep the destinations of rewrites off /specimens/.",
-    "vercel.json rewrites /push to https://design-world.example/specimens/drawer--push, which may be a specimen page: Vercel matches headers against the path a request asks for, so the page would arrive there without frame-ancestors 'self'. Keep the destinations of rewrites off /specimens/.",
-    "vercel.json rewrites /push to /specimens/drawer--push/index.html, which may be a specimen page: Vercel matches headers against the path a request asks for, so the page would arrive there without frame-ancestors 'self'. Keep the destinations of rewrites off /specimens/.",
-    "vercel.json rewrites /push to /specimens/drawer--push/index.html, which may be a specimen page: Vercel matches headers against the path a request asks for, so the page would arrive there without frame-ancestors 'self'. Keep the destinations of rewrites off /specimens/.",
+    'vercel.json has rewrites (a rewrite can serve a specimen page at an address its frame rule does not cover, since a host matches header rules against the address asked for), which these checks do not read, so they cannot tell what a specimen page gets. Remove what they do not read, or teach lib/host-headers.ts to read it.',
+    'vercel.json has rewrites (a rewrite can serve a specimen page at an address its frame rule does not cover, since a host matches header rules against the address asked for), which these checks do not read, so they cannot tell what a specimen page gets. Remove what they do not read, or teach lib/host-headers.ts to read it.',
+    'vercel.json has rewrites (a rewrite can serve a specimen page at an address its frame rule does not cover, since a host matches header rules against the address asked for), which these checks do not read, so they cannot tell what a specimen page gets. Remove what they do not read, or teach lib/host-headers.ts to read it.',
+    'vercel.json has rewrites (a rewrite can serve a specimen page at an address its frame rule does not cover, since a host matches header rules against the address asked for), which these checks do not read, so they cannot tell what a specimen page gets. Remove what they do not read, or teach lib/host-headers.ts to read it.',
+    'vercel.json has rewrites (a rewrite can serve a specimen page at an address its frame rule does not cover, since a host matches header rules against the address asked for), which these checks do not read, so they cannot tell what a specimen page gets. Remove what they do not read, or teach lib/host-headers.ts to read it.',
+    'vercel.json has rewrites (a rewrite can serve a specimen page at an address its frame rule does not cover, since a host matches header rules against the address asked for), which these checks do not read, so they cannot tell what a specimen page gets. Remove what they do not read, or teach lib/host-headers.ts to read it.',
+    'vercel.json has rewrites (a rewrite can serve a specimen page at an address its frame rule does not cover, since a host matches header rules against the address asked for), which these checks do not read, so they cannot tell what a specimen page gets. Remove what they do not read, or teach lib/host-headers.ts to read it.',
+    'vercel.json has rewrites (a rewrite can serve a specimen page at an address its frame rule does not cover, since a host matches header rules against the address asked for), which these checks do not read, so they cannot tell what a specimen page gets. Remove what they do not read, or teach lib/host-headers.ts to read it.',
   ])
 })
 
-test('judges a Vercel configuration whose rewrites serve no specimen page by its header rules alone: a page of the site, another folder, a service', () => {
+test('fails rather than judge a Vercel configuration whose rewrites serve no specimen page either, since these checks do not read where a rewrite leads: a page of the site, another folder, a service', () => {
   // Arrange
   const specimenRule = {
     source: '/specimens/(.*)',
@@ -1211,15 +1347,84 @@ test('judges a Vercel configuration whose rewrites serve no specimen page by its
   ]
 
   // Act
-  const hasRule = vercelConfigHasSpecimenFrameRule(
-    JSON.stringify({ headers: [specimenRule], rewrites }),
+  const judge = () =>
+    vercelConfigHasSpecimenFrameRule(
+      JSON.stringify({ headers: [specimenRule], rewrites }),
+    )
+
+  // Assert
+  expect(judge).toThrow(
+    'vercel.json has rewrites (a rewrite can serve a specimen page at an address its frame rule does not cover, since a host matches header rules against the address asked for), which these checks do not read, so they cannot tell what a specimen page gets. Remove what they do not read, or teach lib/host-headers.ts to read it.',
   )
+})
+
+test('fails rather than judge or repair a Vercel configuration whose rewrite leads into the specimen pages through a path that leaves its folder, to an SVG file, or to another site, saying that these checks do not read rewrites', () => {
+  // Arrange
+  const specimenRule = {
+    source: '/specimens/(.*)',
+    headers: [
+      { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
+    ],
+  }
+  const configs = [
+    {
+      source: '/demo',
+      destination: 'https://site.example/old/../specimens/drawer--overlay',
+    },
+    { source: '/icons/:name', destination: '/:name.svg' },
+    {
+      source: '/ingest/:path*',
+      destination: 'https://us.i.posthog.com/:path*',
+    },
+  ].map((rewrite) =>
+    JSON.stringify({ headers: [specimenRule], rewrites: [rewrite] }),
+  )
+
+  // Act
+  const outcomes = configs.flatMap((config) =>
+    [vercelConfigHasSpecimenFrameRule, withSpecimenFrameRule].map((read) => {
+      try {
+        return String(read(config))
+      } catch (error) {
+        return error instanceof Error ? error.message : null
+      }
+    }),
+  )
+
+  // Assert
+  expect(outcomes).toEqual([
+    'vercel.json has rewrites (a rewrite can serve a specimen page at an address its frame rule does not cover, since a host matches header rules against the address asked for), which these checks do not read, so they cannot tell what a specimen page gets. Remove what they do not read, or teach lib/host-headers.ts to read it.',
+    'vercel.json has rewrites (a rewrite can serve a specimen page at an address its frame rule does not cover, since a host matches header rules against the address asked for), which these checks do not read, so they cannot tell what a specimen page gets. Remove what they do not read, or teach lib/host-headers.ts to read it.',
+    'vercel.json has rewrites (a rewrite can serve a specimen page at an address its frame rule does not cover, since a host matches header rules against the address asked for), which these checks do not read, so they cannot tell what a specimen page gets. Remove what they do not read, or teach lib/host-headers.ts to read it.',
+    'vercel.json has rewrites (a rewrite can serve a specimen page at an address its frame rule does not cover, since a host matches header rules against the address asked for), which these checks do not read, so they cannot tell what a specimen page gets. Remove what they do not read, or teach lib/host-headers.ts to read it.',
+    'vercel.json has rewrites (a rewrite can serve a specimen page at an address its frame rule does not cover, since a host matches header rules against the address asked for), which these checks do not read, so they cannot tell what a specimen page gets. Remove what they do not read, or teach lib/host-headers.ts to read it.',
+    'vercel.json has rewrites (a rewrite can serve a specimen page at an address its frame rule does not cover, since a host matches header rules against the address asked for), which these checks do not read, so they cannot tell what a specimen page gets. Remove what they do not read, or teach lib/host-headers.ts to read it.',
+  ])
+})
+
+test('judges a Vercel configuration whose rewrites and routes are empty lists by its header rules alone: an empty list gives a host nothing', () => {
+  // Arrange
+  const config = JSON.stringify({
+    headers: [
+      {
+        source: '/specimens/(.*)',
+        headers: [
+          { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
+        ],
+      },
+    ],
+    rewrites: [],
+    routes: [],
+  })
+
+  // Act
+  const hasRule = vercelConfigHasSpecimenFrameRule(config)
 
   // Assert
   expect(hasRule).toBe(true)
 })
 
-test('lists the rules of a _redirects file that serve a specimen page at another address: a rewrite, a forced one, a page for an error or one behind a query, and no redirect, comment or rewrite to another page', () => {
+test('lists every rule of a _redirects file that is no redirect, whatever its destination: a rewrite to a specimen page or to another page, a forced one, a page for an error, one behind a query, and no redirect or comment', () => {
   // Arrange
   const redirectsFile = [
     '/demo/* /specimens/:splat 200',
@@ -1234,18 +1439,100 @@ test('lists the rules of a _redirects file that serve a specimen page at another
   ].join('\n')
 
   // Act
-  const rewrites = specimenRewritesOf(redirectsFile)
+  const rules = nonRedirectRulesOf(redirectsFile)
 
   // Assert
-  expect(rewrites).toEqual([
+  expect(rules).toEqual([
     '/demo/* /specimens/:splat 200',
     '/push /specimens/drawer--push 200!',
+    '/app/* /index.html 200',
     '/missing/* /specimens/drawer--push/index.html 404',
     '/store id=:id /SPECIMENS/:id 200',
   ])
 })
 
-test('stops a build whose _redirects serves a specimen page at another address, naming the rule, before it writes either host file', () => {
+test('lists a _redirects rule that is no redirect whatever its other words look like, and no redirect among them: a full address in a query condition, a path that leaves its folder, an SVG file, another site', () => {
+  // Arrange
+  const redirectsFile = [
+    '/go next=https://docs.example/intro /specimens/drawer--push 200',
+    '/go next=https://docs.example/intro /specimens/drawer--push 301',
+    '/demo https://site.example/old/../specimens/drawer--overlay 200',
+    '/icons/:name /:name.svg 200',
+    '/ingest/* https://us.i.posthog.com/:splat 200',
+    '',
+  ].join('\n')
+
+  // Act
+  const rules = nonRedirectRulesOf(redirectsFile)
+
+  // Assert
+  expect(rules).toEqual([
+    '/go next=https://docs.example/intro /specimens/drawer--push 200',
+    '/demo https://site.example/old/../specimens/drawer--overlay 200',
+    '/icons/:name /:name.svg 200',
+    '/ingest/* https://us.i.posthog.com/:splat 200',
+  ])
+})
+
+test("lists a _redirects rule with two words a host may read as its status, whose status these checks cannot tell, even where both are a redirect's, beside a redirect with one", () => {
+  // Arrange
+  const redirectsFile = [
+    '/push /specimens/drawer--push 301 200',
+    '/push /specimens/drawer--push 200 301',
+    '/push /specimens/drawer--push 301 302',
+    '/old /new 302',
+    '',
+  ].join('\n')
+
+  // Act
+  const rules = nonRedirectRulesOf(redirectsFile)
+
+  // Assert
+  expect(rules).toEqual([
+    '/push /specimens/drawer--push 301 200',
+    '/push /specimens/drawer--push 200 301',
+    '/push /specimens/drawer--push 301 302',
+  ])
+})
+
+test('reads as the status of a _redirects rule every word a host may read as a number, so that 0200, +200, 2e2, .2e3, 0xc8 and 200abc, which a host reads as 200, are no redirect', () => {
+  // Arrange
+  const redirectsFile = [
+    '/a /specimens/drawer--push 0200',
+    '/b /specimens/drawer--push +200',
+    '/c /specimens/drawer--push 2e2',
+    '/d /specimens/drawer--push .2e3',
+    '/e /specimens/drawer--push 0xc8',
+    '/f /specimens/drawer--push 200abc',
+    '',
+  ].join('\n')
+
+  // Act
+  const rules = nonRedirectRulesOf(redirectsFile)
+
+  // Assert
+  expect(rules).toEqual([
+    '/a /specimens/drawer--push 0200',
+    '/b /specimens/drawer--push +200',
+    '/c /specimens/drawer--push 2e2',
+    '/d /specimens/drawer--push .2e3',
+    '/e /specimens/drawer--push 0xc8',
+    '/f /specimens/drawer--push 200abc',
+  ])
+})
+
+test('splits a _redirects rule into words as the hosts do, at a no-break space too, so that a status after one is read', () => {
+  // Arrange
+  const redirectsFile = '/push /specimens/drawer--push 200\n'
+
+  // Act
+  const rules = nonRedirectRulesOf(redirectsFile)
+
+  // Assert
+  expect(rules).toEqual(['/push /specimens/drawer--push 200'])
+})
+
+test('stops a build whose _redirects has a rule that is no redirect, naming the rule and saying why, before it writes either host file', () => {
   // Arrange
   const output = mkdtempSync(join(tmpdir(), 'design-world-host-'))
   onTestFinished(() => {
@@ -1274,8 +1561,177 @@ test('stops a build whose _redirects serves a specimen page at another address, 
     readFileSync(join(output, 'vercel.json'), 'utf8'),
     readFileSync(join(output, '_headers'), 'utf8'),
   ]).toEqual([
-    "_redirects serves a specimen page at another address (/push /specimens/drawer--push 200): Netlify and Cloudflare match _headers against the address a request asks for, so the page would arrive there without frame-ancestors 'self'. Keep the destinations of rewrites and proxies off /specimens/.",
+    '_redirects has rules other than redirects (/push /specimens/drawer--push 200), which these checks do not read: such a rule can serve a specimen page at an address its frame rule does not cover, since a host matches header rules against the address asked for. A rule is read as a redirect by its status alone: 301, 302, 303, 307 or 308, or none. Remove those rules, or teach lib/host-headers.ts to read them.',
     '{"headers":[]}',
     '/*\n  X-Powered-By: Blume\n',
+  ])
+})
+
+test("finds a netlify.toml and Vercel's middleware at a project root, a link of such a name too, through which a host could rewrite an address that these checks do not read", () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-host-'))
+  onTestFinished(() => {
+    rmSync(projectRoot, { recursive: true, force: true })
+  })
+  writeFileSync(
+    join(projectRoot, 'netlify.toml'),
+    '[[redirects]]\n  from = "/push"\n  to = "/specimens/drawer--push"\n  status = 200\n',
+  )
+  writeFileSync(
+    join(projectRoot, 'middleware.ts'),
+    'export default function middleware() {}\n',
+  )
+  writeFileSync(
+    join(projectRoot, 'middleware.js'),
+    'export default function middleware() {}\n',
+  )
+  symlinkSync(
+    join(projectRoot, 'elsewhere.mjs'),
+    join(projectRoot, 'middleware.mjs'),
+  )
+  writeFileSync(join(projectRoot, 'vercel.json'), '{"headers":[]}')
+
+  // Act
+  const files = hostRewriteFilesIn(projectRoot)
+
+  // Assert
+  expect(files).toEqual([
+    'netlify.toml',
+    'middleware.ts',
+    'middleware.js',
+    'middleware.mjs',
+  ])
+})
+
+test("finds the folders through which Netlify and Cloudflare run code for a request at a project root, and Vercel's middleware under src/, links of such names too, which these checks do not read", () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-host-'))
+  const elsewhere = mkdtempSync(join(tmpdir(), 'design-world-elsewhere-'))
+  onTestFinished(() => {
+    rmSync(projectRoot, { recursive: true, force: true })
+    rmSync(elsewhere, { recursive: true, force: true })
+  })
+  mkdirSync(join(projectRoot, 'netlify/edge-functions'), { recursive: true })
+  writeFileSync(
+    join(projectRoot, 'netlify/edge-functions/rewrite.ts'),
+    'export default () => new URL("/specimens/drawer--push", "https://a.example")\n',
+  )
+  writeFileSync(
+    join(elsewhere, '_middleware.js'),
+    'export const onRequest = () => {}\n',
+  )
+  symlinkSync(elsewhere, join(projectRoot, 'functions'))
+  mkdirSync(join(projectRoot, 'src'))
+  writeFileSync(
+    join(projectRoot, 'src/middleware.ts'),
+    'export default function middleware() {}\n',
+  )
+  writeFileSync(
+    join(projectRoot, 'src/middleware.js'),
+    'export default function middleware() {}\n',
+  )
+  symlinkSync(
+    join(projectRoot, 'src/nowhere.mjs'),
+    join(projectRoot, 'src/middleware.mjs'),
+  )
+  writeFileSync(join(projectRoot, 'src/page.ts'), 'export {}\n')
+
+  // Act
+  const files = hostRewriteFilesIn(projectRoot)
+
+  // Assert
+  expect(files).toEqual([
+    'netlify',
+    'functions',
+    'src/middleware.ts',
+    'src/middleware.js',
+    'src/middleware.mjs',
+  ])
+})
+
+test('finds a Vercel configuration written as code at a project root, in each language Vercel reads it in, a link of such a name too, beside the vercel.json these checks read', () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-host-'))
+  onTestFinished(() => {
+    rmSync(projectRoot, { recursive: true, force: true })
+  })
+  writeFileSync(join(projectRoot, 'vercel.ts'), 'export const config = {}\n')
+  writeFileSync(join(projectRoot, 'vercel.mts'), 'export const config = {}\n')
+  writeFileSync(join(projectRoot, 'vercel.js'), 'export const config = {}\n')
+  writeFileSync(join(projectRoot, 'vercel.mjs'), 'export const config = {}\n')
+  symlinkSync(join(projectRoot, 'nowhere.cjs'), join(projectRoot, 'vercel.cjs'))
+  writeFileSync(join(projectRoot, 'vercel.json'), '{"headers":[]}')
+
+  // Act
+  const files = hostRewriteFilesIn(projectRoot)
+
+  // Assert
+  expect(files).toEqual([
+    'vercel.ts',
+    'vercel.mts',
+    'vercel.js',
+    'vercel.mjs',
+    'vercel.cjs',
+  ])
+})
+
+test('stops a build whose output holds a _worker.js, as a file or as a folder, or a _routes.json, which these checks do not read, naming it before it writes either host file', () => {
+  // Arrange
+  const withWorkerFile = mkdtempSync(join(tmpdir(), 'design-world-host-'))
+  const withWorkerFolder = mkdtempSync(join(tmpdir(), 'design-world-host-'))
+  const withRoutes = mkdtempSync(join(tmpdir(), 'design-world-host-'))
+  onTestFinished(() => {
+    rmSync(withWorkerFile, { recursive: true, force: true })
+    rmSync(withWorkerFolder, { recursive: true, force: true })
+    rmSync(withRoutes, { recursive: true, force: true })
+  })
+  writeFileSync(join(withWorkerFile, 'vercel.json'), '{"headers":[]}')
+  writeFileSync(join(withWorkerFile, '_headers'), '/*\n  X-Powered-By: Blume\n')
+  writeFileSync(join(withWorkerFile, '_worker.js'), 'export default {}\n')
+  writeFileSync(join(withWorkerFolder, 'vercel.json'), '{"headers":[]}')
+  writeFileSync(
+    join(withWorkerFolder, '_headers'),
+    '/*\n  X-Powered-By: Blume\n',
+  )
+  mkdirSync(join(withWorkerFolder, '_worker.js'))
+  writeFileSync(
+    join(withWorkerFolder, '_worker.js/index.js'),
+    'export default {}\n',
+  )
+  writeFileSync(join(withRoutes, 'vercel.json'), '{"headers":[]}')
+  writeFileSync(join(withRoutes, '_headers'), '/*\n  X-Powered-By: Blume\n')
+  writeFileSync(
+    join(withRoutes, '_routes.json'),
+    '{"version":1,"include":["/*"],"exclude":[]}\n',
+  )
+
+  // Act
+  const stops = [withWorkerFile, withWorkerFolder, withRoutes].map((output) => {
+    try {
+      addSpecimenFrameRule(output)
+      return 'written'
+    } catch (error) {
+      return error instanceof Error ? error.message : null
+    }
+  })
+
+  // Assert
+  expect([
+    stops,
+    [withWorkerFile, withWorkerFolder, withRoutes].map((output) => [
+      readFileSync(join(output, 'vercel.json'), 'utf8'),
+      readFileSync(join(output, '_headers'), 'utf8'),
+    ]),
+  ]).toEqual([
+    [
+      "The build's output holds _worker.js (a host can rewrite an address through it, and so serve a specimen page at an address its frame rule does not cover), which these checks do not read, so they cannot tell what a specimen page gets. Remove what they do not read, or teach lib/host-headers.ts to read it.",
+      "The build's output holds _worker.js (a host can rewrite an address through it, and so serve a specimen page at an address its frame rule does not cover), which these checks do not read, so they cannot tell what a specimen page gets. Remove what they do not read, or teach lib/host-headers.ts to read it.",
+      "The build's output holds _routes.json (a host can rewrite an address through it, and so serve a specimen page at an address its frame rule does not cover), which these checks do not read, so they cannot tell what a specimen page gets. Remove what they do not read, or teach lib/host-headers.ts to read it.",
+    ],
+    [
+      ['{"headers":[]}', '/*\n  X-Powered-By: Blume\n'],
+      ['{"headers":[]}', '/*\n  X-Powered-By: Blume\n'],
+      ['{"headers":[]}', '/*\n  X-Powered-By: Blume\n'],
+    ],
   ])
 })

@@ -73,6 +73,7 @@ function viewHtml(
         entered: options.entered ?? false,
         enter: () => undefined,
         leave: () => undefined,
+        leaveToOperate: () => undefined,
         retry: () => undefined,
       }}
       frameRef={createRef()}
@@ -144,7 +145,7 @@ test('offers "Operate the specimen" once the frame is ready, and not while the r
   ]).toEqual([true, false, false])
 })
 
-test('says how to leave the specimen while the reader is inside it, and nothing of leaving while they are outside', () => {
+test('says how to leave the specimen while the reader is inside it, with a button named "Leave the specimen" and words that say a press outside leaves too, and nothing of leaving while they are outside', () => {
   // Arrange
   const state: FrameState = {
     phase: 'ready',
@@ -158,11 +159,37 @@ test('says how to leave the specimen while the reader is inside it, and nothing 
 
   // Assert
   expect([
-    outside.includes('Press outside the specimen to leave it'),
+    outside.includes('Leave the specimen'),
+    outside.includes('or press outside it'),
     inside.includes(
-      '<p class="stage-leave-hint">Press outside the specimen to leave it</p>',
+      '<div class="stage-leave"><button class="stage-leave-button" tabindex="-1" type="button"><span class="stage-pill">Leave the specimen</span><span aria-hidden="true" class="stage-leave-hint">or press outside it</span></button></div>',
     ),
-  ]).toEqual([false, true])
+  ]).toEqual([false, false, true])
+})
+
+test('keeps "Leave the specimen" out of the Tab key\'s order, where a reader with a keyboard never needs it, while a touch, a screen reader and voice control still reach it by its name', () => {
+  // Arrange
+  const state: FrameState = {
+    phase: 'ready',
+    variantId: 'drawer--overlay',
+    token: 'a1',
+  }
+
+  // Act
+  const inside = viewHtml(state, { entered: true })
+  const openingTag = /<button class="stage-leave-button"[^>]*>/u.exec(
+    inside,
+  )?.[0]
+
+  // Assert
+  // Out of the Tab key's order and not hidden from assistive technology, which names it by its label
+  expect([
+    openingTag,
+    inside.includes(`${openingTag}<span class="stage-pill">Leave the specimen`),
+  ]).toEqual([
+    '<button class="stage-leave-button" tabindex="-1" type="button">',
+    true,
+  ])
 })
 
 test('keeps the still and says "Could not load", with "Try again" and the variant\'s own page, when the frame failed', () => {
@@ -256,6 +283,7 @@ test('says only that no accessibility tree is recorded yet for a variant that ha
         entered: false,
         enter: () => undefined,
         leave: () => undefined,
+        leaveToOperate: () => undefined,
         retry: () => undefined,
       }}
       frameRef={createRef()}

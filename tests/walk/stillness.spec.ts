@@ -33,10 +33,13 @@ const PIXEL_PNG = Buffer.from(
 const SLOW_PICTURE_MS = 500
 
 /**
- * How long the walker waits for a page to be still while a frame's document is held back, and how late an answer
- * without a document comes: well over the quiet time it asks of a page ({@link SETTLED_MS}).
+ * How long the walker waits for a page to be still while the server holds back a frame's document, or an answer
+ * without one: well over the quiet time it asks of a page ({@link SETTLED_MS}).
  */
 const HELD_DOCUMENT_MS = 1000
+
+/** How long the walker waits for a page to be still after any step before it says what still moves. */
+const STEP_STILLNESS_MS = 4000
 
 // What the walker waits for before it judges a page is a rule of its own: these hold it to what the page does with
 // motion, where a scroll and a switch of the stage take their time
@@ -562,13 +565,16 @@ test('a frame put into a page long at rest, whose document the server holds back
   ]).toEqual([false, 'finished'])
 })
 
-test('a navigation of a frame that ends without a document of its own, refused by the network or answered with none, is waited for only until it ends', async ({
+test('a navigation of a frame that ends without a document of its own, refused by the network or answered with none, is waited for while the server holds its answer back, and only until it ends', async ({
   page,
 }) => {
   // Arrange
   await prepareWalkPage(page)
-  // A page with a frame of its own origin, a quiet document for it, and two addresses whose answers come late with no
-  // document: the network refuses one, the server answers the other with no content
+  // A page with a frame of its own origin, a quiet document for it, and two addresses whose answers, with no document,
+  // the server holds back until the test lets them go: the network refuses one, the server answers the other with no
+  // content
+  let tellAsked = (): void => undefined
+  let isLetGo = Promise.resolve()
   await page.route('**/walk-framed-page', async (route) => {
     await route.fulfill({
       contentType: 'text/html',
@@ -582,35 +588,351 @@ test('a navigation of a frame that ends without a document of its own, refused b
     })
   })
   await page.route('**/walk-refused-frame', async (route) => {
-    await new Promise((resolve) => setTimeout(resolve, HELD_DOCUMENT_MS))
+    tellAsked()
+    await isLetGo
     await route.abort()
   })
   await page.route('**/walk-empty-frame', async (route) => {
-    await new Promise((resolve) => setTimeout(resolve, HELD_DOCUMENT_MS))
+    tellAsked()
+    await isLetGo
     await route.fulfill({ status: 204 })
   })
   await page.goto('/walk-framed-page')
   await page.waitForFunction(isPageStill, SETTLED_MS)
-  const wasCalledStill: boolean[] = []
+  const wasCalledStill: (readonly [boolean, boolean])[] = []
 
   // Act
-  // The frame is given each address in turn, and the walker waits for the page to be still, as long as for any step
+  // The frame is given each address in turn: the walker waits for the page to be still while the server holds the
+  // answer back, for well over the quiet time, then once it has let it go, as long as for any step
   for (const address of ['/walk-refused-frame', '/walk-empty-frame']) {
+    let letTheAnswerGo = (): void => undefined
+    isLetGo = new Promise<void>((resolve) => {
+      letTheAnswerGo = resolve
+    })
+    const isAsked = new Promise<void>((resolve) => {
+      tellAsked = resolve
+    })
     await page.locator('iframe').evaluate((frame, next) => {
       frame.setAttribute('src', next)
     }, address)
-    wasCalledStill.push(
-      await page
-        .waitForFunction(isPageStill, SETTLED_MS, { timeout: 4000 })
-        .then(
-          () => true,
-          () => false,
-        ),
-    )
+    await isAsked
+    const isCalledStillWhileHeld = await page
+      .waitForFunction(isPageStill, SETTLED_MS, { timeout: HELD_DOCUMENT_MS })
+      .then(
+        () => true,
+        () => false,
+      )
+    letTheAnswerGo()
+    const isCalledStillOnceEnded = await page
+      .waitForFunction(isPageStill, SETTLED_MS, { timeout: STEP_STILLNESS_MS })
+      .then(
+        () => true,
+        () => false,
+      )
+    wasCalledStill.push([isCalledStillWhileHeld, isCalledStillOnceEnded])
   }
 
   // Assert
-  expect(wasCalledStill).toEqual([true, true])
+  expect(wasCalledStill).toEqual([
+    [false, true],
+    [false, true],
+  ])
+})
+
+test('a navigation of a frame that calls off an earlier one to the same address, whose document the server holds back, is waited for until that document has come: the end of the earlier request does not end it', async ({
+  page,
+}) => {
+  // Arrange
+  await prepareWalkPage(page)
+  // A page with a frame of its own origin, a quiet document for it, and a document for the frame that the server holds
+  // back until the test lets it go, which starts a fade 150ms after its load, until when nothing in it moves
+  let letTheDocumentGo = (): void => undefined
+  const isLetGo = new Promise<void>((resolve) => {
+    letTheDocumentGo = resolve
+  })
+  let tellAsked = (): void => undefined
+  const isAsked = new Promise<void>((resolve) => {
+    tellAsked = resolve
+  })
+  await page.route('**/walk-framed-page', async (route) => {
+    await route.fulfill({
+      contentType: 'text/html',
+      body: '<!doctype html><title>Framed</title><iframe src="/walk-quiet-frame"></iframe>',
+    })
+  })
+  await page.route('**/walk-quiet-frame', async (route) => {
+    await route.fulfill({
+      contentType: 'text/html',
+      body: '<!doctype html><p>Quiet</p>',
+    })
+  })
+  await page.route('**/walk-held-fading-frame', async (route) => {
+    tellAsked()
+    await isLetGo
+    // A request the browser has called off meanwhile has nobody to answer
+    await route
+      .fulfill({
+        contentType: 'text/html',
+        body: `<!doctype html><p>Fading</p><script>
+          addEventListener('load', () => {
+            setTimeout(() => {
+              window.walkFade = document.querySelector('p').animate([{ opacity: 1 }, { opacity: 0.5 }], 400)
+            }, 150)
+          })
+        </script>`,
+      })
+      .catch(() => undefined)
+  })
+  await page.goto('/walk-framed-page')
+  await page.waitForFunction(isPageStill, SETTLED_MS)
+  // The frame is given the held address long after the page came to rest, and the server has the request in hand
+  await page.locator('iframe').evaluate((frame) => {
+    frame.setAttribute('src', '/walk-held-fading-frame')
+  })
+  await isAsked
+
+  // Act
+  // The frame is given the same address again, which calls the first navigation off and asks anew (Chromium keeps the
+  // first one instead, the same request); the walker waits for the page to be still while the server holds the
+  // document back, for well over the quiet time, then once it has let it go
+  await page.locator('iframe').evaluate((frame) => {
+    frame.setAttribute('src', '/walk-held-fading-frame')
+  })
+  const isCalledStillWhileHeld = await page
+    .waitForFunction(isPageStill, SETTLED_MS, { timeout: HELD_DOCUMENT_MS })
+    .then(
+      () => true,
+      () => false,
+    )
+  letTheDocumentGo()
+  await page.waitForFunction(isPageStill, SETTLED_MS)
+
+  // Assert
+  expect([
+    isCalledStillWhileHeld,
+    await page
+      .locator('iframe')
+      .contentFrame()
+      .locator('p')
+      .evaluate(() => {
+        const fade: unknown = Reflect.get(window, 'walkFade')
+        return fade instanceof Animation ? fade.playState : 'not begun'
+      }),
+  ]).toEqual([false, 'finished'])
+})
+
+test("a navigation of a frame whose document the server holds back is waited for until that document has come, though another frame's navigation to the same address ended meanwhile, as that frame left the page: the end of one request ends no other", async ({
+  page,
+}) => {
+  // Arrange
+  await prepareWalkPage(page)
+  // A page with two frames of its own origin, a quiet document for them, and a document for a frame that the server
+  // holds back until the test lets it go, which starts a fade 150ms after its load, until when nothing in it moves
+  let letTheDocumentGo = (): void => undefined
+  const isLetGo = new Promise<void>((resolve) => {
+    letTheDocumentGo = resolve
+  })
+  let askedRequests = 0
+  let tellBothAsked = (): void => undefined
+  const isBothAsked = new Promise<void>((resolve) => {
+    tellBothAsked = resolve
+  })
+  await page.route('**/walk-two-framed-page', async (route) => {
+    await route.fulfill({
+      contentType: 'text/html',
+      body: '<!doctype html><title>Framed</title><iframe class="walk-staying" src="/walk-quiet-frame"></iframe><iframe class="walk-leaving" src="/walk-quiet-frame"></iframe>',
+    })
+  })
+  await page.route('**/walk-quiet-frame', async (route) => {
+    await route.fulfill({
+      contentType: 'text/html',
+      body: '<!doctype html><p>Quiet</p>',
+    })
+  })
+  await page.route('**/walk-held-fading-frame', async (route) => {
+    askedRequests += 1
+    // Both frames have asked
+    if (askedRequests === 2) {
+      tellBothAsked()
+    }
+    await isLetGo
+    // A request the browser has called off meanwhile has nobody to answer
+    await route
+      .fulfill({
+        contentType: 'text/html',
+        body: `<!doctype html><p>Fading</p><script>
+          addEventListener('load', () => {
+            setTimeout(() => {
+              window.walkFade = document.querySelector('p').animate([{ opacity: 1 }, { opacity: 0.5 }], 400)
+            }, 150)
+          })
+        </script>`,
+      })
+      .catch(() => undefined)
+  })
+  await page.goto('/walk-two-framed-page')
+  await page.waitForFunction(isPageStill, SETTLED_MS)
+  // Both frames are given the held address long after the page came to rest, and the server has both requests in hand
+  await page.evaluate(() => {
+    // Each frame of the page
+    for (const frame of document.querySelectorAll('iframe')) {
+      frame.setAttribute('src', '/walk-held-fading-frame')
+    }
+  })
+  await isBothAsked
+
+  // Act
+  // One frame leaves the page, which calls its navigation off; the walker waits for the page to be still while the
+  // server holds the other frame's document back, for well over the quiet time, then once it has let it go
+  await page.locator('iframe.walk-leaving').evaluate((frame) => {
+    frame.remove()
+  })
+  const isCalledStillWhileHeld = await page
+    .waitForFunction(isPageStill, SETTLED_MS, { timeout: HELD_DOCUMENT_MS })
+    .then(
+      () => true,
+      () => false,
+    )
+  letTheDocumentGo()
+  await page.waitForFunction(isPageStill, SETTLED_MS)
+
+  // Assert
+  expect([
+    isCalledStillWhileHeld,
+    await page
+      .locator('iframe.walk-staying')
+      .contentFrame()
+      .locator('p')
+      .evaluate(() => {
+        const fade: unknown = Reflect.get(window, 'walkFade')
+        return fade instanceof Animation ? fade.playState : 'not begun'
+      }),
+  ]).toEqual([false, 'finished'])
+})
+
+test('a navigation that the frame of a page long at rest calls off at its start is no navigation on its way: the walker calls the page still within the time it gives any step', async ({
+  page,
+}) => {
+  // Arrange
+  await prepareWalkPage(page)
+  // A page with a frame of its own origin, whose document calls off every navigation of its own to another document
+  await page.route('**/walk-framed-page', async (route) => {
+    await route.fulfill({
+      contentType: 'text/html',
+      body: '<!doctype html><title>Framed</title><iframe src="/walk-keeping-frame"></iframe>',
+    })
+  })
+  await page.route('**/walk-keeping-frame', async (route) => {
+    await route.fulfill({
+      contentType: 'text/html',
+      body: `<!doctype html><p>Keeping</p><script>
+        navigation.addEventListener('navigate', (event) => {
+          if (!event.destination.sameDocument) {
+            event.preventDefault()
+          }
+        })
+      </script>`,
+    })
+  })
+  await page.goto('/walk-framed-page')
+  await page.waitForFunction(isPageStill, SETTLED_MS)
+
+  // Act
+  // The frame's document is sent to another one and calls that off at once: it keeps its own, and asks the network
+  // for nothing
+  await page
+    .locator('iframe')
+    .contentFrame()
+    .locator('p')
+    .evaluate(() => {
+      window.location.assign('/walk-elsewhere')
+    })
+  const isCalledStill = await page
+    .waitForFunction(isPageStill, SETTLED_MS, { timeout: STEP_STILLNESS_MS })
+    .then(
+      () => true,
+      () => false,
+    )
+
+  // Assert
+  expect([
+    isCalledStill,
+    await page.locator('iframe').contentFrame().locator('p').textContent(),
+  ]).toEqual([true, 'Keeping'])
+})
+
+test('a frame put into a page long at rest is a movement from that moment on, before the network has seen its request: a look taken in that same moment does not call the page still', async ({
+  page,
+}) => {
+  // Arrange
+  await prepareWalkPage(page)
+  // A page without a frame, and a quiet document for a frame
+  await page.route('**/walk-frameless-page', async (route) => {
+    await route.fulfill({
+      contentType: 'text/html',
+      body: '<!doctype html><title>Frameless</title><p>Frameless</p>',
+    })
+  })
+  await page.route('**/walk-quiet-frame', async (route) => {
+    await route.fulfill({
+      contentType: 'text/html',
+      body: '<!doctype html><p>Quiet</p>',
+    })
+  })
+  await page.goto('/walk-frameless-page')
+  await page.waitForFunction(isPageStill, SETTLED_MS)
+
+  // Act
+  // A frame with an address is put into the page, and the walker looks in the same task: the frame's first document, an
+  // empty one, is long loaded from the start, and nothing the network says can come in between
+  const isCalledStillAtOnce: unknown = await page.evaluate(`(() => {
+    const frame = document.createElement('iframe')
+    frame.src = '/walk-quiet-frame'
+    document.body.append(frame)
+    return (${isPageStill.toString()})(${SETTLED_MS})
+  })()`)
+
+  // Assert
+  expect(isCalledStillAtOnce).toBe(false)
+})
+
+test('a navigation asked of a frame of a page long at rest is a movement from that moment on, before the network has seen its request: a look taken in that same moment does not call the page still', async ({
+  page,
+}) => {
+  // Arrange
+  await prepareWalkPage(page)
+  // A page with a frame of its own origin, and two quiet documents for the frame
+  await page.route('**/walk-framed-page', async (route) => {
+    await route.fulfill({
+      contentType: 'text/html',
+      body: '<!doctype html><title>Framed</title><iframe src="/walk-quiet-frame"></iframe>',
+    })
+  })
+  await page.route('**/walk-quiet-frame', async (route) => {
+    await route.fulfill({
+      contentType: 'text/html',
+      body: '<!doctype html><p>Quiet</p>',
+    })
+  })
+  await page.route('**/walk-other-quiet-frame', async (route) => {
+    await route.fulfill({
+      contentType: 'text/html',
+      body: '<!doctype html><p>Other</p>',
+    })
+  })
+  await page.goto('/walk-framed-page')
+  await page.waitForFunction(isPageStill, SETTLED_MS)
+
+  // Act
+  // The frame's document is sent elsewhere by an address its frame's own does not show, and the walker looks in the
+  // same task: the frame still shows its old document, long loaded, and nothing the network says can come in between
+  const isCalledStillAtOnce: unknown = await page.evaluate(`(() => {
+    document.querySelector('iframe').contentWindow.location.replace('/walk-other-quiet-frame')
+    return (${isPageStill.toString()})(${SETTLED_MS})
+  })()`)
+
+  // Assert
+  expect(isCalledStillAtOnce).toBe(false)
 })
 
 test("a transition inside the stage's frame that outlasts the time a movement may take is reported as still moving, not taken for a page at rest", async ({

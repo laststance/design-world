@@ -28,8 +28,8 @@ interface StageViewProps {
  * The stage's view, the tab panel of the variant switch: every variant's still (the page's CSS shows the one on the
  * stage), then the running specimen in a frame that replaces the still once it is ready, the notice when it could not
  * load, "Play" for a variant that moves by itself shown to a reader who asked for reduced motion, the button that
- * lets the reader into the frame and, once they are in, how to leave it, and the variant's accessibility tree when the
- * lens is on.
+ * lets the reader into the frame and, once they are in, the button that lets them out, and the variant's accessibility
+ * tree when the lens is on.
  *
  * {@link Stage} renders it.
  *
@@ -93,7 +93,7 @@ export function StageView({
         onEnter={frame.enter}
         operateRef={operateRef}
       />
-      <LeaveHint isShown={frame.entered} />
+      <LeaveStrip isShown={frame.entered} onLeave={frame.leaveToOperate} />
       {view.variants.map((variant) => (
         <StageTree isShown={isTreeShown} key={variant.id} variant={variant} />
       ))}
@@ -298,25 +298,46 @@ function OperateButton({
 }
 
 /**
- * What the label's strip says while the reader is inside the running specimen, in the place of "Operate the
- * specimen": how to leave it, so that the strip never stands empty above the specimen. The page's CSS shows it only
- * where the strip is, on a device with a touch screen; without one a ring marks the stage and nothing lies over the
- * specimen. A press outside the frame leaves it ({@link useStageFrame}), the strip included.
+ * The label's strip while the reader is inside the running specimen, in the place of "Operate the specimen": a button
+ * named "Leave the specimen", which leaves it and gives focus back to "Operate the specimen", so that a reader who
+ * cannot press outside the frame (a screen reader, voice control) has an action to name, with words beside its label
+ * that say a press outside leaves too ({@link useStageFrame}). As "Operate the specimen" covers the view, the button
+ * covers the strip, its words included: a press anywhere on it is the button's, which leaves on its click, where a
+ * press that left on its way down would bring "Operate the specimen" under the finger, and its click would let the
+ * reader back in. The words are for the eye alone: the button is named by its label. It is out of the Tab key's order
+ * on every device, and a touch, a screen reader's own navigation and voice control still reach it. The page's CSS shows
+ * the strip only on a device with a touch screen; without one a ring marks the stage, nothing lies over the specimen,
+ * and the strip, button and all, is out of the accessibility tree too.
  *
- * @param props - Whether the reader is inside the specimen.
- * @returns The words, or nothing while the reader is outside.
+ * @param props - Whether the reader is inside the specimen, and what the button does.
+ * @returns The strip, or nothing while the reader is outside.
  */
-function LeaveHint({
+function LeaveStrip({
   isShown,
+  onLeave,
 }: {
   readonly isShown: boolean
+  readonly onLeave: () => void
 }): ReactElement | null {
   // Only a reader inside the specimen has it to leave
   if (!isShown) {
     return null
   }
   return (
-    <p className="stage-leave-hint">Press outside the specimen to leave it</p>
+    <div className="stage-leave">
+      <button
+        className="stage-leave-button"
+        onClick={onLeave}
+        // A reader with a keyboard never needs it: Tab past the specimen goes on to the page, and Escape leaves
+        tabIndex={-1}
+        type="button"
+      >
+        <span className="stage-pill">Leave the specimen</span>
+        <span aria-hidden="true" className="stage-leave-hint">
+          or press outside it
+        </span>
+      </button>
+    </div>
   )
 }
 

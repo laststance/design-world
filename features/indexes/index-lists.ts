@@ -18,6 +18,14 @@ export const NOTHING_PUBLISHED = 'Nothing is published yet.'
  */
 export const CHOOSE_AN_AREA = 'Choose an area to find a pattern.'
 
+/**
+ * The home page's directions about an entry page: what its stage runs, and where its Prompt, its checks and its
+ * sources are, named by their parts (never by the side of the screen they stand on). They begin with the page they
+ * are about, so that a reader knows where to look.
+ */
+const ENTRY_PAGE_DIRECTIONS =
+  'On an entry page, the stage runs one variant at a time: copy its Prompt and the checks, and find the sources under Read.'
+
 /** The name of the section that holds the areas. */
 const ATLAS_LABEL = 'Atlas'
 
@@ -66,6 +74,27 @@ export function liveAreaLinks(catalog: Catalog): AreaLink[] {
     entryCount: countWords(area.entryCount, 'entry', 'entries'),
     titleStyle: sharedTitleStyle(sharedTitleName('area', area.id)),
   }))
+}
+
+/**
+ * Gives the home page's directions about an entry page, only while its list links an area: with nothing published
+ * there is no entry page to go to, and the page says that and no more.
+ *
+ * {@link EntryPageDirections} calls it while it renders, above the list's heading, and {@link entryPageDirectionsMarkdown}
+ * while Blume writes the home page's Markdown copy, so that the two say the same.
+ *
+ * @param catalog - The catalog.
+ * @returns The directions while {@link liveAreaLinks} gives a link; `null` while it gives none.
+ *
+ * @example
+ * ```ts
+ * entryPageDirections(reviewCatalog) // => 'On an entry page, the stage runs one variant at a time: ...'
+ * entryPageDirections(productionCatalog) // => null, while nothing is published
+ * ```
+ */
+export function entryPageDirections(catalog: Catalog): string | null {
+  // The directions lead to a page only a listed area can open
+  return liveAreaLinks(catalog).length > 0 ? ENTRY_PAGE_DIRECTIONS : null
 }
 
 /**

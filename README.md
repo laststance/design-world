@@ -22,6 +22,9 @@ pnpm preview:review   # serve the review build at http://localhost:4321 (it stop
 pnpm specimens:record # make the review build, then record each variant's still and accessibility tree
 ```
 
+`pnpm specimens:record` needs the checkout on a disk with hard links (APFS or ext4, say; not exFAT or FAT): where a
+folder cannot give a file a second name it stops before it changes any recorded file, and says so.
+
 The site runs on Blume 2.2.7 (Astro 7): Markdown and MDX pages live in `content/`, the theme in `blume.config.ts`
 and `theme.css`, and the site's own components in `components/` (the header) and `features/` (the entry page with
 its stage, the index lists, the variant files). The specimens (React, Base UI and Tailwind) live in `specimens/`, and
@@ -90,7 +93,11 @@ place only (plain, after the command): any other way fails the command too.
   build shows and no others, so a build holds no code of a specimen it leaves out; nor do its style sheets hold a rule
   only such a specimen asks for, since the integration has Tailwind leave out every file of `specimens/` that no shown
   variant runs, and the tests, the scripts and the test files (`specimens/specimen-styles.ts`, which follows what the
-  route and the shown specimens import as Vite finds it, and fails the build on a link a shown specimen needs). The integration mounts the route
+  route and the shown specimens import as Vite finds it, wherever the file is, and fails the build on a link they need
+  and on an import it does not read: a code file with a query, `import.meta.glob()`, an `import()` of a path not
+  written out, a script element with a `src`, a path from the root or a subpath import, a Markdown page, a worker or
+  `new URL(…, import.meta.url)`, a folder that holds a `package.json`, a path that names no file; and on path aliases
+  in `tsconfig.json`, since it takes every bare specifier for a package). The integration mounts the route
   only in a build that shows a variant (the `_` keeps Blume from mounting it in every build): a route with no page
   would still have its island bundled. `?state=open|closed` forces the state it starts in (else the variant's
   `stillState`); the stage frames it with `?token=`. Until the island is there the page holds words, which show when
@@ -128,11 +135,12 @@ frame shows the variant's window (1024 by 576, or 390 by 844 for mobile) scaled 
 primary pointer (a laptop with a touch screen too), never below 0.6; under a coarse one (a phone, a tablet) or on a
 narrower stage it lays out at the stage's own width. From the page the stage is one keyboard stop, "Operate the
 specimen", whose label always shows on a device with a touch screen, in a strip above the specimen; inside, an Escape
-that no open overlay takes hands focus back to it. A framed specimen page keeps its own root inert until the reader
-enters, and again once focus is back on the entry page: the `inert` on the `<iframe>` stops presses and the Tab key,
-but not a `focus()` the specimen calls itself, as an overlay does when it opens. The frame is of the site's own
-origin: it keeps the reader's keyboard out, and is no security boundary. `?variant=<id>` opens the page on a variant
-and the switch keeps the address in step without adding history. `DESIGN.md` has the rules.
+that no open overlay takes hands focus back to it, and so does the strip there, a button by then, "Leave the
+specimen". A framed specimen page keeps its own root inert until the reader enters, and again once focus is back on the
+entry page: the `inert` on the `<iframe>` stops presses and the Tab key, but not a `focus()` the specimen calls itself,
+as an overlay does when it opens. The frame is of the site's own origin: it keeps the reader's keyboard out, and is no
+security boundary. `?variant=<id>` opens the page on a variant and the switch keeps the address in step without adding
+history. `DESIGN.md` has the rules.
 
 ### Adding an entry
 
@@ -197,12 +205,14 @@ so a still that no longer pictures its specimen fails the suite. The tests take 
 The production tests read from the content what is published, and the build must hold that and nothing else, so they
 stay as they are when the owner publishes. One more build, the sample (`scripts/published-sample.ts`), publishes one
 entry with one of its variants checked, and a test looks through every file of it for anything of the drafts beside
-them, read as a browser reads each file, and another through its style sheets, which must hold the rules of that
-variant's specimen and none of a draft's. The sample also has the owner open that entry's first source to read on 2026-05-31, and no other source, and
+them, read as a browser reads each file (a page's text across its tags too), and another through its style sheets,
+read in the selectors of their rules (never in a comment, a value or a string, nor in a page's script, comment or other
+text, such as a `textarea`), which must hold the rules of that variant's specimen and none of a draft's. The sample also has the owner open that entry's first source to read on 2026-05-31, and no other source, and
 is built at a moment of its own, 2026-11-27T12:00:00.000Z, 180 days later: its page and its Markdown copy must say
 "Seen May 31, 2026", where one that judged from its own clock (any later day) would add "over 180 days ago". It
 copies the project's files and stops at one that is a link or lies behind one, that is no regular file, or that
-changed while it was opened, looking at each file's place before it reads the file and again after. Node has no
+changed while it was opened or read, looking at each file's place before it reads the file and again after, and at its
+size and times. Node has no
 `openat`: a process that swaps a folder on the way for a link and back between each of those looks could still slip a
 file of the same name in from elsewhere, which the looks narrow and cannot rule out.
 
@@ -228,19 +238,23 @@ and one for `/(.*).svg` cannot; a source of `vercel.json` is read as path-to-reg
 pins), where an optional parameter is left out with the slash or dot before it, and one it cannot read may match any
 address; `_headers` is read both as Cloudflare reads it, which begins a rule also at a header line whose value is a full
 address (`Name:https://…`), and as Netlify does, only at a path. A comma-separated list of policies counts by what they
-let in together: one that lets in the site alone and one that also lets in a partner let in the site alone. Where a
-host's documentation does not say which of two values a page gets, every policy must let the site alone frame it, and a
-build whose host file has a rule for other pages too that sends the specimen pages another policy fails, rather than
-change that rule. A `vercel.json` with `routes` or `proxy`, which can set or take off any header in ways the checks do
-not read, fails them all, and so does a rewrite of `vercel.json`, or a rule of a build's `_redirects` that serves its
-destination in place (a status that is no redirect), whose destination may be a specimen page: the hosts match header
-rules against the address a request asks for, so the page would arrive there without its policy.
+let in together: one that lets in the site alone and one that also lets in a partner, or any page (`*`), let in the site
+alone; a host name or a scheme is never read as the site. Where a host's documentation does not say which of two values
+a page gets, every policy must let the site alone frame it, and a build whose host file has a rule for other pages too
+that sends the specimen pages another policy fails, rather than change that rule. What the checks do not read fails
+them all: a `vercel.json` with `routes`, `proxy` or `rewrites`, a build's `_redirects` with a rule that is no
+redirect, read by its status alone (301, 302, 303, 307 or 308, or none; any word a host may read as a number counts as
+one), and a `_worker.js` or a `_routes.json` in a build's output. The hosts match header rules against the address a
+request asks for, so a specimen page that a rewrite serves at another address would arrive there without its policy;
+for the same reason the root guard fails on a file or folder at the project's root through which a host can rewrite an
+address (`netlify.toml`, `netlify/`, `functions/`, `vercel.ts` and its kin in other languages, a `middleware` at the
+root or under `src/`). These are lists of the ways the three hosts document today, and a new way needs its name added.
 `tests/production/host-files.spec.ts` fails when the root file lacks a key or a rule the build's `vercel.json` writes,
 or holds one otherwise, also in an order that changes what it does (a redirect after a broader one, two rules that set
 one header for the same addresses the other way round; an empty list asks nothing of it: a missing list and an empty
-one give a host the same), or when a host file of the build lacks the rule as its host reads it, or when a rule of the
-build's `_redirects` (none yet: a missing file counts as an empty one) serves a specimen page at another address.
-No deploy is set up yet.
+one give a host the same), or when a host file of the build lacks the rule as its host reads it, or when the build's
+`_redirects` (none yet: a missing file counts as an empty one) holds a rule that is no redirect, or its output a
+`_worker.js` or a `_routes.json`. No deploy is set up yet.
 
 ## Licence
 

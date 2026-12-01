@@ -5,6 +5,7 @@ import SiteHeader from './components/SiteHeader.astro'
 import EntryPage from './features/entry/EntryPage.astro'
 import AreaEntries from './features/indexes/AreaEntries.astro'
 import AtlasAreas from './features/indexes/AtlasAreas.astro'
+import EntryPageDirections from './features/indexes/EntryPageDirections.astro'
 import LiveContents from './features/indexes/LiveContents.astro'
 
 // Blume's component registry, which Blume reads without running it. `layout` replaces parts of Blume's chrome;
@@ -17,6 +18,7 @@ export default defineComponents({
   },
   mdx: {
     EntryPage,
+    EntryPageDirections,
     LiveContents,
     AtlasAreas,
     AreaEntries,

@@ -338,8 +338,9 @@ export async function arrival(page: Page, state: WalkState): Promise<void> {
  * found too: the stage, its bar, the tabs, its view and its frame, and the Prompt beside it, and each control a reader
  * can operate on its own, whatever holds it: "Skip the specimen", a tab, the bar's tools ("Accessibility tree", "Open in
  * a new tab"), "Operate the specimen", the view's other buttons and links ("Play", "Try again", the notice's "Open in a
- * new tab"), the accessibility tree, the copy control (the first screen's, the page's one white control, or its
- * button), the text to copy by hand and its "Close", and the link to the rest of the checks.
+ * new tab"), the strip that says how to leave the specimen, its "Leave the specimen" and its words (whose own style
+ * sheet hides them only on an entry page), the accessibility tree, the copy control (the first screen's, the page's one
+ * white control, or its button), the text to copy by hand and its "Close", and the link to the rest of the checks.
  */
 const STAGE_PARTS: readonly (readonly [string, string])[] = [
   ['a stage', '.stage'],
@@ -351,6 +352,9 @@ const STAGE_PARTS: readonly (readonly [string, string])[] = [
   ['a stage view', '.stage-view'],
   ['a button that lets a reader into a specimen', '.stage-operate'],
   ['a button or link of a stage view', 'button.stage-pill, a.stage-pill'],
+  ['a strip that says how to leave a specimen', '.stage-leave'],
+  ['a button that lets a reader out of a specimen', '.stage-leave-button'],
+  ['words that say how to leave a specimen', '.stage-leave-hint'],
   ['an accessibility tree of a variant', '.stage-tree'],
   ['a stage frame', '.stage-frame'],
   ['a Prompt beside a stage', '.first-screen-prompt'],

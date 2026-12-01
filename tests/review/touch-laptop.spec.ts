@@ -56,6 +56,87 @@ test('on a laptop with a touch screen the label that lets the reader into the sp
   ).toEqual([8, 52, 60, 615, 346, 0, 0])
 })
 
+test('on a laptop with a touch screen the strip offers "Leave the specimen" while the reader is inside the specimen, a target at least 44 px each way in the place of the label, which leaves the specimen with focus on "Operate the specimen"', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/atlas/components/drawer')
+  const view = page.locator('.stage-view')
+  await expect(view).toHaveAttribute('data-phase', 'ready')
+  const operate = page.getByRole('button', { name: 'Operate the specimen' })
+  await operate.click()
+  await expect(view).toHaveAttribute('data-entered', '')
+  const leave = page.getByRole('button', { name: 'Leave the specimen' })
+  await expect(leave).toBeVisible()
+  const viewBox = await view.boundingBox()
+  const leaveBox = await leave.boundingBox()
+  const labelBox = await leave.locator('.stage-pill').boundingBox()
+
+  // Act
+  await leave.click()
+
+  // Assert
+  // Where the button, the whole strip above the specimen, and its label stand from the view's top, and whether the
+  // button is 44 px wide or more
+  expect(
+    viewBox && leaveBox && labelBox
+      ? [
+          Math.round(leaveBox.y - viewBox.y),
+          Math.round(leaveBox.y + leaveBox.height - viewBox.y),
+          Math.round(labelBox.y - viewBox.y),
+          Math.round(labelBox.y + labelBox.height - viewBox.y),
+          leaveBox.width >= 44,
+        ]
+      : null,
+  ).toEqual([0, 60, 8, 52, true])
+  await expect(operate).toBeFocused()
+  await expect(view).not.toHaveAttribute('data-entered')
+  await expect(page.locator('iframe.stage-frame')).toHaveAttribute('inert', '')
+})
+
+test('on a laptop with a touch screen the Tab key passes "Leave the specimen" by, as on a desktop: Tab from the specimen\'s last control goes on to the copy control and leaves the specimen, and Shift+Tab from there comes back to "Operate the specimen"', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+  // The Inline variant: its panel keeps no focus in, so the Tab key can leave the specimen
+  await page.goto('/atlas/components/drawer?variant=drawer--inline')
+  const view = page.locator('.stage-view')
+  await expect(view).toHaveAttribute('data-phase', 'ready')
+  const operate = page.getByRole('button', { name: 'Operate the specimen' })
+  await operate.focus()
+  await page.keyboard.press('Enter')
+  await expect(view).toHaveAttribute('data-entered', '')
+  await expect(
+    page.getByRole('button', { name: 'Leave the specimen' }),
+  ).toBeVisible()
+  // The specimen's last control: the notes in its panel
+  await page.frameLocator('iframe.stage-frame').getByRole('textbox').focus()
+  const copy = page.getByRole('button', {
+    name: 'Copy prompt for Inline + 4 checks',
+  })
+
+  // Act
+  await page.keyboard.press('Tab')
+  const afterTab = [
+    await copy.evaluate((element) => element === document.activeElement),
+    await view.evaluate((element) => element.hasAttribute('data-entered')),
+  ]
+  await page.keyboard.press('Shift+Tab')
+  const afterShiftTab = [
+    await operate.evaluate((element) => element === document.activeElement),
+    await view.evaluate((element) => element.hasAttribute('data-entered')),
+  ]
+
+  // Assert
+  // Whether focus is on the copy control, then on "Operate the specimen", and whether the reader is still inside
+  expect([afterTab, afterShiftTab]).toEqual([
+    [true, false],
+    [true, false],
+  ])
+})
+
 test('on a laptop with a touch screen at 1280 by 837 the definition, the whole stage with its strip and the copy control are in the first screen', async ({
   page,
 }) => {

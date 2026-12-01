@@ -1032,6 +1032,58 @@ test("counts Back to the address of a link to a place on the page whose target i
   expect(historyMovesSoFar() - movesBefore).toBe(1)
 })
 
+test("does not count the move to a place on this page of a link whose target is this tab's own name, though it says noopener or noreferrer, which Chromium, Firefox and WebKit follow in this tab all the same, so that a switch on its way still comes", () => {
+  // Arrange
+  window.history.replaceState(
+    { index: 0, scrollX: 0, scrollY: 0 },
+    '',
+    '/atlas/components/drawer',
+  )
+  window.name = 'reader'
+  const stop = keepSamePageHistoryInPlace(window)
+  onTestFinished(() => {
+    stop()
+    window.name = ''
+    document.documentElement.removeAttribute(VARIANT_ATTRIBUTE)
+    window.history.replaceState(null, '', '/')
+  })
+  const counted: number[] = []
+
+  // Act
+  // Each way a link says that the tab it opens gets no opener, in any case, alone or among other link types
+  for (const rel of [
+    'noopener',
+    'noreferrer',
+    'NoOpener',
+    'external noreferrer',
+  ]) {
+    const link = document.body.appendChild(document.createElement('a'))
+    link.setAttribute('href', '#check')
+    link.setAttribute('target', 'reader')
+    link.setAttribute('rel', rel)
+    const movesBefore = historyMovesSoFar()
+    // The press as the browser hands it to the page; the test's DOM would follow a mouse event itself, so the press
+    // comes as a plain event with its button and keys, and the test makes the browser's move in this tab: a new entry
+    // without state, and its event
+    link.dispatchEvent(
+      Object.assign(new Event('click', { bubbles: true, cancelable: true }), {
+        button: 0,
+        altKey: false,
+        ctrlKey: false,
+        metaKey: false,
+        shiftKey: false,
+      }),
+    )
+    window.history.pushState(null, '', '/atlas/components/drawer#check')
+    window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
+    counted.push(historyMovesSoFar() - movesBefore)
+    link.remove()
+  }
+
+  // Assert
+  expect(counted).toEqual([0, 0, 0, 0])
+})
+
 test('does not count the move to a place on this page that the browser makes in a task of its own after the press, as Firefox does, so that a switch on its way still comes', async () => {
   // Arrange
   window.history.replaceState(

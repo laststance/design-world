@@ -492,3 +492,47 @@ test("a file of a build that holds one sentence of a draft's Prompt, and nothing
     'llms.txt: Ask for the confirmation in a modal dialog centred on the screen.',
   ])
 })
+
+test("a page of a build that sets a word of a draft's sentence in an inline element, or breaks the sentence's line, is found, as a reader reads the page's text", () => {
+  // Arrange
+  const drawer = {
+    area: 'components',
+    address: '/atlas/components/drawer',
+    title: 'Drawer',
+    definition: 'A drawer is a panel anchored to an edge of the screen.',
+    prompt:
+      'Open the details in a drawer anchored to the right edge. Return focus to the control that opened it.',
+    sources: [],
+    isPublished: false,
+    readerTexts: [
+      'Drawer',
+      'A drawer is a panel anchored to an edge of the screen.',
+      'Open the details in a drawer anchored to the right edge. Return focus to the control that opened it.',
+    ],
+  }
+  const output = test.info().outputPath('build')
+  mkdirSync(join(output, 'atlas'), { recursive: true })
+  writeFileSync(
+    join(output, 'index.html'),
+    '<!doctype html><p>Open the details in a <em>drawer</em> anchored to the right edge.</p>\n',
+  )
+  writeFileSync(
+    join(output, 'atlas/index.html'),
+    '<!doctype html><p>Open the details in a\n  <a href="/atlas">drawer</a> anchored to the right edge.</p>\n',
+  )
+
+  // Act
+  const { found } = findInBuild(
+    output,
+    draftOnlyProse(
+      { entries: [drawer], variants: [] },
+      { entries: [], variants: [] },
+    ),
+  )
+
+  // Assert
+  expect(found.toSorted()).toEqual([
+    'atlas/index.html: Open the details in a drawer anchored to the right edge.',
+    'index.html: Open the details in a drawer anchored to the right edge.',
+  ])
+})

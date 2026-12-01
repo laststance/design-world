@@ -34,8 +34,8 @@ A reference site about interface design for developers who build UI with a codin
   still for a phone's stage (`<variant-id>.narrow.png`) and its accessibility tree (`<variant-id>.aria.yml`) beside
   it, all written by `pnpm specimens:record`.
 - `components.ts`: Blume's component registry. `layout` replaces Blume's `Header` and `MobileNav`; `mdx` adds the
-  tags the content uses (`EntryPage`, `LiveContents`, `AtlasAreas`, `AreaEntries`). A file under `specimens/` never
-  goes in it (`component-registry.test.ts` fails if one does).
+  tags the content uses (`EntryPage`, `LiveContents`, `EntryPageDirections`, `AtlasAreas`, `AreaEntries`). A file
+  under `specimens/` never goes in it (`component-registry.test.ts` fails if one does).
 - `components/`: the site's chrome. `SiteHeader.astro` (the top bar), `MobileNav.astro` (the menu below 64rem, the
   width at which Blume's drawer becomes the sidebar; use that width, never 1024px, for what goes with it),
   `SectionLinks.astro`, and their logic in `header-links.ts` and `menu-toggle.ts`.
@@ -44,8 +44,9 @@ A reference site about interface design for developers who build UI with a codin
   `entry-view.ts`, its Markdown copy in `entry-markdown.ts`, the issue link in `report-problem.ts`, the inline head
   line in `variant-address-line.ts`); `features/entry/stage/`: the first screen's island (`EntryStage.tsx`: the stage,
   its bar, the frame and its protocol, the Prompt and checks) with its logic in `.ts` modules; `features/entry/copy/`:
-  the copy control. `features/indexes/`: the derived lists of the home page and the indexes, and their Markdown
-  copies. `features/variant-files/`: the JSON file and the still of each shown variant (two prerendered routes).
+  the copy control. `features/indexes/`: the derived lists of the home page and the indexes, the home page's
+  directions about an entry page (given only while its list links an area), and their Markdown copies.
+  `features/variant-files/`: the JSON file and the still of each shown variant (two prerendered routes).
 - `specimens/`: the running variants (React, Base UI, Tailwind). `specimens/<entry-id>/` holds an entry's specimens,
   `specimens/shared/` the fake application and the sample data they share, `registry.ts` the file of each specimen
   by its variant's id (data, no import), `registry-module.ts` the text of the registry module the host imports
@@ -75,21 +76,17 @@ A reference site about interface design for developers who build UI with a codin
   `pages/**/*.astro` as a fallow entry point, which `.fallowrc.json` has.
 - `scripts/`: `record-specimens.ts` (run by `pnpm specimens:record` with `jiti`, after the review build) writes each
   variant's stills, their looks' fingerprints and its accessibility tree from its specimen page, all at once when the
-  last one is taken: each first as a new file in a folder the run makes for itself inside the file's own folder
-  (`.recording-*`, which git ignores), then, as a second name of it, over the old file in one step, the old one kept
-  there under a second name (on a disk without hard links the old one is moved there, and the new one written into its
-  emptied place, only where nothing is) until every new one is in place. When one file cannot take its place, every
-  place is given back what it had, but only where it holds the run's file with the very bytes the run wrote, which is
-  first taken out of the place and looked at again, and never over what another writer has put there since: what
-  another writer has saved there, or written into the run's file, stays, the old file stays in the run's folder, and the
-  error names both. The run knows each new file by its bytes and by its identity, which its name in the run's folder
-  keeps (on a disk without hard links, a descriptor it holds, at most 128 at once). It writes nothing when a file's path
-  (absolute, or with a `..` part) or a folder on the way to it (a link) could lead out of the project, and works only
-  from inside the very folders it looked at, found again through real folders each time, and its own folders by the
-  identity each had, seen from inside, when it made it (in the folder of places, and empty), so that one that has
-  changed since stops it and gets nothing; it removes from its folders only the names it made there, and a folder of
-  its own that cannot be removed, or holds anything else, is named inside the run's error, never instead of it. Node
-  has no call that moves a file only into nothing or only over a given file, nor one that finds a path from a folder's
+  last one is taken. It needs a disk with hard links: each file is first written, with a second name, in a folder the
+  run makes for itself inside the file's own folder (`.recording-*`, which git ignores), and a folder that cannot give
+  a file a second name stops the run before any place is touched. Then each second name moves over its old file in one
+  step, the old one kept there under a second name until every new one is in place. When one file cannot take its
+  place, every place is given back what it had, but only where it holds the run's file with the very bytes the run
+  wrote: what another writer has put there, or made of the run's file, stays, and so does the old file, in the run's
+  folder, both named in the error. The run removes a name only while it holds the file the run made under it, keeps
+  what it takes out of a place until that proves to be its own, stops at a link in a file's place and wherever a path
+  (absolute, or with a `..` part) or a folder on the way (a link) could lead out of the project, and works only from
+  inside the very folders it looked at, its own included, so that one that has changed since stops it and gets
+  nothing. Node has no call that moves or removes only a given file, nor one that finds a path from a folder's
   descriptor, which leaves another writer a moment before each such step (`putInPlace` names them). Its logic is in
   `specimen-recording.ts`. It refuses to start while anything answers on its port (8823), and records only a server
   that hands out the file it has put into this checkout's build.
@@ -100,9 +97,10 @@ A reference site about interface design for developers who build UI with a codin
   stale from any later clock, so a page or a Markdown copy that judged from a clock of its own fails the tests. It
   stops at a file of the project that is a link or is reached through one (a folder on its way that is a link), which
   it would otherwise copy as a file the link leads to, at one that is no regular file, and at one that changed while it
-  was opened: it opens each file once, never through a link, then finds its path leading to its place through real
-  folders and the file at that place to be the one it opened, before the read and again after it, and checks and reads
-  it through that one descriptor. Node has no `openat`: a process that swaps a folder on the way for a link and back
+  was opened or read: it opens each file once, never through a link, then finds its path leading to its place through
+  real folders and the file at that place to be the one it opened, before the read and again after it, checks and reads
+  it through that one descriptor, and compares the descriptor's size and times before and after the read, and the bytes
+  read with that size. Node has no `openat`: a process that swaps a folder on the way for a link and back
   between each of those looks could still slip in a file of the same name from elsewhere; the looks narrow that, they
   do not rule it out.
   `check-content.ts` (run by `pnpm check`) runs Blume's check without drafts and with them, and fails on any diagnostic
@@ -125,15 +123,20 @@ A reference site about interface design for developers who build UI with a codin
   the site alone frame them, a `_headers` comment never counts, and every rule whose address may match a specimen page
   (`/specimens/<variant-id>`, with a slash or as its folder's `index.html`: `/(.*).html` reaches one, `/(.*).svg`
   cannot) counts for what the page gets (a browser applies the first `frame-ancestors` of each policy, and each policy
-  of a comma-separated list, so a list counts by what its policies let in together; Cloudflare's `! Name` line takes a
-  header off). A `vercel.json` source is read as path-to-regexp 6.1.0 reads it (an optional parameter is left out with
-  its prefix; one it cannot read may match anything), and `_headers` as both hosts read it (Cloudflare also begins a
-  rule at a header line whose value is a full address, Netlify only at a path). Where a host's documentation does not
-  say which of two values a page gets, every policy must let the site alone frame it, and a rule for other pages too
-  whose policy does not fails the build, as does a `vercel.json` with `routes` or `proxy`, which these checks do not
-  read, and a rewrite of `vercel.json` or a rule of a build's `_redirects` that serves a specimen page at another
-  address (hosts match header rules against the address asked for). The production tests and the root guard judge the
-  files with the same reading. `lib/build-moment.ts` takes the moment a command judges the sources' states from, once
+  of a comma-separated list, so a list counts by what its policies let in together: `'self'` or `*` lets the site in,
+  a host name or a scheme never does; Cloudflare's `! Name` line takes a header off). A `vercel.json` source is read as
+  path-to-regexp 6.1.0 reads it (an optional parameter is left out with its prefix; one it cannot read may match
+  anything), and `_headers` as both hosts read it (Cloudflare also begins a rule at a header line whose value is a full
+  address, Netlify only at a path). Where a host's documentation does not say which of two values a page gets, every
+  policy must let the site alone frame it, and a rule for other pages too whose policy does not fails the build. So
+  does what these checks do not read, since a rewrite can serve a specimen page at an address its frame rule does not
+  cover: a `vercel.json` with `routes`, `proxy` or `rewrites`, a build's `_redirects` with a rule that is no redirect
+  (by its status alone), a `_worker.js` or a `_routes.json` in a build's output, and, for the root guard, the files and
+  folders at the root through which a host can rewrite an address (Netlify's configuration and functions, Cloudflare
+  Pages' Functions, Vercel's configuration written as code and its middleware). Those names list the ways the three
+  hosts document today, and a new way needs its name added: it is a list, not a proof. The production tests and the
+  root guard judge the files with the same reading.
+  `lib/build-moment.ts` takes the moment a command judges the sources' states from, once
   and before the content is read (Blume loads the configuration twice; the environment carries it,
   `DESIGN_WORLD_BUILD_MOMENT`, which can also be given: set to nothing it gives none, and a day the calendar does not
   have is refused), for the catalog's check of every `lastSeen` (outside a command the check judges from the clock, and
@@ -154,10 +157,13 @@ A reference site about interface design for developers who build UI with a codin
   when it lacks a key or a rule the build writes, or holds one otherwise, also where another rule changes what it does
   for their order; an empty list asks nothing of it),
   `DESIGN.md` and `design-document.test.ts`, which keeps the two in step, and
-  the root guard tests (`host-headers.test.ts` for `vercel.json`, `specimen-files.test.ts` for the committed stills and
-  trees, `package-scripts.test.ts` for the scripts that build what the tests read, `blume-config.test.ts` for the
-  moment the configuration takes before it has the content checked, and the none the dev server takes, on a fixture's
-  content, never the checkout's).
+  the root guard tests (`host-headers.test.ts` for `vercel.json`, and for the files and folders at the root through
+  which a host can rewrite an address unread, `specimen-files.test.ts` for the committed stills and
+  trees, `package-scripts.test.ts` for the scripts that build what the tests read, `build-dependencies.test.ts` for the
+  packages `blume.config.ts` and the modules of the project it loads import, read by TypeScript's parser, each of
+  which a build needs in `dependencies` (`typescript` too, the parser of the styles' scan), `blume-config.test.ts` for
+  the moment the configuration takes before it has the content checked, and the none the dev server takes, on a
+  fixture's content, never the checkout's).
 - Every source file must be in a zone of `.fallowrc.json` (`coverage.requireAllFiles` fails on any file outside
   one): a new folder needs a zone and a rule before fallow passes.
 
@@ -187,24 +193,44 @@ A reference site about interface design for developers who build UI with a codin
 - Specimen pages, the specimens' code, variant JSON files and stills exist only for the variants a build shows: the
   production build has none while every variant is a draft (`tests/production/drafts.spec.ts` reads every file of
   `dist/`, as written, as a browser shows it (every character reference HTML has, read by `entities`, a development
-  dependency) and as JSON or a script gives it, a style sheet, whole or in a page's style element, as a browser reads
-  it, for the drafts' addresses and ids, the texts of their specimens' code, and each sentence of their definitions,
-  Prompts and reasons that nothing published gives readers, and the build's style sheets for a rule of a class only a
-  draft's specimen asks for; the sample of a partly published site is read the same way, and its style sheets must
-  hold the rules of the variant it shows). The specimen host's registry is a module with no file, which the
-  integration in `blume.config.ts` builds from the catalog's shown variants for each build, so a specimen the build
-  leaves out is not bundled; a build that shows no variant has no specimen route, so not even the host is bundled.
+  dependency) and as JSON or a script gives it, a page's text as a reader reads it across its tags (a word in `<em>`),
+  a style sheet, whole or in a page's style element, as a browser reads it, for the drafts' addresses and ids, the
+  texts of their specimens' code, and each sentence of their definitions, Prompts and reasons that nothing published
+  gives readers, and the build's style sheets for a rule of a class only a draft's specimen asks for, read in the
+  selectors of their rules alone (never in a comment, a declaration's value, a string, an at-rule's condition or a
+  keyframe; a `url()` without quotes is one value, whose braces open no block), and of a page in its style elements
+  alone (never in a comment, a script or another element whose content is text: `textarea`, `title`, `iframe`,
+  `noembed`, `noframes`, `noscript`, `xmp`, and all that follows `plaintext`); the sample of a partly published site
+  is read the same way, and its style sheets must hold the rules of the variant it shows). The specimen
+  host's registry is a module with no file, which the integration in `blume.config.ts` builds from the catalog's shown
+  variants for each build, so a specimen the build leaves out is not bundled; a build that shows no variant has no
+  specimen route, so not even the host is bundled.
   Nor do its style sheets hold a rule that only a left-out specimen asks for: the integration hands Tailwind, as Vite
   loads Blume's two generated style sheets, an `@source not` for each file or link of `specimens/` no shown variant
   runs (all of it in a build that shows none) and for the tests, the scripts and the test files, which name specimens'
-  classes (`specimens/specimen-styles.ts`). What a shown variant runs is what the specimen route imports of
-  `specimens/`, read from the route itself, and what the shown specimens import, however deep, read by TypeScript's
+  classes (`specimens/specimen-styles.ts`). What a shown variant runs is what the specimen route and the shown
+  specimens import, however deep and wherever the file is (a helper of the route under `pages/` is read like a file of
+  `specimens/`; only the choice of the files that get an `@source not` keeps to `specimens/`), read by TypeScript's
   parser (an `import`, an `export … from`, an `import()` of a path written out; a type's import, a comment or a string
-  brings nothing in) and found as Vite finds the file (its extension, a folder's `index`, a query taken off); a path
-  that names no file is the bundler's to report. A link there is listed as itself and never followed, and one that a
-  shown specimen needs, or a file behind one, fails the build, naming it. A style sheet asked for as a script (`?raw`,
-  `?url`, `?worker`) is left alone, as Tailwind leaves it, and every path is compared and written in Vite's form
-  (slashes, on Windows too). A shown variant with no specimen in `specimens/registry.ts` fails the build.
+  brings nothing in; of an Astro component its frontmatter and its script elements) and found as Vite finds the file
+  (its extension, a folder's `index`, a script's TypeScript source; a style sheet or an asset imported with a query is
+  a leaf, its query taken off and its text never read). What the scan does not read fails the build, naming the file
+  and the construct, rather than leave out a file a shown specimen runs: a code file imported with a query (`?raw`,
+  `?url`, `?worker`, `?inline`, any other) or a fragment, `import.meta.glob()`, an `import()` of a path not written
+  out, a script element of an Astro component with a `src` (or a start tag that may hide one: an expression, a spread,
+  a quote left open at its first `>`), a path from the project's root (`/…`) or a subpath import (`#…`), a Markdown or
+  MDX page (its own imports are not read), `new URL(…, import.meta.url)`, `new Worker(…)` and `new SharedWorker(…)`,
+  a relative path that names a folder holding a `package.json` (Vite reads that file before the folder's `index`), and
+  a relative path that names no file. The scan takes every bare specifier for a package, so every build stops while
+  the project's `tsconfig.json` (else its `jsconfig.json`), read by TypeScript with its `extends`, holds `paths` or
+  `baseUrl` (through which Blume gives Vite aliases) or cannot be read whole. The error says what to do: write the
+  import plainly (of a configuration, take `paths` and `baseUrl` out), or teach the scan to read it. The walk reads
+  every module the route loads, `lib/` among them, so a construct it refuses there stops every command that loads the
+  configuration: it fails closed, as intended. A link under `specimens/` is listed as itself and never followed, and a
+  file the route or a shown specimen loads that is a link, or lies behind one, fails the build, naming it. A style sheet
+  asked for as a script (`?raw`, `?url`, `?worker`) is left alone, as Tailwind leaves it, and every path is compared
+  and written in Vite's form (slashes, on Windows too). A shown variant with no specimen in `specimens/registry.ts`
+  fails the build.
 - After changing a specimen, run `pnpm specimens:record`, look at the stills and commit what it writes: the lens test
   fails on any difference of the tree, `tests/review/stills.spec.ts` on a still that no longer pictures its specimen
   (the specimen's computed styles, also those that change a shape or a paint and leave the box as it was, sizes and
@@ -223,13 +249,14 @@ A reference site about interface design for developers who build UI with a codin
   when the entry it goes to shows the variant already on the stage (`historyMovesSoFar` in `variant-address.ts`); a
   link to a place on the page, whose new entry has no state yet, does not. A press is taken for such a link only where
   it can move this tab (the main button, no modifier key, no `download`, a target that is this tab: none, `_self`, or
-  in the top window `_top` and `_parent`, in any case, or the tab's own name, in its own case), and only until its move
-  can have come: the browser moves to the fragment in the task of the press (Chromium, WebKit) or in a task the press
-  posts (Firefox), so the mark ends with the task after the press's, and with the press's own where a script took the
-  press (Astro's router moves this tab at once) or called it off, the router hands the link over, or the browser
-  follows the press in another tab: a link without a target of its own takes the document's `<base target>`, as the
-  browser reads it, where no script takes the press (the router takes it into this tab whatever that says), and a link
-  opened in another tab otherwise marks nothing; a mark left over would take a later Back for the link's move.
+  in the top window `_top` and `_parent`, in any case, or the tab's own name, in its own case, whatever its `rel` says),
+  and only until its move can have come: the browser moves to the fragment in the task of the press (Chromium, WebKit)
+  or in a task the press posts (Firefox), so the mark ends with the task after the press's, and with the press's own
+  where a script took the press (Astro's router moves this tab at once) or called it off, the router hands the link
+  over, or the browser follows the press in another tab: a link without a target of its own takes the document's
+  `<base target>`, as the browser reads it, where no script takes the press (the router takes it into this tab whatever
+  that says), and a link opened in another tab otherwise marks nothing; a mark left over would take a later Back for
+  the link's move.
 - An element that takes part in a view transition takes no press while it runs. Name only what has to be a picture
   (the content the reader leaves, "you are here", a shared title's words, the stage's view), and never a control; move
   the rest as itself (`live-switch.ts`). `tests/walk/press.spec.ts` looks at every control in every frame. A browser
@@ -257,11 +284,12 @@ A reference site about interface design for developers who build UI with a codin
   and with it, and compares the page with a model after every action, once nothing on it, the specimen in the stage's
   frame included, has moved for a quarter of a second, a document (the page's, or the frame's) counting its start and
   its load as movements and its loading as one that goes on, so that what it starts once a slow resource has let it
-  load is waited for, and so does a navigation asked of a frame (put into the page with an address, or its document
-  sent elsewhere), until the frame shows another document or the navigation ends without one (refused by the network,
-  called off, or answered with none, which the network tells of): until then the frame shows its old one, long loaded
-  (`SETTLED_MS`: a movement that begins a moment after the page was still, as the hover Firefox gives what a scroll
-  carried under the pointer, has its time; one that does not end within seconds is itself a broken rule);
+  load is waited for, and so does a navigation of a frame, from the moment it is asked for (the frame put into the
+  page, or its document sent elsewhere) for as long as the network says its request is on its way, the end of a
+  request ending that request alone (one called off before it asks the network has none): the frame shows its old
+  document, long loaded, all the while (`SETTLED_MS`: a movement that begins a moment after the page was still, as the
+  hover Firefox gives what a scroll carried under the pointer, has its time; one that does not end within seconds is
+  itself a broken rule);
   `pnpm walk:all` takes every sequence of three and many longer ones (over an hour). Another commit's server is walked
   with `WALK_URL`, which the two scripts clear. It is `tests/walk/` and `playwright.walk.config.ts`. A new action or a
   new promise of the stage belongs in its model, and whatever the walker waits for is also a rule it checks. A walk
@@ -272,14 +300,16 @@ A reference site about interface design for developers who build UI with a codin
   control and its history entry agree with its address, a page whose address has no stage holds no part of one (not
   even one the page before it left behind: its view, whatever it says of where it stands, its frame, its bar, its tabs,
   the Prompt beside it, nor any control of them left alone: "Skip the specimen", a tab, a tool of the bar, "Operate the
-  specimen", "Play", "Try again", the accessibility tree, the copy control, the link to the rest of the checks;
-  `STAGE_PARTS`), and a page Back took out of the site shows nothing of it (`addressViolations`). A burst that never
+  specimen", "Play", "Try again", the accessibility tree, the copy control, the link to the rest of the checks, the
+  strip under the view with its "Leave the specimen" and its words; `STAGE_PARTS`), and a page Back took out of the
+  site shows nothing of it (`addressViolations`). A burst that never
   comes to rest is reported with what it never reached, and a step fails its burst unless its control was not there
   (none, hidden, of no size, taken out of the page) or still on its way (a scroll or an animation carried it, which
   Playwright does not press), its time ran out before Playwright found anything in its way (a browser that draws
   slowly keeps it waiting), or its page went away: a step whose control something else lay over fails it, naming what
-  lay there, as does one whose control was not enabled, inert, or out of the window, or did not take the focus of a
-  keyboard press (another element took it), which would leave the key to whatever had it. So a press of the walker aims
+  lay there, as does one whose control was not enabled, inert, or out of the window, or did not get the key of a
+  keyboard press (another element took the focus, at once or a moment later, and with it the key). So a press of the
+  walker aims
   at what takes a press while
   pages change: as a page arrives its title is a picture of the transition for a moment, which takes no press, and
   "press outside" presses the words under it. Every console error is reported with the steps of its burst. The walker

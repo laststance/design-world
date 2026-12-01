@@ -71,35 +71,89 @@ async function readTexts(page: Page): Promise<Map<string, VariantTexts>> {
 }
 
 /**
- * Tells the page that a navigation of one of its frames has ended without a document of its own (refused by the
- * network, called off, or answered with none), so that the frame, which keeps the document it had, is no longer waited
- * for (`walkFramesOnTheirWay`, which the walker's stillness check reads).
+ * Tells whether a request asks for a document of a frame inside the page, not for the page's own or a part of one.
  *
- * The page's listener of failed requests calls it, from {@link prepareWalkPage}: every engine reports such a navigation
- * as a failed request, also one answered with no content.
+ * {@link tellFrameRequests} asks it of every request the page makes.
  *
- * @param request - The request that failed: only the navigation of a frame inside the page counts.
+ * @param page - The page.
+ * @param request - The request.
+ * @returns Whether it does: also for a frame Playwright does not know yet, which can only be one inside the page.
  */
-async function frameStays(request: Request): Promise<void> {
-  // A request of the page itself, or of no document, is no navigation of a frame
-  if (
-    !request.isNavigationRequest() ||
-    request.frame().parentFrame() === null
-  ) {
-    return
+function isFrameNavigation(page: Page, request: Request): boolean {
+  // A script, a style sheet or a picture is a part of a document, no document of its own
+  if (!request.isNavigationRequest()) {
+    return false
   }
-  const frame = await request.frame().frameElement()
   try {
-    await frame.evaluate((element, url) => {
-      const stays: unknown = Reflect.get(window, 'walkFrameStays')
-      // Only a page the walker made ready keeps its frames' navigations
-      if (typeof stays === 'function') {
-        stays(element, url)
-      }
-    }, request.url())
-  } finally {
-    await frame.dispose()
+    return request.frame() !== page.mainFrame()
+  } catch {
+    // Playwright has no frame yet for the request: the page's own frame it has from the start
+    return true
   }
+}
+
+/**
+ * Tells the page of each request for a document of one of its frames as the network sees it begin, and as it ends,
+ * finished or failed (refused, called off by a later navigation of the frame or by the frame's leaving the page,
+ * answered with no content, which every engine reports as a failed request), so that the page waits for the frame's
+ * next document while its request is on its way (`walkFramesOnTheirWay`, which the walker's stillness check reads): the
+ * frame shows its old document, long loaded, all the while. A request is its own navigation's identity: the page knows
+ * it by the number given here, and its end takes away that request only, never a later navigation of the frame to the
+ * same address; a navigation called off before it asks the network (at its `navigate` event) has nothing to wait for.
+ *
+ * {@link prepareWalkPage} calls it before the page loads anything.
+ *
+ * @param page - The page.
+ */
+function tellFrameRequests(page: Page): void {
+  const told = new WeakMap<
+    Request,
+    { readonly id: number; readonly begun: Promise<unknown> }
+  >()
+  let requestsTold = 0
+  page.on('request', (request) => {
+    // Only a document of a frame inside the page: the page's own is the arrival of another page
+    if (!isFrameNavigation(page, request)) {
+      return
+    }
+    requestsTold += 1
+    const id = requestsTold
+    const begun = page
+      .evaluate(
+        ([requestId, url]) => {
+          const begins: unknown = Reflect.get(window, 'walkFrameRequestBegins')
+          // Only a page the walker made ready keeps its frames' requests
+          if (typeof begins === 'function') {
+            begins(requestId, url)
+          }
+        },
+        [id, request.url()] as const,
+      )
+      .catch(() => undefined)
+    told.set(request, { id, begun })
+  })
+  const end = (request: Request): void => {
+    const known = told.get(request)
+    // A request the page was never told of has nothing to take away
+    if (known === undefined) {
+      return
+    }
+    told.delete(request)
+    // The end comes after the beginning it takes away, in the page too
+    known.begun
+      .then(async () =>
+        page.evaluate((requestId) => {
+          const ends: unknown = Reflect.get(window, 'walkFrameRequestEnds')
+          // Only a page the walker made ready keeps its frames' requests
+          if (typeof ends === 'function') {
+            ends(requestId)
+          }
+        }, known.id),
+      )
+      .catch(() => undefined)
+  }
+  page.on('requestfinished', end)
+  page.on('requestfailed', end)
 }
 
 /**
@@ -108,10 +162,10 @@ async function frameStays(request: Request): Promise<void> {
  * says), it notes when it last scrolled and when it last moved at all (`walkLastScrollAt`, `walkLastMotionAt`: its own
  * start, its load, a scroll, or the end of a CSS transition or animation, for the walker's stillness check), with what
  * moves in a frame of the same origin (the specimen on the stage: its start, its load, its scrolls and the ends of its
- * transitions and animations) noted in the page as a movement of its own, and it keeps each navigation asked of one of
- * its frames until the frame shows another document than the one it was asked from, leaves the page, or the
- * navigation ends without a document (`walkFramesOnTheirWay`: the frame showed its old document, long loaded, all the
- * while). Each variant's texts are read from the site.
+ * transitions and animations) noted in the page as a movement of its own, and a navigation of one of its frames noted
+ * as a movement the moment it is asked for, and waited for while its request is on its way ({@link tellFrameRequests},
+ * `walkFramesOnTheirWay`: the frame shows its old document, long loaded, all the while). Each variant's texts are read
+ * from the site.
  *
  * The walk of the model (`walk.spec.ts`) and the walk of steps that cross each other (`cross.spec.ts`) call it before
  * their first step.
@@ -132,12 +186,10 @@ export async function prepareWalkPage(page: Page): Promise<WalkPage> {
       errors.push(message.text())
     }
   })
-  // A navigation of a frame that ends without a document of its own (refused by the network, called off on its way, or
-  // answered with no content, which every engine reports as a failed request) leaves no trace in the page in every
-  // engine (Firefox and WebKit keep the old document): the network tells of it
-  page.on('requestfailed', (request) => {
-    frameStays(request).catch(() => undefined)
-  })
+  // A navigation of a frame that ends without a document of its own leaves no trace in the page in every engine
+  // (Firefox and WebKit keep the old document), nor does one whose document is still on its way: the network tells of
+  // both
+  tellFrameRequests(page)
   await page.addInitScript(() => {
     // The script runs in the page and in each of its frames. A frame of the same origin (the specimen on the stage)
     // notes its motion in the page that holds it, by that page's clock: the frame's document, with all it noted, is
@@ -173,80 +225,34 @@ export async function prepareWalkPage(page: Page): Promise<WalkPage> {
     ]) {
       addEventListener(type, noteMotion, { capture: true, passive: true })
     }
-    // A navigation asked of a frame is a movement that goes on until the frame shows another document than the one it
-    // was asked from (its new one, or the browser's own page of a failure), leaves the page, or the navigation ends
-    // without a document (refused by the network, called off on its way, or answered with none, which the network
-    // tells of): until then the frame shows its old document, long loaded. The page keeps what each of its frames was
-    // asked for, by the address without its fragment, which the network never sees
+    // A navigation of a frame goes on while its request is on its way, which the network tells of
+    // (`tellFrameRequests`): the frame shows its old document, long loaded, all the while. The page keeps each request
+    // by the number it was told it under, and lets it go only when told that very request has ended. A frame put into
+    // the page is a movement from that moment on all the same: its first document, an empty one, notes its start as
+    // every document does, at once or as the walker first looks at it
     if (holder === window) {
-      const asked = new WeakMap<
-        Element,
-        { readonly from: Document | null; readonly url: string }
-      >()
-      const ask = (
-        frame: Element,
-        from: Document | null,
-        url: string,
-      ): void => {
-        asked.set(frame, { from, url: url.split('#')[0] ?? url })
-        noteMotion()
-      }
-      Reflect.set(window, 'walkAskFrame', ask)
+      const requests = new Map<number, string>()
       Reflect.set(
         window,
-        'walkFrameStays',
-        (frame: Element, url: string): void => {
-          // Only the navigation that ended: a later one of the frame goes on
-          if (asked.get(frame)?.url === url.split('#')[0]) {
-            asked.delete(frame)
-          }
+        'walkFrameRequestBegins',
+        (id: number, url: string): void => {
+          requests.set(id, url)
         },
       )
-      Reflect.set(window, 'walkFramesOnTheirWay', (): string[] =>
-        [...document.querySelectorAll('iframe')].flatMap((frame) => {
-          const navigation = asked.get(frame)
-          // A frame that shows another document than the one it was asked from has its own
-          if (
-            navigation === undefined ||
-            frame.contentDocument !== navigation.from
-          ) {
-            asked.delete(frame)
-            return []
-          }
-          return [navigation.url]
-        }),
-      )
-      // The page sees a frame put into it with an address: the frame's first document, an empty one, hears of no
-      // navigation to that address
-      new MutationObserver((changes) => {
-        const frames = changes.flatMap((change) =>
-          [...change.addedNodes].flatMap((node) =>
-            node instanceof Element
-              ? [node, ...node.querySelectorAll('iframe')]
-              : [],
-          ),
-        )
-        // Each frame that asks the network for a document: about:blank and the like come at once
-        for (const frame of frames) {
-          if (
-            frame instanceof HTMLIFrameElement &&
-            frame.isConnected &&
-            /^https?:/u.test(frame.src)
-          ) {
-            ask(frame, frame.contentDocument, frame.src)
-          }
-        }
-      }).observe(document, { subtree: true, childList: true })
+      Reflect.set(window, 'walkFrameRequestEnds', (id: number): void => {
+        requests.delete(id)
+      })
+      Reflect.set(window, 'walkFramesOnTheirWay', (): string[] => [
+        ...requests.values(),
+      ])
     }
-    // A frame's document tells the page of each later navigation of the frame as it is asked for: its address set
-    // anew, `location.replace`, a link inside it
-    const frame = window.frameElement
-    if (holder !== window && frame !== null && 'navigation' in window) {
+    // A frame's document notes each later navigation of the frame to another document the moment it is asked for (its
+    // address set anew, `location.replace`, a link inside it), before the network has seen the request
+    if (holder !== window && 'navigation' in window) {
       navigation.addEventListener('navigate', (event) => {
-        const ask: unknown = Reflect.get(holder, 'walkAskFrame')
-        // A move inside the document keeps it; only the walker's page keeps what its frames were asked for
-        if (!event.destination.sameDocument && typeof ask === 'function') {
-          ask(frame, document, event.destination.url)
+        // A move inside the document keeps it
+        if (!event.destination.sameDocument) {
+          noteMotion()
         }
       })
     }

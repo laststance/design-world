@@ -199,22 +199,56 @@ function assertOpenedInItsPlace(
 }
 
 /**
+ * Makes sure that a file of the project did not change while the sample read it: its size and its modification and
+ * change times, as its descriptor tells them, are the same after the read as before it, and the read gave as many bytes
+ * as that size. A file written in its place while it is read (cut short, written again, its modification time set back
+ * after) would otherwise give the sample some of its old bytes and some of its new ones, or none.
+ *
+ * {@link sampleFileOf} calls it once it has read the file.
+ *
+ * @param before - What `fstat` said of the file before the read.
+ * @param after - What `fstat` says of it after the read.
+ * @param bytesRead - How many bytes the read gave.
+ * @param path - The file's path from the project root, for the error.
+ * @throws When any of those differ, naming the file.
+ */
+function assertUnchangedWhileRead(
+  before: BigIntStats,
+  after: BigIntStats,
+  bytesRead: number,
+  path: string,
+): void {
+  // Another size or time after the read than before it, or another number of bytes read than the size
+  if (
+    after.size !== before.size ||
+    after.mtimeNs !== before.mtimeNs ||
+    after.ctimeNs !== before.ctimeNs ||
+    BigInt(bytesRead) !== before.size
+  ) {
+    throw new Error(
+      `${path} changed while it was read: build the sample again once nothing else changes the project.`,
+    )
+  }
+}
+
+/**
  * Reads a file of the project for the sample, as the sample has it ({@link asInSample}). A link is refused: read, it
  * would put whatever file of the machine it points to into the sample as a file of its own, where the catalog's check
  * of links can no longer see it, and the sample's build would ship it (a linked still, at the still's address). The
  * file is opened once, never through a link, then found at its own place, reached through real folders only
  * ({@link assertOpenedInItsPlace}), before it is read and again after, and checked and read through that one
  * descriptor, so that a link swapped in for the file, or for a folder on its way and left there, cannot be read
- * instead; anything else that is no regular file is refused too. A folder swapped for a link and back between each of
- * those looks, which Node cannot rule out, is the limit of what it can see.
+ * instead; anything else that is no regular file is refused too, and so is a file that changed while it was read
+ * ({@link assertUnchangedWhileRead}). A folder swapped for a link and back between each of those looks, which Node
+ * cannot rule out, is the limit of what it can see.
  *
  * The sample's build script calls it for each file it copies.
  *
  * @param projectRoot - The project's folder.
  * @param path - The file's path from the project root.
  * @returns The file's content for the sample: the text of an entry's or a variant's file, the bytes of any other.
- * @throws When the file is a link or is reached through one, when it changed while it was opened, or when it is a
- * folder or anything else that is no regular file, naming it; when an entry or a variant does not say whether it is
+ * @throws When the file is a link or is reached through one, when it changed while it was opened or read, or when it is
+ * a folder or anything else that is no regular file, naming it; when an entry or a variant does not say whether it is
  * published.
  *
  * @example
@@ -240,6 +274,13 @@ export function sampleFileOf(
       )
     }
     const bytes = readFileSync(descriptor)
+    // What the descriptor says after the read: a file written in its place meanwhile is no longer what it said before
+    assertUnchangedWhileRead(
+      opened,
+      fstatSync(descriptor, { bigint: true }),
+      bytes.length,
+      path,
+    )
     // Once more after the read: a folder swapped for a link for the looks before it must be swapped again for these
     assertOpenedInItsPlace(opened, projectRoot, path)
     // An entry's or a variant's text as the sample has it; any other file's bytes as they are

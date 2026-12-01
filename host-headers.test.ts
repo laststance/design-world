@@ -1,8 +1,12 @@
 import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 
 import { expect, test } from 'vitest'
 
-import { vercelConfigHasSpecimenFrameRule } from './lib/host-headers.ts'
+import {
+  hostRewriteFilesIn,
+  vercelConfigHasSpecimenFrameRule,
+} from './lib/host-headers.ts'
 
 /** One header rule of vercel.json: the addresses it covers and the headers it sends. */
 interface HeaderRule {
@@ -52,4 +56,18 @@ test('no other rule of the host file that may match a specimen page sends it ano
 
   // Assert
   expect(hasRule).toBe(true)
+})
+
+test('the checkout root holds no file or folder through which a host could rewrite an address to a specimen page unseen: no Netlify configuration or functions, no Cloudflare Pages Functions, no Vercel configuration written as code, no Vercel middleware', () => {
+  // Arrange
+  const projectRoot = fileURLToPath(new URL('.', import.meta.url))
+
+  // Act
+  const files = hostRewriteFilesIn(projectRoot)
+
+  // Assert
+  expect(
+    files,
+    'these checks do not read them: remove them, or teach lib/host-headers.ts to read them',
+  ).toEqual([])
 })

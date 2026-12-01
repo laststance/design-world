@@ -3,6 +3,11 @@ import { expect, onTestFinished, test, vi } from 'vitest'
 import type * as CatalogModule from './lib/catalog.ts'
 import { SOURCE } from './lib/schemas.ts'
 
+/** The time a test here may take: each loads Blume's whole configuration, which takes seconds on a busy machine. */
+const LOADING_THE_CONFIGURATION_TIMEOUT_MS = 30_000
+
+vi.setConfig({ testTimeout: LOADING_THE_CONFIGURATION_TIMEOUT_MS })
+
 /** The build's moment that the environment carried each time the configuration had the catalog read the content. */
 const momentsWhenTheContentWasRead = vi.hoisted(
   (): (string | undefined)[] => [],

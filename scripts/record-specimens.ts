@@ -3,7 +3,8 @@
  * variant's window size in its still state), the still a phone's stage shows (`<variant-id>.narrow.png`) and its
  * accessibility tree (`<variant-id>.aria.yml`, the text the stage's "Accessibility tree" button shows and the lens test
  * compares with). It also writes the fingerprint of each still's look (`tests/review/still-looks.json`, which the test
- * of the stills compares with). All of them are committed, and written together once the last one is taken.
+ * of the stills compares with). All of them are committed, and written together once the last one is taken, on a disk
+ * with hard links: where a folder cannot give a file a second name, the script stops before it changes any of them.
  *
  * Run it with `pnpm specimens:record`, which makes the review build first. It serves `.blume-review/` on its own port
  * (`pnpm preview:review`, in a process group of its own), opens each specimen page in Chromium with reduced motion
@@ -145,7 +146,8 @@ async function take(browser: Browser, job: RecordingJob): Promise<Recording> {
  * server.
  *
  * @throws When something already answers on the script's port, the server does not start, or a specimen page never
- * becomes ready; nothing is written then.
+ * becomes ready; nothing is written then. When the files cannot take their places ({@link putInPlace} says why and
+ * what it left where).
  */
 async function recordSpecimens(): Promise<void> {
   const projectRoot = process.cwd()

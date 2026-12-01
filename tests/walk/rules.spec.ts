@@ -381,6 +381,61 @@ test("a press of a burst whose time runs out before Playwright finds anything in
   ])
 })
 
+test('a keyboard press of a burst whose control hands the focus on a moment after it took it, before the key comes, fails the burst, which names the element that got the key and the control', async ({
+  page,
+}) => {
+  // Arrange
+  const { texts } = await prepareWalkPage(page)
+  const tabPush = ACTIONS.find(({ name }) => name === 'tab Push')
+  // The walker's own keyboard press of the Push tab of the Drawer
+  if (tabPush === undefined) {
+    throw new Error('The walker has no press of the Push tab of the Drawer.')
+  }
+  const actions: WalkAction[] = [
+    {
+      name: 'the Push tab hands the focus on to the copy control a moment after it takes it',
+      isPossible: () => true,
+      perform: async (onPage): Promise<void> =>
+        onPage.evaluate(() => {
+          document
+            .querySelector('[data-variant-tab="drawer--push"]')
+            ?.addEventListener('focusin', () => {
+              // Once the script that gave the tab the focus is over, before anything else can come
+              queueMicrotask(() => {
+                document
+                  .querySelector<HTMLElement>(
+                    '.first-screen-prompt > .copy-control > .copy-button',
+                  )
+                  ?.focus()
+              })
+            })
+        }),
+      next: (state) => state,
+    },
+    tabPush,
+  ]
+
+  // Act
+  const result = await takeBurst(
+    page,
+    [
+      { action: 0, pauseMs: 0 },
+      { action: 1, pauseMs: 0 },
+    ],
+    texts,
+    actions,
+  )
+
+  // Assert
+  expect(result).toEqual({
+    taken:
+      'the Push tab hands the focus on to the copy control a moment after it takes it (0ms) > tab Push (0ms)',
+    broken: [
+      'tab Push (0ms): could not be done: the key went to button.copy-button, not to button.stage-tab',
+    ],
+  })
+})
+
 test("the walker finds a stage on a page that has none, as the Drawer's stage left behind on the Components index while it still loads", async ({
   page,
 }) => {
@@ -453,14 +508,15 @@ test("the walker finds the Drawer's tab bar left behind on the Components index,
   ])
 })
 
-test('the walker finds each control of a stage left behind alone on the Components index, without the part that held it, as the Drawer\'s "Operate the specimen" or its "Skip the specimen"', async ({
+test('the walker finds each control of a stage left behind alone on the Components index, without the part that held it, as the Drawer\'s "Operate the specimen" or its "Skip the specimen", and the strip that says how to leave the specimen, its button and its words, each alone', async ({
   page,
 }) => {
   // Arrange
   const { texts } = await prepareWalkPage(page)
   await page.goto(PAGES.index.path)
   await page.waitForFunction(isAtRest)
-  // Each control as the stage and the Prompt beside it render it, without the part that holds it
+  // Each control as the stage and the Prompt beside it render it, without the part that holds it; the strip that says
+  // how to leave the specimen, empty, and its button and its words without it, which no style sheet hides off an entry
   const controls = [
     '<a class="stage-skip" href="#drawer-first-screen-prompt">Skip the specimen</a>',
     '<button class="stage-tab" type="button" role="tab" aria-selected="true" data-variant-tab="drawer--push">Push</button>',
@@ -468,6 +524,9 @@ test('the walker finds each control of a stage left behind alone on the Componen
     '<button class="stage-operate" type="button"><span class="stage-pill">Operate the specimen</span></button>',
     '<button class="stage-pill stage-play" type="button">Play</button>',
     '<button class="stage-pill" type="button">Try again</button>',
+    '<div class="stage-leave"></div>',
+    '<button class="stage-leave-button" type="button"><span class="stage-pill">Leave the specimen</span></button>',
+    '<span aria-hidden="true" class="stage-leave-hint">or press outside it</span>',
     '<pre class="stage-tree" tabindex="0">- button "Close"</pre>',
     '<button class="copy-button" type="button">Copy prompt for Overlay + 4 checks</button>',
     '<button class="copy-by-hand-close" type="button">Close</button>',
@@ -511,6 +570,15 @@ test('the walker finds each control of a stage left behind alone on the Componen
     ],
     [
       'stage: the page holds a button or link of a stage view, though its address has no stage',
+    ],
+    [
+      'stage: the page holds a strip that says how to leave a specimen, though its address has no stage',
+    ],
+    [
+      'stage: the page holds a button that lets a reader out of a specimen, though its address has no stage',
+    ],
+    [
+      'stage: the page holds words that say how to leave a specimen, though its address has no stage',
     ],
     [
       'stage: the page holds an accessibility tree of a variant, though its address has no stage',

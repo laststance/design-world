@@ -5,8 +5,8 @@
  * Run it with `pnpm build:published`; the end-to-end suite does. It copies the project's files, those git tracks and
  * those it would (never an ignored one), into a folder of its own, and runs the production build there, at the
  * sample's own moment. It stops at a file that is a link or is reached through one (a folder on its way that is a
- * link), which it would otherwise copy as a file the link leads to, at a file that changed while it was opened, or at
- * one that is no regular file.
+ * link), which it would otherwise copy as a file the link leads to, at a file that changed while it was opened or read,
+ * or at one that is no regular file.
  */
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
@@ -36,7 +36,7 @@ const paths = gitFiles('--cached', '--others', '--exclude-standard').filter(
   (path) => !missing.has(path),
 )
 // Every file of the project, in its place in the sample; a link, a file behind one, a file that changed while it was
-// opened, or anything else that is no regular file stops the build, naming the file
+// opened or read, or anything else that is no regular file stops the build, naming the file
 for (const path of paths) {
   const copy = join(SAMPLE, path)
   mkdirSync(dirname(copy), { recursive: true })

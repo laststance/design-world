@@ -8,6 +8,7 @@ import {
   areaEntriesMarkdown,
   atlasAreasList,
   atlasAreasMarkdown,
+  entryPageDirectionsMarkdown,
   liveContentsList,
   liveContentsMarkdown,
 } from './index-markdown.ts'
@@ -195,6 +196,23 @@ test("the lists Blume writes take the base address from the build's SITE_URL", (
         (address) => !address?.startsWith('https://design-world.example/'),
       ),
   ).toEqual([])
+})
+
+test('the home page\'s Markdown copy gives the directions about an entry page that the page gives while its library lists an area, beginning "On an entry page"', () => {
+  // Arrange
+  vi.stubEnv('DESIGN_WORLD_SHOW_DRAFTS', '1')
+  onTestFinished(() => {
+    vi.unstubAllEnvs()
+  })
+
+  // Act
+  // The real content, whose entries a build that shows drafts lists, whatever else it holds by now
+  const markdown = entryPageDirectionsMarkdown()
+
+  // Assert
+  expect(markdown).toBe(
+    'On an entry page, the stage runs one variant at a time: copy its Prompt and the checks, and find the sources under Read.',
+  )
 })
 
 test('writes the empty state on an area index while its entries are drafts', () => {

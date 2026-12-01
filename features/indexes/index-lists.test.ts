@@ -7,6 +7,7 @@ import {
   areaEntryLinks,
   areaNamed,
   areaTitleStyles,
+  entryPageDirections,
   liveAreaLinks,
 } from './index-lists.ts'
 
@@ -98,6 +99,38 @@ test('links no area while every entry is a draft in the production build', () =>
 
   // Assert
   expect(links).toEqual([])
+})
+
+test('the home page gives its directions about an entry page, beginning "On an entry page", while its library lists an area', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    variantFiles: [],
+    showDrafts: true,
+  })
+
+  // Act
+  const directions = entryPageDirections(catalog)
+
+  // Assert
+  expect(directions).toBe(
+    'On an entry page, the stage runs one variant at a time: copy its Prompt and the checks, and find the sources under Read.',
+  )
+})
+
+test('the home page gives no directions about an entry page while nothing is published: there is no entry page to go to', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    variantFiles: [],
+    showDrafts: false,
+  })
+
+  // Act
+  const directions = entryPageDirections(catalog)
+
+  // Assert
+  expect(directions).toBeNull()
 })
 
 test('reads an area index page that names one of the twelve areas', () => {

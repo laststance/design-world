@@ -1,0 +1,22 @@
+---
+/**
+ * The home page's directions about an entry page ("On an entry page, the stage runs one variant at a time: …"), above
+ * its "Pattern library", only while the library lists an area: with nothing published the home page sends the reader
+ * nowhere, and says that and no more ({@link entryPageDirections}).
+ *
+ * Registered as an MDX component in components.ts and used in content/index.mdx; Blume renders it at build time.
+ * The home page's Markdown copy comes from its serializer, {@link entryPageDirectionsMarkdown}.
+ *
+ * @example
+ * ```mdx
+ * <EntryPageDirections />
+ * ```
+ */
+import { loadCatalog } from '../../lib/catalog.ts'
+import { entryPageDirections } from './index-lists.ts'
+
+const directions = entryPageDirections(loadCatalog())
+---
+
+{/* Nothing at all while nothing is published: no entry page to send the reader to */}
+{directions !== null && <p>{directions}</p>}

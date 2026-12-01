@@ -204,15 +204,18 @@
 
   /* Arrival: each block of a page's content rises into place, one after the other. The blocks are in the page from
      the start; only their first 0.7s is drawn on the way. A title that the page shares with an index row is left
-     out by the page's own rule (lib/shared-transitions.ts): it moves in from that row. */
+     out by the page's own rule (lib/shared-transitions.ts): it moves in from that row. No block starts later than
+     380ms, so that the last of any number of rows is in place within the second (DESIGN.md; design-document.test.ts
+     holds the two together). */
   #blume-content > nav:first-child,
   #blume-content article > :is(h1, p, h2, h3, ul, ol, pre, table, blockquote),
   #blume-content > [data-blume-page-end],
   .link-rows > li,
   .not-prose > .list-lead,
   .not-prose > .empty {
-    animation: 620ms var(--ease-out) calc(40ms + var(--arrive-step, 0) * 45ms)
-      backwards site-arrive;
+    animation: 620ms var(--ease-out)
+      min(380ms, calc(40ms + var(--arrive-step, 0) * 45ms)) backwards
+      site-arrive;
   }
 
   #blume-content article > p.text-lg {
@@ -258,7 +261,10 @@
 
   /* Under words that lead into it, each row of a list comes one step later than its own step: the words come first. */
   .list-lead + .link-rows > li {
-    animation-delay: calc(40ms + (var(--arrive-step, 0) + 1) * 45ms);
+    animation-delay: min(
+      380ms,
+      calc(40ms + (var(--arrive-step, 0) + 1) * 45ms)
+    );
   }
 
   #blume-content > [data-blume-page-end] {

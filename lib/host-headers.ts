@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, lstatSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 /** One header a host sends: its name and its value. */
@@ -14,15 +14,6 @@ interface VercelHeaderRule {
   /** Conditions on the request (a header, a cookie, a query): a rule that has them does not hold for every request. */
   readonly has?: unknown
   readonly missing?: unknown
-}
-
-/**
- * One rewrite of a Vercel configuration: the addresses it answers, and what it serves there (a path or a full address,
- * or a service of the project, which is no page of the site).
- */
-interface VercelRewrite {
-  readonly source: string
-  readonly destination: unknown
 }
 
 /** A header line of a `_headers` file, with the index of its line. */
@@ -94,6 +85,9 @@ const FRAME_ANCESTORS = 'frame-ancestors'
 
 /** The one source of {@link FRAME_ANCESTORS} that lets the site itself, and nothing else, frame a page. */
 const SELF_SOURCE = "'self'"
+
+/** The source of {@link FRAME_ANCESTORS} that lets any page frame a page, the site's own among them. */
+const ANY_SOURCE = '*'
 
 /** The directive of {@link POLICY_KEY} that lets only the site itself frame a page. */
 const FRAME_ANCESTORS_SELF = `${FRAME_ANCESTORS} ${SELF_SOURCE}`
@@ -195,8 +189,9 @@ const TRAILING_SLASH = /\/$/u
 /**
  * The keys of a Vercel configuration that can give a page other headers in ways these checks do not read, each with
  * why. A route's `src` is a regular expression, a route can set or take off a header, and Vercel's documentation does
- * not say in which order routes and `headers` rules apply; a proxy runs code. So a configuration that has either one
- * is judged as none that these checks have read: it fails, the reading that fails closed.
+ * not say in which order routes and `headers` rules apply; a proxy runs code; and a rewrite serves a page at an address
+ * of its own, whose header rules are the ones a host applies. So a configuration that holds any of them is judged as
+ * none that these checks have read: it fails, the reading that fails closed.
  */
 const UNREAD_KEYS: ReadonlyMap<string, string> = new Map([
   [
@@ -207,7 +202,42 @@ const UNREAD_KEYS: ReadonlyMap<string, string> = new Map([
     'proxy',
     'it runs Routing Middleware, code that can answer a request with any header',
   ],
+  [
+    'rewrites',
+    'a rewrite can serve a specimen page at an address its frame rule does not cover, since a host matches header rules against the address asked for',
+  ],
 ])
+
+/**
+ * The files and folders at a project's root through which a host can rewrite an address, which these checks do not
+ * read: Netlify's configuration and the folder of its functions and edge functions, the folder of Cloudflare Pages'
+ * Functions, Vercel's configuration written as code, and Vercel's Routing Middleware, at the root or under `src/`. It
+ * names the ways the three hosts document today, and a new way needs its name added: it is a list, not a proof.
+ */
+const HOST_REWRITE_FILES = [
+  'netlify.toml',
+  'netlify',
+  'functions',
+  'vercel.ts',
+  'vercel.mts',
+  'vercel.js',
+  'vercel.mjs',
+  'vercel.cjs',
+  'middleware.ts',
+  'middleware.js',
+  'middleware.mjs',
+  'src/middleware.ts',
+  'src/middleware.js',
+  'src/middleware.mjs',
+] as const
+
+/**
+ * The files of a build's output through which a host can rewrite an address, which these checks do not read: the
+ * `_worker.js` that Cloudflare Pages runs in front of every request (a file, or a folder of modules), and the
+ * `_routes.json` that says which requests its Functions take. Like {@link HOST_REWRITE_FILES}, it names the ways the
+ * hosts document today, and a new way needs its name added: it is a list, not a proof.
+ */
+const OUTPUT_REWRITE_FILES = ['_worker.js', '_routes.json'] as const
 
 /**
  * A splat, or a placeholder with the rest of its segment, in a `_headers` path: Cloudflare ends a placeholder's name at
@@ -215,14 +245,20 @@ const UNREAD_KEYS: ReadonlyMap<string, string> = new Map([
  */
 const HEADERS_PATH_VARIABLE = /\*|:[a-z][^/]*/giu
 
-/** The status codes of a `_redirects` rule that sends the browser to its destination; any other serves it in place. */
+/**
+ * The status of a `_redirects` rule that sends the browser on to its destination, as these checks read it: a redirect's
+ * code, with Netlify's `!` (which forces it) or without.
+ */
 const REDIRECT_STATUS = /^(?:301|302|303|307|308)!?$/u
 
-/** A part of a destination from which on it can be anything: a parameter, a captured group (`$1`), a pattern. */
-const DESTINATION_SYNTAX = /[:$(*+{\\]/u
+/**
+ * A word of a `_redirects` line that a host may read as a number, and so as the rule's status: Netlify reads it with
+ * `parseInt` (`200abc`, `+200` and `0xc8` are 200) and Cloudflare with `Number` (`0200`, `2e2` and `.2e3` are 200).
+ */
+const NUMBER_WORD = /^[+-]?\.?\d/u
 
-/** The query and the fragment of a destination, which are no part of the page it serves. */
-const QUERY_AND_FRAGMENT = /[?#].*$/su
+/** The whitespace between the words of a `_redirects` line, as both hosts split it (`\s`: a no-break space too). */
+const REDIRECTS_WHITESPACE = /\s+/u
 
 /** The scheme and host of a full address in `_headers`, which Cloudflare matches as a path on that host. */
 const FULL_ADDRESS_START = /^[^\s/]+:\/\/[^/]*/u
@@ -276,12 +312,23 @@ function framingSourcesOf(policy: string): string[] | null {
 }
 
 /**
+ * Tells whether the sources of one policy's `frame-ancestors` let the site in: `'self'`, or `*`, which lets in any page.
+ * A host name or a scheme is never read as letting the site in, though it may name it: the reading that fails closed.
+ *
+ * @param sources - The sources, in lower case ({@link framingSourcesOf}).
+ * @returns Whether the site may frame the page by them.
+ */
+function letsTheSiteIn(sources: readonly string[]): boolean {
+  return sources.includes(SELF_SOURCE) || sources.includes(ANY_SOURCE)
+}
+
+/**
  * Tells whether a header lets only the site itself frame the page, as a browser reads it: a Content-Security-Policy
  * whose comma-separated policies are each enforced on their own, so that a page may frame it only where every policy
- * that binds framing lets it. So each of those lets the site in (`'self'` among its sources, spaces and case aside), and
- * one of them lets nothing else in (`'self'` alone): their intersection is the site. Two policies that each let in
- * another site beside it (`'self' https://a.example`, `'self' https://b.example`) are not read for the sites they share,
- * whose sources can name one site in two ways: the reading that fails closed.
+ * that binds framing lets it. So each of those lets the site in ({@link letsTheSiteIn}: `'self'` or `*`, spaces and case
+ * aside), and one of them lets nothing else in (`'self'` alone): their intersection is the site. Two policies that each
+ * let in another site beside it (`'self' https://a.example`, `'self' https://b.example`) are not read for the sites they
+ * share, whose sources can name one site in two ways: the reading that fails closed.
  *
  * @param header - The header.
  * @returns Whether it lets only the site frame the page.
@@ -293,7 +340,7 @@ function letsOnlyTheSiteFrame(header: HostHeader): boolean {
     .filter((sources) => sources !== null)
   return (
     isPolicy(header) &&
-    bounds.every((sources) => sources.includes(SELF_SOURCE)) &&
+    bounds.every(letsTheSiteIn) &&
     bounds.some((sources) => sources.every((source) => source === SELF_SOURCE))
   )
 }
@@ -704,29 +751,6 @@ function headersFileAddressPattern(path: string): AddressPattern {
 }
 
 /**
- * Reads the destination of a rewrite as an {@link AddressPattern}: the path of a full address (whose host may be the
- * site's), its query and its fragment aside, up to its first parameter, captured group (`$1`) or pattern, from where on
- * it can be anything. Its end is not read, since what a parameter brings in can end it.
- *
- * @param destination - The destination.
- * @returns What it can serve.
- */
-function destinationAddressPattern(destination: string): AddressPattern {
-  const path = destination
-    .replace(FULL_ADDRESS_START, '')
-    .replace(QUERY_AND_FRAGMENT, '')
-  const syntaxIndex = path.search(DESTINATION_SYNTAX)
-  // A destination without a parameter is the one address it names
-  return syntaxIndex === -1
-    ? { literalStart: path, literalEnd: path, isLiteral: true }
-    : {
-        literalStart: path.slice(0, syntaxIndex),
-        literalEnd: '',
-        isLiteral: false,
-      }
-}
-
-/**
  * Gives a path, or a literal end of one, without the slash at its end that a host may match or not.
  *
  * @param text - The path or the literal end.
@@ -898,7 +922,7 @@ function specimenPageFits(
  * rule for `/(.*).svg` cannot reach a specimen page, one for `/(.*).html` can (`/specimens/<variant-id>/index.html`).
  * A rule of a pattern that may match one counts for what a specimen page gets.
  *
- * @param pattern - The pattern of a rule, or of a rewrite's destination.
+ * @param pattern - The pattern of a rule.
  * @returns Whether it may match a specimen page.
  */
 function mayMatchSpecimenPage(pattern: AddressPattern): boolean {
@@ -930,8 +954,9 @@ function matchesSpecimenPagesAlone(pattern: AddressPattern): boolean {
 
 /**
  * Says why a host file cannot be given the specimen pages' rule: a rule of it that covers other pages besides them
- * sends them a policy that lets other pages frame them, or none. Changing that policy would change those other pages,
- * and a later rule of the specimen pages' own would not be enough, so the build fails instead.
+ * sends them a policy that does not let the site alone frame them, as these checks read it ({@link letsOnlyTheSiteFrame}),
+ * which a host name or a scheme never satisfies. Changing that policy would change those other pages, and a later rule
+ * of the specimen pages' own would not be enough, so the build fails instead.
  *
  * @param file - The host file.
  * @param address - The address of the rule.
@@ -939,7 +964,7 @@ function matchesSpecimenPagesAlone(pattern: AddressPattern): boolean {
  */
 function framingConflict(file: string, address: string): Error {
   return new Error(
-    `${file}: the rule for ${address} covers the specimen pages beside other pages, and its Content-Security-Policy gives them another frame-ancestors than 'self' alone. Give that policy frame-ancestors 'self', or keep the rule off ${SPECIMEN_FOLDER}.`,
+    `${file}: the rule for ${address} covers the specimen pages beside other pages, and its Content-Security-Policy does not let the site alone frame them: each policy of it with a frame-ancestors must let the site in, by 'self' or * (these checks do not read a host name or a scheme as the site), and one of them must let in 'self' alone. Give that policy frame-ancestors 'self', or keep the rule off ${SPECIMEN_FOLDER}.`,
   )
 }
 
@@ -959,15 +984,25 @@ function coversSpecimenPages(rule: VercelHeaderRule): boolean {
 }
 
 /**
- * Reads the header rules of a Vercel configuration, which must have none of {@link UNREAD_KEYS}, and no rewrite that may
- * serve a specimen page. Vercel matches a `headers` rule against "each incoming pathname", as its documentation says of
- * `source` (its routing-utils puts every header rule before the rewrites), so a rewrite that serves a specimen page at
- * another address gives it that address's headers, which no rule for the specimen pages reaches.
+ * Tells whether a key of a Vercel configuration holds anything: one left out, or an empty list, gives a host nothing.
+ *
+ * @param value - The key's value.
+ * @returns Whether it holds anything.
+ */
+function holdsAnything(value: unknown): boolean {
+  return value !== undefined && !(Array.isArray(value) && value.length === 0)
+}
+
+/**
+ * Reads the header rules of a Vercel configuration, which must hold none of {@link UNREAD_KEYS}: no route, no proxy and
+ * no rewrite. Vercel matches a `headers` rule against "each incoming pathname", as its documentation says of `source`,
+ * so a rewrite that serves a specimen page at another address gives it that address's headers; these checks do not read
+ * where a rewrite leads, and refuse every one.
  *
  * @param config - The configuration's text.
  * @returns The configuration, and its header rules (none when it has no `headers`).
- * @throws When the configuration has `routes` or `proxy`, naming what it has: these checks do not read them; when one
- * of its rewrites may serve a specimen page, naming it.
+ * @throws When the configuration holds `routes`, `proxy` or `rewrites`, naming what it holds: these checks do not read
+ * them.
  */
 function vercelHeaderRules(config: string): {
   readonly parsed: Readonly<Record<string, unknown>>
@@ -976,24 +1011,12 @@ function vercelHeaderRules(config: string): {
   const parsed: {
     readonly [key: string]: unknown
     readonly headers?: readonly VercelHeaderRule[]
-    readonly rewrites?: readonly VercelRewrite[]
   } = JSON.parse(config)
-  const unread = [...UNREAD_KEYS].filter(([key]) => parsed[key] !== undefined)
+  const unread = [...UNREAD_KEYS].filter(([key]) => holdsAnything(parsed[key]))
   // A configuration with what these checks do not read is never taken for one they have read
   if (unread.length > 0) {
     throw new Error(
-      `vercel.json has ${unread.map(([key, why]) => `${key} (${why})`).join(' and ')}, which these checks do not read, so they cannot tell what a specimen page gets. Write such rules as headers, redirects or rewrites instead.`,
-    )
-  }
-  const rewrite = (parsed.rewrites ?? []).find(
-    ({ destination }) =>
-      typeof destination === 'string' &&
-      mayMatchSpecimenPage(destinationAddressPattern(destination)),
-  )
-  // A specimen page served at another address would get that address's headers
-  if (rewrite !== undefined) {
-    throw new Error(
-      `vercel.json rewrites ${rewrite.source} to ${String(rewrite.destination)}, which may be a specimen page: Vercel matches headers against the path a request asks for, so the page would arrive there without frame-ancestors 'self'. Keep the destinations of rewrites off ${SPECIMEN_FOLDER}.`,
+      `vercel.json has ${unread.map(([key, why]) => `${key} (${why})`).join(' and ')}, which these checks do not read, so they cannot tell what a specimen page gets. Remove what they do not read, or teach lib/host-headers.ts to read it.`,
     )
   }
   return { parsed, rules: parsed.headers ?? [] }
@@ -1029,8 +1052,8 @@ function vercelRulesForSpecimenPages(
  *
  * @param config - The configuration's text.
  * @returns Whether it has the rule.
- * @throws When the configuration has `routes` or `proxy`, which these checks do not read ({@link UNREAD_KEYS}), or a
- * rewrite that may serve a specimen page at another address ({@link vercelHeaderRules}).
+ * @throws When the configuration holds `routes`, `proxy` or `rewrites`, which these checks do not read
+ * ({@link UNREAD_KEYS}).
  *
  * @example
  * ```ts
@@ -1094,8 +1117,8 @@ function withPolicyForEverySpecimenPage(
  * @param config - The configuration's text.
  * @returns The configuration with the rule, as it was when it had it already.
  * @throws When a rule that covers other pages besides the specimen pages sends them another policy
- * ({@link framingConflict}), when the configuration has `routes` or `proxy` ({@link UNREAD_KEYS}), or when one of its
- * rewrites may serve a specimen page at another address ({@link vercelHeaderRules}).
+ * ({@link framingConflict}), or when the configuration holds `routes`, `proxy` or `rewrites`, which these checks do not
+ * read ({@link UNREAD_KEYS}).
  *
  * @example
  * ```ts
@@ -1412,36 +1435,30 @@ export function headersFileWithSpecimenFrameRule(headersFile: string): string {
 }
 
 /**
- * Tells whether a line of a `_redirects` file serves a specimen page at its own address: a rule whose status does not
- * send the browser on ({@link REDIRECT_STATUS}; with no status, both hosts redirect) and whose destination may be a
- * specimen page, read in lower case (neither host's documentation says whether case counts in it). The first word is
- * the address it answers; its destination is the first word after it that is a path or a full address (Netlify's
- * query conditions stand between them), and its status the word after that, also when that is one of Netlify's
- * conditions, which then counts as no redirect: the reading that fails closed.
+ * Tells whether a line of a `_redirects` file is a redirect, by its status alone, its words split as both hosts split
+ * them ({@link REDIRECTS_WHITESPACE}): the one word of it that a host may read as a number ({@link NUMBER_WORD}) is a
+ * redirect's status ({@link REDIRECT_STATUS}), or no word is (both hosts then redirect: Netlify with 301, Cloudflare
+ * with 302). Any other status, a rewrite (200), a page for an error (404) or anything else, is no redirect whatever the
+ * destination, which is never read; so is a line with two such words, whose status these checks cannot tell. A comment
+ * at the end of a line is read as words too: the reading that fails closed.
  *
  * @param line - The line, trimmed, neither blank nor a comment.
- * @returns Whether it serves a specimen page in place.
+ * @returns Whether it is a redirect.
  */
-function servesSpecimenPageInPlace(line: string): boolean {
-  const [, ...words] = line.split(ASCII_WHITESPACE)
-  const destinationIndex = words.findIndex(
-    (word) => word.startsWith('/') || word.includes('://'),
-  )
-  const destination = words[destinationIndex]
-  const status = words[destinationIndex + 1]
+function isRedirect(line: string): boolean {
+  const statuses = line
+    .split(REDIRECTS_WHITESPACE)
+    .filter((word) => NUMBER_WORD.test(word))
   return (
-    destination !== undefined &&
-    status !== undefined &&
-    !REDIRECT_STATUS.test(status) &&
-    mayMatchSpecimenPage(destinationAddressPattern(destination.toLowerCase()))
+    statuses.length <= 1 &&
+    statuses.every((status) => REDIRECT_STATUS.test(status))
   )
 }
 
 /**
- * Lists the rules of a `_redirects` file that may serve a specimen page at another address, as a rewrite (status 200,
- * Netlify's `200!`), a proxy, or a page for an error (Netlify's `404`): Netlify and Cloudflare match `_headers` against
- * the address a request asks for (Cloudflare's documentation pairs a 200 rule with a header rule for its source), so
- * the page would arrive there without frame-ancestors 'self' ({@link servesSpecimenPageInPlace}). Blank lines and `#`
+ * Lists the rules of a `_redirects` file that are no redirects ({@link isRedirect}): a rewrite, a proxy, a page for an
+ * error. These checks do not read them, since such a rule can serve a specimen page at an address its frame rule does
+ * not cover: Netlify and Cloudflare match `_headers` against the address a request asks for. Blank lines and `#`
  * comments are no rules.
  *
  * {@link addSpecimenFrameRule} calls it for the `_redirects` a build has; the production tests judge the build's with
@@ -1452,35 +1469,88 @@ function servesSpecimenPageInPlace(line: string): boolean {
  *
  * @example
  * ```ts
- * specimenRewritesOf('/demo/* /specimens/:splat 200\n/old /specimens/drawer--push 301\n') // => ['/demo/* /specimens/:splat 200']
+ * nonRedirectRulesOf('/app/* /index.html 200\n/old /new 301\n/plain /elsewhere\n') // => ['/app/* /index.html 200']
  * ```
  */
-export function specimenRewritesOf(redirectsFile: string): string[] {
+export function nonRedirectRulesOf(redirectsFile: string): string[] {
   return redirectsFile
     .split('\n')
     .map((line) => line.trim())
-    .filter(
-      (line) =>
-        line !== '' && !line.startsWith('#') && servesSpecimenPageInPlace(line),
-    )
+    .filter((line) => line !== '' && !line.startsWith('#') && !isRedirect(line))
+}
+
+/**
+ * Lists the names of a list that stand in a folder: a file, a folder, or a link of that name, wherever it leads (one
+ * that leads nowhere too).
+ *
+ * @param folder - The folder.
+ * @param names - The names to look for, each a path from the folder.
+ * @returns Those that stand there, in the list's order.
+ */
+function namesIn(folder: string, names: readonly string[]): string[] {
+  return names.filter(
+    (name) =>
+      lstatSync(join(folder, name), { throwIfNoEntry: false }) !== undefined,
+  )
+}
+
+/**
+ * Lists the files and folders at a project's root through which a host can rewrite an address
+ * ({@link HOST_REWRITE_FILES}, a list of the ways the hosts document today): a rewrite there can serve a specimen page
+ * at an address its frame rule does not cover, and these checks do not read them. A link of such a name counts too,
+ * wherever it leads.
+ *
+ * The root guard test calls it on the checkout's root, which must hold none of them.
+ *
+ * @param folder - The project's root.
+ * @returns The names of those it holds, in the order of {@link HOST_REWRITE_FILES}.
+ *
+ * @example
+ * ```ts
+ * hostRewriteFilesIn(process.cwd()) // => []
+ * ```
+ */
+export function hostRewriteFilesIn(folder: string): string[] {
+  return namesIn(folder, HOST_REWRITE_FILES)
+}
+
+/**
+ * Lists the files of a build's output through which a host can rewrite an address ({@link OUTPUT_REWRITE_FILES}, a
+ * list of the ways the hosts document today), which these checks do not read. A link of such a name counts too,
+ * wherever it leads.
+ *
+ * {@link addSpecimenFrameRule} calls it for a build's output, which must hold none of them; the production tests judge
+ * the build's with it.
+ *
+ * @param outputFolder - The build's folder (`dist/`).
+ * @returns The names of those it holds, in the order of {@link OUTPUT_REWRITE_FILES}.
+ *
+ * @example
+ * ```ts
+ * outputRewriteFilesIn('/project/dist') // => []
+ * ```
+ */
+export function outputRewriteFilesIn(outputFolder: string): string[] {
+  return namesIn(outputFolder, OUTPUT_REWRITE_FILES)
 }
 
 /**
  * Puts the rule that lets only the site itself frame a specimen page into the host files Blume writes into a build:
  * `vercel.json`, which a deploy of the build's folder with Vercel's command line reads, and `_headers`, which Netlify
  * and Cloudflare read. Blume has no setting for a header of the site's own, and a Git-connected Vercel project reads
- * the root `vercel.json` instead, which carries the rule beside Blume's own. A `_redirects` of the build that would
- * serve a specimen page at another address, where that rule does not reach, stops the build ({@link specimenRewritesOf}),
- * as a rewrite of `vercel.json` to one does ({@link withSpecimenFrameRule}).
+ * the root `vercel.json` instead, which carries the rule beside Blume's own. A `_worker.js` or a `_routes.json` in the
+ * build's output stops the build ({@link outputRewriteFilesIn}), and so does a `_redirects` of the build with a rule
+ * that is no redirect ({@link nonRedirectRulesOf}), as rewrites in `vercel.json` do ({@link withSpecimenFrameRule}):
+ * these checks do not read where such a rewrite leads.
  *
  * The site's integration in `blume.config.ts` calls it once Astro and Blume are done with a build (its hook runs after
  * Blume's, which writes those files).
  *
  * @param outputFolder - The build's folder (`dist/`).
  * @throws When a host file has a rule for other pages besides the specimen pages that sends them another policy, when
- * its `vercel.json` has `routes` or `proxy`, which these checks do not read, or when a rewrite of `vercel.json` or a
- * rule of `_redirects` may serve a specimen page at another address: the build fails rather than deploy specimen
- * pages that the stage cannot frame, or another site can.
+ * its `vercel.json` holds `routes`, `proxy` or `rewrites`, when its `_redirects` holds a rule that is no redirect, or
+ * when the output holds a `_worker.js` or a `_routes.json`, which these checks do not read: the build fails rather than
+ * deploy specimen pages that the stage cannot frame, or another site can.
  *
  * @example
  * ```ts
@@ -1488,14 +1558,21 @@ export function specimenRewritesOf(redirectsFile: string): string[] {
  * ```
  */
 export function addSpecimenFrameRule(outputFolder: string): void {
-  const redirectsFile = join(outputFolder, '_redirects')
-  const rewrites = existsSync(redirectsFile)
-    ? specimenRewritesOf(readFileSync(redirectsFile, 'utf8'))
-    : []
-  // A rewrite to a specimen page serves it where no rule of these files reaches
-  if (rewrites.length > 0) {
+  const unreadFiles = outputRewriteFilesIn(outputFolder)
+  // A file through which the host rewrites an address may serve a specimen page where no rule of these files reaches
+  if (unreadFiles.length > 0) {
     throw new Error(
-      `_redirects serves a specimen page at another address (${rewrites.join('; ')}): Netlify and Cloudflare match _headers against the address a request asks for, so the page would arrive there without frame-ancestors 'self'. Keep the destinations of rewrites and proxies off ${SPECIMEN_FOLDER}.`,
+      `The build's output holds ${unreadFiles.join(' and ')} (a host can rewrite an address through it, and so serve a specimen page at an address its frame rule does not cover), which these checks do not read, so they cannot tell what a specimen page gets. Remove what they do not read, or teach lib/host-headers.ts to read it.`,
+    )
+  }
+  const redirectsFile = join(outputFolder, '_redirects')
+  const unreadRules = existsSync(redirectsFile)
+    ? nonRedirectRulesOf(readFileSync(redirectsFile, 'utf8'))
+    : []
+  // A rule that is no redirect may serve a specimen page where no rule of these files reaches
+  if (unreadRules.length > 0) {
+    throw new Error(
+      `_redirects has rules other than redirects (${unreadRules.join('; ')}), which these checks do not read: such a rule can serve a specimen page at an address its frame rule does not cover, since a host matches header rules against the address asked for. A rule is read as a redirect by its status alone: 301, 302, 303, 307 or 308, or none. Remove those rules, or teach lib/host-headers.ts to read them.`,
     )
   }
   const vercelConfig = join(outputFolder, 'vercel.json')

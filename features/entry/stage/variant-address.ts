@@ -110,6 +110,8 @@ const TARGETS_BUT_NAMES: readonly string[] = [
 /**
  * Tells whether a link's target names the tab of a window: none, `_self`, or in the top window `_top` and `_parent`,
  * in any case, or the tab's own name, in its own case (another name, as the same in other letters, is another tab's).
+ * A link that says `noopener` or `noreferrer` names it all the same: Chromium, Firefox and WebKit follow a target that
+ * is the tab's own name in that tab, whatever the link says of a tab it would open.
  *
  * {@link isPressFollowedHere} asks it of a link's own target, and {@link placePressedOnThisPage} of the document's
  * `<base target>`, which a link without a target of its own takes.

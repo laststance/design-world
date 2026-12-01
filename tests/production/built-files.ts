@@ -121,16 +121,21 @@ function asStyleSheetReads(text: string): string {
 }
 
 /**
- * A style element of a page and its text, up to the end tag at which HTML's tokenizer ends it (`</style` before a
- * space, a slash or `>`, in any case) or to the end of the file. Its text is a style sheet, which no character
- * reference of HTML touches.
+ * A part of a page that the reader of its style elements tells apart, as HTML's tokenizer meets them from the start: a
+ * comment (`<!--` up to `-->` or `--!>`, ended at once by `<!-->` and `<!--->`, or running to the end of the file),
+ * `<plaintext>` and everything after it (the rest of the page is its text), and a script, a style or another element
+ * whose content is text (`textarea`, `title`, `iframe`, `noembed`, `noframes`, `noscript` as a browser that runs scripts
+ * reads it, `xmp`) with its text, up to the end tag at which the tokenizer ends it (`</` and the element's name before a
+ * space, a slash or `>`, in any case) or to the end of the file. Only a style element's text is a style sheet, which no
+ * character reference of HTML touches: one written in a comment, a script or any other text styles nothing.
  */
-const STYLE_ELEMENT =
-  /<style(?=[\t\n\f\r />])[^>]*>([\s\S]*?)(?:<\/style(?=[\t\n\f\r />])|$)/giu
+const PAGE_PART =
+  /<!--(?:-?>|[\s\S]*?(?:--!?>|$))|<plaintext(?=[\t\n\f\r />])[\s\S]*|<(script|style|textarea|title|iframe|noembed|noframes|noscript|xmp)(?=[\t\n\f\r />])[^>]*>([\s\S]*?)(?:<\/\1(?=[\t\n\f\r />])|$)/giu
 
 /**
  * Lists the style sheets in a file, which a browser reads with a style sheet's escapes: a style sheet whole, and each
- * style element of a page. A page's script, and any other file, holds none.
+ * style element of a page ({@link PAGE_PART}), not one that a comment, a script or another element whose content is
+ * text holds. Any other file holds none.
  *
  * @param file - The file's path.
  * @param written - The file's text.
@@ -141,19 +146,44 @@ function styleSheetsOf(file: string, written: string): string[] {
   if (file.endsWith('.css')) {
     return [written]
   }
-  // A page holds a style sheet in each of its style elements
+  // A page holds a style sheet in each of its style elements, and none in a comment, a script or any other text
   return file.endsWith('.html')
-    ? [...written.matchAll(STYLE_ELEMENT)].map(
-        ([, styleSheet]) => styleSheet ?? '',
+    ? [...written.matchAll(PAGE_PART)].flatMap(([, element, text]) =>
+        element?.toLowerCase() === 'style' ? [text ?? ''] : [],
       )
     : []
 }
 
 /**
+ * A tag of a page or a comment, which a reader does not see: the text on either side of it runs on, as the words of a
+ * sentence do around a word that a page sets in `<em>` or `<a>`.
+ */
+const PAGE_TAG = /<!--[\s\S]*?(?:-->|$)|<[^>]*>/gu
+
+/** A run of spaces and line breaks, which a browser lays out as one space. */
+const WHITESPACE_RUN = /\s+/gu
+
+/**
+ * Gives a page's text as a reader reads it, across the tags in it: each tag and comment taken out
+ * ({@link PAGE_TAG}), the character references read as a browser shows them, and each run of spaces and line breaks
+ * one space. So a draft's sentence that a page writes with a word in `<em>` is found as the reader gets it.
+ *
+ * @param text - The file's text.
+ * @returns The text as a reader reads it.
+ */
+function asTextRead(text: string): string {
+  return decodeHTML(text.replaceAll(PAGE_TAG, '')).replaceAll(
+    WHITESPACE_RUN,
+    ' ',
+  )
+}
+
+/**
  * Gives the readings of a file in which a reader may meet a text: as it is written, as a browser shows it
  * ({@link asShown}), as JSON or a script gives it ({@link fromScriptEscapes}), the two over each other (JSON in a
- * page's attribute, as the props of an island are written, or a page's text in a script), and each style sheet in it
- * as a browser reads it ({@link styleSheetsOf}, {@link asStyleSheetReads}).
+ * page's attribute, as the props of an island are written, or a page's text in a script), as a reader reads a page's
+ * text across its tags ({@link asTextRead}), and each style sheet in it as a browser reads it ({@link styleSheetsOf},
+ * {@link asStyleSheetReads}).
  *
  * @param file - The file's path.
  * @param written - The file's text.
@@ -168,6 +198,8 @@ function readingsOf(file: string, written: string): string[] {
     ...shown,
     ...shown.map(fromScriptEscapes),
     ...asShown(unescaped),
+    // A page's text runs on across the tags inside it, as a reader reads a sentence with a word in <em>
+    asTextRead(written),
     // A style sheet's escapes are its own: only a style sheet, whole or in a page's style element, is read with them
     ...styleSheetsOf(file, written).map(asStyleSheetReads),
   ]
@@ -211,8 +243,8 @@ export function whole(value: string): RegExp {
 
 /**
  * Looks through every file of a build for what must not be in it, each file read as it is written, as a browser shows
- * it, as JSON or a script gives it, and each style sheet in it, whole or in a page's style element, as a browser reads
- * it ({@link readingsOf}).
+ * it, as JSON or a script gives it, as a reader reads a page's text across its tags, and each style sheet in it, whole
+ * or in a page's style element, as a browser reads it ({@link readingsOf}).
  *
  * The production tests call it with what belongs to drafts.
  *
@@ -226,6 +258,7 @@ export function whole(value: string): RegExp {
  * findInBuild('/project/dist', ["the page's layout"]) // => { …, found: ['atlas/…/index.html: …'] } for "page&#39;s"
  * findInBuild('/project/dist', [whole('/atlas/components/modal')]) // => { …, found: ['index.html: …'] } for '&sol;atlas…'
  * findInBuild('/project/dist', ['the label "Close"']) // => { …, found: ['variants/….json: …'] } for '\"Close\"'
+ * findInBuild('/project/dist', ['in a drawer anchored']) // => { …, found: ['index.html: …'] } for 'in a <em>drawer</em>…'
  * findInBuild('/project/dist', ['md:data-open:w-[360px]']) // => { …, found: ['_astro/….css: …'] } for 'md\:data-open…'
  * ```
  */
@@ -257,9 +290,93 @@ const CLASS_SELECTOR =
   /\.((?:[\w-]|\P{ASCII}|\\(?:[\da-fA-F]{1,6}[\t\n\f\r ]?|[^\n\f\r\da-fA-F]))+)/gu
 
 /**
+ * A part of a style sheet as CSS Syntax reads it: a comment (to `*\/`, or to the end of the sheet), a string (to its
+ * own quote, or up to a line break or the end of the sheet, a backslash escaping any character in it), a `url(` whose
+ * address has no quotes, one value up to its `)` or the end of the sheet (a brace in it opens and closes nothing), an
+ * escape, a brace or a semicolon, or a run of anything else, which stops at each `u` that may begin such a `url(`.
+ */
+const STYLE_SHEET_PART =
+  /\/\*[\s\S]*?(?:\*\/|$)|(["'])(?:\\[\s\S]|(?!\1)[^\\\n\r\f])*(?:\1|(?=[\n\r\f])|$)|(?<![\w-])url\((?!\s*["'])(?:\\[\s\S]|[^\\)])*\)?|\\[\s\S]?|[{};]|[^{};"'\\/uU]+|[\s\S]/giu
+
+/** The prelude of a `@keyframes` rule, prefixed or not: the selectors of its blocks are keyframes (`from`, `50%`). */
+const KEYFRAMES_PRELUDE = /^@(?:-[a-z]+-)?keyframes\b/iu
+
+/** What a `{` of a style sheet opens: a style rule, another at-rule, a `@keyframes` rule, or one keyframe in it. */
+type StyleBlock = 'rule' | 'at-rule' | 'keyframes' | 'keyframe'
+
+/**
+ * Tells what a `{` opens by the prelude before it: an at-rule's prelude is a condition or a name, never a selector, and
+ * a block inside `@keyframes` is a keyframe; anything else is a style rule, at the top of the sheet, inside an at-rule
+ * or nested in another style rule.
+ *
+ * @param prelude - The prelude, without its comments and strings.
+ * @param parent - The block the `{` stands in, or none at the top of the sheet.
+ * @returns What the block is.
+ */
+function styleBlockOf(
+  prelude: string,
+  parent: StyleBlock | undefined,
+): StyleBlock {
+  // A keyframes rule holds keyframes, whose selectors name no class
+  if (KEYFRAMES_PRELUDE.test(prelude)) {
+    return 'keyframes'
+  }
+  // Any other at-rule's prelude is a condition or a name (@media, @supports selector(…), @layer)
+  if (prelude.startsWith('@')) {
+    return 'at-rule'
+  }
+  // In a keyframes rule a block is one keyframe; anywhere else it is a style rule
+  return parent === 'keyframes' ? 'keyframe' : 'rule'
+}
+
+/**
+ * Lists the selectors of a style sheet: the prelude of each style rule, the text before its `{`, as CSS Syntax reads
+ * the sheet ({@link STYLE_SHEET_PART}). A comment is nothing, a string is a value (also inside an attribute selector)
+ * and stands as an empty one, a declaration ends at its `;` or at the block's `}`, and the prelude of an at-rule or a
+ * keyframe is no selector ({@link styleBlockOf}). So a class named in a comment, in a declaration's value or in a
+ * string has no rule.
+ *
+ * @param styleSheet - The style sheet's text.
+ * @returns The selectors, as written.
+ */
+function selectorsOf(styleSheet: string): string[] {
+  const selectors: string[] = []
+  const blocks: StyleBlock[] = []
+  let prelude = ''
+  // Each part in order, a block opened at each { and closed at each }
+  for (const [part, quote] of styleSheet.matchAll(STYLE_SHEET_PART)) {
+    // A { opens a block, whose prelude is what stood before it since the last {, } or ;
+    if (part === '{') {
+      const block = styleBlockOf(prelude.trim(), blocks.at(-1))
+      // Only a style rule's prelude selects elements
+      if (block === 'rule') {
+        selectors.push(prelude)
+      }
+      blocks.push(block)
+      prelude = ''
+    } else if (part === '}' || part === ';') {
+      // A block or a declaration ends, and what follows begins anew
+      if (part === '}') {
+        blocks.pop()
+      }
+      prelude = ''
+    } else if (quote !== undefined) {
+      // A string is a value, never a selector
+      prelude += '""'
+    } else if (!part.startsWith('/*')) {
+      // Anything but a comment is part of what the next { or ; ends
+      prelude += part
+    }
+  }
+  return selectors
+}
+
+/**
  * Lists the classes a build's style sheets hold a rule for: the class selectors of each style sheet in it, whole or in
- * a page's style element ({@link styleSheetsOf}), each name read as a browser reads it ({@link asStyleSheetReads}). A
- * script that names a class gives it no rule, so only the style sheets tell whether a build styles a specimen.
+ * a page's style element but not in a page's comment or script ({@link styleSheetsOf}), read in the selectors of its
+ * rules alone ({@link selectorsOf}: not in a comment, a declaration's value or a string), each name read as a browser
+ * reads it ({@link asStyleSheetReads}). A script that names a class gives it no rule, so only the style sheets tell
+ * whether a build styles a specimen.
  *
  * The production tests call it to tell which variants' specimens a build styles, by a class that only one specimen
  * asks for.
@@ -280,8 +397,10 @@ export function classesSelectedIn(output: string): ReadonlySet<string> {
       .filter((file) => file.endsWith('.css') || file.endsWith('.html'))
       .flatMap((file) =>
         styleSheetsOf(file, readFileSync(file, 'utf8')).flatMap((styleSheet) =>
-          [...styleSheet.matchAll(CLASS_SELECTOR)].map(([, name]) =>
-            asStyleSheetReads(name ?? ''),
+          selectorsOf(styleSheet).flatMap((selector) =>
+            [...selector.matchAll(CLASS_SELECTOR)].map(([, name]) =>
+              asStyleSheetReads(name ?? ''),
+            ),
           ),
         ),
       ),

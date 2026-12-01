@@ -57,6 +57,73 @@ test('on a tablet a wide, short window keeps the stage at its full width, since 
   expect(isSpecimenWide).toBe(true)
 })
 
+test('on a tablet the strip offers "Leave the specimen" while the reader is inside the specimen, a target at least 44 px each way in the place of the label, which leaves the specimen with focus on "Operate the specimen"', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1366, height: 1024 })
+  await page.goto('/atlas/components/drawer')
+  const view = page.locator('.stage-view')
+  await expect(view).toHaveAttribute('data-phase', 'ready')
+  const operate = page.getByRole('button', { name: 'Operate the specimen' })
+  await operate.tap()
+  await expect(view).toHaveAttribute('data-entered', '')
+  const leave = page.getByRole('button', { name: 'Leave the specimen' })
+  await expect(leave).toBeVisible()
+  const viewBox = await view.boundingBox()
+  const leaveBox = await leave.boundingBox()
+  const labelBox = await leave.locator('.stage-pill').boundingBox()
+
+  // Act
+  await leave.tap()
+
+  // Assert
+  // Where the button, the whole strip above the specimen, and its label stand from the view's top, and whether the
+  // button is 44 px wide or more
+  expect(
+    viewBox && leaveBox && labelBox
+      ? [
+          Math.round(leaveBox.y - viewBox.y),
+          Math.round(leaveBox.y + leaveBox.height - viewBox.y),
+          Math.round(labelBox.y - viewBox.y),
+          Math.round(labelBox.y + labelBox.height - viewBox.y),
+          leaveBox.width >= 44,
+        ]
+      : null,
+  ).toEqual([0, 60, 8, 52, true])
+  await expect(operate).toBeFocused()
+  await expect(view).not.toHaveAttribute('data-entered')
+  await expect(page.locator('iframe.stage-frame')).toHaveAttribute('inert', '')
+})
+
+test('on a tablet a tap on the words beside "Leave the specimen" leaves the specimen as a tap on the button does: its click does not let the reader back in through "Operate the specimen", which takes its place', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1366, height: 1024 })
+  await page.goto('/atlas/components/drawer')
+  const view = page.locator('.stage-view')
+  await expect(view).toHaveAttribute('data-phase', 'ready')
+  const operate = page.getByRole('button', { name: 'Operate the specimen' })
+  await operate.tap()
+  await expect(view).toHaveAttribute('data-entered', '')
+  const words = view.getByText('or press outside it', { exact: true })
+  await expect(words).toBeVisible()
+  const wordsBox = await words.boundingBox()
+
+  // Act
+  // A finger on the middle of the words, whatever takes the press there
+  await page.touchscreen.tap(
+    (wordsBox?.x ?? 0) + (wordsBox?.width ?? 0) / 2,
+    (wordsBox?.y ?? 0) + (wordsBox?.height ?? 0) / 2,
+  )
+
+  // Assert
+  // A tap that let the reader back in would leave focus in the frame, never on "Operate the specimen"
+  await expect(operate).toBeFocused()
+  await expect(view).not.toHaveAttribute('data-entered')
+})
+
 test("on a tablet of 1366 by 1024 the stage lays the window out unscaled, at the stage's full width and at its own height under the label's strip, and the whole stage is in the first screen from 1067 px high", async ({
   page,
 }) => {

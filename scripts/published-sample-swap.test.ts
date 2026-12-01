@@ -3,6 +3,7 @@ import {
   mkdtempSync,
   realpathSync,
   rmSync,
+  utimesSync,
   writeFileSync,
 } from 'node:fs'
 import type * as NodeFs from 'node:fs'
@@ -41,6 +42,17 @@ interface Turn {
   readonly target: string
 }
 
+/**
+ * A file that another process writes again in its own place (the same file, as a program that saves over it does) as
+ * the code under test reads it through its descriptor: the file, what it holds once written, and the modification time
+ * the writer gives it back afterwards, if any, as a copy that keeps the original's times does.
+ */
+interface WriteDuringRead {
+  readonly file: string
+  readonly content: string
+  readonly modifiedAt?: Date
+}
+
 /** The swaps to make, each once, right after the code under test first looks at the file. */
 const plannedSwaps = vi.hoisted((): Swap[] => [])
 
@@ -50,12 +62,28 @@ const plannedSwapsDuringOpen = vi.hoisted((): SwapDuringOpen[] => [])
 /** The turns to make, each once and in their order, right after the look each names. */
 const plannedTurns = vi.hoisted((): Turn[] => [])
 
+/** The writes to make, each once and in their order, as the code under test reads a file through its descriptor. */
+const plannedWritesDuringRead = vi.hoisted((): WriteDuringRead[] => [])
+
+/**
+ * How many bytes each read of a file through its descriptor gives, in their order, the file left as it is: a read that
+ * comes back short, as from a disk whose sizes and times lag behind its content.
+ */
+const plannedShortReads = vi.hoisted((): number[] => [])
+
 // Every look at a file through node:fs (a check, an open, a read) is followed at once by the swap planned for that
 // file, as another process could make it in the moment between two calls; an open can also go through a folder that
-// another process has swapped for a link just before it and puts back just after it; and a look at a path can be
-// followed at once by the next turn of a place on the way, a folder or the file, into a link or back into itself
+// another process has swapped for a link just before it and puts back just after it; a look at a path can be followed
+// at once by the next turn of a place on the way, a folder or the file, into a link or back into itself; and a read
+// through a descriptor can find its file written again in place, or come back short
 vi.mock('node:fs', async (importOriginal) => {
   const fs = await importOriginal<typeof NodeFs>()
+  // Another process acts a moment after the file's last change: later than a tick of the clock by which a disk keeps a
+  // file's times (Linux moves it in ticks of up to 10 ms), so that the file's change time says it changed
+  const MOMENT_MS = 20
+  const waitAMoment = (): void => {
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, MOMENT_MS)
+  }
   const turnAfter = (look: Turn['look'], path: unknown): void => {
     const [turn] = plannedTurns
     // Only the next turn of the plan, and only after the look it names
@@ -63,6 +91,7 @@ vi.mock('node:fs', async (importOriginal) => {
       return
     }
     plannedTurns.shift()
+    waitAMoment()
     // A place that is itself becomes a link to the one elsewhere, kept aside; a link becomes the very same place again
     if (fs.lstatSync(turn.place).isSymbolicLink()) {
       fs.rmSync(turn.place)
@@ -111,13 +140,36 @@ vi.mock('node:fs', async (importOriginal) => {
       fs.renameSync(`${swap.folder}.away`, swap.folder)
     }
   }
+  const readWhileChanged = (
+    ...args: Parameters<typeof fs.readFileSync>
+  ): ReturnType<typeof fs.readFileSync> => {
+    const isThroughDescriptor = typeof args[0] === 'number'
+    const write = isThroughDescriptor
+      ? plannedWritesDuringRead.shift()
+      : undefined
+    // Another process writes the file again in its own place as the read begins
+    if (write !== undefined) {
+      waitAMoment()
+      fs.writeFileSync(write.file, write.content)
+      // A writer that keeps the original's times gives the file its modification time back
+      if (write.modifiedAt !== undefined) {
+        fs.utimesSync(write.file, write.modifiedAt, write.modifiedAt)
+      }
+    }
+    const content = fs.readFileSync(...args)
+    const shortTo = isThroughDescriptor ? plannedShortReads.shift() : undefined
+    // A read that comes back short gives only the first of the file's bytes
+    return shortTo === undefined || typeof content === 'string'
+      ? content
+      : content.subarray(0, shortTo)
+  }
   return {
     ...fs,
     accessSync: thenSwap(fs.accessSync),
     existsSync: thenSwap(fs.existsSync),
     lstatSync: thenSwap(fs.lstatSync, 'lstatSync'),
     openSync: thenSwap(openThroughSwappedFolder),
-    readFileSync: thenSwap(fs.readFileSync),
+    readFileSync: thenSwap(readWhileChanged),
     realpathSync: thenSwap(fs.realpathSync, 'realpathSync'),
     statSync: thenSwap(fs.statSync),
   }
@@ -269,7 +321,7 @@ test("refuses, naming it, a file whose folder another process turns into a link 
   ])
 })
 
-test('reads the file it opened, not a link that another process puts in its place right after the look at its place and takes away again before the next look', () => {
+test('refuses, naming it, a file that another process moves aside for a link right after the look at its place and puts back before the next look, since the move changed the file while it was read', () => {
   // Arrange
   const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-sample-'))
   onTestFinished(() => {
@@ -306,11 +358,212 @@ test('reads the file it opened, not a link that another process puts in its plac
   )
 
   // Act
+  const copy = (() => {
+    try {
+      return String(
+        sampleFileOf(projectRoot, 'variants/drawer/drawer--overlay.png'),
+      )
+    } catch (error) {
+      return error instanceof Error ? error.message : null
+    }
+  })()
+
+  // Assert
+  // The link stood in the file's place while it was read, and the sample got nothing: the move gave the file it read a
+  // new change time, so the sample stopped before its next look, whose turn back was never needed
+  expect([copy, plannedTurns.length]).toEqual([
+    'variants/drawer/drawer--overlay.png changed while it was read: build the sample again once nothing else changes the project.',
+    1,
+  ])
+})
+
+test('reads the file it opened, not the file of the same name in a folder elsewhere that another process links in place of its folder right after the look at its place and takes away again before the next look', () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-sample-'))
+  onTestFinished(() => {
+    plannedTurns.splice(0)
+    rmSync(projectRoot, { recursive: true })
+  })
+  mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
+  mkdirSync(join(projectRoot, 'outside'))
+  writeFileSync(join(projectRoot, 'outside/drawer--overlay.png'), 'the other')
+  writeFileSync(
+    join(projectRoot, 'variants/drawer/drawer--overlay.png'),
+    'the still',
+  )
+  // The place as the code under test finds it, through the real folders of the temporary folder
+  const place = join(
+    realpathSync(projectRoot),
+    'variants/drawer/drawer--overlay.png',
+  )
+  plannedTurns.push(
+    {
+      look: 'lstatSync',
+      path: place,
+      place: join(projectRoot, 'variants/drawer'),
+      target: join(projectRoot, 'outside'),
+    },
+    {
+      look: 'realpathSync',
+      path: projectRoot,
+      place: join(projectRoot, 'variants/drawer'),
+      target: join(projectRoot, 'outside'),
+    },
+  )
+
+  // Act
   const copy = String(
     sampleFileOf(projectRoot, 'variants/drawer/drawer--overlay.png'),
   )
 
   // Assert
-  // The link stood in the file's place while it was read, and the sample got the file itself
+  // The link stood in its folder's place while it was read, as long as the file itself, and the sample got the file
   expect([copy, plannedTurns.length]).toEqual(['the still', 0])
+})
+
+test('refuses, naming it, a still that another process cuts short while it is read, instead of copying what is left of it', () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-sample-'))
+  onTestFinished(() => {
+    plannedWritesDuringRead.splice(0)
+    rmSync(projectRoot, { recursive: true })
+  })
+  mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
+  writeFileSync(
+    join(projectRoot, 'variants/drawer/drawer--overlay.png'),
+    Buffer.alloc(12_000, 0x89),
+  )
+  plannedWritesDuringRead.push({
+    file: join(projectRoot, 'variants/drawer/drawer--overlay.png'),
+    content: '',
+  })
+
+  // Act
+  const copy = (() => {
+    try {
+      return sampleFileOf(projectRoot, 'variants/drawer/drawer--overlay.png')
+        .length
+    } catch (error) {
+      return error instanceof Error ? error.message : null
+    }
+  })()
+
+  // Assert
+  // The still was cut short as it was read, and the sample got none of it, not even its first bytes
+  expect([copy, plannedWritesDuringRead.length]).toEqual([
+    'variants/drawer/drawer--overlay.png changed while it was read: build the sample again once nothing else changes the project.',
+    0,
+  ])
+})
+
+test('refuses, naming it, a still that another process writes again with as many bytes while it is read, instead of copying a mix of the two', () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-sample-'))
+  onTestFinished(() => {
+    plannedWritesDuringRead.splice(0)
+    rmSync(projectRoot, { recursive: true })
+  })
+  mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
+  writeFileSync(
+    join(projectRoot, 'variants/drawer/drawer--overlay.png'),
+    'the still',
+  )
+  plannedWritesDuringRead.push({
+    file: join(projectRoot, 'variants/drawer/drawer--overlay.png'),
+    content: 'the other',
+  })
+
+  // Act
+  const copy = (() => {
+    try {
+      return String(
+        sampleFileOf(projectRoot, 'variants/drawer/drawer--overlay.png'),
+      )
+    } catch (error) {
+      return error instanceof Error ? error.message : null
+    }
+  })()
+
+  // Assert
+  // The still was written again as it was read, its size the same, and the sample got neither picture
+  expect([copy, plannedWritesDuringRead.length]).toEqual([
+    'variants/drawer/drawer--overlay.png changed while it was read: build the sample again once nothing else changes the project.',
+    0,
+  ])
+})
+
+test('refuses, naming it, a still that another process writes again with as many bytes while it is read and gives its modification time back, by the change time no writer can give back', () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-sample-'))
+  onTestFinished(() => {
+    plannedWritesDuringRead.splice(0)
+    rmSync(projectRoot, { recursive: true })
+  })
+  mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
+  writeFileSync(
+    join(projectRoot, 'variants/drawer/drawer--overlay.png'),
+    'the still',
+  )
+  // A whole second, which a writer can give back to the nanosecond
+  utimesSync(
+    join(projectRoot, 'variants/drawer/drawer--overlay.png'),
+    new Date('2026-11-01T09:00:00.000Z'),
+    new Date('2026-11-01T09:00:00.000Z'),
+  )
+  plannedWritesDuringRead.push({
+    file: join(projectRoot, 'variants/drawer/drawer--overlay.png'),
+    content: 'the other',
+    modifiedAt: new Date('2026-11-01T09:00:00.000Z'),
+  })
+
+  // Act
+  const copy = (() => {
+    try {
+      return String(
+        sampleFileOf(projectRoot, 'variants/drawer/drawer--overlay.png'),
+      )
+    } catch (error) {
+      return error instanceof Error ? error.message : null
+    }
+  })()
+
+  // Assert
+  // The still was written again as it was read, its size and modification time the same, and the sample got neither
+  expect([copy, plannedWritesDuringRead.length]).toEqual([
+    'variants/drawer/drawer--overlay.png changed while it was read: build the sample again once nothing else changes the project.',
+    0,
+  ])
+})
+
+test('refuses, naming it, a still whose read gives fewer bytes than its size though its size and times say it did not change, as a disk whose times lag behind its content gives it', () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-sample-'))
+  onTestFinished(() => {
+    plannedShortReads.splice(0)
+    rmSync(projectRoot, { recursive: true })
+  })
+  mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
+  writeFileSync(
+    join(projectRoot, 'variants/drawer/drawer--overlay.png'),
+    'the still',
+  )
+  plannedShortReads.push(4)
+
+  // Act
+  const copy = (() => {
+    try {
+      return String(
+        sampleFileOf(projectRoot, 'variants/drawer/drawer--overlay.png'),
+      )
+    } catch (error) {
+      return error instanceof Error ? error.message : null
+    }
+  })()
+
+  // Assert
+  // The read came back with the first 4 of the still's 9 bytes, and the sample got none of them
+  expect([copy, plannedShortReads.length]).toEqual([
+    'variants/drawer/drawer--overlay.png changed while it was read: build the sample again once nothing else changes the project.',
+    0,
+  ])
 })

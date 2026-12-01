@@ -523,39 +523,42 @@ test("on a phone the label's strip says how to leave the specimen once the reade
   await page.goto('/atlas/components/drawer')
   const operate = page.getByRole('button', { name: 'Operate the specimen' })
   await expect(operate).toBeAttached()
-  const hint = page
-    .locator('.stage-view')
-    .getByText('Press outside the specimen to leave it', { exact: true })
+  const strip = page.locator('.stage-view .stage-leave')
 
   // Act
   await operate.tap()
   await expect(page.locator('.stage-view')).toHaveAttribute('data-entered', '')
-  await expect(hint).toBeVisible()
+  await expect(
+    strip.getByRole('button', { name: 'Leave the specimen' }),
+  ).toBeVisible()
+  await expect(
+    strip.getByText('or press outside it', { exact: true }),
+  ).toBeVisible()
   const view = await page.locator('.stage-view').boundingBox()
-  const hintBox = await hint.boundingBox()
+  const stripBox = await strip.boundingBox()
   const specimen = await page.locator('iframe.stage-frame').boundingBox()
   await page.getByRole('heading', { level: 1, name: 'Drawer' }).tap()
   // The label comes back once the reader has left
   await expect(operate.locator('.stage-pill')).toBeVisible()
-  const hintsOnceLeft = await hint.count()
+  const stripsOnceLeft = await strip.count()
   await phone.close()
 
   // Assert
-  // Where the words and the running specimen stand, from the view's top: the words fill the strip, above the specimen
+  // Where the strip and the running specimen stand, from the view's top: the strip, above the specimen
   expect(
-    view && hintBox && specimen
+    view && stripBox && specimen
       ? [
-          Math.round(hintBox.y - view.y),
-          Math.round(hintBox.y + hintBox.height - view.y),
+          Math.round(stripBox.y - view.y),
+          Math.round(stripBox.y + stripBox.height - view.y),
           Math.round(specimen.y - view.y),
           Math.round(specimen.height),
         ]
       : null,
   ).toEqual([0, 60, 60, 576])
-  expect(hintsOnceLeft).toBe(0)
+  expect(stripsOnceLeft).toBe(0)
 })
 
-test('on a desktop nothing lies over the specimen while the reader is inside it: there is no strip to say how to leave', async ({
+test('on a desktop nothing lies over the specimen while the reader is inside it: there is no strip to say how to leave, and its "Leave the specimen" is out of the accessibility tree', async ({
   page,
 }) => {
   // Arrange
@@ -573,9 +576,12 @@ test('on a desktop nothing lies over the specimen while the reader is inside it:
   const specimen = await page.locator('iframe.stage-frame').boundingBox()
 
   // Assert
+  // The strip is in the page, hidden, and a role finds no button in it
+  await expect(page.locator('.stage-view .stage-leave')).toBeAttached()
+  await expect(page.locator('.stage-view .stage-leave')).toBeHidden()
   await expect(
-    page.getByText('Press outside the specimen to leave it'),
-  ).toBeHidden()
+    page.getByRole('button', { name: 'Leave the specimen' }),
+  ).toHaveCount(0)
   expect(
     view && specimen
       ? [Math.round(specimen.y - view.y), Math.round(view.height)]

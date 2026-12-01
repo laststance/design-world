@@ -17,7 +17,9 @@ colour or a radius in this file differs from it.
   name the step it leads to: the home page's rows open areas, so they stand under "Choose an area to find a pattern."
 - Directions hold at every width: words that send the reader to a part of a page name the part ("the sources under
   Read"), never the side of the screen it stands on, since the Prompt and the checks stand beside the stage only in a
-  wide window.
+  wide window. They name the page they are about first, and stand only where the reader can reach that page: the home
+  page's directions begin "On an entry page" and show only while its list links an area; with nothing published the
+  home page says so and no more.
 - The site's own frame moves, and shows it: a page arrives block by block, a title travels between an index row and
   its page, the stage slides from one variant to the next, a control answers the press. All of it only under
   `prefers-reduced-motion: no-preference`, on one easing (`--ease-out`, fast away from the start, then a long
@@ -64,14 +66,20 @@ opened by the owner"). A Prompt is set in Geist Mono at 16px in a block of its o
   above the bottom of the screen, never wider than 448px. Stacked and fixed always go together; the page then ends
   above the control, and a control the keyboard goes to comes to rest above it. Nothing around the copy control may be
   a container, or anything else that holds what is fixed inside it.
-- At 1280 by 720 and above, the definition, the whole stage and the copy control are in the first screen, and the
-  stage is at least 614px wide. On a laptop with a touch screen (a fine primary pointer) the 44px targets above the
-  stage and the label's strip on it take 117px more, so there the whole stage is in the first screen from 837px high.
-  On a wide, short window the first screen is narrowed so that the stage's scaled picture still shows whole, on such a
-  laptop too. Under a coarse primary pointer (a tablet) the window is not scaled and keeps its height at any width, so
-  a narrower stage would be no shorter and would only lay the specimen out narrower: the first screen keeps its width,
-  the view is 636px high (the 576px window under the label's strip), and the whole stage is in the first screen from
-  1067px high.
+- With a variant's 1024 by 576 window: at 1280 by 720 and above, the definition, the whole stage and the copy control
+  are in the first screen, and the stage is at least 614px wide. On a laptop with a touch screen (a fine primary
+  pointer) the 44px targets above the stage and the label's strip on it take 117px more, so there the whole stage is
+  in the first screen from 837px high. On a wide, short window the first screen is narrowed so that the stage's scaled
+  picture still shows whole, on such a laptop too. Under a coarse primary pointer (a tablet) the window is not scaled
+  and keeps its height at any width, so a narrower stage would be no shorter and would only lay the specimen out
+  narrower: the first screen keeps its width, the view is 636px high (the 576px window under the label's strip), and
+  the whole stage is in the first screen from 1067px high.
+- A mobile variant's 390 by 844 window fits no such first screen, since the stage never shows it shorter: beside the
+  Prompt the stage is wider than the window, which the scale of a fine primary pointer leaves at its own size and a
+  tablet lays out unscaled. Without a touch screen the view is 844px high, and the whole stage is in the first screen
+  from 1218px high; with one, on a laptop or a tablet, the view is 904px high (the 844px window under the label's
+  strip), and the whole stage is in the first screen from 1335px high, more than the 1024px of a large tablet on its
+  side (1366 by 1024). There the specimen runs on below the first screen; the layout does not shrink it to fit.
 - The sections below the first screen (Variants, Read, See, Prompt, Check) keep the definition's measure, 760px,
   whatever the width of the first screen.
 - The copy control is the page's one white control: "Copy prompt for <variant> + <n> checks" (without a variant,
@@ -117,10 +125,15 @@ opened by the owner"). A Prompt is set in Geist Mono at 16px in a block of its o
   title names the variant. Its label shows on hover and focus, and always on a device with a touch screen
   (`any-pointer: coarse`, so a laptop with a touch screen counts, its window scaled all the same), where it stands in a
   strip of its own at the top of the stage (the 44px label with 8px above and below), above the specimen, so that it
-  hides nothing of it; the whole stage still takes the press. While the reader is inside, the strip says in the
-  label's place how to leave: "Press outside the specimen to leave it" (a press anywhere outside the frame, the strip
-  included, leaves it), and the specimen stays where it stood. While the accessibility tree shows, the label is gone
-  with its strip: the tree fills the stage from its top.
+  hides nothing of it; the whole stage still takes the press. While the reader is inside, the strip is a button named
+  "Leave the specimen", its label in the place of the other, with "or press outside it" beside the label (a press
+  anywhere outside the frame leaves it): a press anywhere on the strip is the button's, which leaves the specimen and
+  hands focus back to "Operate the specimen", as Escape does, so that a screen reader or voice control has an action to
+  name. The specimen stays where it stood. The button is out of the Tab key's order on every device, so the keyboard
+  goes as on a desktop: Tab past the specimen's last control goes on to the page, Shift+Tab past its first one back
+  to the bar, and either leaves it, as Escape does. Without a touch screen there is no strip: nothing lies over the
+  specimen, and the button is not in the accessibility tree either. While the accessibility tree shows, the label is
+  gone with its strip: the tree fills the stage from its top.
 
 ### Specimens
 
@@ -228,8 +241,9 @@ passed on keeps its copyright notice and the licence.
 - A change of page (`theme.css`, under `no-preference`): the page the reader leaves goes first, upwards, fading in
   160ms; the next page's column fades in behind it (180ms) while its blocks rise 28px into place one after the
   other, 45ms apart, each over 620ms (words that lead into a list come after the heading above them, and its rows
-  after them); the site's frame (the top bar, the sidebar) is simply there. The same arrival plays when a page is
-  opened directly.
+  after them), and none starts later than 380ms, so that a page with any number of rows or sections has arrived
+  within the second; the site's frame (the top bar, the sidebar) is simply there. The same arrival plays when a page
+  is opened directly.
 - What two pages share moves from its place on the one to its place on the other, over 480ms: "you are here" in the
   sidebar, and the title of an entry or of an area between its row on an index and its own page
   (`lib/shared-transitions.ts` names them). A definition is not shared: its lines break differently in a row.

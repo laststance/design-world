@@ -22,6 +22,13 @@ import { afterSeenTime } from './visible-wait.ts'
 /** What the stage says when its frame could not load, with the buttons that go with it. */
 const NOTICE = '.stage-notice'
 
+/**
+ * "Leave the specimen", in the label's strip while the reader is inside: a press on it, or the focus it takes, is no
+ * press outside the frame, since its own click leaves. Leaving on the press's way down would take the button away
+ * before its click, and bring "Operate the specimen" under the press, which the click would then take as a way in.
+ */
+const LEAVE_BUTTON = '.stage-leave-button'
+
 /** The stage's frame as the stage renders it, and what the reader can do with it. */
 interface StageFrame {
   readonly state: FrameState
@@ -33,6 +40,8 @@ interface StageFrame {
   readonly enter: () => void
   /** Makes the frame inert again, focus staying where it is. */
   readonly leave: () => void
+  /** Makes the frame inert again and gives focus to "Operate the specimen", as an Escape inside the specimen does. */
+  readonly leaveToOperate: () => void
   /** Loads the frame again with a new token, after "Could not load". */
   readonly retry: () => void
 }
@@ -53,15 +62,15 @@ function tokenOf(state: FrameState): string | null {
  * {@link READY_TIMEOUT_MS} of the stage being on the reader's screen (a hidden tab's wait starts when the tab is
  * shown, and a stage further up or down the page waits for the reader to come to it). It lets
  * the reader in on "Operate the specimen" (or a press on the stage), makes the frame inert again on the frame's
- * `exit` (returning focus to that button while the reader is still in the frame) or when focus or a press goes
- * elsewhere.
+ * `exit` (returning focus to that button while the reader is still in the frame), on "Leave the specimen" (returning
+ * focus to it too) or when focus or a press goes elsewhere.
  *
  * The stage calls it while it renders, with the variant on the stage, whether it waits for Play, and the refs of the
  * frame and of the "Operate the specimen" button, which the stage attaches.
  *
  * @param input - The variant on the stage, its specimen page's address, whether the frame waits for Play, the view's
  * id, and the two refs.
- * @returns The frame's state and address, whether the reader is in, and the three actions.
+ * @returns The frame's state and address, whether the reader is in, and the four actions.
  *
  * @example
  * ```ts
@@ -107,6 +116,15 @@ export function useStageFrame(input: {
     })
   }, [variantId, isWaitingForPlay, attempt, viewId])
 
+  // The frame turns inert at once, and focus goes to "Operate the specimen", back in its place: the way out of an Escape
+  // inside the specimen, and of "Leave the specimen"
+  const leaveToOperate = (): void => {
+    flushSync(() => {
+      setEntered(false)
+    })
+    operateRef.current?.focus()
+  }
+
   const leaveWithEscape = (message: SpecimenMessage): void => {
     // Only the frame on the stage can hand focus back
     if (state.phase === 'idle' || message.token !== state.token) {
@@ -115,12 +133,13 @@ export function useStageFrame(input: {
     // Read before the frame turns inert, which takes focus off it: a reader who went on to another control before the
     // message came has left already, and keeps the focus they gave it
     const isStillInFrame = document.activeElement === frameRef.current
-    flushSync(() => {
-      setEntered(false)
-    })
     // Focus comes back to "Operate the specimen" only from the frame the reader leaves
     if (isStillInFrame) {
-      operateRef.current?.focus()
+      leaveToOperate()
+    } else {
+      flushSync(() => {
+        setEntered(false)
+      })
     }
   }
 
@@ -166,8 +185,14 @@ export function useStageFrame(input: {
   }, [])
 
   const onOutside = useEffectEvent((event: Event): void => {
-    // Focus or a press anywhere but the frame leaves it
-    if (event.target !== frameRef.current) {
+    const leaveButton = document
+      .getElementById(viewId)
+      ?.querySelector(LEAVE_BUTTON)
+    const isOnLeaveButton =
+      event.target instanceof Node &&
+      leaveButton?.contains(event.target) === true
+    // Focus or a press anywhere but the frame leaves it; one on "Leave the specimen" leaves with the button's own click
+    if (event.target !== frameRef.current && !isOnLeaveButton) {
       setEntered(false)
     }
   })
@@ -215,6 +240,7 @@ export function useStageFrame(input: {
     leave: (): void => {
       setEntered(false)
     },
+    leaveToOperate,
     retry: (): void => {
       setAttempt((count) => count + 1)
     },

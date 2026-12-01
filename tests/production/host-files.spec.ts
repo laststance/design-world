@@ -6,7 +6,8 @@ import { z } from 'zod'
 
 import {
   headersFileHasSpecimenFrameRule,
-  specimenRewritesOf,
+  nonRedirectRulesOf,
+  outputRewriteFilesIn,
   vercelConfigHasSpecimenFrameRule,
   vercelSourcesMayMatchOneAddress,
 } from '../../lib/host-headers.ts'
@@ -316,7 +317,7 @@ test('the comparison of the two vercel.json files reports a header rule of the b
   ])
 })
 
-test("the build's own host files let only the site frame a specimen page: vercel.json for a deploy of the build's folder, _headers for Netlify and Cloudflare, and no rule of a _redirects serves one at another address", () => {
+test("the build's own host files let only the site frame a specimen page: vercel.json for a deploy of the build's folder, _headers for Netlify and Cloudflare, a _redirects with nothing but redirects, and no _worker.js or _routes.json", () => {
   // Arrange
   const builtVercelConfig = readFileSync(
     `${PRODUCTION_OUTPUT}vercel.json`,
@@ -332,9 +333,10 @@ test("the build's own host files let only the site frame a specimen page: vercel
   const hasRule = [
     vercelConfigHasSpecimenFrameRule(builtVercelConfig),
     headersFileHasSpecimenFrameRule(builtHeadersFile),
-    specimenRewritesOf(builtRedirectsFile),
+    nonRedirectRulesOf(builtRedirectsFile),
+    outputRewriteFilesIn(PRODUCTION_OUTPUT),
   ]
 
   // Assert
-  expect(hasRule).toEqual([true, true, []])
+  expect(hasRule).toEqual([true, true, [], []])
 })

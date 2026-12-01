@@ -1,5 +1,4 @@
 import {
-  chmodSync,
   existsSync,
   lstatSync,
   mkdirSync,
@@ -9,7 +8,9 @@ import {
   readlinkSync,
   renameSync,
   rmSync,
+  statSync,
   symlinkSync,
+  truncateSync,
   unlinkSync,
   writeFileSync,
 } from 'node:fs'
@@ -247,6 +248,10 @@ test('puts the recorded files in their places only once the last one is written,
     removeFolder: (path) => happened.push(`remove folder ${path}`),
     // Nothing else writes here: each folder stays the one the run looked at, and each file it holds stays where it is
     within: (_folder, action) => action(),
+    // Nothing is opened here: what holds and reads files is told apart by its path
+    open: (name) => {
+      throw new Error(`${name} is not opened here`)
+    },
     hold: (path) => ({
       identity: `the file at ${path}`,
       isAt: () => true,
@@ -258,18 +263,22 @@ test('puts the recorded files in their places only once the last one is written,
   expect(happened).toEqual([
     'make /project/variants/drawer/.recording-',
     'write /project/variants/drawer/.recording-1/new-0-drawer--push.png picture wx',
+    'link /project/variants/drawer/.recording-1/new-0-drawer--push.png to /project/variants/drawer/.recording-1/move-0-drawer--push.png',
+    'write /project/variants/drawer/.recording-1/out-0-drawer--push.png  wx',
     'make /project/tests/review/.recording-',
     'write /project/tests/review/.recording-1/new-1-still-looks.json {} wx',
+    'link /project/tests/review/.recording-1/new-1-still-looks.json to /project/tests/review/.recording-1/move-1-still-looks.json',
+    'write /project/tests/review/.recording-1/out-1-still-looks.json  wx',
     'link /project/variants/drawer/drawer--push.png to /project/variants/drawer/.recording-1/old-0-drawer--push.png',
-    'link /project/variants/drawer/.recording-1/new-0-drawer--push.png to /project/variants/drawer/.recording-1/move-0-drawer--push.png',
     'rename /project/variants/drawer/.recording-1/move-0-drawer--push.png to /project/variants/drawer/drawer--push.png',
     'link /project/tests/review/still-looks.json to /project/tests/review/.recording-1/old-1-still-looks.json',
-    'link /project/tests/review/.recording-1/new-1-still-looks.json to /project/tests/review/.recording-1/move-1-still-looks.json',
     'rename /project/tests/review/.recording-1/move-1-still-looks.json to /project/tests/review/still-looks.json',
     'remove file /project/variants/drawer/.recording-1/new-0-drawer--push.png',
+    'remove file /project/variants/drawer/.recording-1/out-0-drawer--push.png',
     'remove file /project/variants/drawer/.recording-1/old-0-drawer--push.png',
     'remove folder /project/variants/drawer/.recording-1',
     'remove file /project/tests/review/.recording-1/new-1-still-looks.json',
+    'remove file /project/tests/review/.recording-1/out-1-still-looks.json',
     'remove file /project/tests/review/.recording-1/old-1-still-looks.json',
     'remove folder /project/tests/review/.recording-1',
   ])
@@ -314,6 +323,10 @@ test('leaves every old file as it was when a recorded file cannot be written', (
       removeFolder: (path) => happened.push(`remove folder ${path}`),
       // Nothing else writes here: each folder stays the one the run looked at, and each file it holds stays where it is
       within: (_folder, action) => action(),
+      // Nothing is opened here: what holds and reads files is told apart by its path
+      open: (name) => {
+        throw new Error(`${name} is not opened here`)
+      },
       hold: (path) => ({
         identity: `the file at ${path}`,
         isAt: () => true,
@@ -325,7 +338,10 @@ test('leaves every old file as it was when a recorded file cannot be written', (
   // Assert
   expect(put).toThrow('ENOSPC')
   expect(happened).toEqual([
+    'link /project/variants/drawer/.recording-1/new-0-drawer--push.png to /project/variants/drawer/.recording-1/move-0-drawer--push.png',
     'remove file /project/variants/drawer/.recording-1/new-0-drawer--push.png',
+    'remove file /project/variants/drawer/.recording-1/move-0-drawer--push.png',
+    'remove file /project/variants/drawer/.recording-1/out-0-drawer--push.png',
     'remove folder /project/variants/drawer/.recording-1',
     'remove folder /project/tests/review/.recording-1',
   ])
@@ -534,7 +550,7 @@ test('never writes through a link left where an earlier run kept a recording: th
   ])
 })
 
-test("gives a link in a file's place back as the link it was when a later file cannot take its place, the file it points to as it was", () => {
+test("replaces no link in a file's place: the run stops, naming it, and the link, the file it points to and every place stay as they were", () => {
   // Arrange
   const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-recording-'))
   onTestFinished(() => {
@@ -570,7 +586,11 @@ test("gives a link in a file's place back as the link it was when a later file c
   }
 
   // Assert
-  expect(put).toThrow('EACCES: permission denied')
+  expect(put).toThrow(
+    new Error(
+      `${stillPlace} is a link, not a file of the project: the run replaces no link. Remove it, then record again.`,
+    ),
+  )
   expect([
     lstatSync(stillPlace).isSymbolicLink(),
     readlinkSync(stillPlace),
@@ -689,8 +709,8 @@ test('keeps each old file in its place until its new file replaces it in one ste
   expect(moments).toEqual([
     'after a second name: old picture and {"a":1}',
     'after a second name: old picture and {"a":1}',
+    'after a second name: old picture and {"a":1}',
     'after a move: new picture and {"a":1}',
-    'after a second name: new picture and {"a":1}',
     'after a second name: new picture and {"a":1}',
     'after a move: new picture and {}',
   ])
@@ -1152,7 +1172,7 @@ test('gives back every old file it can when one cannot go back, and says where t
 
   // Assert
   expect(put).toThrow(
-    `The recorded files could not take their places (Error: EIO: i/o error), and not every place could be given back what it had (Error: EIO: i/o error). The old files still away are in ${modalRunFolder}.`,
+    `The recorded files could not take their places (Error: EIO: i/o error), and not every place could be given back what it had (Error: ${modalPlace} could not get back what waits in ${join(modalRunFolder, 'old-1-modal--confirm.png')} (Error: EIO: i/o error): it stays there.). The old files still away are in ${modalRunFolder}.`,
   )
   expect([
     readFileSync(stillPlace, 'utf8'),
@@ -1171,6 +1191,87 @@ test('gives back every old file it can when one cannot go back, and says where t
     ['drawer--push.png'],
     ['.recording-1'],
     ['old-1-modal--confirm.png'],
+    ['still-looks.json'],
+  ])
+})
+
+test('gives every place back what it had when the disk becomes full right after the first new file has taken its place: taking a file back out of a place needs no new name', () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-recording-'))
+  onTestFinished(() => {
+    rmSync(projectRoot, { recursive: true })
+  })
+  mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
+  mkdirSync(join(projectRoot, 'tests/review'), { recursive: true })
+  const stillPlace = join(projectRoot, 'variants/drawer/drawer--push.png')
+  const treePlace = join(projectRoot, 'variants/drawer/drawer--push.aria.yml')
+  const looksPlace = join(projectRoot, 'tests/review/still-looks.json')
+  writeFileSync(stillPlace, 'old picture')
+  writeFileSync(treePlace, 'old tree')
+  writeFileSync(looksPlace, '{"a":1}')
+  const runFolder = join(projectRoot, 'variants/drawer/.recording-1')
+  let isFull = false
+
+  // Act
+  const put = (): void => {
+    putInPlace(
+      [
+        { path: 'variants/drawer/drawer--push.png', content: 'new picture' },
+        { path: 'variants/drawer/drawer--push.aria.yml', content: 'new tree' },
+        { path: 'tests/review/still-looks.json', content: '{}' },
+      ],
+      projectRoot,
+      {
+        ...NODE_DISK,
+        // Each folder of the run gets a name known in advance, which the error names
+        makeFolder: (prefix) => {
+          mkdirSync(`${prefix}1`)
+          return `${prefix}1`
+        },
+        rename: (from, to) => {
+          NODE_DISK.rename(from, to)
+          // Once the new still is in its place, the disk is full
+          if (to === stillPlace) {
+            isFull = true
+          }
+        },
+        write: (path, content, options) => {
+          // A full disk makes no new file
+          if (isFull) {
+            throw new Error(`ENOSPC: no space left on device, open '${path}'`)
+          }
+          return NODE_DISK.write(path, content, options)
+        },
+        link: (existing, secondName) => {
+          // Nor a new name in a folder of the run, though a place a file has just left has room for its old file again
+          if (isFull && secondName.startsWith(runFolder)) {
+            throw new Error(
+              `ENOSPC: no space left on device, link '${existing}' -> '${secondName}'`,
+            )
+          }
+          NODE_DISK.link(existing, secondName)
+        },
+      },
+    )
+  }
+
+  // Assert
+  expect(put).toThrow(
+    new Error(
+      `ENOSPC: no space left on device, link '${treePlace}' -> '${join(runFolder, 'old-1-drawer--push.aria.yml')}'`,
+    ),
+  )
+  expect([
+    readFileSync(stillPlace, 'utf8'),
+    readFileSync(treePlace, 'utf8'),
+    readFileSync(looksPlace, 'utf8'),
+    readdirSync(join(projectRoot, 'variants/drawer')).toSorted(),
+    readdirSync(join(projectRoot, 'tests/review')).toSorted(),
+  ]).toEqual([
+    'old picture',
+    'old tree',
+    '{"a":1}',
+    ['drawer--push.aria.yml', 'drawer--push.png'],
     ['still-looks.json'],
   ])
 })
@@ -1207,7 +1308,7 @@ test('writes nothing through the folder of a place that has become a link since 
           const identity = NODE_DISK.write(path, content, options)
           // Once the run has looked at every folder and written the new still, another writer moves the folder of the
           // fingerprints aside and puts a link to a folder outside the project in its place
-          if (path.endsWith('drawer--push.png')) {
+          if (path.endsWith('new-0-drawer--push.png')) {
             renameSync(reviewFolder, join(projectRoot, 'tests/review-moved'))
             symlinkSync(sharedFolder, reviewFolder)
           }
@@ -1270,7 +1371,7 @@ test('puts nothing into a folder that another writer has put in place of the one
           const identity = NODE_DISK.write(path, content, options)
           // Once the run has looked at every folder and written the new still, another writer moves the folder of the
           // fingerprints aside and puts a folder of its own in its place
-          if (path.endsWith('drawer--push.png')) {
+          if (path.endsWith('new-0-drawer--push.png')) {
             renameSync(reviewFolder, join(projectRoot, 'tests/review-moved'))
             mkdirSync(reviewFolder)
             writeFileSync(
@@ -1509,7 +1610,7 @@ test("replaces nothing where an editor saves a still over the old one while the 
   ])
 })
 
-test('puts every file in its place on a disk that gives no file a second name, where a place had a file and where it had none', () => {
+test('stops on a disk that gives no file a second name before it touches any place, one with a file and one with none, and says that the recorder needs a disk with hard links', () => {
   // Arrange
   const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-recording-'))
   onTestFinished(() => {
@@ -1522,51 +1623,61 @@ test('puts every file in its place on a disk that gives no file a second name, w
     'old picture',
   )
   writeFileSync(join(projectRoot, 'tests/review/still-looks.json'), '{"a":1}')
+  const runFolder = join(projectRoot, 'variants/drawer/.recording-1')
 
   // Act
-  putInPlace(
-    [
-      { path: 'variants/drawer/drawer--push.png', content: 'new picture' },
-      { path: 'variants/drawer/drawer--push.aria.yml', content: 'new tree' },
-      { path: 'tests/review/still-looks.json', content: '{}' },
-    ],
-    projectRoot,
-    {
-      ...NODE_DISK,
-      // An exFAT drive gives no file a second name
-      link: (existing, secondName) => {
-        throw Object.assign(
-          new Error(
-            `ENOTSUP: operation not supported on socket, link '${existing}' -> '${secondName}'`,
-          ),
-          { code: 'ENOTSUP' },
-        )
+  const put = (): void => {
+    putInPlace(
+      [
+        { path: 'variants/drawer/drawer--push.png', content: 'new picture' },
+        { path: 'variants/drawer/drawer--push.aria.yml', content: 'new tree' },
+        { path: 'tests/review/still-looks.json', content: '{}' },
+      ],
+      projectRoot,
+      {
+        ...NODE_DISK,
+        // Each folder of the run gets a name known in advance, which the error names
+        makeFolder: (prefix) => {
+          mkdirSync(`${prefix}1`)
+          return `${prefix}1`
+        },
+        // An exFAT drive gives no file a second name
+        link: (existing, secondName) => {
+          throw Object.assign(
+            new Error(
+              `ENOTSUP: operation not supported on socket, link '${existing}' -> '${secondName}'`,
+            ),
+            { code: 'ENOTSUP' },
+          )
+        },
       },
-    },
-  )
+    )
+  }
 
   // Assert
+  expect(put).toThrow(
+    new Error(
+      `${join(projectRoot, 'variants/drawer')} cannot give a file a second name (Error: ENOTSUP: operation not supported on socket, link '${join(runFolder, 'new-0-drawer--push.png')}' -> '${join(runFolder, 'move-0-drawer--push.png')}'): the recorder needs a disk with hard links. Move the checkout to such a disk and record again; no place was touched.`,
+    ),
+  )
   expect([
     readFileSync(join(projectRoot, 'variants/drawer/drawer--push.png'), 'utf8'),
-    readFileSync(
-      join(projectRoot, 'variants/drawer/drawer--push.aria.yml'),
-      'utf8',
-    ),
+    existsSync(join(projectRoot, 'variants/drawer/drawer--push.aria.yml')),
     readFileSync(join(projectRoot, 'tests/review/still-looks.json'), 'utf8'),
     readdirSync(projectRoot).toSorted(),
     readdirSync(join(projectRoot, 'variants/drawer')).toSorted(),
     readdirSync(join(projectRoot, 'tests/review')).toSorted(),
   ]).toEqual([
-    'new picture',
-    'new tree',
-    '{}',
+    'old picture',
+    false,
+    '{"a":1}',
     ['tests', 'variants'],
-    ['drawer--push.aria.yml', 'drawer--push.png'],
+    ['drawer--push.png'],
     ['still-looks.json'],
   ])
 })
 
-test('gives every place back what it had on a disk that gives no file a second name when a later file cannot take its place, also the place it had emptied for that file', () => {
+test('stops on a disk that gives no file a second name before any place is emptied for a new file that could not have been written there: every place keeps what it had', () => {
   // Arrange
   const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-recording-'))
   onTestFinished(() => {
@@ -1580,6 +1691,7 @@ test('gives every place back what it had on a disk that gives no file a second n
   )
   writeFileSync(join(projectRoot, 'tests/review/still-looks.json'), '{"a":1}')
   const looksPlace = join(projectRoot, 'tests/review/still-looks.json')
+  const runFolder = join(projectRoot, 'variants/drawer/.recording-1')
 
   // Act
   const put = (): void => {
@@ -1592,6 +1704,11 @@ test('gives every place back what it had on a disk that gives no file a second n
       projectRoot,
       {
         ...NODE_DISK,
+        // Each folder of the run gets a name known in advance, which the error names
+        makeFolder: (prefix) => {
+          mkdirSync(`${prefix}1`)
+          return `${prefix}1`
+        },
         // An exFAT drive gives no file a second name
         link: (existing, secondName) => {
           throw Object.assign(
@@ -1613,7 +1730,11 @@ test('gives every place back what it had on a disk that gives no file a second n
   }
 
   // Assert
-  expect(put).toThrow(/^EACCES: permission denied$/u)
+  expect(put).toThrow(
+    new Error(
+      `${join(projectRoot, 'variants/drawer')} cannot give a file a second name (Error: ENOTSUP: operation not supported on socket, link '${join(runFolder, 'new-0-drawer--push.png')}' -> '${join(runFolder, 'move-0-drawer--push.png')}'): the recorder needs a disk with hard links. Move the checkout to such a disk and record again; no place was touched.`,
+    ),
+  )
   expect([
     readFileSync(join(projectRoot, 'variants/drawer/drawer--push.png'), 'utf8'),
     existsSync(join(projectRoot, 'variants/drawer/drawer--push.aria.yml')),
@@ -1631,7 +1752,7 @@ test('gives every place back what it had on a disk that gives no file a second n
   ])
 })
 
-test('never replaces a file that another writer puts in an empty place on a disk that gives no file a second name: the run stops, and the file stays theirs', () => {
+test('stops on a disk that gives no file a second name before it looks at an empty place that another writer could fill: the place stays as it was', () => {
   // Arrange
   const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-recording-'))
   onTestFinished(() => {
@@ -1639,6 +1760,7 @@ test('never replaces a file that another writer puts in an empty place on a disk
   })
   mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
   const treePlace = join(projectRoot, 'variants/drawer/drawer--push.aria.yml')
+  const runFolder = join(projectRoot, 'variants/drawer/.recording-1')
 
   // Act
   const put = (): void => {
@@ -1647,6 +1769,11 @@ test('never replaces a file that another writer puts in an empty place on a disk
       projectRoot,
       {
         ...NODE_DISK,
+        // Each folder of the run gets a name known in advance, which the error names
+        makeFolder: (prefix) => {
+          mkdirSync(`${prefix}1`)
+          return `${prefix}1`
+        },
         // An exFAT drive gives no file a second name
         link: (existing, secondName) => {
           throw Object.assign(
@@ -1670,15 +1797,17 @@ test('never replaces a file that another writer puts in an empty place on a disk
 
   // Assert
   expect(put).toThrow(
-    `${treePlace} has had something put in it since the run found it empty: it stays as it is.`,
+    new Error(
+      `${join(projectRoot, 'variants/drawer')} cannot give a file a second name (Error: ENOTSUP: operation not supported on socket, link '${join(runFolder, 'new-0-drawer--push.aria.yml')}' -> '${join(runFolder, 'move-0-drawer--push.aria.yml')}'): the recorder needs a disk with hard links. Move the checkout to such a disk and record again; no place was touched.`,
+    ),
   )
   expect([
-    readFileSync(treePlace, 'utf8'),
+    existsSync(treePlace),
     readdirSync(join(projectRoot, 'variants/drawer')).toSorted(),
-  ]).toEqual(['their tree', ['drawer--push.aria.yml']])
+  ]).toEqual([false, []])
 })
 
-test('never moves aside a still that an editor has saved over the old one on a disk that gives no file a second name: the run stops, and the still stays theirs', () => {
+test('stops on a disk that gives no file a second name before it touches an old still, which keeps what an editor saves over it meanwhile', () => {
   // Arrange
   const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-recording-'))
   onTestFinished(() => {
@@ -1690,6 +1819,7 @@ test('never moves aside a still that an editor has saved over the old one on a d
     'old picture',
   )
   const stillPlace = join(projectRoot, 'variants/drawer/drawer--push.png')
+  const runFolder = join(projectRoot, 'variants/drawer/.recording-1')
 
   // Act
   const put = (): void => {
@@ -1698,7 +1828,12 @@ test('never moves aside a still that an editor has saved over the old one on a d
       projectRoot,
       {
         ...NODE_DISK,
-        // As the run is about to keep the old still, an editor saves a still of its own over it, in one step; and an
+        // Each folder of the run gets a name known in advance, which the error names
+        makeFolder: (prefix) => {
+          mkdirSync(`${prefix}1`)
+          return `${prefix}1`
+        },
+        // As the run asks for a second name, an editor saves a still of its own over the old one, in one step; and an
         // exFAT drive gives no file a second name
         link: (existing, secondName) => {
           writeFileSync(join(projectRoot, 'their-picture.png'), 'their picture')
@@ -1716,7 +1851,9 @@ test('never moves aside a still that an editor has saved over the old one on a d
 
   // Assert
   expect(put).toThrow(
-    `${stillPlace} no longer holds the file the run found there: another writer has changed it, and the run replaces nothing there.`,
+    new Error(
+      `${join(projectRoot, 'variants/drawer')} cannot give a file a second name (Error: ENOTSUP: operation not supported on socket, link '${join(runFolder, 'new-0-drawer--push.png')}' -> '${join(runFolder, 'move-0-drawer--push.png')}'): the recorder needs a disk with hard links. Move the checkout to such a disk and record again; no place was touched.`,
+    ),
   )
   expect([
     readFileSync(stillPlace, 'utf8'),
@@ -1725,7 +1862,7 @@ test('never moves aside a still that an editor has saved over the old one on a d
   ]).toEqual(['their picture', ['variants'], ['drawer--push.png']])
 })
 
-test("never moves a folder that another writer puts in a place into the run's folder, which goes once the run is over, on a disk that gives no file a second name", () => {
+test("stops on a disk that gives no file a second name before it moves anything out of a place, so that no folder another writer puts there can go into the run's folder", () => {
   // Arrange
   const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-recording-'))
   onTestFinished(() => {
@@ -1737,6 +1874,7 @@ test("never moves a folder that another writer puts in a place into the run's fo
     'old picture',
   )
   const stillPlace = join(projectRoot, 'variants/drawer/drawer--push.png')
+  const runFolder = join(projectRoot, 'variants/drawer/.recording-1')
 
   // Act
   const put = (): void => {
@@ -1745,6 +1883,11 @@ test("never moves a folder that another writer puts in a place into the run's fo
       projectRoot,
       {
         ...NODE_DISK,
+        // Each folder of the run gets a name known in advance, which the error names
+        makeFolder: (prefix) => {
+          mkdirSync(`${prefix}1`)
+          return `${prefix}1`
+        },
         // An exFAT drive gives no file a second name
         link: (existing, secondName) => {
           throw Object.assign(
@@ -1769,12 +1912,15 @@ test("never moves a folder that another writer puts in a place into the run's fo
   }
 
   // Assert
-  expect(put).toThrow(/^ENOTDIR: not a directory, rename /u)
+  expect(put).toThrow(
+    new Error(
+      `${join(projectRoot, 'variants/drawer')} cannot give a file a second name (Error: ENOTSUP: operation not supported on socket, link '${join(runFolder, 'new-0-drawer--push.png')}' -> '${join(runFolder, 'move-0-drawer--push.png')}'): the recorder needs a disk with hard links. Move the checkout to such a disk and record again; no place was touched.`,
+    ),
+  )
   expect([
-    readFileSync(join(stillPlace, 'theirs.txt'), 'utf8'),
-    readdirSync(stillPlace).toSorted(),
+    readFileSync(stillPlace, 'utf8'),
     readdirSync(join(projectRoot, 'variants/drawer')).toSorted(),
-  ]).toEqual(['theirs', ['theirs.txt'], ['drawer--push.png']])
+  ]).toEqual(['old picture', ['drawer--push.png']])
 })
 
 test('stops, giving every place back what it had, when an old file cannot get its second name for another reason than a disk without second names, and moves no old file aside', () => {
@@ -1981,7 +2127,11 @@ test('gives nothing to a folder of the run that another writer has swapped for a
     '{"a":1}',
     true,
     ['.recording-1', '.recording-1-moved', 'drawer--push.png'],
-    ['new-0-drawer--push.png'],
+    [
+      'move-0-drawer--push.png',
+      'new-0-drawer--push.png',
+      'out-0-drawer--push.png',
+    ],
     ['still-looks.json'],
   ])
 })
@@ -2004,6 +2154,7 @@ test('writes nothing into a folder of the run that another writer has swapped fo
   writeFileSync(join(sharedFolder, 'theirs.txt'), 'theirs')
   const runFolder = join(projectRoot, 'variants/drawer/.recording-1')
   const changedReason = `${runFolder} is no longer the folder the run made there: nothing goes into it, and nothing comes out of it.`
+  const sharedFolderAfterEachWrite: string[][] = []
 
   // Act
   const put = (): void => {
@@ -2028,7 +2179,10 @@ test('writes nothing into a folder of the run that another writer has swapped fo
             renameSync(runFolder, `${runFolder}-moved`)
             symlinkSync(sharedFolder, runFolder)
           }
-          return NODE_DISK.write(path, content, options)
+          const identity = NODE_DISK.write(path, content, options)
+          // What the folder outside the project holds once each write the run makes is done
+          sharedFolderAfterEachWrite.push(readdirSync(sharedFolder).toSorted())
+          return identity
         },
       },
     )
@@ -2039,6 +2193,7 @@ test('writes nothing into a folder of the run that another writer has swapped fo
     `The recorded files could not be written (Error: ${changedReason}). Not every folder of the run could be removed (Error: ${runFolder} could not be removed: Error: ${changedReason}).`,
   )
   expect([
+    sharedFolderAfterEachWrite,
     readdirSync(sharedFolder).toSorted(),
     readFileSync(join(projectRoot, 'variants/drawer/drawer--push.png'), 'utf8'),
     readFileSync(join(projectRoot, 'tests/review/still-looks.json'), 'utf8'),
@@ -2046,12 +2201,78 @@ test('writes nothing into a folder of the run that another writer has swapped fo
     readdirSync(`${runFolder}-moved`).toSorted(),
     readdirSync(join(projectRoot, 'tests/review')).toSorted(),
   ]).toEqual([
+    [['theirs.txt'], ['theirs.txt']],
     ['theirs.txt'],
     'old picture',
     '{"a":1}',
     ['.recording-1', '.recording-1-moved', 'drawer--push.png'],
-    ['new-0-drawer--push.png'],
+    [
+      'move-0-drawer--push.png',
+      'new-0-drawer--push.png',
+      'out-0-drawer--push.png',
+    ],
     ['still-looks.json'],
+  ])
+})
+
+test('gives no second name through a folder of the run that another writer swaps for a link right before, and names that folder, not the disk', () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-recording-'))
+  const sharedFolder = mkdtempSync(join(tmpdir(), 'design-world-shared-'))
+  onTestFinished(() => {
+    rmSync(projectRoot, { recursive: true })
+    rmSync(sharedFolder, { recursive: true })
+  })
+  mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
+  writeFileSync(
+    join(projectRoot, 'variants/drawer/drawer--push.png'),
+    'old picture',
+  )
+  writeFileSync(join(sharedFolder, 'theirs.txt'), 'theirs')
+  const runFolder = join(projectRoot, 'variants/drawer/.recording-1')
+  const changedReason = `${runFolder} is no longer the folder the run made there: nothing goes into it, and nothing comes out of it.`
+
+  // Act
+  const put = (): void => {
+    putInPlace(
+      [{ path: 'variants/drawer/drawer--push.png', content: 'new picture' }],
+      projectRoot,
+      {
+        ...NODE_DISK,
+        // Each folder of the run gets a name known in advance, which the error names
+        makeFolder: (prefix) => {
+          mkdirSync(`${prefix}1`)
+          return `${prefix}1`
+        },
+        link: (existing, secondName) => {
+          // Right before the new still gets its second name, another writer moves the folder of the run aside and puts a
+          // link to a folder outside the project in its place
+          if (secondName.endsWith('move-0-drawer--push.png')) {
+            renameSync(runFolder, `${runFolder}-moved`)
+            symlinkSync(sharedFolder, runFolder)
+          }
+          NODE_DISK.link(existing, secondName)
+        },
+      },
+    )
+  }
+
+  // Assert
+  expect(put).toThrow(
+    new Error(
+      `The recorded files could not be written (Error: ${changedReason}). Not every folder of the run could be removed (Error: ${runFolder} could not be removed: Error: ${changedReason}).`,
+    ),
+  )
+  expect([
+    readdirSync(sharedFolder).toSorted(),
+    readFileSync(join(projectRoot, 'variants/drawer/drawer--push.png'), 'utf8'),
+    readdirSync(join(projectRoot, 'variants/drawer')).toSorted(),
+    readdirSync(`${runFolder}-moved`).toSorted(),
+  ]).toEqual([
+    ['theirs.txt'],
+    'old picture',
+    ['.recording-1', '.recording-1-moved', 'drawer--push.png'],
+    ['new-0-drawer--push.png'],
   ])
 })
 
@@ -2121,7 +2342,11 @@ test('removes nothing through a folder of the run that another writer has swappe
     'new picture',
     '{}',
     true,
-    ['new-0-drawer--push.png', 'old-0-drawer--push.png'],
+    [
+      'new-0-drawer--push.png',
+      'old-0-drawer--push.png',
+      'out-0-drawer--push.png',
+    ],
     'old picture',
     ['still-looks.json'],
   ])
@@ -2187,7 +2412,11 @@ test("removes nothing of a folder that another writer has put in place of a fold
     'theirs',
     'new picture',
     '{}',
-    ['new-0-drawer--push.png', 'old-0-drawer--push.png'],
+    [
+      'new-0-drawer--push.png',
+      'old-0-drawer--push.png',
+      'out-0-drawer--push.png',
+    ],
   ])
 })
 
@@ -2338,7 +2567,7 @@ test('keeps a tree that its author has changed in place after the run put it in 
   ])
 })
 
-test('puts back a tree that its author changes in place while the run takes its own tree out of the place to give the place back, and names it', () => {
+test("puts back a tree that its author changes in place while the run takes its own tree out of the place to give the place back, keeps a second name of it in the run's folder, and names both", () => {
   // Arrange
   const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-recording-'))
   onTestFinished(() => {
@@ -2349,6 +2578,7 @@ test('puts back a tree that its author changes in place while the run takes its 
   const treePlace = join(projectRoot, 'variants/drawer/drawer--push.aria.yml')
   const looksPlace = join(projectRoot, 'tests/review/still-looks.json')
   writeFileSync(looksPlace, '{"a":1}')
+  const runFolder = join(projectRoot, 'variants/drawer/.recording-1')
 
   // Act
   const put = (): void => {
@@ -2360,21 +2590,22 @@ test('puts back a tree that its author changes in place while the run takes its 
       projectRoot,
       {
         ...NODE_DISK,
+        // Each folder of the run gets a name known in advance, which the error names
+        makeFolder: (prefix) => {
+          mkdirSync(`${prefix}1`)
+          return `${prefix}1`
+        },
         rename: (from, to) => {
           // The new fingerprints cannot take their place
           if (to === looksPlace) {
             throw new Error('EACCES: permission denied')
           }
-          NODE_DISK.rename(from, to)
-        },
-        write: (path, content, options) => {
-          const identity = NODE_DISK.write(path, content, options)
           // The run has looked at its new tree and is about to take it out of the place: right then, its author saves
           // a change straight into it
-          if (path.endsWith('out-0-drawer--push.aria.yml')) {
+          if (from === treePlace) {
             writeFileSync(treePlace, 'tree as its author changed it')
           }
-          return identity
+          NODE_DISK.rename(from, to)
         },
       },
     )
@@ -2383,18 +2614,22 @@ test('puts back a tree that its author changes in place while the run takes its 
   // Assert
   expect(put).toThrow(
     new Error(
-      `The recorded files could not take their places (Error: EACCES: permission denied), and not every place could be given back what it had (Error: ${treePlace} is no longer the file the run put there: it stays as it is.).`,
+      `The recorded files could not take their places (Error: EACCES: permission denied), and not every place could be given back what it had (Error: ${treePlace} is no longer the file the run put there: it went back as it is, and a second name of it waits in ${join(runFolder, 'out-0-drawer--push.aria.yml')}.).`,
     ),
   )
   expect([
     readFileSync(treePlace, 'utf8'),
+    readFileSync(join(runFolder, 'out-0-drawer--push.aria.yml'), 'utf8'),
     readFileSync(looksPlace, 'utf8'),
     readdirSync(join(projectRoot, 'variants/drawer')).toSorted(),
+    readdirSync(runFolder).toSorted(),
     readdirSync(join(projectRoot, 'tests/review')).toSorted(),
   ]).toEqual([
     'tree as its author changed it',
+    'tree as its author changed it',
     '{"a":1}',
-    ['drawer--push.aria.yml'],
+    ['.recording-1', 'drawer--push.aria.yml'],
+    ['out-0-drawer--push.aria.yml'],
     ['still-looks.json'],
   ])
 })
@@ -2432,20 +2667,16 @@ test('keeps in its folder what it took out of a place, naming it, when its autho
           if (to === looksPlace) {
             throw new Error('EACCES: permission denied')
           }
+          // The run has looked at its new tree and is about to take it out of the place: right then, its author saves
+          // a change straight into it
+          if (from === treePlace) {
+            writeFileSync(treePlace, 'tree as its author changed it')
+          }
           NODE_DISK.rename(from, to)
           // Right after the run has taken the tree out, another writer puts a tree of its own in the empty place
           if (from === treePlace) {
             writeFileSync(treePlace, 'another tree')
           }
-        },
-        write: (path, content, options) => {
-          const identity = NODE_DISK.write(path, content, options)
-          // The run has looked at its new tree and is about to take it out of the place: right then, its author saves
-          // a change straight into it
-          if (path.endsWith('out-0-drawer--push.aria.yml')) {
-            writeFileSync(treePlace, 'tree as its author changed it')
-          }
-          return identity
         },
       },
     )
@@ -2468,6 +2699,210 @@ test('keeps in its folder what it took out of a place, naming it, when its autho
     'tree as its author changed it',
     '{"a":1}',
     ['.recording-1', 'drawer--push.aria.yml'],
+    ['out-0-drawer--push.aria.yml'],
+  ])
+})
+
+test('keeps in its folder what it took out of a place, naming both, when another writer fills the place between the run looking at it empty and putting that back', () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-recording-'))
+  onTestFinished(() => {
+    rmSync(projectRoot, { recursive: true })
+  })
+  mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
+  mkdirSync(join(projectRoot, 'tests/review'), { recursive: true })
+  const treePlace = join(projectRoot, 'variants/drawer/drawer--push.aria.yml')
+  const looksPlace = join(projectRoot, 'tests/review/still-looks.json')
+  writeFileSync(looksPlace, '{"a":1}')
+  const runFolder = join(projectRoot, 'variants/drawer/.recording-1')
+  const takenOut = join(runFolder, 'out-0-drawer--push.aria.yml')
+  let isTakingOut = false
+
+  // Act
+  const put = (): void => {
+    putInPlace(
+      [
+        { path: 'variants/drawer/drawer--push.aria.yml', content: 'new tree' },
+        { path: 'tests/review/still-looks.json', content: '{}' },
+      ],
+      projectRoot,
+      {
+        ...NODE_DISK,
+        // Each folder of the run gets a name known in advance, which the error names
+        makeFolder: (prefix) => {
+          mkdirSync(`${prefix}1`)
+          return `${prefix}1`
+        },
+        rename: (from, to) => {
+          // The new fingerprints cannot take their place
+          if (to === looksPlace) {
+            throw new Error('EACCES: permission denied')
+          }
+          // The run has looked at its new tree and is about to take it out of the place: right then, its author saves
+          // a change straight into it
+          if (from === treePlace) {
+            writeFileSync(treePlace, 'tree as its author changed it')
+            isTakingOut = true
+          }
+          NODE_DISK.rename(from, to)
+        },
+        whatIsAt: (path) => {
+          const found = NODE_DISK.whatIsAt(path)
+          // Right after the run has seen the place empty, to put back what it took out, another writer puts a tree of
+          // its own there
+          if (isTakingOut && path === treePlace && found === 'nothing') {
+            writeFileSync(treePlace, 'another tree')
+          }
+          return found
+        },
+      },
+    )
+  }
+
+  // Assert
+  expect(put).toThrow(
+    new Error(
+      `The recorded files could not take their places (Error: EACCES: permission denied), and not every place could be given back what it had (Error: ${treePlace} could not get back what waits in ${takenOut} (Error: EEXIST: file already exists, link '.recording-1/out-0-drawer--push.aria.yml' -> 'drawer--push.aria.yml'): it stays there.).`,
+    ),
+  )
+  expect([
+    readFileSync(treePlace, 'utf8'),
+    readFileSync(takenOut, 'utf8'),
+    readFileSync(looksPlace, 'utf8'),
+    readdirSync(join(projectRoot, 'variants/drawer')).toSorted(),
+    readdirSync(runFolder).toSorted(),
+  ]).toEqual([
+    'another tree',
+    'tree as its author changed it',
+    '{"a":1}',
+    ['.recording-1', 'drawer--push.aria.yml'],
+    ['out-0-drawer--push.aria.yml'],
+  ])
+})
+
+test("never moves a folder that another writer puts in a place into the run's folder as the run takes its own file out of that place: the folder stays", () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-recording-'))
+  onTestFinished(() => {
+    rmSync(projectRoot, { recursive: true })
+  })
+  mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
+  mkdirSync(join(projectRoot, 'tests/review'), { recursive: true })
+  const treePlace = join(projectRoot, 'variants/drawer/drawer--push.aria.yml')
+  const looksPlace = join(projectRoot, 'tests/review/still-looks.json')
+  writeFileSync(looksPlace, '{"a":1}')
+
+  // Act
+  const put = (): void => {
+    putInPlace(
+      [
+        { path: 'variants/drawer/drawer--push.aria.yml', content: 'new tree' },
+        { path: 'tests/review/still-looks.json', content: '{}' },
+      ],
+      projectRoot,
+      {
+        ...NODE_DISK,
+        // Each folder of the run gets a name known in advance, which the error names
+        makeFolder: (prefix) => {
+          mkdirSync(`${prefix}1`)
+          return `${prefix}1`
+        },
+        rename: (from, to) => {
+          // The new fingerprints cannot take their place
+          if (to === looksPlace) {
+            throw new Error('EACCES: permission denied')
+          }
+          // The run has looked at its new tree and is about to take it out of the place: right then, another writer
+          // puts a folder of its own there
+          if (from === treePlace) {
+            rmSync(treePlace)
+            mkdirSync(treePlace)
+            writeFileSync(join(treePlace, 'theirs.txt'), 'theirs')
+          }
+          NODE_DISK.rename(from, to)
+        },
+      },
+    )
+  }
+
+  // Assert
+  expect(put).toThrow(
+    new Error(
+      `The recorded files could not take their places (Error: EACCES: permission denied), and not every place could be given back what it had (Error: ENOTDIR: not a directory, rename 'drawer--push.aria.yml' -> '.recording-1/out-0-drawer--push.aria.yml').`,
+    ),
+  )
+  expect([
+    readdirSync(treePlace).toSorted(),
+    readFileSync(join(treePlace, 'theirs.txt'), 'utf8'),
+    readFileSync(looksPlace, 'utf8'),
+    readdirSync(join(projectRoot, 'variants/drawer')).toSorted(),
+  ]).toEqual([['theirs.txt'], 'theirs', '{"a":1}', ['drawer--push.aria.yml']])
+})
+
+test("never gives a link back as a second name: a link that another writer puts in a place as the run takes its own file out of it waits in the run's folder, named", () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-recording-'))
+  onTestFinished(() => {
+    rmSync(projectRoot, { recursive: true })
+  })
+  mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
+  mkdirSync(join(projectRoot, 'tests/review'), { recursive: true })
+  writeFileSync(join(projectRoot, 'notes.txt'), 'my notes')
+  const treePlace = join(projectRoot, 'variants/drawer/drawer--push.aria.yml')
+  const looksPlace = join(projectRoot, 'tests/review/still-looks.json')
+  writeFileSync(looksPlace, '{"a":1}')
+  const runFolder = join(projectRoot, 'variants/drawer/.recording-1')
+  const takenOut = join(runFolder, 'out-0-drawer--push.aria.yml')
+
+  // Act
+  const put = (): void => {
+    putInPlace(
+      [
+        { path: 'variants/drawer/drawer--push.aria.yml', content: 'new tree' },
+        { path: 'tests/review/still-looks.json', content: '{}' },
+      ],
+      projectRoot,
+      {
+        ...NODE_DISK,
+        // Each folder of the run gets a name known in advance, which the error names
+        makeFolder: (prefix) => {
+          mkdirSync(`${prefix}1`)
+          return `${prefix}1`
+        },
+        rename: (from, to) => {
+          // The new fingerprints cannot take their place
+          if (to === looksPlace) {
+            throw new Error('EACCES: permission denied')
+          }
+          // The run has looked at its new tree and is about to take it out of the place: right then, another writer
+          // puts a link to a file of its own there
+          if (from === treePlace) {
+            rmSync(treePlace)
+            symlinkSync(join(projectRoot, 'notes.txt'), treePlace)
+          }
+          NODE_DISK.rename(from, to)
+        },
+      },
+    )
+  }
+
+  // Assert
+  expect(put).toThrow(
+    new Error(
+      `The recorded files could not take their places (Error: EACCES: permission denied), and not every place could be given back what it had (Error: ${treePlace} cannot get back what waits in ${takenOut}, a link, as it was: it stays there.).`,
+    ),
+  )
+  expect([
+    existsSync(treePlace),
+    readlinkSync(takenOut),
+    readFileSync(join(projectRoot, 'notes.txt'), 'utf8'),
+    readFileSync(looksPlace, 'utf8'),
+    readdirSync(runFolder).toSorted(),
+  ]).toEqual([
+    false,
+    join(projectRoot, 'notes.txt'),
+    'my notes',
+    '{"a":1}',
     ['out-0-drawer--push.aria.yml'],
   ])
 })
@@ -2524,7 +2959,7 @@ test('gives no old still back over what another writer puts in its place in the 
   // Assert
   expect(put).toThrow(
     new Error(
-      `The recorded files could not take their places (Error: EACCES: permission denied), and not every place could be given back what it had (Error: EEXIST: file already exists, link '.recording-1/old-0-drawer--push.png' -> 'drawer--push.png'). The old files still away are in ${runFolder}.`,
+      `The recorded files could not take their places (Error: EACCES: permission denied), and not every place could be given back what it had (Error: ${stillPlace} could not get back what waits in ${join(runFolder, 'old-0-drawer--push.png')} (Error: EEXIST: file already exists, link '.recording-1/old-0-drawer--push.png' -> 'drawer--push.png'): it stays there.). The old files still away are in ${runFolder}.`,
     ),
   )
   expect([
@@ -2542,7 +2977,7 @@ test('gives no old still back over what another writer puts in its place in the 
   ])
 })
 
-test('puts back a still that an editor saves over the old one while the run moves the old one aside on a disk that gives no file a second name, and stops, the editor still staying', () => {
+test('stops on a disk that gives no file a second name before it moves an old still aside: the still stays as it was', () => {
   // Arrange
   const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-recording-'))
   onTestFinished(() => {
@@ -2551,6 +2986,7 @@ test('puts back a still that an editor saves over the old one while the run move
   mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
   const stillPlace = join(projectRoot, 'variants/drawer/drawer--push.png')
   writeFileSync(stillPlace, 'old picture')
+  const runFolder = join(projectRoot, 'variants/drawer/.recording-1')
 
   // Act
   const put = (): void => {
@@ -2559,6 +2995,11 @@ test('puts back a still that an editor saves over the old one while the run move
       projectRoot,
       {
         ...NODE_DISK,
+        // Each folder of the run gets a name known in advance, which the error names
+        makeFolder: (prefix) => {
+          mkdirSync(`${prefix}1`)
+          return `${prefix}1`
+        },
         // An exFAT drive gives no file a second name
         link: (existing, secondName) => {
           throw Object.assign(
@@ -2588,17 +3029,17 @@ test('puts back a still that an editor saves over the old one while the run move
   // Assert
   expect(put).toThrow(
     new Error(
-      `${stillPlace} no longer holds the file the run found there: another writer has changed it, and the run replaces nothing there.`,
+      `${join(projectRoot, 'variants/drawer')} cannot give a file a second name (Error: ENOTSUP: operation not supported on socket, link '${join(runFolder, 'new-0-drawer--push.png')}' -> '${join(runFolder, 'move-0-drawer--push.png')}'): the recorder needs a disk with hard links. Move the checkout to such a disk and record again; no place was touched.`,
     ),
   )
   expect([
     readFileSync(stillPlace, 'utf8'),
     readdirSync(projectRoot).toSorted(),
     readdirSync(join(projectRoot, 'variants/drawer')).toSorted(),
-  ]).toEqual(['their picture', ['variants'], ['drawer--push.png']])
+  ]).toEqual(['old picture', ['variants'], ['drawer--push.png']])
 })
 
-test('keeps in its folder, naming it, a still that an editor saved over the old one while the run moved the old one aside, when something else came into the place before the run could put it back', () => {
+test('stops on a disk that gives no file a second name before it moves an old still aside, leaving the place as it was and nothing of the run behind', () => {
   // Arrange
   const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-recording-'))
   onTestFinished(() => {
@@ -2657,23 +3098,16 @@ test('keeps in its folder, naming it, a still that an editor saved over the old 
   // Assert
   expect(put).toThrow(
     new Error(
-      `${stillPlace} no longer holds the file the run found there: what another writer put there waits in ${join(runFolder, 'old-0-drawer--push.png')}, and what has come into it since stays.`,
+      `${join(projectRoot, 'variants/drawer')} cannot give a file a second name (Error: ENOTSUP: operation not supported on socket, link '${join(runFolder, 'new-0-drawer--push.png')}' -> '${join(runFolder, 'move-0-drawer--push.png')}'): the recorder needs a disk with hard links. Move the checkout to such a disk and record again; no place was touched.`,
     ),
   )
   expect([
     readFileSync(stillPlace, 'utf8'),
-    readFileSync(join(runFolder, 'old-0-drawer--push.png'), 'utf8'),
     readdirSync(join(projectRoot, 'variants/drawer')).toSorted(),
-    readdirSync(runFolder).toSorted(),
-  ]).toEqual([
-    'their second picture',
-    'their picture',
-    ['.recording-1', 'drawer--push.png'],
-    ['old-0-drawer--push.png'],
-  ])
+  ]).toEqual(['old picture', ['drawer--push.png']])
 })
 
-test('keeps a tree that another writer moves into its place right after the run has written its own there on a disk that gives no file a second name, and stops', () => {
+test('stops on a disk that gives no file a second name before it writes anything into an empty place: the place stays empty', () => {
   // Arrange
   const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-recording-'))
   onTestFinished(() => {
@@ -2681,6 +3115,7 @@ test('keeps a tree that another writer moves into its place right after the run 
   })
   mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
   const treePlace = join(projectRoot, 'variants/drawer/drawer--push.aria.yml')
+  const runFolder = join(projectRoot, 'variants/drawer/.recording-1')
 
   // Act
   const put = (): void => {
@@ -2689,6 +3124,11 @@ test('keeps a tree that another writer moves into its place right after the run 
       projectRoot,
       {
         ...NODE_DISK,
+        // Each folder of the run gets a name known in advance, which the error names
+        makeFolder: (prefix) => {
+          mkdirSync(`${prefix}1`)
+          return `${prefix}1`
+        },
         // An exFAT drive gives no file a second name
         link: (existing, secondName) => {
           throw Object.assign(
@@ -2715,14 +3155,14 @@ test('keeps a tree that another writer moves into its place right after the run 
   // Assert
   expect(put).toThrow(
     new Error(
-      `The recorded files could not take their places (Error: ${treePlace} holds something else than the run's new file once the run has put it there: it stays as it is.), and not every place could be given back what it had (Error: ${treePlace} is no longer the file the run put there: it stays as it is.).`,
+      `${join(projectRoot, 'variants/drawer')} cannot give a file a second name (Error: ENOTSUP: operation not supported on socket, link '${join(runFolder, 'new-0-drawer--push.aria.yml')}' -> '${join(runFolder, 'move-0-drawer--push.aria.yml')}'): the recorder needs a disk with hard links. Move the checkout to such a disk and record again; no place was touched.`,
     ),
   )
   expect([
-    readFileSync(treePlace, 'utf8'),
+    existsSync(treePlace),
     readdirSync(projectRoot).toSorted(),
     readdirSync(join(projectRoot, 'variants/drawer')).toSorted(),
-  ]).toEqual(['their tree', ['variants'], ['drawer--push.aria.yml']])
+  ]).toEqual([false, ['variants'], []])
 })
 
 test("keeps what comes into a place instead of the run's new still, as a move through a folder put in place of the run's own would bring, and keeps the old still too, naming both", () => {
@@ -2914,6 +3354,62 @@ test('leaves a link that another writer has put where a new file went, and names
   ])
 })
 
+test("tells a large file that another writer has put where a new file went from the run's own by its size, without reading it, when the places are given back", () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-recording-'))
+  onTestFinished(() => {
+    rmSync(projectRoot, { recursive: true })
+  })
+  mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
+  mkdirSync(join(projectRoot, 'tests/review'), { recursive: true })
+  const treePlace = join(projectRoot, 'variants/drawer/drawer--push.aria.yml')
+  const looksPlace = join(projectRoot, 'tests/review/still-looks.json')
+  writeFileSync(looksPlace, '{"a":1}')
+
+  // Act
+  const put = (): void => {
+    putInPlace(
+      [
+        { path: 'variants/drawer/drawer--push.aria.yml', content: 'new tree' },
+        { path: 'tests/review/still-looks.json', content: '{}' },
+      ],
+      projectRoot,
+      {
+        ...NODE_DISK,
+        rename: (from, to) => {
+          // The new fingerprints cannot take their place, and by then another writer has moved a file of three
+          // gibibytes over the new tree, more than a process may read at once
+          if (to === looksPlace) {
+            writeFileSync(join(projectRoot, 'their-tree.yml'), '')
+            truncateSync(join(projectRoot, 'their-tree.yml'), 3 * 1024 ** 3)
+            renameSync(join(projectRoot, 'their-tree.yml'), treePlace)
+            throw new Error('EACCES: permission denied')
+          }
+          NODE_DISK.rename(from, to)
+        },
+      },
+    )
+  }
+
+  // Assert
+  expect(put).toThrow(
+    new Error(
+      `The recorded files could not take their places (Error: EACCES: permission denied), and not every place could be given back what it had (Error: ${treePlace} is no longer the file the run put there: it stays as it is.).`,
+    ),
+  )
+  expect([
+    statSync(treePlace).size,
+    readFileSync(looksPlace, 'utf8'),
+    readdirSync(join(projectRoot, 'variants/drawer')).toSorted(),
+    readdirSync(join(projectRoot, 'tests/review')).toSorted(),
+  ]).toEqual([
+    3_221_225_472,
+    '{"a":1}',
+    ['drawer--push.aria.yml'],
+    ['still-looks.json'],
+  ])
+})
+
 test("gives no old still back to a place that another writer fills right after the run has taken its own still out: that stays, and the old still waits in the run's folder, both named", () => {
   // Arrange
   const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-recording-'))
@@ -2979,6 +3475,75 @@ test("gives no old still back to a place that another writer fills right after t
   ])
 })
 
+test("never removes a file that another writer saves where the run's own file, taken out of a place, waits to go once the place has its old file back: that file stays, named", () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-recording-'))
+  onTestFinished(() => {
+    rmSync(projectRoot, { recursive: true })
+  })
+  mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
+  mkdirSync(join(projectRoot, 'tests/review'), { recursive: true })
+  const stillPlace = join(projectRoot, 'variants/drawer/drawer--push.png')
+  const looksPlace = join(projectRoot, 'tests/review/still-looks.json')
+  writeFileSync(stillPlace, 'old picture')
+  writeFileSync(looksPlace, '{"a":1}')
+  const runFolder = join(projectRoot, 'variants/drawer/.recording-1')
+  const takenOut = join(runFolder, 'out-0-drawer--push.png')
+
+  // Act
+  const put = (): void => {
+    putInPlace(
+      [
+        { path: 'variants/drawer/drawer--push.png', content: 'new picture' },
+        { path: 'tests/review/still-looks.json', content: '{}' },
+      ],
+      projectRoot,
+      {
+        ...NODE_DISK,
+        // Each folder of the run gets a name known in advance, which the error names
+        makeFolder: (prefix) => {
+          mkdirSync(`${prefix}1`)
+          return `${prefix}1`
+        },
+        rename: (from, to) => {
+          // The new fingerprints cannot take their place
+          if (to === looksPlace) {
+            throw new Error('EACCES: permission denied')
+          }
+          NODE_DISK.rename(from, to)
+        },
+        link: (existing, secondName) => {
+          NODE_DISK.link(existing, secondName)
+          // Right after the old still is back in its place, another writer saves a file of its own, in one step, where
+          // the run's own still waits to go
+          if (secondName === stillPlace) {
+            writeFileSync(join(projectRoot, 'their-file.png'), 'their file')
+            renameSync(join(projectRoot, 'their-file.png'), takenOut)
+          }
+        },
+      },
+    )
+  }
+
+  // Assert
+  expect(put).toThrow(
+    new Error(
+      `The recorded files could not take their places (Error: EACCES: permission denied). Not every folder of the run could be removed (Error: ${runFolder} could not be removed: Error: it holds out-0-drawer--push.png, which the run did not put there: they stay, and so does the folder.).`,
+    ),
+  )
+  expect([
+    readFileSync(stillPlace, 'utf8'),
+    readFileSync(takenOut, 'utf8'),
+    readFileSync(looksPlace, 'utf8'),
+    readdirSync(runFolder).toSorted(),
+  ]).toEqual([
+    'old picture',
+    'their file',
+    '{"a":1}',
+    ['out-0-drawer--push.png'],
+  ])
+})
+
 test('stops on a place it cannot read when it gives the places back, never taking it for an empty one: that place stays as it is, every other place gets what it had, and the error names it', () => {
   // Arrange
   const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-recording-'))
@@ -2993,6 +3558,7 @@ test('stops on a place it cannot read when it gives the places back, never takin
   writeFileSync(stillPlace, 'old picture')
   writeFileSync(looksPlace, '{"a":1}')
   const runFolder = join(projectRoot, 'variants/drawer/.recording-1')
+  let isGivingBack = false
 
   // Act
   const put = (): void => {
@@ -3011,25 +3577,22 @@ test('stops on a place it cannot read when it gives the places back, never takin
           return `${prefix}1`
         },
         rename: (from, to) => {
-          // The new fingerprints cannot take their place
+          // The new fingerprints cannot take their place: from then on the run gives the places back
           if (to === looksPlace) {
+            isGivingBack = true
             throw new Error('EIO: i/o error')
           }
           NODE_DISK.rename(from, to)
         },
-        fingerprintOf: (path) => {
-          // The disk refuses to open the new still when the run reads it to give its place back: EACCES
-          if (path === stillPlace) {
-            chmodSync(stillPlace, 0o000)
+        open: (name) => {
+          // The disk refuses to open the new still when the run reads it to give its place back
+          if (isGivingBack && name === 'drawer--push.png') {
+            throw Object.assign(
+              new Error(`EACCES: permission denied, open '${name}'`),
+              { code: 'EACCES' },
+            )
           }
-          try {
-            return NODE_DISK.fingerprintOf(path)
-          } finally {
-            // The still is readable again once the run has tried
-            if (path === stillPlace) {
-              chmodSync(stillPlace, 0o644)
-            }
-          }
+          return NODE_DISK.open(name)
         },
       },
     )
@@ -3097,19 +3660,15 @@ test('keeps in its folder what it took out of a place and cannot read, never rem
           }
           NODE_DISK.rename(from, to)
         },
-        fingerprintOf: (path) => {
+        open: (name) => {
           // The disk refuses to open what the run has taken out of the place of the still, as it looks at it again
-          if (path === takenOut) {
-            chmodSync(takenOut, 0o000)
+          if (name === 'out-0-drawer--push.png') {
+            throw Object.assign(
+              new Error(`EACCES: permission denied, open '${name}'`),
+              { code: 'EACCES' },
+            )
           }
-          try {
-            return NODE_DISK.fingerprintOf(path)
-          } finally {
-            // What the run took out is readable again once the run has tried
-            if (path === takenOut) {
-              chmodSync(takenOut, 0o644)
-            }
-          }
+          return NODE_DISK.open(name)
         },
       },
     )
@@ -3200,6 +3759,65 @@ test('removes only what the run made from its folder, and leaves the folder with
     'theirs',
     ['still-looks.json'],
   ])
+})
+
+test('removes no name of its folder whose file another writer has replaced since the run made it: that file stays, with the folder, named', () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-recording-'))
+  onTestFinished(() => {
+    rmSync(projectRoot, { recursive: true })
+  })
+  mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
+  mkdirSync(join(projectRoot, 'tests/review'), { recursive: true })
+  const stillPlace = join(projectRoot, 'variants/drawer/drawer--push.png')
+  const looksPlace = join(projectRoot, 'tests/review/still-looks.json')
+  writeFileSync(stillPlace, 'old picture')
+  writeFileSync(looksPlace, '{"a":1}')
+  const runFolder = join(projectRoot, 'variants/drawer/.recording-1')
+
+  // Act
+  const put = (): void => {
+    putInPlace(
+      [
+        { path: 'variants/drawer/drawer--push.png', content: 'new picture' },
+        { path: 'tests/review/still-looks.json', content: '{}' },
+      ],
+      projectRoot,
+      {
+        ...NODE_DISK,
+        // Each folder of the run gets a name known in advance, which the error names
+        makeFolder: (prefix) => {
+          mkdirSync(`${prefix}1`)
+          return `${prefix}1`
+        },
+        rename: (from, to) => {
+          NODE_DISK.rename(from, to)
+          // Once the last file is in its place, another writer saves a file of its own, in one step, over the name the
+          // new still was written under
+          if (to === looksPlace) {
+            writeFileSync(join(projectRoot, 'their-file.png'), 'their file')
+            renameSync(
+              join(projectRoot, 'their-file.png'),
+              join(runFolder, 'new-0-drawer--push.png'),
+            )
+          }
+        },
+      },
+    )
+  }
+
+  // Assert
+  expect(put).toThrow(
+    new Error(
+      `The recorded files are in their places, but not every folder of the run could be removed (Error: ${runFolder} could not be removed: Error: it holds new-0-drawer--push.png, which the run did not put there: they stay, and so does the folder.).`,
+    ),
+  )
+  expect([
+    readFileSync(stillPlace, 'utf8'),
+    readFileSync(looksPlace, 'utf8'),
+    readdirSync(runFolder).toSorted(),
+    readFileSync(join(runFolder, 'new-0-drawer--push.png'), 'utf8'),
+  ]).toEqual(['new picture', '{}', ['new-0-drawer--push.png'], 'their file'])
 })
 
 test('writes nothing into a folder that another writer puts, with a file of its own, in place of the folder the run has just made, and stops, naming it', () => {
@@ -3424,14 +4042,15 @@ test('puts every file in its place on a disk that keeps no more than two files o
   ])
 })
 
-test('stops before it holds more new files open than it allows on a disk that gives no file a second name, giving every place back, and never asks that disk for more files than it can open', () => {
+test('stops on a disk that gives no file a second name before it holds any file open or touches any place, however many files there are', () => {
   // Arrange
   const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-recording-'))
   onTestFinished(() => {
     rmSync(projectRoot, { recursive: true })
   })
   mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
-  // A hundred and thirty first recordings: more than the run ever holds open
+  const runFolder = join(projectRoot, 'variants/drawer/.recording-1')
+  // A hundred and thirty first recordings: more than a disk lets a process hold open
   const files = Array.from({ length: 130 }, (_, index) => ({
     path: `variants/drawer/drawer--v${String(index)}.png`,
     content: `picture ${String(index)}`,
@@ -3451,6 +4070,11 @@ test('stops before it holds more new files open than it allows on a disk that gi
   const put = (): void => {
     putInPlace(files, projectRoot, {
       ...NODE_DISK,
+      // Each folder of the run gets a name known in advance, which the error names
+      makeFolder: (prefix) => {
+        mkdirSync(`${prefix}1`)
+        return `${prefix}1`
+      },
       // An exFAT drive gives no file a second name
       link: (existing, secondName) => {
         throw Object.assign(
@@ -3464,9 +4088,9 @@ test('stops before it holds more new files open than it allows on a disk that gi
         refuseBeyondTheDisk(path)
         return NODE_DISK.write(path, content, options)
       },
-      fingerprintOf: (path) => {
+      fingerprintOf: (path, size) => {
         refuseBeyondTheDisk(path)
-        return NODE_DISK.fingerprintOf(path)
+        return NODE_DISK.fingerprintOf(path, size)
       },
       hold: (path) => {
         refuseBeyondTheDisk(path)
@@ -3486,7 +4110,7 @@ test('stops before it holds more new files open than it allows on a disk that gi
   // Assert
   expect(put).toThrow(
     new Error(
-      `${join(projectRoot, 'variants/drawer/drawer--v128.png')} cannot take its place: on a disk that gives no file a second name the run holds each new file open until it is over, and it holds at most 128 at once.`,
+      `${join(projectRoot, 'variants/drawer')} cannot give a file a second name (Error: ENOTSUP: operation not supported on socket, link '${join(runFolder, 'new-0-drawer--v0.png')}' -> '${join(runFolder, 'move-0-drawer--v0.png')}'): the recorder needs a disk with hard links. Move the checkout to such a disk and record again; no place was touched.`,
     ),
   )
   expect([
@@ -3516,6 +4140,45 @@ test('takes away again a file it could not write whole, so that a failed write l
     'The "data" argument must be of type string or an instance of Buffer, TypedArray, or DataView.',
   )
   expect(readdirSync(projectRoot)).toEqual([])
+})
+
+test('never takes away a file that another writer saves over one the run could not write whole: that file stays, and the error names it', () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-recording-'))
+  onTestFinished(() => {
+    rmSync(projectRoot, { recursive: true })
+  })
+  const stillPath = join(projectRoot, 'drawer--push.png')
+  writeFileSync(join(projectRoot, 'their-picture.png'), 'their picture')
+  let isSaved = false
+  // A picture the disk cannot take: the write fails once the file is made, and right then an editor saves a picture of
+  // its own over that file, in one step
+  const unwritablePicture = new Proxy(new Uint8Array([1, 2, 3]), {
+    get: (target, property) => {
+      // The editor saves once
+      if (!isSaved) {
+        isSaved = true
+        renameSync(join(projectRoot, 'their-picture.png'), stillPath)
+      }
+      return Reflect.get(target, property)
+    },
+  })
+
+  // Act
+  const write = (): void => {
+    NODE_DISK.write(stillPath, unwritablePicture, { flag: 'wx' })
+  }
+
+  // Assert
+  expect(write).toThrow(
+    new Error(
+      `${stillPath} could not be written (TypeError [ERR_INVALID_ARG_TYPE]: The "data" argument must be of type string or an instance of Buffer, TypedArray, or DataView. Received an instance of Uint8Array), and holds another writer's file by now, which stays.`,
+    ),
+  )
+  expect([readFileSync(stillPath, 'utf8'), readdirSync(projectRoot)]).toEqual([
+    'their picture',
+    ['drawer--push.png'],
+  ])
 })
 
 test('stops its server and leaves as failed when the script is interrupted or told to stop', () => {

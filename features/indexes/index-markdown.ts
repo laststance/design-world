@@ -8,6 +8,7 @@ import { siteUrlFrom } from '../../lib/site.ts'
 import {
   areaEntryLinks,
   CHOOSE_AN_AREA,
+  entryPageDirections,
   liveAreaLinks,
   NOTHING_PUBLISHED,
 } from './index-lists.ts'
@@ -103,6 +104,26 @@ export function areaEntriesList(
         `- ${markdownLink(link.title, absoluteAddress(link.address, siteUrl))}: ${link.definition}`,
     )
     .join('\n')
+}
+
+/**
+ * Blume's serializer for `<EntryPageDirections />`, the home page's directions about an entry page: the words the page
+ * shows, or nothing while the library lists nothing, so that the home page's `.md` copy says what the page says and
+ * holds no component tag (a serializer that returned `null` would leave the tag in the copy).
+ *
+ * `blume.config.ts` registers it under `agents.markdownComponents`; Blume calls it while it writes the home page's
+ * agent-facing Markdown.
+ *
+ * @returns The directions (see {@link entryPageDirections}), or an empty string while nothing is published.
+ *
+ * @example
+ * ```ts
+ * entryPageDirectionsMarkdown() // => '' in the production build, for now
+ * ```
+ */
+export function entryPageDirectionsMarkdown(): string {
+  // While nothing is published the copy, as the page, says nothing of an entry page, and keeps no tag in its place
+  return entryPageDirections(loadCatalog()) ?? ''
 }
 
 /**

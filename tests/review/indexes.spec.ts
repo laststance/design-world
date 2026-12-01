@@ -146,6 +146,30 @@ test('the home page sends the reader to an area, the step its list leads to, in 
   await expect(article.getByText('Open a pattern below')).toHaveCount(0)
 })
 
+test('the home page gives directions about an entry page while its list links an area, beginning "On an entry page", above the heading of that list, and its Markdown copy gives the same', async ({
+  page,
+  request,
+}) => {
+  // Arrange
+  const directions =
+    'On an entry page, the stage runs one variant at a time: copy its Prompt and the checks, and find the sources under Read.'
+
+  // Act
+  await page.goto('/')
+  const words = page
+    .locator('#blume-content article')
+    .getByText(directions, { exact: true })
+  const markdown = await (await request.get('/index.md')).text()
+
+  // Assert
+  await expect(words).toBeVisible()
+  // Above the heading of the list, whose rows open the areas that hold entry pages
+  await expect(words.locator('xpath=following-sibling::h2[1]')).toHaveText(
+    'Pattern library',
+  )
+  expect(markdown).toContain(`${directions}\n\n## Pattern library\n`)
+})
+
 // Test coverage audit of the ship workflow, pass 1.
 // Value: protects=no page offers Blume's "Open in chat", which hands the page's address to other products: the home
 // page and the indexes (ai.openInChat: false) and an entry page (its own openInChat={[]}); fails_when=the setting is
