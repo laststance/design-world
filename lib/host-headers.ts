@@ -16,6 +16,15 @@ interface VercelHeaderRule {
   readonly missing?: unknown
 }
 
+/**
+ * One rewrite of a Vercel configuration: the addresses it answers, and what it serves there (a path or a full address,
+ * or a service of the project, which is no page of the site).
+ */
+interface VercelRewrite {
+  readonly source: string
+  readonly destination: unknown
+}
+
 /** A header line of a `_headers` file, with the index of its line. */
 interface HeaderLine extends HostHeader {
   readonly line: number
@@ -55,9 +64,24 @@ const SPECIMEN_SOURCE = `${SPECIMEN_FOLDER}(.*)`
 /** The path of the specimen pages, as `_headers` writes it. */
 const SPECIMEN_PATH = `${SPECIMEN_FOLDER}*`
 
-/** The addresses of the specimen pages: anything in their folder. */
-const SPECIMEN_PAGES: AddressPattern = {
-  literalStart: SPECIMEN_FOLDER,
+/**
+ * What follows a variant's id in an address that serves its specimen page: nothing, a slash, or the page's own file,
+ * which a host serves at its own address too (the build writes each page as `specimens/<variant-id>/index.html`).
+ */
+const SPECIMEN_PAGE_ENDS = ['', '/', '/index.html'] as const
+
+/**
+ * The characters a variant's id is made of ({@link VARIANT_ID}: lowercase letters, digits and hyphens), as many as it
+ * has; the id's own order of them is not followed, so that more addresses are read as specimen pages, never fewer.
+ */
+const VARIANT_ID_CHARACTERS = /^[a-z0-9-]*$/u
+
+/** An address that serves a specimen page ({@link SPECIMEN_PAGE_ENDS}), with a slash at its end or without. */
+const SPECIMEN_PAGE_ADDRESS = /^\/specimens\/[a-z0-9-]+(?:\/index\.html)?\/?$/u
+
+/** What a pattern that cannot be read may match: any address, the reading that fails closed. */
+const ANY_ADDRESS: AddressPattern = {
+  literalStart: '',
   literalEnd: '',
   isLiteral: false,
 }
@@ -92,8 +116,24 @@ const SPECIMEN_FRAME_RULE: VercelHeaderRule = {
 /** The same rule as `_headers` writes it, the file Netlify and Cloudflare read. */
 const SPECIMEN_FRAME_LINES = `${SPECIMEN_PATH}\n  ${POLICY_KEY}: ${FRAME_ANCESTORS_SELF}\n`
 
-/** A line of `_headers` that starts a rule: a path, or a full address, which Cloudflare reads as a path too. */
-const PATH_LINE = /^(?:\/|[^\s]+:\/\/)/u
+/**
+ * A line of `_headers` that starts a rule as Cloudflare reads it (`LINE_IS_PROBABLY_A_PATH` in its parser): a path, or
+ * any run of characters without a space before `://`, which takes a header line such as
+ * `Access-Control-Allow-Origin:https://example.test` for an address too.
+ */
+const CLOUDFLARE_PATH_LINE = /^(?:\/|[^\s]+:\/\/)/u
+
+/** A line of `_headers` that starts a rule as Netlify reads it (`isPathLine` in its parser): a line that starts with `/`. */
+const NETLIFY_PATH_LINE = /^\//u
+
+/**
+ * The ways the hosts read where the rules of `_headers` begin, each a test of a trimmed line: Cloudflare's first, which
+ * begins more rules than Netlify's and so gives each rule its shortest reach.
+ */
+const HEADERS_FILE_READINGS: readonly RegExp[] = [
+  CLOUDFLARE_PATH_LINE,
+  NETLIFY_PATH_LINE,
+]
 
 /** Where one policy of a Content-Security-Policy ends and the next begins: a browser enforces each on its own. */
 const POLICY_SEPARATOR = ','
@@ -105,17 +145,49 @@ const DIRECTIVE_SEPARATOR = ';'
 const ASCII_WHITESPACE = /[\t\n\f\r ]+/u
 
 /**
- * One part of a vercel.json source as path-to-regexp reads it: a character a backslash makes literal, a parameter's
- * name with its colon, one character of syntax (`:`, `(`, `)`, `{`, `}`, `*`, `+`, `?`, or a backslash with nothing
- * after it), or a plain character.
+ * The kinds of the parts of a vercel.json source as path-to-regexp 6.1.0 tells them apart (its `lexer`; Vercel's
+ * routing-utils pins that version): a plain character, one a backslash makes literal, a modifier (`?`, `*`, `+`), a
+ * brace that opens or closes a group, a parameter's name, and the pattern of a parameter in parentheses.
  */
-const VERCEL_SOURCE_PART = /\\[\s\S]|:\w+|[\\:(){}*+?]|[^\\:(){}*+?]/gu
+type SourcePartKind =
+  'char' | 'escaped' | 'modifier' | 'open' | 'close' | 'name' | 'pattern'
 
-/** The characters of syntax that stand alone in a vercel.json source. */
-const VERCEL_SOURCE_SYNTAX = '\\(){}*+?'
+/** One part of a vercel.json source: its kind, its value, and how many characters of the source it takes. */
+interface SourcePart {
+  readonly kind: SourcePartKind
+  readonly value: string
+  readonly length: number
+}
 
-/** The backslash that makes a character literal in a vercel.json source. */
-const ESCAPE_MARK = /^\\/u
+/** The characters that are a part of a vercel.json source on their own, each with its kind. */
+const ONE_CHARACTER_PARTS: ReadonlyMap<string, SourcePartKind> = new Map([
+  ['?', 'modifier'],
+  ['*', 'modifier'],
+  ['+', 'modifier'],
+  ['{', 'open'],
+  ['}', 'close'],
+])
+
+/** A parameter's name after its colon: path-to-regexp's "word characters". */
+const PARAMETER_NAME = /^[0-9A-Za-z_]+/u
+
+/** The characters that, right before a parameter, are its prefix (path-to-regexp's `prefixes`): left out with it. */
+const PARAMETER_PREFIXES: ReadonlySet<string> = new Set(['.', '/'])
+
+/** The modifiers by which a parameter, its prefix and its suffix may be left out of an address altogether. */
+const OPTIONAL_MODIFIERS: ReadonlySet<string> = new Set(['?', '*'])
+
+/** How far a character takes a pattern in parentheses into its groups, or out of them. */
+const PATTERN_DEPTH_CHANGES: ReadonlyMap<string, number> = new Map([
+  ['(', 1],
+  [')', -1],
+])
+
+/**
+ * What an address pattern is made of, in order: text that every address it matches has there, or `null` for a part that
+ * may match anything, or nothing.
+ */
+type AddressPiece = string | null
 
 /** A slash at the end of a path, which a host may match or not: the documentation of neither file says. */
 const TRAILING_SLASH = /\/$/u
@@ -137,8 +209,20 @@ const UNREAD_KEYS: ReadonlyMap<string, string> = new Map([
   ],
 ])
 
-/** A splat, or a placeholder (a colon before a letter), in a `_headers` path: from there on it matches more. */
-const HEADERS_PATH_SYNTAX = /\*|:[a-z]/iu
+/**
+ * A splat, or a placeholder with the rest of its segment, in a `_headers` path: Cloudflare ends a placeholder's name at
+ * its first character other than a letter, a digit or `_`, and Netlify's documentation does not say where it ends.
+ */
+const HEADERS_PATH_VARIABLE = /\*|:[a-z][^/]*/giu
+
+/** The status codes of a `_redirects` rule that sends the browser to its destination; any other serves it in place. */
+const REDIRECT_STATUS = /^(?:301|302|303|307|308)!?$/u
+
+/** A part of a destination from which on it can be anything: a parameter, a captured group (`$1`), a pattern. */
+const DESTINATION_SYNTAX = /[:$(*+{\\]/u
+
+/** The query and the fragment of a destination, which are no part of the page it serves. */
+const QUERY_AND_FRAGMENT = /[?#].*$/su
 
 /** The scheme and host of a full address in `_headers`, which Cloudflare matches as a path on that host. */
 const FULL_ADDRESS_START = /^[^\s/]+:\/\/[^/]*/u
@@ -193,8 +277,11 @@ function framingSourcesOf(policy: string): string[] | null {
 
 /**
  * Tells whether a header lets only the site itself frame the page, as a browser reads it: a Content-Security-Policy
- * whose comma-separated policies, each enforced on its own, bind framing in one of them at least, and in each one that
- * binds it, to `'self'` alone (spaces and case aside).
+ * whose comma-separated policies are each enforced on their own, so that a page may frame it only where every policy
+ * that binds framing lets it. So each of those lets the site in (`'self'` among its sources, spaces and case aside), and
+ * one of them lets nothing else in (`'self'` alone): their intersection is the site. Two policies that each let in
+ * another site beside it (`'self' https://a.example`, `'self' https://b.example`) are not read for the sites they share,
+ * whose sources can name one site in two ways: the reading that fails closed.
  *
  * @param header - The header.
  * @returns Whether it lets only the site frame the page.
@@ -206,8 +293,8 @@ function letsOnlyTheSiteFrame(header: HostHeader): boolean {
     .filter((sources) => sources !== null)
   return (
     isPolicy(header) &&
-    bounds.length > 0 &&
-    bounds.every((sources) => sources.join(' ') === SELF_SOURCE)
+    bounds.every((sources) => sources.includes(SELF_SOURCE)) &&
+    bounds.some((sources) => sources.every((source) => source === SELF_SOURCE))
   )
 }
 
@@ -286,72 +373,354 @@ function headerLettingOnlyTheSiteFrame(header: HostHeader): HostHeader {
 }
 
 /**
- * Tells whether a part of a vercel.json source ({@link VERCEL_SOURCE_PART}) can match more than its own text: a
- * parameter, or a character of syntax.
+ * Reads a backslash of a vercel.json source and the character it makes literal.
  *
- * @param part - The part.
- * @returns Whether it is syntax.
+ * @param source - The source.
+ * @param index - Where the backslash stands.
+ * @returns The part.
+ * @throws When the backslash ends the source: path-to-regexp reads it as nothing, and these checks do not read it.
  */
-function isSourceSyntax(part: string): boolean {
-  return (
-    part.startsWith(':') ||
-    (part.length === 1 && VERCEL_SOURCE_SYNTAX.includes(part))
+function escapedPartAt(source: string, index: number): SourcePart {
+  const character = source.charAt(index + 1)
+  // A backslash with nothing after it makes nothing literal
+  if (character === '') {
+    throw new Error(`${source} ends with a backslash.`)
+  }
+  return { kind: 'escaped', value: character, length: 2 }
+}
+
+/**
+ * Reads a parameter's name of a vercel.json source, with its colon.
+ *
+ * @param source - The source.
+ * @param index - Where the colon stands.
+ * @returns The part.
+ * @throws When no name follows the colon, which path-to-regexp refuses.
+ */
+function namePartAt(source: string, index: number): SourcePart {
+  const [name] = PARAMETER_NAME.exec(source.slice(index + 1)) ?? []
+  // A colon without a name is no parameter
+  if (name === undefined) {
+    throw new Error(`${source} has a colon without a name.`)
+  }
+  return { kind: 'name', value: name, length: name.length + 1 }
+}
+
+/**
+ * Reads a parameter's pattern of a vercel.json source, in its parentheses, as path-to-regexp does: up to the parenthesis
+ * that closes it, a backslash taking the next character with it, and with groups inside that capture nothing (`(?:`).
+ *
+ * @param source - The source.
+ * @param index - Where the opening parenthesis stands.
+ * @returns The part.
+ * @throws When the pattern opens with `?`, holds a capturing group, is never closed or is empty, which path-to-regexp
+ * refuses.
+ */
+function patternPartAt(source: string, index: number): SourcePart {
+  // A pattern may not open with a question mark
+  if (source.charAt(index + 1) === '?') {
+    throw new Error(`${source} has a pattern that opens with "?".`)
+  }
+  let depth = 1
+  let end = index + 1
+  // Each character up to the parenthesis that closes the pattern
+  while (end < source.length && depth > 0) {
+    const character = source.charAt(end)
+    // A group inside the pattern must capture nothing
+    if (character === '(' && source.charAt(end + 1) !== '?') {
+      throw new Error(`${source} has a capturing group inside a pattern.`)
+    }
+    depth += PATTERN_DEPTH_CHANGES.get(character) ?? 0
+    // A backslash makes the next character literal, a parenthesis too
+    end += character === '\\' ? 2 : 1
+  }
+  // A pattern never closed, or with nothing inside, is no pattern
+  if (depth > 0 || end === index + 2) {
+    throw new Error(`${source} has a pattern that is empty or never closed.`)
+  }
+  return {
+    kind: 'pattern',
+    value: source.slice(index + 1, end - 1),
+    length: end - index,
+  }
+}
+
+/** The readers of the parts of a vercel.json source that run on past their first character, by that character. */
+const LONGER_PART_READERS: ReadonlyMap<
+  string,
+  (source: string, index: number) => SourcePart
+> = new Map([
+  ['\\', escapedPartAt],
+  [':', namePartAt],
+  ['(', patternPartAt],
+])
+
+/**
+ * Splits a vercel.json source into its parts, as path-to-regexp 6.1.0's lexer does.
+ *
+ * @param source - The source.
+ * @returns Its parts, in order.
+ * @throws When a part is none that path-to-regexp reads ({@link namePartAt}, {@link patternPartAt},
+ * {@link escapedPartAt}).
+ */
+function sourcePartsOf(source: string): SourcePart[] {
+  const parts: SourcePart[] = []
+  let index = 0
+  // Each part in its turn, read from the character it starts with
+  while (index < source.length) {
+    const character = source.charAt(index)
+    const part = LONGER_PART_READERS.get(character)?.(source, index) ?? {
+      kind: ONE_CHARACTER_PARTS.get(character) ?? 'char',
+      value: character,
+      length: 1,
+    }
+    parts.push(part)
+    index += part.length
+  }
+  return parts
+}
+
+/** A reading of a source's parts, first to last, that takes each part once (path-to-regexp's `tryConsume`). */
+interface PartsReading {
+  /** Whether a part is left to take. */
+  readonly hasMore: () => boolean
+  /** Takes the next part when it is of the kind asked for, giving its value, and gives nothing otherwise. */
+  readonly take: (kind: SourcePartKind) => string | undefined
+}
+
+/**
+ * Starts a reading of a source's parts.
+ *
+ * @param parts - The parts ({@link sourcePartsOf}).
+ * @returns The reading, at the first part.
+ */
+function readingOf(parts: readonly SourcePart[]): PartsReading {
+  let index = 0
+  return {
+    hasMore: () => index < parts.length,
+    take: (kind) => {
+      const part = parts[index]
+      // Only a part of the kind asked for is taken
+      if (part?.kind !== kind) {
+        return undefined
+      }
+      index += 1
+      return part.value
+    },
+  }
+}
+
+/**
+ * Takes the plain and escaped characters that come next, as text (path-to-regexp's `consumeText`).
+ *
+ * @param reading - The reading.
+ * @returns Their text, empty when none comes.
+ */
+function textOf(reading: PartsReading): string {
+  let text = ''
+  let character = reading.take('char') ?? reading.take('escaped')
+  // As many as follow one another
+  while (character !== undefined) {
+    text += character
+    character = reading.take('char') ?? reading.take('escaped')
+  }
+  return text
+}
+
+/**
+ * Gives what a parameter or a group of a vercel.json source adds to an address ({@link AddressPiece}), as path-to-regexp
+ * 6.1.0 turns it into a regular expression: nothing certain when its modifier lets it be left out with its prefix and
+ * its suffix (`?`, `*`: "The prefix is also optional", its documentation says); else its prefix and its suffix around
+ * what its pattern matches (no modifier, or `+`), or, for a group without a pattern, its text once (no modifier) or at
+ * least once (`+`).
+ *
+ * @param prefix - Its prefix: a slash or a dot before a parameter, or the text a group opens with.
+ * @param suffix - Its suffix: the text a group closes with.
+ * @param hasPattern - Whether it matches a pattern: a parameter, or a group with a name or a pattern.
+ * @param modifier - Its modifier, or nothing.
+ * @returns Its pieces.
+ */
+function parameterPieces(
+  prefix: string,
+  suffix: string,
+  hasPattern: boolean,
+  modifier: string,
+): AddressPiece[] {
+  // Left out altogether, with its prefix and its suffix
+  if (OPTIONAL_MODIFIERS.has(modifier)) {
+    return [null]
+  }
+  // What its pattern matches stands between its prefix and its suffix
+  if (hasPattern) {
+    return [prefix, null, suffix]
+  }
+  return modifier === '' ? [prefix + suffix] : [prefix + suffix, null]
+}
+
+/**
+ * Gives what a parameter adds to an address with the character read right before it: a slash or a dot is its prefix,
+ * left out with it, and any other character stands before it as itself.
+ *
+ * @param character - The plain character right before the parameter, if any.
+ * @param modifier - The parameter's modifier, or nothing.
+ * @returns The pieces.
+ */
+function parameterAfter(
+  character: string | undefined,
+  modifier: string,
+): AddressPiece[] {
+  // A slash or a dot is the parameter's prefix
+  if (character !== undefined && PARAMETER_PREFIXES.has(character)) {
+    return parameterPieces(character, '', true, modifier)
+  }
+  return [character ?? '', ...parameterPieces('', '', true, modifier)]
+}
+
+/**
+ * Gives what a group in braces adds to an address: the text it opens with, its parameter if any, and the text it
+ * closes with ({@link parameterPieces}).
+ *
+ * @param reading - The reading, right after the opening brace.
+ * @returns The pieces.
+ * @throws When the group is never closed.
+ */
+function groupPiecesOf(reading: PartsReading): AddressPiece[] {
+  const opening = textOf(reading)
+  const hasParameter = [reading.take('name'), reading.take('pattern')].some(
+    (part) => part !== undefined,
+  )
+  const closing = textOf(reading)
+  // A group must close where its text ends
+  if (reading.take('close') === undefined) {
+    throw new Error('A group in braces is not closed after its text.')
+  }
+  return parameterPieces(
+    opening,
+    closing,
+    hasParameter,
+    reading.take('modifier') ?? '',
   )
 }
 
 /**
- * Gives the text that literal parts of a vercel.json source match: each character a backslash makes literal as itself.
+ * Takes one step of path-to-regexp 6.1.0's parser: a parameter with the character before it, a character, or a group.
  *
- * @param parts - Literal parts of a source.
- * @returns Their text.
+ * @param reading - The reading.
+ * @returns What the step adds to an address.
+ * @throws When the next part starts none of them: a modifier after no parameter, or a closing brace alone.
  */
-function literalTextOf(parts: readonly string[]): string {
-  return parts.map((part) => part.replace(ESCAPE_MARK, '')).join('')
+function nextPieces(reading: PartsReading): AddressPiece[] {
+  const character = reading.take('char')
+  const name = reading.take('name')
+  const pattern = reading.take('pattern')
+  // A parameter, named or a bare pattern
+  if (name !== undefined || pattern !== undefined) {
+    return parameterAfter(character, reading.take('modifier') ?? '')
+  }
+  const text = character ?? reading.take('escaped')
+  // A character, as itself
+  if (text !== undefined) {
+    return [text]
+  }
+  // A group in braces
+  if (reading.take('open') !== undefined) {
+    return groupPiecesOf(reading)
+  }
+  throw new Error('A modifier or a closing brace stands after no parameter.')
 }
 
 /**
- * Reads a vercel.json source as an {@link AddressPattern}, as Vercel matches it (case-sensitively, as its documentation
- * says of `source`): its literal parts before its first syntax of path-to-regexp and after its last. A source matches a
- * whole path ("any path under `/posts/` that only contain numerical digits", the documentation says of
- * `/posts/:path(\\d{1,})`), so every address it matches ends with its literal end; a parameter's name is no part of it.
+ * Gives the pattern of an address its pieces make ({@link AddressPiece}): the text before the first piece that may be
+ * anything, and the text after the last; one made of text throughout is that one address.
  *
- * @param source - The source.
- * @returns What it can match.
+ * @param pieces - The pieces, in order.
+ * @returns The pattern.
  */
-function vercelAddressPattern(source: string): AddressPattern {
-  const parts = [...source.matchAll(VERCEL_SOURCE_PART)].map(([part]) => part)
-  const firstSyntax = parts.findIndex(isSourceSyntax)
-  // A source without syntax is the one address it names
-  if (firstSyntax === -1) {
-    const literal = literalTextOf(parts)
+function patternOfPieces(pieces: readonly AddressPiece[]): AddressPattern {
+  const firstOpen = pieces.indexOf(null)
+  // Text throughout is one address
+  if (firstOpen === -1) {
+    const literal = pieces.join('')
     return { literalStart: literal, literalEnd: literal, isLiteral: true }
   }
   return {
-    literalStart: literalTextOf(parts.slice(0, firstSyntax)),
-    literalEnd: literalTextOf(
-      parts.slice(parts.findLastIndex(isSourceSyntax) + 1),
-    ),
+    literalStart: pieces.slice(0, firstOpen).join(''),
+    literalEnd: pieces.slice(pieces.lastIndexOf(null) + 1).join(''),
     isLiteral: false,
   }
 }
 
 /**
- * Reads a `_headers` path as an {@link AddressPattern}: the path of a full address (whose host may be the site's), up to
- * its first splat or placeholder. Neither host's documentation says whether case counts in a path, nor how the end of
- * a path with a splat is matched, so the path is read in lower case and nothing is taken from its end: the reading
- * that fails closed, by which more rules may match a specimen page.
+ * Reads a vercel.json source as an {@link AddressPattern}, as Vercel matches it: by path-to-regexp 6.1.0, which its
+ * routing-utils pins and calls with `strict` and `sensitive` (so in its own case, as Vercel's documentation says of
+ * `source`) and the delimiter `/`. Every address it matches begins with the text before its first part that may be
+ * anything, or left out, and ends with the text after its last; a parameter left out takes its prefix with it, so
+ * `/report.:format?` begins with `/report`, not `/report.`. A source path-to-regexp does not read is read as one that
+ * may match any address, the reading that fails closed.
+ *
+ * @param source - The source.
+ * @returns What it can match.
+ */
+function vercelAddressPattern(source: string): AddressPattern {
+  try {
+    const reading = readingOf(sourcePartsOf(source))
+    const pieces: AddressPiece[] = []
+    // Each step of the parser, to the end of the source
+    while (reading.hasMore()) {
+      pieces.push(...nextPieces(reading))
+    }
+    return patternOfPieces(pieces)
+  } catch {
+    // A source path-to-regexp does not read may match any address
+    return ANY_ADDRESS
+  }
+}
+
+/**
+ * Reads a `_headers` path as an {@link AddressPattern}: the path of a full address (whose host may be the site's), its
+ * text before its first splat or placeholder and after its last. Cloudflare matches a whole path, a splat as any
+ * characters and a placeholder as one segment (its rules engine wraps each rule in `^` and `$`), and Netlify's
+ * documentation says a splat "can be used at any place inside of a path segment to match any character", so a path ends
+ * with the text after its last splat. A placeholder takes the rest of its segment with it, since Netlify's
+ * documentation does not say where its name ends. Neither host's documentation says whether case counts in a path, so
+ * the path is read in lower case: the reading that fails closed, by which more rules may match a specimen page.
  *
  * @param path - The path of a rule.
  * @returns What it can match.
  */
 function headersFileAddressPattern(path: string): AddressPattern {
   const ownPath = path.replace(FULL_ADDRESS_START, '').toLowerCase()
-  const syntaxIndex = ownPath.search(HEADERS_PATH_SYNTAX)
+  const variables = [...ownPath.matchAll(HEADERS_PATH_VARIABLE)]
+  const [first] = variables
+  const last = variables.at(-1)
   // A path without a splat or a placeholder is the one address it names
-  return syntaxIndex === -1
+  return first === undefined || last === undefined
     ? { literalStart: ownPath, literalEnd: ownPath, isLiteral: true }
     : {
-        literalStart: ownPath.slice(0, syntaxIndex),
+        literalStart: ownPath.slice(0, first.index),
+        literalEnd: ownPath.slice(last.index + last[0].length),
+        isLiteral: false,
+      }
+}
+
+/**
+ * Reads the destination of a rewrite as an {@link AddressPattern}: the path of a full address (whose host may be the
+ * site's), its query and its fragment aside, up to its first parameter, captured group (`$1`) or pattern, from where on
+ * it can be anything. Its end is not read, since what a parameter brings in can end it.
+ *
+ * @param destination - The destination.
+ * @returns What it can serve.
+ */
+function destinationAddressPattern(destination: string): AddressPattern {
+  const path = destination
+    .replace(FULL_ADDRESS_START, '')
+    .replace(QUERY_AND_FRAGMENT, '')
+  const syntaxIndex = path.search(DESTINATION_SYNTAX)
+  // A destination without a parameter is the one address it names
+  return syntaxIndex === -1
+    ? { literalStart: path, literalEnd: path, isLiteral: true }
+    : {
+        literalStart: path.slice(0, syntaxIndex),
         literalEnd: '',
         isLiteral: false,
       }
@@ -448,6 +817,7 @@ function mayMatchOneAddress(
  * vercelSourcesMayMatchOneAddress('/(.*)', '/blog/:slug') // => true
  * vercelSourcesMayMatchOneAddress('/blume-assets/(.*).svg', '/specimens/(.*)') // => false
  * vercelSourcesMayMatchOneAddress('/(.*).md', '/(.*).txt') // => false
+ * vercelSourcesMayMatchOneAddress('/report.:format?', '/report') // => true
  * ```
  */
 export function vercelSourcesMayMatchOneAddress(
@@ -461,13 +831,90 @@ export function vercelSourcesMayMatchOneAddress(
 }
 
 /**
- * Tells whether a pattern may match a specimen page: a rule of it then counts for what a specimen page gets.
+ * Lists the variant ids worth trying for an address of a specimen page that begins with a pattern's literal start and
+ * ends with its literal end, `pageEnd` after the id: one long enough to keep the start and the end apart, made of what
+ * they ask of its first and last characters; and each id that ends where the start runs on past it into `pageEnd`, or
+ * begins where the end runs back past it into the folder. Any id that fits begins and ends as one of these, so none
+ * fits when none of these does.
  *
- * @param pattern - The pattern of a rule.
+ * @param start - The pattern's literal start.
+ * @param end - The pattern's literal end.
+ * @param pageEnd - What follows the id ({@link SPECIMEN_PAGE_ENDS}).
+ * @returns The ids, which may be no ids at all: each is tried in full.
+ */
+function specimenIdsToTry(
+  start: string,
+  end: string,
+  pageEnd: string,
+): string[] {
+  const afterFolder = start.slice(SPECIMEN_FOLDER.length)
+  const beforePageEnd = end.slice(0, Math.max(0, end.length - pageEnd.length))
+  const runningIntoPageEnd = Array.from(
+    { length: Math.min(afterFolder.length, pageEnd.length) },
+    (_, cut) => afterFolder.slice(0, afterFolder.length - cut - 1),
+  )
+  const runningIntoFolder = Array.from(
+    { length: Math.min(beforePageEnd.length, SPECIMEN_FOLDER.length) },
+    (_, cut) => beforePageEnd.slice(cut + 1),
+  )
+  return [
+    `${afterFolder}${'a'.repeat(start.length + end.length + 1)}${beforePageEnd}`,
+    ...runningIntoPageEnd,
+    ...runningIntoFolder,
+  ]
+}
+
+/**
+ * Tells whether an address of a specimen page, with the variant id given and `pageEnd` after it, begins with a pattern's
+ * literal start and ends with its literal end, both whole and apart.
+ *
+ * @param id - The variant id, which must be made of a variant id's characters ({@link VARIANT_ID_CHARACTERS}).
+ * @param pageEnd - What follows the id.
+ * @param start - The pattern's literal start.
+ * @param end - The pattern's literal end.
+ * @returns Whether the pattern may match that address.
+ */
+function specimenPageFits(
+  id: string,
+  pageEnd: string,
+  start: string,
+  end: string,
+): boolean {
+  const address = `${SPECIMEN_FOLDER}${id}${pageEnd}`
+  return (
+    id !== '' &&
+    VARIANT_ID_CHARACTERS.test(id) &&
+    address.length >= start.length + end.length &&
+    address.startsWith(start) &&
+    address.endsWith(end)
+  )
+}
+
+/**
+ * Tells whether a pattern may match an address that serves a specimen page: `/specimens/<variant-id>`, then one of
+ * {@link SPECIMEN_PAGE_ENDS}. A literal pattern must be such an address; any other must begin with its literal start
+ * and end with its literal end (a slash at its end aside) in such an address. Ids are read as any run of their
+ * characters and what lies between the literal parts as anything, so more patterns may match than do, never fewer: a
+ * rule for `/(.*).svg` cannot reach a specimen page, one for `/(.*).html` can (`/specimens/<variant-id>/index.html`).
+ * A rule of a pattern that may match one counts for what a specimen page gets.
+ *
+ * @param pattern - The pattern of a rule, or of a rewrite's destination.
  * @returns Whether it may match a specimen page.
  */
 function mayMatchSpecimenPage(pattern: AddressPattern): boolean {
-  return mayMatchOneAddress(pattern, SPECIMEN_PAGES)
+  // A literal pattern is one address
+  if (pattern.isLiteral) {
+    return SPECIMEN_PAGE_ADDRESS.test(pattern.literalStart)
+  }
+  const start = pattern.literalStart
+  return [pattern.literalEnd, withoutTrailingSlash(pattern.literalEnd)].some(
+    (end) =>
+      SPECIMEN_PAGE_ENDS.some((pageEnd) =>
+        specimenIdsToTry(start, end, pageEnd).some((id) =>
+          specimenPageFits(id, pageEnd, start, end),
+        ),
+      ),
+  )
 }
 
 /**
@@ -512,11 +959,15 @@ function coversSpecimenPages(rule: VercelHeaderRule): boolean {
 }
 
 /**
- * Reads the header rules of a Vercel configuration, which must have none of {@link UNREAD_KEYS}.
+ * Reads the header rules of a Vercel configuration, which must have none of {@link UNREAD_KEYS}, and no rewrite that may
+ * serve a specimen page. Vercel matches a `headers` rule against "each incoming pathname", as its documentation says of
+ * `source` (its routing-utils puts every header rule before the rewrites), so a rewrite that serves a specimen page at
+ * another address gives it that address's headers, which no rule for the specimen pages reaches.
  *
  * @param config - The configuration's text.
  * @returns The configuration, and its header rules (none when it has no `headers`).
- * @throws When the configuration has `routes` or `proxy`, naming what it has: these checks do not read them.
+ * @throws When the configuration has `routes` or `proxy`, naming what it has: these checks do not read them; when one
+ * of its rewrites may serve a specimen page, naming it.
  */
 function vercelHeaderRules(config: string): {
   readonly parsed: Readonly<Record<string, unknown>>
@@ -525,12 +976,24 @@ function vercelHeaderRules(config: string): {
   const parsed: {
     readonly [key: string]: unknown
     readonly headers?: readonly VercelHeaderRule[]
+    readonly rewrites?: readonly VercelRewrite[]
   } = JSON.parse(config)
   const unread = [...UNREAD_KEYS].filter(([key]) => parsed[key] !== undefined)
   // A configuration with what these checks do not read is never taken for one they have read
   if (unread.length > 0) {
     throw new Error(
       `vercel.json has ${unread.map(([key, why]) => `${key} (${why})`).join(' and ')}, which these checks do not read, so they cannot tell what a specimen page gets. Write such rules as headers, redirects or rewrites instead.`,
+    )
+  }
+  const rewrite = (parsed.rewrites ?? []).find(
+    ({ destination }) =>
+      typeof destination === 'string' &&
+      mayMatchSpecimenPage(destinationAddressPattern(destination)),
+  )
+  // A specimen page served at another address would get that address's headers
+  if (rewrite !== undefined) {
+    throw new Error(
+      `vercel.json rewrites ${rewrite.source} to ${String(rewrite.destination)}, which may be a specimen page: Vercel matches headers against the path a request asks for, so the page would arrive there without frame-ancestors 'self'. Keep the destinations of rewrites off ${SPECIMEN_FOLDER}.`,
     )
   }
   return { parsed, rules: parsed.headers ?? [] }
@@ -558,14 +1021,16 @@ function vercelRulesForSpecimenPages(
  * specimen page, with no condition on the request, sends a Content-Security-Policy, and every policy that any rule
  * whose source may match a specimen page sends lets the site alone frame it ({@link letsOnlyTheSiteFrame}). A rule for
  * them without a policy (only a `Cache-Control`, say) does not count, and a `/(.*)` rule whose policy says
- * `frame-ancestors 'none'`, before theirs or after, undoes theirs.
+ * `frame-ancestors 'none'`, before theirs or after, undoes theirs, as does `/(.*).html`, since a specimen page is its
+ * folder's `index.html` too; a rule for `/(.*).svg` cannot reach one ({@link mayMatchSpecimenPage}).
  *
  * {@link withSpecimenFrameRule} calls it before it adds the rule; the production tests judge the build's
  * `vercel.json` with it, and the root guard test the root's.
  *
  * @param config - The configuration's text.
  * @returns Whether it has the rule.
- * @throws When the configuration has `routes` or `proxy`, which these checks do not read ({@link UNREAD_KEYS}).
+ * @throws When the configuration has `routes` or `proxy`, which these checks do not read ({@link UNREAD_KEYS}), or a
+ * rewrite that may serve a specimen page at another address ({@link vercelHeaderRules}).
  *
  * @example
  * ```ts
@@ -629,7 +1094,8 @@ function withPolicyForEverySpecimenPage(
  * @param config - The configuration's text.
  * @returns The configuration with the rule, as it was when it had it already.
  * @throws When a rule that covers other pages besides the specimen pages sends them another policy
- * ({@link framingConflict}), or when the configuration has `routes` or `proxy` ({@link UNREAD_KEYS}).
+ * ({@link framingConflict}), when the configuration has `routes` or `proxy` ({@link UNREAD_KEYS}), or when one of its
+ * rewrites may serve a specimen page at another address ({@link vercelHeaderRules}).
  *
  * @example
  * ```ts
@@ -663,15 +1129,19 @@ export function withSpecimenFrameRule(config: string): string {
 }
 
 /**
- * Reads the rules of a `_headers` file as Netlify and Cloudflare read it: each line trimmed, a blank line or a `#`
- * comment skipped, a path (or a full address) starting a rule, a `Name: value` line a header of the rule above it,
- * and a `! Name` line (Cloudflare's, with the space or without it) a header that rule detaches. A line of neither kind,
- * or a line before any path, is no part of a rule, as hosts report and skip it.
+ * Reads the rules of a `_headers` file as one host reads it: each line trimmed, a blank line or a `#` comment skipped,
+ * a line that host takes for a path ({@link HEADERS_FILE_READINGS}) starting a rule, a `Name: value` line a header of
+ * the rule above it, and a `! Name` line (Cloudflare's, with the space or without it) a header that rule detaches. A
+ * line of neither kind, or a line before any path, is no part of a rule, as hosts report and skip it.
  *
  * @param headersFile - The file's text.
+ * @param pathLine - Which trimmed lines the host takes for a path.
  * @returns Its rules, in the file's order.
  */
-function headersFileRules(headersFile: string): HeadersFileRule[] {
+function headersFileRules(
+  headersFile: string,
+  pathLine: RegExp,
+): HeadersFileRule[] {
   const rules: {
     path: string
     line: number
@@ -687,7 +1157,7 @@ function headersFileRules(headersFile: string): HeadersFileRule[] {
       continue
     }
     // A path starts a rule
-    if (PATH_LINE.test(content)) {
+    if (pathLine.test(content)) {
       rules.push({ path: content, line, headers: [], detaches: [] })
       continue
     }
@@ -749,29 +1219,30 @@ function rulesAfterLastDetach(
 }
 
 /**
- * Tells whether a `_headers` file lets only the site itself frame a specimen page, as Netlify and Cloudflare read it
- * ({@link headersFileRules}). Cloudflare gives a page the headers of every rule whose path matches, joining two values
- * of one header with a comma (two policies, each enforced), and a `! Name` line takes off what earlier rules set;
- * Netlify's documentation does not say what a page gets from two such rules. So the reading that fails closed: a rule
- * for the specimen pages sends a Content-Security-Policy that no later rule for them detaches
- * ({@link rulesAfterLastDetach}), and every policy that any rule whose path may match a specimen page sends lets the
- * site alone frame it ({@link letsOnlyTheSiteFrame}). A rule in a comment, a header under another path, or a rule for
- * the specimen pages without the policy does not count.
- *
- * {@link headersFileWithSpecimenFrameRule} calls it before it adds the rule; the production tests judge the build's
- * `_headers` with it.
+ * Lists, for each host's reading of a `_headers` file ({@link HEADERS_FILE_READINGS}), its rules that may send a
+ * specimen page a header ({@link headersFileRulesForSpecimenPages}).
  *
  * @param headersFile - The file's text.
- * @returns Whether it has the rule.
- *
- * @example
- * ```ts
- * headersFileHasSpecimenFrameRule("/specimens/*\n  Content-Security-Policy: frame-ancestors 'self'\n") // => true
- * headersFileHasSpecimenFrameRule("# /specimens/*\n  Content-Security-Policy: frame-ancestors 'self'\n") // => false
- * ```
+ * @returns The rules of each reading, Cloudflare's first, in the file's order.
  */
-export function headersFileHasSpecimenFrameRule(headersFile: string): boolean {
-  const rules = headersFileRulesForSpecimenPages(headersFileRules(headersFile))
+function specimenRulesOfEachReading(headersFile: string): HeadersFileRule[][] {
+  return HEADERS_FILE_READINGS.map((pathLine) =>
+    headersFileRulesForSpecimenPages(headersFileRules(headersFile, pathLine)),
+  )
+}
+
+/**
+ * Tells whether one host's reading of a `_headers` file lets only the site itself frame a specimen page: a rule for the
+ * specimen pages sends a Content-Security-Policy that no later rule for them detaches ({@link rulesAfterLastDetach}),
+ * and every policy that any rule whose path may match a specimen page sends lets the site alone frame it
+ * ({@link letsOnlyTheSiteFrame}).
+ *
+ * @param rules - The rules of the reading that may match a specimen page, in the file's order.
+ * @returns Whether the reading has the rule.
+ */
+function readingHasSpecimenFrameRule(
+  rules: readonly HeadersFileRule[],
+): boolean {
   return (
     rulesAfterLastDetach(rules).some(
       (rule) => rule.path === SPECIMEN_PATH && rule.headers.some(isPolicy),
@@ -783,59 +1254,84 @@ export function headersFileHasSpecimenFrameRule(headersFile: string): boolean {
 }
 
 /**
- * Gives the text of a `_headers` file that lets only the site itself frame a specimen page. A file that does already
- * ({@link headersFileHasSpecimenFrameRule}) stays as it was. Otherwise each policy line of a rule for the specimen
- * pages alone that lets other pages frame them, or none, gets `'self'` alone in its `frame-ancestors`, in its own line
- * and with its indent; then, unless a rule for the specimen pages after the last that detaches their policy now sends
- * one, the last such rule gets a policy line under its last line, and a file without such a rule gets the rule at its
- * end. Every other line stays as it was.
+ * Tells whether a `_headers` file lets only the site itself frame a specimen page, as Netlify and Cloudflare read it
+ * ({@link headersFileRules}). Cloudflare gives a page the headers of every rule whose path matches, joining two values
+ * of one header with a comma (two policies, each enforced), and a `! Name` line takes off what earlier rules set;
+ * Netlify's documentation does not say what a page gets from two such rules. And the two hosts begin rules at other
+ * lines: Cloudflare also at a header line whose value is a full address (`Name:https://…`), Netlify only at a path. So
+ * the reading that fails closed, in both hosts' readings: a rule for the specimen pages sends a Content-Security-Policy
+ * that no later rule for them detaches, and every policy that any rule whose path may match a specimen page sends lets
+ * the site alone frame it ({@link readingHasSpecimenFrameRule}). A rule in a comment, a header under another path, or a
+ * rule for the specimen pages without the policy does not count.
  *
- * {@link addSpecimenFrameRule} calls it for the `_headers` Blume writes into a build.
+ * {@link headersFileWithSpecimenFrameRule} calls it before it adds the rule, and on what it writes; the production
+ * tests judge the build's `_headers` with it.
  *
  * @param headersFile - The file's text.
- * @returns The file with the rule, as it was when it had it already.
- * @throws When a rule that covers other pages besides the specimen pages sends them another policy
- * ({@link framingConflict}).
+ * @returns Whether it has the rule.
  *
  * @example
  * ```ts
- * headersFileWithSpecimenFrameRule('/*\n  X-Powered-By: Blume\n')
- * // => "/*\n  X-Powered-By: Blume\n/specimens/*\n  Content-Security-Policy: frame-ancestors 'self'\n"
+ * headersFileHasSpecimenFrameRule("/specimens/*\n  Content-Security-Policy: frame-ancestors 'self'\n") // => true
+ * headersFileHasSpecimenFrameRule("# /specimens/*\n  Content-Security-Policy: frame-ancestors 'self'\n") // => false
  * ```
  */
-export function headersFileWithSpecimenFrameRule(headersFile: string): string {
-  // A file that has the rule keeps it as it is
-  if (headersFileHasSpecimenFrameRule(headersFile)) {
-    return headersFile
-  }
-  const rules = headersFileRulesForSpecimenPages(headersFileRules(headersFile))
-  const conflicting = rules.find(
-    (rule) =>
-      !matchesSpecimenPagesAlone(headersFileAddressPattern(rule.path)) &&
-      rule.headers.some(isOtherFramingPolicy),
+export function headersFileHasSpecimenFrameRule(headersFile: string): boolean {
+  return specimenRulesOfEachReading(headersFile).every(
+    readingHasSpecimenFrameRule,
   )
-  // A policy that covers other pages too cannot change for the specimen pages alone
-  if (conflicting !== undefined) {
-    throw framingConflict('_headers', conflicting.path)
-  }
-  const policies = new Map(
+}
+
+/**
+ * Lists the policy lines of a `_headers` file that can get `'self'` alone without the framing of any other page
+ * changing: each that lets other pages frame the specimen pages, or none, in a rule for the specimen pages alone, in
+ * every host's reading.
+ *
+ * @param readings - The rules of each reading that may match a specimen page ({@link specimenRulesOfEachReading}).
+ * @returns Those lines, by their index.
+ */
+function policiesForSpecimenPagesAlone(
+  readings: readonly (readonly HeadersFileRule[])[],
+): Map<number, HeaderLine> {
+  const policiesOf = (rules: readonly HeadersFileRule[]): HeaderLine[] =>
     rules
       .filter((rule) =>
         matchesSpecimenPagesAlone(headersFileAddressPattern(rule.path)),
       )
       .flatMap((rule) => rule.headers.filter(isOtherFramingPolicy))
+  const [first = [], ...others] = readings.map(policiesOf)
+  return new Map(
+    first
+      .filter(({ line }) =>
+        others.every((policies) =>
+          policies.some((policy) => policy.line === line),
+        ),
+      )
       .map((policy) => [policy.line, policy]),
   )
-  const lines = headersFile.split('\n').map((text, line) => {
-    const policy = policies.get(line)
-    const indent = text.slice(0, text.length - text.trimStart().length)
-    // Only a policy line of a rule for the specimen pages alone changes, in its own place and with its indent
-    return policy === undefined
-      ? text
-      : `${indent}${policy.key}: ${policyWithFrameAncestorsSelf(policy.value)}`
-  })
-  const keepers = rulesAfterLastDetach(rules).filter(
-    ({ path }) => path === SPECIMEN_PATH,
+}
+
+/**
+ * Gives the lines of a `_headers` file with a policy for the specimen pages that they keep in every host's reading:
+ * as they are when a rule for them after the last that detaches their policy, in every reading, sends one; else with a
+ * policy line under the last line of the last such rule, as Cloudflare reads it (where the rule reaches least far); else
+ * with the whole rule at the end of the file.
+ *
+ * @param lines - The file's lines, their policies for the specimen pages alone giving the site alone already.
+ * @param readings - The rules of each reading that may match a specimen page, Cloudflare's first.
+ * @returns The file's text.
+ */
+function withPolicyKeptBySpecimenPages(
+  lines: readonly string[],
+  readings: readonly (readonly HeadersFileRule[])[],
+): string {
+  const [shortest = [], ...others] = readings.map((rules) =>
+    rulesAfterLastDetach(rules).filter(({ path }) => path === SPECIMEN_PATH),
+  )
+  const keepers = shortest.filter((rule) =>
+    others.every((keepersOfReading) =>
+      keepersOfReading.some(({ line }) => line === rule.line),
+    ),
   )
   // A rule for the specimen pages whose policy they keep now lets the site alone frame them
   if (keepers.some((rule) => rule.headers.some(isPolicy))) {
@@ -857,18 +1353,134 @@ export function headersFileWithSpecimenFrameRule(headersFile: string): string {
 }
 
 /**
+ * Gives the text of a `_headers` file that lets only the site itself frame a specimen page. A file that does already
+ * ({@link headersFileHasSpecimenFrameRule}) stays as it was. Otherwise each policy line of a rule for the specimen
+ * pages alone that lets other pages frame them, or none, gets `'self'` alone in its `frame-ancestors`, in its own line
+ * and with its indent ({@link policiesForSpecimenPagesAlone}); then, unless a rule for the specimen pages after the
+ * last that detaches their policy now sends one, the last such rule gets a policy line under its last line, and a file
+ * without such a rule gets the rule at its end ({@link withPolicyKeptBySpecimenPages}). Every other line stays as it
+ * was. Both hosts' readings count, and what it writes must have the rule in both.
+ *
+ * {@link addSpecimenFrameRule} calls it for the `_headers` Blume writes into a build.
+ *
+ * @param headersFile - The file's text.
+ * @returns The file with the rule, as it was when it had it already.
+ * @throws When a rule that covers other pages besides the specimen pages sends them another policy
+ * ({@link framingConflict}); when the hosts read a policy line of the specimen pages as part of other rules, so that no
+ * change in its place gives them the rule in both readings.
+ *
+ * @example
+ * ```ts
+ * headersFileWithSpecimenFrameRule('/*\n  X-Powered-By: Blume\n')
+ * // => "/*\n  X-Powered-By: Blume\n/specimens/*\n  Content-Security-Policy: frame-ancestors 'self'\n"
+ * ```
+ */
+export function headersFileWithSpecimenFrameRule(headersFile: string): string {
+  // A file that has the rule keeps it as it is
+  if (headersFileHasSpecimenFrameRule(headersFile)) {
+    return headersFile
+  }
+  const readings = specimenRulesOfEachReading(headersFile)
+  const conflicting = readings
+    .flat()
+    .find(
+      (rule) =>
+        !matchesSpecimenPagesAlone(headersFileAddressPattern(rule.path)) &&
+        rule.headers.some(isOtherFramingPolicy),
+    )
+  // A policy that covers other pages too cannot change for the specimen pages alone
+  if (conflicting !== undefined) {
+    throw framingConflict('_headers', conflicting.path)
+  }
+  const policies = policiesForSpecimenPagesAlone(readings)
+  const lines = headersFile.split('\n').map((text, line) => {
+    const policy = policies.get(line)
+    const indent = text.slice(0, text.length - text.trimStart().length)
+    // Only a policy line of a rule for the specimen pages alone changes, in its own place and with its indent
+    return policy === undefined
+      ? text
+      : `${indent}${policy.key}: ${policyWithFrameAncestorsSelf(policy.value)}`
+  })
+  const withRule = withPolicyKeptBySpecimenPages(lines, readings)
+  // What is written has the rule in every host's reading, or the build stops on why
+  if (!headersFileHasSpecimenFrameRule(withRule)) {
+    throw new Error(
+      `_headers: Netlify and Cloudflare read a policy line for the specimen pages as part of different rules, so no change in its place gives them frame-ancestors 'self' alone in both. Write each header line under the path it belongs to, with no header line whose value is a full address.`,
+    )
+  }
+  return withRule
+}
+
+/**
+ * Tells whether a line of a `_redirects` file serves a specimen page at its own address: a rule whose status does not
+ * send the browser on ({@link REDIRECT_STATUS}; with no status, both hosts redirect) and whose destination may be a
+ * specimen page, read in lower case (neither host's documentation says whether case counts in it). The first word is
+ * the address it answers; its destination is the first word after it that is a path or a full address (Netlify's
+ * query conditions stand between them), and its status the word after that, also when that is one of Netlify's
+ * conditions, which then counts as no redirect: the reading that fails closed.
+ *
+ * @param line - The line, trimmed, neither blank nor a comment.
+ * @returns Whether it serves a specimen page in place.
+ */
+function servesSpecimenPageInPlace(line: string): boolean {
+  const [, ...words] = line.split(ASCII_WHITESPACE)
+  const destinationIndex = words.findIndex(
+    (word) => word.startsWith('/') || word.includes('://'),
+  )
+  const destination = words[destinationIndex]
+  const status = words[destinationIndex + 1]
+  return (
+    destination !== undefined &&
+    status !== undefined &&
+    !REDIRECT_STATUS.test(status) &&
+    mayMatchSpecimenPage(destinationAddressPattern(destination.toLowerCase()))
+  )
+}
+
+/**
+ * Lists the rules of a `_redirects` file that may serve a specimen page at another address, as a rewrite (status 200,
+ * Netlify's `200!`), a proxy, or a page for an error (Netlify's `404`): Netlify and Cloudflare match `_headers` against
+ * the address a request asks for (Cloudflare's documentation pairs a 200 rule with a header rule for its source), so
+ * the page would arrive there without frame-ancestors 'self' ({@link servesSpecimenPageInPlace}). Blank lines and `#`
+ * comments are no rules.
+ *
+ * {@link addSpecimenFrameRule} calls it for the `_redirects` a build has; the production tests judge the build's with
+ * it.
+ *
+ * @param redirectsFile - The file's text.
+ * @returns Each such rule's line, trimmed, in the file's order.
+ *
+ * @example
+ * ```ts
+ * specimenRewritesOf('/demo/* /specimens/:splat 200\n/old /specimens/drawer--push 301\n') // => ['/demo/* /specimens/:splat 200']
+ * ```
+ */
+export function specimenRewritesOf(redirectsFile: string): string[] {
+  return redirectsFile
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(
+      (line) =>
+        line !== '' && !line.startsWith('#') && servesSpecimenPageInPlace(line),
+    )
+}
+
+/**
  * Puts the rule that lets only the site itself frame a specimen page into the host files Blume writes into a build:
  * `vercel.json`, which a deploy of the build's folder with Vercel's command line reads, and `_headers`, which Netlify
  * and Cloudflare read. Blume has no setting for a header of the site's own, and a Git-connected Vercel project reads
- * the root `vercel.json` instead, which carries the rule beside Blume's own.
+ * the root `vercel.json` instead, which carries the rule beside Blume's own. A `_redirects` of the build that would
+ * serve a specimen page at another address, where that rule does not reach, stops the build ({@link specimenRewritesOf}),
+ * as a rewrite of `vercel.json` to one does ({@link withSpecimenFrameRule}).
  *
  * The site's integration in `blume.config.ts` calls it once Astro and Blume are done with a build (its hook runs after
  * Blume's, which writes those files).
  *
  * @param outputFolder - The build's folder (`dist/`).
- * @throws When a host file has a rule for other pages besides the specimen pages that sends them another policy, or
- * when its `vercel.json` has `routes` or `proxy`, which these checks do not read: the build fails rather than deploy
- * specimen pages that the stage cannot frame, or another site can.
+ * @throws When a host file has a rule for other pages besides the specimen pages that sends them another policy, when
+ * its `vercel.json` has `routes` or `proxy`, which these checks do not read, or when a rewrite of `vercel.json` or a
+ * rule of `_redirects` may serve a specimen page at another address: the build fails rather than deploy specimen
+ * pages that the stage cannot frame, or another site can.
  *
  * @example
  * ```ts
@@ -876,6 +1488,16 @@ export function headersFileWithSpecimenFrameRule(headersFile: string): string {
  * ```
  */
 export function addSpecimenFrameRule(outputFolder: string): void {
+  const redirectsFile = join(outputFolder, '_redirects')
+  const rewrites = existsSync(redirectsFile)
+    ? specimenRewritesOf(readFileSync(redirectsFile, 'utf8'))
+    : []
+  // A rewrite to a specimen page serves it where no rule of these files reaches
+  if (rewrites.length > 0) {
+    throw new Error(
+      `_redirects serves a specimen page at another address (${rewrites.join('; ')}): Netlify and Cloudflare match _headers against the address a request asks for, so the page would arrive there without frame-ancestors 'self'. Keep the destinations of rewrites and proxies off ${SPECIMEN_FOLDER}.`,
+    )
+  }
   const vercelConfig = join(outputFolder, 'vercel.json')
   // A build for a host that reads no vercel.json has none
   if (existsSync(vercelConfig)) {

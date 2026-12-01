@@ -138,7 +138,7 @@ test('the home page sends the reader to an area, the step its list leads to, in 
   await expect(words).toBeVisible()
   // Under the list's heading, and right above its rows, which open areas
   await expect(words.locator('xpath=preceding::h2[1]')).toHaveText(
-    'Browse the patterns',
+    'Pattern library',
   )
   await expect(
     words.locator('xpath=following-sibling::*[1]').getByRole('link'),

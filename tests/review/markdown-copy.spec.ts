@@ -148,7 +148,7 @@ test('the Markdown copies of the home page and the indexes list what is live, th
   expect(count).toBeGreaterThan(1)
   // The home page's copy sends the reader to an area first, as the page does
   expect(markdowns[0]).toContain(
-    `## Browse the patterns\n\nChoose an area to find a pattern.\n\n- [Components](/atlas/components), in the Atlas: ${count} entries`,
+    `## Pattern library\n\nChoose an area to find a pattern.\n\n- [Components](/atlas/components), in the Atlas: ${count} entries`,
   )
   expect(markdowns[1]).toContain(
     `- [Components](/atlas/components): ${count} entries`,

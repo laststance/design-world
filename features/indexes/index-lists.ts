@@ -43,7 +43,7 @@ interface EntryLink {
 }
 
 /**
- * Lists the live areas as links with their entry counts, for the home page's "Browse the patterns" and the Atlas
+ * Lists the live areas as links with their entry counts, for the home page's "Pattern library" and the Atlas
  * index, so that neither links to an area with nothing published.
  *
  * {@link LiveContents} and {@link AtlasAreas} call it while they render, and the Markdown copies of their pages

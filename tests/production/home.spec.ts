@@ -18,13 +18,13 @@ test("the production home page shows the site's name as its title", async ({
   ).toBeVisible()
 })
 
-test('the production home page and its Markdown copy say that the stage runs the variants one at a time, not side by side, and do not say twice what the description says', async ({
+test('the production home page and its Markdown copy say that the stage runs the variants one at a time, not side by side, and where its Prompt, the checks and the sources are in words that hold at every width, and do not say twice what the description says', async ({
   page,
   request,
 }) => {
   // Arrange
   const intro =
-    'The stage runs the variants one at a time. Beside each Prompt are checks that can be judged true or false on the result, and the sources to read.'
+    'The stage runs one variant at a time: copy its Prompt and the checks, and find the sources under Read.'
 
   // Act
   await page.goto('/')
@@ -34,9 +34,37 @@ test('the production home page and its Markdown copy say that the stage runs the
   await expect(page.getByText(intro, { exact: true })).toBeVisible()
   // The description under the title says what an entry gives; the words under it add what it does not
   await expect(page.getByText('gives a Prompt to paste')).toHaveCount(1)
-  expect([markdown.includes(intro), markdown.includes('side by side')]).toEqual(
-    [true, false],
-  )
+  // The Prompt and the checks stand beside the stage only in a wide window: no words send the reader to a side
+  await expect(
+    page.locator('#blume-content article').getByText(/\bbeside\b/iu),
+  ).toHaveCount(0)
+  expect([
+    markdown.includes(intro),
+    markdown.includes('side by side'),
+    /\bbeside\b/iu.test(markdown),
+  ]).toEqual([true, false, false])
+})
+
+test('the production home page heads its list with a name that invites the reader nowhere, also while nothing is published, and so does its Markdown copy', async ({
+  page,
+  request,
+}) => {
+  // Arrange
+  const homePath = '/'
+
+  // Act
+  await page.goto(homePath)
+  const markdown = await (await request.get('/index.md')).text()
+
+  // Assert
+  await expect(
+    page.locator('#blume-content article').getByRole('heading', { level: 2 }),
+  ).toHaveText(['Pattern library'])
+  await expect(page.getByText(/\bbrowse\b/iu)).toHaveCount(0)
+  expect([
+    markdown.includes('\n## Pattern library\n'),
+    /\bbrowse\b/iu.test(markdown),
+  ]).toEqual([true, false])
 })
 
 test('the production home page does not scroll sideways at 320, 360, 390, 720, 1280 and 1440 px wide', async ({

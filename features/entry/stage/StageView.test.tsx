@@ -144,6 +144,27 @@ test('offers "Operate the specimen" once the frame is ready, and not while the r
   ]).toEqual([true, false, false])
 })
 
+test('says how to leave the specimen while the reader is inside it, and nothing of leaving while they are outside', () => {
+  // Arrange
+  const state: FrameState = {
+    phase: 'ready',
+    variantId: 'drawer--overlay',
+    token: 'a1',
+  }
+
+  // Act
+  const outside = viewHtml(state)
+  const inside = viewHtml(state, { entered: true })
+
+  // Assert
+  expect([
+    outside.includes('Press outside the specimen to leave it'),
+    inside.includes(
+      '<p class="stage-leave-hint">Press outside the specimen to leave it</p>',
+    ),
+  ]).toEqual([false, true])
+})
+
 test('keeps the still and says "Could not load", with "Try again" and the variant\'s own page, when the frame failed', () => {
   // Arrange
   const state: FrameState = {

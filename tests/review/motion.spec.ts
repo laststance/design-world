@@ -248,6 +248,38 @@ test.describe('for a reader who welcomes motion', () => {
     ])
   })
 
+  test("the home page's words that lead into its list rise in after the list's heading and before its rows, block by block", async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
+    const article = page.locator('#blume-content article')
+
+    // Act
+    await page.goto('/')
+    const arrivals = await Promise.all(
+      [
+        article.getByRole('heading', { level: 2, name: 'Pattern library' }),
+        article.getByText('Choose an area to find a pattern.', {
+          exact: true,
+        }),
+        article.locator('.link-rows > li').first(),
+      ].map(async (block) =>
+        block.evaluate((element) => {
+          const style = getComputedStyle(element)
+          return `${style.animationName} after ${style.animationDelay}`
+        }),
+      ),
+    )
+
+    // Assert
+    expect(arrivals).toEqual([
+      'site-arrive after 0.13s',
+      'site-arrive after 0.175s',
+      'site-arrive after 0.22s',
+    ])
+  })
+
   test('a switch to a later variant slides the stage as a strip, and a switch back slides it the other way', async ({
     page,
   }) => {

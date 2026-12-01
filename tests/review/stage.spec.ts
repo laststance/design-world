@@ -510,6 +510,79 @@ test("on a phone the label that lets the reader into the specimen stands at the 
   ).toEqual([8, 52, 60, 576, 0, 0])
 })
 
+test("on a phone the label's strip says how to leave the specimen once the reader is inside it, the specimen stays where it stood, and a press outside leaves it", async ({
+  browser,
+}) => {
+  // Arrange
+  const phone = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  })
+  const page = await phone.newPage()
+  await page.goto('/atlas/components/drawer')
+  const operate = page.getByRole('button', { name: 'Operate the specimen' })
+  await expect(operate).toBeAttached()
+  const hint = page
+    .locator('.stage-view')
+    .getByText('Press outside the specimen to leave it', { exact: true })
+
+  // Act
+  await operate.tap()
+  await expect(page.locator('.stage-view')).toHaveAttribute('data-entered', '')
+  await expect(hint).toBeVisible()
+  const view = await page.locator('.stage-view').boundingBox()
+  const hintBox = await hint.boundingBox()
+  const specimen = await page.locator('iframe.stage-frame').boundingBox()
+  await page.getByRole('heading', { level: 1, name: 'Drawer' }).tap()
+  // The label comes back once the reader has left
+  await expect(operate.locator('.stage-pill')).toBeVisible()
+  const hintsOnceLeft = await hint.count()
+  await phone.close()
+
+  // Assert
+  // Where the words and the running specimen stand, from the view's top: the words fill the strip, above the specimen
+  expect(
+    view && hintBox && specimen
+      ? [
+          Math.round(hintBox.y - view.y),
+          Math.round(hintBox.y + hintBox.height - view.y),
+          Math.round(specimen.y - view.y),
+          Math.round(specimen.height),
+        ]
+      : null,
+  ).toEqual([0, 60, 60, 576])
+  expect(hintsOnceLeft).toBe(0)
+})
+
+test('on a desktop nothing lies over the specimen while the reader is inside it: there is no strip to say how to leave', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/atlas/components/drawer')
+  await expect(page.locator('.stage-view')).toHaveAttribute(
+    'data-phase',
+    'ready',
+  )
+
+  // Act
+  await page.locator('.stage-view').click()
+  await expect(page.locator('.stage-view')).toHaveAttribute('data-entered', '')
+  const view = await page.locator('.stage-view').boundingBox()
+  const specimen = await page.locator('iframe.stage-frame').boundingBox()
+
+  // Assert
+  await expect(
+    page.getByText('Press outside the specimen to leave it'),
+  ).toBeHidden()
+  expect(
+    view && specimen
+      ? [Math.round(specimen.y - view.y), Math.round(view.height)]
+      : null,
+  ).toEqual([0, 346])
+})
+
 test('on a phone the accessibility tree fills the stage from its top: the strip of the label, gone with it, leaves no empty band above the tree', async ({
   browser,
 }) => {

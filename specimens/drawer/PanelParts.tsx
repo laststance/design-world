@@ -1,16 +1,13 @@
 import { Button } from '@base-ui/react/button'
 import type { ReactElement, RefObject } from 'react'
 
-import {
-  PANEL_TITLE_CLASS,
-  QUIET_BUTTON_CLASS,
-  ROW_OPENER_CLASS,
-} from '../shared/class-names.ts'
+import { PANEL_TITLE_CLASS, QUIET_BUTTON_CLASS } from '../shared/class-names.ts'
 import type { FileNotes } from '../shared/file-notes.ts'
 import { FileDetails } from '../shared/FileDetails.tsx'
 import { FileList } from '../shared/FileList.tsx'
 import { rowIdOf, startMarkOf } from '../shared/sample-files.ts'
 
+import { ROW_OPENER_CLASS } from './class-names.ts'
 import type { RowPanel } from './row-panel.ts'
 
 /** What {@link PanelFileList} needs of the panel its rows open. */

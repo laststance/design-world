@@ -28,7 +28,8 @@ interface StageViewProps {
  * The stage's view, the tab panel of the variant switch: every variant's still (the page's CSS shows the one on the
  * stage), then the running specimen in a frame that replaces the still once it is ready, the notice when it could not
  * load, "Play" for a variant that moves by itself shown to a reader who asked for reduced motion, the button that
- * lets the reader into the frame, and the variant's accessibility tree when the lens is on.
+ * lets the reader into the frame and, once they are in, how to leave it, and the variant's accessibility tree when the
+ * lens is on.
  *
  * {@link Stage} renders it.
  *
@@ -92,6 +93,7 @@ export function StageView({
         onEnter={frame.enter}
         operateRef={operateRef}
       />
+      <LeaveHint isShown={frame.entered} />
       {view.variants.map((variant) => (
         <StageTree isShown={isTreeShown} key={variant.id} variant={variant} />
       ))}
@@ -292,6 +294,29 @@ function OperateButton({
     >
       <span className="stage-pill">Operate the specimen</span>
     </button>
+  )
+}
+
+/**
+ * What the label's strip says while the reader is inside the running specimen, in the place of "Operate the
+ * specimen": how to leave it, so that the strip never stands empty above the specimen. The page's CSS shows it only
+ * where the strip is, on a device with a touch screen; without one a ring marks the stage and nothing lies over the
+ * specimen. A press outside the frame leaves it ({@link useStageFrame}), the strip included.
+ *
+ * @param props - Whether the reader is inside the specimen.
+ * @returns The words, or nothing while the reader is outside.
+ */
+function LeaveHint({
+  isShown,
+}: {
+  readonly isShown: boolean
+}): ReactElement | null {
+  // Only a reader inside the specimen has it to leave
+  if (!isShown) {
+    return null
+  }
+  return (
+    <p className="stage-leave-hint">Press outside the specimen to leave it</p>
   )
 }
 

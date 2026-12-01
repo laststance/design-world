@@ -4,16 +4,22 @@ import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
 import {
-  BACKDROP_CLASS,
   PANEL_SURFACE_CLASS,
   PANEL_TITLE_CLASS,
   QUIET_BUTTON_CLASS,
-  STRONG_BUTTON_CLASS,
 } from '../shared/class-names.ts'
 import { FileList } from '../shared/FileList.tsx'
+import { BACKDROP_CLASS } from '../shared/modal-class-names.ts'
 import { useRowDialog } from '../shared/row-dialog.ts'
 import { rowIdOf, startMarkOf } from '../shared/sample-files.ts'
 import type { SpecimenProps } from '../specimen-state.ts'
+
+/**
+ * The dialog's main button, the answer that acts. Only this specimen has one, so its classes are its own: in a shared
+ * file every build that shows another specimen would hold their rules.
+ */
+const STRONG_BUTTON_CLASS =
+  'inline-flex h-9 shrink-0 any-pointer-coarse:h-11 items-center justify-center rounded-md bg-neutral-100 px-3 text-sm font-semibold text-neutral-950 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
 
 /**
  * Modal, Confirmation: a modal dialog centred on the screen with a title, one sentence and two buttons, opened by a

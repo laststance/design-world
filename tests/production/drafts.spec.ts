@@ -5,9 +5,9 @@ import { fileURLToPath } from 'node:url'
 import { expect, test } from '@playwright/test'
 import type { APIRequestContext } from '@playwright/test'
 
-import { findInBuild, whole } from './built-files.ts'
+import { classesSelectedIn, findInBuild, whole } from './built-files.ts'
 import { draftOnlyProse, entryStates, variantStates } from './content-state.ts'
-import { SPECIMEN_TEXTS } from './specimen-texts.ts'
+import { SPECIMEN_CLASSES, SPECIMEN_TEXTS } from './specimen-texts.ts'
 
 /** The folder of the production build, which the suite serves. */
 const PRODUCTION_OUTPUT = fileURLToPath(new URL('../../dist/', import.meta.url))
@@ -202,7 +202,7 @@ test('the production home page and its Markdown copy send the reader on to an ar
   expect([
     markdown.includes('Choose an area to find a pattern.'),
     markdown.includes('Open a pattern below'),
-    markdown.includes('## Browse the patterns\n\nNothing is published yet.'),
+    markdown.includes('## Pattern library\n\nNothing is published yet.'),
   ]).toEqual([IS_ANYTHING_PUBLISHED, false, !IS_ANYTHING_PUBLISHED])
 })
 
@@ -302,28 +302,49 @@ test('the production build bundles the specimens of the variants it shows, and n
   expect(missing).toEqual([])
 })
 
-test('the production tests know every entry and every variant, and a text of each specimen that is in its code', () => {
+test("the style sheets of the production build hold the rules of the specimens of the variants it shows, and no rule that only another variant's specimen asks for", () => {
+  // Arrange
+  const shown = VARIANTS.filter(({ isShown }) => isShown).map(({ id }) => id)
+
+  // Act
+  const selected = classesSelectedIn(PRODUCTION_OUTPUT)
+  const styled = VARIANTS.filter(({ id }) =>
+    selected.has(SPECIMEN_CLASSES[id] ?? ''),
+  ).map(({ id }) => id)
+
+  // Assert
+  expect(selected.size).toBeGreaterThan(0)
+  expect(styled).toEqual(shown)
+})
+
+test('the production tests know every entry and every variant, and a text and a class of each specimen that are in its code', () => {
   // Arrange
   const specimenCode = readdirSync(
     new URL('../../specimens/', import.meta.url),
     { recursive: true, withFileTypes: true },
   )
-    .filter((entry) => entry.isFile() && entry.name.endsWith('.tsx'))
+    .filter(
+      (entry) =>
+        entry.isFile() &&
+        /\.tsx?$/u.test(entry.name) &&
+        !/\.test\.tsx?$/u.test(entry.name),
+    )
     .map((entry) => readFileSync(join(entry.parentPath, entry.name), 'utf8'))
 
   // Act
-  const filesWithText = VARIANTS.map(({ id }) => {
-    const specimenText = SPECIMEN_TEXTS[id] ?? ''
-    return specimenText === ''
-      ? `${id} has no text`
-      : specimenCode.filter((code) => code.includes(specimenText)).length
-  })
+  const filesWithMarks = VARIANTS.map(({ id }) =>
+    [SPECIMEN_TEXTS[id] ?? '', SPECIMEN_CLASSES[id] ?? ''].map((mark) =>
+      mark === ''
+        ? `${id} has no mark`
+        : specimenCode.filter((code) => code.includes(mark)).length,
+    ),
+  )
 
   // Assert
   expect(ENTRIES.length).toBeGreaterThan(0)
   expect(VARIANTS.length).toBeGreaterThan(0)
-  // Each text is in one specimen's code and in no other's
-  expect(filesWithText).toEqual(VARIANTS.map(() => 1))
+  // Each text and each class is in one file of the specimens and in no other
+  expect(filesWithMarks).toEqual(VARIANTS.map(() => [1, 1]))
 })
 
 test('while it shows no variant, the production build bundles no specimen: neither its sample text nor the host that runs one', () => {

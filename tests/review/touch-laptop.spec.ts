@@ -56,6 +56,48 @@ test('on a laptop with a touch screen the label that lets the reader into the sp
   ).toEqual([8, 52, 60, 615, 346, 0, 0])
 })
 
+test('on a laptop with a touch screen at 1280 by 837 the definition, the whole stage with its strip and the copy control are in the first screen', async ({
+  page,
+}) => {
+  // Arrange
+  // Without motion the page's blocks stand in their places from the start
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 1280, height: 837 })
+
+  // Act
+  await page.goto('/atlas/components/drawer')
+  await expect(page.locator('.stage-view')).toHaveAttribute(
+    'data-phase',
+    'ready',
+  )
+  const boxes = await page.evaluate(() => {
+    const box = (selector: string): { top: number; bottom: number } => {
+      const rect = document.querySelector(selector)?.getBoundingClientRect()
+      return { top: rect?.top ?? -1, bottom: rect?.bottom ?? 9999 }
+    }
+    return {
+      definition: box('#blume-content article > h1 + p'),
+      bar: box('.stage-bar'),
+      view: box('.stage-view'),
+      copy: box('.copy-control[data-tone="primary"] .copy-button'),
+    }
+  })
+
+  // Assert
+  expect({
+    definitionInView:
+      boxes.definition.top >= 0 && boxes.definition.bottom <= 837,
+    barInView: boxes.bar.top >= 0 && boxes.bar.bottom <= 837,
+    viewInView: boxes.view.top >= 0 && boxes.view.bottom <= 837,
+    copyInView: boxes.copy.top >= 0 && boxes.copy.bottom <= 837,
+  }).toEqual({
+    definitionInView: true,
+    barInView: true,
+    viewInView: true,
+    copyInView: true,
+  })
+})
+
 test("on a laptop with a touch screen a wide, short window still shows the whole stage under the title and the definition, the label's strip and the picture under it", async ({
   page,
 }) => {

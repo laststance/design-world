@@ -13,7 +13,7 @@ import {
 } from './index-lists.ts'
 
 /**
- * Writes the home page's "Browse the patterns" list as Markdown, as the page shows it: the words that send the reader
+ * Writes the home page's "Pattern library" list as Markdown, as the page shows it: the words that send the reader
  * to an area ({@link CHOOSE_AN_AREA}), then each live area linked, with its section and its number of entries; or the
  * empty state alone.
  *

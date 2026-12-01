@@ -61,6 +61,36 @@ test('a page that never comes to rest is reported with what it never reached: an
   ])
 })
 
+test("a navigation of the stage's frame whose document never comes is reported as still moving, though the frame still shows its specimen, loaded long since", async ({
+  page,
+}) => {
+  // Arrange
+  const { texts } = await prepareWalkPage(page)
+  // The server holds back the document the frame is sent to for longer than the walker waits for a page to be still
+  await page.route('**/walk-held-specimen', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 10_000))
+    // The page is gone by then, with nobody to answer
+    await route.abort().catch(() => undefined)
+  })
+  await page.goto(PAGES.drawer.path)
+  await page.waitForFunction(isAtRest)
+  await page.waitForFunction(isPageStill, SCROLL_QUIET_MS)
+
+  // Act
+  // The specimen's page is sent elsewhere by an address its frame's own does not show
+  await page.evaluate(() => {
+    document
+      .querySelector<HTMLIFrameElement>('iframe.stage-frame')
+      ?.contentWindow?.location.replace('/walk-held-specimen')
+  })
+  const broken = addressViolations(await observe(page), texts)
+
+  // Assert
+  expect(broken).toEqual([
+    'motion: still moving: navigation of the frame to /walk-held-specimen',
+  ])
+})
+
 test('a step of a burst that fails for another reason than a missing control fails the burst, which names it, while a press whose control is not there, or whose page went away under it, is a press that missed', async ({
   page,
 }) => {
@@ -203,6 +233,97 @@ test('a press of a burst on a control that something else lies over fails the bu
   })
 })
 
+test('a keyboard press of a burst on a control that is not enabled, or whose focus another element takes, fails the burst, which names it, while one on a control that is hidden is a press that missed', async ({
+  page,
+}) => {
+  // Arrange
+  const { texts } = await prepareWalkPage(page)
+  const tabPush = ACTIONS.find(({ name }) => name === 'tab Push')
+  const tabInline = ACTIONS.find(({ name }) => name === 'tab Inline')
+  const tabOverlay = ACTIONS.find(({ name }) => name === 'tab Overlay')
+  // The walker's own keyboard presses of the Drawer's tabs
+  if (
+    tabPush === undefined ||
+    tabInline === undefined ||
+    tabOverlay === undefined
+  ) {
+    throw new Error('The walker has no press of the three tabs of the Drawer.')
+  }
+  const actions: WalkAction[] = [
+    {
+      name: 'the Push tab disabled',
+      isPossible: () => true,
+      perform: async (onPage): Promise<void> =>
+        onPage.evaluate(() => {
+          const tab = document.querySelector(
+            '[data-variant-tab="drawer--push"]',
+          )
+          // The tab is a button
+          if (tab instanceof HTMLButtonElement) {
+            tab.disabled = true
+          }
+        }),
+      next: (state) => state,
+    },
+    tabPush,
+    {
+      name: 'the Inline tab hidden',
+      isPossible: () => true,
+      perform: async (onPage): Promise<void> =>
+        onPage.evaluate(() => {
+          document
+            .querySelector<HTMLElement>('[data-variant-tab="drawer--inline"]')
+            ?.style.setProperty('display', 'none')
+        }),
+      next: (state) => state,
+    },
+    tabInline,
+    {
+      name: 'a trap that holds the focus on the copy control',
+      isPossible: () => true,
+      perform: async (onPage): Promise<void> =>
+        onPage.evaluate(() => {
+          document.addEventListener('focusin', (event) => {
+            const copy = document.querySelector<HTMLElement>(
+              '.first-screen-prompt > .copy-control > .copy-button',
+            )
+            // Focus anywhere else goes back to the copy control
+            if (event.target !== copy) {
+              copy?.focus()
+            }
+          })
+        }),
+      next: (state) => state,
+    },
+    tabOverlay,
+  ]
+
+  // Act
+  const result = await takeBurst(
+    page,
+    [
+      { action: 0, pauseMs: 0 },
+      { action: 1, pauseMs: 0 },
+      { action: 2, pauseMs: 0 },
+      { action: 3, pauseMs: 0 },
+      { action: 4, pauseMs: 0 },
+      { action: 5, pauseMs: 0 },
+    ],
+    texts,
+    actions,
+  )
+
+  // Assert
+  expect(result).toEqual({
+    taken:
+      'the Push tab disabled (0ms) > tab Push (0ms) > the Inline tab hidden (0ms) > tab Inline (0ms) > a trap that holds the focus on the copy control (0ms) > tab Overlay (0ms)',
+    broken: [
+      'tab Push (0ms): could not be done: element is not enabled',
+      'tab Overlay (0ms): could not be done: focus went to button.copy-button',
+    ],
+  })
+})
+
 test("a press of a burst whose time runs out before Playwright finds anything in its target's way, as a browser that draws slowly keeps it waiting, is a press that missed, while a target that is covered, not enabled, inert or out of the window breaks the step", () => {
   // Arrange
   // What Playwright throws when a step's time runs out, with its call log as Playwright writes it: a line of the call
@@ -328,7 +449,79 @@ test("the walker finds the Drawer's tab bar left behind on the Components index,
 
   // Assert
   expect(broken).toEqual([
-    'stage: the page holds a stage bar, tabs of variants, though its address has no stage',
+    'stage: the page holds a stage bar, tabs of variants, a tab of a variant, though its address has no stage',
+  ])
+})
+
+test('the walker finds each control of a stage left behind alone on the Components index, without the part that held it, as the Drawer\'s "Operate the specimen" or its "Skip the specimen"', async ({
+  page,
+}) => {
+  // Arrange
+  const { texts } = await prepareWalkPage(page)
+  await page.goto(PAGES.index.path)
+  await page.waitForFunction(isAtRest)
+  // Each control as the stage and the Prompt beside it render it, without the part that holds it
+  const controls = [
+    '<a class="stage-skip" href="#drawer-first-screen-prompt">Skip the specimen</a>',
+    '<button class="stage-tab" type="button" role="tab" aria-selected="true" data-variant-tab="drawer--push">Push</button>',
+    '<button class="stage-tool" type="button" aria-pressed="false">Accessibility tree</button>',
+    '<button class="stage-operate" type="button"><span class="stage-pill">Operate the specimen</span></button>',
+    '<button class="stage-pill stage-play" type="button">Play</button>',
+    '<button class="stage-pill" type="button">Try again</button>',
+    '<pre class="stage-tree" tabindex="0">- button "Close"</pre>',
+    '<button class="copy-button" type="button">Copy prompt for Overlay + 4 checks</button>',
+    '<button class="copy-by-hand-close" type="button">Close</button>',
+    '<a class="first-screen-more" href="/atlas/components/drawer#check">1 more</a>',
+  ]
+  const found: string[][] = []
+
+  // Act
+  // Each control alone on the index, in turn
+  for (const control of controls) {
+    await page.evaluate((markup) => {
+      const left = document.createElement('div')
+      left.className = 'walk-left-behind'
+      left.append(
+        ...new DOMParser().parseFromString(markup, 'text/html').body.childNodes,
+      )
+      document.querySelector('#blume-content article')?.append(left)
+    }, control)
+    found.push(addressViolations(await observe(page), texts))
+    await page.evaluate(() => {
+      document.querySelector('.walk-left-behind')?.remove()
+    })
+  }
+
+  // Assert
+  expect(found).toEqual([
+    [
+      'stage: the page holds a link that skips a specimen, though its address has no stage',
+    ],
+    [
+      'stage: the page holds a tab of a variant, though its address has no stage',
+    ],
+    [
+      'stage: the page holds a tool of a stage bar, though its address has no stage',
+    ],
+    [
+      'stage: the page holds a button that lets a reader into a specimen, though its address has no stage',
+    ],
+    [
+      'stage: the page holds a button or link of a stage view, though its address has no stage',
+    ],
+    [
+      'stage: the page holds a button or link of a stage view, though its address has no stage',
+    ],
+    [
+      'stage: the page holds an accessibility tree of a variant, though its address has no stage',
+    ],
+    ['stage: the page holds a copy control, though its address has no stage'],
+    [
+      'stage: the page holds a text to copy by hand, though its address has no stage',
+    ],
+    [
+      'stage: the page holds a link to the rest of the checks, though its address has no stage',
+    ],
   ])
 })
 

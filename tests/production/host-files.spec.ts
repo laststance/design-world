@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 import { expect, test } from '@playwright/test'
@@ -6,6 +6,7 @@ import { z } from 'zod'
 
 import {
   headersFileHasSpecimenFrameRule,
+  specimenRewritesOf,
   vercelConfigHasSpecimenFrameRule,
   vercelSourcesMayMatchOneAddress,
 } from '../../lib/host-headers.ts'
@@ -315,20 +316,25 @@ test('the comparison of the two vercel.json files reports a header rule of the b
   ])
 })
 
-test("the build's own host files let only the site frame a specimen page: vercel.json for a deploy of the build's folder, _headers for Netlify and Cloudflare", () => {
+test("the build's own host files let only the site frame a specimen page: vercel.json for a deploy of the build's folder, _headers for Netlify and Cloudflare, and no rule of a _redirects serves one at another address", () => {
   // Arrange
   const builtVercelConfig = readFileSync(
     `${PRODUCTION_OUTPUT}vercel.json`,
     'utf8',
   )
   const builtHeadersFile = readFileSync(`${PRODUCTION_OUTPUT}_headers`, 'utf8')
+  // A build without a _redirects gives its hosts no rule, as an empty one does
+  const builtRedirectsFile = existsSync(`${PRODUCTION_OUTPUT}_redirects`)
+    ? readFileSync(`${PRODUCTION_OUTPUT}_redirects`, 'utf8')
+    : ''
 
   // Act
   const hasRule = [
     vercelConfigHasSpecimenFrameRule(builtVercelConfig),
     headersFileHasSpecimenFrameRule(builtHeadersFile),
+    specimenRewritesOf(builtRedirectsFile),
   ]
 
   // Assert
-  expect(hasRule).toEqual([true, true])
+  expect(hasRule).toEqual([true, true, []])
 })

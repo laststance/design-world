@@ -162,7 +162,14 @@ function openFileItself(file: string, path: string): number {
  * first: a link that stood on the way at the open and is gone by then leaves another file at the place, and one that
  * is still there is seen on the path.
  *
- * {@link sampleFileOf} calls it once the file is open, before it reads a byte.
+ * Each look finds the path anew from the project's folder: Node has no `openat`, which would open each folder of the
+ * way, and the file, through the folder before it, and no look can hold the path still for the next one. A process
+ * that swaps a folder on the way for a link at the open, back for the look at the path and for a link again for the
+ * look at the place can still pass a file from elsewhere off as the project's; so the looks are made again once the
+ * file is read, and such a process must also swap the folder back and forth, in time, between those two. That narrows
+ * the window; it does not close it.
+ *
+ * {@link sampleFileOf} calls it once the file is open, before it reads a byte, and again once it has read them.
  *
  * @param opened - What `fstat` says of what was opened.
  * @param projectRoot - The project's folder, which may itself be reached through a link.
@@ -196,8 +203,10 @@ function assertOpenedInItsPlace(
  * would put whatever file of the machine it points to into the sample as a file of its own, where the catalog's check
  * of links can no longer see it, and the sample's build would ship it (a linked still, at the still's address). The
  * file is opened once, never through a link, then found at its own place, reached through real folders only
- * ({@link assertOpenedInItsPlace}), and checked and read through that one descriptor, so that a link swapped in for the
- * file or for a folder on its way cannot be read instead; anything else that is no regular file is refused too.
+ * ({@link assertOpenedInItsPlace}), before it is read and again after, and checked and read through that one
+ * descriptor, so that a link swapped in for the file, or for a folder on its way and left there, cannot be read
+ * instead; anything else that is no regular file is refused too. A folder swapped for a link and back between each of
+ * those looks, which Node cannot rule out, is the limit of what it can see.
  *
  * The sample's build script calls it for each file it copies.
  *
@@ -231,6 +240,8 @@ export function sampleFileOf(
       )
     }
     const bytes = readFileSync(descriptor)
+    // Once more after the read: a folder swapped for a link for the looks before it must be swapped again for these
+    assertOpenedInItsPlace(opened, projectRoot, path)
     // An entry's or a variant's text as the sample has it; any other file's bytes as they are
     return CONTENT_FILE.test(path)
       ? asInSample(path, bytes.toString('utf8'))

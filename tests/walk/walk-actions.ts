@@ -25,13 +25,78 @@ const CONTENT_HASH = '#blume-content'
 const COPY_CONTROL = '.first-screen-prompt > .copy-control > .copy-button'
 
 /**
- * Presses a control with the keyboard, which moves focus onto it in every engine (a pointer press does not in all).
+ * What a keyboard press of the walker throws when its control did not take the focus: the key would go to whatever has
+ * it. Its words say what kept the control from it, as Playwright says it of a press where it can (`element was detached
+ * from the DOM`, `element is not visible`, `element is not enabled`, `element is inert`), or which element took the
+ * focus instead.
+ *
+ * The keyboard presses of {@link ACTIONS} throw it; the walk of steps that cross each other tells a control that was
+ * gone, a press that missed, from one that refused the press by these words (`walk-burst.ts`).
+ *
+ * @example
+ * ```ts
+ * throw new FocusNotTaken('element is not enabled')
+ * ```
+ */
+export class FocusNotTaken extends Error {
+  readonly hindrance: string
+
+  constructor(hindrance: string) {
+    super(`The control did not take the focus: ${hindrance}`)
+    this.name = 'FocusNotTaken'
+    this.hindrance = hindrance
+  }
+}
+
+/**
+ * Puts focus on a control, in the page, and says what kept it from taking it: done in one go, so that nothing of the
+ * page comes between the focus and the look at where it went.
+ *
+ * @param control - The control.
+ * @returns `null` once the control has the focus; otherwise what kept it from it: taken out of the page, hidden (also by
+ * `visibility`), not enabled, inert, or the element that has the focus instead (by its tag and classes).
+ */
+function focusControl(control: Element): string | null {
+  // An HTML or SVG element can take focus; an element of no such kind has none to take
+  if (control instanceof HTMLElement || control instanceof SVGElement) {
+    control.focus()
+  }
+  const focused = control.ownerDocument.activeElement
+  // The control took it, whatever else it is
+  if (focused === control) {
+    return null
+  }
+  const reasons: readonly (readonly [boolean, string])[] = [
+    [!control.isConnected, 'element was detached from the DOM'],
+    [
+      !control.checkVisibility({ visibilityProperty: true }),
+      'element is not visible',
+    ],
+    [control.matches(':disabled'), 'element is not enabled'],
+    [control.closest('[inert]') !== null, 'element is inert'],
+  ]
+  const where =
+    focused === null
+      ? 'nothing'
+      : `${focused.tagName.toLowerCase()}${[...focused.classList].map((name) => `.${name}`).join('')}`
+  return reasons.find(([isTrue]) => isTrue)?.[1] ?? `focus went to ${where}`
+}
+
+/**
+ * Presses a control with the keyboard, which moves focus onto it in every engine (a pointer press does not in all),
+ * once it has taken the focus: a control that does not take it (not enabled, inert, gone, or one whose focus another
+ * element takes) is not pressed, and the press says why ({@link FocusNotTaken}).
  *
  * @param page - The page.
  * @param selector - The control.
+ * @throws {@link FocusNotTaken} when the control did not take the focus.
  */
 async function press(page: Page, selector: string): Promise<void> {
-  await page.locator(selector).first().focus()
+  const hindrance = await page.locator(selector).first().evaluate(focusControl)
+  // The key would go to whatever has the focus instead
+  if (hindrance !== null) {
+    throw new FocusNotTaken(hindrance)
+  }
   await page.keyboard.press('Enter')
 }
 

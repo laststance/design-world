@@ -233,6 +233,9 @@ importers:
       '@vitest/coverage-v8':
         specifier: 5.1.2
         version: 5.1.2(vitest@5.1.2)
+      entities:
+        specifier: 7.0.1
+        version: 7.0.1
       eslint:
         specifier: 10.16.0
         version: 10.16.0(jiti@2.7.0)

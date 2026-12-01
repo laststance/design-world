@@ -1,60 +1,27 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 
+import { decodeHTML, decodeHTMLAttribute } from 'entities'
+
 /** What is looked for in a build's files: a text, or a value that has to stand alone ({@link whole}). */
 type Needle = string | RegExp
 
 /**
- * A character reference of HTML: a decimal or a hexadecimal number, or one of the names the build's serializers write
- * (Astro writes an apostrophe as `&#39;`, React as `&#x27;`, and both `&amp;`, `&lt;`, `&gt;` and `&quot;`).
- */
-const CHARACTER_REFERENCE =
-  /&(?:#(\d+)|#[xX]([\da-fA-F]+)|(amp|lt|gt|quot|apos));/gu
-
-/** The character each named reference of {@link CHARACTER_REFERENCE} stands for. */
-const NAMED_CHARACTERS = new Map([
-  ['amp', '&'],
-  ['lt', '<'],
-  ['gt', '>'],
-  ['quot', '"'],
-  ['apos', "'"],
-])
-
-/** The last code point of Unicode: a reference to a number beyond it stands for no character. */
-const LAST_CODE_POINT = 0x10ffff
-
-/**
- * Gives a file's text as a browser shows it: each character reference read as the character it stands for, so that a
- * draft's sentence whose apostrophe a page writes as `&#39;` is found as the reader sees it.
+ * Gives a file's text as a browser shows it, by HTML's own rules for character references (the `entities` decoder,
+ * which happy-dom parses pages with): every name HTML has (`&sol;` for a slash too), a number's replacements, and a
+ * legacy name without its semicolon where HTML still reads one. Read once as a page's text reads it, and once as an
+ * attribute's value does, which leaves such a name before `=` or a letter as it is written. So a draft's sentence whose
+ * apostrophe a page writes as `&#39;`, or a link whose every slash it writes as `&sol;`, is found as the reader gets it.
  *
  * @param text - The file's text.
- * @returns The text with its references read.
+ * @returns The text read both ways.
  */
-function asShown(text: string): string {
-  return text.replaceAll(
-    CHARACTER_REFERENCE,
-    (
-      reference: string,
-      decimal: string | undefined,
-      hexadecimal: string | undefined,
-      name: string | undefined,
-    ) => {
-      // A named reference stands for its character
-      if (name !== undefined) {
-        return NAMED_CHARACTERS.get(name) ?? reference
-      }
-      // A number is written in hexadecimal after `#x`, else in decimal
-      const codePoint =
-        decimal === undefined
-          ? Number.parseInt(hexadecimal ?? '', 16)
-          : Number.parseInt(decimal, 10)
-      // A number beyond Unicode stays as it is written
-      return codePoint > LAST_CODE_POINT
-        ? reference
-        : String.fromCodePoint(codePoint)
-    },
-  )
+function asShown(text: string): string[] {
+  return [decodeHTML(text), decodeHTMLAttribute(text)]
 }
+
+/** The last code point of Unicode: an escape of a number beyond it stands for no character. */
+const LAST_CODE_POINT = 0x10ffff
 
 /**
  * An escape that JSON or a script writes in a string: a hexadecimal number (a code point in braces after `\u`, a code
@@ -154,10 +121,39 @@ function asStyleSheetReads(text: string): string {
 }
 
 /**
+ * A style element of a page and its text, up to the end tag at which HTML's tokenizer ends it (`</style` before a
+ * space, a slash or `>`, in any case) or to the end of the file. Its text is a style sheet, which no character
+ * reference of HTML touches.
+ */
+const STYLE_ELEMENT =
+  /<style(?=[\t\n\f\r />])[^>]*>([\s\S]*?)(?:<\/style(?=[\t\n\f\r />])|$)/giu
+
+/**
+ * Lists the style sheets in a file, which a browser reads with a style sheet's escapes: a style sheet whole, and each
+ * style element of a page. A page's script, and any other file, holds none.
+ *
+ * @param file - The file's path.
+ * @param written - The file's text.
+ * @returns The style sheets' texts.
+ */
+function styleSheetsOf(file: string, written: string): string[] {
+  // A style sheet is one whole
+  if (file.endsWith('.css')) {
+    return [written]
+  }
+  // A page holds a style sheet in each of its style elements
+  return file.endsWith('.html')
+    ? [...written.matchAll(STYLE_ELEMENT)].map(
+        ([, styleSheet]) => styleSheet ?? '',
+      )
+    : []
+}
+
+/**
  * Gives the readings of a file in which a reader may meet a text: as it is written, as a browser shows it
  * ({@link asShown}), as JSON or a script gives it ({@link fromScriptEscapes}), the two over each other (JSON in a
- * page's attribute, as the props of an island are written, or a page's text in a script), and for a style sheet as a
- * browser reads it ({@link asStyleSheetReads}).
+ * page's attribute, as the props of an island are written, or a page's text in a script), and each style sheet in it
+ * as a browser reads it ({@link styleSheetsOf}, {@link asStyleSheetReads}).
  *
  * @param file - The file's path.
  * @param written - The file's text.
@@ -166,17 +162,28 @@ function asStyleSheetReads(text: string): string {
 function readingsOf(file: string, written: string): string[] {
   const shown = asShown(written)
   const unescaped = fromScriptEscapes(written)
-  const readings = [
+  return [
     written,
-    shown,
     unescaped,
-    fromScriptEscapes(shown),
-    asShown(unescaped),
+    ...shown,
+    ...shown.map(fromScriptEscapes),
+    ...asShown(unescaped),
+    // A style sheet's escapes are its own: only a style sheet, whole or in a page's style element, is read with them
+    ...styleSheetsOf(file, written).map(asStyleSheetReads),
   ]
-  // A style sheet's escapes are its own: no other file is read with them
-  return file.endsWith('.css')
-    ? [...readings, asStyleSheetReads(written)]
-    : readings
+}
+
+/**
+ * Lists every file of a build. The bundler names its chunks by hash, so the build's files are read from disk rather
+ * than asked for by address.
+ *
+ * @param output - The build's folder.
+ * @returns The files' paths.
+ */
+function filesOf(output: string): string[] {
+  return readdirSync(output, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => join(entry.parentPath, entry.name))
 }
 
 /**
@@ -204,8 +211,8 @@ export function whole(value: string): RegExp {
 
 /**
  * Looks through every file of a build for what must not be in it, each file read as it is written, as a browser shows
- * it, as JSON or a script gives it, and a style sheet as a browser reads it ({@link readingsOf}). The bundler names its
- * chunks by hash, so the build's files are read from disk rather than asked for by address.
+ * it, as JSON or a script gives it, and each style sheet in it, whole or in a page's style element, as a browser reads
+ * it ({@link readingsOf}).
  *
  * The production tests call it with what belongs to drafts.
  *
@@ -217,6 +224,7 @@ export function whole(value: string): RegExp {
  * ```ts
  * findInBuild('/project/dist', [whole('drawer--push')]) // => { fileCount: 73, found: [] }
  * findInBuild('/project/dist', ["the page's layout"]) // => { …, found: ['atlas/…/index.html: …'] } for "page&#39;s"
+ * findInBuild('/project/dist', [whole('/atlas/components/modal')]) // => { …, found: ['index.html: …'] } for '&sol;atlas…'
  * findInBuild('/project/dist', ['the label "Close"']) // => { …, found: ['variants/….json: …'] } for '\"Close\"'
  * findInBuild('/project/dist', ['md:data-open:w-[360px]']) // => { …, found: ['_astro/….css: …'] } for 'md\:data-open…'
  * ```
@@ -225,9 +233,7 @@ export function findInBuild(
   output: string,
   needles: readonly Needle[],
 ): { readonly fileCount: number; readonly found: readonly string[] } {
-  const files = readdirSync(output, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile())
-    .map((entry) => join(entry.parentPath, entry.name))
+  const files = filesOf(output)
   const found = files.flatMap((file) => {
     const texts = readingsOf(file, readFileSync(file, 'utf8'))
     return needles
@@ -241,4 +247,43 @@ export function findInBuild(
       .map((needle) => `${relative(output, file)}: ${String(needle)}`)
   })
   return { fileCount: files.length, found }
+}
+
+/**
+ * A class selector as a style sheet writes it: a full stop and the class's name, any character of which may be escaped
+ * (CSS Syntax: the code points of an ident, or a backslash before any character but a line break).
+ */
+const CLASS_SELECTOR =
+  /\.((?:[\w-]|\P{ASCII}|\\(?:[\da-fA-F]{1,6}[\t\n\f\r ]?|[^\n\f\r\da-fA-F]))+)/gu
+
+/**
+ * Lists the classes a build's style sheets hold a rule for: the class selectors of each style sheet in it, whole or in
+ * a page's style element ({@link styleSheetsOf}), each name read as a browser reads it ({@link asStyleSheetReads}). A
+ * script that names a class gives it no rule, so only the style sheets tell whether a build styles a specimen.
+ *
+ * The production tests call it to tell which variants' specimens a build styles, by a class that only one specimen
+ * asks for.
+ *
+ * @param output - The build's folder.
+ * @returns The classes' names.
+ *
+ * @example
+ * ```ts
+ * classesSelectedIn('/project/.blume-review/dist').has('md:data-open:w-[360px]') // => true, for 'md\:data-open\:w-…'
+ * classesSelectedIn('/project/dist').has('md:data-open:w-[360px]') // => false while Push is a draft
+ * ```
+ */
+export function classesSelectedIn(output: string): ReadonlySet<string> {
+  return new Set(
+    filesOf(output)
+      // Only a style sheet or a page holds a style sheet; a picture or a script is not read at all
+      .filter((file) => file.endsWith('.css') || file.endsWith('.html'))
+      .flatMap((file) =>
+        styleSheetsOf(file, readFileSync(file, 'utf8')).flatMap((styleSheet) =>
+          [...styleSheet.matchAll(CLASS_SELECTOR)].map(([, name]) =>
+            asStyleSheetReads(name ?? ''),
+          ),
+        ),
+      ),
+  )
 }

@@ -14,6 +14,7 @@ import { expect, onTestFinished, test } from 'vitest'
 import {
   blumeShowsDrafts,
   draftSwitchProblem,
+  isBlumeDevServer,
   isOneOffBlumeCommand,
   withOwnProgramPath,
 } from './draft-mode.ts'
@@ -226,6 +227,36 @@ test('a command of Blume that ends reads the content once; the dev server, and a
 
   // Assert
   expect(once).toEqual([true, true, true, false, false, false])
+})
+
+test('knows the dev server, which goes on for days, from every command of Blume that ends and from any other program', () => {
+  // Arrange
+  const blume = '/project/node_modules/blume/bin/blume.mjs'
+  const runs = [
+    ['node', blume, 'dev'],
+    ['node', blume, 'dev', '--port', '4322'],
+    ['node', blume, 'build'],
+    ['node', blume, 'check', '--strict'],
+    ['node', blume, 'preview'],
+    ['node', blume, 'build', '--', 'dev'],
+    ['node', '/project/node_modules/vitest/vitest.mjs', 'dev'],
+    ['node'],
+  ]
+
+  // Act
+  const isDevServer = runs.map((argv) => isBlumeDevServer(argv))
+
+  // Assert
+  expect(isDevServer).toEqual([
+    true,
+    true,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+  ])
 })
 
 test('refuses --preview where Blume does not read it, before the command or after a bare --: the build would hold draft specimens without their pages', () => {

@@ -3,18 +3,19 @@ import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
 import {
-  BACKDROP_CLASS,
   PANEL_SURFACE_CLASS,
   PANEL_TITLE_CLASS,
   QUIET_BUTTON_CLASS,
-  ROW_OPENER_CLASS,
 } from '../shared/class-names.ts'
 import { useFileNotes } from '../shared/file-notes.ts'
 import { FileDetails } from '../shared/FileDetails.tsx'
 import { FileList } from '../shared/FileList.tsx'
+import { BACKDROP_CLASS } from '../shared/modal-class-names.ts'
 import { useRowDialog } from '../shared/row-dialog.ts'
 import { rowIdOf, startMarkOf } from '../shared/sample-files.ts'
 import type { SpecimenProps } from '../specimen-state.ts'
+
+import { ROW_OPENER_CLASS } from './class-names.ts'
 
 /**
  * Drawer, Overlay: a modal drawer from the right that covers part of the page and dims the rest. The page behind it

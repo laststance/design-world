@@ -499,6 +499,86 @@ test.describe('with motion', () => {
       `/atlas/components/drawer#drawer-first-screen-prompt null ${hasViewTransitions ? '1' : '0'}`,
     )
   })
+
+  test("a tab switch still on its way when a link to a place on the page whose target is this tab's own name is followed still comes, also where the browser moves there in a task after the press", async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/atlas/components/drawer')
+    await stageReady(page)
+    const hasViewTransitions = await page.evaluate(
+      () => typeof Reflect.get(document, 'startViewTransition') === 'function',
+    )
+    // The update of every view transition waits until the test lets it run, as a slow machine's would; a browser
+    // without view transitions switches at once, and its pages end the same
+    await page.evaluate(() => {
+      const start: unknown = Reflect.get(document, 'startViewTransition')
+      if (typeof start !== 'function') {
+        return
+      }
+      const held: (() => void)[] = []
+      Reflect.set(window, 'walkHeldUpdates', held)
+      Reflect.set(document, 'startViewTransition', (update: () => void) =>
+        Reflect.apply(start, document, [
+          async (): Promise<void> =>
+            new Promise<void>((resolve) => {
+              held.push(() => {
+                update()
+                resolve()
+              })
+            }),
+        ]),
+      )
+    })
+    // The tab bears a name, and a link to the Prompt, as an entry's text can hold one, names it as its target: the
+    // router leaves such a link to the browser, which follows it in this tab (Firefox in a task after the press)
+    await page.evaluate(() => {
+      window.name = 'reader'
+      const link = document.createElement('a')
+      link.className = 'walk-place-link'
+      link.href = '#drawer-first-screen-prompt'
+      link.target = 'reader'
+      link.textContent = 'To the Prompt'
+      document.querySelector('#blume-content article')?.prepend(link)
+    })
+
+    // Act
+    await follow(page, '[data-variant-tab="drawer--push"]')
+    await follow(page, '.walk-place-link')
+    await expect(page).toHaveURL(/#drawer-first-screen-prompt$/u)
+    // The switch's update runs once the browser has asked for it (a frame after the press, once it has its picture)
+    await page
+      .waitForFunction(
+        () => {
+          const held: unknown = Reflect.get(window, 'walkHeldUpdates')
+          return !Array.isArray(held) || held.length > 0
+        },
+        undefined,
+        { timeout: 2000 },
+      )
+      .catch(() => undefined)
+    const updates = await page.evaluate(() => {
+      const held: unknown = Reflect.get(window, 'walkHeldUpdates')
+      const waiting: unknown[] = Array.isArray(held) ? held.splice(0) : []
+      // Each update runs once, in the order the switches asked
+      for (const run of waiting) {
+        if (typeof run === 'function') {
+          Reflect.apply(run, undefined, [])
+        }
+      }
+      return waiting.length
+    })
+    await page.waitForTimeout(700)
+    const where = await page.evaluate(
+      () =>
+        `${location.pathname}${location.search}${location.hash} ${String(document.documentElement.getAttribute('data-entry-variant'))}`,
+    )
+
+    // Assert
+    expect(`${where} ${String(updates)}`).toBe(
+      `/atlas/components/drawer?variant=drawer--push#drawer-first-screen-prompt drawer--push ${hasViewTransitions ? '1' : '0'}`,
+    )
+  })
 })
 
 test('a link to a place on the page, pressed while Back to another page is on its way, leaves address and page together, and the router shows that page', async ({

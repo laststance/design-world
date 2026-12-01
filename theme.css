@@ -209,6 +209,7 @@
   #blume-content article > :is(h1, p, h2, h3, ul, ol, pre, table, blockquote),
   #blume-content > [data-blume-page-end],
   .link-rows > li,
+  .not-prose > .list-lead,
   .not-prose > .empty {
     animation: 620ms var(--ease-out) calc(40ms + var(--arrive-step, 0) * 45ms)
       backwards site-arrive;
@@ -224,6 +225,9 @@
     --arrive-step: 2;
   }
 
+  /* The words that lead into a list (LinkRows.astro), or the empty state in its place, come right after the heading
+     above them. */
+  .not-prose > .list-lead,
   .not-prose > .empty {
     --arrive-step: 3;
   }
@@ -250,6 +254,11 @@
 
   .link-rows > li:nth-child(n + 6) {
     --arrive-step: 8;
+  }
+
+  /* Under words that lead into it, each row of a list comes one step later than its own step: the words come first. */
+  .list-lead + .link-rows > li {
+    animation-delay: calc(40ms + (var(--arrive-step, 0) + 1) * 45ms);
   }
 
   #blume-content > [data-blume-page-end] {

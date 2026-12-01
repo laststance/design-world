@@ -3,7 +3,7 @@
  * A list of links as rows, each with a line of meta or text under its title, and the honest empty state when the
  * list is empty: "Nothing is published yet." Shared by the index lists, so that each looks and behaves the same.
  * What a list's `lead` slot holds (words that lead into it) stands above the rows, and only while there are rows: it
- * never leads into the empty state.
+ * never leads into the empty state. Give it the class `list-lead`, which `theme.css` has arrive before the rows.
  *
  * Rendered by {@link LiveContents}, {@link AtlasAreas} and {@link AreaEntries} while their pages render; they only
  * ever pass live areas and entries the build publishes.
@@ -11,7 +11,7 @@
  * @example
  * ```astro
  * <LinkRows rows={[{ title: 'Components', address: '/atlas/components', note: '2 entries', titleStyle: 'view-transition-name: area-title-components; view-transition-class: site-shared' }]}>
- *   <p slot="lead">Choose an area to find a pattern.</p>
+ *   <p class="list-lead" slot="lead">Choose an area to find a pattern.</p>
  * </LinkRows>
  * ```
  */

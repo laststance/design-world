@@ -14,6 +14,7 @@ import {
   addSpecimenFrameRule,
   headersFileHasSpecimenFrameRule,
   headersFileWithSpecimenFrameRule,
+  specimenRewritesOf,
   vercelConfigHasSpecimenFrameRule,
   vercelSourcesMayMatchOneAddress,
   withSpecimenFrameRule,
@@ -845,5 +846,436 @@ test("puts the specimen pages' frame-ancestors into the vercel.json and the _hea
     "/*\n  X-Powered-By: Blume\n/specimens/*\n  Content-Security-Policy: frame-ancestors 'self'\n",
     false,
     false,
+  ])
+})
+
+test('reads a vercel.json source as path-to-regexp does: an optional parameter is left out with the slash or dot before it, an escaped one stays, and a source it refuses may match any address', () => {
+  // Arrange
+  const pairs: [string, string][] = [
+    ['/report.:format?', '/report'],
+    ['/report.:format?', '/report.json'],
+    ['/report\\.:format?', '/report'],
+    ['/specimens.:format?/drawer--push', '/specimens/(.*)'],
+    ['/docs/:section?/intro', '/docs/intro'],
+    ['/files/:path*', '/files'],
+    ['/a{-:b}?', '/a'],
+    ['/files/:path+', '/folder'],
+    ['/report?', '/elsewhere'],
+    ['/(', '/elsewhere'],
+    ['/:', '/elsewhere'],
+  ]
+
+  // Act
+  const judged = pairs.map(([first, second]) =>
+    vercelSourcesMayMatchOneAddress(first, second),
+  )
+
+  // Assert
+  expect(judged).toEqual([
+    true,
+    true,
+    false,
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true,
+  ])
+})
+
+test('counts a Vercel rule that reaches a specimen page once its optional parameter is left out with its prefix, or that path-to-regexp cannot read, and fails rather than change its policy', () => {
+  // Arrange
+  const specimenRule = {
+    source: '/specimens/(.*)',
+    headers: [
+      { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
+    ],
+  }
+  const configs = ['/specimens.:format?/drawer--push', '/specimens/(('].map(
+    (source) =>
+      JSON.stringify({
+        headers: [
+          specimenRule,
+          {
+            source,
+            headers: [
+              {
+                key: 'Content-Security-Policy',
+                value: "frame-ancestors 'none'",
+              },
+            ],
+          },
+        ],
+      }),
+  )
+
+  // Act
+  const judged = configs.map((config) =>
+    vercelConfigHasSpecimenFrameRule(config),
+  )
+  const repairs = configs.map((config) => {
+    try {
+      return withSpecimenFrameRule(config)
+    } catch (error) {
+      return error instanceof Error ? error.message : null
+    }
+  })
+
+  // Assert
+  expect([judged, repairs]).toEqual([
+    [false, false],
+    [
+      "vercel.json: the rule for /specimens.:format?/drawer--push covers the specimen pages beside other pages, and its Content-Security-Policy gives them another frame-ancestors than 'self' alone. Give that policy frame-ancestors 'self', or keep the rule off /specimens/.",
+      "vercel.json: the rule for /specimens/(( covers the specimen pages beside other pages, and its Content-Security-Policy gives them another frame-ancestors than 'self' alone. Give that policy frame-ancestors 'self', or keep the rule off /specimens/.",
+    ],
+  ])
+})
+
+test("leaves the site alone framing the specimen pages beside a policy for SVG files in both host files, since no address of a specimen page ends in .svg, and still counts one for HTML files, since the page is its folder's index.html", () => {
+  // Arrange
+  const specimenRule = {
+    source: '/specimens/(.*)',
+    headers: [
+      { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
+    ],
+  }
+  const vercelConfigs = ['/(.*).svg', '/(.*).html', '/(.*)/'].map((source) =>
+    JSON.stringify({
+      headers: [
+        specimenRule,
+        {
+          source,
+          headers: [
+            {
+              key: 'Content-Security-Policy',
+              value: "sandbox; frame-ancestors 'none'",
+            },
+          ],
+        },
+      ],
+    }),
+  )
+  const headersFiles = ['/*.svg', '/*.html', '/*/index.html', '/*/'].map(
+    (path) =>
+      `/specimens/*\n  Content-Security-Policy: frame-ancestors 'self'\n${path}\n  Content-Security-Policy: sandbox; frame-ancestors 'none'\n`,
+  )
+
+  // Act
+  const judged = [
+    vercelConfigs.map((config) => vercelConfigHasSpecimenFrameRule(config)),
+    headersFiles.map((headersFile) =>
+      headersFileHasSpecimenFrameRule(headersFile),
+    ),
+  ]
+
+  // Assert
+  expect(judged).toEqual([
+    [true, false, false],
+    [true, false, false, false],
+  ])
+})
+
+test("adds the specimen pages' rule beside a policy for SVG files in both host files, instead of failing the build over a conflict that cannot be", () => {
+  // Arrange
+  const config = JSON.stringify({
+    headers: [
+      {
+        source: '/(.*).svg',
+        headers: [{ key: 'Content-Security-Policy', value: 'sandbox' }],
+      },
+    ],
+  })
+  const headersFile = '/*.svg\n  Content-Security-Policy: sandbox\n'
+
+  // Act
+  const repaired = [
+    JSON.parse(withSpecimenFrameRule(config)),
+    headersFileWithSpecimenFrameRule(headersFile),
+  ]
+
+  // Assert
+  expect(repaired).toEqual([
+    {
+      headers: [
+        {
+          source: '/(.*).svg',
+          headers: [{ key: 'Content-Security-Policy', value: 'sandbox' }],
+        },
+        {
+          source: '/specimens/(.*)',
+          headers: [
+            {
+              key: 'Content-Security-Policy',
+              value: "frame-ancestors 'self'",
+            },
+          ],
+        },
+      ],
+    },
+    "/*.svg\n  Content-Security-Policy: sandbox\n/specimens/*\n  Content-Security-Policy: frame-ancestors 'self'\n",
+  ])
+})
+
+test('reads a _headers header line whose value is a full address as Netlify does too, as a header of the rule above: a policy under it still covers every page, and the build fails rather than change it', () => {
+  // Arrange
+  const headersFile =
+    "/*\n  Access-Control-Allow-Origin:https://example.test\n  Content-Security-Policy: frame-ancestors 'none'\n/specimens/*\n  Content-Security-Policy: frame-ancestors 'self'\n"
+
+  // Act
+  const hasRule = headersFileHasSpecimenFrameRule(headersFile)
+  const repair = () => headersFileWithSpecimenFrameRule(headersFile)
+
+  // Assert
+  expect(hasRule).toBe(false)
+  expect(repair).toThrow(
+    "_headers: the rule for /* covers the specimen pages beside other pages, and its Content-Security-Policy gives them another frame-ancestors than 'self' alone. Give that policy frame-ancestors 'self', or keep the rule off /specimens/.",
+  )
+})
+
+test('gives the specimen pages their policy right under their path when a header line whose value is a full address follows it, which Cloudflare takes for a rule of its own that ends theirs', () => {
+  // Arrange
+  const headersFile =
+    "/specimens/*\n  Link:https://example.test\n  Content-Security-Policy: frame-ancestors 'self'\n"
+
+  // Act
+  const hasRule = headersFileHasSpecimenFrameRule(headersFile)
+  const repaired = headersFileWithSpecimenFrameRule(headersFile)
+
+  // Assert
+  expect([
+    hasRule,
+    repaired,
+    headersFileHasSpecimenFrameRule(repaired),
+  ]).toEqual([
+    false,
+    "/specimens/*\n  Content-Security-Policy: frame-ancestors 'self'\n  Link:https://example.test\n  Content-Security-Policy: frame-ancestors 'self'\n",
+    true,
+  ])
+})
+
+test('fails rather than write a _headers file whose hosts read a policy line of the specimen pages as part of different rules, which no change in its place can give the site alone in both', () => {
+  // Arrange
+  const headersFile =
+    '/other\nhttps://design-world.example/specimens/*\n  Content-Security-Policy: frame-ancestors *\n'
+
+  // Act
+  const repair = () => headersFileWithSpecimenFrameRule(headersFile)
+
+  // Assert
+  expect(repair).toThrow(
+    "_headers: Netlify and Cloudflare read a policy line for the specimen pages as part of different rules, so no change in its place gives them frame-ancestors 'self' alone in both. Write each header line under the path it belongs to, with no header line whose value is a full address.",
+  )
+})
+
+test('reads a list of policies by what they let in together, in both host files: one that lets in the site alone and one that also lets in a partner let in the site alone, two that each let in another site do not, nor one that leaves the site out', () => {
+  // Arrange
+  const values = [
+    "frame-ancestors 'self', frame-ancestors 'self' https://partner.example",
+    "frame-ancestors 'self' https://partner.example, frame-ancestors 'self'",
+    "frame-ancestors 'self' https://a.example, frame-ancestors 'self' https://b.example",
+    "frame-ancestors 'self', frame-ancestors https://partner.example",
+  ]
+
+  // Act
+  const judged = values.map((value) => [
+    vercelConfigHasSpecimenFrameRule(
+      JSON.stringify({
+        headers: [
+          {
+            source: '/specimens/(.*)',
+            headers: [{ key: 'Content-Security-Policy', value }],
+          },
+        ],
+      }),
+    ),
+    headersFileHasSpecimenFrameRule(
+      `/specimens/*\n  Content-Security-Policy: ${value}\n`,
+    ),
+  ])
+
+  // Assert
+  expect(judged).toEqual([
+    [true, true],
+    [true, true],
+    [false, false],
+    [false, false],
+  ])
+})
+
+test("adds the specimen pages' rule beside a catch-all policy whose list lets in the site alone together, in both host files, instead of failing the build over a conflict that is none", () => {
+  // Arrange
+  const value =
+    "frame-ancestors 'self', frame-ancestors 'self' https://partner.example"
+  const config = JSON.stringify({
+    headers: [
+      { source: '/(.*)', headers: [{ key: 'Content-Security-Policy', value }] },
+    ],
+  })
+  const headersFile = `/*\n  Content-Security-Policy: ${value}\n`
+
+  // Act
+  const repaired = [
+    JSON.parse(withSpecimenFrameRule(config)),
+    headersFileWithSpecimenFrameRule(headersFile),
+  ]
+
+  // Assert
+  expect(repaired).toEqual([
+    {
+      headers: [
+        {
+          source: '/(.*)',
+          headers: [
+            {
+              key: 'Content-Security-Policy',
+              value:
+                "frame-ancestors 'self', frame-ancestors 'self' https://partner.example",
+            },
+          ],
+        },
+        {
+          source: '/specimens/(.*)',
+          headers: [
+            {
+              key: 'Content-Security-Policy',
+              value: "frame-ancestors 'self'",
+            },
+          ],
+        },
+      ],
+    },
+    "/*\n  Content-Security-Policy: frame-ancestors 'self', frame-ancestors 'self' https://partner.example\n/specimens/*\n  Content-Security-Policy: frame-ancestors 'self'\n",
+  ])
+})
+
+test('fails rather than judge or repair a Vercel configuration whose rewrite may serve a specimen page at another address, where Vercel gives it the headers of that address, and names the rewrite', () => {
+  // Arrange
+  const specimenRule = {
+    source: '/specimens/(.*)',
+    headers: [
+      { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
+    ],
+  }
+  const configs = [
+    { source: '/demo/:id', destination: '/specimens/:id' },
+    { source: '/:path*', destination: '/:path*' },
+    {
+      source: '/push',
+      destination: 'https://design-world.example/specimens/drawer--push',
+    },
+    { source: '/push', destination: '/specimens/drawer--push/index.html' },
+  ].map((rewrite) =>
+    JSON.stringify({ headers: [specimenRule], rewrites: [rewrite] }),
+  )
+
+  // Act
+  const outcomes = configs.flatMap((config) =>
+    [vercelConfigHasSpecimenFrameRule, withSpecimenFrameRule].map((read) => {
+      try {
+        return String(read(config))
+      } catch (error) {
+        return error instanceof Error ? error.message : null
+      }
+    }),
+  )
+
+  // Assert
+  expect(outcomes).toEqual([
+    "vercel.json rewrites /demo/:id to /specimens/:id, which may be a specimen page: Vercel matches headers against the path a request asks for, so the page would arrive there without frame-ancestors 'self'. Keep the destinations of rewrites off /specimens/.",
+    "vercel.json rewrites /demo/:id to /specimens/:id, which may be a specimen page: Vercel matches headers against the path a request asks for, so the page would arrive there without frame-ancestors 'self'. Keep the destinations of rewrites off /specimens/.",
+    "vercel.json rewrites /:path* to /:path*, which may be a specimen page: Vercel matches headers against the path a request asks for, so the page would arrive there without frame-ancestors 'self'. Keep the destinations of rewrites off /specimens/.",
+    "vercel.json rewrites /:path* to /:path*, which may be a specimen page: Vercel matches headers against the path a request asks for, so the page would arrive there without frame-ancestors 'self'. Keep the destinations of rewrites off /specimens/.",
+    "vercel.json rewrites /push to https://design-world.example/specimens/drawer--push, which may be a specimen page: Vercel matches headers against the path a request asks for, so the page would arrive there without frame-ancestors 'self'. Keep the destinations of rewrites off /specimens/.",
+    "vercel.json rewrites /push to https://design-world.example/specimens/drawer--push, which may be a specimen page: Vercel matches headers against the path a request asks for, so the page would arrive there without frame-ancestors 'self'. Keep the destinations of rewrites off /specimens/.",
+    "vercel.json rewrites /push to /specimens/drawer--push/index.html, which may be a specimen page: Vercel matches headers against the path a request asks for, so the page would arrive there without frame-ancestors 'self'. Keep the destinations of rewrites off /specimens/.",
+    "vercel.json rewrites /push to /specimens/drawer--push/index.html, which may be a specimen page: Vercel matches headers against the path a request asks for, so the page would arrive there without frame-ancestors 'self'. Keep the destinations of rewrites off /specimens/.",
+  ])
+})
+
+test('judges a Vercel configuration whose rewrites serve no specimen page by its header rules alone: a page of the site, another folder, a service', () => {
+  // Arrange
+  const specimenRule = {
+    source: '/specimens/(.*)',
+    headers: [
+      { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
+    ],
+  }
+  const rewrites = [
+    { source: '/(.*)', destination: '/index.html' },
+    { source: '/docs/:path*', destination: '/help/:path*' },
+    { source: '/api/:path*', destination: { service: 'backend' } },
+    { source: '/s/:id', destination: '/s/:id/view?from=specimens' },
+  ]
+
+  // Act
+  const hasRule = vercelConfigHasSpecimenFrameRule(
+    JSON.stringify({ headers: [specimenRule], rewrites }),
+  )
+
+  // Assert
+  expect(hasRule).toBe(true)
+})
+
+test('lists the rules of a _redirects file that serve a specimen page at another address: a rewrite, a forced one, a page for an error or one behind a query, and no redirect, comment or rewrite to another page', () => {
+  // Arrange
+  const redirectsFile = [
+    '/demo/* /specimens/:splat 200',
+    '/old-push /specimens/drawer--push 301',
+    '/push /specimens/drawer--push 200!',
+    '# /hidden /specimens/drawer--push 200',
+    '/app/* /index.html 200',
+    '/missing/* /specimens/drawer--push/index.html 404',
+    '/store id=:id /SPECIMENS/:id 200',
+    '/plain /specimens/drawer--push',
+    '',
+  ].join('\n')
+
+  // Act
+  const rewrites = specimenRewritesOf(redirectsFile)
+
+  // Assert
+  expect(rewrites).toEqual([
+    '/demo/* /specimens/:splat 200',
+    '/push /specimens/drawer--push 200!',
+    '/missing/* /specimens/drawer--push/index.html 404',
+    '/store id=:id /SPECIMENS/:id 200',
+  ])
+})
+
+test('stops a build whose _redirects serves a specimen page at another address, naming the rule, before it writes either host file', () => {
+  // Arrange
+  const output = mkdtempSync(join(tmpdir(), 'design-world-host-'))
+  onTestFinished(() => {
+    rmSync(output, { recursive: true, force: true })
+  })
+  writeFileSync(join(output, 'vercel.json'), '{"headers":[]}')
+  writeFileSync(join(output, '_headers'), '/*\n  X-Powered-By: Blume\n')
+  writeFileSync(
+    join(output, '_redirects'),
+    '/push /specimens/drawer--push 200\n',
+  )
+
+  // Act
+  const stop = (() => {
+    try {
+      addSpecimenFrameRule(output)
+      return 'written'
+    } catch (error) {
+      return error instanceof Error ? error.message : null
+    }
+  })()
+
+  // Assert
+  expect([
+    stop,
+    readFileSync(join(output, 'vercel.json'), 'utf8'),
+    readFileSync(join(output, '_headers'), 'utf8'),
+  ]).toEqual([
+    "_redirects serves a specimen page at another address (/push /specimens/drawer--push 200): Netlify and Cloudflare match _headers against the address a request asks for, so the page would arrive there without frame-ancestors 'self'. Keep the destinations of rewrites and proxies off /specimens/.",
+    '{"headers":[]}',
+    '/*\n  X-Powered-By: Blume\n',
   ])
 })

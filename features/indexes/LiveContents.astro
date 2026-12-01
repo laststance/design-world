@@ -1,9 +1,9 @@
 ---
 /**
- * The home page's "Browse the patterns": every area with something published, linked, with its section and its
- * number of entries, under words that name the step a row leads to ({@link CHOOSE_AN_AREA}: a row opens an area, not
- * yet a pattern); "Nothing is published yet." alone while there is none, so that the home page links nowhere empty
- * and sends the reader nowhere.
+ * The home page's "Pattern library": every area with something published, linked, with its section and its number of
+ * entries, under words that name the step a row leads to ({@link CHOOSE_AN_AREA}: a row opens an area, not yet a
+ * pattern), which arrive between the heading and the rows (`theme.css`, `.list-lead`); "Nothing is published yet."
+ * alone while there is none, so that the home page links nowhere empty and sends the reader nowhere.
  *
  * Registered as an MDX component in components.ts and used in content/index.mdx; Blume renders it at build time.
  * The home page's Markdown copy comes from its serializer, {@link liveContentsMarkdown}.
@@ -26,5 +26,7 @@ const rows = liveAreaLinks(loadCatalog()).map((link) => ({
 ---
 
 <LinkRows rows={rows}>
-  <p slot="lead">{CHOOSE_AN_AREA}</p>
+  <p class="list-lead" slot="lead">
+    {CHOOSE_AN_AREA}
+  </p>
 </LinkRows>

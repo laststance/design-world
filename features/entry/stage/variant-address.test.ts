@@ -947,6 +947,373 @@ test('does not count the move to a place on this page of a link whose target is 
   expect(counted).toEqual([0, 0, 0, 0])
 })
 
+test("does not count the move to a place on this page of a link whose target is this tab's own name, so that a switch on its way still comes", () => {
+  // Arrange
+  window.history.replaceState(
+    { index: 0, scrollX: 0, scrollY: 0 },
+    '',
+    '/atlas/components/drawer',
+  )
+  window.name = 'reader'
+  const link = document.body.appendChild(document.createElement('a'))
+  link.setAttribute('href', '#check')
+  link.setAttribute('target', 'reader')
+  const stop = keepSamePageHistoryInPlace(window)
+  onTestFinished(() => {
+    stop()
+    link.remove()
+    window.name = ''
+    document.documentElement.removeAttribute(VARIANT_ATTRIBUTE)
+    window.history.replaceState(null, '', '/')
+  })
+  const movesBefore = historyMovesSoFar()
+
+  // Act
+  // The press as the browser hands it to the page; the test's DOM would follow a mouse event itself, so the press comes
+  // as a plain event with its button and keys, and the test makes the browser's move: a new entry without state, and
+  // its event
+  link.dispatchEvent(
+    Object.assign(new Event('click', { bubbles: true, cancelable: true }), {
+      button: 0,
+      altKey: false,
+      ctrlKey: false,
+      metaKey: false,
+      shiftKey: false,
+    }),
+  )
+  window.history.pushState(null, '', '/atlas/components/drawer#check')
+  window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
+
+  // Assert
+  expect(historyMovesSoFar() - movesBefore).toBe(0)
+})
+
+test("counts Back to the address of a link to a place on the page whose target is this tab's name in other letters, the name of another tab, so that a switch on its way is called off", () => {
+  // Arrange
+  window.history.replaceState(
+    { index: 0, scrollX: 0, scrollY: 0 },
+    '',
+    '/atlas/components/drawer',
+  )
+  window.name = 'reader'
+  const link = document.body.appendChild(document.createElement('a'))
+  link.setAttribute('href', '#drawer-first-screen-prompt')
+  link.setAttribute('target', 'Reader')
+  const stop = keepSamePageHistoryInPlace(window)
+  onTestFinished(() => {
+    stop()
+    link.remove()
+    window.name = ''
+    document.documentElement.removeAttribute(VARIANT_ATTRIBUTE)
+    window.history.replaceState(null, '', '/')
+  })
+  const movesBefore = historyMovesSoFar()
+
+  // Act
+  // The press as the browser hands it to the page, which opens the link in the tab named Reader; then Back to an entry
+  // of the Prompt's address without state, at once, as nothing the press announced is left to wait for
+  link.dispatchEvent(
+    Object.assign(new Event('click', { bubbles: true, cancelable: true }), {
+      button: 0,
+      altKey: false,
+      ctrlKey: false,
+      metaKey: false,
+      shiftKey: false,
+    }),
+  )
+  window.history.replaceState(
+    null,
+    '',
+    '/atlas/components/drawer#drawer-first-screen-prompt',
+  )
+  window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
+
+  // Assert
+  expect(historyMovesSoFar() - movesBefore).toBe(1)
+})
+
+test('does not count the move to a place on this page that the browser makes in a task of its own after the press, as Firefox does, so that a switch on its way still comes', async () => {
+  // Arrange
+  window.history.replaceState(
+    { index: 0, scrollX: 0, scrollY: 0 },
+    '',
+    '/atlas/components/drawer',
+  )
+  const link = document.body.appendChild(document.createElement('a'))
+  link.setAttribute('href', '#check')
+  link.setAttribute('target', '_top')
+  const stop = keepSamePageHistoryInPlace(window)
+  onTestFinished(() => {
+    stop()
+    link.remove()
+    document.documentElement.removeAttribute(VARIANT_ATTRIBUTE)
+    window.history.replaceState(null, '', '/')
+  })
+  const movesBefore = historyMovesSoFar()
+
+  // Act
+  // The press as the browser hands it to the page, which leaves it to the browser; the browser moves to the place in
+  // the task after the press, as Firefox does: a new entry without state, and its event
+  link.dispatchEvent(
+    Object.assign(new Event('click', { bubbles: true, cancelable: true }), {
+      button: 0,
+      altKey: false,
+      ctrlKey: false,
+      metaKey: false,
+      shiftKey: false,
+    }),
+  )
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  window.history.pushState(null, '', '/atlas/components/drawer#check')
+  window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
+
+  // Assert
+  expect(historyMovesSoFar() - movesBefore).toBe(0)
+})
+
+test('counts Back to the address of a link to a place on the page that the browser was to follow in this tab and never moved for, once the task after the press is over, so that a switch on its way is called off', async () => {
+  // Arrange
+  window.history.replaceState(
+    { index: 0, scrollX: 0, scrollY: 0 },
+    '',
+    '/atlas/components/drawer#check',
+  )
+  const link = document.body.appendChild(document.createElement('a'))
+  link.setAttribute('href', '#drawer-first-screen-prompt')
+  const stop = keepSamePageHistoryInPlace(window)
+  onTestFinished(() => {
+    stop()
+    link.remove()
+    document.documentElement.removeAttribute(VARIANT_ATTRIBUTE)
+    window.history.replaceState(null, '', '/')
+  })
+  // The test's DOM tells of a new fragment a task after any change of the address, also one that history was told to
+  // replace: what it tells of the addresses before this one is told before the press
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  const movesBefore = historyMovesSoFar()
+
+  // Act
+  // The press as the browser hands it to the page, and no move for it; Back comes once the task after the press is
+  // over, to an entry of the Prompt's address without state
+  link.dispatchEvent(
+    Object.assign(new Event('click', { bubbles: true, cancelable: true }), {
+      button: 0,
+      altKey: false,
+      ctrlKey: false,
+      metaKey: false,
+      shiftKey: false,
+    }),
+  )
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  window.history.replaceState(
+    null,
+    '',
+    '/atlas/components/drawer#drawer-first-screen-prompt',
+  )
+  window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
+
+  // Assert
+  expect(historyMovesSoFar() - movesBefore).toBe(1)
+})
+
+test('does not count the moves of two links to places on this page followed one right after the other, each made in the task after its press as Firefox makes them, so that a switch on its way still comes', async () => {
+  // Arrange
+  window.history.replaceState(
+    { index: 0, scrollX: 0, scrollY: 0 },
+    '',
+    '/atlas/components/drawer',
+  )
+  const toTheChecks = document.body.appendChild(document.createElement('a'))
+  toTheChecks.setAttribute('href', '#check')
+  toTheChecks.setAttribute('target', '_top')
+  const toThePrompt = document.body.appendChild(document.createElement('a'))
+  toThePrompt.setAttribute('href', '#drawer-first-screen-prompt')
+  toThePrompt.setAttribute('target', '_top')
+  const stop = keepSamePageHistoryInPlace(window)
+  onTestFinished(() => {
+    stop()
+    toTheChecks.remove()
+    toThePrompt.remove()
+    document.documentElement.removeAttribute(VARIANT_ATTRIBUTE)
+    window.history.replaceState(null, '', '/')
+  })
+  const movesBefore = historyMovesSoFar()
+
+  // Act
+  // Each press as the browser hands it to the page, which leaves it to the browser, and the browser's move in the task
+  // after it: a new entry without state, and its event; the second press comes right after the first move
+  for (const [link, address] of [
+    [toTheChecks, '/atlas/components/drawer#check'],
+    [toThePrompt, '/atlas/components/drawer#drawer-first-screen-prompt'],
+  ] as const) {
+    link.dispatchEvent(
+      Object.assign(new Event('click', { bubbles: true, cancelable: true }), {
+        button: 0,
+        altKey: false,
+        ctrlKey: false,
+        metaKey: false,
+        shiftKey: false,
+      }),
+    )
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    window.history.pushState(null, '', address)
+    window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
+  }
+
+  // Assert
+  expect(historyMovesSoFar() - movesBefore).toBe(0)
+})
+
+test("counts Back to the address of a link to a place on the page without a target of its own, which the browser follows in another tab that the document's <base target> names, once the press is over, so that a switch on its way is called off", async () => {
+  // Arrange
+  window.history.replaceState(
+    { index: 0, scrollX: 0, scrollY: 0 },
+    '',
+    '/atlas/components/drawer#check',
+  )
+  window.name = 'reader'
+  const base = document.head.appendChild(document.createElement('base'))
+  const link = document.body.appendChild(document.createElement('a'))
+  link.setAttribute('href', '#drawer-first-screen-prompt')
+  const stop = keepSamePageHistoryInPlace(window)
+  onTestFinished(() => {
+    stop()
+    base.remove()
+    link.remove()
+    window.name = ''
+    document.documentElement.removeAttribute(VARIANT_ATTRIBUTE)
+    window.history.replaceState(null, '', '/')
+  })
+  // The test's DOM tells of a new fragment a task after any change of the address, also one that history was told to
+  // replace: what it tells of the addresses before this one is told before the presses
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  const counted: number[] = []
+
+  // Act
+  // Each target that names another tab than this one, named reader: a new one, another name, the same in other letters
+  for (const target of ['_blank', 'another-window', 'Reader']) {
+    base.setAttribute('target', target)
+    const movesBefore = historyMovesSoFar()
+    // The press as the browser hands it to the page, which no script takes, and no move for it in this tab; Back comes
+    // once the press is over, to an entry of the Prompt's address without state
+    link.dispatchEvent(
+      Object.assign(new Event('click', { bubbles: true, cancelable: true }), {
+        button: 0,
+        altKey: false,
+        ctrlKey: false,
+        metaKey: false,
+        shiftKey: false,
+      }),
+    )
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    window.history.replaceState(
+      null,
+      '',
+      '/atlas/components/drawer#drawer-first-screen-prompt',
+    )
+    window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
+    counted.push(historyMovesSoFar() - movesBefore)
+  }
+
+  // Assert
+  expect(counted).toEqual([1, 1, 1])
+})
+
+test("does not count the move to a place on this page of a link without a target of its own whose document's <base target> names this tab, made in the task after the press as Firefox makes it, so that a switch on its way still comes", async () => {
+  // Arrange
+  window.history.replaceState(
+    { index: 0, scrollX: 0, scrollY: 0 },
+    '',
+    '/atlas/components/drawer',
+  )
+  window.name = 'reader'
+  const base = document.head.appendChild(document.createElement('base'))
+  const link = document.body.appendChild(document.createElement('a'))
+  link.setAttribute('href', '#check')
+  const stop = keepSamePageHistoryInPlace(window)
+  onTestFinished(() => {
+    stop()
+    base.remove()
+    link.remove()
+    window.name = ''
+    document.documentElement.removeAttribute(VARIANT_ATTRIBUTE)
+    window.history.replaceState(null, '', '/')
+  })
+  const counted: number[] = []
+
+  // Act
+  // Each target that names this tab, named reader in the top window: a keyword in any case, or its own name
+  for (const target of ['_self', '_TOP', 'reader']) {
+    base.setAttribute('target', target)
+    const movesBefore = historyMovesSoFar()
+    // The press as the browser hands it to the page, which no script takes; the browser moves to the place in the task
+    // after the press, as Firefox does: a new entry without state, and its event
+    link.dispatchEvent(
+      Object.assign(new Event('click', { bubbles: true, cancelable: true }), {
+        button: 0,
+        altKey: false,
+        ctrlKey: false,
+        metaKey: false,
+        shiftKey: false,
+      }),
+    )
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    window.history.pushState(null, '', '/atlas/components/drawer#check')
+    window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
+    counted.push(historyMovesSoFar() - movesBefore)
+  }
+
+  // Assert
+  expect(counted).toEqual([0, 0, 0])
+})
+
+test("does not count the move to a place on this page of a link without a target of its own that the router takes into this tab, though the document's <base target> names another tab, so that a switch on its way still comes", () => {
+  // Arrange
+  window.history.replaceState(
+    { index: 0, scrollX: 0, scrollY: 0 },
+    '',
+    '/atlas/components/drawer',
+  )
+  const base = document.head.appendChild(document.createElement('base'))
+  base.setAttribute('target', '_blank')
+  const link = document.body.appendChild(document.createElement('a'))
+  link.setAttribute('href', '#check')
+  // As Astro's router takes a link without a target of its own, whatever <base target> says: it calls the press off,
+  // moves to the place itself, and replays the move, as it does for a place on the page it is on
+  const router = (event: Event): void => {
+    event.preventDefault()
+    window.history.pushState({ index: 1 }, '', '/atlas/components/drawer#check')
+    window.dispatchEvent(new PopStateEvent('popstate'))
+  }
+  document.addEventListener('click', router)
+  const stop = keepSamePageHistoryInPlace(window)
+  onTestFinished(() => {
+    stop()
+    document.removeEventListener('click', router)
+    base.remove()
+    link.remove()
+    document.documentElement.removeAttribute(VARIANT_ATTRIBUTE)
+    window.history.replaceState(null, '', '/')
+  })
+  const movesBefore = historyMovesSoFar()
+
+  // Act
+  // The press as the browser hands it to the page, which the router then takes
+  link.dispatchEvent(
+    Object.assign(new Event('click', { bubbles: true, cancelable: true }), {
+      button: 0,
+      altKey: false,
+      ctrlKey: false,
+      metaKey: false,
+      shiftKey: false,
+    }),
+  )
+
+  // Assert
+  expect(historyMovesSoFar() - movesBefore).toBe(0)
+})
+
 test('counts Back to the address of a link to a place on the page that the reader opened elsewhere (with a modifier key, another button, its target, or as a download), so that a switch on its way is called off', () => {
   // Arrange
   window.history.replaceState(

@@ -3,6 +3,7 @@ import { stripVTControlCharacters } from 'node:util'
 import { errors } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
+import { FocusNotTaken } from './walk-actions.ts'
 import type { WalkAction } from './walk-actions.ts'
 import {
   addressViolations,
@@ -39,7 +40,8 @@ const HINDRANCE =
 /**
  * The hindrances of a press that missed in the race: a target that is gone (not visible: hidden, or of no size; or
  * taken out of the page), or one that a scroll or an animation still carries (not stable), which Playwright does not
- * press, where a reader's press would land wherever the pointer is.
+ * press, where a reader's press would land wherever the pointer is. A keyboard press whose control was gone as it gave
+ * it the focus says so in the same words ({@link FocusNotTaken}).
  */
 const MISSED_TARGET =
   /^element (?:is not visible|was detached from the DOM|is not stable)/u
@@ -115,15 +117,18 @@ async function rest(page: Page): Promise<void> {
  * Playwright found anything in its target's way (no element yet, or one it had not yet looked at, as a browser that
  * draws slowly keeps it waiting, or a press already made that waits for a page on its way), its target was gone at
  * Playwright's last look (hidden, of no size, or taken out of the page) or still on its way (a scroll or an animation
- * carried it), or the page it pressed in went away under it. A target that was there and still could not take the
- * press is no race (something else lay over it and took the pointer; it was not enabled, inert, or out of the window),
- * nor is any other error of the step (a selector it cannot read, a script that throws).
+ * carried it), a keyboard press found its control gone as it gave it the focus (hidden, or taken out of the page), or
+ * the page it pressed in went away under it. A target that was there and still could not take the press is no race
+ * (something else lay over it and took the pointer; it was not enabled, inert, or out of the window; it did not take
+ * the focus of a keyboard press, which would have left the key to whatever had it), nor is any other error of the step
+ * (a selector it cannot read, a script that throws).
  *
  * {@link takeBurst} asks it of every step that throws; the walker's own tests (`rules.spec.ts`) ask it of call logs.
  *
  * @param error - What the step threw.
  * @returns `null` for a missed press; otherwise what Playwright last found in the target's way, in its own words (for
- * a target something lay over, what that was), or the first line of the error.
+ * a target something lay over, what that was), what kept a control from the focus ({@link FocusNotTaken}), or the first
+ * line of the error.
  *
  * @example
  * ```ts
@@ -132,6 +137,8 @@ async function rest(page: Page): Promise<void> {
  * // => null
  * whyNotDone(new errors.TimeoutError('Timeout 300ms exceeded.\nCall log:\n  - <i></i> intercepts pointer events'))
  * // => '<i></i> intercepts pointer events'
+ * whyNotDone(new FocusNotTaken('element is not visible')) // => null
+ * whyNotDone(new FocusNotTaken('element is not enabled')) // => 'element is not enabled'
  * whyNotDone(new Error('the press broke')) // => 'Error: the press broke'
  * ```
  */
@@ -139,6 +146,10 @@ export function whyNotDone(error: unknown): string | null {
   // The page went away under the press: a page of another document came, as Back out of the site
   if (error instanceof Error && error.message.includes(PAGE_GONE)) {
     return null
+  }
+  // A keyboard press whose control did not take the focus: one that was gone missed, any other refused the press
+  if (error instanceof FocusNotTaken) {
+    return MISSED_TARGET.test(error.hindrance) ? null : error.hindrance
   }
   const firstLine = String(error).split('\n')[0] ?? ''
   // Only a press that ran out of time can have missed its target
@@ -156,7 +167,7 @@ export function whyNotDone(error: unknown): string | null {
   if (isMissed) {
     return null
   }
-  return hindrance ?? firstLine
+  return hindrance
 }
 
 /**
@@ -164,8 +175,8 @@ export function whyNotDone(error: unknown): string | null {
  * copies still waiting, and judges the page by its own address. A step whose control is not there (none, hidden, of no
  * size, taken out of the page), still on its way, or not yet looked at when its time runs out is a press that missed,
  * as a reader's would; a step that fails otherwise fails the burst, which names it and what kept it from being done
- * ({@link whyNotDone}): something that lay over its control, or a control that was not enabled, inert, or out of the
- * window.
+ * ({@link whyNotDone}): something that lay over its control, a control that was not enabled, inert, or out of the
+ * window, or one that did not take the focus of a keyboard press (the key would have gone to whatever had it).
  *
  * The walk of steps that cross each other (`cross.spec.ts`) calls it for each burst, with every action of a reader,
  * and the walker's own tests (`rules.spec.ts`) with actions of their own.

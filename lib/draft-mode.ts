@@ -128,6 +128,26 @@ export function isOneOffBlumeCommand(argv: readonly string[]): boolean {
 }
 
 /**
+ * Tells whether the process is Blume's dev server, which goes on for as long as the owner works, days at a time: a
+ * moment taken when it starts grows old under it, so it judges the sources from the clock as each page renders.
+ *
+ * The build's moment calls it with the process's arguments ({@link takeBuildMoment}, {@link buildMomentOf}).
+ *
+ * @param argv - The process's arguments (`process.argv`): Node, the program, the command and its flags.
+ * @returns Whether it is; `false` for every other command of Blume's and for any other program.
+ *
+ * @example
+ * ```ts
+ * isBlumeDevServer(['node', '/x/node_modules/blume/bin/blume.mjs', 'dev']) // => true
+ * isBlumeDevServer(['node', '/x/node_modules/blume/bin/blume.mjs', 'build']) // => false
+ * isBlumeDevServer(['node', '/x/node_modules/vitest/vitest.mjs', 'run']) // => false
+ * ```
+ */
+export function isBlumeDevServer(argv: readonly string[]): boolean {
+  return blumeRunOf(argv)?.command === DEV_COMMAND
+}
+
+/**
  * Tells whether a run of Blume's command line shows draft pages: `blume dev`, `blume sync` (which regenerates the
  * dev server's runtime) and `blume translate` always do, `blume version` does when it is given a version's id, and any
  * command given `--preview` does.

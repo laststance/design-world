@@ -37,8 +37,10 @@ A build judges how long ago the owner opened each source from one moment, the sa
 `lastSeen` later than the day after it fails the build) and for every page and Markdown copy: the moment the command
 starts, or the instant `DESIGN_WORLD_BUILD_MOMENT` gives
 (`DESIGN_WORLD_BUILD_MOMENT=2026-11-30T12:00:00.000Z pnpm build:review`; set to nothing it gives none, and a day the
-calendar does not have fails the command), so that a build pinned at a moment gives the same verdict on any day. Once
-done, it records that moment in its runtime folder (`.blume-review/design-world-build-moment.txt` for the review
+calendar does not have fails the command), so that a build pinned at a moment gives the same verdict on any day. The
+dev server, which can run for days, takes no moment unless one is given: its check of the content and its pages judge
+from the clock as each page renders, so a `lastSeen` of the day never fails a server started the day before. Once
+done, a build records its moment in its runtime folder (`.blume-review/design-world-build-moment.txt` for the review
 build, never published, written as a new file that takes the record's place in one step, never through a link there),
 and the review tests judge from it rather than from their own clock (`lib/build-moment.ts`).
 
@@ -87,13 +89,15 @@ place only (plain, after the command): any other way fails the command too.
   a module with no file (`virtual:design-world/specimen-registry`) that imports the specimens of the variants the
   build shows and no others, so a build holds no code of a specimen it leaves out; nor do its style sheets hold a rule
   only such a specimen asks for, since the integration has Tailwind leave out every file of `specimens/` that no shown
-  variant runs, and the tests, the scripts and the test files (`specimens/specimen-styles.ts`). The integration mounts the route
+  variant runs, and the tests, the scripts and the test files (`specimens/specimen-styles.ts`, which follows what the
+  route and the shown specimens import as Vite finds it, and fails the build on a link a shown specimen needs). The integration mounts the route
   only in a build that shows a variant (the `_` keeps Blume from mounting it in every build): a route with no page
   would still have its island bundled. `?state=open|closed` forces the state it starts in (else the variant's
   `stillState`); the stage frames it with `?token=`. Until the island is there the page holds words, which show when
   its script has not come after four seconds, and at once where no script runs, with the variant's still once it has
   one (until then they promise no picture). Sibling specimens share the fake application (`specimens/shared/`) and its
-  neutral sample data.
+  neutral sample data; a list of classes lives in a file that only the specimens using it load, so that a build that
+  shows another one holds none of its rules.
 - **Variant files for agents**: `/variants/<variant-id>.json` (the variant, its Prompt, the entry's checks and its
   two addresses) and `/stills/<variant-id>.png`, written by two prerendered routes that the integration in
   `blume.config.ts` injects (`features/variant-files/`), one file per variant the build shows. An agent finds them
@@ -193,11 +197,14 @@ so a still that no longer pictures its specimen fails the suite. The tests take 
 The production tests read from the content what is published, and the build must hold that and nothing else, so they
 stay as they are when the owner publishes. One more build, the sample (`scripts/published-sample.ts`), publishes one
 entry with one of its variants checked, and a test looks through every file of it for anything of the drafts beside
-them. The sample also has the owner open that entry's first source to read on 2026-05-31, and no other source, and
+them, read as a browser reads each file, and another through its style sheets, which must hold the rules of that
+variant's specimen and none of a draft's. The sample also has the owner open that entry's first source to read on 2026-05-31, and no other source, and
 is built at a moment of its own, 2026-11-27T12:00:00.000Z, 180 days later: its page and its Markdown copy must say
 "Seen May 31, 2026", where one that judged from its own clock (any later day) would add "over 180 days ago". It
 copies the project's files and stops at one that is a link or lies behind one, that is no regular file, or that
-changed while it was opened.
+changed while it was opened, looking at each file's place before it reads the file and again after. Node has no
+`openat`: a process that swaps a folder on the way for a link and back between each of those looks could still slip a
+file of the same name in from elsewhere, which the looks narrow and cannot rule out.
 
 CI runs the same checks on every push to `main` and every pull request to `main` (`.github/workflows/`), both builds
 included, plus a report-only fallow job (audit, flags, security, suppressions) that writes to the job summary.
@@ -215,14 +222,24 @@ Vercel's command line reads, and `_headers`, which Netlify and Cloudflare read; 
 each file as its host does, so that a rule in a comment, or a rule for the specimen pages without the policy, does not
 count). Every rule whose address may match a specimen page counts: a later `/(.*)` rule whose policy says
 `frame-ancestors 'none'`, a first `frame-ancestors` of another value in the same policy (a browser applies the first),
-or a later `! Content-Security-Policy` line (Cloudflare's) undoes the rule. Where a host's documentation does not say
-which of two values a page gets, every policy must let the site alone frame it, and a build whose host file has a rule
-for other pages too that sends the specimen pages another policy fails, rather than change that rule. A `vercel.json`
-with `routes` or `proxy`, which can set or take off any header in ways the checks do not read, fails them all.
+or a later `! Content-Security-Policy` line (Cloudflare's) undoes the rule. A specimen page's address is
+`/specimens/<variant-id>`, with a slash after it or as its folder's `index.html`, so a rule for `/(.*).html` reaches it
+and one for `/(.*).svg` cannot; a source of `vercel.json` is read as path-to-regexp 6.1.0 reads it (the version Vercel
+pins), where an optional parameter is left out with the slash or dot before it, and one it cannot read may match any
+address; `_headers` is read both as Cloudflare reads it, which begins a rule also at a header line whose value is a full
+address (`Name:https://…`), and as Netlify does, only at a path. A comma-separated list of policies counts by what they
+let in together: one that lets in the site alone and one that also lets in a partner let in the site alone. Where a
+host's documentation does not say which of two values a page gets, every policy must let the site alone frame it, and a
+build whose host file has a rule for other pages too that sends the specimen pages another policy fails, rather than
+change that rule. A `vercel.json` with `routes` or `proxy`, which can set or take off any header in ways the checks do
+not read, fails them all, and so does a rewrite of `vercel.json`, or a rule of a build's `_redirects` that serves its
+destination in place (a status that is no redirect), whose destination may be a specimen page: the hosts match header
+rules against the address a request asks for, so the page would arrive there without its policy.
 `tests/production/host-files.spec.ts` fails when the root file lacks a key or a rule the build's `vercel.json` writes,
 or holds one otherwise, also in an order that changes what it does (a redirect after a broader one, two rules that set
 one header for the same addresses the other way round; an empty list asks nothing of it: a missing list and an empty
-one give a host the same), or when a host file of the build lacks the rule as its host reads it.
+one give a host the same), or when a host file of the build lacks the rule as its host reads it, or when a rule of the
+build's `_redirects` (none yet: a missing file counts as an empty one) serves a specimen page at another address.
 No deploy is set up yet.
 
 ## Licence

@@ -27,38 +27,65 @@ export const HISTORY_MOVE_EVENT = 'design-world:history-move'
 /** How many times the reader has gone Back or Forward while a stage was mounted ({@link historyMovesSoFar}). */
 let historyMoveCount = 0
 
-/**
- * The address a link to a place on this page is on its way to, from when the reader follows it (or
- * {@link keepSamePageLinksInPlace} hands it to the browser) until the browser's move there; `null` when none is. The
- * move such a link makes is no Back or Forward, though the entry it makes has no state, as the entry of a place the
- * browser moved to before the stage was there has none when the reader comes back to it. The browser makes that move
- * in the task the link was followed in, or not at all (a script called the press off, or a newer move called off the
- * one the router was handing over), so the mark lasts that task only ({@link announceLinkToPlace}): left over, it would
- * take a later Back to an entry of that address without state for the link's move, and let a switch on its way write
- * into that entry.
- */
-let linkToPlaceOnItsWay: string | null = null
+/** The mark of a move to a place on this page that a link is about to make: the whole address of the place. */
+interface LinkToPlace {
+  readonly href: string
+}
 
 /**
- * Marks the move to a place on this page that a link is about to make, for the rest of the task it is followed in: the
- * browser moves to a fragment there and then, and tells of it at once, or makes no move for it.
+ * The move to a place on this page that a link is on its way to, from when the reader follows it (or
+ * {@link keepSamePageLinksInPlace} hands it to the browser) until the browser's move there; `null` when none is. The
+ * move such a link makes is no Back or Forward, though the entry it makes has no state, as the entry of a place the
+ * browser moved to before the stage was there has none when the reader comes back to it. The mark lasts only until
+ * that move can have come ({@link announceLinkToPlace}): left over, it would take a later Back to an entry of that
+ * address without state for the link's move, and let a switch on its way write into that entry.
+ */
+let linkToPlaceOnItsWay: LinkToPlace | null = null
+
+/**
+ * Marks the move to a place on this page that a link is about to make, until that move can have come. The router's
+ * hand-over moves there in the task it is made in, a press a script took moves no later (Astro's router moves this tab
+ * at once) and one a script called off moves nowhere, so their mark ends with that task, as does the mark of a press
+ * the browser follows in another tab. A press the browser follows itself in this tab moves there in its own task in
+ * Chromium and WebKit, and in a task of its own that the press posts in Firefox, so its mark ends with the task after
+ * the press's. A mark ends itself only, never a later one, and the move ends it as it comes
+ * ({@link keepSamePageHistoryInPlace}).
  *
  * The click listener of {@link keepSamePageHistoryInPlace} calls it for a press that moves this tab to a place on the
  * page, and {@link keepSamePageLinksInPlace} for a link it hands to the browser.
  *
  * @param view - The page's window.
  * @param href - The whole address of the place.
+ * @param press - The press whose move the browser makes itself in this tab, if no script takes the press; `null` for
+ * the router's hand-over, and for a press the browser follows in another tab, which only a script that takes it moves
+ * here, at once.
  *
  * @example
  * ```ts
- * announceLinkToPlace(window, 'https://x.example/atlas/components/drawer#check') // a task later, no mark is left
+ * announceLinkToPlace(window, 'https://x.example/atlas/components/drawer#check', null) // a task later, no mark is left
  * ```
  */
-function announceLinkToPlace(view: Window, href: string): void {
-  linkToPlaceOnItsWay = href
-  // A task later the move has come or will not come: no mark outlives the task it was made in
+function announceLinkToPlace(
+  view: Window,
+  href: string,
+  press: Event | null,
+): void {
+  const mark: LinkToPlace = { href }
+  linkToPlaceOnItsWay = mark
+  const endMark = (): void => {
+    // A later link's mark is that one's to end
+    if (linkToPlaceOnItsWay === mark) {
+      linkToPlaceOnItsWay = null
+    }
+  }
   view.setTimeout(() => {
-    linkToPlaceOnItsWay = null
+    // The router's hand-over has moved by now, and a press a script called off moves nowhere
+    if (press === null || press.defaultPrevented) {
+      endMark()
+      return
+    }
+    // Firefox follows the press in a task the press posted: that one runs before a task posted now
+    view.setTimeout(endMark, 0)
   }, 0)
 }
 
@@ -69,22 +96,65 @@ type LinkPress = Pick<
 >
 
 /**
- * Tells whether the browser follows a press on a link in the tab the press was made in: with the main button and no
- * modifier key (with Ctrl or Meta it opens the link in another tab, with Shift in a window, with Alt it can download
- * it), on a link that downloads nothing and opens in that tab (no target, `_self`, or in the top window `_top` and
- * `_parent`, in any case). A press the browser follows elsewhere moves nothing in that tab.
+ * The targets of a link that are no tab's name: none, and the keywords that say which tab opens it, in any case. Any
+ * other target is the name of the tab that opens it.
+ */
+const TARGETS_BUT_NAMES: readonly string[] = [
+  '',
+  '_self',
+  '_top',
+  '_parent',
+  '_blank',
+]
+
+/**
+ * Tells whether a link's target names the tab of a window: none, `_self`, or in the top window `_top` and `_parent`,
+ * in any case, or the tab's own name, in its own case (another name, as the same in other letters, is another tab's).
+ *
+ * {@link isPressFollowedHere} asks it of a link's own target, and {@link placePressedOnThisPage} of the document's
+ * `<base target>`, which a link without a target of its own takes.
+ *
+ * @param target - The target, `''` for none.
+ * @param view - The window.
+ * @returns Whether the target is that window's tab.
+ *
+ * @example
+ * ```ts
+ * isThisTab('_TOP', window) // => true in the top window
+ * isThisTab('Reader', window) // => false in a tab named reader
+ * ```
+ */
+function isThisTab(target: string, view: Window): boolean {
+  const keyword = target.toLowerCase()
+  const isTopTarget = keyword === '_top' || keyword === '_parent'
+  const isName = !TARGETS_BUT_NAMES.includes(keyword)
+  return (
+    keyword === '' ||
+    keyword === '_self' ||
+    (isTopTarget && view.top === view) ||
+    (isName && target === view.name)
+  )
+}
+
+/**
+ * Tells whether a press on a link can move the tab the press was made in: with the main button and no modifier key
+ * (with Ctrl or Meta it opens the link in another tab, with Shift in a window, with Alt it can download it), on a link
+ * that downloads nothing, whose own target is that tab's ({@link isThisTab}) or that has none. Astro's router takes a
+ * link without a target of its own into this tab, whatever the document's `<base target>` says; where the router leaves
+ * the press to the browser, that `<base target>` decides, which {@link placePressedOnThisPage} tells.
  *
  * {@link placePressedOnThisPage} asks it at every press on a link.
  *
  * @param press - The press.
  * @param link - The link pressed.
  * @param view - The window of the page the press was made on.
- * @returns Whether the press moves that window.
+ * @returns Whether the press can move that window.
  *
  * @example
  * ```ts
  * isPressFollowedHere(new MouseEvent('click'), link, window) // => true for <a href="#check">
  * isPressFollowedHere(new MouseEvent('click', { ctrlKey: true }), link, window) // => false: another tab
+ * isPressFollowedHere(new MouseEvent('click'), link, window) // => true for <a target="reader"> in a tab named reader
  * ```
  */
 function isPressFollowedHere(
@@ -103,35 +173,42 @@ function isPressFollowedHere(
   if (isFollowedElsewhere) {
     return false
   }
-  const target = (link.getAttribute('target') ?? '').toLowerCase()
-  const isTopTarget = target === '_top' || target === '_parent'
-  return (
-    target === '' || target === '_self' || (isTopTarget && view.top === view)
-  )
+  return isThisTab(link.getAttribute('target') ?? '', view)
+}
+
+/** A place on this page that a press moves the tab to, and whether the browser, if no script takes it, moves there. */
+interface PressedPlace {
+  /** The whole address of the place. */
+  readonly href: string
+  /** Whether the browser follows the press in this tab: the link's own target, or the document's `<base target>`. */
+  readonly isBrowsersMoveHere: boolean
 }
 
 /**
  * Reads the place on this page that a press moves the tab to: the press is on a link to a fragment of this very
- * address, and the browser follows it in this tab ({@link isPressFollowedHere}).
+ * address, which can move this tab ({@link isPressFollowedHere}), and whether the browser moves there if no script
+ * takes the press: a link without a target of its own goes to the tab the document's first `<base target>` names, as
+ * the browser reads it.
  *
  * The click listener of {@link keepSamePageHistoryInPlace} reads it at every press, before the router hears of it.
  *
  * @param press - The press, as the document's `click` listener gets it (the Enter key on a link makes one too).
  * @param view - The page's window.
- * @returns The whole address of the place, or `null` when the press moves this tab to no place on this page.
+ * @returns The place, or `null` when the press moves this tab to no place on this page.
  *
  * @example
  * ```ts
- * placePressedOnThisPage(click, window) // => 'https://x.example/atlas/components/drawer#check' for <a href="#check">
+ * placePressedOnThisPage(click, window)
+ * // => { href: 'https://x.example/atlas/components/drawer#check', isBrowsersMoveHere: true } for <a href="#check">
  * ```
  */
 function placePressedOnThisPage(
   press: MouseEvent,
   view: Window,
-): string | null {
+): PressedPlace | null {
   const link =
     press.target instanceof Element ? press.target.closest('a[href]') : null
-  // A press on no link, or one the browser follows elsewhere, moves this tab nowhere
+  // A press on no link, or one that opens its link elsewhere whoever follows it, moves this tab nowhere
   if (link === null || !isPressFollowedHere(press, link, view)) {
     return null
   }
@@ -144,7 +221,18 @@ function placePressedOnThisPage(
     destination.origin === view.location.origin &&
     destination.pathname === view.location.pathname &&
     destination.search === view.location.search
-  return isPlaceOnThisPage ? destination.href : null
+  // The browser sends a link without a target of its own to the tab the document's first `<base target>` names
+  const baseTarget = link.hasAttribute('target')
+    ? null
+    : (link.ownerDocument
+        .querySelector('base[target]')
+        ?.getAttribute('target') ?? null)
+  return isPlaceOnThisPage
+    ? {
+        href: destination.href,
+        isBrowsersMoveHere: baseTarget === null || isThisTab(baseTarget, view),
+      }
+    : null
 }
 
 /**
@@ -406,7 +494,7 @@ export function keepSamePageLinksInPlace(view: Window): () => void {
       const routerState: unknown = view.history.state
       event.preventDefault()
       // The browser's move to the fragment comes next, as no Back or Forward does
-      announceLinkToPlace(view, destination.href)
+      announceLinkToPlace(view, destination.href, null)
       // The router assigns the address in a continuation of this dispatch; a task later the browser's entry for
       // the fragment is there, and where it has no state it takes the router's (unless the stage is gone by then)
       view.setTimeout(() => {
@@ -455,8 +543,9 @@ function scrollPositionOf(state: unknown): ScrollPosition | null {
  * router and before the stage: the move, and whether another page was asked for. Every Back and Forward is counted
  * ({@link historyMovesSoFar}), so that a switch asked for before it changes nothing. A link to a place on this page
  * makes a move without state too, which is no Back or Forward: a press is taken for one only where the browser follows
- * it in this tab, and only until the task of the press is over ({@link announceLinkToPlace}), so that a link the reader
- * opened in another tab, or one a script called off, leaves nothing that a later Back is taken for.
+ * it in this tab, and only until its move can have come, in the press's own task or (Firefox) in the one after it
+ * ({@link announceLinkToPlace}), so that a link the reader opened in another tab, or one a script called off, leaves
+ * nothing that a later Back is taken for.
  *
  * The stage's hook installs it while the stage is mounted.
  *
@@ -480,7 +569,8 @@ export function keepSamePageHistoryInPlace(view: Window): () => void {
       // then writes into the new entry
       if (move instanceof PopStateEvent) {
         const isLinkToPlace =
-          move.state === null && linkToPlaceOnItsWay === view.location.href
+          move.state === null &&
+          linkToPlaceOnItsWay?.href === view.location.href
         linkToPlaceOnItsWay = null
         if (!isLinkToPlace) {
           historyMoveCount += 1
@@ -517,9 +607,14 @@ export function keepSamePageHistoryInPlace(view: Window): () => void {
     'click',
     (event) => {
       const place = placePressedOnThisPage(event, view)
-      // A press that moves this tab to a place on this very page announces that move; any other press, nothing
+      // A press that moves this tab to a place on this very page announces that move; any other press, nothing. Its
+      // mark waits for the browser's move only where the browser follows the press in this tab
       if (place !== null) {
-        announceLinkToPlace(view, place)
+        announceLinkToPlace(
+          view,
+          place.href,
+          place.isBrowsersMoveHere ? event : null,
+        )
       }
     },
     { capture: true, signal: listeners.signal },

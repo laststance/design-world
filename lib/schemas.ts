@@ -84,7 +84,8 @@ const LAST_SEEN_LEEWAY_DAYS = 1
  * on when a build runs: the owner's clock is up to a day ahead of the build machine's.
  *
  * The `lastSeen` rule of {@link SOURCE} calls it whenever a frontmatter is checked, with the build's moment, or the
- * clock's outside a build ({@link buildMomentOr}); tests pass fixed moments.
+ * clock's outside a build and in the dev server, which takes no moment unless it is given one ({@link buildMomentOr});
+ * tests pass fixed moments.
  *
  * @param isoDay - The day to judge, written `YYYY-MM-DD`.
  * @param now - The moment the check judges from; only its UTC day counts.
@@ -107,7 +108,7 @@ export function isNotLaterThanTomorrow(isoDay: string, now: Date): boolean {
  * The day the owner last opened a source and checked that it still matches what the entry claims. Only the owner
  * writes it, quoted, because YAML would turn an unquoted date into a date object. It is judged from the moment the
  * build judges its sources from, so that a build pinned at a moment (`DESIGN_WORLD_BUILD_MOMENT`) passes or fails the
- * same on any day.
+ * same on any day; the dev server, which goes on for days, judges it from the clock as each page renders.
  */
 const LAST_SEEN = z.iso
   // A text that is no date ends here: the rule below works with a date only

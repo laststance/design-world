@@ -56,8 +56,8 @@ export interface Observation {
   /** How far the document has loaded (`document.readyState`). */
   readonly readyState: string
   /**
-   * What on the page still moves: its scroll, a document that still loads (the page's, or the frame's), and each view
-   * transition, animation or transition that ends and runs.
+   * What on the page still moves: its scroll, a document that still loads (the page's, or the frame's), a frame whose
+   * next document is still on its way, and each view transition, animation or transition that ends and runs.
    */
   readonly moving: readonly string[]
 }
@@ -97,13 +97,15 @@ export const SETTLED_MS = 250
 /**
  * Tells, in the page, whether nothing on it has moved for a while: no animation that ends (a view transition's, a CSS
  * animation's or transition's) runs and no document still loads, in the page or in a frame it can read (the specimen in
- * the stage's frame, of the same origin), and none has, nor has the page scrolled, within the quiet time. The walker's
- * page and each of its frames note when they started, when they loaded, when they last scrolled and when a CSS
- * transition or animation of theirs last ended (`walk-page.ts`), all in the page itself and by its clock, since a
- * frame's document is replaced on every load; this look notes what it finds running or loading, so that the end of any
- * animation, and any load, starts the quiet time anew: a document whose load a slow resource holds back is no still
- * one, as what it starts once loaded is still to come. One animation that never ends is the page's own business, never
- * a step's.
+ * the stage's frame, of the same origin), nor is a frame's next document on its way, and none has, nor has the page
+ * scrolled, within the quiet time. The walker's page and each of its frames note when they started, when they loaded,
+ * when they last scrolled and when a CSS transition or animation of theirs last ended (`walk-page.ts`), all in the page
+ * itself and by its clock, since a frame's document is replaced on every load; this look notes what it finds running
+ * or loading, so that the end of any animation, and any load, starts the quiet time anew: a document whose load a slow
+ * resource holds back is no still one, as what it starts once loaded is still to come. Nor is a frame asked for another
+ * document (its address set, or it put into the page with one, or its document sent elsewhere), which shows its old
+ * one, long loaded, until the new one comes or the navigation ends without one (`walkFramesOnTheirWay`, kept by the
+ * page). One animation that never ends is the page's own business, never a step's.
  *
  * The walker waits for it, for {@link SETTLED_MS}, before it compares the page with its model ({@link arrival}) and
  * before it says what still moves ({@link observe}), and the walk of steps that cross each other before it judges the
@@ -137,7 +139,13 @@ export function isPageStill(quietMs: number): boolean {
           animation.effect?.getComputedTiming().iterations !== Infinity,
       ),
   )
-  const isLoading = documents.some((shown) => shown.readyState !== 'complete')
+  // A frame asked for another document still shows its old one, long loaded: the new one has its load to come
+  const framesOnTheirWay: unknown = Reflect.get(window, 'walkFramesOnTheirWay')
+  const asked: unknown =
+    typeof framesOnTheirWay === 'function' ? framesOnTheirWay() : []
+  const isLoading =
+    documents.some((shown) => shown.readyState !== 'complete') ||
+    (Array.isArray(asked) && asked.length > 0)
   // What runs or loads now is a movement: its end, whenever it comes, starts the quiet time anew
   if (isRunning || isLoading) {
     Reflect.set(window, 'walkLastMotionAt', now)
@@ -180,13 +188,13 @@ export function isAtRest(): boolean {
 
 /**
  * Says, in the page, what on it still moves: its scroll, when it has scrolled within the quiet time
- * ({@link isPageStill} waits for that too), each document that still loads, and each animation that ends and is
- * running, in the page or in the document of a frame it can read (the specimen in the stage's frame), by what it moves
- * and where.
+ * ({@link isPageStill} waits for that too), each document that still loads, each frame whose next document is still on
+ * its way, and each animation that ends and is running, in the page or in the document of a frame it can read (the
+ * specimen in the stage's frame), by what it moves and where.
  *
  * @param quietMs - How long the page must have gone without scrolling ({@link SCROLL_QUIET_MS}).
- * @returns One line for each: `scroll of the page`, `loading of the document` (`… in the frame`), and
- * `<property or name> on <element>` (`… in the frame`).
+ * @returns One line for each: `scroll of the page`, `loading of the document` (`… in the frame`), `navigation of the
+ * frame to <path>`, and `<property or name> on <element>` (`… in the frame`).
  */
 function movingParts(quietMs: number): string[] {
   const lastScrollAt: unknown = Reflect.get(window, 'walkLastScrollAt')
@@ -208,6 +216,13 @@ function movingParts(quietMs: number): string[] {
   const loads = places
     .filter(({ shown }) => shown.readyState !== 'complete')
     .map(({ place }) => `loading of the document${place}`)
+  // So has the document a frame was asked for, while the frame still shows its old one
+  const framesOnTheirWay: unknown = Reflect.get(window, 'walkFramesOnTheirWay')
+  const asked: unknown =
+    typeof framesOnTheirWay === 'function' ? framesOnTheirWay() : []
+  const navigations = (Array.isArray(asked) ? asked : []).map(
+    (url) => `navigation of the frame to ${new URL(String(url)).pathname}`,
+  )
   const animations = places.flatMap(({ shown, place }) => {
     // Each document has classes of its own: what runs in a frame is an instance of the frame's
     const realm = shown.defaultView
@@ -241,7 +256,7 @@ function movingParts(quietMs: number): string[] {
         return `${what} on ${where}${place}`
       })
   })
-  return [...scroll, ...loads, ...animations]
+  return [...scroll, ...loads, ...navigations, ...animations]
 }
 
 /**
@@ -319,18 +334,29 @@ export async function arrival(page: Page, state: WalkState): Promise<void> {
 }
 
 /**
- * The parts of an entry's stage, each by its name and the class that only it has, so that one a page before left
- * behind alone is found too: the stage (with its skip link and its caption), its bar (the tabs of the variants or the
- * name of the one, the accessibility tree, "Open in a new tab"), the tabs, its view (with "Operate the specimen") and its
- * frame, and the Prompt beside it with the copy control.
+ * The parts of an entry's stage, each by its name and what only it has, so that one a page before left behind alone is
+ * found too: the stage, its bar, the tabs, its view and its frame, and the Prompt beside it, and each control a reader
+ * can operate on its own, whatever holds it: "Skip the specimen", a tab, the bar's tools ("Accessibility tree", "Open in
+ * a new tab"), "Operate the specimen", the view's other buttons and links ("Play", "Try again", the notice's "Open in a
+ * new tab"), the accessibility tree, the copy control (the first screen's, the page's one white control, or its
+ * button), the text to copy by hand and its "Close", and the link to the rest of the checks.
  */
 const STAGE_PARTS: readonly (readonly [string, string])[] = [
   ['a stage', '.stage'],
+  ['a link that skips a specimen', '.stage-skip'],
   ['a stage bar', '.stage-bar'],
   ['tabs of variants', '.stage-tabs'],
+  ['a tab of a variant', '.stage-tab'],
+  ['a tool of a stage bar', '.stage-tool'],
   ['a stage view', '.stage-view'],
+  ['a button that lets a reader into a specimen', '.stage-operate'],
+  ['a button or link of a stage view', 'button.stage-pill, a.stage-pill'],
+  ['an accessibility tree of a variant', '.stage-tree'],
   ['a stage frame', '.stage-frame'],
   ['a Prompt beside a stage', '.first-screen-prompt'],
+  ['a copy control', '.copy-control[data-tone="primary"], .copy-button'],
+  ['a text to copy by hand', '.copy-by-hand-text, .copy-by-hand-close'],
+  ['a link to the rest of the checks', '.first-screen-more'],
 ]
 
 /** The places focus can be that the model knows, and the element each is. */

@@ -30,8 +30,9 @@ import {
   specimenRegistrySource,
 } from './specimens/registry-module.ts'
 import {
+  leftOutSourcesTransform,
   sourcesLeftOutOfStyles,
-  withSourcesLeftOut,
+  SPECIMEN_ROUTE,
 } from './specimens/specimen-styles.ts'
 
 /** The project's folder. */
@@ -40,7 +41,8 @@ const PROJECT_ROOT = fileURLToPath(new URL('.', import.meta.url))
 // The moment this command judges the sources from (how long ago the owner last opened each), taken once and before the
 // content is read: Blume loads this file twice, and the environment carries the first load's moment
 // (DESIGN_WORLD_BUILD_MOMENT, which can also be given) to the catalog's check of every lastSeen, to the second load, to
-// every page and to every Markdown copy, which read it there.
+// every page and to every Markdown copy, which read it there. The dev server, which goes on for days, takes none unless
+// it is given one (null): each check of the content and each page it renders judges from the clock.
 const BUILD_MOMENT = takeBuildMoment(process.env, new Date())
 
 // The catalog reads every entry and variant when Blume loads this file, so that a wrong file (an unknown entry, a
@@ -151,9 +153,6 @@ const specimenRegistry = specimenRegistrySource(
 // specimens/ that no shown variant runs, so that Tailwind writes no rule that only a left-out specimen asks for.
 const sourcesLeftOut = sourcesLeftOutOfStyles(PROJECT_ROOT, shownVariantIds)
 
-/** A query after a module's path, which Vite adds to some ids (`?direct`, `?inline`). */
-const MODULE_QUERY = /\?.*$/u
-
 // The site's own build steps, which Blume has no setting for: a JSON file per shown variant (for agents), a copy of
 // each shown variant's still (for the stage), the specimen route, the two inline head lines (one marks <html> with the
 // variant an entry's address asks for before the first paint, the other with where a move inside the site stands), and
@@ -168,8 +167,8 @@ const buildSteps: AstroIntegration = {
     // Blume's integration comes before the site's, so its vercel.json and _headers are there by now
     'astro:build:done': ({ dir }) => {
       addSpecimenFrameRule(fileURLToPath(dir))
-      // Astro sets up before it builds, so the runtime folder is known by now
-      if (runtimeFolder !== undefined) {
+      // Astro sets up before it builds, and a build takes its moment, so both are known by now
+      if (runtimeFolder !== undefined && BUILD_MOMENT !== null) {
         recordBuildMoment(runtimeFolder, BUILD_MOMENT)
       }
     },
@@ -181,10 +180,8 @@ const buildSteps: AstroIntegration = {
     }) => {
       runtimeFolder = fileURLToPath(config.root)
       // The two style sheets Blume generates in its runtime folder, which Tailwind reads: the site's and the specimens'
-      const blumeStylesheets = new Set(
-        ['app.css', 'examples.css'].map((name) =>
-          fileURLToPath(new URL(`src/generated/${name}`, config.root)),
-        ),
+      const blumeStylesheets = ['app.css', 'examples.css'].map((name) =>
+        fileURLToPath(new URL(`src/generated/${name}`, config.root)),
       )
       injectRoute({
         pattern: '/variants/[id].json',
@@ -200,7 +197,7 @@ const buildSteps: AstroIntegration = {
       if (shownVariantIds.length > 0) {
         injectRoute({
           pattern: '/specimens/[id]',
-          entrypoint: projectFile('./pages/_specimens/[id].astro'),
+          entrypoint: projectFile(`./${SPECIMEN_ROUTE}`),
           prerender: true,
         })
       }
@@ -228,11 +225,11 @@ const buildSteps: AstroIntegration = {
               transform: {
                 // Before Tailwind's own transform (an enforce: 'pre' one of no order), which writes the rules
                 order: 'pre',
-                handler: (code, id) =>
-                  // Only Blume's two style sheets get the paths this build leaves out; any other module stays
-                  blumeStylesheets.has(id.replace(MODULE_QUERY, ''))
-                    ? withSourcesLeftOut(code, sourcesLeftOut)
-                    : undefined,
+                // Only Blume's two style sheets get the paths this build leaves out; any other module stays
+                handler: leftOutSourcesTransform(
+                  blumeStylesheets,
+                  sourcesLeftOut,
+                ),
               },
             },
           ],

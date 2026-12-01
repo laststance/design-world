@@ -8,6 +8,8 @@ import {
 } from 'node:fs'
 import { join } from 'node:path'
 
+import { isBlumeDevServer, withOwnProgramPath } from './draft-mode.ts'
+
 /** The variable that carries a build's moment to every part of the build, an instant written the ISO way. */
 const BUILD_MOMENT_VARIABLE = 'DESIGN_WORLD_BUILD_MOMENT'
 
@@ -63,72 +65,98 @@ function givenMoment(environment: Readonly<Environment>): string | undefined {
 }
 
 /**
- * Takes the moment a build judges its sources from (how long ago the owner last opened each), once for the whole
+ * Takes the moment a command judges its sources from (how long ago the owner last opened each), once for the whole
  * command: the moment the environment gives in `DESIGN_WORLD_BUILD_MOMENT`, or else `now`, which it then writes
  * there. Blume loads the site's configuration twice in one command and renders the pages and the Markdown copies in
  * the same process, so every load, page and copy reads the one moment the first load took; so does the check of the
- * content ({@link buildMomentOr}), which the configuration runs once it has taken the moment.
+ * content ({@link buildMomentOr}), which the configuration runs once it has taken the moment. Blume's dev server, which
+ * goes on for days, takes none unless one is given: a moment taken as it starts would grow old under it, until a
+ * `lastSeen` of the day failed every page, so there each check and each page judges from the clock as it runs
+ * ({@link buildMomentOf}).
  *
- * `blume.config.ts` calls it each time Blume loads it, before it reads the content (in `pnpm dev`, the moment the
- * server starts holds until it stops).
+ * `blume.config.ts` calls it each time Blume loads it, before it reads the content.
  *
  * @param environment - The process's variables (`process.env`); the moment is written into them when they lack it,
- * or hold an empty one.
+ * or hold an empty one, unless the process is the dev server.
  * @param now - The moment to take when the environment gives none.
- * @returns The build's moment.
+ * @param argv - The process's arguments, which tell the dev server from a command that ends.
+ * @returns The command's moment; `null` in the dev server when the environment gives none.
  * @throws When `DESIGN_WORLD_BUILD_MOMENT` holds no instant written the ISO way, or one the calendar does not have,
  * quoting it.
  *
  * @example
  * ```ts
  * const environment = {}
- * takeBuildMoment(environment, new Date('2026-11-30T23:59:59.000Z')) // => 2026-11-30T23:59:59.000Z
- * takeBuildMoment(environment, new Date('2026-12-01T00:00:01.000Z')) // => 2026-11-30T23:59:59.000Z, the first one
+ * const build = ['node', '/x/node_modules/blume/bin/blume.mjs', 'build']
+ * takeBuildMoment(environment, new Date('2026-11-30T23:59:59.000Z'), build) // => 2026-11-30T23:59:59.000Z
+ * takeBuildMoment(environment, new Date('2026-12-01T00:00:01.000Z'), build) // => 2026-11-30T23:59:59.000Z, the first one
+ * takeBuildMoment({}, new Date('2026-12-01T00:00:01.000Z'), ['node', '/x/node_modules/blume/bin/blume.mjs', 'dev']) // => null
  * ```
  */
-export function takeBuildMoment(environment: Environment, now: Date): Date {
+export function takeBuildMoment(
+  environment: Environment,
+  now: Date,
+  argv: readonly string[] = withOwnProgramPath(process.argv),
+): Date | null {
   const given = givenMoment(environment)
   // A moment the environment gives, or an earlier load of the configuration took, holds
   if (given !== undefined) {
     return instantFrom(given, BUILD_MOMENT_VARIABLE)
+  }
+  // The dev server pins no moment: every check and every page it renders judges from the clock
+  if (isBlumeDevServer(argv)) {
+    return null
   }
   environment[BUILD_MOMENT_VARIABLE] = now.toISOString()
   return now
 }
 
 /**
- * Reads the moment the build took ({@link takeBuildMoment}), so that a page and its Markdown copy judge their sources
- * from that one moment instead of a clock of their own.
+ * Reads the moment a page and its Markdown copy judge their sources from: the one the command took
+ * ({@link takeBuildMoment}), never a clock of their own, but in the dev server, which takes none unless it is given one,
+ * the clock as the page renders, which its check of the content reads too.
  *
- * {@link EntryPage} calls it while the build renders an entry page, and {@link entryPageMarkdown} while it writes the
- * page's Markdown copy.
+ * {@link EntryPage} calls it while Blume renders an entry page, and {@link entryPageMarkdown} while it writes the page's
+ * Markdown copy.
  *
  * @param environment - The process's variables (`process.env`).
- * @returns The build's moment.
- * @throws When the environment holds no moment, or an empty one (the configuration, which takes it, was not loaded in
- * this process), or one that is no instant written the ISO way.
+ * @param now - The clock, which only the dev server judges from.
+ * @param argv - The process's arguments, which tell the dev server from a command that ends.
+ * @returns The command's moment, or `now` in the dev server when the environment gives none.
+ * @throws When the environment holds no moment, or an empty one, outside the dev server (the configuration, which takes
+ * it, was not loaded in this process), or one that is no instant written the ISO way.
  *
  * @example
  * ```ts
  * buildMomentOf({ DESIGN_WORLD_BUILD_MOMENT: '2026-11-30T23:59:59.000Z' }) // => 2026-11-30T23:59:59.000Z
+ * buildMomentOf({}, new Date('2026-12-02T11:00:00.000Z'), ['node', '/x/node_modules/blume/bin/blume.mjs', 'dev']) // => 2026-12-02T11:00:00.000Z
  * ```
  */
-export function buildMomentOf(environment: Readonly<Environment>): Date {
+export function buildMomentOf(
+  environment: Readonly<Environment>,
+  now: Date = new Date(),
+  argv: readonly string[] = withOwnProgramPath(process.argv),
+): Date {
   const given = givenMoment(environment)
-  // Blume loads the configuration, which takes the moment, before it renders anything
-  if (given === undefined) {
-    throw new Error(
-      `${BUILD_MOMENT_VARIABLE} is not set: blume.config.ts sets it when Blume loads it, before anything is rendered.`,
-    )
+  // A moment the command took, or one given, holds for every page and copy
+  if (given !== undefined) {
+    return instantFrom(given, BUILD_MOMENT_VARIABLE)
   }
-  return instantFrom(given, BUILD_MOMENT_VARIABLE)
+  // The dev server took none: its page judges from the clock, as its check of the content does
+  if (isBlumeDevServer(argv)) {
+    return now
+  }
+  throw new Error(
+    `${BUILD_MOMENT_VARIABLE} is not set: blume.config.ts sets it when Blume loads it, before anything is rendered.`,
+  )
 }
 
 /**
  * Gives the moment a check of the content judges a `lastSeen` from: the build's moment when the environment carries
  * one, so that a build pinned at a moment gives the same verdict on any day its machine's clock says, and a build
- * checks a source from the moment its pages judge it from; else `now`, for a check outside a command of Blume's (a
- * test, a script).
+ * checks a source from the moment its pages judge it from; else `now`: in the dev server, which takes no moment unless
+ * it is given one ({@link takeBuildMoment}) and checks the content again as each page renders, and for a check outside
+ * a command of Blume's (a test, a script).
  *
  * The `lastSeen` rule of {@link SOURCE} calls it each time it checks a day; `blume.config.ts` takes the build's moment
  * ({@link takeBuildMoment}) before it has the catalog check the content.

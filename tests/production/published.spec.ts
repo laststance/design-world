@@ -4,9 +4,9 @@ import { fileURLToPath } from 'node:url'
 
 import { expect, test } from '@playwright/test'
 
-import { findInBuild, whole } from './built-files.ts'
+import { classesSelectedIn, findInBuild, whole } from './built-files.ts'
 import { draftOnlyProse, entryStates, variantStates } from './content-state.ts'
-import { SPECIMEN_TEXTS } from './specimen-texts.ts'
+import { SPECIMEN_CLASSES, SPECIMEN_TEXTS } from './specimen-texts.ts'
 
 /** The folder of the sample build: Drawer published with its Overlay variant checked, everything else a draft. */
 const SAMPLE_OUTPUT = fileURLToPath(
@@ -124,6 +124,91 @@ test('no file of a partly published build names a draft variant, carries its Pro
   expect(found).toEqual([])
   // What is looked for can be found: the code of the variant this build shows is in it
   expect(ofTheChecked.found.length).toBeGreaterThan(0)
+})
+
+test("the style sheets of a partly published build hold the rules of the checked variant's specimen, and no rule that only a draft's specimen asks for", () => {
+  // Arrange
+  const variantIds = variantStates().map(({ id }) => id)
+
+  // Act
+  const selected = classesSelectedIn(SAMPLE_OUTPUT)
+  const styled = variantIds.filter((id) =>
+    selected.has(SPECIMEN_CLASSES[id] ?? ''),
+  )
+
+  // Assert
+  expect(variantIds.length).toBeGreaterThan(1)
+  expect(styled).toEqual(['drawer--overlay'])
+})
+
+test('a build styles a class only where a style sheet holds a rule for it, whole or in a page: a script that selects the class gives it none', () => {
+  // Arrange
+  const output = test.info().outputPath('build')
+  mkdirSync(join(output, '_astro'), { recursive: true })
+  writeFileSync(
+    join(output, '_astro/site.css'),
+    '@media (width>=48rem){.md\\:data-open\\:w-\\[360px\\][data-open]{width:360px}}\n',
+  )
+  writeFileSync(
+    join(output, 'index.html'),
+    '<!doctype html><style>.max-h-\\[55\\%\\]{max-height:55%}</style><script>document.querySelector(".text-neutral-950")</script>\n',
+  )
+  writeFileSync(
+    join(output, '_astro/specimen.js'),
+    'document.querySelector(".invisible").hidden=true;\n',
+  )
+
+  // Act
+  const selected = classesSelectedIn(output)
+  const styled = [
+    'md:data-open:w-[360px]',
+    'max-h-[55%]',
+    'text-neutral-950',
+    'invisible',
+  ].map((name) => selected.has(name))
+
+  // Assert
+  expect(styled).toEqual([true, true, false, false])
+})
+
+test("a link of a partly published build that writes each slash of a draft's address as &sol; is found, as a browser reads the link", () => {
+  // Arrange
+  const output = test.info().outputPath('build')
+  mkdirSync(join(output, 'atlas/components/drawer'), { recursive: true })
+  writeFileSync(
+    join(output, 'atlas/components/drawer/index.html'),
+    '<p>Not the same as <a href="&sol;atlas&sol;components&sol;modal">Modal</a>.</p>\n',
+  )
+
+  // Act
+  const { found } = findInBuild(output, [whole('/atlas/components/modal')])
+
+  // Assert
+  expect(found).toEqual([
+    'atlas/components/drawer/index.html: /\\/atlas\\/components\\/modal(?![\\w-])/u',
+  ])
+})
+
+test("a class name a page's style element writes with backslashes is found as a browser reads it there, and not where the page's script writes the same backslashes", () => {
+  // Arrange
+  const output = test.info().outputPath('build')
+  mkdirSync(join(output, 'specimens/drawer--overlay'), { recursive: true })
+  writeFileSync(
+    join(output, 'specimens/drawer--overlay/index.html'),
+    '<!doctype html><style>@media (width>=48rem){.md\\:data-open\\:w-\\[360px\\][data-open]{width:360px}}</style>\n',
+  )
+  writeFileSync(
+    join(output, 'index.html'),
+    '<!doctype html><script>const selector=/\\.md\\:data-open\\:w-\\[360px\\]/;</script>\n',
+  )
+
+  // Act
+  const { found } = findInBuild(output, ['md:data-open:w-[360px]'])
+
+  // Assert
+  expect(found).toEqual([
+    'specimens/drawer--overlay/index.html: md:data-open:w-[360px]',
+  ])
 })
 
 test("the published entry's page says where its opened source stands as of the moment the sample's build is pinned at, not as of the day it is read", () => {
