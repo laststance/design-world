@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { join, relative, sep } from 'node:path'
 
+import type { Page, Route } from '@playwright/test'
 import { decodeHTML, decodeHTMLAttribute } from 'entities'
 
 /** What is looked for in a build's files: a text, or a value that has to stand alone ({@link whole}). */
@@ -28,7 +29,7 @@ const LAST_CODE_POINT = 0x10ffff
  * unit of four digits after `\u`, as JSON writes a control character, or a byte of two after `\x`), or one of the
  * characters that follow a backslash there (`\"`, `\\`, `\/`, `\b`, `\f`, `\n`, `\r`, `\t`, which `JSON.stringify`
  * writes, and a script's `\'`, `\v` and `\0`). A backslash before any other character is no escape of theirs: a style
- * sheet writes `\:` in the name of a class, which only a style sheet reads so ({@link STYLE_SHEET_ESCAPE}).
+ * sheet writes `\:` in the name of a class, which only the browser reads in a style sheet ({@link rulesOf}).
  */
 const SCRIPT_ESCAPE =
   /\\(?:u\{([\da-fA-F]+)\}|[ux]((?<=u)[\da-fA-F]{4}|(?<=x)[\da-fA-F]{2})|(["'\\/bfnrtv0]))/gu
@@ -77,119 +78,15 @@ function fromScriptEscapes(text: string): string {
 }
 
 /**
- * An escape of a style sheet as a browser reads it (CSS Syntax, "consume an escaped code point"): one to six
- * hexadecimal digits with the one whitespace after them, or any other character but a line break. Tailwind writes the
- * name of a class so: `md\:data-open\:w-\[360px\]`.
- */
-const STYLE_SHEET_ESCAPE =
-  /\\(?:([\da-fA-F]{1,6})[\t\n\f\r ]?|([^\n\f\r\da-fA-F]))/gu
-
-/** The character a browser reads for an escaped number that stands for none: zero, half of a pair, or beyond Unicode. */
-const REPLACEMENT_CHARACTER = '�'
-
-/** The first and the last code unit of the halves of a pair, which stand for no character alone. */
-const SURROGATES = { first: 0xd800, last: 0xdfff }
-
-/**
- * Gives a style sheet's text as a browser reads it: each escape ({@link STYLE_SHEET_ESCAPE}) as its character, so that
- * a rule for a class of a specimen is found by the class's name.
+ * Gives the readings of a file as it is written in which a reader may meet a text: as it is written, as a browser
+ * shows it ({@link asShown}), as JSON or a script gives it ({@link fromScriptEscapes}), and the two over each other
+ * (JSON in a page's attribute, as the props of an island are written, or a page's text in a script). What a page says
+ * across its tags, and what a style sheet writes, is the browser's to read: the tests parse no HTML or CSS themselves.
  *
- * @param text - The style sheet's text.
- * @returns The text with its escapes read.
- */
-function asStyleSheetReads(text: string): string {
-  return text.replaceAll(
-    STYLE_SHEET_ESCAPE,
-    (
-      escape: string,
-      hexadecimal: string | undefined,
-      character: string | undefined,
-    ) => {
-      // Any character but a hexadecimal digit stands for itself
-      if (hexadecimal === undefined) {
-        return character ?? escape
-      }
-      const value = Number.parseInt(hexadecimal, 16)
-      const isNoCharacter =
-        value === 0 ||
-        (value >= SURROGATES.first && value <= SURROGATES.last) ||
-        value > LAST_CODE_POINT
-      // A number that stands for no character is read as the replacement character
-      return isNoCharacter ? REPLACEMENT_CHARACTER : String.fromCodePoint(value)
-    },
-  )
-}
-
-/**
- * A part of a page that the reader of its style elements tells apart, as HTML's tokenizer meets them from the start: a
- * comment (`<!--` up to `-->` or `--!>`, ended at once by `<!-->` and `<!--->`, or running to the end of the file),
- * `<plaintext>` and everything after it (the rest of the page is its text), and a script, a style or another element
- * whose content is text (`textarea`, `title`, `iframe`, `noembed`, `noframes`, `noscript` as a browser that runs scripts
- * reads it, `xmp`) with its text, up to the end tag at which the tokenizer ends it (`</` and the element's name before a
- * space, a slash or `>`, in any case) or to the end of the file. Only a style element's text is a style sheet, which no
- * character reference of HTML touches: one written in a comment, a script or any other text styles nothing.
- */
-const PAGE_PART =
-  /<!--(?:-?>|[\s\S]*?(?:--!?>|$))|<plaintext(?=[\t\n\f\r />])[\s\S]*|<(script|style|textarea|title|iframe|noembed|noframes|noscript|xmp)(?=[\t\n\f\r />])[^>]*>([\s\S]*?)(?:<\/\1(?=[\t\n\f\r />])|$)/giu
-
-/**
- * Lists the style sheets in a file, which a browser reads with a style sheet's escapes: a style sheet whole, and each
- * style element of a page ({@link PAGE_PART}), not one that a comment, a script or another element whose content is
- * text holds. Any other file holds none.
- *
- * @param file - The file's path.
- * @param written - The file's text.
- * @returns The style sheets' texts.
- */
-function styleSheetsOf(file: string, written: string): string[] {
-  // A style sheet is one whole
-  if (file.endsWith('.css')) {
-    return [written]
-  }
-  // A page holds a style sheet in each of its style elements, and none in a comment, a script or any other text
-  return file.endsWith('.html')
-    ? [...written.matchAll(PAGE_PART)].flatMap(([, element, text]) =>
-        element?.toLowerCase() === 'style' ? [text ?? ''] : [],
-      )
-    : []
-}
-
-/**
- * A tag of a page or a comment, which a reader does not see: the text on either side of it runs on, as the words of a
- * sentence do around a word that a page sets in `<em>` or `<a>`.
- */
-const PAGE_TAG = /<!--[\s\S]*?(?:-->|$)|<[^>]*>/gu
-
-/** A run of spaces and line breaks, which a browser lays out as one space. */
-const WHITESPACE_RUN = /\s+/gu
-
-/**
- * Gives a page's text as a reader reads it, across the tags in it: each tag and comment taken out
- * ({@link PAGE_TAG}), the character references read as a browser shows them, and each run of spaces and line breaks
- * one space. So a draft's sentence that a page writes with a word in `<em>` is found as the reader gets it.
- *
- * @param text - The file's text.
- * @returns The text as a reader reads it.
- */
-function asTextRead(text: string): string {
-  return decodeHTML(text.replaceAll(PAGE_TAG, '')).replaceAll(
-    WHITESPACE_RUN,
-    ' ',
-  )
-}
-
-/**
- * Gives the readings of a file in which a reader may meet a text: as it is written, as a browser shows it
- * ({@link asShown}), as JSON or a script gives it ({@link fromScriptEscapes}), the two over each other (JSON in a
- * page's attribute, as the props of an island are written, or a page's text in a script), as a reader reads a page's
- * text across its tags ({@link asTextRead}), and each style sheet in it as a browser reads it ({@link styleSheetsOf},
- * {@link asStyleSheetReads}).
- *
- * @param file - The file's path.
  * @param written - The file's text.
  * @returns Its readings.
  */
-function readingsOf(file: string, written: string): string[] {
+function readingsOf(written: string): string[] {
   const shown = asShown(written)
   const unescaped = fromScriptEscapes(written)
   return [
@@ -198,16 +95,70 @@ function readingsOf(file: string, written: string): string[] {
     ...shown,
     ...shown.map(fromScriptEscapes),
     ...asShown(unescaped),
-    // A page's text runs on across the tags inside it, as a reader reads a sentence with a word in <em>
-    asTextRead(written),
-    // A style sheet's escapes are its own: only a style sheet, whole or in a page's style element, is read with them
-    ...styleSheetsOf(file, written).map(asStyleSheetReads),
   ]
 }
 
+/** A run of spaces and line breaks, which a browser lays out as one space. */
+const WHITESPACE_RUN = /\s+/gu
+
 /**
- * Lists every file of a build. The bundler names its chunks by hash, so the build's files are read from disk rather
- * than asked for by address.
+ * Writes a text on one line, as a reader reads it: each run of spaces and line breaks one space, so that two words a
+ * line break or a `<br>` parts are read side by side.
+ *
+ * @param text - A text of a file, or one looked for in it.
+ * @returns The text on one line.
+ */
+function asOneLine(text: string): string {
+  return text.replaceAll(WHITESPACE_RUN, ' ')
+}
+
+/**
+ * Writes a text as the search compares it whatever the case of its letters: on one line, in small letters. A page's
+ * text as the browser lays it out shows a text-transform, so it is compared so, and so is a draft's sentence with what
+ * is published when the tests tell which prose only drafts have.
+ *
+ * The scan of a page's laid-out text calls it, and `draftOnlyProse` of the content's state, so that a sentence a draft
+ * shares with a published text is told shared exactly as the search would find it.
+ *
+ * @param text - A text.
+ * @returns The text on one line, in small letters.
+ *
+ * @example
+ * ```ts
+ * asSearched('ONE QUESTION, TWO ANSWERS,\nNOTHING ELSE ON THE SCREEN.')
+ * // => 'one question, two answers, nothing else on the screen.'
+ * ```
+ */
+export function asSearched(text: string): string {
+  return asOneLine(text).toLowerCase()
+}
+
+/**
+ * Makes what is looked for match a text as the search compares it ({@link asSearched}), whatever the case of letters.
+ *
+ * @param needle - What is looked for.
+ * @returns The same on one line in small letters, or matching letters of either case.
+ */
+function caseless(needle: Needle): Needle {
+  return typeof needle === 'string'
+    ? asSearched(needle)
+    : new RegExp(needle, `${needle.flags.replace('i', '')}i`)
+}
+
+/**
+ * Tells whether a text holds what is looked for.
+ *
+ * @param text - A reading of a file.
+ * @param needle - What is looked for.
+ * @returns Whether the text holds it.
+ */
+function holds(text: string, needle: Needle): boolean {
+  return typeof needle === 'string' ? text.includes(needle) : needle.test(text)
+}
+
+/**
+ * Lists every file of a build, from disk: the bundler names its chunks by hash, so no address of the site leads to all
+ * of them.
  *
  * @param output - The build's folder.
  * @returns The files' paths.
@@ -216,6 +167,365 @@ function filesOf(output: string): string[] {
   return readdirSync(output, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())
     .map((entry) => join(entry.parentPath, entry.name))
+}
+
+/**
+ * Gives a file's path in a build as an address writes it, with slashes.
+ *
+ * @param output - The build's folder.
+ * @param file - The file's path.
+ * @returns The path in the build.
+ */
+function pathOf(output: string, file: string): string {
+  return relative(output, file).split(sep).join('/')
+}
+
+/** The end of a page's path that a host leaves out of its address: a folder's `index.html`, or `.html`. */
+const PAGE_FILE_END = /(?:^|\/)index\.html$|\.html$/u
+
+/**
+ * Gives the address at which a static host serves a page of a build, which the site's links name: `/` for `index.html`,
+ * `/a/b` for `a/b/index.html` or `a/b.html`.
+ *
+ * @param path - The page's path in the build ({@link pathOf}).
+ * @returns The page's address.
+ */
+function pageAddressOf(path: string): string {
+  return `/${path.replace(PAGE_FILE_END, '')}`
+}
+
+/**
+ * The origin at which the browser is given a build's files: a name that no network resolves (`.invalid` is kept for
+ * that), which only the route of {@link serveBuild} answers.
+ */
+const BUILD_ORIGIN = 'http://build.invalid'
+
+/**
+ * Tells which file of a build a static host gives at each address: every file at its own path, and every page also at
+ * its address and that address with a slash at its end (`/a/b` and `/a/b/` give `a/b/index.html`, or `a/b.html` where
+ * the build writes that and no folder's index). An address keeps the first file it is given.
+ *
+ * @param output - The build's folder.
+ * @param files - The build's files.
+ * @returns Each address's path, with its file.
+ */
+function addressesOf(
+  output: string,
+  files: readonly string[],
+): Map<string, string> {
+  const fileAt = new Map<string, string>()
+  const give = (address: string, file: string): void => {
+    const key = new URL(address, `${BUILD_ORIGIN}/`).pathname
+    // An address a file has at its own path, or a folder's index has, keeps it
+    if (!fileAt.has(key)) {
+      fileAt.set(key, file)
+    }
+  }
+  const pages = files.filter((file) => file.endsWith('.html'))
+  const isIndex = (file: string): boolean =>
+    /(?:^|\/)index\.html$/u.test(pathOf(output, file))
+  // Every file at its own path first
+  for (const file of files) {
+    give(`/${pathOf(output, file)}`, file)
+  }
+  // Then every page at its address, with a slash at its end or without, a folder's index before a page of its name
+  for (const file of [
+    ...pages.filter(isIndex),
+    ...pages.filter((file) => !isIndex(file)),
+  ]) {
+    const pageAddress = pageAddressOf(pathOf(output, file))
+    give(pageAddress, file)
+    give(`${pageAddress.replace(/\/$/u, '')}/`, file)
+  }
+  return fileAt
+}
+
+/**
+ * Has the page given a build's files as a static host gives them ({@link addressesOf}), whatever an address's query,
+ * with the content type of each file's extension, and the build's `404.html` with 404 at any other address, of the
+ * build's origin or another, so that nothing reaches the network. The suite serves no sample of a partly published
+ * site, nor a build a test writes itself, so every build is given to the browser so. The route stays with the page.
+ *
+ * @param page - A page of the tests.
+ * @param output - The build's folder.
+ * @param files - The build's files.
+ */
+async function serveBuild(
+  page: Page,
+  output: string,
+  files: readonly string[],
+): Promise<void> {
+  const fileAt = addressesOf(output, files)
+  const notFound = fileAt.get('/404.html')
+  await page.route('**/*', async (route: Route): Promise<void> => {
+    const address = new URL(route.request().url())
+    const file =
+      address.origin === BUILD_ORIGIN ? fileAt.get(address.pathname) : undefined
+    // A file of the build comes as it is; any other address gets the build's 404 page, as a host answers it
+    await route.fulfill(
+      file === undefined ? { status: 404, path: notFound } : { path: file },
+    )
+  })
+}
+
+/**
+ * Opens a page of a build at the address a static host gives it, the build's files given to the browser
+ * ({@link serveBuild}) for as long as the page lasts: its style sheets, its scripts, and the specimen page an entry's
+ * frame asks for.
+ *
+ * The production tests call it to look at a built page as a reader with scripts has it, without a server of the suite.
+ *
+ * @param page - The test's page.
+ * @param output - The build's folder.
+ * @param address - The page's address, as the site's links name it.
+ *
+ * @example
+ * ```ts
+ * await openBuildPage(page, '/project/.published-sample/dist/', '/atlas/components/drawer')
+ * ```
+ */
+export async function openBuildPage(
+  page: Page,
+  output: string,
+  address: string,
+): Promise<void> {
+  await serveBuild(page, output, filesOf(output))
+  await page.goto(new URL(address, `${BUILD_ORIGIN}/`).href)
+}
+
+/**
+ * Opens a page beside the test's own, in a context of the same browser whose JavaScript is off, for the reader without
+ * scripts: a `noscript` element's content is part of its page there.
+ *
+ * @param page - The test's page.
+ * @returns The page without scripts, whose context the caller closes.
+ * @throws When the test's page has no browser to open a context in (a persistent context, which no test uses).
+ */
+async function openScriptlessPage(page: Page): Promise<Page> {
+  const browser = page.context().browser()
+  // Every test's page belongs to a launched browser; only a persistent context has none
+  if (browser === null) {
+    throw new Error(
+      'The scan reads every page without scripts too, in a context of its own: run it on a page of a launched browser.',
+    )
+  }
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport: page.viewportSize(),
+  })
+  return context.newPage()
+}
+
+/** What the browser parsed of some style sheets. */
+interface ParsedRules {
+  /** Each rule as the browser writes it back (`cssText`), with the rules inside it. */
+  readonly rules: readonly string[]
+  /** The selector of every style rule, inside a rule that holds rules too, as the browser writes it back. */
+  readonly selectors: readonly string[]
+}
+
+/**
+ * Reads the rules the browser parsed of a page's style sheets (its style elements and the sheets it links), or of a
+ * style sheet's text alone, which the browser makes a sheet of: every rule as the browser writes it back, and the
+ * selector of every style rule, walking into every rule that holds rules whatever its condition (`@media`,
+ * `@supports`, `@layer`, `@container`, a rule nested in a rule). A sheet a page imports is a file of the build, read
+ * alone too. It runs in the page (Playwright hands it over as its source), so it uses nothing from outside its body.
+ *
+ * @param styleSheetText - A style sheet file's text, or nothing for the page's own style sheets.
+ * @returns The rules as written back, and the style rules' selectors.
+ */
+function rulesOf(styleSheetText: string | null): ParsedRules {
+  const sheets: CSSStyleSheet[] = []
+  // A style sheet file is read alone, as a sheet the browser makes of its text; a page gives the sheets it has
+  if (styleSheetText === null) {
+    sheets.push(...document.styleSheets)
+  } else {
+    const sheet = new CSSStyleSheet()
+    sheet.replaceSync(styleSheetText)
+    sheets.push(sheet)
+  }
+  const rules: string[] = []
+  const selectors: string[] = []
+  const walk = (list: CSSRuleList): void => {
+    // Every rule in its order
+    for (const rule of list) {
+      // A style rule selects by its selector
+      if (rule instanceof CSSStyleRule) {
+        selectors.push(rule.selectorText)
+      }
+      // A rule that holds rules is walked into, whatever its condition
+      if ('cssRules' in rule && rule.cssRules instanceof CSSRuleList) {
+        walk(rule.cssRules)
+      }
+    }
+  }
+  // Each sheet's rules as the browser writes them back, then their selectors, however deep
+  for (const sheet of sheets) {
+    rules.push(...Array.from(sheet.cssRules, (rule) => rule.cssText))
+    walk(sheet.cssRules)
+  }
+  return { rules, selectors }
+}
+
+/** The readings of one file of a build in which a reader may meet a text, by how a text is looked for in them. */
+interface FileReadings {
+  /** The file as it is written ({@link readingsOf}), where a text is looked for as it is. */
+  readonly asIs: readonly string[]
+  /**
+   * The same on one line, and a page's head's `title` and body as the browser holds them (`textContent`, hidden text
+   * too), with scripts and without, on one line: a text is looked for on one line there.
+   */
+  readonly onOneLine: readonly string[]
+  /**
+   * A page's text as the browser lays it out (`innerText`: a line break for a `<br>`, the letters a text-transform
+   * makes, nothing hidden), with scripts and without, as the search compares it ({@link asSearched}).
+   */
+  readonly laidOut: readonly string[]
+  /**
+   * The rules of a page's style sheets, or of a style sheet file alone, as the browser writes them back
+   * ({@link rulesOf}): a text is looked for there as it is and as the browser writes a name (`CSS.escape`).
+   */
+  readonly rules: readonly string[]
+}
+
+/**
+ * Reads a file of a build as it is written, as it is and on one line: a reader meets a line break of a text file as a
+ * space between two words.
+ *
+ * @param file - The file's path.
+ * @returns Its readings as written, with no reading of the browser.
+ */
+function writtenReadingsOf(file: string): FileReadings {
+  const written = readingsOf(readFileSync(file, 'utf8'))
+  return {
+    asIs: written,
+    onOneLine: written.map(asOneLine),
+    laidOut: [],
+    rules: [],
+  }
+}
+
+/** What the browser gives of a page it has loaded, read on one line. */
+interface PageTexts {
+  /** The page's text as the browser lays it out, as the search compares it. */
+  readonly laidOut: string
+  /** Its head's title and its body as the browser holds them, each on one line. */
+  readonly content: readonly string[]
+  /** The rules of its style sheets as the browser writes them back. */
+  readonly rules: readonly string[]
+}
+
+/**
+ * Loads a page of a build in a page of the browser and reads what the browser gives of it: its laid-out text, its
+ * title's and its body's text, and its style sheets' rules.
+ *
+ * @param page - A page that is given the build's files ({@link serveBuild}), with scripts or without.
+ * @param address - The page's address, at the build's origin.
+ * @returns What the browser gives of it.
+ */
+async function pageTextsOf(page: Page, address: string): Promise<PageTexts> {
+  await page.goto(address)
+  const { laidOut, content } = await page.evaluate(() => ({
+    laidOut: document.documentElement.innerText,
+    content: [
+      document.head.querySelector('title')?.textContent ?? '',
+      document.body.textContent,
+    ],
+  }))
+  const { rules } = await page.evaluate(rulesOf, null)
+  return {
+    laidOut: asSearched(laidOut),
+    content: content.map(asOneLine),
+    rules,
+  }
+}
+
+/**
+ * Reads one file of a build every way a reader may meet a text in it: as it is written ({@link writtenReadingsOf}),
+ * a style sheet file also as the browser parses it alone, and a page also as the browser gives it once it has loaded
+ * it with the build's files, as a reader with scripts has it and as one without has it (a `noscript` element's
+ * content), so that a sentence a tag parts, or one a style sheet writes into the page, is read as the reader reads it.
+ *
+ * @param scripted - The test's page, which is given the build's files.
+ * @param scriptless - A page without scripts, which is given the build's files.
+ * @param output - The build's folder.
+ * @param file - The file's path.
+ * @returns Its readings.
+ */
+async function readingsOfFile(
+  scripted: Page,
+  scriptless: Page,
+  output: string,
+  file: string,
+): Promise<FileReadings> {
+  const written = writtenReadingsOf(file)
+  // A style sheet file is read by the browser alone too, for its rules as the browser writes them back
+  if (file.endsWith('.css')) {
+    const { rules } = await scripted.evaluate(
+      rulesOf,
+      readFileSync(file, 'utf8'),
+    )
+    return { ...written, rules }
+  }
+  // Only a page is shown by the browser; any other file a reader meets as it is written
+  if (!file.endsWith('.html')) {
+    return written
+  }
+  const address = new URL(
+    pageAddressOf(pathOf(output, file)),
+    `${BUILD_ORIGIN}/`,
+  ).href
+  const withScripts = await pageTextsOf(scripted, address)
+  const withoutScripts = await pageTextsOf(scriptless, address)
+  return {
+    asIs: written.asIs,
+    onOneLine: [
+      ...written.onOneLine,
+      ...withScripts.content,
+      ...withoutScripts.content,
+    ],
+    laidOut: [withScripts.laidOut, withoutScripts.laidOut],
+    rules: [...withScripts.rules, ...withoutScripts.rules],
+  }
+}
+
+/**
+ * Tells whether one file's readings hold what is looked for ({@link FileReadings}).
+ *
+ * @param readings - The file's readings.
+ * @param needle - What is looked for.
+ * @param escaped - A text's name as the browser writes a name (`CSS.escape`), or nothing for a value to stand alone.
+ * @returns Whether any reading holds it.
+ */
+function isFoundIn(
+  readings: FileReadings,
+  needle: Needle,
+  escaped: string | undefined,
+): boolean {
+  // A reading on one line holds a text with a line break on one line too
+  const oneLine = typeof needle === 'string' ? asOneLine(needle) : needle
+  return (
+    readings.asIs.some((text) => holds(text, needle)) ||
+    readings.onOneLine.some((text) => holds(text, oneLine)) ||
+    readings.laidOut.some((text) => holds(text, caseless(needle))) ||
+    readings.rules.some(
+      (text) =>
+        holds(text, needle) ||
+        (escaped !== undefined && text.includes(escaped)),
+    )
+  )
+}
+
+/**
+ * Writes a finding: the file's path in the build with what it carries.
+ *
+ * @param output - The build's folder.
+ * @param file - The file's path.
+ * @param needle - What it carries.
+ * @returns The finding.
+ */
+function findingOf(output: string, file: string, needle: Needle): string {
+  return `${relative(output, file)}: ${String(needle)}`
 }
 
 /**
@@ -242,167 +552,235 @@ export function whole(value: string): RegExp {
 }
 
 /**
- * Looks through every file of a build for what must not be in it, each file read as it is written, as a browser shows
- * it, as JSON or a script gives it, as a reader reads a page's text across its tags, and each style sheet in it, whole
- * or in a page's style element, as a browser reads it ({@link readingsOf}).
+ * Looks through every file of a build for what must not be in it: each file as it is written, as a browser shows it
+ * and as JSON or a script gives it, as it is and on one line; a style sheet file also as the browser parses it alone;
+ * each page also as the browser gives it once it has loaded it with the build's files, with scripts and without (its
+ * laid-out text whatever the case of its letters, its title's and its body's text, hidden text too), and its style
+ * sheets' rules as the browser writes them back, where a text is looked for also as the browser writes a name.
  *
  * The production tests call it with what belongs to drafts.
  *
+ * @param page - The test's page, which shows the build's pages one after another.
  * @param output - The build's folder.
  * @param needles - What must not be in any file.
  * @returns How many files the build holds, and each finding as the file's path with what it carries.
  *
  * @example
  * ```ts
- * findInBuild('/project/dist', [whole('drawer--push')]) // => { fileCount: 73, found: [] }
- * findInBuild('/project/dist', ["the page's layout"]) // => { …, found: ['atlas/…/index.html: …'] } for "page&#39;s"
- * findInBuild('/project/dist', [whole('/atlas/components/modal')]) // => { …, found: ['index.html: …'] } for '&sol;atlas…'
- * findInBuild('/project/dist', ['the label "Close"']) // => { …, found: ['variants/….json: …'] } for '\"Close\"'
- * findInBuild('/project/dist', ['in a drawer anchored']) // => { …, found: ['index.html: …'] } for 'in a <em>drawer</em>…'
- * findInBuild('/project/dist', ['md:data-open:w-[360px]']) // => { …, found: ['_astro/….css: …'] } for 'md\:data-open…'
+ * await findInBuild(page, '/project/dist', [whole('drawer--push')]) // => { fileCount: 73, found: [] }
+ * await findInBuild(page, '/project/dist', ["the page's layout"]) // => { …, found: ['atlas/…/index.html: …'] } for "page&#39;s"
+ * await findInBuild(page, '/project/dist', ['in a drawer anchored']) // => { …, found: ['index.html: …'] } for 'in a<br>drawer…'
+ * await findInBuild(page, '/project/dist', [whole('drawer--push')]) // => { …, found: ['index.html: …'] } for 'content:"drawer--\70 ush"'
+ * await findInBuild(page, '/project/dist', ['md:data-open:w-[360px]']) // => { …, found: ['_astro/….css: …'] } for 'md\:data-open…'
  * ```
  */
-export function findInBuild(
+export async function findInBuild(
+  page: Page,
   output: string,
   needles: readonly Needle[],
-): { readonly fileCount: number; readonly found: readonly string[] } {
+): Promise<{ readonly fileCount: number; readonly found: readonly string[] }> {
   const files = filesOf(output)
-  const found = files.flatMap((file) => {
-    const texts = readingsOf(file, readFileSync(file, 'utf8'))
-    return needles
-      .filter((needle) =>
-        texts.some((text) =>
-          typeof needle === 'string'
-            ? text.includes(needle)
-            : needle.test(text),
-        ),
+  const texts = needles.filter((needle) => typeof needle === 'string')
+  const escapedTexts = await page.evaluate(
+    (names) => names.map((name) => CSS.escape(name)),
+    texts,
+  )
+  const escapedOf = new Map(
+    texts.map((text, index) => [text, escapedTexts[index]]),
+  )
+  const scriptless = await openScriptlessPage(page)
+  // The page without scripts goes with the scan, however the scan ends
+  try {
+    await serveBuild(page, output, files)
+    await serveBuild(scriptless, output, files)
+    const found: string[] = []
+    // One file after another: a page shows one document at a time
+    for (const file of files) {
+      const readings = await readingsOfFile(page, scriptless, output, file)
+      found.push(
+        ...needles
+          .filter((needle) =>
+            isFoundIn(
+              readings,
+              needle,
+              typeof needle === 'string' ? escapedOf.get(needle) : undefined,
+            ),
+          )
+          .map((needle) => findingOf(output, file, needle)),
       )
-      .map((needle) => `${relative(output, file)}: ${String(needle)}`)
-  })
-  return { fileCount: files.length, found }
-}
-
-/**
- * A class selector as a style sheet writes it: a full stop and the class's name, any character of which may be escaped
- * (CSS Syntax: the code points of an ident, or a backslash before any character but a line break).
- */
-const CLASS_SELECTOR =
-  /\.((?:[\w-]|\P{ASCII}|\\(?:[\da-fA-F]{1,6}[\t\n\f\r ]?|[^\n\f\r\da-fA-F]))+)/gu
-
-/**
- * A part of a style sheet as CSS Syntax reads it: a comment (to `*\/`, or to the end of the sheet), a string (to its
- * own quote, or up to a line break or the end of the sheet, a backslash escaping any character in it), a `url(` whose
- * address has no quotes, one value up to its `)` or the end of the sheet (a brace in it opens and closes nothing), an
- * escape, a brace or a semicolon, or a run of anything else, which stops at each `u` that may begin such a `url(`.
- */
-const STYLE_SHEET_PART =
-  /\/\*[\s\S]*?(?:\*\/|$)|(["'])(?:\\[\s\S]|(?!\1)[^\\\n\r\f])*(?:\1|(?=[\n\r\f])|$)|(?<![\w-])url\((?!\s*["'])(?:\\[\s\S]|[^\\)])*\)?|\\[\s\S]?|[{};]|[^{};"'\\/uU]+|[\s\S]/giu
-
-/** The prelude of a `@keyframes` rule, prefixed or not: the selectors of its blocks are keyframes (`from`, `50%`). */
-const KEYFRAMES_PRELUDE = /^@(?:-[a-z]+-)?keyframes\b/iu
-
-/** What a `{` of a style sheet opens: a style rule, another at-rule, a `@keyframes` rule, or one keyframe in it. */
-type StyleBlock = 'rule' | 'at-rule' | 'keyframes' | 'keyframe'
-
-/**
- * Tells what a `{` opens by the prelude before it: an at-rule's prelude is a condition or a name, never a selector, and
- * a block inside `@keyframes` is a keyframe; anything else is a style rule, at the top of the sheet, inside an at-rule
- * or nested in another style rule.
- *
- * @param prelude - The prelude, without its comments and strings.
- * @param parent - The block the `{` stands in, or none at the top of the sheet.
- * @returns What the block is.
- */
-function styleBlockOf(
-  prelude: string,
-  parent: StyleBlock | undefined,
-): StyleBlock {
-  // A keyframes rule holds keyframes, whose selectors name no class
-  if (KEYFRAMES_PRELUDE.test(prelude)) {
-    return 'keyframes'
-  }
-  // Any other at-rule's prelude is a condition or a name (@media, @supports selector(…), @layer)
-  if (prelude.startsWith('@')) {
-    return 'at-rule'
-  }
-  // In a keyframes rule a block is one keyframe; anywhere else it is a style rule
-  return parent === 'keyframes' ? 'keyframe' : 'rule'
-}
-
-/**
- * Lists the selectors of a style sheet: the prelude of each style rule, the text before its `{`, as CSS Syntax reads
- * the sheet ({@link STYLE_SHEET_PART}). A comment is nothing, a string is a value (also inside an attribute selector)
- * and stands as an empty one, a declaration ends at its `;` or at the block's `}`, and the prelude of an at-rule or a
- * keyframe is no selector ({@link styleBlockOf}). So a class named in a comment, in a declaration's value or in a
- * string has no rule.
- *
- * @param styleSheet - The style sheet's text.
- * @returns The selectors, as written.
- */
-function selectorsOf(styleSheet: string): string[] {
-  const selectors: string[] = []
-  const blocks: StyleBlock[] = []
-  let prelude = ''
-  // Each part in order, a block opened at each { and closed at each }
-  for (const [part, quote] of styleSheet.matchAll(STYLE_SHEET_PART)) {
-    // A { opens a block, whose prelude is what stood before it since the last {, } or ;
-    if (part === '{') {
-      const block = styleBlockOf(prelude.trim(), blocks.at(-1))
-      // Only a style rule's prelude selects elements
-      if (block === 'rule') {
-        selectors.push(prelude)
-      }
-      blocks.push(block)
-      prelude = ''
-    } else if (part === '}' || part === ';') {
-      // A block or a declaration ends, and what follows begins anew
-      if (part === '}') {
-        blocks.pop()
-      }
-      prelude = ''
-    } else if (quote !== undefined) {
-      // A string is a value, never a selector
-      prelude += '""'
-    } else if (!part.startsWith('/*')) {
-      // Anything but a comment is part of what the next { or ; ends
-      prelude += part
     }
+    return { fileCount: files.length, found }
+  } finally {
+    await scriptless.context().close()
   }
-  return selectors
 }
 
 /**
- * Lists the classes a build's style sheets hold a rule for: the class selectors of each style sheet in it, whole or in
- * a page's style element but not in a page's comment or script ({@link styleSheetsOf}), read in the selectors of its
- * rules alone ({@link selectorsOf}: not in a comment, a declaration's value or a string), each name read as a browser
- * reads it ({@link asStyleSheetReads}). A script that names a class gives it no rule, so only the style sheets tell
- * whether a build styles a specimen.
+ * Looks through the script files of a build alone, each read as it is written, as it is and on one line: a
+ * specimen's code ships in a script, and a style sheet that names one of its classes is no code of it.
  *
- * The production tests call it to tell which variants' specimens a build styles, by a class that only one specimen
- * asks for.
+ * The production tests call it to tell that a build bundles the specimens of the variants it shows.
  *
  * @param output - The build's folder.
- * @returns The classes' names.
+ * @param needles - What the scripts must hold.
+ * @returns How many scripts the build holds, and each finding as the script's path with what it carries.
  *
  * @example
  * ```ts
- * classesSelectedIn('/project/.blume-review/dist').has('md:data-open:w-[360px]') // => true, for 'md\:data-open\:w-…'
- * classesSelectedIn('/project/dist').has('md:data-open:w-[360px]') // => false while Push is a draft
+ * findInScripts('/project/.published-sample/dist', ['[transform:translateX(var(--drawer-swipe-movement-x))]'])
+ * // => { scriptCount: 61, found: ['_astro/Overlay.K2fzR6lv.js: [transform:…]'] }
  * ```
  */
-export function classesSelectedIn(output: string): ReadonlySet<string> {
-  return new Set(
-    filesOf(output)
-      // Only a style sheet or a page holds a style sheet; a picture or a script is not read at all
-      .filter((file) => file.endsWith('.css') || file.endsWith('.html'))
-      .flatMap((file) =>
-        styleSheetsOf(file, readFileSync(file, 'utf8')).flatMap((styleSheet) =>
-          selectorsOf(styleSheet).flatMap((selector) =>
-            [...selector.matchAll(CLASS_SELECTOR)].map(([, name]) =>
-              asStyleSheetReads(name ?? ''),
-            ),
-          ),
-        ),
-      ),
+export function findInScripts(
+  output: string,
+  needles: readonly Needle[],
+): { readonly scriptCount: number; readonly found: readonly string[] } {
+  const scripts = filesOf(output).filter((file) => file.endsWith('.js'))
+  const found = scripts.flatMap((file) => {
+    const readings = writtenReadingsOf(file)
+    return needles
+      .filter((needle) => isFoundIn(readings, needle, undefined))
+      .map((needle) => findingOf(output, file, needle))
+  })
+  return { scriptCount: scripts.length, found }
+}
+
+/**
+ * A part of a selector as the browser writes it back (CSSOM, "serialize a selector") in which no class's full stop
+ * stands: an escape (a backslash with the character after it, or with up to six hexadecimal digits and the space after
+ * them) and a string (an attribute's value, which the browser writes in double quotes, a quote and a backslash in it
+ * escaped).
+ */
+const ESCAPE_OR_STRING = String.raw`\\(?:[\da-fA-F]{1,6} ?|[\s\S])|"(?:\\[\s\S]|[^"\\])*"`
+
+/** A character of a name in a selector (CSS Syntax): a letter, a digit, `_`, `-`, any character beyond ASCII, or an escape's backslash. */
+const NAME_CHARACTER = String.raw`[\w\-\\\u0080-\u{10FFFF}]`
+
+/**
+ * Tells whether selectors, as the browser writes them back, name a class: its full stop and its name as the browser
+ * writes a name (`CSS.escape`), outside every escape and string, followed by the end or by a character that is no
+ * part of a name. So `[data-note=".hidden"]`, `.note\.hidden` and `.hidden-row` name no class `hidden`.
+ *
+ * @param selectors - Selectors as the browser writes them back, one to a line.
+ * @param escapedName - The class's name as `CSS.escape` writes it.
+ * @returns Whether a selector names the class.
+ */
+function namesClass(selectors: string, escapedName: string): boolean {
+  const parts = new RegExp(
+    String.raw`${ESCAPE_OR_STRING}|(\.${RegExp.escape(escapedName)})(?!${NAME_CHARACTER})`,
+    'gu',
   )
+  return [...selectors.matchAll(parts)].some(([, name]) => name !== undefined)
+}
+
+/** A class and its name as the browser writes a name. */
+interface EscapedClass {
+  readonly name: string
+  readonly escaped: string
+}
+
+/** What the walk of a build's rules read in one document: a page, or a style sheet file alone. */
+interface DocumentRules {
+  /** The document's path in the build. */
+  readonly path: string
+  /** Its style rules' selectors, one to a line. */
+  readonly selectors: string
+  /** How many style rules it holds. */
+  readonly ruleCount: number
+  /** The classes its elements bear, for a page; none for a style sheet. */
+  readonly classes: readonly EscapedClass[]
+}
+
+/**
+ * Tells which of some classes a build has a style rule for, from the rules the browser parsed ({@link rulesOf}) of
+ * every page of the build, as a host gives it, and of each style sheet file alone, so that a sheet no page links is
+ * read too: a class has a rule where a style rule's selector names it ({@link namesClass}), whatever the rule's
+ * condition, so the window's size and an element's state do not matter. The tests read no selector, comment, string or
+ * declaration of an author themselves: a class a page or a style sheet only names (in a comment, a script, an element
+ * whose content is text, an attribute's value, a custom property's value) has no rule, as in a browser.
+ *
+ * The production tests call it to tell which variants' specimens a build styles, by a class only one specimen asks
+ * for, and to see first that it read the build's rules at all: style rules, and one for a class the home page bears.
+ *
+ * @param page - The test's page.
+ * @param output - The build's folder.
+ * @param classes - The classes.
+ * @returns How many style rules the walk read, a class an element of the build's home page bears that has a rule (none
+ *   when it found no such class), and each class asked for that has a rule with the documents that hold one.
+ *
+ * @example
+ * ```ts
+ * await classRulesIn(page, '/project/dist', ['md:data-open:w-[360px]'])
+ * // => { ruleCount: 5321, homeClass: 'blume-shell', ruled: Map {} } while Push is a draft
+ * ```
+ */
+export async function classRulesIn(
+  page: Page,
+  output: string,
+  classes: readonly string[],
+): Promise<{
+  readonly ruleCount: number
+  readonly homeClass: string | undefined
+  readonly ruled: ReadonlyMap<string, readonly string[]>
+}> {
+  const files = filesOf(output)
+  await serveBuild(page, output, files)
+  const documents: DocumentRules[] = []
+  // Every page as a host gives it, with its style elements and the sheets it links, and the classes its elements bear
+  for (const file of files.filter((page) => page.endsWith('.html'))) {
+    const path = pathOf(output, file)
+    await page.goto(new URL(pageAddressOf(path), `${BUILD_ORIGIN}/`).href)
+    const { selectors } = await page.evaluate(rulesOf, null)
+    const borne = await page.evaluate(() =>
+      [
+        ...new Set(
+          Array.from(document.querySelectorAll('[class]'), (element) => [
+            ...element.classList,
+          ]).flat(),
+        ),
+      ].map((name) => ({ name, escaped: CSS.escape(name) })),
+    )
+    documents.push({
+      path,
+      selectors: selectors.join('\n'),
+      ruleCount: selectors.length,
+      classes: borne,
+    })
+  }
+  // Every style sheet file alone, as a sheet the browser makes of its text
+  for (const file of files.filter((sheet) => sheet.endsWith('.css'))) {
+    const { selectors } = await page.evaluate(
+      rulesOf,
+      readFileSync(file, 'utf8'),
+    )
+    documents.push({
+      path: pathOf(output, file),
+      selectors: selectors.join('\n'),
+      ruleCount: selectors.length,
+      classes: [],
+    })
+  }
+  const asked = await page.evaluate(
+    (names) => names.map((name) => ({ name, escaped: CSS.escape(name) })),
+    classes,
+  )
+  const everySelector = documents.map(({ selectors }) => selectors).join('\n')
+  const home = documents.find(({ path }) => path === 'index.html')
+  return {
+    ruleCount: documents.reduce((count, { ruleCount }) => count + ruleCount, 0),
+    homeClass: home?.classes.find(({ escaped }) =>
+      namesClass(everySelector, escaped),
+    )?.name,
+    ruled: new Map(
+      asked
+        .map(({ name, escaped }) => ({
+          name,
+          holders: documents
+            .filter(({ selectors }) => namesClass(selectors, escaped))
+            .map(({ path }) => path),
+        }))
+        .filter(({ holders }) => holders.length > 0)
+        .map(({ name, holders }) => [name, holders]),
+    ),
+  }
 }

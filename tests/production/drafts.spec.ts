@@ -5,7 +5,12 @@ import { fileURLToPath } from 'node:url'
 import { expect, test } from '@playwright/test'
 import type { APIRequestContext } from '@playwright/test'
 
-import { classesSelectedIn, findInBuild, whole } from './built-files.ts'
+import {
+  classRulesIn,
+  findInBuild,
+  findInScripts,
+  whole,
+} from './built-files.ts'
 import { draftOnlyProse, entryStates, variantStates } from './content-state.ts'
 import { SPECIMEN_CLASSES, SPECIMEN_TEXTS } from './specimen-texts.ts'
 
@@ -55,6 +60,44 @@ async function statusesOf(
       async (address) => `${address} ${(await request.get(address)).status()}`,
     ),
   )
+}
+
+/**
+ * Reads a file of the production build at its own address, once the build's server has answered that it has it there:
+ * for a file the build does not write it answers with the site's 404 page, and a redirect leads to another page, both
+ * of which name the site too and no draft, so a missing or moved file would otherwise pass for one that names no
+ * draft. A JSON file must be JSON, which no page of HTML at its address is.
+ *
+ * The test of the search file and the agents' files reads each of them with it.
+ *
+ * @param request - The test's requests.
+ * @param address - The file's address.
+ * @param isJson - Whether the file is JSON.
+ * @returns The file's text.
+ * @throws When the server answers the address with another status than 200 (a redirect too), or a JSON file is none.
+ *
+ * @example
+ * ```ts
+ * await builtFileText(request, '/llms.txt', false) // => '# Design World\n\n…'
+ * await builtFileText(request, '/llms-nowhere.txt', false) // throws: '/llms-nowhere.txt is not in the build'
+ * await builtFileText(request, '/404', true) // throws: '/404 is no JSON'
+ * ```
+ */
+async function builtFileText(
+  request: APIRequestContext,
+  address: string,
+  isJson: boolean,
+): Promise<string> {
+  const response = await request.get(address, { maxRedirects: 0 })
+  // The site's 404 page, or a page a redirect leads to, names the site and no draft: it must never pass for the file
+  expect(response.status(), `${address} is not in the build`).toBe(200)
+  const text = await response.text()
+  // A JSON file the build writes is JSON, and a page of HTML in its place is no such file
+  expect(
+    () => isJson && JSON.parse(text),
+    `${address} is no JSON`,
+  ).not.toThrow()
+  return text
 }
 
 /**
@@ -116,12 +159,12 @@ test('the production build has the index of the Atlas, and of each area, exactly
 })
 
 // Everything the build offers to search engines and agents at once, where a draft would be easiest to miss
-for (const address of [
-  '/blume-search.json',
-  '/llms.txt',
-  '/llms-full.txt',
-  '/api/docs/pages.json',
-]) {
+for (const [address, isJson] of [
+  ['/blume-search.json', true],
+  ['/llms.txt', false],
+  ['/llms-full.txt', false],
+  ['/api/docs/pages.json', true],
+] as const) {
   test(`${address} of the production build names the home page and no draft`, async ({
     request,
   }) => {
@@ -129,7 +172,7 @@ for (const address of [
     const path = address
 
     // Act
-    const text = await (await request.get(path)).text()
+    const text = await builtFileText(request, path, isJson)
 
     // Assert
     expect(text).toContain('Design World')
@@ -139,6 +182,58 @@ for (const address of [
     ]).toEqual([[], []])
   })
 }
+
+test("the production build's server answers a file the build does not write with 404 and a page that names the site, which the test of the search file and the agents' files refuses to read", async ({
+  request,
+}) => {
+  // Arrange
+  const address = '/llms-nowhere.txt'
+
+  // Act
+  const response = await request.get(address)
+  const answer = await response.text()
+  const reading = await builtFileText(request, address, false).then(
+    () => 'read',
+    (error: unknown) => String(error),
+  )
+
+  // Assert
+  expect([response.status(), answer.includes('Design World')]).toEqual([
+    404,
+    true,
+  ])
+  expect(reading).toContain('/llms-nowhere.txt is not in the build')
+})
+
+test("the test of the search file and the agents' files reads a file only at its own address and as what it is: one the build's server redirects, or a page of HTML where JSON belongs, is refused", async ({
+  request,
+}) => {
+  // Arrange
+  // The build's server sends /llms.txt/ on to /llms.txt, and answers /404 with 200 and the site's 404 page
+  const redirected = '/llms.txt/'
+  const pageOfHtml = '/404'
+
+  // Act
+  const redirect = await request.get(redirected, { maxRedirects: 0 })
+  const readings = await Promise.all(
+    [
+      builtFileText(request, redirected, false),
+      builtFileText(request, pageOfHtml, true),
+    ].map(async (reading) =>
+      reading.then(
+        () => 'read',
+        (error: unknown) => String(error),
+      ),
+    ),
+  )
+
+  // Assert
+  expect(redirect.status()).toBe(301)
+  expect(readings).toEqual([
+    expect.stringContaining('/llms.txt/ is not in the build'),
+    expect.stringContaining('/404 is no JSON'),
+  ])
+})
 
 test('the sidebar of the production build lists the home page and what is published, and nothing else', async ({
   page,
@@ -270,19 +365,27 @@ for (const { id, isShown, hasNarrowStill } of VARIANTS) {
   })
 }
 
-test('no file of the production build carries the address, definition, id, Prompt or reason of a draft', () => {
+test('no file of the production build carries the address, definition, id, Prompt or reason of a draft', async ({
+  page,
+}) => {
   // Arrange
   const needles = [...DRAFT_PROSE, ...DRAFT_NAMES]
 
   // Act
-  const { fileCount, found } = findInBuild(PRODUCTION_OUTPUT, needles)
+  const { fileCount, found } = await findInBuild(
+    page,
+    PRODUCTION_OUTPUT,
+    needles,
+  )
 
   // Assert
   expect(fileCount).toBeGreaterThan(0)
   expect(found).toEqual([])
 })
 
-test('the production build bundles the specimens of the variants it shows, and no code and no style rule of any other', () => {
+test('the production build bundles the specimens of the variants it shows, and no code and no style rule of any other', async ({
+  page,
+}) => {
   // Arrange
   const hidden = VARIANTS.filter(({ isShown }) => !isShown).map(
     ({ id }) => SPECIMEN_TEXTS[id] ?? '',
@@ -292,9 +395,10 @@ test('the production build bundles the specimens of the variants it shows, and n
   )
 
   // Act
-  const ofHidden = findInBuild(PRODUCTION_OUTPUT, hidden)
+  const ofHidden = await findInBuild(page, PRODUCTION_OUTPUT, hidden)
+  // A shown specimen's code is looked for in the build's scripts alone, each text on its own
   const missing = shown.filter(
-    (text) => findInBuild(PRODUCTION_OUTPUT, [text]).found.length === 0,
+    (text) => findInScripts(PRODUCTION_OUTPUT, [text]).found.length === 0,
   )
 
   // Assert
@@ -302,19 +406,26 @@ test('the production build bundles the specimens of the variants it shows, and n
   expect(missing).toEqual([])
 })
 
-test("the style sheets of the production build hold the rules of the specimens of the variants it shows, and no rule that only another variant's specimen asks for", () => {
+test("the style sheets of the production build hold the rules of the specimens of the variants it shows, and no rule that only another variant's specimen asks for", async ({
+  page,
+}) => {
   // Arrange
   const shown = VARIANTS.filter(({ isShown }) => isShown).map(({ id }) => id)
 
   // Act
-  const selected = classesSelectedIn(PRODUCTION_OUTPUT)
-  const styled = VARIANTS.filter(({ id }) =>
-    selected.has(SPECIMEN_CLASSES[id] ?? ''),
+  const { ruleCount, homeClass, ruled } = await classRulesIn(
+    page,
+    PRODUCTION_OUTPUT,
+    VARIANTS.map(({ id }) => SPECIMEN_CLASSES[id] ?? ''),
+  )
+  const styledVariants = VARIANTS.filter(({ id }) =>
+    ruled.has(SPECIMEN_CLASSES[id] ?? ''),
   ).map(({ id }) => id)
 
   // Assert
-  expect(selected.size).toBeGreaterThan(0)
-  expect(styled).toEqual(shown)
+  // No specimen's class having a rule counts only once the walk has read style rules, one of them for the home page
+  expect([ruleCount > 0, homeClass !== undefined]).toEqual([true, true])
+  expect(styledVariants).toEqual(shown)
 })
 
 test('the production tests know every entry and every variant, and a text and a class of each specimen that are in its code', () => {
@@ -347,7 +458,9 @@ test('the production tests know every entry and every variant, and a text and a 
   expect(filesWithMarks).toEqual(VARIANTS.map(() => [1, 1]))
 })
 
-test('while it shows no variant, the production build bundles no specimen: neither its sample text nor the host that runs one', () => {
+test('while it shows no variant, the production build bundles no specimen: neither its sample text nor the host that runs one', async ({
+  page,
+}) => {
   // Arrange
   const isAnyVariantShown = VARIANTS.some(({ isShown }) => isShown)
   // The frame protocol's mark of a specimen's overlay, which the specimen host and every specimen carry, and two rows
@@ -359,7 +472,8 @@ test('while it shows no variant, the production build bundles no specimen: neith
   ]
 
   // Act
-  const { fileCount, found } = findInBuild(
+  const { fileCount, found } = await findInBuild(
+    page,
     PRODUCTION_OUTPUT,
     isAnyVariantShown ? [] : specimenTexts,
   )
@@ -369,12 +483,16 @@ test('while it shows no variant, the production build bundles no specimen: neith
   expect(found).toEqual([])
 })
 
-test('no file of the production build names a folder of the machine that built it', () => {
+test('no file of the production build names a folder of the machine that built it', async ({
+  page,
+}) => {
   // Arrange
   const projectRoot = fileURLToPath(new URL('../..', import.meta.url))
 
   // Act
-  const { fileCount, found } = findInBuild(PRODUCTION_OUTPUT, [projectRoot])
+  const { fileCount, found } = await findInBuild(page, PRODUCTION_OUTPUT, [
+    projectRoot,
+  ])
 
   // Assert
   expect(fileCount).toBeGreaterThan(0)
@@ -454,7 +572,9 @@ test("the prose only a draft has takes in a draft entry's own Prompt beside its 
   ])
 })
 
-test("a file of a build that holds one sentence of a draft's Prompt, and nothing else of the draft, is found", () => {
+test("a file of a build that holds one sentence of a draft's Prompt, and nothing else of the draft, is found", async ({
+  page,
+}) => {
   // Arrange
   const modal = {
     area: 'components',
@@ -479,7 +599,8 @@ test("a file of a build that holds one sentence of a draft's Prompt, and nothing
   )
 
   // Act
-  const { found } = findInBuild(
+  const { found } = await findInBuild(
+    page,
     output,
     draftOnlyProse(
       { entries: [modal], variants: [] },
@@ -493,7 +614,9 @@ test("a file of a build that holds one sentence of a draft's Prompt, and nothing
   ])
 })
 
-test("a page of a build that sets a word of a draft's sentence in an inline element, or breaks the sentence's line, is found, as a reader reads the page's text", () => {
+test("a page of a build that sets a word of a draft's sentence in an inline element, or breaks the sentence's line, is found, as a reader reads the page's text", async ({
+  page,
+}) => {
   // Arrange
   const drawer = {
     area: 'components',
@@ -522,7 +645,8 @@ test("a page of a build that sets a word of a draft's sentence in an inline elem
   )
 
   // Act
-  const { found } = findInBuild(
+  const { found } = await findInBuild(
+    page,
     output,
     draftOnlyProse(
       { entries: [drawer], variants: [] },
@@ -534,5 +658,352 @@ test("a page of a build that sets a word of a draft's sentence in an inline elem
   expect(found.toSorted()).toEqual([
     'atlas/index.html: Open the details in a drawer anchored to the right edge.',
     'index.html: Open the details in a drawer anchored to the right edge.',
+  ])
+})
+
+test("a page of a build that breaks a draft's sentence with <br> between two words is found, as a reader reads the two words across the break", async ({
+  page,
+}) => {
+  // Arrange
+  const drawer = {
+    area: 'components',
+    address: '/atlas/components/drawer',
+    title: 'Drawer',
+    definition: 'A drawer is a panel anchored to an edge of the screen.',
+    prompt:
+      'Open the details in a drawer anchored to the right edge. Return focus to the control that opened it.',
+    sources: [],
+    isPublished: false,
+    readerTexts: [
+      'Drawer',
+      'A drawer is a panel anchored to an edge of the screen.',
+      'Open the details in a drawer anchored to the right edge. Return focus to the control that opened it.',
+    ],
+  }
+  const output = test.info().outputPath('build')
+  mkdirSync(output, { recursive: true })
+  writeFileSync(
+    join(output, 'index.html'),
+    '<!doctype html><p>Open the details in a<br>drawer anchored to the right edge.</p>\n',
+  )
+
+  // Act
+  const { found } = await findInBuild(
+    page,
+    output,
+    draftOnlyProse(
+      { entries: [drawer], variants: [] },
+      { entries: [], variants: [] },
+    ),
+  )
+
+  // Assert
+  expect(found).toEqual([
+    'index.html: Open the details in a drawer anchored to the right edge.',
+  ])
+})
+
+test("a page of a build that sets a word of a draft's sentence in an element whose attribute holds a > is found, as a reader reads the page's text", async ({
+  page,
+}) => {
+  // Arrange
+  const drawer = {
+    area: 'components',
+    address: '/atlas/components/drawer',
+    title: 'Drawer',
+    definition: 'A drawer is a panel anchored to an edge of the screen.',
+    prompt:
+      'Open the details in a drawer anchored to the right edge. Return focus to the control that opened it.',
+    sources: [],
+    isPublished: false,
+    readerTexts: [
+      'Drawer',
+      'A drawer is a panel anchored to an edge of the screen.',
+      'Open the details in a drawer anchored to the right edge. Return focus to the control that opened it.',
+    ],
+  }
+  const output = test.info().outputPath('build')
+  mkdirSync(output, { recursive: true })
+  writeFileSync(
+    join(output, 'index.html'),
+    '<!doctype html><p>Open the details in a <em title="size > 0">drawer</em> anchored to the right edge.</p>\n',
+  )
+
+  // Act
+  const { found } = await findInBuild(
+    page,
+    output,
+    draftOnlyProse(
+      { entries: [drawer], variants: [] },
+      { entries: [], variants: [] },
+    ),
+  )
+
+  // Assert
+  expect(found).toEqual([
+    'index.html: Open the details in a drawer anchored to the right edge.',
+  ])
+})
+
+test("a page of a build that splits a word of a draft's sentence with a tag is found, as a reader reads the word whole", async ({
+  page,
+}) => {
+  // Arrange
+  const drawer = {
+    area: 'components',
+    address: '/atlas/components/drawer',
+    title: 'Drawer',
+    definition: 'A drawer is a panel anchored to an edge of the screen.',
+    prompt:
+      'Open the details in a drawer anchored to the right edge. Return focus to the control that opened it.',
+    sources: [],
+    isPublished: false,
+    readerTexts: [
+      'Drawer',
+      'A drawer is a panel anchored to an edge of the screen.',
+      'Open the details in a drawer anchored to the right edge. Return focus to the control that opened it.',
+    ],
+  }
+  const output = test.info().outputPath('build')
+  mkdirSync(output, { recursive: true })
+  writeFileSync(
+    join(output, 'index.html'),
+    '<!doctype html><p>Open the details in a dra<b>w</b>er anchored to the right edge.</p>\n',
+  )
+
+  // Act
+  const { found } = await findInBuild(
+    page,
+    output,
+    draftOnlyProse(
+      { entries: [drawer], variants: [] },
+      { entries: [], variants: [] },
+    ),
+  )
+
+  // Assert
+  expect(found).toEqual([
+    'index.html: Open the details in a drawer anchored to the right edge.',
+  ])
+})
+
+test("a page of a build that sets a draft's sentence in capitals with a text-transform, across a <br>, is found, as a reader reads it whatever the case of its letters", async ({
+  page,
+}) => {
+  // Arrange
+  const drawer = {
+    area: 'components',
+    address: '/atlas/components/drawer',
+    title: 'Drawer',
+    definition: 'A drawer is a panel anchored to an edge of the screen.',
+    prompt:
+      'Open the details in a drawer anchored to the right edge. Return focus to the control that opened it.',
+    sources: [],
+    isPublished: false,
+    readerTexts: [
+      'Drawer',
+      'A drawer is a panel anchored to an edge of the screen.',
+      'Open the details in a drawer anchored to the right edge. Return focus to the control that opened it.',
+    ],
+  }
+  const output = test.info().outputPath('build')
+  mkdirSync(output, { recursive: true })
+  writeFileSync(
+    join(output, 'index.html'),
+    '<!doctype html><p style="text-transform: uppercase">Open the details in a<br>drawer anchored to the right edge.</p>\n',
+  )
+
+  // Act
+  const { found } = await findInBuild(
+    page,
+    output,
+    draftOnlyProse(
+      { entries: [drawer], variants: [] },
+      { entries: [], variants: [] },
+    ),
+  )
+
+  // Assert
+  expect(found).toEqual([
+    'index.html: Open the details in a drawer anchored to the right edge.',
+  ])
+})
+
+test("a page of a build that hides a draft's sentence with a tag inside it, or breaks its line in the page's title, is found, as the page's text holds it", async ({
+  page,
+}) => {
+  // Arrange
+  const drawer = {
+    area: 'components',
+    address: '/atlas/components/drawer',
+    title: 'Drawer',
+    definition: 'A drawer is a panel anchored to an edge of the screen.',
+    prompt:
+      'Open the details in a drawer anchored to the right edge. Return focus to the control that opened it.',
+    sources: [],
+    isPublished: false,
+    readerTexts: [
+      'Drawer',
+      'A drawer is a panel anchored to an edge of the screen.',
+      'Open the details in a drawer anchored to the right edge. Return focus to the control that opened it.',
+    ],
+  }
+  const output = test.info().outputPath('build')
+  mkdirSync(join(output, 'atlas'), { recursive: true })
+  writeFileSync(
+    join(output, 'index.html'),
+    '<!doctype html><div hidden>Open the details in a <em>drawer</em> anchored to the right edge.</div>\n',
+  )
+  writeFileSync(
+    join(output, 'atlas/index.html'),
+    '<!doctype html><title>Open the details in a\n  drawer anchored to the right edge.</title>\n',
+  )
+
+  // Act
+  const { found } = await findInBuild(
+    page,
+    output,
+    draftOnlyProse(
+      { entries: [drawer], variants: [] },
+      { entries: [], variants: [] },
+    ),
+  )
+
+  // Assert
+  expect(found.toSorted()).toEqual([
+    'atlas/index.html: Open the details in a drawer anchored to the right edge.',
+    'index.html: Open the details in a drawer anchored to the right edge.',
+  ])
+})
+
+test("a text file of a build that breaks a draft's sentence across two lines is found, as a reader reads the two lines on one", async ({
+  page,
+}) => {
+  // Arrange
+  const confirm = {
+    id: 'modal--confirm',
+    prompt:
+      'Ask before deleting a file in a modal dialog centred on the screen.',
+    keptBecause: 'One question, two answers, nothing else on the screen.',
+    hasNarrowStill: true,
+    isShown: false,
+    readerTexts: [
+      'Ask before deleting a file in a modal dialog centred on the screen.',
+      'One question, two answers, nothing else on the screen.',
+    ],
+  }
+  const output = test.info().outputPath('build')
+  mkdirSync(output, { recursive: true })
+  writeFileSync(
+    join(output, 'llms-full.txt'),
+    '# Design World\n\nOne question, two answers,\nnothing else on the screen.\n',
+  )
+
+  // Act
+  const { found } = await findInBuild(
+    page,
+    output,
+    draftOnlyProse(
+      { entries: [], variants: [confirm] },
+      { entries: [], variants: [] },
+    ),
+  )
+
+  // Assert
+  expect(found).toEqual([
+    'llms-full.txt: One question, two answers, nothing else on the screen.',
+  ])
+})
+
+test("a page of a build whose style sheet writes a draft's id into the page with an escape is found, as the browser writes the style sheet back", async ({
+  page,
+}) => {
+  // Arrange
+  const output = test.info().outputPath('build')
+  mkdirSync(output, { recursive: true })
+  writeFileSync(
+    join(output, 'index.html'),
+    '<!doctype html><style>p::before{content:"drawer--\\70 ush"}</style><p></p>\n',
+  )
+
+  // Act
+  const { found } = await findInBuild(page, output, [whole('drawer--push')])
+
+  // Assert
+  expect(found).toEqual([
+    'index.html: /(?<![\\w-])\\x64rawer\\x2d\\x2dpush(?![\\w-])/u',
+  ])
+})
+
+test("a page of a build whose noscript element parts a draft's sentence with a tag is found, as a reader without scripts reads the page", async ({
+  page,
+}) => {
+  // Arrange
+  const confirm = {
+    id: 'modal--confirm',
+    prompt:
+      'Ask before deleting a file in a modal dialog centred on the screen.',
+    keptBecause: 'One question, two answers, nothing else on the screen.',
+    hasNarrowStill: true,
+    isShown: false,
+    readerTexts: [
+      'Ask before deleting a file in a modal dialog centred on the screen.',
+      'One question, two answers, nothing else on the screen.',
+    ],
+  }
+  const output = test.info().outputPath('build')
+  mkdirSync(join(output, 'specimens/modal--confirm'), { recursive: true })
+  writeFileSync(
+    join(output, 'specimens/modal--confirm/index.html'),
+    '<!doctype html><noscript>One question, <em>two answers</em>, nothing else on the screen.</noscript>\n',
+  )
+
+  // Act
+  const { found } = await findInBuild(
+    page,
+    output,
+    draftOnlyProse(
+      { entries: [], variants: [confirm] },
+      { entries: [], variants: [] },
+    ),
+  )
+
+  // Assert
+  expect(found).toEqual([
+    'specimens/modal--confirm/index.html: One question, two answers, nothing else on the screen.',
+  ])
+})
+
+test("the style check of a build reads style rules, and one for a class the home page bears, before no specimen's class having a rule counts: a build whose style sheets were emptied has neither", async ({
+  page,
+}) => {
+  // Arrange
+  const emptied = test.info().outputPath('emptied')
+  const kept = test.info().outputPath('kept')
+  mkdirSync(join(emptied, '_astro'), { recursive: true })
+  mkdirSync(join(kept, '_astro'), { recursive: true })
+  const homePage =
+    '<!doctype html><link rel="stylesheet" href="/_astro/site.css"><style>STYLES</style><main class="page"><p class="lead">Design World</p></main>\n'
+  writeFileSync(join(emptied, 'index.html'), homePage.replace('STYLES', ''))
+  writeFileSync(join(emptied, '_astro/site.css'), '')
+  writeFileSync(
+    join(kept, 'index.html'),
+    homePage.replace('STYLES', '.lead{color:#fff}'),
+  )
+  writeFileSync(join(kept, '_astro/site.css'), '.row{gap:8px}\n')
+
+  // Act
+  const ofEmptied = await classRulesIn(page, emptied, [
+    'md:data-open:w-[360px]',
+  ])
+  const ofKept = await classRulesIn(page, kept, ['md:data-open:w-[360px]'])
+
+  // Assert
+  expect([
+    [ofEmptied.ruleCount, ofEmptied.homeClass, ofEmptied.ruled.size],
+    [ofKept.ruleCount, ofKept.homeClass, ofKept.ruled.size],
+  ]).toEqual([
+    [0, undefined, 0],
+    [3, 'lead', 0],
   ])
 })

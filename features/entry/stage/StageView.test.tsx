@@ -1,13 +1,18 @@
 // @vitest-environment happy-dom
-import { createRef } from 'react'
+import { act, createRef } from 'react'
+import type { ReactElement } from 'react'
+import { createRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
-import { expect, test } from 'vitest'
+import { expect, onTestFinished, test } from 'vitest'
 
 import { framedSpecimenAddress } from '../../../lib/specimen-messages.ts'
 
 import type { FirstScreenView, StageVariantView } from './first-screen-view.ts'
 import type { FrameState } from './frame-readiness.ts'
 import { StageView } from './StageView.tsx'
+
+// React's act() expects to know it runs in a test
+Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true)
 
 /** Overlay as the stage shows it. */
 const OVERLAY: StageVariantView = {
@@ -145,51 +150,155 @@ test('offers "Operate the specimen" once the frame is ready, and not while the r
   ]).toEqual([true, false, false])
 })
 
-test('says how to leave the specimen while the reader is inside it, with a button named "Leave the specimen" and words that say a press outside leaves too, and nothing of leaving while they are outside', () => {
+test('says how to leave the specimen while the reader is inside it, with a control named "Leave the specimen" and words that say a press outside leaves too, and nothing of leaving while they are outside', async () => {
   // Arrange
   const state: FrameState = {
     phase: 'ready',
     variantId: 'drawer--overlay',
     token: 'a1',
   }
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  onTestFinished(() => {
+    act(() => {
+      root.unmount()
+    })
+    container.remove()
+  })
+  // The view in a document, as the stage renders it with the reader outside or inside (happy-dom loads no frame, and
+  // prints a line saying so on a console of its own, which this test neither reads nor judges)
+  const view = (entered: boolean): ReactElement => (
+    <StageView
+      frame={{
+        state,
+        address: framedSpecimenAddress('/specimens/drawer--overlay', 'a1'),
+        entered,
+        enter: () => undefined,
+        leave: () => undefined,
+        leaveToOperate: () => undefined,
+        retry: () => undefined,
+      }}
+      frameRef={createRef()}
+      isTreeShown={false}
+      isWaitingForPlay={false}
+      layout={{ mode: 'scaled', scale: 0.625 }}
+      measure={() => () => undefined}
+      onPlay={() => undefined}
+      onRetry={() => undefined}
+      operateRef={createRef()}
+      selected={OVERLAY}
+      view={VIEW}
+    />
+  )
+  // The words of a part as assistive technology reads them for a name: a part hidden from it gives none
+  const wordsOf = (part: Node): string =>
+    part instanceof Element
+      ? part.getAttribute('aria-hidden') === 'true'
+        ? ''
+        : [...part.childNodes].map(wordsOf).join('')
+      : (part.textContent ?? '')
+  // The view's controls by their names, and whether the words beside the strip's label are in the document
+  const strip = (): { controls: string[]; words: boolean } => ({
+    controls: [...container.querySelectorAll('button, [role="button"]')].map(
+      (control) => wordsOf(control).trim(),
+    ),
+    words: container.textContent.includes('or press outside it'),
+  })
 
   // Act
-  const outside = viewHtml(state)
-  const inside = viewHtml(state, { entered: true })
+  await act(async () => {
+    root.render(view(false))
+  })
+  const outside = strip()
+  await act(async () => {
+    root.render(view(true))
+  })
+  const inside = strip()
 
   // Assert
-  expect([
-    outside.includes('Leave the specimen'),
-    outside.includes('or press outside it'),
-    inside.includes(
-      '<div class="stage-leave"><button class="stage-leave-button" tabindex="-1" type="button"><span class="stage-pill">Leave the specimen</span><span aria-hidden="true" class="stage-leave-hint">or press outside it</span></button></div>',
-    ),
-  ]).toEqual([false, false, true])
+  expect({ outside, inside }).toEqual({
+    outside: { controls: ['Operate the specimen'], words: false },
+    inside: { controls: ['Leave the specimen'], words: true },
+  })
 })
 
-test('keeps "Leave the specimen" out of the Tab key\'s order, where a reader with a keyboard never needs it, while a touch, a screen reader and voice control still reach it by its name', () => {
+test('keeps "Leave the specimen" out of the Tab key\'s order and out of the reach of the focus altogether, so that the focus in the specimen stays the one sign of being inside, while a touch, a screen reader and voice control still reach it as a button by its name', async () => {
   // Arrange
   const state: FrameState = {
     phase: 'ready',
     variantId: 'drawer--overlay',
     token: 'a1',
   }
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  onTestFinished(() => {
+    act(() => {
+      root.unmount()
+    })
+    container.remove()
+  })
 
   // Act
-  const inside = viewHtml(state, { entered: true })
-  const openingTag = /<button class="stage-leave-button"[^>]*>/u.exec(
-    inside,
-  )?.[0]
+  // The view in a document, as the stage renders it while the reader is inside (happy-dom loads no frame, and prints a
+  // line saying so on a console of its own, which this test neither reads nor judges)
+  await act(async () => {
+    root.render(
+      <StageView
+        frame={{
+          state,
+          address: framedSpecimenAddress('/specimens/drawer--overlay', 'a1'),
+          entered: true,
+          enter: () => undefined,
+          leave: () => undefined,
+          leaveToOperate: () => undefined,
+          retry: () => undefined,
+        }}
+        frameRef={createRef()}
+        isTreeShown={false}
+        isWaitingForPlay={false}
+        layout={{ mode: 'scaled', scale: 0.625 }}
+        measure={() => () => undefined}
+        onPlay={() => undefined}
+        onRetry={() => undefined}
+        operateRef={createRef()}
+        selected={OVERLAY}
+        view={VIEW}
+      />,
+    )
+  })
+  const leave = container.querySelector('.stage-leave-button')
+  // The words of a part as assistive technology reads them for a name: a part hidden from it gives none
+  const wordsOf = (part: Node): string =>
+    part instanceof Element
+      ? part.getAttribute('aria-hidden') === 'true'
+        ? ''
+        : [...part.childNodes].map(wordsOf).join('')
+      : (part.textContent ?? '')
 
   // Assert
-  // Out of the Tab key's order and not hidden from assistive technology, which names it by its label
-  expect([
-    openingTag,
-    inside.includes(`${openingTag}<span class="stage-pill">Leave the specimen`),
-  ]).toEqual([
-    '<button class="stage-leave-button" tabindex="-1" type="button">',
-    true,
-  ])
+  // A button by its role, but no element a browser gives the focus to (by the Tab key or a script), out of the Tab key's
+  // order, in no part that is inert or hidden from assistive technology, named by no label but its own words
+  expect({
+    role: leave?.getAttribute('role'),
+    takesFocus: leave?.matches(
+      'a[href], area[href], button, input, select, textarea, summary, iframe, [tabindex], [contenteditable]',
+    ),
+    tabIndex: leave instanceof HTMLElement ? leave.tabIndex : null,
+    inertPart: leave?.closest('[inert]'),
+    hiddenPart: leave?.closest('[aria-hidden="true"]'),
+    label: leave?.getAttribute('aria-label'),
+    labelledBy: leave?.getAttribute('aria-labelledby'),
+    name: wordsOf(leave ?? container).trim(),
+  }).toEqual({
+    role: 'button',
+    takesFocus: false,
+    tabIndex: -1,
+    inertPart: null,
+    hiddenPart: null,
+    label: null,
+    labelledBy: null,
+    name: 'Leave the specimen',
+  })
 })
 
 test('keeps the still and says "Could not load", with "Try again" and the variant\'s own page, when the frame failed', () => {

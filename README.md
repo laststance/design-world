@@ -1,11 +1,12 @@
 # Design World
 
 Design World is a reference site about interface design for developers who build UI with a coding agent. Each entry
-names a UI pattern, shows its variants running, and gives a Prompt and checks to paste into the agent.
+names a UI pattern, gives a Prompt and checks to paste into the agent, and runs the variants it has.
 
 The repository holds the site's frame (header, menu, theme), the content model, and the first two entries, Drawer
-and Modal, both drafts. Each entry page opens on a stage where its variants run (each one a page of its own, framed
-on the stage), with the variant's Prompt, the entry's checks and a control that copies them.
+and Modal, both drafts. An entry page with a variant to show opens on a stage where its variants run (each one a page
+of its own, framed on the stage), with the variant's Prompt, the entry's checks and a control that copies them; one
+with none shows its own Prompt and checks, and the control.
 
 ## Install and run
 
@@ -22,8 +23,11 @@ pnpm preview:review   # serve the review build at http://localhost:4321 (it stop
 pnpm specimens:record # make the review build, then record each variant's still and accessibility tree
 ```
 
-`pnpm specimens:record` needs the checkout on a disk with hard links (APFS or ext4, say; not exFAT or FAT): where a
-folder cannot give a file a second name it stops before it changes any recorded file, and says so.
+`pnpm specimens:record` writes each file it records into a folder of its own beside the file's place (`.recording-*`),
+then moves each over its place in one step, one place after the other, and removes its folders once they are empty; it
+assumes those folders are its own. A failed write leaves every place as it was. A failed move leaves a set part new
+and part old, which the error names place by place and the tests fail on: `git restore` of the paths it names, or a
+new run, gives a whole set back.
 
 The site runs on Blume 2.2.7 (Astro 7): Markdown and MDX pages live in `content/`, the theme in `blume.config.ts`
 and `theme.css`, and the site's own components in `components/` (the header) and `features/` (the entry page with
@@ -92,19 +96,25 @@ place only (plain, after the command): any other way fails the command too.
   a module with no file (`virtual:design-world/specimen-registry`) that imports the specimens of the variants the
   build shows and no others, so a build holds no code of a specimen it leaves out; nor do its style sheets hold a rule
   only such a specimen asks for, since the integration has Tailwind leave out every file of `specimens/` that no shown
-  variant runs, and the tests, the scripts and the test files (`specimens/specimen-styles.ts`, which follows what the
-  route and the shown specimens import as Vite finds it, wherever the file is, and fails the build on a link they need
-  and on an import it does not read: a code file with a query, `import.meta.glob()`, an `import()` of a path not
-  written out, a script element with a `src`, a path from the root or a subpath import, a Markdown page, a worker or
+  variant runs, and the tests, the scripts, the test files and the documents at the root
+  (`specimens/specimen-styles.ts`, which follows what the route and the shown specimens import as Vite finds it,
+  wherever the file is, and fails the build on a link they need and on an import it does not read: a code file with a
+  query, `import.meta.glob()`, an `import()` of a path not written out, a script element with a `src` (one in an HTML
+  comment too), a path from the root or a subpath import, an address with a scheme (`file:`, `http:`…), a path that
+  leads out of the project, a specimen the registry names outside `specimens/`, a Markdown page, a worker or
   `new URL(…, import.meta.url)`, a folder that holds a `package.json`, a path that names no file; and on path aliases
-  in `tsconfig.json`, since it takes every bare specifier for a package). The integration mounts the route
+  in `tsconfig.json`, or one TypeScript cannot read whole, since it takes every bare specifier for a package). That
+  list is a forecast, which Vite's own loading judges: a module a build or the dev server loads that it left out stops
+  the command, and so, once a build is done, does a file it kept that the build never loaded, or a file outside
+  `specimens/` that only the specimens the build leaves out import. The integration mounts the route
   only in a build that shows a variant (the `_` keeps Blume from mounting it in every build): a route with no page
   would still have its island bundled. `?state=open|closed` forces the state it starts in (else the variant's
   `stillState`); the stage frames it with `?token=`. Until the island is there the page holds words, which show when
   its script has not come after four seconds, and at once where no script runs, with the variant's still once it has
   one (until then they promise no picture). Sibling specimens share the fake application (`specimens/shared/`) and its
   neutral sample data; a list of classes lives in a file that only the specimens using it load, so that a build that
-  shows another one holds none of its rules.
+  shows another one holds none of its rules (`specimens/specimen-styles.test.ts` fails otherwise), and a module that
+  only specimens load lives in `specimens/` (a build that leaves them out stops otherwise).
 - **Variant files for agents**: `/variants/<variant-id>.json` (the variant, its Prompt, the entry's checks and its
   two addresses) and `/stills/<variant-id>.png`, written by two prerendered routes that the integration in
   `blume.config.ts` injects (`features/variant-files/`), one file per variant the build shows. An agent finds them
@@ -135,10 +145,12 @@ frame shows the variant's window (1024 by 576, or 390 by 844 for mobile) scaled 
 primary pointer (a laptop with a touch screen too), never below 0.6; under a coarse one (a phone, a tablet) or on a
 narrower stage it lays out at the stage's own width. From the page the stage is one keyboard stop, "Operate the
 specimen", whose label always shows on a device with a touch screen, in a strip above the specimen; inside, an Escape
-that no open overlay takes hands focus back to it, and so does the strip there, a button by then, "Leave the
-specimen". A framed specimen page keeps its own root inert until the reader enters, and again once focus is back on the
-entry page: the `inert` on the `<iframe>` stops presses and the Tab key, but not a `focus()` the specimen calls itself,
-as an overlay does when it opens. The frame is of the site's own origin: it keeps the reader's keyboard out, and is no
+that no open overlay takes hands focus back to it, and so does the strip there, by then "Leave the specimen", a button
+to assistive technology that the focus cannot reach (the focus in the frame is the one sign of being inside). A framed
+specimen page keeps its own root inert until the reader enters, and again once focus is back on the entry page, and
+takes the stage's word to let the reader in only while its frame is not inert: the `inert` on the `<iframe>` stops
+presses and the Tab key, but not a `focus()` the specimen calls itself, as an overlay does when it opens. The frame
+is of the site's own origin: it keeps the reader's keyboard out, and is no
 security boundary. `?variant=<id>` opens the page on a variant and the switch keeps the address in step without adding
 history. `DESIGN.md` has the rules.
 
@@ -205,16 +217,18 @@ so a still that no longer pictures its specimen fails the suite. The tests take 
 The production tests read from the content what is published, and the build must hold that and nothing else, so they
 stay as they are when the owner publishes. One more build, the sample (`scripts/published-sample.ts`), publishes one
 entry with one of its variants checked, and a test looks through every file of it for anything of the drafts beside
-them, read as a browser reads each file (a page's text across its tags too), and another through its style sheets,
-read in the selectors of their rules (never in a comment, a value or a string, nor in a page's script, comment or other
-text, such as a `textarea`), which must hold the rules of that variant's specimen and none of a draft's. The sample also has the owner open that entry's first source to read on 2026-05-31, and no other source, and
+them, each file read as it is written, also on one line, and each page also as the browser shows it, with scripts and
+without, with the rules of its style sheets as the browser writes them back; another reads the build's rules for a
+class of each specimen in the selectors of the rules the browser parsed, of every page and of each style sheet alone,
+which must hold the rules of that variant's specimen and none of a draft's. The tests parse no HTML or CSS themselves. The sample also has the owner open that entry's first source to read on 2026-05-31, and no other source, and
 is built at a moment of its own, 2026-11-27T12:00:00.000Z, 180 days later: its page and its Markdown copy must say
 "Seen May 31, 2026", where one that judged from its own clock (any later day) would add "over 180 days ago". It
 copies the project's files and stops at one that is a link or lies behind one, that is no regular file, or that
-changed while it was opened or read, looking at each file's place before it reads the file and again after, and at its
-size and times. Node has no
+changed while it was opened or read, looking at each file's place before it reads the file and again after, at its
+size and times, and at the bytes of two readings (the second to the file's end and a byte further). Node has no
 `openat`: a process that swaps a folder on the way for a link and back between each of those looks could still slip a
-file of the same name in from elsewhere, which the looks narrow and cannot rule out.
+file of the same name in from elsewhere, which the looks narrow and cannot rule out; nor a snapshot of a file, so a
+change that neither the times nor the two readings show is not seen.
 
 CI runs the same checks on every push to `main` and every pull request to `main` (`.github/workflows/`), both builds
 included, plus a report-only fallow job (audit, flags, security, suppressions) that writes to the job summary.
@@ -242,19 +256,29 @@ let in together: one that lets in the site alone and one that also lets in a par
 alone; a host name or a scheme is never read as the site. Where a host's documentation does not say which of two values
 a page gets, every policy must let the site alone frame it, and a build whose host file has a rule for other pages too
 that sends the specimen pages another policy fails, rather than change that rule. What the checks do not read fails
-them all: a `vercel.json` with `routes`, `proxy` or `rewrites`, a build's `_redirects` with a rule that is no
-redirect, read by its status alone (301, 302, 303, 307 or 308, or none; any word a host may read as a number counts as
-one), and a `_worker.js` or a `_routes.json` in a build's output. The hosts match header rules against the address a
-request asks for, so a specimen page that a rewrite serves at another address would arrive there without its policy;
-for the same reason the root guard fails on a file or folder at the project's root through which a host can rewrite an
-address (`netlify.toml`, `netlify/`, `functions/`, `vercel.ts` and its kin in other languages, a `middleware` at the
-root or under `src/`). These are lists of the ways the three hosts document today, and a new way needs its name added.
+them all: a `vercel.json` with a `proxy` of any value, or with `routes` or `rewrites` that are not empty, a build's
+`_redirects` with a rule that is no redirect, read by its status alone (301, 302, 303, 307 or 308, or none; any word a
+host may read as a number counts as one), and a `_worker.js` or a `_routes.json` in a build's output. The hosts match
+header rules against the address a request asks for, so a specimen page that a rewrite serves at another address would
+arrive there without its policy; for the same reason the root guard fails on a file or folder at the project's root
+through which a host can rewrite an address or answer with code (`netlify.toml`, `netlify/`, Netlify's Frameworks API
+folder `.netlify/v1`, `functions/`, the `wrangler.toml`, `wrangler.json` or `wrangler.jsonc` of a Cloudflare Worker or
+Pages project, `vercel.ts` and its kin in other languages, a `middleware` at the root or under `src/`), and a build
+fails on the same names in its output, which can be deployed as a project of its own. A host builds a preview of every
+push before CI has run, so a build checks the checkout's root too: it fails on those names there, and on a root
+`vercel.json` that lacks the rule or is missing. It stops a server build as well (one of Blume's host adapters without
+`output: "static"`): these checks read only what a static build writes. These are lists of the ways the hosts'
+documentation names today, and a new way needs its name added; no list in a repository reaches a setting made in a
+host's own dashboard, nor a `.vercel/output` written by hand (Vercel's own build writes that folder from the project
+and this `vercel.json`).
 `tests/production/host-files.spec.ts` fails when the root file lacks a key or a rule the build's `vercel.json` writes,
 or holds one otherwise, also in an order that changes what it does (a redirect after a broader one, two rules that set
 one header for the same addresses the other way round; an empty list asks nothing of it: a missing list and an empty
 one give a host the same), or when a host file of the build lacks the rule as its host reads it, or when the build's
 `_redirects` (none yet: a missing file counts as an empty one) holds a rule that is no redirect, or its output a
-`_worker.js` or a `_routes.json`. No deploy is set up yet.
+`_worker.js`, a `_routes.json` or a name the root guard refuses. No deploy is set up yet; the first one needs one look
+at what a specimen page answers: `curl -sI https://<the site>/specimens/<variant-id>` must show a
+`content-security-policy` line with `frame-ancestors 'self'`.
 
 ## Licence
 

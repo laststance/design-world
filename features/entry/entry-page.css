@@ -703,7 +703,7 @@
 
 /* How to leave the specimen once the reader is inside: "Leave the specimen" and its words, in the label's strip, which
    only a device with a touch screen has (below). Without one nothing lies over the specimen, the view's ring says the
-   reader is inside, and the strip, button and all, is out of the tab order and the accessibility tree. */
+   reader is inside, and the strip, control and all, is out of the accessibility tree. */
 [data-entry-page] .stage-leave {
   display: none;
 }
@@ -753,7 +753,7 @@
   }
 
   /* "Leave the specimen" is the whole strip, as "Operate the specimen" is the whole view: a press anywhere on it, its
-     words included, is the button's, which leaves on its click. One that left the specimen on its way down would bring
+     words included, is the control's, which leaves on its click. One that left the specimen on its way down would bring
      "Operate the specimen" under the finger, and the press's click would let the reader back in. */
   [data-entry-page] .stage-leave-button {
     display: flex;
@@ -768,12 +768,6 @@
     background: transparent;
     font: inherit;
     cursor: pointer;
-  }
-
-  /* The strip's edge is the view's: the focus mark stands inside it. */
-  [data-entry-page] .stage-leave-button:focus-visible {
-    outline-offset: -4px;
-    box-shadow: inset 0 0 0 2px var(--bg);
   }
 
   /* The label keeps its words on one line; the words beside it break into lines on a narrow stage. */

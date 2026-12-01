@@ -4,7 +4,13 @@ import { fileURLToPath } from 'node:url'
 
 import { expect, test } from '@playwright/test'
 
-import { classesSelectedIn, findInBuild, whole } from './built-files.ts'
+import {
+  classRulesIn,
+  findInBuild,
+  findInScripts,
+  openBuildPage,
+  whole,
+} from './built-files.ts'
 import { draftOnlyProse, entryStates, variantStates } from './content-state.ts'
 import { SPECIMEN_CLASSES, SPECIMEN_TEXTS } from './specimen-texts.ts'
 
@@ -89,7 +95,9 @@ test('a draft beside a published entry, and a draft variant beside a checked one
   expect(found.filter(([, isThere]) => isThere)).toEqual([])
 })
 
-test('no file of a partly published build names a draft variant, carries its Prompt, its code or its styles, and none links to a draft entry', () => {
+test('no file of a partly published build names a draft variant, carries its Prompt, its code or its styles, and none links to a draft entry', async ({
+  page,
+}) => {
   // Arrange
   const isPublishedEntry = ({ address }: { readonly address: string }) =>
     address === '/atlas/components/drawer'
@@ -113,8 +121,8 @@ test('no file of a partly published build names a draft variant, carries its Pro
   ]
 
   // Act
-  const { fileCount, found } = findInBuild(SAMPLE_OUTPUT, needles)
-  const ofTheChecked = findInBuild(SAMPLE_OUTPUT, [
+  const { fileCount, found } = await findInBuild(page, SAMPLE_OUTPUT, needles)
+  const ofTheChecked = findInScripts(SAMPLE_OUTPUT, [
     SPECIMEN_TEXTS['drawer--overlay'] ?? '',
   ])
 
@@ -122,26 +130,60 @@ test('no file of a partly published build names a draft variant, carries its Pro
   expect(needles.length).toBeGreaterThan(0)
   expect(fileCount).toBeGreaterThan(0)
   expect(found).toEqual([])
-  // What is looked for can be found: the code of the variant this build shows is in it
+  // What is looked for can be found: the code of the variant this build shows is in its scripts
   expect(ofTheChecked.found.length).toBeGreaterThan(0)
 })
 
-test("the style sheets of a partly published build hold the rules of the checked variant's specimen, and no rule that only a draft's specimen asks for", () => {
+test("a build that keeps a shown specimen's style sheet and loses its script holds none of the specimen's code: the code is looked for in the build's scripts alone", async ({
+  page,
+}) => {
+  // Arrange
+  const output = test.info().outputPath('build')
+  mkdirSync(join(output, '_astro'), { recursive: true })
+  writeFileSync(
+    join(output, '_astro/specimen.css'),
+    '.\\[transform\\:translateX\\(var\\(--drawer-swipe-movement-x\\)\\)\\]{transform:translateX(var(--drawer-swipe-movement-x))}\n',
+  )
+  writeFileSync(join(output, '_astro/page.js'), 'export const page = 1\n')
+  const overlayCode = '[transform:translateX(var(--drawer-swipe-movement-x))]'
+
+  // Act
+  const inScripts = findInScripts(output, [overlayCode])
+  const inAnyFile = await findInBuild(page, output, [overlayCode])
+
+  // Assert
+  expect([inScripts, inAnyFile.found]).toEqual([
+    { scriptCount: 1, found: [] },
+    [
+      '_astro/specimen.css: [transform:translateX(var(--drawer-swipe-movement-x))]',
+    ],
+  ])
+})
+
+test("the style sheets of a partly published build hold the rules of the checked variant's specimen, and no rule that only a draft's specimen asks for", async ({
+  page,
+}) => {
   // Arrange
   const variantIds = variantStates().map(({ id }) => id)
 
   // Act
-  const selected = classesSelectedIn(SAMPLE_OUTPUT)
-  const styled = variantIds.filter((id) =>
-    selected.has(SPECIMEN_CLASSES[id] ?? ''),
+  const { ruled } = await classRulesIn(
+    page,
+    SAMPLE_OUTPUT,
+    variantIds.map((id) => SPECIMEN_CLASSES[id] ?? ''),
+  )
+  const styledVariants = variantIds.filter((id) =>
+    ruled.has(SPECIMEN_CLASSES[id] ?? ''),
   )
 
   // Assert
   expect(variantIds.length).toBeGreaterThan(1)
-  expect(styled).toEqual(['drawer--overlay'])
+  expect(styledVariants).toEqual(['drawer--overlay'])
 })
 
-test('a build styles a class only where a style sheet holds a rule for it, whole or in a page: a script that selects the class gives it none', () => {
+test('a build styles a class only where a style sheet holds a rule for it, whole or in a page: a script that selects the class gives it none', async ({
+  page,
+}) => {
   // Arrange
   const output = test.info().outputPath('build')
   mkdirSync(join(output, '_astro'), { recursive: true })
@@ -157,21 +199,28 @@ test('a build styles a class only where a style sheet holds a rule for it, whole
     join(output, '_astro/specimen.js'),
     'document.querySelector(".invisible").hidden=true;\n',
   )
-
-  // Act
-  const selected = classesSelectedIn(output)
-  const styled = [
+  const classes = [
     'md:data-open:w-[360px]',
     'max-h-[55%]',
     'text-neutral-950',
     'invisible',
-  ].map((name) => selected.has(name))
+  ]
+
+  // Act
+  const { ruled } = await classRulesIn(page, output, classes)
 
   // Assert
-  expect(styled).toEqual([true, true, false, false])
+  expect(classes.map((name) => ruled.has(name))).toEqual([
+    true,
+    true,
+    false,
+    false,
+  ])
 })
 
-test("a build's style sheet gives a class a rule only in a rule's selector: not in a comment, a declaration's value or a string, nor in an at-rule's condition or a keyframe", () => {
+test("a build's style sheet gives a class a rule only in a rule's selector: not in a comment, a declaration's value or a string, nor in an at-rule's condition or a keyframe", async ({
+  page,
+}) => {
   // Arrange
   const output = test.info().outputPath('build')
   mkdirSync(join(output, '_astro'), { recursive: true })
@@ -187,10 +236,7 @@ test("a build's style sheet gives a class a rule only in a rule's selector: not 
       '',
     ].join('\n'),
   )
-
-  // Act
-  const selected = classesSelectedIn(output)
-  const styled = [
+  const classes = [
     'md:data-open:w-[360px]',
     'panel',
     'row',
@@ -200,10 +246,13 @@ test("a build's style sheet gives a class a rule only in a rule's selector: not 
     'hidden',
     'size-8',
     '5',
-  ].map((name) => selected.has(name))
+  ]
+
+  // Act
+  const { ruled } = await classRulesIn(page, output, classes)
 
   // Assert
-  expect(styled).toEqual([
+  expect(classes.map((name) => ruled.has(name))).toEqual([
     true,
     true,
     true,
@@ -216,7 +265,9 @@ test("a build's style sheet gives a class a rule only in a rule's selector: not 
   ])
 })
 
-test("a page's style element gives a class a rule, and one that the page's comment or script writes gives it none", () => {
+test("a page's style element gives a class a rule, and one that the page's comment or script writes gives it none", async ({
+  page,
+}) => {
   // Arrange
   const output = test.info().outputPath('build')
   mkdirSync(output, { recursive: true })
@@ -230,18 +281,18 @@ test("a page's style element gives a class a rule, and one that the page's comme
       '',
     ].join('\n'),
   )
+  const classes = ['max-h-[55%]', 'text-neutral-950', 'invisible']
 
   // Act
-  const selected = classesSelectedIn(output)
-  const styled = ['max-h-[55%]', 'text-neutral-950', 'invisible'].map((name) =>
-    selected.has(name),
-  )
+  const { ruled } = await classRulesIn(page, output, classes)
 
   // Assert
-  expect(styled).toEqual([true, false, false])
+  expect(classes.map((name) => ruled.has(name))).toEqual([true, false, false])
 })
 
-test('a style element that a page writes inside an element whose content is text (textarea, title, iframe, noembed, noframes, noscript, xmp, plaintext) gives no class a rule', () => {
+test('a style element that a page writes inside an element whose content is text (textarea, title, iframe, noembed, noframes, noscript, xmp, plaintext) gives no class a rule', async ({
+  page,
+}) => {
   // Arrange
   const output = test.info().outputPath('build')
   mkdirSync(output, { recursive: true })
@@ -261,10 +312,7 @@ test('a style element that a page writes inside an element whose content is text
       '',
     ].join('\n'),
   )
-
-  // Act
-  const selected = classesSelectedIn(output)
-  const styled = [
+  const classes = [
     'max-h-[55%]',
     'invisible',
     'hidden',
@@ -274,11 +322,14 @@ test('a style element that a page writes inside an element whose content is text
     'text-neutral-950',
     'rounded-md',
     'border',
-  ].map((name) => selected.has(name))
+  ]
+
+  // Act
+  const { ruled } = await classRulesIn(page, output, classes)
 
   // Assert
   // The page's one style element stands before <plaintext>, after which the whole page is text
-  expect(styled).toEqual([
+  expect(classes.map((name) => ruled.has(name))).toEqual([
     true,
     false,
     false,
@@ -291,7 +342,9 @@ test('a style element that a page writes inside an element whose content is text
   ])
 })
 
-test("a style sheet's url() without quotes is one value: a brace inside it opens and closes no block, so that the rules after it are read where they stand", () => {
+test("a style sheet's url() without quotes is one value: a brace inside it opens and closes no block, so that the rules after it are read where they stand", async ({
+  page,
+}) => {
   // Arrange
   const output = test.info().outputPath('build')
   mkdirSync(join(output, '_astro'), { recursive: true })
@@ -303,17 +356,84 @@ test("a style sheet's url() without quotes is one value: a brace inside it opens
     join(output, '_astro/glow.css'),
     '@keyframes glow{0%{background:url(x}y)}.5%{opacity:0}}\n',
   )
+  const classes = ['text-neutral-950', '5']
 
   // Act
-  const selected = classesSelectedIn(output)
-  const styled = ['text-neutral-950', '5'].map((name) => selected.has(name))
+  const { ruled } = await classRulesIn(page, output, classes)
 
   // Assert
   // A rule after the keyframes is a rule, and a keyframe after the url() is still a keyframe
-  expect(styled).toEqual([true, false])
+  expect(classes.map((name) => ruled.has(name))).toEqual([true, false])
 })
 
-test("a link of a partly published build that writes each slash of a draft's address as &sol; is found, as a browser reads the link", () => {
+test("markup inside an attribute's value neither makes a style element of its own nor hides the page's style elements that follow it", async ({
+  page,
+}) => {
+  // Arrange
+  const output = test.info().outputPath('build')
+  mkdirSync(join(output, 'atlas/components'), { recursive: true })
+  writeFileSync(
+    join(output, 'index.html'),
+    '<!doctype html><div title="<style>.text-neutral-950{color:black}</style>"></div>\n',
+  )
+  writeFileSync(
+    join(output, 'atlas/index.html'),
+    '<!doctype html><div title="<script>">info</div><style>.max-h-\\[55\\%\\]{max-height:55%}</style>\n',
+  )
+  writeFileSync(
+    join(output, 'atlas/components/index.html'),
+    '<!doctype html><p title="<textarea>">Example</p><style>.invisible{visibility:hidden}</style>\n',
+  )
+  const classes = ['text-neutral-950', 'max-h-[55%]', 'invisible']
+
+  // Act
+  const { ruled } = await classRulesIn(page, output, classes)
+
+  // Assert
+  expect(classes.map((name) => ruled.has(name))).toEqual([false, true, true])
+})
+
+test("a class named in a custom property's value has no rule: the browser keeps the braces as the property's value, and reads the rule after it", async ({
+  page,
+}) => {
+  // Arrange
+  const output = test.info().outputPath('build')
+  mkdirSync(join(output, '_astro'), { recursive: true })
+  writeFileSync(
+    join(output, '_astro/site.css'),
+    '.panel{--example:{.text-neutral-950{color:black}}}.row{gap:8px}\n',
+  )
+  const classes = ['text-neutral-950', 'row']
+
+  // Act
+  const { ruled } = await classRulesIn(page, output, classes)
+
+  // Assert
+  expect(classes.map((name) => ruled.has(name))).toEqual([false, true])
+})
+
+test("a rule that holds only on a narrow screen is a rule of its class, whatever the tests' window, and a class's name is read whole: neither one it begins nor one after an escaped full stop is it", async ({
+  page,
+}) => {
+  // Arrange
+  const output = test.info().outputPath('build')
+  mkdirSync(join(output, '_astro'), { recursive: true })
+  writeFileSync(
+    join(output, '_astro/site.css'),
+    '@media (max-width:767px){.max-h-\\[60dvh\\]{max-height:60dvh}}.note\\.hidden{display:none}\n',
+  )
+  const classes = ['max-h-[60dvh]', 'max-h', 'hidden']
+
+  // Act
+  const { ruled } = await classRulesIn(page, output, classes)
+
+  // Assert
+  expect(classes.map((name) => ruled.has(name))).toEqual([true, false, false])
+})
+
+test("a link of a partly published build that writes each slash of a draft's address as &sol; is found, as a browser reads the link", async ({
+  page,
+}) => {
   // Arrange
   const output = test.info().outputPath('build')
   mkdirSync(join(output, 'atlas/components/drawer'), { recursive: true })
@@ -323,7 +443,9 @@ test("a link of a partly published build that writes each slash of a draft's add
   )
 
   // Act
-  const { found } = findInBuild(output, [whole('/atlas/components/modal')])
+  const { found } = await findInBuild(page, output, [
+    whole('/atlas/components/modal'),
+  ])
 
   // Assert
   expect(found).toEqual([
@@ -331,7 +453,9 @@ test("a link of a partly published build that writes each slash of a draft's add
   ])
 })
 
-test("a class name a page's style element writes with backslashes is found as a browser reads it there, and not where the page's script writes the same backslashes", () => {
+test("a class name a page's style element writes with backslashes has a rule as the browser reads it there, and none where the page's script writes the same backslashes", async ({
+  page,
+}) => {
   // Arrange
   const output = test.info().outputPath('build')
   mkdirSync(join(output, 'specimens/drawer--overlay'), { recursive: true })
@@ -345,34 +469,57 @@ test("a class name a page's style element writes with backslashes is found as a 
   )
 
   // Act
-  const { found } = findInBuild(output, ['md:data-open:w-[360px]'])
+  const { ruled } = await classRulesIn(page, output, ['md:data-open:w-[360px]'])
 
   // Assert
-  expect(found).toEqual([
-    'specimens/drawer--overlay/index.html: md:data-open:w-[360px]',
+  expect(ruled.get('md:data-open:w-[360px]')).toEqual([
+    'specimens/drawer--overlay/index.html',
   ])
 })
 
-test("the published entry's page says where its opened source stands as of the moment the sample's build is pinned at, not as of the day it is read", () => {
+test("the published entry's page says where its opened source stands as of the moment the sample's build is pinned at, not as of the day it is read", async ({
+  page,
+}) => {
   // Arrange
   // The sample's build is pinned at 2026-11-27T12:00:00.000Z, 180 days after the owner opened the entry's first source
   // to read on 2026-05-31: seen then, but over 180 days ago as of any later day, which a page of its own clock would say
-  const page = 'atlas/components/drawer/index.html'
+  const address = '/atlas/components/drawer'
 
   // Act
-  const states =
-    readFileSync(`${SAMPLE_OUTPUT}${page}`, 'utf8').match(
-      /<p class="entry-state"[^>]*>[^<]*<\/p>/gu,
-    ) ?? []
+  await openBuildPage(page, SAMPLE_OUTPUT, address)
+  const states = page.locator('p.entry-state')
+  const words = await states.allTextContents()
 
   // Assert
   // The source the owner opened comes first, and no source is over 180 days old
-  expect(states[0]).toBe(
-    '<p class="entry-state" data-state="seen">Seen May 31, 2026</p>',
-  )
-  expect(states.filter((state) => state.includes('over 180 days ago'))).toEqual(
+  await expect(states.first()).toHaveAttribute('data-state', 'seen')
+  expect(words[0]).toBe('Seen May 31, 2026')
+  expect(words.filter((state) => state.includes('over 180 days ago'))).toEqual(
     [],
   )
+})
+
+test("the sample's entry page, given at the address a host gives it, has its stage's frame load the specimen page it asks for, not the build's 404 page", async ({
+  page,
+}) => {
+  // Arrange
+  // The stage asks for /specimens/drawer--overlay?token=…, which a host gives as specimens/drawer--overlay/index.html
+  const address = '/atlas/components/drawer'
+
+  // Act
+  await openBuildPage(page, SAMPLE_OUTPUT, address)
+  const frame = page.frameLocator(
+    'iframe[title="Drawer, the Overlay variant, running"]',
+  )
+
+  // Assert
+  await expect(page.locator('.stage-view')).toHaveAttribute(
+    'data-phase',
+    'ready',
+  )
+  await expect(
+    frame.getByRole('dialog', { name: 'Release notes' }),
+  ).toBeVisible()
 })
 
 test("the published entry's Markdown copy says where its opened source stands as of the moment the sample's build is pinned at, not as of the day it is read", () => {
@@ -404,13 +551,15 @@ test('the published entry still names the draft it is confused with, as words wi
   expect(text).toContain('- Modal: always blocks the page; a drawer need not')
 })
 
-test('a build does not look into reference/: the math of a page there brings nothing into it', () => {
+test('a build does not look into reference/: the math of a page there brings nothing into it', async ({
+  page,
+}) => {
   // Arrange
   // The fonts of the styles that draw math, which a build ships as soon as it has found some
   const mathTexts = ['KaTeX']
 
   // Act
-  const { fileCount, found } = findInBuild(SAMPLE_OUTPUT, mathTexts)
+  const { fileCount, found } = await findInBuild(page, SAMPLE_OUTPUT, mathTexts)
 
   // Assert
   expect(fileCount).toBeGreaterThan(0)
@@ -449,7 +598,9 @@ test('a sentence a draft variant shares with the checked one is not taken for a 
   expect(prose).toEqual(['It moves the list aside.'])
 })
 
-test("a file of a partly published build that holds one sentence of a draft's Prompt is found, and a sentence the published entry shares with it is not", () => {
+test("a file of a partly published build that holds one sentence of a draft's Prompt is found, and a sentence the published entry shares with it is not", async ({
+  page,
+}) => {
   // Arrange
   const drawer = {
     area: 'components',
@@ -489,7 +640,8 @@ test("a file of a partly published build that holds one sentence of a draft's Pr
   )
 
   // Act
-  const { found } = findInBuild(
+  const { found } = await findInBuild(
+    page,
     output,
     draftOnlyProse(
       { entries: [modal], variants: [] },
@@ -545,6 +697,54 @@ test('a sentence a draft variant shares with a check of the published entry is n
   ])
 })
 
+test('a sentence a draft variant shares with a published text in capitals, or across a line break, is not taken for a leak: it is told shared as the search compares it', async ({
+  page,
+}) => {
+  // Arrange
+  const confirm = {
+    id: 'modal--confirm',
+    prompt:
+      'Ask before deleting a file in a modal dialog centred on the screen. Keep the page behind it still.',
+    keptBecause: 'One question, two answers, nothing else on the screen.',
+    hasNarrowStill: true,
+    isShown: false,
+    readerTexts: [
+      'Ask before deleting a file in a modal dialog centred on the screen. Keep the page behind it still.',
+      'One question, two answers, nothing else on the screen.',
+    ],
+  }
+  const overlay = {
+    id: 'drawer--overlay',
+    prompt: 'Open the details in a drawer. Keep the page behind\nit still.',
+    keptBecause: 'ONE QUESTION, TWO ANSWERS, NOTHING ELSE ON THE SCREEN.',
+    hasNarrowStill: true,
+    isShown: true,
+    readerTexts: [
+      'Open the details in a drawer. Keep the page behind\nit still.',
+      'ONE QUESTION, TWO ANSWERS, NOTHING ELSE ON THE SCREEN.',
+    ],
+  }
+  const output = test.info().outputPath('build')
+  mkdirSync(output, { recursive: true })
+  writeFileSync(
+    join(output, 'index.html'),
+    '<!doctype html><p style="text-transform: uppercase">One question, two answers, nothing else on the screen.</p><p>Keep the page behind it still.</p>\n',
+  )
+
+  // Act
+  const prose = draftOnlyProse(
+    { entries: [], variants: [confirm] },
+    { entries: [], variants: [overlay] },
+  )
+  const { found } = await findInBuild(page, output, prose)
+
+  // Assert
+  expect([prose, found]).toEqual([
+    ['Ask before deleting a file in a modal dialog centred on the screen.'],
+    [],
+  ])
+})
+
 test('what the content says readers get of an entry is every text of its frontmatter, its checks and the words of its sources too, and of a variant what its file and its row give', () => {
   // Arrange
   const entries = entryStates()
@@ -573,7 +773,9 @@ test('what the content says readers get of an entry is every text of its frontma
   ])
 })
 
-test("a file of a partly published build that holds a draft's sentence with its apostrophe written as a character reference, as Astro and React write it, is found", () => {
+test("a file of a partly published build that holds a draft's sentence with its apostrophe written as a character reference, as Astro and React write it, is found", async ({
+  page,
+}) => {
   // Arrange
   const inline = {
     id: 'drawer--inline',
@@ -599,7 +801,8 @@ test("a file of a partly published build that holds a draft's sentence with its 
   )
 
   // Act
-  const { found } = findInBuild(
+  const { found } = await findInBuild(
+    page,
     output,
     draftOnlyProse(
       { entries: [], variants: [inline] },
@@ -614,7 +817,9 @@ test("a file of a partly published build that holds a draft's sentence with its 
   ])
 })
 
-test('a file of a partly published build that holds a draft\'s sentences as JSON writes them, a double quote as \\", a backslash as \\\\ and a line break as \\n, is found', () => {
+test('a file of a partly published build that holds a draft\'s sentences as JSON writes them, a double quote as \\", a backslash as \\\\ and a line break as \\n, is found', async ({
+  page,
+}) => {
   // Arrange
   const push = {
     id: 'drawer--push',
@@ -636,7 +841,8 @@ test('a file of a partly published build that holds a draft\'s sentences as JSON
   )
 
   // Act
-  const { found } = findInBuild(
+  const { found } = await findInBuild(
+    page,
     output,
     draftOnlyProse(
       { entries: [], variants: [push] },
@@ -652,7 +858,9 @@ test('a file of a partly published build that holds a draft\'s sentences as JSON
   ])
 })
 
-test("a file of a partly published build that holds a draft's sentence as a script writes it, or as the props of an island write it in a page, is found", () => {
+test("a file of a partly published build that holds a draft's sentence as a script writes it, or as the props of an island write it in a page, is found", async ({
+  page,
+}) => {
   // Arrange
   const push = {
     id: 'drawer--push',
@@ -678,7 +886,8 @@ test("a file of a partly published build that holds a draft's sentence as a scri
   )
 
   // Act
-  const { found } = findInBuild(
+  const { found } = await findInBuild(
+    page,
     output,
     draftOnlyProse(
       { entries: [], variants: [push] },
@@ -693,7 +902,9 @@ test("a file of a partly published build that holds a draft's sentence as a scri
   ])
 })
 
-test('a class name a style sheet writes with backslashes is found as a browser reads the style sheet, and not where a script writes the same backslashes, which are no escape of its strings', () => {
+test('a class name a style sheet writes with backslashes is found as a browser reads the style sheet, and not where a script writes the same backslashes, which are no escape of its strings', async ({
+  page,
+}) => {
   // Arrange
   const output = test.info().outputPath('build')
   mkdirSync(join(output, '_astro'), { recursive: true })
@@ -707,18 +918,22 @@ test('a class name a style sheet writes with backslashes is found as a browser r
   )
 
   // Act
-  const { found } = findInBuild(output, ['md:data-open:w-[360px]'])
+  const { found } = await findInBuild(page, output, ['md:data-open:w-[360px]'])
 
   // Assert
   expect(found).toEqual(['_astro/site.css: md:data-open:w-[360px]'])
 })
 
-test('no file of a partly published build names a folder of the machine that built it', () => {
+test('no file of a partly published build names a folder of the machine that built it', async ({
+  page,
+}) => {
   // Arrange
   const projectRoot = fileURLToPath(new URL('../..', import.meta.url))
 
   // Act
-  const { fileCount, found } = findInBuild(SAMPLE_OUTPUT, [projectRoot])
+  const { fileCount, found } = await findInBuild(page, SAMPLE_OUTPUT, [
+    projectRoot,
+  ])
 
   // Assert
   expect(fileCount).toBeGreaterThan(0)

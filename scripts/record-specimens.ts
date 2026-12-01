@@ -3,8 +3,9 @@
  * variant's window size in its still state), the still a phone's stage shows (`<variant-id>.narrow.png`) and its
  * accessibility tree (`<variant-id>.aria.yml`, the text the stage's "Accessibility tree" button shows and the lens test
  * compares with). It also writes the fingerprint of each still's look (`tests/review/still-looks.json`, which the test
- * of the stills compares with). All of them are committed, and written together once the last one is taken, on a disk
- * with hard links: where a folder cannot give a file a second name, the script stops before it changes any of them.
+ * of the stills compares with). All of them are committed, and written once the last one is taken: each into a folder
+ * of the run's own beside its place, then moved over the place, one place after the other ({@link putInPlace} says what
+ * a failed run leaves, and how to get a whole set back).
  *
  * Run it with `pnpm specimens:record`, which makes the review build first. It serves `.blume-review/` on its own port
  * (`pnpm preview:review`, in a process group of its own), opens each specimen page in Chromium with reduced motion

@@ -5,6 +5,7 @@ import {
   lstatSync,
   openSync,
   readFileSync,
+  readSync,
   realpathSync,
 } from 'node:fs'
 import type { BigIntStats } from 'node:fs'
@@ -199,31 +200,63 @@ function assertOpenedInItsPlace(
 }
 
 /**
+ * Reads a file again through its descriptor, from its start to its end, or until it has the bytes asked for: each read
+ * takes what it gives (a read may give fewer bytes than it asked for, and the next one goes on from there), and only a
+ * read that gives nothing ends the file.
+ *
+ * {@link sampleFileOf} calls it for the second reading, asking for one byte more than the first gave, so that a file
+ * that grew shows.
+ *
+ * @param descriptor - The file's descriptor.
+ * @param upTo - How many bytes to ask for at most.
+ * @returns The bytes read, from the file's start.
+ */
+function bytesFromStart(descriptor: number, upTo: number): Buffer {
+  const buffer = Buffer.alloc(upTo)
+  let filled = 0
+  let bytesRead = -1
+  // Each read goes on where the one before it stopped, until the end of the file or the bytes asked for
+  while (bytesRead !== 0 && filled < upTo) {
+    bytesRead = readSync(descriptor, buffer, filled, upTo - filled, filled)
+    filled += bytesRead
+  }
+  return buffer.subarray(0, filled)
+}
+
+/**
  * Makes sure that a file of the project did not change while the sample read it: its size and its modification and
- * change times, as its descriptor tells them, are the same after the read as before it, and the read gave as many bytes
- * as that size. A file written in its place while it is read (cut short, written again, its modification time set back
- * after) would otherwise give the sample some of its old bytes and some of its new ones, or none.
+ * change times, as its descriptor tells them, are the same after the two readings as before them, the first reading
+ * gave as many bytes as that size, and the second, through the same descriptor from the file's start to its end and a
+ * byte further ({@link bytesFromStart}), gave the same bytes and no more. A file written in its place while it is read
+ * (cut short, written again, its modification time set back after) would otherwise give the sample some of its old
+ * bytes and some of its new ones, or none; a write that falls within one tick of the clock by which a disk keeps a
+ * file's times leaves the times as they were, and the second reading still shows it, as it shows a file that grew.
+ * Node gives no snapshot of a file, so a change that neither the times nor the two readings show is not seen.
  *
- * {@link sampleFileOf} calls it once it has read the file.
+ * {@link sampleFileOf} calls it once it has read the file twice.
  *
- * @param before - What `fstat` said of the file before the read.
- * @param after - What `fstat` says of it after the read.
- * @param bytesRead - How many bytes the read gave.
+ * @param before - What `fstat` said of the file before the readings.
+ * @param after - What `fstat` says of it after them.
+ * @param bytes - What the first reading gave.
+ * @param bytesAgain - What the second reading gave ({@link bytesFromStart}).
  * @param path - The file's path from the project root, for the error.
  * @throws When any of those differ, naming the file.
  */
 function assertUnchangedWhileRead(
   before: BigIntStats,
   after: BigIntStats,
-  bytesRead: number,
+  bytes: Buffer,
+  bytesAgain: Buffer,
   path: string,
 ): void {
-  // Another size or time after the read than before it, or another number of bytes read than the size
+  // Another size or time after the readings than before them, another number of bytes read than the size, or other
+  // bytes at the second reading than at the first
   if (
     after.size !== before.size ||
     after.mtimeNs !== before.mtimeNs ||
     after.ctimeNs !== before.ctimeNs ||
-    BigInt(bytesRead) !== before.size
+    BigInt(bytes.length) !== before.size ||
+    !bytesAgain.equals(bytes)
   ) {
     throw new Error(
       `${path} changed while it was read: build the sample again once nothing else changes the project.`,
@@ -236,11 +269,12 @@ function assertUnchangedWhileRead(
  * would put whatever file of the machine it points to into the sample as a file of its own, where the catalog's check
  * of links can no longer see it, and the sample's build would ship it (a linked still, at the still's address). The
  * file is opened once, never through a link, then found at its own place, reached through real folders only
- * ({@link assertOpenedInItsPlace}), before it is read and again after, and checked and read through that one
+ * ({@link assertOpenedInItsPlace}), before it is read and again after, and checked and read twice through that one
  * descriptor, so that a link swapped in for the file, or for a folder on its way and left there, cannot be read
  * instead; anything else that is no regular file is refused too, and so is a file that changed while it was read
- * ({@link assertUnchangedWhileRead}). A folder swapped for a link and back between each of those looks, which Node
- * cannot rule out, is the limit of what it can see.
+ * ({@link assertUnchangedWhileRead}: its size and times, and the two readings). A folder swapped for a link and back
+ * between each of those looks, which Node cannot rule out, is the limit of what it can see; and Node gives no snapshot
+ * of a file, so a change that neither the times nor the two readings show is not seen.
  *
  * The sample's build script calls it for each file it copies.
  *
@@ -274,11 +308,15 @@ export function sampleFileOf(
       )
     }
     const bytes = readFileSync(descriptor)
-    // What the descriptor says after the read: a file written in its place meanwhile is no longer what it said before
+    // Once more through the same descriptor, to the file's end and a byte further: a write its times do not show, or a
+    // file that grew, can show in the bytes
+    const bytesAgain = bytesFromStart(descriptor, bytes.length + 1)
+    // What the descriptor says after both readings: a file written in its place meanwhile is not what it said before
     assertUnchangedWhileRead(
       opened,
       fstatSync(descriptor, { bigint: true }),
-      bytes.length,
+      bytes,
+      bytesAgain,
       path,
     )
     // Once more after the read: a folder swapped for a link for the looks before it must be swapped again for these

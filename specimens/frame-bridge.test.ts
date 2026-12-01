@@ -11,15 +11,17 @@ import {
 } from './frame-bridge.ts'
 
 /**
- * A stand-in for the stage's window: it records what the specimen page posts to it, and says whether focus is on
- * the page that frames the specimen.
+ * A stand-in for the stage's window: it records what the specimen page posts to it, says whether focus is on the page
+ * that frames the specimen, and holds the page in its frame, open, which the page finds as its own frame element (as
+ * it does in a page of its own origin) until the test is over.
  *
  * @param isPageFocused - Whether the framing page has focus (`false`: another tab or application has it).
- * @returns The fake parent window and the messages it received with their target origins.
+ * @returns The fake parent window, the messages it received with their target origins, and its frame.
  */
 function fakeStage(isPageFocused = true): {
   readonly parentWindow: Window
   readonly posted: { message: unknown; targetOrigin: string }[]
+  readonly frame: HTMLIFrameElement
 } {
   const posted: { message: unknown; targetOrigin: string }[] = []
   const parentWindow: Window = Object.create(window, {
@@ -30,7 +32,15 @@ function fakeStage(isPageFocused = true): {
     },
     document: { value: { hasFocus: (): boolean => isPageFocused } },
   })
-  return { parentWindow, posted }
+  const frame = document.createElement('iframe')
+  Object.defineProperty(window, 'frameElement', {
+    configurable: true,
+    value: frame,
+  })
+  onTestFinished(() => {
+    Reflect.deleteProperty(window, 'frameElement')
+  })
+  return { parentWindow, posted, frame }
 }
 
 /**
@@ -474,6 +484,46 @@ test('puts the held page within reach when the stage lets the reader in', () => 
   expect(document.documentElement.hasAttribute('inert')).toBe(false)
 })
 
+test('lets nobody in on an enter that comes once the stage holds its frame inert again: a reader who left before the message came stays out, the page out of reach and the focus where it was', () => {
+  // Arrange
+  document.body.innerHTML =
+    '<button data-specimen-start type="button">Close</button>'
+  const stage = fakeStage()
+  onTestFinished(
+    holdFramedPage({
+      view: window,
+      parentWindow: stage.parentWindow,
+      token: 'a1',
+    }),
+  )
+  onTestFinished(
+    connectSpecimenFrame({
+      view: window,
+      parentWindow: stage.parentWindow,
+      variantId: 'drawer--overlay',
+      token: 'a1',
+    }),
+  )
+  // The stage let the reader in and posted its enter, then, in the same task, the reader left again and the stage made
+  // its frame inert, all before this page got the message
+  stage.frame.setAttribute('inert', '')
+
+  // Act
+  window.dispatchEvent(
+    new MessageEvent('message', {
+      data: specimenMessage('enter', 'drawer--overlay', 'a1'),
+      origin: window.location.origin,
+      source: stage.parentWindow,
+    }),
+  )
+
+  // Assert
+  expect([
+    document.documentElement.hasAttribute('inert'),
+    document.activeElement === document.body,
+  ]).toEqual([true, true])
+})
+
 test('takes the page out of reach again when focus goes back to the page that frames it', async () => {
   // Arrange
   document.body.innerHTML =
@@ -609,6 +659,14 @@ test("takes the page out of reach also where the browser moves focus to the fram
   const parentWindow: Window = Object.create(window, {
     postMessage: { value: () => undefined },
     document: { value: { hasFocus: (): boolean => isPageFocused } },
+  })
+  // The stage's frame, open, which the page finds as its own frame element, as it does in a page of its own origin
+  Object.defineProperty(window, 'frameElement', {
+    configurable: true,
+    value: document.createElement('iframe'),
+  })
+  onTestFinished(() => {
+    Reflect.deleteProperty(window, 'frameElement')
   })
   onTestFinished(holdFramedPage({ view: window, parentWindow, token: 'a1' }))
   onTestFinished(

@@ -22,7 +22,12 @@ import {
   unpublishedIndexPages,
 } from './lib/catalog.ts'
 import { readCustomProperty } from './lib/custom-property.ts'
-import { addSpecimenFrameRule } from './lib/host-headers.ts'
+import {
+  addSpecimenFrameRule,
+  assertCheckoutRootLetsOnlyTheSiteFrame,
+  assertOutputCarriesTheRule,
+  assertStaticBuild,
+} from './lib/host-headers.ts'
 import { PAGE_MOVES_LINE } from './lib/page-moves-line.ts'
 import { TERM_KEYS } from './lib/schemas.ts'
 import { SITE_DESCRIPTION, SITE_NAME, siteUrlFrom } from './lib/site.ts'
@@ -32,6 +37,7 @@ import {
 } from './specimens/registry-module.ts'
 import {
   leftOutSourcesTransform,
+  scanJudge,
   sourcesLeftOutOfStyles,
   SPECIMEN_ROUTE,
 } from './specimens/specimen-styles.ts'
@@ -54,6 +60,12 @@ const catalog = loadCatalog({ projectRoot: PROJECT_ROOT })
 
 /** Astro's root, Blume's runtime folder for this build, where the build records its moment; known once Astro sets up. */
 let runtimeFolder: string | undefined
+
+/**
+ * What Astro says this build is, static or a server build; known once its configuration is done. Until then it counts
+ * as a server build, which the build refuses: the reading that fails closed.
+ */
+let buildOutput: 'static' | 'server' = 'server'
 
 // theme.css holds the palette; the colours Blume's own settings take are read from it, not written twice.
 const themeStylesheet = readFileSync(
@@ -150,9 +162,18 @@ const specimenRegistry = specimenRegistrySource(
   projectFile('./specimens'),
 )
 
-// What this build's style sheets do not read for classes: the tests, the scripts, the test files, and every file of
-// specimens/ that no shown variant runs, so that Tailwind writes no rule that only a left-out specimen asks for.
+// What this build's style sheets do not read for classes: the tests, the scripts, the test files, the documents at the
+// root, and every file of specimens/ that no shown variant runs, so that Tailwind writes no rule that only a left-out
+// specimen asks for.
 const sourcesLeftOut = sourcesLeftOutOfStyles(PROJECT_ROOT, shownVariantIds)
+
+// Vite's own loading judges that forecast: a module the command runs that it left out, and once a build is done a file
+// it kept that the build never ran, or a file outside specimens/ that only left-out specimens import, stop the command.
+const styleScanJudge = scanJudge({
+  projectRoot: PROJECT_ROOT,
+  shownVariantIds,
+  sources: sourcesLeftOut,
+})
 
 // The site's own build steps, which Blume has no setting for: a JSON file per shown variant (for agents), a copy of
 // each shown variant's still (for the stage), the specimen route, the two inline head lines (one marks <html> with the
@@ -160,18 +181,29 @@ const sourcesLeftOut = sourcesLeftOutOfStyles(PROJECT_ROOT, shownVariantIds)
 // the registry the specimen host imports, served to Vite as a module with no file, and the paths Tailwind leaves out of
 // Blume's two style sheets. The routes are prerendered from the catalog and the registry and the paths are built from
 // it, so the production build holds nothing of a draft, not even a style rule. Once the build is done
-// the host files Blume wrote into it get the specimen pages' frame-ancestors, and its runtime folder the record of
+// the host files Blume wrote into it get the specimen pages' frame-ancestors, the build stops unless one of them was
+// there to get it (or Blume publishes none: a build in a runtime folder of its own), it is a static one and the
+// checkout's root lets only the site frame a specimen page, and its runtime folder gets the record of
 // the moment it judged the sources from, which the review tests read.
 const buildSteps: AstroIntegration = {
   name: 'design-world-build-steps',
   hooks: {
     // Blume's integration comes before the site's, so its vercel.json and _headers are there by now
     'astro:build:done': ({ dir }) => {
+      styleScanJudge.buildDone()
       addSpecimenFrameRule(fileURLToPath(dir))
+      // A build Blume publishes must carry the rule in one of its host files, or the rule lands nowhere
+      assertOutputCarriesTheRule(fileURLToPath(dir), runtimeFolder)
+      // These checks read only what a static build writes, and a host that builds from the checkout reads its root too
+      assertStaticBuild(buildOutput)
+      assertCheckoutRootLetsOnlyTheSiteFrame(PROJECT_ROOT)
       // Astro sets up before it builds, and a build takes its moment, so both are known by now
       if (runtimeFolder !== undefined && BUILD_MOMENT !== null) {
         recordBuildMoment(runtimeFolder, BUILD_MOMENT)
       }
+    },
+    'astro:config:done': ({ buildOutput: output }) => {
+      buildOutput = output
     },
     'astro:config:setup': ({
       config,
@@ -183,6 +215,10 @@ const buildSteps: AstroIntegration = {
       // The two style sheets Blume generates in its runtime folder, which Tailwind reads: the site's and the specimens'
       const blumeStylesheets = ['app.css', 'examples.css'].map((name) =>
         fileURLToPath(new URL(`src/generated/${name}`, config.root)),
+      )
+      const withSourcesLeftOut = leftOutSourcesTransform(
+        blumeStylesheets,
+        sourcesLeftOut,
       )
       injectRoute({
         pattern: '/variants/[id].json',
@@ -226,11 +262,11 @@ const buildSteps: AstroIntegration = {
               transform: {
                 // Before Tailwind's own transform (an enforce: 'pre' one of no order), which writes the rules
                 order: 'pre',
-                // Only Blume's two style sheets get the paths this build leaves out; any other module stays
-                handler: leftOutSourcesTransform(
-                  blumeStylesheets,
-                  sourcesLeftOut,
-                ),
+                // Every module Vite loads is held to the forecast, and only Blume's two style sheets get its paths
+                handler: (code, id) => {
+                  styleScanJudge.moduleLoaded(id)
+                  return withSourcesLeftOut(code, id)
+                },
               },
             },
           ],

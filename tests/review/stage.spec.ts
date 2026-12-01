@@ -343,6 +343,46 @@ test('a press on the stage lets the pointer into the running specimen', async ({
   ).toHaveCount(0)
 })
 
+test('a reader who leaves the specimen in the very moment the stage lets them in stays out: the word to come in, still on its way to the specimen, lets nobody in, and the focus stays where the reader put it', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/atlas/components/drawer')
+  const view = page.locator('.stage-view')
+  await expect(view).toHaveAttribute('data-phase', 'ready')
+  const specimen = page.locator('iframe.stage-frame').contentFrame()
+
+  // Act
+  // In one task: "Operate the specimen" lets the reader in and posts its word to the specimen, and the focus moves on to
+  // the copy control before the specimen can read that word
+  await page.evaluate(() => {
+    document.querySelector<HTMLElement>('.stage-operate')?.click()
+    document
+      .querySelector<HTMLElement>(
+        '.first-screen-prompt > .copy-control > .copy-button',
+      )
+      ?.focus()
+  })
+  // The specimen has read the word by the time it runs a task asked of it later
+  await specimen.locator('html').evaluate(
+    async () =>
+      new Promise((resolve) => {
+        setTimeout(resolve, 0)
+      }),
+  )
+  const focusAfter = await page.evaluate(
+    () => document.activeElement?.className,
+  )
+
+  // Assert
+  // The stage says the reader is outside, and the specimen agrees: its page is out of reach, and the focus is not in it
+  await expect(view).not.toHaveAttribute('data-entered')
+  await expect(page.locator('iframe.stage-frame')).toHaveAttribute('inert', '')
+  await expect(specimen.locator('html')).toHaveAttribute('inert', '')
+  expect(focusAfter).toBe('copy-button')
+})
+
 test('the stage shows its variant under it: the credit and why it was kept', async ({
   page,
 }) => {

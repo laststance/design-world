@@ -71,11 +71,32 @@ const plannedWritesDuringRead = vi.hoisted((): WriteDuringRead[] => [])
  */
 const plannedShortReads = vi.hoisted((): number[] => [])
 
+/**
+ * What each read of a file's second reading gives in place of the bytes it read, in their order, the file left as it
+ * is: a write that came between the two readings within one tick of the clock by which a disk keeps a file's times, so
+ * that its size and times say it did not change.
+ */
+const plannedSecondReadings = vi.hoisted((): string[] => [])
+
+/**
+ * How many bytes each read of a file's second reading gives at most, in their order, the file left as it is: a read
+ * through a descriptor may give fewer bytes than it asked for and leave the rest to the next one.
+ */
+const plannedReadLimits = vi.hoisted((): number[] => [])
+
+/**
+ * What each read of a file's second reading that has room for more than the file's bytes gives after them, in their
+ * order: bytes the file holds at the second reading and did not at the first, its size and times the same.
+ */
+const plannedExtraBytes = vi.hoisted((): string[] => [])
+
 // Every look at a file through node:fs (a check, an open, a read) is followed at once by the swap planned for that
 // file, as another process could make it in the moment between two calls; an open can also go through a folder that
 // another process has swapped for a link just before it and puts back just after it; a look at a path can be followed
-// at once by the next turn of a place on the way, a folder or the file, into a link or back into itself; and a read
-// through a descriptor can find its file written again in place, or come back short
+// at once by the next turn of a place on the way, a folder or the file, into a link or back into itself; a read
+// through a descriptor can find its file written again in place, or come back short; and a read of the second reading
+// can give other bytes than the first reading, fewer than it asked for, or more than the file had, though the file's
+// size and times did not change
 vi.mock('node:fs', async (importOriginal) => {
   const fs = await importOriginal<typeof NodeFs>()
   // Another process acts a moment after the file's last change: later than a tick of the clock by which a disk keeps a
@@ -163,6 +184,36 @@ vi.mock('node:fs', async (importOriginal) => {
       ? content
       : content.subarray(0, shortTo)
   }
+  const readWithPlans = (
+    descriptor: number,
+    into: NodeJS.ArrayBufferView,
+    offset: number,
+    length: number,
+    position: NodeFs.ReadPosition | null,
+  ): number => {
+    const limit = plannedReadLimits.shift()
+    const bytesRead = fs.readSync(
+      descriptor,
+      into,
+      offset,
+      Math.min(length, limit ?? length),
+      position,
+    )
+    const view = new Uint8Array(into.buffer, into.byteOffset, into.byteLength)
+    const other = plannedSecondReadings.shift()
+    // Other bytes in place of those the file holds, as many as were read
+    if (other !== undefined) {
+      view.set(Buffer.from(other).subarray(0, bytesRead), offset)
+    }
+    const extra = bytesRead < length ? plannedExtraBytes.shift() : undefined
+    // Without bytes past the file's end, the read gives what it read
+    if (extra === undefined) {
+      return bytesRead
+    }
+    const added = Buffer.from(extra).subarray(0, length - bytesRead)
+    view.set(added, offset + bytesRead)
+    return bytesRead + added.length
+  }
   return {
     ...fs,
     accessSync: thenSwap(fs.accessSync),
@@ -170,6 +221,7 @@ vi.mock('node:fs', async (importOriginal) => {
     lstatSync: thenSwap(fs.lstatSync, 'lstatSync'),
     openSync: thenSwap(openThroughSwappedFolder),
     readFileSync: thenSwap(readWhileChanged),
+    readSync: readWithPlans,
     realpathSync: thenSwap(fs.realpathSync, 'realpathSync'),
     statSync: thenSwap(fs.statSync),
   }
@@ -563,6 +615,102 @@ test('refuses, naming it, a still whose read gives fewer bytes than its size tho
   // Assert
   // The read came back with the first 4 of the still's 9 bytes, and the sample got none of them
   expect([copy, plannedShortReads.length]).toEqual([
+    'variants/drawer/drawer--overlay.png changed while it was read: build the sample again once nothing else changes the project.',
+    0,
+  ])
+})
+
+test("refuses, naming it, a still whose second reading gives other bytes though its size and times say it did not change, as a write within one tick of a disk's clock leaves them, instead of copying either reading", () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-sample-'))
+  onTestFinished(() => {
+    plannedSecondReadings.splice(0)
+    rmSync(projectRoot, { recursive: true })
+  })
+  mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
+  writeFileSync(
+    join(projectRoot, 'variants/drawer/drawer--overlay.png'),
+    'the still',
+  )
+  plannedSecondReadings.push('the other')
+
+  // Act
+  const copy = (() => {
+    try {
+      return String(
+        sampleFileOf(projectRoot, 'variants/drawer/drawer--overlay.png'),
+      )
+    } catch (error) {
+      return error instanceof Error ? error.message : null
+    }
+  })()
+
+  // Assert
+  // The second reading gave 9 other bytes for the still's 9, its size and times unchanged, and the sample got neither
+  expect([copy, plannedSecondReadings.length]).toEqual([
+    'variants/drawer/drawer--overlay.png changed while it was read: build the sample again once nothing else changes the project.',
+    0,
+  ])
+})
+
+test('copies a still whose second reading comes back in two parts, as a read through a descriptor may, instead of taking its first part for a change', () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-sample-'))
+  onTestFinished(() => {
+    plannedReadLimits.splice(0)
+    rmSync(projectRoot, { recursive: true })
+  })
+  mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
+  writeFileSync(
+    join(projectRoot, 'variants/drawer/drawer--overlay.png'),
+    'the still',
+  )
+  plannedReadLimits.push(4)
+
+  // Act
+  const copy = (() => {
+    try {
+      return String(
+        sampleFileOf(projectRoot, 'variants/drawer/drawer--overlay.png'),
+      )
+    } catch (error) {
+      return error instanceof Error ? error.message : null
+    }
+  })()
+
+  // Assert
+  // The second reading's first read gave 4 of the still's 9 bytes and the next the other 5: the sample got all 9
+  expect([copy, plannedReadLimits.length]).toEqual(['the still', 0])
+})
+
+test('refuses, naming it, a still whose second reading gives a byte more than the first though its size and times say it did not change, instead of copying the first bytes alone', () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-sample-'))
+  onTestFinished(() => {
+    plannedExtraBytes.splice(0)
+    rmSync(projectRoot, { recursive: true })
+  })
+  mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
+  writeFileSync(
+    join(projectRoot, 'variants/drawer/drawer--overlay.png'),
+    'the still',
+  )
+  plannedExtraBytes.push('!')
+
+  // Act
+  const copy = (() => {
+    try {
+      return String(
+        sampleFileOf(projectRoot, 'variants/drawer/drawer--overlay.png'),
+      )
+    } catch (error) {
+      return error instanceof Error ? error.message : null
+    }
+  })()
+
+  // Assert
+  // The second reading found a tenth byte after the still's 9, its size and times unchanged, and the sample got none
+  expect([copy, plannedExtraBytes.length]).toEqual([
     'variants/drawer/drawer--overlay.png changed while it was read: build the sample again once nothing else changes the project.',
     0,
   ])

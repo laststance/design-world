@@ -210,9 +210,7 @@ test('the home page\'s Markdown copy gives the directions about an entry page th
   const markdown = entryPageDirectionsMarkdown()
 
   // Assert
-  expect(markdown).toBe(
-    'On an entry page, the stage runs one variant at a time: copy its Prompt and the checks, and find the sources under Read.',
-  )
+  expect(markdown).toBe('On an entry page, copy the Prompt and its checks.')
 })
 
 test('writes the empty state on an area index while its entries are drafts', () => {

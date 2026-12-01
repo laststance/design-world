@@ -28,7 +28,7 @@ interface StageViewProps {
  * The stage's view, the tab panel of the variant switch: every variant's still (the page's CSS shows the one on the
  * stage), then the running specimen in a frame that replaces the still once it is ready, the notice when it could not
  * load, "Play" for a variant that moves by itself shown to a reader who asked for reduced motion, the button that
- * lets the reader into the frame and, once they are in, the button that lets them out, and the variant's accessibility
+ * lets the reader into the frame and, once they are in, the control that lets them out, and the variant's accessibility
  * tree when the lens is on.
  *
  * {@link Stage} renders it.
@@ -298,18 +298,25 @@ function OperateButton({
 }
 
 /**
- * The label's strip while the reader is inside the running specimen, in the place of "Operate the specimen": a button
+ * The label's strip while the reader is inside the running specimen, in the place of "Operate the specimen": a control
  * named "Leave the specimen", which leaves it and gives focus back to "Operate the specimen", so that a reader who
  * cannot press outside the frame (a screen reader, voice control) has an action to name, with words beside its label
- * that say a press outside leaves too ({@link useStageFrame}). As "Operate the specimen" covers the view, the button
- * covers the strip, its words included: a press anywhere on it is the button's, which leaves on its click, where a
+ * that say a press outside leaves too ({@link useStageFrame}). As "Operate the specimen" covers the view, the control
+ * covers the strip, its words included: a press anywhere on it is the control's, which leaves on its click, where a
  * press that left on its way down would bring "Operate the specimen" under the finger, and its click would let the
- * reader back in. The words are for the eye alone: the button is named by its label. It is out of the Tab key's order
- * on every device, and a touch, a screen reader's own navigation and voice control still reach it. The page's CSS shows
- * the strip only on a device with a touch screen; without one a ring marks the stage, nothing lies over the specimen,
- * and the strip, button and all, is out of the accessibility tree too.
+ * reader back in. The words are for the eye alone: the control is named by its label.
  *
- * @param props - Whether the reader is inside the specimen, and what the button does.
+ * The focus cannot reach it by any way, neither the Tab key nor a script: it is a button to assistive technology
+ * (`role="button"`) but no element that takes the focus (no native button, no `tabindex`). The reader is inside
+ * exactly while the specimen's frame holds the focus, so a control beside it that could hold the focus would be a
+ * third state, in which the stage and the specimen page (which goes out of reach once focus leaves it) disagree. A
+ * press on it still takes the focus from the specimen unless its way down is called off, and it is: the specimen
+ * keeps the focus until the click, so that a press called off (dragged away) leaves the reader inside a specimen that
+ * still answers. A touch, a screen reader's own navigation and voice control press it as any button. The page's CSS
+ * shows the strip only on a device with a touch screen; without one a ring marks the stage, nothing lies over the
+ * specimen, and the strip, control and all, is out of the accessibility tree too.
+ *
+ * @param props - Whether the reader is inside the specimen, and what the control does.
  * @returns The strip, or nothing while the reader is outside.
  */
 function LeaveStrip({
@@ -325,18 +332,21 @@ function LeaveStrip({
   }
   return (
     <div className="stage-leave">
-      <button
+      {/* A button to assistive technology that the focus cannot reach: no native button, and no tabindex */}
+      <div
         className="stage-leave-button"
         onClick={onLeave}
-        // A reader with a keyboard never needs it: Tab past the specimen goes on to the page, and Escape leaves
-        tabIndex={-1}
-        type="button"
+        // A press takes no focus from the specimen: moving the focus is the default of its way down, called off here
+        onMouseDown={(event) => {
+          event.preventDefault()
+        }}
+        role="button"
       >
         <span className="stage-pill">Leave the specimen</span>
         <span aria-hidden="true" className="stage-leave-hint">
           or press outside it
         </span>
-      </button>
+      </div>
     </div>
   )
 }

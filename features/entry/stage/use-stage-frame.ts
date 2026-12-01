@@ -23,11 +23,12 @@ import { afterSeenTime } from './visible-wait.ts'
 const NOTICE = '.stage-notice'
 
 /**
- * "Leave the specimen", in the label's strip while the reader is inside: a press on it, or the focus it takes, is no
- * press outside the frame, since its own click leaves. Leaving on the press's way down would take the button away
- * before its click, and bring "Operate the specimen" under the press, which the click would then take as a way in.
+ * "Leave the specimen", in the label's strip while the reader is inside: a press on it is no press outside the frame,
+ * since its own click leaves (and the press takes no focus from the specimen). Leaving on the press's way down would
+ * take the control away before its click, and bring "Operate the specimen" under the press, which the click would then
+ * take as a way in. The focus never reaches the control, so only a press is looked at here.
  */
-const LEAVE_BUTTON = '.stage-leave-button'
+const LEAVE_CONTROL = '.stage-leave-button'
 
 /** The stage's frame as the stage renders it, and what the reader can do with it. */
 interface StageFrame {
@@ -40,7 +41,10 @@ interface StageFrame {
   readonly enter: () => void
   /** Makes the frame inert again, focus staying where it is. */
   readonly leave: () => void
-  /** Makes the frame inert again and gives focus to "Operate the specimen", as an Escape inside the specimen does. */
+  /**
+   * Makes the frame inert again and gives focus to "Operate the specimen", as an Escape inside the specimen does, but
+   * without scrolling the page to it: the way out of "Leave the specimen", whose reader keeps their place.
+   */
   readonly leaveToOperate: () => void
   /** Loads the frame again with a new token, after "Could not load". */
   readonly retry: () => void
@@ -63,7 +67,7 @@ function tokenOf(state: FrameState): string | null {
  * shown, and a stage further up or down the page waits for the reader to come to it). It lets
  * the reader in on "Operate the specimen" (or a press on the stage), makes the frame inert again on the frame's
  * `exit` (returning focus to that button while the reader is still in the frame), on "Leave the specimen" (returning
- * focus to it too) or when focus or a press goes elsewhere.
+ * focus to it too, without scrolling the page) or when focus or a press goes elsewhere.
  *
  * The stage calls it while it renders, with the variant on the stage, whether it waits for Play, and the refs of the
  * frame and of the "Operate the specimen" button, which the stage attaches.
@@ -118,11 +122,11 @@ export function useStageFrame(input: {
 
   // The frame turns inert at once, and focus goes to "Operate the specimen", back in its place: the way out of an Escape
   // inside the specimen, and of "Leave the specimen"
-  const leaveToOperate = (): void => {
+  const leaveFocusingOperate = (focusOptions: FocusOptions): void => {
     flushSync(() => {
       setEntered(false)
     })
-    operateRef.current?.focus()
+    operateRef.current?.focus(focusOptions)
   }
 
   const leaveWithEscape = (message: SpecimenMessage): void => {
@@ -133,9 +137,10 @@ export function useStageFrame(input: {
     // Read before the frame turns inert, which takes focus off it: a reader who went on to another control before the
     // message came has left already, and keeps the focus they gave it
     const isStillInFrame = document.activeElement === frameRef.current
-    // Focus comes back to "Operate the specimen" only from the frame the reader leaves
+    // Focus comes back to "Operate the specimen" only from the frame the reader leaves; the browser brings the button
+    // into view, for a reader on the keyboard
     if (isStillInFrame) {
-      leaveToOperate()
+      leaveFocusingOperate({ preventScroll: false })
     } else {
       flushSync(() => {
         setEntered(false)
@@ -184,15 +189,22 @@ export function useStageFrame(input: {
     }
   }, [])
 
-  const onOutside = useEffectEvent((event: Event): void => {
-    const leaveButton = document
+  const onFocusElsewhere = useEffectEvent((event: FocusEvent): void => {
+    // Focus anywhere but the frame leaves it: the reader is inside exactly while the frame holds the focus
+    if (event.target !== frameRef.current) {
+      setEntered(false)
+    }
+  })
+
+  const onPressOutside = useEffectEvent((event: PointerEvent): void => {
+    const leaveControl = document
       .getElementById(viewId)
-      ?.querySelector(LEAVE_BUTTON)
-    const isOnLeaveButton =
+      ?.querySelector(LEAVE_CONTROL)
+    const isOnLeaveControl =
       event.target instanceof Node &&
-      leaveButton?.contains(event.target) === true
-    // Focus or a press anywhere but the frame leaves it; one on "Leave the specimen" leaves with the button's own click
-    if (event.target !== frameRef.current && !isOnLeaveButton) {
+      leaveControl?.contains(event.target) === true
+    // A press anywhere but the frame leaves it; one on "Leave the specimen" leaves with the control's own click
+    if (event.target !== frameRef.current && !isOnLeaveControl) {
       setEntered(false)
     }
   })
@@ -202,11 +214,11 @@ export function useStageFrame(input: {
     if (!entered) {
       return undefined
     }
-    document.addEventListener('focusin', onOutside)
-    document.addEventListener('pointerdown', onOutside)
+    document.addEventListener('focusin', onFocusElsewhere)
+    document.addEventListener('pointerdown', onPressOutside)
     return (): void => {
-      document.removeEventListener('focusin', onOutside)
-      document.removeEventListener('pointerdown', onOutside)
+      document.removeEventListener('focusin', onFocusElsewhere)
+      document.removeEventListener('pointerdown', onPressOutside)
     }
   }, [entered])
 
@@ -240,7 +252,10 @@ export function useStageFrame(input: {
     leave: (): void => {
       setEntered(false)
     },
-    leaveToOperate,
+    leaveToOperate: (): void => {
+      // The strip is in the reader's sight: the page stays put, though most of the button may be below the screen's edge
+      leaveFocusingOperate({ preventScroll: true })
+    },
     retry: (): void => {
       setAttempt((count) => count + 1)
     },

@@ -101,8 +101,9 @@ test('links no area while every entry is a draft in the production build', () =>
   expect(links).toEqual([])
 })
 
-test('the home page gives its directions about an entry page, beginning "On an entry page", while its library lists an area', () => {
+test('the home page gives its directions about an entry page, beginning "On an entry page", while its library lists an area, and promises only what every entry page gives, as an entry with no variant shown and no source to read: its Prompt and its checks', () => {
   // Arrange
+  // Entries whose build shows no variant (no stage) and which have no source (no Read)
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [],
@@ -113,9 +114,7 @@ test('the home page gives its directions about an entry page, beginning "On an e
   const directions = entryPageDirections(catalog)
 
   // Assert
-  expect(directions).toBe(
-    'On an entry page, the stage runs one variant at a time: copy its Prompt and the checks, and find the sources under Read.',
-  )
+  expect(directions).toBe('On an entry page, copy the Prompt and its checks.')
 })
 
 test('the home page gives no directions about an entry page while nothing is published: there is no entry page to go to', () => {

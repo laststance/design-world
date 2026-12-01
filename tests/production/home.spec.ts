@@ -30,10 +30,9 @@ test('the production home page and its Markdown copy give directions about an en
   request,
 }) => {
   // Arrange
-  const directions =
-    'On an entry page, the stage runs one variant at a time: copy its Prompt and the checks, and find the sources under Read.'
+  const directions = 'On an entry page, copy the Prompt and its checks.'
   // Any words of such directions, in these words or in others
-  const aboutAnEntryPage = /\bstage\b|\bunder Read\b/u
+  const aboutAnEntryPage = /\bentry page\b|\bstage\b|\bunder Read\b/u
 
   // Act
   await page.goto('/')
@@ -58,6 +57,34 @@ test('the production home page and its Markdown copy give directions about an en
     markdown.includes('side by side'),
     /\bbeside\b/iu.test(markdown),
   ]).toEqual([IS_ANYTHING_PUBLISHED, IS_ANYTHING_PUBLISHED, false, false])
+})
+
+test('the production home page, its Markdown copy and llms.txt describe each entry by what every entry gives, a Prompt to paste and the variants it has, and promise no running variant to an entry that shows none', async ({
+  page,
+  request,
+}) => {
+  // Arrange
+  // The home page's own description, and the site's, which llms.txt and every page without a description carry
+  const pageDescription =
+    'Each entry names a pattern, gives a Prompt to paste and runs the variants it has.'
+  const siteDescription =
+    'Interface patterns for developers who build UI with a coding agent: each entry names a pattern, gives a Prompt to paste and runs the variants it has.'
+
+  // Act
+  await page.goto('/')
+  const markdown = await (await request.get('/index.md')).text()
+  const llms = await (await request.get('/llms.txt')).text()
+
+  // Assert
+  await expect(page.getByText(pageDescription)).toBeVisible()
+  await expect(page.getByText('runs its variants')).toHaveCount(0)
+  expect([
+    markdown.includes(
+      `description: Interface patterns for developers who build UI with a coding agent. ${pageDescription}\n`,
+    ),
+    llms.includes(`> ${siteDescription}\n`),
+    `${markdown}${llms}`.includes('runs its variants'),
+  ]).toEqual([true, true, false])
 })
 
 test('the production home page heads its list with a name that invites the reader nowhere, also while nothing is published, and so does its Markdown copy', async ({

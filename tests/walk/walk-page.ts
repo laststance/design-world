@@ -164,8 +164,9 @@ function tellFrameRequests(page: Page): void {
  * moves in a frame of the same origin (the specimen on the stage: its start, its load, its scrolls and the ends of its
  * transitions and animations) noted in the page as a movement of its own, and a navigation of one of its frames noted
  * as a movement the moment it is asked for, and waited for while its request is on its way ({@link tellFrameRequests},
- * `walkFramesOnTheirWay`: the frame shows its old document, long loaded, all the while). Each variant's texts are read
- * from the site.
+ * `walkFramesOnTheirWay`: the frame shows its old document, long loaded, all the while). Its window hears a keyboard
+ * press of the walker first: a listener in the capture phase, added before any script of the page, hands each key the
+ * browser delivers to the step that waits for one (`walkKeyStep`). Each variant's texts are read from the site.
  *
  * The walk of the model (`walk.spec.ts`) and the walk of steps that cross each other (`cross.spec.ts`) call it before
  * their first step.
@@ -245,6 +246,24 @@ export async function prepareWalkPage(page: Page): Promise<WalkPage> {
       Reflect.set(window, 'walkFramesOnTheirWay', (): string[] => [
         ...requests.values(),
       ])
+    }
+    // A keyboard press of the walker hears its key before anything of the page can: on the window, in the capture
+    // phase, added here before any script of the page runs, and only a key the browser itself delivered. A step arms it
+    // with what it means to press (`walkKeyStep`, which `walk-actions.ts` sets) and reads what it noted. The note lives
+    // in the page: a key that goes astray and loads another document takes it along, and the step finds none (a limit
+    // of the walker, which then counts the press as one whose control went away)
+    if (holder === window) {
+      addEventListener(
+        'keydown',
+        (event) => {
+          const step: unknown = Reflect.get(window, 'walkKeyStep')
+          // Only the browser's own key, while a step listens for one
+          if (event.isTrusted && typeof step === 'function') {
+            step(event)
+          }
+        },
+        { capture: true },
+      )
     }
     // A frame's document notes each later navigation of the frame to another document the moment it is asked for (its
     // address set anew, `location.replace`, a link inside it), before the network has seen the request

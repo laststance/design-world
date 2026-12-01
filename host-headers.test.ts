@@ -63,7 +63,7 @@ test('the checkout root holds no file or folder through which a host could rewri
   const projectRoot = fileURLToPath(new URL('.', import.meta.url))
 
   // Act
-  const files = hostRewriteFilesIn(projectRoot)
+  const files = hostRewriteFilesIn(projectRoot, 'checkout')
 
   // Assert
   expect(

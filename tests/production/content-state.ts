@@ -4,6 +4,8 @@ import { entryPlaceOf, frontmatterOf } from '../../lib/page-source.ts'
 import { TERM_PAGE, VARIANT } from '../../lib/schemas.ts'
 import type { Source } from '../../lib/schemas.ts'
 
+import { asSearched } from './built-files.ts'
+
 /** The folder of the entries, one folder per area. */
 const ATLAS_ROOT = new URL('../../content/atlas/', import.meta.url)
 
@@ -199,7 +201,9 @@ function sentencesOf(prose: string): string[] {
 /**
  * Picks the sentences that only drafts have, each on its own: a sentence that a published entry or a shown variant
  * also gives readers, in any text of theirs ({@link readerTextsOf}: an entry's checks and sources too), is then no
- * draft's, and a build that publishes it leaks nothing.
+ * draft's, and a build that publishes it leaks nothing. A published text holds a sentence as the search finds it, on
+ * one line whatever the case of its letters ({@link asSearched}), so that what the search would find of a published
+ * text is never taken for a draft's.
  *
  * The production tests look for each of them in the production build and in the sample of a partly published site.
  *
@@ -221,8 +225,9 @@ export function draftOnlyProse(
   drafts: ContentSet,
   published: ContentSet,
 ): string[] {
-  const publishedTexts = readerTextsOf(published)
+  const publishedTexts = readerTextsOf(published).map(asSearched)
   return [...new Set(proseOf(drafts).flatMap(sentencesOf))].filter(
-    (sentence) => !publishedTexts.some((text) => text.includes(sentence)),
+    (sentence) =>
+      !publishedTexts.some((text) => text.includes(asSearched(sentence))),
   )
 }

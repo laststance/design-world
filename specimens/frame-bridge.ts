@@ -179,9 +179,11 @@ async function whenSettled(view: Window): Promise<void> {
 /**
  * Connects a specimen page to the stage that frames it: once the specimen has hydrated and painted, the page is
  * marked ready and posts `ready` with its token; an Escape that no open overlay takes posts `exit`; an `enter` from
- * the stage puts the page within the reader's reach and moves focus to where their work starts; when focus goes back
- * to the page that frames it, the page is out of reach again ({@link holdFramedPage} says why). Messages go only to
- * the page's own origin, and only messages from the parent window on that origin are read.
+ * the stage puts the page within the reader's reach and moves focus to where their work starts, but only while the
+ * stage still holds its frame open (the frame element, in the page above, not inert): an `enter` still on its way when
+ * the reader has left again lets nobody in; when focus goes back to the page that frames it, the page is out of reach
+ * again ({@link holdFramedPage} says why). Messages go only to the page's own origin, and only messages from the parent
+ * window on that origin are read.
  *
  * The specimen host calls it once its specimen has mounted, and calls the returned function when it unmounts. A page
  * opened in a tab of its own (no parent, no token) is only marked ready.
@@ -228,8 +230,11 @@ export function connectSpecimenFrame(options: FrameBridgeOptions): () => void {
         isMessageFrom(event, parentWindow, ownOrigin) &&
         message?.type === 'enter' &&
         message.token === token
-      // Only the stage that framed this page lets the reader in
-      if (isEnterFromStage) {
+      // The frame as the stage holds it now, in the page above on this page's origin (none to read otherwise): an enter
+      // still on its way when the reader has left again finds it inert
+      const isFrameOpen = view.frameElement?.closest('[inert]') === null
+      // Only the stage that framed this page lets the reader in, and only while it holds the frame open
+      if (isEnterFromStage && isFrameOpen) {
         setReach(view, true)
         startElementOf(view.document)?.focus()
       }

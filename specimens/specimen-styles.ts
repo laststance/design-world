@@ -2,6 +2,7 @@ import { readdirSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import {
   dirname,
   extname,
+  isAbsolute,
   join,
   posix,
   relative,
@@ -33,6 +34,12 @@ const RELATIVE_PATH = /^\.{1,2}(?:\/|$)/u
 
 /** A specifier Vite reads from the project's root (`/…`) or from the `imports` of package.json (`#…`). */
 const ROOT_OR_SUBPATH = /^[/#]/u
+
+/**
+ * An address with a scheme that names a file of the machine or of the network: `file:`, `data:`, `http:`, `https:`.
+ * The schemes of Node, of Astro and of virtual modules (`node:`, `astro:`, `virtual:`) name no file of the project.
+ */
+const ADDRESS_WITH_SCHEME = /^(?:file|data|https?):/iu
 
 /** A Markdown or MDX page, by the extensions Astro reads as one: its own imports, and its layout, are not read. */
 const MARKDOWN_FILE = /\.(?:mdx?|markdown|mdown|mkdn|mkd|mdwn)$/iu
@@ -107,7 +114,19 @@ const ALIAS_REMEDY =
 
 /** What the scan's error says to do about a configuration TypeScript cannot read whole. */
 const UNREAD_CONFIG_REMEDY =
-  'Make it readable whole, every configuration it extends installed, or teach specimens/specimen-styles.ts to read it.'
+  'Install the configuration its extends names where TypeScript finds it (a package in the node_modules of the project, where pnpm-workspace.yaml hoists astro), or take that extends out, and mend what else TypeScript reports; or teach specimens/specimen-styles.ts to read it.'
+
+/** What the scan's error says to do about an import that leads out of the project. */
+const OUTSIDE_REMEDY =
+  'A file a build runs is a file of the project, which a clean checkout has: put the file in the project, or install it as a package.'
+
+/** What the scan's error says to do about a script element that may load a file by its `src`. */
+const SCRIPT_SOURCE_REMEDY =
+  'Import the file in the frontmatter or in the code of a script element, or teach specimens/specimen-styles.ts to read it. A script element in an HTML comment counts as well: the scan does not tell a comment from markup.'
+
+/** What the scan's error says to do about a registered specimen that is no file of specimens/. */
+const REGISTRY_REMEDY =
+  'Register a file of specimens/ for the variant: a build keeps in its styles, of what the registry names, only the files of specimens/ it follows.'
 
 /**
  * Makes the error with which the scan stops at what it does not read, rather than guess: a guess that missed a file
@@ -148,13 +167,14 @@ function mayLoadScriptFile(attributes: string): boolean {
 
 /**
  * Gives the code of a module that may import others: a script whole, and of an Astro component its frontmatter and the
- * script elements of its template (the rest of its template is HTML, which imports nothing).
+ * script elements of its template (the rest of its template is markup and expressions, where the scan reads no import;
+ * what that misses, or what it reads in a comment, the bundler's own loading stops: {@link scanJudge}).
  *
  * @param file - The module's path.
  * @param projectRoot - The absolute path of the project, from which an error names the file.
  * @returns Its code.
- * @throws When a script element of an Astro component has a `src`, or may have one ({@link mayLoadScriptFile}): Astro
- * bundles the file it names, which the scan does not follow.
+ * @throws When a script element of an Astro component has a `src`, or may have one ({@link mayLoadScriptFile}), one in
+ * an HTML comment too: Astro bundles the file it names, which the scan does not follow.
  */
 function codeOf(file: string, projectRoot: string): string {
   const text = readFileSync(file, 'utf8')
@@ -175,6 +195,7 @@ function codeOf(file: string, projectRoot: string): string {
       file,
       projectRoot,
       'has a script element that may load a file by its src (<script src>)',
+      SCRIPT_SOURCE_REMEDY,
     )
   }
   return [
@@ -286,21 +307,50 @@ function unreadImportOf(node: ts.Node): string | undefined {
 }
 
 /**
- * Lists the paths a module's code imports when it runs, read by TypeScript's parser, so that an import in a comment or
+ * Gives the names an import takes from a module by name, as the build keeps them: `import { A, B as C } from '…'`
+ * takes `A` and `B`, and a name marked `type`, which the build erases, is none. The guard of shared class lists in
+ * `specimen-styles.test.ts` compares them with the lists a module exports.
+ *
+ * @param node - A node of the code that imports a module ({@link importedPathOf}).
+ * @returns The names; none for an import by default, of a namespace or for its effects, an export from another module
+ * and an `import()`.
+ */
+function namesImportedBy(node: ts.Node): string[] {
+  const bindings = ts.isImportDeclaration(node)
+    ? node.importClause?.namedBindings
+    : undefined
+  // Only names in braces are taken by name
+  return bindings !== undefined && ts.isNamedImports(bindings)
+    ? bindings.elements
+        .filter((element) => !element.isTypeOnly)
+        .map((element) => (element.propertyName ?? element.name).text)
+    : []
+}
+
+/** An import as a module's code writes it. */
+interface WrittenImport {
+  /** The path, as written. */
+  readonly path: string
+  /** The names it takes by name ({@link namesImportedBy}). */
+  readonly names: readonly string[]
+}
+
+/**
+ * Lists the imports a module's code makes when it runs, read by TypeScript's parser, so that an import in a comment or
  * in a string names nothing ({@link importedPathOf}).
  *
  * @param file - The module's path, whose extension tells the parser the language (TSX for `.tsx`).
  * @param code - Its code.
  * @param projectRoot - The absolute path of the project, from which an error names the file.
- * @returns The paths as written, in order.
+ * @returns The imports, in order.
  * @throws When the code imports in a way the scan does not follow ({@link unreadImportOf}).
  */
 function importedPaths(
   file: string,
   code: string,
   projectRoot: string,
-): string[] {
-  const paths: string[] = []
+): WrittenImport[] {
+  const imports: WrittenImport[] = []
   const visit = (node: ts.Node): void => {
     const unread = unreadImportOf(node)
     // What the scan cannot follow stops it: a guess could leave out a file a shown specimen runs
@@ -310,12 +360,12 @@ function importedPaths(
     const path = importedPathOf(node)
     // A node that imports a module adds its path; any node may hold an import() deeper down
     if (path !== undefined) {
-      paths.push(path)
+      imports.push({ path, names: namesImportedBy(node) })
     }
     ts.forEachChild(node, visit)
   }
   visit(ts.createSourceFile(file, code, ts.ScriptTarget.Latest))
-  return paths
+  return imports
 }
 
 /**
@@ -367,22 +417,41 @@ function indexFoundIn(folder: string): string | undefined {
 }
 
 /**
+ * Tells whether a path stands inside a folder. The folder itself does not: Vite looks for a file beside the path an
+ * import names (`<path>.ts`), which for the folder itself is a file outside it.
+ *
+ * @param path - The absolute path.
+ * @param folder - The folder's absolute path: the project's, or `specimens/`.
+ * @returns Whether the path is inside the folder.
+ */
+function isInside(path: string, folder: string): boolean {
+  const fromFolder = relative(folder, path)
+  // Not inside: the folder itself (no answer), a path on another drive (an absolute answer), one that climbs out (`..`)
+  return (
+    fromFolder !== '' &&
+    !isAbsolute(fromFolder) &&
+    fromFolder.split(sep)[0] !== '..'
+  )
+}
+
+/**
  * Finds the file a module imports by a path, as Vite finds it ({@link fileFoundAt}, then {@link indexFoundIn}), its
  * query and fragment taken off: a style sheet or an asset imported with one (`?inline`, `?url`) is a leaf, whose text
- * is never read. What it cannot find as Vite does it refuses: a path from the project's root or a subpath import, a
- * folder that holds a `package.json` (Vite reads that file before the folder's index), a path that names no file (the
- * bundler may find one there, whose classes the build's styles would then leave out), a Markdown or MDX page (whose own
- * imports are not read), and a code file with a query, which Vite may load as its text, its address or a worker.
+ * is never read. What it cannot find as Vite does it refuses: a path from the project's root or a subpath import, an
+ * address with a scheme (`file:`, `data:`, `http:`, `https:`), a path that leads out of the project (a file of the
+ * machine that builds the site is in no clean checkout; a file reached through a link inside the project is refused
+ * when the walk finds it, {@link assertFileOfProject}), a folder that holds a `package.json` (Vite reads that file
+ * before the folder's index), a path that names no file (the bundler may find one there, whose classes the build's
+ * styles would then leave out), a Markdown or MDX page (whose own imports are not read), and a code file with a query,
+ * which Vite may load as its text, its address or a worker.
  *
- * Called for each import the scan follows from the specimen route and the shown specimens ({@link filesImportedBy}),
- * and by the guard of shared class lists in `specimen-styles.test.ts`, which finds the module of each name a specimen
- * imports as the build finds it.
+ * Called for each import the scan follows from the specimen route and the specimens ({@link importsOf}).
  *
  * @param importer - The importing module's path.
  * @param path - The path it imports, as written.
  * @param projectRoot - The absolute path of the project, from which an error names the importer.
  * @returns The file's path, as the system writes it; `undefined` for a module that is no file of the project (a
- * package, a virtual module).
+ * package, a virtual module, a module of Node or of Astro).
  * @throws When the path is one the scan refuses, naming the importer and the path.
  *
  * @example
@@ -391,9 +460,10 @@ function indexFoundIn(folder: string): string | undefined {
  * // => '/project/specimens/shared/class-names.ts'
  * fileImported('/project/specimens/drawer/Overlay.tsx', '@base-ui/react/drawer', '/project') // => undefined
  * fileImported('/project/specimens/drawer/Overlay.tsx', './Help.tsx?raw', '/project') // throws, naming the import
+ * fileImported('/project/specimens/drawer/Overlay.tsx', '../../../shared/caption.ts', '/project') // throws, naming it
  * ```
  */
-export function fileImported(
+function fileImported(
   importer: string,
   path: string,
   projectRoot: string,
@@ -406,11 +476,28 @@ export function fileImported(
       `imports '${path}', which Vite finds from the project's root or from the imports of package.json, not from the importer's folder`,
     )
   }
+  // An address with a scheme names a file of the machine, or of the network, as no package does
+  if (ADDRESS_WITH_SCHEME.test(path)) {
+    throw unreadConstruct(
+      importer,
+      projectRoot,
+      `imports '${path}', an address with a scheme, which Vite may load from a file or from the network`,
+    )
+  }
   // A package or a virtual module is no file of the project
   if (!RELATIVE_PATH.test(path)) {
     return undefined
   }
   const base = resolve(dirname(importer), path.replace(IMPORT_POSTFIX, ''))
+  // A path that leads out of the project is refused; one that leads through a link is refused when its file is found
+  if (!isInside(base, projectRoot)) {
+    throw unreadConstruct(
+      importer,
+      projectRoot,
+      `imports '${path}', which leads out of the project`,
+      OUTSIDE_REMEDY,
+    )
+  }
   const asFile = fileFoundAt(base)
   // A folder that holds a package.json is a package to Vite, which reads that file before the folder's index
   if (asFile === undefined && isFile(join(base, 'package.json'))) {
@@ -448,22 +535,35 @@ export function fileImported(
   return file
 }
 
+/** One import of a module a build runs, as the scan's walk finds it. */
+export interface ModuleImport {
+  /** The file it brings in, found as Vite finds it ({@link fileImported}), as the system writes its path. */
+  readonly file: string
+  /** The names it takes from that file by name ({@link namesImportedBy}). */
+  readonly names: readonly string[]
+}
+
 /**
- * Lists the files a module imports when it runs ({@link importedPaths}, {@link fileImported}).
+ * Lists what a module imports when it runs ({@link importedPaths}, {@link fileImported}): each file of the project it
+ * brings in, with the names it takes from it.
  *
  * @param file - The module's path.
  * @param projectRoot - The absolute path of the project, from which an error names the file.
- * @returns The files it imports, in order; none for a file that is no module (a style sheet, a picture).
+ * @returns Its imports of files of the project, in order; none for a file that is no module (a style sheet, a picture).
  * @throws When the module imports in a way the scan does not read ({@link codeOf}, {@link importedPaths},
  * {@link fileImported}).
  */
-function filesImportedBy(file: string, projectRoot: string): string[] {
+function importsOf(file: string, projectRoot: string): ModuleImport[] {
   // A style sheet, a picture or a JSON file imports nothing the build runs
   if (!MODULE_FILE.test(file)) {
     return []
   }
   return importedPaths(file, codeOf(file, projectRoot), projectRoot).flatMap(
-    (path) => fileImported(file, path, projectRoot) ?? [],
+    ({ path, names }) => {
+      const imported = fileImported(file, path, projectRoot)
+      // A package or a virtual module is no file of the project
+      return imported === undefined ? [] : [{ file: imported, names }]
+    },
   )
 }
 
@@ -487,7 +587,7 @@ function assertFileOfProject(
     realpathSync(file) !== join(realProjectRoot, relative(projectRoot, file))
   ) {
     throw new Error(
-      `${pathFromProject(file, projectRoot)} is a link, or lies behind one, and a specimen this build shows needs it: a file the specimen route or a shown specimen loads is a file of the project, never a link, which would bring a file of the machine that builds the site into the build and leave the file of the project out of its styles. Put the file itself there.`,
+      `${pathFromProject(file, projectRoot)} is a link, or lies behind one, and a specimen needs it: a file the specimen route or a specimen loads is a file of the project, never a link, which would bring a file of the machine that builds the site into the build and leave the file of the project out of its styles. Put the file itself there.`,
     )
   }
 }
@@ -501,22 +601,22 @@ interface Walk {
 }
 
 /**
- * Gives the files reached from some files, through what each imports when it runs, wherever each file is: a helper of
- * the specimen route under `pages/` is read like a file of `specimens/`, so that what it imports of `specimens/` is
- * known too.
+ * Gives the files reached from some files, through what each imports when it runs, wherever each file is, each with
+ * its imports: a helper of the specimen route under `pages/` is read like a file of `specimens/`, so that what it
+ * imports of `specimens/` is known too.
  *
  * @param files - The files reached last.
  * @param walk - The project's folder.
- * @param reached - The files reached before them.
- * @returns Every file reached.
+ * @param reached - The files reached before them, with their imports.
+ * @returns Every file reached, with its imports ({@link importsOf}).
  * @throws When a file reached is a link or lies behind one ({@link assertFileOfProject}), or imports in a way the scan
- * does not read ({@link filesImportedBy}).
+ * does not read ({@link importsOf}).
  */
 function reachedFrom(
   files: readonly string[],
   walk: Walk,
-  reached: ReadonlySet<string>,
-): ReadonlySet<string> {
+  reached: ReadonlyMap<string, readonly ModuleImport[]>,
+): ReadonlyMap<string, readonly ModuleImport[]> {
   const fresh = [...new Set(files.filter((file) => !reached.has(file)))]
   // Nothing new is reached: every file in use is known
   if (fresh.length === 0) {
@@ -526,37 +626,93 @@ function reachedFrom(
   for (const file of fresh) {
     assertFileOfProject(file, walk.projectRoot, walk.realProjectRoot)
   }
+  const freshImports = fresh.map((file): [string, ModuleImport[]] => [
+    file,
+    importsOf(file, walk.projectRoot),
+  ])
   return reachedFrom(
-    fresh.flatMap((file) => filesImportedBy(file, walk.projectRoot)),
+    freshImports.flatMap(([, imports]) => imports.map(({ file }) => file)),
     walk,
-    new Set([...reached, ...fresh]),
+    new Map([...reached, ...freshImports]),
   )
 }
 
 /**
- * Lists the files a build runs: when it shows a variant, the specimen route ({@link SPECIMEN_ROUTE}) and the shown
- * variants' specimens, with every file of the project they import, however deep; when it shows none, nothing, since
- * it has no specimen route.
+ * Gives the files of the specimens of some variants, as the registry names them, each a file of `specimens/`: a path
+ * of the registry that leads out of `specimens/` is refused at the start of the walk, naming the variant, as an import
+ * that leads out of the project is.
+ *
+ * @param projectRoot - The absolute path of the project.
+ * @param variantIds - The ids of the variants.
+ * @param specimenFiles - The file of each specimen by its variant's id, from `specimens/`.
+ * @returns The specimens' files, as the system writes their paths; none for a variant without a specimen.
+ * @throws When the registry names a path that leads out of `specimens/` for one of the variants, naming it.
+ */
+function specimenFilesOf(
+  projectRoot: string,
+  variantIds: readonly string[],
+  specimenFiles: Readonly<Record<string, string>>,
+): string[] {
+  const specimensFolder = join(projectRoot, 'specimens')
+  return variantIds.flatMap((variantId) => {
+    const registered = specimenFiles[variantId]
+    // A variant without a specimen runs none (the specimen route fails the build on a shown one)
+    if (registered === undefined) {
+      return []
+    }
+    const file = join(specimensFolder, registered)
+    // A specimen is a file of specimens/, which a build that does not show it leaves out of its styles
+    if (!isInside(file, specimensFolder)) {
+      throw unreadConstruct(
+        join(specimensFolder, 'registry.ts'),
+        projectRoot,
+        `names '${registered}' for ${variantId}, which leads out of specimens/`,
+        REGISTRY_REMEDY,
+      )
+    }
+    return [file]
+  })
+}
+
+/**
+ * Gives the modules a build runs, each with what it imports: when it shows a variant, the specimen route
+ * ({@link SPECIMEN_ROUTE}) and the shown variants' specimens, with every file of the project they import, however
+ * deep; when it shows none, nothing, since it has no specimen route.
+ *
+ * The one walk of what a build runs: {@link sourcesLeftOutOfStyles} keeps in a build's styles the files of
+ * `specimens/` it reaches, {@link scanJudge} holds it to what Vite loads, and the guard of shared class lists in
+ * `specimen-styles.test.ts` reads from it which modules use a list of classes, so that it reads what the build reads.
  *
  * @param projectRoot - The absolute path of the project.
  * @param shownVariantIds - The ids of the variants the build shows.
- * @returns The absolute paths of those files.
- * @throws When one of them is a link or lies behind one ({@link assertFileOfProject}), or imports in a way the scan
- * does not read ({@link filesImportedBy}).
+ * @param specimenFiles - The file of each specimen by its variant's id: the registry's ({@link SPECIMEN_FILES}), or a
+ * test's own.
+ * @returns Each file the build runs, by its absolute path, with its imports of files of the project.
+ * @throws When the registry names a file outside `specimens/` for a shown variant ({@link specimenFilesOf}), when one of
+ * the files is a link or lies behind one ({@link assertFileOfProject}), or imports in a way the scan does not read
+ * ({@link importsOf}).
+ *
+ * @example
+ * ```ts
+ * modulesInUse('/project', ['drawer--overlay']).get('/project/specimens/drawer/Overlay.tsx')
+ * // => [{ file: '/project/specimens/shared/AppScreen.tsx', names: ['AppScreen'] },
+ * //     { file: '/project/specimens/shared/class-names.ts', names: ['PANEL_SURFACE_CLASS', …] }, …]
+ * modulesInUse('/project', []) // => an empty map
+ * ```
  */
-function filesInUse(
+export function modulesInUse(
   projectRoot: string,
   shownVariantIds: readonly string[],
-): ReadonlySet<string> {
-  const specimensFolder = join(projectRoot, 'specimens')
-  const shownSpecimens = shownVariantIds.flatMap((variantId) => {
-    const file = SPECIMEN_FILES[variantId]
-    // A shown variant without a specimen runs none (the specimen route fails the build on it)
-    return file === undefined ? [] : [join(specimensFolder, file)]
-  })
+  specimenFiles: Readonly<Record<string, string>> = SPECIMEN_FILES,
+): ReadonlyMap<string, readonly ModuleImport[]> {
+  const shownSpecimens = specimenFilesOf(
+    projectRoot,
+    shownVariantIds,
+    specimenFiles,
+  )
   // A build that shows no variant has no specimen route, and runs nothing of specimens/
   if (shownSpecimens.length === 0) {
-    return new Set()
+    return new Map()
   }
   const route = join(projectRoot, SPECIMEN_ROUTE)
   return reachedFrom(
@@ -567,8 +723,36 @@ function filesInUse(
       ...shownSpecimens.filter(isFile),
     ],
     { projectRoot, realProjectRoot: realpathSync(projectRoot) },
-    new Set(),
+    new Map(),
   )
+}
+
+/**
+ * Gives the files the walk reaches from the specimens a build leaves out, walked as the shown ones are, but without
+ * the specimen route: what only they would bring into the build. Read once a build is done ({@link scanJudge}).
+ *
+ * @param projectRoot - The absolute path of the project.
+ * @param shownVariantIds - The ids of the variants the build shows.
+ * @param specimenFiles - The file of each specimen by its variant's id.
+ * @returns The absolute paths of those files.
+ * @throws As {@link modulesInUse} does, for the specimens the build leaves out.
+ */
+function filesOfLeftOutSpecimens(
+  projectRoot: string,
+  shownVariantIds: readonly string[],
+  specimenFiles: Readonly<Record<string, string>>,
+): ReadonlySet<string> {
+  const leftOutVariantIds = Object.keys(specimenFiles).filter(
+    (variantId) => !shownVariantIds.includes(variantId),
+  )
+  const reached = reachedFrom(
+    specimenFilesOf(projectRoot, leftOutVariantIds, specimenFiles).filter(
+      isFile,
+    ),
+    { projectRoot, realProjectRoot: realpathSync(projectRoot) },
+    new Map(),
+  )
+  return new Set(reached.keys())
 }
 
 /**
@@ -576,7 +760,8 @@ function filesInUse(
  * `tsconfig.json` (else its `jsconfig.json`), its `extends` included, and hands each to Vite as an alias, and `baseUrl`
  * has TypeScript read bare specifiers from a folder: through either, a specifier the scan takes for a package
  * (`@/specimens/…`) may name a file of the project. A configuration TypeScript cannot read whole, or whose `extends` it
- * cannot follow, may hold either, so it is refused too.
+ * cannot follow, may hold either, so it is refused too: every build stops on it, a build that shows no variant too,
+ * with what TypeScript says (the `extends` it found no file for, or the file it could not read) and what to do.
  *
  * @param projectRoot - The absolute path of the project.
  * @throws When the configuration holds `paths` or `baseUrl`, or cannot be read whole, naming it.
@@ -603,10 +788,19 @@ function assertNoPathAliases(projectRoot: string): void {
   )
   // What TypeScript cannot read, or an extends it cannot follow, may hold aliases the scan cannot see
   if (unreadable !== undefined) {
+    const unreadFile = pathFromProject(
+      unreadable.file?.fileName ?? config,
+      projectRoot,
+    )
+    // A configuration it extends that TypeScript found but could not read is named, which its message does not do
+    const where =
+      unreadFile === pathFromProject(config, projectRoot)
+        ? ''
+        : ` in ${unreadFile}`
     throw unreadConstruct(
       config,
       projectRoot,
-      `cannot be read whole by TypeScript (${ts.flattenDiagnosticMessageText(unreadable.messageText, ' ')}), so the scan cannot tell whether it gives Vite path aliases`,
+      `cannot be read whole by TypeScript (${ts.flattenDiagnosticMessageText(unreadable.messageText, ' ')}${where}), so the scan cannot tell whether it gives Vite path aliases`,
       UNREAD_CONFIG_REMEDY,
     )
   }
@@ -667,47 +861,62 @@ export function toVitePath(
   )
 }
 
+/** The documents at the project's root, which name classes in prose and are no source of the site's styles. */
+const ROOT_DOCUMENTS = ['CLAUDE.md', 'DESIGN.md', 'README.md']
+
 /**
  * Lists the paths a build's style sheets must not read for classes, beside what Blume has them read (the whole
- * project): the tests, the scripts and every test file, none of them a source of the site's styles (the production
- * tests name each specimen's classes), and each file or link of `specimens/` the build runs none of
- * ({@link filesInUse}, which follows the specimen route and the shown specimens wherever their imports lead). Tailwind
- * would otherwise write a rule for a class that only the specimen of a variant the build leaves out asks for. A link is
- * listed, never followed, so that one leading nowhere fails no build. What the scan cannot read fails the build rather
- * than leave out a file a shown specimen runs, and so does a project whose configuration gives Vite path aliases
- * ({@link assertNoPathAliases}), through which a specifier the scan takes for a package may name a file of the project.
+ * project): the tests, the scripts, every test file and the documents at the root, none of them a source of the site's
+ * styles (the production tests name each specimen's classes, the documents name classes in prose), and each file or
+ * link of `specimens/` the build runs none of ({@link modulesInUse}, which follows the specimen route and the shown
+ * specimens wherever their imports lead, inside the project). Tailwind would otherwise write a rule for a class that
+ * only the specimen of a variant the build leaves out asks for. A link is listed, never followed, so that one leading
+ * nowhere fails no build. What the scan cannot read fails the build rather than leave out a file a shown specimen runs,
+ * and so does a project whose configuration gives Vite path aliases ({@link assertNoPathAliases}), through which a
+ * specifier the scan takes for a package may name a file of the project. The list is a forecast, which Vite's own
+ * loading judges in every build ({@link scanJudge}).
+ *
+ * The scan cannot see whose classes a module the site loads too holds: a class written in such a module (a module of
+ * `lib/` the stage imports as well) gets its rule in every build, whatever uses it, so a specimen's classes belong in a
+ * file of `specimens/`.
  *
  * Read when the build starts, by the integration in `blume.config.ts`, which hands the paths to Tailwind
- * ({@link leftOutSourcesTransform}).
+ * ({@link leftOutSourcesTransform}) and to the judge.
  *
  * @param projectRoot - The absolute path of the project.
  * @param shownVariantIds - The ids of the variants the build shows.
+ * @param specimenFiles - The file of each specimen by its variant's id: the registry's ({@link SPECIMEN_FILES}), or a
+ * test's own.
  * @returns The paths, each absolute and in Vite's form ({@link toVitePath}): folders, files, links, and a pattern for
  * the test files.
  * @throws When the project's `tsconfig.json` (else `jsconfig.json`) holds `paths` or `baseUrl` or cannot be read whole;
- * when a file the build runs is a link or lies behind one, naming it; and when a file it runs imports in a way the scan
- * does not read (a code file with a query, `import.meta.glob()`, an `import()` of a path not written out, a script
- * element with a `src` in an Astro component, a path from the project's root or a subpath import, a Markdown page,
- * `new URL(…, import.meta.url)`, a worker, a folder that holds a `package.json`, a relative path that names no file),
- * naming the file and the construct.
+ * when the registry names a file outside `specimens/` for a shown variant; when a file the build runs is a link or lies
+ * behind one, naming it; and when a file it runs imports in a way the scan does not read (a code file with a query,
+ * `import.meta.glob()`, an `import()` of a path not written out, a script element with a `src` in an Astro component, a
+ * path from the project's root or a subpath import, an address with a scheme, a path that leads out of the project, a
+ * Markdown page, `new URL(…, import.meta.url)`, a worker, a folder that holds a `package.json`, a relative path that
+ * names no file), naming the file and the construct.
  *
  * @example
  * ```ts
  * sourcesLeftOutOfStyles('/project', ['drawer--overlay'])
- * // => ['/project/tests', '/project/scripts', '/project/**\/*.test.{ts,tsx}', '/project/specimens/drawer/Inline.tsx', …]
+ * // => ['/project/tests', '/project/scripts', '/project/**\/*.test.{ts,tsx}', '/project/CLAUDE.md', …,
+ * //     '/project/specimens/drawer/Inline.tsx', …]
  * sourcesLeftOutOfStyles('/project', []) // => […, every file and link of /project/specimens]
  * ```
  */
 export function sourcesLeftOutOfStyles(
   projectRoot: string,
   shownVariantIds: readonly string[],
+  specimenFiles: Readonly<Record<string, string>> = SPECIMEN_FILES,
 ): string[] {
   assertNoPathAliases(projectRoot)
-  const inUse = filesInUse(projectRoot, shownVariantIds)
+  const inUse = modulesInUse(projectRoot, shownVariantIds, specimenFiles)
   return [
     join(projectRoot, 'tests'),
     join(projectRoot, 'scripts'),
     join(projectRoot, '**', '*.test.{ts,tsx}'),
+    ...ROOT_DOCUMENTS.map((document) => join(projectRoot, document)),
     // Of what the build runs only specimens/ is in question: every other file is the site's own, read in every build
     ...entriesUnder(join(projectRoot, 'specimens'))
       .filter((entry) => !inUse.has(entry))
@@ -783,5 +992,290 @@ export function leftOutSourcesTransform(
     return stylesheetIds.has(toVitePath(id.replace(MODULE_QUERY, ''), platform))
       ? withSourcesLeftOut(code, sources)
       : undefined
+  }
+}
+
+/**
+ * Gives the file a module Vite loads stands for: its id with the query taken off (an Astro component's script or
+ * style part, `?inline`, `?url`), in Vite's form; none for a virtual module, whose id Vite begins with a NUL.
+ *
+ * @param id - The module's id, as Vite gives it to a plugin's transform.
+ * @param platform - The system.
+ * @returns The file, or `undefined` for a virtual module.
+ */
+function fileOfModule(
+  id: string,
+  platform: NodeJS.Platform,
+): string | undefined {
+  // A virtual module is no file
+  return id.startsWith('\0')
+    ? undefined
+    : toVitePath(id.replace(MODULE_QUERY, ''), platform)
+}
+
+/** The project's folder twice, in Vite's form: as the scan names its files, and as Vite may name a module. */
+interface ProjectFolders {
+  /** The folder as given, from which the scan names its files. */
+  readonly given: string
+  /** Its real path, its links resolved, from which Vite names a module once it has resolved them. */
+  readonly real: string
+}
+
+/**
+ * Writes a path as a path from the project's folder, whichever way it reaches the folder: through the folder as given,
+ * as the scan names its files, or through its real path, as Vite names a module once it has resolved the folder's links
+ * (a home or a projects folder that is a link). A path under neither stays as it is: a package's file elsewhere, a
+ * virtual module. The judge compares paths in this form alone, so that a checkout reached through a link is judged as
+ * a plain one.
+ *
+ * @param path - The path, in Vite's form.
+ * @param folders - The project's folder as given and its real path.
+ * @returns The path from the project's folder, with slashes; the path itself when it lies under neither.
+ */
+function fromProjectFolder(path: string, folders: ProjectFolders): string {
+  const folder = [folders.real, folders.given].find((candidate) =>
+    path.startsWith(`${candidate}/`),
+  )
+  // A path under neither folder is no file of the project, and stays as it is
+  return folder === undefined ? path : path.slice(folder.length + 1)
+}
+
+/**
+ * Tells whether a module Vite loads is a file the scan left out of the build's styles: one of the paths the build
+ * leaves out, or one that lies under one, read as Tailwind reads them (a folder holds what lies under it, a pattern
+ * matches as a glob), compared as paths from the project's folder ({@link fromProjectFolder}). Such a module is
+ * imported in a way the scan does not follow, and a class only it names would get no rule in the build's styles.
+ *
+ * Called by {@link scanJudge} for every module Vite loads, in a build and in the dev server.
+ *
+ * @param id - The module's id, as Vite gives it to a plugin's transform.
+ * @param sources - The paths the build leaves out ({@link sourcesLeftOutOfStyles}), in Vite's form.
+ * @param folders - The project's folder as given and its real path, in Vite's form.
+ * @param platform - The system, which the tests set to Windows.
+ * @returns The module's file, as a path from the project's folder, when the scan left it out; `undefined` otherwise,
+ * and for a virtual module.
+ *
+ * @example
+ * ```ts
+ * const folders = { given: '/home/author/project', real: '/disk/project' }
+ * leftOutFileOf('/disk/project/specimens/drawer/Push.tsx?v=1', ['/home/author/project/specimens/drawer/Push.tsx'], folders)
+ * // => 'specimens/drawer/Push.tsx'
+ * leftOutFileOf('/disk/project/lib/site.ts', ['/home/author/project/tests'], folders) // => undefined
+ * ```
+ */
+export function leftOutFileOf(
+  id: string,
+  sources: readonly string[],
+  folders: ProjectFolders,
+  platform: NodeJS.Platform = process.platform,
+): string | undefined {
+  const file = fileOfModule(id, platform)
+  // A virtual module is no file the scan could have left out
+  if (file === undefined) {
+    return undefined
+  }
+  const path = fromProjectFolder(file, folders)
+  // A file the scan left out is one of its paths, under one or matched by one
+  return sources.some((source) => {
+    const leftOut = fromProjectFolder(source, folders)
+    return (
+      path === leftOut ||
+      path.startsWith(`${leftOut}/`) ||
+      posix.matchesGlob(path, leftOut)
+    )
+  })
+    ? path
+    : undefined
+}
+
+/**
+ * Lists the files the scan kept in a build's styles that the build never loaded: the scan read an import of each that
+ * the build does not run (one in an HTML comment, or in markup Astro leaves out), so that a class only such a file
+ * names would get a rule the build does not need. Both sides are compared as paths from the project's folder
+ * ({@link fromProjectFolder}).
+ *
+ * Called by {@link scanJudge} once a build is done.
+ *
+ * @param kept - The files the build runs by the scan's walk ({@link modulesInUse}), in Vite's form.
+ * @param loaded - The files of the modules Vite loaded in the build (the server's and the client's), in Vite's form.
+ * @param folders - The project's folder as given and its real path, in Vite's form.
+ * @returns Those never loaded, as paths from the project's folder, in order.
+ *
+ * @example
+ * ```ts
+ * keptFilesNeverLoaded(['/project/specimens/notes.ts', '/project/lib/catalog.ts'], new Set(['/project/lib/catalog.ts']), {
+ *   given: '/project',
+ *   real: '/project',
+ * }) // => ['specimens/notes.ts']
+ * ```
+ */
+export function keptFilesNeverLoaded(
+  kept: Iterable<string>,
+  loaded: Iterable<string>,
+  folders: ProjectFolders,
+): string[] {
+  const loadedFromProject = new Set(
+    [...loaded].map((file) => fromProjectFolder(file, folders)),
+  )
+  return [...kept]
+    .map((file) => fromProjectFolder(file, folders))
+    .filter((file) => !loadedFromProject.has(file))
+    .toSorted()
+}
+
+/** What {@link filesOnlyLeftOutSpecimensLoad} compares, each path in Vite's form. */
+interface LeftOutSpecimensReading {
+  /** The files the build runs by the scan's walk ({@link modulesInUse}). */
+  readonly kept: Iterable<string>
+  /** The files the walk reaches from the specimens the build leaves out ({@link filesOfLeftOutSpecimens}). */
+  readonly fromLeftOut: Iterable<string>
+  /** The files of the modules Vite loaded in the build. */
+  readonly loaded: Iterable<string>
+  /** The project's folder as given and its real path. */
+  readonly folders: ProjectFolders
+}
+
+/**
+ * Lists the files outside `specimens/` that only the specimens a build leaves out import and that the build never
+ * loaded: Tailwind reads such a file for classes in every build, while only a specimen this build leaves out runs it, so
+ * that a class it holds for that specimen gets a rule here. Under `specimens/` a build that does not show the specimen
+ * leaves it out. Every path is compared as a path from the project's folder ({@link fromProjectFolder}).
+ *
+ * Called by {@link scanJudge} once a build is done.
+ *
+ * @param reading - The scan's two walks, what Vite loaded and the project's folders.
+ * @returns Those files, as paths from the project's folder, in order.
+ *
+ * @example
+ * ```ts
+ * filesOnlyLeftOutSpecimensLoad({
+ *   kept: [],
+ *   fromLeftOut: ['/project/specimens/drawer/Push.tsx', '/project/lib/drawer-classes.ts'],
+ *   loaded: ['/project/lib/site.ts'],
+ *   folders: { given: '/project', real: '/project' },
+ * }) // => ['lib/drawer-classes.ts']
+ * ```
+ */
+export function filesOnlyLeftOutSpecimensLoad(
+  reading: LeftOutSpecimensReading,
+): string[] {
+  const fromProject = (files: Iterable<string>): Set<string> =>
+    new Set([...files].map((file) => fromProjectFolder(file, reading.folders)))
+  const kept = fromProject(reading.kept)
+  const loaded = fromProject(reading.loaded)
+  return [...fromProject(reading.fromLeftOut)]
+    .filter(
+      (file) =>
+        // A file of specimens/ is left out with the specimens a build does not show
+        !file.startsWith('specimens/') && !kept.has(file) && !loaded.has(file),
+    )
+    .toSorted()
+}
+
+/** What judges the scan's forecast by what Vite loads in one command ({@link scanJudge}). */
+interface ScanJudge {
+  /** For the plugin's transform, on every module Vite loads: stops at one the scan left out, and notes the rest. */
+  readonly moduleLoaded: (id: string) => void
+  /** For `astro:build:done`: stops at a file the scan kept, or one only left-out specimens import, never loaded. */
+  readonly buildDone: () => void
+}
+
+/** What {@link scanJudge} is made from. */
+interface ScanJudgeInput {
+  /** The absolute path of the project. */
+  readonly projectRoot: string
+  /** The ids of the variants the command shows. */
+  readonly shownVariantIds: readonly string[]
+  /** The paths the command leaves out of its styles ({@link sourcesLeftOutOfStyles}), in Vite's form. */
+  readonly sources: readonly string[]
+  /** The file of each specimen by its variant's id: the registry's ({@link SPECIMEN_FILES}), or a test's own. */
+  readonly specimenFiles?: Readonly<Record<string, string>>
+  /** The system, which the tests set to Windows. */
+  readonly platform?: NodeJS.Platform
+}
+
+/**
+ * Makes the judge by which Vite's own loading checks the scan's forecast, for the bundler knows what a build runs.
+ * Every module Vite loads, in a build and in the dev server, must be no file the scan left out ({@link leftOutFileOf}):
+ * one that is was imported in a way the scan does not follow. Once a build is done, every file the scan kept must have
+ * been loaded ({@link keptFilesNeverLoaded}): one that was not holds an import the scan read and the build does not
+ * run. And every file outside `specimens/` that only the specimens the build leaves out import must have been loaded,
+ * the site running it itself ({@link filesOnlyLeftOutSpecimensLoad}): one that was not belongs under `specimens/`. The
+ * review build, which shows every variant and which CI always builds, is where the first two hold the walk of every
+ * specimen to what Vite loads. The dev server loads a module only when a page asks for it, so it gets the first alone.
+ *
+ * Made when the configuration is loaded, by the integration in `blume.config.ts`, whose plugin calls
+ * {@link ScanJudge.moduleLoaded} in its transform and whose `astro:build:done` calls {@link ScanJudge.buildDone}.
+ *
+ * @param input - The project, the variants the command shows, the paths it leaves out and the registry.
+ * @returns The judge.
+ * @throws From {@link ScanJudge.moduleLoaded}, at a module the scan left out, naming it; from
+ * {@link ScanJudge.buildDone}, naming each file the scan kept that the build never loaded, else each file outside
+ * `specimens/` that only left-out specimens import and that the build never loaded.
+ *
+ * @example
+ * ```ts
+ * const judge = scanJudge({ projectRoot: '/project', shownVariantIds: [], sources: ['/project/specimens/drawer/Push.tsx'] })
+ * judge.moduleLoaded('/project/specimens/drawer/Push.tsx') // throws, naming specimens/drawer/Push.tsx
+ * ```
+ */
+export function scanJudge(input: ScanJudgeInput): ScanJudge {
+  const specimenFiles = input.specimenFiles ?? SPECIMEN_FILES
+  const platform = input.platform ?? process.platform
+  // The project's folder as given and as the disk names it, taken once: Vite names a module by its real path
+  const folders = {
+    given: toVitePath(resolve(input.projectRoot), platform),
+    real: toVitePath(realpathSync(input.projectRoot), platform),
+  }
+  const loaded = new Set<string>()
+  return {
+    moduleLoaded: (id): void => {
+      const leftOut = leftOutFileOf(id, input.sources, folders, platform)
+      // The build runs a file the scan left out: it is imported in a way the scan does not follow
+      if (leftOut !== undefined) {
+        throw new Error(
+          `${leftOut} is left out of this build's styles, yet the build runs it: it is imported in a way specimens/specimen-styles.ts does not follow, and a class only it names would get no style rule. Write the import plainly (a relative path written out, in an import of the code), or teach specimens/specimen-styles.ts to read it.`,
+        )
+      }
+      const file = fileOfModule(id, platform)
+      // A virtual module is no file of the forecast
+      if (file !== undefined) {
+        loaded.add(file)
+      }
+    },
+    buildDone: (): void => {
+      const kept = [
+        ...modulesInUse(
+          input.projectRoot,
+          input.shownVariantIds,
+          specimenFiles,
+        ).keys(),
+      ].map((file) => toVitePath(file, platform))
+      const neverLoaded = keptFilesNeverLoaded(kept, loaded, folders)
+      // The scan kept a file the build runs nothing of: it read an import the build does not run
+      if (neverLoaded.length > 0) {
+        throw new Error(
+          `The scan kept in this build's styles what the build runs nothing of: ${neverLoaded.join(', ')}. specimens/specimen-styles.ts read an import of each that the build does not run (one in an HTML comment, or in markup Astro leaves out), so a class only such a file names would get a style rule this build does not need. Take the import out, or teach specimens/specimen-styles.ts to tell it apart.`,
+        )
+      }
+      const onlyLeftOut = filesOnlyLeftOutSpecimensLoad({
+        kept,
+        fromLeftOut: [
+          ...filesOfLeftOutSpecimens(
+            input.projectRoot,
+            input.shownVariantIds,
+            specimenFiles,
+          ),
+        ].map((file) => toVitePath(file, platform)),
+        loaded,
+        folders,
+      })
+      // Tailwind reads a file for classes that only specimens this build leaves out import
+      if (onlyLeftOut.length > 0) {
+        throw new Error(
+          `Only specimens this build leaves out import ${onlyLeftOut.join(', ')}, and the build runs nothing of it, yet Tailwind reads it for classes in every build. Move each such file under specimens/, where a build that does not show its specimens leaves it out of its styles.`,
+        )
+      }
+    },
   }
 }

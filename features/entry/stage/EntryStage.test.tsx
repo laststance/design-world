@@ -1012,8 +1012,8 @@ test('a reader inside the specimen who presses "Leave the specimen" leaves it an
       .find((button) => button.classList.contains('stage-operate'))
       ?.click()
   })
-  const leave = [...container.querySelectorAll('button')].find((button) =>
-    button.classList.contains('stage-leave-button'),
+  const leave = container.querySelector<HTMLElement>(
+    '[role="button"].stage-leave-button',
   )
 
   // Act
@@ -1023,14 +1023,14 @@ test('a reader inside the specimen who presses "Leave the specimen" leaves it an
 
   // Assert
   expect([
-    leave === undefined,
+    leave === null,
     container.querySelector('.stage-view')?.hasAttribute('data-entered'),
     container.querySelector('iframe')?.hasAttribute('inert'),
     document.activeElement?.textContent,
   ]).toEqual([false, false, true, 'Operate the specimen'])
 })
 
-test('a press on "Leave the specimen", its words included, is no press outside the specimen: its way down and the focus it gives the button leave the reader inside, with the button there to take its click', async () => {
+test('a press on "Leave the specimen", its words included, is no press outside the specimen and takes no focus from it: its way down leaves the reader inside, the specimen keeping the focus, with the control there to take its click', async () => {
   // Arrange
   window.history.replaceState(null, '', '/atlas/components/drawer')
   const container = document.body.appendChild(document.createElement('div'))
@@ -1065,26 +1065,92 @@ test('a press on "Leave the specimen", its words included, is no press outside t
       .find((button) => button.classList.contains('stage-operate'))
       ?.click()
   })
-  const leave = [...container.querySelectorAll('button')].find((button) =>
-    button.classList.contains('stage-leave-button'),
+  const leave = container.querySelector<HTMLElement>(
+    '[role="button"].stage-leave-button',
   )
+  const words = leave?.querySelector('.stage-leave-hint')
+  // A browser moves the focus to what a press goes down on, unless the press's way down calls that off
+  const wayDown = new MouseEvent('mousedown', {
+    bubbles: true,
+    cancelable: true,
+  })
 
   // Act
-  // What a browser does with a press before its click: the pointer goes down on the button's words, and the button
-  // takes focus
+  // What a browser sends of a press before its click: the pointer goes down on the button's words
   await act(async () => {
-    leave
-      ?.querySelector('.stage-leave-hint')
-      ?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
-    leave?.focus()
+    words?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+    words?.dispatchEvent(wayDown)
   })
 
   // Assert
   expect([
     leave?.isConnected,
     container.querySelector('.stage-view')?.hasAttribute('data-entered'),
-    document.activeElement === leave,
-  ]).toEqual([true, true, true])
+    container.querySelector('iframe')?.hasAttribute('inert'),
+    wayDown.defaultPrevented,
+    document.activeElement === frame,
+  ]).toEqual([true, true, false, true, true])
+})
+
+test('a reader who leaves the specimen by "Leave the specimen" keeps their place: focus goes back to "Operate the specimen" without the page scrolling to it', async () => {
+  // Arrange
+  window.history.replaceState(null, '', '/atlas/components/drawer')
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  mountedRoots.push(root)
+  await act(async () => {
+    root.render(<EntryStage view={VIEW} />)
+  })
+  const frame = container.querySelector('iframe')
+  const token =
+    new URL(
+      frame?.getAttribute('src') ?? '',
+      'http://127.0.0.1:8822',
+    ).searchParams.get('token') ?? ''
+  // happy-dom loads no frame: this window speaks for it, with a document of its own as a framed page has
+  const frameWindow: Window = Object.create(window, {
+    document: { value: document.implementation.createHTMLDocument('Overlay') },
+    postMessage: { value: (): void => undefined },
+  })
+  Object.defineProperty(frame, 'contentWindow', { value: frameWindow })
+  await act(async () => {
+    window.dispatchEvent(
+      new MessageEvent('message', {
+        source: frameWindow,
+        origin: window.location.origin,
+        data: specimenMessage('ready', 'drawer--overlay', token),
+      }),
+    )
+  })
+  await act(async () => {
+    ;[...container.querySelectorAll('button')]
+      .find((button) => button.classList.contains('stage-operate'))
+      ?.click()
+  })
+  const leave = container.querySelector<HTMLElement>(
+    '[role="button"].stage-leave-button',
+  )
+  // happy-dom lays nothing out and scrolls nothing: what the stage asks of the focus is what a browser would do
+  const focus = vi.spyOn(HTMLElement.prototype, 'focus')
+  onTestFinished(() => {
+    focus.mockRestore()
+  })
+
+  // Act
+  await act(async () => {
+    leave?.click()
+  })
+  const operate = document.activeElement
+  // How the focus was asked of "Operate the specimen"
+  const askedOfOperate = focus.mock.calls.filter(
+    (_call, index) => focus.mock.contexts[index] === operate,
+  )
+
+  // Assert
+  expect([operate?.textContent, askedOfOperate]).toEqual([
+    'Operate the specimen',
+    [[{ preventScroll: true }]],
+  ])
 })
 
 test("a frame that speaks with an earlier visit's token is given its own address, before it has loaded to its end", async () => {

@@ -54,10 +54,17 @@ export class KeyNotTaken extends Error {
 
 /**
  * Puts focus on a control, in the page, and says what kept it from taking it: done in one go, so that nothing of the
- * page comes between the focus and the look at where it went. From a control that took it, it notes which element gets
- * the step's key, as the document's capturing listener sees it first: the control's own handlers can still hand the
- * focus on before the key comes (in a moment queued as it took it). What it noted is told once the key has come
- * (`walkKeyTaker`, which {@link press} reads).
+ * page comes between the focus and the look at where it went. From a control that took it, it arms the walker's own
+ * listener for the step's key (`walkKeyStep`), which the page's init script puts on the window, in the capture phase,
+ * before any script of the page (`walk-page.ts`), and which hears only a key the browser itself delivered: it notes
+ * where the key went, what kept the control from it, and the names of both, as texts, at that very moment. The
+ * control's own handlers can still hand the focus on before the key comes (in a moment queued as it took it), and
+ * whatever gets the key, or a listener of the page heard after the walker's, can change the control afterwards (hide
+ * it, and show it again, or give it another class) before anyone looks. What it noted is told once the key has come
+ * (`walkKeyTaker`, which {@link press} reads): a key that went elsewhere while the control was there is told as such,
+ * whatever became of the control after, and a key that never came to the control's window is told as one that went to
+ * nothing, since where it went cannot be read. The note lives in the page: a key that goes astray and loads another
+ * document takes it along, and the press then reads as one whose control went away (a limit of the walker).
  *
  * @param control - The control.
  * @param key - The key the step presses.
@@ -91,27 +98,42 @@ function focusControl(control: Element, key: string): string | null {
   if (focused !== control) {
     return hindrance() ?? `focus went to ${nameOf(focused)}`
   }
-  const listening = new AbortController()
-  let taker: EventTarget | null = null
-  control.ownerDocument.addEventListener(
-    'keydown',
-    (event) => {
-      // The step's key, the first time it comes
-      if (event.key === key && taker === null) {
-        taker = event.target
+  // Where the step's key went, what kept the control from it, and the names of both, as the key came, before any
+  // handler of the page ran
+  let arrival: {
+    readonly isOnControl: boolean
+    readonly recipient: string
+    readonly meant: string
+    readonly hindrance: string | undefined
+  } | null = null
+  const meantWhenFocused = nameOf(control)
+  // Called by the walker's own listener on the window for each key the browser delivers (`walk-page.ts`); a key that
+  // loads another document takes the note along with this page (a limit of the walker)
+  Reflect.set(window, 'walkKeyStep', (event: KeyboardEvent): void => {
+    // The step's key, the first time it comes
+    if (event.key === key && arrival === null) {
+      arrival = {
+        isOnControl: event.target === control,
+        recipient: nameOf(event.target),
+        meant: nameOf(control),
+        hindrance: hindrance(),
       }
-    },
-    { capture: true, signal: listening.signal },
-  )
+    }
+  })
   Reflect.set(window, 'walkKeyTaker', (): string | null => {
-    listening.abort()
+    Reflect.deleteProperty(window, 'walkKeyStep')
+    // The key never came to the control's window (it went into a frame, say): nothing says the control was gone
+    if (arrival === null) {
+      return `the key went to nothing, not to ${meantWhenFocused}`
+    }
     // The key went to the control
-    if (taker === control) {
+    if (arrival.isOnControl) {
       return null
     }
+    // A control gone as the key came was missed; one that was there lost the key to another element
     return (
-      hindrance() ??
-      `the key went to ${nameOf(taker)}, not to ${nameOf(control)}`
+      arrival.hindrance ??
+      `the key went to ${arrival.recipient}, not to ${arrival.meant}`
     )
   })
   return null
@@ -122,7 +144,10 @@ function focusControl(control: Element, key: string): string | null {
  * once it has taken the focus, and checks that the key went to it: a control that does not take the focus (not enabled,
  * inert, gone, or one whose focus another element takes) is not pressed, and a key that went to another element (one
  * the control handed the focus on to, a moment after it took it) did whatever that element does, which is no press of
- * the control; either way the press says why ({@link KeyNotTaken}).
+ * the control, judged by the control as it was when the key came; either way the press says why ({@link KeyNotTaken}).
+ * Only the key the browser itself delivers counts. A key that goes astray and loads another document takes the
+ * walker's note along with its page, and such a press reads as one whose control went away: a limit of the walker,
+ * not a case it covers.
  *
  * @param page - The page.
  * @param selector - The control.

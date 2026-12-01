@@ -151,8 +151,7 @@ test('the home page gives directions about an entry page while its list links an
   request,
 }) => {
   // Arrange
-  const directions =
-    'On an entry page, the stage runs one variant at a time: copy its Prompt and the checks, and find the sources under Read.'
+  const directions = 'On an entry page, copy the Prompt and its checks.'
 
   // Act
   await page.goto('/')

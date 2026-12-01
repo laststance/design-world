@@ -1,14 +1,13 @@
 import {
   mkdirSync,
   mkdtempSync,
-  readdirSync,
   readFileSync,
   rmSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join, posix } from 'node:path'
+import { dirname, join, posix, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import ts from 'typescript'
@@ -16,12 +15,16 @@ import { expect, onTestFinished, test } from 'vitest'
 
 import { SPECIMEN_IDS } from './registry.ts'
 import {
-  fileImported,
+  filesOnlyLeftOutSpecimensLoad,
+  keptFilesNeverLoaded,
+  leftOutFileOf,
   leftOutSourcesTransform,
+  modulesInUse,
+  scanJudge,
   sourcesLeftOutOfStyles,
-  SPECIMEN_ROUTE,
   toVitePath,
 } from './specimen-styles.ts'
+import type { ModuleImport } from './specimen-styles.ts'
 
 /**
  * A project whose `specimens/` holds the files of the specimen route, every registered specimen, the helpers only some
@@ -67,16 +70,18 @@ const PROJECT_FILES: Readonly<Record<string, string>> = {
 
 /**
  * Writes a project of the given files, each by its path from the project's folder, and removes it once the test is
- * done.
+ * done. The project is a folder of its own in the test's temporary folder, so that a path that starts with `../`
+ * writes a file beside the project, outside it and still inside what the test removes.
  *
  * @param files - The files' texts by their paths.
  * @returns The project's folder.
  */
 function writeProject(files: Readonly<Record<string, string>>): string {
-  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-styles-'))
+  const testFolder = mkdtempSync(join(tmpdir(), 'design-world-styles-'))
   onTestFinished(() => {
-    rmSync(projectRoot, { recursive: true, force: true })
+    rmSync(testFolder, { recursive: true, force: true })
   })
+  const projectRoot = join(testFolder, 'project')
   // Each file in its folder
   for (const [path, text] of Object.entries(files)) {
     const file = join(projectRoot, path)
@@ -87,26 +92,60 @@ function writeProject(files: Readonly<Record<string, string>>): string {
 }
 
 /**
- * Tells how the paths a build leaves out of its styles turn out for a project: the first clause of the error that
- * stops the build, up to its first colon, or that nothing stops it.
+ * Tells how a step that may stop a build turns out: the whole message of its error, what to do included, or that
+ * nothing stops it.
+ *
+ * @param step - The step, a call of the scan or of its judge.
+ * @returns The error's message, or `'no failure'`.
+ */
+function stoppedBy(step: () => unknown): string {
+  try {
+    step()
+    return 'no failure'
+  } catch (error) {
+    return error instanceof Error ? error.message : ''
+  }
+}
+
+/**
+ * Tells how the paths a build leaves out of its styles turn out for a project: the whole message of the error that
+ * stops the build, what to do included, or that nothing stops it.
  *
  * @param projectRoot - The project's folder.
  * @param shownVariantIds - The variants the build shows.
+ * @param specimenFiles - A registry of the test's own, else the project's.
+ * @returns The error's message, or `'no failure'`.
+ */
+function errorOf(
+  projectRoot: string,
+  shownVariantIds: readonly string[],
+  specimenFiles?: Readonly<Record<string, string>>,
+): string {
+  return stoppedBy(() =>
+    sourcesLeftOutOfStyles(projectRoot, shownVariantIds, specimenFiles),
+  )
+}
+
+/**
+ * Tells how the paths a build leaves out of its styles turn out for a project: the first clause of the error that
+ * stops the build, up to its first colon ({@link errorOf}), or that nothing stops it.
+ *
+ * @param projectRoot - The project's folder.
+ * @param shownVariantIds - The variants the build shows.
+ * @param specimenFiles - A registry of the test's own, else the project's.
  * @returns The error's first clause, or `'no failure'`.
  */
 function failureOf(
   projectRoot: string,
   shownVariantIds: readonly string[],
+  specimenFiles?: Readonly<Record<string, string>>,
 ): string {
-  try {
-    sourcesLeftOutOfStyles(projectRoot, shownVariantIds)
-    return 'no failure'
-  } catch (error) {
-    return error instanceof Error ? (error.message.split(':')[0] ?? '') : ''
-  }
+  return (
+    errorOf(projectRoot, shownVariantIds, specimenFiles).split(':')[0] ?? ''
+  )
 }
 
-test('a build that shows no variant with a specimen leaves every file of specimens/ out of its styles, beside the tests, the scripts and the test files', () => {
+test('a build that shows no variant with a specimen leaves every file of specimens/ out of its styles, beside the tests, the scripts, the test files and the documents at the root', () => {
   // Arrange
   const projectRoot = writeProject(PROJECT_FILES)
 
@@ -122,6 +161,9 @@ test('a build that shows no variant with a specimen leaves every file of specime
     `${root}/tests`,
     `${root}/scripts`,
     `${root}/**/*.test.{ts,tsx}`,
+    `${root}/CLAUDE.md`,
+    `${root}/DESIGN.md`,
+    `${root}/README.md`,
     `${root}/specimens/SpecimenDocument.astro`,
     `${root}/specimens/SpecimenHost.tsx`,
     `${root}/specimens/drawer/Inline.tsx`,
@@ -152,6 +194,9 @@ test('a build that shows Overlay alone keeps its specimen, the route and what th
     `${root}/tests`,
     `${root}/scripts`,
     `${root}/**/*.test.{ts,tsx}`,
+    `${root}/CLAUDE.md`,
+    `${root}/DESIGN.md`,
+    `${root}/README.md`,
     `${root}/specimens/drawer/Inline.tsx`,
     `${root}/specimens/drawer/PanelParts.tsx`,
     `${root}/specimens/drawer/Push.test.tsx`,
@@ -174,6 +219,9 @@ test('a build that shows Push keeps the helpers it names, and the ones they name
     `${root}/tests`,
     `${root}/scripts`,
     `${root}/**/*.test.{ts,tsx}`,
+    `${root}/CLAUDE.md`,
+    `${root}/DESIGN.md`,
+    `${root}/README.md`,
     `${root}/specimens/drawer/Inline.tsx`,
     `${root}/specimens/drawer/Overlay.tsx`,
     `${root}/specimens/drawer/Push.test.tsx`,
@@ -199,6 +247,9 @@ test('the review build, which shows every variant, keeps every specimen and help
     `${root}/tests`,
     `${root}/scripts`,
     `${root}/**/*.test.{ts,tsx}`,
+    `${root}/CLAUDE.md`,
+    `${root}/DESIGN.md`,
+    `${root}/README.md`,
     `${root}/specimens/drawer/Push.test.tsx`,
   ])
 })
@@ -487,6 +538,23 @@ test("a build fails when a script element's start tag hides what it loads (an ex
   expect(keptByPlainScript).toBe(true)
 })
 
+test('a build fails, naming the document, when a script element with a src stands in an HTML comment, and says that one in a comment counts as well', () => {
+  // Arrange
+  const projectRoot = writeProject({
+    ...PROJECT_FILES,
+    'specimens/SpecimenDocument.astro':
+      '---\nimport \'blume:examples-theme\'\n---\n\n<!-- <script src="./controls.js"></script> -->\n<slot />\n',
+  })
+
+  // Act
+  const failure = errorOf(projectRoot, ['modal--confirm'])
+
+  // Assert
+  expect(failure).toBe(
+    'specimens/SpecimenDocument.astro has a script element that may load a file by its src (<script src>): specimens/specimen-styles.ts does not read that, and a build keeps in its styles only the files of specimens/ that it follows from the specimen route and the shown specimens. Import the file in the frontmatter or in the code of a script element, or teach specimens/specimen-styles.ts to read it. A script element in an HTML comment counts as well: the scan does not tell a comment from markup.',
+  )
+})
+
 test('a build fails, naming the import, when a file it runs imports a file that is not there or a folder without an index: the bundler might find a file the scan does not', () => {
   // Arrange
   const withBoth = writeProject({
@@ -542,6 +610,92 @@ test("a build fails, naming the import, when a file it runs imports a path from 
   ])
 })
 
+test('a build fails, naming the import, when a file it runs imports a path that leads out of the project, whether or not a file is there', () => {
+  // Arrange
+  const imports = [
+    // A file beside the project, of the machine that builds the site
+    "import { caption } from '../../../shared/caption.ts'",
+    // Nothing there
+    "import { caption } from '../../../elsewhere/caption.ts'",
+    // The project's folder itself, beside which Vite would look for a file
+    "import { caption } from '../..'",
+  ]
+  const projects = imports.map((line) =>
+    writeProject({
+      ...PROJECT_FILES,
+      'specimens/drawer/Overlay.tsx': `${line}\n`,
+      '../shared/caption.ts': "export const caption = 'Caption'\n",
+    }),
+  )
+
+  // Act
+  const failures = projects.map((projectRoot) =>
+    errorOf(projectRoot, ['drawer--overlay']),
+  )
+
+  // Assert
+  expect(failures).toEqual([
+    "specimens/drawer/Overlay.tsx imports '../../../shared/caption.ts', which leads out of the project: specimens/specimen-styles.ts does not read that, and a build keeps in its styles only the files of specimens/ that it follows from the specimen route and the shown specimens. A file a build runs is a file of the project, which a clean checkout has: put the file in the project, or install it as a package.",
+    "specimens/drawer/Overlay.tsx imports '../../../elsewhere/caption.ts', which leads out of the project: specimens/specimen-styles.ts does not read that, and a build keeps in its styles only the files of specimens/ that it follows from the specimen route and the shown specimens. A file a build runs is a file of the project, which a clean checkout has: put the file in the project, or install it as a package.",
+    "specimens/drawer/Overlay.tsx imports '../..', which leads out of the project: specimens/specimen-styles.ts does not read that, and a build keeps in its styles only the files of specimens/ that it follows from the specimen route and the shown specimens. A file a build runs is a file of the project, which a clean checkout has: put the file in the project, or install it as a package.",
+  ])
+})
+
+test('a build fails, naming the variant, when the registry names a file for it that leads out of specimens/, to a file of the project or beside it', () => {
+  // Arrange
+  const projectRoot = writeProject({
+    ...PROJECT_FILES,
+    'Shared.tsx': 'export const Shared = () => null\n',
+    '../Shared.tsx': 'export const Shared = () => null\n',
+  })
+  const registries = [
+    { 'drawer--overlay': '../Shared.tsx' },
+    { 'drawer--overlay': '../../Shared.tsx' },
+  ]
+
+  // Act
+  const failures = registries.map((specimenFiles) =>
+    failureOf(projectRoot, ['drawer--overlay'], specimenFiles),
+  )
+
+  // Assert
+  expect(failures).toEqual([
+    "specimens/registry.ts names '../Shared.tsx' for drawer--overlay, which leads out of specimens/",
+    "specimens/registry.ts names '../../Shared.tsx' for drawer--overlay, which leads out of specimens/",
+  ])
+})
+
+test('a build fails, naming the import, when a file it runs imports an address with a scheme (file:, data:, http:, https:), and takes a module of Node or of Astro and a virtual one for packages', () => {
+  // Arrange
+  const imports = [
+    "import { caption } from 'file:///elsewhere/caption.ts'",
+    "import caption from 'data:text/javascript,export default 1'",
+    "import { caption } from 'http://example.com/caption.js'",
+    "import { caption } from 'https://example.com/caption.js'",
+    "import { join } from 'node:path'\nimport { getCollection } from 'astro:content'\nimport { SPECIMENS } from 'virtual:design-world/specimen-registry'",
+  ]
+  const projects = imports.map((line) =>
+    writeProject({
+      ...PROJECT_FILES,
+      'specimens/drawer/Overlay.tsx': `${line}\n`,
+    }),
+  )
+
+  // Act
+  const failures = projects.map((projectRoot) =>
+    errorOf(projectRoot, ['drawer--overlay']),
+  )
+
+  // Assert
+  expect(failures).toEqual([
+    "specimens/drawer/Overlay.tsx imports 'file:///elsewhere/caption.ts', an address with a scheme, which Vite may load from a file or from the network: specimens/specimen-styles.ts does not read that, and a build keeps in its styles only the files of specimens/ that it follows from the specimen route and the shown specimens. Write the import plainly (a relative path written out, without a query, in an import of the code), or teach specimens/specimen-styles.ts to read it.",
+    "specimens/drawer/Overlay.tsx imports 'data:text/javascript,export default 1', an address with a scheme, which Vite may load from a file or from the network: specimens/specimen-styles.ts does not read that, and a build keeps in its styles only the files of specimens/ that it follows from the specimen route and the shown specimens. Write the import plainly (a relative path written out, without a query, in an import of the code), or teach specimens/specimen-styles.ts to read it.",
+    "specimens/drawer/Overlay.tsx imports 'http://example.com/caption.js', an address with a scheme, which Vite may load from a file or from the network: specimens/specimen-styles.ts does not read that, and a build keeps in its styles only the files of specimens/ that it follows from the specimen route and the shown specimens. Write the import plainly (a relative path written out, without a query, in an import of the code), or teach specimens/specimen-styles.ts to read it.",
+    "specimens/drawer/Overlay.tsx imports 'https://example.com/caption.js', an address with a scheme, which Vite may load from a file or from the network: specimens/specimen-styles.ts does not read that, and a build keeps in its styles only the files of specimens/ that it follows from the specimen route and the shown specimens. Write the import plainly (a relative path written out, without a query, in an import of the code), or teach specimens/specimen-styles.ts to read it.",
+    'no failure',
+  ])
+})
+
 test("a build fails, naming the configuration, when the project's tsconfig.json or jsconfig.json gives Vite path aliases (paths or baseUrl, also through extends) or cannot be read whole, also a build that shows no variant", () => {
   // Arrange
   const configurations: readonly Readonly<Record<string, string>>[] = [
@@ -583,6 +737,31 @@ test("a build fails, naming the configuration, when the project's tsconfig.json 
     "tsconfig.json cannot be read whole by TypeScript (File 'not-installed/tsconfig.json' not found.), so the scan cannot tell whether it gives Vite path aliases",
     'no failure',
     'tsconfig.json holds paths or baseUrl, through which Blume and TypeScript read a bare specifier as a file of the project, which the scan takes for a package',
+  ])
+})
+
+test('every build stops on a tsconfig.json whose extends TypeScript cannot follow or read, naming the extends or the file, and says to install it where TypeScript finds it or take the extends out', () => {
+  // Arrange
+  const notInstalled = writeProject({
+    ...PROJECT_FILES,
+    'tsconfig.json': '{ "extends": "not-installed/tsconfig.json" }\n',
+  })
+  const unreadable = writeProject({
+    ...PROJECT_FILES,
+    'tsconfig.json': '{ "extends": "broken/tsconfig.json" }\n',
+    'node_modules/broken/tsconfig.json':
+      '{ "compilerOptions": { "strict": true, } x }\n',
+  })
+
+  // Act
+  const failures = [notInstalled, unreadable].map((projectRoot) =>
+    errorOf(projectRoot, []),
+  )
+
+  // Assert
+  expect(failures).toEqual([
+    "tsconfig.json cannot be read whole by TypeScript (File 'not-installed/tsconfig.json' not found.), so the scan cannot tell whether it gives Vite path aliases: specimens/specimen-styles.ts does not read that, and a build keeps in its styles only the files of specimens/ that it follows from the specimen route and the shown specimens. Install the configuration its extends names where TypeScript finds it (a package in the node_modules of the project, where pnpm-workspace.yaml hoists astro), or take that extends out, and mend what else TypeScript reports; or teach specimens/specimen-styles.ts to read it.",
+    "tsconfig.json cannot be read whole by TypeScript (',' expected. in node_modules/broken/tsconfig.json), so the scan cannot tell whether it gives Vite path aliases: specimens/specimen-styles.ts does not read that, and a build keeps in its styles only the files of specimens/ that it follows from the specimen route and the shown specimens. Install the configuration its extends names where TypeScript finds it (a package in the node_modules of the project, where pnpm-workspace.yaml hoists astro), or take that extends out, and mend what else TypeScript reports; or teach specimens/specimen-styles.ts to read it.",
   ])
 })
 
@@ -806,8 +985,8 @@ test('a build fails, naming the link, when a specimen it shows needs a file that
 
   // Assert
   expect(failures).toEqual([
-    'specimens/shared/AppScreen.tsx is a link, or lies behind one, and a specimen this build shows needs it',
-    'specimens/shared/AppScreen.tsx is a link, or lies behind one, and a specimen this build shows needs it',
+    'specimens/shared/AppScreen.tsx is a link, or lies behind one, and a specimen needs it',
+    'specimens/shared/AppScreen.tsx is a link, or lies behind one, and a specimen needs it',
   ])
 })
 
@@ -833,7 +1012,7 @@ test('a build fails, naming the link, when the specimen route reaches a file of 
 
   // Assert
   expect(failure).toBe(
-    'pages/_specimens/helpers/frame.ts is a link, or lies behind one, and a specimen this build shows needs it',
+    'pages/_specimens/helpers/frame.ts is a link, or lies behind one, and a specimen needs it',
   )
 })
 
@@ -943,21 +1122,277 @@ test('a Blume style sheet asked for as a script (its text, its address, a worker
   ])
 })
 
-/** One name a module imports from another module of the project. */
-interface NamedImport {
-  /** The module it imports from, found as the build finds it ({@link fileImported}), as the system writes its path. */
-  readonly file: string
-  readonly name: string
-}
+test('a module Vite loads is a file the scan left out when it is one of the paths a build leaves out, lies under one or matches the pattern of the test files, its query taken off, and a virtual module never is', () => {
+  // Arrange
+  const sources = [
+    '/project/tests',
+    '/project/scripts',
+    '/project/**/*.test.{ts,tsx}',
+    '/project/README.md',
+    '/project/specimens/drawer/Push.tsx',
+    '/project/specimens/vendor',
+  ]
+  const ids = [
+    '/project/specimens/drawer/Push.tsx?astro&type=script&index=0&lang.ts',
+    '/project/specimens/vendor/caption.ts',
+    '/project/tests/review/stage.spec.ts',
+    '/project/lib/site.test.ts',
+    '/project/specimens/drawer/Push.tsx.map',
+    '/project/specimens/drawer/Overlay.tsx',
+    '\0virtual:design-world/specimen-registry',
+  ]
 
-/** What the guard of shared class lists reads of one module of `specimens/`. */
+  const folders = { given: '/project', real: '/project' }
+
+  // Act
+  const leftOut = ids.map((id) => leftOutFileOf(id, sources, folders))
+
+  // Assert
+  expect(leftOut).toEqual([
+    'specimens/drawer/Push.tsx',
+    'specimens/vendor/caption.ts',
+    'tests/review/stage.spec.ts',
+    'lib/site.test.ts',
+    undefined,
+    undefined,
+    undefined,
+  ])
+})
+
+test("a module Vite names by the real path of a checkout reached through a link is judged as on a plain checkout, by its path from the project's folder", () => {
+  // Arrange
+  // The scan names its files from the folder as given, a link; Vite names a module from the folder's real path
+  const folders = {
+    given: '/home/author/design-world',
+    real: '/disk/design-world',
+  }
+  const sources = [
+    '/home/author/design-world/tests',
+    '/home/author/design-world/**/*.test.{ts,tsx}',
+    '/home/author/design-world/specimens/drawer/Push.tsx',
+  ]
+  const ids = [
+    '/disk/design-world/specimens/drawer/Push.tsx?astro&type=script&index=0&lang.ts',
+    '/disk/design-world/tests/review/stage.spec.ts',
+    '/disk/design-world/lib/site.test.ts',
+    '/home/author/design-world/specimens/drawer/Push.tsx',
+    '/disk/design-world/specimens/drawer/Overlay.tsx',
+    '/disk/elsewhere/specimens/drawer/Push.tsx',
+  ]
+
+  // Act
+  const leftOut = ids.map((id) => leftOutFileOf(id, sources, folders))
+
+  // Assert
+  expect(leftOut).toEqual([
+    'specimens/drawer/Push.tsx',
+    'tests/review/stage.spec.ts',
+    'lib/site.test.ts',
+    'specimens/drawer/Push.tsx',
+    undefined,
+    undefined,
+  ])
+})
+
+test('the judge stops a build that runs a file the scan left out of its styles: an import in an expression of an Astro template, which the scan does not read', () => {
+  // Arrange
+  const projectRoot = writeProject({
+    ...PROJECT_FILES,
+    'specimens/SpecimenDocument.astro':
+      "---\nimport 'blume:examples-theme'\n---\n\n<slot />\n<p class={(await import('./label-classes.ts')).LABEL}>Caption</p>\n",
+    'specimens/label-classes.ts': "export const LABEL = 'text-sm'\n",
+  })
+  const judge = scanJudge({
+    projectRoot,
+    shownVariantIds: ['modal--confirm'],
+    sources: sourcesLeftOutOfStyles(projectRoot, ['modal--confirm']),
+  })
+
+  // Act
+  const failure = stoppedBy(() => {
+    judge.moduleLoaded(join(projectRoot, 'specimens/label-classes.ts'))
+  })
+
+  // Assert
+  expect(failure).toBe(
+    "specimens/label-classes.ts is left out of this build's styles, yet the build runs it: it is imported in a way specimens/specimen-styles.ts does not follow, and a class only it names would get no style rule. Write the import plainly (a relative path written out, in an import of the code), or teach specimens/specimen-styles.ts to read it.",
+  )
+})
+
+test('the files the scan kept that a build never loaded are named in order, and none once the build loaded each', () => {
+  // Arrange
+  const kept = [
+    '/project/specimens/notes.ts',
+    '/project/specimens/drawer/Overlay.tsx',
+    '/project/lib/catalog.ts',
+  ]
+  const loads = [
+    new Set(['/project/specimens/drawer/Overlay.tsx']),
+    new Set(kept),
+  ]
+
+  const folders = { given: '/project', real: '/project' }
+
+  // Act
+  const neverLoaded = loads.map((loaded) =>
+    keptFilesNeverLoaded(kept, loaded, folders),
+  )
+
+  // Assert
+  expect(neverLoaded).toEqual([['lib/catalog.ts', 'specimens/notes.ts'], []])
+})
+
+test('the files the scan kept that a build never loaded are named as on a plain checkout when the checkout is reached through a link and Vite names its modules by their real paths', () => {
+  // Arrange
+  // The scan names its files from the folder as given, a link; Vite names a module from the folder's real path
+  const folders = {
+    given: '/home/author/design-world',
+    real: '/disk/design-world',
+  }
+  const kept = [
+    '/home/author/design-world/specimens/notes.ts',
+    '/home/author/design-world/specimens/drawer/Overlay.tsx',
+    '/home/author/design-world/lib/catalog.ts',
+  ]
+  const loaded = new Set([
+    '/disk/design-world/specimens/drawer/Overlay.tsx',
+    '/disk/design-world/lib/catalog.ts',
+  ])
+
+  // Act
+  const neverLoaded = keptFilesNeverLoaded(kept, loaded, folders)
+
+  // Assert
+  expect(neverLoaded).toEqual(['specimens/notes.ts'])
+})
+
+test('the judge stops a build at a file the scan kept that the build never ran: an import in a script element inside an HTML comment, which the scan reads and Astro leaves out', () => {
+  // Arrange
+  const projectRoot = writeProject({
+    ...PROJECT_FILES,
+    'specimens/SpecimenDocument.astro':
+      "---\nimport 'blume:examples-theme'\n---\n\n<!-- <script>import './notes.ts'</script> -->\n<slot />\n",
+    'specimens/notes.ts': "export const NOTES = 'Notes'\n",
+  })
+  const judge = scanJudge({
+    projectRoot,
+    shownVariantIds: ['modal--confirm'],
+    sources: sourcesLeftOutOfStyles(projectRoot, ['modal--confirm']),
+  })
+  // What Vite loads: every file the build runs, and nothing of the comment
+  const loadedByVite = [
+    'pages/_specimens/[id].astro',
+    'lib/catalog.ts',
+    'specimens/registry.ts',
+    'specimens/SpecimenDocument.astro',
+    'specimens/SpecimenHost.tsx',
+    'specimens/frame-bridge.ts',
+    'specimens/specimen-pages.ts',
+    'specimens/modal/Confirmation.tsx',
+    'specimens/shared/AppScreen.tsx',
+  ]
+  // The plugin's transform hands the judge each module as Vite loads it
+  for (const file of loadedByVite) {
+    judge.moduleLoaded(join(projectRoot, file))
+  }
+
+  // Act
+  const failure = stoppedBy(judge.buildDone)
+
+  // Assert
+  expect(failure).toBe(
+    "The scan kept in this build's styles what the build runs nothing of: specimens/notes.ts. specimens/specimen-styles.ts read an import of each that the build does not run (one in an HTML comment, or in markup Astro leaves out), so a class only such a file names would get a style rule this build does not need. Take the import out, or teach specimens/specimen-styles.ts to tell it apart.",
+  )
+})
+
+test('a file outside specimens/ that only the specimens a build leaves out import is named when the build never loaded it, and not when the build loaded it, runs it by the scan or keeps it in specimens/', () => {
+  // Arrange
+  const fromLeftOut = [
+    '/project/specimens/drawer/Push.tsx',
+    '/project/specimens/shared/class-names.ts',
+    '/project/lib/drawer-classes.ts',
+    '/project/lib/site.ts',
+    '/project/lib/catalog.ts',
+  ]
+
+  // Act
+  const named = filesOnlyLeftOutSpecimensLoad({
+    kept: ['/project/lib/catalog.ts'],
+    fromLeftOut,
+    loaded: ['/project/lib/site.ts'],
+    folders: { given: '/project', real: '/project' },
+  })
+
+  // Assert
+  expect(named).toEqual(['lib/drawer-classes.ts'])
+})
+
+test('a file outside specimens/ that only the specimens a build leaves out import is named as on a plain checkout when the checkout is reached through a link and Vite names its modules by their real paths', () => {
+  // Arrange
+  // The scan names its files from the folder as given, a link; Vite names a module from the folder's real path
+  const folders = {
+    given: '/home/author/design-world',
+    real: '/disk/design-world',
+  }
+  const fromLeftOut = [
+    '/home/author/design-world/specimens/drawer/Push.tsx',
+    '/home/author/design-world/lib/drawer-classes.ts',
+    '/home/author/design-world/lib/site.ts',
+    '/home/author/design-world/lib/catalog.ts',
+  ]
+
+  // Act
+  const named = filesOnlyLeftOutSpecimensLoad({
+    kept: ['/home/author/design-world/lib/catalog.ts'],
+    fromLeftOut,
+    loaded: ['/disk/design-world/lib/site.ts'],
+    folders,
+  })
+
+  // Assert
+  expect(named).toEqual(['lib/drawer-classes.ts'])
+})
+
+test('the judge stops a build that shows no variant at a file outside specimens/ that only a specimen it leaves out imports, and lets the build pass once the site loads the file too', () => {
+  // Arrange
+  const projectRoot = writeProject({
+    ...PROJECT_FILES,
+    'lib/drawer-classes.ts': "export const PUSH_PADDING_CLASS = 'p-[137px]'\n",
+    'specimens/drawer/Push.tsx':
+      "import { PanelDetails } from './PanelParts.tsx'\nimport { PUSH_PADDING_CLASS } from '../../lib/drawer-classes.ts'\n",
+  })
+  const sources = sourcesLeftOutOfStyles(projectRoot, [])
+  const homeAlone = scanJudge({ projectRoot, shownVariantIds: [], sources })
+  const withSiteModule = scanJudge({
+    projectRoot,
+    shownVariantIds: [],
+    sources,
+  })
+  // In the second build a module of the site loads the file too
+  withSiteModule.moduleLoaded(join(projectRoot, 'lib/drawer-classes.ts'))
+
+  // Act
+  const failures = [homeAlone, withSiteModule].map((judge) =>
+    stoppedBy(judge.buildDone),
+  )
+
+  // Assert
+  expect(failures).toEqual([
+    'Only specimens this build leaves out import lib/drawer-classes.ts, and the build runs nothing of it, yet Tailwind reads it for classes in every build. Move each such file under specimens/, where a build that does not show its specimens leaves it out of its styles.',
+    'no failure',
+  ])
+})
+
+/** What the guard of shared class lists reads of one module a variant's build runs. */
 interface ModuleNames {
   /** The module's path, as the system writes it. */
   readonly file: string
-  /** The names it imports from other modules of the project. */
-  readonly imports: readonly NamedImport[]
+  /** What it imports, each file with the names it takes by name, as the build's walk reads it ({@link modulesInUse}). */
+  readonly imports: readonly ModuleImport[]
   /** The constants of a string it exports, the form a list of classes the specimens share takes. */
   readonly exportedStrings: readonly string[]
+  /** What it does that the guard reads no list through, in the guard's words ({@link refusalsOf}). */
+  readonly refusals: readonly string[]
 }
 
 /** What the guard of shared class lists compares for one variant shown alone. */
@@ -965,97 +1400,25 @@ interface ClassListReading {
   readonly variantId: string
   /** The project's folder, as the system writes it. */
   readonly projectRoot: string
-  /** Every module of `specimens/`. */
+  /** Every module the variant's build runs ({@link modulesInUse}), wherever it is and whatever its extension. */
   readonly modules: readonly ModuleNames[]
-  /** What the specimen route imports by name. */
-  readonly routeImports: readonly NamedImport[]
-  /** The paths the variant's build leaves out of its styles, in Vite's form, as {@link sourcesLeftOutOfStyles} gives them. */
-  readonly leftOut: readonly string[]
-  /** The system that wrote the other paths, which the Windows test sets. */
+  /** The system that wrote the paths, which the Windows test sets. */
   readonly platform: NodeJS.Platform
 }
 
-/** A module whose code may import or export names: a script, or an Astro component. */
-const MODULE_SOURCE = /\.(?:tsx?|astro)$/u
+/** A script, by the extensions the build's walk reads as code: a file that may export a list of classes. */
+const SCRIPT_FILE = /\.[cm]?[jt]sx?$/u
+
+/** The target of a CommonJS export: `exports`, `module.exports`, or a property of either. */
+const COMMONJS_EXPORTS = /^(?:module\.)?exports\b/u
 
 /**
- * Gives the names an import declaration brings in that the build keeps: the `{ NAME }` of `import { NAME } from '…'`,
- * and none of an `import type`, which the build erases.
+ * Lists the constants of a string that a script exports, the form a list of classes the specimens share takes.
  *
- * @param statement - An import declaration.
- * @returns The named imports, or `undefined` for an import that brings in no constant by name.
+ * @param source - The script, read by TypeScript's parser.
+ * @returns Their names.
  */
-function keptNamedImportsOf(
-  statement: ts.ImportDeclaration,
-): ts.NamedImports | undefined {
-  const clause = statement.importClause
-  const bindings =
-    clause?.phaseModifier === ts.SyntaxKind.TypeKeyword
-      ? undefined
-      : clause?.namedBindings
-  // A default or a namespace import names no constant
-  return bindings !== undefined && ts.isNamedImports(bindings)
-    ? bindings
-    : undefined
-}
-
-/**
- * Lists the names a module imports from other modules of the project (`import { NAME } from './file.ts'`), read by
- * TypeScript's parser, each module found as the build finds it ({@link fileImported}), an import that leaves out its
- * extension too; of an Astro component, what its frontmatter imports. An `import type`, which the build erases, uses no
- * list ({@link keptNamedImportsOf}).
- *
- * @param file - The module's path.
- * @param projectRoot - The project's folder.
- * @returns Each name with the module it comes from.
- */
-function namedImportsOf(file: string, projectRoot: string): NamedImport[] {
-  const text = readFileSync(file, 'utf8')
-  // A component's frontmatter is its code
-  const code = file.endsWith('.astro') ? (text.split('---')[1] ?? '') : text
-  const source = ts.createSourceFile(file, code, ts.ScriptTarget.Latest)
-  return source.statements
-    .filter(ts.isImportDeclaration)
-    .flatMap((statement) => {
-      const bindings = keptNamedImportsOf(statement)
-      // Only named imports that the build keeps bring a module's constants in by name
-      if (
-        bindings === undefined ||
-        !ts.isStringLiteral(statement.moduleSpecifier)
-      ) {
-        return []
-      }
-      const from = fileImported(
-        file,
-        statement.moduleSpecifier.text,
-        projectRoot,
-      )
-      // A package's names are none of the project's lists
-      return from === undefined
-        ? []
-        : bindings.elements.map((element) => ({
-            file: from,
-            name: (element.propertyName ?? element.name).text,
-          }))
-    })
-}
-
-/**
- * Lists the constants of a string that a module exports, the form a list of classes the specimens share takes.
- *
- * @param file - The module's path.
- * @returns Their names; none for a file that is no script.
- */
-function exportedStringsOf(file: string): string[] {
-  // Only a script exports constants
-  if (!/\.tsx?$/u.test(file)) {
-    return []
-  }
-  const source = ts.createSourceFile(
-    file,
-    readFileSync(file, 'utf8'),
-    ts.ScriptTarget.Latest,
-  )
+function exportedStringsOf(source: ts.SourceFile): string[] {
   return source.statements.flatMap((statement) =>
     ts.isVariableStatement(statement) &&
     statement.modifiers?.some(
@@ -1073,73 +1436,143 @@ function exportedStringsOf(file: string): string[] {
 }
 
 /**
- * Lists the strings a module the variant's build keeps in its styles exports without the build using them: no module
- * the build keeps, nor the specimen route, imports them. Every path is compared in Vite's form ({@link toVitePath}),
- * the form of what a build leaves out, so that the guard holds where the system writes its paths with backslashes.
+ * Tells whether a node of a script, or one inside it, assigns to a CommonJS export (`exports.NAME = …`,
+ * `module.exports = …`), through which the guard reads no list.
  *
- * @param reading - The modules, what the route imports, and what the variant's build leaves out.
- * @returns Each such string as `<variant>: <file, from the project's folder with slashes> <name>`.
+ * @param node - A node of the script.
+ * @param source - The script.
+ * @returns Whether such an assignment is there.
  */
-function unusedClassLists(reading: ClassListReading): string[] {
-  const inViteForm = (path: string): string =>
-    toVitePath(path, reading.platform)
-  const leftOut = new Set(reading.leftOut)
-  const kept = reading.modules.filter(
-    ({ file }) => !leftOut.has(inViteForm(file)),
-  )
-  const used = new Set(
-    [...reading.routeImports, ...kept.flatMap(({ imports }) => imports)].map(
-      ({ file, name }) => `${inViteForm(file)} ${name}`,
-    ),
-  )
-  return kept.flatMap(({ file, exportedStrings }) =>
-    exportedStrings
-      .filter((name) => !used.has(`${inViteForm(file)} ${name}`))
-      .map(
-        (name) =>
-          `${reading.variantId}: ${posix.relative(inViteForm(reading.projectRoot), inViteForm(file))} ${name}`,
-      ),
+function assignsCommonJsExport(node: ts.Node, source: ts.SourceFile): boolean {
+  // An assignment to exports or module.exports, or to one of their properties
+  if (
+    ts.isBinaryExpression(node) &&
+    node.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+    COMMONJS_EXPORTS.test(node.left.getText(source))
+  ) {
+    return true
+  }
+  // Any node may hold one deeper down
+  return (
+    ts.forEachChild(
+      node,
+      (child) => assignsCommonJsExport(child, source) || undefined,
+    ) ?? false
   )
 }
 
 /**
- * Lists, for each variant, the strings a file its build keeps in its styles exports without the build using them
- * ({@link unusedClassLists}), read from a project on the disk. A list of classes there would put its rules into a
- * build whose specimen asks for none of them.
+ * Lists what a module does that the guard of shared class lists reads no list through, so that the guard refuses it
+ * rather than read it wrong: a file of `specimens/` that is CommonJS (a `.cjs` file, or one that assigns to `exports`
+ * or `module.exports`), whose lists are no `export const`; and any file that re-exports names from another module
+ * (`export { … } from`, `export * from`; a type's aside), since a module that takes a name from it takes none from the
+ * file that writes the list.
+ *
+ * @param file - The module's path.
+ * @param source - The module's script, or nothing for a file that is no script (an Astro component).
+ * @param isSpecimens - Whether the file is one of `specimens/`.
+ * @returns The refusals, in the guard's words.
+ */
+function refusalsOf(
+  file: string,
+  source: ts.SourceFile | undefined,
+  isSpecimens: boolean,
+): string[] {
+  const isCommonJs =
+    isSpecimens &&
+    source !== undefined &&
+    (file.endsWith('.cjs') || assignsCommonJsExport(source, source))
+  const reExports =
+    source?.statements.some(
+      (statement) =>
+        ts.isExportDeclaration(statement) &&
+        statement.moduleSpecifier !== undefined &&
+        !statement.isTypeOnly,
+    ) === true
+  return [
+    // A CommonJS file writes its lists where the guard reads none
+    ...(isCommonJs
+      ? ['is CommonJS: write a list of classes as an export const']
+      : []),
+    // A re-export hands on names the guard counts for the file that hands them on
+    ...(reExports
+      ? [
+          're-exports from another module: export a list of classes where it is written',
+        ]
+      : []),
+  ]
+}
+
+/**
+ * Lists the strings a module the variant's build runs exports without the build using them: no module the build runs,
+ * wherever it is, imports them by name. Before them, what a module does that the guard reads no list through
+ * ({@link refusalsOf}). Each file is named from the project's folder with slashes, as a build writes paths, also where
+ * the system writes them with backslashes.
+ *
+ * @param reading - The modules the variant's build runs.
+ * @returns Each refusal and each such string as `<variant>: <file, from the project's folder with slashes> <words>`.
+ */
+function unusedClassLists(reading: ClassListReading): string[] {
+  const used = new Set(
+    reading.modules.flatMap(({ imports }) =>
+      imports.flatMap(({ file, names }) =>
+        names.map((name) => `${file} ${name}`),
+      ),
+    ),
+  )
+  return reading.modules.flatMap(({ file, exportedStrings, refusals }) =>
+    [
+      ...refusals,
+      ...exportedStrings.filter((name) => !used.has(`${file} ${name}`)),
+    ].map(
+      (name) =>
+        `${reading.variantId}: ${posix.relative(toVitePath(reading.projectRoot, reading.platform), toVitePath(file, reading.platform))} ${name}`,
+    ),
+  )
+}
+
+/**
+ * Lists, for each variant, the strings a file of `specimens/` its build runs exports without the build using them
+ * ({@link unusedClassLists}), read from a project on the disk through the build's own walk ({@link modulesInUse}), and
+ * what the guard reads no list through. A list of classes there would put its rules into a build whose specimen asks
+ * for none of them.
  *
  * @param projectRoot - The absolute path of the project.
  * @param variantIds - The variants, each shown alone.
- * @returns Each such string as `<variant>: <file> <name>`.
+ * @returns Each refusal and each such string as `<variant>: <file> <words>`.
  */
 function classListsUnused(
   projectRoot: string,
   variantIds: readonly string[],
 ): string[] {
-  const modules = readdirSync(join(projectRoot, 'specimens'), {
-    recursive: true,
-    withFileTypes: true,
-  })
-    // Only a module of code imports and exports names
-    .filter((entry) => entry.isFile() && MODULE_SOURCE.test(entry.name))
-    .map((entry) => {
-      const file = join(entry.parentPath, entry.name)
-      return {
-        file,
-        imports: namedImportsOf(file, projectRoot),
-        exportedStrings: exportedStringsOf(file),
-      }
-    })
-  const routeImports = namedImportsOf(
-    join(projectRoot, SPECIMEN_ROUTE),
-    projectRoot,
-  )
+  const specimensFolder = `${join(projectRoot, 'specimens')}${sep}`
   return variantIds.flatMap((variantId) =>
     unusedClassLists({
       variantId,
       projectRoot,
-      modules,
-      routeImports,
-      leftOut: sourcesLeftOutOfStyles(projectRoot, [variantId]),
+      modules: [...modulesInUse(projectRoot, [variantId])].map(
+        ([file, imports]) => {
+          const isSpecimens = file.startsWith(specimensFolder)
+          // Only a script exports a list, and an Astro component is read for none
+          const source = SCRIPT_FILE.test(file)
+            ? ts.createSourceFile(
+                file,
+                readFileSync(file, 'utf8'),
+                ts.ScriptTarget.Latest,
+              )
+            : undefined
+          return {
+            file,
+            imports,
+            // Only a file of specimens/ is in question: every other file is in the styles of every build
+            exportedStrings:
+              isSpecimens && source !== undefined
+                ? exportedStringsOf(source)
+                : [],
+            refusals: refusalsOf(file, source, isSpecimens),
+          }
+        },
+      ),
       platform: process.platform,
     }),
   )
@@ -1198,28 +1631,98 @@ test('the guard of shared class lists finds the module of a name imported withou
   expect(unused).toEqual([])
 })
 
-test('the guard of shared class lists reads the paths of Windows as a build compares them: the files with backslashes, what a build leaves out with slashes', () => {
+test('the guard of shared class lists takes a list for used when a helper of the specimen route under pages/ imports it, as the build runs that helper', () => {
   // Arrange
-  // On Windows the disk names the modules with backslashes, and a build writes what it leaves out with slashes
+  const projectRoot = writeProject({
+    ...PROJECT_FILES,
+    'pages/_specimens/[id].astro': (
+      PROJECT_FILES['pages/_specimens/[id].astro'] ?? ''
+    ).replace(
+      '---\n\n',
+      "import { waitingWords } from './waiting-words.ts'\n---\n\n",
+    ),
+    'pages/_specimens/waiting-words.ts':
+      "import { SPECIMEN_WAITING_WORDS } from '../../specimens/SpecimenHost.tsx'\n\nexport const waitingWords = () => SPECIMEN_WAITING_WORDS\n",
+    'specimens/SpecimenHost.tsx':
+      "import { connect } from './frame-bridge.ts'\n\nexport const SPECIMEN_WAITING_WORDS = 'The specimen is on its way.'\n",
+  })
+
+  // Act
+  const unused = classListsUnused(projectRoot, ['drawer--overlay'])
+
+  // Assert
+  expect(unused).toEqual([])
+})
+
+test('the guard of shared class lists takes a list for used when a .jsx or an .mjs module the build runs imports it', () => {
+  // Arrange
+  const helpers: readonly Readonly<Record<string, string>>[] = [
+    {
+      'specimens/drawer/Overlay.tsx':
+        "import { Caption } from './Caption.jsx'\n",
+      'specimens/drawer/Caption.jsx':
+        "import { QUIET_CLASS } from '../shared/class-names.ts'\n\nexport const Caption = () => <p className={QUIET_CLASS}>Caption</p>\n",
+    },
+    {
+      'specimens/drawer/Overlay.tsx':
+        "import { captionClass } from './caption.mjs'\n",
+      'specimens/drawer/caption.mjs':
+        "import { QUIET_CLASS } from '../shared/class-names.ts'\n\nexport const captionClass = () => QUIET_CLASS\n",
+    },
+  ]
+  const projects = helpers.map((files) =>
+    writeProject({
+      ...PROJECT_FILES,
+      'specimens/shared/class-names.ts':
+        "export const QUIET_CLASS = 'rounded-md border'\n",
+      ...files,
+    }),
+  )
+
+  // Act
+  const unused = projects.map((projectRoot) =>
+    classListsUnused(projectRoot, ['drawer--overlay']),
+  )
+
+  // Assert
+  expect(unused).toEqual([[], []])
+})
+
+test('the guard of shared class lists names a list in a .js file that a variant whose build runs the file never uses', () => {
+  // Arrange
+  const projectRoot = writeProject({
+    ...PROJECT_FILES,
+    'specimens/shared/class-names.js':
+      "export const QUIET_CLASS = 'rounded-md border'\nexport const STRONG_CLASS = 'bg-neutral-100 text-neutral-950'\n",
+    'specimens/drawer/Overlay.tsx':
+      "import { QUIET_CLASS } from '../shared/class-names.js'\n",
+  })
+
+  // Act
+  const unused = classListsUnused(projectRoot, ['drawer--overlay'])
+
+  // Assert
+  expect(unused).toEqual([
+    'drawer--overlay: specimens/shared/class-names.js STRONG_CLASS',
+  ])
+})
+
+test("the guard of shared class lists names a file of Windows from the project's folder with slashes, as a build writes paths", () => {
+  // Arrange
+  // On Windows the disk names the modules with backslashes
   const classNames = 'C:\\project\\specimens\\shared\\class-names.ts'
   const modules = [
     {
       file: classNames,
       imports: [],
       exportedStrings: ['QUIET_CLASS', 'STRONG_CLASS'],
+      refusals: [],
     },
     {
       file: 'C:\\project\\specimens\\drawer\\Overlay.tsx',
-      imports: [{ file: classNames, name: 'QUIET_CLASS' }],
+      imports: [{ file: classNames, names: ['QUIET_CLASS'] }],
       exportedStrings: [],
-    },
-    {
-      file: 'C:\\project\\specimens\\modal\\Confirmation.tsx',
-      imports: [
-        { file: classNames, name: 'QUIET_CLASS' },
-        { file: classNames, name: 'STRONG_CLASS' },
-      ],
-      exportedStrings: [],
+      refusals: [],
     },
   ]
 
@@ -1228,19 +1731,83 @@ test('the guard of shared class lists reads the paths of Windows as a build comp
     variantId: 'drawer--overlay',
     projectRoot: 'C:\\project',
     modules,
-    routeImports: [],
-    leftOut: [
-      'C:/project/tests',
-      'C:/project/scripts',
-      'C:/project/**/*.test.{ts,tsx}',
-      'C:/project/specimens/modal/Confirmation.tsx',
-    ],
     platform: 'win32',
   })
 
   // Assert
-  // The Modal, which the build leaves out, uses the strong list for none of Overlay's rules
   expect(unused).toEqual([
     'drawer--overlay: specimens/shared/class-names.ts STRONG_CLASS',
+  ])
+})
+
+test('the guard of shared class lists names a CommonJS file of specimens/ that a build runs, whose lists it cannot read: a list of classes is written as an export const', () => {
+  // Arrange
+  const commonJsFiles: readonly Readonly<Record<string, string>>[] = [
+    {
+      'specimens/shared/class-names.cjs':
+        "module.exports = { QUIET_CLASS: 'rounded-md border' }\n",
+      'specimens/drawer/Overlay.tsx':
+        "import names from '../shared/class-names.cjs'\n",
+    },
+    {
+      'specimens/shared/class-names.js':
+        "exports.QUIET_CLASS = 'rounded-md border'\n",
+      'specimens/drawer/Overlay.tsx':
+        "import { QUIET_CLASS } from '../shared/class-names.js'\n",
+    },
+  ]
+  const projects = commonJsFiles.map((files) =>
+    writeProject({ ...PROJECT_FILES, ...files }),
+  )
+
+  // Act
+  const unused = projects.map((projectRoot) =>
+    classListsUnused(projectRoot, ['drawer--overlay']),
+  )
+
+  // Assert
+  expect(unused).toEqual([
+    [
+      'drawer--overlay: specimens/shared/class-names.cjs is CommonJS: write a list of classes as an export const',
+    ],
+    [
+      'drawer--overlay: specimens/shared/class-names.js is CommonJS: write a list of classes as an export const',
+    ],
+  ])
+})
+
+test('the guard of shared class lists names a file a build runs that re-exports from another module, by name or all at once: a list of classes is exported where it is written', () => {
+  // Arrange
+  const reExports = [
+    "export { QUIET_CLASS } from '../shared/class-names.ts'\n",
+    "export * from '../shared/class-names.ts'\n",
+  ]
+  const projects = reExports.map((reExport) =>
+    writeProject({
+      ...PROJECT_FILES,
+      'specimens/shared/class-names.ts':
+        "export const QUIET_CLASS = 'rounded-md border'\n",
+      'specimens/drawer/class-names.ts': reExport,
+      'specimens/drawer/Overlay.tsx':
+        "import { QUIET_CLASS } from './class-names.ts'\n",
+    }),
+  )
+
+  // Act
+  const unused = projects.map((projectRoot) =>
+    classListsUnused(projectRoot, ['drawer--overlay']),
+  )
+
+  // Assert
+  // Overlay takes the list from the file that re-exports it, so the file that writes it seems unused as well
+  expect(unused).toEqual([
+    [
+      'drawer--overlay: specimens/drawer/class-names.ts re-exports from another module: export a list of classes where it is written',
+      'drawer--overlay: specimens/shared/class-names.ts QUIET_CLASS',
+    ],
+    [
+      'drawer--overlay: specimens/drawer/class-names.ts re-exports from another module: export a list of classes where it is written',
+      'drawer--overlay: specimens/shared/class-names.ts QUIET_CLASS',
+    ],
   ])
 })

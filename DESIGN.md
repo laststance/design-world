@@ -17,9 +17,10 @@ colour or a radius in this file differs from it.
   name the step it leads to: the home page's rows open areas, so they stand under "Choose an area to find a pattern."
 - Directions hold at every width: words that send the reader to a part of a page name the part ("the sources under
   Read"), never the side of the screen it stands on, since the Prompt and the checks stand beside the stage only in a
-  wide window. They name the page they are about first, and stand only where the reader can reach that page: the home
-  page's directions begin "On an entry page" and show only while its list links an area; with nothing published the
-  home page says so and no more.
+  wide window. They name the page they are about first, promise only what every such page gives (an entry page always
+  has its Prompt and its checks; its stage comes only with a variant the build shows, and Read only with sources), and
+  stand only where the reader can reach that page: the home page's directions, "On an entry page, copy the Prompt and
+  its checks.", show only while its list links an area; with nothing published the home page says so and no more.
 - The site's own frame moves, and shows it: a page arrives block by block, a title travels between an index row and
   its page, the stage slides from one variant to the next, a control answers the press. All of it only under
   `prefers-reduced-motion: no-preference`, on one easing (`--ease-out`, fast away from the start, then a long
@@ -119,21 +120,29 @@ opened by the owner"). A Prompt is set in Geist Mono at 16px in a block of its o
 - From the page the stage is one keyboard stop, "Operate the specimen", preceded by a "Skip the specimen" link, whose
   target (the Prompt and the checks) shows the focus mark when the link takes the reader there; the
   frame stays inert until the reader enters it (that button, or a press on the stage), and so does the specimen
-  page's own root, so that an overlay that opens with the specimen cannot take focus from the page. Inside, a ring
+  page's own root, so that an overlay that opens with the specimen cannot take focus from the page; the page lets the
+  reader in only while the stage holds its frame open, so a word to come in that arrives once they have left again
+  changes nothing. Inside, a ring
   marks the stage, and an Escape that no open overlay takes hands focus back to "Operate the specimen". Entering
   puts focus on the open overlay's close control, or on the first row of the list when nothing is open. The frame's
   title names the variant. Its label shows on hover and focus, and always on a device with a touch screen
   (`any-pointer: coarse`, so a laptop with a touch screen counts, its window scaled all the same), where it stands in a
   strip of its own at the top of the stage (the 44px label with 8px above and below), above the specimen, so that it
-  hides nothing of it; the whole stage still takes the press. While the reader is inside, the strip is a button named
+  hides nothing of it; the whole stage still takes the press. While the reader is inside, the strip is a control named
   "Leave the specimen", its label in the place of the other, with "or press outside it" beside the label (a press
-  anywhere outside the frame leaves it): a press anywhere on the strip is the button's, which leaves the specimen and
-  hands focus back to "Operate the specimen", as Escape does, so that a screen reader or voice control has an action to
-  name. The specimen stays where it stood. The button is out of the Tab key's order on every device, so the keyboard
-  goes as on a desktop: Tab past the specimen's last control goes on to the page, Shift+Tab past its first one back
-  to the bar, and either leaves it, as Escape does. Without a touch screen there is no strip: nothing lies over the
-  specimen, and the button is not in the accessibility tree either. While the accessibility tree shows, the label is
-  gone with its strip: the tree fills the stage from its top.
+  anywhere outside the frame leaves it): a press anywhere on the strip is the control's, which leaves the specimen on
+  its click and hands focus back to "Operate the specimen", as Escape does, so that a screen reader or voice control
+  has an action to name, and without scrolling the page, so that the reader keeps their place though most of that
+  button may be below the screen's edge. The control is a button to assistive technology that the focus cannot reach
+  by any way, neither the Tab key nor a script (no native button, no `tabindex`): the reader is inside exactly while the
+  specimen holds the focus, which stays the one sign of being inside, and a control beside it that could hold the
+  focus would make a third state, in which the stage and the specimen disagree. A press on it takes no focus from the
+  specimen, which keeps it until the click, so a press called off (dragged away) leaves the reader inside a specimen
+  that still answers. The specimen stays where it stood, and the keyboard goes as on a desktop: Tab past the
+  specimen's last control goes on to the page, Shift+Tab past its first one back to the bar, and either leaves it, as
+  Escape does. Without a touch screen there is no strip: nothing lies over the specimen, and the control is not in the
+  accessibility tree either. While the accessibility tree shows, the label is gone with its strip: the tree fills the
+  stage from its top.
 
 ### Specimens
 

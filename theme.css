@@ -272,12 +272,13 @@
   }
 
   /* A control answers the press: its face darkens and what is on it gives a little. The control itself keeps its size,
-     because one that shrank would slip away from a press near its edge. */
-  :is(button, [role='tab'], summary):active {
+     because one that shrank would slip away from a press near its edge. A button that takes no focus ("Leave the
+     specimen") is one by its role. */
+  :is(button, [role='button'], [role='tab'], summary):active {
     filter: brightness(0.82);
   }
 
-  :is(button, [role='tab'], summary):active > * {
+  :is(button, [role='button'], [role='tab'], summary):active > * {
     scale: 0.97;
   }
 }

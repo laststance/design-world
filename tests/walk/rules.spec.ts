@@ -436,6 +436,366 @@ test('a keyboard press of a burst whose control hands the focus on a moment afte
   })
 })
 
+test('a keyboard press of a burst whose key goes to another element while its control is there fails the burst, which names the element and the control, though that element hides the control as the key comes and shows it again before the page comes to rest', async ({
+  page,
+}) => {
+  // Arrange
+  const { texts } = await prepareWalkPage(page)
+  const tabPush = ACTIONS.find(({ name }) => name === 'tab Push')
+  // The walker's own keyboard press of the Push tab of the Drawer
+  if (tabPush === undefined) {
+    throw new Error('The walker has no press of the Push tab of the Drawer.')
+  }
+  const actions: WalkAction[] = [
+    {
+      name: 'the Push tab hands the focus on to the copy control a moment after it takes it, and the copy control hides the tab as it takes the key',
+      isPossible: () => true,
+      perform: async (onPage): Promise<void> =>
+        onPage.evaluate(() => {
+          const tab = document.querySelector<HTMLElement>(
+            '[data-variant-tab="drawer--push"]',
+          )
+          const copy = document.querySelector<HTMLElement>(
+            '.first-screen-prompt > .copy-control > .copy-button',
+          )
+          tab?.addEventListener('focusin', () => {
+            // Once the script that gave the tab the focus is over, before anything else can come
+            queueMicrotask(() => {
+              copy?.focus()
+            })
+          })
+          copy?.addEventListener('keydown', () => {
+            tab?.style.setProperty('display', 'none')
+          })
+        }),
+      next: (state) => state,
+    },
+    tabPush,
+    {
+      name: 'the Push tab shown again',
+      isPossible: () => true,
+      perform: async (onPage): Promise<void> =>
+        onPage.evaluate(() => {
+          document
+            .querySelector<HTMLElement>('[data-variant-tab="drawer--push"]')
+            ?.style.removeProperty('display')
+        }),
+      next: (state) => state,
+    },
+  ]
+
+  // Act
+  const result = await takeBurst(
+    page,
+    [
+      { action: 0, pauseMs: 0 },
+      { action: 1, pauseMs: 0 },
+      { action: 2, pauseMs: 0 },
+    ],
+    texts,
+    actions,
+  )
+
+  // Assert
+  expect(result).toEqual({
+    taken:
+      'the Push tab hands the focus on to the copy control a moment after it takes it, and the copy control hides the tab as it takes the key (0ms) > tab Push (0ms) > the Push tab shown again (0ms)',
+    broken: [
+      'tab Push (0ms): could not be done: the key went to button.copy-button, not to button.stage-tab',
+    ],
+  })
+})
+
+test("a keyboard press of a burst whose key never comes to its control's document, as one whose control hands the focus on into a frame, fails the burst, which names the control, though the control is hidden from inside the frame as the key comes and shown again before the page comes to rest", async ({
+  page,
+}) => {
+  // Arrange
+  const { texts } = await prepareWalkPage(page)
+  const tabPush = ACTIONS.find(({ name }) => name === 'tab Push')
+  // The walker's own keyboard press of the Push tab of the Drawer
+  if (tabPush === undefined) {
+    throw new Error('The walker has no press of the Push tab of the Drawer.')
+  }
+  const actions: WalkAction[] = [
+    {
+      name: 'the Push tab hands the focus on into a frame a moment after it takes it, and the frame hides the tab as it takes the key',
+      isPossible: () => true,
+      perform: async (onPage): Promise<void> =>
+        onPage.evaluate(async () => {
+          const tab = document.querySelector<HTMLElement>(
+            '[data-variant-tab="drawer--push"]',
+          )
+          const frame = document.createElement('iframe')
+          frame.className = 'walk-key-frame'
+          frame.srcdoc = '<input aria-label="A field of the frame">'
+          const loaded = new Promise((resolve) => {
+            frame.addEventListener('load', resolve, { once: true })
+          })
+          document.body.append(frame)
+          await loaded
+          frame.contentDocument?.addEventListener('keydown', () => {
+            tab?.style.setProperty('display', 'none')
+          })
+          tab?.addEventListener('focusin', () => {
+            // Once the script that gave the tab the focus is over, before anything else can come
+            queueMicrotask(() => {
+              frame.contentDocument?.querySelector('input')?.focus()
+            })
+          })
+        }),
+      next: (state) => state,
+    },
+    tabPush,
+    {
+      name: 'the Push tab shown again, and the frame gone',
+      isPossible: () => true,
+      perform: async (onPage): Promise<void> =>
+        onPage.evaluate(() => {
+          document
+            .querySelector<HTMLElement>('[data-variant-tab="drawer--push"]')
+            ?.style.removeProperty('display')
+          document.querySelector('.walk-key-frame')?.remove()
+        }),
+      next: (state) => state,
+    },
+  ]
+
+  // Act
+  const result = await takeBurst(
+    page,
+    [
+      { action: 0, pauseMs: 0 },
+      { action: 1, pauseMs: 0 },
+      { action: 2, pauseMs: 0 },
+    ],
+    texts,
+    actions,
+  )
+
+  // Assert
+  expect(result).toEqual({
+    taken:
+      'the Push tab hands the focus on into a frame a moment after it takes it, and the frame hides the tab as it takes the key (0ms) > tab Push (0ms) > the Push tab shown again, and the frame gone (0ms)',
+    broken: [
+      'tab Push (0ms): could not be done: the key went to nothing, not to button.stage-tab',
+    ],
+  })
+})
+
+test("a keyboard press of a burst whose key goes to another element while its control is there fails the burst, which names the element and the control, though a listener of the page's own on its window, heard before the document, hides the control as the key comes", async ({
+  page,
+}) => {
+  // Arrange
+  const { texts } = await prepareWalkPage(page)
+  const tabPush = ACTIONS.find(({ name }) => name === 'tab Push')
+  // The walker's own keyboard press of the Push tab of the Drawer
+  if (tabPush === undefined) {
+    throw new Error('The walker has no press of the Push tab of the Drawer.')
+  }
+  const actions: WalkAction[] = [
+    {
+      name: 'the Push tab hands the focus on to the copy control a moment after it takes it, and a listener on the window hides the tab as the key comes',
+      isPossible: () => true,
+      perform: async (onPage): Promise<void> =>
+        onPage.evaluate(() => {
+          const tab = document.querySelector<HTMLElement>(
+            '[data-variant-tab="drawer--push"]',
+          )
+          tab?.addEventListener('focusin', () => {
+            // Once the script that gave the tab the focus is over, before anything else can come
+            queueMicrotask(() => {
+              document
+                .querySelector<HTMLElement>(
+                  '.first-screen-prompt > .copy-control > .copy-button',
+                )
+                ?.focus()
+            })
+          })
+          window.addEventListener(
+            'keydown',
+            () => {
+              tab?.style.setProperty('display', 'none')
+            },
+            { capture: true, once: true },
+          )
+        }),
+      next: (state) => state,
+    },
+    tabPush,
+    {
+      name: 'the Push tab shown again',
+      isPossible: () => true,
+      perform: async (onPage): Promise<void> =>
+        onPage.evaluate(() => {
+          document
+            .querySelector<HTMLElement>('[data-variant-tab="drawer--push"]')
+            ?.style.removeProperty('display')
+        }),
+      next: (state) => state,
+    },
+  ]
+
+  // Act
+  const result = await takeBurst(
+    page,
+    [
+      { action: 0, pauseMs: 0 },
+      { action: 1, pauseMs: 0 },
+      { action: 2, pauseMs: 0 },
+    ],
+    texts,
+    actions,
+  )
+
+  // Assert
+  expect(result).toEqual({
+    taken:
+      'the Push tab hands the focus on to the copy control a moment after it takes it, and a listener on the window hides the tab as the key comes (0ms) > tab Push (0ms) > the Push tab shown again (0ms)',
+    broken: [
+      'tab Push (0ms): could not be done: the key went to button.copy-button, not to button.stage-tab',
+    ],
+  })
+})
+
+test("a keyboard press of a burst whose control a script sends a key of its own before the browser's key goes to another element fails the burst, which names the element and the control: only the key the browser delivers counts", async ({
+  page,
+}) => {
+  // Arrange
+  const { texts } = await prepareWalkPage(page)
+  const tabPush = ACTIONS.find(({ name }) => name === 'tab Push')
+  // The walker's own keyboard press of the Push tab of the Drawer
+  if (tabPush === undefined) {
+    throw new Error('The walker has no press of the Push tab of the Drawer.')
+  }
+  const actions: WalkAction[] = [
+    {
+      name: "the Push tab sends itself the step's key and hands the focus on to the copy control a moment after it takes it",
+      isPossible: () => true,
+      perform: async (onPage): Promise<void> =>
+        onPage.evaluate(() => {
+          const tab = document.querySelector<HTMLElement>(
+            '[data-variant-tab="drawer--push"]',
+          )
+          tab?.addEventListener('focusin', () => {
+            // Once the script that gave the tab the focus is over, before anything else can come
+            queueMicrotask(() => {
+              tab?.dispatchEvent(
+                new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+              )
+              document
+                .querySelector<HTMLElement>(
+                  '.first-screen-prompt > .copy-control > .copy-button',
+                )
+                ?.focus()
+            })
+          })
+        }),
+      next: (state) => state,
+    },
+    tabPush,
+  ]
+
+  // Act
+  const result = await takeBurst(
+    page,
+    [
+      { action: 0, pauseMs: 0 },
+      { action: 1, pauseMs: 0 },
+    ],
+    texts,
+    actions,
+  )
+
+  // Assert
+  expect(result).toEqual({
+    taken:
+      "the Push tab sends itself the step's key and hands the focus on to the copy control a moment after it takes it (0ms) > tab Push (0ms)",
+    broken: [
+      'tab Push (0ms): could not be done: the key went to button.copy-button, not to button.stage-tab',
+    ],
+  })
+})
+
+test('a keyboard press of a burst whose key goes to another element fails the burst, which names that element as it was when the key came, though its handler of the key gives it another class', async ({
+  page,
+}) => {
+  // Arrange
+  const { texts } = await prepareWalkPage(page)
+  const tabPush = ACTIONS.find(({ name }) => name === 'tab Push')
+  // The walker's own keyboard press of the Push tab of the Drawer
+  if (tabPush === undefined) {
+    throw new Error('The walker has no press of the Push tab of the Drawer.')
+  }
+  const actions: WalkAction[] = [
+    {
+      name: "the Push tab hands the focus on to the copy control a moment after it takes it, and the copy control takes the tab's class as it takes the key",
+      isPossible: () => true,
+      perform: async (onPage): Promise<void> =>
+        onPage.evaluate(() => {
+          const copy = document.querySelector<HTMLElement>(
+            '.first-screen-prompt > .copy-control > .copy-button',
+          )
+          document
+            .querySelector('[data-variant-tab="drawer--push"]')
+            ?.addEventListener('focusin', () => {
+              // Once the script that gave the tab the focus is over, before anything else can come
+              queueMicrotask(() => {
+                copy?.focus()
+              })
+            })
+          // The copy control's own handler of the key gives it the tab's class
+          if (copy !== null) {
+            copy.addEventListener(
+              'keydown',
+              () => {
+                copy.dataset.walkClass = copy.className
+                copy.className = 'stage-tab'
+              },
+              { once: true },
+            )
+          }
+        }),
+      next: (state) => state,
+    },
+    tabPush,
+    {
+      name: 'the copy control given its class back',
+      isPossible: () => true,
+      perform: async (onPage): Promise<void> =>
+        onPage.evaluate(() => {
+          const copy = document.querySelector<HTMLElement>('[data-walk-class]')
+          // The control that took the tab's class takes its own again
+          if (copy !== null) {
+            copy.className = copy.dataset.walkClass ?? ''
+            delete copy.dataset.walkClass
+          }
+        }),
+      next: (state) => state,
+    },
+  ]
+
+  // Act
+  const result = await takeBurst(
+    page,
+    [
+      { action: 0, pauseMs: 0 },
+      { action: 1, pauseMs: 0 },
+      { action: 2, pauseMs: 0 },
+    ],
+    texts,
+    actions,
+  )
+
+  // Assert
+  expect(result).toEqual({
+    taken:
+      "the Push tab hands the focus on to the copy control a moment after it takes it, and the copy control takes the tab's class as it takes the key (0ms) > tab Push (0ms) > the copy control given its class back (0ms)",
+    broken: [
+      'tab Push (0ms): could not be done: the key went to button.copy-button, not to button.stage-tab',
+    ],
+  })
+})
+
 test("the walker finds a stage on a page that has none, as the Drawer's stage left behind on the Components index while it still loads", async ({
   page,
 }) => {
@@ -525,7 +885,7 @@ test('the walker finds each control of a stage left behind alone on the Componen
     '<button class="stage-pill stage-play" type="button">Play</button>',
     '<button class="stage-pill" type="button">Try again</button>',
     '<div class="stage-leave"></div>',
-    '<button class="stage-leave-button" type="button"><span class="stage-pill">Leave the specimen</span></button>',
+    '<div class="stage-leave-button" role="button"><span class="stage-pill">Leave the specimen</span></div>',
     '<span aria-hidden="true" class="stage-leave-hint">or press outside it</span>',
     '<pre class="stage-tree" tabindex="0">- button "Close"</pre>',
     '<button class="copy-button" type="button">Copy prompt for Overlay + 4 checks</button>',

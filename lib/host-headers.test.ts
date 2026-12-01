@@ -14,6 +14,9 @@ import { expect, onTestFinished, test } from 'vitest'
 
 import {
   addSpecimenFrameRule,
+  assertCheckoutRootLetsOnlyTheSiteFrame,
+  assertOutputCarriesTheRule,
+  assertStaticBuild,
   headersFileHasSpecimenFrameRule,
   headersFileWithSpecimenFrameRule,
   hostRewriteFilesIn,
@@ -852,6 +855,83 @@ test("puts the specimen pages' frame-ancestors into the vercel.json and the _hea
   ])
 })
 
+test("stops a build Blume publishes whose output has neither vercel.json nor _headers, where the specimen pages' rule would land nowhere, and passes one with either of them, the rule written into it, and one in a runtime folder of its own, which Blume never publishes", () => {
+  // Arrange
+  const projects = mkdtempSync(join(tmpdir(), 'design-world-host-'))
+  onTestFinished(() => {
+    rmSync(projects, { recursive: true, force: true })
+  })
+  mkdirSync(join(projects, 'neither/dist'), { recursive: true })
+  writeFileSync(join(projects, 'neither/dist/index.html'), '<!doctype html>\n')
+  mkdirSync(join(projects, 'headers/dist'), { recursive: true })
+  writeFileSync(
+    join(projects, 'headers/dist/_headers'),
+    '/*\n  X-Powered-By: Blume\n',
+  )
+  mkdirSync(join(projects, 'vercel/dist'), { recursive: true })
+  writeFileSync(join(projects, 'vercel/dist/vercel.json'), '{"headers":[]}')
+  mkdirSync(join(projects, 'review/.blume-review/dist'), { recursive: true })
+  writeFileSync(
+    join(projects, 'review/.blume-review/dist/index.html'),
+    '<!doctype html>\n',
+  )
+  const builds: [string, string][] = [
+    [join(projects, 'neither/dist'), join(projects, 'neither/.blume')],
+    [join(projects, 'headers/dist'), join(projects, 'headers/.blume')],
+    [join(projects, 'vercel/dist'), join(projects, 'vercel/.blume')],
+    [
+      join(projects, 'review/.blume-review/dist'),
+      join(projects, 'review/.blume-review'),
+    ],
+  ]
+
+  // Act
+  const outcomes = builds.map(([output, runtimeFolder]) => {
+    try {
+      addSpecimenFrameRule(output)
+      assertOutputCarriesTheRule(output, runtimeFolder)
+      return 'passed'
+    } catch (error) {
+      return error instanceof Error ? error.message : null
+    }
+  })
+
+  // Assert
+  expect([
+    outcomes,
+    readFileSync(join(projects, 'headers/dist/_headers'), 'utf8'),
+    JSON.parse(readFileSync(join(projects, 'vercel/dist/vercel.json'), 'utf8')),
+    [
+      'neither/dist/vercel.json',
+      'neither/dist/_headers',
+      'headers/dist/vercel.json',
+      'vercel/dist/_headers',
+    ].filter((file) => existsSync(join(projects, file))),
+  ]).toEqual([
+    [
+      "The build's output has neither vercel.json nor _headers, the two host files these checks can put the specimen pages' frame-ancestors 'self' into, so the rule landed nowhere and any site could frame a specimen page. Build for a host whose files they read (deployment: { site }, or netlify(), vercel() or cloudflare() with output: \"static\"), or teach lib/host-headers.ts to put the rule where this build's host reads it.",
+      'passed',
+      'passed',
+      'passed',
+    ],
+    "/*\n  X-Powered-By: Blume\n/specimens/*\n  Content-Security-Policy: frame-ancestors 'self'\n",
+    {
+      headers: [
+        {
+          source: '/specimens/(.*)',
+          headers: [
+            {
+              key: 'Content-Security-Policy',
+              value: "frame-ancestors 'self'",
+            },
+          ],
+        },
+      ],
+    },
+    [],
+  ])
+})
+
 test('reads a vercel.json source as path-to-regexp does: an optional parameter is left out with the slash or dot before it, an escaped one stays, and a source it refuses may match any address', () => {
   // Arrange
   const pairs: [string, string][] = [
@@ -1424,6 +1504,40 @@ test('judges a Vercel configuration whose rewrites and routes are empty lists by
   expect(hasRule).toBe(true)
 })
 
+test('fails rather than judge or repair a Vercel configuration with a proxy, whatever its value, an empty list too: a proxy is no list, and only a list may be empty', () => {
+  // Arrange
+  const specimenRule = {
+    source: '/specimens/(.*)',
+    headers: [
+      { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
+    ],
+  }
+  const configs = [[], {}, null].map((proxy) =>
+    JSON.stringify({ headers: [specimenRule], proxy }),
+  )
+
+  // Act
+  const outcomes = configs.flatMap((config) =>
+    [vercelConfigHasSpecimenFrameRule, withSpecimenFrameRule].map((read) => {
+      try {
+        return String(read(config))
+      } catch (error) {
+        return error instanceof Error ? error.message : null
+      }
+    }),
+  )
+
+  // Assert
+  expect(outcomes).toEqual([
+    'vercel.json has proxy (it runs Routing Middleware, code that can answer a request with any header), which these checks do not read, so they cannot tell what a specimen page gets. Remove what they do not read, or teach lib/host-headers.ts to read it.',
+    'vercel.json has proxy (it runs Routing Middleware, code that can answer a request with any header), which these checks do not read, so they cannot tell what a specimen page gets. Remove what they do not read, or teach lib/host-headers.ts to read it.',
+    'vercel.json has proxy (it runs Routing Middleware, code that can answer a request with any header), which these checks do not read, so they cannot tell what a specimen page gets. Remove what they do not read, or teach lib/host-headers.ts to read it.',
+    'vercel.json has proxy (it runs Routing Middleware, code that can answer a request with any header), which these checks do not read, so they cannot tell what a specimen page gets. Remove what they do not read, or teach lib/host-headers.ts to read it.',
+    'vercel.json has proxy (it runs Routing Middleware, code that can answer a request with any header), which these checks do not read, so they cannot tell what a specimen page gets. Remove what they do not read, or teach lib/host-headers.ts to read it.',
+    'vercel.json has proxy (it runs Routing Middleware, code that can answer a request with any header), which these checks do not read, so they cannot tell what a specimen page gets. Remove what they do not read, or teach lib/host-headers.ts to read it.',
+  ])
+})
+
 test('lists every rule of a _redirects file that is no redirect, whatever its destination: a rewrite to a specimen page or to another page, a forced one, a page for an error, one behind a query, and no redirect or comment', () => {
   // Arrange
   const redirectsFile = [
@@ -1592,7 +1706,7 @@ test("finds a netlify.toml and Vercel's middleware at a project root, a link of 
   writeFileSync(join(projectRoot, 'vercel.json'), '{"headers":[]}')
 
   // Act
-  const files = hostRewriteFilesIn(projectRoot)
+  const files = hostRewriteFilesIn(projectRoot, 'checkout')
 
   // Assert
   expect(files).toEqual([
@@ -1637,7 +1751,7 @@ test("finds the folders through which Netlify and Cloudflare run code for a requ
   writeFileSync(join(projectRoot, 'src/page.ts'), 'export {}\n')
 
   // Act
-  const files = hostRewriteFilesIn(projectRoot)
+  const files = hostRewriteFilesIn(projectRoot, 'checkout')
 
   // Assert
   expect(files).toEqual([
@@ -1663,7 +1777,7 @@ test('finds a Vercel configuration written as code at a project root, in each la
   writeFileSync(join(projectRoot, 'vercel.json'), '{"headers":[]}')
 
   // Act
-  const files = hostRewriteFilesIn(projectRoot)
+  const files = hostRewriteFilesIn(projectRoot, 'checkout')
 
   // Assert
   expect(files).toEqual([
@@ -1733,5 +1847,296 @@ test('stops a build whose output holds a _worker.js, as a file or as a folder, o
       ['{"headers":[]}', '/*\n  X-Powered-By: Blume\n'],
       ['{"headers":[]}', '/*\n  X-Powered-By: Blume\n'],
     ],
+  ])
+})
+
+test("stops a build whose output holds Vercel's middleware, which the root guard refuses at the checkout's root and a deploy of the output as a project of its own runs, naming it before it writes either host file", () => {
+  // Arrange
+  const output = mkdtempSync(join(tmpdir(), 'design-world-host-'))
+  onTestFinished(() => {
+    rmSync(output, { recursive: true, force: true })
+  })
+  writeFileSync(join(output, 'vercel.json'), '{"headers":[]}')
+  writeFileSync(join(output, '_headers'), '/*\n  X-Powered-By: Blume\n')
+  writeFileSync(
+    join(output, 'middleware.js'),
+    'export default function middleware() {}\n',
+  )
+
+  // Act
+  const stop = (() => {
+    try {
+      addSpecimenFrameRule(output)
+      return 'written'
+    } catch (error) {
+      return error instanceof Error ? error.message : null
+    }
+  })()
+
+  // Assert
+  expect([
+    stop,
+    readFileSync(join(output, 'vercel.json'), 'utf8'),
+    readFileSync(join(output, '_headers'), 'utf8'),
+  ]).toEqual([
+    "The build's output holds middleware.js (a host can rewrite an address through it, and so serve a specimen page at an address its frame rule does not cover), which these checks do not read, so they cannot tell what a specimen page gets. Remove what they do not read, or teach lib/host-headers.ts to read it.",
+    '{"headers":[]}',
+    '/*\n  X-Powered-By: Blume\n',
+  ])
+})
+
+test("finds the same names at the checkout's root and in a build's output, through which a host could rewrite an address unread, and in the output also a _worker.js and a _routes.json", () => {
+  // Arrange
+  const folder = mkdtempSync(join(tmpdir(), 'design-world-host-'))
+  onTestFinished(() => {
+    rmSync(folder, { recursive: true, force: true })
+  })
+  writeFileSync(join(folder, 'netlify.toml'), '[build]\n  publish = "."\n')
+  writeFileSync(
+    join(folder, 'middleware.js'),
+    'export default function middleware() {}\n',
+  )
+  mkdirSync(join(folder, 'src'))
+  writeFileSync(
+    join(folder, 'src/middleware.ts'),
+    'export default function middleware() {}\n',
+  )
+  writeFileSync(join(folder, '_worker.js'), 'export default {}\n')
+  writeFileSync(
+    join(folder, '_routes.json'),
+    '{"version":1,"include":["/*"],"exclude":[]}\n',
+  )
+
+  // Act
+  const atTheRoot = hostRewriteFilesIn(folder, 'checkout')
+  const inTheOutput = hostRewriteFilesIn(folder, 'output')
+
+  // Assert
+  expect([atTheRoot, inTheOutput]).toEqual([
+    ['netlify.toml', 'middleware.js', 'src/middleware.ts'],
+    [
+      'netlify.toml',
+      'middleware.js',
+      'src/middleware.ts',
+      '_worker.js',
+      '_routes.json',
+    ],
+  ])
+})
+
+test("finds Cloudflare's Wrangler configuration and Netlify's Frameworks API folder at the checkout's root and in a build's output, through which a host could answer for a specimen page unread", () => {
+  // Arrange
+  const folder = mkdtempSync(join(tmpdir(), 'design-world-host-'))
+  onTestFinished(() => {
+    rmSync(folder, { recursive: true, force: true })
+  })
+  writeFileSync(join(folder, 'wrangler.toml'), 'main = "src/worker.ts"\n')
+  writeFileSync(join(folder, 'wrangler.json'), '{"main":"src/worker.ts"}\n')
+  writeFileSync(
+    join(folder, 'wrangler.jsonc'),
+    '{ "main": "src/worker.ts", "assets": { "run_worker_first": true } }\n',
+  )
+  mkdirSync(join(folder, '.netlify/v1'), { recursive: true })
+  writeFileSync(
+    join(folder, '.netlify/v1/config.json'),
+    '{"redirects":[{"from":"/demo","to":"/specimens/drawer--push","status":200}]}\n',
+  )
+
+  // Act
+  const atTheRoot = hostRewriteFilesIn(folder, 'checkout')
+  const inTheOutput = hostRewriteFilesIn(folder, 'output')
+
+  // Assert
+  expect([atTheRoot, inTheOutput]).toEqual([
+    ['.netlify/v1', 'wrangler.toml', 'wrangler.json', 'wrangler.jsonc'],
+    ['.netlify/v1', 'wrangler.toml', 'wrangler.json', 'wrangler.jsonc'],
+  ])
+})
+
+test("stops a build whose output holds Netlify's Frameworks API folder or Cloudflare's Wrangler configuration, naming them before it writes either host file", () => {
+  // Arrange
+  const output = mkdtempSync(join(tmpdir(), 'design-world-host-'))
+  onTestFinished(() => {
+    rmSync(output, { recursive: true, force: true })
+  })
+  writeFileSync(join(output, 'vercel.json'), '{"headers":[]}')
+  writeFileSync(join(output, '_headers'), '/*\n  X-Powered-By: Blume\n')
+  mkdirSync(join(output, '.netlify/v1'), { recursive: true })
+  writeFileSync(
+    join(output, '.netlify/v1/config.json'),
+    '{"redirects":[{"from":"/demo","to":"/specimens/drawer--push","status":200}]}\n',
+  )
+  writeFileSync(
+    join(output, 'wrangler.jsonc'),
+    '{ "main": "src/worker.ts", "assets": { "run_worker_first": true } }\n',
+  )
+
+  // Act
+  const stop = (() => {
+    try {
+      addSpecimenFrameRule(output)
+      return 'written'
+    } catch (error) {
+      return error instanceof Error ? error.message : null
+    }
+  })()
+
+  // Assert
+  expect([
+    stop,
+    readFileSync(join(output, 'vercel.json'), 'utf8'),
+    readFileSync(join(output, '_headers'), 'utf8'),
+  ]).toEqual([
+    "The build's output holds .netlify/v1 and wrangler.jsonc (a host can rewrite an address through it, and so serve a specimen page at an address its frame rule does not cover), which these checks do not read, so they cannot tell what a specimen page gets. Remove what they do not read, or teach lib/host-headers.ts to read it.",
+    '{"headers":[]}',
+    '/*\n  X-Powered-By: Blume\n',
+  ])
+})
+
+test("counts a name of the list as not there where a folder on its way is a file, as a static file of the site named src or .netlify gives a build's output, instead of failing on it", () => {
+  // Arrange
+  const output = mkdtempSync(join(tmpdir(), 'design-world-host-'))
+  onTestFinished(() => {
+    rmSync(output, { recursive: true, force: true })
+  })
+  writeFileSync(join(output, 'src'), 'a static file of the site\n')
+  writeFileSync(join(output, '.netlify'), 'another static file of the site\n')
+
+  // Act
+  const files = (() => {
+    try {
+      return hostRewriteFilesIn(output, 'output')
+    } catch (error) {
+      return error instanceof Error ? error.message : null
+    }
+  })()
+
+  // Assert
+  expect(files).toEqual([])
+})
+
+test('still fails on any other error of a look at a name of the list, a link on its way that leads round to itself among them, naming the path', () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-host-'))
+  onTestFinished(() => {
+    rmSync(projectRoot, { recursive: true, force: true })
+  })
+  symlinkSync('src', join(projectRoot, 'src'))
+
+  // Act
+  const look = () => hostRewriteFilesIn(projectRoot, 'checkout')
+
+  // Assert
+  expect(look).toThrow(
+    `ELOOP: too many symbolic links encountered, lstat '${join(projectRoot, 'src/middleware.ts')}'`,
+  )
+})
+
+test('stops a build whose checkout root holds a file through which a host could rewrite an address unread, naming it and saying what to do, as a host that builds a preview of every push before CI does reads that root', () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-host-'))
+  onTestFinished(() => {
+    rmSync(projectRoot, { recursive: true, force: true })
+  })
+  writeFileSync(
+    join(projectRoot, 'vercel.json'),
+    JSON.stringify({
+      headers: [
+        {
+          source: '/specimens/(.*)',
+          headers: [
+            { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
+          ],
+        },
+      ],
+    }),
+  )
+  writeFileSync(
+    join(projectRoot, 'netlify.toml'),
+    '[[redirects]]\n  from = "/demo"\n  to = "/specimens/drawer--push"\n  status = 200\n',
+  )
+
+  // Act
+  const check = (): void => {
+    assertCheckoutRootLetsOnlyTheSiteFrame(projectRoot)
+  }
+
+  // Assert
+  expect(check).toThrow(
+    "The project's root holds netlify.toml (a host that builds from the checkout can rewrite an address through it, and so serve a specimen page at an address its frame rule does not cover), which these checks do not read, so they cannot tell what a specimen page gets. Remove what they do not read, or teach lib/host-headers.ts to read it.",
+  )
+})
+
+test("stops a build whose checkout root has no vercel.json, or one without the specimen pages' frame rule as these checks read it, which a Git-connected Vercel project reads instead of the build's, and lets one with the rule pass", () => {
+  // Arrange
+  const withoutFile = mkdtempSync(join(tmpdir(), 'design-world-host-'))
+  const withoutRule = mkdtempSync(join(tmpdir(), 'design-world-host-'))
+  const withRule = mkdtempSync(join(tmpdir(), 'design-world-host-'))
+  onTestFinished(() => {
+    rmSync(withoutFile, { recursive: true, force: true })
+    rmSync(withoutRule, { recursive: true, force: true })
+    rmSync(withRule, { recursive: true, force: true })
+  })
+  writeFileSync(
+    join(withoutRule, 'vercel.json'),
+    JSON.stringify({
+      headers: [
+        {
+          source: '/(.*).md',
+          headers: [{ key: 'Content-Type', value: 'text/markdown' }],
+        },
+      ],
+    }),
+  )
+  writeFileSync(
+    join(withRule, 'vercel.json'),
+    JSON.stringify({
+      headers: [
+        {
+          source: '/specimens/(.*)',
+          headers: [
+            { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
+          ],
+        },
+      ],
+    }),
+  )
+
+  // Act
+  const outcomes = [withoutFile, withoutRule, withRule].map((projectRoot) => {
+    try {
+      assertCheckoutRootLetsOnlyTheSiteFrame(projectRoot)
+      return 'passed'
+    } catch (error) {
+      return error instanceof Error ? error.message : null
+    }
+  })
+
+  // Assert
+  expect(outcomes).toEqual([
+    "The project's root has no vercel.json that lets only the site frame a specimen page as these checks read it, and a Git-connected Vercel project reads that file instead of the build's. Give it the rule the build writes into its own: for /specimens/(.*), Content-Security-Policy: frame-ancestors 'self', and no rule that sends the specimen pages another policy.",
+    "The project's root has no vercel.json that lets only the site frame a specimen page as these checks read it, and a Git-connected Vercel project reads that file instead of the build's. Give it the rule the build writes into its own: for /specimens/(.*), Content-Security-Policy: frame-ancestors 'self', and no rule that sends the specimen pages another policy.",
+    'passed',
+  ])
+})
+
+test('stops a server build, whose answers come from code these checks do not read, saying what to build instead, and lets a static build pass', () => {
+  // Arrange
+  const builds: ('server' | 'static')[] = ['server', 'static']
+
+  // Act
+  const outcomes = builds.map((buildOutput) => {
+    try {
+      assertStaticBuild(buildOutput)
+      return 'passed'
+    } catch (error) {
+      return error instanceof Error ? error.message : null
+    }
+  })
+
+  // Assert
+  expect(outcomes).toEqual([
+    'This is a server build: these checks read only what a static build writes (its vercel.json, _headers and _redirects), and a server build answers through code they do not read (a function, a Worker, a server of its own), which no host file reaches. Build the site static (deployment: { site }, or a host adapter with output: "static"), or teach lib/host-headers.ts to read that build.',
+    'passed',
   ])
 })
