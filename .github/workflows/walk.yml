@@ -17,7 +17,10 @@ jobs:
   walk:
     name: Walk (${{ matrix.shard }}/2)
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # A fast runner installs the browsers in about a minute and walks in about
+    # three. A slow one was still installing when 15 minutes ran out, so the
+    # walk never started. Thirty covers that download and the walk.
+    timeout-minutes: 30
     strategy:
       # Each half reports on its own, also when the other fails
       fail-fast: false
