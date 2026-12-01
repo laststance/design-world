@@ -2,13 +2,17 @@
 /**
  * A list of links as rows, each with a line of meta or text under its title, and the honest empty state when the
  * list is empty: "Nothing is published yet." Shared by the index lists, so that each looks and behaves the same.
+ * What a list's `lead` slot holds (words that lead into it) stands above the rows, and only while there are rows: it
+ * never leads into the empty state.
  *
  * Rendered by {@link LiveContents}, {@link AtlasAreas} and {@link AreaEntries} while their pages render; they only
  * ever pass live areas and entries the build publishes.
  *
  * @example
  * ```astro
- * <LinkRows rows={[{ title: 'Components', address: '/atlas/components', note: '2 entries', titleStyle: 'view-transition-name: area-title-components; view-transition-class: site-shared' }]} />
+ * <LinkRows rows={[{ title: 'Components', address: '/atlas/components', note: '2 entries', titleStyle: 'view-transition-name: area-title-components; view-transition-class: site-shared' }]}>
+ *   <p slot="lead">Choose an area to find a pattern.</p>
+ * </LinkRows>
  * ```
  */
 import { NOTHING_PUBLISHED } from './index-lists.ts'
@@ -29,19 +33,22 @@ const { rows } = Astro.props
 
 <div class="not-prose">
   {rows.length > 0 ? (
-    <ul class="link-rows">
-      {rows.map((row) => (
-        <li>
-          {/* The words alone are shared with the page: the link, whose target is the whole row, takes a press always */}
-          <a href={row.address}>
-            <span class="row-title" style={row.titleStyle}>
-              {row.title}
-            </span>
-          </a>
-          <p>{row.note}</p>
-        </li>
-      ))}
-    </ul>
+    <>
+      <slot name="lead" />
+      <ul class="link-rows">
+        {rows.map((row) => (
+          <li>
+            {/* The words alone are shared with the page: the link, whose target is the whole row, takes a press always */}
+            <a href={row.address}>
+              <span class="row-title" style={row.titleStyle}>
+                {row.title}
+              </span>
+            </a>
+            <p>{row.note}</p>
+          </li>
+        ))}
+      </ul>
+    </>
   ) : (
     <p class="empty">{NOTHING_PUBLISHED}</p>
   )}

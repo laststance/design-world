@@ -23,6 +23,15 @@ async function stageReady(page: Page): Promise<void> {
   )
 }
 
+/** A picture of one pixel, as a PNG, for the pages below that wait for a picture before they are loaded. */
+const PIXEL_PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+  'base64',
+)
+
+/** How late the slow picture comes: longer than the quiet time the walker asks of a page ({@link SETTLED_MS}). */
+const SLOW_PICTURE_MS = 500
+
 // What the walker waits for before it judges a page is a rule of its own: these hold it to what the page does with
 // motion, where a scroll and a switch of the stage take their time
 test.use({
@@ -276,6 +285,110 @@ test('a document loaded anew in a frame of a page long at rest, as a specimen th
     frame.setAttribute('src', '/walk-fading-frame')
   })
   // Looked for at every frame the browser draws, so that the walker looks well before the fade begins
+  await page.waitForFunction(
+    () =>
+      document.querySelector('iframe')?.contentDocument?.querySelector('p')
+        ?.textContent === 'Fading',
+    undefined,
+    { polling: 'raf' },
+  )
+  await page.waitForFunction(isPageStill, SETTLED_MS)
+
+  // Assert
+  expect(
+    await page
+      .locator('iframe')
+      .contentFrame()
+      .locator('p')
+      .evaluate(() => {
+        const fade: unknown = Reflect.get(window, 'walkFade')
+        return fade instanceof Animation ? fade.playState : 'not begun'
+      }),
+  ).toBe('finished')
+})
+
+test('a page whose load a slow picture holds back is not called still before a fade that begins a moment after its load has run', async ({
+  page,
+}) => {
+  // Arrange
+  await prepareWalkPage(page)
+  // A page with a picture that comes 500ms late, which holds its load back, and a fade it starts 100ms after its load:
+  // until then nothing on it moves
+  await page.route('**/walk-slow-picture.png', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, SLOW_PICTURE_MS))
+    await route.fulfill({ contentType: 'image/png', body: PIXEL_PNG })
+  })
+  await page.route('**/walk-slow-page', async (route) => {
+    await route.fulfill({
+      contentType: 'text/html',
+      body: `<!doctype html><title>Slow</title><p>Slow</p><img src="/walk-slow-picture.png" alt=""><script>
+        addEventListener('load', () => {
+          setTimeout(() => {
+            window.walkFade = document.querySelector('p').animate([{ opacity: 1 }, { opacity: 0.5 }], 400)
+          }, 100)
+        })
+      </script>`,
+    })
+  })
+
+  // Act
+  await page.goto('/walk-slow-page')
+  await page.waitForFunction(isPageStill, SETTLED_MS)
+
+  // Assert
+  expect(
+    await page.evaluate(() => {
+      const fade: unknown = Reflect.get(window, 'walkFade')
+      return fade instanceof Animation ? fade.playState : 'not begun'
+    }),
+  ).toBe('finished')
+})
+
+test('a document loaded anew in a frame, whose load a slow picture holds back, is not called still before a fade that begins a moment after its load has run', async ({
+  page,
+}) => {
+  // Arrange
+  await prepareWalkPage(page)
+  // A page with a frame of its own origin, and two documents for the frame: a quiet one, and one with a picture that
+  // comes 500ms late, which holds its load back, and a fade it starts 150ms after its load, until when nothing in it
+  // moves
+  await page.route('**/walk-framed-page', async (route) => {
+    await route.fulfill({
+      contentType: 'text/html',
+      body: '<!doctype html><title>Framed</title><iframe src="/walk-quiet-frame"></iframe>',
+    })
+  })
+  await page.route('**/walk-quiet-frame', async (route) => {
+    await route.fulfill({
+      contentType: 'text/html',
+      body: '<!doctype html><p>Quiet</p>',
+    })
+  })
+  await page.route('**/walk-slow-picture.png', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, SLOW_PICTURE_MS))
+    await route.fulfill({ contentType: 'image/png', body: PIXEL_PNG })
+  })
+  await page.route('**/walk-slow-fading-frame', async (route) => {
+    await route.fulfill({
+      contentType: 'text/html',
+      body: `<!doctype html><p>Fading</p><img src="/walk-slow-picture.png" alt=""><script>
+        addEventListener('load', () => {
+          setTimeout(() => {
+            window.walkFade = document.querySelector('p').animate([{ opacity: 1 }, { opacity: 0.5 }], 400)
+          }, 150)
+        })
+      </script>`,
+    })
+  })
+  await page.goto('/walk-framed-page')
+  await page.waitForFunction(isPageStill, SETTLED_MS)
+
+  // Act
+  // The frame's document is replaced long after the page came to rest, and the walker looks once the new one is there
+  await page.locator('iframe').evaluate((frame) => {
+    frame.setAttribute('src', '/walk-slow-fading-frame')
+  })
+  // Looked for at every frame the browser draws, so that the walker looks well before the picture comes
   await page.waitForFunction(
     () =>
       document.querySelector('iframe')?.contentDocument?.querySelector('p')

@@ -8,8 +8,9 @@
  * still has its island bundled, so the `_` of its folder keeps Blume from mounting it in every build. Astro builds one
  * page per path that `getStaticPaths` lists, so a draft variant has no page in the production build. The page renders
  * one island, the specimen host, which loads the variant's specimen. Until the host is there the island holds words:
- * they show where the script has not come after four seconds, and at once, with the variant's picture, where no script
- * runs. The host holds the same words while the specimen's own script loads.
+ * they show where the script has not come after four seconds, and at once where no script runs, with the variant's
+ * picture once it has one (the words for that case come with the picture, {@link specimenPagePaths}, so that a
+ * variant without one promises none). The host holds the same waiting words while the specimen's own script loads.
  *
  * @example
  * ```text
@@ -21,7 +22,6 @@ import { SPECIMEN_IDS } from '../../specimens/registry.ts'
 import SpecimenDocument from '../../specimens/SpecimenDocument.astro'
 import SpecimenHost, {
   SPECIMEN_WAITING_WORDS,
-  SPECIMEN_WITHOUT_SCRIPTS_WORDS,
 } from '../../specimens/SpecimenHost.tsx'
 import { specimenPagePaths } from '../../specimens/specimen-pages.ts'
 import type { SpecimenPage } from '../../specimens/specimen-pages.ts'
@@ -48,7 +48,7 @@ const { page } = Astro.props
       <p class="specimen-waiting-words">{SPECIMEN_WAITING_WORDS}</p>
       {/* Only where no script runs: elsewhere the browser would load the picture for nothing, and the load would wait */}
       <noscript>
-        <p>{SPECIMEN_WITHOUT_SCRIPTS_WORDS}</p>
+        <p>{page.withoutScriptsWords}</p>
         {page.still && (
           <img
             alt={page.still.description}

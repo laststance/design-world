@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs'
 
 import { expect, test } from 'vitest'
 
+import { vercelConfigHasSpecimenFrameRule } from './lib/host-headers.ts'
+
 /** One header rule of vercel.json: the addresses it covers and the headers it sends. */
 interface HeaderRule {
   readonly source: string
@@ -9,14 +11,22 @@ interface HeaderRule {
 }
 
 /**
- * Reads the header rules of the host's file, vercel.json at the project root (the file a Vercel project reads).
+ * Reads the host's file, vercel.json at the project root (the file a Vercel project reads).
+ *
+ * @returns Its text.
+ */
+function hostConfig(): string {
+  return readFileSync(new URL('./vercel.json', import.meta.url), 'utf8')
+}
+
+/**
+ * Reads the header rules of the host's file.
  *
  * @returns The rules, or none when the file has no `headers`.
  */
 function hostHeaderRules(): readonly HeaderRule[] {
-  const config: { readonly headers?: readonly HeaderRule[] } = JSON.parse(
-    readFileSync(new URL('./vercel.json', import.meta.url), 'utf8'),
-  )
+  const config: { readonly headers?: readonly HeaderRule[] } =
+    JSON.parse(hostConfig())
   return config.headers ?? []
 }
 
@@ -31,4 +41,15 @@ test('lets only the site itself frame a specimen page, through the host file of 
   expect(specimenRule?.headers).toEqual([
     { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
   ])
+})
+
+test('no other rule of the host file that may match a specimen page sends it another framing policy, as Vercel reads the file', () => {
+  // Arrange
+  const config = hostConfig()
+
+  // Act
+  const hasRule = vercelConfigHasSpecimenFrameRule(config)
+
+  // Assert
+  expect(hasRule).toBe(true)
 })

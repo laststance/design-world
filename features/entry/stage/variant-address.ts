@@ -31,9 +31,121 @@ let historyMoveCount = 0
  * The address a link to a place on this page is on its way to, from when the reader follows it (or
  * {@link keepSamePageLinksInPlace} hands it to the browser) until the browser's move there; `null` when none is. The
  * move such a link makes is no Back or Forward, though the entry it makes has no state, as the entry of a place the
- * browser moved to before the stage was there has none when the reader comes back to it.
+ * browser moved to before the stage was there has none when the reader comes back to it. The browser makes that move
+ * in the task the link was followed in, or not at all (a script called the press off, or a newer move called off the
+ * one the router was handing over), so the mark lasts that task only ({@link announceLinkToPlace}): left over, it would
+ * take a later Back to an entry of that address without state for the link's move, and let a switch on its way write
+ * into that entry.
  */
 let linkToPlaceOnItsWay: string | null = null
+
+/**
+ * Marks the move to a place on this page that a link is about to make, for the rest of the task it is followed in: the
+ * browser moves to a fragment there and then, and tells of it at once, or makes no move for it.
+ *
+ * The click listener of {@link keepSamePageHistoryInPlace} calls it for a press that moves this tab to a place on the
+ * page, and {@link keepSamePageLinksInPlace} for a link it hands to the browser.
+ *
+ * @param view - The page's window.
+ * @param href - The whole address of the place.
+ *
+ * @example
+ * ```ts
+ * announceLinkToPlace(window, 'https://x.example/atlas/components/drawer#check') // a task later, no mark is left
+ * ```
+ */
+function announceLinkToPlace(view: Window, href: string): void {
+  linkToPlaceOnItsWay = href
+  // A task later the move has come or will not come: no mark outlives the task it was made in
+  view.setTimeout(() => {
+    linkToPlaceOnItsWay = null
+  }, 0)
+}
+
+/** What of a press on a link tells where the browser follows it. */
+type LinkPress = Pick<
+  MouseEvent,
+  'button' | 'altKey' | 'ctrlKey' | 'metaKey' | 'shiftKey'
+>
+
+/**
+ * Tells whether the browser follows a press on a link in the tab the press was made in: with the main button and no
+ * modifier key (with Ctrl or Meta it opens the link in another tab, with Shift in a window, with Alt it can download
+ * it), on a link that downloads nothing and opens in that tab (no target, `_self`, or in the top window `_top` and
+ * `_parent`, in any case). A press the browser follows elsewhere moves nothing in that tab.
+ *
+ * {@link placePressedOnThisPage} asks it at every press on a link.
+ *
+ * @param press - The press.
+ * @param link - The link pressed.
+ * @param view - The window of the page the press was made on.
+ * @returns Whether the press moves that window.
+ *
+ * @example
+ * ```ts
+ * isPressFollowedHere(new MouseEvent('click'), link, window) // => true for <a href="#check">
+ * isPressFollowedHere(new MouseEvent('click', { ctrlKey: true }), link, window) // => false: another tab
+ * ```
+ */
+function isPressFollowedHere(
+  press: LinkPress,
+  link: Element,
+  view: Window,
+): boolean {
+  const isFollowedElsewhere =
+    press.button !== 0 ||
+    press.altKey ||
+    press.ctrlKey ||
+    press.metaKey ||
+    press.shiftKey ||
+    link.hasAttribute('download')
+  // Another button, a modifier key or a download hands the link to another tab, a window or a file
+  if (isFollowedElsewhere) {
+    return false
+  }
+  const target = (link.getAttribute('target') ?? '').toLowerCase()
+  const isTopTarget = target === '_top' || target === '_parent'
+  return (
+    target === '' || target === '_self' || (isTopTarget && view.top === view)
+  )
+}
+
+/**
+ * Reads the place on this page that a press moves the tab to: the press is on a link to a fragment of this very
+ * address, and the browser follows it in this tab ({@link isPressFollowedHere}).
+ *
+ * The click listener of {@link keepSamePageHistoryInPlace} reads it at every press, before the router hears of it.
+ *
+ * @param press - The press, as the document's `click` listener gets it (the Enter key on a link makes one too).
+ * @param view - The page's window.
+ * @returns The whole address of the place, or `null` when the press moves this tab to no place on this page.
+ *
+ * @example
+ * ```ts
+ * placePressedOnThisPage(click, window) // => 'https://x.example/atlas/components/drawer#check' for <a href="#check">
+ * ```
+ */
+function placePressedOnThisPage(
+  press: MouseEvent,
+  view: Window,
+): string | null {
+  const link =
+    press.target instanceof Element ? press.target.closest('a[href]') : null
+  // A press on no link, or one the browser follows elsewhere, moves this tab nowhere
+  if (link === null || !isPressFollowedHere(press, link, view)) {
+    return null
+  }
+  const destination = new URL(
+    String(link.getAttribute('href')),
+    view.location.href,
+  )
+  const isPlaceOnThisPage =
+    destination.hash !== '' &&
+    destination.origin === view.location.origin &&
+    destination.pathname === view.location.pathname &&
+    destination.search === view.location.search
+  return isPlaceOnThisPage ? destination.href : null
+}
 
 /**
  * Counts the times the reader has gone Back or Forward while a stage was mounted, so that a switch can tell whether
@@ -294,7 +406,7 @@ export function keepSamePageLinksInPlace(view: Window): () => void {
       const routerState: unknown = view.history.state
       event.preventDefault()
       // The browser's move to the fragment comes next, as no Back or Forward does
-      linkToPlaceOnItsWay = destination.href
+      announceLinkToPlace(view, destination.href)
       // The router assigns the address in a continuation of this dispatch; a task later the browser's entry for
       // the fragment is there, and where it has no state it takes the router's (unless the stage is gone by then)
       view.setTimeout(() => {
@@ -341,7 +453,10 @@ function scrollPositionOf(state: unknown): ScrollPosition | null {
  * from the address and the page goes back to where it was scrolled to. While the router is on its way to another
  * page, every move is its own: it calls that one off. Both come from the inline head lines, which are there before the
  * router and before the stage: the move, and whether another page was asked for. Every Back and Forward is counted
- * ({@link historyMovesSoFar}), so that a switch asked for before it changes nothing.
+ * ({@link historyMovesSoFar}), so that a switch asked for before it changes nothing. A link to a place on this page
+ * makes a move without state too, which is no Back or Forward: a press is taken for one only where the browser follows
+ * it in this tab, and only until the task of the press is over ({@link announceLinkToPlace}), so that a link the reader
+ * opened in another tab, or one a script called off, leaves nothing that a later Back is taken for.
  *
  * The stage's hook installs it while the stage is mounted.
  *
@@ -401,34 +516,13 @@ export function keepSamePageHistoryInPlace(view: Window): () => void {
   view.document.addEventListener(
     'click',
     (event) => {
-      const link =
-        event.target instanceof Element ? event.target.closest('a[href]') : null
-      const destination =
-        link === null
-          ? null
-          : new URL(String(link.getAttribute('href')), view.location.href)
-      // Only a link to a fragment of this very page is a move to a place on it
-      if (
-        destination === null ||
-        destination.hash === '' ||
-        destination.origin !== view.location.origin ||
-        destination.pathname !== view.location.pathname ||
-        destination.search !== view.location.search
-      ) {
-        return
+      const place = placePressedOnThisPage(event, view)
+      // A press that moves this tab to a place on this very page announces that move; any other press, nothing
+      if (place !== null) {
+        announceLinkToPlace(view, place)
       }
-      linkToPlaceOnItsWay = destination.href
     },
     { capture: true, signal: listeners.signal },
-  )
-  // A browser that reports a move to a fragment by its hash alone has made it all the same: no move of a link is on its
-  // way any more
-  view.addEventListener(
-    'hashchange',
-    () => {
-      linkToPlaceOnItsWay = null
-    },
-    { signal: listeners.signal },
   )
   return (): void => {
     listeners.abort()

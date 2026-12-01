@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { buildMomentOr } from './build-moment.ts'
 import { SPECIMEN_STATES } from './specimen-states.ts'
 import { utcDayNumber, utcDayNumberOf } from './utc-day.ts'
 
@@ -82,11 +83,11 @@ const LAST_SEEN_LEEWAY_DAYS = 1
  * Tells whether a day is no later than tomorrow in UTC, which is the latest day the owner can have opened a source
  * on when a build runs: the owner's clock is up to a day ahead of the build machine's.
  *
- * The `lastSeen` rule of {@link SOURCE} calls it whenever a frontmatter is checked, with the moment of the check;
- * tests pass fixed moments.
+ * The `lastSeen` rule of {@link SOURCE} calls it whenever a frontmatter is checked, with the build's moment, or the
+ * clock's outside a build ({@link buildMomentOr}); tests pass fixed moments.
  *
  * @param isoDay - The day to judge, written `YYYY-MM-DD`.
- * @param now - The moment the check runs; only its UTC day counts.
+ * @param now - The moment the check judges from; only its UTC day counts.
  * @returns
  * - `true` for any day up to and including tomorrow (UTC)
  * - `false` for the day after tomorrow and later
@@ -104,14 +105,18 @@ export function isNotLaterThanTomorrow(isoDay: string, now: Date): boolean {
 
 /**
  * The day the owner last opened a source and checked that it still matches what the entry claims. Only the owner
- * writes it, quoted, because YAML would turn an unquoted date into a date object.
+ * writes it, quoted, because YAML would turn an unquoted date into a date object. It is judged from the moment the
+ * build judges its sources from, so that a build pinned at a moment (`DESIGN_WORLD_BUILD_MOMENT`) passes or fails the
+ * same on any day.
  */
 const LAST_SEEN = z.iso
   // A text that is no date ends here: the rule below works with a date only
   .date({ error: 'Write lastSeen as a quoted YYYY-MM-DD day.', abort: true })
-  .refine((isoDay) => isNotLaterThanTomorrow(isoDay, new Date()), {
-    error: 'lastSeen is later than tomorrow (UTC).',
-  })
+  .refine(
+    (isoDay) =>
+      isNotLaterThanTomorrow(isoDay, buildMomentOr(process.env, new Date())),
+    { error: 'lastSeen is later than tomorrow (UTC).' },
+  )
 
 /** One thing to read or to look at, under Read or See on an entry page. */
 export const SOURCE = z.strictObject({

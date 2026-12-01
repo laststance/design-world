@@ -510,6 +510,41 @@ test("on a phone the label that lets the reader into the specimen stands at the 
   ).toEqual([8, 52, 60, 576, 0, 0])
 })
 
+test('on a phone the accessibility tree fills the stage from its top: the strip of the label, gone with it, leaves no empty band above the tree', async ({
+  browser,
+}) => {
+  // Arrange
+  const phone = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  })
+  const page = await phone.newPage()
+  await page.goto('/atlas/components/drawer')
+  await expect(
+    page.getByRole('button', { name: 'Operate the specimen' }),
+  ).toBeAttached()
+
+  // Act
+  await page.getByRole('button', { name: 'Accessibility tree' }).click()
+  const tree = page.getByLabel('Accessibility tree of Overlay')
+  await expect(tree).toBeVisible()
+  const view = await page.locator('.stage-view').boundingBox()
+  const treeBox = await tree.boundingBox()
+  await phone.close()
+
+  // Assert
+  // How far below the view's top the tree starts, and how much of the view's height it leaves to something else
+  expect(
+    view && treeBox
+      ? [
+          Math.round(treeBox.y - view.y),
+          Math.round(view.height - treeBox.height),
+        ]
+      : null,
+  ).toEqual([0, 0])
+})
+
 test("on a phone the still that stands in for the specimen is the one taken at a phone's stage, also without scripts", async ({
   browser,
 }) => {

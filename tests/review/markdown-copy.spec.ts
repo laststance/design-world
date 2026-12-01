@@ -127,7 +127,7 @@ test('the Markdown copy of Drawer holds no component tag and never the word "Say
   expect(markdown).not.toMatch(/\bsay\b/iu)
 })
 
-test('the Markdown copies of the home page and the indexes list what is live, without component tags', async ({
+test('the Markdown copies of the home page and the indexes list what is live, the home page under the words that send the reader to an area, without component tags', async ({
   request,
 }) => {
   // Arrange
@@ -146,8 +146,9 @@ test('the Markdown copies of the home page and the indexes list what is live, wi
   ])
   const count = entryStates().filter(({ area }) => area === 'components').length
   expect(count).toBeGreaterThan(1)
+  // The home page's copy sends the reader to an area first, as the page does
   expect(markdowns[0]).toContain(
-    `- [Components](/atlas/components), in the Atlas: ${count} entries`,
+    `## Browse the patterns\n\nChoose an area to find a pattern.\n\n- [Components](/atlas/components), in the Atlas: ${count} entries`,
   )
   expect(markdowns[1]).toContain(
     `- [Components](/atlas/components): ${count} entries`,

@@ -91,6 +91,8 @@ test('builds a specimen page for each variant the review build shows, titled wit
           stillState: 'open',
           title: 'Modal, Confirmation variant - Design World',
           still: null,
+          withoutScriptsWords:
+            'Scripts are off in this browser, and the specimen runs only as a script: no still of it is taken yet to show in its place.',
         },
       },
     },
@@ -114,6 +116,41 @@ test("gives a specimen page its variant's picture, which stands in for a specime
     description: 'Modal, the Confirmation variant, in its open state',
     window: { widthPx: 1024, heightPx: 576 },
   })
+})
+
+test("a specimen page read without scripts says that it shows the still in the specimen's place, once its variant has one", () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    variantFiles: [{ ...CONFIRM_FILE, hasStill: true }],
+    showDrafts: true,
+  })
+
+  // Act
+  const paths = specimenPagePaths(catalog, ['modal--confirm'])
+
+  // Assert
+  expect(paths[0]?.props.page.withoutScriptsWords).toBe(
+    'Scripts are off in this browser, so this page shows a still of the specimen: the specimen itself runs only as a script.',
+  )
+})
+
+test('a specimen page read without scripts promises no still while its variant awaits its first one, and says only that the specimen runs as a script', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    variantFiles: [CONFIRM_FILE],
+    showDrafts: true,
+  })
+
+  // Act
+  const page = specimenPagePaths(catalog, ['modal--confirm'])[0]?.props.page
+
+  // Assert
+  expect([page?.still, page?.withoutScriptsWords]).toEqual([
+    null,
+    'Scripts are off in this browser, and the specimen runs only as a script: no still of it is taken yet to show in its place.',
+  ])
 })
 
 test('builds no specimen page of a draft in the production build', () => {

@@ -18,6 +18,27 @@ test("the production home page shows the site's name as its title", async ({
   ).toBeVisible()
 })
 
+test('the production home page and its Markdown copy say that the stage runs the variants one at a time, not side by side, and do not say twice what the description says', async ({
+  page,
+  request,
+}) => {
+  // Arrange
+  const intro =
+    'The stage runs the variants one at a time. Beside each Prompt are checks that can be judged true or false on the result, and the sources to read.'
+
+  // Act
+  await page.goto('/')
+  const markdown = await (await request.get('/index.md')).text()
+
+  // Assert
+  await expect(page.getByText(intro, { exact: true })).toBeVisible()
+  // The description under the title says what an entry gives; the words under it add what it does not
+  await expect(page.getByText('gives a Prompt to paste')).toHaveCount(1)
+  expect([markdown.includes(intro), markdown.includes('side by side')]).toEqual(
+    [true, false],
+  )
+})
+
 test('the production home page does not scroll sideways at 320, 360, 390, 720, 1280 and 1440 px wide', async ({
   page,
 }) => {

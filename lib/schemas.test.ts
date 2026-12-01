@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest'
+import { expect, onTestFinished, test, vi } from 'vitest'
 
 import {
   ENTRY_ID,
@@ -40,6 +40,39 @@ test('refuses a lastSeen of the day after tomorrow', () => {
 
   // Assert
   expect(isAccepted).toBe(false)
+})
+
+test('gives a build pinned at a moment the same verdict on a lastSeen on any day its machine runs it, from that moment and not from the clock', () => {
+  // Arrange
+  vi.stubEnv('DESIGN_WORLD_BUILD_MOMENT', '2026-12-10T12:00:00.000Z')
+  vi.useFakeTimers({ toFake: ['Date'] })
+  onTestFinished(() => {
+    vi.useRealTimers()
+    vi.unstubAllEnvs()
+  })
+  const source = {
+    title: 'Side sheets',
+    url: 'https://m3.material.io/components/side-sheets/overview',
+    publisher: 'Material Design 3',
+    kind: 'Guidelines',
+    lookFor: 'the two kinds of side sheet',
+  }
+  const machineDays = ['2026-12-08T12:00:00.000Z', '2026-12-13T12:00:00.000Z']
+
+  // Act
+  const verdicts = machineDays.map((machineDay) => {
+    vi.setSystemTime(new Date(machineDay))
+    return ['2026-12-10', '2026-12-11', '2026-12-12'].map(
+      (lastSeen) => SOURCE.safeParse({ ...source, lastSeen }).success,
+    )
+  })
+
+  // Assert
+  // The day of the moment and the next one pass, the day after that fails, whichever day the machine says
+  expect(verdicts).toEqual([
+    [true, true, false],
+    [true, true, false],
+  ])
 })
 
 test('accepts an entry frontmatter with every key', () => {

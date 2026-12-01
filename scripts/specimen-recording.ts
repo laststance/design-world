@@ -1,12 +1,18 @@
 import {
+  closeSync,
+  constants,
+  fstatSync,
   linkSync,
   lstatSync,
   mkdtempSync,
+  openSync,
+  readdirSync,
   renameSync,
-  rmSync,
+  rmdirSync,
   unlinkSync,
   writeFileSync,
 } from 'node:fs'
+import type { Stats } from 'node:fs'
 import { basename, dirname, isAbsolute, join, relative, sep } from 'node:path'
 
 import {
@@ -253,8 +259,45 @@ const RUN_FOLDER_PREFIX = '.recording-'
 type FoundAtPath = 'nothing' | 'folder' | 'file' | 'link'
 
 /**
- * What looks at paths, tells files apart, makes folders, writes, links, renames and removes files: Node's own
- * functions ({@link NODE_DISK}), or a test's.
+ * A folder recorded files go to, as the run found it before it made or wrote anything: the run works inside that very
+ * folder only, never in another one put in its place since, nor through a link put on the way to it since.
+ */
+interface FolderOfPlaces {
+  /** The project's folder, from which the way down to this one is walked. */
+  readonly projectRoot: string
+  /** The folder's path. */
+  readonly path: string
+  /** Its device and inode when the run looked at it. */
+  readonly identity: string
+}
+
+/**
+ * A folder the run made for itself inside a folder of places, on the same disk as the places there: the new files wait
+ * in it, and the old ones are kept in it. The run works in that very folder only, never in another one or a link put in
+ * its place since.
+ */
+interface RunFolder {
+  readonly path: string
+  /** Its device and inode, noted when the run made it. */
+  readonly identity: string
+  /** The folder of places it is in. */
+  readonly folder: FolderOfPlaces
+}
+
+/**
+ * A file the run holds open until it lets go of it: meanwhile no other file is given its device and inode, also once no
+ * name is left to it, so that the run knows that very file again wherever it looks.
+ */
+interface HeldFile {
+  /** Says whether what is at a path, a link not followed, is the held file. */
+  readonly isAt: (path: string) => boolean
+  /** Lets go of the file. */
+  readonly release: () => void
+}
+
+/**
+ * What looks at paths, tells files apart, makes folders, writes, links, renames and removes files, works from inside a
+ * folder and holds files: Node's own functions ({@link NODE_DISK}), or a test's.
  */
 interface FileSystem {
   /** Makes a folder of its own, whose name is the prefix and something no other folder has, and gives its path. */
@@ -278,12 +321,243 @@ interface FileSystem {
   readonly identityOf: (path: string) => string
   /** Removes one file, never a folder: all the run ever removes in a place. */
   readonly removeFile: (path: string) => void
-  /** Removes a folder with everything in it: only a folder the run made for itself. */
+  /** Removes the run's own folder of the action with the files in it: never another folder. */
   readonly removeFolder: (path: string) => void
+  /**
+   * Runs an action from inside a folder of places, and gives what the action gives: walks down to it from the
+   * project's folder again, one folder at a time, each looked at from the one above it itself, through no link, file
+   * or nothing; then works from that folder, once it is found to be the very one the run looked at, until the action
+   * ends. Every path the action names in it is found from the folder itself, never again through the folders above it,
+   * which another writer could have made lead elsewhere meanwhile; a path in the run's own folder there (the third
+   * argument) only while that is still the very folder the run made, and from inside it wherever nothing outside it
+   * is named. Throws, running nothing more, where one of those folders, or one on the way, has changed.
+   */
+  readonly within: <Result>(
+    folder: FolderOfPlaces,
+    action: () => Result,
+    runFolder?: RunFolder,
+  ) => Result
+  /** Holds the file at a path, a link not followed, until the run lets go of it. */
+  readonly hold: (path: string) => HeldFile
+}
+
+/** How {@link assertRealFoldersOnTheWay} and {@link NODE_DISK} name what stands where a project folder belongs. */
+const NOT_A_FOLDER: Readonly<Record<Exclude<FoundAtPath, 'folder'>, string>> = {
+  link: 'is a link, not a folder of the project',
+  file: 'is a file, not a folder',
+  nothing: 'is not there',
 }
 
 /**
- * Node's own functions for {@link putInPlace}, which the recording script passes.
+ * What {@link NODE_DISK} throws where a folder the run works in, or its own folder there, is no longer the one it found
+ * or made: the run then does nothing more there, and names, for each place it cannot give back, what kept it.
+ */
+class ChangedFolderError extends Error {}
+
+/** Where {@link NODE_DISK} works during an action: the folder of places, and the run's own folder there, if any. */
+interface Workplace {
+  readonly folder: FolderOfPlaces
+  readonly runFolder: RunFolder | null
+}
+
+/**
+ * Where {@link NODE_DISK} works while it runs an action (the process's working folder is the folder of places, or the
+ * run's own folder there for a moment), or `null` between two actions.
+ */
+let workplace: Workplace | null = null
+
+/**
+ * Says what lstat found at a path.
+ *
+ * @param found - What lstat gave, `undefined` where nothing is.
+ * @returns What is there, a link told apart from what it points to.
+ */
+function whatIsThere(found: Stats | undefined): FoundAtPath {
+  // Nothing is there yet: the first recording of a variant
+  if (found === undefined) {
+    return 'nothing'
+  }
+  // A link is told apart from what it points to, which may be outside the project
+  if (found.isSymbolicLink()) {
+    return 'link'
+  }
+  return found.isDirectory() ? 'folder' : 'file'
+}
+
+/**
+ * Gives the device and inode of what is at a path, a link not followed, in full: a number cannot hold every inode a
+ * disk gives.
+ *
+ * @param path - The path, as Node's functions find it.
+ * @returns The device and inode.
+ * @throws When nothing is there.
+ */
+function identityAt(path: string): string {
+  const { dev, ino } = lstatSync(path, { bigint: true })
+  return `${String(dev)}:${String(ino)}`
+}
+
+/**
+ * Makes sure the process works from the very folder of an identity.
+ *
+ * @param identity - The folder's device and inode.
+ * @param changed - Gives the error for a folder that is another one.
+ * @throws What `changed` gives, when the working folder is another one.
+ */
+function assertWorkingFrom(
+  identity: string,
+  changed: () => ChangedFolderError,
+): void {
+  // Another folder than the one the run found or made: nothing is done in it
+  if (identityAt('.') !== identity) {
+    throw changed()
+  }
+}
+
+/**
+ * Makes the process work from a folder of places: walks down to it from the project's folder, one folder at a time,
+ * each looked at from the one above it itself, and makes sure it is the very folder the run looked at.
+ *
+ * {@link NODE_DISK} calls it to begin an action.
+ *
+ * @param folder - The folder of places.
+ * @throws When a folder on the way is no longer a real folder, or the folder is no longer the one the run looked at.
+ */
+function walkTo(folder: FolderOfPlaces): void {
+  // The project's folder may well be reached through a link: the walk begins in it
+  process.chdir(folder.projectRoot)
+  const parts = relative(folder.projectRoot, folder.path)
+    .split(sep)
+    .filter((part) => part !== '')
+  // Down one folder at a time, each looked at from the folder above it itself
+  for (const [depth, part] of parts.entries()) {
+    const found = whatIsThere(lstatSync(part, { throwIfNoEntry: false }))
+    // Nothing goes through what is no longer a real folder of the project: a link there could lead out of it
+    if (found !== 'folder') {
+      throw new ChangedFolderError(
+        `${join(folder.projectRoot, ...parts.slice(0, depth + 1))} ${NOT_A_FOLDER[found]} now, though the run found a folder there: no recorded file goes through it.`,
+      )
+    }
+    process.chdir(part)
+  }
+  // The very folder the run looked at before it wrote anything, never another one put in its place since
+  assertWorkingFrom(
+    folder.identity,
+    () =>
+      new ChangedFolderError(
+        `${folder.path} is no longer the folder the run found there: no recorded file goes into it.`,
+      ),
+  )
+}
+
+/**
+ * Says that the run's own folder is no longer the one the run made: another folder, or a link, has been put in its
+ * place, which gets nothing.
+ *
+ * @param runFolder - The run's own folder.
+ * @returns The error.
+ */
+function changedRunFolder(runFolder: RunFolder): ChangedFolderError {
+  return new ChangedFolderError(
+    `${runFolder.path} is no longer the folder the run made there: nothing goes into it, and nothing comes out of it.`,
+  )
+}
+
+/**
+ * Gives the run's own folder of the action when a path is in it.
+ *
+ * @param path - A path the run names.
+ * @returns The run's own folder, or `null` for a path elsewhere or between two actions.
+ */
+function runFolderOf(path: string): RunFolder | null {
+  const runFolder = workplace?.runFolder ?? null
+  return runFolder !== null && dirname(path) === runFolder.path
+    ? runFolder
+    : null
+}
+
+/**
+ * Runs one operation from inside the run's own folder, by the bare name of its file: enters the folder by its name from
+ * the folder of places, makes sure it is the very folder the run made (what a link there leads to is not), and comes
+ * back by `..`, the folder the run's folder is in now, which must still be the folder of places: a run's folder moved
+ * elsewhere meanwhile stops the action. An operation that fails ends the action, whose end gives the process its own
+ * working folder back.
+ *
+ * @param runFolder - The run's own folder of the action.
+ * @param operation - The operation, on bare names.
+ * @returns What the operation gives.
+ * @throws When the run's folder is no longer the one the run made, or is no longer in the folder of places; what the
+ * operation throws.
+ */
+function insideRunFolder<Result>(
+  runFolder: RunFolder,
+  operation: () => Result,
+): Result {
+  const changed = (): ChangedFolderError => changedRunFolder(runFolder)
+  process.chdir(basename(runFolder.path))
+  // A link there led elsewhere, and another folder is no folder of the run's: either way nothing is done there
+  assertWorkingFrom(runFolder.identity, changed)
+  const result = operation()
+  process.chdir('..')
+  // Back in the folder of places, unless the run's folder has been moved out of it meanwhile
+  assertWorkingFrom(runFolder.folder.identity, changed)
+  return result
+}
+
+/**
+ * Gives the path by which Node's functions find a place from the working folder, for an operation that names a path
+ * in the folder of places and one in the run's own folder there. The run's folder is then reached by its name from
+ * the folder of places, and only while it is still the very folder the run made: POSIX moves or links a file between
+ * two folders only by their paths, which leaves the moment between this look and the operation.
+ *
+ * @param path - A path the run names: inside an action, one in the folder of places or in the run's own folder there.
+ * @returns The path from the working folder inside an action, else the path itself.
+ * @throws When the path is in the run's own folder, and that is no longer the folder the run made.
+ */
+function fromWorkingFolder(path: string): string {
+  // Between two actions: the path as the run gives it
+  if (workplace === null) {
+    return path
+  }
+  const runFolder = runFolderOf(path)
+  // Through the run's own folder only while it is still the very folder the run made
+  if (
+    runFolder !== null &&
+    identityAt(basename(runFolder.path)) !== runFolder.identity
+  ) {
+    throw changedRunFolder(runFolder)
+  }
+  return relative(workplace.folder.path, path)
+}
+
+/**
+ * Runs an operation that names one path: in the run's own folder, from inside it, by the file's bare name; elsewhere,
+ * by the path from the working folder.
+ *
+ * @param path - A path the run names.
+ * @param operation - The operation, on the name it is given.
+ * @returns What the operation gives.
+ * @throws What {@link insideRunFolder} or the operation throws.
+ */
+function atPath<Result>(
+  path: string,
+  operation: (name: string) => Result,
+): Result {
+  const runFolder = runFolderOf(path)
+  // In the run's own folder: from inside it, never through its name
+  if (runFolder !== null) {
+    return insideRunFolder(runFolder, () => operation(basename(path)))
+  }
+  return operation(fromWorkingFolder(path))
+}
+
+/**
+ * Node's own functions for {@link putInPlace}, which the recording script passes. While it runs an action inside a
+ * folder (`within`), the process works from that folder, which stays its working folder also when another writer makes
+ * the path to it lead elsewhere, and every function finds the paths it is given from there: a file of the run's own
+ * folder there from inside that folder, by its bare name, where nothing outside it is named. The process has its own
+ * working folder back after each action. The run is synchronous: nothing else of the process uses a relative path
+ * meanwhile.
  *
  * @example
  * ```ts
@@ -291,39 +565,79 @@ interface FileSystem {
  * ```
  */
 export const NODE_DISK: FileSystem = {
-  makeFolder: (prefix) => mkdtempSync(prefix),
+  // Inside an action mkdtemp names the folder from the working folder: the full path puts the prefix's folder first
+  makeFolder: (prefix) =>
+    join(dirname(prefix), basename(mkdtempSync(fromWorkingFolder(prefix)))),
   write: (path, content, options) => {
-    writeFileSync(path, content, options)
+    atPath(path, (name) => {
+      writeFileSync(name, content, options)
+    })
   },
   link: (existing, secondName) => {
-    linkSync(existing, secondName)
+    linkSync(fromWorkingFolder(existing), fromWorkingFolder(secondName))
   },
   rename: (from, to) => {
-    renameSync(from, to)
+    renameSync(fromWorkingFolder(from), fromWorkingFolder(to))
   },
-  whatIsAt: (path) => {
-    const found = lstatSync(path, { throwIfNoEntry: false })
-    // Nothing is there yet: the first recording of a variant
-    if (found === undefined) {
-      return 'nothing'
-    }
-    // A link is told apart from what it points to, which may be outside the project
-    if (found.isSymbolicLink()) {
-      return 'link'
-    }
-    return found.isDirectory() ? 'folder' : 'file'
-  },
-  identityOf: (path) => {
-    // In full: a number cannot hold every inode a disk gives
-    const { dev, ino } = lstatSync(path, { bigint: true })
-    return `${String(dev)}:${String(ino)}`
-  },
+  whatIsAt: (path) =>
+    atPath(path, (name) =>
+      whatIsThere(lstatSync(name, { throwIfNoEntry: false })),
+    ),
+  identityOf: (path) => atPath(path, identityAt),
   // unlink fails on a folder: it never removes one, let alone what is in it
   removeFile: (path) => {
-    unlinkSync(path)
+    atPath(path, unlinkSync)
   },
   removeFolder: (path) => {
-    rmSync(path, { recursive: true, force: true })
+    const runFolder = workplace?.runFolder
+    // Nothing but the run's own folder of the action goes
+    if (runFolder?.path !== path) {
+      throw new Error(`${path} is not the run's own folder here: it stays.`)
+    }
+    insideRunFolder(runFolder, () => {
+      // Its files, by their bare names: unlink fails on a folder, which only another writer can have put there
+      for (const name of readdirSync('.')) {
+        unlinkSync(name)
+      }
+    })
+    // Back in the folder of places: rmdir removes nothing but an empty folder, and never goes through a link
+    rmdirSync(basename(path))
+  },
+  within: <Result>(
+    folder: FolderOfPlaces,
+    action: () => Result,
+    runFolder?: RunFolder,
+  ): Result => {
+    const previous = process.cwd()
+    try {
+      walkTo(folder)
+      workplace = { folder, runFolder: runFolder ?? null }
+      return action()
+    } finally {
+      workplace = null
+      process.chdir(previous)
+    }
+  },
+  hold: (path) => {
+    // Read only, never through a link, and without waiting where the file is a pipe
+    const descriptor = atPath(path, (name) =>
+      openSync(
+        name,
+        constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK,
+      ),
+    )
+    const { dev, ino } = fstatSync(descriptor, { bigint: true })
+    return {
+      isAt: (place) => {
+        const found = atPath(place, (name) =>
+          lstatSync(name, { bigint: true, throwIfNoEntry: false }),
+        )
+        return found?.dev === dev && found.ino === ino
+      },
+      release: (): void => {
+        closeSync(descriptor)
+      },
+    }
   },
 }
 
@@ -360,18 +674,12 @@ function assertPathsInsideTheProject(
   }
 }
 
-/** How {@link assertRealFoldersOnTheWay} names what stands where a folder of the project belongs. */
-const NOT_A_FOLDER: Readonly<Record<Exclude<FoundAtPath, 'folder'>, string>> = {
-  link: 'is a link, not a folder of the project',
-  file: 'is a file, not a folder',
-  nothing: 'is not there',
-}
-
 /**
  * Makes sure that every folder on the way from the project's folder to each place is a real folder, and no link: a
  * link there (to a folder shared with other checkouts, say) would take the new file, and the old one it replaces, to a
  * folder outside the project. lstat looks only at the last part of a path, through any link above it, so each folder
- * on the way is looked at on its own, from the top down.
+ * on the way is looked at on its own, from the top down. What it finds holds only for the moment it looks: the run
+ * walks the way again each time it works in a folder ({@link FileSystem}'s `within`).
  *
  * {@link putInPlace} calls it before it makes, writes or moves anything, once {@link assertPathsInsideTheProject} has
  * found every path to stay inside the project.
@@ -408,161 +716,351 @@ function assertRealFoldersOnTheWay(
 }
 
 /**
- * Gives the run's folder inside the folder of a place, and makes it for the first file that goes to that folder: the
- * new file waits there, and the old one is kept there, on the same disk as the place.
+ * Gives what a map has under a key, and makes it for the first call with that key: the run looks at each folder of
+ * places once, and makes its own folder in each once.
  *
- * {@link putInPlace} calls it for each file before writing it.
+ * {@link putInPlace} calls it for the folder of each file, and for the run's folder there.
  *
- * @param place - Where the file goes.
- * @param runFolders - The run's folders made so far, by the folder each is in; one it makes is added.
- * @param disk - What makes folders.
- * @returns The run's folder beside the place.
+ * @param made - What was made so far, by key; what it makes is added.
+ * @param key - The key.
+ * @param make - Makes what goes under the key.
+ * @returns What is under the key.
  */
-function runFolderBeside(
-  place: string,
-  runFolders: Map<string, string>,
-  disk: FileSystem,
-): string {
-  const folder = dirname(place)
-  const made = runFolders.get(folder)
-  // An earlier file of the same folder has made it
-  if (made !== undefined) {
-    return made
+function onceFor<Value>(
+  made: Map<string, Value>,
+  key: string,
+  make: () => Value,
+): Value {
+  const found = made.get(key)
+  // An earlier call with the same key has made it
+  if (found !== undefined) {
+    return found
   }
-  const runFolder = disk.makeFolder(join(folder, RUN_FOLDER_PREFIX))
-  runFolders.set(folder, runFolder)
-  return runFolder
+  const value = make()
+  made.set(key, value)
+  return value
 }
 
 /**
- * Removes the run's folders with everything in them, but those that keep an old file that could not go back.
+ * Makes the run's own folder inside a folder of places, and notes its identity: the run works in that very folder
+ * only.
+ *
+ * {@link putInPlace} calls it for the first file that goes to a folder of places.
+ *
+ * @param folder - The folder of places.
+ * @param disk - What makes folders, tells files apart and works from inside a folder.
+ * @returns The run's folder.
+ * @throws When the folder of places has changed since the run looked at it, or the run's folder cannot be made.
+ */
+function makeRunFolder(folder: FolderOfPlaces, disk: FileSystem): RunFolder {
+  return disk.within(folder, () => {
+    const path = disk.makeFolder(join(folder.path, RUN_FOLDER_PREFIX))
+    return { path, identity: disk.identityOf(path), folder }
+  })
+}
+
+/**
+ * Removes the run's folders with the files in them, but those that keep an old file that could not go back, each from
+ * inside the folder of places it is in. One that cannot go keeps no other one from going.
  *
  * {@link putInPlace} calls it once every new file is in its place, or once a file could not be written;
  * {@link takePlaces} once it has given back every place it could.
  *
  * @param runFolders - The run's folders.
- * @param disk - What removes folders.
- * @param kept - The run's folders that stay, each with an old file still away.
+ * @param disk - What removes folders and works from inside a folder.
+ * @param kept - The paths of the run's folders that stay, each with an old file still away.
+ * @returns For each run's folder that could not go, an error naming it and why; empty when every one has gone.
  */
 function removeRunFolders(
-  runFolders: Iterable<string>,
+  runFolders: Iterable<RunFolder>,
   disk: FileSystem,
   kept: ReadonlySet<string> = new Set(),
-): void {
+): unknown[] {
+  const failures: unknown[] = []
   // One by one: each is a folder the run made for itself
   for (const runFolder of runFolders) {
     // An old file still away stays where the error says it waits
-    if (!kept.has(runFolder)) {
-      disk.removeFolder(runFolder)
+    if (!kept.has(runFolder.path)) {
+      try {
+        disk.within(
+          runFolder.folder,
+          () => {
+            disk.removeFolder(runFolder.path)
+          },
+          runFolder,
+        )
+      } catch (failure) {
+        // A folder of the run that cannot go stays, named with why, and keeps no other one from going
+        failures.push(
+          new Error(
+            `${runFolder.path} could not be removed: ${String(failure)}`,
+            {
+              cause: failure,
+            },
+          ),
+        )
+      }
     }
   }
+  return failures
+}
+
+/**
+ * Says which folders of the run could not go, and why, for an error.
+ *
+ * @param leftBehind - What {@link removeRunFolders} gave.
+ * @returns Each one's error, one after the other.
+ */
+function whyFoldersStay(leftBehind: readonly unknown[]): string {
+  return leftBehind.map(String).join('; ')
 }
 
 /** A recorded file on its way: where it goes, and the run's folder beside that place, where it waits until then. */
 interface FileOnItsWay {
   readonly place: string
-  readonly runFolder: string
+  readonly runFolder: RunFolder
   /** The new file, in the run's folder. */
   readonly waiting: string
-  /** Where the run's folder keeps the place's old file until every new file is in its place. */
+  /** Where the run's folder keeps what the place had until every new file is in its place. */
   readonly backup: string
-}
-
-/** A place that had a file, taken by a recorded file: where the run's folder beside it keeps the old one. */
-interface PlaceThatHadAFile {
-  readonly place: string
-  readonly backup: string
-  readonly runFolder: string
-}
-
-/** A place that had no file, taken by a recorded file: which file that is, the only one that may go from it. */
-interface PlaceThatHadNone {
-  readonly place: string
-  readonly backup: null
   /**
-   * The run's own name of the very file it put there, in the run's folder beside the place. While the run keeps it,
-   * the file's device and inode stay its own: a disk gives a freed inode to the next file or folder it makes (Linux
-   * does at once), so the place alone could not tell the run's file from what another writer has put there since.
+   * The new file, which the run holds until it is over: a place is the run's own while this very file is in it. A disk
+   * gives a freed inode to the next file or folder it makes (Linux does at once), so without the hold the place alone
+   * could not tell the run's file from what another writer has put there since.
    */
-  readonly secondName: string
+  readonly newFile: HeldFile
 }
 
 /** A place a recorded file has taken. */
-type TakenPlace = PlaceThatHadAFile | PlaceThatHadNone
+interface TakenPlace {
+  readonly file: FileOnItsWay
+  /** Whether the place had a file (or a link), which waits in the file's backup; else it had nothing. */
+  readonly hadOne: boolean
+}
+
+/**
+ * The errors of a disk that gives no file a second name: one without hard links (exFAT and FAT drives, some network and
+ * container mounts: ENOTSUP, EOPNOTSUPP, EPERM, ENOSYS), Linux where the file is another user's (EPERM), and a file
+ * that has as many names as it can have (EMLINK).
+ */
+const LINK_REFUSALS: ReadonlySet<string> = new Set([
+  'ENOTSUP',
+  'EOPNOTSUPP',
+  'EPERM',
+  'ENOSYS',
+  'EMLINK',
+])
+
+/**
+ * Says whether giving a file a second name failed because the disk gives none here, which the run gets by without, or
+ * for another reason, which ends the run.
+ *
+ * @param error - What the link threw.
+ * @returns Whether the disk refused the second name.
+ */
+function isLinkRefused(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    'code' in error &&
+    typeof error.code === 'string' &&
+    LINK_REFUSALS.has(error.code)
+  )
+}
+
+/**
+ * Says that a place no longer holds the file the run found there, where the run then replaces nothing.
+ *
+ * @param place - The place.
+ * @returns The error.
+ */
+function changedOldFile(place: string): Error {
+  return new Error(
+    `${place} no longer holds the file the run found there: another writer has changed it, and the run replaces nothing there.`,
+  )
+}
+
+/**
+ * Moves what is in a place to the place's backup in the run's folder, the place then having nothing. The move goes
+ * over a file the run first writes there: a move replaces a file with a file or a link, never with a folder, so that a
+ * folder another writer may have put in the place meanwhile stays where it is, and never goes with the run's folder.
+ *
+ * {@link takePlace} calls it for a link in a place, {@link replaceOldFile} for an old file on a disk without second
+ * names.
+ *
+ * @param place - The place.
+ * @param backup - Where what it had goes.
+ * @param disk - What writes and renames files.
+ * @throws When the move fails: among others where a folder is in the place, which stays there.
+ */
+function moveAside(place: string, backup: string, disk: FileSystem): void {
+  disk.write(backup, '', { flag: 'wx' })
+  disk.rename(place, backup)
+}
+
+/**
+ * Puts a new file into a place that had nothing a moment ago, never over what has come into it since: as a second name
+ * of the waiting file, which fails where something is; or, on a disk that gives no file a second name, by a move, once
+ * the place is seen to have nothing still.
+ *
+ * {@link takePlace} and {@link replaceOldFile} call it for a place that has nothing.
+ *
+ * @param waiting - The new file, in the run's folder.
+ * @param place - The place.
+ * @param disk - What looks at paths, links and renames files.
+ * @throws When something has come into the place since the look, which stays as it is; when the link or the move fails.
+ */
+function putIntoEmptyPlace(
+  waiting: string,
+  place: string,
+  disk: FileSystem,
+): void {
+  try {
+    disk.link(waiting, place)
+  } catch (error) {
+    // Anything but a disk that gives no second names: the error says why
+    if (!isLinkRefused(error)) {
+      throw error
+    }
+    // A move replaces what is where it goes: the place must still have nothing. POSIX has no move only into nothing,
+    // which leaves another writer the moment between this look and the move
+    if (disk.whatIsAt(place) !== 'nothing') {
+      throw new Error(
+        `${place} has had something put in it since the run found it empty: it stays as it is.`,
+      )
+    }
+    disk.rename(waiting, place)
+  }
+}
 
 /**
  * Puts one recorded file in its place, keeping what the place had in the run's folder beside it, and counts the place
  * as taken from the moment it has lost what it had.
  *
- * {@link takePlaces} calls it for each file in turn.
+ * {@link takePlaces} calls it for each file in turn, from inside the folder of its place.
  *
  * @param file - The file on its way.
  * @param taken - The places taken so far, to which this one is added.
- * @param disk - What looks at paths, tells files apart, links and renames them.
- * @throws When a folder is in the place, or a link or a move fails.
+ * @param disk - What looks at paths, tells files apart, holds, writes, links and renames them.
+ * @throws When a folder is in the place, when something has come into the place since the look, or a link or a move
+ * fails.
  */
 function takePlace(
-  { place, runFolder, waiting, backup }: FileOnItsWay,
+  file: FileOnItsWay,
   taken: TakenPlace[],
   disk: FileSystem,
 ): void {
+  const { place, waiting, backup } = file
   const found = disk.whatIsAt(place)
   // A folder where a file goes is nothing the script recorded: it stays as it is
   if (found === 'folder') {
     throw new Error(`${place} is a folder: a recorded file goes there.`)
   }
-  // The first recording of a variant: taken back, the new file goes again, and only that very file. It takes the place
-  // as a second name of the waiting one, which the run keeps until it is over, and which fails where something has come
-  // into the place since the look
+  // The first recording of a variant: taken back, the new file goes again, and only that very file
   if (found === 'nothing') {
-    disk.link(waiting, place)
-    taken.push({ place, backup: null, secondName: waiting })
+    putIntoEmptyPlace(waiting, place, disk)
+    taken.push({ file, hadOne: false })
     return
   }
   // A link in the place is no file of the project (content files are never links, so this is an anomaly): it is moved
   // away as it is, and the place has nothing until the new file comes. A second name of a link is, on some systems,
   // one of the file it points to, which taking the place back would put there instead of the link.
   if (found === 'link') {
-    disk.rename(place, backup)
+    moveAside(place, backup, disk)
     // Taken at once: the place has lost its link
-    taken.push({ place, backup, runFolder })
-    disk.rename(waiting, place)
+    taken.push({ file, hadOne: true })
+    putIntoEmptyPlace(waiting, place, disk)
     return
   }
-  // The old file keeps its place, with a second name in the run's folder, until the new one replaces it in one step:
-  // the place never has nothing, and a run cut off at any moment leaves it the old file or the new one
-  disk.link(place, backup)
-  disk.rename(waiting, place)
-  // Taken once the new file is there: until then the place still has its old file
-  taken.push({ place, backup, runFolder })
+  replaceOldFile(file, taken, disk)
 }
 
 /**
- * Gives one place back what it had: its old file, which replaces the new one in one step, or nothing where it had none.
+ * Replaces the old file in a place with the new one, and keeps the old one in the run's folder beside it: as a second
+ * name there, the new file then replacing it in one step, so that the place never has nothing and a run cut off at any
+ * moment leaves it the old file or the new one; or, on a disk that gives no file a second name, moved there, the place
+ * having nothing until the new file comes. Either way only the very file the run found there is replaced, never one
+ * another writer has saved there since.
  *
- * {@link takeAllBack} calls it for each place taken.
+ * {@link takePlace} calls it for a place that has a file.
  *
- * @param takenPlace - The place, and where its old file is kept or which file the run put there.
- * @param disk - What tells files apart, renames and removes them.
- * @throws When the old file cannot go back; when what is in a place that had no file is no longer the very file the
- * run put there (a file, a folder or a link another writer has put there since), which stays as it is.
+ * @param file - The file on its way.
+ * @param taken - The places taken so far, to which this one is added once it has lost its old file.
+ * @param disk - What tells files apart, holds, writes, links and renames them.
+ * @throws When the place no longer holds the file the run found there, which stays; when a link or a move fails.
  */
-function takePlaceBack(takenPlace: TakenPlace, disk: FileSystem): void {
-  // The place had a file: the old one goes back over the new one
-  if (takenPlace.backup !== null) {
-    disk.rename(takenPlace.backup, takenPlace.place)
+function replaceOldFile(
+  file: FileOnItsWay,
+  taken: TakenPlace[],
+  disk: FileSystem,
+): void {
+  const { place, waiting, backup } = file
+  // Held from the look on: the run knows the file it found there again, also once it has a second name
+  const oldFile = disk.hold(place)
+  try {
+    try {
+      disk.link(place, backup)
+    } catch (error) {
+      // Anything but a disk that gives no second names: the error says why
+      if (!isLinkRefused(error)) {
+        throw error
+      }
+      // No second names here: the old file moves aside, and only the file the run found there. POSIX has no move of
+      // only a given file, which leaves another writer the moment between this look and the move
+      if (!oldFile.isAt(place)) {
+        throw changedOldFile(place)
+      }
+      moveAside(place, backup, disk)
+      // Taken at once: the place has lost its old file
+      taken.push({ file, hadOne: true })
+      putIntoEmptyPlace(waiting, place, disk)
+      return
+    }
+    // The place must still hold the very file its second name keeps: another writer may have saved over it since the
+    // look. POSIX has no move over only a given file, which leaves the moment between this look and the move
+    if (!oldFile.isAt(place) || !oldFile.isAt(backup)) {
+      throw changedOldFile(place)
+    }
+    disk.rename(waiting, place)
+    // Taken once the new file is there: until then the place still has its old file
+    taken.push({ file, hadOne: true })
+  } finally {
+    oldFile.release()
+  }
+}
+
+/**
+ * Gives one place back what it had, but only where the place holds the very file the run put there (or, where it had a
+ * file, nothing): its old file, which replaces the new one in one step, or nothing where it had none. What another
+ * writer has put there since stays, and so does the old file, in the run's folder.
+ *
+ * {@link takeAllBack} calls it for each place taken, from inside the folder of the place.
+ *
+ * @param takenPlace - The place, its file, and whether its old file waits in the run's folder.
+ * @param disk - What looks at paths, renames and removes files.
+ * @throws When the old file cannot go back; when the place holds something another writer has put there since (a
+ * file, a folder or a link), which stays as it is, naming it and where the old file waits.
+ */
+function takePlaceBack({ file, hadOne }: TakenPlace, disk: FileSystem): void {
+  const { place, newFile } = file
+  // The place had none: only the very file the run put there goes, never what another writer has put there since
+  if (!hadOne) {
+    // A name is removed whatever file it has: POSIX leaves the moment between this look and the removal
+    if (!newFile.isAt(place)) {
+      throw new Error(
+        `${place} is no longer the file the run put there: it stays as it is.`,
+      )
+    }
+    disk.removeFile(place)
     return
   }
-  // The place had none: only the very file the run put there goes (the one of the run's second name), never what
-  // another writer has put there since
-  if (
-    disk.identityOf(takenPlace.place) !== disk.identityOf(takenPlace.secondName)
-  ) {
+  // The place had a file: the old one goes back over the run's own new file, or where the place has nothing, never over
+  // another writer's. POSIX has no move over only a given file, which leaves the moment between this look and the move
+  if (!newFile.isAt(place) && disk.whatIsAt(place) !== 'nothing') {
     throw new Error(
-      `${takenPlace.place} is no longer the file the run put there: it stays as it is.`,
+      `${place} holds what another writer has put there since the run's own file: it stays as it is, and the old one waits in ${file.backup}.`,
     )
   }
-  disk.removeFile(takenPlace.place)
+  disk.rename(file.backup, place)
 }
 
 /**
@@ -570,9 +1068,9 @@ function takePlaceBack(takenPlace: TakenPlace, disk: FileSystem): void {
  * back what it had keeps no other one from it.
  *
  * @param taken - The places taken, in the order they were.
- * @param disk - What tells files apart, renames and removes them.
- * @returns What kept a place from being given back what it had, and the run's folders that keep an old file still
- * away; both empty when every place has what it had again.
+ * @param disk - What looks at paths, renames and removes files, and works from inside a folder.
+ * @returns What kept a place from being given back what it had, and the paths of the run's folders that keep an old
+ * file still away; both empty when every place has what it had again.
  */
 function takeAllBack(
   taken: readonly TakenPlace[],
@@ -583,12 +1081,26 @@ function takeAllBack(
   // Last first, each place on its own
   for (const takenPlace of taken.toReversed()) {
     try {
-      takePlaceBack(takenPlace, disk)
+      disk.within(
+        takenPlace.file.runFolder.folder,
+        () => {
+          takePlaceBack(takenPlace, disk)
+        },
+        takenPlace.file.runFolder,
+      )
     } catch (failure) {
-      failures.push(failure)
+      // A folder that has changed says nothing of the places in it: the error names the place it kept
+      failures.push(
+        failure instanceof ChangedFolderError
+          ? new Error(
+              `${takenPlace.file.place} could not be given back what it had: ${failure.message}`,
+              { cause: failure },
+            )
+          : failure,
+      )
       // An old file that could not go back waits in the run's folder beside its place, which stays with it
-      if (takenPlace.backup !== null) {
-        foldersKept.add(takenPlace.runFolder)
+      if (takenPlace.hadOne) {
+        foldersKept.add(takenPlace.file.runFolder.path)
       }
     }
   }
@@ -597,44 +1109,102 @@ function takeAllBack(
 
 /**
  * Puts each recorded file in its place, one right after the other. When one cannot take its place, every place taken
- * so far is given back what it had: its old file, or nothing where it had none.
+ * so far is given back what it had (its old file, or nothing where it had none), but one that holds what another
+ * writer has put there since, which stays, its old file staying in the run's folder.
  *
  * {@link putInPlace} calls it once every file is written.
  *
  * @param files - The files, each written in the run's folder beside its place.
  * @param runFolders - The run's folders, which go once the places are given back, but one that keeps an old file that
  * could not go back.
- * @param disk - What looks at paths, tells files apart, links, renames and removes them.
- * @throws What a link or a move throws, once every place is given back what it had; when a place cannot be, an error
- * that names what kept it, and the run's folders that keep an old file still away, which stay.
+ * @param disk - What looks at paths, tells files apart, holds, writes, links, renames and removes them, and works from
+ * inside a folder.
+ * @throws What a link or a move throws, once every place is given back what it had and every run's folder has gone;
+ * else an error that names what kept the files from their places, each place that could not be given back what it
+ * had and why, the run's folders that keep an old file still away, and each run's folder that could not go and why.
  */
 function takePlaces(
   files: readonly FileOnItsWay[],
-  runFolders: readonly string[],
+  runFolders: readonly RunFolder[],
   disk: FileSystem,
 ): void {
   const taken: TakenPlace[] = []
   try {
-    // One right after the other, in the order the files come
+    // One right after the other, in the order the files come, each from inside the folder of its place
     for (const file of files) {
-      takePlace(file, taken, disk)
+      disk.within(
+        file.runFolder.folder,
+        () => {
+          takePlace(file, taken, disk)
+        },
+        file.runFolder,
+      )
     }
   } catch (error) {
     const { failures, foldersKept } = takeAllBack(taken, disk)
-    removeRunFolders(runFolders, disk, foldersKept)
-    // Every place has what it had again: the run ends with what kept the file from its place
-    if (failures.length === 0) {
+    const leftBehind = removeRunFolders(runFolders, disk, foldersKept)
+    // Every place has what it had again and every run's folder has gone: the run ends with what kept the file
+    if (failures.length === 0 && leftBehind.length === 0) {
       throw error
     }
+    // The places that could not be given back what they had, each with why
+    const notGivenBack =
+      failures.length > 0
+        ? `, and not every place could be given back what it had (${failures.map(String).join('; ')})`
+        : ''
     // Only an old file that could not go back is still away, in a run's folder that stays
     const stillAway =
       foldersKept.size > 0
         ? ` The old files still away are in ${[...foldersKept].join(', ')}.`
         : ''
+    // A run's folder that could not go is named with the rest, never instead of it
+    const notRemoved =
+      leftBehind.length > 0
+        ? ` Not every folder of the run could be removed (${whyFoldersStay(leftBehind)}).`
+        : ''
     throw new Error(
-      `The recorded files could not take their places (${String(error)}), and not every place could be given back what it had (${failures.map(String).join('; ')}).${stillAway}`,
-      { cause: new AggregateError(failures) },
+      `The recorded files could not take their places (${String(error)})${notGivenBack}.${stillAway}${notRemoved}`,
+      { cause: new AggregateError([...failures, ...leftBehind]) },
     )
+  }
+}
+
+/** A recorded file before the run writes it: what it holds, where it goes, and the folder of that place. */
+interface FileToWrite {
+  readonly place: string
+  readonly content: Uint8Array | string
+  readonly folder: FolderOfPlaces
+}
+
+/**
+ * Writes one recorded file as a new file in the run's folder beside its place, and holds the new file from then on.
+ *
+ * {@link putInPlace} calls it for each file in turn, from inside the folder of its place, with the run's folder there.
+ *
+ * @param file - The file and its place.
+ * @param index - Its number among the recorded files: two files of one name never meet in a run's folder.
+ * @param runFolder - The run's folder beside the place.
+ * @param disk - What writes and holds files.
+ * @returns The file on its way, waiting in the run's folder.
+ * @throws When the file cannot be written or held.
+ */
+function writeBeside(
+  { place, content }: FileToWrite,
+  index: number,
+  runFolder: RunFolder,
+  disk: FileSystem,
+): FileOnItsWay {
+  const waiting = join(
+    runFolder.path,
+    `new-${String(index)}-${basename(place)}`,
+  )
+  disk.write(waiting, content, { flag: 'wx' })
+  return {
+    place,
+    runFolder,
+    waiting,
+    backup: join(runFolder.path, `old-${String(index)}-${basename(place)}`),
+    newFile: disk.hold(waiting),
   }
 }
 
@@ -643,24 +1213,41 @@ function takePlaces(
  * inside the folder of the file's place, on the same disk as the place (also where that folder is a volume of its
  * own), and only when the last one is there do they take their places, one right after the other: each old file keeps
  * its place, with a second name in the run's folder, until its new one replaces it in one step, so that a run cut off
- * at any moment leaves every place its old file or its new one. A disk that is full leaves the old files as they were,
- * and so does a file that cannot take its place: every place taken by then is given back what it had. Before anything
- * is made or written, every path must stay inside the project (from its folder, with no `..` part, to a place below
- * it), and every folder on the way to each place must be a real folder of the project, never a link, which could lead
- * out of it. A link in a file's place is replaced, never written through, and nothing the run did not make is written
- * or removed, but the old files it replaces: where a place had no file, taking it back removes only the very file the
- * run put there (the same device and inode as the second name of it that the run keeps until it is over, so that no
- * other file can be given them meanwhile), never another writer's file or folder.
+ * at any moment leaves every place its old file or its new one. On a disk that gives no file a second name (exFAT, say)
+ * the old file moves into the run's folder instead, and its place has nothing until the new one comes. A disk that is
+ * full leaves the old files as they were, and so does a file that cannot take its place: every place taken by then is
+ * given back what it had, but only where it still holds the very file the run put there (or, where it had a file,
+ * nothing): what another writer has put there since stays, and so does the old file, in the run's folder, both named
+ * in the error. The run holds each new file until it is over, and each old file while it replaces it, so that no
+ * other file can be given their device and inode meanwhile.
+ *
+ * Before anything is made or written, every path must stay inside the project (from its folder, with no `..` part, to a
+ * place below it), and every folder on the way to each place must be a real folder of the project, never a link, which
+ * could lead out of it. Then the run works only from inside the very folders it looked at: for each step there it
+ * walks down to the folder again through real folders only, makes sure it is the one it looked at, and finds every
+ * path from the folder itself, so that a folder that has become a link since, or another folder put in its place,
+ * stops the run before it does anything there. Its own folders likewise: each is known by the identity it had when
+ * the run made it, a file of it is written, held, looked at and removed from inside it by its bare name, and a move or
+ * a second name between it and its place goes through its name only while it is still that folder; one swapped for a
+ * link, or another folder, gets nothing, nor is anything of it removed. A link in a file's place is replaced, never
+ * written through, and nothing the run did not make is written or removed, but the old files it replaces. POSIX has no
+ * move over only a given file, nor into only nothing, nor between two folders but by their paths: another writer's
+ * file put in a place, or a folder put in place of the run's own, in the moment between the run's last look and the
+ * move is the one thing the run cannot keep.
  *
  * The recording script calls it with what {@link recordJobs} gave.
  *
  * @param files - The files.
  * @param projectRoot - The project's folder; every place must be below it, and every folder on the way a real one.
- * @param disk - What looks at paths, tells files apart, makes folders, writes, links, renames and removes files.
+ * @param disk - What looks at paths, tells files apart, makes folders, writes, links, renames and removes files, works
+ * from inside a folder and holds files.
  * @throws When a path does not stay inside the project, or a folder on the way to a place is a link, a file or not
- * there, naming it; nothing is made or written then. What writing a file or moving it throws; every place has what it
- * had then. When a place cannot be given back what it had either, an error that names what kept it, and where each
- * old file still away waits.
+ * there, naming it; nothing is made or written then. When a folder of places, one on the way to it or a folder of the
+ * run has changed since, naming it; nothing more is done in it then. What writing a file or moving it throws; every
+ * place has what it had then. When a place cannot be given back what it had either, an error that names what kept the
+ * files from their places, each place that could not be given back and why, and where each old file still away waits.
+ * A folder of the run that cannot be removed is named inside that error (or inside the error of a file that could not
+ * be written, or in an error saying that the files are in their places), never instead of it.
  *
  * @example
  * ```ts
@@ -675,31 +1262,62 @@ export function putInPlace(
   const paths = files.map(({ path }) => path)
   assertPathsInsideTheProject(paths, projectRoot)
   assertRealFoldersOnTheWay(paths, projectRoot, disk)
-  const runFolders = new Map<string, string>()
+  const folders = new Map<string, FolderOfPlaces>()
+  // Each folder of places as the run finds it before anything is made or written: the run works in those very folders
+  const toWrite = files.map(({ path, content }) => {
+    const place = join(projectRoot, path)
+    const folder = onceFor(folders, dirname(place), () => ({
+      projectRoot,
+      path: dirname(place),
+      identity: disk.identityOf(dirname(place)),
+    }))
+    return { place, content, folder }
+  })
+  const runFolders = new Map<string, RunFolder>()
   const onTheirWay: FileOnItsWay[] = []
   try {
-    // Every file is written beside its place before any of them takes it
-    for (const [index, { path, content }] of files.entries()) {
-      const place = join(projectRoot, path)
-      const runFolder = runFolderBeside(place, runFolders, disk)
-      // Numbered: two files of one name never meet in a run's folder
-      const waiting = join(runFolder, `new-${String(index)}-${basename(place)}`)
-      disk.write(waiting, content, { flag: 'wx' })
-      onTheirWay.push({
-        place,
-        runFolder,
-        waiting,
-        backup: join(runFolder, `old-${String(index)}-${basename(place)}`),
-      })
+    try {
+      // Every file is written beside its place before any of them takes it
+      for (const [index, file] of toWrite.entries()) {
+        const runFolder = onceFor(runFolders, file.folder.path, () =>
+          makeRunFolder(file.folder, disk),
+        )
+        onTheirWay.push(
+          disk.within(
+            file.folder,
+            () => writeBeside(file, index, runFolder, disk),
+            runFolder,
+          ),
+        )
+      }
+    } catch (error) {
+      // What was written so far goes with the run's folders: the old files are still all there
+      const leftBehind = removeRunFolders(runFolders.values(), disk)
+      // A run's folder that could not go is named with what kept the files from being written, never instead of it
+      if (leftBehind.length > 0) {
+        throw new Error(
+          `The recorded files could not be written (${String(error)}). Not every folder of the run could be removed (${whyFoldersStay(leftBehind)}).`,
+          { cause: new AggregateError([error, ...leftBehind]) },
+        )
+      }
+      throw error
     }
-  } catch (error) {
-    // What was written so far goes with the run's folders: the old files are still all there
-    removeRunFolders(runFolders.values(), disk)
-    throw error
+    takePlaces(onTheirWay, [...runFolders.values()], disk)
+    // Every new file is in its place: the old ones go with the run's folders
+    const leftBehind = removeRunFolders(runFolders.values(), disk)
+    // A run's folder that could not go does not take back what is done: the error says so, and names each
+    if (leftBehind.length > 0) {
+      throw new Error(
+        `The recorded files are in their places, but not every folder of the run could be removed (${whyFoldersStay(leftBehind)}).`,
+        { cause: new AggregateError(leftBehind) },
+      )
+    }
+  } finally {
+    // The run lets go of its new files only once it is over
+    for (const { newFile } of onTheirWay) {
+      newFile.release()
+    }
   }
-  takePlaces(onTheirWay, [...runFolders.values()], disk)
-  // Every new file is in its place: the old ones go with the run's folders
-  removeRunFolders(runFolders.values(), disk)
 }
 
 /** The signals that end the recording script from outside: an interrupt from the keyboard, and a request to stop. */

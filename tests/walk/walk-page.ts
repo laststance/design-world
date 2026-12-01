@@ -74,9 +74,10 @@ async function readTexts(page: Page): Promise<Map<string, VariantTexts>> {
  * Makes a page ready for walking: its errors and console errors are written down, its clipboard is the walker's
  * stand-in (which accepts, refuses, or keeps its answer until {@link refuseWaitingCopies}, as `walkClipboardAnswer`
  * says), it notes when it last scrolled and when it last moved at all (`walkLastScrollAt`, `walkLastMotionAt`: its own
- * start, a scroll, or the end of a CSS transition or animation, for the walker's stillness check), with what moves in a
- * frame of the same origin (the specimen on the stage: its start, its scrolls and the ends of its transitions and
- * animations) noted in the page as a movement of its own, and each variant's texts are read from the site.
+ * start, its load, a scroll, or the end of a CSS transition or animation, for the walker's stillness check), with what
+ * moves in a frame of the same origin (the specimen on the stage: its start, its load, its scrolls and the ends of its
+ * transitions and animations) noted in the page as a movement of its own, and each variant's texts are read from the
+ * site.
  *
  * The walk of the model (`walk.spec.ts`) and the walk of steps that cross each other (`cross.spec.ts`) call it before
  * their first step.
@@ -105,10 +106,11 @@ export async function prepareWalkPage(page: Page): Promise<WalkPage> {
     const noteMotion = (): void => {
       Reflect.set(holder, 'walkLastMotionAt', holder.performance.now())
     }
-    // The document's own start counts as its last movement: a page just loaded, or a specimen loaded anew in its frame,
-    // is still only once it has stayed quiet for the whole time since, so that an animation that begins a moment after
-    // the load is waited for
+    // The document's own start counts as its last movement, and its load once more: a page just loaded, or a specimen
+    // loaded anew in its frame, is still only once it has stayed quiet for the whole time since, so that an animation
+    // that begins a moment after the load is waited for, however long a slow resource held the load back
     noteMotion()
+    addEventListener('load', noteMotion)
     // When the page last scrolled, and last moved at all, for the walker's stillness check: a smooth scroll is no
     // animation of the page's, and a CSS transition or animation that has ended leaves no trace of when it did
     addEventListener(

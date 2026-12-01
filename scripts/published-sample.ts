@@ -2,18 +2,31 @@ import {
   closeSync,
   constants,
   fstatSync,
+  lstatSync,
   openSync,
   readFileSync,
+  realpathSync,
 } from 'node:fs'
-import type { Stats } from 'node:fs'
+import type { BigIntStats } from 'node:fs'
 import { join } from 'node:path'
 
-import { entryPlaceOf, withFrontmatterValue } from '../lib/page-source.ts'
+import {
+  entryPlaceOf,
+  withFrontmatterValue,
+  withSourcesSeen,
+} from '../lib/page-source.ts'
+import type { SourceSeen } from '../lib/page-source.ts'
 
 /**
  * What the sample of a partly published site is: Drawer published with its Overlay variant checked, every other entry
  * and variant a draft, whatever the real content says. The production build of it is the one state no other build has
  * (a published entry beside a draft, a checked variant beside drafts), where something of a draft could slip through.
+ *
+ * It also says where each source stands with the owner, whatever the real content says: the owner opened Drawer's
+ * first source to read on 2026-05-31 and no other source, and the build judges that from a moment of its own,
+ * 2026-11-27T12:00:00.000Z, 180 days later. From that moment the source was seen 180 days ago, no more, so the page and
+ * its Markdown copy say "Seen May 31, 2026"; judged from any later clock it would be "over 180 days ago", which is how
+ * the production tests tell a page or a copy that judged from a clock of its own.
  */
 
 /** The address of the entry the sample publishes. */
@@ -21,6 +34,20 @@ const PUBLISHED_ENTRY = '/atlas/components/drawer'
 
 /** The variant the sample has the owner check. */
 const CHECKED_VARIANT = 'variants/drawer/drawer--overlay.json'
+
+/** The source of the published entry the sample has the owner open, and when: 180 days before the build's moment. */
+const SEEN_SOURCE: SourceSeen = { list: 'read', index: 0, day: '2026-05-31' }
+
+/**
+ * The moment the sample's build judges its sources from (`DESIGN_WORLD_BUILD_MOMENT`), 180 days after the owner opened
+ * {@link SEEN_SOURCE}, and before any day the tests run on.
+ *
+ * @example
+ * ```ts
+ * execFileSync(blume, ['build'], { env: { ...process.env, DESIGN_WORLD_BUILD_MOMENT: SAMPLE_BUILD_MOMENT } })
+ * ```
+ */
+export const SAMPLE_BUILD_MOMENT = '2026-11-27T12:00:00.000Z'
 
 /** A variant's file. */
 const VARIANT_FILE = /^variants\/[^/]+\/[^/]+\.json$/u
@@ -49,29 +76,33 @@ function variantInSample(path: string, text: string): string {
 
 /**
  * Gives a file of the project as the sample has it: an entry or a variant says what the sample wants of it, every other
- * file stays as it is.
+ * file stays as it is. An entry is published or a draft, and its sources opened or not, as the sample has them: only
+ * the published entry's first source to read was opened, on the sample's day.
  *
  * The sample's build script calls it for each file it copies.
  *
  * @param path - The file's path from the project root.
  * @param text - The file's text.
  * @returns The text for the sample.
- * @throws When an entry or a variant does not say whether it is published.
+ * @throws When an entry or a variant does not say whether it is published; when the published entry lists sources to
+ * read but has no first one.
  *
  * @example
  * ```ts
- * asInSample('content/atlas/components/drawer.mdx', '---\ndraft: true\n---\n') // => '---\ndraft: false\n---\n'
+ * asInSample('content/atlas/components/drawer.mdx', '---\ndraft: true\nread:\n  - title: A\n---\n')
+ * // => "---\ndraft: false\nread:\n  - title: A\n    lastSeen: '2026-05-31'\n---\n"
  * asInSample('content/atlas/components/modal.mdx', '---\ndraft: true\n---\n') // => '---\ndraft: true\n---\n'
  * ```
  */
 export function asInSample(path: string, text: string): string {
   const entry = entryPlaceOf(path)
+  // An entry, whose state and sources are the sample's; a variant, whose status is; any other file as it is
   if (entry !== null) {
-    return withFrontmatterValue(
+    const isPublished = entry.address === PUBLISHED_ENTRY
+    return withSourcesSeen(
       path,
-      text,
-      'draft',
-      entry.address !== PUBLISHED_ENTRY,
+      withFrontmatterValue(path, text, 'draft', !isPublished),
+      isPublished ? [SEEN_SOURCE] : [],
     )
   }
   return VARIANT_FILE.test(path) ? variantInSample(path, text) : text
@@ -93,7 +124,7 @@ const OPEN_FILE_ITSELF =
  * @param stats - What `fstat` says of what was opened there.
  * @returns "a folder", "a named pipe", or "a device or a socket".
  */
-function kindOf(stats: Stats): string {
+function kindOf(stats: BigIntStats): string {
   // A folder is what a checkout most often holds in a file's place
   if (stats.isDirectory()) {
     return 'a folder'
@@ -123,19 +154,59 @@ function openFileItself(file: string, path: string): number {
 }
 
 /**
+ * Makes sure that what was opened for a file of the project is that file, in its own place. `O_NOFOLLOW` looks at the
+ * file's own name only: the system follows a link in place of a folder on the way, which would open a file of the
+ * same name in any folder of the machine. So, once the file is open, its path must lead to its place through real
+ * folders, no link on the way, and the file at that place must be the one opened (the same device and inode), which a
+ * folder swapped for a link just before the open and back just after it would leave apart. The path is looked at
+ * first: a link that stood on the way at the open and is gone by then leaves another file at the place, and one that
+ * is still there is seen on the path.
+ *
+ * {@link sampleFileOf} calls it once the file is open, before it reads a byte.
+ *
+ * @param opened - What `fstat` says of what was opened.
+ * @param projectRoot - The project's folder, which may itself be reached through a link.
+ * @param path - The file's path from the project root.
+ * @throws When the path leads elsewhere through a link, or when the file at its place is not the one opened, naming
+ * it.
+ */
+function assertOpenedInItsPlace(
+  opened: BigIntStats,
+  projectRoot: string,
+  path: string,
+): void {
+  const place = join(realpathSync(projectRoot), path)
+  // A link on the way, or in the file's own place by now, leads out of the project's folders
+  if (realpathSync(join(projectRoot, path)) !== place) {
+    throw new Error(
+      `${path} is reached through a link: put each folder on its way, and the file, there themselves.`,
+    )
+  }
+  const found = lstatSync(place, { bigint: true })
+  // Another file stands at the place than the one opened: a folder or the file was swapped meanwhile
+  if (found.dev !== opened.dev || found.ino !== opened.ino) {
+    throw new Error(
+      `${path} changed while it was opened: build the sample again once nothing else changes the project.`,
+    )
+  }
+}
+
+/**
  * Reads a file of the project for the sample, as the sample has it ({@link asInSample}). A link is refused: read, it
  * would put whatever file of the machine it points to into the sample as a file of its own, where the catalog's check
  * of links can no longer see it, and the sample's build would ship it (a linked still, at the still's address). The
- * file is opened once, never through a link, and checked and read through that one descriptor, so that a link swapped
- * in after the check cannot be read instead; anything else that is no regular file is refused too.
+ * file is opened once, never through a link, then found at its own place, reached through real folders only
+ * ({@link assertOpenedInItsPlace}), and checked and read through that one descriptor, so that a link swapped in for the
+ * file or for a folder on its way cannot be read instead; anything else that is no regular file is refused too.
  *
  * The sample's build script calls it for each file it copies.
  *
  * @param projectRoot - The project's folder.
  * @param path - The file's path from the project root.
  * @returns The file's content for the sample: the text of an entry's or a variant's file, the bytes of any other.
- * @throws When the file is a link, or a folder or anything else that is no regular file, naming it; when an entry or a
- * variant does not say whether it is published.
+ * @throws When the file is a link or is reached through one, when it changed while it was opened, or when it is a
+ * folder or anything else that is no regular file, naming it; when an entry or a variant does not say whether it is
+ * published.
  *
  * @example
  * ```ts
@@ -150,11 +221,13 @@ export function sampleFileOf(
 ): string | Buffer {
   const descriptor = openFileItself(join(projectRoot, path), path)
   try {
-    const stats = fstatSync(descriptor)
+    // In full: a number cannot hold every inode a disk gives
+    const opened = fstatSync(descriptor, { bigint: true })
+    assertOpenedInItsPlace(opened, projectRoot, path)
     // What was opened is what is checked and what is read
-    if (!stats.isFile()) {
+    if (!opened.isFile()) {
       throw new Error(
-        `${path} is ${kindOf(stats)}, not a file: put the file itself there.`,
+        `${path} is ${kindOf(opened)}, not a file: put the file itself there.`,
       )
     }
     const bytes = readFileSync(descriptor)

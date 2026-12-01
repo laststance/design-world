@@ -39,7 +39,11 @@
       { "name": "pages", "patterns": ["pages/**"] },
       {
         "name": "specimen-registry",
-        "patterns": ["specimens/registry.ts", "specimens/registry-module.ts"]
+        "patterns": [
+          "specimens/registry.ts",
+          "specimens/registry-module.ts",
+          "specimens/specimen-styles.ts"
+        ]
       },
       {
         "name": "specimens",

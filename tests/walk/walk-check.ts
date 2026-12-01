@@ -30,8 +30,16 @@ export interface Observation {
   readonly frameDocument: number | null
   /** Whether the specimen's own drawer, panel or dialog is open, as its page shows it; `null` where it cannot be read. */
   readonly isOverlayOpen: boolean | null
-  /** Where the stage's frame stands (`ready` once its specimen runs), or `null` on a page without a stage. */
+  /**
+   * Where the stage's frame stands (`ready` once its specimen runs), or `null` where no view of a stage says so: on a
+   * page without one, or where its view has no mark of it.
+   */
   readonly phase: string | null
+  /**
+   * The parts of a stage the page holds ({@link STAGE_PARTS}), each by its name, whatever they show: all of them on an
+   * entry, none on a page without a stage.
+   */
+  readonly stageParts: readonly string[]
   /** Whether the specimen's own page is out of the reader's reach, or `null` without one. */
   readonly isFrameHeld: boolean | null
   /** The words of the element the stage's view is named after. */
@@ -47,7 +55,10 @@ export interface Observation {
   readonly isStageSwitching: boolean
   /** How far the document has loaded (`document.readyState`). */
   readonly readyState: string
-  /** What on the page still moves: its scroll, and each view transition, animation or transition that ends and runs. */
+  /**
+   * What on the page still moves: its scroll, a document that still loads (the page's, or the frame's), and each view
+   * transition, animation or transition that ends and runs.
+   */
   readonly moving: readonly string[]
 }
 
@@ -85,17 +96,20 @@ export const SETTLED_MS = 250
 
 /**
  * Tells, in the page, whether nothing on it has moved for a while: no animation that ends (a view transition's, a CSS
- * animation's or transition's) runs, in the page or in the document of a frame it can read (the specimen in the stage's
- * frame, of the same origin), and none has, nor has the page scrolled, within the quiet time. The walker's page and
- * each of its frames note when they started, when they last scrolled and when a CSS transition or animation of theirs
- * last ended (`walk-page.ts`), all in the page itself and by its clock, since a frame's document is replaced on every
- * load; this look notes what it finds running, so that the end of any animation starts the quiet time anew. One that
- * never ends is the page's own business, never a step's.
+ * animation's or transition's) runs and no document still loads, in the page or in a frame it can read (the specimen in
+ * the stage's frame, of the same origin), and none has, nor has the page scrolled, within the quiet time. The walker's
+ * page and each of its frames note when they started, when they loaded, when they last scrolled and when a CSS
+ * transition or animation of theirs last ended (`walk-page.ts`), all in the page itself and by its clock, since a
+ * frame's document is replaced on every load; this look notes what it finds running or loading, so that the end of any
+ * animation, and any load, starts the quiet time anew: a document whose load a slow resource holds back is no still
+ * one, as what it starts once loaded is still to come. One animation that never ends is the page's own business, never
+ * a step's.
  *
  * The walker waits for it, for {@link SETTLED_MS}, before it compares the page with its model ({@link arrival}) and
  * before it says what still moves ({@link observe}), and the walk of steps that cross each other before it judges the
  * page (`walk-burst.ts`); it runs in the page, through `page.waitForFunction`. A page that does not stay still long
- * enough in time is judged all the same, by what still moves ({@link movingParts}: the scroll and the frame too).
+ * enough in time is judged all the same, by what still moves ({@link movingParts}: the scroll, a load and the frame
+ * too).
  *
  * @param quietMs - How long the page must have gone without moving ({@link SCROLL_QUIET_MS}, {@link SETTLED_MS}).
  * @returns Whether the page is still.
@@ -123,14 +137,15 @@ export function isPageStill(quietMs: number): boolean {
           animation.effect?.getComputedTiming().iterations !== Infinity,
       ),
   )
-  // What runs now is a movement: its end, whenever it comes, starts the quiet time anew
-  if (isRunning) {
+  const isLoading = documents.some((shown) => shown.readyState !== 'complete')
+  // What runs or loads now is a movement: its end, whenever it comes, starts the quiet time anew
+  if (isRunning || isLoading) {
     Reflect.set(window, 'walkLastMotionAt', now)
   }
   const lastMotionAt: unknown = Reflect.get(window, 'walkLastMotionAt')
   const isQuiet =
     typeof lastMotionAt !== 'number' || now - lastMotionAt >= quietMs
-  return !isRunning && isQuiet
+  return !isRunning && !isLoading && isQuiet
 }
 
 /**
@@ -165,12 +180,13 @@ export function isAtRest(): boolean {
 
 /**
  * Says, in the page, what on it still moves: its scroll, when it has scrolled within the quiet time
- * ({@link isPageStill} waits for that too), and each animation that ends and is running, in the page or in the document
- * of a frame it can read (the specimen in the stage's frame), by what it moves and where.
+ * ({@link isPageStill} waits for that too), each document that still loads, and each animation that ends and is
+ * running, in the page or in the document of a frame it can read (the specimen in the stage's frame), by what it moves
+ * and where.
  *
  * @param quietMs - How long the page must have gone without scrolling ({@link SCROLL_QUIET_MS}).
- * @returns One line for each: `scroll of the page`, `<property or name> on <element>`, and
- * `<property or name> on <element> in the frame`.
+ * @returns One line for each: `scroll of the page`, `loading of the document` (`… in the frame`), and
+ * `<property or name> on <element>` (`… in the frame`).
  */
 function movingParts(quietMs: number): string[] {
   const lastScrollAt: unknown = Reflect.get(window, 'walkLastScrollAt')
@@ -188,6 +204,10 @@ function movingParts(quietMs: number): string[] {
         : [{ shown: frame.contentDocument, place: ' in the frame' }],
     ),
   ]
+  // A document that still loads has its load, and what it starts then, still to come
+  const loads = places
+    .filter(({ shown }) => shown.readyState !== 'complete')
+    .map(({ place }) => `loading of the document${place}`)
   const animations = places.flatMap(({ shown, place }) => {
     // Each document has classes of its own: what runs in a frame is an instance of the frame's
     const realm = shown.defaultView
@@ -221,7 +241,7 @@ function movingParts(quietMs: number): string[] {
         return `${what} on ${where}${place}`
       })
   })
-  return [...scroll, ...animations]
+  return [...scroll, ...loads, ...animations]
 }
 
 /**
@@ -297,6 +317,21 @@ export async function arrival(page: Page, state: WalkState): Promise<void> {
     .catch(() => undefined)
   await page.waitForTimeout(GRACE_MS)
 }
+
+/**
+ * The parts of an entry's stage, each by its name and the class that only it has, so that one a page before left
+ * behind alone is found too: the stage (with its skip link and its caption), its bar (the tabs of the variants or the
+ * name of the one, the accessibility tree, "Open in a new tab"), the tabs, its view (with "Operate the specimen") and its
+ * frame, and the Prompt beside it with the copy control.
+ */
+const STAGE_PARTS: readonly (readonly [string, string])[] = [
+  ['a stage', '.stage'],
+  ['a stage bar', '.stage-bar'],
+  ['tabs of variants', '.stage-tabs'],
+  ['a stage view', '.stage-view'],
+  ['a stage frame', '.stage-frame'],
+  ['a Prompt beside a stage', '.first-screen-prompt'],
+]
 
 /** The places focus can be that the model knows, and the element each is. */
 const PLACES: readonly (readonly [string, string])[] = [
@@ -380,6 +415,23 @@ async function stageFacts(
       viewName: document.getElementById(nameId)?.textContent.trim() ?? null,
     }
   })
+}
+
+/**
+ * Lists the parts of a stage the page holds ({@link STAGE_PARTS}), whatever they show or say of themselves: a view
+ * without its mark of where it stands is a view all the same.
+ *
+ * @param page - The page.
+ * @returns Their names, in the order of {@link STAGE_PARTS}; none on a page without a stage.
+ */
+async function stagePartsOf(page: Page): Promise<string[]> {
+  return page.evaluate(
+    (parts) =>
+      parts
+        .filter(([, selector]) => document.querySelector(selector) !== null)
+        .map(([name]) => name),
+    STAGE_PARTS,
+  )
 }
 
 /**
@@ -485,6 +537,7 @@ export async function observe(page: Page): Promise<Observation> {
       '.first-screen-prompt > .copy-control [data-face="label"] :not(:has(*))',
     ),
     ...(await stageFacts(page)),
+    stageParts: await stagePartsOf(page),
     ...(await frameFacts(page)),
     frameDocument: await documentOfFrame(page),
     focus: await placeOfFocus(page),
@@ -631,10 +684,17 @@ const ADDRESS_RULES: readonly Rule[] = [
     tokenOf(seen.frameRunning) === tokenOf(seen.frameAddress)
       ? null
       : 'specimen running: the frame runs another load than the one the stage asked for',
-  // On an entry the stage runs its specimen; a page without a stage shows none, not even one that the page before it
-  // left behind (its view, or its frame below)
-  (seen, state) =>
-    differs('stage', seen.phase, titleOf(state) === undefined ? null : 'ready'),
+  // On an entry the stage runs its specimen; a page without a stage holds no part of one, not even one that the page
+  // before it left behind (its view, whatever it says of where it stands, its frame, its bar, the Prompt beside it)
+  (seen, state) => {
+    // An entry's stage says where it stands
+    if (titleOf(state) !== undefined) {
+      return differs('stage', seen.phase, 'ready')
+    }
+    return seen.stageParts.length === 0
+      ? null
+      : `stage: the page holds ${seen.stageParts.join(', ')}, though its address has no stage`
+  },
   (seen, state) => {
     const title = titleOf(state)
     const isNamed =
@@ -786,9 +846,9 @@ const BEFORE_THE_WALK = 'blank'
 /**
  * Says how a page breaks the rules that hold whatever came before: it is at rest ({@link REST_RULES}), and the page
  * on screen, its stage, its Prompt, its copy control and its history entry all agree with its address
- * ({@link ADDRESS_RULES}): a page whose address has no stage (the index) shows neither the view of one nor its frame,
+ * ({@link ADDRESS_RULES}): a page whose address has no stage (the index) holds no part of one ({@link STAGE_PARTS}),
  * as a page before it could leave behind. Back past the walk's first page leaves the site for the page before it,
- * which then shows nothing of the site: no title and no stage.
+ * which then shows nothing of the site: no title and no part of a stage.
  *
  * The walk of steps that cross each other calls it once its steps have come to rest, or have had the time to, where
  * no model can say which of them won.
@@ -811,11 +871,15 @@ export function addressViolations(
   )
   // Back has left the site: what agrees with that address is a page with nothing of the site on it
   if (seen.address === BEFORE_THE_WALK) {
-    return seen.title === null && seen.phase === null
+    const siteParts = [
+      ...(seen.title === null ? [] : [`the title "${seen.title}"`]),
+      ...seen.stageParts,
+    ]
+    return siteParts.length === 0
       ? unrested
       : [
           ...unrested,
-          `before the walk: the page still shows ${String(seen.title)}, with a stage that is ${String(seen.phase)}`,
+          `before the walk: the page still shows ${siteParts.join(', ')}`,
         ]
   }
   const entry = entryAtAddress(seen.address)

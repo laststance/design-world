@@ -14,13 +14,6 @@ import { SpecimenBoundary } from './SpecimenBoundary.tsx'
 export const SPECIMEN_WAITING_WORDS =
   'This specimen runs as a script, which is still on its way. If nothing comes, load the page again.'
 
-/**
- * The words that say why a page read without scripts shows the specimen's still: no script will come, so nothing is
- * waited for and no reload helps. The route's fallback holds them, shown only where no script runs.
- */
-export const SPECIMEN_WITHOUT_SCRIPTS_WORDS =
-  'Scripts are off in this browser, so this page shows a still of the specimen: the specimen itself runs only as a script.'
-
 /** How long a specimen page waits before it says so, from the moment it began to load: the `4s` of the specimen
  * document's stylesheet (`SpecimenDocument.astro`), which shows the words. */
 const WAITING_WORDS_AFTER_MS = 4000

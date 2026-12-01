@@ -29,19 +29,25 @@ import {
   SPECIMEN_REGISTRY_MODULE,
   specimenRegistrySource,
 } from './specimens/registry-module.ts'
+import {
+  sourcesLeftOutOfStyles,
+  withSourcesLeftOut,
+} from './specimens/specimen-styles.ts'
 
 /** The project's folder. */
 const PROJECT_ROOT = fileURLToPath(new URL('.', import.meta.url))
 
-// The catalog reads every entry and variant when Blume loads this file, so that a wrong file (an unknown entry, a
-// near entry or a variant's entry that does not exist, keywords out of step) fails every command at once, naming
-// the file and the key. It shows drafts only when DESIGN_WORLD_SHOW_DRAFTS is 1 (the review build and dev).
-const catalog = loadCatalog({ projectRoot: PROJECT_ROOT })
-
-// The moment this command judges the sources from (how long ago the owner last opened each), taken once: Blume loads
-// this file twice, and the environment carries the first load's moment (DESIGN_WORLD_BUILD_MOMENT, which can also be
-// given) to the second, to every page and to every Markdown copy, which read it there.
+// The moment this command judges the sources from (how long ago the owner last opened each), taken once and before the
+// content is read: Blume loads this file twice, and the environment carries the first load's moment
+// (DESIGN_WORLD_BUILD_MOMENT, which can also be given) to the catalog's check of every lastSeen, to the second load, to
+// every page and to every Markdown copy, which read it there.
 const BUILD_MOMENT = takeBuildMoment(process.env, new Date())
+
+// The catalog reads every entry and variant when Blume loads this file, so that a wrong file (an unknown entry, a
+// near entry or a variant's entry that does not exist, keywords out of step, a lastSeen later than the day after the
+// build's moment) fails every command at once, naming the file and the key. It shows drafts only when
+// DESIGN_WORLD_SHOW_DRAFTS is 1 (the review build and dev).
+const catalog = loadCatalog({ projectRoot: PROJECT_ROOT })
 
 /** Astro's root, Blume's runtime folder for this build, where the build records its moment; known once Astro sets up. */
 let runtimeFolder: string | undefined
@@ -141,11 +147,19 @@ const specimenRegistry = specimenRegistrySource(
   projectFile('./specimens'),
 )
 
+// What this build's style sheets do not read for classes: the tests, the scripts, the test files, and every file of
+// specimens/ that no shown variant runs, so that Tailwind writes no rule that only a left-out specimen asks for.
+const sourcesLeftOut = sourcesLeftOutOfStyles(PROJECT_ROOT, shownVariantIds)
+
+/** A query after a module's path, which Vite adds to some ids (`?direct`, `?inline`). */
+const MODULE_QUERY = /\?.*$/u
+
 // The site's own build steps, which Blume has no setting for: a JSON file per shown variant (for agents), a copy of
 // each shown variant's still (for the stage), the specimen route, the two inline head lines (one marks <html> with the
 // variant an entry's address asks for before the first paint, the other with where a move inside the site stands), and
-// the registry the specimen host imports, served to Vite as a module with no file. The routes are prerendered from the
-// catalog and the registry is built from it, so the production build holds nothing of a draft. Once the build is done
+// the registry the specimen host imports, served to Vite as a module with no file, and the paths Tailwind leaves out of
+// Blume's two style sheets. The routes are prerendered from the catalog and the registry and the paths are built from
+// it, so the production build holds nothing of a draft, not even a style rule. Once the build is done
 // the host files Blume wrote into it get the specimen pages' frame-ancestors, and its runtime folder the record of
 // the moment it judged the sources from, which the review tests read.
 const buildSteps: AstroIntegration = {
@@ -166,6 +180,12 @@ const buildSteps: AstroIntegration = {
       updateConfig,
     }) => {
       runtimeFolder = fileURLToPath(config.root)
+      // The two style sheets Blume generates in its runtime folder, which Tailwind reads: the site's and the specimens'
+      const blumeStylesheets = new Set(
+        ['app.css', 'examples.css'].map((name) =>
+          fileURLToPath(new URL(`src/generated/${name}`, config.root)),
+        ),
+      )
       injectRoute({
         pattern: '/variants/[id].json',
         entrypoint: projectFile('./features/variant-files/variant-endpoint.ts'),
@@ -201,6 +221,19 @@ const buildSteps: AstroIntegration = {
                 id === RESOLVED_SPECIMEN_REGISTRY
                   ? specimenRegistry
                   : undefined,
+            },
+            {
+              name: 'design-world-specimen-styles',
+              enforce: 'pre',
+              transform: {
+                // Before Tailwind's own transform (an enforce: 'pre' one of no order), which writes the rules
+                order: 'pre',
+                handler: (code, id) =>
+                  // Only Blume's two style sheets get the paths this build leaves out; any other module stays
+                  blumeStylesheets.has(id.replace(MODULE_QUERY, ''))
+                    ? withSourcesLeftOut(code, sourcesLeftOut)
+                    : undefined,
+              },
             },
           ],
         },

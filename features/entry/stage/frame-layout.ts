@@ -42,7 +42,7 @@ export function frameLayout(input: {
   readonly pointerIsFine: boolean
 }): FrameLayout {
   const scale = input.stageWidthPx / input.window.widthPx
-  // On a touch screen, or where the window would shrink past 0.6, nothing is scaled
+  // Without a fine primary pointer (a phone, a tablet), or where the window would shrink past 0.6, nothing is scaled
   if (!input.pointerIsFine || scale < MIN_FRAME_SCALE) {
     return { mode: 'unscaled' }
   }

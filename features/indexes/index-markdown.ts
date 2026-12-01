@@ -7,37 +7,41 @@ import { siteUrlFrom } from '../../lib/site.ts'
 
 import {
   areaEntryLinks,
+  CHOOSE_AN_AREA,
   liveAreaLinks,
   NOTHING_PUBLISHED,
 } from './index-lists.ts'
 
 /**
- * Writes the home page's "Browse the patterns" list as Markdown: each live area linked, with its section and its
- * number of entries, or the empty state.
+ * Writes the home page's "Browse the patterns" list as Markdown, as the page shows it: the words that send the reader
+ * to an area ({@link CHOOSE_AN_AREA}), then each live area linked, with its section and its number of entries; or the
+ * empty state alone.
  *
  * {@link liveContentsMarkdown} calls it for the home page's Markdown copy; tests call it with plain catalogs.
  *
  * @param catalog - The catalog.
  * @param siteUrl - The site's base address, or nothing while no domain is chosen.
- * @returns A Markdown list, or "Nothing is published yet."
+ * @returns The words and a Markdown list, or "Nothing is published yet."
  *
  * @example
  * ```ts
- * liveContentsList(reviewCatalog) // => '- [Components](/atlas/components), in the Atlas: 2 entries'
+ * liveContentsList(reviewCatalog)
+ * // => 'Choose an area to find a pattern.\n\n- [Components](/atlas/components), in the Atlas: 2 entries'
  * ```
  */
 export function liveContentsList(catalog: Catalog, siteUrl?: string): string {
   const links = liveAreaLinks(catalog)
-  // The production site with nothing published shows that, and links nowhere
+  // The production site with nothing published shows that, links nowhere and sends the reader nowhere
   if (links.length === 0) {
     return NOTHING_PUBLISHED
   }
-  return links
+  const list = links
     .map(
       (link) =>
         `- ${markdownLink(link.label, absoluteAddress(link.address, siteUrl))}, in the ${link.section}: ${link.entryCount}`,
     )
     .join('\n')
+  return `${CHOOSE_AN_AREA}\n\n${list}`
 }
 
 /**
@@ -108,7 +112,7 @@ export function areaEntriesList(
  * `blume.config.ts` registers it under `agents.markdownComponents`; Blume calls it while it writes the home page's
  * agent-facing Markdown.
  *
- * @returns The list (see {@link liveContentsList}).
+ * @returns The words and the list (see {@link liveContentsList}).
  *
  * @example
  * ```ts

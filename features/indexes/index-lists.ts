@@ -12,6 +12,12 @@ import {
 /** What a list shows when nothing in it is published: the honest empty state of the production site. */
 export const NOTHING_PUBLISHED = 'Nothing is published yet.'
 
+/**
+ * The words above the home page's list of live areas, which name the step the list leads to: a row opens an area,
+ * whose index lists its patterns. They stand only above a list that holds something, never above the empty state.
+ */
+export const CHOOSE_AN_AREA = 'Choose an area to find a pattern.'
+
 /** The name of the section that holds the areas. */
 const ATLAS_LABEL = 'Atlas'
 

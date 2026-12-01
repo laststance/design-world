@@ -373,8 +373,9 @@
    the window that is asked, not a container: the copy control is fixed to the screen where the two stack, and before
    Safari 18.4, Chrome 129 and Firefox 133 a size container holds what is fixed inside it. Beside the Prompt the first
    screen is never wider than lets the stage's whole picture show under the title and the definition: the stage takes
-   68% of it less the gap, and --first-screen-top is where the stage's view starts, with 8px to spare. A wide, short
-   window therefore still shows the whole stage. */
+   68% of it less the gap, --first-screen-top is where the stage's view starts, with 8px to spare (lower on a device
+   with a touch screen, whose targets above the stage are taller), and on such a device the picture starts below the
+   label's strip (--stage-label-strip). A wide, short window therefore still shows the whole stage. */
 [data-entry-page] .entry-first-screen {
   --first-screen-top: 374px;
 
@@ -383,13 +384,26 @@
   margin-top: 20px;
 }
 
+/* On a device with a touch screen every target above the stage is 44px high, which starts its view 57px lower. */
+@media (any-pointer: coarse) {
+  [data-entry-page] .entry-first-screen {
+    --first-screen-top: 431px;
+  }
+}
+
 @media (min-width: 1264px) and (min-width: 79rem) {
   [data-entry-page] .entry-first-screen {
     grid-template-columns: minmax(615px, 1fr) minmax(260px, 32%);
     align-items: start;
     max-inline-size: max(
       900px,
-      calc(((100svh - var(--first-screen-top)) * 1024 / 576 + 24px) / 0.68)
+      calc(
+        (
+            (100svh - var(--first-screen-top) - var(--stage-label-strip, 0px)) *
+              1024 / 576 + 24px
+          ) /
+          0.68
+      )
     );
   }
 }
@@ -543,8 +557,9 @@
   box-shadow: 0 0 0 1px var(--line-2);
 }
 
-/* Unscaled: on a touch screen, or on a stage narrower than 0.6 of the window, the frame takes the stage's own width
-   at the window's height, so no control inside is ever shrunk. The island confirms the layout once it measures. */
+/* Unscaled: where the primary pointer is not fine (a phone, a tablet), or on a stage narrower than 0.6 of the window,
+   the frame takes the stage's own width at the window's height, so no control inside is ever shrunk. A laptop with a
+   touch screen and a fine primary pointer keeps the scaled window. The island confirms the layout once it measures. */
 @media not (pointer: fine) {
   [data-entry-page] .stage-view {
     max-width: none;
@@ -647,7 +662,7 @@
 }
 
 /* "Operate the specimen": the stage's one keyboard stop. It covers the view, so that a press anywhere enters the
-   frame too; its label shows on hover and focus, and always on a touch screen. */
+   frame too; its label shows on hover and focus, and always on a device with a touch screen. */
 [data-entry-page] .stage-operate {
   position: absolute;
   inset: 0;
@@ -677,24 +692,26 @@
   opacity: 1;
 }
 
-/* On a touch screen the label always shows, in a strip of its own at the top of the view, above the specimen: on a
+/* On a device with a touch screen (`any-pointer: coarse`, so a laptop with a touch screen counts, whatever its
+   primary pointer) the label always shows, in a strip of its own at the top of the view, above the specimen: on a
    phone the stage runs below the screen's edge, and a reader who sees the specimen's own controls first must see first
    that a tap only lets them in; standing above the specimen, the label hides nothing of it (an open drawer's heading
    is at its top). The whole view, strip and specimen, still takes the press. The strip holds the 44px label with 8px
-   above and below it. */
-@media not (pointer: fine) {
-  [data-entry-page] .stage-view {
+   above and below it. It is the view's padding, over the window's own box, so that it adds to the height the layout
+   gives the window, scaled under a fine primary pointer or not. The accessibility tree has no label over it: it fills
+   the view from its top, strip and all. */
+@media (any-pointer: coarse) {
+  [data-entry-page] {
     --stage-label-strip: 60px;
   }
 
-  [data-entry-page] .stage-view,
-  [data-entry-page] .stage-view[data-layout] {
-    height: calc(var(--window-height, 576) * 1px + var(--stage-label-strip));
+  [data-entry-page] .stage-view {
+    box-sizing: content-box;
+    padding-top: var(--stage-label-strip);
   }
 
   [data-entry-page] .stage-still,
-  [data-entry-page] .stage-frame,
-  [data-entry-page] .stage-tree {
+  [data-entry-page] .stage-frame {
     top: var(--stage-label-strip);
     height: calc(100% - var(--stage-label-strip));
   }

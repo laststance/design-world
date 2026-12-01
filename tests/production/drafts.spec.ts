@@ -183,6 +183,29 @@ test('the production home page says so honestly while nothing is published, and 
   )
 })
 
+test('the production home page and its Markdown copy send the reader on to an area only once one is published, and never into an empty list', async ({
+  page,
+  request,
+}) => {
+  // Arrange
+  const homePath = '/'
+
+  // Act
+  await page.goto(homePath)
+  const markdown = await (await request.get('/index.md')).text()
+
+  // Assert
+  await expect(
+    page.getByText('Choose an area to find a pattern.', { exact: true }),
+  ).toHaveCount(IS_ANYTHING_PUBLISHED ? 1 : 0)
+  await expect(page.getByText('Open a pattern below')).toHaveCount(0)
+  expect([
+    markdown.includes('Choose an area to find a pattern.'),
+    markdown.includes('Open a pattern below'),
+    markdown.includes('## Browse the patterns\n\nNothing is published yet.'),
+  ]).toEqual([IS_ANYTHING_PUBLISHED, false, !IS_ANYTHING_PUBLISHED])
+})
+
 test('the top bar of the production build links the sections once something is published, and none before', async ({
   page,
 }) => {
@@ -259,7 +282,7 @@ test('no file of the production build carries the address, definition, id, Promp
   expect(found).toEqual([])
 })
 
-test('the production build bundles the specimens of the variants it shows, and the code of no other', () => {
+test('the production build bundles the specimens of the variants it shows, and no code and no style rule of any other', () => {
   // Arrange
   const hidden = VARIANTS.filter(({ isShown }) => !isShown).map(
     ({ id }) => SPECIMEN_TEXTS[id] ?? '',
@@ -390,6 +413,11 @@ test("the prose only a draft has takes in a draft entry's own Prompt beside its 
     prompt: 'Open the form in a modal and keep focus inside it.',
     sources: [],
     isPublished: false,
+    readerTexts: [
+      'Modal',
+      'A modal is a window that blocks the page behind it.',
+      'Open the form in a modal and keep focus inside it.',
+    ],
   }
 
   // Act
@@ -416,6 +444,11 @@ test("a file of a build that holds one sentence of a draft's Prompt, and nothing
       'Ask for the confirmation in a modal dialog centred on the screen. Return focus to the control that opened it.',
     sources: [],
     isPublished: false,
+    readerTexts: [
+      'Modal',
+      'A modal is a window that blocks the page behind it.',
+      'Ask for the confirmation in a modal dialog centred on the screen. Return focus to the control that opened it.',
+    ],
   }
   const output = test.info().outputPath('build')
   mkdirSync(output, { recursive: true })

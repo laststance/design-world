@@ -63,7 +63,7 @@ const INDEX_FILES: readonly ContentFile[] = [
   },
 ]
 
-test("writes the home page's list of what is live as Markdown links", () => {
+test("writes the home page's list of what is live as Markdown links, under the words that send the reader to an area first", () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
@@ -76,11 +76,11 @@ test("writes the home page's list of what is live as Markdown links", () => {
 
   // Assert
   expect(markdown).toBe(
-    '- [Components](/atlas/components), in the Atlas: 2 entries',
+    'Choose an area to find a pattern.\n\n- [Components](/atlas/components), in the Atlas: 2 entries',
   )
 })
 
-test('writes the empty state on the home page while nothing is published', () => {
+test('writes the empty state on the home page while nothing is published, with no words that send the reader on', () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
@@ -163,7 +163,7 @@ test('once the site has a base address every list links absolute addresses', () 
 
   // Assert
   expect(lists).toEqual([
-    '- [Components](https://design-world.example/atlas/components), in the Atlas: 2 entries',
+    'Choose an area to find a pattern.\n\n- [Components](https://design-world.example/atlas/components), in the Atlas: 2 entries',
     '- [Components](https://design-world.example/atlas/components): 2 entries',
     '- [Drawer](https://design-world.example/atlas/components/drawer): A drawer is a panel anchored to an edge of the screen.',
   ])

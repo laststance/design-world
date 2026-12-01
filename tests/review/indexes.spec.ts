@@ -121,6 +121,31 @@ test('the home page lists what is live, with a link to the Components area', asy
   ).toBeVisible()
 })
 
+test('the home page sends the reader to an area, the step its list leads to, in words right above that list', async ({
+  page,
+}) => {
+  // Arrange
+  const homePath = '/'
+
+  // Act
+  await page.goto(homePath)
+  const article = page.locator('#blume-content article')
+  const words = article.getByText('Choose an area to find a pattern.', {
+    exact: true,
+  })
+
+  // Assert
+  await expect(words).toBeVisible()
+  // Under the list's heading, and right above its rows, which open areas
+  await expect(words.locator('xpath=preceding::h2[1]')).toHaveText(
+    'Browse the patterns',
+  )
+  await expect(
+    words.locator('xpath=following-sibling::*[1]').getByRole('link'),
+  ).toHaveText(['Components'])
+  await expect(article.getByText('Open a pattern below')).toHaveCount(0)
+})
+
 // Test coverage audit of the ship workflow, pass 1.
 // Value: protects=no page offers Blume's "Open in chat", which hands the page's address to other products: the home
 // page and the indexes (ai.openInChat: false) and an entry page (its own openInChat={[]}); fails_when=the setting is

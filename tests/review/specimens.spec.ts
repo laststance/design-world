@@ -610,19 +610,20 @@ test('a specimen page whose host comes but whose specimen does not says so after
   page,
 }) => {
   // Arrange
-  // The page itself looks two seconds after it began to load, by its own clock: whether the host has taken the
-  // route's place (its words carry a delay of their own) and whether the words show
+  // The page itself looks at its words two seconds after it began to load, by its own clock: however long the test
+  // takes to ask, the look is well before the four seconds. Whether the host is there by then is up to the machine
+  // (the route's words stand until it is, the host's after it), so the look asks only whether words show
   await page.addInitScript(() => {
     setTimeout(() => {
-      const waiting = [...document.querySelectorAll('.specimen-waiting')]
-      Reflect.set(window, 'lookAtTwoSeconds', {
-        hasHostCome: waiting.some((words) => words.hasAttribute('style')),
-        isShown: waiting.some(
-          (words) =>
-            words.textContent.includes('This specimen runs as a script') &&
-            getComputedStyle(words).visibility === 'visible',
+      Reflect.set(
+        window,
+        'isWordsShownAtTwoSeconds',
+        [...document.querySelectorAll('.specimen-waiting')].some(
+          (waiting) =>
+            waiting.textContent.includes('This specimen runs as a script') &&
+            getComputedStyle(waiting).visibility === 'visible',
         ),
-      })
+      )
     }, 2000 - performance.now())
   })
   // The specimen's own script is asked for and never answered, as on a stalled network
@@ -630,16 +631,25 @@ test('a specimen page whose host comes but whose specimen does not says so after
   const words = page.getByText('This specimen runs as a script')
 
   // Act
+  // The host is there once it asks for the specimen's script, whenever a busy machine brings it
+  const specimenAsked = page.waitForRequest('**/_astro/Push.*', {
+    timeout: 15_000,
+  })
   await page.goto('/specimens/drawer--push')
-  const lookAtTwoSeconds = await (
-    await page.waitForFunction((): unknown =>
-      Reflect.get(window, 'lookAtTwoSeconds'),
+  const isShownAtTwoSeconds = await (
+    await page.waitForFunction((): { isShown: unknown } | null =>
+      Reflect.get(window, 'isWordsShownAtTwoSeconds') === undefined
+        ? null
+        : { isShown: Reflect.get(window, 'isWordsShownAtTwoSeconds') },
     )
   ).jsonValue()
+  await specimenAsked
 
   // Assert
-  expect(lookAtTwoSeconds).toEqual({ hasHostCome: true, isShown: false })
+  expect(isShownAtTwoSeconds).toEqual({ isShown: false })
   await expect(words).toBeVisible({ timeout: 8000 })
+  // The words that show are the host's: the route's, which stood in for the host, are gone
+  await expect(page.locator('.specimen-waiting-words')).toHaveCount(0)
 })
 
 test('the words of a specimen page that has waited stay when its host comes late and its specimen still does not come', async ({

@@ -4,6 +4,7 @@ import {
   entryPlaceOf,
   frontmatterOf,
   withFrontmatterValue,
+  withSourcesSeen,
 } from './page-source.ts'
 
 test('reads a frontmatter however its values are written: with comments, quotes and folded lines', () => {
@@ -89,6 +90,47 @@ test('refuses a page without frontmatter, one whose frontmatter is no list of ke
     'The frontmatter of b.mdx is no list of keys.',
     'c.mdx has no "draft".',
   ])
+})
+
+test('gives an entry whose owner opened only the sources given, each on its quoted day, its comments and other keys as they were', () => {
+  // Arrange
+  const text = [
+    '---',
+    'title: Drawer # the entry',
+    'read:',
+    '  - title: Side sheets',
+    "    lastSeen: '2026-11-24'",
+    '  - title: The Dialog element',
+    '  - a source written as words',
+    'see: none yet',
+    '---',
+    '',
+    '<EntryPage />',
+    '',
+  ].join('\n')
+
+  // Act
+  const opened = withSourcesSeen('drawer.mdx', text, [
+    { list: 'read', index: 1, day: '2026-05-31' },
+  ])
+
+  // Assert
+  expect(opened).toBe(
+    [
+      '---',
+      'title: Drawer # the entry',
+      'read:',
+      '  - title: Side sheets',
+      '  - title: The Dialog element',
+      "    lastSeen: '2026-05-31'",
+      '  - a source written as words',
+      'see: none yet',
+      '---',
+      '',
+      '<EntryPage />',
+      '',
+    ].join('\n'),
+  )
 })
 
 test('takes no partial or hidden file in an area for an entry: Blume and the catalog leave it out of the site', () => {

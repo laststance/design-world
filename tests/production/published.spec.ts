@@ -89,7 +89,7 @@ test('a draft beside a published entry, and a draft variant beside a checked one
   expect(found.filter(([, isThere]) => isThere)).toEqual([])
 })
 
-test('no file of a partly published build names a draft variant, carries its Prompt or its code, and none links to a draft entry', () => {
+test('no file of a partly published build names a draft variant, carries its Prompt, its code or its styles, and none links to a draft entry', () => {
   // Arrange
   const isPublishedEntry = ({ address }: { readonly address: string }) =>
     address === '/atlas/components/drawer'
@@ -126,6 +126,46 @@ test('no file of a partly published build names a draft variant, carries its Pro
   expect(ofTheChecked.found.length).toBeGreaterThan(0)
 })
 
+test("the published entry's page says where its opened source stands as of the moment the sample's build is pinned at, not as of the day it is read", () => {
+  // Arrange
+  // The sample's build is pinned at 2026-11-27T12:00:00.000Z, 180 days after the owner opened the entry's first source
+  // to read on 2026-05-31: seen then, but over 180 days ago as of any later day, which a page of its own clock would say
+  const page = 'atlas/components/drawer/index.html'
+
+  // Act
+  const states =
+    readFileSync(`${SAMPLE_OUTPUT}${page}`, 'utf8').match(
+      /<p class="entry-state"[^>]*>[^<]*<\/p>/gu,
+    ) ?? []
+
+  // Assert
+  // The source the owner opened comes first, and no source is over 180 days old
+  expect(states[0]).toBe(
+    '<p class="entry-state" data-state="seen">Seen May 31, 2026</p>',
+  )
+  expect(states.filter((state) => state.includes('over 180 days ago'))).toEqual(
+    [],
+  )
+})
+
+test("the published entry's Markdown copy says where its opened source stands as of the moment the sample's build is pinned at, not as of the day it is read", () => {
+  // Arrange
+  // The same moment and the same day as for the page: the copy has to say what the page says
+  const page = 'atlas/components/drawer.md'
+
+  // Act
+  const sourceLines = readFileSync(`${SAMPLE_OUTPUT}${page}`, 'utf8')
+    .split('\n')
+    .filter((line) => line.startsWith('- [') && line.includes(' Look for: '))
+
+  // Assert
+  // The source the owner opened comes first, and no source is over 180 days old
+  expect(sourceLines[0]).toMatch(/\. Seen May 31, 2026\.$/u)
+  expect(
+    sourceLines.filter((line) => line.includes('over 180 days ago')),
+  ).toEqual([])
+})
+
 test('the published entry still names the draft it is confused with, as words without a link', () => {
   // Arrange
   const page = 'atlas/components/drawer.md'
@@ -158,6 +198,10 @@ test('a sentence a draft variant shares with the checked one is not taken for a 
     keptBecause: 'It moves the list aside.',
     hasNarrowStill: true,
     isShown: false,
+    readerTexts: [
+      'Open the details beside the list.',
+      'It moves the list aside.',
+    ],
   }
   const overlay = {
     id: 'drawer--overlay',
@@ -165,6 +209,7 @@ test('a sentence a draft variant shares with the checked one is not taken for a 
     keptBecause: 'It covers the list.',
     hasNarrowStill: true,
     isShown: true,
+    readerTexts: ['Open the details beside the list.', 'It covers the list.'],
   }
 
   // Act
@@ -188,6 +233,11 @@ test("a file of a partly published build that holds one sentence of a draft's Pr
       'Open the details in a drawer anchored to the right edge. Return focus to the control that opened it.',
     sources: [],
     isPublished: true,
+    readerTexts: [
+      'Drawer',
+      'A drawer is a panel anchored to an edge of the screen.',
+      'Open the details in a drawer anchored to the right edge. Return focus to the control that opened it.',
+    ],
   }
   const modal = {
     area: 'components',
@@ -198,6 +248,11 @@ test("a file of a partly published build that holds one sentence of a draft's Pr
       'Ask for the confirmation in a modal dialog centred on the screen. Return focus to the control that opened it.',
     sources: [],
     isPublished: false,
+    readerTexts: [
+      'Modal',
+      'A modal is a window that blocks the page behind it.',
+      'Ask for the confirmation in a modal dialog centred on the screen. Return focus to the control that opened it.',
+    ],
   }
   const output = test.info().outputPath('build')
   mkdirSync(output, { recursive: true })
@@ -219,6 +274,216 @@ test("a file of a partly published build that holds one sentence of a draft's Pr
   expect(found).toEqual([
     'llms.txt: Ask for the confirmation in a modal dialog centred on the screen.',
   ])
+})
+
+test('a sentence a draft variant shares with a check of the published entry is not taken for a leak: the published entry gives readers its checks', () => {
+  // Arrange
+  const drawer = {
+    area: 'components',
+    address: '/atlas/components/drawer',
+    title: 'Drawer',
+    definition: 'A drawer is a panel anchored to an edge of the screen.',
+    prompt: 'Open the details in a drawer anchored to the right edge.',
+    sources: [],
+    isPublished: true,
+    readerTexts: [
+      'Drawer',
+      'A drawer is a panel anchored to an edge of the screen.',
+      'Open the details in a drawer anchored to the right edge.',
+      'Escape closes the drawer.',
+    ],
+  }
+  const push = {
+    id: 'drawer--push',
+    prompt: 'Open the details beside the list. Escape closes the drawer.',
+    keptBecause: 'It moves the list aside.',
+    hasNarrowStill: true,
+    isShown: false,
+    readerTexts: [
+      'Open the details beside the list. Escape closes the drawer.',
+      'It moves the list aside.',
+    ],
+  }
+
+  // Act
+  const prose = draftOnlyProse(
+    { entries: [], variants: [push] },
+    { entries: [drawer], variants: [] },
+  )
+
+  // Assert
+  expect(prose).toEqual([
+    'Open the details beside the list.',
+    'It moves the list aside.',
+  ])
+})
+
+test('what the content says readers get of an entry is every text of its frontmatter, its checks and the words of its sources too, and of a variant what its file and its row give', () => {
+  // Arrange
+  const entries = entryStates()
+  const variants = variantStates()
+
+  // Act
+  const drawer = entries.find(
+    ({ address }) => address === '/atlas/components/drawer',
+  )
+  const overlay = variants.find(({ id }) => id === 'drawer--overlay')
+
+  // Assert
+  expect([drawer?.readerTexts, overlay?.readerTexts]).toEqual([
+    expect.arrayContaining([
+      'Drawer',
+      'Escape closes the drawer.',
+      'Side sheets',
+      'show() against showModal()',
+    ]),
+    expect.arrayContaining([
+      'drawer--overlay',
+      'Overlay',
+      'Made for this site, November 2026',
+      'web',
+    ]),
+  ])
+})
+
+test("a file of a partly published build that holds a draft's sentence with its apostrophe written as a character reference, as Astro and React write it, is found", () => {
+  // Arrange
+  const inline = {
+    id: 'drawer--inline',
+    prompt:
+      "Show the details in a panel that is part of the page's layout, to the right of the list. It opens in place.",
+    keptBecause: 'Nothing moves over the content.',
+    hasNarrowStill: true,
+    isShown: false,
+    readerTexts: [
+      "Show the details in a panel that is part of the page's layout, to the right of the list. It opens in place.",
+      'Nothing moves over the content.',
+    ],
+  }
+  const output = test.info().outputPath('build')
+  mkdirSync(join(output, 'atlas/components/drawer'), { recursive: true })
+  writeFileSync(
+    join(output, 'atlas/components/drawer/index.html'),
+    '<p>Show the details in a panel that is part of the page&#39;s layout, to the right of the list.</p>\n',
+  )
+  writeFileSync(
+    join(output, 'atlas/components/drawer/stage.html'),
+    '<p>Show the details in a panel that is part of the page&#x27;s layout, to the right of the list.</p>\n',
+  )
+
+  // Act
+  const { found } = findInBuild(
+    output,
+    draftOnlyProse(
+      { entries: [], variants: [inline] },
+      { entries: [], variants: [] },
+    ),
+  )
+
+  // Assert
+  expect(found.toSorted()).toEqual([
+    "atlas/components/drawer/index.html: Show the details in a panel that is part of the page's layout, to the right of the list.",
+    "atlas/components/drawer/stage.html: Show the details in a panel that is part of the page's layout, to the right of the list.",
+  ])
+})
+
+test('a file of a partly published build that holds a draft\'s sentences as JSON writes them, a double quote as \\", a backslash as \\\\ and a line break as \\n, is found', () => {
+  // Arrange
+  const push = {
+    id: 'drawer--push',
+    prompt:
+      'Name the close button "Close details". Show the shortcut Ctrl+\\ beside it. Keep the list usable\nwhile the drawer is open.',
+    keptBecause: 'The list stays readable.',
+    hasNarrowStill: true,
+    isShown: false,
+    readerTexts: [
+      'Name the close button "Close details". Show the shortcut Ctrl+\\ beside it. Keep the list usable\nwhile the drawer is open.',
+      'The list stays readable.',
+    ],
+  }
+  const output = test.info().outputPath('build')
+  mkdirSync(join(output, 'variants'), { recursive: true })
+  writeFileSync(
+    join(output, 'variants/drawer--push.json'),
+    `${JSON.stringify({ prompt: push.prompt }, null, 2)}\n`,
+  )
+
+  // Act
+  const { found } = findInBuild(
+    output,
+    draftOnlyProse(
+      { entries: [], variants: [push] },
+      { entries: [], variants: [] },
+    ),
+  )
+
+  // Assert
+  expect(found).toEqual([
+    'variants/drawer--push.json: Name the close button "Close details".',
+    'variants/drawer--push.json: Show the shortcut Ctrl+\\ beside it.',
+    'variants/drawer--push.json: Keep the list usable\nwhile the drawer is open.',
+  ])
+})
+
+test("a file of a partly published build that holds a draft's sentence as a script writes it, or as the props of an island write it in a page, is found", () => {
+  // Arrange
+  const push = {
+    id: 'drawer--push',
+    prompt: 'Name the close button "Close details".',
+    keptBecause: 'The list stays readable.',
+    hasNarrowStill: true,
+    isShown: false,
+    readerTexts: [
+      'Name the close button "Close details".',
+      'The list stays readable.',
+    ],
+  }
+  const output = test.info().outputPath('build')
+  mkdirSync(join(output, '_astro'), { recursive: true })
+  mkdirSync(join(output, 'atlas/components/drawer'), { recursive: true })
+  writeFileSync(
+    join(output, '_astro/stage.js'),
+    'const label="Name the close button \\u0022Close details\\u0022.";\n',
+  )
+  writeFileSync(
+    join(output, 'atlas/components/drawer/index.html'),
+    '<astro-island props="{&quot;prompt&quot;:[0,&quot;Name the close button \\&quot;Close details\\&quot;.&quot;]}"></astro-island>\n',
+  )
+
+  // Act
+  const { found } = findInBuild(
+    output,
+    draftOnlyProse(
+      { entries: [], variants: [push] },
+      { entries: [], variants: [] },
+    ),
+  )
+
+  // Assert
+  expect(found.toSorted()).toEqual([
+    '_astro/stage.js: Name the close button "Close details".',
+    'atlas/components/drawer/index.html: Name the close button "Close details".',
+  ])
+})
+
+test('a class name a style sheet writes with backslashes is found as a browser reads the style sheet, and not where a script writes the same backslashes, which are no escape of its strings', () => {
+  // Arrange
+  const output = test.info().outputPath('build')
+  mkdirSync(join(output, '_astro'), { recursive: true })
+  writeFileSync(
+    join(output, '_astro/site.css'),
+    '@media (width>=48rem){.md\\:data-open\\:w-\\[360px\\][data-open]{width:360px}}\n',
+  )
+  writeFileSync(
+    join(output, '_astro/site.js'),
+    'const selector=/\\.md\\:data-open\\:w-\\[360px\\]/;\n',
+  )
+
+  // Act
+  const { found } = findInBuild(output, ['md:data-open:w-[360px]'])
+
+  // Assert
+  expect(found).toEqual(['_astro/site.css: md:data-open:w-[360px]'])
 })
 
 test('no file of a partly published build names a folder of the machine that built it', () => {

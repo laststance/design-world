@@ -12,6 +12,9 @@ import { join } from 'node:path'
 
 import { expect, onTestFinished, test } from 'vitest'
 
+import { readFrontmatter } from '../lib/catalog.ts'
+import { TERM_PAGE } from '../lib/schemas.ts'
+
 import { asInSample, sampleFileOf } from './published-sample.ts'
 
 test('publishes Drawer and leaves every other entry a draft, whatever their own files say', () => {
@@ -231,6 +234,140 @@ test('refuses a file of the project that is a link, naming it, instead of copyin
     'variants/drawer/drawer--overlay.png is a link: put the file itself there.',
     'variants/drawer/drawer--overlay.json is a link: put the file itself there.',
   ])
+})
+
+test('refuses a file of the project whose folder is a link to a folder elsewhere, naming it, instead of copying the file of the same name there into the sample', () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-sample-'))
+  const elsewhere = mkdtempSync(join(tmpdir(), 'design-world-elsewhere-'))
+  onTestFinished(() => {
+    rmSync(projectRoot, { recursive: true })
+    rmSync(elsewhere, { recursive: true })
+  })
+  mkdirSync(join(projectRoot, 'variants'))
+  writeFileSync(
+    join(elsewhere, 'drawer--overlay.png'),
+    'a picture from outside the checkout',
+  )
+  symlinkSync(elsewhere, join(projectRoot, 'variants/drawer'))
+
+  // Act
+  const copy = (() => {
+    try {
+      return String(
+        sampleFileOf(projectRoot, 'variants/drawer/drawer--overlay.png'),
+      )
+    } catch (error) {
+      return error instanceof Error ? error.message : null
+    }
+  })()
+
+  // Assert
+  expect(copy).toBe(
+    'variants/drawer/drawer--overlay.png is reached through a link: put each folder on its way, and the file, there themselves.',
+  )
+})
+
+test('has the owner open the first source to read of the published entry on the sample day, and no other source of any entry, whatever their own files say', () => {
+  // Arrange
+  const files = [
+    [
+      'content/atlas/components/drawer.mdx',
+      [
+        '---',
+        'draft: true',
+        'read:',
+        '  - title: Side sheets',
+        "    lastSeen: '2026-11-24'",
+        '  - title: The Dialog element',
+        'see:',
+        '  - title: A gallery',
+        "    lastSeen: '2026-11-20'",
+        '---',
+        '',
+      ].join('\n'),
+    ],
+    [
+      'content/atlas/components/modal.mdx',
+      [
+        '---',
+        'draft: true',
+        'read:',
+        '  - title: Dialog pattern',
+        "    lastSeen: '2026-11-24'",
+        'see: []',
+        '---',
+        '',
+      ].join('\n'),
+    ],
+  ] as const
+
+  // Act
+  const texts = files.map(([path, text]) => asInSample(path, text))
+
+  // Assert
+  expect(texts).toEqual([
+    [
+      '---',
+      'draft: false',
+      'read:',
+      '  - title: Side sheets',
+      "    lastSeen: '2026-05-31'",
+      '  - title: The Dialog element',
+      'see:',
+      '  - title: A gallery',
+      '---',
+      '',
+    ].join('\n'),
+    [
+      '---',
+      'draft: true',
+      'read:',
+      '  - title: Dialog pattern',
+      'see: []',
+      '---',
+      '',
+    ].join('\n'),
+  ])
+})
+
+test('refuses a published entry that lists no source to read, naming it: the sample would have no opened source to judge', () => {
+  // Arrange
+  const text = '---\ndraft: true\nread: []\nsee: []\n---\n'
+
+  // Act
+  const copy = (() => {
+    try {
+      return asInSample('content/atlas/components/drawer.mdx', text)
+    } catch (error) {
+      return error instanceof Error ? error.message : null
+    }
+  })()
+
+  // Assert
+  expect(copy).toBe(
+    'content/atlas/components/drawer.mdx has no source 1 under "read" for the owner to have opened.',
+  )
+})
+
+test('gives the real file of the published entry its opened source as a quoted day, which the catalog reads as a day and not as a date', () => {
+  // Arrange
+  const path = 'content/atlas/components/drawer.mdx'
+
+  // Act
+  const parsed = TERM_PAGE.safeParse(
+    readFrontmatter(path, asInSample(path, readFileSync(path, 'utf8'))),
+  )
+
+  // Assert
+  // The first source to read was opened on the sample's day, and no other source of the entry was
+  expect([
+    parsed.success,
+    parsed.data?.read[0]?.lastSeen,
+    [...(parsed.data?.read.slice(1) ?? []), ...(parsed.data?.see ?? [])]
+      .map(({ lastSeen }) => lastSeen)
+      .filter((lastSeen) => lastSeen !== undefined),
+  ]).toEqual([true, '2026-05-31', []])
 })
 
 test('refuses a folder in place of a file of the project, naming it, instead of failing on a read of it', () => {

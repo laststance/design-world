@@ -4,6 +4,20 @@ import { SITE_NAME } from '../lib/site.ts'
 import { specimenWindowOf } from '../lib/specimen-window.ts'
 import type { SpecimenWindow } from '../lib/specimen-window.ts'
 
+/**
+ * What a page read without scripts says when it shows the variant's still in the specimen's place: no script will
+ * come, so nothing is waited for and no reload helps.
+ */
+const WITHOUT_SCRIPTS_WITH_STILL_WORDS =
+  'Scripts are off in this browser, so this page shows a still of the specimen: the specimen itself runs only as a script.'
+
+/**
+ * What a page read without scripts says while its variant has no still yet: the specimen runs only as a script, and
+ * there is no picture to show in its place, so none is promised.
+ */
+const WITHOUT_SCRIPTS_WITHOUT_STILL_WORDS =
+  'Scripts are off in this browser, and the specimen runs only as a script: no still of it is taken yet to show in its place.'
+
 /** What a specimen page needs to render, worked out when the route lists its pages. */
 export interface SpecimenPage {
   /** The variant the page runs. */
@@ -18,6 +32,8 @@ export interface SpecimenPage {
     readonly description: string
     readonly window: SpecimenWindow
   } | null
+  /** What the page says where no script runs, chosen with the still: it promises the picture only when there is one. */
+  readonly withoutScriptsWords: string
 }
 
 /** One page the specimen route builds, in the shape Astro's `getStaticPaths` takes. */
@@ -44,6 +60,20 @@ function stillOf(entry: Entry, variant: Variant): SpecimenPage['still'] {
 }
 
 /**
+ * Chooses what a page read without scripts says, with the picture it shows: the still, once the variant has one;
+ * until then, words alone, which promise no picture.
+ *
+ * @param still - The picture that stands in for the specimen, or `null` while the variant has none.
+ * @returns The words for the page's `<noscript>`.
+ */
+function withoutScriptsWordsFor(still: SpecimenPage['still']): string {
+  // A variant awaiting its first still has no picture to show: the words say only that the specimen needs a script
+  return still === null
+    ? WITHOUT_SCRIPTS_WITHOUT_STILL_WORDS
+    : WITHOUT_SCRIPTS_WITH_STILL_WORDS
+}
+
+/**
  * Lists the specimen pages a build has: one per variant the build shows, so that a draft's page is absent from the
  * production build, and none for any other id.
  *
@@ -58,7 +88,7 @@ function stillOf(entry: Entry, variant: Variant): SpecimenPage['still'] {
  * @example
  * ```ts
  * specimenPagePaths(reviewCatalog, SPECIMEN_IDS)[0]
- * // => { params: { id: 'drawer--overlay' }, props: { page: { variantId: 'drawer--overlay', stillState: 'open', title: 'Drawer, Overlay variant - Design World', still: { … } } } }
+ * // => { params: { id: 'drawer--overlay' }, props: { page: { variantId: 'drawer--overlay', stillState: 'open', title: 'Drawer, Overlay variant - Design World', still: { … }, withoutScriptsWords: 'Scripts are off in this browser, so this page shows a still of the specimen: …' } } }
  * ```
  */
 export function specimenPagePaths(
@@ -75,15 +105,19 @@ export function specimenPagePaths(
       `No specimen in specimens/registry.ts runs ${withoutSpecimen.join(', ')}. Add one under specimens/<entry-id>/ and register it.`,
     )
   }
-  return shown.map(({ entry, variant }) => ({
-    params: { id: variant.id },
-    props: {
-      page: {
-        variantId: variant.id,
-        stillState: variant.stillState,
-        title: `${entry.title}, ${variant.title} variant - ${SITE_NAME}`,
-        still: stillOf(entry, variant),
+  return shown.map(({ entry, variant }) => {
+    const still = stillOf(entry, variant)
+    return {
+      params: { id: variant.id },
+      props: {
+        page: {
+          variantId: variant.id,
+          stillState: variant.stillState,
+          title: `${entry.title}, ${variant.title} variant - ${SITE_NAME}`,
+          still,
+          withoutScriptsWords: withoutScriptsWordsFor(still),
+        },
       },
-    },
-  }))
+    }
+  })
 }

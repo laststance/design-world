@@ -33,11 +33,14 @@ unset, from what Vercel gives its builds (tried with Vercel's variables alone: n
 build writes `sitemap.xml` and the social cards; without one it writes neither. On any other host set `SITE_URL`:
 Blume finds that host's address for its own pages, but the site's Markdown copies read this one.
 
-A build judges how long ago the owner opened each source from one moment, the same for every page and Markdown copy:
-the moment the command starts, or the instant `DESIGN_WORLD_BUILD_MOMENT` gives
-(`DESIGN_WORLD_BUILD_MOMENT=2026-11-30T12:00:00.000Z pnpm build:review`). Once done, it records that moment in its
-runtime folder (`.blume-review/design-world-build-moment.txt` for the review build, never published), and the review
-tests judge from it rather than from their own clock (`lib/build-moment.ts`).
+A build judges how long ago the owner opened each source from one moment, the same for its check of the content (a
+`lastSeen` later than the day after it fails the build) and for every page and Markdown copy: the moment the command
+starts, or the instant `DESIGN_WORLD_BUILD_MOMENT` gives
+(`DESIGN_WORLD_BUILD_MOMENT=2026-11-30T12:00:00.000Z pnpm build:review`; set to nothing it gives none, and a day the
+calendar does not have fails the command), so that a build pinned at a moment gives the same verdict on any day. Once
+done, it records that moment in its runtime folder (`.blume-review/design-world-build-moment.txt` for the review
+build, never published, written as a new file that takes the record's place in one step, never through a link there),
+and the review tests judge from it rather than from their own clock (`lib/build-moment.ts`).
 
 ## Two builds
 
@@ -47,8 +50,8 @@ Every entry and every variant starts as a draft, and only the owner's review pub
   out every draft variant. An area or a section is live only with published entries, so with every entry still a
   draft the site is the home page alone, showing "Nothing is published yet.", and links nowhere empty: the Atlas
   index and the area indexes are left out of the build too (`content.exclude`, from the catalog). A variant gets its
-  specimen page, its specimen's code, its JSON file and its still only in a build that shows it, so this build has
-  none of them yet, nor the specimen route itself.
+  specimen page, its specimen's code, its JSON file, its still and the style rules only its specimen asks for only in
+  a build that shows it, so this build has none of them yet, nor the specimen route itself.
 - **Review** (`pnpm build:review`, into `.blume-review/dist/`): `blume build --preview` with
   `DESIGN_WORLD_SHOW_DRAFTS=1`, in a runtime folder of its own (`BLUME_RUNTIME_DIR=.blume-review`), so that both
   builds exist side by side. It shows every draft, for the owner to read before publishing. Blume skips its deploy
@@ -82,12 +85,15 @@ place only (plain, after the command): any other way fails the command too.
   which loads the variant's specimen as a lazy chunk of its own from a registry each build generates:
   `specimens/registry.ts` names the file of every specimen, and the integration in `blume.config.ts` serves the host
   a module with no file (`virtual:design-world/specimen-registry`) that imports the specimens of the variants the
-  build shows and no others, so a build holds no code of a specimen it leaves out. The integration mounts the route
+  build shows and no others, so a build holds no code of a specimen it leaves out; nor do its style sheets hold a rule
+  only such a specimen asks for, since the integration has Tailwind leave out every file of `specimens/` that no shown
+  variant runs, and the tests, the scripts and the test files (`specimens/specimen-styles.ts`). The integration mounts the route
   only in a build that shows a variant (the `_` keeps Blume from mounting it in every build): a route with no page
   would still have its island bundled. `?state=open|closed` forces the state it starts in (else the variant's
   `stillState`); the stage frames it with `?token=`. Until the island is there the page holds words, which show when
-  its script has not come after four seconds, and at once, with the variant's still, where no script runs. Sibling
-  specimens share the fake application (`specimens/shared/`) and its neutral sample data.
+  its script has not come after four seconds, and at once where no script runs, with the variant's still once it has
+  one (until then they promise no picture). Sibling specimens share the fake application (`specimens/shared/`) and its
+  neutral sample data.
 - **Variant files for agents**: `/variants/<variant-id>.json` (the variant, its Prompt, the entry's checks and its
   two addresses) and `/stills/<variant-id>.png`, written by two prerendered routes that the integration in
   `blume.config.ts` injects (`features/variant-files/`), one file per variant the build shows. An agent finds them
@@ -115,13 +121,14 @@ Prompt of the variant on the stage and the entry's checks (in a window under 126
 is fixed to the bottom of the screen). The stage shows the variant's still first, then the specimen in a frame once
 the frame reports ready with its token (after 8 seconds on the screen without it: "Could not load", "Try again"). The
 frame shows the variant's window (1024 by 576, or 390 by 844 for mobile) scaled to the stage's width under a fine
-pointer, never below 0.6; on a touch screen or a narrower stage it lays out at the stage's own width. From the page
-the stage is one keyboard stop, "Operate the specimen"; inside, an Escape that no open overlay takes hands focus back
-to it. A framed specimen page keeps its own root inert until the reader enters, and again once focus is back on the
-entry page: the `inert` on the `<iframe>` stops presses and the Tab key, but not a `focus()` the specimen calls
-itself, as an overlay does when it opens. The frame is of the site's own origin: it keeps the reader's keyboard out,
-and is no security boundary. `?variant=<id>` opens the page on a variant and the switch keeps the address in step
-without adding history. `DESIGN.md` has the rules.
+primary pointer (a laptop with a touch screen too), never below 0.6; under a coarse one (a phone, a tablet) or on a
+narrower stage it lays out at the stage's own width. From the page the stage is one keyboard stop, "Operate the
+specimen", whose label always shows on a device with a touch screen, in a strip above the specimen; inside, an Escape
+that no open overlay takes hands focus back to it. A framed specimen page keeps its own root inert until the reader
+enters, and again once focus is back on the entry page: the `inert` on the `<iframe>` stops presses and the Tab key,
+but not a `focus()` the specimen calls itself, as an overlay does when it opens. The frame is of the site's own
+origin: it keeps the reader's keyboard out, and is no security boundary. `?variant=<id>` opens the page on a variant
+and the switch keeps the address in step without adding history. `DESIGN.md` has the rules.
 
 ### Adding an entry
 
@@ -173,8 +180,9 @@ without adding history. `DESIGN.md` has the rules.
 
 The fallow checks fail on any finding at fallow's default thresholds. There are no baseline files and no suppression
 comments. The zones of `.fallowrc.json` let only the specimen route import `specimens/`, and only through its public
-files (the host, the document, the route's helper); the registry and the function that turns it into each build's
-module are a zone of their own, which the route and `blume.config.ts` read. The specimens themselves are named in
+files (the host, the document, the route's helper); the registry, the function that turns it into each build's
+module and the one that lists what each build's style sheets leave out are a zone of their own, which the route and
+`blume.config.ts` read. The specimens themselves are named in
 `dynamicallyLoaded`: nothing imports them but the generated module.
 
 The end-to-end tests include the lens: each specimen page's `ariaSnapshot()` must equal its committed `.aria.yml`
@@ -185,7 +193,11 @@ so a still that no longer pictures its specimen fails the suite. The tests take 
 The production tests read from the content what is published, and the build must hold that and nothing else, so they
 stay as they are when the owner publishes. One more build, the sample (`scripts/published-sample.ts`), publishes one
 entry with one of its variants checked, and a test looks through every file of it for anything of the drafts beside
-them.
+them. The sample also has the owner open that entry's first source to read on 2026-05-31, and no other source, and
+is built at a moment of its own, 2026-11-27T12:00:00.000Z, 180 days later: its page and its Markdown copy must say
+"Seen May 31, 2026", where one that judged from its own clock (any later day) would add "over 180 days ago". It
+copies the project's files and stops at one that is a link or lies behind one, that is no regular file, or that
+changed while it was opened.
 
 CI runs the same checks on every push to `main` and every pull request to `main` (`.github/workflows/`), both builds
 included, plus a report-only fallow job (audit, flags, security, suppressions) that writes to the job summary.
@@ -201,9 +213,16 @@ reads, carries it beside the header rules Blume writes for its hosts (Blume's de
 and a build puts it into the host files Blume writes into `dist/` (`vercel.json`, which a deploy of that folder with
 Vercel's command line reads, and `_headers`, which Netlify and Cloudflare read; `lib/host-headers.ts`, which reads
 each file as its host does, so that a rule in a comment, or a rule for the specimen pages without the policy, does not
-count). `tests/production/host-files.spec.ts` fails when the root file lacks a key or a rule the build's `vercel.json`
-writes, or holds one otherwise (an empty list asks nothing of it: a missing list and an empty one give a host the same),
-or when a host file of the build lacks the rule as its host reads it.
+count). Every rule whose address may match a specimen page counts: a later `/(.*)` rule whose policy says
+`frame-ancestors 'none'`, a first `frame-ancestors` of another value in the same policy (a browser applies the first),
+or a later `! Content-Security-Policy` line (Cloudflare's) undoes the rule. Where a host's documentation does not say
+which of two values a page gets, every policy must let the site alone frame it, and a build whose host file has a rule
+for other pages too that sends the specimen pages another policy fails, rather than change that rule. A `vercel.json`
+with `routes` or `proxy`, which can set or take off any header in ways the checks do not read, fails them all.
+`tests/production/host-files.spec.ts` fails when the root file lacks a key or a rule the build's `vercel.json` writes,
+or holds one otherwise, also in an order that changes what it does (a redirect after a broader one, two rules that set
+one header for the same addresses the other way round; an empty list asks nothing of it: a missing list and an empty
+one give a host the same), or when a host file of the build lacks the rule as its host reads it.
 No deploy is set up yet.
 
 ## Licence

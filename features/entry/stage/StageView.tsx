@@ -264,7 +264,8 @@ function PlayButton({
 
 /**
  * The stage's one keyboard stop: a button over the frame that lets the reader in. It covers the whole view, so a
- * press anywhere on the stage enters it too; its label shows on hover and focus.
+ * press anywhere on the stage enters it too; its label shows on hover and focus, and always on a device with a touch
+ * screen, where the page's CSS gives it a strip of its own above the specimen.
  *
  * @param props - Whether it shows, what pressing it does, and its ref (focus returns to it on Escape).
  * @returns The button, or nothing while the reader is inside the frame or there is nothing to operate.
@@ -299,7 +300,7 @@ function OperateButton({
  * says where and in which state it was recorded: in the variant's own window and in the still's state, so that a
  * reader who has closed the drawer in the running specimen, or reads on a phone whose narrower stage hides some of it,
  * knows why the tree says otherwise. A variant with no tree yet says only that. It scrolls, so the keyboard can reach
- * it.
+ * it. It fills the view from its top: the label's strip of a touch screen is gone with the label while it shows.
  *
  * @param props - The variant, and whether the lens is on.
  * @returns The tree, or nothing while the lens is off.

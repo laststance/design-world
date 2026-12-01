@@ -22,6 +22,8 @@ interface EntryState {
   /** The sources to read, with where each stands with the owner. */
   readonly sources: readonly Source[]
   readonly isPublished: boolean
+  /** Every text of its frontmatter (its checks and its sources' words too), which its Markdown copy gives readers whole. */
+  readonly readerTexts: readonly string[]
 }
 
 /** One variant as its file describes it. */
@@ -33,6 +35,26 @@ interface VariantState {
   readonly hasNarrowStill: boolean
   /** Whether the production build shows it: its entry is published and the owner has checked it. */
   readonly isShown: boolean
+  /** The texts its JSON file and its row on the entry page give readers once it is shown. */
+  readonly readerTexts: readonly string[]
+}
+
+/**
+ * Lists every text in a value read from a content file, however deep it stands: each string among the values of its
+ * keys and lists, in order.
+ *
+ * @param value - A value of a frontmatter.
+ * @returns Its texts.
+ */
+function textsIn(value: unknown): string[] {
+  // A text is itself
+  if (typeof value === 'string') {
+    return [value]
+  }
+  // A list or a set of keys holds its texts in its values; a number or a yes or no holds none
+  return typeof value === 'object' && value !== null
+    ? Object.values(value).flatMap(textsIn)
+    : []
 }
 
 /**
@@ -57,9 +79,12 @@ export function entryStates(): EntryState[] {
       if (place === null) {
         return []
       }
-      const { title, description, prompt, read, draft } = TERM_PAGE.parse(
-        frontmatterOf(path, readFileSync(new URL(path, ATLAS_ROOT), 'utf8')),
+      const frontmatter = frontmatterOf(
+        path,
+        readFileSync(new URL(path, ATLAS_ROOT), 'utf8'),
       )
+      const { title, description, prompt, read, draft } =
+        TERM_PAGE.parse(frontmatter)
       return [
         {
           ...place,
@@ -68,6 +93,7 @@ export function entryStates(): EntryState[] {
           prompt,
           sources: read,
           isPublished: draft === false,
+          readerTexts: textsIn(frontmatter),
         },
       ]
     })
@@ -104,6 +130,17 @@ export function variantStates(): VariantState[] {
         keptBecause: variant.keptBecause,
         hasNarrowStill: variant.platform !== 'mobile',
         isShown: variant.status === 'checked' && published.has(variant.entry),
+        // What its JSON file names of it (its entry's checks come with the entry), and its row shows
+        readerTexts: [
+          variant.id,
+          variant.entry,
+          variant.title,
+          variant.origin,
+          variant.credit,
+          variant.keptBecause,
+          variant.prompt,
+          variant.platform,
+        ],
       }
     })
 }
@@ -128,6 +165,20 @@ function proseOf({ entries, variants }: ContentSet): string[] {
   ]
 }
 
+/**
+ * Lists every text that readers get of some entries and variants once they are published: all of an entry's
+ * frontmatter, and what a variant's file and row give.
+ *
+ * @param set - The entries and the variants.
+ * @returns Their texts, entries first.
+ */
+function readerTextsOf({ entries, variants }: ContentSet): string[] {
+  return [
+    ...entries.flatMap(({ readerTexts }) => readerTexts),
+    ...variants.flatMap(({ readerTexts }) => readerTexts),
+  ]
+}
+
 /** Where one sentence ends and the next begins: the space after a full stop, a question mark or an exclamation mark. */
 const SENTENCE_END = /(?<=[.!?])\s+/u
 
@@ -147,18 +198,21 @@ function sentencesOf(prose: string): string[] {
 
 /**
  * Picks the sentences that only drafts have, each on its own: a sentence that a published entry or a shown variant
- * also carries is then no draft's, and a build that publishes it leaks nothing.
+ * also gives readers, in any text of theirs ({@link readerTextsOf}: an entry's checks and sources too), is then no
+ * draft's, and a build that publishes it leaks nothing.
  *
  * The production tests look for each of them in the production build and in the sample of a partly published site.
  *
  * @param drafts - What the build leaves out.
  * @param published - What the build publishes.
- * @returns Each sentence of the drafts' prose that nothing published carries, once.
+ * @returns Each sentence of the drafts' prose that nothing published gives readers, once.
  *
  * @example
  * ```ts
  * draftOnlyProse({ entries: [], variants: [push] }, { entries: [], variants: [overlay] })
  * // => [push.keptBecause] when Push and Overlay share their Prompt
+ * draftOnlyProse({ entries: [], variants: [push] }, { entries: [drawer], variants: [] })
+ * // => no 'Escape closes the drawer.' when Push's Prompt has the sentence and Drawer has it as a check
  * draftOnlyProse({ entries: [modal], variants: [] }, { entries: [], variants: [] })
  * // => [modal.definition, 'Ask for the confirmation in a modal dialog centred on the screen.', 'Make the page …']
  * ```
@@ -167,8 +221,8 @@ export function draftOnlyProse(
   drafts: ContentSet,
   published: ContentSet,
 ): string[] {
-  const publishedProse = proseOf(published)
+  const publishedTexts = readerTextsOf(published)
   return [...new Set(proseOf(drafts).flatMap(sentencesOf))].filter(
-    (sentence) => !publishedProse.some((text) => text.includes(sentence)),
+    (sentence) => !publishedTexts.some((text) => text.includes(sentence)),
   )
 }

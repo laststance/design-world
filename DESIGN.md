@@ -12,7 +12,9 @@ colour or a radius in this file differs from it.
 - No text is set on key art or any other picture. No announcement banner, no floating button.
 - The word is "Prompt", never "Say".
 - Links, lists and chips show only what is live: nothing links to a section or an area with nothing published. A list
-  with nothing published reads "Nothing is published yet."
+  with nothing published reads "Nothing is published yet.", and no words above it invite the reader in. Words that
+  lead into a list name the step it leads to: the home page's rows open areas, so they stand under "Choose an area to
+  find a pattern."
 - The site's own frame moves, and shows it: a page arrives block by block, a title travels between an index row and
   its page, the stage slides from one variant to the next, a control answers the press. All of it only under
   `prefers-reduced-motion: no-preference`, on one easing (`--ease-out`, fast away from the start, then a long
@@ -60,8 +62,9 @@ opened by the owner"). A Prompt is set in Geist Mono at 16px in a block of its o
   above the control, and a control the keyboard goes to comes to rest above it. Nothing around the copy control may be
   a container, or anything else that holds what is fixed inside it.
 - At 1280 by 720 and above, the definition, the whole stage and the copy control are in the first screen, and the
-  stage is at least 614px wide. On a wide, short window the first screen is narrowed so that the stage's whole
-  picture still shows.
+  stage is at least 614px wide. On a device with a touch screen the 44px targets above the stage and the label's strip
+  on it take 117px more, so there the whole stage is in the first screen from about 820px high. On a wide, short window
+  the first screen is narrowed so that the stage's whole picture still shows, on a device with a touch screen too.
 - The sections below the first screen (Variants, Read, See, Prompt, Check) keep the definition's measure, 760px,
   whatever the width of the first screen.
 - The copy control is the page's one white control: "Copy prompt for <variant> + <n> checks" (without a variant,
@@ -85,10 +88,10 @@ opened by the owner"). A Prompt is set in Geist Mono at 16px in a block of its o
   place of the specimen) and "Open in a new tab" (the specimen page). The selected tab is the raised segment with a
   white line under its name, as the top bar marks the current section. Under the stage: the variant's credit and
   why it was kept, at the compact reading size.
-- The stage shows the variant's window: 1024 by 576 for web and desktop, 390 by 844 for mobile. Under a fine pointer
-  the window is scaled to the stage's width (never above 1, never below 0.6) and the stage takes the scaled height;
-  otherwise the specimen lays out at the stage's own width, unscaled, so no control is ever shrunk. The scale follows
-  the window.
+- The stage shows the variant's window: 1024 by 576 for web and desktop, 390 by 844 for mobile. Under a fine primary
+  pointer (a mouse or a trackpad, also on a laptop with a touch screen) the window is scaled to the stage's width (never
+  above 1, never below 0.6) and the stage takes the scaled height; otherwise the specimen lays out at the stage's own
+  width, unscaled, so no control is ever shrunk. The scale follows the window.
 - The still shows first, and the whole pattern is in it at every screen, never cropped: the one at the variant's
   window, or the one taken at a phone's stage (342 by 576) on a screen under 663px. The running specimen replaces it
   once its frame reports ready (fading in over 200ms where motion is welcome). After 8 seconds without a ready frame:
@@ -104,9 +107,11 @@ opened by the owner"). A Prompt is set in Geist Mono at 16px in a block of its o
   page's own root, so that an overlay that opens with the specimen cannot take focus from the page. Inside, a ring
   marks the stage, and an Escape that no open overlay takes hands focus back to "Operate the specimen". Entering
   puts focus on the open overlay's close control, or on the first row of the list when nothing is open. The frame's
-  title names the variant. Its label shows on hover and focus, and always on a touch screen, where it stands in a strip
-  of its own at the top of the stage (the 44px label with 8px above and below), above the specimen, so that it hides
-  nothing of it; the whole stage still takes the press.
+  title names the variant. Its label shows on hover and focus, and always on a device with a touch screen
+  (`any-pointer: coarse`, so a laptop with a touch screen counts, its window scaled all the same), where it stands in a
+  strip of its own at the top of the stage (the 44px label with 8px above and below), above the specimen, so that it
+  hides nothing of it; the whole stage still takes the press. While the accessibility tree shows, the label is gone
+  with its strip: the tree fills the stage from its top.
 
 ### Specimens
 
@@ -118,6 +123,8 @@ opened by the owner"). A Prompt is set in Geist Mono at 16px in a block of its o
   pattern itself.
 - A specimen's overlay animates under `motion-safe` only, as the pattern would in a product.
 - A specimen that cannot load says so on its page. What a reader writes in one stays with the file it was written on.
+- Read without scripts, a specimen's page says that the specimen runs only as a script, and shows the variant's still
+  in its place once the variant has one; until then it promises no picture.
 
 ## Colours
 

@@ -2,6 +2,8 @@ import { createServer } from 'node:http'
 
 import { errors, expect, test } from '@playwright/test'
 
+import { recordedVariants } from '../review/recorded-variants.ts'
+
 import { ACTIONS } from './walk-actions.ts'
 import type { WalkAction } from './walk-actions.ts'
 import { takeBurst, whyNotDone } from './walk-burst.ts'
@@ -55,7 +57,7 @@ test('a page that never comes to rest is reported with what it never reached: an
     'rest: another page is still asked for',
     'rest: a switch of the stage is still under way',
     'rest: the document is still interactive',
-    'motion: still moving: scroll of the page',
+    'motion: still moving: scroll of the page, loading of the document',
   ])
 })
 
@@ -282,9 +284,95 @@ test("the walker finds a stage on a page that has none, as the Drawer's stage le
 
   // Assert
   expect(broken).toEqual([
-    'stage: the page has "loading", not null',
+    'stage: the page holds a stage view, a stage frame, though its address has no stage',
     'frame title: the page has "Drawer, the Overlay variant, running", not null',
   ])
+})
+
+test("the walker finds the Drawer's tab bar left behind on the Components index, with Push selected, though neither the stage's view nor its frame is there", async ({
+  page,
+}) => {
+  // Arrange
+  const { texts } = await prepareWalkPage(page)
+  await page.goto(PAGES.index.path)
+  await page.waitForFunction(isAtRest)
+
+  // Act
+  // The bar of the Drawer's stage stays on the index, its tabs with Push selected; its view and its frame are gone
+  await page.evaluate(() => {
+    const bar = document.createElement('div')
+    bar.className = 'stage-bar'
+    const tabs = document.createElement('div')
+    tabs.className = 'stage-tabs'
+    tabs.setAttribute('role', 'tablist')
+    const variants: readonly (readonly [string, string])[] = [
+      ['drawer--overlay', 'Overlay'],
+      ['drawer--push', 'Push'],
+      ['drawer--inline', 'Inline'],
+    ]
+    // A tab for each of the Drawer's variants, as its stage has them
+    for (const [variant, title] of variants) {
+      const tab = document.createElement('button')
+      tab.className = 'stage-tab'
+      tab.type = 'button'
+      tab.setAttribute('role', 'tab')
+      tab.setAttribute('data-variant-tab', variant)
+      tab.setAttribute('aria-selected', String(variant === 'drawer--push'))
+      tab.textContent = title
+      tabs.append(tab)
+    }
+    bar.append(tabs)
+    document.querySelector('#blume-content article')?.append(bar)
+  })
+  const broken = addressViolations(await observe(page), texts)
+
+  // Assert
+  expect(broken).toEqual([
+    'stage: the page holds a stage bar, tabs of variants, though its address has no stage',
+  ])
+})
+
+test('the walker finds the view of a stage left behind on the Components index that says nothing of where it stands, as it finds one that does', async ({
+  page,
+}) => {
+  // Arrange
+  const { texts } = await prepareWalkPage(page)
+  await page.goto(PAGES.index.path)
+  await page.waitForFunction(isAtRest)
+
+  // Act
+  // A view of a stage stays on the index without its mark of where it stands, and without a frame
+  await page.evaluate(() => {
+    const view = document.createElement('div')
+    view.className = 'stage-view'
+    document.querySelector('#blume-content article')?.append(view)
+  })
+  const broken = addressViolations(await observe(page), texts)
+
+  // Assert
+  expect(broken).toEqual([
+    'stage: the page holds a stage view, though its address has no stage',
+  ])
+})
+
+test("the walker finds a part of a stage on the page before the walk, which Back past the walk's first page leaves the site for", async ({
+  page,
+}) => {
+  // Arrange
+  const { texts } = await prepareWalkPage(page)
+  await page.goto('about:blank')
+
+  // Act
+  // A view of a stage, without its mark of where it stands, on the page that should show nothing of the site
+  await page.evaluate(() => {
+    const view = document.createElement('div')
+    view.className = 'stage-view'
+    document.body.append(view)
+  })
+  const broken = addressViolations(await observe(page), texts)
+
+  // Assert
+  expect(broken).toEqual(['before the walk: the page still shows a stage view'])
 })
 
 test('the walker finds the specimen the frame really runs, not the one its address names, when another document has come into the frame', async ({
@@ -437,17 +525,16 @@ test("the walker finds an Escape that leaves the specimen's drawer open where th
 
 test("the walker reads the variants' files of an older build, which serves them at /api/variant/ and not at /variants/, so that another commit's server can be walked", async ({
   browser,
-  request,
 }) => {
   // Arrange
-  // Each variant's file as this build serves it, to be served at the address an older build had
-  const files = new Map<string, string>()
-  for (const { id } of Object.values(PAGES).flatMap(
-    ({ variants }) => variants,
-  )) {
-    const file = await request.get(`/variants/${id}.json`)
-    files.set(`/api/variant/${id}.json`, await file.text())
-  }
+  // Each variant's own file as the repository holds it, to be served at the address an older build had: the server
+  // being walked plays no part, as one of an older build has no file at /variants/ to take them from
+  const files = new Map(
+    recordedVariants().map((variant) => [
+      `/api/variant/${variant.id}.json`,
+      JSON.stringify(variant),
+    ]),
+  )
   const olderBuild = createServer((asked, answer) => {
     const file = files.get(asked.url ?? '')
     // Only the older address has the files
