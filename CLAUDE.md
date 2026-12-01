@@ -85,20 +85,21 @@ A reference site about interface design for developers who build UI with a codin
 - `scripts/`: `record-specimens.ts` (run by `pnpm specimens:record` with `jiti`, after the review build) writes each
   variant's stills, their looks' fingerprints and its accessibility tree from its specimen page, once the last one is
   taken, in four steps (`putInPlace` in `specimen-recording.ts`): it looks at the paths (one that leaves the project,
-  a folder on the way that is a link, or a place that holds anything but a file stops it before it writes anything);
-  it writes each new file into a folder it makes for itself in the file's own folder (`.recording-*`, which git
-  ignores); it moves each file over its place in one step, one place after the other; and it removes its folders once
-  they are empty, naming any that is not. It never removes a file. It assumes that no other writer changes the
-  project's folders while it runs, its own among them: it looks at the paths and the folders on the way once, before
-  it writes, so a folder on the way that is swapped for a link after that look is not seen, and it looks for no other
-  writer in its folders or at a place between its steps. Every file it writes can be made again from the code, so it
-  has no way back of its own: git gives back what was committed or staged, and a recording git never had is made
-  again only by recording, from the code as it is then. A failed write leaves every place as it was, and a failed
-  move a mixed set, which the error names place by place. The tests fail on a mixed set only where an old file
-  differs from the specimen as it runs now in what they compare (a look its fingerprint reads, a tree, a still's
-  picture beyond its tolerance), and any other difference is not seen: after a failed run the set is made whole (git,
-  or a new run), not judged by a green suite. It refuses to start while anything answers on its port (8823), and
-  records only a server that hands out the file it has put into this checkout's build.
+  a folder on the way that is a link, or a place that holds anything but a file stops it before it writes anything); it
+  writes each new file into a folder it makes for itself in the file's own folder (`.recording-*`, which git ignores);
+  it moves each file over its place in one step, one place after the other; and it removes its folders once they are
+  empty, naming any that is not. It never removes a file. It assumes that no other writer changes the project's folders
+  while it runs, its own among them: it looks at the paths and the folders on the way once, before it writes, so a
+  folder on the way that is swapped for a link after that look is not seen, and it looks for no other writer in its
+  folders or at a place between its steps. Every file it writes can be made again from the code, so it has no way back
+  of its own: git gives back what was committed or staged, and a recording git never had is made again only by
+  recording, from the code as it is then. A failed write leaves every place as it was, and so does a first move that
+  fails; a later move that fails leaves a mixed set, which the error names place by place, saying that git is asked for
+  one place it lists as already new at a time, and for no other path, whose changes git would take back. The tests fail
+  on a mixed set only where an old file differs from the specimen as it runs now in what they compare (a look its
+  fingerprint reads, a tree, a still's picture beyond its tolerance), and any other difference is not seen: after a
+  failed run the set is made whole (git, or a new run), not judged by a green suite. It refuses to start while anything
+  answers on its port (8823), and records only a server that hands out the file it has put into this checkout's build.
   `build-published-sample.ts` (run by `pnpm build:published`; what the sample is: `published-sample.ts`) builds the
   site with one entry published and one of its variants checked, for `tests/production/published.spec.ts`. The sample
   also has the owner open that entry's first source to read 180 days before the moment its build is pinned at

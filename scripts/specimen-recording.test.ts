@@ -934,7 +934,7 @@ test('says which places already hold their new files and which are as they were 
   // Assert
   expect(put).toThrow(
     new Error(
-      `The recorded files could not all take their places (Error: EACCES: permission denied, rename '${join(reviewRunFolder, 'still-looks.json')}' -> '${looksPlace}'), so the set is mixed. Already new: ${treePlace}, ${stillPlace}. Still as they were: ${looksPlace}. Where git tracks a place, \`git restore -- <path>\`, in the project's folder, gives it back the file git has for it, committed or staged: one path at a time, or only the paths \`git status\` lists as modified, since git refuses the whole command over one path it does not track. \`pnpm specimens:record\` records a whole new set. These folders of the run stay: ${reviewRunFolder} (Error: ENOTEMPTY: directory not empty, rmdir '${reviewRunFolder}').`,
+      `The recorded files could not all take their places (Error: EACCES: permission denied, rename '${join(reviewRunFolder, 'still-looks.json')}' -> '${looksPlace}'), so the set is mixed. Already new: ${treePlace}, ${stillPlace}. Still as they were: ${looksPlace}. Where git tracks a place listed above as already new, \`git restore -- <path>\`, in the project's folder, gives it back the file git has for it, committed or staged: one such place at a time and no other path, since git refuses the whole command over one path it does not track and takes back whatever was changed at any other path it is given. \`pnpm specimens:record\` records a whole new set. These folders of the run stay: ${reviewRunFolder} (Error: ENOTEMPTY: directory not empty, rmdir '${reviewRunFolder}').`,
     ),
   )
   expect([

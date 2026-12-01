@@ -27,12 +27,13 @@ pnpm specimens:record # make the review build, then record each variant's still 
 then moves each over its place in one step, one place after the other, and removes its folders once they are empty. It
 assumes that no other writer changes the project's folders while it runs, those folders among them: it looks at the
 paths and the folders on the way once, before it writes, so a folder on the way that is swapped for a link after that
-look is not seen. A failed write leaves every place as it was. A failed move leaves a set part new and part old, which
-the error names place by place. The tests fail on such a set only where an old file differs from the specimen as it
-runs now in what they compare (a look its fingerprint reads, a tree, a still's picture beyond its tolerance), and any
-other difference is not seen, so make the set whole rather than judge it by a green suite: git gives back what was
-committed or staged, one path at a time (`git restore -- <path>`), and a recording git never had is made again only by
-a new run, from the code as it is then.
+look is not seen. A failed write leaves every place as it was, and so does a first move that fails. A later move that
+fails leaves a set part new and part old, which the error names place by place. The tests fail on such a set only where
+an old file differs from the specimen as it runs now in what they compare (a look its fingerprint reads, a tree, a
+still's picture beyond its tolerance), and any other difference is not seen, so make the set whole rather than judge it
+by a green suite: git gives a place the error lists as already new back what was committed or staged, one such place at
+a time and no other path (`git restore -- <path>` takes back whatever was changed at any path it is given), and a
+recording git never had is made again only by a new run, from the code as it is then.
 
 The site runs on Blume 2.2.7 (Astro 7): Markdown and MDX pages live in `content/`, the theme in `blume.config.ts`
 and `theme.css`, and the site's own components in `components/` (the header) and `features/` (the entry page with

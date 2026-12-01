@@ -311,8 +311,17 @@ test.describe('on a device with a touch screen', () => {
 
     // Act
     await leave.hover()
+    // The control's face and its label, and where the focus is, under the pointer before it goes down
+    const atRest = await leave.evaluate((control) => ({
+      face: getComputedStyle(control).filter,
+      label:
+        control.firstElementChild === null
+          ? null
+          : getComputedStyle(control.firstElementChild).scale,
+      focus: document.activeElement?.className ?? null,
+    }))
     await page.mouse.down()
-    // The control's face and its label, and where the focus is, while the pointer is down on it
+    // The same while the pointer is down on it
     const whilePressed = await leave.evaluate((control) => ({
       face: getComputedStyle(control).filter,
       label:
@@ -324,10 +333,13 @@ test.describe('on a device with a touch screen', () => {
     await page.mouse.up()
 
     // Assert
-    expect(whilePressed).toEqual({
-      face: 'brightness(0.82)',
-      label: '0.97',
-      focus: 'stage-frame',
+    expect({ atRest, whilePressed }).toEqual({
+      atRest: { face: 'none', label: 'none', focus: 'stage-frame' },
+      whilePressed: {
+        face: 'brightness(0.82)',
+        label: '0.97',
+        focus: 'stage-frame',
+      },
     })
   })
 })

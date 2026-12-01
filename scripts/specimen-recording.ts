@@ -590,8 +590,9 @@ function stageFiles(
  * how to get a whole one back, in words rather than in one git command. The run does not know which places git tracks,
  * and git refuses a whole command over one path it does not track. So, where a place whose old file the run replaced
  * already holds its new one (a first recording had nothing there for git to give back), the words say that
- * `git restore -- <path>` gives a place back the file git has for it, one path at a time; and they always say that a
- * new run records a whole new set.
+ * `git restore -- <path>` gives a place listed as already new back the file git has for it, one such place at a time
+ * and no other path (git takes back whatever was changed at any path it is given, an edit of the author's too); and
+ * they always say that a new run records a whole new set.
  *
  * {@link placeFiles} calls it.
  *
@@ -614,9 +615,10 @@ function whatPlacingLeft(
   const isNew = staged.slice(0, placed)
   const isAsItWas = staged.slice(placed)
   // Only a place whose old file the run replaced has one that git may give back, and only where git tracks it, which
-  // the run does not know: so the words name no path, and git is asked one path at a time
+  // the run does not know: so the words name no path, and git is asked for one place listed as already new at a time,
+  // never for another path, whose changes it would take back
   const gitRestore = isNew.some(({ place }) => withFiles.has(place))
-    ? " Where git tracks a place, `git restore -- <path>`, in the project's folder, gives it back the file git has for it, committed or staged: one path at a time, or only the paths `git status` lists as modified, since git refuses the whole command over one path it does not track."
+    ? " Where git tracks a place listed above as already new, `git restore -- <path>`, in the project's folder, gives it back the file git has for it, committed or staged: one such place at a time and no other path, since git refuses the whole command over one path it does not track and takes back whatever was changed at any other path it is given."
     : ''
   return `The recorded files could not all take their places (${String(error)}), so the set is mixed. Already new: ${isNew.map(({ place }) => place).join(', ')}. Still as they were: ${isAsItWas.map(({ place }) => place).join(', ')}.${gitRestore} \`pnpm specimens:record\` records a whole new set.`
 }

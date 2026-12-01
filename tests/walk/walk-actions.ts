@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
 
 import { forgetKeyNote, takeKeyNote } from './walk-page.ts'
+import type { KeyNote } from './walk-page.ts'
 import {
   entryOf,
   follow,
@@ -131,9 +132,26 @@ function focusControl(control: Element, key: string): string | null {
 }
 
 /**
+ * Says what a note of a keyboard step's key tells of the step's control: a control gone as the key came was missed,
+ * one that was there lost the key to another element.
+ *
+ * {@link hindranceOfKey} calls it on the note the control's window handed to the runner.
+ *
+ * @param note - The note.
+ * @returns `null` when the key went to the control; otherwise what kept the control from it.
+ */
+function hindranceIn(note: KeyNote): string | null {
+  return note.isOnControl
+    ? null
+    : (note.hindrance ??
+        `the key went to ${note.recipient}, not to ${note.meant}`)
+}
+
+/**
  * Says what kept a keyboard press's control from its key, from the note the control's window handed to the runner as
  * the key came ({@link takeKeyNote}), or, where none came, from that window: a key that never came there went to
- * nothing, and a window that is not the one the step was armed in went with the control.
+ * nothing, and a window that is not the one the step was armed in went with the control. A note that reaches the
+ * runner only while the window is asked counts all the same, before what the window says.
  *
  * {@link press} calls it once its key is pressed.
  *
@@ -144,13 +162,9 @@ function focusControl(control: Element, key: string): string | null {
  */
 async function hindranceOfKey(page: Page): Promise<string | null> {
   const note = takeKeyNote(page)
-  // The control's window noted the key as it came, whatever became of that window since: a control gone as the key came
-  // was missed, one that was there lost the key to another element
+  // The control's window noted the key as it came, whatever became of that window since
   if (note !== undefined) {
-    return note.isOnControl
-      ? null
-      : (note.hindrance ??
-          `the key went to ${note.recipient}, not to ${note.meant}`)
+    return hindranceIn(note)
   }
   const told = await page.evaluate(() => {
     const taker: unknown = Reflect.get(window, 'walkKeyTaker')
@@ -162,6 +176,11 @@ async function hindranceOfKey(page: Page): Promise<string | null> {
     const words: unknown = taker()
     return typeof words === 'string' ? words : null
   })
+  const lateNote = takeKeyNote(page)
+  // The note came while the window was asked: it tells where the key went, whatever the window said meanwhile
+  if (lateNote !== undefined) {
+    return hindranceIn(lateNote)
+  }
   // The key came to the control's window, and its note was handed on, but never reached the runner
   if (told === null) {
     throw new Error("The note of the step's key never reached the walker.")
