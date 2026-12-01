@@ -1292,7 +1292,8 @@ test('a switch still on its way when a link to a place on the page is followed s
       ?.click()
   })
   // A link to a place on the page: the router asks first, the stage hands the link to the browser, and the browser
-  // makes an entry without a state and tells of it as of a move
+  // makes an entry without a state and tells of it as of a move, all in the one task of the press (the mark of the
+  // hand-over ends with that task, so a test that let a task pass between them would end it before the move)
   await act(async () => {
     document.dispatchEvent(
       Object.assign(
@@ -1302,9 +1303,7 @@ test('a switch still on its way when a link to a place on the page is followed s
         },
       ),
     )
-  })
-  window.history.pushState(null, '', '/atlas/components/drawer#prompt')
-  await act(async () => {
+    window.history.pushState(null, '', '/atlas/components/drawer#prompt')
     document.dispatchEvent(
       new CustomEvent('design-world:history-move', {
         detail: new PopStateEvent('popstate', { state: null }),
