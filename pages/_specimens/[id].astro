@@ -1,0 +1,63 @@
+---
+/**
+ * The specimen route: one bare page per variant the build shows, at `/specimens/<variant-id>`, where the variant
+ * runs alone. The stage on the entry page frames it; "Open in a new tab" opens it. A dynamic page stays out of the
+ * sitemap, which is wanted: it carries `noindex`.
+ *
+ * The integration in `blume.config.ts` mounts it, and only in a build that shows a variant: a route with no page
+ * still has its island bundled, so the `_` of its folder keeps Blume from mounting it in every build. Astro builds one
+ * page per path that `getStaticPaths` lists, so a draft variant has no page in the production build. The page renders
+ * one island, the specimen host, which loads the variant's specimen. Until the host is there the island holds words:
+ * they show where the script has not come after four seconds, and at once where no script runs, with the variant's
+ * picture once it has one (the words for that case come with the picture, {@link specimenPagePaths}, so that a
+ * variant without one promises none). The host holds the same waiting words while the specimen's own script loads.
+ *
+ * @example
+ * ```text
+ * /specimens/drawer--overlay   (the review build; absent from production while the variant is a draft)
+ * ```
+ */
+import { loadCatalog } from '../../lib/catalog.ts'
+import { SPECIMEN_IDS } from '../../specimens/registry.ts'
+import SpecimenDocument from '../../specimens/SpecimenDocument.astro'
+import SpecimenHost, {
+  SPECIMEN_WAITING_WORDS,
+} from '../../specimens/SpecimenHost.tsx'
+import { specimenPagePaths } from '../../specimens/specimen-pages.ts'
+import type { SpecimenPage } from '../../specimens/specimen-pages.ts'
+
+export function getStaticPaths() {
+  return specimenPagePaths(loadCatalog(), SPECIMEN_IDS)
+}
+
+interface Props {
+  /** The page's variant and what its document needs. */
+  page: SpecimenPage
+}
+
+const { page } = Astro.props
+---
+
+<SpecimenDocument title={page.title}>
+  <SpecimenHost
+    client:only="react"
+    stillState={page.stillState}
+    variantId={page.variantId}
+  >
+    <div class="specimen-waiting" slot="fallback">
+      <p class="specimen-waiting-words">{SPECIMEN_WAITING_WORDS}</p>
+      {/* Only where no script runs: elsewhere the browser would load the picture for nothing, and the load would wait */}
+      <noscript>
+        <p>{page.withoutScriptsWords}</p>
+        {page.still && (
+          <img
+            alt={page.still.description}
+            height={page.still.window.heightPx}
+            src={page.still.address}
+            width={page.still.window.widthPx}
+          />
+        )}
+      </noscript>
+    </div>
+  </SpecimenHost>
+</SpecimenDocument>

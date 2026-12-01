@@ -1,0 +1,22 @@
+diff --git a/dist/cli/chunk-8qc6p7b7.js b/dist/cli/chunk-8qc6p7b7.js
+index b7fe6a45a7e103b38c4faf6e299e54b768e5c878..b376aef9b46ce913ba2ecae1648e5b9bbc219654 100644
+--- a/dist/cli/chunk-8qc6p7b7.js
++++ b/dist/cli/chunk-8qc6p7b7.js
+@@ -2892,7 +2892,7 @@ var readUserCss = async (file, outputDir) => {
+ var detectNeedsReact = async (root) => {
+   const matches = await glob(["**/*.{tsx,jsx}"], {
+     cwd: root,
+-    ignore: ["**/node_modules/**", "**/.blume/**", "**/dist/**"],
++    ignore: ["**/node_modules/**", "**/.blume/**", "**/dist/**", "**/reference/**"],
+     onlyFiles: true
+   });
+   return matches.length > 0;
+@@ -2902,7 +2902,7 @@ var READ_CONCURRENCY = 16;
+ var detectUsesMath = async (root, staged = []) => {
+   const files = await glob(["**/*.{md,mdx}"], {
+     cwd: root,
+-    ignore: ["**/node_modules/**", "**/.blume/**", "**/dist/**"],
++    ignore: ["**/node_modules/**", "**/.blume/**", "**/dist/**", "**/reference/**"],
+     onlyFiles: true
+   });
+   const contents = await pMap(files, (file) => readOptional(join11(root, file)), {

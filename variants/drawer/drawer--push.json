@@ -1,0 +1,14 @@
+{
+  "id": "drawer--push",
+  "entry": "drawer",
+  "title": "Push",
+  "origin": "original",
+  "credit": "Made for this site, November 2026",
+  "keptBecause": "The list stays readable and usable while one row is edited.",
+  "prompt": "Open the details in a drawer from the right that pushes the list narrower instead of covering it. Where the window is narrower than 768px, open it under the list instead, no taller than 60% of the window. Keep the list usable while the drawer is open, close it on Escape and on its close button, and return focus to the row that opened it.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "status": "draft",
+  "position": 2
+}

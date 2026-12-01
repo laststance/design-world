@@ -1,0 +1,5 @@
+- alertdialog "Delete Release notes?":
+  - heading "Delete Release notes?" [level=2]
+  - paragraph: It moves to the bin, where it stays for 30 days.
+  - button "Cancel"
+  - button "Delete"

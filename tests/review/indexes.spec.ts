@@ -1,0 +1,297 @@
+import { expect, test } from '@playwright/test'
+
+import { entryStates } from '../production/content-state.ts'
+
+/** The entries as their files describe them, by area: the review build shows every one, draft or not. */
+const ENTRIES_BY_AREA = Map.groupBy(entryStates(), ({ area }) => area)
+
+/**
+ * Writes the number of an area's entries as the indexes do.
+ *
+ * @param area - The area's id.
+ * @returns The number with its word.
+ */
+function entryCount(area: string): string {
+  const count = ENTRIES_BY_AREA.get(area)?.length ?? 0
+  return count === 1 ? '1 entry' : `${count} entries`
+}
+
+// Every area that holds an entry, whatever the content holds by now
+for (const [area, entries] of ENTRIES_BY_AREA) {
+  test(`the index of the area "${area}" lists its ${entries.length} entries by title, each with its definition`, async ({
+    page,
+  }) => {
+    // Arrange
+    const byTitle = entries.toSorted((first, second) =>
+      first.title.localeCompare(second.title, 'en'),
+    )
+
+    // Act
+    await page.goto(`/atlas/${area}`)
+    const list = page.locator('#blume-content article').getByRole('list')
+
+    // Assert
+    await expect(list.getByRole('link')).toHaveText(
+      byTitle.map(({ title }) => title),
+    )
+    for (const { definition } of byTitle) {
+      await expect(list.getByText(definition)).toBeVisible()
+    }
+  })
+}
+
+test('the Components index lists Drawer and Modal, with the definition of a modal', async ({
+  page,
+}) => {
+  // Arrange
+  const componentsPath = '/atlas/components'
+
+  // Act
+  await page.goto(componentsPath)
+  const list = page.locator('#blume-content article').getByRole('list')
+
+  // Assert
+  await expect(list.getByRole('link', { name: 'Drawer' })).toBeVisible()
+  await expect(list.getByRole('link', { name: 'Modal' })).toBeVisible()
+  await expect(
+    list.getByText(
+      'A modal is a dialog that takes over the screen and blocks the page behind it until the reader answers or closes it.',
+    ),
+  ).toBeVisible()
+})
+
+test('a link on the Components index opens the entry', async ({ page }) => {
+  // Arrange
+  await page.goto('/atlas/components')
+
+  // Act
+  await page
+    .locator('#blume-content article')
+    .getByRole('link', { name: 'Drawer' })
+    .click()
+
+  // Assert
+  await expect(page).toHaveURL('/atlas/components/drawer')
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Drawer' }),
+  ).toBeVisible()
+})
+
+test('the Atlas index lists each live area with its number of entries', async ({
+  page,
+}) => {
+  // Arrange
+  const atlasPath = '/atlas'
+
+  // Act
+  await page.goto(atlasPath)
+  const list = page.locator('#blume-content article').getByRole('list')
+  const components = list
+    .getByRole('listitem')
+    .filter({ has: page.getByRole('link', { name: 'Components' }) })
+
+  // Assert
+  await expect(list.getByRole('listitem')).toHaveCount(ENTRIES_BY_AREA.size)
+  await expect(
+    components.getByText(entryCount('components'), { exact: true }),
+  ).toBeVisible()
+})
+
+test('the home page lists what is live, with a link to the Components area', async ({
+  page,
+}) => {
+  // Arrange
+  const homePath = '/'
+
+  // Act
+  await page.goto(homePath)
+  const list = page.locator('#blume-content article').getByRole('list')
+  const components = list
+    .getByRole('listitem')
+    .filter({ has: page.getByRole('link', { name: 'Components' }) })
+
+  // Assert
+  await expect(list.getByRole('listitem')).toHaveCount(ENTRIES_BY_AREA.size)
+  await expect(components.getByRole('link')).toHaveAttribute(
+    'href',
+    '/atlas/components',
+  )
+  await expect(
+    components.getByText(`Atlas · ${entryCount('components')}`),
+  ).toBeVisible()
+})
+
+test('the home page sends the reader to an area, the step its list leads to, in words right above that list', async ({
+  page,
+}) => {
+  // Arrange
+  const homePath = '/'
+
+  // Act
+  await page.goto(homePath)
+  const article = page.locator('#blume-content article')
+  const words = article.getByText('Choose an area to find a pattern.', {
+    exact: true,
+  })
+
+  // Assert
+  await expect(words).toBeVisible()
+  // Under the list's heading, and right above its rows, which open areas
+  await expect(words.locator('xpath=preceding::h2[1]')).toHaveText(
+    'Pattern library',
+  )
+  await expect(
+    words.locator('xpath=following-sibling::*[1]').getByRole('link'),
+  ).toHaveText(['Components'])
+  await expect(article.getByText('Open a pattern below')).toHaveCount(0)
+})
+
+test('the home page gives directions about an entry page while its list links an area, beginning "On an entry page", above the heading of that list, and its Markdown copy gives the same', async ({
+  page,
+  request,
+}) => {
+  // Arrange
+  const directions = 'On an entry page, copy the Prompt and its checks.'
+
+  // Act
+  await page.goto('/')
+  const words = page
+    .locator('#blume-content article')
+    .getByText(directions, { exact: true })
+  const markdown = await (await request.get('/index.md')).text()
+
+  // Assert
+  await expect(words).toBeVisible()
+  // Above the heading of the list, whose rows open the areas that hold entry pages
+  await expect(words.locator('xpath=following-sibling::h2[1]')).toHaveText(
+    'Pattern library',
+  )
+  expect(markdown).toContain(`${directions}\n\n## Pattern library\n`)
+})
+
+// Test coverage audit of the ship workflow, pass 1.
+// Value: protects=no page offers Blume's "Open in chat", which hands the page's address to other products: the home
+// page and the indexes (ai.openInChat: false) and an entry page (its own openInChat={[]}); fails_when=the setting is
+// dropped or renamed in a Blume upgrade, or EntryPage.astro stops passing an empty list, and the chat links come back;
+// why_new=no spec looks for "Open in chat"; seam=none; no_claim=it looks for Blume's chat links (data-open-in) and the
+// words "Open in chat" in the page actions; a chat entry point under another name and markup would pass unseen
+test('no page offers "Open in chat": the home page, the indexes and an entry page keep their address to themselves', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  const paths = ['/', '/atlas', '/atlas/components', '/atlas/components/drawer']
+
+  // Act
+  const chatOffers: string[] = []
+  // Open each page once, and read what its page actions offer
+  for (const path of paths) {
+    await page.goto(path)
+    const pageActions = page.locator('[data-blume-page-actions]')
+    await expect(pageActions.locator('[data-blume-copy-page]')).toBeAttached()
+    const chatLinks = await pageActions.locator('[data-open-in]').count()
+    const chatMenus = await pageActions.getByText('Open in chat').count()
+    chatOffers.push(`${path}: ${chatLinks} chat links, ${chatMenus} chat menus`)
+  }
+
+  // Assert
+  expect(chatOffers).toEqual([
+    '/: 0 chat links, 0 chat menus',
+    '/atlas: 0 chat links, 0 chat menus',
+    '/atlas/components: 0 chat links, 0 chat menus',
+    '/atlas/components/drawer: 0 chat links, 0 chat menus',
+  ])
+})
+
+test("a press on a row's definition opens the entry: the whole row is the link's target", async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/atlas/components')
+  const definition = page.getByText(
+    'A drawer is a panel anchored to an edge of the screen that slides in over or beside the page while the page behind it stays in view.',
+  )
+  const box = await definition.boundingBox()
+
+  // Act
+  await page.mouse.click(
+    (box?.x ?? 0) + (box?.width ?? 0) / 2,
+    (box?.y ?? 0) + (box?.height ?? 0) / 2,
+  )
+
+  // Assert
+  await expect(page).toHaveURL('/atlas/components/drawer')
+})
+
+test("a press on the arrow a row shows under the pointer opens the row's page", async ({
+  page,
+}) => {
+  // Arrange
+  // Without motion the arrow stands in its place as soon as the pointer is on the row
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/atlas/components')
+  const row = page
+    .getByRole('main')
+    .getByRole('listitem')
+    .filter({ hasText: 'A drawer is a panel anchored to an edge' })
+  const box = await row.boundingBox()
+  // The arrow stands 16px from the row's right edge, on the line of the row's title
+  const arrowX = (box?.x ?? 0) + (box?.width ?? 0) - 22
+  const arrowY = (box?.y ?? 0) + 30
+  await page.mouse.move(arrowX, arrowY)
+
+  // Act
+  await page.mouse.click(arrowX, arrowY)
+
+  // Assert
+  await expect(page).toHaveURL('/atlas/components/drawer')
+})
+
+test('a row that rises under the pointer stays under it: a press on its lower edge opens its page', async ({
+  page,
+}) => {
+  // Arrange
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/atlas/components')
+  // The page has arrived: its rows rise in over their first second
+  await page.evaluate(async () => {
+    await Promise.allSettled(
+      document.getAnimations().map(async (animation) => animation.finished),
+    )
+  })
+  const row = page
+    .getByRole('main')
+    .getByRole('listitem')
+    .filter({ hasText: 'A drawer is a panel anchored to an edge' })
+  const box = await row.boundingBox()
+  const { x = 0, y = 0, width = 0, height = 0 } = box ?? {}
+
+  // Act
+  await page.mouse.move(x + width / 2, y + height - 1)
+  const rowsUnderPointer: (string | undefined)[] = []
+  // While the row rises, and after it has
+  for (let look = 0; look < 12; look += 1) {
+    await page.waitForTimeout(40)
+    rowsUnderPointer.push(
+      await page.evaluate(
+        ([left = 0, top = 0]) =>
+          document
+            .elementFromPoint(left, top)
+            ?.closest('li')
+            ?.querySelector('a')
+            ?.textContent.trim(),
+        [x + width / 2, y + height - 1],
+      ),
+    )
+  }
+  await page.mouse.down()
+  await page.waitForTimeout(80)
+  await page.mouse.up()
+
+  // Assert
+  await expect(page).toHaveURL('/atlas/components/drawer')
+  expect([...new Set(rowsUnderPointer)]).toEqual(['Drawer'])
+})

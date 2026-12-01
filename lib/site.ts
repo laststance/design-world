@@ -3,7 +3,10 @@ export const SITE_NAME = 'Design World'
 
 /** What the site is, in one sentence: the default meta description and the social card's subtitle. */
 export const SITE_DESCRIPTION =
-  'Interface patterns for developers who build UI with a coding agent: each entry names a pattern, runs its variants and gives a Prompt to paste.'
+  'Interface patterns for developers who build UI with a coding agent: each entry names a pattern, gives a Prompt to paste and runs the variants it has.'
+
+/** The site's source repository: the header's GitHub link and the place readers report a problem. */
+export const REPOSITORY_URL = 'https://github.com/laststance/design-world'
 
 /** One top-level section of the site, as a navigation list shows it. */
 export interface Section {
@@ -11,31 +14,31 @@ export interface Section {
   readonly label: string
   /** The root-relative address of the section's landing page. */
   readonly path: `/${string}`
-  /** Whether the section has pages yet; navigation links only to live sections. */
-  readonly live: boolean
 }
 
 /**
  * The seven top-level sections, in the order every navigation list shows them.
  *
- * The single source for the header, the footer and any other list of sections: flip {@link Section.live} here when
- * a section gets its first page, and every list follows through {@link liveSections}.
+ * The single source for the header, the menu and any other list of sections. Whether a section is linked depends
+ * on what is published in it, which the catalog knows; {@link liveSections} combines the two.
  */
 export const SECTIONS: readonly Section[] = [
-  { label: 'Decisions', path: '/decisions', live: false },
-  { label: 'Atlas', path: '/atlas', live: true },
-  { label: 'Variants', path: '/variants', live: false },
-  { label: 'Systems', path: '/systems', live: false },
-  { label: 'Galleries', path: '/galleries', live: false },
-  { label: 'Exhibitions', path: '/exhibitions', live: false },
-  { label: 'About', path: '/about', live: false },
+  { label: 'Decisions', path: '/decisions' },
+  { label: 'Atlas', path: '/atlas' },
+  { label: 'Variants', path: '/variants' },
+  { label: 'Systems', path: '/systems' },
+  { label: 'Galleries', path: '/galleries' },
+  { label: 'Exhibitions', path: '/exhibitions' },
+  { label: 'About', path: '/about' },
 ]
 
 /**
- * Lists the sections a navigation list may link to, so that no list links to a section without pages.
+ * Lists the sections a navigation list may link to, so that no list links to a section with nothing published.
  *
- * Navigation components call it while a page renders at build time; tests pass their own section lists.
+ * The header and the menu call it while a page renders at build time, with the live section paths from the catalog
+ * ({@link liveSectionPaths}); tests pass their own lists.
  *
+ * @param livePaths - The paths of the sections that have published content in this build.
  * @param sections - The sections to choose from; {@link SECTIONS} unless the caller passes its own list.
  * @returns
  * - The live sections, in the order they have in `sections`
@@ -43,31 +46,36 @@ export const SECTIONS: readonly Section[] = [
  *
  * @example
  * ```ts
- * liveSections() // => [{ label: 'Atlas', path: '/atlas', live: true }]
- * liveSections([{ label: 'About', path: '/about', live: false }]) // => []
+ * liveSections(new Set(['/atlas'])) // => [{ label: 'Atlas', path: '/atlas' }]
+ * liveSections(new Set()) // => []
  * ```
  */
 export function liveSections(
+  livePaths: ReadonlySet<string>,
   sections: readonly Section[] = SECTIONS,
 ): Section[] {
-  return sections.filter((section) => section.live)
+  return sections.filter((section) => livePaths.has(section.path))
 }
 
 /**
- * Reads the site's public base address from the environment variable `SITE_URL`, because no domain is chosen yet.
+ * Reads the site's public base address from the environment: `SITE_URL`, else the address Vercel, the site's host, gives
+ * its builds, in the order Blume takes it. Everything that writes an address reads this one, so that the pages, the
+ * variant files and the Markdown copies agree. On any other host `SITE_URL` says it.
  *
  * `blume.config.ts` calls it when Blume loads the configuration and passes the result to `deployment.site`, which
- * Blume validates. Without a value the build has no address; Blume's documentation says it then takes the address a
- * host reports (Vercel, Netlify). Pages read the resolved address from `blume:data` (`data.config.site`).
+ * Blume validates; the Markdown copies' serializers call it as well, because Blume hands them no address. Pages read
+ * the resolved address from `blume:data` (`data.config.site`).
  *
  * @param environment - The variables to read; `process.env` when Blume loads the configuration.
  * @returns
  * - The value of `SITE_URL`, trimmed, when it is set
- * - `undefined` when `SITE_URL` is unset or empty
+ * - On Vercel the production address, else the deployment's, when `SITE_URL` is unset or empty
+ * - `undefined` otherwise
  *
  * @example
  * ```ts
  * siteUrlFrom({ SITE_URL: 'https://design-world.example' }) // => 'https://design-world.example'
+ * siteUrlFrom({ VERCEL: '1', VERCEL_URL: 'design-world-abc.vercel.app' }) // => 'https://design-world-abc.vercel.app'
  * siteUrlFrom({}) // => undefined
  * ```
  */
@@ -75,6 +83,13 @@ export function siteUrlFrom(
   environment: Readonly<Record<string, string | undefined>>,
 ): string | undefined {
   const configuredAddress = environment.SITE_URL?.trim()
-  // An unset or empty variable leaves the address unset (or to a host's address, as Blume documents)
-  return configuredAddress || undefined
+  // What the owner has set counts before anything a host says
+  if (configuredAddress) {
+    return configuredAddress
+  }
+  const host = environment.VERCEL
+    ? environment.VERCEL_PROJECT_PRODUCTION_URL || environment.VERCEL_URL
+    : undefined
+  // Vercel gives a host's name alone; without one the address stays unset
+  return host ? `https://${host}` : undefined
 }

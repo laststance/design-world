@@ -1,0 +1,129 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# Review policy follows CLAUDE.md (code rules) and DESIGN.md (design rules).
+language: ja-JP
+tone_instructions: >-
+  Be concise and evidence-based. Explain the trigger, the reader's impact and the
+  smallest useful fix. Write review comments in Japanese; keep suggested code,
+  comments and project documents in English.
+
+reviews:
+  profile: assertive
+  # No approval by the bot: it reads a pull request once, when it opens (below), so an approval it gave when its
+  # comments are resolved could stand on commits it has never read. The merge asks for a review of the final head.
+  request_changes_workflow: false
+  high_level_summary: true
+  review_status: true
+  review_details: true
+  fail_commit_status: true
+  collapse_walkthrough: true
+  poem: false
+  in_progress_fortune: false
+  auto_review:
+    # Every pull request is reviewed when it opens; findings are handled with /coderabbit-resolver.
+    enabled: true
+    # Fix commits are not reviewed again one by one (rate limit); ask for a new review when needed.
+    auto_incremental_review: false
+    auto_pause_after_reviewed_commits: 0
+    drafts: false
+
+  path_filters:
+    # Dependencies, generated output and local tool state.
+    - '!**/node_modules/**'
+    - '!**/dist/**'
+    - '!**/.blume-review/**'
+    - '!**/.blume/**'
+    - '!**/.astro/**'
+    - '!**/coverage/**'
+    - '!**/*.tsbuildinfo'
+    - '!.claude/**'
+    - '!.serena/**'
+    - '!**/.DS_Store'
+    # Browser-generated reports.
+    - '!**/test-results/**'
+    - '!**/playwright-report/**'
+    # reference/ and .gstack/ are not left out: a file there that appears in a diff has to be seen (below).
+
+  path_instructions:
+    - path: '**/*'
+      instructions: |
+        Read CLAUDE.md and DESIGN.md, supplied as code guidelines. The site is built
+        on the documentation framework Blume (on Astro); its content is MDX with
+        frontmatter checked by Zod schemas, and every variant is a JSON file.
+        Hosted reviews cannot see the owner's private plan or local tools: report
+        an instruction or evidence you cannot reach as a limit of coverage, never
+        as verified.
+        Prioritise correctness, accessibility, broken or dead links, private data,
+        and test gaps this change introduces or exposes. Read the callers and the
+        tests before asserting a defect, and separate a reproduced issue from a
+        hypothesis. Do not reopen a design rule of DESIGN.md as a matter of style.
+        Flag any file under reference/ or .gstack/ that appears in a diff: neither
+        may ever be committed. The one exception is .gstack/pregate.json, the policy
+        of the pre-gate: review it, and flag an allowlist entry that is wider than
+        the finding it is for.
+        Content is published only after the owner's review: flag an entry or a
+        variant marked as checked, or a lastSeen date, added by an automated change.
+
+    - path: '**/*.{ts,tsx,mts,cts}'
+      instructions: |
+        Reuse what Blume and the project already provide before proposing a new
+        helper. Prefer descriptive names, explicit types at boundaries and
+        narrowing over casts; no any. Exported functions, classes and components
+        need a docstring that says why the thing exists, when it runs and what
+        calls it, with a concrete @example; workspace symbols are linked with
+        {@link Symbol}. Non-obvious branches and loops carry a short comment.
+        Only lib/catalog.ts reads content or builds an address.
+
+    - path: '**/*.astro'
+      instructions: |
+        An .astro file is a template. Logic belongs in a .ts module with unit
+        tests, because the unit-test runner cannot read .astro files and fallow
+        scores inline scripts as risky. Check landmarks, heading order, accessible
+        names, visible focus and that nothing links to a section with nothing
+        published.
+
+    - path: 'specimens/**'
+      instructions: |
+        A specimen is a rebuilt UI pattern with neutral sample content. It must
+        not contain personal data, a real product's copy, a brand name or an
+        outside image. It is imported only by the bare specimen route. Check its
+        real behaviour: focus handling, Escape, inert background where the pattern
+        is modal, and reduced motion.
+
+    - path: 'content/**'
+      instructions: |
+        Check that a definition is one sentence, that a Prompt for an entry names
+        no library and describes behaviour, that every check can be judged true or
+        false by looking at the result or operating it, and that "Not the same as"
+        names entries that exist. The word for the sentence given to an agent is
+        "Prompt", never "Say".
+
+    - path: '**/*.{test,spec}.{ts,tsx}'
+      instructions: |
+        Prefer descriptive, repeated setup over clever helpers, and observable
+        behaviour over mirroring the implementation. Use test rather than it,
+        names that say which behaviour breaks, Arrange/Act/Assert, and hard-coded
+        expected values. Use toBeVisible for what is shown on screen. Do not ask
+        for the expected literal to be replaced by the constant under test.
+
+    - path: '.github/workflows/**'
+      instructions: |
+        Actions are pinned by commit SHA with the version in a comment, permissions
+        stay read-only, and no check may be weakened: fallow runs at its default
+        thresholds with no baseline file and no suppression.
+
+    - path: '**/*.md'
+      instructions: |
+        Check commands, paths and counts against the code in this change. Keep
+        the statement that no licence has been chosen until the owner chooses one.
+
+    - path: '**/pnpm-lock.yaml'
+      instructions: |
+        Review unexpected dependency, integrity and peer-resolution changes against
+        package.json. Ignore generated formatting churn; do not request hand edits.
+
+knowledge_base:
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - 'CLAUDE.md'
+      - 'DESIGN.md'

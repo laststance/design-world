@@ -7,15 +7,155 @@ colour or a radius in this file differs from it.
 ## Rules
 
 - One dark scheme: there is no light scheme and no theme toggle.
-- Pills are for controls only.
-- One white control on a screen, for the page's main action.
-- No text is set on key art.
+- Pills are for controls only. Names (an entry's other names, its near entries) are plain text.
+- One white control on a screen, for the page's main action. The top bar has no white pill.
+- No text is set on key art or any other picture. No announcement banner, no floating button.
 - The word is "Prompt", never "Say".
-- The site's own frame may move (page transitions) and stays still under reduced motion.
+- Links, lists and chips show only what is live: nothing links to a section or an area with nothing published. A list
+  with nothing published reads "Nothing is published yet.", and no words above it invite the reader in: the home
+  page's list stands under "Pattern library", a name that holds with rows and without. Words that lead into a list
+  name the step it leads to: the home page's rows open areas, so they stand under "Choose an area to find a pattern."
+- Directions hold at every width: words that send the reader to a part of a page name the part ("the sources under
+  Read"), never the side of the screen it stands on, since the Prompt and the checks stand beside the stage only in a
+  wide window. They name the page they are about first, promise only what every such page gives (an entry page always
+  has its Prompt and its checks; its stage comes only with a variant the build shows, and Read only with sources), and
+  stand only where the reader can reach that page: the home page's directions, "On an entry page, copy the Prompt and
+  its checks.", show only while its list links an area; with nothing published the home page says so and no more.
+- The site's own frame moves, and shows it: a page arrives block by block, a title travels between an index row and
+  its page, the stage slides from one variant to the next, a control answers the press. All of it only under
+  `prefers-reduced-motion: no-preference`, on one easing (`--ease-out`, fast away from the start, then a long
+  settle); a single movement takes 90 to 620ms and a page has arrived within a second. Under reduced motion nothing
+  of it animates. A specimen keeps its own motion: it is the thing shown.
 - Text to read is 16px or more, and no label is under 13px.
 - Text contrast is at least 4.5:1; marks of state are at least 3:1 and never colour alone.
-- Controls are at least 44px on touch screens.
+- Controls are at least 44px high on a device with a touch screen (`any-pointer: coarse`, so a laptop with a touch
+  screen counts): the site's own, Blume's rows and links, and the buttons inside a specimen. A specimen keeps that
+  size in its own window; where the stage scales the window (a fine primary pointer, as on such a laptop) its
+  controls are drawn scaled with it, never under 26px, and "Open in a new tab" shows them at full size.
 - The focus mark is a double ring: 2px of black against the element, then 2px of white.
+
+## The frame
+
+- **Top bar** (`components/SiteHeader.astro`, 64px high): the site's name at the left, then the live sections as text
+  links, then at the right the search field (Blume's search button shown as a field) and a dark grey "GitHub" pill.
+  The current section has heavier type and a 2px white bar under it.
+- **Below 64rem** (1024px, or more for a reader whose browser has larger letters: the width from which Blume shows
+  its navigation drawer as the sidebar) the section links move behind a "Menu" pill, which opens that drawer: the
+  section links, then the page tree. While the menu is open the pill reads "Close" (its name is then "Close menu").
+- **Below 400px** the bar's parts sit closer (8px apart, 12px from the edges), and no part is ever squeezed.
+  **Below 360px** the "GitHub" pill leaves the bar and is the last row of the menu, so that the bar fits a 320px
+  screen; where no script runs, and the menu cannot open, it stands in the bar in the Menu pill's place.
+- **Sidebar**: Blume's page tree. "You are here" is a 2px white bar beside the row and heavier type, on top of the
+  row's shade.
+
+## The entry page
+
+An entry page uses Blume's `wide` mode (sidebar and title, no contents column). From the top: the entry's name (the
+documentation title step), its one-sentence definition (17px, white), "Also called" with the other names as plain
+text, "Not the same as" with one to three near entries, each linked with its difference in a few words, and the
+page's actions at the right ("Copy page", a dark grey pill, and a "Report a problem" link). Then the first screen
+(below), then the section Variants (one row per variant: its name linking to `?variant=<id>`, its credit, why it was
+kept, and its Prompt with a small dark "Copy"), then the sections Read, See (left out when empty), Prompt and Check,
+each under a 26px heading with its count beside it. A source's state is a 13px tag whose words carry it ("Not yet
+opened by the owner"). A Prompt is set in Geist Mono at 16px in a block of its own, with a small dark "Copy".
+
+### The first screen
+
+- The stage at the left; at the right the copy control, the Prompt of the variant on the stage and the entry's checks,
+  one per line (from six checks on, the first five and an "n more" link to Check). In a window under 1264px (a phone, a
+  tablet, a small laptop) they stack: the stage, then the Prompt and the checks, and the copy control is fixed 16px
+  above the bottom of the screen, never wider than 448px. Stacked and fixed always go together; the page then ends
+  above the control, and a control the keyboard goes to comes to rest above it. Nothing around the copy control may be
+  a container, or anything else that holds what is fixed inside it.
+- With a variant's 1024 by 576 window: at 1280 by 720 and above, the definition, the whole stage and the copy control
+  are in the first screen, and the stage is at least 614px wide. On a laptop with a touch screen (a fine primary
+  pointer) the 44px targets above the stage and the label's strip on it take 117px more, so there the whole stage is
+  in the first screen from 837px high. On a wide, short window the first screen is narrowed so that the stage's scaled
+  picture still shows whole, on such a laptop too. Under a coarse primary pointer (a tablet) the window is not scaled
+  and keeps its height at any width, so a narrower stage would be no shorter and would only lay the specimen out
+  narrower: the first screen keeps its width, the view is 636px high (the 576px window under the label's strip), and
+  the whole stage is in the first screen from 1067px high.
+- A mobile variant's 390 by 844 window fits no such first screen, since the stage never shows it shorter: beside the
+  Prompt the stage is wider than the window, which the scale of a fine primary pointer leaves at its own size and a
+  tablet lays out unscaled. Without a touch screen the view is 844px high, and the whole stage is in the first screen
+  from 1218px high; with one, on a laptop or a tablet, the view is 904px high (the 844px window under the label's
+  strip), and the whole stage is in the first screen from 1335px high, more than the 1024px of a large tablet on its
+  side (1366 by 1024). There the specimen runs on below the first screen; the layout does not shrink it to fit.
+- The sections below the first screen (Variants, Read, See, Prompt, Check) keep the definition's measure, 760px,
+  whatever the width of the first screen.
+- The copy control is the page's one white control: "Copy prompt for <variant> + <n> checks" (without a variant,
+  "Copy prompt + <n> checks"). It copies the Prompt and the checks as plain text. Copied: it reads "Copied" with a tick
+  for 2 seconds once the text is on the clipboard, and a polite live region says so. Refused by the browser: the text
+  shows on the spot, selected, under one line that asks the reader to copy it. "Close" and Escape put it away, with
+  focus back on the control; in a short window it scrolls inside the window, above the top bar.
+- When the page's script does not come, and from the start where scripts are off, one line above the first screen says
+  so: its controls look as if they answered. It asks the reader to load the page again or to select the Prompt and its
+  checks. A specimen's own page says the same of itself.
+- Every variant's still, Prompt and label are in the page's HTML; `?variant=<id>` names the one shown, and one line
+  of script in the head marks it before the first paint and selects its tab as soon as the tab is there. Without
+  scripts, and for an unknown id, the page shows the first variant. Switching keeps the address in step without adding
+  history.
+- "Copied" belongs to the text that was copied: when the reader switches variant the control shows its label again.
+
+### The stage
+
+- A bar on top: the variants as tabs (Left, Right, Home and End move between them, once while a key is held; with a
+  modifier they are the browser's), "Accessibility tree" (the committed tree in
+  place of the specimen) and "Open in a new tab" (the specimen page). The selected tab is the raised segment with a
+  white line under its name, as the top bar marks the current section. Under the stage: the variant's credit and
+  why it was kept, at the compact reading size.
+- The stage shows the variant's window: 1024 by 576 for web and desktop, 390 by 844 for mobile. Under a fine primary
+  pointer (a mouse or a trackpad, also on a laptop with a touch screen) the window is scaled to the stage's width (never
+  above 1, never below 0.6) and the stage takes the scaled height; otherwise the specimen lays out at the stage's own
+  width, unscaled, so no control is ever shrunk. The scale follows the window.
+- The still shows first, and the whole pattern is in it at every screen, never cropped: the one at the variant's
+  window, or the one taken at a phone's stage (342 by 576) on a screen under 663px. The running specimen replaces it
+  once its frame reports ready (fading in over 200ms where motion is welcome). After 8 seconds without a ready frame:
+  "Could not load", "Try again", "Open in a new tab"; only the time the stage is on the reader's screen counts, all of
+  it together, so a tab opened in the background or a page opened further down never gives up, and a reader who looks
+  away and back does not wait again. A button that goes once it is pressed ("Play", "Try again") leaves focus on the
+  stage's view. For a
+  reader who asked for reduced motion, a variant that moves by itself waits for "Play", each such variant for itself.
+  While the accessibility tree shows, neither that notice nor "Play" lies over it.
+- From the page the stage is one keyboard stop, "Operate the specimen", preceded by a "Skip the specimen" link, whose
+  target (the Prompt and the checks) shows the focus mark when the link takes the reader there; the
+  frame stays inert until the reader enters it (that button, or a press on the stage), and so does the specimen
+  page's own root, so that an overlay that opens with the specimen cannot take focus from the page; the page lets the
+  reader in only while the stage holds its frame open, so a word to come in that arrives once they have left again
+  changes nothing. Inside, a ring
+  marks the stage, and an Escape that no open overlay takes hands focus back to "Operate the specimen". Entering
+  puts focus on the open overlay's close control, or on the first row of the list when nothing is open. The frame's
+  title names the variant. Its label shows on hover and focus, and always on a device with a touch screen
+  (`any-pointer: coarse`, so a laptop with a touch screen counts, its window scaled all the same), where it stands in a
+  strip of its own at the top of the stage (the 44px label with 8px above and below), above the specimen, so that it
+  hides nothing of it; the whole stage still takes the press. While the reader is inside, the strip is a control named
+  "Leave the specimen", its label in the place of the other, with "or press outside it" beside the label (a press
+  anywhere outside the frame leaves it): a press anywhere on the strip is the control's, which leaves the specimen on
+  its click and hands focus back to "Operate the specimen", as Escape does, so that a screen reader or voice control
+  has an action to name, and without scrolling the page, so that the reader keeps their place though most of that
+  button may be below the screen's edge. The control is a button to assistive technology that the focus cannot reach
+  by any way, neither the Tab key nor a script (no native button, no `tabindex`): the reader is inside exactly while the
+  specimen holds the focus, which stays the one sign of being inside, and a control beside it that could hold the
+  focus would make a third state, in which the stage and the specimen disagree. A press on it takes no focus from the
+  specimen, which keeps it until the click, so a press called off (dragged away) leaves the reader inside a specimen
+  that still answers. The specimen stays where it stood, and the keyboard goes as on a desktop: Tab past the
+  specimen's last control goes on to the page, Shift+Tab past its first one back to the bar, and either leaves it, as
+  Escape does. Without a touch screen there is no strip: nothing lies over the specimen, and the control is not in the
+  accessibility tree either. While the accessibility tree shows, the label is gone with its strip: the tree fills the
+  stage from its top.
+
+### Specimens
+
+- A specimen is a page of its own: no part of the site's frame, Blume's examples theme, React with Base UI and
+  Tailwind. The stage frames it from the same origin: the frame keeps the reader's keyboard out until they enter, and
+  is no security boundary (a specimen is the site's own code; nothing else may ever be put in the frame). It shows neutral sample content only: no real person, no e-mail address, phone number or street address,
+  no real product's copy, no brand name, no outside picture.
+- Sibling variants share one fake application (`specimens/shared/`) and its sample data, so they differ only in the
+  pattern itself.
+- A specimen's overlay animates under `motion-safe` only, as the pattern would in a product.
+- A specimen that cannot load says so on its page. What a reader writes in one stays with the file it was written on.
+- Read without scripts, a specimen's page says that the specimen runs only as a script, and shows the variant's still
+  in its place once the variant has one; until then it promises no picture.
 
 ## Colours
 
@@ -54,12 +194,20 @@ Black text on the white control: 21.00:1.
 | --------- | ---- | --------------------------------- | -------- | ------ | ----------------------------------- |
 | Display   | 64px | 1                                 | -0.03em  | 500    | The page's one headline             |
 | Heading 2 | 48px | 1.16                              | -0.03em  | 500    | Section headlines                   |
+| Doc title | 40px | 1.1                               | -0.03em  | 500    | A documentation page's title        |
+| Doc part  | 26px | 1.2                               | -0.02em  | 500    | A documentation page's sections     |
 | Heading 3 | 30px | 1.2                               | -0.02em  | 500    | Article headings, large tile titles |
 | Heading 4 | 22px | 1.3                               | -0.015em | 500    | Sub-headings                        |
 | Lead      | 17px | 1.65 for reading, 1.4 for heading | -0.01em  | 400    | Text to read; small headings (500)  |
+| Compact   | 16px | 1.45 to 1.6                       | 0        | 400    | Text to read beside the stage       |
 | UI        | 14px | 1.4, or 1.6 for meta lines        | -0.01em  | 400    | Labels, links, meta lines           |
 
-Text to read is set at the 17px step. The 14px step is for labels and controls only; nothing goes below 13px.
+Text to read is set at the 17px step, and at the compact 16px step where it stands beside or under the stage (the
+checks, the near entries, the stage's caption, the accessibility tree and a Prompt, which are set in Geist Mono).
+The 14px step is for labels, controls and meta lines only; nothing goes below 13px.
+Documentation pages (the entries and the indexes) take their title and section sizes from the approved mockups'
+`site.css` (`.doc h1`, `.doc h2`). `theme.css` raises Tailwind's smallest step, which Blume's chrome uses for small
+print, from 12px to 13px.
 
 ## Typefaces
 
@@ -95,5 +243,31 @@ passed on keeps its copyright notice and the licence.
 
 - `theme.css` draws the focus mark on `:focus-visible`: `box-shadow: 0 0 0 2px var(--bg)` for the black ring and
   `outline: 2px solid var(--fg)` with a 2px offset for the white ring.
+- While something moves, every control takes a press. A browser shows an element that moves between two states of a
+  page as a picture, and an element that is a picture takes none; so only these are ever pictures: the content of the
+  page the reader leaves, "you are here", a title two pages share, and the stage's view. Everything else moves as
+  itself, or stands still. The pictures lie below the top bar.
+- A change of page (`theme.css`, under `no-preference`): the page the reader leaves goes first, upwards, fading in
+  160ms; the next page's column fades in behind it (180ms) while its blocks rise 28px into place one after the
+  other, 45ms apart, each over 620ms (words that lead into a list come after the heading above them, and its rows
+  after them), and none starts later than 380ms, so that a page with any number of rows or sections has arrived
+  within the second; the site's frame (the top bar, the sidebar) is simply there. The same arrival plays when a page
+  is opened directly.
+- What two pages share moves from its place on the one to its place on the other, over 480ms: "you are here" in the
+  sidebar, and the title of an entry or of an area between its row on an index and its own page
+  (`lib/shared-transitions.ts` names them). A definition is not shared: its lines break differently in a row.
+- A switch of variant (`entry-page.css`, `live-switch.ts`): the stage is a strip, and the picture on it leaves to the
+  side the reader came from as the next one comes in from the side they went to (440ms), inside the stage's corners;
+  the mark of the selected tab slides to the tab pressed and the copy control takes the width of its new words
+  (360ms), which fade in (200ms); the next Prompt rises into place (460ms). A press made while a switch is on its way
+  starts from the variant asked for last.
+- The "Copied" confirmation pulses once (320ms) and draws its tick (260ms). An index row under the pointer or the
+  keyboard takes a lighter shade with a ring, shows an arrow at its end and rises by 3px (180ms). Under the
+  press a button darkens and what is on it gives a little (it is drawn at 0.97 of its size); the button itself keeps
+  its size, so that a press near its edge is not lost.
 - Under `prefers-reduced-motion: reduce`, `theme.css` stops every view-transition animation (`::view-transition-group`,
-  `-old` and `-new` of every name), so page changes are instant.
+  `-old` and `-new` of every name) and hides every old picture, so page changes and switches are instant with no
+  double frame. It turns every transition off (Blume's menu slide and colour fades included; a transition of any
+  length would make a picture blink out for a frame as it is swapped) and cuts every other animation to 0.01ms, so
+  that code waiting for an animation's end still gets it. Blume keeps its image zoom's 1ms transition, whose end the
+  zoom waits for.

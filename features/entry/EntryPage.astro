@@ -1,0 +1,120 @@
+---
+/**
+ * The body of every entry page, rendered from the entry's frontmatter and the catalog: under Blume's title and
+ * definition, the other names as plain text and the near entries it is not the same as, the page's actions ("Copy
+ * page", "Report a problem"), the first screen ({@link EntryFirstScreen}: the stage, the Prompt, the checks and the
+ * copy control), then the Variants ({@link EntryVariants}), Read, See, Prompt (with its own "Copy") and Check.
+ * Nothing about the entry is typed in the page itself, whose body is only `<EntryPage />`.
+ *
+ * Registered as an MDX component in components.ts; Blume renders it at build time inside each entry's page, which
+ * is in `wide` mode (no contents column). It finds its entry by the page's own address. The page's Markdown copy
+ * comes from its serializer, {@link entryPageMarkdown}.
+ *
+ * @example
+ * ```mdx
+ * ---
+ * title: Drawer
+ * type: term
+ * mode: wide
+ * ---
+ *
+ * <EntryPage />
+ * ```
+ */
+import data from 'blume:data'
+import PageActions from 'blume/components/layout/PageActions.astro'
+
+import { buildMomentOf } from '../../lib/build-moment.ts'
+import { loadCatalog } from '../../lib/catalog.ts'
+import { CopyControl } from './copy/CopyControl.tsx'
+import EntryFirstScreen from './EntryFirstScreen.astro'
+import './entry-page.css'
+import { entryPageView } from './entry-view.ts'
+import EntrySources from './EntrySources.astro'
+import EntryVariants from './EntryVariants.astro'
+
+const view = entryPageView(
+  loadCatalog(),
+  Astro.url.pathname,
+  buildMomentOf(process.env),
+  data.config.site,
+)
+const { entry } = view
+---
+
+<div class="entry-page not-prose" data-entry-page>
+  <div class="entry-top">
+    <dl class="entry-facts">
+      {view.otherNames && (
+        <div class="entry-fact">
+          <dt>Also called</dt>
+          <dd>{view.otherNames}</dd>
+        </div>
+      )}
+      <div class="entry-fact">
+        <dt>Not the same as</dt>
+        <dd>
+          <ul class="entry-near">
+            {view.nearEntries.map((near) => (
+              <li>
+                {near.address ? (
+                  <a href={near.address}>{near.title}</a>
+                ) : (
+                  <span class="entry-near-name">{near.title}</span>
+                )}
+                : {near.difference}
+              </li>
+            ))}
+          </ul>
+        </dd>
+      </div>
+    </dl>
+    <div class="entry-actions" data-entry-actions>
+      <PageActions
+        divider={false}
+        openInChat={[]}
+        route={entry.address}
+        strings={{ ...data.ui.actions, copyMarkdown: 'Copy page' }}
+      />
+      <a class="entry-report" href={view.reportProblemAddress}>
+        Report a problem
+      </a>
+    </div>
+  </div>
+
+  <style is:inline set:html={view.sharedTitleStyles}></style>
+  <EntryFirstScreen styles={view.firstScreenStyles} view={view.firstScreen} />
+
+  <EntryVariants rows={view.variantRows} variantCount={view.variantCount} />
+
+  {view.sourceSections.map((section) => (
+    <EntrySources section={section} />
+  ))}
+
+  <section aria-labelledby="prompt" class="entry-section">
+    <div class="entry-section-head">
+      <h2 id="prompt">Prompt</h2>
+      <CopyControl
+        announcement="Copied the Prompt."
+        client:idle
+        label="Copy"
+        nameDetail="the entry's Prompt"
+        text={entry.prompt}
+        tone="quiet"
+      />
+    </div>
+    <p class="entry-prompt">{entry.prompt}</p>
+  </section>
+
+  <section aria-labelledby="check" class="entry-section">
+    <div class="entry-section-head">
+      <h2 id="check">Check</h2>
+      <span class="entry-count">{view.checkCount}</span>
+    </div>
+    <ul class="entry-checks">
+      {entry.checks.map((check) => (
+        <li>{check}</li>
+      ))}
+    </ul>
+  </section>
+</div>

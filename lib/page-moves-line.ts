@@ -1,0 +1,101 @@
+/**
+ * The inline line in every page's head that marks `<html>` with where a move inside the site stands. It is there before
+ * Astro's router and before any island, so it misses no move. `theme.css` and the stage (`page-moves.ts`) read the
+ * marks.
+ */
+
+import { headLineOf } from './head-line.ts'
+
+declare global {
+  interface DocumentEventMap {
+    /** Astro's island tells the page that it could not start. */
+    'astro:hydration-error': CustomEvent
+  }
+}
+
+/**
+ * Marks `<html>` with where a move inside the site stands:
+ *
+ * - `data-page-asked` from the moment another page is asked for until it is in place, a later move takes its place, or
+ *   the move is handed to the browser.
+ * - `data-page-move`: `leaving` once the next page has come and until it is in place, `arrived` from then on. The page
+ *   the reader leaves has a picture taken of it, which goes; the page they reach is never a picture, so it takes a
+ *   press from the moment it is there. A page that was opened directly, or that rests, is no picture either (a named
+ *   element would be a layer of its own, under the top bar with everything in it).
+ * - `data-page-path`: the path of the page on screen. The address can be another page's: on Back and Forward the
+ *   browser changes it first, and that page comes later.
+ * - `data-island-failed` when an island of the page could not start, its script not having come: the page's styles then
+ *   show the line that says so.
+ *
+ * It also loads the page of the address when the reader comes back to a history entry without state that is another
+ * page's. The browser makes such an entry for a link to a place on a page whose router was not there yet, and the
+ * router, which ignores entries without state, would leave the other page on screen.
+ *
+ * Its own source is an inline line in every page's head ({@link PAGE_MOVES_LINE}), so it holds no branch and no
+ * comment, and reads nothing from outside its body: the attributes are written out, and unit tests keep them in step
+ * with those `page-moves.ts` and `theme.css` read. A move that is prevented as it begins (a link to a place on the
+ * page, which the stage keeps there) is over a microtask later, before the router acts on it.
+ *
+ * @param page - The page's document.
+ * @param view - The page's window.
+ *
+ * @example
+ * ```ts
+ * markPageMoves(document, window) // <html data-page-move="arrived" data-page-path="/atlas"> after a link to the Atlas
+ * ```
+ */
+export function markPageMoves(page: Document, view: Window): void {
+  const root = page.documentElement
+  const moves = new Set<AbortSignal>()
+  let path = page.location.pathname
+  const markAsked = (): void => {
+    root.toggleAttribute('data-page-asked', moves.size > 0)
+  }
+  const markPath = (): void => {
+    root.setAttribute('data-page-path', path)
+  }
+  markPath()
+  view.addEventListener('popstate', (move) => {
+    ;[move.state]
+      .filter((state) => state === null)
+      .filter(() => page.location.pathname !== path)
+      .forEach(() => page.location.reload())
+  })
+  page.addEventListener('astro:hydration-error', () => {
+    root.setAttribute('data-island-failed', '')
+  })
+  page.addEventListener('astro:before-preparation', (move) => {
+    const load = move.loader
+    const end = (): void => {
+      moves.delete(move.signal)
+      markAsked()
+    }
+    const endPrevented = (): void => {
+      ;[move].filter((asked) => asked.defaultPrevented).forEach(end)
+    }
+    moves.add(move.signal)
+    markAsked()
+    move.signal.addEventListener('abort', end)
+    queueMicrotask(endPrevented)
+    move.loader = async (): Promise<void> => load().then(endPrevented)
+  })
+  page.addEventListener('astro:after-preparation', () => {
+    root.setAttribute('data-page-move', 'leaving')
+  })
+  page.addEventListener('astro:before-swap', (move) => {
+    moves.delete(move.signal)
+    path = move.to.pathname
+  })
+  page.addEventListener('astro:after-swap', () => {
+    markAsked()
+    markPath()
+    root.setAttribute('data-page-move', 'arrived')
+  })
+}
+
+/**
+ * The inline line every page carries in its head: {@link markPageMoves} applied to the page's document and window,
+ * each statement on a line of its own ({@link headLineOf}).
+ * The integration in blume.config.ts hands it to Astro as a `head-inline` script.
+ */
+export const PAGE_MOVES_LINE = headLineOf(markPageMoves.toString())

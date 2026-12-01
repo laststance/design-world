@@ -1,0 +1,92 @@
+---
+/**
+ * What Blume's navigation drawer holds below 64rem, where the "Menu" button of {@link SiteHeader} opens it: the
+ * live sections' links, then Blume's own page tree and, below 360 px, where the top bar has no room for its
+ * "GitHub" pill, the link to the repository as the last row.
+ *
+ * Registered in components.ts as Blume's mobile navigation part (`layout.MobileNav`); Blume's RootLayout renders
+ * it inside the drawer at build time, with the props of its sidebar, and keeps its own sidebar from 64rem up,
+ * where the sections are in the top bar instead.
+ *
+ * @example
+ * ```ts
+ * // components.ts
+ * export default defineComponents({ layout: { MobileNav } })
+ * ```
+ */
+import NavTree from 'blume/components/layout/NavTree.astro'
+import type { UIStrings } from 'blume/core/i18n-ui.ts'
+import type { NavNode } from 'blume/core/types.ts'
+
+import { liveSectionPaths, loadCatalog } from '../lib/catalog.ts'
+import { liveSections, REPOSITORY_URL } from '../lib/site.ts'
+import { headerSectionLinks } from './header-links.ts'
+import SectionLinks from './SectionLinks.astro'
+
+interface Props {
+  /** The page tree, as Blume's sidebar gets it. */
+  items: NavNode[]
+  /** The route of the page being rendered. */
+  currentRoute: string
+  /** Where Blume's deferred tree sections are fetched from, when it defers them. */
+  fragmentBase?: string
+  /** Stable ids of the tree's groups. */
+  ids?: Map<NavNode, string>
+  /** The navigation's words. */
+  strings?: UIStrings['nav']
+}
+
+const { items, currentRoute, fragmentBase, ids, strings } = Astro.props
+
+const sectionLinks = headerSectionLinks(
+  liveSections(liveSectionPaths(loadCatalog())),
+  currentRoute,
+)
+---
+
+{sectionLinks.length > 0 && (
+  <SectionLinks links={sectionLinks} variant="menu" />
+)}
+<NavTree
+  currentRoute={currentRoute}
+  fragmentBase={fragmentBase}
+  ids={ids}
+  items={items}
+  strings={strings}
+/>
+<p class="menu-github">
+  <a href={REPOSITORY_URL}>GitHub</a>
+</p>
+
+<style>
+  /* Only where the top bar has dropped its "GitHub" pill (below 360px) does the menu carry the link. */
+  .menu-github {
+    display: none;
+  }
+
+  @media (max-width: 359.98px) {
+    .menu-github {
+      display: block;
+      margin: 16px 0 0;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .menu-github a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 10px;
+      border-radius: 10px;
+      color: var(--fg);
+      font-size: 14px;
+      line-height: 1.4;
+      text-decoration: none;
+    }
+
+    .menu-github a:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+</style>

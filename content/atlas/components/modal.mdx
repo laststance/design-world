@@ -1,0 +1,52 @@
+---
+title: Modal
+description: A modal is a dialog that takes over the screen and blocks the page behind it until the reader answers or closes it.
+type: term
+mode: wide
+draft: true
+area: components
+otherNames:
+  - modal dialog
+  - dialog
+describedAs:
+  - popup that blocks the page
+  - confirmation box in the middle of the screen
+notTheSameAs:
+  - entry: drawer
+    difference: is anchored to an edge and can leave the page usable
+prompt: Ask for the confirmation in a modal dialog centred on the screen. Make the page behind it inert, move focus into the dialog when it opens, close it on Escape and on its buttons, and return focus to the control that opened it.
+checks:
+  - With the dialog open, Tab never reaches the page behind it.
+  - Escape closes the dialog.
+  - Focus returns to the control that opened the dialog.
+read:
+  - title: Dialog (Modal) Pattern
+    url: https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/
+    publisher: W3C APG
+    kind: Pattern
+    lookFor: where focus goes when the dialog opens
+  - title: The Dialog element
+    url: https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog
+    publisher: MDN
+    kind: Reference
+    lookFor: the ::backdrop and inert behaviour of showModal()
+  - title: Dialogs
+    url: https://m3.material.io/components/dialogs/overview
+    publisher: Material Design 3
+    kind: Guidelines
+    lookFor: when a dialog is the wrong choice
+see: []
+search:
+  keywords:
+    - modal dialog
+    - dialog
+    - popup
+    - blocks
+    - page
+    - confirmation
+    - box
+    - middle
+    - screen
+---
+
+<EntryPage />

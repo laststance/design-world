@@ -1,0 +1,124 @@
+---
+/**
+ * The links to the live sections, as the top bar shows them (`bar`) and as the menu below 64rem shows them
+ * (`menu`). The section the page is in carries `aria-current` and a white bar beside or under its name, so the mark
+ * never rests on colour alone.
+ *
+ * Rendered by {@link SiteHeader} and {@link MobileNav} while a page renders; they pass the links from
+ * {@link headerSectionLinks}, which only ever holds live sections.
+ *
+ * @example
+ * ```astro
+ * <SectionLinks links={[{ label: 'Atlas', href: '/atlas', isCurrent: true }]} variant="bar" />
+ * ```
+ */
+import type { SectionLink } from './header-links.ts'
+
+interface Props {
+  /** The live sections' links, in navigation order. */
+  links: readonly SectionLink[]
+  /** Where the links sit: the top bar from 64rem, or the menu below it. */
+  variant: 'bar' | 'menu'
+}
+
+const { links, variant } = Astro.props
+---
+
+<nav aria-label="Sections" class:list={['section-links', variant]}>
+  <ul>
+    {links.map((link) => (
+      <li>
+        <a aria-current={link.isCurrent ? 'true' : undefined} href={link.href}>
+          {link.label}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .section-links ul {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    color: var(--fg);
+    font-size: 14px;
+    line-height: 1.4;
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* "You are here": heavier type and a white bar, never colour alone. The bar is drawn apart from the box shadow,
+     which the focus mark uses. */
+  a[aria-current] {
+    position: relative;
+    font-weight: 600;
+  }
+
+  a[aria-current]::after {
+    position: absolute;
+    background: var(--fg);
+    content: '';
+  }
+
+  /* The top bar: plain text links in a row, shown from 64rem, where Menu goes; the menu holds them below that width. */
+  .bar {
+    display: none;
+  }
+
+  .bar ul {
+    gap: 30px;
+  }
+
+  .bar a {
+    display: inline-flex;
+    align-items: center;
+    height: 64px;
+  }
+
+  .bar a[aria-current]::after {
+    inset-inline: 0;
+    bottom: 0;
+    height: 2px;
+  }
+
+  @media (min-width: 64rem) {
+    .bar {
+      display: block;
+    }
+  }
+
+  /* The menu: one link per row, above the page tree, at the size of the tree's own rows. */
+  .menu {
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .menu ul {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .menu a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 10px;
+    border-radius: 10px;
+  }
+
+  .menu a[aria-current]::after {
+    inset-block: 10px;
+    inset-inline-start: 0;
+    width: 2px;
+  }
+</style>

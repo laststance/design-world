@@ -19,5 +19,10 @@ export default defineConfig([
         tsconfigRootDir: import.meta.dirname,
       },
     },
+    settings: {
+      // A module without a file: the integration in blume.config.ts serves the specimen host's registry to Vite for
+      // each build, and specimens/specimen-registry.d.ts declares its type.
+      'import-x/core-modules': ['virtual:design-world/specimen-registry'],
+    },
   },
 ])

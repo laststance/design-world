@@ -1,0 +1,345 @@
+import { expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
+
+/** The controls a press is looked for at, wherever they are on the page. */
+const CONTROLS = [
+  '.stage-tab',
+  '.stage-tool',
+  '.first-screen-prompt > .copy-control > .copy-button',
+  '.entry-top :is(a, button)',
+  '.link-rows li',
+  '[data-blume-header] :is(a, button)',
+  // "You are here" slides to its row as a picture; a press on it would only open the page the reader is on
+  '[data-blume-nav-tree] a:not([aria-current])',
+]
+
+/** How long after a switch or a change of page the controls are looked at: longer than anything moves. */
+const WATCH_MS = 900
+
+/** The frames a browser needs to take its picture of the page, in which no press reaches anything. */
+const PICTURE_FRAMES = 2
+
+/**
+ * Looks, in every frame from a moment on, at what lies under the middle of each control the window shows, and keeps
+ * the controls a press would not have reached: one that something else lies over, and one the window showed when the
+ * watch began that has lost its box since (gone from the page, hidden, or of no size) with no control of the same
+ * words drawn in its stead, which no press can reach at all.
+ *
+ * @param page - The page.
+ * @param from - The event of the document the watch starts at, or nothing to start it at once.
+ * @returns What gives, once the watch is over, how many looks at a control the window showed there were and the
+ * controls that were missed, each with the milliseconds since the start.
+ */
+async function watchPresses(
+  page: Page,
+  from?: string,
+): Promise<() => Promise<{ looks: number; missed: string[] }>> {
+  await page.evaluate(
+    ([controls, watchMs, pictureFrames, event]) => {
+      const result = { looks: 0, missed: [] as string[], isOver: false }
+      Reflect.set(window, 'watchedPresses', result)
+      const isBetween = (value: number, limit: number): boolean =>
+        value > 0 && value < limit
+      // Whether the window shows the middle of a control, and what a press there would reach instead of it, if it
+      // would not reach it
+      const pressOn = (
+        control: Element,
+      ): { isShown: boolean; instead: string | null } => {
+        const { left, top, width, height } = control.getBoundingClientRect()
+        const [x, y] = [left + width / 2, top + height / 2]
+        const isShown =
+          control.checkVisibility() &&
+          isBetween(x, innerWidth) &&
+          isBetween(y, innerHeight)
+        const hit = document.elementFromPoint(x, y)
+        // In a row of an index only its link takes a press, wherever the row is pressed
+        const link = control.matches('.link-rows li')
+          ? control.querySelector('a')
+          : control
+        return {
+          isShown,
+          instead:
+            isShown && link?.contains(hit) !== true
+              ? String(hit?.tagName)
+              : null,
+        }
+      }
+      // Whether a control is drawn at all: in the page, visible, and of some size
+      const hasBox = (control: Element): boolean => {
+        const { width, height } = control.getBoundingClientRect()
+        return (
+          control.isConnected &&
+          control.checkVisibility() &&
+          width > 0 &&
+          height > 0
+        )
+      }
+      const wordsOf = (control: Element): string =>
+        control.textContent.trim().slice(0, 30)
+      // The controls the window showed at the first look, with their words: each must keep its box while things move,
+      // or have a control of the same words drawn in its stead (the part of the variant now on the stage takes the
+      // place of the part of the one that left)
+      const shownAtFirst = new Map<Element, string>()
+      const missedNow = (isFirstLook: boolean): string[] => {
+        const all = [...document.querySelectorAll(String(controls))]
+        const covered = all.flatMap((control) => {
+          const { isShown, instead } = pressOn(control)
+          // Only a control the window shows is looked at
+          if (isShown) {
+            result.looks += 1
+          }
+          // The first look notes what the window shows: each must keep its box from then on
+          if (isShown && isFirstLook) {
+            shownAtFirst.set(control, wordsOf(control))
+          }
+          return instead === null ? [] : [`${wordsOf(control)}: ${instead}`]
+        })
+        const drawnWords = new Set(all.filter(hasBox).map(wordsOf))
+        const gone = [...shownAtFirst].flatMap(([control, words]) =>
+          hasBox(control) || drawnWords.has(words) ? [] : [`${words}: gone`],
+        )
+        return [...covered, ...gone]
+      }
+      const start = (): void => {
+        const startMs = performance.now()
+        let frame = 0
+        const look = (): void => {
+          const passedMs = performance.now() - startMs
+          const missed = missedNow(frame === 0)
+          frame += 1
+          // The frames in which the browser takes its picture do not count
+          if (frame > Number(pictureFrames)) {
+            result.missed.push(
+              ...missed.map(
+                (words) => `${words} at ${Math.round(passedMs)} ms`,
+              ),
+            )
+          }
+          result.isOver = passedMs >= Number(watchMs)
+          if (!result.isOver) {
+            requestAnimationFrame(look)
+          }
+        }
+        look()
+      }
+      if (event === undefined) {
+        start()
+      } else {
+        document.addEventListener(String(event), start, { once: true })
+      }
+    },
+    [CONTROLS.join(', '), WATCH_MS, PICTURE_FRAMES, from] as const,
+  )
+  return async () => {
+    await page.waitForFunction(
+      () => Reflect.get(window, 'watchedPresses').isOver === true,
+    )
+    return page.evaluate(() => Reflect.get(window, 'watchedPresses'))
+  }
+}
+
+/**
+ * Waits until nothing on the page moves.
+ *
+ * @param page - The page.
+ */
+async function arrived(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    await Promise.allSettled(
+      document.getAnimations().map(async (animation) => animation.finished),
+    )
+  })
+}
+
+test.use({
+  reducedMotion: 'no-preference',
+  viewport: { width: 1280, height: 720 },
+})
+
+test('while the stage moves to another variant, a press reaches every control of the page', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/atlas/components/drawer')
+  await expect(page.locator('.stage-view')).toHaveAttribute(
+    'data-phase',
+    'ready',
+  )
+  await arrived(page)
+
+  // Act
+  const watched = await watchPresses(page)
+  await page.evaluate(() => {
+    document
+      .querySelector<HTMLElement>('[data-variant-tab="drawer--push"]')
+      ?.click()
+  })
+  const { looks, missed } = await watched()
+
+  // Assert
+  expect(looks).toBeGreaterThan(50)
+  expect(missed).toEqual([])
+})
+
+test('a control that goes from the page while the stage moves to another variant is a press missed, not a look that found nothing in its way', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/atlas/components/drawer')
+  await expect(page.locator('.stage-view')).toHaveAttribute(
+    'data-phase',
+    'ready',
+  )
+  await arrived(page)
+
+  // Act
+  const watched = await watchPresses(page)
+  // The copy control goes as the stage switches, and stays away until the watch is over: a browser that draws slowly
+  // (and draws nothing while it takes its picture of the stage) still has frames that count while it is away
+  await page.evaluate(() => {
+    const copyButton = document.querySelector<HTMLElement>(
+      '.first-screen-prompt > .copy-control > .copy-button',
+    )
+    document
+      .querySelector<HTMLElement>('[data-variant-tab="drawer--push"]')
+      ?.click()
+    copyButton?.style.setProperty('display', 'none')
+  })
+  const { missed } = await watched()
+
+  // Assert
+  expect([
+    ...new Set(missed.map((line) => line.replace(/ at \d+ ms$/, ''))),
+  ]).toEqual(['Copy prompt for Overlay + 4 ch: gone'])
+})
+
+test('a copy pressed with the pointer right after a switch copies the Prompt of the variant switched to', async ({
+  page,
+}) => {
+  // Arrange
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async (text: string): Promise<void> => {
+          Reflect.set(window, 'copiedText', text)
+        },
+      },
+    })
+  })
+  await page.goto('/atlas/components/drawer')
+  await expect(page.locator('.stage-view')).toHaveAttribute(
+    'data-phase',
+    'ready',
+  )
+  await arrived(page)
+  const tab = await page
+    .locator('[data-variant-tab="drawer--push"]')
+    .boundingBox()
+  const copyButton = await page
+    .locator('.first-screen-prompt > .copy-control > .copy-button')
+    .boundingBox()
+
+  // Act
+  // The pointer itself, with no wait for what lies under it
+  await page.mouse.click((tab?.x ?? 0) + 10, (tab?.y ?? 0) + 10)
+  // The press comes in the first frame that shows the variant switched to, while its transition has only begun: never
+  // before the switch (a browser that draws slowly takes its picture of the stage first, however long that takes)
+  await page.waitForFunction(
+    () =>
+      document.documentElement.getAttribute('data-entry-variant') ===
+      'drawer--push',
+    undefined,
+    { polling: 'raf' },
+  )
+  await page.mouse.click((copyButton?.x ?? 0) + 40, (copyButton?.y ?? 0) + 20)
+
+  // Assert
+  await expect
+    .poll(async () => page.evaluate(() => Reflect.get(window, 'copiedText')))
+    .toContain('pushes the list narrower instead of covering it')
+})
+
+// The three changes of page a reader makes: into an entry, out of it, and from one to another
+for (const { from, press } of [
+  {
+    from: '/atlas/components',
+    press: 'main a[href="/atlas/components/drawer"]',
+  },
+  {
+    from: '/atlas/components/drawer',
+    press: '[data-blume-nav-tree] a[href="/atlas/components"]',
+  },
+  {
+    from: '/atlas/components/drawer',
+    press: '.entry-near a[href="/atlas/components/modal"]',
+  },
+]) {
+  test(`from the moment the next page is there, a press reaches every control of it (from ${from}, by ${press})`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto(from)
+    await arrived(page)
+
+    // Act
+    const watched = await watchPresses(page, 'astro:after-swap')
+    await page.locator(press).locator('visible=true').first().click()
+    const { looks, missed } = await watched()
+
+    // Assert
+    expect(looks).toBeGreaterThan(50)
+    expect(missed).toEqual([])
+  })
+}
+
+test.describe('on a device with a touch screen', () => {
+  // Each engine's own touch emulation, the same in all three: the screen is the one pointer, coarse, as a tablet's,
+  // which shows the stage's strip as a laptop with a touch screen does; the press comes from the mouse, a trackpad's
+  test.use({ hasTouch: true })
+
+  test('"Leave the specimen" answers a press held on it as every button does, in every engine: its face darkens and its label gives a little, while the specimen keeps the focus', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/atlas/components/drawer')
+    const view = page.locator('.stage-view')
+    await expect(view).toHaveAttribute('data-phase', 'ready')
+    await page.getByRole('button', { name: 'Operate the specimen' }).click()
+    await expect(view).toHaveAttribute('data-entered', '')
+    const leave = page.getByRole('button', { name: 'Leave the specimen' })
+
+    // Act
+    await leave.hover()
+    // The control's face and its label, and where the focus is, under the pointer before it goes down
+    const atRest = await leave.evaluate((control) => ({
+      face: getComputedStyle(control).filter,
+      label:
+        control.firstElementChild === null
+          ? null
+          : getComputedStyle(control.firstElementChild).scale,
+      focus: document.activeElement?.className ?? null,
+    }))
+    await page.mouse.down()
+    // The same while the pointer is down on it
+    const whilePressed = await leave.evaluate((control) => ({
+      face: getComputedStyle(control).filter,
+      label:
+        control.firstElementChild === null
+          ? null
+          : getComputedStyle(control.firstElementChild).scale,
+      focus: document.activeElement?.className ?? null,
+    }))
+    await page.mouse.up()
+
+    // Assert
+    expect({ atRest, whilePressed }).toEqual({
+      atRest: { face: 'none', label: 'none', focus: 'stage-frame' },
+      whilePressed: {
+        face: 'brightness(0.82)',
+        label: '0.97',
+        focus: 'stage-frame',
+      },
+    })
+  })
+})

@@ -1,7 +1,25 @@
 import { expect, test } from 'vitest'
 
-import { liveSections, SECTIONS, siteUrlFrom } from './site.ts'
+import {
+  liveSections,
+  SECTIONS,
+  SITE_DESCRIPTION,
+  siteUrlFrom,
+} from './site.ts'
 import type { Section } from './site.ts'
+
+test('says in its one sentence what every entry gives, a Prompt to paste and the variants it has, and promises no running variant to an entry whose variants are not shown', () => {
+  // Arrange
+  // The default meta description and the social card's subtitle, which every page without its own description carries
+  const expectedDescription =
+    'Interface patterns for developers who build UI with a coding agent: each entry names a pattern, gives a Prompt to paste and runs the variants it has.'
+
+  // Act
+  const description = SITE_DESCRIPTION
+
+  // Assert
+  expect(description).toBe(expectedDescription)
+})
 
 test('names the seven top-level sections in navigation order', () => {
   // Arrange
@@ -16,54 +34,49 @@ test('names the seven top-level sections in navigation order', () => {
   ]
 
   // Act
-  const namedSections = SECTIONS.map(({ label, path }) => ({ label, path }))
+  const namedSections = SECTIONS
 
   // Assert
   expect(namedSections).toEqual(expectedSections)
 })
 
-test('links only Atlas while it is the one live section', () => {
+test('links only Atlas while Atlas is the one section with published content', () => {
   // Arrange
-  const sections = SECTIONS
+  const livePaths = new Set(['/atlas'])
 
   // Act
-  const linkedSections = liveSections(sections)
+  const linkedSections = liveSections(livePaths)
+
+  // Assert
+  expect(linkedSections).toEqual([{ label: 'Atlas', path: '/atlas' }])
+})
+
+test('links every live section in navigation order, whatever order the live paths come in', () => {
+  // Arrange
+  const sections: Section[] = [
+    { label: 'Decisions', path: '/decisions' },
+    { label: 'Atlas', path: '/atlas' },
+    { label: 'About', path: '/about' },
+  ]
+  const livePaths = new Set(['/about', '/decisions', '/atlas'])
+
+  // Act
+  const linkedSections = liveSections(livePaths, sections)
 
   // Assert
   expect(linkedSections).toEqual([
-    { label: 'Atlas', path: '/atlas', live: true },
+    { label: 'Decisions', path: '/decisions' },
+    { label: 'Atlas', path: '/atlas' },
+    { label: 'About', path: '/about' },
   ])
 })
 
-test('links every section, in navigation order, when all of them are live', () => {
+test('links no section while nothing is published', () => {
   // Arrange
-  const sections: Section[] = [
-    { label: 'Decisions', path: '/decisions', live: true },
-    { label: 'Atlas', path: '/atlas', live: true },
-    { label: 'About', path: '/about', live: true },
-  ]
+  const livePaths = new Set<string>()
 
   // Act
-  const linkedSections = liveSections(sections)
-
-  // Assert
-  expect(linkedSections).toEqual([
-    { label: 'Decisions', path: '/decisions', live: true },
-    { label: 'Atlas', path: '/atlas', live: true },
-    { label: 'About', path: '/about', live: true },
-  ])
-})
-
-test('links no section when none of them is live', () => {
-  // Arrange
-  const sections: Section[] = [
-    { label: 'Decisions', path: '/decisions', live: false },
-    { label: 'Atlas', path: '/atlas', live: false },
-    { label: 'About', path: '/about', live: false },
-  ]
-
-  // Act
-  const linkedSections = liveSections(sections)
+  const linkedSections = liveSections(livePaths)
 
   // Assert
   expect(linkedSections).toEqual([])
@@ -100,4 +113,37 @@ test('leaves the base address to the host when SITE_URL is empty', () => {
 
   // Assert
   expect(siteUrl).toBeUndefined()
+})
+
+test("takes the address Vercel gives its builds when SITE_URL is unset, the production address before the deployment's", () => {
+  // Arrange
+  const environments = [
+    {
+      VERCEL: '1',
+      VERCEL_PROJECT_PRODUCTION_URL: 'design-world.example',
+      VERCEL_URL: 'design-world-abc.vercel.app',
+    },
+    { VERCEL: '1', VERCEL_URL: 'design-world-abc.vercel.app' },
+    {
+      VERCEL: '1',
+      VERCEL_PROJECT_PRODUCTION_URL: '',
+      VERCEL_URL: 'design-world-abc.vercel.app',
+    },
+    { VERCEL: '1' },
+    { VERCEL_URL: 'left-over.example' },
+    { SITE_URL: 'https://own.example', VERCEL: '1', VERCEL_URL: 'x.example' },
+  ]
+
+  // Act
+  const siteUrls = environments.map((environment) => siteUrlFrom(environment))
+
+  // Assert
+  expect(siteUrls).toEqual([
+    'https://design-world.example',
+    'https://design-world-abc.vercel.app',
+    'https://design-world-abc.vercel.app',
+    undefined,
+    undefined,
+    'https://own.example',
+  ])
 })

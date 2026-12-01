@@ -1,0 +1,25 @@
+---
+/**
+ * The Atlas index's list: the areas with something published, each linked with its number of entries.
+ *
+ * Registered as an MDX component in components.ts and used in content/atlas/index.mdx; Blume renders it at build
+ * time. The page's Markdown copy comes from its serializer, {@link atlasAreasMarkdown}.
+ *
+ * @example
+ * ```mdx
+ * <AtlasAreas />
+ * ```
+ */
+import { loadCatalog } from '../../lib/catalog.ts'
+import { liveAreaLinks } from './index-lists.ts'
+import LinkRows from './LinkRows.astro'
+
+const rows = liveAreaLinks(loadCatalog()).map((link) => ({
+  title: link.label,
+  address: link.address,
+  note: link.entryCount,
+  titleStyle: link.titleStyle,
+}))
+---
+
+<LinkRows rows={rows} />

@@ -5,28 +5,86 @@
     {
       "name": "blume",
       "enablers": ["blume"],
-      "entryPoints": ["content/**/*.{md,mdx}", "pages/**/*.astro"],
-      "configPatterns": ["blume.config.ts"],
+      "entryPoints": [
+        "content/**/*.{md,mdx}",
+        "pages/**/*.astro",
+        "features/variant-files/*-endpoint.ts"
+      ],
+      "configPatterns": ["blume.config.ts", "components.ts"],
       "entryPointRole": "runtime",
       "alwaysUsed": ["theme.css"]
+    },
+    {
+      "name": "scripts",
+      "enablers": ["jiti"],
+      "entryPoints": [
+        "scripts/build-published-sample.ts",
+        "scripts/check-content.ts",
+        "scripts/record-specimens.ts"
+      ],
+      "entryPointRole": "support"
     }
   ],
   "ignoreDependencies": ["astro:*", "blume:*"],
+  "dynamicallyLoaded": [
+    "specimens/drawer/Overlay.tsx",
+    "specimens/drawer/Push.tsx",
+    "specimens/drawer/Inline.tsx",
+    "specimens/modal/Confirmation.tsx"
+  ],
   "boundaries": {
     "zones": [
       { "name": "root", "patterns": ["*.ts", "*.mjs", "*.css"] },
       { "name": "content", "patterns": ["content/**"] },
       { "name": "pages", "patterns": ["pages/**"] },
+      {
+        "name": "specimen-registry",
+        "patterns": [
+          "specimens/registry.ts",
+          "specimens/registry-module.ts",
+          "specimens/specimen-styles.ts"
+        ]
+      },
+      {
+        "name": "specimens",
+        "patterns": ["specimens/**"],
+        "publicFiles": [
+          "specimens/SpecimenHost.tsx",
+          "specimens/SpecimenDocument.astro",
+          "specimens/specimen-pages.ts"
+        ]
+      },
       { "name": "components", "patterns": ["components/**"] },
+      { "name": "features", "patterns": ["features/**"] },
       { "name": "lib", "patterns": ["lib/**"] },
+      { "name": "scripts", "patterns": ["scripts/**"] },
       { "name": "tests", "patterns": ["tests/**"] }
     ],
     "rules": [
-      { "from": "root", "allow": ["root", "lib"] },
+      {
+        "from": "root",
+        "allow": ["root", "lib", "components", "features", "specimen-registry"]
+      },
       { "from": "content", "allow": ["content", "components", "lib"] },
-      { "from": "pages", "allow": ["pages", "components", "lib"] },
+      {
+        "from": "pages",
+        "allow": [
+          "pages",
+          "components",
+          "lib",
+          "specimens",
+          "specimen-registry"
+        ]
+      },
+      { "from": "specimen-registry", "allow": ["specimen-registry"] },
+      {
+        "from": "specimens",
+        "allow": ["specimens", "lib", "specimen-registry"]
+      },
       { "from": "components", "allow": ["components", "lib"] },
+      { "from": "features", "allow": ["features", "lib"] },
       { "from": "lib", "allow": ["lib"] },
+      { "from": "scripts", "allow": ["scripts", "lib"] },
       { "from": "tests", "allow": ["tests", "lib"] }
     ],
     "coverage": {

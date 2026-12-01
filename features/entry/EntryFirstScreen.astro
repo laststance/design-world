@@ -1,0 +1,37 @@
+---
+/**
+ * The first screen of an entry page, under the entry's top: the stage with the variants running and, beside it, the
+ * Prompt, the checks and the copy control, all in one island ({@link EntryStage}) that the server renders in place.
+ * Before it, the rules that show the variant the address names (`?variant=<id>`): the inline head line marks
+ * `<html>` before the first paint, and these rules act on the mark, so a link to a variant never shows another first.
+ * Right after it, the line that has the head line select the address's tab. Above it, the words for a page whose script
+ * did not come, hidden until the head line marks `<html>` with it (`lib/page-moves-line.ts`).
+ *
+ * Rendered by {@link EntryPage} while an entry page renders, with the view {@link entryPageView} worked out.
+ *
+ * @example
+ * ```astro
+ * <EntryFirstScreen styles={view.firstScreenStyles} view={view.firstScreen} />
+ * ```
+ */
+import type { FirstScreenView } from './stage/first-screen-view.ts'
+import { EntryStage } from './stage/EntryStage.tsx'
+import { STAGE_HERE_LINE } from './variant-address-line.ts'
+
+interface Props {
+  /** What the first screen shows. */
+  view: FirstScreenView
+  /** The rules that show the variant the address names; empty without variants. */
+  styles: string
+}
+
+const { view, styles } = Astro.props
+---
+
+{styles && <style is:inline set:html={styles} />}
+<p class="entry-failed" role="status">
+  Part of this page did not load: the stage and the copy controls may not
+  answer. Load the page again, or select the Prompt and its checks to copy them.
+</p>
+<EntryStage client:load view={view} />
+<script is:inline set:html={STAGE_HERE_LINE} />

@@ -1,0 +1,1225 @@
+/* The entry page's own styles. EntryPage.astro imports this sheet. Every rule hangs from the page's root
+   ([data-entry-page]): Blume styles everything inside the article with `.prose :where(...)` rules, which ignore
+   `not-prose`, so each rule here carries the root to outrank them by specificity rather than by the order in which
+   the sheets happen to load. Sizes and colours are DESIGN.md's: 17px text to read, 14px labels, 13px tags, 26px
+   section headings, 22px variant titles. */
+
+[data-entry-page] {
+  color: var(--fg-2);
+  font-size: 17px;
+  line-height: 1.65;
+  letter-spacing: -0.01em;
+}
+
+/* An entry page's top is tighter than Blume's article top, so that at 1280 by 720 the definition, the whole stage
+   and the copy control are inside the first screen. */
+#blume-content:has([data-entry-page]) {
+  padding-top: 12px;
+}
+
+#blume-content article:has([data-entry-page]) > h1 + p.text-lg {
+  margin-top: 8px;
+}
+
+/* Text hidden from sight but read out: the live regions of the copy controls. */
+[data-entry-page] .entry-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The resets come first; each class rule below has the same weight and so wins by coming later. */
+.entry-page[data-entry-page] :where(p, ul, dl, dd, h2, h3) {
+  margin: 0;
+}
+
+.entry-page[data-entry-page] :where(ul) {
+  padding: 0;
+  list-style: none;
+}
+
+/* Links in running text: white and underlined, so they never rest on colour alone. */
+.entry-page[data-entry-page] a {
+  color: var(--fg);
+  font-weight: inherit;
+  text-decoration: underline;
+  text-decoration-style: solid;
+  text-decoration-color: var(--fg-3);
+  text-underline-offset: 3px;
+}
+
+.entry-page[data-entry-page] a:hover {
+  text-decoration-color: var(--fg);
+}
+
+/* The top: the facts at the left, the page's actions at the right from 1024px. */
+[data-entry-page] .entry-top {
+  display: grid;
+  gap: 12px 24px;
+  margin-top: 12px;
+}
+
+@media (min-width: 1024px) {
+  [data-entry-page] .entry-top {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 48px;
+  }
+}
+
+[data-entry-page] .entry-facts {
+  display: grid;
+  gap: 4px;
+}
+
+[data-entry-page] .entry-fact {
+  display: grid;
+  gap: 2px;
+}
+
+@media (min-width: 640px) {
+  [data-entry-page] .entry-fact {
+    grid-template-columns: 150px minmax(0, 1fr);
+    align-items: baseline;
+    gap: 16px;
+  }
+}
+
+[data-entry-page] .entry-fact dt {
+  color: var(--fg-2);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Other names and near entries are plain text: pills are for controls only. */
+[data-entry-page] .entry-fact dd {
+  color: var(--fg);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+[data-entry-page] .entry-near {
+  display: grid;
+  gap: 4px;
+}
+
+.entry-page[data-entry-page] .entry-near a,
+[data-entry-page] .entry-near-name {
+  font-weight: 500;
+}
+
+/* The page's actions: Blume's own copy-as-Markdown button, named "Copy page", as a dark grey pill, and a link to
+   report a problem. Blume's "Scroll to top" stays out: a wide page has no rail for it. */
+[data-entry-page] .entry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+[data-entry-page] .entry-actions [data-blume-page-actions] {
+  margin: 0;
+}
+
+[data-entry-page] .entry-actions [data-blume-scroll-top] {
+  display: none;
+}
+
+[data-entry-page] .entry-actions [data-blume-copy-page] {
+  display: inline-flex;
+  gap: 8px;
+  width: auto;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  background: var(--s4);
+  color: var(--fg);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+[data-entry-page] .entry-actions [data-blume-copy-page]:hover {
+  background: var(--line-2);
+}
+
+.entry-page[data-entry-page] .entry-report {
+  font-size: 14px;
+}
+
+@media (any-pointer: coarse) {
+  [data-entry-page] .entry-actions [data-blume-copy-page] {
+    height: 44px;
+  }
+
+  .entry-page[data-entry-page] .entry-report {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+/* Sections: a heading at the documentation section size, its count beside it, a rule under both. A section is
+   text to read: it keeps the measure of the definition above, whatever the width of the first screen. */
+[data-entry-page] .entry-section {
+  max-width: 760px;
+  margin-top: 56px;
+}
+
+[data-entry-page] .entry-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+[data-entry-page] .entry-section-head h2 {
+  color: var(--fg);
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  scroll-margin-top: 96px;
+}
+
+[data-entry-page] .entry-count {
+  color: var(--fg-2);
+  font-size: 14px;
+}
+
+/* The Variants section: one row per variant, below the first screen. */
+[data-entry-page] .entry-variant {
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+[data-entry-page] .entry-prompt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  margin-bottom: 8px;
+}
+
+[data-entry-page] .entry-prompt-head .entry-label {
+  margin: 0;
+}
+
+/* The section heads with a control beside the heading (Prompt and its "Copy") keep it at the right. */
+[data-entry-page] .entry-section-head .copy-control {
+  margin-left: auto;
+}
+
+[data-entry-page] .entry-variant h3 {
+  color: var(--fg);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+.entry-page[data-entry-page] .entry-variant h3 a {
+  font-weight: 500;
+}
+
+[data-entry-page] .entry-meta {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+[data-entry-page] .entry-kept {
+  margin-top: 16px;
+  color: var(--fg);
+}
+
+[data-entry-page] .entry-label {
+  display: block;
+  margin-top: 16px;
+  margin-bottom: 4px;
+  color: var(--fg-2);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+[data-entry-page] .entry-kept .entry-label {
+  margin-top: 0;
+}
+
+/* A Prompt is set in the mono face, at the size of text to read, in a block of its own to copy from. */
+[data-entry-page] .entry-prompt {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--s1);
+  color: var(--fg);
+  font-family: var(--blume-font-mono);
+  font-size: 16px;
+  line-height: 1.65;
+  letter-spacing: 0;
+  white-space: pre-wrap;
+}
+
+[data-entry-page] .entry-section > .entry-prompt {
+  margin-top: 20px;
+}
+
+/* Read and See: publisher and kind, then the title and what to look for, then the state. */
+[data-entry-page] .entry-source {
+  display: grid;
+  gap: 8px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+@media (min-width: 1024px) {
+  [data-entry-page] .entry-source {
+    grid-template-columns: 190px minmax(0, 1fr) 210px;
+    gap: 28px;
+  }
+}
+
+[data-entry-page] .entry-source-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+@media (min-width: 1024px) {
+  [data-entry-page] .entry-source-meta {
+    flex-direction: column;
+  }
+}
+
+.entry-page[data-entry-page] .entry-source-title {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+[data-entry-page] .entry-look-for {
+  margin-top: 6px;
+}
+
+[data-entry-page] .entry-look-for-label {
+  color: var(--fg);
+  font-weight: 500;
+}
+
+/* The state is a tag (not a pill): its words carry it, so it never rests on colour. */
+[data-entry-page] .entry-state {
+  align-self: start;
+  justify-self: start;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--s4);
+  color: var(--fg);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@media (min-width: 1024px) {
+  [data-entry-page] .entry-state {
+    justify-self: end;
+    text-align: right;
+  }
+}
+
+/* Check: one sentence per row, each judged true or false on the result. */
+[data-entry-page] .entry-checks li {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--fg);
+}
+
+/* Said when an island of the page could not start, and from the start where scripts are off: its controls look as if
+   they answered, and do not. */
+[data-entry-page] .entry-failed {
+  display: none;
+  margin-top: 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-card);
+  background: var(--s2);
+  color: var(--fg);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+:root[data-island-failed] [data-entry-page] .entry-failed {
+  display: block;
+}
+
+/* No island starts where scripts are off, and no script could say so */
+@media (scripting: none) {
+  [data-entry-page] .entry-failed {
+    display: block;
+  }
+}
+
+/* ---------- The first screen: the stage at the left; the Prompt, the checks and the copy control at the right ---------- */
+
+/* One column (stage, then Prompt and checks) until the page is wide enough for the stage to keep at least 0.6 of a
+   1024px window (615px) beside a column of the Prompt; then two. That takes 900px, which the page has beside the
+   sidebar from a window of 1264px on; the width in rem follows the sidebar, which grows with the reader's text. It is
+   the window that is asked, not a container: the copy control is fixed to the screen where the two stack, and before
+   Safari 18.4, Chrome 129 and Firefox 133 a size container holds what is fixed inside it. Beside the Prompt, where the
+   window is scaled (a fine primary pointer, a laptop with a touch screen too), the first screen is never wider than
+   lets the stage's whole picture show under the title and the definition: the stage takes 68% of it less the gap,
+   --first-screen-top is where the stage's view starts, with 8px to spare (lower on a device with a touch screen, whose
+   targets above the stage are taller), and on such a device the picture starts below the label's strip
+   (--stage-label-strip). A wide, short window therefore still shows the whole stage. Unscaled (a coarse primary
+   pointer: a tablet), the window keeps its own height at any width: a narrower stage would be no shorter, and would
+   only lay the specimen out narrower, so the first screen keeps its width. */
+[data-entry-page] .entry-first-screen {
+  --first-screen-top: 374px;
+
+  display: grid;
+  gap: 24px;
+  margin-top: 20px;
+}
+
+/* On a device with a touch screen every target above the stage is 44px high, which starts its view 57px lower. */
+@media (any-pointer: coarse) {
+  [data-entry-page] .entry-first-screen {
+    --first-screen-top: 431px;
+  }
+}
+
+@media (min-width: 1264px) and (min-width: 79rem) {
+  [data-entry-page] .entry-first-screen {
+    grid-template-columns: minmax(615px, 1fr) minmax(260px, 32%);
+    align-items: start;
+  }
+}
+
+/* Only a scaled window gets shorter as the stage gets narrower */
+@media (min-width: 1264px) and (min-width: 79rem) and (pointer: fine) {
+  [data-entry-page] .entry-first-screen {
+    max-inline-size: max(
+      900px,
+      calc(
+        (
+            (100svh - var(--first-screen-top) - var(--stage-label-strip, 0px)) *
+              1024 / 576 + 24px
+          ) /
+          0.68
+      )
+    );
+  }
+}
+
+/* The stage: its bar, its view and the caption under it. */
+[data-entry-page] .stage {
+  position: relative;
+  container: entry-stage / inline-size;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* "Skip the specimen": out of sight until the keyboard reaches it. */
+.entry-page[data-entry-page] .stage-skip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  padding: 6px 14px;
+  border-radius: var(--r-pill);
+  background: var(--s4);
+  color: var(--fg);
+  font-size: 14px;
+  text-decoration: none;
+  transform: translateY(-120%);
+  opacity: 0;
+  /* Out of sight it lies over the page's actions: it takes no press there */
+  pointer-events: none;
+}
+
+.entry-page[data-entry-page] .stage-skip:focus-visible {
+  transform: none;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+[data-entry-page] .stage-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* The variant switch: a segmented control. The selected segment's look comes from the rules that follow the
+   address (EntryFirstScreen.astro), so it is right from the first paint. */
+[data-entry-page] .stage-tabs {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--r-pill);
+  background: var(--s3);
+  /* The mark slides behind every tab's word, also another tab's: the list is what it is stacked in, not its own tab */
+  isolation: isolate;
+}
+
+[data-entry-page] .stage-tab {
+  position: relative;
+  height: 30px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--fg-2);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* The mark of the selected tab; its look comes from the rules that follow the address. */
+[data-entry-page] .stage-tab::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  content: '';
+}
+
+[data-entry-page] .stage-tab:hover {
+  color: var(--fg);
+}
+
+[data-entry-page] .stage-single {
+  color: var(--fg);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+[data-entry-page] .stage-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The stage's dark pills: its tools, Play, Try again and the label of "Operate the specimen". */
+.entry-page[data-entry-page] .stage-tool,
+.entry-page[data-entry-page] .stage-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--s4);
+  color: var(--fg);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.entry-page[data-entry-page] .stage-tool:hover,
+.entry-page[data-entry-page] .stage-pill:hover {
+  background: var(--line-2);
+}
+
+[data-entry-page] .stage-tool[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px var(--fg-3);
+}
+
+/* A part with a shadow of its own keeps the focus mark's black ring (theme.css draws that ring as a shadow). */
+.entry-page[data-entry-page] .stage-tool[aria-pressed='true']:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    inset 0 0 0 1px var(--fg-3);
+}
+
+.entry-page[data-entry-page] .stage-tab:focus-visible {
+  box-shadow: 0 0 0 2px var(--bg);
+}
+
+/* The view: the variant's window, scaled to the stage's width (its height follows the scaled window). The window's
+   size comes from the rules that follow the address; 1024 by 576 until then. */
+[data-entry-page] .stage-view {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: calc(var(--window-width, 1024) * 1px);
+  margin-inline: auto;
+  aspect-ratio: var(--window-width, 1024) / var(--window-height, 576);
+  border-radius: var(--r-panel);
+  background: var(--s2);
+  box-shadow: 0 0 0 1px var(--line-2);
+}
+
+/* Unscaled: where the primary pointer is not fine (a phone, a tablet), or on a stage narrower than 0.6 of the window,
+   the frame takes the stage's own width at the window's height, so no control inside is ever shrunk. A laptop with a
+   touch screen and a fine primary pointer keeps the scaled window. The island confirms the layout once it measures. */
+@media not (pointer: fine) {
+  [data-entry-page] .stage-view {
+    max-width: none;
+    height: calc(var(--window-height, 576) * 1px);
+    aspect-ratio: auto;
+  }
+}
+
+@container entry-stage (width < 614.4px) {
+  [data-entry-page] .stage-view {
+    max-width: none;
+    height: calc(var(--window-height, 576) * 1px);
+    aspect-ratio: auto;
+  }
+}
+
+[data-entry-page] .stage-view[data-layout='unscaled'] {
+  max-width: none;
+  height: calc(var(--window-height, 576) * 1px);
+  aspect-ratio: auto;
+}
+
+[data-entry-page] .stage-view[data-layout='scaled'] {
+  max-width: calc(var(--window-width, 1024) * 1px);
+  height: auto;
+  aspect-ratio: var(--window-width, 1024) / var(--window-height, 576);
+}
+
+/* While the reader is inside the running specimen, the view says so with a ring of its own. */
+[data-entry-page] .stage-view[data-entered] {
+  box-shadow: 0 0 0 2px var(--fg-2);
+}
+
+/* The still is shown whole, so that nothing of the pattern is ever cut off: it fills the view in the scaled layout,
+   which has the window's own shape, and on a phone, whose stage is about as wide as its narrow still; on every stage
+   in between it stands at the top, in the middle. */
+[data-entry-page] .stage-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: top center;
+}
+
+/* The frame: hidden until its ready message; then it covers the still. */
+[data-entry-page] .stage-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #0a0a0a;
+  opacity: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+[data-entry-page] .stage-view[data-phase='ready'] .stage-frame {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+[data-entry-page] .stage-view[data-phase='ready'] .stage-still {
+  visibility: hidden;
+}
+
+/* The lens: the committed accessibility tree replaces the picture. */
+[data-entry-page] .stage-view[data-tree] .stage-frame,
+[data-entry-page] .stage-view[data-tree] .stage-still {
+  visibility: hidden;
+}
+
+[data-entry-page] .stage-tree {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 18px 22px;
+  overflow: auto;
+  background: var(--s1);
+  color: var(--fg);
+  font-family: var(--blume-font-mono);
+  font-size: 16px;
+  line-height: 1.6;
+  letter-spacing: 0;
+  white-space: pre;
+}
+
+/* When the tree was recorded: in the still's state, which the running specimen may have left since. */
+[data-entry-page] .stage-tree-note {
+  display: block;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--fg-2);
+  font-family: var(--blume-font-body);
+  line-height: 1.5;
+  white-space: normal;
+}
+
+/* "Operate the specimen": the stage's one keyboard stop. It covers the view, so that a press anywhere enters the
+   frame too; its label shows on hover and focus, and always on a device with a touch screen. */
+[data-entry-page] .stage-operate {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 0 16px;
+  border: 0;
+  border-radius: var(--r-card);
+  background: transparent;
+  cursor: pointer;
+}
+
+[data-entry-page] .stage-operate:focus-visible {
+  outline-offset: -4px;
+  box-shadow: inset 0 0 0 2px var(--bg);
+}
+
+[data-entry-page] .stage-operate .stage-pill {
+  opacity: 0;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.55);
+}
+
+[data-entry-page] .stage-operate:hover .stage-pill,
+[data-entry-page] .stage-operate:focus-visible .stage-pill {
+  opacity: 1;
+}
+
+/* How to leave the specimen once the reader is inside: "Leave the specimen" and its words, in the label's strip, which
+   only a device with a touch screen has (below). Without one nothing lies over the specimen, the view's ring says the
+   reader is inside, and the strip, control and all, is out of the accessibility tree. */
+[data-entry-page] .stage-leave {
+  display: none;
+}
+
+/* On a device with a touch screen (`any-pointer: coarse`, so a laptop with a touch screen counts, whatever its
+   primary pointer) the label always shows, in a strip of its own at the top of the view, above the specimen: on a
+   phone the stage runs below the screen's edge, and a reader who sees the specimen's own controls first must see first
+   that a tap only lets them in; standing above the specimen, the label hides nothing of it (an open drawer's heading
+   is at its top). The whole view, strip and specimen, still takes the press. The strip holds the 44px label with 8px
+   above and below it. It is the view's padding, over the window's own box, so that it adds to the height the layout
+   gives the window, scaled under a fine primary pointer or not. Once the reader is inside the specimen, the strip is
+   "Leave the specimen", its label in the place of the other, with words that say a press outside leaves too, and the
+   specimen stays where it stood. The accessibility tree has no label over it: it fills the view from its top, strip
+   and all. */
+@media (any-pointer: coarse) {
+  [data-entry-page] {
+    --stage-label-strip: 60px;
+  }
+
+  [data-entry-page] .stage-view {
+    box-sizing: content-box;
+    padding-top: var(--stage-label-strip);
+  }
+
+  [data-entry-page] .stage-still,
+  [data-entry-page] .stage-frame {
+    top: var(--stage-label-strip);
+    height: calc(100% - var(--stage-label-strip));
+  }
+
+  [data-entry-page] .stage-operate {
+    align-items: flex-start;
+    padding: 8px 0 0;
+  }
+
+  [data-entry-page] .stage-operate .stage-pill {
+    opacity: 1;
+  }
+
+  [data-entry-page] .stage-leave {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    display: flex;
+    height: var(--stage-label-strip);
+  }
+
+  /* "Leave the specimen" is the whole strip, as "Operate the specimen" is the whole view: a press anywhere on it, its
+     words included, is the control's, which leaves on its click. One that left the specimen on its way down would bring
+     "Operate the specimen" under the finger, and the press's click would let the reader back in. */
+  [data-entry-page] .stage-leave-button {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 0 16px;
+    border: 0;
+    border-radius: var(--r-card);
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  /* The label keeps its words on one line; the words beside it break into lines on a narrow stage. */
+  [data-entry-page] .stage-leave-button .stage-pill {
+    flex: none;
+  }
+
+  [data-entry-page] .stage-leave-button:hover .stage-pill {
+    background: var(--line-2);
+  }
+
+  [data-entry-page] .stage-leave-hint {
+    min-width: 0;
+    color: var(--fg-2);
+    font-size: 14px;
+    line-height: 1.4;
+    text-align: left;
+  }
+}
+
+[data-entry-page] .stage-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  translate: -50% -50%;
+}
+
+/* "Could not load": over the still, with Try again and the variant's own page. */
+[data-entry-page] .stage-notice {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  left: 12px;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 12px 10px 16px;
+  border-radius: var(--r-card);
+  background: rgb(0 0 0 / 0.86);
+  color: var(--fg);
+  font-size: 14px;
+}
+
+[data-entry-page] .stage-notice-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* The caption says why the variant was kept: text to read, at the compact reading size. */
+[data-entry-page] .stage-caption {
+  color: var(--fg-2);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+[data-entry-page] .stage-kept-label {
+  color: var(--fg);
+  font-weight: 500;
+}
+
+/* The right column: the copy control, the Prompt of the variant on the stage, and the checks. */
+[data-entry-page] .first-screen-prompt {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+[data-entry-page] .first-screen-label {
+  margin-top: 8px;
+  color: var(--fg-2);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+[data-entry-page] .first-screen-count {
+  margin-left: 6px;
+  font-weight: 400;
+}
+
+[data-entry-page] .first-screen-prompt-text {
+  padding: 12px 14px;
+}
+
+[data-entry-page] .first-screen-checks {
+  display: grid;
+  gap: 6px;
+}
+
+[data-entry-page] .first-screen-checks li {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  gap: 8px;
+  color: var(--fg);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+/* A ring beside each check: something to judge, not yet judged. */
+[data-entry-page] .first-screen-checks li::before {
+  width: 9px;
+  height: 9px;
+  margin-top: 7px;
+  border: 1.5px solid var(--fg-3);
+  border-radius: 50%;
+  content: '';
+}
+
+.entry-page[data-entry-page] .first-screen-more {
+  align-self: flex-start;
+  font-size: 14px;
+}
+
+/* ---------- The copy controls ---------- */
+
+[data-entry-page] .copy-control {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+[data-entry-page] .copy-button {
+  display: inline-grid;
+  text-wrap: balance;
+  border: 0;
+  border-radius: var(--r-pill);
+  font: inherit;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+/* The label and "Copied" share one cell: the control is as wide as the wider of the two, and never changes width. */
+[data-entry-page] .copy-face {
+  display: inline-flex;
+  grid-area: 1 / 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+[data-entry-page]
+  .copy-control[data-outcome='copied']
+  .copy-face[data-face='label'],
+[data-entry-page]
+  .copy-control:not([data-outcome='copied'])
+  .copy-face[data-face='copied'] {
+  visibility: hidden;
+}
+
+/* The page's one white control: the Prompt of the variant on the stage and every check. */
+[data-entry-page] .copy-control[data-tone='primary'] .copy-button {
+  min-height: 44px;
+  padding: 10px 18px;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 14px;
+  text-align: center;
+}
+
+[data-entry-page] .copy-control[data-tone='primary'] .copy-button:hover {
+  background: color-mix(in srgb, var(--fg) 90%, var(--bg));
+}
+
+/* The small dark "Copy" beside a single Prompt. */
+[data-entry-page] .copy-control[data-tone='quiet'] .copy-button {
+  height: 32px;
+  padding: 0 12px;
+  background: var(--s4);
+  color: var(--fg);
+  font-size: 14px;
+}
+
+[data-entry-page] .copy-control[data-tone='quiet'] .copy-button:hover {
+  background: var(--line-2);
+}
+
+@media (any-pointer: coarse) {
+  [data-entry-page] .copy-control[data-tone='quiet'] .copy-button,
+  [data-entry-page] .copy-by-hand-close,
+  [data-entry-page] .stage-tab,
+  .entry-page[data-entry-page] .stage-tool,
+  .entry-page[data-entry-page] .stage-pill {
+    min-height: 44px;
+  }
+
+  .entry-page[data-entry-page] .first-screen-more,
+  .entry-page[data-entry-page] .stage-skip,
+  .entry-page[data-entry-page] .entry-near a,
+  .entry-page[data-entry-page] .entry-variant h3 a,
+  .entry-page[data-entry-page] .entry-source-title {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+/* When the browser refuses the clipboard: the text, selected, with one line to copy it by hand. */
+[data-entry-page] .copy-by-hand {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-card);
+  background: var(--s2);
+}
+
+[data-entry-page] .copy-by-hand-line {
+  color: var(--fg);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+[data-entry-page] .copy-by-hand-text {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-card);
+  background: var(--s1);
+  color: var(--fg);
+  font-family: var(--blume-font-mono);
+  font-size: 16px;
+  line-height: 1.6;
+  resize: vertical;
+  /* Two lines of it at least, also in a window that is too short for the box */
+  min-height: 72px;
+}
+
+[data-entry-page] .copy-by-hand-close:hover {
+  background: var(--line-2);
+}
+
+[data-entry-page] .copy-by-hand-close {
+  justify-self: start;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--s4);
+  color: var(--fg);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* Where the stage and the Prompt stack (a window under 1264px: a phone, a tablet, a small laptop), the copy control is
+   fixed to the bottom of the screen, so that it can always be pressed; it is never wider than 448px. The page keeps
+   room for it under everything else it holds, and a control the keyboard goes to comes to rest above it. */
+@media (max-width: 1263.98px), (max-width: 78.99rem) {
+  :root:has([data-entry-page]) {
+    scroll-padding-block-end: 88px;
+  }
+
+  #blume-content:has([data-entry-page]) {
+    padding-bottom: 88px;
+  }
+
+  [data-entry-page] .copy-control[data-tone='primary'] {
+    position: fixed;
+    right: 16px;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    left: 16px;
+    z-index: 30;
+    flex-direction: column-reverse;
+    align-items: stretch;
+    max-width: 448px;
+    max-height: calc(100dvh - 32px);
+    margin-inline: auto;
+  }
+
+  /* The text to copy by hand scrolls inside the window, however short it is (a phone on its side, a page zoomed to
+     400%), and lies over the top bar, so that its line and its button can always be reached. */
+  [data-entry-page] .copy-control[data-tone='primary']:has(.copy-by-hand) {
+    z-index: 41;
+  }
+
+  [data-entry-page] .copy-control[data-tone='primary'] .copy-by-hand {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  [data-entry-page] .copy-control[data-tone='primary'] .copy-button {
+    flex: none;
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 0.6),
+      0 10px 30px rgb(0 0 0 / 0.7);
+  }
+
+  .entry-page[data-entry-page]
+    .copy-control[data-tone='primary']
+    .copy-button:focus-visible {
+    box-shadow:
+      0 0 0 2px var(--bg),
+      0 10px 30px rgb(0 0 0 / 0.7);
+  }
+
+  [data-entry-page] .copy-control[data-tone='primary'] .copy-by-hand-text {
+    max-height: 40vh;
+  }
+}
+
+/* ---------- Motion: only for a reader who has not asked for less ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The running specimen fades in over its still, which goes only once the fade is over. */
+  [data-entry-page] .stage-frame {
+    transition: opacity 200ms ease-out;
+  }
+
+  [data-entry-page] .stage-view[data-phase='ready'] .stage-still {
+    transition: visibility 0s linear 200ms;
+  }
+
+  [data-entry-page] .stage-operate .stage-pill {
+    transition: opacity 150ms ease-out;
+  }
+
+  /* "Copied": the control pulses once and its tick draws itself. */
+  [data-entry-page] .copy-control[data-outcome='copied'] .copy-button {
+    animation: entry-copy-confirm 320ms ease-out;
+  }
+
+  /* The tick is always there, hidden: it draws itself each time the control reads "Copied". */
+  [data-entry-page] .copy-control[data-outcome='copied'] .copy-tick path {
+    stroke-dasharray: 16;
+    stroke-dashoffset: 16;
+    animation: entry-copy-tick 260ms ease-out 80ms forwards;
+  }
+
+  /* A switch of variant (variant-switch.ts says which way the reader went). The stage is a strip: the picture on it
+     leaves to the side the reader came from as the next one comes in from the side they went to, both inside the
+     stage's own corners. The rest of the first screen moves as itself (live-switch.ts). */
+  ::view-transition-group(entry-stage-view) {
+    overflow: clip;
+    border-radius: var(--r-panel);
+    animation-duration: 440ms;
+    animation-timing-function: var(--ease-out);
+  }
+
+  :root[data-stage-switch]::view-transition-old(entry-stage-view) {
+    animation: 440ms var(--ease-out) both entry-stage-out;
+  }
+
+  :root[data-stage-switch]::view-transition-new(entry-stage-view) {
+    animation: 440ms var(--ease-out) both entry-stage-in;
+  }
+
+  :root[data-stage-switch='back']::view-transition-old(entry-stage-view) {
+    animation-name: entry-stage-out-back;
+  }
+
+  :root[data-stage-switch='back']::view-transition-new(entry-stage-view) {
+    animation-name: entry-stage-in-back;
+  }
+
+  /* Arrival (theme.css says how): after the title and the definition come the names and the page's actions, the
+     stage, the Prompt and the checks, then each section, none of them later than 380ms. */
+  [data-entry-page] > :is(.entry-top, section),
+  [data-entry-page] .entry-first-screen > * {
+    animation: 620ms var(--ease-out)
+      min(380ms, calc(40ms + var(--arrive-step, 0) * 45ms)) backwards
+      site-arrive;
+  }
+
+  [data-entry-page] > .entry-top {
+    --arrive-step: 2;
+  }
+
+  [data-entry-page] .entry-first-screen > .stage {
+    --arrive-step: 3;
+  }
+
+  [data-entry-page] .entry-first-screen > .first-screen-prompt {
+    --arrive-step: 4;
+  }
+
+  /* Stacked, the Prompt's column holds the copy control that is fixed to the screen: a block that moves would carry
+     the control with it, so this one only fades in. */
+  @media (max-width: 1263.98px), (max-width: 78.99rem) {
+    [data-entry-page] .entry-first-screen > .first-screen-prompt {
+      animation-name: site-content-in;
+    }
+  }
+
+  [data-entry-page] > section {
+    --arrive-step: 5;
+  }
+
+  [data-entry-page] > section ~ section {
+    --arrive-step: 6;
+  }
+
+  [data-entry-page] > section ~ section ~ section {
+    --arrive-step: 7;
+  }
+
+  [data-entry-page] > section ~ section ~ section ~ section {
+    --arrive-step: 8;
+  }
+}
+
+@keyframes entry-copy-confirm {
+  40% {
+    scale: 1.06;
+  }
+}
+
+@keyframes entry-copy-tick {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes entry-stage-out {
+  to {
+    translate: -100% 0;
+  }
+}
+
+@keyframes entry-stage-in {
+  from {
+    translate: 100% 0;
+  }
+}
+
+@keyframes entry-stage-out-back {
+  to {
+    translate: 100% 0;
+  }
+}
+
+@keyframes entry-stage-in-back {
+  from {
+    translate: -100% 0;
+  }
+}
+
+/* The stage's view carries its own view-transition name only while the stage switches variant, and then it alone is
+   taken as a picture: an element the browser shows a picture of takes no press. */
+:root[data-stage-switch] [data-entry-stage] .stage-view {
+  view-transition-name: entry-stage-view;
+}
+
+:root[data-stage-switch] #blume-content article > h1,
+:root[data-stage-switch] [data-blume-nav-tree] a[aria-current='page'] {
+  view-transition-name: none;
+}

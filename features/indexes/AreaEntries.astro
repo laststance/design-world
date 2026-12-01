@@ -1,0 +1,37 @@
+---
+/**
+ * An area index's list: the area's entries that the build publishes, each linked with its definition.
+ *
+ * Registered as an MDX component in components.ts and used on each area's index page, which names its area
+ * (`<AreaEntries area="components" />`); Blume renders it at build time and the build fails when the page is not
+ * that area's. The page's Markdown copy comes from its serializer, {@link areaEntriesMarkdown}.
+ *
+ * @example
+ * ```mdx
+ * <AreaEntries area="components" />
+ * ```
+ */
+import { loadCatalog } from '../../lib/catalog.ts'
+import { areaEntryLinks, areaTitleStyles } from './index-lists.ts'
+import LinkRows from './LinkRows.astro'
+
+interface Props {
+  /** The area whose entries to list: one of the twelve area ids. */
+  area: string
+}
+
+const rows = areaEntryLinks(
+  loadCatalog(),
+  Astro.props.area,
+  Astro.url.pathname,
+).map((link) => ({
+  title: link.title,
+  address: link.address,
+  note: link.definition,
+  titleStyle: link.titleStyle,
+}))
+const titleStyles = areaTitleStyles(Astro.props.area)
+---
+
+<style is:inline set:html={titleStyles}></style>
+<LinkRows rows={rows} />

@@ -7,7 +7,9 @@ export default defineConfig({
     include: [
       '*.test.ts',
       'lib/**/*.test.ts',
-      'features/**/*.test.ts',
+      'components/**/*.test.ts',
+      'features/**/*.test.{ts,tsx}',
+      'specimens/**/*.test.{ts,tsx}',
       'scripts/**/*.test.ts',
     ],
     coverage: {
@@ -15,8 +17,14 @@ export default defineConfig({
       // coverage/coverage-final.json is the file `pnpm health` scores CRAP from.
       reporter: ['json', 'text-summary'],
       reportsDirectory: 'coverage',
-      include: ['lib/**/*.ts', 'features/**/*.ts', 'scripts/**/*.ts'],
-      exclude: ['**/*.test.ts'],
+      include: [
+        'lib/**/*.ts',
+        'components/**/*.ts',
+        'features/**/*.{ts,tsx}',
+        'specimens/**/*.{ts,tsx}',
+        'scripts/**/*.ts',
+      ],
+      exclude: ['**/*.test.{ts,tsx}'],
     },
   },
   // Watch mode only (`vitest run` starts no watcher): keep it out of the private and generated folders.
@@ -28,6 +36,7 @@ export default defineConfig({
         '**/.claude/**',
         '**/dist/**',
         '**/.blume/**',
+        '**/.blume-review/**',
       ],
     },
   },

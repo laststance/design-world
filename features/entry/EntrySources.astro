@@ -1,0 +1,51 @@
+---
+/**
+ * One of an entry page's source sections, Read or See: each source as a row with its publisher and kind, its title
+ * as a link out, what to look for in it, and where it stands with the owner ("Not yet opened by the owner" until the
+ * owner records a `lastSeen`).
+ *
+ * Rendered by {@link EntryPage} for each section that has a source; an empty section is never passed in.
+ *
+ * @example
+ * ```astro
+ * <EntrySources section={{ heading: 'Read', id: 'read', count: '3 sources', rows }} />
+ * ```
+ */
+import type { SourceSection } from './entry-view.ts'
+
+interface Props {
+  /** The section's heading, anchor, count and rows. */
+  section: SourceSection
+}
+
+const { section } = Astro.props
+---
+
+<section aria-labelledby={section.id} class="entry-section">
+  <div class="entry-section-head">
+    <h2 id={section.id}>{section.heading}</h2>
+    <span class="entry-count">{section.count}</span>
+  </div>
+  <ul class="entry-sources">
+    {section.rows.map((row) => (
+      <li class="entry-source">
+        <p class="entry-source-meta">
+          <span>{row.publisher}</span>
+          <span>{row.kind}</span>
+        </p>
+        <div>
+          <a class="entry-source-title" href={row.url}>
+            {row.title}
+            <span aria-hidden="true"> ↗</span>
+          </a>
+          <p class="entry-look-for">
+            <span class="entry-look-for-label">Look for:</span> {row.lookFor}
+          </p>
+        </div>
+        <p class="entry-state" data-state={row.state.kind}>
+          {row.state.words}
+        </p>
+      </li>
+    ))}
+  </ul>
+</section>

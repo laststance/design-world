@@ -1,0 +1,391 @@
+import type { ReactElement, RefObject } from 'react'
+
+import type { FirstScreenView, StageVariantView } from './first-screen-view.ts'
+import { giveFrameItsAddress } from './frame-address.ts'
+import type { FrameLayout } from './frame-layout.ts'
+import type { useStageFrame } from './use-stage-frame.ts'
+
+/** What {@link StageView} shows. */
+interface StageViewProps {
+  readonly view: FirstScreenView
+  readonly selected: StageVariantView
+  readonly frame: ReturnType<typeof useStageFrame>
+  /** The ref to attach to the frame. */
+  readonly frameRef: RefObject<HTMLIFrameElement | null>
+  /** The ref to attach to "Operate the specimen". */
+  readonly operateRef: RefObject<HTMLButtonElement | null>
+  /** How the window is shown, or `null` until the view is measured (the page's CSS draws it until then). */
+  readonly layout: FrameLayout | null
+  readonly isTreeShown: boolean
+  readonly isWaitingForPlay: boolean
+  /** Attach to the view, so that the stage follows its width. */
+  readonly measure: (element: HTMLElement | null) => () => void
+  readonly onPlay: () => void
+  readonly onRetry: () => void
+}
+
+/**
+ * The stage's view, the tab panel of the variant switch: every variant's still (the page's CSS shows the one on the
+ * stage), then the running specimen in a frame that replaces the still once it is ready, the notice when it could not
+ * load, "Play" for a variant that moves by itself shown to a reader who asked for reduced motion, the button that
+ * lets the reader into the frame and, once they are in, the control that lets them out, and the variant's accessibility
+ * tree when the lens is on.
+ *
+ * {@link Stage} renders it.
+ *
+ * @param props - The view, the variant on the stage, its frame, its layout and the lens.
+ * @returns The view.
+ *
+ * @example
+ * ```tsx
+ * <StageView frame={frame} isTreeShown={false} isWaitingForPlay={false} layout={layout} measure={measure} onPlay={play} selected={selected} view={view} />
+ * ```
+ */
+export function StageView({
+  view,
+  selected,
+  frame,
+  frameRef,
+  operateRef,
+  layout,
+  isTreeShown,
+  isWaitingForPlay,
+  measure,
+  onPlay,
+  onRetry,
+}: StageViewProps): ReactElement {
+  return (
+    <div
+      aria-labelledby={`${view.entryId}-stage-tab-${selected.id}`}
+      className="stage-view"
+      data-entered={frame.entered ? '' : undefined}
+      data-layout={layout?.mode}
+      data-phase={frame.state.phase}
+      data-tree={isTreeShown ? '' : undefined}
+      id={`${view.entryId}-stage-view`}
+      ref={measure}
+      role={view.variants.length > 1 ? 'tabpanel' : 'group'}
+      // The inline head line names the view after the address's tab before this renders in the browser
+      suppressHydrationWarning
+      // Where focus goes when a button on the view has done its work and is gone (Play, Try again)
+      tabIndex={-1}
+    >
+      {view.variants.map((variant) => (
+        <StageStill key={variant.id} variant={variant} />
+      ))}
+      <StageFrame
+        address={frame.address}
+        entered={frame.entered}
+        frameRef={frameRef}
+        layout={layout}
+        selected={selected}
+      />
+      <StageNotice
+        isShown={frame.state.phase === 'failed' && !isTreeShown}
+        onRetry={onRetry}
+        selected={selected}
+      />
+      <PlayButton isShown={isWaitingForPlay && !isTreeShown} onPlay={onPlay} />
+      <OperateButton
+        isShown={
+          frame.state.phase === 'ready' && !frame.entered && !isTreeShown
+        }
+        onEnter={frame.enter}
+        operateRef={operateRef}
+      />
+      <LeaveStrip isShown={frame.entered} onLeave={frame.leaveToOperate} />
+      {view.variants.map((variant) => (
+        <StageTree isShown={isTreeShown} key={variant.id} variant={variant} />
+      ))}
+    </div>
+  )
+}
+
+/**
+ * The screens whose stage is narrower than 0.6 of a wide variant's window (614.4px; the stage is 48px narrower than
+ * the screen there), where the specimen is laid out at the stage's own width: the narrow still stands in for it.
+ */
+const NARROW_STAGE = '(max-width: 662.38px)'
+
+/**
+ * One variant's still: the picture the stage shows until its running specimen is ready, at the window's own size, or
+ * at a phone's where the stage is as narrow as that. Blume's click-to-zoom leaves it alone (`data-no-zoom`).
+ *
+ * @param props - The variant.
+ * @returns The still, or a plain placeholder while the variant has none.
+ */
+function StageStill({
+  variant,
+}: {
+  readonly variant: StageVariantView
+}): ReactElement {
+  // A variant whose still is not taken yet shows the stage's own surface
+  if (variant.stillAddress === null) {
+    return <div className="stage-still" data-variant-part={variant.id} />
+  }
+  return (
+    <picture>
+      {variant.narrowStill && (
+        <source
+          height={variant.narrowStill.window.heightPx}
+          media={NARROW_STAGE}
+          srcSet={variant.narrowStill.address}
+          width={variant.narrowStill.window.widthPx}
+        />
+      )}
+      <img
+        alt={variant.stillDescription}
+        className="stage-still"
+        // Not one of the article's pictures that Blume zooms on a click: a press on the stage is the reader's way in
+        data-no-zoom=""
+        data-variant-part={variant.id}
+        // Decoded with the paint that shows it: a switch of variant never shows an empty stage while the still decodes
+        decoding="sync"
+        height={variant.window.heightPx}
+        src={variant.stillAddress}
+        width={variant.window.widthPx}
+      />
+    </picture>
+  )
+}
+
+/**
+ * The frame that runs the variant on the stage: inert until the reader enters it, hidden until its `ready` arrives,
+ * at the window's own size and scaled by a transform in the scaled layout, at the stage's width otherwise.
+ *
+ * @param props - The frame's address, whether the reader is in, its ref, the layout and the variant on the stage.
+ * @returns The frame, or nothing while there is none.
+ */
+function StageFrame({
+  address,
+  entered,
+  frameRef,
+  layout,
+  selected,
+}: {
+  readonly address: string | null
+  readonly entered: boolean
+  readonly frameRef: RefObject<HTMLIFrameElement | null>
+  readonly layout: FrameLayout | null
+  readonly selected: StageVariantView
+}): ReactElement | null {
+  // There is no frame before hydration, nor while the stage waits for Play
+  if (address === null) {
+    return null
+  }
+  return (
+    <iframe
+      className="stage-frame"
+      inert={!entered}
+      // A new element for every frame: changing an existing frame's address would add a history entry, and Back
+      // would then step through the stage's frames instead of leaving the page
+      key={address}
+      onLoad={(event) => {
+        giveFrameItsAddress(event.currentTarget)
+      }}
+      ref={frameRef}
+      src={address}
+      style={
+        layout?.mode === 'scaled'
+          ? {
+              width: selected.window.widthPx,
+              height: selected.window.heightPx,
+              transform: `scale(${layout.scale})`,
+            }
+          : undefined
+      }
+      title={selected.frameTitle}
+    />
+  )
+}
+
+/**
+ * What the stage says when the frame could not load in time: the still stays, with "Try again" and the variant's
+ * own page. The accessibility tree needs no frame, so the notice does not lie over it.
+ *
+ * @param props - Whether it shows, the variant on the stage and what "Try again" does.
+ * @returns The notice, or nothing unless the frame failed and the picture shows.
+ */
+function StageNotice({
+  isShown,
+  selected,
+  onRetry,
+}: {
+  readonly isShown: boolean
+  readonly selected: StageVariantView
+  readonly onRetry: () => void
+}): ReactElement | null {
+  // Only a frame that gave no sign in time gets the notice
+  if (!isShown) {
+    return null
+  }
+  return (
+    <div className="stage-notice" role="status">
+      <p>Could not load</p>
+      <div className="stage-notice-actions">
+        <button className="stage-pill" onClick={onRetry} type="button">
+          Try again
+        </button>
+        <a
+          className="stage-pill"
+          href={selected.specimenAddress}
+          rel="noopener"
+          target="_blank"
+        >
+          Open in a new tab
+        </a>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * The "Play" button for a variant that moves by itself, shown over the picture to a reader who asked for reduced
+ * motion: the frame is created only once the reader presses it.
+ *
+ * @param props - Whether it shows, and what pressing it does.
+ * @returns The button, or nothing.
+ */
+function PlayButton({
+  isShown,
+  onPlay,
+}: {
+  readonly isShown: boolean
+  readonly onPlay: () => void
+}): ReactElement | null {
+  // Only a stage that waits for Play has it
+  if (!isShown) {
+    return null
+  }
+  return (
+    <button className="stage-pill stage-play" onClick={onPlay} type="button">
+      Play
+    </button>
+  )
+}
+
+/**
+ * The stage's one keyboard stop: a button over the frame that lets the reader in. It covers the whole view, so a
+ * press anywhere on the stage enters it too; its label shows on hover and focus, and always on a device with a touch
+ * screen, where the page's CSS gives it a strip of its own above the specimen.
+ *
+ * @param props - Whether it shows, what pressing it does, and its ref (focus returns to it on Escape).
+ * @returns The button, or nothing while the reader is inside the frame or there is nothing to operate.
+ */
+function OperateButton({
+  isShown,
+  onEnter,
+  operateRef,
+}: {
+  readonly isShown: boolean
+  readonly onEnter: () => void
+  readonly operateRef: RefObject<HTMLButtonElement | null>
+}): ReactElement | null {
+  // The button is there only while the running specimen waits for the reader
+  if (!isShown) {
+    return null
+  }
+  return (
+    <button
+      className="stage-operate"
+      onClick={onEnter}
+      ref={operateRef}
+      type="button"
+    >
+      <span className="stage-pill">Operate the specimen</span>
+    </button>
+  )
+}
+
+/**
+ * The label's strip while the reader is inside the running specimen, in the place of "Operate the specimen": a control
+ * named "Leave the specimen", which leaves it and gives focus back to "Operate the specimen", so that a reader who
+ * cannot press outside the frame (a screen reader, voice control) has an action to name, with words beside its label
+ * that say a press outside leaves too ({@link useStageFrame}). As "Operate the specimen" covers the view, the control
+ * covers the strip, its words included: a press anywhere on it is the control's, which leaves on its click, where a
+ * press that left on its way down would bring "Operate the specimen" under the finger, and its click would let the
+ * reader back in. The words are for the eye alone: the control is named by its label.
+ *
+ * The focus cannot reach it by any way, neither the Tab key nor a script: it is a button to assistive technology
+ * (`role="button"`) but no element that takes the focus (no native button, no `tabindex`). The reader is inside
+ * exactly while the specimen's frame holds the focus, so a control beside it that could hold the focus would be a
+ * third state, in which the stage and the specimen page (which goes out of reach once focus leaves it) disagree. A
+ * press on it still takes the focus from the specimen unless its way down is called off, and it is: the specimen
+ * keeps the focus until the click, so that a press called off (dragged away) leaves the reader inside a specimen that
+ * still answers. A touch, a screen reader's own navigation and voice control press it as any button. The page's CSS
+ * shows the strip only on a device with a touch screen; without one a ring marks the stage, nothing lies over the
+ * specimen, and the strip, control and all, is out of the accessibility tree too.
+ *
+ * @param props - Whether the reader is inside the specimen, and what the control does.
+ * @returns The strip, or nothing while the reader is outside.
+ */
+function LeaveStrip({
+  isShown,
+  onLeave,
+}: {
+  readonly isShown: boolean
+  readonly onLeave: () => void
+}): ReactElement | null {
+  // Only a reader inside the specimen has it to leave
+  if (!isShown) {
+    return null
+  }
+  return (
+    <div className="stage-leave">
+      {/* A button to assistive technology that the focus cannot reach: no native button, and no tabindex */}
+      <div
+        className="stage-leave-button"
+        onClick={onLeave}
+        // A press takes no focus from the specimen: moving the focus is the default of its way down, called off here
+        onMouseDown={(event) => {
+          event.preventDefault()
+        }}
+        role="button"
+      >
+        <span className="stage-pill">Leave the specimen</span>
+        <span aria-hidden="true" className="stage-leave-hint">
+          or press outside it
+        </span>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * One variant's committed accessibility tree, shown in place of the picture while the lens is on, under a line that
+ * says where and in which state it was recorded: in the variant's own window and in the still's state, so that a
+ * reader who has closed the drawer in the running specimen, or reads on a phone whose narrower stage hides some of it,
+ * knows why the tree says otherwise. A variant with no tree yet says only that. It scrolls, so the keyboard can reach
+ * it. It fills the view from its top: the label's strip of a touch screen is gone with the label while it shows.
+ *
+ * @param props - The variant, and whether the lens is on.
+ * @returns The tree, or nothing while the lens is off.
+ */
+function StageTree({
+  variant,
+  isShown,
+}: {
+  readonly variant: StageVariantView
+  readonly isShown: boolean
+}): ReactElement | null {
+  // The tree replaces the picture only while the lens is on
+  if (!isShown) {
+    return null
+  }
+  return (
+    <pre
+      aria-label={`Accessibility tree of ${variant.title}`}
+      className="stage-tree"
+      data-variant-part={variant.id}
+      tabIndex={0}
+    >
+      {/* Only a tree that was recorded says how */}
+      {variant.accessibilityTree !== null && (
+        <span className="stage-tree-note">
+          {`Recorded in a window of ${String(variant.window.widthPx)} by ${String(variant.window.heightPx)} pixels, in the still's state: ${variant.stillDescription}. It does not follow the running specimen.`}
+        </span>
+      )}
+      {variant.accessibilityTree ?? 'No accessibility tree is recorded yet.'}
+    </pre>
+  )
+}

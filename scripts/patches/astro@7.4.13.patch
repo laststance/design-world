@@ -1,0 +1,44 @@
+diff --git a/dist/transitions/router.js b/dist/transitions/router.js
+index ba84d344408c93523389baef3b664c2740955cb1..8a9c0124030070d8d3aaca28a9660685f17b3f48 100644
+--- a/dist/transitions/router.js
++++ b/dist/transitions/router.js
+@@ -382,7 +382,16 @@ async function transition(direction, from, to, options, historyState, hasUAVisua
+ 	if (supportsViewTransitions && !hasUAVisualTransition) {
+ 		// This automatically cancels any previous transition
+ 		// We also already took care that the earlier update callback got through
+-		currentTransition.viewTransition = document.startViewTransition(async () => await updateDOM(prepEvent, options, currentTransition, historyState));
++		currentTransition.viewTransition = document.startViewTransition(async () => {
++			// design-world patch: a navigation called off before its update runs changes nothing (no swap, no history
++			// entry): the navigation that called it off puts its own page in place
++			if (prepEvent.signal.aborted) return;
++			currentTransition.updated = true;
++			await updateDOM(prepEvent, options, currentTransition, historyState);
++		});
++		// design-world patch: a transition the browser skips (a newer one started, or the document was hidden) is no
++		// error of the page's, as abortAndRecreateMostRecentTransition already says of the transitions it skips
++		currentTransition.viewTransition.ready.catch(() => {});
+ 	} else {
+ 		// Simulation mode requires a bit more manual work.
+ 		// Also used when PopStateEvent.hasUAVisualTransition indicates the browser already
+@@ -391,6 +400,12 @@ async function transition(direction, from, to, options, historyState, hasUAVisua
+ 		const updateDone = (async () => {
+ 			// Immediately paused to set up the ViewTransition object for Fallback mode
+ 			await Promise.resolve();
++			// design-world patch: as above; the simulation's end comes at once
++			if (prepEvent.signal.aborted) {
++				currentTransition.viewTransitionFinished?.();
++				return undefined;
++			}
++			currentTransition.updated = true;
+ 			await updateDOM(prepEvent, options, currentTransition, historyState, hasUAVisualTransition ? "swap" : getFallback());
+ 			return undefined;
+ 		})();
+@@ -422,6 +437,8 @@ async function transition(direction, from, to, options, historyState, hasUAVisua
+ 	// In earlier versions was then'ed on viewTransition.ready which would not execute
+ 	// if the visual part of the transition has errors or was skipped
+ 	currentTransition.viewTransition?.updateCallbackDone.finally(async () => {
++		// design-world patch: no page came, so none loads
++		if (!currentTransition.updated) return;
+ 		await runScripts();
+ 		onPageLoad();
+ 		announce();

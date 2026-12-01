@@ -1,0 +1,42 @@
+- main:
+  - region "Files":
+    - heading "Files" [level=1]
+    - paragraph: 6 files
+    - list:
+      - listitem:
+        - button "Quarterly plan"
+        - paragraph: Document · Edited Monday
+        - text: Draft
+      - listitem:
+        - button "Release notes" [expanded]
+        - paragraph: Document · Edited Tuesday
+        - text: In review
+      - listitem:
+        - button "Team handbook"
+        - paragraph: Document · Edited last week
+        - text: Published
+      - listitem:
+        - button "Budget sheet"
+        - paragraph: Spreadsheet · Edited last week
+        - text: Draft
+      - listitem:
+        - button "Design review"
+        - paragraph: Slides · Edited in March
+        - text: In review
+      - listitem:
+        - button "Launch checklist"
+        - paragraph: Checklist · Edited in March
+        - text: Published
+- dialog "Release notes":
+  - heading "Release notes" [level=2]
+  - paragraph: Document · Edited Tuesday
+  - button "Close"
+  - term: Status
+  - definition: In review
+  - term: Shared with
+  - definition: Design team
+  - term: Folder
+  - definition: Files
+  - text: Notes
+  - textbox "Notes":
+    - /placeholder: Add a note for the team

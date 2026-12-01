@@ -1,0 +1,287 @@
+---
+/**
+ * The site's top bar on every page: the site's name, the live sections as text links, Blume's search field and a
+ * dark grey "GitHub" pill. Below 64rem (1024 px, or more for a reader whose browser has larger letters) the section
+ * links move behind the "Menu" button, which opens Blume's own navigation drawer (its contents come from
+ * {@link MobileNav}). Below 400 px the bar's parts sit closer, and below 360 px the "GitHub" pill gives way: the link
+ * is then the last row of the menu.
+ *
+ * Registered in components.ts as Blume's header part (`layout.Header`), so Blume's RootLayout renders it at build
+ * time in place of its own header, with the props its own header gets. It keeps what Blume's other parts rely on:
+ * the `data-blume-header` mark (the drawer leaves the header usable while open), a `data-blume-nav-toggle` button
+ * inside it (the drawer reports `aria-expanded` on it and returns focus to it), and Blume's search with its dialog.
+ * The Menu button's behaviour lives in menu-toggle.ts. There is no theme toggle: the site has one dark scheme.
+ *
+ * @example
+ * ```ts
+ * // components.ts
+ * export default defineComponents({ layout: { Header: SiteHeader } })
+ * ```
+ */
+import data from 'blume:data'
+import Search from 'blume/components/layout/Search.astro'
+import type { UIStrings } from 'blume/core/i18n-ui.ts'
+import type { Navigation } from 'blume/core/types.ts'
+
+import { liveSectionPaths, loadCatalog } from '../lib/catalog.ts'
+import { liveSections, REPOSITORY_URL, SITE_NAME } from '../lib/site.ts'
+import { headerSectionLinks } from './header-links.ts'
+import SectionLinks from './SectionLinks.astro'
+
+interface Props {
+  /** The navigation tree, which the search dialog lists before a query is typed. */
+  navigation: Navigation
+  /** The route of the page being rendered. */
+  route: string
+  /** Whether the site has search. */
+  searchEnabled: boolean
+  /** The locale the search is scoped to. */
+  searchLocale?: string
+  /** The search dialog's words. */
+  searchStrings?: UIStrings['search']
+  /** The docs version the search is scoped to; none on this site. */
+  searchVersion?: string | null
+  /** Whether the search dialog offers the assistant; Blume passes it, and the site has none. */
+  assistantEnabled?: boolean
+}
+
+const {
+  navigation,
+  route,
+  searchEnabled,
+  searchLocale,
+  searchStrings,
+  searchVersion = null,
+  assistantEnabled = false,
+} = Astro.props
+
+const sectionLinks = headerSectionLinks(
+  liveSections(liveSectionPaths(loadCatalog())),
+  route,
+)
+---
+
+<header class="site-header" data-blume-header>
+  <a class="site-name" href="/">
+    {SITE_NAME}
+  </a>
+  <button
+    aria-controls="blume-nav-drawer"
+    aria-expanded="false"
+    class="menu-button"
+    data-blume-nav-toggle
+    type="button"
+  >
+    <span class="menu-closed">Menu</span>
+    <span class="menu-open">
+      Close<span class="menu-hidden-word"> menu</span>
+    </span>
+  </button>
+  {sectionLinks.length > 0 && (
+    <SectionLinks links={sectionLinks} variant="bar" />
+  )}
+  <div class="tools">
+    {searchEnabled && (
+      <Search
+        assistantEnabled={assistantEnabled}
+        locale={searchLocale}
+        navigation={navigation}
+        popularPages={data.config.search.popular}
+        strings={searchStrings}
+        version={searchVersion}
+      />
+    )}
+    <a class="github" href={REPOSITORY_URL}>
+      GitHub
+    </a>
+  </div>
+</header>
+
+<script>
+  import { installMenuToggle } from './menu-toggle.ts'
+
+  installMenuToggle(window)
+</script>
+
+<style>
+  /* The bar Blume's layouts expect: sticky, 64px high (their sidebar and contents stick at 4rem below it). It takes no
+     part in a change of page: it stays still, and takes a press, while the content moves (theme.css). */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 64px;
+    padding-inline: 16px;
+    background: rgb(0 0 0 / 0.86);
+    backdrop-filter: blur(14px);
+  }
+
+  .site-name {
+    flex-shrink: 0;
+    color: var(--fg);
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .tools {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+  }
+
+  /* The controls of the bar are pills: Menu and GitHub dark grey, the search field a shade darker. */
+  .menu-button,
+  .github,
+  .tools :global([data-blume-search-open]) {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    border: 0;
+    border-radius: var(--r-pill);
+    color: var(--fg);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .menu-button,
+  .github {
+    padding: 0 16px;
+    background: var(--s4);
+  }
+
+  .menu-button:hover,
+  .github:hover {
+    background: var(--line-2);
+  }
+
+  /* The Menu pill reads "Close" while the menu is open (its name is then "Close menu"). */
+  .menu-button[aria-expanded='false'] .menu-open,
+  .menu-button[aria-expanded='true'] .menu-closed {
+    display: none;
+  }
+
+  .menu-hidden-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Blume's search button, shown as the field that opens the search dialog: its magnifier and the word "Search". */
+  .tools :global([data-blume-search-open]) {
+    width: 44px;
+    padding: 0;
+    background: var(--s3);
+    color: var(--fg-2);
+    font-weight: 400;
+  }
+
+  .tools :global([data-blume-search-open]:hover) {
+    color: var(--fg);
+  }
+
+  /* Blume's tooltip under the search button ("Search (⌘K)"), dark like the bar: white is for a page's main action. */
+  .tools :global([data-blume-search-open])::after {
+    background: var(--s4);
+    color: var(--fg);
+    font-size: 13px;
+    font-weight: 400;
+  }
+
+  /* A narrow phone: the bar's parts sit closer, so that all of them fit at 360px. No part is ever squeezed (a pill
+     narrower than its word); below 360px the "GitHub" pill leaves the bar and is the last row of the menu. */
+  @media (max-width: 399.98px) {
+    .site-header {
+      gap: 8px;
+      padding-inline: 12px;
+    }
+
+    .tools {
+      gap: 8px;
+    }
+
+    .menu-button,
+    .github {
+      padding: 0 12px;
+    }
+  }
+
+  @media (max-width: 359.98px) {
+    .github {
+      display: none;
+    }
+  }
+
+  /* Where no script runs the menu cannot open, so its pill gives its place to the link the menu would carry. */
+  @media (max-width: 359.98px) and (scripting: none) {
+    .menu-button {
+      display: none;
+    }
+
+    .github {
+      display: inline-flex;
+    }
+  }
+
+  /* A device with a touch screen gets controls at least 44px tall, the site's name included. */
+  @media (any-pointer: coarse) {
+    .menu-button,
+    .github,
+    .tools :global([data-blume-search-open]) {
+      height: 44px;
+    }
+
+    .site-name {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+  }
+
+  @media (min-width: 640px) {
+    .site-header {
+      padding-inline: 32px;
+    }
+
+    .tools :global([data-blume-search-open]) {
+      justify-content: flex-start;
+      gap: 10px;
+      width: 210px;
+      padding: 0 14px;
+    }
+
+    /* The field's word is the button's own name; ::before, as Blume's tooltip has ::after, set after the icon. */
+    .tools :global([data-blume-search-open])::before {
+      order: 1;
+      content: attr(data-label);
+    }
+  }
+
+  /* From 64rem, where Blume's drawer becomes the sidebar, the section links are in the bar and Menu goes. The width is
+     Blume's own, in rem: at a larger default font size the drawer stays a drawer for longer, and Menu stays with it. */
+  @media (min-width: 64rem) {
+    .site-header {
+      gap: 40px;
+    }
+
+    .menu-button {
+      display: none;
+    }
+  }
+</style>

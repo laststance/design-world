@@ -1,0 +1,56 @@
+---
+title: Drawer
+description: A drawer is a panel anchored to an edge of the screen that slides in over or beside the page while the page behind it stays in view.
+type: term
+mode: wide
+draft: true
+area: components
+otherNames:
+  - side panel
+  - slide-over
+  - side sheet
+describedAs:
+  - panel that slides in from the right
+  - sidebar that opens over the page
+  - details panel beside a list
+notTheSameAs:
+  - entry: modal
+    difference: always blocks the page; a drawer need not
+prompt: Open the details in a drawer anchored to the right edge. Keep the page behind it in view, close it with Escape and with a visible close button, and return focus to the control that opened it.
+checks:
+  - Escape closes the drawer.
+  - Focus returns to the control that opened the drawer.
+  - The drawer has a visible close button with an accessible name.
+  - Everything in the drawer can be reached and left with the keyboard alone.
+read:
+  - title: Side sheets
+    url: https://m3.material.io/components/side-sheets/overview
+    publisher: Material Design 3
+    kind: Guidelines
+    lookFor: the difference between a standard and a modal side sheet
+  - title: Dialog (Modal) Pattern
+    url: https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/
+    publisher: W3C APG
+    kind: Pattern
+    lookFor: what changes for focus when the page behind stays usable
+  - title: The Dialog element
+    url: https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog
+    publisher: MDN
+    kind: Reference
+    lookFor: show() against showModal()
+see: []
+search:
+  keywords:
+    - side panel
+    - slide-over
+    - side sheet
+    - slides
+    - right
+    - sidebar
+    - opens
+    - page
+    - details
+    - list
+---
+
+<EntryPage />

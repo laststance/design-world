@@ -1,0 +1,159 @@
+---
+/**
+ * A list of links as rows, each with a line of meta or text under its title, and the honest empty state when the
+ * list is empty: "Nothing is published yet." Shared by the index lists, so that each looks and behaves the same.
+ * What a list's `lead` slot holds (words that lead into it) stands above the rows, and only while there are rows: it
+ * never leads into the empty state. Give it the class `list-lead`, which `theme.css` has arrive before the rows.
+ *
+ * Rendered by {@link LiveContents}, {@link AtlasAreas} and {@link AreaEntries} while their pages render; they only
+ * ever pass live areas and entries the build publishes.
+ *
+ * @example
+ * ```astro
+ * <LinkRows rows={[{ title: 'Components', address: '/atlas/components', note: '2 entries', titleStyle: 'view-transition-name: area-title-components; view-transition-class: site-shared' }]}>
+ *   <p class="list-lead" slot="lead">Choose an area to find a pattern.</p>
+ * </LinkRows>
+ * ```
+ */
+import { NOTHING_PUBLISHED } from './index-lists.ts'
+
+interface Props {
+  /** The rows: what each links to, and the words under its title. */
+  rows: readonly {
+    readonly title: string
+    readonly address: string
+    readonly note: string
+    /** The title's inline style: the name it shares with the title of the page it opens. */
+    readonly titleStyle: string
+  }[]
+}
+
+const { rows } = Astro.props
+---
+
+<div class="not-prose">
+  {rows.length > 0 ? (
+    <>
+      <slot name="lead" />
+      <ul class="link-rows">
+        {rows.map((row) => (
+          <li>
+            {/* The words alone are shared with the page: the link, whose target is the whole row, takes a press always */}
+            <a href={row.address}>
+              <span class="row-title" style={row.titleStyle}>
+                {row.title}
+              </span>
+            </a>
+            <p>{row.note}</p>
+          </li>
+        ))}
+      </ul>
+    </>
+  ) : (
+    <p class="empty">{NOTHING_PUBLISHED}</p>
+  )}
+</div>
+
+<style>
+  /* The list reaches 12px past the text on both sides, so that a lifted row's shade frames its words. */
+  .link-rows {
+    margin: 24px -12px 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+    list-style: none;
+  }
+
+  li {
+    position: relative;
+    padding: 18px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  /* A row the pointer or the keyboard is on is lifted: a lighter shade with a ring of its own, which read on black
+     where a shadow cannot, an arrow at its end, and a short rise where motion is welcome. */
+  li:hover,
+  li:focus-within {
+    background: var(--s2);
+    box-shadow: inset 0 0 0 1px var(--line-2);
+  }
+
+  li::after {
+    position: absolute;
+    top: 18px;
+    right: 16px;
+    color: var(--fg-2);
+    font-size: 17px;
+    line-height: 1.4;
+    opacity: 0;
+    translate: -6px 0;
+    /* The arrow lies over the row's stretched link: a press on it goes through to the link */
+    pointer-events: none;
+    content: '→';
+  }
+
+  li:hover::after,
+  li:focus-within::after {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    li {
+      transition:
+        transform 180ms var(--ease-out),
+        background-color 180ms ease-out,
+        box-shadow 180ms ease-out;
+    }
+
+    li::after {
+      transition:
+        opacity 180ms ease-out,
+        translate 240ms var(--ease-out);
+    }
+
+    li:hover,
+    li:focus-within {
+      transform: translateY(-3px);
+    }
+  }
+
+  a {
+    color: var(--fg);
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.4;
+    text-decoration: underline;
+    text-decoration-color: var(--fg-3);
+    text-underline-offset: 3px;
+  }
+
+  a:hover {
+    text-decoration-color: var(--fg);
+  }
+
+  /* One box of its own, which a picture can be taken of; a long title still breaks into lines. */
+  .row-title {
+    display: inline-block;
+    text-decoration: inherit;
+  }
+
+  /* The whole row is the link's target, as its shade suggests; it reaches below the row by its 1px line and as much as
+     a lifted row rises (3px), so that a row never rises off the pointer that lifts it. */
+  a::after {
+    position: absolute;
+    inset: 0 0 -4px;
+    content: '';
+  }
+
+  p {
+    margin: 6px 0 0;
+    color: var(--fg-2);
+    font-size: 17px;
+    line-height: 1.65;
+  }
+
+  .empty {
+    margin-top: 24px;
+    color: var(--fg);
+  }
+</style>

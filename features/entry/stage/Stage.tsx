@@ -1,0 +1,179 @@
+import { useEffect, useRef, useState } from 'react'
+import type { ReactElement } from 'react'
+import { flushSync } from 'react-dom'
+
+import type { FirstScreenView, StageVariantView } from './first-screen-view.ts'
+import { frameLayout } from './frame-layout.ts'
+import { waitsForPlay } from './frame-readiness.ts'
+import { useElementWidth, useMediaQuery } from './stage-hooks.ts'
+import { StageBar } from './StageBar.tsx'
+import { StageView } from './StageView.tsx'
+import { useStageFrame } from './use-stage-frame.ts'
+import { historyMovesSoFar } from './variant-address.ts'
+import { switchDirection, switchVariant } from './variant-switch.ts'
+
+/** What {@link Stage} shows. */
+interface StageProps {
+  readonly view: FirstScreenView
+  /** The variant on the stage. */
+  readonly selected: StageVariantView
+  /** Shows another variant (the address and the page's CSS follow). */
+  readonly onSelect: (variantId: string) => void
+}
+
+/**
+ * The stage: a link to skip it, its bar (the variant switch, "Accessibility tree", "Open in a new tab"), its view
+ * (the still, then the running specimen in a frame scaled to the stage's width) and, under it, the variant's credit
+ * and why it was kept.
+ *
+ * {@link EntryStage} renders it when the build shows the entry's variants.
+ *
+ * @param props - The first screen's view, the variant on the stage and how to show another.
+ * @returns The stage.
+ *
+ * @example
+ * ```tsx
+ * <Stage onSelect={select} selected={selected} view={view} />
+ * ```
+ */
+export function Stage({ view, selected, onSelect }: StageProps): ReactElement {
+  const [isTreeShown, setIsTreeShown] = useState(false)
+  // "Play" is pressed for one variant: another one that moves by itself asks again
+  const [playedVariantIds, setPlayedVariantIds] = useState<readonly string[]>(
+    [],
+  )
+  const [measureView, viewWidthPx] = useElementWidth()
+  const pointerIsFine = useMediaQuery('(pointer: fine)', true)
+  const prefersReducedMotion = useMediaQuery(
+    '(prefers-reduced-motion: reduce)',
+    false,
+  )
+  const isWaitingForPlay = waitsForPlay({
+    prefersReducedMotion,
+    movesByItself: selected.movesByItself,
+    playPressed: playedVariantIds.includes(selected.id),
+  })
+  const viewId = `${view.entryId}-stage-view`
+  const frameRef = useRef<HTMLIFrameElement>(null)
+  const operateRef = useRef<HTMLButtonElement>(null)
+  const frame = useStageFrame({
+    variantId: selected.id,
+    specimenAddress: selected.specimenAddress,
+    isWaitingForPlay,
+    viewId,
+    frameRef,
+    operateRef,
+  })
+  // Until the view is measured (on the server and while the island hydrates) the page's CSS draws the view alone
+  const layout =
+    viewWidthPx === null
+      ? null
+      : frameLayout({
+          stageWidthPx: viewWidthPx,
+          window: selected.window,
+          pointerIsFine,
+        })
+
+  // The variant the reader asked for last. A switch shows it a moment later (the browser takes its picture of the
+  // stage first), and a press made meanwhile starts from what they asked for, not from what is still on the stage
+  const requestedId = useRef(selected.id)
+  // How many times the reader had gone Back or Forward when they asked for it
+  const movesAtRequest = useRef(historyMovesSoFar())
+  useEffect(() => {
+    requestedId.current = selected.id
+  }, [selected.id])
+
+  const select = (variantId: string): void => {
+    // Back or Forward since the last press put its entry's own variant on the stage: the press starts from that one
+    const fromId =
+      movesAtRequest.current === historyMovesSoFar()
+        ? requestedId.current
+        : selected.id
+    // The variant asked for is the one already asked for
+    if (variantId === fromId) {
+      return
+    }
+    requestedId.current = variantId
+    movesAtRequest.current = historyMovesSoFar()
+    const movesWhenAsked = movesAtRequest.current
+    switchVariant(
+      document,
+      () => {
+        // A press that came since has asked for another variant, or Back or Forward has put its entry's own variant on
+        // the stage since: this one is not shown, and the entry keeps its address
+        if (
+          requestedId.current !== variantId ||
+          historyMovesSoFar() !== movesWhenAsked
+        ) {
+          return
+        }
+        flushSync(() => {
+          onSelect(variantId)
+        })
+      },
+      !prefersReducedMotion,
+      switchDirection(
+        view.variants.map((variant) => variant.id),
+        fromId,
+        variantId,
+      ),
+    )
+  }
+
+  // "Play" and "Try again" go once they are pressed: the reader goes on from the stage's view, where they were
+  const focusView = (): void => {
+    document.getElementById(viewId)?.focus({ preventScroll: true })
+  }
+
+  return (
+    <div
+      aria-label={`${view.entryTitle} running`}
+      className="stage"
+      role="region"
+    >
+      <a className="stage-skip" href={`#${view.entryId}-first-screen-prompt`}>
+        Skip the specimen
+      </a>
+      <StageBar
+        isTreeShown={isTreeShown}
+        onSelect={select}
+        onToggleTree={() => {
+          frame.leave()
+          setIsTreeShown((shown) => !shown)
+        }}
+        selected={selected}
+        view={view}
+      />
+      <StageView
+        frame={frame}
+        frameRef={frameRef}
+        isTreeShown={isTreeShown}
+        isWaitingForPlay={isWaitingForPlay}
+        layout={layout}
+        measure={measureView}
+        onPlay={() => {
+          focusView()
+          setPlayedVariantIds((played) => [...played, selected.id])
+        }}
+        onRetry={() => {
+          focusView()
+          frame.retry()
+        }}
+        operateRef={operateRef}
+        selected={selected}
+        view={view}
+      />
+      {view.variants.map((variant) => (
+        <p
+          className="stage-caption"
+          data-variant-part={variant.id}
+          key={variant.id}
+        >
+          {variant.credit} ·{' '}
+          <span className="stage-kept-label">Kept because:</span>{' '}
+          {variant.keptBecause}
+        </p>
+      ))}
+    </div>
+  )
+}
