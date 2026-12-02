@@ -1,0 +1,108 @@
+import { expect, test } from 'vitest'
+
+import { ownStyleRules } from './style-sheets.ts'
+
+/** A length written out: a number with a unit of length, where a token of the theme's scale belongs. */
+const LENGTH_WRITTEN_OUT = /(?<![\w.-])-?\d*\.?\d+(?:px|rem|em)\b/u
+
+/** A time written out, other than no time at all (`0s`), where a token of the theme's durations belongs. */
+const TIME_WRITTEN_OUT = /(?<![\w.-])(?!0m?s\b)\d*\.?\d+m?s\b/u
+
+/**
+ * Lists the declarations of the site's own style sheets whose property a pattern matches, each with where it stands.
+ *
+ * @param property - The pattern of the properties to list.
+ * @returns The declarations, each as `file selector { property: value }` with its value apart.
+ */
+function declarationsOf(
+  property: RegExp,
+): { readonly where: string; readonly value: string }[] {
+  return ownStyleRules().flatMap(({ file, selector, declarations }) =>
+    declarations
+      .filter((declaration) => property.test(declaration.property))
+      .map((declaration) => ({
+        where: `${file} ${selector} { ${declaration.property}: ${declaration.value} }`,
+        value: declaration.value,
+      })),
+  )
+}
+
+test('every margin, padding and gap of the site’s own style sheets takes its lengths from the spacing scale of theme.css: none is written out', () => {
+  // Arrange
+  const spacings = declarationsOf(
+    /^(?:margin|padding|gap|row-gap|column-gap)(?:-|$)/u,
+  )
+
+  // Act
+  const lengthsWrittenOut = spacings
+    .filter(({ value }) =>
+      LENGTH_WRITTEN_OUT.test(value.replaceAll(/var\(--space-\d+\)/gu, '')),
+    )
+    .map(({ where }) => where)
+
+  // Assert
+  // A scan that read no style sheet would pass on nothing
+  expect(spacings.length).toBeGreaterThan(100)
+  expect(lengthsWrittenOut).toEqual([])
+})
+
+test('every font size of the site’s own style sheets is a step of the type scale of theme.css: none is written out, in a font shorthand either', () => {
+  // Arrange
+  const fontSizes = declarationsOf(/^font-size$/u)
+  const fontShorthands = declarationsOf(/^font$/u)
+
+  // Act
+  const sizesWrittenOut = fontSizes
+    .filter(({ value }) => !/^(?:var\(--type-[\w-]+\)|inherit)$/u.test(value))
+    .map(({ where }) => where)
+  const shorthandsWithASize = fontShorthands
+    .filter(({ value }) => value !== 'inherit')
+    .map(({ where }) => where)
+
+  // Assert
+  expect(fontSizes.length).toBeGreaterThan(30)
+  expect(sizesWrittenOut).toEqual([])
+  expect(shorthandsWithASize).toEqual([])
+})
+
+test('every time of a transition or an animation of the site’s own style sheets is a duration or a delay of theme.css: none is written out', () => {
+  // Arrange
+  const motions = declarationsOf(
+    /^(?:transition|animation)(?:-duration|-delay)?$/u,
+  )
+
+  // Act
+  const timesWrittenOut = motions
+    .filter(({ value }) =>
+      TIME_WRITTEN_OUT.test(
+        value.replaceAll(/var\(--(?:dur|delay)-[\w-]+\)/gu, ''),
+      ),
+    )
+    .map(({ where }) => where)
+
+  // Assert
+  expect(motions.length).toBeGreaterThan(20)
+  expect(timesWrittenOut).toEqual([])
+})
+
+test('the pill is drawn by one rule: only the pill’s rule in theme.css gives a control the pill’s radius, and the track of the stage’s tabs is the one other part with it', () => {
+  // Arrange
+  const rules = ownStyleRules()
+
+  // Act
+  const rulesWithThePillsRadius = rules
+    .filter(({ declarations }) =>
+      declarations.some(
+        ({ property, value }) =>
+          property === 'border-radius' &&
+          (value === 'var(--r-pill)' || value.includes('999px')),
+      ),
+    )
+    .map(({ file, selector }) => `${file}: ${selector}`)
+
+  // Assert
+  expect(rulesWithThePillsRadius).toEqual([
+    'features/entry/entry-page.css: [data-entry-page] .stage-tabs',
+    'theme.css: .pill, [data-blume-search-open], [data-entry-page] .entry-actions [data-blume-copy-page]',
+  ])
+})

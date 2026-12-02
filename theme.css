@@ -71,6 +71,9 @@
   --dur-switch: 440ms;
   --dur-move: 480ms;
   --dur-arrive: 620ms;
+  /* No time to speak of, for a reader who asked for less motion: the animation still ends, so that code waiting for
+     its end goes on. */
+  --dur-none: 0.01ms;
 
   /* Delays: the first block of an arrival, the step from one block to the next, the latest any block starts, the
      column that comes in behind the one that leaves, and the tick that follows its control's pulse. */
@@ -518,7 +521,7 @@
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
+    animation-duration: var(--dur-none) !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0s !important;
     transition-delay: 0s !important;

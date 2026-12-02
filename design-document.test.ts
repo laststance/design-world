@@ -8,6 +8,26 @@ import { specimenWindowOf } from './lib/specimen-window.ts'
 /** A row of a token table in DESIGN.md: the token and its value, each in backticks, in the first two cells. */
 const TOKEN_ROW = /^\|\s*`(?<token>--[\w-]+)`\s*\|\s*`(?<value>[^`]+)`\s*\|/gmu
 
+/** A time a style sheet takes from the theme: one of its durations or delays, by its token. */
+const TIME_TOKEN = /var\((--(?:dur|delay)-[\w-]+)\)/gu
+
+/**
+ * Writes the theme's durations and delays out in style sheets that take them by their tokens, so that a time can be
+ * read where a declaration uses it.
+ *
+ * @param styleSheets - The text of the style sheets to read.
+ * @param themeStylesheet - The text of theme.css, which declares the tokens.
+ * @returns The style sheets, each `var(--dur-…)` and `var(--delay-…)` replaced by its value.
+ */
+function withTimesWrittenOut(
+  styleSheets: string,
+  themeStylesheet: string,
+): string {
+  return styleSheets.replaceAll(TIME_TOKEN, (_reference, token: string) =>
+    readCustomProperty(themeStylesheet, `--${token.slice(2)}`),
+  )
+}
+
 test('DESIGN.md lists the colour values that theme.css declares', () => {
   // Arrange
   const designDocument = readFileSync(
@@ -159,13 +179,20 @@ test("DESIGN.md gives the arrival that the style sheets draw, each block over 62
     new URL('./DESIGN.md', import.meta.url),
     'utf8',
   )
-  const stylesheets = [
-    readFileSync(new URL('./theme.css', import.meta.url), 'utf8'),
-    readFileSync(
-      new URL('./features/entry/entry-page.css', import.meta.url),
-      'utf8',
-    ),
-  ].join('\n')
+  const themeStylesheet = readFileSync(
+    new URL('./theme.css', import.meta.url),
+    'utf8',
+  )
+  const stylesheets = withTimesWrittenOut(
+    [
+      themeStylesheet,
+      readFileSync(
+        new URL('./features/entry/entry-page.css', import.meta.url),
+        'utf8',
+      ),
+    ].join('\n'),
+    themeStylesheet,
+  )
 
   // Act
   // Each arrival the style sheets draw, its duration and its delay, which may run over several lines
@@ -219,13 +246,16 @@ test("DESIGN.md names every time the site's own motion takes and the easings it 
     new URL('./DESIGN.md', import.meta.url),
     'utf8',
   )
-  const styleSheets = [
-    './theme.css',
-    './features/entry/entry-page.css',
-    './features/indexes/LinkRows.astro',
-  ]
-    .map((path) => readFileSync(new URL(path, import.meta.url), 'utf8'))
-    .join('\n')
+  const styleSheets = withTimesWrittenOut(
+    [
+      './theme.css',
+      './features/entry/entry-page.css',
+      './features/indexes/LinkRows.astro',
+    ]
+      .map((path) => readFileSync(new URL(path, import.meta.url), 'utf8'))
+      .join('\n'),
+    readFileSync(new URL('./theme.css', import.meta.url), 'utf8'),
+  )
   const stageSwitch = readFileSync(
     new URL('./features/entry/stage/live-switch.ts', import.meta.url),
     'utf8',
