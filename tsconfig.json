@@ -8,7 +8,6 @@
     "jsxImportSource": "react"
   },
   "include": [
-    ".blume/.astro/types.d.ts",
     "*.ts",
     "lib",
     "components",
