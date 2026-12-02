@@ -8,13 +8,13 @@
       }
     ],
     "requires": "`reference/` is git-ignored, never committed, published or shipped, and a production build contains nothing from it.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
     "check": {
       "file": "tests/production/published.spec.ts",
       "name": "a build does not look into reference/: the math of a page there brings nothing into it"
     },
-    "note": ".gitignore lists reference/ and .gstack/ (one file tracked there). The Vercel deploy builds from Git, which holds none of it; no .vercelignore. Blume's whole-project glob is patched."
+    "red": "With Blume's patch taken out of the installed copy, the sample's build read reference/probe.mdx and the test reported \"index.html: KaTeX\" and the style sheet that draws math (2026-12-03).",
+    "note": ".gitignore lists reference/ and .gstack/ (one file tracked there). The Vercel deploy builds from Git, which holds none of it; no .vercelignore."
   },
   {
     "id": "BODY-fallow-four-checks-in-ci",
