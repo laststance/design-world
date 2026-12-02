@@ -46,6 +46,7 @@ async function labelsOn(page: Page, words: string): Promise<string[]> {
   return page.evaluate((labelWords) => {
     const label = new RegExp(`^(?:${labelWords}):?$`, 'iu')
     const found: string[] = []
+    // Each element of the body is tried, since a label can be any element
     for (const element of document.body.querySelectorAll(
       '*:not(script, style, template)',
     )) {
@@ -133,6 +134,7 @@ test('no page and no Markdown copy bears the label or the heading "Say", and no 
   // Each variant file: a key of that name, however deep
   for (const address of variantFiles) {
     const file = await page.request.get(address)
+    // A quoted name followed by a colon is a key; the same word in a sentence is not
     if (/"say"\s*:/iu.test(await file.text())) {
       found.push(`${address}: a key "say"`)
     }
@@ -212,6 +214,7 @@ test('no page has an "Ask the atlas" control: the search field of the top bar is
       .locator('[data-blume-header]')
       .getByRole('button', { name: 'Search' })
       .count()
+    // A specimen's page has no top bar, so only the site's own pages are held to exactly one search field
     if (!SPECIMEN_PAGE.test(address) && searchFields !== 1) {
       pagesWithoutSearch.push(address)
     }
@@ -246,6 +249,7 @@ test('no page of the site has an announcement banner: nothing stands above the t
       }
       // The top bar begins at the window's top edge: nothing is above it
       const topBarTop = topBar?.getBoundingClientRect().top
+      // A page with no top bar, or one that begins below the edge, has room for something above it
       if (topBarTop !== 0) {
         strips.push(`the top bar begins at ${topBarTop}`)
       }
@@ -259,6 +263,7 @@ test('no page of the site has an announcement banner: nothing stands above the t
           box.width >= window.innerWidth &&
           box.height > 0 &&
           box.height < window.innerHeight / 2
+        // A strip across the window that shows and is no part of the top bar is a bar of its own
         if (
           isKeptInWindow &&
           isStrip &&
@@ -307,6 +312,7 @@ test('no page offers "Suggest a source": an entry page offers "Report a problem"
       const reportLinks = await page
         .getByRole('link', { name: 'Report a problem' })
         .count()
+      // An entry page with no link to report a problem, or with more than one, does not give the one way
       if (reportLinks !== 1) {
         entryPagesWithoutReport.push(address)
       }
@@ -406,6 +412,7 @@ test('no page of the site asks for an account, a key or a sign-in, and the files
         'input[type="password"], input[autocomplete*="password"], input[autocomplete="username"], input[name*="key" i], input[name*="token" i]',
       )
       .count()
+    // A page with such a field asks the reader for a password or a key, which the site never does
     if (secretFields > 0) {
       asked.push(`${address}: ${secretFields} fields for a password or a key`)
     }
@@ -427,6 +434,7 @@ test('no page of the site asks for an account, a key or a sign-in, and the files
   // Each file an agent reads, asked for with no cookie and no key, and following no redirect
   for (const address of agentFiles) {
     const answer = await request.get(address, { maxRedirects: 0 })
+    // Anything but the file itself is a refusal: a redirect, an error, or a request for credentials
     if (
       answer.status() !== 200 ||
       answer.headers()['www-authenticate'] !== undefined
@@ -472,10 +480,12 @@ test('no text on any page of the site is set smaller than the smallest label, 13
       while (walker.nextNode()) {
         const element = walker.currentNode.parentElement
         const text = walker.currentNode.textContent?.trim() ?? ''
+        // Only text a reader can see has a size to judge: the walker also meets empty runs and hidden ones
         if (element && text !== '' && element.checkVisibility()) {
           const fontSizePx = Number.parseFloat(
             getComputedStyle(element).fontSize,
           )
+          // A text under 13 px, the smallest label, is set smaller than the site allows
           if (fontSizePx < 13) {
             small.push(`${fontSizePx}px: ${text}`)
           }
@@ -525,6 +535,7 @@ test('every sentence on a page of the site is set at 16 px or more, the code and
       while (walker.nextNode()) {
         const element = walker.currentNode.parentElement
         const text = walker.currentNode.textContent?.trim() ?? ''
+        // Empty and hidden runs are left out: a reader never reads them as part of a sentence
         if (element && text !== '' && element.checkVisibility()) {
           let block = element
           // Code, a link or emphasis inside a sentence flows in the lines of the block around it
@@ -544,6 +555,7 @@ test('every sentence on a page of the site is set at 16 px or more, the code and
       }
       const small: string[] = []
       let sentences = 0
+      // Each block is judged as a whole, since code, a link or emphasis cuts a sentence into several runs
       for (const runs of lines.values()) {
         const whole = runs.map(({ text }) => text).join(' ')
         // Text to read: three words or more that end as a sentence does
@@ -613,18 +625,22 @@ test('the focus mark is the double ring at every Tab stop of every page of the s
           ? 'rgb(0, 0, 0) 0px 0px 0px 2px inset'
           : 'rgb(0, 0, 0) 0px 0px 0px 2px'
         const problems: string[] = []
+        // The outer ring is the outline: 2 px of solid white
         if (whiteRing !== '2px solid rgb(255, 255, 255)') {
           problems.push(`the outer ring is ${whiteRing}`)
         }
+        // The outer ring stands 2 px off the control, except inside a control that fills its frame
         if (!isInside && style.outlineOffset !== '2px') {
           problems.push(`the outer ring stands ${style.outlineOffset} off`)
         }
+        // The inner ring is the first box shadow: 2 px of black against the control, inset where the ring is inside
         if (!style.boxShadow.split(/,(?![^(]*\))/u)[0]?.includes(blackRing)) {
           problems.push(`the inner ring is ${style.boxShadow}`)
         }
         // A frame on the way up that cuts what reaches out of it must hold the whole ring
         const reachPx = isInside ? 0 : 4
         const box = control.getBoundingClientRect()
+        // Each ancestor is a frame that may cut the ring where it reaches past the control
         for (
           let frame = control.parentElement;
           frame !== null;
@@ -641,6 +657,7 @@ test('the focus mark is the double ring at every Tab stop of every page of the s
             (cutsDown &&
               (box.top - reachPx < frameBox.top - 0.5 ||
                 box.bottom + reachPx > frameBox.bottom + 0.5))
+          // A frame that cuts what overflows it, with the ring's reach past its edge, clips the ring
           if (isCut) {
             problems.push(
               `<${frame.localName} class="${frame.className}"> clips the ring`,
@@ -652,6 +669,7 @@ test('the focus mark is the double ring at every Tab stop of every page of the s
           problems,
         }
       })
+      // Focus that has left the page for the browser ends the walk through the page's Tab stops
       if (stop === null) {
         break
       }

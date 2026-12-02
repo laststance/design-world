@@ -236,6 +236,7 @@ function parseStepFile(step: number, text: string | undefined): Ledger {
     }
   }
   const json = jsonOf(text)
+  // Text that is no JSON gives no rows to read
   if (json === undefined)
     return { rows: [], problems: [`${path}: is not JSON.`] }
   // A file is a list of rows and nothing else
@@ -247,6 +248,7 @@ function parseStepFile(step: number, text: string | undefined): Ledger {
   // Each row of the step: a sound row is kept, another one named with what is wrong with it
   for (const [index, raw] of json.value.entries()) {
     const result = ROW.safeParse(raw)
+    // A row counts only when it holds all that its state asks for
     if (result.success) {
       rows.push({ ...result.data, step })
     } else {
@@ -284,6 +286,7 @@ export function parseLedger(files: Readonly<Record<string, string>>): Ledger {
     const fileName = stepFileName(step)
     const ofStep = parseStepFile(step, files[fileName])
     problems.push(...ofStep.problems)
+    // Each sound row is set against the ids of the rows already kept, whether of this step or an earlier one
     for (const row of ofStep.rows) {
       const firstFile = fileOfId.get(row.id)
       // An id names one row: the second row with it is left out
@@ -301,6 +304,7 @@ export function parseLedger(files: Readonly<Record<string, string>>): Ledger {
   // What else lies in the folder: nothing but the steps' files belongs there
   for (const fileName of Object.keys(files).toSorted()) {
     const step = STEP_FILE.exec(fileName)?.[1]
+    // A name that is not step-NN.json, or that numbers a step the plan lacks, is no step's file
     if (step === undefined || Number(step) > LAST_STEP) {
       problems.push(`${LEDGER_FOLDER}/${fileName}: ${NO_STEP_FILE}`)
     }
@@ -326,6 +330,7 @@ export function readLedger(projectRoot: string): Ledger {
   const files: Record<string, string> = {}
   // Without the folder there is no file to read, and every step is reported missing
   if (existsSync(folder)) {
+    // Every entry of the folder is listed, so that parseLedger can name each one that is no step's file
     for (const entry of readdirSync(folder, { withFileTypes: true })) {
       // Only a step's file is read; anything else is named by parseLedger and its content does not matter
       files[entry.name] =
@@ -353,6 +358,7 @@ function holdsTest(text: string, name: string): boolean {
     let at = text.indexOf(quoted)
     // Each place the quoted title stands: it is a test's title only right after `test(`
     while (at !== -1) {
+      // The title is a test's only right after a call of test itself, not after another call such as x.test(
       if (/(?<![.\w])test\(\s*$/u.test(text.slice(0, at))) return true
       at = text.indexOf(quoted, at + 1)
     }
@@ -389,6 +395,7 @@ export function checkProblems(
     // Each file is read once, however many rows name it
     if (!texts.has(file)) texts.set(file, readText(file))
     const text = texts.get(file)
+    // A row that names a test file the project lacks has a check that can never run
     if (text === undefined) {
       return [`row "${row.id}": its check’s file ${file} does not exist.`]
     }
@@ -489,6 +496,7 @@ export function describeStatus(
   // Each step that has a row to name, in order, under a heading of its own
   for (const { step } of status.steps) {
     const ofStep = openRows.filter((row) => row.step === step)
+    // A step with nothing to name gets no heading
     if (ofStep.length === 0) continue
     lines.push(
       '',

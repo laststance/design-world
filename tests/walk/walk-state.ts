@@ -118,6 +118,7 @@ export const START: WalkState = {
  */
 export function entryOf(state: WalkState): HistoryEntry {
   const entry = state.entries[state.at]
+  // A walk that stands on no entry is a fault of the model, which no action of a reader leads to
   if (entry === undefined) {
     throw new Error('The walk stands on no history entry.')
   }
@@ -303,6 +304,7 @@ export function answerPending(state: WalkState): WalkState {
   // Without a copy that still counts, the answers are answers to nothing
   const isStillThere =
     state.pending !== null && state.pending.stay === state.stay
+  // The refusal of a copy that no longer counts opens nothing and moves no focus
   if (!isStillThere) {
     return { ...state, pending: null }
   }

@@ -41,6 +41,7 @@ const SEED = 20261130
  * @returns The sequences, as indexes into {@link ACTIONS}.
  */
 function sequences(state: WalkState, length: number): number[][] {
+  // With no action left the one sequence is the empty one, which the sequences above it are built on
   if (length === 0) {
     return [[]]
   }
@@ -135,6 +136,7 @@ async function counterexample(
   await arrival(page, state)
   const start = await observe(page)
   const brokenAtStart = violations(start, state, texts, null)
+  // A rule broken before any action is the start's own: no action is to blame
   if (brokenAtStart.length > 0) {
     return `(at the start) | ${brokenAtStart.join('; ')}`
   }
@@ -147,6 +149,7 @@ async function counterexample(
   // Each action in turn: do it, let the page arrive, compare
   for (const index of walk) {
     const action = ACTIONS[index]
+    // A walk names only actions the walker has; any other index is a fault of the walk itself
     if (action === undefined) {
       throw new Error(`No action ${index}.`)
     }
@@ -155,6 +158,7 @@ async function counterexample(
       () => null,
       (error: unknown) => String(error).split('\n')[0],
     )
+    // An action that cannot be done ends the walk there, with the actions that led to it
     if (failure !== null) {
       return `${taken.join(' > ')} | could not be done: ${failure}`
     }
@@ -162,6 +166,7 @@ async function counterexample(
     await arrival(page, state)
     const seen = await observe(page)
     const broken = violations(seen, state, texts, last)
+    // The first rule broken ends the walk, so that the actions reported are the shortest way to it
     if (broken.length > 0) {
       return `${taken.join(' > ')} | ${broken.join('; ')}`
     }
@@ -177,6 +182,7 @@ async function counterexample(
     state = answerPending({ ...state, isJustCopied: false })
     await arrival(page, state)
     const broken = violations(await observe(page), state, texts, last)
+    // A rule broken only by the late refusals is told as one more step of the walk
     if (broken.length > 0) {
       return `${taken.join(' > ')} > (the answer comes: refused) | ${broken.join('; ')}`
     }

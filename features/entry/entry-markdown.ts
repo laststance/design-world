@@ -76,6 +76,7 @@ export function entryMarkdown(
   // The variants appear only when this build publishes some
   if (variants.length > 0) {
     blocks.push('## Variants')
+    // The variants follow each other in their order of position, the first being the one the stage opens on
     for (const variant of variants) {
       blocks.push(
         `### ${variant.title}`,
@@ -100,6 +101,7 @@ export function entryMarkdown(
   ]
   // Read and See each appear only with at least one source
   for (const { heading, sources } of sourceLists) {
+    // A list with no source would leave its heading with nothing under it
     if (sources.length > 0) {
       blocks.push(
         `## ${heading}`,

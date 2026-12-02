@@ -72,6 +72,7 @@ function isOwnReady(frame: ExistingFrame, message: SpecimenMessage): boolean {
  * ```
  */
 export function frameReducer(state: FrameState, event: FrameEvent): FrameState {
+  // A load starts a frame, a message can make it ready, a time-out can fail it, and a stop removes it
   switch (event.type) {
     case 'load':
       return {

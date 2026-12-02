@@ -57,6 +57,7 @@ async function settle(): Promise<void> {
 }
 
 beforeEach(() => {
+  // A mark left by an earlier test would answer for the line under test, so each test starts without them
   for (const name of ['data-page-asked', 'data-page-move', 'data-page-path']) {
     document.documentElement.removeAttribute(name)
   }

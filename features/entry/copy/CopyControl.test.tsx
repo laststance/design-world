@@ -691,6 +691,7 @@ for (const way of ['Close', 'Escape']) {
 
     // Act
     await act(async () => {
+      // The reader puts the text away by pressing Close, or by pressing Escape on the focused control
       if (way === 'Close') {
         container
           .querySelector<HTMLButtonElement>('.copy-by-hand-close')
@@ -934,6 +935,7 @@ test('reads "Copied" for two seconds from when the text is on the clipboard, how
   await act(async () => {
     container.querySelector('button')?.click()
   })
+  // The clock stops a millisecond either side of the browser's answer (1500) and of the end of the two seconds (3500)
   for (const waitMs of [1499, 1, 1999, 1]) {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(waitMs)

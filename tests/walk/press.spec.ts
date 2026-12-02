@@ -116,12 +116,14 @@ async function watchPresses(
             )
           }
           result.isOver = passedMs >= Number(watchMs)
+          // Every frame is looked at until the watch's time is up
           if (!result.isOver) {
             requestAnimationFrame(look)
           }
         }
         look()
       }
+      // The watch starts when the document gives the event the test names, or at once where it names none
       if (event === undefined) {
         start()
       } else {

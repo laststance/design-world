@@ -20,6 +20,7 @@ test('no page scrolls sideways at 320, 360, 390, 720, 1280 and 1440 px wide', as
   // Act
   // Measure each page at each width: how far its content reaches past the window's right edge
   for (const path of paths) {
+    // A window of each width a reader may use, from a small phone's to a wide screen's
     for (const windowWidthPx of windowWidthsPx) {
       await page.setViewportSize({
         width: windowWidthPx,
@@ -81,8 +82,10 @@ test('no text on the Drawer page is set smaller than the smallest label, 13 px',
     while (walker.nextNode()) {
       const element = walker.currentNode.parentElement
       const text = walker.currentNode.textContent?.trim() ?? ''
+      // Only text a reader can see has a size to judge: the walker also meets empty runs and hidden ones
       if (element && text !== '' && element.checkVisibility()) {
         const fontSizePx = Number.parseFloat(getComputedStyle(element).fontSize)
+        // A text under 13 px, the smallest label, is set smaller than the site allows
         if (fontSizePx < 13) {
           found.push(`${fontSizePx}px: ${text}`)
         }

@@ -30,6 +30,7 @@ export function readCustomProperty(
   const declarations = stylesheet.replaceAll(COMMENT, '').matchAll(DECLARATION)
   // The first declaration is the one that defines the property
   for (const declaration of declarations) {
+    // A declaration of another property is passed over
     if (
       declaration.groups?.name === name &&
       declaration.groups.value !== undefined

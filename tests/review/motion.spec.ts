@@ -14,6 +14,7 @@ async function startRecordingAnimations(page: Page): Promise<void> {
     const seen = new Set<string>()
     Reflect.set(window, 'recordedAnimations', seen)
     const record = (): void => {
+      // Whatever runs on this frame is noted once, by its name and duration, however many frames it lasts
       for (const animation of document.getAnimations()) {
         const name =
           animation instanceof CSSAnimation
@@ -200,6 +201,7 @@ test.describe('for a reader who welcomes motion', () => {
       // The keyframes of the arrival, wherever a style sheet holds them
       const framesIn = (rules: CSSRuleList): string[] =>
         [...rules].flatMap((rule) => {
+          // A keyframes rule holds frames and no rules to look in; it counts only when it is the arrival's
           if (rule instanceof CSSKeyframesRule) {
             return rule.name === 'site-arrive'
               ? [...rule.cssRules].map((frame) => frame.cssText)

@@ -1575,6 +1575,7 @@ test('the judge stops a build that shows no variant at a file outside specimens/
     'specimens/modal/Confirmation.tsx',
     'specimens/shared/AppScreen.tsx',
   ]
+  // Vite reports each module of the third build to the judge as it loads it
   for (const file of loadedWithVariant) {
     withVariant.moduleLoaded(join(projectRoot, file))
   }

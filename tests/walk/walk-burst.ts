@@ -165,6 +165,7 @@ export function whyNotDone(error: unknown): string | null {
   // Nothing found in the target's way before the time ran out, or a target gone or still moving at the last look: the
   // press missed
   const isMissed = hindrance === undefined || MISSED_TARGET.test(hindrance)
+  // A press that missed lost a race against the page, as a reader's can, and is no failure of the step
   if (isMissed) {
     return null
   }

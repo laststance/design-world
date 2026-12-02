@@ -65,6 +65,7 @@ function unloadedComponents(
   const queue = [...registeredFiles]
   // The queue grows while it is walked, so every file reached has its own imports followed once
   for (const file of queue) {
+    // Each file that a reached file imports is reached through it
     for (const imported of importsOf(file)) {
       // A file reached before has its imports queued already
       if (!reached.has(imported)) {

@@ -51,6 +51,7 @@ test('every link of every page of the review build leads to a page of the site, 
     }
     const response = await page.request.get(path)
     const isPage = (response.headers()['content-type'] ?? '').includes('html')
+    // A file that is no page has no place but itself; an address that does not answer has none, so a link to it is dead
     if (!isPage || !response.ok()) {
       placesOn.set(path, new Set(response.ok() ? [''] : []))
       continue

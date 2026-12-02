@@ -68,6 +68,7 @@ function codeBlocksOf(source: string): CodeBlock[] {
   if (frontmatter?.[1] !== undefined) {
     blocks.push({ kind: 'frontmatter', code: frontmatter[1] })
   }
+  // Every script element of the file is code it runs, so each one is a block of its own
   for (const script of source.matchAll(
     /<script\b[^>]*>([\s\S]*?)<\/script>/gu,
   )) {

@@ -173,6 +173,7 @@ export async function waitForOwnServer(input: {
         .catch(() => null),
       timeIsUp,
     ])
+    // Only a server that hands out the text this script put in its build is the script's own
     if (answer === input.text) {
       return
     }

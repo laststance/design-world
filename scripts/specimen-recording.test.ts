@@ -1252,6 +1252,7 @@ test('gives no file at all when a later specimen never becomes ready, so that ol
   const take = async (
     job: RecordingJob,
   ): Promise<{ still: Uint8Array; look: string; tree: string }> => {
+    // The later job, the narrow still, is the one whose specimen never becomes ready, so it times out
     if (job.treePath === null) {
       throw new Error('Timeout 30000ms exceeded.')
     }

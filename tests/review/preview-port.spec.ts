@@ -53,9 +53,11 @@ async function stopServer(server: PreviewServer): Promise<void> {
 // The teardown, not the test, stops the server and lets the port go: Playwright runs it also after a test that ran out
 // of time, whose own last lines never run, and a server that took another port would go on serving there
 test.afterEach(async () => {
+  // Each server a test started is stopped with its whole process group, so that none goes on serving
   for (const server of leftToTeardown.servers.splice(0)) {
     await stopServer(server)
   }
+  // Each listener that held a port closes and is waited for, so that no port stays held after the test
   for (const holder of leftToTeardown.holders.splice(0)) {
     const closed = once(holder, 'close')
     holder.close()
