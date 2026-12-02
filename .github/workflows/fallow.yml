@@ -125,6 +125,21 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # Functions that may do the same thing in different words: candidates a pinned local model finds (Apache-2.0,
+      # downloaded on the runner with explicit consent, run offline). The companion package is a devDependency at
+      # fallow's own release; its own status says which model the candidates come from.
+      - name: Report fallow similar code
+        run: |
+          {
+            echo '## Fallow similar code (candidates)'
+            echo '```text'
+            pnpm exec fallow similar-code setup --local --yes --quiet &&
+              pnpm exec fallow-similar-code status &&
+              pnpm exec fallow similar-code --top 20 ||
+              echo "fallow similar-code ended with $?"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Report fallow suppressions
         run: |
           {

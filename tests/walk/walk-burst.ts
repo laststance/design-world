@@ -80,7 +80,7 @@ function stateAt(page: Page): WalkState {
 /**
  * Waits until the page is at rest and has stayed still for as long as the walker asks of any page ({@link SETTLED_MS},
  * the same wait as before it says what still moves), and a moment more. A page that does not get there in time is
- * judged all the same: each thing waited for is a rule of its own (`addressViolations`), which names what the page
+ * judged all the same: each thing waited for is a rule of its own ({@link addressViolations}), which names what the page
  * never reached.
  *
  * @param page - The page.

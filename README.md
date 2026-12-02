@@ -253,7 +253,10 @@ file of the same name in from elsewhere, which the looks narrow and cannot rule 
 change that neither the times nor the two readings show is not seen.
 
 CI runs the same checks on every push to `main` and every pull request to `main` (`.github/workflows/`), both builds
-included, plus a report-only fallow job (audit, flags, security, suppressions) that writes to the job summary.
+included, plus a report-only fallow job (audit, flags, security, similar code, suppressions) that writes to the job
+summary. Similar code comes from fallow's companion package (`fallow-similar-code`, a development dependency at
+fallow's own release) and a local model the job downloads; `pnpm exec fallow similar-code setup --local` gets the
+model on a machine, and `pnpm exec fallow similar-code` lists the candidates.
 
 On a new machine, `pnpm test:e2e` and `pnpm walk` need the browsers once: `pnpm exec playwright install chromium
 firefox webkit`.

@@ -64,7 +64,7 @@ export function licenceLinkRows(): (LicenceLink & {
  * Writes the licence page's links as a Markdown list, so that the page's Markdown copy carries the links and no
  * component tag.
  *
- * Blume calls it as the serializer of the `LicenceLinks` tag (`agents.markdownComponents` in `blume.config.ts`) for
+ * Blume calls it as the serializer of the {@link LicenceLinks} tag (`agents.markdownComponents` in `blume.config.ts`) for
  * `licence.md`, `llms-full.txt` and the search index.
  *
  * @returns One line for each link: `- [title](address): note`.

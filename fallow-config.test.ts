@@ -51,6 +51,12 @@ interface BoundaryList {
 /** The part of `fallow architecture --format json` that these tests read. */
 interface ArchitectureReport {
   readonly boundary_coverage_violations: readonly { readonly path: string }[]
+  readonly boundary_violations: readonly {
+    readonly from_path: string
+    readonly to_path: string
+    readonly from_zone: string
+    readonly to_zone: string
+  }[]
 }
 
 /** The part of `fallow suppressions --format json` that these tests read. */
@@ -167,6 +173,68 @@ test('has fallow architecture fail for a source file that no zone holds: require
   expect(
     report.boundary_coverage_violations.map((violation) => violation.path),
   ).toEqual(['stray/b.ts'])
+})
+
+test('has fallow architecture fail on a deliberate boundary violation: a file of lib/ that imports a feature and a component that imports a specimen are each reported, with the two zones', () => {
+  // Arrange
+  const { boundaries } = readConfiguration()
+  const fixture = mkdtempSync(join(tmpdir(), 'design-world-violation-'))
+  mkdirSync(join(fixture, 'lib'))
+  mkdirSync(join(fixture, 'features'))
+  mkdirSync(join(fixture, 'components'))
+  mkdirSync(join(fixture, 'specimens'))
+  writeFileSync(
+    join(fixture, 'package.json'),
+    '{ "private": true, "type": "module" }\n',
+  )
+  writeFileSync(
+    join(fixture, 'features', 'feature.ts'),
+    'export const feature = 1\n',
+  )
+  writeFileSync(
+    join(fixture, 'specimens', 'Specimen.ts'),
+    'export const specimen = 2\n',
+  )
+  writeFileSync(
+    join(fixture, 'lib', 'helper.ts'),
+    "import { feature } from '../features/feature.ts'\n\nexport const helper = feature\n",
+  )
+  writeFileSync(
+    join(fixture, 'components', 'part.ts'),
+    "import { specimen } from '../specimens/Specimen.ts'\n\nexport const part = specimen\n",
+  )
+  // The fixture takes the project's own boundaries: the rules tried are the ones the project is held to
+  writeFileSync(
+    join(fixture, '.fallowrc.json'),
+    JSON.stringify({
+      entry: ['lib/helper.ts', 'components/part.ts'],
+      boundaries,
+    }),
+  )
+
+  // Act
+  let run: { status: number; stdout: string }
+  try {
+    run = runFallow(
+      ['architecture', '--fail-on-issues', '--format', 'json'],
+      fixture,
+    )
+  } finally {
+    rmSync(fixture, { recursive: true })
+  }
+  const report: ArchitectureReport = JSON.parse(run.stdout)
+
+  // Assert
+  expect(run.status).toBe(1)
+  expect(
+    report.boundary_violations.map(
+      (violation) =>
+        `${violation.from_path} -> ${violation.to_path} (${violation.from_zone} -> ${violation.to_zone})`,
+    ),
+  ).toEqual([
+    'components/part.ts -> specimens/Specimen.ts (components -> specimens)',
+    'lib/helper.ts -> features/feature.ts (lib -> features)',
+  ])
 })
 
 test('fails when a boundary zone matches no file: every zone of .fallowrc.json holds at least one file, as fallow counts them', () => {

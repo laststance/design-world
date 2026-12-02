@@ -117,7 +117,7 @@ function asOneLine(text: string): string {
  * text as the browser lays it out shows a text-transform, so it is compared so, and so is a draft's sentence with what
  * is published when the tests tell which prose only drafts have.
  *
- * The scan of a page's laid-out text calls it, and `draftOnlyProse` of the content's state, so that a sentence a draft
+ * The scan of a page's laid-out text calls it, and {@link draftOnlyProse} of the content's state, so that a sentence a draft
  * shares with a published text is told shared exactly as the search would find it.
  *
  * @param text - A text.

@@ -160,6 +160,48 @@ test("runs fallow audit on the changed code of every pull request, from the pull
   expect(job?.['continue-on-error']).toBe(true)
 })
 
+test("reports fallow audit, flags, security candidates, similar code and suppressions into the summary of a job that cannot fail the run: each step swallows its exit status, and the similar-code companion is installed at fallow's own release", () => {
+  // Arrange
+  const job = readWorkflow('fallow.yml').jobs.analyses
+  const manifest: {
+    readonly devDependencies: Readonly<Record<string, string>>
+  } = JSON.parse(readFileSync('package.json', 'utf8'))
+
+  // Act
+  const reports = runCommandsOf(job)
+  const analysesReported = [
+    'audit',
+    'flags',
+    'security',
+    'similar-code',
+    'suppressions',
+  ].filter((analysis) =>
+    reports.some((script) => script.includes(`pnpm exec fallow ${analysis}`)),
+  )
+  const scriptsThatCanFail = reports.filter((script) => !script.includes('||'))
+  const scriptsOutsideTheSummary = reports.filter(
+    (script) => !script.includes('>> "$GITHUB_STEP_SUMMARY"'),
+  )
+  const modelSetups = reports.filter((script) =>
+    script.includes('pnpm exec fallow similar-code setup --local --yes'),
+  )
+
+  // Assert
+  expect(analysesReported).toEqual([
+    'audit',
+    'flags',
+    'security',
+    'similar-code',
+    'suppressions',
+  ])
+  expect(scriptsThatCanFail).toEqual([])
+  expect(scriptsOutsideTheSummary).toEqual([])
+  expect(modelSetups).toHaveLength(1)
+  expect(job?.['continue-on-error']).toBe(true)
+  expect(manifest.devDependencies['fallow-similar-code']).toBe('3.50.0')
+  expect(manifest.devDependencies.fallow).toBe('3.50.0')
+})
+
 test('scores fallow health from the measured coverage of the unit tests: the health job measures it first, and the health script reads coverage/coverage-final.json, which fallow will not do without', () => {
   // Arrange
   const scripts = packageScripts()
