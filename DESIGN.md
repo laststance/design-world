@@ -334,7 +334,9 @@ the movement is; the stage's switch, which a script runs, keeps its own times (3
 - While something moves, every control takes a press. A browser shows an element that moves between two states of a
   page as a picture, and an element that is a picture takes none; so only these are ever pictures: the content of the
   page the reader leaves, "you are here", a title two pages share, and the stage's view. Everything else moves as
-  itself, or stands still. The pictures lie below the top bar.
+  itself, or stands still. The pictures lie below the top bar and take no press themselves: the page under them
+  does, from the first frame it is there, however slowly a machine draws them (`tests/review/motion.spec.ts` runs a
+  change of page at a sixth of the processor's speed, and notes what it cost).
 - A change of page (`theme.css`, under `no-preference`): the page the reader leaves goes first, upwards, fading in
   160ms; the next page's column fades in behind it (180ms) while its blocks rise 28px into place one after the
   other, 45ms apart, each over 620ms (words that lead into a list come after the heading above them, and its rows
