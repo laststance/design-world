@@ -1,0 +1,282 @@
+[
+  {
+    "id": "BODY-mui-only-in-material-specimens",
+    "from": [
+      {
+        "where": "Constraints",
+        "line": 37
+      }
+    ],
+    "requires": "MUI is a dependency used only inside specimens that show Material Design, kept to `specimens/material/**` by an ESLint rule on the package name.",
+    "state": "open",
+    "built": "no",
+    "note": "@mui is not installed; eng review D12 and T24 ask for a spike (MUI in an island, its baseline confined) before the MUI work."
+  },
+  {
+    "id": "BODY-same-rules-all-page-kinds",
+    "from": [
+      {
+        "where": "Data",
+        "line": 107
+      }
+    ],
+    "requires": "System pages, picks, exhibitions and gallery cards are each draft or checked, drafts are left out, and each outside link on them is a source use with `lookFor` and an owner-set `lastSeen`.",
+    "state": "open",
+    "built": "no",
+    "note": "None of these page kinds exists."
+  },
+  {
+    "id": "CEO-A4-mui-token-sections",
+    "from": [
+      {
+        "where": "mui-storybook",
+        "line": 153
+      },
+      {
+        "where": "CEO review A4 (D8) / X3",
+        "line": 2318
+      }
+    ],
+    "requires": "The MUI-specific token and theming parts are sections of the Google Material Design page.",
+    "state": "open",
+    "built": "no",
+    "note": "No system page exists yet."
+  },
+  {
+    "id": "CEO-A4-practical-screens-on-mui",
+    "from": [
+      {
+        "where": "mui-storybook",
+        "line": 146
+      },
+      {
+        "where": "CEO review A4 (D8) / X3",
+        "line": 2319
+      }
+    ],
+    "requires": "The four practical Material screens (dashboard, mobile landing, payment management, Twitter clone) run on MUI itself inside Material specimens, shown on the Material page and as variants of Pages entries.",
+    "state": "open",
+    "built": "no",
+    "note": "Whether the Twitter clone comes whole or as screens with sample data was an engineering-pass item (8)."
+  },
+  {
+    "id": "BODY-mui-twitter-clone-whole",
+    "from": [
+      {
+        "where": "mui-storybook",
+        "line": 154
+      }
+    ],
+    "requires": "The Twitter clone comes whole, inside its own bare page, with an in-memory router, sample data and no network.",
+    "state": "open",
+    "built": "no",
+    "note": "Eng review D19."
+  },
+  {
+    "id": "BODY-mui-version-pinned-lens",
+    "from": [
+      {
+        "where": "mui-storybook",
+        "line": 154
+      }
+    ],
+    "requires": "MUI's version is pinned, and a version bump updates the affected lens snapshot files in the same pull request.",
+    "state": "open",
+    "built": "no",
+    "note": "MUI is not a dependency yet."
+  },
+  {
+    "id": "CEO-S1-systems-index",
+    "from": [
+      {
+        "where": "Systems",
+        "line": 159
+      },
+      {
+        "where": "CEO review S1 (A4 and 0H)",
+        "line": 1911
+      }
+    ],
+    "requires": "The Systems area holds system pages, not entries; its Atlas tile links to /systems, whose index lists the system pages.",
+    "state": "open",
+    "built": "no",
+    "note": "SECTIONS in lib/site.ts lists /systems, but no page exists, so the section is not linked."
+  },
+  {
+    "id": "BODY-system-material-design",
+    "from": [
+      {
+        "where": "Systems",
+        "line": 159
+      }
+    ],
+    "requires": "A Google Material Design page introduces Material Design and MUI, and holds the MUI-specific token sections and the practical screens running on MUI.",
+    "state": "open",
+    "built": "no",
+    "note": "Built first among the system pages."
+  },
+  {
+    "id": "ENG-NIS-systems",
+    "from": [
+      {
+        "where": "Systems",
+        "line": 159
+      },
+      {
+        "where": "CEO review S1",
+        "line": 1863
+      },
+      {
+        "where": "Eng2 NOT in scope",
+        "line": 5278
+      }
+    ],
+    "requires": "The Systems index and the system pages (Material Design first, then Liquid Glass, HIG, Primer, Astryx, Atlassian, Airbnb, Bootstrap) are built.",
+    "state": "open",
+    "built": "no",
+    "note": "Deferred."
+  },
+  {
+    "id": "BODY-systems-more-names-owner",
+    "from": [
+      {
+        "where": "Open Questions 8",
+        "line": 238
+      }
+    ],
+    "requires": "The owner adds the names of further design systems that get a page, as they come.",
+    "state": "owner",
+    "owner": "Names any further design system that gets a page.",
+    "note": "Open question 8."
+  },
+  {
+    "id": "BODY-page-systems-index",
+    "from": [
+      {
+        "where": "Visual design (page-type table)",
+        "line": 204
+      }
+    ],
+    "requires": "Systems index (W2, `/systems`): a grid of named system cards.",
+    "state": "open",
+    "built": "no",
+    "note": "No /systems page exists; 'systems' is only an area id in lib/schemas.ts."
+  },
+  {
+    "id": "BODY-page-system",
+    "from": [
+      {
+        "where": "Visual design (page-type table)",
+        "line": 205
+      }
+    ],
+    "requires": "System page (W2, `/systems/<slug>`): a page with floating pill sub-navigation.",
+    "state": "open",
+    "built": "no",
+    "note": "No system page exists."
+  },
+  {
+    "id": "CEO-A4-mui-only-in-material-specimens",
+    "from": [
+      {
+        "where": "CEO review A4 (D8)",
+        "line": 2320
+      }
+    ],
+    "requires": "MUI is imported only by specimens that show Material Design; no other file of the site or of the registry items imports it, and a rule fails the build otherwise.",
+    "state": "open",
+    "built": "no",
+    "note": "No MUI yet. CEO text weighed a fallow zone; the engineering review (D12) chose an ESLint rule."
+  },
+  {
+    "id": "CEO-A4-mui-introduced-on-material-page",
+    "from": [
+      {
+        "where": "CEO review A4 (D8)",
+        "line": 1858
+      }
+    ],
+    "requires": "MUI is introduced on the Google Material Design page, among the pages that introduce design systems (Primer, Astryx, Atlassian, Airbnb, Bootstrap).",
+    "state": "open",
+    "built": "no",
+    "note": "Owner's words, reply to D8. meta/astryx was checked on GitHub and exists."
+  },
+  {
+    "id": "CEO-SEC2-mui-bump-updates-snapshots",
+    "from": [
+      {
+        "where": "CEO review Section 2 (error map)",
+        "line": 2732
+      }
+    ],
+    "requires": "MUI is pinned, and a version bump that changes a rendered tree fails the lens snapshots until they are updated in the same pull request.",
+    "state": "open",
+    "built": "no",
+    "note": "Lens snapshots exist for the four non-MUI variants only."
+  },
+  {
+    "id": "CEO-SEC7-mui-loads-only-on-material-routes",
+    "from": [
+      {
+        "where": "CEO review Section 7",
+        "line": 2894
+      }
+    ],
+    "requires": "MUI and its styling are loaded only on the routes that show Material specimens; no other page or build output carries them.",
+    "state": "open",
+    "built": "no",
+    "note": "Eng review item 3. The production check reads the build for the classes and text of a specimen."
+  },
+  {
+    "id": "CEO-0H-other-kinds-have-status-and-dated-links",
+    "from": [
+      {
+        "where": "CEO review 0H (round 3), Section 6",
+        "line": 1924
+      }
+    ],
+    "requires": "System pages, picks, exhibitions and gallery cards each carry a status, draft or checked, and dated links like entries, and a draft of any of them appears nowhere in a production build.",
+    "state": "open",
+    "built": "no",
+    "note": "Round 3 found no rule for them. Section 6 adds a browser test that extends T3."
+  },
+  {
+    "id": "DES-P2-material-page-stage-has-the-same-states",
+    "from": [
+      {
+        "where": "Design Pass 2 (Material page)",
+        "line": 4791
+      }
+    ],
+    "requires": "A Material page with MUI screens shows its stage with the states of any stage: the still first, and 'Could not load' with 'Try again' on failure.",
+    "state": "open",
+    "built": "no",
+    "note": "No system page at HEAD."
+  },
+  {
+    "id": "ENG-D19-twitter-clone-whole-in-bare-page",
+    "from": [
+      {
+        "where": "Eng2 D19",
+        "line": 5169
+      }
+    ],
+    "requires": "The Twitter clone runs whole inside its own bare page with a router held in memory and a sample-data module, with no network; the rule on personal data and real copy applies.",
+    "state": "open",
+    "built": "no",
+    "note": "Not started."
+  },
+  {
+    "id": "ENG-NIS-mui-specimens-after-spike",
+    "from": [
+      {
+        "where": "Eng2 NOT in scope; D12",
+        "line": 5279
+      }
+    ],
+    "requires": "The MUI specimens are built only after their spike has run.",
+    "state": "open",
+    "built": "no",
+    "note": "No Material specimen exists."
+  }
+]

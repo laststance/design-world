@@ -42,8 +42,8 @@ their one route in `pages/_specimens/[id].astro`, which the integration in `blum
 that shows a variant. `DESIGN.md` holds the design values and rules.
 
 The build reads its public base address from `SITE_URL` (`SITE_URL=https://example.com pnpm build`), or, when that is
-unset, from what Vercel gives its builds (tried with Vercel's variables alone: no deploy exists). With an address the
-build writes `sitemap.xml` and the social cards; without one it writes neither. On any other host set `SITE_URL`:
+unset, from what Vercel gives its builds, which is how the deployed site gets its address. With an address the build
+writes `sitemap.xml` and the social cards; without one it writes neither. On any other host set `SITE_URL`:
 Blume finds that host's address for its own pages, but the site's Markdown copies read this one.
 
 A build judges how long ago the owner opened each source from one moment, the same for its check of the content (a
@@ -253,6 +253,25 @@ included, plus a report-only fallow job (audit, flags, security, suppressions) t
 
 On a new machine, `pnpm test:e2e` and `pnpm walk` need the browsers once: `pnpm exec playwright install chromium
 firefox webkit`.
+
+## The spec ledger
+
+`spec/ledger/` holds one row for each thing the design document requires of the site (the owner's document, kept
+outside the repository; a row gives the section and the line it comes from), in one file per step of the document's
+plan: `step-01.json` to `step-21.json`, and `step-00.json` for the rules that stand through every step. A row is in one
+of three states:
+
+- `met`: a test holds it. The row names the test (`check`: its file and its title) and says how that test was seen to
+  fail while the requirement was not met (`red`).
+- `open`: not met yet. `built` says how far it is: `yes` when it is built and only lacks a failure seen, `partly`, or
+  `no`.
+- `owner`: only the owner can do or decide it, and `owner` says what.
+
+`pnpm spec:status` prints how far the plan is. A step is green when none of its rows is open, and the steps count in
+order from the first, so an open row stops the count at its step; while a standing rule is open the count is 0.
+`pnpm spec:status --open` names the open rows of every step. `spec-ledger.test.ts` fails on a row in no state, on a
+row that lacks what its state asks for, and on a check that names a test the project does not have, so a test that is
+renamed or deleted fails the suite until its rows follow.
 
 ## Hosting
 

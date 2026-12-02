@@ -1,0 +1,687 @@
+[
+  {
+    "id": "CEO-A1-no-capture-published",
+    "from": [
+      {
+        "where": "Constraints",
+        "line": 30
+      },
+      {
+        "where": "CEO review A1 (D1)",
+        "line": 1855
+      }
+    ],
+    "requires": "No capture of another product is committed, shown in a pull request or served by the built site; the constraint that no third-party images are republished stands.",
+    "state": "open",
+    "built": "no",
+    "note": "The guards are the P3 and F1 rows; none exists yet."
+  },
+  {
+    "id": "BODY-found-design-neutral-rebuild",
+    "from": [
+      {
+        "where": "Constraints",
+        "line": 30
+      }
+    ],
+    "requires": "A design found in a capture is shown only as our own running rebuild with neutral content: no logo, product name, real copy or personal data.",
+    "state": "open",
+    "built": "no",
+    "note": "Needs the add skill."
+  },
+  {
+    "id": "BODY-found-design-credit-line",
+    "from": [
+      {
+        "where": "Constraints",
+        "line": 30
+      }
+    ],
+    "requires": "A found design's credit line says where and when it was seen and names the product, unless that would say something about the owner (a bank, a delivery address); then it is generic or left out.",
+    "state": "open",
+    "built": "no",
+    "note": "Credit is a free-text key of a variant today; nothing writes or checks it."
+  },
+  {
+    "id": "ENG-D21-private-input-error-quotes-hash-prefix",
+    "from": [
+      {
+        "where": "Agent output (eng review D21)",
+        "line": 128
+      },
+      {
+        "where": "DX ERRORS-PRIVATE",
+        "line": 4211
+      },
+      {
+        "where": "Eng2 D21",
+        "line": 5171
+      }
+    ],
+    "requires": "An error that concerns a private input quotes the first twelve characters of its hash and never its content.",
+    "state": "open",
+    "built": "no",
+    "note": "No code handles private inputs (captures, session paths)."
+  },
+  {
+    "id": "BODY-add-skill-takes-inputs-finds-entry",
+    "from": [
+      {
+        "where": "The add skill",
+        "line": 165
+      }
+    ],
+    "requires": "One skill kept in the repository takes a capture, a folder of captures, a trial session or an address with an optional note, finds or drafts the entry it belongs to, and checks that it is not already in.",
+    "state": "open",
+    "built": "no",
+    "note": "No skill exists in the repository."
+  },
+  {
+    "id": "BODY-outcomes-record",
+    "from": [
+      {
+        "where": "The add skill",
+        "line": 166
+      }
+    ],
+    "requires": "Each handled capture or session is one small file named by the hash of its source, holding the outcome (a variant id, the entry that got a Check sentence, or 'not for the site') and the date; no file name, no picture.",
+    "state": "open",
+    "built": "no",
+    "note": "One file per outcome lets parallel pull requests add without conflict (eng review D17)."
+  },
+  {
+    "id": "BODY-capture-hash-list",
+    "from": [
+      {
+        "where": "The add skill",
+        "line": 166
+      }
+    ],
+    "requires": "The hashes of the 98 captures are listed once in the repository (hashes only), and the v1 check compares the outcomes record with that list.",
+    "state": "open",
+    "built": "no",
+    "note": "A missed capture cannot hide behind a matching count."
+  },
+  {
+    "id": "BODY-add-skill-builds-draft-variant",
+    "from": [
+      {
+        "where": "The add skill",
+        "line": 166
+      }
+    ],
+    "requires": "The skill builds the specimen with neutral content on the family's shared shell and writes the variant as a draft with title, origin, credit, the owner's reason, a Prompt and the platform.",
+    "state": "open",
+    "built": "no",
+    "note": "Needs the source-hash key on variants."
+  },
+  {
+    "id": "BODY-add-skill-tests-checks-pr",
+    "from": [
+      {
+        "where": "The add skill",
+        "line": 166
+      }
+    ],
+    "requires": "The skill writes unit tests for specimen code that has branches, follows the owner's code rules, runs the checks and opens a pull request for the owner to review.",
+    "state": "open",
+    "built": "no",
+    "note": "Browser tests do not count toward the coverage fallow health reads."
+  },
+  {
+    "id": "BODY-variant-gates",
+    "from": [
+      {
+        "where": "The add skill",
+        "line": 166
+      }
+    ],
+    "requires": "Every variant passes the schema, the lens snapshot and the four fallow checks; one with controls also passes a keyboard test, and one with motion also passes with reduced motion on.",
+    "state": "open",
+    "built": "partly",
+    "note": "The four variants pass schema, lens and fallow; keyboard tests exist per specimen in specimens.spec.ts; nothing requires them of a new variant."
+  },
+  {
+    "id": "BODY-decision-model-chosen",
+    "from": [
+      {
+        "where": "The add skill",
+        "line": 168
+      }
+    ],
+    "requires": "The decision model that checks rebuilds is chosen by research and a measured comparison on a labelled English and Japanese set of this project's own text; the most accurate is used and the numbers are kept in the repository.",
+    "state": "open",
+    "built": "no",
+    "note": "CEO review P1."
+  },
+  {
+    "id": "BODY-decision-model-asked",
+    "from": [
+      {
+        "where": "The add skill",
+        "line": 168
+      }
+    ],
+    "requires": "Before it opens a pull request the skill asks the model, which returns a probability and no text, whether the rebuild holds personal data or the real copy of the product the design was found in.",
+    "state": "open",
+    "built": "no",
+    "note": "The chosen model may be given the capture, also when it is a hosted service (CEO review H1)."
+  },
+  {
+    "id": "CEO-F4-local-text-comparison-first",
+    "from": [
+      {
+        "where": "The add skill",
+        "line": 168
+      },
+      {
+        "where": "CEO review F4 (D25)",
+        "line": 3371
+      }
+    ],
+    "requires": "On the owner's machine the capture's text is read and compared with the rebuild's text; a match stops the find there, and only what passes is sent on to the decision model.",
+    "state": "open",
+    "built": "no",
+    "note": "Test: a fixture rebuild repeating a sentence of its fixture capture is stopped before any model is asked."
+  },
+  {
+    "id": "ENG-D20-no-pr-when-decision-model-unreachable",
+    "from": [
+      {
+        "where": "The add skill",
+        "line": 309
+      },
+      {
+        "where": "CEO review Section 2 (error map)",
+        "line": 2708
+      },
+      {
+        "where": "Eng2 D20 (item 20)",
+        "line": 5170
+      }
+    ],
+    "requires": "The add skill opens no pull request when the decision model cannot be reached or answers with an error.",
+    "state": "open",
+    "built": "no",
+    "note": "The add skill does not exist."
+  },
+  {
+    "id": "BODY-commit-hook-and-ci-hash-check",
+    "from": [
+      {
+        "where": "The add skill",
+        "line": 169
+      }
+    ],
+    "requires": "A Git commit hook runs the hash check before a commit, and CI fails when any file in the repository has a hash in the outcomes record or in the list of the 98 capture hashes.",
+    "state": "open",
+    "built": "no",
+    "note": "CEO review F1, P3."
+  },
+  {
+    "id": "BODY-skill-never-copies-captures",
+    "from": [
+      {
+        "where": "The add skill",
+        "line": 170
+      }
+    ],
+    "requires": "The skill never puts a capture, a trial picture or a link to a private repository into the repository, a pull request or the built site, and never reproduces personal data a capture shows.",
+    "state": "open",
+    "built": "no",
+    "note": "No skill exists."
+  },
+  {
+    "id": "ENG-D20-ci-fails-add-skill-pr-touching-lastseen-or-checked",
+    "from": [
+      {
+        "where": "The add skill",
+        "line": 170
+      },
+      {
+        "where": "CEO review Section 1, finding 1",
+        "line": 2685
+      },
+      {
+        "where": "Eng2 D20 (item 18)",
+        "line": 5170
+      }
+    ],
+    "requires": "CI fails a pull request made by the add skill that changes lastSeen or sets checked.",
+    "state": "open",
+    "built": "no",
+    "note": "The add skill does not exist."
+  },
+  {
+    "id": "ENG-D20-capture-with-instruction-yields-only-drafts",
+    "from": [
+      {
+        "where": "The add skill",
+        "line": 170
+      },
+      {
+        "where": "Eng2 D20 (item 22)",
+        "line": 5170
+      }
+    ],
+    "requires": "A capture or session file that contains an instruction still yields only drafts from the add skill.",
+    "state": "open",
+    "built": "no",
+    "note": "The add skill does not exist."
+  },
+  {
+    "id": "ENG-NIS-add-skill",
+    "from": [
+      {
+        "where": "Next Steps 10",
+        "line": 290
+      },
+      {
+        "where": "CEO review CT11 (required outputs)",
+        "line": 3965
+      },
+      {
+        "where": "Eng2 NOT in scope",
+        "line": 5278
+      }
+    ],
+    "requires": "The add skill is written and proved on one folder: the three Toast captures become three draft variants in one pull request.",
+    "state": "open",
+    "built": "no",
+    "note": "Deferred until the first slice has gone through the whole chain."
+  },
+  {
+    "id": "CEO-X2-add-skill-finds-entry",
+    "from": [
+      {
+        "where": "CEO review X2 (owner instruction)",
+        "line": 1843
+      }
+    ],
+    "requires": "Given a file, a folder or an address, the add skill finds the entry the find belongs to, or drafts a new entry for it.",
+    "state": "open",
+    "built": "no",
+    "note": "No skill exists at HEAD. X2 asked for it; this review planned it."
+  },
+  {
+    "id": "CEO-X2-add-skill-no-duplicates",
+    "from": [
+      {
+        "where": "CEO review X2 (owner instruction)",
+        "line": 1843
+      }
+    ],
+    "requires": "The add skill checks that a find is not already in the site before it builds anything.",
+    "state": "open",
+    "built": "no",
+    "note": "The mechanism is the hash against the outcomes record (P3, F1 rows)."
+  },
+  {
+    "id": "CEO-X2-add-skill-builds-draft",
+    "from": [
+      {
+        "where": "CEO review X2 (owner instruction)",
+        "line": 1843
+      }
+    ],
+    "requires": "The add skill builds the specimen with neutral content, writes the variant with status draft, runs the checks and opens a pull request for the owner to review.",
+    "state": "open",
+    "built": "no",
+    "note": "It calls the existing rebuild agents and design skills; it does not re-implement them (0B)."
+  },
+  {
+    "id": "CEO-SEC1-empty-capture-needs-owner",
+    "from": [
+      {
+        "where": "CEO review Section 1 (capture to variant paths)",
+        "line": 2669
+      }
+    ],
+    "requires": "A folder with no captures, or a capture that shows no recognisable interface, gets the outcome 'not for the site' only when the owner says so; otherwise the skill lists it as needing the owner.",
+    "state": "open",
+    "built": "no",
+    "note": "The owner decides the outcome, never the skill."
+  },
+  {
+    "id": "CEO-SEC2-skip-unreadable-capture",
+    "from": [
+      {
+        "where": "CEO review Section 2 (error map)",
+        "line": 2700
+      }
+    ],
+    "requires": "The add skill skips a missing, unreadable or zero-byte capture and lists it in its report; for a recording with no frame-pulling tool it stops for that file and names the missing tool.",
+    "state": "open",
+    "built": "no",
+    "note": "Nothing is touched for a skipped file."
+  },
+  {
+    "id": "CEO-SEC2-place-asks-owner",
+    "from": [
+      {
+        "where": "CEO review Section 2 (error map)",
+        "line": 2702
+      }
+    ],
+    "requires": "When no entry fits a find, or two fit, the add skill asks the owner and never guesses silently.",
+    "state": "open",
+    "built": "no",
+    "note": "The skill may also draft a new entry (X2)."
+  },
+  {
+    "id": "CEO-SEC2-duplicate-record-states",
+    "from": [
+      {
+        "where": "CEO review Section 2 (error map)",
+        "line": 2703
+      }
+    ],
+    "requires": "The duplicate check reads a missing outcomes record as nothing handled yet, and stops on a malformed one; a hash already recorded is reported, not redone.",
+    "state": "open",
+    "built": "no",
+    "note": "Running the skill twice on one folder adds nothing the second time (Section 6 test)."
+  },
+  {
+    "id": "CEO-SEC2-local-comparison-no-text",
+    "from": [
+      {
+        "where": "CEO review Section 2 (error map)",
+        "line": 2706
+      }
+    ],
+    "requires": "When no text can be read from a capture (a recording, or text not recognised), the local comparison does not pass having compared nothing.",
+    "state": "open",
+    "built": "no",
+    "note": "A gap in this section, given to the engineering pass as item 19; what it does instead is settled there."
+  },
+  {
+    "id": "CEO-SEC2-failed-check-no-pr",
+    "from": [
+      {
+        "where": "CEO review Section 2 (error map)",
+        "line": 2713
+      }
+    ],
+    "requires": "When a rebuild fails the lens, the keyboard check or fallow, no pull request is opened for that find, the failure is listed and nothing half-written is committed.",
+    "state": "open",
+    "built": "no",
+    "note": "The other finds of the run go on."
+  },
+  {
+    "id": "CEO-SEC2-pr-failure-keeps-branch",
+    "from": [
+      {
+        "where": "CEO review Section 2 (error map)",
+        "line": 2714
+      }
+    ],
+    "requires": "When the pull request cannot be opened (network, auth), the work stays on the local branch and the skill says so.",
+    "state": "open",
+    "built": "no",
+    "note": "Nothing is lost."
+  },
+  {
+    "id": "ENG-D17-outcome-file-per-hash",
+    "from": [
+      {
+        "where": "CEO review Section 2 (error map)",
+        "line": 2720
+      },
+      {
+        "where": "Eng2 D17",
+        "line": 5167
+      }
+    ],
+    "requires": "Each import outcome is one small file named by the hash of its source, so that two pull requests add outcomes without a conflict.",
+    "state": "open",
+    "built": "no",
+    "note": "The importer and the outcomes record do not exist."
+  },
+  {
+    "id": "CEO-SEC3-input-text-is-data",
+    "from": [
+      {
+        "where": "CEO review Section 3",
+        "line": 2747
+      }
+    ],
+    "requires": "The add skill and drafting agents treat all text inside a capture, a fetched page or a session file as data; their only outputs are drafts, and a test with an instruction planted in an input still ends in drafts only.",
+    "state": "open",
+    "built": "no",
+    "note": "Eng review item 22 (to weigh)."
+  },
+  {
+    "id": "CEO-SEC3-outcomes-hashes-only",
+    "from": [
+      {
+        "where": "CEO review Section 3",
+        "line": 2755
+      }
+    ],
+    "requires": "The outcomes record holds hashes and outcomes only, never a capture's file name, path or text.",
+    "state": "open",
+    "built": "no",
+    "note": "Errors about a private input quote its hash for the same reason (DX review D8, ERRORS-PRIVATE)."
+  },
+  {
+    "id": "CEO-SEC5-skill-follows-code-rules",
+    "from": [
+      {
+        "where": "CEO review Section 5",
+        "line": 2813
+      }
+    ],
+    "requires": "The add skill writes specimen code and tests by the owner's standing rules: docstrings on why, comments at branches, tests named by observable behaviour, hard-coded expected values, test and never it.",
+    "state": "open",
+    "built": "no",
+    "note": "The rules are in the skill itself, part of X2."
+  },
+  {
+    "id": "CEO-P1-model-checks-each-rebuild",
+    "from": [
+      {
+        "where": "CEO review P1 (D17)",
+        "line": 1869
+      }
+    ],
+    "requires": "A decision model of the kind Jev stands for checks each rebuild for personal data and a product's real copy before its pull request is opened; a fixture rebuild with a planted e-mail address, street address and product name is stopped.",
+    "state": "open",
+    "built": "no",
+    "note": "Not chosen: a sample-data module with a pattern check, a private list of the owner strings, a helper question."
+  },
+  {
+    "id": "CEO-P1-model-chosen-by-measurement",
+    "from": [
+      {
+        "where": "CEO review P1 (D17)",
+        "line": 1869
+      }
+    ],
+    "requires": "The decision model is chosen by research and a comparison on a labelled English and Japanese set; the numbers stay in the repository and name the chosen model with its rate of wrong accepts.",
+    "state": "open",
+    "built": "no",
+    "note": "Done before the add skill is used. Candidates named in Section 3 (Jev, Clef, Kev and others); one study reports more wrong accepts outside English."
+  },
+  {
+    "id": "CEO-P3-ci-fails-on-capture-hash",
+    "from": [
+      {
+        "where": "CEO review P3 (D19)",
+        "line": 3097
+      }
+    ],
+    "requires": "CI fails when any file in the repository has a hash that is in the outcomes record.",
+    "state": "open",
+    "built": "no",
+    "note": "Known limit, accepted: a capture not yet handled, or a cropped or re-encoded copy, passes. The placement rule was not chosen."
+  },
+  {
+    "id": "CEO-F1-commit-hook-refuses-capture",
+    "from": [
+      {
+        "where": "CEO review F1 (D22)",
+        "line": 1874
+      }
+    ],
+    "requires": "A Git commit hook on the owner's machine refuses a commit that adds a file whose hash is in the outcomes record, before the commit is made; the CI check of P3 stays.",
+    "state": "open",
+    "built": "no",
+    "note": "No hook at HEAD: .git/hooks holds samples only and core.hooksPath is unset. Owner words: the hook is the guard."
+  },
+  {
+    "id": "CEO-F1-add-skill-runs-hash-check",
+    "from": [
+      {
+        "where": "CEO review F1 (D22)",
+        "line": 3227
+      }
+    ],
+    "requires": "The add skill runs the same hash check before it opens a pull request.",
+    "state": "open",
+    "built": "no",
+    "note": "From option A's text; the owner's own words name only the commit hook. Uncertain whether the skill part was approved."
+  },
+  {
+    "id": "CEO-H1-capture-only-to-chosen-model",
+    "from": [
+      {
+        "where": "CEO review H1 (D31)",
+        "line": 1883
+      }
+    ],
+    "requires": "When the most accurate decision model is a hosted service, the capture as well as the rebuild may go to that one service after the local comparison passes; no other service, and no candidate during the comparison, gets a capture.",
+    "state": "open",
+    "built": "no",
+    "note": "The reviewer had recommended only the rebuild text. A capture showing an address or e-mail is then sent to that service. A capture never enters the repository, a pull request or the site."
+  },
+  {
+    "id": "CEO-0I-neutral-content-checklist",
+    "from": [
+      {
+        "where": "CEO review 0I (temporal interrogation)",
+        "line": 1939
+      }
+    ],
+    "requires": "A neutral-content checklist (no logo, no product name, no real copy, no personal data) is written before the first rebuild and applied to every rebuild.",
+    "state": "open",
+    "built": "no",
+    "note": "Without it every rebuild is argued again. A shell per family is named before the first three Toast variants."
+  },
+  {
+    "id": "DES-D23-look-entry-has-measurable-check",
+    "from": [
+      {
+        "where": "Design D23 (SAY-VISUAL)",
+        "line": 4660
+      }
+    ],
+    "requires": "An entry whose point is a look has at least one check that can be measured ('With 8px row gaps, section gaps are 16px').",
+    "state": "open",
+    "built": "no",
+    "note": "No look entry exists."
+  },
+  {
+    "id": "DES-D30-rebuild-corrected-to-the-floor",
+    "from": [
+      {
+        "where": "Design D30 (FAITHFUL-A11Y)",
+        "line": 4682
+      }
+    ],
+    "requires": "A rebuild of a liked design that fails the accessibility floor is corrected until it meets the floor, keeping what the design was kept for (spacing, proportion, movement).",
+    "state": "open",
+    "built": "no",
+    "note": "The add skill does not exist; the specimens so far are original work that passes axe."
+  },
+  {
+    "id": "DES-D30-credit-says-what-differs",
+    "from": [
+      {
+        "where": "Design D30 (FAITHFUL-A11Y)",
+        "line": 4682
+      }
+    ],
+    "requires": "A corrected rebuild's credit says in one line what differs from the original ('Contrast raised from 2.8:1 to 4.5:1').",
+    "state": "open",
+    "built": "no",
+    "note": "No rebuilt variant exists yet."
+  },
+  {
+    "id": "DES-D30-uncorrectable-design-not-published",
+    "from": [
+      {
+        "where": "Design D30 (FAITHFUL-A11Y)",
+        "line": 4682
+      }
+    ],
+    "requires": "A design that cannot be corrected without losing what it was kept for is not published as a variant.",
+    "state": "owner",
+    "owner": "Decides what a correction would lose, and leaves such a design unpublished.",
+    "note": "The owner decides what a correction would lose and writes any publication."
+  },
+  {
+    "id": "DX-D8-add-skill-result-lines-follow-the-contract",
+    "from": [
+      {
+        "where": "DX D8",
+        "line": 4203
+      }
+    ],
+    "requires": "The add skill's result lines say what failed and what to do next, carry a stable code, and are signalled as a failure the agent can read.",
+    "state": "open",
+    "built": "no",
+    "note": "The add skill is step 10; none exists. A private input is quoted by its hash prefix (row on ERRORS-PRIVATE)."
+  },
+  {
+    "id": "DX-DXT9-the-add-skill-and-drafting-agents-carry-the-rule",
+    "from": [
+      {
+        "where": "DX DXT9",
+        "line": 4422
+      }
+    ],
+    "requires": "The add skill and the instructions of every drafting agent carry the rule that an entry's Prompt names no library, and the rule for look entries.",
+    "state": "open",
+    "built": "no",
+    "note": "CLAUDE.md has the word rule (\"Prompt\", never \"Say\") but not this one. No add skill yet."
+  },
+  {
+    "id": "ENG-D20-unreadable-capture-is-not-comparable",
+    "from": [
+      {
+        "where": "Eng2 D20 (item 19)",
+        "line": 5170
+      }
+    ],
+    "requires": "A capture with no readable text is 'not comparable' and goes to the owner's review, never 'pass'.",
+    "state": "open",
+    "built": "no",
+    "note": "The add skill does not exist."
+  },
+  {
+    "id": "ENG-T25-acceptance-rules-of-steps-10-to-21-each-tested",
+    "from": [
+      {
+        "where": "Eng2 T25; D19-D23",
+        "line": 5395
+      }
+    ],
+    "requires": "The acceptance rules of D19 to D23 each carry their own test, written in the step that builds that rule (the add skill, the importer, the review helper, CI).",
+    "state": "open",
+    "built": "no",
+    "note": "Spans steps 10 to 21, none built. The single rules have rows of their own (D19, D20, D21, D23)."
+  },
+  {
+    "id": "ENG-D20-add-skill-evals",
+    "from": [
+      {
+        "where": "Eng2 Tests (evals); D20",
+        "line": 5235
+      }
+    ],
+    "requires": "The add skill's decision model keeps the evals that the CEO review named, as rules of steps 10 to 14.",
+    "state": "open",
+    "built": "no",
+    "note": "No model is called by the code of the first slice, so no eval exists yet."
+  }
+]

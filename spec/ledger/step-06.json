@@ -1,0 +1,651 @@
+[
+  {
+    "id": "ENG-NIS-deploy-production-on-vercel",
+    "from": [
+      {
+        "where": "Constraints; Distribution Plan",
+        "line": 272
+      },
+      {
+        "where": "Eng2 NOT in scope; Unresolved 1",
+        "line": 5276
+      }
+    ],
+    "requires": "The static build is deployed to production on Vercel (team scope laststance) on merge to main.",
+    "state": "open",
+    "built": "yes",
+    "note": "design-world-two.vercel.app answers 200 from Vercel, built when #17 merged. CLAUDE.md names the team; no check in the repository reads the host's settings."
+  },
+  {
+    "id": "ENG-NIS-deploy-owner-decision",
+    "from": [
+      {
+        "where": "Distribution Plan; eng review open decisions",
+        "line": 272
+      },
+      {
+        "where": "Eng2 NOT in scope; Unresolved 1",
+        "line": 5410
+      }
+    ],
+    "requires": "The owner decides whether and where the site is deployed.",
+    "state": "owner",
+    "owner": "Decided on 2026-12-02: production on Vercel, in the team’s scope.",
+    "note": "Asked for 2026-12-02: a production deploy on Vercel, team scope laststance. Done by #17 (design-world-two.vercel.app); issue #13 still lists it as open."
+  },
+  {
+    "id": "BODY-link-state-in-markdown-copy",
+    "from": [
+      {
+        "where": "Data",
+        "line": 111
+      }
+    ],
+    "requires": "The Markdown copy writes each source's state after its link in the same words as the page.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/markdown-copy.spec.ts",
+      "name": "the Markdown copy of Drawer carries the sources with what to look for, the Prompt and the checks"
+    },
+    "note": "Judged from the build's pinned moment, as the page is."
+  },
+  {
+    "id": "ENG-D7-daily-rebuild",
+    "from": [
+      {
+        "where": "Data (eng review D7)",
+        "line": 116
+      },
+      {
+        "where": "Eng2 D7; Unresolved 1",
+        "line": 5157
+      }
+    ],
+    "requires": "A daily rebuild refreshes the states of sources once a deploy exists.",
+    "state": "open",
+    "built": "no",
+    "note": "No scheduled workflow exists. The site is deployed (#17) and rebuilds on a merge to main, so link states go stale between merges."
+  },
+  {
+    "id": "BODY-llms-txt-and-markdown-copies",
+    "from": [
+      {
+        "where": "Agent output; Success Criteria (M1, v1)",
+        "line": 123
+      }
+    ],
+    "requires": "The built site serves `/llms.txt`, `/llms-full.txt` and a Markdown copy `<page>.md` of every published content page.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/production/licence.spec.ts",
+      "name": "the production site gives the licence page to agents: its Markdown copy names both licences and llms.txt lists the page"
+    },
+    "note": "Blume writes all three."
+  },
+  {
+    "id": "BODY-llms-full-per-section",
+    "from": [
+      {
+        "where": "Agent output",
+        "line": 123
+      }
+    ],
+    "requires": "A `llms-full.txt` exists for each section of the site.",
+    "state": "open",
+    "built": "no",
+    "note": "Blume writes one llms-full.txt and none per section (Blume table)."
+  },
+  {
+    "id": "BODY-entry-markdown-whole-entry",
+    "from": [
+      {
+        "where": "Agent output",
+        "line": 125
+      }
+    ],
+    "requires": "One Markdown renderer writes a whole entry: definition, other names, near entries, each variant with address, JSON file, credit, reason and Prompt, Read and See with look-for and state, Prompt and checks.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "features/entry/entry-markdown.test.ts",
+      "name": "writes the whole entry as plain Markdown: definition, names, near entries, variants, sources, Prompt and checks"
+    },
+    "note": "features/entry/entry-markdown.ts, registered under agents.markdownComponents."
+  },
+  {
+    "id": "ENG-D6-variant-json-at-build-published-only",
+    "from": [
+      {
+        "where": "Agent output",
+        "line": 126
+      },
+      {
+        "where": "Eng2 D6; D15; T17; Failure modes 10; Tests flow 14",
+        "line": 5156
+      }
+    ],
+    "requires": "A JSON file is written at build for each published variant and for no other id; it holds the Prompt, the entry's checks and both addresses.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/variant-files.spec.ts",
+      "name": "a shown variant's JSON file gives an agent its Prompt, its entry's checks and its addresses"
+    },
+    "note": "Also tested: no file for an unknown id (variant-files.spec.ts) and none for a draft in production (variant-record.test.ts)."
+  },
+  {
+    "id": "BODY-variant-json-published-only",
+    "from": [
+      {
+        "where": "Agent output",
+        "line": 126
+      }
+    ],
+    "requires": "An id outside the list of published variants has no JSON file.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/variant-files.spec.ts",
+      "name": "no JSON file and no specimen page exist for an id outside the list of shown variants"
+    },
+    "note": "Eng review D15."
+  },
+  {
+    "id": "BODY-components-have-markdown-form",
+    "from": [
+      {
+        "where": "Agent output",
+        "line": 127
+      }
+    ],
+    "requires": "Components with no Markdown form (the stage, indexes, home page) define one through a serializer, so no Markdown copy carries a component tag; a stage becomes the list of its variants with their Prompts and addresses.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/markdown-copy.spec.ts",
+      "name": "the Markdown copies of the home page and the indexes list what is live, the home page under the words that send the reader to an area, without component tags"
+    },
+    "note": "Serializers in blume.config.ts under agents.markdownComponents."
+  },
+  {
+    "id": "BODY-previews-owner-team-only",
+    "from": [
+      {
+        "where": "The add skill (Where a draft runs); CEO review P2; eng review D11",
+        "line": 167
+      }
+    ],
+    "requires": "A preview of a pushed branch on Vercel can be opened only by someone signed in to the owner's Vercel team.",
+    "state": "open",
+    "built": "yes",
+    "note": "A branch preview answers 302 to Vercel's sign-in (README: Standard Protection). Previews run `pnpm build`, so they show no drafts; the dev server and the review build do (eng review D11)."
+  },
+  {
+    "id": "BODY-page-licence",
+    "from": [
+      {
+        "where": "Visual design (page-type table)",
+        "line": 213
+      }
+    ],
+    "requires": "Licence and sources (M1, `/licence`): plain prose saying which licence covers what and what is not ours.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/production/licence.spec.ts",
+      "name": "the production licence page gives the text CC BY 4.0 and the code MIT, and links each licence in short and in full"
+    },
+    "note": "content/licence.mdx, published by the owner's allowance on this one page (PR #17)."
+  },
+  {
+    "id": "BODY-licence-mit-code",
+    "from": [
+      {
+        "where": "Open Questions 4; Success Criteria (M1)",
+        "line": 233
+      }
+    ],
+    "requires": "The code is under the MIT licence of Laststance.io, in the file `LICENSE`.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "licence.test.ts",
+      "name": "the code is under the MIT licence of Laststance.io, in the file LICENSE"
+    },
+    "note": "The owner chose MIT for code on 2026-12-02."
+  },
+  {
+    "id": "BODY-licence-cc-by-content",
+    "from": [
+      {
+        "where": "Open Questions 4; Success Criteria (M1)",
+        "line": 233
+      }
+    ],
+    "requires": "The content is under CC BY 4.0, in the file `LICENSE-CONTENT`.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "licence.test.ts",
+      "name": "the content is under Creative Commons Attribution 4.0 International, in the file LICENSE-CONTENT"
+    },
+    "note": "The owner chose CC BY 4.0 for content on 2026-12-02."
+  },
+  {
+    "id": "ENG-C3-licence-owner-choice",
+    "from": [
+      {
+        "where": "Open Questions 4; Success Criteria (M1)",
+        "line": 233
+      },
+      {
+        "where": "Eng2 Scope C3; NOT in scope",
+        "line": 5088
+      }
+    ],
+    "requires": "The owner chooses the licence of the content and the licence of the code.",
+    "state": "owner",
+    "owner": "Chose on 2026-12-02: content under CC BY 4.0, code under MIT.",
+    "note": "Decided 2026-12-02: content CC BY 4.0, code MIT. #17 carries it into LICENSE files, README, package.json and the site (licence.test.ts). Issue #13 still lists it as open."
+  },
+  {
+    "id": "BODY-sc-m1-decision-live-public",
+    "from": [
+      {
+        "where": "Success Criteria (M1)",
+        "line": 243
+      }
+    ],
+    "requires": "One specimen decision is live at a public address.",
+    "state": "open",
+    "built": "no",
+    "note": "The site is deployed (design-world-two.vercel.app), but no decision page exists: its pages are the home page and the licence page; Drawer and Modal are drafts."
+  },
+  {
+    "id": "BODY-owner-runs-m1-checks-by-hand",
+    "from": [
+      {
+        "where": "Success Criteria (M1)",
+        "line": 247
+      }
+    ],
+    "requires": "The owner runs each of the first decision's checks by hand against both variants once and notes the result in the pull request.",
+    "state": "owner",
+    "owner": "Runs each check of the first decision by hand against both variants and notes the result in the pull request.",
+    "note": "Checks are written, not automated, in Milestone 1."
+  },
+  {
+    "id": "CEO-P2-previews-build-with-drafts",
+    "from": [
+      {
+        "where": "CEO review P2 (D18)",
+        "line": 3053
+      }
+    ],
+    "requires": "A pull-request preview shows drafts: it is built with the draft flag, and the lens and keyboard tests of a draft run in CI against a build with the flag.",
+    "state": "open",
+    "built": "partly",
+    "note": "CI runs both builds. Vercel previews run the plain blume build, with no drafts (no buildCommand in vercel.json). The owner chose A; the reviewer had recommended C."
+  },
+  {
+    "id": "CEO-P2-previews-need-sign-in",
+    "from": [
+      {
+        "where": "CEO review P2 (D18)",
+        "line": 3053
+      }
+    ],
+    "requires": "A preview that shows drafts needs a sign-in to the owner's Vercel team; the owner sets the project's protection and checks it by hand.",
+    "state": "owner",
+    "owner": "Keeps the host’s deployment protection on, so that a preview needs a sign-in to the team.",
+    "note": "A Vercel setting, not testable in the repository (Section 6 no_claim)."
+  },
+  {
+    "id": "CEO-DEPLOY-merge-to-main-deploys",
+    "from": [
+      {
+        "where": "CEO review Section 9",
+        "line": 2914
+      }
+    ],
+    "requires": "Every merge to main deploys the production site on Vercel under the laststance team scope, and a bad deploy is rolled back by serving the previous deployment.",
+    "state": "open",
+    "built": "partly",
+    "note": "The owner asked for a production deploy on 2026-12-02. vercel.json and Vercel-aware SITE_URL exist; no deployment is evidenced in the repository (no .vercel link)."
+  },
+  {
+    "id": "DES-D32-markdown-copy-of-every-page",
+    "from": [
+      {
+        "where": "Design D32 (APPROACH), Blume table",
+        "line": 4720
+      }
+    ],
+    "requires": "Every content page has a Markdown copy at <route>.md.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/markdown-copy.spec.ts",
+      "name": "the Markdown copy of Drawer carries its definition, other names and near entry with a link"
+    }
+  },
+  {
+    "id": "DES-D32-llms-txt-served",
+    "from": [
+      {
+        "where": "Design D32 (APPROACH), Blume table",
+        "line": 4720
+      }
+    ],
+    "requires": "/llms.txt is served, with its sections in the sidebar's order.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/production/home.spec.ts",
+      "name": "the production home page, its Markdown copy and llms.txt describe each entry by what every entry gives, a Prompt to paste and the variants it has, and promise no running variant to an entry that shows none"
+    },
+    "note": "The review build does not write llms.txt (live review). The test reads the production build and the description only."
+  },
+  {
+    "id": "ENG-T13-serializers-for-site-tags",
+    "from": [
+      {
+        "where": "Design D32 (APPROACH), Blume table",
+        "line": 4721
+      },
+      {
+        "where": "Eng2 T13",
+        "line": 5347
+      }
+    ],
+    "requires": "Each of the site's tags has a Markdown serializer, so that no copy of a page carries a component tag.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/markdown-copy.spec.ts",
+      "name": "the Markdown copies of the home page and the indexes list what is live, the home page under the words that send the reader to an area, without component tags"
+    },
+    "note": "Serializers are in blume.config.ts (agents.markdownComponents)."
+  },
+  {
+    "id": "DES-D32-static-deploy-on-vercel",
+    "from": [
+      {
+        "where": "Design Blume table / Working without the owner",
+        "line": 4733
+      }
+    ],
+    "requires": "The site is deployed on Vercel as a static build, without a Vercel adapter.",
+    "state": "open",
+    "built": "no",
+    "note": "Not deployed at HEAD. vercel.json carries the frame rule. The owner asked for a production deploy on 2026-12-02; the goal had excluded one."
+  },
+  {
+    "id": "DES-WWO-licence-files-and-page",
+    "from": [
+      {
+        "where": "Design Working without the owner",
+        "line": 4699
+      }
+    ],
+    "requires": "The repository holds a licence for the code (MIT) and one for the content (CC BY 4.0), and the site says which covers what.",
+    "state": "open",
+    "built": "no",
+    "note": "Owner chose on 2026-12-02. At HEAD no licence file exists; LICENSE, LICENSE-CONTENT and content/licence.mdx are uncommitted work in the tree."
+  },
+  {
+    "id": "DX-D8-md-twin-of-a-missing-page-answers-404-with-a-code",
+    "from": [
+      {
+        "where": "DX D8",
+        "line": 4274
+      }
+    ],
+    "requires": "The .md address of a page that does not exist answers 404 with a body naming the path, a stable code (PAGE_NOT_FOUND) and a pointer to /llms.txt, which lists every page.",
+    "state": "open",
+    "built": "no",
+    "note": "At HEAD the static host answers the site's generic 404 page (drafts.spec). Code names are placeholders."
+  },
+  {
+    "id": "DX-DXT1-each-page-has-its-own-title-and-description",
+    "from": [
+      {
+        "where": "DX DXT1",
+        "line": 4390
+      }
+    ],
+    "requires": "Every page the build writes has its own title and meta description, an entry's from its title and its definition, so a search engine or a link preview gets real words.",
+    "state": "open",
+    "built": "partly",
+    "note": "Blume writes them from frontmatter; only the home page's and llms.txt's descriptions are tested (production home.spec). DXT1's per-page-type statement is not in the repository."
+  },
+  {
+    "id": "DX-DXT1-sitemap-and-social-cards-need-a-base-address",
+    "from": [
+      {
+        "where": "DX DXT1",
+        "line": 4146
+      }
+    ],
+    "requires": "With a public base address the build writes sitemap.xml and the social cards for link previews; the address comes from SITE_URL, or from Vercel's build variables.",
+    "state": "open",
+    "built": "partly",
+    "note": "A deploy exists now (#17). lib/site.test.ts tests the address taken from Vercel's variables; no test reads the built sitemap or cards. README line 45 still says \"no deploy exists\"."
+  },
+  {
+    "id": "DX-DXT1-the-readme-says-who-the-site-is-for-and-links-to-it",
+    "from": [
+      {
+        "where": "DX DXT1",
+        "line": 4390
+      }
+    ],
+    "requires": "The README says who the site is for (developers who build UI with a coding agent) and links to the site once it has an address.",
+    "state": "open",
+    "built": "yes",
+    "note": "The README opens with the audience; its Hosting section gives https://design-world-two.vercel.app (#17) as plain text."
+  },
+  {
+    "id": "DX-P2-the-twin-is-the-address-plus-md-and-the-llms-files-exist",
+    "from": [
+      {
+        "where": "DX Pass 2",
+        "line": 4234
+      }
+    ],
+    "requires": "A content page's Markdown twin is its address with .md added, and /llms.txt and /llms-full.txt exist.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/markdown-copy.spec.ts",
+      "name": "the Markdown copy of Drawer carries its definition, other names and near entry with a link"
+    },
+    "note": "Blume writes them; each site tag has a serializer. Production specs read both llms files (drafts.spec); the twin address is read in markdown-copy.spec."
+  },
+  {
+    "id": "DX-P7-the-repository-carries-a-code-and-a-content-licence",
+    "from": [
+      {
+        "where": "DX Pass 7",
+        "line": 4324
+      }
+    ],
+    "requires": "The repository carries the licences the owner chose: MIT for the code and CC BY 4.0 for the content.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "licence.test.ts",
+      "name": "the code is under the MIT licence of Laststance.io, in the file LICENSE"
+    },
+    "note": "Owner answered 2026-12-02; merged to main in #17 with a licence page, a footer line and tests. The content half: licence.test.ts \"the content is under Creative Commons Attribution 4.0 ...\"."
+  },
+  {
+    "id": "ENG-P13-host-redirect-keeps-query",
+    "from": [
+      {
+        "where": "Eng2 P13; D22",
+        "line": 5066
+      }
+    ],
+    "requires": "A redirect on the host keeps the ?variant= query string; the premise is checked when the first entry moves.",
+    "state": "open",
+    "built": "no",
+    "note": "No entry has moved: the deployed site (#17) has none published. Entries have no key that records former addresses."
+  },
+  {
+    "id": "ENG-C3-licence-file-code-mit",
+    "from": [
+      {
+        "where": "Eng2 Scope C3; NOT in scope",
+        "line": 5277
+      }
+    ],
+    "requires": "A licence file for the code (LICENSE) exists once the owner has chosen.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "licence.test.ts",
+      "name": "the code is under the MIT licence of Laststance.io, in the file LICENSE"
+    },
+    "note": "MIT, by the owner's choice of 2026-12-02; added by #17. The plan said no licence file until then."
+  },
+  {
+    "id": "ENG-C3-licence-file-content-cc-by",
+    "from": [
+      {
+        "where": "Eng2 Scope C3; NOT in scope",
+        "line": 5277
+      }
+    ],
+    "requires": "A licence file for the content (LICENSE-CONTENT) exists once the owner has chosen.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "licence.test.ts",
+      "name": "the content is under Creative Commons Attribution 4.0 International, in the file LICENSE-CONTENT"
+    },
+    "note": "CC BY 4.0, by the owner's choice of 2026-12-02; added by #17."
+  },
+  {
+    "id": "ENG-C3-licence-page-on-site",
+    "from": [
+      {
+        "where": "Eng2 Scope C3; NOT in scope",
+        "line": 5277
+      }
+    ],
+    "requires": "A licence page on the site tells which licence covers the code and which the content.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/production/licence.spec.ts",
+      "name": "the production licence page gives the text CC BY 4.0 and the code MIT, and links each licence in short and in full"
+    },
+    "note": "content/licence.mdx at /licence is published with the owner's leave (2026-12-02), the one page published so far."
+  },
+  {
+    "id": "ENG-D7-copies-carry-date-and-state-as-of-build",
+    "from": [
+      {
+        "where": "Eng2 D7; T12",
+        "line": 5157
+      }
+    ],
+    "requires": "Markdown copies carry each source's date and its state as of the build.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/markdown-copy.spec.ts",
+      "name": "the Markdown copy of Drawer carries the sources with what to look for, the Prompt and the checks"
+    },
+    "note": "Words are 'Seen <date>' or 'Not yet opened by the owner'; llms-full.txt carries them too. The build moment is pinned (DESIGN_WORLD_BUILD_MOMENT) and recorded in .blume-review."
+  },
+  {
+    "id": "ENG-D7-llms-txt-carries-date-and-state",
+    "from": [
+      {
+        "where": "Eng2 D7",
+        "line": 5157
+      }
+    ],
+    "requires": "llms.txt carries each source's date and its state as of the build.",
+    "state": "open",
+    "built": "no",
+    "note": "llms.txt lists pages with a description and no sources; llms-full.txt has the dates and states. The plan's word may mean llms-full.txt."
+  },
+  {
+    "id": "ENG-D11-previews-limited-to-owner-team",
+    "from": [
+      {
+        "where": "Eng2 NOT in scope; D11",
+        "line": 5276
+      }
+    ],
+    "requires": "Pull-request previews, which show drafts, are limited to the owner's Vercel team.",
+    "state": "open",
+    "built": "partly",
+    "note": "CLAUDE.md says a branch other than main gets a preview that only the team sees. The setting is in Vercel's dashboard; no check in the repository reads it."
+  },
+  {
+    "id": "ENG-TD-flow-markdown-copy-golden",
+    "from": [
+      {
+        "where": "Eng2 Tests flow 13; Failure modes 9; T13; D28 item 8",
+        "line": 5217
+      }
+    ],
+    "requires": "The entry's Markdown copy says 'Prompt', never 'Say', and holds no raw component tag, compared with a golden text; a component with no serializer fails CI.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/markdown-copy.spec.ts",
+      "name": "the Markdown copy of Drawer holds no component tag and never the word \"Say\""
+    },
+    "note": "The golden is hard-coded text in markdown-copy.spec.ts. Pages other than Drawer are not tested for the word Say."
+  },
+  {
+    "id": "ENG-T23-measure-entry-page-after-deploy",
+    "from": [
+      {
+        "where": "Eng2 T23",
+        "line": 5387
+      }
+    ],
+    "requires": "The entry page is measured again once the site is deployed.",
+    "state": "open",
+    "built": "no",
+    "note": "The site is deployed (#17), but every entry is a draft, so production has no entry page to measure."
+  },
+  {
+    "id": "ENG-FM11-frame-ancestors-checked-on-deployed-site",
+    "from": [
+      {
+        "where": "Eng2 Failure modes 11; Unresolved 1",
+        "line": 5270
+      }
+    ],
+    "requires": "After the first deploy, one request for a specimen page (curl -sI) shows frame-ancestors 'self' in its response, so that the stage is not blank on the deployed site.",
+    "state": "open",
+    "built": "partly",
+    "note": "On 2026-12-03 /specimens/drawer--overlay on design-world-two.vercel.app gave 404 with frame-ancestors 'self'. No variant is published, so no stage to see; no CI step reads the live site."
+  },
+  {
+    "id": "ENG-D28-entry-markdown-copy-contents",
+    "from": [
+      {
+        "where": "Eng2 D28 item 8; T13",
+        "line": 5484
+      }
+    ],
+    "requires": "The Markdown copy of an entry carries its definition, 'Not the same as', each variant with its Prompt and address, the sources and the checks.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/markdown-copy.spec.ts",
+      "name": "the Markdown copy of Drawer carries each variant with its title, address, JSON file and Prompt"
+    },
+    "note": "Siblings cover the definition and near entry, and the sources, Prompt and checks."
+  }
+]

@@ -1,0 +1,1009 @@
+[
+  {
+    "id": "BODY-lens-named-accessibility-tree",
+    "from": [
+      {
+        "where": "Cross-Model Perspective; How variants run",
+        "line": 57
+      }
+    ],
+    "requires": "The lens is named 'Accessibility tree', never 'Agent view', and shows the text of the committed tree file in place of the picture.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/stage.spec.ts",
+      "name": "\"Accessibility tree\" swaps the picture for the committed tree of the variant on the stage"
+    },
+    "note": "A control on the stage of every entry."
+  },
+  {
+    "id": "BODY-specimen-decision-stage",
+    "from": [
+      {
+        "where": "What a decision page is",
+        "line": 77
+      }
+    ],
+    "requires": "A specimen decision puts one stage beside its article that switches between its variants, each a small working screen; Milestone 1 is this kind.",
+    "state": "open",
+    "built": "no",
+    "note": "The entry page has such a stage; no decision page uses it."
+  },
+  {
+    "id": "BODY-variant-own-address",
+    "from": [
+      {
+        "where": "How variants run",
+        "line": 84
+      }
+    ],
+    "requires": "Every variant has its own address, `/specimens/<variant-id>`, served by one bare page that runs it as a full page with its real behaviour.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/specimens.spec.ts",
+      "name": "a specimen page is bare: its own document with Blume's styles and none of the site's frame"
+    },
+    "note": "pages/_specimens/[id].astro; replaces the plan's per-entry address (eng review D4)."
+  },
+  {
+    "id": "ENG-D4-address-survives-entry-move",
+    "from": [
+      {
+        "where": "How variants run (eng review D22)",
+        "line": 84
+      },
+      {
+        "where": "Eng2 Finding 4; D22",
+        "line": 5172
+      }
+    ],
+    "requires": "A variant's page address does not name its entry, so it keeps working when the entry moves.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "lib/catalog.test.ts",
+      "name": "builds the address of a variant's own page without a trailing slash"
+    },
+    "note": "The address is /specimens/<variant-id>."
+  },
+  {
+    "id": "BODY-variant-addresses-unlisted",
+    "from": [
+      {
+        "where": "How variants run",
+        "line": 86
+      }
+    ],
+    "requires": "Variant addresses are not listed in llms.txt, search, the sitemap or the MCP page list.",
+    "state": "open",
+    "built": "yes",
+    "note": "No /specimens address is in the built llms.txt or search index, and the deployed sitemap lists only / and /licence. No test asserts it."
+  },
+  {
+    "id": "BODY-variant-address-noindex",
+    "from": [
+      {
+        "where": "How variants run",
+        "line": 86
+      }
+    ],
+    "requires": "A variant address carries `noindex`.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/specimens.spec.ts",
+      "name": "a specimen page stays out of search, and names no canonical address beside its noindex"
+    },
+    "note": "Robots meta on the bare page."
+  },
+  {
+    "id": "BODY-modal-specimen-containment",
+    "from": [
+      {
+        "where": "How variants run",
+        "line": 88
+      }
+    ],
+    "requires": "A modal variant behaves as a real modal at its address: the page behind is inert, Escape closes it and focus returns to the control that opened it.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/specimens.spec.ts",
+      "name": "Confirmation keeps Tab inside the dialog, going round its answers, and Escape closes it with focus back on its \"Delete\""
+    },
+    "note": "The plan says native dialog and showModal(); HEAD uses Base UI AlertDialog."
+  },
+  {
+    "id": "BODY-stage-frames-variant-same-origin",
+    "from": [
+      {
+        "where": "How variants run",
+        "line": 88
+      }
+    ],
+    "requires": "The stage shows the variant's address in a same-origin iframe, with a link that opens it in its own tab.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/stage.spec.ts",
+      "name": "the Drawer page shows the stage running the Overlay drawer, styled, inside its frame"
+    },
+    "note": "'Open in a new tab' links the specimen page."
+  },
+  {
+    "id": "BODY-specimens-importable-only-by-route",
+    "from": [
+      {
+        "where": "How variants run",
+        "line": 88
+      }
+    ],
+    "requires": "Only the specimen route imports specimen components: a fallow boundary rule reports any other import, and Blume's component registry names none.",
+    "state": "open",
+    "built": "yes",
+    "note": "Fallow's architecture zones (.fallowrc.json) enforce the import rule; component-registry.test.ts covers only the registry half."
+  },
+  {
+    "id": "BODY-frame-one-titled-tab-stop",
+    "from": [
+      {
+        "where": "How variants run",
+        "line": 89
+      }
+    ],
+    "requires": "From the outer page the stage is one titled stop in the Tab order: the frame is inert until the reader presses 'Operate the specimen'.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/stage-keyboard.spec.ts",
+      "name": "from the page, Tab passes the stage in one stop: \"Operate the specimen\", then the copy control"
+    },
+    "note": "Eng review D14."
+  },
+  {
+    "id": "ENG-D14-skip-link-before-stage",
+    "from": [
+      {
+        "where": "How variants run",
+        "line": 89
+      },
+      {
+        "where": "Eng2 D14; T9",
+        "line": 5164
+      }
+    ],
+    "requires": "A skip link ('Skip the specimen') precedes the stage and moves on to the Prompt and the checks.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/stage-keyboard.spec.ts",
+      "name": "\"Skip the specimen\" precedes the stage and moves on to the Prompt and the checks"
+    }
+  },
+  {
+    "id": "BODY-escape-returns-focus-to-operate",
+    "from": [
+      {
+        "where": "How variants run",
+        "line": 89
+      }
+    ],
+    "requires": "An open overlay in the specimen takes the first Escape; an Escape nothing handled returns focus to 'Operate the specimen' and closes nothing outside the frame.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/stage-keyboard.spec.ts",
+      "name": "with the keyboard alone: \"Operate the specimen\" enters, Escape closes the drawer, the next Escape returns to the button"
+    },
+    "note": "Eng review D32 (exit message)."
+  },
+  {
+    "id": "BODY-lens-snapshot-equals-committed",
+    "from": [
+      {
+        "where": "How variants run; Success Criteria (M1)",
+        "line": 91
+      }
+    ],
+    "requires": "A Playwright test opens each variant's specimen page in Chromium in the state its still shows, captures `ariaSnapshot()` and requires it to equal the `*.aria.yml` beside the variant exactly.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/lens.spec.ts",
+      "name": "the running specimen has exactly its committed accessibility tree ${recording.path}.aria.yml"
+    },
+    "note": "Runs against the review build (eng review D27); `pnpm specimens:record` writes the files."
+  },
+  {
+    "id": "BODY-lens-added-control-fails",
+    "from": [
+      {
+        "where": "How variants run",
+        "line": 91
+      }
+    ],
+    "requires": "One test case proves that an added control makes the comparison fail.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/lens.spec.ts",
+      "name": "a control added to a specimen breaks the equality with its committed tree"
+    },
+    "note": "Playwright's template matching is not used as the guard."
+  },
+  {
+    "id": "BODY-lens-missing-file-fails",
+    "from": [
+      {
+        "where": "How variants run",
+        "line": 91
+      }
+    ],
+    "requires": "A missing snapshot file or a changed tree fails CI, which never updates snapshots.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "lib/accessibility-tree.test.ts",
+      "name": "fails the lens when no tree is committed for the specimen"
+    },
+    "note": "specimen-files.test.ts also fails on a missing tree."
+  },
+  {
+    "id": "BODY-lens-chromium-note",
+    "from": [
+      {
+        "where": "How variants run",
+        "line": 91
+      }
+    ],
+    "requires": "The lens says in one line that it is Chromium's computed tree and that other browsers and screen readers can differ.",
+    "state": "open",
+    "built": "no",
+    "note": "The line under the tree says where and in which state it was recorded (StageView.tsx); it does not name Chromium or say that other browsers and screen readers can differ."
+  },
+  {
+    "id": "ENG-D33-declared-window-for-still-lens-frame",
+    "from": [
+      {
+        "where": "What an entry page opens with (STAGE-FORM)",
+        "line": 95
+      },
+      {
+        "where": "Design D10 (STAGE-FORM), as amended by Eng D5/D29/D33",
+        "line": 4664
+      },
+      {
+        "where": "Eng2 D33",
+        "line": 5468
+      }
+    ],
+    "requires": "The variant's declared window (1024 by 576 for web and desktop-app variants, 390 by 844 for mobile ones) sizes the still, the lens and the running frame.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "lib/specimen-window.test.ts",
+      "name": "runs a mobile variant in an upright 390 by 844 window"
+    },
+    "note": "Sibling: web, desktop and terminal variants run at 1024 by 576."
+  },
+  {
+    "id": "BODY-link-state-seen-and-old",
+    "from": [
+      {
+        "where": "Data",
+        "line": 112
+      }
+    ],
+    "requires": "A source shows the day the owner last saw it, and past 180 days a note that it is old; a stale link is marked, never hidden.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "lib/link-state.test.ts",
+      "name": "flags a source seen 181 days ago as due another look"
+    },
+    "note": "Words differ from the plan: 'Seen Nov 24, 2026', '..., over 180 days ago', and 'Not yet opened by the owner' without lastSeen."
+  },
+  {
+    "id": "BODY-page-decision",
+    "from": [
+      {
+        "where": "Visual design (page-type table)",
+        "line": 200
+      }
+    ],
+    "requires": "Decision page (M1, `/decisions/<slug>`): an article with sticky contents, the stage, choose-and-compare tables, source rows, Prompt blocks and check cards.",
+    "state": "open",
+    "built": "no",
+    "note": "No decision page or template exists yet; step 4 builds it (the entry page already has the stage)."
+  },
+  {
+    "id": "BODY-sc-m1-keyboard-both-variants",
+    "from": [
+      {
+        "where": "Success Criteria (M1)",
+        "line": 244
+      }
+    ],
+    "requires": "Both variants of the first decision are operable by keyboard, each at its own address and inside the stage.",
+    "state": "open",
+    "built": "partly",
+    "note": "Drawer and Modal specimens are keyboard-tested at their addresses and in the stage; no decision uses them."
+  },
+  {
+    "id": "ENG-FM1-frame-blocked-still-stays",
+    "from": [
+      {
+        "where": "CEO review Section 4 (interaction table)",
+        "line": 2797
+      },
+      {
+        "where": "Design D21 (STAGE-STATES)",
+        "line": 4673
+      },
+      {
+        "where": "Eng2 Failure modes 1; Tests path 10; flow 9",
+        "line": 5260
+      }
+    ],
+    "requires": "When the frame's address answers an error or is blocked, the still stays, with 'Could not load', 'Try again' and 'Open in a new tab'.",
+    "state": "open",
+    "built": "partly",
+    "check": {
+      "file": "features/entry/stage/EntryStage.test.tsx",
+      "name": "says \"Could not load\" when the frame gives no sign in 8 seconds, and \"Try again\" loads a new frame with a new token"
+    },
+    "note": "Unit tests only. The diagram asks for a browser test of a blocked frame; none exists."
+  },
+  {
+    "id": "CEO-SEC6-lens-for-every-variant",
+    "from": [
+      {
+        "where": "CEO review Section 6 (tests)",
+        "line": 2849
+      }
+    ],
+    "requires": "Every variant has an exact snapshot: its running specimen has the same accessibility tree as the committed .aria.yml.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/lens.spec.ts",
+      "name": "the running specimen has exactly its committed accessibility tree ${recording.path}.aria.yml"
+    },
+    "note": "Also specimen-files.test.ts requires a tree beside each variant's file."
+  },
+  {
+    "id": "CEO-0H-boundary-rule-allows-specimen-tests",
+    "from": [
+      {
+        "where": "CEO review 0H (round 3, minor)",
+        "line": 1924
+      }
+    ],
+    "requires": "The boundary rule that lets only variant routes import specimen components also allows each specimen's own test files.",
+    "state": "open",
+    "built": "yes",
+    "note": "The specimens zone of .fallowrc.json holds the specimens' tests (specimens/registry.test.ts and others)."
+  },
+  {
+    "id": "ENG-D5-unscaled-under-614",
+    "from": [
+      {
+        "where": "Design D10 (STAGE-FORM), as amended by Eng D5/D29/D33",
+        "line": 4664
+      },
+      {
+        "where": "Eng2 D5; Failure modes 6; Tests path 12",
+        "line": 5265
+      }
+    ],
+    "requires": "Under 614 px of stage the variant runs unscaled at the stage's own width.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "features/entry/stage/frame-layout.test.ts",
+      "name": "does not scale a window on a stage narrower than 0.6 of it, so no control inside is shrunk"
+    },
+    "note": "first-screen.spec.ts checks it in a browser at 390 px."
+  },
+  {
+    "id": "DES-D12-copy-prompt-on-decision-page",
+    "from": [
+      {
+        "where": "DX DXT4",
+        "line": 4116
+      },
+      {
+        "where": "Design D12 (COPY-SET)",
+        "line": 4665
+      }
+    ],
+    "requires": "The stage of a decision page has the same 'Copy prompt + n checks' control.",
+    "state": "open",
+    "built": "no",
+    "note": "No decision page exists at HEAD."
+  },
+  {
+    "id": "DES-D20-report-a-problem-on-decision",
+    "from": [
+      {
+        "where": "Design D20 (REPORT)",
+        "line": 4672
+      }
+    ],
+    "requires": "Every decision page has the same 'Report a problem' link.",
+    "state": "open",
+    "built": "no",
+    "note": "No decision page at HEAD."
+  },
+  {
+    "id": "DES-D32-custom-pages-for-other-page-types",
+    "from": [
+      {
+        "where": "Design D32 (APPROACH), Blume table",
+        "line": 4713
+      }
+    ],
+    "requires": "Decision, system, gallery and exhibition pages are custom .astro pages under pages/, each with its own layout and with no sidebar.",
+    "state": "open",
+    "built": "no",
+    "note": "pages/ holds only the specimen route at HEAD."
+  },
+  {
+    "id": "DES-D32-bare-specimen-page-per-variant",
+    "from": [
+      {
+        "where": "Design D32 (APPROACH), Blume table",
+        "line": 4718
+      }
+    ],
+    "requires": "Each shown variant runs on a bare Astro page at /specimens/<variant-id> that hosts a React island, and the stage frames it.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/specimens.spec.ts",
+      "name": "a specimen page is bare: its own document with Blume's styles and none of the site's frame"
+    }
+  },
+  {
+    "id": "DES-D32-frame-ancestors-in-vercel-json",
+    "from": [
+      {
+        "where": "Design D32 (APPROACH), Blume table",
+        "line": 4719
+      }
+    ],
+    "requires": "Specimen pages carry frame-ancestors 'self', set in the host's file (vercel.json), since Blume has no response-header setting.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "host-headers.test.ts",
+      "name": "lets only the site itself frame a specimen page, through the host file of response headers"
+    }
+  },
+  {
+    "id": "DES-P1-decision-page-reading-order",
+    "from": [
+      {
+        "where": "Design Pass 1 (decision)",
+        "line": 4754
+      }
+    ],
+    "requires": "A decision page reads from the top: the question; the stage with its switch and chooseWhen; then 'Copy prompt for <variant> + n checks'.",
+    "state": "open",
+    "built": "no",
+    "note": "No decision page at HEAD."
+  },
+  {
+    "id": "ENG-D4-noindex",
+    "from": [
+      {
+        "where": "DX DXT1",
+        "line": 4146
+      },
+      {
+        "where": "Eng2 D4; T8; Tests path 16",
+        "line": 5154
+      }
+    ],
+    "requires": "A specimen page carries noindex.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/specimens.spec.ts",
+      "name": "a specimen page stays out of search, and names no canonical address beside its noindex"
+    },
+    "note": "The same test asserts that the page names no canonical link."
+  },
+  {
+    "id": "ENG-ARCH-specimen-frame-address",
+    "from": [
+      {
+        "where": "Eng2 Architecture diagram; D4",
+        "line": 5104
+      }
+    ],
+    "requires": "The stage frames each variant's own page at /specimens/<variant-id> in a same-origin iframe.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/stage.spec.ts",
+      "name": "the Drawer page shows the stage running the Overlay drawer, styled, inside its frame"
+    },
+    "note": "No trailing slash (the plan wrote /specimens/<id>/). The route file is pages/_specimens/[id].astro."
+  },
+  {
+    "id": "ENG-RF7-only-bare-route-imports-specimens",
+    "from": [
+      {
+        "where": "Eng2 Red flag 7; T4",
+        "line": 5120
+      }
+    ],
+    "requires": "A fallow zone lets only the bare specimen route import specimen components.",
+    "state": "open",
+    "built": "yes",
+    "note": "Zone specimens lists publicFiles. component-registry.test.ts keeps specimens out of components.ts. A deliberate violation is a separate row."
+  },
+  {
+    "id": "ENG-D4-bare-page-per-variant",
+    "from": [
+      {
+        "where": "Eng2 D4; T8; D28 item 6",
+        "line": 5154
+      }
+    ],
+    "requires": "Each shown variant has one bare page at /specimens/<variant-id> from one [id] route, and a variant the build hides has none.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "specimens/specimen-pages.test.ts",
+      "name": "builds a specimen page for each variant the review build shows, titled with its entry and variant"
+    },
+    "note": "specimen-pages.test.ts also checks that a draft has no page in the production build."
+  },
+  {
+    "id": "ENG-D4-absent-from-sitemap-search-llms",
+    "from": [
+      {
+        "where": "Eng2 D4; T8; Tests path 17; Regression rule",
+        "line": 5154
+      }
+    ],
+    "requires": "A test shows that a specimen address is absent from the sitemap, the search index and llms.txt.",
+    "state": "open",
+    "built": "partly",
+    "note": "True in built output (llms.txt, llms-full.txt, blume-search.json), but no test asserts it. The sitemap exists only with SITE_URL."
+  },
+  {
+    "id": "ENG-D4-frame-ancestors-self-in-host-file",
+    "from": [
+      {
+        "where": "Eng2 D4; T8; Failure modes 11",
+        "line": 5154
+      }
+    ],
+    "requires": "frame-ancestors 'self' for /specimens/* is in the host's file (vercel.json) and a config test checks it.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "host-headers.test.ts",
+      "name": "lets only the site itself frame a specimen page, through the host file of response headers"
+    },
+    "note": "lib/host-headers.ts also writes it into the build's vercel.json and _headers. The live site sends it on /specimens/* (a 404 today: no variant is published)."
+  },
+  {
+    "id": "ENG-D5-own-frame-not-blume-previews",
+    "from": [
+      {
+        "where": "Eng2 D5; Finding 5",
+        "line": 5155
+      }
+    ],
+    "requires": "The stage uses a frame of our own in the first-screen island, not Blume's preview frames.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "features/entry/stage/StageView.test.tsx",
+      "name": "loads the frame inert, scaled to the stage, with a title naming the variant"
+    },
+    "note": "features/entry/stage/StageView.tsx and use-stage-frame.ts."
+  },
+  {
+    "id": "ENG-D5-scale-stage-width-over-1024-min-0-6",
+    "from": [
+      {
+        "where": "Eng2 D5; Tests path 12",
+        "line": 5155
+      }
+    ],
+    "requires": "The window scales to the stage width divided by 1024 and is held at 0.6 or more.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "features/entry/stage/frame-layout.test.ts",
+      "name": "scales a window at exactly 0.6, the smallest scale it may have"
+    },
+    "note": "Under a coarse pointer the window is not scaled (D33)."
+  },
+  {
+    "id": "ENG-D5-wrapper-takes-scaled-height",
+    "from": [
+      {
+        "where": "Eng2 Finding 6; D5",
+        "line": 5129
+      }
+    ],
+    "requires": "The frame's wrapper takes the scaled height, because a transform leaves the unscaled layout box in place.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/first-screen.spec.ts",
+      "name": "at 1280 by 720 the stage scales the 1024 by 576 window to its width"
+    },
+    "note": "first-screen.spec.ts also checks the whole stage sits inside the first screen."
+  },
+  {
+    "id": "ENG-D5-scale-follows-stage-width",
+    "from": [
+      {
+        "where": "Eng2 Finding 6; D5",
+        "line": 5129
+      }
+    ],
+    "requires": "The scale follows the stage's width as the browser window is resized.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/first-screen.spec.ts",
+      "name": "the scale follows the stage when the window is resized"
+    }
+  },
+  {
+    "id": "ENG-T15-decision-page-is-custom-page",
+    "from": [
+      {
+        "where": "Eng2 T15; Architecture diagram",
+        "line": 5355
+      }
+    ],
+    "requires": "A decision page is a custom page under pages/decisions/ that uses SiteLayout and the same SiteHeader.",
+    "state": "open",
+    "built": "no",
+    "note": "No pages/decisions/ folder exists. Next Steps step 4 builds the decision page template."
+  },
+  {
+    "id": "ENG-D14-frame-inert-until-operate",
+    "from": [
+      {
+        "where": "Eng2 D14; T9; Tests path 13",
+        "line": 5164
+      }
+    ],
+    "requires": "The frame is inert until the reader presses 'Operate the specimen', and it has a title naming the variant.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "features/entry/stage/StageView.test.tsx",
+      "name": "loads the frame inert, scaled to the stage, with a title naming the variant"
+    },
+    "note": "EntryStage.test.tsx covers entering and leaving."
+  },
+  {
+    "id": "ENG-D14-keyboard-test-one-stop-enter-escape",
+    "from": [
+      {
+        "where": "Eng2 D14; T20; Tests flow 4; D28 item 9",
+        "line": 5164
+      }
+    ],
+    "requires": "A keyboard-only test shows that Tab passes the stage in one stop, Enter enters it and Escape returns.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/stage-keyboard.spec.ts",
+      "name": "from the page, Tab passes the stage in one stop: \"Operate the specimen\", then the copy control"
+    },
+    "note": "A second test covers Enter, Escape closing the drawer, and a second Escape returning to the button."
+  },
+  {
+    "id": "ENG-D18-examples-theme-imported-once-in-shell",
+    "from": [
+      {
+        "where": "Eng2 D18; T8",
+        "line": 5168
+      }
+    ],
+    "requires": "The internal sheet blume:examples-theme is imported once, in the specimen shell, and not in every bare page.",
+    "state": "open",
+    "built": "yes",
+    "note": "Only specimens/SpecimenDocument.astro imports it."
+  },
+  {
+    "id": "ENG-D18-computed-style-test-on-bare-page",
+    "from": [
+      {
+        "where": "Eng2 D18; Failure modes 8; Tests path 18",
+        "line": 5168
+      }
+    ],
+    "requires": "A test reads a computed style on a bare page, so that a Blume upgrade that renames the sheet fails CI.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/specimens.spec.ts",
+      "name": "a specimen page is bare: its own document with Blume's styles and none of the site's frame"
+    }
+  },
+  {
+    "id": "ENG-D24-stills-script-committed",
+    "from": [
+      {
+        "where": "Eng2 D24; T11",
+        "line": 5174
+      }
+    ],
+    "requires": "A script takes each variant's still at its declared window in the state the variant names, and the stills are committed.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "specimen-files.test.ts",
+      "name": "has a still beside the file of every variant the review build shows (run pnpm specimens:record)"
+    },
+    "note": "scripts/record-specimens.ts. Stills sit beside the variant files, not in public/stills/."
+  },
+  {
+    "id": "ENG-D24-ci-fails-variant-without-still",
+    "from": [
+      {
+        "where": "Eng2 T11",
+        "line": 5342
+      }
+    ],
+    "requires": "The check fails for a shown variant that has no still.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "features/variant-files/variant-record.test.ts",
+      "name": "names every shown variant that has no still or no committed accessibility tree"
+    },
+    "note": "It covers every shown variant, not only checked ones."
+  },
+  {
+    "id": "ENG-D24-axe-on-one-page-per-type",
+    "from": [
+      {
+        "where": "Eng2 D24; T20; Tests flow 15; D28 item 9",
+        "line": 5174
+      }
+    ],
+    "requires": "@axe-core/playwright checks one page of each type (home, index, entry, specimen) and finds no violations.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/accessibility.spec.ts",
+      "name": "the Drawer page has no accessibility violations that axe finds"
+    },
+    "note": "Also home, Components index, menu open, tree on stage and every specimen page."
+  },
+  {
+    "id": "ENG-TEST-playwright-flows-lens-widths-a11y",
+    "from": [
+      {
+        "where": "Eng2 Tests framework; T3",
+        "line": 5191
+      }
+    ],
+    "requires": "Playwright covers the flows, the lens, the widths and the accessibility check in CI.",
+    "state": "open",
+    "built": "yes",
+    "note": "The walker (pnpm walk, walk.yml) runs beside it in three engines."
+  },
+  {
+    "id": "ENG-TD-regression-lens-exact-missing-fails",
+    "from": [
+      {
+        "where": "Eng2 Tests regression rule; T10",
+        "line": 5237
+      }
+    ],
+    "requires": "The lens compares the ariaSnapshot() text exactly, and a missing lens file fails.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "lib/accessibility-tree.test.ts",
+      "name": "fails the lens when no tree is committed for the specimen"
+    },
+    "note": "specimen-files.test.ts also fails on a variant with no committed tree."
+  },
+  {
+    "id": "ENG-T10-lens-per-variant-and-added-control-fails",
+    "from": [
+      {
+        "where": "Eng2 T10; Tests flow 16",
+        "line": 5335
+      }
+    ],
+    "requires": "Each variant's running specimen has exactly its committed .aria.yml, and one case proves that an added control fails.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/lens.spec.ts",
+      "name": "a control added to a specimen breaks the equality with its committed tree"
+    },
+    "note": "A per-variant test named after each tree file runs against the review build."
+  },
+  {
+    "id": "ENG-PERF-examples-theme-one-shared-stylesheet",
+    "from": [
+      {
+        "where": "Eng2 Performance 2",
+        "line": 5248
+      }
+    ],
+    "requires": "Every bare specimen page loads the examples theme as one stylesheet file shared by all variants, so that the browser caches it once.",
+    "state": "open",
+    "built": "yes",
+    "note": "Built specimen pages link /_astro/_id_.<hash>.css (113 KB) alike. No test pins it."
+  },
+  {
+    "id": "ENG-T4-deliberate-violation-tried",
+    "from": [
+      {
+        "where": "Eng2 T4; Next Steps step 4",
+        "line": 5314
+      }
+    ],
+    "requires": "One deliberate boundary violation is tried once and makes the architecture check fail.",
+    "state": "open",
+    "built": "no",
+    "note": "No record in the commit messages or in PR #1."
+  },
+  {
+    "id": "ENG-D27-lens-and-flow-tests-on-review-build",
+    "from": [
+      {
+        "where": "Eng2 D27; T10",
+        "line": 5462
+      }
+    ],
+    "requires": "The lens, keyboard, flow, accessibility and width tests run against the review build; only the drafts test runs against the production build.",
+    "state": "open",
+    "built": "yes",
+    "note": "playwright.config.ts has a review project (port 8822) and a production project (port 8821)."
+  },
+  {
+    "id": "ENG-D27-still-beside-variant-copied-only-when-published",
+    "from": [
+      {
+        "where": "Eng2 D27",
+        "line": 5462
+      }
+    ],
+    "requires": "A still lives beside its variant file and is copied into a build only for a variant that build publishes.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "features/variant-files/variant-record.test.ts",
+      "name": "writes no JSON file and copies no still of a draft in the production build"
+    }
+  },
+  {
+    "id": "ENG-D31-ready-message-with-variant-and-token",
+    "from": [
+      {
+        "where": "Eng2 D31",
+        "line": 5466
+      }
+    ],
+    "requires": "The specimen shell sends a ready message after it has hydrated, carrying the variant's id and a token made for that load.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "specimens/frame-bridge.test.ts",
+      "name": "marks the page ready and posts ready with its token to the stage that framed it"
+    },
+    "note": "lib/specimen-messages.test.ts covers the message format."
+  },
+  {
+    "id": "ENG-D31-still-stays-until-matching-ready",
+    "from": [
+      {
+        "where": "Eng2 D31; Tests path 9",
+        "line": 5466
+      }
+    ],
+    "requires": "The still stays until the matching ready message arrives, and a message with another token is ignored.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "features/entry/stage/frame-readiness.test.ts",
+      "name": "ignores a ready message with another token, from a frame the stage no longer shows"
+    },
+    "note": "Sibling: 'replaces the still with the frame when its ready message carries the same variant and token'."
+  },
+  {
+    "id": "ENG-D31-eight-second-failure-state",
+    "from": [
+      {
+        "where": "Eng2 D31",
+        "line": 5466
+      }
+    ],
+    "requires": "After eight seconds without the ready message the failure state shows, with a way to try again.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "features/entry/stage/frame-readiness.test.ts",
+      "name": "keeps the still and says it could not load when no ready message came in time"
+    },
+    "note": "Eight seconds count from when the stage is visible (visible-wait.test.ts)."
+  },
+  {
+    "id": "ENG-D32-open-overlay-takes-first-escape",
+    "from": [
+      {
+        "where": "Eng2 D32",
+        "line": 5467
+      }
+    ],
+    "requires": "An open overlay inside the specimen takes the first Escape and the reader stays in the specimen.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "specimens/frame-bridge.test.ts",
+      "name": "lets the first Escape close an open overlay without leaving the specimen"
+    }
+  },
+  {
+    "id": "ENG-D32-unhandled-escape-sends-exit-and-focus-returns",
+    "from": [
+      {
+        "where": "Eng2 D32; D14",
+        "line": 5467
+      }
+    ],
+    "requires": "On an Escape that nothing handled, the shell sends an exit message; the stage makes the frame inert again and returns focus to 'Operate the specimen'.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "specimens/frame-bridge.test.ts",
+      "name": "posts exit on an Escape that no open overlay takes"
+    },
+    "note": "stage-keyboard.spec.ts proves the focus return in a browser."
+  },
+  {
+    "id": "ENG-D33-scaling-only-with-fine-pointer",
+    "from": [
+      {
+        "where": "Eng2 D33",
+        "line": 5468
+      }
+    ],
+    "requires": "Scaling applies only where the pointer is fine; with a coarse pointer the variant runs unscaled at the stage's own width.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "features/entry/stage/frame-layout.test.ts",
+      "name": "does not scale a window under a coarse pointer, even on a wide stage"
+    },
+    "note": "touch-tablet.spec.ts checks it in a browser."
+  },
+  {
+    "id": "ENG-D35-moving-variant-waits-for-play",
+    "from": [
+      {
+        "where": "Eng2 D35; Tests path 11",
+        "line": 5470
+      }
+    ],
+    "requires": "For a reader who asked for less motion, a variant that moves by itself gets no frame until Play is pressed.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "features/entry/stage/frame-readiness.test.ts",
+      "name": "waits for Play before running a variant that moves by itself for a reader who asked for reduced motion"
+    },
+    "note": "Unit level only: movesByItself is false for all four variants, so no browser test can run it."
+  }
+]

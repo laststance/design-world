@@ -1,0 +1,443 @@
+[
+  {
+    "id": "BODY-reference-never-committed-or-shipped",
+    "from": [
+      {
+        "where": "Constraints; Next Steps 1",
+        "line": 32
+      }
+    ],
+    "requires": "`reference/` is git-ignored, never committed, published or shipped, and a production build contains nothing from it.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/production/published.spec.ts",
+      "name": "a build does not look into reference/: the math of a page there brings nothing into it"
+    },
+    "note": ".gitignore lists reference/ and .gstack/ (one file tracked there). The Vercel deploy builds from Git, which holds none of it; no .vercelignore. Blume's whole-project glob is patched."
+  },
+  {
+    "id": "BODY-fallow-four-checks-in-ci",
+    "from": [
+      {
+        "where": "Constraints; Success Criteria (M1, v1)",
+        "line": 34
+      }
+    ],
+    "requires": "CI runs `fallow dead-code`, `dupes`, `architecture` and `health` with `--fail-on-issues` on every push and pull request.",
+    "state": "open",
+    "built": "yes",
+    "note": "One job per check in .github/workflows/fallow.yml (fallow 3.50.0), not the matrix line 272 names; the package.json scripts carry the flags."
+  },
+  {
+    "id": "BODY-fallow-audit-on-pull-requests",
+    "from": [
+      {
+        "where": "Constraints",
+        "line": 34
+      }
+    ],
+    "requires": "Pull requests also run `fallow audit --base <ref>` on the changed code.",
+    "state": "open",
+    "built": "yes",
+    "note": "The report-only `analyses` job runs it with FALLOW_AUDIT_BASE (continue-on-error), also on pushes to main, and writes to the job summary; it never fails the run."
+  },
+  {
+    "id": "BODY-fallow-health-measured-coverage",
+    "from": [
+      {
+        "where": "Constraints",
+        "line": 34
+      }
+    ],
+    "requires": "`fallow health` is scored from measured coverage: the unit-test run writes `coverage/coverage-final.json` first, and a missing file fails the job instead of falling back to an estimate.",
+    "state": "open",
+    "built": "yes",
+    "note": "The health job runs `pnpm test:unit` then `pnpm health`."
+  },
+  {
+    "id": "BODY-fallow-defaults-no-baseline-no-suppressions",
+    "from": [
+      {
+        "where": "Constraints",
+        "line": 35
+      }
+    ],
+    "requires": "`.fallowrc.json` sets no threshold and no `ignoreFindings`, there are no baseline files, and the code holds no suppression markers.",
+    "state": "open",
+    "built": "yes",
+    "note": ".fallowrc.json holds entry points, zones and boundary rules only. CLAUDE.md forbids weakening a check."
+  },
+  {
+    "id": "BODY-stack-blume-react-tailwind-zod",
+    "from": [
+      {
+        "where": "Constraints",
+        "line": 37
+      }
+    ],
+    "requires": "The site runs on Blume 2.2.7 (Astro 7), pinned exactly, on Node 24 with pnpm and strict TypeScript; React only in islands, Tailwind v4, Base UI and Zod.",
+    "state": "open",
+    "built": "yes",
+    "note": "package.json: blume 2.2.7, @base-ui/react 1.9.0, zod 4.6.7, engines node 24.x; Tailwind v4 comes with Blume. Replaces Next.js and Fumadocs (design review D32, row APPROACH)."
+  },
+  {
+    "id": "BODY-ci-jobs",
+    "from": [
+      {
+        "where": "Distribution Plan",
+        "line": 272
+      }
+    ],
+    "requires": "CI on GitHub Actions runs lint, type check, unit tests (Vitest with V8 coverage) and the Playwright browser tests, including the lens snapshot test.",
+    "state": "open",
+    "built": "yes",
+    "note": "Workflows: lint, typecheck, test and e2e; format, build, walk and fallow are there too, which the plan does not list."
+  },
+  {
+    "id": "CEO-DC-ci-runs-gates",
+    "from": [
+      {
+        "where": "CEO review Diagram C",
+        "line": 3866
+      }
+    ],
+    "requires": "Every pull request runs lint, types, Vitest with coverage, Playwright (lens and keyboard), the four fallow checks and fallow audit.",
+    "state": "open",
+    "built": "yes",
+    "note": "Workflows: lint, typecheck, test, e2e, fallow, format, build, walk. fallow audit is report-only. The capture-hash, package and no-date checks are separate rows."
+  },
+  {
+    "id": "DES-D32-fallow-in-ci-at-defaults",
+    "from": [
+      {
+        "where": "Design Working without the owner",
+        "line": 4700
+      }
+    ],
+    "requires": "fallow is installed and runs in CI at its default thresholds, with no baseline file and no suppression.",
+    "state": "open",
+    "built": "yes",
+    "note": ".github/workflows/fallow.yml runs the four gates; CLAUDE.md forbids a baseline or suppression."
+  },
+  {
+    "id": "DES-D32-react-only-in-islands",
+    "from": [
+      {
+        "where": "Design D32 (APPROACH), Blume table",
+        "line": 4711
+      }
+    ],
+    "requires": "React runs only in islands (the specimens and the interactive controls); the rest of the site is Astro components.",
+    "state": "open",
+    "built": "yes",
+    "note": "EntryStage, CopyControl and the specimens are React; pages and layout are .astro. No test."
+  },
+  {
+    "id": "DX-P6-the-readme-gives-the-commands-to-run-the-site-locally",
+    "from": [
+      {
+        "where": "DX Pass 6",
+        "line": 4317
+      }
+    ],
+    "requires": "The README gives the commands to install, run and build the site locally (pnpm install, pnpm dev, pnpm build), the versions of Node and pnpm, and the address the dev server serves.",
+    "state": "open",
+    "built": "yes",
+    "note": "README \"Install and run\". No test reads the README. Answers the plan's \"no README is mentioned\" (4317)."
+  },
+  {
+    "id": "DX-LIVE-F4-the-documents-name-the-real-preview-address",
+    "from": [
+      {
+        "where": "DX live F4",
+        "line": 5561
+      }
+    ],
+    "requires": "README and CLAUDE.md say that pnpm preview and pnpm preview:review serve at http://localhost:4321 when run by hand, and that only the test suite adds 127.0.0.1 and its own ports.",
+    "state": "open",
+    "built": "yes",
+    "note": "Fixed in the live review (it named 8822 for the review build; 8821 is the production build). No test reads the documents."
+  },
+  {
+    "id": "DX-LIVE-F6-claude-md-states-that-blume-globs-the-project-root",
+    "from": [
+      {
+        "where": "DX live F6",
+        "line": 5563
+      }
+    ],
+    "requires": "CLAUDE.md states that Blume globs the whole project root on every build, reference/ included, and how the project keeps reference/ out.",
+    "state": "open",
+    "built": "yes",
+    "note": "CLAUDE.md \"Never\" section; the patch is guarded by tests/production/published.spec.ts. The live review measured about 0.1 s."
+  },
+  {
+    "id": "ENG-D1-reference-ignored",
+    "from": [
+      {
+        "where": "Eng2 Scope C1; D1; T1; D28 item 1",
+        "line": 5086
+      }
+    ],
+    "requires": "reference/ is ignored before the first git add, git ls-files lists nothing under it, and no commit holds it.",
+    "state": "open",
+    "built": "yes",
+    "note": ".gitignore line 2. git ls-files has no reference/ path and git log -- reference/ is empty. No test pins it."
+  },
+  {
+    "id": "ENG-D1-gstack-ignored",
+    "from": [
+      {
+        "where": "Eng2 Scope C1; D1; T1; D28 item 1",
+        "line": 5086
+      }
+    ],
+    "requires": ".gstack/ is ignored so that no private plan copy or scratch file is committed, and git ls-files is read before any push.",
+    "state": "open",
+    "built": "partly",
+    "note": ".gstack/* is ignored except pregate.json, tracked by owner decision (05cc6ce, issue #13). T1's 'ls-files lists neither folder' does not hold."
+  },
+  {
+    "id": "ENG-D1-local-tool-folders-ignored",
+    "from": [
+      {
+        "where": "Eng2 T1",
+        "line": 5299
+      }
+    ],
+    "requires": "Local tool folders are ignored before the first git add.",
+    "state": "open",
+    "built": "yes",
+    "note": ".gitignore lists .claude/, .serena/, .idea/, .playwright-cli/, .vercel/ and .env*. No test pins it."
+  },
+  {
+    "id": "ENG-D2-node-24-and-pnpm",
+    "from": [
+      {
+        "where": "Eng2 D2; T2",
+        "line": 5152
+      }
+    ],
+    "requires": ".node-version holds 24, CI reads it, and pnpm is the package manager.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "node-version.test.ts",
+      "name": "the host builds the site with the Node.js release CI tests it on: package.json asks for the major that .node-version names, and no later one"
+    },
+    "note": "engines.node is 24.x (since #17), packageManager pnpm@12.23.0. The prepare action reads .node-version."
+  },
+  {
+    "id": "ENG-D2-blume-pinned-2-2-7",
+    "from": [
+      {
+        "where": "Eng2 D2; T2",
+        "line": 5152
+      }
+    ],
+    "requires": "Blume is pinned to exactly 2.2.7 in package.json.",
+    "state": "open",
+    "built": "yes",
+    "note": "The dependency is '2.2.7' with no range. The patches in scripts/patches need redoing on an upgrade of Blume, Astro or @astrojs/react."
+  },
+  {
+    "id": "ENG-T2-static-build-writes-site",
+    "from": [
+      {
+        "where": "Eng2 T2; D28 item 2",
+        "line": 5306
+      }
+    ],
+    "requires": "pnpm build writes the static site in CI, and a server build is refused.",
+    "state": "open",
+    "built": "yes",
+    "note": "assertStaticBuild in lib/host-headers.ts refuses server output."
+  },
+  {
+    "id": "ENG-D25-no-logic-in-astro-files",
+    "from": [
+      {
+        "where": "Eng2 D25; T26; NOT in scope",
+        "line": 5180
+      }
+    ],
+    "requires": "An .astro file is a template: any logic it runs is a function imported from a .ts module with unit tests, and no second test framework is added for .astro files.",
+    "state": "open",
+    "built": "yes",
+    "note": "Inline scripts only call functions such as installMenuToggle. fallow health at default thresholds runs in CI."
+  },
+  {
+    "id": "ENG-TEST-vitest-v8-coverage-file",
+    "from": [
+      {
+        "where": "Eng2 Tests framework; T3",
+        "line": 5191
+      }
+    ],
+    "requires": "Vitest runs the unit tests in CI and writes V8 coverage to coverage/coverage-final.json for fallow health.",
+    "state": "open",
+    "built": "yes",
+    "note": "vitest.config.ts writes the coverage file."
+  },
+  {
+    "id": "ENG-PERF-ci-budget-after-first-timed-run",
+    "from": [
+      {
+        "where": "Eng2 Performance 5",
+        "line": 5251
+      }
+    ],
+    "requires": "No CI time budget is set until a first run has been timed.",
+    "state": "open",
+    "built": "yes",
+    "note": "No budget is set. PR #1 reports run times (walk 2m28s and 3m17s, end-to-end 3m23s)."
+  },
+  {
+    "id": "ENG-T3-format-lint-typecheck-jobs",
+    "from": [
+      {
+        "where": "Eng2 T3",
+        "line": 5307
+      }
+    ],
+    "requires": "CI runs format, lint and typecheck as jobs of their own.",
+    "state": "open",
+    "built": "yes",
+    "note": "Also format.yml ('Check formatting') and lint.yml ('Run Lint')."
+  },
+  {
+    "id": "ENG-T3-build-check-validate",
+    "from": [
+      {
+        "where": "Eng2 T3",
+        "line": 5307
+      }
+    ],
+    "requires": "CI builds the site and runs blume check and blume validate.",
+    "state": "open",
+    "built": "yes",
+    "note": "build.yml also runs the production build, the review build and pnpm check."
+  },
+  {
+    "id": "ENG-T3-fallow-four-gates-default",
+    "from": [
+      {
+        "where": "Eng2 T3; D38; D28 item 2",
+        "line": 5307
+      }
+    ],
+    "requires": "fallow health, dupes, dead-code and architecture run in CI on Node 24 at default thresholds with no baseline and no suppression.",
+    "state": "open",
+    "built": "yes",
+    "note": "Jobs for dupes, dead-code and architecture likewise. No baseline file and no fallow-ignore in the code."
+  },
+  {
+    "id": "ENG-T3-health-needs-measured-coverage",
+    "from": [
+      {
+        "where": "Eng2 T3; D38; Prior learnings",
+        "line": 5307
+      }
+    ],
+    "requires": "The health job measures unit-test coverage on the same revision and fails when the coverage file is missing.",
+    "state": "open",
+    "built": "yes",
+    "note": "The job comment says fallow stops with an error when the file is missing."
+  },
+  {
+    "id": "ENG-T3-report-only-analyses",
+    "from": [
+      {
+        "where": "Eng2 T3",
+        "line": 5307
+      }
+    ],
+    "requires": "fallow audit, flags, security, similar code and suppressions run as report-only analyses.",
+    "state": "open",
+    "built": "partly",
+    "note": "audit, flags, security and suppressions are reported. Similar code is not."
+  },
+  {
+    "id": "ENG-T3-every-job-green-on-first-pr",
+    "from": [
+      {
+        "where": "Eng2 T3; D28 item 2",
+        "line": 5310
+      }
+    ],
+    "requires": "Every CI job is green on the first pull request.",
+    "state": "open",
+    "built": "yes",
+    "note": "PR #1 merged on 2026-12-01 with 15 green checks."
+  },
+  {
+    "id": "ENG-T4-fallow-config-entry-points-and-ignores",
+    "from": [
+      {
+        "where": "Eng2 T4",
+        "line": 5311
+      }
+    ],
+    "requires": "The fallow configuration names Blume's folders as entry points and ignores astro:* and blume:* dependencies.",
+    "state": "open",
+    "built": "yes",
+    "note": ".fallowrc.json: framework blume with content, pages and endpoint entry points; ignoreDependencies; dynamicallyLoaded for the four specimens."
+  },
+  {
+    "id": "ENG-T4-every-source-file-in-a-zone",
+    "from": [
+      {
+        "where": "Eng2 T4; D34; D28 item 2",
+        "line": 5469
+      }
+    ],
+    "requires": "A check fails when any source file is in no zone, so that a whole folder cannot escape the boundary rules.",
+    "state": "open",
+    "built": "yes",
+    "note": "Done by coverage.requireAllFiles in .fallowrc.json, not by a test that lists the files."
+  },
+  {
+    "id": "ENG-T4-zone-matches-a-file",
+    "from": [
+      {
+        "where": "Eng2 T4",
+        "line": 5311
+      }
+    ],
+    "requires": "A test fails when a zone matches no file.",
+    "state": "open",
+    "built": "no",
+    "note": "Outside voice finding 8 found this check too weak; D34's stronger check is built, the weaker one is not."
+  },
+  {
+    "id": "ENG-D28-coderabbit-file",
+    "from": [
+      {
+        "where": "Eng2 D28 item 10",
+        "line": 5486
+      }
+    ],
+    "requires": "A CodeRabbit configuration file is in the repository.",
+    "state": "open",
+    "built": "yes",
+    "note": ".coderabbit.yaml (Japanese review comments, assertive profile)."
+  },
+  {
+    "id": "ENG-D34-registry-names-no-specimen-file",
+    "from": [
+      {
+        "where": "Eng2 D34",
+        "line": 5469
+      }
+    ],
+    "requires": "A test fails when Blume's MDX component registry names a file under specimens/.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "component-registry.test.ts",
+      "name": "Blume's component registry names no file under specimens/"
+    },
+    "note": "A second test shows that the guard catches a specimen named by an import or a path."
+  }
+]

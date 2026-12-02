@@ -1,0 +1,601 @@
+[
+  {
+    "id": "BODY-markdown-variant-origin-and-chosen",
+    "from": [
+      {
+        "where": "Agent output",
+        "line": 125
+      }
+    ],
+    "requires": "The entry's Markdown gives each variant's origin and whether it was the one chosen, with the owner's reason, so an agent can answer 'which was chosen and why' from the text alone.",
+    "state": "open",
+    "built": "no",
+    "note": "Credit and reason are written; origin and chosen are not (CEO review D26)."
+  },
+  {
+    "id": "CEO-E3-registry-item-per-variant",
+    "from": [
+      {
+        "where": "Agent output; Success Criteria (v1)",
+        "line": 126
+      },
+      {
+        "where": "CEO review E3 (D11)",
+        "line": 2456
+      }
+    ],
+    "requires": "Each variant built on this site's stack has a registry item, generated at build time at a public address, that installs with npx shadcn@latest add <address>.",
+    "state": "open",
+    "built": "no",
+    "note": "No registry item, shell item or token item exists at HEAD. The format is shadcn registry documentation, read, not run."
+  },
+  {
+    "id": "BODY-registry-and-get-variant-tests",
+    "from": [
+      {
+        "where": "Agent output",
+        "line": 126
+      }
+    ],
+    "requires": "Tests install each registry item into an empty project and build one variant from a `get_variant` answer alone.",
+    "state": "open",
+    "built": "no",
+    "note": "Eng review item 16: for changed variants on a pull request and for all on main."
+  },
+  {
+    "id": "CEO-P4-package-allow-list",
+    "from": [
+      {
+        "where": "Agent output",
+        "line": 126
+      },
+      {
+        "where": "CEO review P4 (D20)",
+        "line": 3141
+      }
+    ],
+    "requires": "A short list of npm packages that a registry item may name is kept in the repository, and CI fails an item that names a package off the list.",
+    "state": "open",
+    "built": "no",
+    "note": "No registry item exists yet."
+  },
+  {
+    "id": "CEO-P4-owner-reviews-list-changes",
+    "from": [
+      {
+        "where": "Agent output",
+        "line": 126
+      },
+      {
+        "where": "CEO review P4 (D20)",
+        "line": 3141
+      }
+    ],
+    "requires": "Adding a package to the allow-list is a change the owner reviews.",
+    "state": "owner",
+    "owner": "Reviews each change that adds a package to the registry’s allow-list.",
+    "note": "No allow-list exists yet."
+  },
+  {
+    "id": "BODY-registry-shell-dependency",
+    "from": [
+      {
+        "where": "Agent output",
+        "line": 126
+      }
+    ],
+    "requires": "A family's shared shell ships as a registry item that each of its variants depends on.",
+    "state": "open",
+    "built": "no",
+    "note": "CEO review E3; the engineering pass confirms it."
+  },
+  {
+    "id": "BODY-get-variant-tool",
+    "from": [
+      {
+        "where": "Agent output",
+        "line": 126
+      }
+    ],
+    "requires": "The MCP tool `get_variant` looks a variant id up in the list of published variants, never as a path, and returns its title, Prompt, credit and the files of its registry item and its dependencies.",
+    "state": "open",
+    "built": "no",
+    "note": "Eng review D15."
+  },
+  {
+    "id": "BODY-get-variant-mui-answer",
+    "from": [
+      {
+        "where": "Agent output",
+        "line": 126
+      }
+    ],
+    "requires": "For a variant that runs on MUI, `get_variant` returns title, Prompt, credit and address with no files and a line saying it is not offered for install.",
+    "state": "open",
+    "built": "no",
+    "note": "No MUI variant exists yet."
+  },
+  {
+    "id": "CEO-A6-session-becomes-entry",
+    "from": [
+      {
+        "where": "The add skill; Next Steps 12",
+        "line": 171
+      },
+      {
+        "where": "CEO review The format proposed",
+        "line": 1842
+      }
+    ],
+    "requires": "A trial or saved session becomes one entry in Patterns that holds its five variants, the chosen one marked.",
+    "state": "open",
+    "built": "no",
+    "note": "The format section is the reviewer text approved with A2 and A6."
+  },
+  {
+    "id": "ENG-D20-importer-names-missing-file",
+    "from": [
+      {
+        "where": "The add skill",
+        "line": 309
+      },
+      {
+        "where": "CEO review Section 2 (error map)",
+        "line": 2715
+      },
+      {
+        "where": "Eng2 D20 (item 15)",
+        "line": 5170
+      }
+    ],
+    "requires": "The session importer stops naming the missing file when a session folder is not what it expects.",
+    "state": "open",
+    "built": "no",
+    "note": "No importer exists. Step 12 imports the first trial session; steps 13 and 14 import the rest."
+  },
+  {
+    "id": "CEO-F5-journey-test-passes",
+    "from": [
+      {
+        "where": "Success Criteria (v1); Next Steps 12",
+        "line": 292
+      },
+      {
+        "where": "CEO review F5 (D26)",
+        "line": 1878
+      }
+    ],
+    "requires": "An agent with only the MCP server and a real request ('build me a settings screen') finds the entry, its variants, the chosen one and why, and installs it; the test runs once and its result is kept in the repository.",
+    "state": "open",
+    "built": "no",
+    "note": "Run once after the first session import. No MCP server exists at HEAD."
+  },
+  {
+    "id": "CEO-F5-journey-findings-applied",
+    "from": [
+      {
+        "where": "Success Criteria (v1); Next Steps 12",
+        "line": 260
+      },
+      {
+        "where": "CEO review F5 (D26)",
+        "line": 3419
+      }
+    ],
+    "requires": "What the journey test shows about how entries are found is applied to the entries before the bulk imports.",
+    "state": "open",
+    "built": "no",
+    "note": "Reason for the order: a way of writing entries that agents cannot find is fixed before 300 are written."
+  },
+  {
+    "id": "CEO-E3-install-tested",
+    "from": [
+      {
+        "where": "CEO review E3 (D11)",
+        "line": 2480
+      }
+    ],
+    "requires": "Each registry item installs into an empty test project and renders there; the check fails the build and names the item when an item omits something its specimen imports.",
+    "state": "open",
+    "built": "no",
+    "note": "Runs for changed variants on a pull request and for all of them on main (eng review item 16)."
+  },
+  {
+    "id": "CEO-E3-mui-variants-not-offered",
+    "from": [
+      {
+        "where": "CEO review E3 (D11)",
+        "line": 2459
+      }
+    ],
+    "requires": "A variant that runs on MUI is not offered for install: it has no registry item and no install line, and get_variant returns its title, Prompt, credit and address but no files.",
+    "state": "open",
+    "built": "no",
+    "note": "The get_variant part was added by the spec review loop (0H, round 2)."
+  },
+  {
+    "id": "CEO-E3-mcp-returns-code",
+    "from": [
+      {
+        "where": "CEO review E3 (D11)",
+        "line": 2456
+      }
+    ],
+    "requires": "The MCP server returns a variant's code through get_variant, the same code the registry item installs.",
+    "state": "open",
+    "built": "no",
+    "note": "No MCP server at HEAD. Address pattern of the data file: /variants/<id>.json now; the eng review had named /api/variant/<id>.json."
+  },
+  {
+    "id": "CEO-E3-licence-before-publishing",
+    "from": [
+      {
+        "where": "CEO review E3 (D11)",
+        "line": 2458
+      }
+    ],
+    "requires": "No registry item is published before the code licence is chosen; the owner chose on 2026-12-02: code MIT, content CC BY 4.0.",
+    "state": "open",
+    "built": "no",
+    "note": "LICENSE, LICENSE-CONTENT, content/licence.mdx and a licence test are uncommitted in the working tree, not at HEAD."
+  },
+  {
+    "id": "CEO-SEC1-variant-id-stays",
+    "from": [
+      {
+        "where": "CEO review Section 1, finding 3",
+        "line": 2687
+      }
+    ],
+    "requires": "A variant's id and registry address stay the same once the variant is checked, or the old address redirects.",
+    "state": "open",
+    "built": "no",
+    "note": "The schema comment says the id never changes once published; nothing enforces it. Eng review item 11."
+  },
+  {
+    "id": "ENG-D20-lens-and-registry-for-changed-variants-on-pr",
+    "from": [
+      {
+        "where": "CEO review Section 1, finding 4",
+        "line": 2688
+      },
+      {
+        "where": "Eng2 D20 (item 16)",
+        "line": 5170
+      }
+    ],
+    "requires": "Lens snapshots and registry installs run for changed variants on a pull request and for all variants on main.",
+    "state": "open",
+    "built": "no",
+    "note": "The lens runs for every variant on every run, a superset. No narrowing by changed variant; no registry installs."
+  },
+  {
+    "id": "CEO-SEC2-get-variant-unknown-id",
+    "from": [
+      {
+        "where": "CEO review Section 2 (error map)",
+        "line": 2728
+      }
+    ],
+    "requires": "get_variant answers an unknown id, or the id of a draft, with an MCP error that says where the ids are listed.",
+    "state": "open",
+    "built": "no",
+    "note": "The DX review adds a stable code and the value that failed."
+  },
+  {
+    "id": "ENG-D15-mcp-looks-up-id-in-list",
+    "from": [
+      {
+        "where": "CEO review Section 3",
+        "line": 2748
+      },
+      {
+        "where": "Eng2 D15; T18",
+        "line": 5165
+      }
+    ],
+    "requires": "The get_variant tool looks its id up in the list of published variants and never uses it as a path.",
+    "state": "open",
+    "built": "no",
+    "note": "No MCP route exists."
+  },
+  {
+    "id": "CEO-SEC4-install-line-stays-selectable",
+    "from": [
+      {
+        "where": "CEO review Section 4 (interaction table)",
+        "line": 2800
+      }
+    ],
+    "requires": "When copying the install line fails, the line stays selectable as text; a variant that runs on MUI shows no install line.",
+    "state": "open",
+    "built": "no",
+    "note": "The Prompt's copy control already selects its text when copying fails (design review D22)."
+  },
+  {
+    "id": "CEO-F5-first-session-imported-first",
+    "from": [
+      {
+        "where": "CEO review F5 (D26)",
+        "line": 3419
+      }
+    ],
+    "requires": "One trial session (the settings-window session) is imported first, and the registry items and get_variant are built before the bulk imports of steps 13 to 15.",
+    "state": "open",
+    "built": "no",
+    "note": "The code licence is needed earlier because of this order (E3 row)."
+  },
+  {
+    "id": "CEO-F5-markdown-says-chosen-and-why",
+    "from": [
+      {
+        "where": "CEO review F5 (D26)",
+        "line": 4215
+      }
+    ],
+    "requires": "An entry's Markdown copy says for each variant whether it was chosen and why.",
+    "state": "open",
+    "built": "no",
+    "note": "Added as follow-through of D26 (line 4215, DX ledger). entry-markdown.ts prints Credit and Kept because, not chosen."
+  },
+  {
+    "id": "CEO-F6-get-variant-returns-dependency-files",
+    "from": [
+      {
+        "where": "CEO review F6 (correction)",
+        "line": 1881
+      }
+    ],
+    "requires": "get_variant returns the item's files together with the files of its dependencies (shell, tokens, sample data), and a test builds a project from that answer alone.",
+    "state": "open",
+    "built": "no",
+    "note": "The approved text was the same code through the MCP server; the correction changes no approved behaviour."
+  },
+  {
+    "id": "DES-P2-install-line-is-a-copy-control",
+    "from": [
+      {
+        "where": "Design Pass 2 (install line)",
+        "line": 4790
+      }
+    ],
+    "requires": "An install line is a copy control and has its states: 'Copied' with a tick on success, the text selected with a line to copy it by hand on failure.",
+    "state": "open",
+    "built": "no",
+    "note": "No install line and no registry item at HEAD (step 12)."
+  },
+  {
+    "id": "DX-STORY-an-entry-marks-the-chosen-variant-and-why",
+    "from": [
+      {
+        "where": "DX D3",
+        "line": 4068
+      }
+    ],
+    "requires": "An entry page marks a variant that was chosen in a real product and says why it was chosen.",
+    "state": "open",
+    "built": "partly",
+    "note": "The schema has chosen (trial variants only) and keptBecause. The page shows credit and keptBecause, never chosen. No trial variant exists yet."
+  },
+  {
+    "id": "DX-F5-the-twin-lists-origin-credit-chosen-and-why",
+    "from": [
+      {
+        "where": "DX outside finding 5",
+        "line": 4346
+      }
+    ],
+    "requires": "The one renderer lists, for each variant, its origin, its credit, whether it was chosen and why it was kept, in the Markdown copy, llms-full.txt and the get_page answer.",
+    "state": "open",
+    "built": "partly",
+    "note": "The copy has credit and keptBecause; origin and chosen are missing. Needed by the journey test (CEO D26). Applied as follow-through (4215)."
+  },
+  {
+    "id": "DX-D8-get-variant-unknown-or-draft-id-error",
+    "from": [
+      {
+        "where": "DX D8",
+        "line": 4268
+      }
+    ],
+    "requires": "get_variant with an unknown or draft id answers with isError true, names the id and a stable code, and says ids are listed under \"Variants\" in a get_page answer and in the twin: call search, get_page, get_variant.",
+    "state": "open",
+    "built": "no",
+    "note": "No MCP server at HEAD. Code names are placeholders (4265). The JSON file of an unknown id answers 404 (tests/review/variant-files.spec.ts)."
+  },
+  {
+    "id": "DX-D8-registry-address-with-no-item-answers-with-a-code",
+    "from": [
+      {
+        "where": "DX D8",
+        "line": 4252
+      }
+    ],
+    "requires": "A registry address with no item answers 404 with a body naming the address, a stable code and where the items are listed.",
+    "state": "open",
+    "built": "no",
+    "note": "Pass 3 path \"registry-missing\". No registry item exists (specimens/registry.ts is the host's own module, not the shadcn registry)."
+  },
+  {
+    "id": "DX-DXT6-each-error-says-whether-to-retry-and-what-changed",
+    "from": [
+      {
+        "where": "DX DXT6",
+        "line": 4410
+      }
+    ],
+    "requires": "Each error text of the MCP route, the twins, the registry, the review helper and the add skill says whether to retry and what was changed.",
+    "state": "open",
+    "built": "no",
+    "note": "Two items D8 does not name (Pass 3, \"why 5\"). No such text exists because none of these surfaces exists. Build errors change nothing."
+  },
+  {
+    "id": "DX-DXT6-one-test-per-error-path",
+    "from": [
+      {
+        "where": "DX DXT6",
+        "line": 4413
+      }
+    ],
+    "requires": "One test per error path asserts its code, its failure signal and its next step.",
+    "state": "open",
+    "built": "no",
+    "note": "Each test lands with its surface. Content errors have message tests (lib/catalog.test.ts) and none for codes."
+  },
+  {
+    "id": "DX-DXT3-the-install-line-states-what-the-project-needs",
+    "from": [
+      {
+        "where": "DX DXT3",
+        "line": 4398
+      }
+    ],
+    "requires": "Where an install line (npx shadcn@latest add <address>) is shown, the page states what the reader's project needs for it.",
+    "state": "open",
+    "built": "no",
+    "note": "The shadcn CLI page states no prerequisite for add either (4103). No registry item or install line exists at HEAD."
+  },
+  {
+    "id": "DX-DXT3-the-install-test-runs-in-the-described-project",
+    "from": [
+      {
+        "where": "DX DXT3",
+        "line": 4401
+      }
+    ],
+    "requires": "The install test runs in a project of exactly the description stated beside the install line.",
+    "state": "open",
+    "built": "no",
+    "note": "Verify of DXT3. The project the install test runs in is eng item 4."
+  },
+  {
+    "id": "DX-DXT3-an-installed-variant-is-a-copy-that-does-not-update",
+    "from": [
+      {
+        "where": "DX DXT3",
+        "line": 4398
+      }
+    ],
+    "requires": "The page says that an installed variant is a copy in the reader's project and does not update.",
+    "state": "open",
+    "built": "no",
+    "note": "The shadcn model; \"said nowhere\" at plan time (4311)."
+  },
+  {
+    "id": "DX-DXT5-the-journey-test-passes-with-only-the-server-address",
+    "from": [
+      {
+        "where": "DX DXT5",
+        "line": 4409
+      }
+    ],
+    "requires": "The journey test of step 12 passes with an agent that was given nothing but the MCP server's address.",
+    "state": "open",
+    "built": "no",
+    "note": "Verify of DXT5. The journey test (\"build me a settings screen\") finds the entry, its variants, the chosen one and why, and installs it."
+  },
+  {
+    "id": "DX-DXT12-get-variant-carries-the-packages-and-style-variables",
+    "from": [
+      {
+        "where": "DX DXT12",
+        "line": 4434
+      }
+    ],
+    "requires": "The get_variant answer carries the npm packages and the style variables the item declares, beside its files.",
+    "state": "open",
+    "built": "no",
+    "note": "Outside finding 8. The variant JSON at HEAD (/variants/<id>.json) has neither."
+  },
+  {
+    "id": "DX-DXT12-a-variant-builds-from-the-answer-alone",
+    "from": [
+      {
+        "where": "DX DXT12",
+        "line": 4437
+      }
+    ],
+    "requires": "A test builds a variant that uses both packages and style variables from the get_variant answer alone, in a project with nothing preinstalled, and the result renders like the specimen.",
+    "state": "open",
+    "built": "no",
+    "note": "Backs the declared guarantee that the answer alone is enough to build the variant (CEO E3, F6)."
+  },
+  {
+    "id": "DX-J5-get-variant-for-an-mui-variant-says-it-has-no-files",
+    "from": [
+      {
+        "where": "DX Journey 5",
+        "line": 4150
+      }
+    ],
+    "requires": "get_variant for an MUI variant answers without files and with a line saying so.",
+    "state": "open",
+    "built": "no",
+    "note": "Declared in the Debug stage. MUI inside Material is another section's design; nothing exists at HEAD."
+  },
+  {
+    "id": "DX-LIVE-F7-agents-have-a-list-of-the-shown-variants",
+    "from": [
+      {
+        "where": "DX live F7",
+        "line": 5564
+      }
+    ],
+    "requires": "A file or tool lists every variant the build shows (id, entry, address of its JSON file), and a production build lists only the variants it shows.",
+    "state": "open",
+    "built": "no",
+    "note": "#10 (it names /api/variant/<id>.json; the route at HEAD is /variants/<id>.json). Without it an agent reads an entry page to find ids."
+  },
+  {
+    "id": "DX-LIVE-F7-the-variant-json-carries-a-version",
+    "from": [
+      {
+        "where": "DX live F7",
+        "line": 5564
+      }
+    ],
+    "requires": "The variant JSON file carries a version field, so a change of its shape can be told from an older file.",
+    "state": "open",
+    "built": "no",
+    "note": "#10. The record at HEAD (features/variant-files/variant-record.ts) has no version."
+  },
+  {
+    "id": "ENG-P11-shadcn-cli-works-in-blume",
+    "from": [
+      {
+        "where": "Eng2 P11; D12; T24",
+        "line": 5064
+      }
+    ],
+    "requires": "The shadcn CLI, shadcn build and an install into a clean project work in a Blume project, proved by a small spike before step 12.",
+    "state": "open",
+    "built": "no",
+    "note": "Not run: no registry item and no shadcn configuration exist."
+  },
+  {
+    "id": "ENG-NIS-registry-after-spike",
+    "from": [
+      {
+        "where": "Eng2 NOT in scope; D12",
+        "line": 5279
+      }
+    ],
+    "requires": "The shadcn registry items are built only after their spike has run, as static JSON that a reader installs.",
+    "state": "open",
+    "built": "no",
+    "note": "No registry exists."
+  },
+  {
+    "id": "ENG-T18-agent-with-only-the-server-finds-entry-and-variant",
+    "from": [
+      {
+        "where": "Eng2 T18",
+        "line": 5367
+      }
+    ],
+    "requires": "An agent that has only the MCP server finds an entry and its chosen variant.",
+    "state": "open",
+    "built": "no",
+    "note": "Next Steps step 12 runs this as the journey test ('build me a settings screen'). No MCP route exists."
+  }
+]

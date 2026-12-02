@@ -1,0 +1,559 @@
+[
+  {
+    "id": "BODY-token-palette",
+    "from": [
+      {
+        "where": "Visual design",
+        "line": 188
+      }
+    ],
+    "requires": "Ground is `#000` and text `#fff`; second-level text is `#b6b6b6`, hairlines `#262626` and panels `#181818`.",
+    "state": "open",
+    "built": "yes",
+    "note": "theme.css --bg, --fg, --fg-2, --line and --s2; design-document.test.ts keeps DESIGN.md in step with them."
+  },
+  {
+    "id": "BODY-token-shapes",
+    "from": [
+      {
+        "where": "Visual design",
+        "line": 190
+      }
+    ],
+    "requires": "Controls are pills; pictures have an 8 px radius, cards 14 px and panels 22 px.",
+    "state": "open",
+    "built": "yes",
+    "note": "theme.css --r-pill, --r-media, --r-card and --r-panel; design-document.test.ts keeps DESIGN.md in step with the radii."
+  },
+  {
+    "id": "BODY-typeface-albert-sans-geist-mono",
+    "from": [
+      {
+        "where": "Visual design; Open Questions 1",
+        "line": 189
+      }
+    ],
+    "requires": "Text and headings are set in Albert Sans, code and Prompts in Geist Mono, both served from the site itself.",
+    "state": "open",
+    "built": "yes",
+    "note": "Fontsource packages wired in blume.config.ts; DESIGN.md records the OFL terms (design review D26)."
+  },
+  {
+    "id": "BODY-type-scale",
+    "from": [
+      {
+        "where": "Visual design",
+        "line": 189
+      }
+    ],
+    "requires": "The type scale is 64/64 at -0.03em, 48/1.16, 30/1.2, 22, 17/1.65 for reading and 14/1.4 for interface, with weight 500 for headings.",
+    "state": "open",
+    "built": "partly",
+    "note": "Documentation titles are 40px, h2 26px, reading 17px; the 64 and 48 display sizes are not used yet."
+  },
+  {
+    "id": "DES-D25-design-md-matches-theme",
+    "from": [
+      {
+        "where": "Next Steps 2",
+        "line": 279
+      },
+      {
+        "where": "Design D25 (DESIGN-MD)",
+        "line": 4677
+      }
+    ],
+    "requires": "DESIGN.md holds the values for colour, type and shape and the rules of the design review, and a test fails when its colours differ from theme.css.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "design-document.test.ts",
+      "name": "DESIGN.md lists the colour values that theme.css declares"
+    }
+  },
+  {
+    "id": "DES-D27-seven-sections-in-order-each-only-when-live",
+    "from": [
+      {
+        "where": "Visual design",
+        "line": 220
+      },
+      {
+        "where": "Design D27 (SMALL-SCREENS), D6",
+        "line": 4679
+      }
+    ],
+    "requires": "The top bar reads Decisions, Atlas, Variants, Systems, Galleries, Exhibitions, About, in that order, each only once it is live.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "lib/site.test.ts",
+      "name": "names the seven top-level sections in navigation order"
+    },
+    "note": "D6 left Variants' place open; D27 put it third. Only Atlas is live at HEAD."
+  },
+  {
+    "id": "BODY-one-white-control-per-screen",
+    "from": [
+      {
+        "where": "Visual design",
+        "line": 220
+      }
+    ],
+    "requires": "A screen has one white control, the page's main action; 'Connect your agent' in the top bar is a dark grey pill like 'GitHub'.",
+    "state": "open",
+    "built": "partly",
+    "note": "The GitHub pill exists; 'Connect your agent' waits for /agents (design review D14)."
+  },
+  {
+    "id": "BODY-menu-under-1024",
+    "from": [
+      {
+        "where": "Visual design",
+        "line": 220
+      }
+    ],
+    "requires": "Under 1024 px the top bar's sections go behind one 'Menu' control that opens a full-screen menu.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/header.spec.ts",
+      "name": "at 720 px the section links are behind \"Menu\", and a link inside it works"
+    },
+    "note": "Design review D27."
+  },
+  {
+    "id": "BODY-shared-footer-live-links",
+    "from": [
+      {
+        "where": "Next Steps 2; Visual design",
+        "line": 279
+      }
+    ],
+    "requires": "Every page has the shared footer, which links only live pages.",
+    "state": "open",
+    "built": "yes",
+    "note": "Blume's footer, with the licence line added in PR #17. The licence test reads the home page's footer only."
+  },
+  {
+    "id": "DES-D14-top-bar-has-no-white-pill",
+    "from": [
+      {
+        "where": "Design D14 (ONE-PRIMARY)",
+        "line": 4667
+      }
+    ],
+    "requires": "The top bar has no white pill: its pills are dark grey.",
+    "state": "open",
+    "built": "yes",
+    "note": "The 'GitHub' pill is dark grey (SiteHeader.astro); DESIGN.md line 11 states the rule; no test measures the colour."
+  },
+  {
+    "id": "DES-D16-one-liveness-function",
+    "from": [
+      {
+        "where": "Design DST6 (live-only rule), D16 (LIVE-ONLY)",
+        "line": 4910
+      }
+    ],
+    "requires": "One function says whether a section or an area is live, and every navigation, chip and list uses it.",
+    "state": "open",
+    "built": "partly",
+    "note": "liveAreas and liveSectionPaths (lib/catalog.ts) and liveSections (lib/site.ts) are the one source for every bar, menu and list. They are three functions, and no test has twelve areas open."
+  },
+  {
+    "id": "DES-D16-top-bar-links-only-live-sections",
+    "from": [
+      {
+        "where": "Design D16 (LIVE-ONLY)",
+        "line": 4668
+      }
+    ],
+    "requires": "The top bar links a section only once it is live.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/production/drafts.spec.ts",
+      "name": "the top bar of the production build links the sections once something is published, and none before"
+    },
+    "note": "tests/review/header.spec.ts covers the review build: only Atlas is linked."
+  },
+  {
+    "id": "DES-D25-browser-surfaces-in-design-md",
+    "from": [
+      {
+        "where": "Design Pass 4 (still to watch)",
+        "line": 4821
+      }
+    ],
+    "requires": "DESIGN.md states the browser's own surfaces from the existing palette: selection colour, caret, scrollbars, underline offset and tabular numerals.",
+    "state": "open",
+    "built": "partly",
+    "note": "theme.css sets ::selection; DESIGN.md does not name selection, caret, scrollbars or tabular numerals."
+  },
+  {
+    "id": "DES-D25-new-pieces-described-in-design-md",
+    "from": [
+      {
+        "where": "Design Pass 5 (design system)",
+        "line": 4827
+      }
+    ],
+    "requires": "DESIGN.md describes each new piece: the Prompt block, the 'Not the same as' line, the fixed copy control, the full-screen menu, the double focus ring and the still with 'Play' or 'Try again'.",
+    "state": "open",
+    "built": "partly",
+    "note": "All but the full-screen menu are described; the built menu is Blume's drawer."
+  },
+  {
+    "id": "DES-D25-radii-differ-by-role",
+    "from": [
+      {
+        "where": "Design Pass 4 (the look)",
+        "line": 4820
+      }
+    ],
+    "requires": "Corner radii differ by role: 8, 14, 22 and pill.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "design-document.test.ts",
+      "name": "DESIGN.md lists the radii that theme.css declares"
+    }
+  },
+  {
+    "id": "DES-D26-albert-sans-and-geist-mono",
+    "from": [
+      {
+        "where": "Design D26 (TYPEFACE)",
+        "line": 4678
+      }
+    ],
+    "requires": "The typeface is Albert Sans, with Geist Mono for code and other fixed-width text.",
+    "state": "open",
+    "built": "yes",
+    "note": "blume.config.ts declares both fonts; no test asserts the families."
+  },
+  {
+    "id": "DES-D26-fonts-served-from-site-after-terms",
+    "from": [
+      {
+        "where": "Design D26 (TYPEFACE)",
+        "line": 4678
+      }
+    ],
+    "requires": "The font files are served from the site itself, after their terms of use are confirmed.",
+    "state": "open",
+    "built": "yes",
+    "note": "Fontsource packages in package.json; DESIGN.md records the licences read on 2026-11-30."
+  },
+  {
+    "id": "DES-D27-menu-behind-one-control-below-1024",
+    "from": [
+      {
+        "where": "Design D27 (SMALL-SCREENS)",
+        "line": 4679
+      }
+    ],
+    "requires": "Under 1024px the top bar's items and the sidebar go behind one 'Menu' control.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/header.spec.ts",
+      "name": "at 720 px the section links are behind \"Menu\", and a link inside it works"
+    },
+    "note": "The switch is at 64rem."
+  },
+  {
+    "id": "DES-D27-menu-is-full-screen",
+    "from": [
+      {
+        "where": "Design D27 (SMALL-SCREENS)",
+        "line": 4679
+      }
+    ],
+    "requires": "The menu that 'Menu' opens is a full-screen menu.",
+    "state": "open",
+    "built": "partly",
+    "note": "It is Blume's navigation drawer hung from the header's bottom edge; DESIGN.md calls it a drawer."
+  },
+  {
+    "id": "DES-D32-same-top-bar-on-every-page",
+    "from": [
+      {
+        "where": "Design D32 (APPROACH), Blume table",
+        "line": 4715
+      }
+    ],
+    "requires": "Documentation pages and custom pages show the same top bar: Blume's Header part is replaced, and custom pages use a page shell of the site's that imports that header.",
+    "state": "open",
+    "built": "partly",
+    "note": "Header and MobileNav are replaced in components.ts; no custom page shell exists yet (the specimen page is bare by design)."
+  },
+  {
+    "id": "DES-P1-top-bar-parts",
+    "from": [
+      {
+        "where": "Design Pass 1 (top bar)",
+        "line": 4764
+      }
+    ],
+    "requires": "The top bar holds the site name, the search field with its ⌘K hint and a dark 'GitHub' pill.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/header.spec.ts",
+      "name": "the top bar has the site name, the search field and a GitHub link, and no theme toggle"
+    }
+  },
+  {
+    "id": "DES-LIVE-menu-pill-reads-close-when-open",
+    "from": [
+      {
+        "where": "Design review of the running site (2026-11-30)",
+        "line": 5580
+      }
+    ],
+    "requires": "The Menu pill reads 'Close' while the menu is open and 'Menu' again once it is closed.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/header.spec.ts",
+      "name": "the Menu pill reads \"Close\" while the menu is open, and \"Menu\" again once it is closed"
+    }
+  },
+  {
+    "id": "DES-LIVE-theme-pill-rule-spacing-scale-duration-tokens",
+    "from": [
+      {
+        "where": "Design review of the running site (2026-11-30)",
+        "line": 5578
+      }
+    ],
+    "requires": "The theme has one shared pill rule, a spacing scale and duration tokens.",
+    "state": "open",
+    "built": "no",
+    "note": "theme.css has radii, --ease-out and the colours only; durations are written inline (deferred to an issue)."
+  },
+  {
+    "id": "ENG-RF6-no-pagelayout-no-second-header",
+    "from": [
+      {
+        "where": "Eng2 Red flag 6; D9; T7",
+        "line": 5120
+      }
+    ],
+    "requires": "No page uses Blume's PageLayout, and a test fails if Blume's own header is rendered beside ours.",
+    "state": "open",
+    "built": "partly",
+    "note": "No custom page exists, so none uses PageLayout. No test asserts that Blume's own header is absent."
+  },
+  {
+    "id": "ENG-RF8-top-bar-derived-from-live-catalog",
+    "from": [
+      {
+        "where": "Eng2 Red flag 8; Tests path 21",
+        "line": 5227
+      }
+    ],
+    "requires": "The top bar's section links come from what the catalog reports live, and a section with nothing published is not linked.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/header.spec.ts",
+      "name": "the top bar links only the live sections: Atlas, marked as the section of an entry page"
+    },
+    "note": "components/header-links.test.ts: 'links nothing while no section is live'. lib/site.ts holds the seven sections."
+  },
+  {
+    "id": "ENG-D9-siteheader-is-header-part",
+    "from": [
+      {
+        "where": "Eng2 D9; T7; D28 item 4",
+        "line": 5159
+      }
+    ],
+    "requires": "SiteHeader.astro is the Header part on every documentation page: the site name, the search field, only live sections, a Menu pill under 1024 px and a GitHub pill.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/header.spec.ts",
+      "name": "the top bar has the site name, the search field and a GitHub link, and no theme toggle"
+    },
+    "note": "MobileNav.astro replaces Blume's drawer below 64rem."
+  },
+  {
+    "id": "ENG-D9-header-height-css-variable",
+    "from": [
+      {
+        "where": "Eng2 D9; T7",
+        "line": 5159
+      }
+    ],
+    "requires": "The header's height is a CSS variable that the documentation offsets follow.",
+    "state": "open",
+    "built": "no",
+    "note": "SiteHeader.astro and theme.css use a literal 64px, which equals the 4rem that Blume's sticky offsets assume, so nothing overlaps."
+  },
+  {
+    "id": "ENG-F11-header-one-row-never-overlaps-sidebar",
+    "from": [
+      {
+        "where": "Eng2 Finding 11",
+        "line": 5134
+      }
+    ],
+    "requires": "The top bar is one row, 4rem high, so it never overlaps Blume's sidebar at any width.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/header.spec.ts",
+      "name": "at 360 px every part of the top bar fits: the Menu pill holds its word and \"GitHub\" is still in the bar"
+    },
+    "note": "header.spec.ts also covers 320 px and a browser with larger default letters."
+  },
+  {
+    "id": "ENG-D13-reduced-motion-stops-view-transitions",
+    "from": [
+      {
+        "where": "Eng2 D13; T19; Failure modes 7; Tests path 19",
+        "line": 5163
+      }
+    ],
+    "requires": "A rule in theme.css stops every view-transition animation under prefers-reduced-motion: reduce, and a test shows no site animation longer than 0.01 ms runs.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/motion.spec.ts",
+      "name": "nothing of the site moves on a navigation between documentation pages"
+    },
+    "note": "theme.css also zeroes animation and transition durations for every element under reduce."
+  },
+  {
+    "id": "ENG-D13-header-stays-still",
+    "from": [
+      {
+        "where": "Eng2 D13; T19",
+        "line": 5163
+      }
+    ],
+    "requires": "The header stays still while a page transition runs.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/motion.spec.ts",
+      "name": "a navigation takes the page away, brings the next one in block by block, and keeps the top bar still"
+    },
+    "note": "Done by naming only #blume-content and shared titles; the header has no transition name of its own."
+  },
+  {
+    "id": "ENG-T19-motion-judged-on-video",
+    "from": [
+      {
+        "where": "Eng2 T19; Performance 6",
+        "line": 5371
+      }
+    ],
+    "requires": "The site's motion is judged on a recording, with and without reduced motion, and the cost of a transition on a slow machine is timed.",
+    "state": "open",
+    "built": "partly",
+    "note": "Issue #13 says two videos on #1 show the motion with and without reduced motion. No timing on a slow machine is recorded."
+  },
+  {
+    "id": "ENG-D26-blume-internals-behind-one-file-each",
+    "from": [
+      {
+        "where": "Eng2 D26; T26",
+        "line": 5182
+      }
+    ],
+    "requires": "Each Blume internal the site uses (examples theme, blume:data, paths of replaced parts, layout pieces) sits behind one file of ours.",
+    "state": "open",
+    "built": "partly",
+    "note": "blume:data and blume/components are imported in SiteHeader, MobileNav and EntryPage; blume/core in the catalog, SiteHeader and MobileNav. The examples theme is in one file. Not one file each."
+  },
+  {
+    "id": "ENG-D26-test-per-internal-fails-on-rename",
+    "from": [
+      {
+        "where": "Eng2 D26; T26",
+        "line": 5182
+      }
+    ],
+    "requires": "A test per Blume internal fails when the internal is renamed.",
+    "state": "open",
+    "built": "partly",
+    "check": {
+      "file": "tests/review/specimens.spec.ts",
+      "name": "a specimen page is bare: its own document with Blume's styles and none of the site's frame"
+    },
+    "note": "Behaviour tests cover the examples theme, the header and the entry page. No per-internal rename test. blume-patch.test.ts guards one patch."
+  },
+  {
+    "id": "ENG-TD-flow-720-no-sideways-scroll-menu",
+    "from": [
+      {
+        "where": "Eng2 Tests flow 11; D36; D28 item 9",
+        "line": 5213
+      }
+    ],
+    "requires": "At 720 px wide no page scrolls sideways, the section links are behind Menu, and a link inside Menu works.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/header.spec.ts",
+      "name": "at 720 px the section links are behind \"Menu\", and a link inside it works"
+    },
+    "note": "layout.spec.ts: 'no page scrolls sideways at 320, 360, 390, 720, 1280 and 1440 px wide'."
+  },
+  {
+    "id": "ENG-EX-mockup-values-in-theme-and-design-md",
+    "from": [
+      {
+        "where": "Eng2 What already exists; D28 item 3",
+        "line": 5288
+      }
+    ],
+    "requires": "The approved mockups' site.css values are carried into theme.css and DESIGN.md, and a test keeps the two in step.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "design-document.test.ts",
+      "name": "DESIGN.md lists the colour values that theme.css declares"
+    },
+    "note": "Also covers radii, the arrival timings and the first-screen heights."
+  },
+  {
+    "id": "ENG-D35-site-motion-only-under-no-preference",
+    "from": [
+      {
+        "where": "Eng2 D35; D28 item 3",
+        "line": 5470
+      }
+    ],
+    "requires": "Every animation and transition of the site's own frame sits under prefers-reduced-motion: no-preference, so a reader who asked for less sees none.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/motion.spec.ts",
+      "name": "nothing of the site moves when the stage switches variant"
+    },
+    "note": "theme.css and entry-page.css put motion under no-preference; theme.css also zeroes durations under reduce."
+  },
+  {
+    "id": "ENG-D36-one-layout-with-our-header",
+    "from": [
+      {
+        "where": "Eng2 D36; D28 item 4",
+        "line": 5471
+      }
+    ],
+    "requires": "The first pull request ships one layout, Blume's documentation layout with our Header part, and / is a documentation page that lists what is live.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/indexes.spec.ts",
+      "name": "the home page lists what is live, with a link to the Components area"
+    },
+    "note": "content/index.mdx is the home page."
+  }
+]

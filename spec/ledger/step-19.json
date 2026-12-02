@@ -1,0 +1,175 @@
+[
+  {
+    "id": "BODY-page-exhibitions-index",
+    "from": [
+      {
+        "where": "Visual design (page-type table)",
+        "line": 208
+      }
+    ],
+    "requires": "Exhibitions index (W2, `/exhibitions`): a featured item plus a grid.",
+    "state": "open",
+    "built": "no",
+    "note": "No /exhibitions page exists."
+  },
+  {
+    "id": "BODY-page-exhibition",
+    "from": [
+      {
+        "where": "Visual design (page-type table)",
+        "line": 209
+      }
+    ],
+    "requires": "Exhibition (W2, `/exhibitions/<slug>`): one column with floating pills, in the grammar of the Sora page: a piece, then the Prompt that asks for it.",
+    "state": "open",
+    "built": "no",
+    "note": "No exhibition page exists; its mockup is exhibition.html."
+  },
+  {
+    "id": "BODY-owner-chooses-exhibition-subjects",
+    "from": [
+      {
+        "where": "Next Steps 19",
+        "line": 299
+      }
+    ],
+    "requires": "The owner chooses the subjects of the three exhibitions.",
+    "state": "owner",
+    "owner": "Chose on 2026-12-02: Liquid Glass, Easing, Waiting.",
+    "note": "Chosen on 2026-12-02: 'Liquid Glass, taken apart layer by layer'; 'Easing, drawn: twelve curves you can feel'; 'Five ways to wait'."
+  },
+  {
+    "id": "BODY-exhibition-liquid-glass",
+    "from": [
+      {
+        "where": "Next Steps 19",
+        "line": 299
+      }
+    ],
+    "requires": "The exhibition 'Liquid Glass, taken apart layer by layer' is live.",
+    "state": "open",
+    "built": "no",
+    "note": "Subject chosen by the owner on 2026-12-02."
+  },
+  {
+    "id": "BODY-exhibition-easing-curves",
+    "from": [
+      {
+        "where": "Next Steps 19",
+        "line": 299
+      }
+    ],
+    "requires": "The exhibition 'Easing, drawn: twelve curves you can feel' is live.",
+    "state": "open",
+    "built": "no",
+    "note": "Subject chosen by the owner on 2026-12-02."
+  },
+  {
+    "id": "BODY-exhibition-five-ways-to-wait",
+    "from": [
+      {
+        "where": "Next Steps 19",
+        "line": 299
+      }
+    ],
+    "requires": "The exhibition 'Five ways to wait' is live.",
+    "state": "open",
+    "built": "no",
+    "note": "Subject chosen by the owner on 2026-12-02."
+  },
+  {
+    "id": "BODY-exhibition-motion-checked-on-video",
+    "from": [
+      {
+        "where": "Open Questions 6; Next Steps 19",
+        "line": 235
+      }
+    ],
+    "requires": "Exhibition motion is checked against the live reference on video.",
+    "state": "open",
+    "built": "no",
+    "note": "The captures are stills."
+  },
+  {
+    "id": "CEO-A5a-three-exhibitions",
+    "from": [
+      {
+        "where": "CEO review A5a (D6)",
+        "line": 2254
+      }
+    ],
+    "requires": "Three exhibitions are published: 'Liquid Glass, taken apart layer by layer', 'Easing, drawn: twelve curves you can feel' and 'Five ways to wait'.",
+    "state": "open",
+    "built": "no",
+    "note": "Titles chosen by the owner on 2026-12-02. Motion is checked against the live reference on video (open question 6)."
+  },
+  {
+    "id": "CEO-SEC5-one-content-module",
+    "from": [
+      {
+        "where": "CEO review Section 5",
+        "line": 2811
+      }
+    ],
+    "requires": "Variants, areas, systems, picks, exhibitions and gallery cards are read through the one content module (the catalog) and rendered by the one Markdown renderer, with one linkState().",
+    "state": "open",
+    "built": "partly",
+    "note": "Entries, variants and areas go through lib/catalog.ts; the other page kinds do not exist yet."
+  },
+  {
+    "id": "CEO-SEC6-nothing-unreviewed-is-public",
+    "from": [
+      {
+        "where": "CEO review Section 6 (tests)",
+        "line": 2880
+      }
+    ],
+    "requires": "With one draft of each kind planted (entry, variant, system page, pick, exhibition, gallery card), a production build shows none of them on any route, twin, llms.txt, MCP answer, registry address, search result or sitemap.",
+    "state": "open",
+    "built": "partly",
+    "check": {
+      "file": "tests/production/drafts.spec.ts",
+      "name": "no file of the production build carries the address, definition, id, Prompt or reason of a draft"
+    },
+    "note": "Covers entries and variants. The other kinds, the MCP and the registry do not exist yet."
+  },
+  {
+    "id": "DES-MOTION-exhibitions-decided-apart",
+    "from": [
+      {
+        "where": "Design MOTION (D24), open question 6",
+        "line": 4675
+      }
+    ],
+    "requires": "Motion on Exhibitions is decided apart, and checked against the live reference on video.",
+    "state": "owner",
+    "owner": "Decides the motion of Exhibitions, apart from the rest of the site’s.",
+    "note": "Line 4868 lists it as not in scope of the design review; step 19 does the check."
+  },
+  {
+    "id": "DES-WWO-three-exhibitions-have-chosen-subjects",
+    "from": [
+      {
+        "where": "Design Working without the owner",
+        "line": 4697
+      }
+    ],
+    "requires": "The three exhibitions have the subjects the owner chose.",
+    "state": "open",
+    "built": "no",
+    "note": "The owner chose the subjects on 2026-12-02; the document does not list them."
+  },
+  {
+    "id": "ENG-NIS-exhibitions",
+    "from": [
+      {
+        "where": "Eng2 NOT in scope",
+        "line": 5278
+      }
+    ],
+    "requires": "The Exhibitions index and the exhibition page are built, with three exhibitions.",
+    "state": "open",
+    "built": "no",
+    "note": "Deferred. The owner chooses the subjects."
+  }
+]

@@ -1,0 +1,804 @@
+[
+  {
+    "id": "CEO-A2-variant-file-per-entry",
+    "from": [
+      {
+        "where": "What Makes This Cool",
+        "line": 24
+      },
+      {
+        "where": "CEO review A2 (D2)",
+        "line": 2038
+      }
+    ],
+    "requires": "A variant is one JSON file of its own at variants/<entry-id>/<variant-id>.json that belongs to one entry; an entry holds any number of variants.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "lib/catalog.test.ts",
+      "name": "fails on a variant of an entry that does not exist, naming the file and the key"
+    },
+    "note": "Schema in lib/schemas.ts. The CEO text left the path to the engineering pass."
+  },
+  {
+    "id": "CEO-A3-twelve-areas",
+    "from": [
+      {
+        "where": "Premises P4",
+        "line": 47
+      },
+      {
+        "where": "CEO review A3 (D3)",
+        "line": 1857
+      }
+    ],
+    "requires": "The Atlas has twelve areas: Components, Patterns, Layout, Typography, Color, Motion, Effects, Styles, Pages, UX, Accessibility, Systems; an entry names one and lives in the folder of that name.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "lib/schemas.test.ts",
+      "name": "refuses an area outside the twelve"
+    },
+    "note": "AREA_IDS and AREA_LABELS in lib/schemas.ts."
+  },
+  {
+    "id": "BODY-decision-compares-variants",
+    "from": [
+      {
+        "where": "What a decision page is",
+        "line": 75
+      }
+    ],
+    "requires": "A decision is the MDX file `content/decisions/<slug>.mdx`: its frontmatter names two or three variants by id, and its article is written once, with no text copied per variant.",
+    "state": "open",
+    "built": "no",
+    "note": "No decision schema or page exists; the first slice has entries and variants only."
+  },
+  {
+    "id": "BODY-decision-question-choosewhen",
+    "from": [
+      {
+        "where": "Data",
+        "line": 101
+      }
+    ],
+    "requires": "A decision states its `question` and, for each variant, `chooseWhen`; the build fails without them, the page shows them above the stage and the Markdown copy carries them.",
+    "state": "open",
+    "built": "no",
+    "note": "Needs a Decision schema in lib/schemas.ts and blume.config.ts."
+  },
+  {
+    "id": "BODY-schema-failure-names-file-and-key",
+    "from": [
+      {
+        "where": "Data",
+        "line": 99
+      }
+    ],
+    "requires": "A missing or unknown key in an entry or a variant file fails the build and names the file and the key.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "lib/catalog.test.ts",
+      "name": "fails on a missing key, naming the file and the key"
+    },
+    "note": "Zod schemas in lib/schemas.ts, given to Blume in blume.config.ts."
+  },
+  {
+    "id": "BODY-catalog-one-reader",
+    "from": [
+      {
+        "where": "Data",
+        "line": 99
+      }
+    ],
+    "requires": "`lib/catalog.ts` is the one reader of content and builder of addresses; routes, search, llms.txt and Markdown copies read through it and no other module reads content.",
+    "state": "open",
+    "built": "yes",
+    "note": "Kept by convention (CLAUDE.md); no test fails on a second reader. lib/page-source.ts reads frontmatter apart, for the published sample and the production tests only."
+  },
+  {
+    "id": "BODY-catalog-lookups",
+    "from": [
+      {
+        "where": "Data",
+        "line": 99
+      }
+    ],
+    "requires": "The content module offers lookups by id, by other names and by backlinks, and routes, search, llms.txt and Markdown copies read through it.",
+    "state": "open",
+    "built": "partly",
+    "note": "lib/catalog.ts finds an entry by address and by title and lists near entries; nothing looks up by other names or finds backlinks yet."
+  },
+  {
+    "id": "BODY-entry-is-mdx-term-file",
+    "from": [
+      {
+        "where": "Data",
+        "line": 101
+      }
+    ],
+    "requires": "An entry (Term) is the MDX file `content/atlas/<area>/<entry-id>.mdx` of `type: term`, and its frontmatter is validated by a Zod schema.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "lib/catalog.test.ts",
+      "name": "fails on an entry outside content/atlas/<area>/, naming the file"
+    },
+    "note": "TERM_PAGE in lib/schemas.ts; the catalog also fails on an entry in a folder that is no area, in an index file, or with an area key that differs from its folder."
+  },
+  {
+    "id": "BODY-variant-is-json-file",
+    "from": [
+      {
+        "where": "Data",
+        "line": 101
+      }
+    ],
+    "requires": "A variant is a JSON file `variants/<entry-id>/<variant-id>.json` that belongs to one entry; its id is the entry id, two hyphens and a slug.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "lib/catalog.test.ts",
+      "name": "fails on a variant file outside a folder of its entry"
+    },
+    "note": "Variant files are read by `lib/catalog.ts` (eng review D3)."
+  },
+  {
+    "id": "BODY-variant-fields",
+    "from": [
+      {
+        "where": "Data",
+        "line": 101
+      }
+    ],
+    "requires": "A variant carries its entry, title, origin (found, trial, original), credit, `chosen` (trial only), one-line reason, Prompt, platform, specimen, status and, for a find or trial, the hash of its source.",
+    "state": "open",
+    "built": "partly",
+    "check": {
+      "file": "lib/schemas.test.ts",
+      "name": "accepts a variant with every key"
+    },
+    "note": "No source-hash key yet (the add skill needs it). The specimen is found by variant id in specimens/registry.ts."
+  },
+  {
+    "id": "BODY-sources-shared-yaml",
+    "from": [
+      {
+        "where": "Data",
+        "line": 102
+      }
+    ],
+    "requires": "A source is a file `content/sources/<id>.yaml` (address, title, publisher, kind) that entries refer to by id, adding `lookFor` and `lastSeen` for their own use.",
+    "state": "open",
+    "built": "no",
+    "note": "HEAD writes each source inline in the entry's frontmatter; there is no content/sources/ folder."
+  },
+  {
+    "id": "BODY-source-use-fields",
+    "from": [
+      {
+        "where": "What Makes This Cool; Data",
+        "line": 20
+      }
+    ],
+    "requires": "Every outside link on an entry has an address, title, publisher, kind and what to look for, and may carry the day the owner last saw it.",
+    "state": "open",
+    "built": "yes",
+    "note": "SOURCE in lib/schemas.ts: lookFor required, lastSeen optional (a quoted day not later than tomorrow UTC)."
+  },
+  {
+    "id": "ENG-D16-lastseen-yyyy-mm-dd-up-to-tomorrow-utc",
+    "from": [
+      {
+        "where": "Data; eng review D16",
+        "line": 103
+      },
+      {
+        "where": "CEO review Section 2 (error map)",
+        "line": 2716
+      },
+      {
+        "where": "Eng2 D16; T6; Tests path 3",
+        "line": 5166
+      }
+    ],
+    "requires": "lastSeen is a YYYY-MM-DD day, the build fails only when it is later than tomorrow in UTC, and one test each covers today, tomorrow and the day after.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "lib/schemas.test.ts",
+      "name": "accepts a lastSeen of tomorrow, the owner being nine hours ahead of the build"
+    },
+    "note": "Siblings: 'accepts a lastSeen of today' and 'refuses a lastSeen of the day after tomorrow'."
+  },
+  {
+    "id": "BODY-draft-left-out-everywhere",
+    "from": [
+      {
+        "where": "Data",
+        "line": 103
+      }
+    ],
+    "requires": "A draft is left out of the built site everywhere: routes, sidebars, search, llms.txt, Markdown copies, variant JSON, specimen pages and stills.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/production/drafts.spec.ts",
+      "name": "the production build has ${isPublished ? 'the' : 'no'} page, Markdown copy and JSON page of ${address}, which is ${isPublished ? 'published' : 'a draft'}"
+    },
+    "note": "Two builds (eng review D27); the MCP server is not built yet."
+  },
+  {
+    "id": "CEO-A5a-production-shows-checked-variants",
+    "from": [
+      {
+        "where": "Data",
+        "line": 104
+      },
+      {
+        "where": "CEO review A5a (D6)",
+        "line": 2223
+      }
+    ],
+    "requires": "A production build shows only the checked variants of published entries; a draft variant, or a variant of a draft entry, has no page, no file and no still.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "lib/catalog.test.ts",
+      "name": "hides a draft variant in the production build"
+    },
+    "note": "Also tests/production/drafts.spec.ts reads the whole build for draft text."
+  },
+  {
+    "id": "CEO-SEC6-decision-needs-checked-variants",
+    "from": [
+      {
+        "where": "Data",
+        "line": 104
+      },
+      {
+        "where": "CEO review Section 6 (tests)",
+        "line": 2825
+      }
+    ],
+    "requires": "The build fails, naming the decision and the variant, when a decision that is checked names a variant that is a draft.",
+    "state": "open",
+    "built": "no",
+    "note": "No decision page type at HEAD."
+  },
+  {
+    "id": "BODY-errors-say-what-value-next",
+    "from": [
+      {
+        "where": "Agent output (DX review D8)",
+        "line": 128
+      }
+    ],
+    "requires": "Every error the project emits says what failed, with the value that caused it, and what to do next, and is signalled as a failure in the way of its surface (exit status, MCP error, HTTP status).",
+    "state": "open",
+    "built": "partly",
+    "note": "Content errors name file, key, value and fix and exit 1; MCP, registry, helper and skill errors do not exist yet. Live DX review: 7/10."
+  },
+  {
+    "id": "BODY-errors-stable-code-and-reference",
+    "from": [
+      {
+        "where": "Agent output (DX review D8)",
+        "line": 128
+      }
+    ],
+    "requires": "Every error the project emits carries a code that does not change, and an unexpected failure also carries a reference number.",
+    "state": "open",
+    "built": "no",
+    "note": "Live DX review: no error of the project has a code of its own; Blume wraps config errors in its own message."
+  },
+  {
+    "id": "BODY-search-keywords-from-names",
+    "from": [
+      {
+        "where": "Search",
+        "line": 134
+      }
+    ],
+    "requires": "Every entry carries `otherNames` and `describedAs`; their words are written into `search.keywords` of Blume's Orama index, and the build fails when the two differ, giving the list to paste.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "content.test.ts",
+      "name": "every entry on disk is indexed by exactly the keywords derived from its other names and descriptions"
+    },
+    "note": "describedAs needs one phrase or more in the schema; the plan says two to five."
+  },
+  {
+    "id": "ENG-D11-show-drafts-flag",
+    "from": [
+      {
+        "where": "The add skill",
+        "line": 167
+      },
+      {
+        "where": "Eng2 D11; T16; Tests paths 4-5",
+        "line": 5161
+      }
+    ],
+    "requires": "DESIGN_WORLD_SHOW_DRAFTS=1 shows draft entries and variants in the dev server and the review build, and a production build leaves them out.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "lib/catalog.test.ts",
+      "name": "shows drafts only when DESIGN_WORLD_SHOW_DRAFTS is 1"
+    },
+    "note": "lib/draft-mode.ts refuses a mismatch between this switch and Blume's own draft switch."
+  },
+  {
+    "id": "BODY-sc-m1-sources-and-checks-content",
+    "from": [
+      {
+        "where": "Success Criteria (M1)",
+        "line": 246
+      }
+    ],
+    "requires": "The first decision has at least four sources with what to look for, a Prompt per variant and at least five checks, each one sentence judged true or false by looking at the result or operating it.",
+    "state": "open",
+    "built": "no",
+    "note": "Entries carry three to four checks; the schema asks for at least three."
+  },
+  {
+    "id": "ENG-C5-assignment-owner",
+    "from": [
+      {
+        "where": "The Assignment",
+        "line": 313
+      },
+      {
+        "where": "Eng2 Scope C5",
+        "line": 5090
+      }
+    ],
+    "requires": "The owner saves the sentence typed to a coding agent for five UI requests over three working days and marks the worst; that sentence picks the first decision page.",
+    "state": "owner",
+    "owner": "Saves the sentence typed for five UI requests over three working days and marks the worst.",
+    "note": "Not done. Drawer stands in as draft content until then (ENG-C5-drawer-stands-in-as-first-slice)."
+  },
+  {
+    "id": "CEO-A2-find-needs-no-question",
+    "from": [
+      {
+        "where": "CEO review A2 (D2)",
+        "line": 2040
+      }
+    ],
+    "requires": "A find with no question to decide is one more variant of its entry; it needs no question and no chooseWhen.",
+    "state": "open",
+    "built": "yes",
+    "note": "The Variant schema is strict and has no question key."
+  },
+  {
+    "id": "CEO-P2-production-refuses-draft-flag",
+    "from": [
+      {
+        "where": "CEO review P2 (D18)",
+        "line": 3053
+      }
+    ],
+    "requires": "The production build fails when the draft flag is set.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "lib/draft-mode.test.ts",
+      "name": "refuses a production build with the draft variable set: it would ship the specimens of drafts"
+    },
+    "note": "DESIGN_WORLD_SHOW_DRAFTS; pnpm build:review is the build that shows drafts."
+  },
+  {
+    "id": "CEO-P2-dev-server-shows-drafts",
+    "from": [
+      {
+        "where": "CEO review P2 (D18)",
+        "line": 3030
+      }
+    ],
+    "requires": "The dev server shows drafts, by the one draft flag.",
+    "state": "open",
+    "built": "yes",
+    "note": "pnpm dev sets DESIGN_WORLD_SHOW_DRAFTS=1 (package.json)."
+  },
+  {
+    "id": "CEO-FORMAT-variant-fields",
+    "from": [
+      {
+        "where": "CEO review The format proposed",
+        "line": 1840
+      }
+    ],
+    "requires": "A variant file holds a title, its origin (found, trial or original), a credit, one line on what is good about it, its Prompt, its platform (web, desktop, mobile, terminal) and what runs.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "lib/schemas.test.ts",
+      "name": "accepts a variant with every key"
+    },
+    "note": "VARIANT in lib/schemas.ts adds id, entry, movesByItself, stillState, status, position and chosen."
+  },
+  {
+    "id": "DES-D32-schema-per-content-type-fails-build",
+    "from": [
+      {
+        "where": "Design D32 (APPROACH), Blume table",
+        "line": 4716
+      }
+    ],
+    "requires": "A schema per content type fails the build when a required frontmatter field is missing.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "lib/schemas.test.ts",
+      "name": "refuses an entry frontmatter without a Prompt, naming the key"
+    }
+  },
+  {
+    "id": "DES-D32-variant-is-a-json-file-per-variant",
+    "from": [
+      {
+        "where": "Design D32 (APPROACH), Blume table",
+        "line": 4717
+      }
+    ],
+    "requires": "A variant is a data file of its own, variants/<entry>/<variant-id>.json, read by the catalog and checked by a schema.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "lib/schemas.test.ts",
+      "name": "accepts a variant with every key"
+    }
+  },
+  {
+    "id": "DES-D32-drafts-left-out-of-production-build",
+    "from": [
+      {
+        "where": "Design D32 (APPROACH), Blume table",
+        "line": 4716
+      }
+    ],
+    "requires": "Drafts are left out of a production build: no page, JSON file, still or specimen code of a draft is in dist.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/production/drafts.spec.ts",
+      "name": "no file of the production build carries the address, definition, id, Prompt or reason of a draft"
+    }
+  },
+  {
+    "id": "DX-D8-content-errors-name-the-file-key-value-and-next-step",
+    "from": [
+      {
+        "where": "DX D8",
+        "line": 5539
+      }
+    ],
+    "requires": "A content error names the file and the key, quotes the value that caused it, says what to do next, and fails the build with exit code 1 on stderr.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "lib/catalog.test.ts",
+      "name": "fails on a missing key, naming the file and the key"
+    },
+    "note": "Live DX review 5539-5549 (seven broken files, a clean control). The exit code has no test. Live F2 (a key reported twice) is moot: entries no longer list variants."
+  },
+  {
+    "id": "DX-D8-content-errors-carry-a-stable-code",
+    "from": [
+      {
+        "where": "DX D8",
+        "line": 5554
+      }
+    ],
+    "requires": "Each content error carries a stable code of its own and an anchor to a document that explains it, beside Blume's wrapper code.",
+    "state": "open",
+    "built": "no",
+    "note": "#8. Blume wraps each error in \"Failed to load config ... docs: configuration\", which points at the wrong document. catalog.test.ts would then hard-code the codes."
+  },
+  {
+    "id": "DX-D8-near-entry-error-says-where-an-id-comes-from",
+    "from": [
+      {
+        "where": "DX live errors",
+        "line": 5554
+      }
+    ],
+    "requires": "A \"Not the same as\" that names no entry reads: no entry \"<id>\" exists: an entry id is the name of its file under content/atlas/<area>/.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "lib/catalog.test.ts",
+      "name": "fails on a near entry that does not exist, naming the file and the key"
+    },
+    "note": "The one CAP6 path of the live audit, corrected there. The full line is asserted by \"reports every problem of a build at once\"."
+  },
+  {
+    "id": "DX-D8-variant-id-error-quotes-id-and-entry",
+    "from": [
+      {
+        "where": "DX live errors",
+        "line": 5544
+      }
+    ],
+    "requires": "A variant id that does not start with its entry id fails with both values quoted: is \"drawer--push\", but its entry is \"drawr\".",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "lib/schemas.test.ts",
+      "name": "quotes both the id and the entry when a variant id does not start with its entry id"
+    },
+    "note": "Fixed in the live DX review. The stable code is still missing (row on content error codes)."
+  },
+  {
+    "id": "ENG-SHAPE-catalog-one-reader-api",
+    "from": [
+      {
+        "where": "Eng2 Two shapes; D3",
+        "line": 5117
+      }
+    ],
+    "requires": "lib/catalog.ts is one module that parses entries and variants, applies the draft rule, knows what is live and builds every address; callers ask it and never read files or build addresses.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "lib/catalog.test.ts",
+      "name": "builds the address of an entry and of its area"
+    },
+    "note": "Functions are entryAtAddress, shownVariantsOf, liveAreas, entryAddress and others, not the plan's entry, variantsOf, isLive and urlFor."
+  },
+  {
+    "id": "ENG-D3-catalog-only-content-reader",
+    "from": [
+      {
+        "where": "Eng2 D3; Red flag 2",
+        "line": 5153
+      }
+    ],
+    "requires": "Only the catalog reads content: no other module reads entries or variant files, so no page reads raw frontmatter that Blume validated and converted.",
+    "state": "open",
+    "built": "yes",
+    "note": "lib/page-source.ts also reads frontmatter, for the partly published sample and the production tests alone."
+  },
+  {
+    "id": "ENG-D3-entries-parsed-with-blume-schema",
+    "from": [
+      {
+        "where": "Eng2 D3; Finding 2",
+        "line": 5153
+      }
+    ],
+    "requires": "The catalog parses entries with the same schema that Blume validates with (TERM_KEYS) and variants with their own schema.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "lib/catalog.test.ts",
+      "name": "reads frontmatter the way Blume does, an unquoted day becoming a date"
+    },
+    "note": "lib/schemas.ts is used by blume.config.ts and the catalog."
+  },
+  {
+    "id": "ENG-D3-variant-is-json-not-content",
+    "from": [
+      {
+        "where": "Eng2 D3; Finding 3",
+        "line": 5126
+      }
+    ],
+    "requires": "A variant is a JSON file under variants/<entry>/ that the catalog reads and checks, never a content page with a route, a Markdown copy or a place in search.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "lib/catalog.test.ts",
+      "name": "reads a variant file as JSON"
+    },
+    "note": "variants/<entry>/<variant-id>.json with its still, narrow still and .aria.yml beside it."
+  },
+  {
+    "id": "ENG-D4-variant-id-never-changes",
+    "from": [
+      {
+        "where": "Eng2 D4; Next Steps item 11",
+        "line": 5154
+      }
+    ],
+    "requires": "A variant's id never changes once it is checked.",
+    "state": "open",
+    "built": "no",
+    "note": "No variant is checked yet and no test pins ids against a committed list."
+  },
+  {
+    "id": "ENG-D11-draft-in-no-production-output",
+    "from": [
+      {
+        "where": "Eng2 D11; T16; D27; D28 item 9",
+        "line": 5161
+      }
+    ],
+    "requires": "A draft appears in no route, sidebar, search result, llms.txt, Markdown copy or variant JSON of the production build, and a test fails otherwise.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/production/drafts.spec.ts",
+      "name": "no file of the production build carries the address, definition, id, Prompt or reason of a draft"
+    },
+    "note": "Real drafts are used, not a fixture. The test reads every file of dist/."
+  },
+  {
+    "id": "ENG-D24-prompt-field-named-prompt",
+    "from": [
+      {
+        "where": "Eng2 D24",
+        "line": 5174
+      }
+    ],
+    "requires": "The field that holds a Prompt is named prompt.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "lib/schemas.test.ts",
+      "name": "refuses an entry frontmatter without a Prompt, naming the key"
+    },
+    "note": "Entries use prompt; variant files use prompt."
+  },
+  {
+    "id": "ENG-CQ-content-errors-name-file-and-key",
+    "from": [
+      {
+        "where": "Eng2 Code quality 5; Tests path 2; Failure modes 3",
+        "line": 5184
+      }
+    ],
+    "requires": "A content or variant-file error names the file and the key, and one build reports every problem at once.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "lib/catalog.test.ts",
+      "name": "fails on a missing key, naming the file and the key"
+    },
+    "note": "Siblings: 'reports every problem of a build at once' and 'fails on a variant of an entry that does not exist, naming the file and the key'."
+  },
+  {
+    "id": "ENG-CQ-error-contract-stable-codes",
+    "from": [
+      {
+        "where": "Eng2 Code quality 5; DX D8",
+        "line": 5184
+      }
+    ],
+    "requires": "Every content error says what failed with the value, what to do next, and carries a stable code.",
+    "state": "open",
+    "built": "partly",
+    "note": "File, key and message exist (CatalogError). No stable code or documentation anchor: issue #8."
+  },
+  {
+    "id": "ENG-TD-islive-one-twelve-none",
+    "from": [
+      {
+        "where": "Eng2 Tests path isLive",
+        "line": 5206
+      }
+    ],
+    "requires": "The live-section rule is tested for one area, twelve areas and none.",
+    "state": "open",
+    "built": "partly",
+    "check": {
+      "file": "lib/catalog.test.ts",
+      "name": "counts an area live with the entries the review build shows"
+    },
+    "note": "One-area and none cases are tested; no test has twelve areas."
+  },
+  {
+    "id": "ENG-TD-urlfor-entry-variant-specimen-twin",
+    "from": [
+      {
+        "where": "Eng2 Tests path urlFor",
+        "line": 5206
+      }
+    ],
+    "requires": "Address builders are tested for an entry, an entry on a variant, a specimen page and a Markdown twin.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "lib/catalog.test.ts",
+      "name": "builds the address of an entry shown on one variant"
+    },
+    "note": "Siblings in catalog.test.ts: variant page address, Markdown copy address, absolute address."
+  },
+  {
+    "id": "ENG-FM3-variant-names-missing-entry-build-fails",
+    "from": [
+      {
+        "where": "Eng2 Failure modes 3",
+        "line": 5262
+      }
+    ],
+    "requires": "A variant file that names an entry that does not exist fails the build and names the file and the key.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "lib/catalog.test.ts",
+      "name": "fails on a variant of an entry that does not exist, naming the file and the key"
+    }
+  },
+  {
+    "id": "ENG-T5-catalog-unit-tests-every-branch",
+    "from": [
+      {
+        "where": "Eng2 T5",
+        "line": 5318
+      }
+    ],
+    "requires": "Unit tests cover every branch of the catalog shown in the diagram.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "lib/catalog.test.ts",
+      "name": "reports every problem of a build at once"
+    },
+    "note": "lib/catalog.test.ts holds 78 tests, among them every branch named in the diagram."
+  },
+  {
+    "id": "ENG-T6-term-schema-fields",
+    "from": [
+      {
+        "where": "Eng2 T6",
+        "line": 5319
+      }
+    ],
+    "requires": "The Term schema holds the definition, other names, descriptions, 'Not the same as', sources, Prompt and checks, and a fixture with a missing key fails naming the file.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "lib/schemas.test.ts",
+      "name": "accepts an entry frontmatter with every key"
+    },
+    "note": "TERM_KEYS in lib/schemas.ts; the catalog names file and key."
+  },
+  {
+    "id": "ENG-T6-decision-schema",
+    "from": [
+      {
+        "where": "Eng2 T6",
+        "line": 5319
+      }
+    ],
+    "requires": "A Decision schema with question and chooseWhen exists for decision pages.",
+    "state": "open",
+    "built": "no",
+    "note": "No Decision type is declared. Next Steps step 3 lists Term, Source, Variant and Decision schemas together."
+  },
+  {
+    "id": "ENG-T6-variant-schema",
+    "from": [
+      {
+        "where": "Eng2 T6",
+        "line": 5319
+      }
+    ],
+    "requires": "The variant file has its own schema, and a variant that breaks it fails the build naming the key.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "lib/schemas.test.ts",
+      "name": "accepts a variant with every key"
+    },
+    "note": "catalog.test.ts: 'fails on a variant that breaks its schema, naming the key'."
+  },
+  {
+    "id": "ENG-D27-two-builds",
+    "from": [
+      {
+        "where": "Eng2 D27; D28 item 5",
+        "line": 5462
+      }
+    ],
+    "requires": "Two builds exist: build (production, drafts left out) and build:review (blume build --preview with DESIGN_WORLD_SHOW_DRAFTS=1, drafts included).",
+    "state": "open",
+    "built": "yes",
+    "note": "build:published adds a third build, the sample of a partly published site."
+  }
+]
