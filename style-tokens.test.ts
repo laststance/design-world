@@ -85,6 +85,47 @@ test('every time of a transition or an animation of the site’s own style sheet
   expect(timesWrittenOut).toEqual([])
 })
 
+test('every transition and animation of the site’s own style sheets stands under prefers-reduced-motion: no-preference, and the block for a reader who asked for less only stops them', () => {
+  // Arrange
+  const MOTION_PROPERTY = /^(?:transition|animation)(?:-|$)/u
+  const standsUnderNoPreference = (conditions: readonly string[]): boolean =>
+    conditions.some(
+      (condition) =>
+        condition.startsWith('@media ') &&
+        !/\bnot\b/u.test(condition) &&
+        // Each query of a list lets the rule in on its own, so each has to ask for no preference
+        condition
+          .split(',')
+          .every((query) =>
+            query.includes('(prefers-reduced-motion: no-preference)'),
+          ),
+    )
+
+  // Act
+  const motions = ownStyleRules().flatMap(
+    ({ file, selector, conditions, declarations }) =>
+      declarations
+        .filter((declaration) => MOTION_PROPERTY.test(declaration.property))
+        .map((declaration) => ({
+          where: `${file}: ${[...conditions, selector].join(' ')} { ${declaration.property}: ${declaration.value} }`,
+          isUnderNoPreference: standsUnderNoPreference(conditions),
+        })),
+  )
+  const motionsOutsideNoPreference = motions
+    .filter(({ isUnderNoPreference }) => !isUnderNoPreference)
+    .map(({ where }) => where)
+
+  // Assert
+  expect(motions.length).toBeGreaterThan(25)
+  expect(motionsOutsideNoPreference).toEqual([
+    'theme.css: @media (prefers-reduced-motion: reduce) ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important }',
+    'theme.css: @media (prefers-reduced-motion: reduce) *, *::before, *::after { animation-duration: var(--dur-none) !important }',
+    'theme.css: @media (prefers-reduced-motion: reduce) *, *::before, *::after { animation-iteration-count: 1 !important }',
+    'theme.css: @media (prefers-reduced-motion: reduce) *, *::before, *::after { transition-duration: 0s !important }',
+    'theme.css: @media (prefers-reduced-motion: reduce) *, *::before, *::after { transition-delay: 0s !important }',
+  ])
+})
+
 test('the pill is drawn by one rule: only the pill’s rule in theme.css gives a control the pill’s radius, and the track of the stage’s tabs is the one other part with it', () => {
   // Arrange
   const rules = ownStyleRules()
