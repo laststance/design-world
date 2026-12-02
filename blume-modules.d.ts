@@ -3,6 +3,8 @@
 // a build generates, which plain tsc never reads (a checkout that was not built has none): lib/blume-data.ts, the one
 // file that imports the module, gets its type from here, as the type Blume's public entry exports.
 declare module 'blume:data' {
-  const data: import('blume').BlumeData
+  import type { BlumeData } from 'blume'
+
+  const data: BlumeData
   export default data
 }

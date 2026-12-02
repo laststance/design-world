@@ -1,0 +1,347 @@
+import { readdirSync, readFileSync } from 'node:fs'
+
+import ts from 'typescript'
+import { expect, test } from 'vitest'
+
+import { projectFiles } from './git-files.ts'
+
+/**
+ * The parts of Blume the site uses that are no part of Blume's public entry: files inside the package, the modules
+ * Blume serves to a build, and the marks Blume writes into its pages. Blume may rename any of them in a release, so
+ * each sits behind one file of the site, and a test of its own fails when the installed Blume no longer has it,
+ * naming the one file to change.
+ */
+
+/** The project's root, which the files' paths start from. */
+const PROJECT_ROOT = new URL('./', import.meta.url)
+
+/** The sources of the installed Blume. */
+const BLUME_SOURCE = new URL('./node_modules/blume/src/', import.meta.url)
+
+/** A module of Blume that its public entry (`blume`) does not export: a file of the package, or a served module. */
+const BLUME_INTERNAL = /^blume[/:]/u
+
+/** A file that can import a module or name a mark: code, a component, a style sheet. */
+const CODE_OR_STYLES = /\.(?:astro|css|mjs|tsx?)$/u
+
+/** The code of an Astro component: its frontmatter and each of its inline scripts. */
+const ASTRO_CODE =
+  /^---\r?\n(?<frontmatter>[\s\S]*?)\r?\n---|<script(?:\s[^>]*)?>(?<script>[\s\S]*?)<\/script>/gu
+
+/** A mark Blume writes that the site's code and style sheets name: an attribute, a custom property, an id. */
+const BLUME_MARK =
+  /data-blume-[a-z-]*[a-z]|--blume-[a-z0-9-]*[a-z0-9]|#blume-[a-z-]*[a-z]/gu
+
+/**
+ * Reads a file of the installed Blume.
+ *
+ * @param path - The file's path inside Blume's `src` folder.
+ * @returns The file's text.
+ * @throws When the installed Blume has no file there: it was moved or renamed.
+ */
+function blumeSource(path: string): string {
+  return readFileSync(new URL(path, BLUME_SOURCE), 'utf8')
+}
+
+/**
+ * Lists the modules a file of the project imports or exports from, as its code writes them.
+ *
+ * @param file - The file, as a path from the project's root: TypeScript, or an Astro component, of which the
+ *   frontmatter and the inline scripts are read.
+ * @returns The module specifiers, in the order written.
+ */
+function importedModulesOf(file: string): string[] {
+  const text = readFileSync(new URL(file, PROJECT_ROOT), 'utf8')
+  const code = file.endsWith('.astro')
+    ? [...text.matchAll(ASTRO_CODE)]
+        .map((part) => part.groups?.frontmatter ?? part.groups?.script ?? '')
+        .join('\n')
+    : text
+  const sourceFile = ts.createSourceFile(
+    file,
+    code,
+    ts.ScriptTarget.Latest,
+    false,
+    file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
+  )
+  return sourceFile.statements
+    .filter(
+      (statement) =>
+        ts.isImportDeclaration(statement) || ts.isExportDeclaration(statement),
+    )
+    .map((statement) => statement.moduleSpecifier)
+    .filter((specifier) => specifier !== undefined)
+    .filter((specifier) => ts.isStringLiteral(specifier))
+    .map((specifier) => specifier.text)
+}
+
+/**
+ * Lists the props a component of Blume declares, so that a test can say which of the props the site passes it no
+ * longer takes.
+ *
+ * @param path - The component's path inside Blume's `src` folder.
+ * @returns The names of the members of the component's `Props` interface.
+ * @throws When the installed Blume has no file there ({@link blumeSource}).
+ */
+function propsOfBlumePart(path: string): string[] {
+  const frontmatter =
+    /^---\r?\n(?<code>[\s\S]*?)\r?\n---/u.exec(blumeSource(path))?.groups
+      ?.code ?? ''
+  const sourceFile = ts.createSourceFile(
+    path,
+    frontmatter,
+    ts.ScriptTarget.Latest,
+    false,
+    ts.ScriptKind.TS,
+  )
+  return sourceFile.statements
+    .filter((statement) => ts.isInterfaceDeclaration(statement))
+    .filter((declaration) => declaration.name.text === 'Props')
+    .flatMap((declaration) => declaration.members)
+    .map((member) => member.name)
+    .filter((name) => name !== undefined)
+    .filter((name) => ts.isIdentifier(name))
+    .map((name) => name.text)
+}
+
+test('each internal of Blume the site uses is imported by one file of the site, which the rest of the site goes through', () => {
+  // Arrange
+  const codeFiles = projectFiles().filter(
+    (file) => CODE_OR_STYLES.test(file) && !file.endsWith('.css'),
+  )
+  const importersOf: Record<string, string[]> = {}
+
+  // Act
+  // Each file's imports are read, since any file can reach into Blume
+  for (const file of codeFiles) {
+    // Each internal the file imports gets the file as one of its importers
+    for (const internal of importedModulesOf(file).filter((module) =>
+      BLUME_INTERNAL.test(module),
+    )) {
+      importersOf[internal] = [...(importersOf[internal] ?? []), file]
+    }
+  }
+
+  // Assert
+  expect(importersOf).toEqual({
+    'blume/components/layout/NavTree.astro': ['components/MobileNav.astro'],
+    'blume/components/layout/PageActions.astro': [
+      'features/entry/EntryPage.astro',
+    ],
+    'blume/components/layout/RootLayout.astro': ['components/SiteLayout.astro'],
+    'blume/components/layout/Search.astro': ['components/SiteHeader.astro'],
+    'blume/core/frontmatter.ts': ['lib/catalog.ts'],
+    'blume/theme/fonts.ts': ['blume.config.ts'],
+    'blume:data': ['lib/blume-data.ts'],
+    'blume:examples-theme': ['specimens/SpecimenDocument.astro'],
+  })
+})
+
+test('Blume still has the page tree the menu renders, NavTree.astro, with the props components/MobileNav.astro passes it', () => {
+  // Arrange
+  const propsTheMenuPasses = [
+    'currentRoute',
+    'fragmentBase',
+    'ids',
+    'items',
+    'strings',
+  ]
+
+  // Act
+  const propsOfThePageTree = propsOfBlumePart('components/layout/NavTree.astro')
+  const propsBlumeNoLongerTakes = propsTheMenuPasses.filter(
+    (prop) => !propsOfThePageTree.includes(prop),
+  )
+
+  // Assert
+  expect(propsBlumeNoLongerTakes).toEqual([])
+})
+
+test('Blume still has the page’s actions the entry page renders, PageActions.astro, with the props features/entry/EntryPage.astro passes it', () => {
+  // Arrange
+  const propsTheEntryPagePasses = ['divider', 'openInChat', 'route', 'strings']
+
+  // Act
+  const propsOfThePageActions = propsOfBlumePart(
+    'components/layout/PageActions.astro',
+  )
+  const propsBlumeNoLongerTakes = propsTheEntryPagePasses.filter(
+    (prop) => !propsOfThePageActions.includes(prop),
+  )
+
+  // Assert
+  expect(propsBlumeNoLongerTakes).toEqual([])
+})
+
+test('Blume still has the layout the site’s own pages stand in, RootLayout.astro: it takes the props components/SiteLayout.astro passes it and the two parts the site replaces, Header and MobileNav', () => {
+  // Arrange
+  const propsThePageShellPasses = [
+    'analytics',
+    'appleIcon',
+    'banner',
+    'codeWrap',
+    'discovery',
+    'favicon',
+    'feedback',
+    'feeds',
+    'fontCssVars',
+    'headings',
+    'imageZoom',
+    'indexable',
+    'layout',
+    'logo',
+    'navigation',
+    'noindex',
+    'page',
+    'pageMode',
+    'pagination',
+    'related',
+    'searchEnabled',
+    'site',
+    'siteUrl',
+    'structuredDataEnabled',
+    'themeMode',
+    'toc',
+    'ui',
+  ]
+
+  // Act
+  const layoutSource = blumeSource('components/layout/RootLayout.astro')
+  const propsOfTheLayout = propsOfBlumePart(
+    'components/layout/RootLayout.astro',
+  )
+  const propsBlumeNoLongerTakes = propsThePageShellPasses.filter(
+    (prop) => !propsOfTheLayout.includes(prop),
+  )
+  const replacedPartsTheLayoutReads = [
+    'layout.Header',
+    'layout.MobileNav',
+  ].filter((part) => layoutSource.includes(part))
+
+  // Assert
+  expect(propsBlumeNoLongerTakes).toEqual([])
+  expect(replacedPartsTheLayoutReads).toEqual([
+    'layout.Header',
+    'layout.MobileNav',
+  ])
+})
+
+test('Blume still has the search the top bar renders, Search.astro, with the props components/SiteHeader.astro passes it, and still writes the chord for a device that is no Apple one into the button’s tooltip, which the field’s key hint reads', () => {
+  // Arrange
+  const propsTheTopBarPasses = [
+    'assistantEnabled',
+    'locale',
+    'navigation',
+    'popularPages',
+    'strings',
+    'version',
+  ]
+
+  // Act
+  const searchSource = blumeSource('components/layout/Search.astro')
+  const propsOfTheSearch = propsOfBlumePart('components/layout/Search.astro')
+  const propsBlumeNoLongerTakes = propsTheTopBarPasses.filter(
+    (prop) => !propsOfTheSearch.includes(prop),
+  )
+  const whatTheKeyHintReads = [
+    'data-blume-search-open',
+    'data-label={',
+    'data-blume-tooltip={',
+    'trigger.dataset.blumeTooltip = `${trigger.dataset.label ?? ""} (\\u2066Ctrl K\\u2069)`',
+  ].filter((written) => searchSource.includes(written))
+
+  // Assert
+  expect(propsBlumeNoLongerTakes).toEqual([])
+  expect(whatTheKeyHintReads).toEqual([
+    'data-blume-search-open',
+    'data-label={',
+    'data-blume-tooltip={',
+    'trigger.dataset.blumeTooltip = `${trigger.dataset.label ?? ""} (\\u2066Ctrl K\\u2069)`',
+  ])
+})
+
+test('Blume still has the frontmatter reader lib/catalog.ts reads every page with, core/frontmatter.ts, as its default export', () => {
+  // Arrange
+  const frontmatterReader = 'core/frontmatter.ts'
+
+  // Act
+  const defaultExports = blumeSource(frontmatterReader).match(
+    /^export default \w+;?$/gmu,
+  )
+
+  // Assert
+  expect(defaultExports).toEqual(['export default matter;'])
+})
+
+test('Blume still has the type of a font served from files, LocalFontConfig of theme/fonts.ts, which blume.config.ts declares the two typefaces with', () => {
+  // Arrange
+  const fontTypes = 'theme/fonts.ts'
+
+  // Act
+  const declarations = blumeSource(fontTypes).match(
+    /^export interface LocalFontConfig\b/gmu,
+  )
+
+  // Assert
+  expect(declarations).toEqual(['export interface LocalFontConfig'])
+})
+
+test('Blume still serves its snapshot of the site to a build as the module blume:data, which lib/blume-data.ts hands to the site', () => {
+  // Arrange
+  const moduleWriter = 'astro/generate.ts'
+
+  // Act
+  const servedModules = blumeSource(moduleWriter).match(
+    /modules\.set\("blume:data", /gu,
+  )
+
+  // Assert
+  expect(servedModules).toEqual(['modules.set("blume:data", '])
+})
+
+test('Blume still serves the style sheet of its example previews as the module blume:examples-theme, which specimens/SpecimenDocument.astro gives a specimen’s page', () => {
+  // Arrange
+  const configurationWriter = 'astro/templates.ts'
+
+  // Act
+  const servedModules = blumeSource(configurationWriter).match(
+    /"blume:examples-theme": /gu,
+  )
+
+  // Assert
+  expect(servedModules).toEqual(['"blume:examples-theme": '])
+})
+
+test('every mark of Blume the site’s code, style sheets and tests name is still written by the installed Blume: its data attributes, its custom properties and the ids of its parts', () => {
+  // Arrange
+  const ownFiles = projectFiles().filter(
+    (file) => CODE_OR_STYLES.test(file) && file !== 'blume-internals.test.ts',
+  )
+  const blumeText = readdirSync(BLUME_SOURCE, {
+    recursive: true,
+    encoding: 'utf8',
+  })
+    .filter((file) => CODE_OR_STYLES.test(file))
+    .map((file) => blumeSource(file))
+    .join('\n')
+
+  // Act
+  const marksTheSiteNames = [
+    ...new Set(
+      ownFiles.flatMap((file) =>
+        [
+          ...readFileSync(new URL(file, PROJECT_ROOT), 'utf8').matchAll(
+            BLUME_MARK,
+          ),
+        ].map(([mark]) => mark),
+      ),
+    ),
+  ]
+  const marksBlumeNoLongerWrites = marksTheSiteNames.filter(
+    (mark) => !blumeText.includes(mark.replace(/^#/u, '')),
+  )
+
+  // Assert
+  expect(marksTheSiteNames.length).toBeGreaterThan(20)
+  expect(marksBlumeNoLongerWrites).toEqual([])
+})

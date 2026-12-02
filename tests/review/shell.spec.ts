@@ -359,10 +359,10 @@ test('the words of a page are set in Albert Sans and a Prompt in Geist Mono, and
     await document.fonts.ready
     const firstFamilyOf = (selector: string): string => {
       const element = document.querySelector(selector)
-      const families =
-        element === null ? '' : getComputedStyle(element).fontFamily
+      const [firstFamily = ''] =
+        element === null ? [] : getComputedStyle(element).fontFamily.split(',')
       // Astro names a family it serves with the family's name and a hash of its files
-      return families.split(',')[0].replaceAll(/["']|-[0-9a-f]{16}/gu, '')
+      return firstFamily.replaceAll(/["']|-[0-9a-f]{16}/gu, '')
     }
     return {
       words: firstFamilyOf('body'),
