@@ -21,9 +21,13 @@ A reference site about interface design for developers who build UI with a codin
   page swap unmounts while it still hydrates as an error (#424), though its page is gone, and the patch has nothing
   reported for such a root. An upgrade of `@astrojs/react` needs that patch made anew;
   `scripts/react-renderer-patch.test.ts` and `tests/walk/moves.spec.ts` fail without it.
-- No licence file: the owner has not chosen a licence.
+- The licences are the owner's choice (2026-12-02): code under MIT (`LICENSE`), content under CC BY 4.0
+  (`LICENSE-CONTENT`). `content/licence.mdx` (`/licence`), the footer's line (`LICENCE_LINE` in `lib/site.ts`),
+  `package.json` and the README say the same, and `licence.test.ts` fails when one of them does not. Never change a
+  licence.
 - Never publish content: everything written is a draft. Only the owner writes `draft: false`, marks a variant
-  `"checked"` or writes a source's `lastSeen`.
+  `"checked"` or writes a source's `lastSeen`. One page is published with the owner's leave (2026-12-02):
+  `content/licence.mdx`, and that leave covers no other page.
 
 ## Layout
 
@@ -34,7 +38,8 @@ A reference site about interface design for developers who build UI with a codin
   still for a phone's stage (`<variant-id>.narrow.png`) and its accessibility tree (`<variant-id>.aria.yml`) beside
   it, all written by `pnpm specimens:record`.
 - `components.ts`: Blume's component registry. `layout` replaces Blume's `Header` and `MobileNav`; `mdx` adds the
-  tags the content uses (`EntryPage`, `LiveContents`, `EntryPageDirections`, `AtlasAreas`, `AreaEntries`). A file
+  tags the content uses (`EntryPage`, `LiveContents`, `EntryPageDirections`, `AtlasAreas`, `AreaEntries`,
+  `LicenceLinks`). A file
   under `specimens/` never goes in it (`component-registry.test.ts` fails if one does).
 - `components/`: the site's chrome. `SiteHeader.astro` (the top bar), `MobileNav.astro` (the menu below 64rem, the
   width at which Blume's drawer becomes the sidebar; use that width, never 1024px, for what goes with it),
@@ -47,6 +52,9 @@ A reference site about interface design for developers who build UI with a codin
   the copy control. `features/indexes/`: the derived lists of the home page and the indexes, the home page's
   directions about an entry page (given only while its list links an area), and their Markdown copies.
   `features/variant-files/`: the JSON file and the still of each shown variant (two prerendered routes).
+  `features/licence/`: the licence page's links as rows (`LicenceLinks.astro`, `licence-links.ts`). A link inside a
+  sentence is no 44px target on a touch screen (`tests/review/touch.spec.ts` fails on one), so a page's links stand as
+  rows or controls.
 - `specimens/`: the running variants (React, Base UI, Tailwind). `specimens/<entry-id>/` holds an entry's specimens,
   `specimens/shared/` the fake application and the sample data they share, `registry.ts` the file of each specimen
   by its variant's id (data, no import), `registry-module.ts` the text of the registry module the host imports
@@ -191,6 +199,13 @@ A reference site about interface design for developers who build UI with a codin
 
 ## Content and builds
 
+- The site is deployed on Vercel, at https://design-world-two.vercel.app: the project `design-world` of the team
+  `laststance` (`--scope laststance`), connected to this repository. A merge to `main` is the production deploy; a push
+  to any other branch gets a preview that only the team sees. Its settings are in Vercel's dashboard (README,
+  "Hosting"), and no check of the repository reads them. `vercel link` writes `.vercel/` and `.env.local` (a token),
+  which git ignores: never commit them, and never run `vercel deploy` from the checkout, which walks `reference/`.
+  Vercel takes the Node.js release from `engines` in `package.json`, which names the major of `.node-version`
+  (`node-version.test.ts`).
 - `pnpm build` is the production build (drafts left out); `pnpm build:review` is the review build (drafts shown,
   `DESIGN_WORLD_SHOW_DRAFTS=1`, runtime and output in `.blume-review/`). The catalog shows draft variants only when
   `DESIGN_WORLD_SHOW_DRAFTS=1`, and counts an area or section live only with entries this build shows. Blume has a

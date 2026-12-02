@@ -1,10 +1,11 @@
 {
   "name": "design-world",
   "private": true,
+  "license": "MIT AND CC-BY-4.0",
   "type": "module",
   "packageManager": "pnpm@12.23.0",
   "engines": {
-    "node": ">=24"
+    "node": "24.x"
   },
   "scripts": {
     "dev": "DESIGN_WORLD_SHOW_DRAFTS=1 blume dev",

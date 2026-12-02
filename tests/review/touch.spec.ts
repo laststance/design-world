@@ -47,6 +47,7 @@ for (const path of [
   '/atlas/components',
   '/atlas/components/drawer',
   '/atlas/components/modal',
+  '/licence',
 ]) {
   test(`on a phone every link and button of ${path} is at least 44 px high, or its row is`, async ({
     page,

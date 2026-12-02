@@ -7,6 +7,7 @@ import AreaEntries from './features/indexes/AreaEntries.astro'
 import AtlasAreas from './features/indexes/AtlasAreas.astro'
 import EntryPageDirections from './features/indexes/EntryPageDirections.astro'
 import LiveContents from './features/indexes/LiveContents.astro'
+import LicenceLinks from './features/licence/LicenceLinks.astro'
 
 // Blume's component registry, which Blume reads without running it. `layout` replaces parts of Blume's chrome;
 // `mdx` adds the tags content pages use. Each tag's Markdown form is its serializer in blume.config.ts. A specimen
@@ -22,5 +23,6 @@ export default defineComponents({
     LiveContents,
     AtlasAreas,
     AreaEntries,
+    LicenceLinks,
   },
 })

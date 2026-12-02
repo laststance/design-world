@@ -24,6 +24,9 @@ dist/
 .astro/
 .vercel/
 
+# Written by the Vercel command line when it links the project (`vercel link`, `vercel env pull`): it holds a token.
+.env*.local
+
 # Written by the checks, and by the recording of the stills, whose run keeps its files in a folder of its own inside
 # each folder a file goes to, until all of them are in place. An older recorder wrote each file beside its place first:
 # one such file a run left behind stays out of git, and out of the sample of a partly published site, which takes the

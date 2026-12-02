@@ -8,7 +8,12 @@ test('no page scrolls sideways at 320, 360, 390, 720, 1280 and 1440 px wide', as
   page,
 }) => {
   // Arrange
-  const paths = ['/', '/atlas/components', '/atlas/components/drawer']
+  const paths = [
+    '/',
+    '/atlas/components',
+    '/atlas/components/drawer',
+    '/licence',
+  ]
   const windowWidthsPx = [320, 360, 390, 720, 1280, 1440]
   const sidewaysOverflowPx: Record<string, number> = {}
 
@@ -49,6 +54,12 @@ test('no page scrolls sideways at 320, 360, 390, 720, 1280 and 1440 px wide', as
     '/atlas/components/drawer at 720': 0,
     '/atlas/components/drawer at 1280': 0,
     '/atlas/components/drawer at 1440': 0,
+    '/licence at 320': 0,
+    '/licence at 360': 0,
+    '/licence at 390': 0,
+    '/licence at 720': 0,
+    '/licence at 1280': 0,
+    '/licence at 1440': 0,
   })
 })
 
