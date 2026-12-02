@@ -1,4 +1,3 @@
-import { spawnSync } from 'node:child_process'
 import {
   mkdirSync,
   mkdtempSync,
@@ -8,10 +7,10 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, matchesGlob } from 'node:path'
-import { fileURLToPath } from 'node:url'
 
 import { expect, test } from 'vitest'
 
+import { runFallow } from './fallow-run.ts'
 import { projectFiles } from './git-files.ts'
 
 /** The keys that `.fallowrc.json` may hold: entry points, zones and boundary rules, and nothing that sets a threshold. */
@@ -57,31 +56,6 @@ interface ArchitectureReport {
 /** The part of `fallow suppressions --format json` that these tests read. */
 interface SuppressionInventory {
   readonly summary: { readonly total: number }
-}
-
-/** The fallow binary the project installs. */
-const FALLOW = fileURLToPath(
-  new URL('./node_modules/.bin/fallow', import.meta.url),
-)
-
-/**
- * Runs the installed fallow in a folder, as `pnpm exec fallow` would.
- *
- * @param args - The fallow arguments, ending with `--format json`.
- * @param folder - Where to run it: the project's root, or a fixture project.
- * @returns The exit status and what fallow printed to its output (its progress notes go to stderr).
- * @throws When fallow cannot start.
- */
-function runFallow(
-  args: readonly string[],
-  folder: string,
-): { status: number; stdout: string } {
-  const run = spawnSync(FALLOW, args, { cwd: folder, encoding: 'utf8' })
-  // A run that could not start has no status, and no test may take it for the answer "no issue"
-  if (run.status === null) {
-    throw new Error(`fallow ${args.join(' ')} did not run: ${run.stderr}`)
-  }
-  return { status: run.status, stdout: run.stdout }
 }
 
 /**

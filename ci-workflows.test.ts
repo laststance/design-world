@@ -1,9 +1,20 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
 import ts from 'typescript'
 import { expect, test } from 'vitest'
 import { parse } from 'yaml'
 
+import { runFallow } from './fallow-run.ts'
 import { assertStaticBuild } from './lib/host-headers.ts'
 import playwrightConfig from './playwright.config.ts'
 import vitestConfig from './vitest.config.ts'
@@ -153,16 +164,48 @@ test('scores fallow health from the measured coverage of the unit tests: the hea
   // Arrange
   const scripts = packageScripts()
   const workflow = readWorkflow('fallow.yml')
+  const fixture = mkdtempSync(join(tmpdir(), 'design-world-coverage-'))
+  mkdirSync(join(fixture, 'lib'))
+  writeFileSync(
+    join(fixture, 'package.json'),
+    '{ "private": true, "type": "module" }\n',
+  )
+  writeFileSync(join(fixture, 'lib', 'a.ts'), 'export const a = 1\n')
+  writeFileSync(
+    join(fixture, '.fallowrc.json'),
+    JSON.stringify({ entry: ['lib/a.ts'] }),
+  )
 
   // Act
   const healthCommands = runCommandsOf(workflow.jobs.health)
   const verifyCommands = (scripts.verify ?? '')
     .split('&&')
     .map((command) => command.trim())
+  // A project with no coverage file at the path the health script names: no unit test has run there
+  let runWithoutCoverageFile: { status: number; stdout: string }
+  try {
+    runWithoutCoverageFile = runFallow(
+      [
+        'health',
+        '--coverage',
+        'coverage/coverage-final.json',
+        '--fail-on-issues',
+        '--format',
+        'json',
+      ],
+      fixture,
+    )
+  } finally {
+    rmSync(fixture, { recursive: true })
+  }
 
   // Assert
   expect(healthCommands).toEqual(['pnpm test:unit', 'pnpm health'])
   expect(scripts.health).toContain('--coverage coverage/coverage-final.json')
+  expect(runWithoutCoverageFile.status).toBe(2)
+  expect(runWithoutCoverageFile.stdout).toContain(
+    'coverage: failed to read coverage file',
+  )
   expect(scripts['test:unit']).toBe('vitest run --coverage')
   expect(verifyCommands.indexOf('pnpm test:unit')).toBeLessThan(
     verifyCommands.indexOf('pnpm health'),
