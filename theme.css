@@ -118,11 +118,14 @@
 }
 
 /* The pill: the site's control, dark grey with white words, one line high. Every control of the site takes its shape,
-   its size and its type from this rule, by the class or, where Blume renders the control, by Blume's own mark; a rule
-   of its own gives a control only what sets it apart (the search field's width, the white of a page's main action). */
+   its size and its type from this rule, by the class or, where Blume renders the control, by Blume's own mark (its
+   search button, its "Copy page", and its "Skip to content" link, which Blume draws white: white is for a page's main
+   action); a rule of its own gives a control only what sets it apart (the search field's width, the white of a page's
+   main action). */
 .pill,
 [data-blume-search-open],
-[data-entry-page] .entry-actions [data-blume-copy-page] {
+[data-entry-page] .entry-actions [data-blume-copy-page],
+body > a[href='#blume-content'] {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
@@ -151,9 +154,17 @@
 @media (any-pointer: coarse) {
   .pill,
   [data-blume-search-open],
-  [data-entry-page] .entry-actions [data-blume-copy-page] {
+  [data-entry-page] .entry-actions [data-blume-copy-page],
+  body > a[href='#blume-content'] {
     min-height: 44px;
   }
+}
+
+/* "Skip to content" shows once the keyboard is on it, a little in from the window's corner, so that its focus mark is
+   whole. */
+body > a[href='#blume-content']:focus {
+  inset-block-start: var(--space-8);
+  inset-inline-start: var(--space-8);
 }
 
 /* The browser's own surfaces take the palette too (DESIGN.md, "The browser's own surfaces"): the caret of a field,
@@ -206,6 +217,7 @@
   :root[data-blume-nav-open] [data-blume-nav-drawer] {
     visibility: visible;
     opacity: 1;
+    translate: none;
   }
 
   /* The menu covers the whole page under the bar, so the cover Blume lays over the page to take a press outside its
@@ -323,8 +335,7 @@
 
   #blume-content > nav:first-child a,
   #blume-content .blume-heading-anchor,
-  [data-blume-footer] a,
-  body > a[href='#blume-content'] {
+  [data-blume-footer] a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;

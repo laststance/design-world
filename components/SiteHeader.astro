@@ -168,14 +168,6 @@ const sectionLinks = headerSectionLinks(
     color: var(--fg);
   }
 
-  /* Blume's tooltip under the search button ("Search (⌘K)"), dark like the bar: white is for a page's main action. */
-  .tools :global([data-blume-search-open])::after {
-    background: var(--s4);
-    color: var(--fg);
-    font-size: var(--type-label);
-    font-weight: 400;
-  }
-
   /* A narrow phone: the bar's parts sit closer, so that all of them fit at 360px. No part is ever squeezed (a pill
      narrower than its word); below 360px the "GitHub" pill leaves the bar and is the last row of the menu. */
   @media (max-width: 399.98px) {
@@ -232,10 +224,25 @@ const sectionLinks = headerSectionLinks(
       padding: 0 var(--space-14);
     }
 
-    /* The field's word is the button's own name; ::before, as Blume's tooltip has ::after, set after the icon. */
+    /* The field's word is the button's own name, set after the icon. */
     .tools :global([data-blume-search-open])::before {
       order: 1;
       content: attr(data-label);
+    }
+
+    /* The key that opens the search, at the field's end: ⌘K, or Ctrl K where Blume's script found no Apple device
+       and wrote that chord into the button's tooltip mark (the one place it says which). */
+    .tools :global([data-blume-search-open])::after {
+      order: 2;
+      margin-inline-start: auto;
+      color: var(--fg-3);
+      font-size: var(--type-label);
+      content: '⌘K';
+    }
+
+    .tools
+      :global([data-blume-search-open][data-blume-tooltip*='Ctrl'])::after {
+      content: 'Ctrl K';
     }
   }
 

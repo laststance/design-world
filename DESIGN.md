@@ -41,7 +41,8 @@ time out instead of taking its token.
 
 - **Top bar** (`components/SiteHeader.astro`, as high as `--header-height` says: 4rem, 64px): the site's name at the
   left, then the live sections as text links, then at the right the search field (Blume's search button shown as a
-  field) and a dark grey "GitHub" pill. The current section has heavier type and a 2px white bar under it. What sticks
+  field, from 640px with the key that opens it at its end: ⌘K, or Ctrl K off an Apple device) and a dark grey "GitHub"
+  pill. The current section has heavier type and a 2px white bar under it. What sticks
   under the bar follows that one value: the sidebar, the contents column, the menu, the place where a heading stops
   when a link scrolls to it, and the edge below which a change of page is drawn. Every page has this bar and no
   other: the documentation pages through Blume's layout, a page of the site's own (the "Page not found" page) through
@@ -273,8 +274,8 @@ Up to 16px the scale rises by 2, for the inside of a control; above it by wider 
 The pill is the site's control: dark grey (`--s4`) with white words at the UI step (14px, weight 500), 36px high with
 16px at its sides, and fully round (`--r-pill`). Under the pointer it is a shade lighter (`--line-2`); on a device
 with a touch screen it is 44px high. One rule in `theme.css` draws it, for every element of the class `pill` and for
-the two controls Blume renders (its search button and "Copy page"), and a control's own rule adds only what sets it
-apart: the search field its width and its darker ground, a tab of the stage its bare ground inside the tabs' track, a
+the three controls Blume renders (its search button, "Copy page" and "Skip to content", which Blume draws white), and
+a control's own rule adds only what sets it apart: the search field its width and its darker ground, a tab of the stage its bare ground inside the tabs' track, a
 pill of the stage its closer sides, the small "Copy" its 32px, and the copy control the white of a page's main
 action. `style-tokens.test.ts` fails when another rule gives a control the pill's radius.
 

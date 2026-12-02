@@ -103,6 +103,6 @@ test('the pill is drawn by one rule: only the pill’s rule in theme.css gives a
   // Assert
   expect(rulesWithThePillsRadius).toEqual([
     'features/entry/entry-page.css: [data-entry-page] .stage-tabs',
-    'theme.css: .pill, [data-blume-search-open], [data-entry-page] .entry-actions [data-blume-copy-page]',
+    "theme.css: .pill, [data-blume-search-open], [data-entry-page] .entry-actions [data-blume-copy-page], body > a[href='#blume-content']",
   ])
 })

@@ -1,0 +1,444 @@
+import { expect, test } from '@playwright/test'
+
+import { builtAddresses } from './built-pages.ts'
+
+/**
+ * The frame every page of the site stands in: the one top bar, the menu below 64rem, the footer, and the tokens of
+ * theme.css as a page shows them. Each test that speaks of every page takes its pages from the review build's own
+ * files, so a page is under it from the build that first writes it.
+ */
+
+/** The specimens' pages: bare documents of a fake application, without the site's frame. */
+const SPECIMEN_PAGE = /^\/specimens\//u
+
+test('every page of the site has one top bar, the site’s own with the same parts: a documentation page and the "Page not found" page alike', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const addresses = builtAddresses('.html').filter(
+    (address) => !SPECIMEN_PAGE.test(address),
+  )
+  const barsThatDiffer: string[] = []
+
+  // Act
+  // Each page of the build is opened, since any one of them can stand in another frame
+  for (const address of addresses) {
+    await page.goto(address)
+    const bar = await page.evaluate(() => {
+      const headers = document.querySelectorAll('header, [role="banner"]')
+      const parts = [
+        ...document.querySelectorAll(
+          'header.site-header[data-blume-header] :is(a, button)',
+        ),
+      ]
+        .filter((part) => part.checkVisibility())
+        .map((part) =>
+          [
+            part.getAttribute('aria-label') ?? part.textContent.trim(),
+            part.getAttribute('href') ?? '',
+          ]
+            .join(' ')
+            .trim(),
+        )
+      return `${headers.length} header: ${parts.join(' | ')}`
+    })
+    // A page whose bar is another one, or that has a second header beside it, is named with what it has
+    if (
+      bar !==
+      '1 header: Design World / | Atlas /atlas | Search | GitHub https://github.com/laststance/design-world'
+    ) {
+      barsThatDiffer.push(`${address}: ${bar}`)
+    }
+  }
+
+  // Assert
+  expect(addresses).toEqual(
+    expect.arrayContaining(['/', '/404', '/atlas/components/drawer']),
+  )
+  expect(barsThatDiffer).toEqual([])
+})
+
+test('the top bar is as high as --header-height says, 64 px, and what stands under it follows that one value: with 96 px the sidebar, the contents column and the place a heading stops at all move 32 px down', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1440, height: 480 })
+  await page.goto('/licence')
+  const offsetsUnderTheBar = async (): Promise<(number | string)[]> => {
+    await page.evaluate(() => {
+      window.scrollTo(0, 240)
+    })
+    return page.evaluate(() => [
+      document.querySelector('[data-blume-header]')?.getBoundingClientRect()
+        .height ?? 'no top bar',
+      document.querySelector('[data-blume-nav-drawer]')?.getBoundingClientRect()
+        .top ?? 'no sidebar',
+      document.querySelector('[data-blume-toc]')?.getBoundingClientRect().top ??
+        'no contents column',
+      getComputedStyle(document.documentElement).scrollPaddingTop,
+    ])
+  }
+
+  // Act
+  const offsetsAsBuilt = await offsetsUnderTheBar()
+  await page.evaluate(() => {
+    document.documentElement.style.setProperty('--header-height', '96px')
+  })
+  const offsetsUnderATallerBar = await offsetsUnderTheBar()
+
+  // Assert
+  expect(offsetsAsBuilt).toEqual([64, 64, 64, '72px'])
+  expect(offsetsUnderATallerBar).toEqual([96, 96, 96, '104px'])
+})
+
+test('below 64rem the sections are behind "Menu", which opens the full-screen menu: at 720 and at 390 px it covers the whole window under the top bar, edge to edge, with the sections above the page tree, and the page behind it is out of reach', async ({
+  page,
+}) => {
+  // Arrange
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const menus: unknown[] = []
+
+  // Act
+  // The two widths the site is designed for below a desktop's: a half-width window and a phone
+  for (const width of [720, 390]) {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('/atlas/components/drawer')
+    const isBarHoldingTheSections = await page
+      .locator('[data-blume-header]')
+      .getByRole('navigation', { name: 'Sections' })
+      .isVisible()
+    await page.getByRole('button', { name: 'Menu' }).click()
+    const menu = page.locator('#blume-nav-drawer')
+    const sections = menu.getByRole('navigation', { name: 'Sections' })
+    await expect(sections.getByRole('link', { name: 'Atlas' })).toBeVisible()
+    const sectionsBox = await sections.boundingBox()
+    const pageTreeRowBox = await menu
+      .getByRole('link', { name: 'Drawer', exact: true })
+      .boundingBox()
+    menus.push({
+      width,
+      isBarHoldingTheSections,
+      menuBox: await menu.boundingBox(),
+      areSectionsAboveThePageTree:
+        (sectionsBox?.y ?? Infinity) < (pageTreeRowBox?.y ?? -Infinity),
+      isMenuAtTheRightEdge: await page.evaluate(
+        (windowWidth) =>
+          document
+            .elementFromPoint(windowWidth - 8, 400)
+            ?.closest('#blume-nav-drawer') !== null,
+        width,
+      ),
+      isPageBehindInert: await page
+        .locator('#blume-content')
+        .evaluate((content) => content.closest('[inert]') !== null),
+    })
+  }
+
+  // Assert
+  expect(menus).toEqual([
+    {
+      width: 720,
+      isBarHoldingTheSections: false,
+      menuBox: { x: 0, y: 64, width: 720, height: 736 },
+      areSectionsAboveThePageTree: true,
+      isMenuAtTheRightEdge: true,
+      isPageBehindInert: true,
+    },
+    {
+      width: 390,
+      isBarHoldingTheSections: false,
+      menuBox: { x: 0, y: 64, width: 390, height: 736 },
+      areSectionsAboveThePageTree: true,
+      isMenuAtTheRightEdge: true,
+      isPageBehindInert: true,
+    },
+  ])
+})
+
+test('every page of the site ends with the shared footer: the licence line, and links that each lead to a page the build has', async ({
+  page,
+}) => {
+  // Arrange
+  const builtPages = builtAddresses('.html')
+  const addresses = builtPages.filter((address) => !SPECIMEN_PAGE.test(address))
+  const footersThatDiffer: string[] = []
+  const linksToNoPage: string[] = []
+
+  // Act
+  // Each page of the build is opened, since any one of them can end otherwise
+  for (const address of addresses) {
+    await page.goto(address)
+    const footers = (await page.locator('footer').allInnerTexts()).map(
+      (words) => words.replaceAll(/\s+/gu, ' ').trim(),
+    )
+    // A page with no footer, with two, or with other words in it is named with what it has
+    if (
+      footers.join(' + ') !==
+      'Licence Design World · content CC BY 4.0 · code MIT'
+    ) {
+      footersThatDiffer.push(`${address}: ${footers.join(' + ')}`)
+    }
+    const linkAddresses = await page
+      .locator('footer a')
+      .evaluateAll((links) =>
+        links.map((link) => link.getAttribute('href') ?? ''),
+      )
+    linksToNoPage.push(
+      ...linkAddresses
+        .filter((linkAddress) => !builtPages.includes(linkAddress))
+        .map((linkAddress) => `${address} links ${linkAddress}`),
+    )
+  }
+
+  // Assert
+  expect(addresses).toEqual(
+    expect.arrayContaining(['/', '/404', '/atlas/components/drawer']),
+  )
+  expect(footersThatDiffer).toEqual([])
+  expect(linksToNoPage).toEqual([])
+})
+
+test('a page has one white control at most, the copy control of an entry page: every other control is dark, the "Skip to content" link too', async ({
+  page,
+}) => {
+  // Arrange
+  const addresses = builtAddresses('.html').filter(
+    (address) => !SPECIMEN_PAGE.test(address),
+  )
+  const whiteControlsOf = new Map<string, string>()
+
+  // Act
+  // Each page of the build is opened, since any one of them can have a second white control
+  for (const address of addresses) {
+    await page.goto(address)
+    const whiteControls = await page
+      .locator('a, button, summary, input, select, textarea, [role="button"]')
+      .evaluateAll((controls) =>
+        controls
+          .filter(
+            (control) =>
+              getComputedStyle(control).backgroundColor ===
+              'rgb(255, 255, 255)',
+          )
+          .map(
+            (control) => `${control.localName}.${control.classList[0] ?? ''}`,
+          ),
+      )
+    whiteControlsOf.set(address, whiteControls.join(', '))
+  }
+  const pagesWithAnotherWhiteControl = [...whiteControlsOf]
+    .filter(
+      ([, whiteControls]) =>
+        whiteControls !== '' && whiteControls !== 'button.copy-button',
+    )
+    .map(([address, whiteControls]) => `${address}: ${whiteControls}`)
+
+  // Assert
+  expect(whiteControlsOf.get('/atlas/components/drawer')).toBe(
+    'button.copy-button',
+  )
+  expect(whiteControlsOf.get('/')).toBe('')
+  expect(pagesWithAnotherWhiteControl).toEqual([])
+})
+
+test('the pills of the top bar are dark grey with white words, "Menu" and "GitHub" alike, and the search field a shade darker: no control of the bar is white', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 720, height: 800 })
+
+  // Act
+  await page.goto('/atlas/components/drawer')
+  const controls = await page
+    .locator('[data-blume-header] :is(a, button):visible')
+    .evaluateAll((elements) =>
+      elements.map((element) => {
+        const style = getComputedStyle(element)
+        return [
+          element.getAttribute('aria-label') ??
+            (element instanceof HTMLElement ? element.innerText : ''),
+          style.backgroundColor,
+          style.color,
+        ].join(' | ')
+      }),
+    )
+
+  // Assert
+  expect(controls).toEqual([
+    'Design World | rgba(0, 0, 0, 0) | rgb(255, 255, 255)',
+    'Menu | rgb(46, 46, 46) | rgb(255, 255, 255)',
+    'Search | rgb(34, 34, 34) | rgb(182, 182, 182)',
+    'GitHub | rgb(46, 46, 46) | rgb(255, 255, 255)',
+  ])
+})
+
+test('a page of the site is white on black with the palette’s greys: #b6b6b6 for its second-level words, #262626 for its hairlines and #181818 for the stage’s panel', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1440, height: 900 })
+
+  // Act
+  await page.goto('/atlas/components/drawer')
+  const colours = await page.evaluate(() => {
+    const styleOf = (selector: string): CSSStyleDeclaration | undefined => {
+      const element = document.querySelector(selector)
+      return element === null ? undefined : getComputedStyle(element)
+    }
+    return {
+      ground: styleOf('body')?.backgroundColor,
+      words: styleOf('body')?.color,
+      secondLevelWords: styleOf('.entry-facts dt')?.color,
+      hairline: styleOf('.entry-section-head')?.borderBottomColor,
+      panel: styleOf('.stage-view')?.backgroundColor,
+    }
+  })
+
+  // Assert
+  expect(colours).toEqual({
+    ground: 'rgb(0, 0, 0)',
+    words: 'rgb(255, 255, 255)',
+    secondLevelWords: 'rgb(182, 182, 182)',
+    hairline: 'rgb(38, 38, 38)',
+    panel: 'rgb(24, 24, 24)',
+  })
+})
+
+test('a control is a pill, the stage a panel with corners of 22 px and a Prompt a card with corners of 14 px', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1440, height: 900 })
+
+  // Act
+  await page.goto('/atlas/components/drawer')
+  const corners = await page.evaluate(() =>
+    [
+      '.github',
+      '[data-blume-search-open]',
+      '[data-blume-copy-page]',
+      '.stage-tool',
+      '.copy-button',
+      '.stage-view',
+      '.entry-prompt',
+    ].map((selector) => {
+      const element = document.querySelector(selector)
+      return `${selector} ${element === null ? 'is not there' : getComputedStyle(element).borderTopLeftRadius}`
+    }),
+  )
+
+  // Assert
+  expect(corners).toEqual([
+    '.github 999px',
+    '[data-blume-search-open] 999px',
+    '[data-blume-copy-page] 999px',
+    '.stage-tool 999px',
+    '.copy-button 999px',
+    '.stage-view 22px',
+    '.entry-prompt 14px',
+  ])
+})
+
+test('the words of a page are set in Albert Sans and a Prompt in Geist Mono, and every font file comes from the site itself', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const fontFiles: URL[] = []
+  page.on('request', (request) => {
+    // Only the font files are of interest: where each is asked for
+    if (request.resourceType() === 'font') {
+      fontFiles.push(new URL(request.url()))
+    }
+  })
+
+  // Act
+  await page.goto('/atlas/components/drawer')
+  const families = await page.evaluate(async () => {
+    await document.fonts.ready
+    const firstFamilyOf = (selector: string): string => {
+      const element = document.querySelector(selector)
+      const families =
+        element === null ? '' : getComputedStyle(element).fontFamily
+      // Astro names a family it serves with the family's name and a hash of its files
+      return families.split(',')[0].replaceAll(/["']|-[0-9a-f]{16}/gu, '')
+    }
+    return {
+      words: firstFamilyOf('body'),
+      title: firstFamilyOf('h1'),
+      prompt: firstFamilyOf('.entry-prompt'),
+      loaded: [
+        ...new Set(
+          [...document.fonts]
+            .filter((face) => face.status === 'loaded')
+            .map((face) => face.family.replace(/-[0-9a-f]{16}.*$/u, '')),
+        ),
+      ].toSorted(),
+    }
+  })
+  const siteOrigin = new URL(page.url()).origin
+  const fontFilesFromElsewhere = fontFiles
+    .filter((file) => file.origin !== siteOrigin)
+    .map((file) => file.href)
+  const fontFolders = [
+    ...new Set(
+      fontFiles.map((file) =>
+        file.pathname.slice(0, file.pathname.lastIndexOf('/')),
+      ),
+    ),
+  ]
+
+  // Assert
+  expect(families).toEqual({
+    words: 'Albert Sans',
+    title: 'Albert Sans',
+    prompt: 'Geist Mono',
+    loaded: ['Albert Sans', 'Geist Mono'],
+  })
+  expect(fontFilesFromElsewhere).toEqual([])
+  expect(fontFolders).toEqual(['/_astro/fonts'])
+})
+
+test('the words of a page are set by the type scale: its title at 40 px and its sections at 26 px, a variant’s name at 22 px, each in weight 500 with its tracking, its text to read at 17 px on a line of 1.65 and the links of its top bar at 14 px on a line of 1.4', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1440, height: 900 })
+
+  // Act
+  await page.goto('/atlas/components/drawer')
+  const type = await page.evaluate(() =>
+    [
+      '#blume-content h1',
+      '.entry-section-head h2',
+      '.entry-variant h3',
+      '#blume-content article > p',
+      '[data-blume-header] nav a',
+    ].map((selector) => {
+      const element = document.querySelector(selector)
+      // A part that is not there has no type to report
+      if (element === null) {
+        return `${selector} is not there`
+      }
+      const style = getComputedStyle(element)
+      return [
+        selector,
+        style.fontSize,
+        style.lineHeight,
+        style.letterSpacing,
+        style.fontWeight,
+      ].join(' | ')
+    }),
+  )
+
+  // Assert
+  expect(type).toEqual([
+    '#blume-content h1 | 40px | 44px | -1.2px | 500',
+    '.entry-section-head h2 | 26px | 31.2px | -0.52px | 500',
+    '.entry-variant h3 | 22px | 28.6px | -0.33px | 500',
+    '#blume-content article > p | 17px | 28.05px | normal | 400',
+    // The link of the section the page is in, which "you are here" sets heavier
+    '[data-blume-header] nav a | 14px | 19.6px | normal | 600',
+  ])
+})
