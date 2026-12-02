@@ -134,7 +134,12 @@ test('marks the page ready and posts ready with its token to the stage that fram
     true,
     [
       {
-        message: specimenMessage('ready', 'drawer--push', 'a1'),
+        message: {
+          source: 'design-world-specimen',
+          type: 'ready',
+          variantId: 'drawer--push',
+          token: 'a1',
+        },
         targetOrigin: window.location.origin,
       },
     ],
@@ -192,7 +197,12 @@ test('reports ready while an animation that repeats for ever runs: only animatio
     true,
     [
       {
-        message: specimenMessage('ready', 'drawer--push', 'a1'),
+        message: {
+          source: 'design-world-specimen',
+          type: 'ready',
+          variantId: 'drawer--push',
+          token: 'a1',
+        },
         targetOrigin: window.location.origin,
       },
     ],
@@ -230,7 +240,18 @@ test('reports ready a second later where the browser paints nothing of it, as Sa
     postedBefore,
     posted.map(({ message }) => message),
     document.documentElement.hasAttribute('data-specimen-ready'),
-  ]).toEqual([0, [specimenMessage('ready', 'drawer--push', 'a1b2')], true])
+  ]).toEqual([
+    0,
+    [
+      {
+        source: 'design-world-specimen',
+        type: 'ready',
+        variantId: 'drawer--push',
+        token: 'a1b2',
+      },
+    ],
+    true,
+  ])
 })
 
 test('posts nothing from a page opened in a tab of its own, which has no token', async () => {
@@ -299,7 +320,12 @@ test('posts exit on an Escape that no open overlay takes', async () => {
   // Assert
   expect(stage.posted).toEqual([
     {
-      message: specimenMessage('exit', 'drawer--overlay', 'a1'),
+      message: {
+        source: 'design-world-specimen',
+        type: 'exit',
+        variantId: 'drawer--overlay',
+        token: 'a1',
+      },
       targetOrigin: window.location.origin,
     },
   ])

@@ -424,14 +424,130 @@ function inTheDocumentBreaks(callee: ts.Expression): string[] {
 }
 
 /**
- * Lists the ways one call breaks the owner's test rules: a short form of `test`, a skipped or focused test, a
- * `test(` without its three comments in order or with a title that opens with what the code returns, or an assertion
- * with `toBeInTheDocument`.
+ * Lists the names an import clause brings into a file as values: its default name, its namespace or its named
+ * imports, without the ones marked as types.
+ *
+ * @param clause - The clause of an import that is no type's import as a whole.
+ * @returns The names as the file uses them.
+ */
+function valueNamesOf(clause: ts.ImportClause): string[] {
+  const defaultName = clause.name === undefined ? [] : [clause.name.text]
+  const bindings = clause.namedBindings
+  // `import * as name` brings in the one name
+  if (bindings !== undefined && ts.isNamespaceImport(bindings)) {
+    return [...defaultName, bindings.name.text]
+  }
+  const namedImports = (bindings?.elements ?? [])
+    .filter((element) => !element.isTypeOnly)
+    .map((element) => element.name.text)
+  return [...defaultName, ...namedImports]
+}
+
+/**
+ * Lists the names a test file imports as values from other files of the project (a relative path): the code under
+ * test and its helpers, from which no assertion may take its expected value.
+ *
+ * @param sourceFile - The test file's syntax tree.
+ * @returns The imported names, as the file uses them.
+ */
+function namesImportedFromTheProject(
+  sourceFile: ts.SourceFile,
+): ReadonlySet<string> {
+  const clauses = sourceFile.statements.flatMap((statement) => {
+    const clause = ts.isImportDeclaration(statement)
+      ? statement.importClause
+      : undefined
+    const isValueImportOfTheProject =
+      clause !== undefined &&
+      clause.phaseModifier !== ts.SyntaxKind.TypeKeyword &&
+      ts.isImportDeclaration(statement) &&
+      ts.isStringLiteral(statement.moduleSpecifier) &&
+      statement.moduleSpecifier.text.startsWith('.')
+    return clause !== undefined && isValueImportOfTheProject ? [clause] : []
+  })
+  return new Set(clauses.flatMap(valueNamesOf))
+}
+
+/**
+ * Says whether an expression is the subject of an assertion: `expect(…)`, also with `.not`, `.resolves` or
+ * `.poll(…)` on the way to the matcher.
+ *
+ * @param expression - What a matcher is called on.
+ * @returns Whether the chain's first word is `expect`.
+ */
+function startsAtExpect(expression: ts.Expression): boolean {
+  let first: ts.Expression = expression
+  // Each call and each property of the chain is left behind until its first word is reached
+  while (ts.isPropertyAccessExpression(first) || ts.isCallExpression(first)) {
+    first = first.expression
+  }
+  return ts.isIdentifier(first) && first.text === 'expect'
+}
+
+/**
+ * Lists the names an expression refers to: each identifier in it that is no property's name.
+ *
+ * @param expression - An argument of a matcher.
+ * @returns The names, one for each mention.
+ */
+function namesReferredToIn(expression: ts.Node): string[] {
+  const names: string[] = []
+  const visit = (node: ts.Node): void => {
+    const isPropertyName =
+      (ts.isPropertyAccessExpression(node.parent) ||
+        ts.isPropertyAssignment(node.parent)) &&
+      node.parent.name === node
+    // A property's name, after a dot or as an object's key, names no value of the file
+    if (ts.isIdentifier(node) && !isPropertyName) {
+      names.push(node.text)
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(expression)
+  return names
+}
+
+/**
+ * Describes an assertion that takes its expected value from another file of the project, where the owner's rule asks
+ * for the value written out: such an assertion holds whatever that file says.
  *
  * @param call - A call expression of a test file.
+ * @param importedNames - The names the file imports as values from the project.
+ * @returns One description for each such name in the arguments of a `to…` matcher, none otherwise.
+ */
+function expectedValueBreaks(
+  call: ts.CallExpression,
+  importedNames: ReadonlySet<string>,
+): string[] {
+  const callee = call.expression
+  const isMatcher =
+    ts.isPropertyAccessExpression(callee) &&
+    /^to[A-Z]/u.test(callee.name.text) &&
+    startsAtExpect(callee.expression)
+  const namesInArguments = isMatcher
+    ? new Set(call.arguments.flatMap(namesReferredToIn))
+    : new Set<string>()
+  return [...namesInArguments]
+    .filter((name) => importedNames.has(name))
+    .map(
+      (name) =>
+        `takes the expected value of an assertion from another file of the project: ${name}`,
+    )
+}
+
+/**
+ * Lists the ways one call breaks the owner's test rules: a short form of `test`, a skipped or focused test, a
+ * `test(` without its three comments in order or with a title that opens with what the code returns, an assertion
+ * with `toBeInTheDocument`, or one whose expected value comes from another file of the project.
+ *
+ * @param call - A call expression of a test file.
+ * @param importedNames - The names the file imports as values from the project.
  * @returns One description for each break, empty when the call breaks no rule.
  */
-function testCallBreaks(call: ts.CallExpression): string[] {
+function testCallBreaks(
+  call: ts.CallExpression,
+  importedNames: ReadonlySet<string>,
+): string[] {
   const callee = call.expression
   return [
     ...shortFormBreaks(callee),
@@ -439,6 +555,7 @@ function testCallBreaks(call: ts.CallExpression): string[] {
     ...arrangeActAssertBreaks(call),
     ...titleBreaks(call),
     ...inTheDocumentBreaks(callee),
+    ...expectedValueBreaks(call, importedNames),
   ]
 }
 
@@ -450,13 +567,16 @@ function testCallBreaks(call: ts.CallExpression): string[] {
  */
 function testRuleBreaksIn(file: string): string[] {
   const sourceFile = parse(file)
+  const importedNames = namesImportedFromTheProject(sourceFile)
   const breaks: string[] = []
   const visit = (node: ts.Node): void => {
     // Only a call can break a rule of the tests: every other node is just walked through
     if (ts.isCallExpression(node)) {
       const { line } = sourceFile.getLineAndCharacterOfPosition(node.getStart())
       breaks.push(
-        ...testCallBreaks(node).map((found) => `${file}:${line + 1} ${found}`),
+        ...testCallBreaks(node, importedNames).map(
+          (found) => `${file}:${line + 1} ${found}`,
+        ),
       )
     }
     ts.forEachChild(node, visit)
@@ -465,7 +585,7 @@ function testRuleBreaksIn(file: string): string[] {
   return breaks
 }
 
-test("applies the owner's code rules to every file written: each exported function, class and constant has a docstring with its @param, @returns, @throws and @example, each .astro component opens with one, a docstring names a symbol of the project with {@link}, each if, loop and switch has a comment before it, and no test calls it, skips or focuses a test, lacks its Arrange, Act and Assert comments, or opens its title with what the code returns", () => {
+test("applies the owner's code rules to every file written: each exported function, class and constant has a docstring with its @param, @returns, @throws and @example, each .astro component opens with one, a docstring names a symbol of the project with {@link}, each if, loop and switch has a comment before it, and no test calls it, skips or focuses a test, lacks its Arrange, Act and Assert comments, opens its title with what the code returns, or takes the expected value of an assertion from another file of the project", () => {
   // Arrange
   const files = projectFiles()
   const sourceFiles = files.filter((file) =>

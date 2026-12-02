@@ -165,13 +165,24 @@ test('tells fallow that the generated registry loads exactly its specimens, so f
     ),
   )
 
+  const registeredFiles = Object.values(SPECIMEN_FILES).map(
+    (file) => `specimens/${file}`,
+  )
+
   // Act
-  const describedFiles = fallowConfig.dynamicallyLoaded.toSorted()
+  const describedFiles = fallowConfig.dynamicallyLoaded
+  const registeredButNotDescribed = registeredFiles.filter(
+    (file) => !describedFiles.includes(file),
+  )
+  const describedButNotRegistered = describedFiles.filter(
+    (file) => !registeredFiles.includes(file),
+  )
+  const describedTwice = describedFiles.filter(
+    (file, index) => describedFiles.indexOf(file) !== index,
+  )
 
   // Assert
-  expect(describedFiles).toEqual(
-    Object.values(SPECIMEN_FILES)
-      .map((file) => `specimens/${file}`)
-      .toSorted(),
-  )
+  expect(registeredButNotDescribed).toEqual([])
+  expect(describedButNotRegistered).toEqual([])
+  expect(describedTwice).toEqual([])
 })

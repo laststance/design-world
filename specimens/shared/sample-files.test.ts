@@ -45,7 +45,13 @@ test("shows the open state's file for an id that is no row's", () => {
   const file = fileOfRow(rowId)
 
   // Assert
-  expect(file).toBe(OPEN_FILE)
+  expect(file).toEqual({
+    id: 'release-notes',
+    name: 'Release notes',
+    kind: 'Document',
+    status: 'In review',
+    edited: 'Edited Tuesday',
+  })
 })
 
 test('opens on the second row, so that rows stay in view on both sides of the open file', () => {
