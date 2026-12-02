@@ -438,6 +438,9 @@ A reference site about interface design for developers who build UI with a codin
   held on it as every button does) and `moves.spec.ts` (moves that cross each other, with
   motion too, a page that comes back by a full load, a page left before React has hydrated its stage, the keyboard
   through a specimen).
+- The walker names an element by its tag and its whole class list (`button.copy-button.pill`), and
+  `tests/review/stage.spec.ts` reads the class list of what has the focus: a class added to a control, or taken from
+  one, changes the names those tests expect (`tests/walk/rules.spec.ts`, `tests/walk/stillness.spec.ts`).
 - Use `test`, never `it`. Name each test by observable behaviour. Arrange, Act, Assert, with those three comments.
   Hard-code expected values. Prefer descriptive, repeated setup over shared helpers. Use `toBeVisible()` for what is
   on screen.
