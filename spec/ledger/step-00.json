@@ -8,9 +8,13 @@
       }
     ],
     "requires": "The site's pages, Prompts and checks are written in English first.",
-    "state": "open",
-    "built": "yes",
-    "note": "Every page under content/ is in English."
+    "state": "met",
+    "check": {
+      "file": "content-language.test.ts",
+      "name": "writes the pages and the variants in English first: no letter of another script, and English function words in at least 15% of the words of each page and variant file"
+    },
+    "red": "wrote the title of variants/drawer/drawer--overlay.json in Japanese; the test failed with \"AssertionError: expected [ Array(1) ] to deeply equal []\" (diff: - [] / +   \"variants/drawer/drawer--overlay.json\",). A French Prompt and reason in the same file failed it too (on filesNotInEnglish, 15% of the words being English function words). (2026-12-03).",
+    "note": "A heuristic: no letter of another script, and English function words in at least 15% of the words of any text of 30 words or more."
   },
   {
     "id": "BODY-no-third-party-images-or-assets",
@@ -21,8 +25,12 @@
       }
     ],
     "requires": "No third-party image is republished and no openai.com asset (logo, OpenAI Sans, key art) is used: examples are links plus the site's own words, and every visual is built for the site.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
+    "check": {
+      "file": "site-assets.test.ts",
+      "name": "holds no third-party image or OpenAI asset: every picture is the still of one of the site's variants, no font, film or sound file is kept, the fonts are the two open ones of Fontsource, and nothing of the site loads from another address or names OpenAI Sans"
+    },
+    "red": "added a component that renders an img whose source is an openai.com address; the test failed with \"AssertionError: expected [ Array(1) ] to deeply equal []\" (diff: - [] / +   \"components/zz-probe.astro: element with a source\",). A picture that is no variant's still (variants/drawer/logo.png), a font file (assets/fonts/openai-sans.woff2) and a style sheet that names OpenAI Sans failed it too (on picturesThatAreNoStill, fontFilmAndSoundFiles and loadsFromAnotherAddress). (2026-12-03).",
     "note": "The licence page says the site holds no screenshots of other products."
   },
   {
@@ -34,8 +42,12 @@
       }
     ],
     "requires": "Variants share one shell and their sample data instead of copying text, and content lives in files under content/ and variants/, not in large TypeScript literals.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
+    "check": {
+      "file": "specimen-shell.test.ts",
+      "name": "builds every variant on one shared shell and keeps each variant's texts in its file: every specimen imports AppScreen from specimens/shared/, no source file holds a Prompt or a reason, and fallow dupes runs at its defaults in pnpm verify and in CI"
+    },
+    "red": "made the modal specimen import its own screen (../shared/OwnScreen.tsx) instead of the shared AppScreen; the test failed with \"AssertionError: expected [ 'modal/Confirmation.tsx' ] to deeply equal []\" (diff: - [] / +   \"modal/Confirmation.tsx\",). A lib file that holds the Prompt of drawer--overlay as a string literal, and a dupes script without --fail-on-issues, failed it too (on sourceFilesHoldingAText and on the dupes script). (2026-12-03).",
     "note": "specimens/shared/ holds the fake application and sample data of the four specimens; `fallow dupes` passes."
   },
   {
@@ -76,9 +88,13 @@
       }
     ],
     "requires": "The site links to no Storybook, frames no story and adopts no Storybook; MUI's own component stories (the 63 folders) are not brought in.",
-    "state": "open",
-    "built": "yes",
-    "note": "Holds at HEAD: no Storybook or MUI dependency in package.json. No test."
+    "state": "met",
+    "check": {
+      "file": "stack.test.ts",
+      "name": "has no Storybook: no dependency of Storybook or MUI, no .storybook folder or *.stories file, and no iframe or link to a hosted Storybook in the pages or the variant files"
+    },
+    "red": "added a .storybook/main.ts file; the test failed with \"AssertionError: expected [ '.storybook/main.ts' ] to deeply equal []\" (diff: - [] / +   \".storybook/main.ts\",). A content page with an iframe, and one with a link to design.chromatic.com, failed it too (on filesWithAnIframe and on hostedStorybookAddresses), while a link to the laststance/mui-storybook repository passed. (2026-12-03).",
+    "note": "No Storybook or MUI dependency, folder, story file, frame or link."
   },
   {
     "id": "DES-SCOPE-dark-scheme-only",
@@ -607,9 +623,13 @@
       }
     ],
     "requires": "Every feature ships with tests of its edges and its error paths, not only the happy path, as the owner's standing rule and the goal both ask.",
-    "state": "open",
-    "built": "yes",
-    "note": "fallow health scores CRAP from measured V8 coverage, so a branch with no test fails it. PR #1 reports 739 unit tests."
+    "state": "met",
+    "check": {
+      "file": "ci-workflows.test.ts",
+      "name": "fails the run on a function whose branches the unit tests do not reach: fallow health scores CRAP from measured coverage of every folder with logic, at its default thresholds, in pnpm verify and in the health job"
+    },
+    "red": "added a health threshold (maxCrap 100) to .fallowrc.json, which lowers the CRAP gate from its default; the test failed with \"AssertionError: expected { …(7) } to not have property \"health\"\". (2026-12-03).",
+    "note": "Held through the health gate: fallow health scores CRAP from measured V8 coverage at its default thresholds, so a function whose branches no test reaches fails it. The tests themselves are not read."
   },
   {
     "id": "ENG-S0-spike-code-rewritten-not-copied",
@@ -633,8 +653,12 @@
       }
     ],
     "requires": "Blume is not ejected: the site replaces parts through components.ts and an integration in the configuration, and nothing else of Blume is copied in.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
+    "check": {
+      "file": "stack.test.ts",
+      "name": "is not ejected from Blume: no astro.config, no src/ folder and no copy of its components, scripts that call blume, no dependency that an eject adds, and its own parts only through components.ts and an integration in blume.config.ts"
+    },
+    "red": "added an astro.config.mjs that opens with the header Blume's eject writes; the test failed with \"AssertionError: expected [ 'astro.config.mjs' ] to deeply equal []\" (diff: - [] / +   \"astro.config.mjs\",). (2026-12-03).",
     "note": "Upstream defects are fixed by three patchedDependencies (Blume, Astro router, @astrojs/react), not by ejecting."
   },
   {
