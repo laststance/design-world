@@ -242,38 +242,36 @@ test('no page of the site has an announcement banner: nothing stands above the t
     await openWhole(page, address)
     const bars = await page.evaluate(() => {
       const topBar = document.querySelector('[data-blume-header]')
-      const strips: string[] = []
-      // Blume's own banner, which its configuration can turn on
-      if (document.querySelector('[data-blume-banner]') !== null) {
-        strips.push("Blume's banner")
-      }
       // The top bar begins at the window's top edge: nothing is above it
       const topBarTop = topBar?.getBoundingClientRect().top
-      // A page with no top bar, or one that begins below the edge, has room for something above it
-      if (topBarTop !== 0) {
-        strips.push(`the top bar begins at ${topBarTop}`)
-      }
-      // Whatever else stays in the window from edge to edge while the page scrolls
-      for (const element of document.body.querySelectorAll('*')) {
+      const isKeptInWindow = (element: Element): boolean =>
+        ['fixed', 'sticky'].includes(getComputedStyle(element).position)
+      const isStripAcrossWindow = (element: Element): boolean => {
         const box = element.getBoundingClientRect()
-        const isKeptInWindow = ['fixed', 'sticky'].includes(
-          getComputedStyle(element).position,
-        )
-        const isStrip =
+        return (
           box.width >= window.innerWidth &&
           box.height > 0 &&
           box.height < window.innerHeight / 2
-        // A strip across the window that shows and is no part of the top bar is a bar of its own
-        if (
-          isKeptInWindow &&
-          isStrip &&
-          element.checkVisibility() &&
-          topBar?.contains(element) !== true
-        ) {
-          strips.push(`<${element.localName} class="${element.className}">`)
-        }
+        )
       }
-      return strips
+      const isShownOutsideTopBar = (element: Element): boolean =>
+        element.checkVisibility() && topBar?.contains(element) !== true
+      // Whatever else stays in the window from edge to edge while the page scrolls: a strip across the window that
+      // shows and is no part of the top bar is a bar of its own
+      const ownStrips = [...document.body.querySelectorAll('*')]
+        .filter(isKeptInWindow)
+        .filter(isStripAcrossWindow)
+        .filter(isShownOutsideTopBar)
+        .map((element) => `<${element.localName} class="${element.className}">`)
+      return [
+        // Blume's own banner, which its configuration can turn on
+        ...(document.querySelector('[data-blume-banner]') === null
+          ? []
+          : ["Blume's banner"]),
+        // A page with no top bar, or one that begins below the edge, has room for something above it
+        ...(topBarTop === 0 ? [] : [`the top bar begins at ${topBarTop}`]),
+        ...ownStrips,
+      ]
     })
     found.push(...bars.map((bar) => `${address}: ${bar}`))
   }
@@ -526,52 +524,60 @@ test('every sentence on a page of the site is set at 16 px or more, the code and
     const reading = await page.evaluate(() => {
       // A sentence ends in a full stop, a question mark or an exclamation mark; a label or a meta line does not
       const sentenceEnd = /[.!?…]["'”’)\]]*(?:\s|$)/u
-      const lines = new Map<Element, { text: string; fontSizePx: number }[]>()
-      const walker = document.createTreeWalker(
-        document.body,
-        NodeFilter.SHOW_TEXT,
-      )
-      // Every visible run of text, gathered under the block whose lines it flows in
-      while (walker.nextNode()) {
-        const element = walker.currentNode.parentElement
-        const text = walker.currentNode.textContent?.trim() ?? ''
-        // Empty and hidden runs are left out: a reader never reads them as part of a sentence
-        if (element && text !== '' && element.checkVisibility()) {
-          let block = element
-          // Code, a link or emphasis inside a sentence flows in the lines of the block around it
-          while (
-            block.parentElement &&
-            ['inline', 'contents'].includes(getComputedStyle(block).display)
-          ) {
-            block = block.parentElement
+      const blockOf = (element: Element): Element => {
+        let block = element
+        // Code, a link or emphasis inside a sentence flows in the lines of the block around it
+        while (
+          block.parentElement &&
+          ['inline', 'contents'].includes(getComputedStyle(block).display)
+        ) {
+          block = block.parentElement
+        }
+        return block
+      }
+      const visibleRuns = (): { element: Element; text: string }[] => {
+        const runs: { element: Element; text: string }[] = []
+        const walker = document.createTreeWalker(
+          document.body,
+          NodeFilter.SHOW_TEXT,
+        )
+        // Every run of text of the page is looked at
+        while (walker.nextNode()) {
+          const element = walker.currentNode.parentElement
+          const text = walker.currentNode.textContent?.trim() ?? ''
+          // Empty and hidden runs are left out: a reader never reads them as part of a sentence
+          if (element && text !== '' && element.checkVisibility()) {
+            runs.push({ element, text })
           }
-          const runs = lines.get(block) ?? []
-          runs.push({
-            text,
-            fontSizePx: Number.parseFloat(getComputedStyle(element).fontSize),
-          })
-          lines.set(block, runs)
         }
+        return runs
       }
-      const small: string[] = []
-      let sentences = 0
+      const lines = new Map<Element, { text: string; fontSizePx: number }[]>()
+      // Every visible run of text is gathered under the block whose lines it flows in
+      for (const { element, text } of visibleRuns()) {
+        const block = blockOf(element)
+        const fontSizePx = Number.parseFloat(getComputedStyle(element).fontSize)
+        lines.set(block, [...(lines.get(block) ?? []), { text, fontSizePx }])
+      }
       // Each block is judged as a whole, since code, a link or emphasis cuts a sentence into several runs
-      for (const runs of lines.values()) {
-        const whole = runs.map(({ text }) => text).join(' ')
-        // Text to read: three words or more that end as a sentence does
-        if (sentenceEnd.test(whole) && whole.split(/\s+/u).length >= 3) {
-          sentences += 1
-          small.push(
-            ...runs
-              .filter(({ fontSizePx }) => fontSizePx < 16)
-              .map(
-                ({ text, fontSizePx }) =>
-                  `${fontSizePx}px: "${text}" in "${whole}"`,
-              ),
-          )
-        }
-      }
-      return { small, sentences }
+      const blocks = [...lines.values()].map((runs) => ({
+        runs,
+        whole: runs.map(({ text }) => text).join(' '),
+      }))
+      // Text to read: three words or more that end as a sentence does
+      const sentences = blocks.filter(
+        ({ whole }) =>
+          sentenceEnd.test(whole) && whole.split(/\s+/u).length >= 3,
+      )
+      const small = sentences.flatMap(({ runs, whole }) =>
+        runs
+          .filter(({ fontSizePx }) => fontSizePx < 16)
+          .map(
+            ({ text, fontSizePx }) =>
+              `${fontSizePx}px: "${text}" in "${whole}"`,
+          ),
+      )
+      return { small, sentences: sentences.length }
     })
     sentencesRead.push(reading.sentences)
     found.push(...reading.small.map((text) => `${address}: ${text}`))
@@ -618,55 +624,83 @@ test('the focus mark is the double ring at every Tab stop of every page of the s
           return null
         }
         const style = getComputedStyle(control)
-        const whiteRing = `${style.outlineWidth} ${style.outlineStyle} ${style.outlineColor}`
         // Round the control, or inside it where the control fills its frame (the stage's own button)
         const isInside = style.outlineOffset === '-4px'
-        const blackRing = isInside
-          ? 'rgb(0, 0, 0) 0px 0px 0px 2px inset'
-          : 'rgb(0, 0, 0) 0px 0px 0px 2px'
-        const problems: string[] = []
-        // The outer ring is the outline: 2 px of solid white
-        if (whiteRing !== '2px solid rgb(255, 255, 255)') {
-          problems.push(`the outer ring is ${whiteRing}`)
-        }
-        // The outer ring stands 2 px off the control, except inside a control that fills its frame
-        if (!isInside && style.outlineOffset !== '2px') {
-          problems.push(`the outer ring stands ${style.outlineOffset} off`)
-        }
-        // The inner ring is the first box shadow: 2 px of black against the control, inset where the ring is inside
-        if (!style.boxShadow.split(/,(?![^(]*\))/u)[0]?.includes(blackRing)) {
-          problems.push(`the inner ring is ${style.boxShadow}`)
-        }
+        const box = control.getBoundingClientRect()
         // A frame on the way up that cuts what reaches out of it must hold the whole ring
         const reachPx = isInside ? 0 : 4
-        const box = control.getBoundingClientRect()
+        const ringProblems = (): string[] => {
+          const whiteRing = `${style.outlineWidth} ${style.outlineStyle} ${style.outlineColor}`
+          const blackRing = isInside
+            ? 'rgb(0, 0, 0) 0px 0px 0px 2px inset'
+            : 'rgb(0, 0, 0) 0px 0px 0px 2px'
+          const firstShadow = style.boxShadow.split(/,(?![^(]*\))/u)[0] ?? ''
+          return [
+            // The outer ring is the outline: 2 px of solid white
+            ...(whiteRing === '2px solid rgb(255, 255, 255)'
+              ? []
+              : [`the outer ring is ${whiteRing}`]),
+            // The outer ring stands 2 px off the control, except inside a control that fills its frame
+            ...(isInside || style.outlineOffset === '2px'
+              ? []
+              : [`the outer ring stands ${style.outlineOffset} off`]),
+            // The inner ring is the first box shadow: 2 px of black against the control, inset where the ring is inside
+            ...(firstShadow.includes(blackRing)
+              ? []
+              : [`the inner ring is ${style.boxShadow}`]),
+          ]
+        }
+        // A frame cuts the ring along one axis when it cuts what overflows it there and the ring reaches past an edge
+        const cutsAlong = (
+          overflow: string,
+          ringStart: number,
+          ringEnd: number,
+          frameStart: number,
+          frameEnd: number,
+        ): boolean =>
+          overflow !== 'visible' &&
+          (ringStart - reachPx < frameStart - 0.5 ||
+            ringEnd + reachPx > frameEnd + 0.5)
+        const clipsRing = (frame: Element): boolean => {
+          const frameStyle = getComputedStyle(frame)
+          const frameBox = frame.getBoundingClientRect()
+          return (
+            cutsAlong(
+              frameStyle.overflowX,
+              box.left,
+              box.right,
+              frameBox.left,
+              frameBox.right,
+            ) ||
+            cutsAlong(
+              frameStyle.overflowY,
+              box.top,
+              box.bottom,
+              frameBox.top,
+              frameBox.bottom,
+            )
+          )
+        }
+        const frames: Element[] = []
         // Each ancestor is a frame that may cut the ring where it reaches past the control
         for (
           let frame = control.parentElement;
           frame !== null;
           frame = frame.parentElement
         ) {
-          const frameStyle = getComputedStyle(frame)
-          const frameBox = frame.getBoundingClientRect()
-          const cutsAcross = frameStyle.overflowX !== 'visible'
-          const cutsDown = frameStyle.overflowY !== 'visible'
-          const isCut =
-            (cutsAcross &&
-              (box.left - reachPx < frameBox.left - 0.5 ||
-                box.right + reachPx > frameBox.right + 0.5)) ||
-            (cutsDown &&
-              (box.top - reachPx < frameBox.top - 0.5 ||
-                box.bottom + reachPx > frameBox.bottom + 0.5))
-          // A frame that cuts what overflows it, with the ring's reach past its edge, clips the ring
-          if (isCut) {
-            problems.push(
-              `<${frame.localName} class="${frame.className}"> clips the ring`,
-            )
-          }
+          frames.push(frame)
         }
         return {
           name: `<${control.localName}> ${control.textContent.trim() || control.getAttribute('aria-label')}`,
-          problems,
+          problems: [
+            ...ringProblems(),
+            ...frames
+              .filter(clipsRing)
+              .map(
+                (frame) =>
+                  `<${frame.localName} class="${frame.className}"> clips the ring`,
+              ),
+          ],
         }
       })
       // Focus that has left the page for the browser ends the walk through the page's Tab stops
