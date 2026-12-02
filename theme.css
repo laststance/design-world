@@ -161,7 +161,7 @@ body > a[href='#blume-content'] {
 }
 
 /* "Skip to content" shows once the keyboard is on it, a little in from the window's corner, so that its focus mark is
-   whole. */
+   whole. It lies over the start of the top bar, which is not painted there meanwhile (SiteHeader.astro). */
 body > a[href='#blume-content']:focus {
   inset-block-start: var(--space-8);
   inset-inline-start: var(--space-8);

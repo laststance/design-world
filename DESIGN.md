@@ -56,6 +56,10 @@ time out instead of taking its token.
 - **Below 400px** the bar's parts sit closer (8px apart, 12px from the edges), and no part is ever squeezed.
   **Below 360px** the "GitHub" pill leaves the bar and is the last row of the menu, so that the bar fits a 320px
   screen; where no script runs, and the menu cannot open, it stands in the bar in the Menu pill's place.
+- **"Skip to content"** (Blume's link, the first stop of the keyboard) shows once the keyboard is on it: a pill 8px in
+  from the window's corner, over the start of the top bar. The site's name and "Menu" are not painted while it shows,
+  so that no part of them shows beside it; both keep their place and still take the keyboard, so the next Tab reaches
+  the name.
 - **Sidebar**: Blume's page tree. "You are here" is a 2px white bar beside the row and heavier type, on top of the
   row's shade.
 

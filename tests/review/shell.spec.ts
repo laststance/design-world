@@ -11,6 +11,9 @@ import { builtAddresses } from './built-pages.ts'
 /** The specimens' pages: bare documents of a fake application, without the site's frame. */
 const SPECIMEN_PAGE = /^\/specimens\//u
 
+/** How far the focus mark reaches beyond its element: 2px of room, then a ring of 2px (theme.css). */
+const FOCUS_MARK_REACH_PX = 4
+
 test('every page of the site has one top bar, the site’s own with the same parts: a documentation page and the "Page not found" page alike', async ({
   page,
 }) => {
@@ -272,6 +275,75 @@ test('the pills of the top bar are dark grey with white words, "Menu" and "GitHu
     'Menu | rgb(46, 46, 46) | rgb(255, 255, 255)',
     'Search | rgb(34, 34, 34) | rgb(182, 182, 182)',
     'GitHub | rgb(46, 46, 46) | rgb(255, 255, 255)',
+  ])
+})
+
+test('while "Skip to content" shows, no part of the top bar shows beside it: the site’s name and "Menu", which it lies over, are not painted, and the next Tab reaches the site’s name as before', async ({
+  page,
+}) => {
+  // Arrange
+  const partsShowingBesideTheLink: string[] = []
+  const focusAfterTheNextTab: string[] = []
+
+  // Act
+  // Each width puts other parts of the bar under the link: a phone "Menu" too, a wide window the name alone
+  for (const width of [320, 390, 720, 1440]) {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('/')
+    await page.keyboard.press('Tab')
+    await expect(
+      page.getByRole('link', { name: 'Skip to content' }),
+    ).toBeFocused()
+    const partsShowing = await page
+      .locator('[data-blume-header] :is(a, button)')
+      .evaluateAll((parts, focusMarkReach) => {
+        const linkBox = document.activeElement?.getBoundingClientRect()
+        // Without the link nothing can be said of what lies beside it
+        if (linkBox === undefined) {
+          return ['no link has the focus']
+        }
+        return parts
+          .filter((part) => {
+            const box = part.getBoundingClientRect()
+            const isPainted = part.checkVisibility({
+              opacityProperty: true,
+              visibilityProperty: true,
+            })
+            return (
+              isPainted &&
+              box.left < linkBox.right + focusMarkReach &&
+              box.right > linkBox.left - focusMarkReach &&
+              box.top < linkBox.bottom + focusMarkReach &&
+              box.bottom > linkBox.top - focusMarkReach
+            )
+          })
+          .map((part) => (part instanceof HTMLElement ? part.innerText : ''))
+      }, FOCUS_MARK_REACH_PX)
+    partsShowingBesideTheLink.push(
+      ...partsShowing.map((part) => `${width}px: ${part}`),
+    )
+    await page.keyboard.press('Tab')
+    focusAfterTheNextTab.push(
+      await page.evaluate((windowWidth) => {
+        const focused = document.activeElement
+        const words = focused instanceof HTMLElement ? focused.innerText : ''
+        const isPainted =
+          focused?.checkVisibility({
+            opacityProperty: true,
+            visibilityProperty: true,
+          }) ?? false
+        return `${windowWidth}px: ${words}, ${isPainted ? 'painted' : 'not painted'}`
+      }, width),
+    )
+  }
+
+  // Assert
+  expect(partsShowingBesideTheLink).toEqual([])
+  expect(focusAfterTheNextTab).toEqual([
+    '320px: Design World, painted',
+    '390px: Design World, painted',
+    '720px: Design World, painted',
+    '1440px: Design World, painted',
   ])
 })
 

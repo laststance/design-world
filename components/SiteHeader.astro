@@ -152,6 +152,14 @@ const sectionLinks = liveSectionLinks(loadCatalog(), route)
     white-space: nowrap;
   }
 
+  /* While "Skip to content" shows (theme.css draws it, a little in from the window's corner) it lies over the start of
+     the bar. The site's name and Menu are not painted meanwhile, so that no part of them shows beside it. Both keep
+     their place and still take the keyboard, which a hidden element would not: the next Tab reaches the name. */
+  :global(body:has(> a[href='#blume-content']:focus)) .site-name,
+  :global(body:has(> a[href='#blume-content']:focus)) .menu-button {
+    opacity: 0;
+  }
+
   /* Blume's search button, shown as the field that opens the search dialog: its magnifier and the word "Search". */
   .tools :global([data-blume-search-open]) {
     width: 44px;
