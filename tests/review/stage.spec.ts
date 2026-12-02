@@ -380,7 +380,7 @@ test('a reader who leaves the specimen in the very moment the stage lets them in
   await expect(view).not.toHaveAttribute('data-entered')
   await expect(page.locator('iframe.stage-frame')).toHaveAttribute('inert', '')
   await expect(specimen.locator('html')).toHaveAttribute('inert', '')
-  expect(focusAfter).toBe('copy-button')
+  expect(focusAfter).toBe('copy-button pill')
 })
 
 test('the stage shows its variant under it: the credit and why it was kept', async ({
