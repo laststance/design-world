@@ -1,0 +1,484 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+
+import ts from 'typescript'
+import { expect, test } from 'vitest'
+import { parse } from 'yaml'
+
+import { assertStaticBuild } from './lib/host-headers.ts'
+import playwrightConfig from './playwright.config.ts'
+import vitestConfig from './vitest.config.ts'
+
+/** One step of a job, as the workflow file holds it. */
+interface Step {
+  readonly name?: string
+  readonly uses?: string
+  readonly run?: string
+  readonly with?: Readonly<Record<string, unknown>>
+  readonly 'continue-on-error'?: boolean
+  readonly if?: string
+}
+
+/** One job of a workflow file. */
+interface Job {
+  readonly 'continue-on-error'?: boolean
+  readonly if?: string
+  readonly env?: Readonly<Record<string, string>>
+  readonly steps: readonly Step[]
+}
+
+/** A workflow file: when it runs, and its jobs. */
+interface Workflow {
+  readonly on: {
+    readonly push?: { readonly branches?: readonly string[] }
+    readonly pull_request?: { readonly branches?: readonly string[] }
+  }
+  readonly jobs: Readonly<Record<string, Job>>
+}
+
+/**
+ * Reads a workflow file of the project.
+ *
+ * @param file - The file's name in `.github/workflows/`.
+ * @returns The workflow, as its YAML holds it.
+ */
+function readWorkflow(file: string): Workflow {
+  const workflow: Workflow = parse(
+    readFileSync(`.github/workflows/${file}`, 'utf8'),
+  )
+  return workflow
+}
+
+/**
+ * Lists the commands a job runs, in order: the `run` of each step, which is a shell script of one line or more.
+ *
+ * @param job - A job of a workflow; none when the workflow has no such job.
+ * @returns The scripts, one for each step that runs one.
+ */
+function runCommandsOf(job: Job | undefined): string[] {
+  return (job?.steps ?? []).flatMap((step) =>
+    step.run === undefined ? [] : [step.run],
+  )
+}
+
+/**
+ * Says whether a workflow runs on every push to `main` and on every pull request to it.
+ *
+ * @param workflow - A workflow file's content.
+ * @returns Whether both triggers are there, for the `main` branch.
+ */
+function runsOnPushAndPullRequest(workflow: Workflow): boolean {
+  return (
+    workflow.on.push?.branches?.includes('main') === true &&
+    workflow.on.pull_request?.branches?.includes('main') === true
+  )
+}
+
+/**
+ * Reads the commands of package.json's scripts, by name.
+ *
+ * @returns Each script's command.
+ */
+function packageScripts(): Readonly<Record<string, string>> {
+  const manifest: { readonly scripts: Readonly<Record<string, string>> } =
+    JSON.parse(readFileSync('package.json', 'utf8'))
+  return manifest.scripts
+}
+
+test('runs the four fallow checks on every push to main and every pull request, each through its package.json script, which carries --fail-on-issues and no threshold', () => {
+  // Arrange
+  const scripts = packageScripts()
+  const workflow = readWorkflow('fallow.yml')
+  const checkJobs = ['dead-code', 'dupes', 'architecture', 'health'].map(
+    (name) => workflow.jobs[name],
+  )
+
+  // Act
+  const commandsOfEachJob = checkJobs.map(runCommandsOf)
+  const jobsThatMayPass = checkJobs.filter(
+    (job) =>
+      job?.['continue-on-error'] !== undefined ||
+      job?.if !== undefined ||
+      job?.steps.some(
+        (step) =>
+          step['continue-on-error'] !== undefined || step.if !== undefined,
+      ),
+  )
+
+  // Assert
+  expect(runsOnPushAndPullRequest(workflow)).toBe(true)
+  expect(commandsOfEachJob).toEqual([
+    ['pnpm dead-code'],
+    ['pnpm dupes'],
+    ['pnpm architecture'],
+    ['pnpm test:unit', 'pnpm health'],
+  ])
+  expect(jobsThatMayPass).toEqual([])
+  expect([
+    scripts['dead-code'],
+    scripts.dupes,
+    scripts.architecture,
+    scripts.health,
+  ]).toEqual([
+    'fallow dead-code --fail-on-issues',
+    'fallow dupes --fail-on-issues',
+    'fallow architecture --fail-on-issues',
+    'fallow health --coverage coverage/coverage-final.json --fail-on-issues',
+  ])
+})
+
+test("runs fallow audit on the changed code of every pull request, from the pull request's base commit, as a report-only job that cannot fail the run", () => {
+  // Arrange
+  const workflow = readWorkflow('fallow.yml')
+  const job = workflow.jobs.analyses
+
+  // Act
+  const checkout = job?.steps.find((step) =>
+    step.uses?.startsWith('actions/checkout@'),
+  )
+  const auditCommands = runCommandsOf(job).filter((command) =>
+    command.includes('fallow audit'),
+  )
+
+  // Assert
+  expect(workflow.on.pull_request?.branches).toContain('main')
+  expect(job?.env?.FALLOW_AUDIT_BASE).toContain(
+    'github.event.pull_request.base.sha',
+  )
+  expect(checkout?.with?.['fetch-depth']).toBe(0)
+  expect(auditCommands).toHaveLength(1)
+  expect(job?.['continue-on-error']).toBe(true)
+})
+
+test('scores fallow health from the measured coverage of the unit tests: the health job measures it first, and the health script reads coverage/coverage-final.json, which fallow will not do without', () => {
+  // Arrange
+  const scripts = packageScripts()
+  const workflow = readWorkflow('fallow.yml')
+
+  // Act
+  const healthCommands = runCommandsOf(workflow.jobs.health)
+  const verifyCommands = (scripts.verify ?? '')
+    .split('&&')
+    .map((command) => command.trim())
+
+  // Assert
+  expect(healthCommands).toEqual(['pnpm test:unit', 'pnpm health'])
+  expect(scripts.health).toContain('--coverage coverage/coverage-final.json')
+  expect(scripts['test:unit']).toBe('vitest run --coverage')
+  expect(verifyCommands.indexOf('pnpm test:unit')).toBeLessThan(
+    verifyCommands.indexOf('pnpm health'),
+  )
+  expect(verifyCommands).toContain('pnpm health')
+})
+
+test('fails the run on a function whose branches the unit tests do not reach: fallow health scores CRAP from measured coverage of every folder with logic, at its default thresholds, in pnpm verify and in the health job', () => {
+  // Arrange
+  const scripts = packageScripts()
+  const workflow = readWorkflow('fallow.yml')
+  const fallowConfiguration: Record<string, unknown> = JSON.parse(
+    readFileSync('.fallowrc.json', 'utf8'),
+  )
+  const coveredPatterns = vitestConfig.test?.coverage?.include ?? []
+
+  // Act
+  const foldersWithLogic = [
+    'lib',
+    'components',
+    'features',
+    'specimens',
+    'scripts',
+  ]
+  const foldersNotMeasured = foldersWithLogic.filter(
+    (folder) =>
+      !coveredPatterns.some((pattern) => pattern.startsWith(`${folder}/`)),
+  )
+  const verifyCommands = (scripts.verify ?? '')
+    .split('&&')
+    .map((command) => command.trim())
+
+  // Assert
+  expect(scripts.health).toBe(
+    'fallow health --coverage coverage/coverage-final.json --fail-on-issues',
+  )
+  expect(fallowConfiguration).not.toHaveProperty('health')
+  expect(foldersNotMeasured).toEqual([])
+  expect(verifyCommands.at(-1)).toBe('pnpm health')
+  expect(runCommandsOf(workflow.jobs.health)).toEqual([
+    'pnpm test:unit',
+    'pnpm health',
+  ])
+  expect(workflow.jobs.health?.['continue-on-error']).toBeUndefined()
+})
+
+test('runs the unit tests with V8 coverage and writes coverage/coverage-final.json, in pnpm test:unit and in the CI unit job', () => {
+  // Arrange
+  const scripts = packageScripts()
+  const manifest: { devDependencies: Record<string, string> } = JSON.parse(
+    readFileSync('package.json', 'utf8'),
+  )
+  const workflow = readWorkflow('test.yml')
+  const coverage = vitestConfig.test?.coverage
+
+  // Act
+  const unitCommands = runCommandsOf(workflow.jobs.unit)
+
+  // Assert
+  expect(coverage?.provider).toBe('v8')
+  expect(coverage?.reporter).toEqual(expect.arrayContaining(['json']))
+  expect(coverage?.reportsDirectory).toBe('coverage')
+  expect(scripts['test:unit']).toBe('vitest run --coverage')
+  expect(manifest.devDependencies['@vitest/coverage-v8']).toBe(
+    manifest.devDependencies.vitest,
+  )
+  expect(unitCommands).toEqual(['pnpm test:unit'])
+  expect(runsOnPushAndPullRequest(workflow)).toBe(true)
+})
+
+test('runs lint, type check, unit tests with V8 coverage and the Playwright tests, the lens snapshot test among them, as the jobs of CI', () => {
+  // Arrange
+  const scripts = packageScripts()
+  const lens = readFileSync('tests/review/lens.spec.ts', 'utf8')
+
+  // Act
+  const commandsByWorkflow = {
+    lint: runCommandsOf(readWorkflow('lint.yml').jobs.lint),
+    typecheck: runCommandsOf(readWorkflow('typecheck.yml').jobs.typecheck),
+    unit: runCommandsOf(readWorkflow('test.yml').jobs.unit),
+    e2e: runCommandsOf(readWorkflow('e2e.yml').jobs.e2e),
+  }
+  const reviewProject = playwrightConfig.projects?.find(
+    (project) => project.name === 'review',
+  )
+
+  // Assert
+  expect(commandsByWorkflow.lint).toEqual(['pnpm lint'])
+  expect(commandsByWorkflow.typecheck).toEqual(['pnpm typecheck'])
+  expect(commandsByWorkflow.unit).toEqual(['pnpm test:unit'])
+  expect(commandsByWorkflow.e2e).toContain('pnpm test:e2e')
+  expect(scripts['test:e2e']).toMatch(/&& playwright test$/u)
+  expect(scripts['test:unit']).toBe('vitest run --coverage')
+  // The lens test, which compares each specimen's accessibility tree with its committed one, is in the review project
+  expect(reviewProject?.testDir).toBe('./tests/review')
+  expect(lens).toContain('compareAccessibilityTree')
+})
+
+test('has every pull request run the gates: lint, types, unit tests with coverage, the Playwright tests (the lens and the keyboard among them), the four fallow checks and fallow audit', () => {
+  // Arrange
+  const gates = [
+    { file: 'lint.yml', command: 'pnpm lint' },
+    { file: 'typecheck.yml', command: 'pnpm typecheck' },
+    { file: 'test.yml', command: 'pnpm test:unit' },
+    { file: 'e2e.yml', command: 'pnpm test:e2e' },
+    { file: 'fallow.yml', command: 'pnpm dead-code' },
+    { file: 'fallow.yml', command: 'pnpm dupes' },
+    { file: 'fallow.yml', command: 'pnpm architecture' },
+    { file: 'fallow.yml', command: 'pnpm health' },
+    { file: 'fallow.yml', command: 'pnpm exec fallow audit' },
+  ]
+
+  // Act
+  const gatesWithoutAPullRequestRun = gates
+    .filter(({ file, command }) => {
+      const workflow = readWorkflow(file)
+      const commands = Object.values(workflow.jobs).flatMap(runCommandsOf)
+      return !(
+        workflow.on.pull_request?.branches?.includes('main') === true &&
+        commands.some((run) => run.includes(command))
+      )
+    })
+    .map(({ file, command }) => `${file}: ${command}`)
+
+  // Assert
+  expect(gatesWithoutAPullRequestRun).toEqual([])
+  // The lens and keyboard tests are specs of the review project, which pnpm test:e2e runs
+  expect(existsSync('tests/review/lens.spec.ts')).toBe(true)
+  expect(existsSync('tests/review/stage-keyboard.spec.ts')).toBe(true)
+})
+
+test('runs format, lint and type checks as jobs of their own, each the only job of a workflow that runs on every push to main and every pull request', () => {
+  // Arrange
+  const scripts = packageScripts()
+  const checks = [
+    { file: 'format.yml', command: 'pnpm format:check' },
+    { file: 'lint.yml', command: 'pnpm lint' },
+    { file: 'typecheck.yml', command: 'pnpm typecheck' },
+  ]
+
+  // Act
+  const workflows = checks.map(({ file }) => readWorkflow(file))
+  const commandsOfTheOnlyJob = workflows.map((workflow) =>
+    Object.values(workflow.jobs).map(runCommandsOf),
+  )
+
+  // Assert
+  expect(commandsOfTheOnlyJob).toEqual([
+    [['pnpm format:check']],
+    [['pnpm lint']],
+    [['pnpm typecheck']],
+  ])
+  expect(workflows.map(runsOnPushAndPullRequest)).toEqual([true, true, true])
+  expect(scripts['format:check']).toMatch(/^prettier --check /u)
+  expect(scripts.lint).toMatch(/^eslint /u)
+  expect(scripts.typecheck).toBe('tsc --noEmit')
+})
+
+test("builds the site in CI and runs blume check and blume validate: the build job runs pnpm build, then the checks that call Blume's own check and validate", () => {
+  // Arrange
+  const scripts = packageScripts()
+  const workflow = readWorkflow('build.yml')
+  const checkSource = readFileSync('scripts/check-content.ts', 'utf8')
+
+  // Act
+  const buildCommands = runCommandsOf(workflow.jobs.build)
+
+  // Assert
+  expect(buildCommands).toEqual([
+    'pnpm build',
+    'pnpm build:review',
+    'pnpm check',
+    'pnpm validate',
+  ])
+  expect(runsOnPushAndPullRequest(workflow)).toBe(true)
+  expect(scripts.build).toBe('blume build')
+  expect(scripts.check).toBe('jiti scripts/check-content.ts')
+  expect(checkSource).toMatch(
+    /'node_modules\/blume\/bin\/blume\.mjs',\s*'check',\s*'--strict'/u,
+  )
+  expect(scripts.validate).toBe('blume validate --strict')
+})
+
+test('installs Node.js 24 from .node-version and the pnpm release package.json names, with the frozen pnpm lockfile, in every job of CI, and has pnpm as the package manager', () => {
+  // Arrange
+  const manifest: { packageManager: string } = JSON.parse(
+    readFileSync('package.json', 'utf8'),
+  )
+  const prepare: { runs: { steps: Step[] } } = parse(
+    readFileSync('.github/actions/prepare/action.yml', 'utf8'),
+  )
+  const jobsOfEveryWorkflow = readdirSync('.github/workflows')
+    .filter((file) => file.endsWith('.yml'))
+    .flatMap((file) => Object.entries(readWorkflow(file).jobs))
+
+  // Act
+  const setupNode = prepare.runs.steps.find((step) =>
+    step.uses?.startsWith('actions/setup-node@'),
+  )
+  const setupPnpm = prepare.runs.steps.find((step) =>
+    step.uses?.startsWith('pnpm/action-setup@'),
+  )
+  const jobsWithoutPrepare = jobsOfEveryWorkflow
+    .filter(
+      ([, job]) =>
+        !job.steps.some((step) => step.uses === './.github/actions/prepare'),
+    )
+    .map(([name]) => name)
+  const otherLockfiles = [
+    'package-lock.json',
+    'npm-shrinkwrap.json',
+    'yarn.lock',
+    'bun.lock',
+    'bun.lockb',
+  ].filter((file) => existsSync(file))
+
+  // Assert
+  expect(readFileSync('.node-version', 'utf8').trim()).toBe('24')
+  expect(setupNode?.with?.['node-version-file']).toBe('.node-version')
+  expect(setupPnpm?.with?.package_json_file).toBe('package.json')
+  expect(runCommandsOf({ steps: prepare.runs.steps })).toEqual([
+    'pnpm install --frozen-lockfile',
+  ])
+  expect(jobsOfEveryWorkflow.length).toBeGreaterThan(0)
+  expect(jobsWithoutPrepare).toEqual([])
+  expect(manifest.packageManager).toMatch(/^pnpm@\d+\.\d+\.\d+$/u)
+  expect(existsSync('pnpm-lock.yaml')).toBe(true)
+  expect(otherLockfiles).toEqual([])
+})
+
+/**
+ * Finds what a property of an object literal holds, by the property's name written as a string: a hook of the site's
+ * integration in `blume.config.ts`, such as `'astro:build:done'`.
+ *
+ * @param sourceFile - The parsed file.
+ * @param name - The property's name.
+ * @returns The property's value, or `undefined` when no property has that name.
+ */
+function propertyNamed(
+  sourceFile: ts.SourceFile,
+  name: string,
+): ts.Expression | undefined {
+  let value: ts.Expression | undefined
+  const visit = (node: ts.Node): void => {
+    // A property written with a quoted name, whose value is a hook
+    if (
+      ts.isPropertyAssignment(node) &&
+      ts.isStringLiteral(node.name) &&
+      node.name.text === name
+    ) {
+      value = node.initializer
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(sourceFile)
+  return value
+}
+
+/**
+ * Lists the arguments, as the code writes them, of each call to a function by its name inside a node of the code.
+ *
+ * @param node - The node to look in.
+ * @param functionName - The name of the function called.
+ * @returns For each call, the text of its arguments.
+ */
+function argumentsOfCallsTo(node: ts.Node, functionName: string): string[][] {
+  const calls: string[][] = []
+  const visit = (child: ts.Node): void => {
+    // A call of the function by its name
+    if (
+      ts.isCallExpression(child) &&
+      ts.isIdentifier(child.expression) &&
+      child.expression.text === functionName
+    ) {
+      calls.push(child.arguments.map((argument) => argument.getText()))
+    }
+    ts.forEachChild(child, visit)
+  }
+  visit(node)
+  return calls
+}
+
+test('builds the static site in CI with pnpm build and refuses a build that Astro does not report as static: the configuration hands what Astro says to assertStaticBuild once the build is done', () => {
+  // Arrange
+  const scripts = packageScripts()
+  const buildCommands = runCommandsOf(readWorkflow('build.yml').jobs.build)
+  const source = readFileSync('blume.config.ts', 'utf8')
+  const sourceFile = ts.createSourceFile(
+    'blume.config.ts',
+    source,
+    ts.ScriptTarget.Latest,
+    true,
+  )
+
+  // Act
+  const buildDone = propertyNamed(sourceFile, 'astro:build:done')
+  const configDone = propertyNamed(sourceFile, 'astro:config:done')
+  const callsWhenDone = buildDone
+    ? argumentsOfCallsTo(buildDone, 'assertStaticBuild')
+    : []
+  const refusesAServerBuild = (): void => {
+    assertStaticBuild('server')
+  }
+  const letsAStaticBuildPass = (): void => {
+    assertStaticBuild('static')
+  }
+
+  // Assert
+  expect(buildCommands[0]).toBe('pnpm build')
+  expect(scripts.build).toBe('blume build')
+  // The build output is Astro's word, recorded when its configuration is done; until then it counts as a server build
+  expect(configDone?.getText()).toMatch(
+    /^\(\{\s*buildOutput:\s*(?<name>\w+)\s*\}\)\s*=>\s*\{\s*buildOutput = \k<name>\s*\}$/u,
+  )
+  expect(source).toContain("let buildOutput: 'static' | 'server' = 'server'")
+  expect(callsWhenDone).toEqual([['buildOutput']])
+  expect(refusesAServerBuild).toThrow('This is a server build')
+  expect(letsAStaticBuildPass).not.toThrow()
+})
