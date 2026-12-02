@@ -683,8 +683,12 @@
       }
     ],
     "requires": "Docstrings, branch comments, {@link}, tests named by behaviour in Arrange-Act-Assert with test and hard-coded expectations, and code kept with its feature apply to every file written, including a subagent's.",
-    "state": "open",
-    "built": "partly",
-    "note": "Lint enforces the ts-prefixer rules only. The rest holds by convention; no it( exists in tests."
+    "state": "met",
+    "check": {
+      "file": "code-rules.test.ts",
+      "name": "applies the owner's code rules to every file written: each exported function, class and constant has a docstring with its @param, @returns, @throws and @example, each .astro component opens with one, a docstring names a symbol of the project with {@link}, each if, loop and switch has a comment before it, and no test calls it, skips or focuses a test, lacks its Arrange, Act and Assert comments, opens its title with what the code returns, or takes the expected value of an assertion from another file of the project"
+    },
+    "red": "Seen failing on the project as it was (2026-12-03): three docstrings named a symbol of the project in backticks (expected [ …(3) ] to deeply equal []), 129 branches and loops had no comment before them (expected [ …(129) ] to deeply equal []) and eight assertions took their expected value from another file of the project (expected [ …(8) ] to deeply equal []); with one title rewritten to open with “returns the value:” it reported lib/custom-property.test.ts:5 as a test whose title opens with what the code returns.",
+    "note": "The scan takes an if, a loop and a switch for a branch (no ternary, try, else or case arm, and no “non-obvious line”), reads of a title only whether it opens with “returns” or “should”, and of an expected value only a name that an assertion takes straight from an import of the project (one that reaches it through a constant of the test is not read). That code stays with its feature is held by the zones of .fallowrc.json (fallow-config.test.ts)."
   }
 ]
