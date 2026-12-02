@@ -357,6 +357,11 @@ test('the words of a page are set in Albert Sans and a Prompt in Geist Mono, and
 
   // Act
   await page.goto('/atlas/components/drawer')
+  // The specimen in the stage's frame asks for font files too: they are counted from the moment it runs
+  await expect(page.locator('.stage-view')).toHaveAttribute(
+    'data-phase',
+    'ready',
+  )
   const families = await page.evaluate(async () => {
     await document.fonts.ready
     const firstFamilyOf = (selector: string): string => {
@@ -383,13 +388,6 @@ test('the words of a page are set in Albert Sans and a Prompt in Geist Mono, and
   const fontFilesFromElsewhere = fontFiles
     .filter((file) => file.origin !== siteOrigin)
     .map((file) => file.href)
-  const fontFolders = [
-    ...new Set(
-      fontFiles.map((file) =>
-        file.pathname.slice(0, file.pathname.lastIndexOf('/')),
-      ),
-    ),
-  ]
 
   // Assert
   expect(families).toEqual({
@@ -399,7 +397,19 @@ test('the words of a page are set in Albert Sans and a Prompt in Geist Mono, and
     loaded: ['Albert Sans', 'Geist Mono'],
   })
   expect(fontFilesFromElsewhere).toEqual([])
-  expect(fontFolders).toEqual(['/_astro/fonts'])
+  // The page's two families are the font files Astro serves, the specimen's are files of its own bundle: all of them
+  // are files of the build, and the specimen's may be asked for a moment after it reports that it runs
+  await expect
+    .poll(() =>
+      [
+        ...new Set(
+          fontFiles.map((file) =>
+            file.pathname.slice(0, file.pathname.lastIndexOf('/')),
+          ),
+        ),
+      ].toSorted(),
+    )
+    .toEqual(['/_astro', '/_astro/fonts'])
 })
 
 test('the words of a page are set by the type scale: its title at 40 px and its sections at 26 px, a variant’s name at 22 px, each in weight 500 with its tracking, its text to read at 17 px on a line of 1.65 and the links of its top bar at 14 px on a line of 1.4', async ({
