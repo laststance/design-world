@@ -199,6 +199,13 @@ A reference site about interface design for developers who build UI with a codin
 
 ## Content and builds
 
+- The site is deployed on Vercel, at https://design-world-two.vercel.app: the project `design-world` of the team
+  `laststance` (`--scope laststance`), connected to this repository. A merge to `main` is the production deploy; a push
+  to any other branch gets a preview that only the team sees. Its settings are in Vercel's dashboard (README,
+  "Hosting"), and no check of the repository reads them. `vercel link` writes `.vercel/` and `.env.local` (a token),
+  which git ignores: never commit them, and never run `vercel deploy` from the checkout, which walks `reference/`.
+  Vercel takes the Node.js release from `engines` in `package.json`, which names the major of `.node-version`
+  (`node-version.test.ts`).
 - `pnpm build` is the production build (drafts left out); `pnpm build:review` is the review build (drafts shown,
   `DESIGN_WORLD_SHOW_DRAFTS=1`, runtime and output in `.blume-review/`). The catalog shows draft variants only when
   `DESIGN_WORLD_SHOW_DRAFTS=1`, and counts an area or section live only with entries this build shows. Blume has a

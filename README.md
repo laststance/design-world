@@ -298,9 +298,18 @@ or holds one otherwise, also in an order that changes what it does (a redirect a
 one header for the same addresses the other way round; an empty list asks nothing of it: a missing list and an empty
 one give a host the same), or when a host file of the build lacks the rule as its host reads it, or when the build's
 `_redirects` (none yet: a missing file counts as an empty one) holds a rule that is no redirect, or its output a
-`_worker.js`, a `_routes.json` or a name the root guard refuses. No deploy is set up yet; the first one needs one look
-at what a specimen page answers: `curl -sI https://<the site>/specimens/<variant-id>` must show a
-`content-security-policy` line with `frame-ancestors 'self'`.
+`_worker.js`, a `_routes.json` or a name the root guard refuses.
+
+The site is deployed on Vercel, at https://design-world-two.vercel.app: the project `design-world` of the team
+`laststance`, connected to this repository. A merge to `main` is the production deploy, and a push to any other branch
+gets a preview, which Vercel's Standard Protection shows only to members of the team. The project's settings live in
+Vercel's dashboard, where no check of the repository reads them: no framework preset, `pnpm build`, the output folder
+`dist`, and the variable `ENABLE_EXPERIMENTAL_COREPACK=1`, so that a build runs the pnpm that `package.json` names.
+Vercel takes the Node.js release from `engines` in `package.json` before its own setting, so that field names the
+major of `.node-version` and no later one (`node-version.test.ts`). The production build shows no specimen page while
+every variant is a draft, so one look is still owed once the first variant is shown:
+`curl -sI https://design-world-two.vercel.app/specimens/<variant-id>` must show a `content-security-policy` line with
+`frame-ancestors 'self'`.
 
 ## Licence
 
