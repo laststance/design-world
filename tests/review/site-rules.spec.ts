@@ -14,6 +14,25 @@ test.use({ viewport: { width: 1280, height: 720 } })
 const SPECIMEN_PAGE = /^\/specimens\//u
 
 /**
+ * Opens a page of the review build and waits until it is whole: its islands run, and a specimen's page shows its
+ * specimen. A rule read before that would pass on a page that is not there yet.
+ *
+ * @param page - The browser's page.
+ * @param address - The address to open, from the build's own files.
+ */
+async function openWhole(page: Page, address: string): Promise<void> {
+  await page.goto(address)
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+  // A specimen's page says when its specimen runs
+  if (SPECIMEN_PAGE.test(address)) {
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-specimen-ready',
+      '',
+    )
+  }
+}
+
+/**
  * Lists the elements of the page that are a label of the words asked for: an element whose whole text is those
  * words, with a colon or without, or that gives itself those words as its name.
  *
@@ -101,7 +120,7 @@ test('no page and no Markdown copy bears the label or the heading "Say", and no 
   // Act
   // Each page: an element that is the word alone
   for (const address of pages) {
-    await page.goto(address)
+    await openWhole(page, address)
     const labels = await labelsOn(page, 'say')
     found.push(...labels.map((label) => `${address}: ${label}`))
   }
@@ -147,7 +166,7 @@ test('no page and no Markdown copy uses "For your agent" as a label', async ({
   // Act
   // Each page: an element that is those words alone
   for (const address of pages) {
-    await page.goto(address)
+    await openWhole(page, address)
     const labels = await labelsOn(page, 'for your agents?')
     found.push(...labels.map((label) => `${address}: ${label}`))
   }
@@ -178,7 +197,7 @@ test('no page has an "Ask the atlas" control: the search field of the top bar is
 
   // Act
   for (const address of pages) {
-    await page.goto(address)
+    await openWhole(page, address)
     const names = await controlNamesOn(
       page,
       'a, button, input, textarea, select, summary, form, [role]',
@@ -217,7 +236,7 @@ test('no page of the site has an announcement banner: nothing stands above the t
 
   // Act
   for (const address of sitePages) {
-    await page.goto(address)
+    await openWhole(page, address)
     const bars = await page.evaluate(() => {
       const topBar = document.querySelector('[data-blume-header]')
       const strips: string[] = []
@@ -272,7 +291,7 @@ test('no page offers "Suggest a source": an entry page offers "Report a problem"
 
   // Act
   for (const address of pages) {
-    await page.goto(address)
+    await openWhole(page, address)
     const names = await controlNamesOn(
       page,
       'a, button, input, textarea, select, summary, form, [role]',
@@ -322,10 +341,10 @@ test('every page keeps its dark scheme for a reader whose system asks for a ligh
   // Act
   for (const address of pages) {
     await page.emulateMedia({ colorScheme: 'dark' })
-    await page.goto(address)
+    await openWhole(page, address)
     const underDark = await look()
     await page.emulateMedia({ colorScheme: 'light' })
-    await page.goto(address)
+    await openWhole(page, address)
     const underLight = await look()
     // The page says it is dark, and a light system changes neither its ground nor its text
     if (!underDark.startsWith('dark, ') || underLight !== underDark) {
@@ -380,7 +399,7 @@ test('no page of the site asks for an account, a key or a sign-in, and the files
 
   // Act
   for (const address of sitePages) {
-    await page.goto(address)
+    await openWhole(page, address)
     // A field for a password or a key
     const secretFields = await page
       .locator(
@@ -442,7 +461,7 @@ test('no text on any page of the site is set smaller than the smallest label, 13
 
   // Act
   for (const address of sitePages) {
-    await page.goto(address)
+    await openWhole(page, address)
     const smallTexts = await page.evaluate(() => {
       const small: string[] = []
       const walker = document.createTreeWalker(
@@ -493,7 +512,7 @@ test('every sentence on a page of the site is set at 16 px or more, the code and
 
   // Act
   for (const address of sitePages) {
-    await page.goto(address)
+    await openWhole(page, address)
     const reading = await page.evaluate(() => {
       // A sentence ends in a full stop, a question mark or an exclamation mark; a label or a meta line does not
       const sentenceEnd = /[.!?…]["'”’)\]]*(?:\s|$)/u
@@ -575,8 +594,7 @@ test('the focus mark is the double ring at every Tab stop of every page of the s
 
   // Act
   for (const address of sitePages) {
-    await page.goto(address)
-    await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+    await openWhole(page, address)
     let stops = 0
     // Tab by Tab through the page, until the focus leaves it
     for (;;) {
@@ -792,7 +810,7 @@ test('every page of the review build has no accessibility violations that axe fi
 
   // Act
   for (const address of pages) {
-    await page.goto(address)
+    await openWhole(page, address)
     // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
     await page.evaluate(async () => {
       await Promise.allSettled(
