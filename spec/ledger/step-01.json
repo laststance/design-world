@@ -22,6 +22,10 @@
       {
         "where": "Constraints; Success Criteria (M1, v1)",
         "line": 34
+      },
+      {
+        "where": "Eng2 T3; D38; D28 item 2",
+        "line": 5307
       }
     ],
     "requires": "CI runs `fallow dead-code`, `dupes`, `architecture` and `health` with `--fail-on-issues` on every push and pull request.",
@@ -48,6 +52,10 @@
       {
         "where": "Constraints",
         "line": 34
+      },
+      {
+        "where": "Eng2 T3; D38; Prior learnings",
+        "line": 5307
       }
     ],
     "requires": "`fallow health` is scored from measured coverage: the unit-test run writes `coverage/coverage-final.json` first, and a missing file fails the job instead of falling back to an estimate.",
@@ -61,6 +69,10 @@
       {
         "where": "Constraints",
         "line": 35
+      },
+      {
+        "where": "Design Working without the owner",
+        "line": 4700
       }
     ],
     "requires": "`.fallowrc.json` sets no threshold and no `ignoreFindings`, there are no baseline files, and the code holds no suppression markers.",
@@ -106,19 +118,6 @@
     "state": "open",
     "built": "yes",
     "note": "Workflows: lint, typecheck, test, e2e, fallow, format, build, walk. fallow audit is report-only. The capture-hash, package and no-date checks are separate rows."
-  },
-  {
-    "id": "DES-D32-fallow-in-ci-at-defaults",
-    "from": [
-      {
-        "where": "Design Working without the owner",
-        "line": 4700
-      }
-    ],
-    "requires": "fallow is installed and runs in CI at its default thresholds, with no baseline file and no suppression.",
-    "state": "open",
-    "built": "yes",
-    "note": ".github/workflows/fallow.yml runs the four gates; CLAUDE.md forbids a baseline or suppression."
   },
   {
     "id": "DES-D32-react-only-in-islands",
@@ -289,9 +288,9 @@
       }
     ],
     "requires": "No CI time budget is set until a first run has been timed.",
-    "state": "open",
-    "built": "yes",
-    "note": "No budget is set. PR #1 reports run times (walk 2m28s and 3m17s, end-to-end 3m23s)."
+    "state": "owner",
+    "owner": "Sees on pull request #1 that its runs were timed (the walker 2m28s and 3m17s, the end-to-end tests 3m23s) before any budget was set; none is set.",
+    "note": "The workflows’ timeout-minutes stop a job that hangs; they are no budget."
   },
   {
     "id": "ENG-T3-format-lint-typecheck-jobs",
@@ -320,32 +319,6 @@
     "note": "build.yml also runs the production build, the review build and pnpm check."
   },
   {
-    "id": "ENG-T3-fallow-four-gates-default",
-    "from": [
-      {
-        "where": "Eng2 T3; D38; D28 item 2",
-        "line": 5307
-      }
-    ],
-    "requires": "fallow health, dupes, dead-code and architecture run in CI on Node 24 at default thresholds with no baseline and no suppression.",
-    "state": "open",
-    "built": "yes",
-    "note": "Jobs for dupes, dead-code and architecture likewise. No baseline file and no fallow-ignore in the code."
-  },
-  {
-    "id": "ENG-T3-health-needs-measured-coverage",
-    "from": [
-      {
-        "where": "Eng2 T3; D38; Prior learnings",
-        "line": 5307
-      }
-    ],
-    "requires": "The health job measures unit-test coverage on the same revision and fails when the coverage file is missing.",
-    "state": "open",
-    "built": "yes",
-    "note": "The job comment says fallow stops with an error when the file is missing."
-  },
-  {
     "id": "ENG-T3-report-only-analyses",
     "from": [
       {
@@ -367,9 +340,8 @@
       }
     ],
     "requires": "Every CI job is green on the first pull request.",
-    "state": "open",
-    "built": "yes",
-    "note": "PR #1 merged on 2026-12-01 with 15 green checks."
+    "state": "owner",
+    "owner": "Sees on pull request #1 that its 15 checks were green when it merged on 2026-12-01."
   },
   {
     "id": "ENG-T4-fallow-config-entry-points-and-ignores",
@@ -439,5 +411,18 @@
       "name": "Blume's component registry names no file under specimens/"
     },
     "note": "A second test shows that the guard catches a specimen named by an import or a path."
+  },
+  {
+    "id": "ENG-T4-deliberate-violation-tried",
+    "from": [
+      {
+        "where": "Eng2 T4; Next Steps step 4",
+        "line": 5314
+      }
+    ],
+    "requires": "One deliberate boundary violation is tried once and makes the architecture check fail.",
+    "state": "open",
+    "built": "no",
+    "note": "No record in the commit messages or in PR #1."
   }
 ]

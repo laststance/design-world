@@ -44,29 +44,24 @@
       {
         "where": "What an entry page opens with; Data",
         "line": 95
+      },
+      {
+        "where": "Design D13 (VOCAB)",
+        "line": 4666
+      },
+      {
+        "where": "Eng2 Code quality 4",
+        "line": 5183
       }
     ],
-    "requires": "The part once called Say is called Prompt everywhere: controls, headings, what agents receive and the site's own wording; no page or Markdown copy carries the label 'Say'.",
+    "requires": "The part once called Say is called Prompt everywhere: controls, headings, what agents receive and the site’s own wording; a test fails if a rendered page or a Markdown copy carries the label or heading “Say”.",
     "state": "open",
-    "built": "yes",
+    "built": "partly",
     "check": {
       "file": "tests/review/markdown-copy.spec.ts",
       "name": "the Markdown copy of Drawer holds no component tag and never the word \"Say\""
     },
-    "note": "Design review D12, D13. The one test reads the Markdown copy of Drawer; none reads a rendered page for the word."
-  },
-  {
-    "id": "BODY-agents-never-write-lastseen-draft-false-checked",
-    "from": [
-      {
-        "where": "Data; The add skill",
-        "line": 103
-      }
-    ],
-    "requires": "No agent or script writes `lastSeen`, `draft: false` or a variant's `checked`; only the owner's review does.",
-    "state": "open",
-    "built": "yes",
-    "note": "A convention (CLAUDE.md): no content file has a lastSeen and every entry is a draft."
+    "note": "The one test reads the Markdown copy of Drawer; none reads a rendered page or another copy for the word."
   },
   {
     "id": "CEO-A4-no-storybook-connection",
@@ -91,6 +86,10 @@
       {
         "where": "Open Questions 2",
         "line": 231
+      },
+      {
+        "where": "CEO review C1 (D14), clarification 4",
+        "line": 1862
       },
       {
         "where": "Design NOT in scope",
@@ -152,19 +151,6 @@
     "note": "Governs the plan, not testable. The ledger exists to prove it."
   },
   {
-    "id": "CEO-C1-dark-scheme-only",
-    "from": [
-      {
-        "where": "CEO review C1 (D14), clarification 4",
-        "line": 1862
-      }
-    ],
-    "requires": "v1 ships in the dark scheme only; the light scheme stays an open question.",
-    "state": "open",
-    "built": "yes",
-    "note": "theme.css declares color-scheme dark; no light theme exists. No test names the rule."
-  },
-  {
     "id": "CEO-NOT-offered-extras-not-in-v1",
     "from": [
       {
@@ -191,19 +177,6 @@
     "note": "None of the three exists at HEAD."
   },
   {
-    "id": "DES-D8-no-text-on-key-art",
-    "from": [
-      {
-        "where": "Design D8 (TEXT-ON-ART)",
-        "line": 4662
-      }
-    ],
-    "requires": "No text is set on key art: a name or title stands under its picture on the black ground, and only the drawing itself is on the art.",
-    "state": "open",
-    "built": "yes",
-    "note": "True by absence: no key art exists at HEAD. DST12's test (no text inside an art element on any built page) is not written."
-  },
-  {
     "id": "DES-D12-no-for-your-agent-label",
     "from": [
       {
@@ -215,19 +188,6 @@
     "state": "open",
     "built": "yes",
     "note": "grep of content, features, lib, components, specimens, README and DESIGN.md finds none."
-  },
-  {
-    "id": "DES-D13-prompt-never-say-on-site",
-    "from": [
-      {
-        "where": "Design D13 (VOCAB)",
-        "line": 4666
-      }
-    ],
-    "requires": "The site calls the part of an entry 'Prompt' (Read, See, Prompt, Check) in its controls, headings and sentences, and never 'Say'.",
-    "state": "open",
-    "built": "yes",
-    "note": "grep finds 'Say' only in DESIGN.md's rule. No test scans rendered pages; DST4 asks for one."
   },
   {
     "id": "DES-D19-no-ask-the-atlas-control",
@@ -514,19 +474,6 @@
     "note": "Unresolved Decision 2 of the design review: the owner has not seen them."
   },
   {
-    "id": "DES-P4-colour-only-inside-key-art",
-    "from": [
-      {
-        "where": "Design Pass 4 (the look)",
-        "line": 4820
-      }
-    ],
-    "requires": "Colour appears only inside key art: no coloured page ground, no icon in a coloured circle, no coloured side border and no emoji.",
-    "state": "open",
-    "built": "yes",
-    "note": "True while no key art exists. A list of prohibitions kept as one rule; no test."
-  },
-  {
     "id": "DES-LIVE-open-in-chat-is-off",
     "from": [
       {
@@ -603,9 +550,9 @@
       }
     ],
     "requires": "Blume's own layout, drafts rule, llms.txt, Markdown copies, search, sitemap, robots, redirects, 404 page, fonts, client router and its check and validate commands are used as they are, not rebuilt.",
-    "state": "open",
-    "built": "yes",
-    "note": "Replaced parts are the Header and MobileNav only (D9). The search dialog is still Blume's (issue #3). Blume's doctor and audit commands are not run in CI."
+    "state": "owner",
+    "owner": "Judges that no part Blume already gives was built a second time.",
+    "note": "Replaced through components.ts: the Header and MobileNav parts. The search dialog is still Blume’s (issue #3)."
   },
   {
     "id": "ENG-S0-tests-cover-edges-and-errors",
@@ -629,8 +576,8 @@
       }
     ],
     "requires": "The spike's working versions (bare page, stage, layout, schemas, endpoint, fallow zones) are rewritten to the owner's code rules, not copied into the repository.",
-    "state": "open",
-    "built": "yes",
+    "state": "owner",
+    "owner": "Judges that the code in the repository was written to the code rules and is no copy of the spike, which only the owner’s machine holds.",
     "note": "The spike lives under the ignored .gstack/tmp; no file of it is tracked."
   },
   {
