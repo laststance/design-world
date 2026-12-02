@@ -1,0 +1,824 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
+
+import { builtAddresses } from './built-pages.ts'
+
+/**
+ * The rules that stand on every page, whatever the step of the plan that added the page: each test here takes its
+ * pages from the review build's own files, so a page is under them from the build that first writes it.
+ */
+test.use({ viewport: { width: 1280, height: 720 } })
+
+/** The specimens' pages: bare documents of a fake application, without the site's top bar, type and focus mark. */
+const SPECIMEN_PAGE = /^\/specimens\//u
+
+/**
+ * Lists the elements of the page that are a label of the words asked for: an element whose whole text is those
+ * words, with a colon or without, or that gives itself those words as its name.
+ *
+ * Words inside a sentence are no label: a page may say them.
+ *
+ * @param page - The page, loaded.
+ * @param words - The label's words, as a regular expression's source, matched whatever the case of their letters.
+ * @returns Each such element, as its tag and its text.
+ */
+async function labelsOn(page: Page, words: string): Promise<string[]> {
+  return page.evaluate((labelWords) => {
+    const label = new RegExp(`^(?:${labelWords}):?$`, 'iu')
+    const found: string[] = []
+    for (const element of document.body.querySelectorAll(
+      '*:not(script, style, template)',
+    )) {
+      const names = [
+        element.textContent,
+        element.getAttribute('aria-label'),
+        element.getAttribute('title'),
+        element.getAttribute('placeholder'),
+        element.getAttribute('alt'),
+      ]
+      // The element's text or one of the names it gives itself is the label
+      if (names.some((name) => name !== null && label.test(name.trim()))) {
+        found.push(`<${element.localName}> ${element.textContent.trim()}`)
+      }
+    }
+    return found
+  }, words)
+}
+
+/**
+ * Lists the lines of a Markdown copy that are a label of the words asked for: a line that is those words alone, as
+ * a heading, in bold or in a list too, or that begins with them and a colon.
+ *
+ * @param markdown - The copy's text.
+ * @param words - The label's words, as a regular expression's source, matched whatever the case of their letters.
+ * @returns Each such line.
+ */
+function labelLinesOf(markdown: string, words: string): string[] {
+  const label = new RegExp(
+    String.raw`^\s*(?:(?:[-*+]|\d+\.|>)\s+)*(?:#{1,6}\s+)?(?:\*\*|__)?(?:${words})(?:\*\*|__)?\s*(?::|$)`,
+    'iu',
+  )
+  return markdown.split('\n').filter((line) => label.test(line))
+}
+
+/**
+ * Lists the controls of the page with the name each bears: its text and the names it gives itself (its label for
+ * assistive technology, its title, the words a field shows while it is empty).
+ *
+ * @param page - The page, loaded.
+ * @param controls - The selector of the controls to list.
+ * @returns Each control's name, on one line.
+ */
+async function controlNamesOn(page: Page, controls: string): Promise<string[]> {
+  return page.locator(controls).evaluateAll((elements) =>
+    elements.map((element) =>
+      [
+        element.textContent,
+        element.getAttribute('aria-label'),
+        element.getAttribute('title'),
+        element.getAttribute('placeholder'),
+      ]
+        .filter((name) => name !== null)
+        .join(' ')
+        .replaceAll(/\s+/gu, ' ')
+        .trim(),
+    ),
+  )
+}
+
+test('no page and no Markdown copy bears the label or the heading "Say", and no variant file has a key of that name', async ({
+  page,
+}) => {
+  // Arrange
+  const pages = builtAddresses('.html')
+  const copies = builtAddresses('.md')
+  const variantFiles = builtAddresses('.json').filter((address) =>
+    address.startsWith('/variants/'),
+  )
+  const found: string[] = []
+
+  // Act
+  // Each page: an element that is the word alone
+  for (const address of pages) {
+    await page.goto(address)
+    const labels = await labelsOn(page, 'say')
+    found.push(...labels.map((label) => `${address}: ${label}`))
+  }
+  // Each Markdown copy: a line that is the word alone, or that begins with it and a colon
+  for (const address of copies) {
+    const copy = await page.request.get(address)
+    const lines = labelLinesOf(await copy.text(), 'say')
+    found.push(...lines.map((line) => `${address}: ${line}`))
+  }
+  // Each variant file: a key of that name, however deep
+  for (const address of variantFiles) {
+    const file = await page.request.get(address)
+    if (/"say"\s*:/iu.test(await file.text())) {
+      found.push(`${address}: a key "say"`)
+    }
+  }
+
+  // Assert
+  expect(pages).toEqual(
+    expect.arrayContaining([
+      '/',
+      '/atlas/components/drawer',
+      '/specimens/drawer--overlay',
+    ]),
+  )
+  expect(copies).toEqual(
+    expect.arrayContaining(['/index.md', '/atlas/components/drawer.md']),
+  )
+  expect(variantFiles).toEqual(
+    expect.arrayContaining(['/variants/drawer--overlay.json']),
+  )
+  expect(found).toEqual([])
+})
+
+test('no page and no Markdown copy uses "For your agent" as a label', async ({
+  page,
+}) => {
+  // Arrange
+  const pages = builtAddresses('.html')
+  const copies = builtAddresses('.md')
+  const found: string[] = []
+
+  // Act
+  // Each page: an element that is those words alone
+  for (const address of pages) {
+    await page.goto(address)
+    const labels = await labelsOn(page, 'for your agents?')
+    found.push(...labels.map((label) => `${address}: ${label}`))
+  }
+  // Each Markdown copy: a line that is those words alone, or that begins with them and a colon
+  for (const address of copies) {
+    const copy = await page.request.get(address)
+    const lines = labelLinesOf(await copy.text(), 'for your agents?')
+    found.push(...lines.map((line) => `${address}: ${line}`))
+  }
+
+  // Assert
+  expect(pages).toEqual(
+    expect.arrayContaining(['/', '/atlas/components/drawer']),
+  )
+  expect(copies).toEqual(
+    expect.arrayContaining(['/index.md', '/atlas/components/drawer.md']),
+  )
+  expect(found).toEqual([])
+})
+
+test('no page has an "Ask the atlas" control: the search field of the top bar is the one place to ask', async ({
+  page,
+}) => {
+  // Arrange
+  const pages = builtAddresses('.html')
+  const found: string[] = []
+  const pagesWithoutSearch: string[] = []
+
+  // Act
+  for (const address of pages) {
+    await page.goto(address)
+    const names = await controlNamesOn(
+      page,
+      'a, button, input, textarea, select, summary, form, [role]',
+    )
+    found.push(
+      ...names
+        .filter((name) => /ask the atlas/iu.test(name))
+        .map((name) => `${address}: ${name}`),
+    )
+    // A page of the site's own has the search field in its top bar
+    const searchFields = await page
+      .locator('[data-blume-header]')
+      .getByRole('button', { name: 'Search' })
+      .count()
+    if (!SPECIMEN_PAGE.test(address) && searchFields !== 1) {
+      pagesWithoutSearch.push(address)
+    }
+  }
+
+  // Assert
+  expect(pages).toEqual(
+    expect.arrayContaining(['/', '/404', '/atlas/components/drawer']),
+  )
+  expect(found).toEqual([])
+  expect(pagesWithoutSearch).toEqual([])
+})
+
+test('no page of the site has an announcement banner: nothing stands above the top bar, and no other bar lies across the window', async ({
+  page,
+}) => {
+  // Arrange
+  const sitePages = builtAddresses('.html').filter(
+    (address) => !SPECIMEN_PAGE.test(address),
+  )
+  const found: string[] = []
+
+  // Act
+  for (const address of sitePages) {
+    await page.goto(address)
+    const bars = await page.evaluate(() => {
+      const topBar = document.querySelector('[data-blume-header]')
+      const strips: string[] = []
+      // Blume's own banner, which its configuration can turn on
+      if (document.querySelector('[data-blume-banner]') !== null) {
+        strips.push("Blume's banner")
+      }
+      // The top bar begins at the window's top edge: nothing is above it
+      const topBarTop = topBar?.getBoundingClientRect().top
+      if (topBarTop !== 0) {
+        strips.push(`the top bar begins at ${topBarTop}`)
+      }
+      // Whatever else stays in the window from edge to edge while the page scrolls
+      for (const element of document.body.querySelectorAll('*')) {
+        const box = element.getBoundingClientRect()
+        const isKeptInWindow = ['fixed', 'sticky'].includes(
+          getComputedStyle(element).position,
+        )
+        const isStrip =
+          box.width >= window.innerWidth &&
+          box.height > 0 &&
+          box.height < window.innerHeight / 2
+        if (
+          isKeptInWindow &&
+          isStrip &&
+          element.checkVisibility() &&
+          topBar?.contains(element) !== true
+        ) {
+          strips.push(`<${element.localName} class="${element.className}">`)
+        }
+      }
+      return strips
+    })
+    found.push(...bars.map((bar) => `${address}: ${bar}`))
+  }
+
+  // Assert
+  expect(sitePages).toEqual(
+    expect.arrayContaining(['/', '/404', '/atlas/components/drawer']),
+  )
+  expect(found).toEqual([])
+})
+
+test('no page offers "Suggest a source": an entry page offers "Report a problem", which a suggestion goes through', async ({
+  page,
+}) => {
+  // Arrange
+  const pages = builtAddresses('.html')
+  const found: string[] = []
+  const entryPages: string[] = []
+  const entryPagesWithoutReport: string[] = []
+
+  // Act
+  for (const address of pages) {
+    await page.goto(address)
+    const names = await controlNamesOn(
+      page,
+      'a, button, input, textarea, select, summary, form, [role]',
+    )
+    found.push(
+      ...names
+        .filter((name) => /suggest(?:ing)? a source/iu.test(name))
+        .map((name) => `${address}: ${name}`),
+    )
+    // An entry page has the one way a reader says something about it
+    if ((await page.locator('[data-entry-page]').count()) > 0) {
+      entryPages.push(address)
+      const reportLinks = await page
+        .getByRole('link', { name: 'Report a problem' })
+        .count()
+      if (reportLinks !== 1) {
+        entryPagesWithoutReport.push(address)
+      }
+    }
+  }
+
+  // Assert
+  expect(entryPages).toEqual(
+    expect.arrayContaining([
+      '/atlas/components/drawer',
+      '/atlas/components/modal',
+    ]),
+  )
+  expect(found).toEqual([])
+  expect(entryPagesWithoutReport).toEqual([])
+})
+
+test('every page keeps its dark scheme for a reader whose system asks for a light one, and no page of the site has a control that changes the theme', async ({
+  page,
+}) => {
+  // Arrange
+  const pages = builtAddresses('.html')
+  const changed: string[] = []
+  const toggles: string[] = []
+  const look = async (): Promise<string> =>
+    page.evaluate(() => {
+      const root = getComputedStyle(document.documentElement)
+      const body = getComputedStyle(document.body)
+      return `${root.colorScheme}, ${body.color} on ${body.backgroundColor}`
+    })
+
+  // Act
+  for (const address of pages) {
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await page.goto(address)
+    const underDark = await look()
+    await page.emulateMedia({ colorScheme: 'light' })
+    await page.goto(address)
+    const underLight = await look()
+    // The page says it is dark, and a light system changes neither its ground nor its text
+    if (!underDark.startsWith('dark, ') || underLight !== underDark) {
+      changed.push(
+        `${address}: ${underDark} for a dark system, ${underLight} for a light one`,
+      )
+    }
+    // A page of the site's own has no switch of its look (a specimen may show one as its subject)
+    if (!SPECIMEN_PAGE.test(address)) {
+      const names = await controlNamesOn(
+        page,
+        'button, select, input, [role="switch"], [role="radio"], [role="menuitemradio"]',
+      )
+      toggles.push(
+        ...names
+          .filter((name) =>
+            /theme|appearance|colou?r scheme|(?:light|dark) mode/iu.test(name),
+          )
+          .map((name) => `${address}: ${name}`),
+      )
+    }
+  }
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.goto('/')
+  const homeUnderLight = await look()
+
+  // Assert
+  expect(pages).toEqual(
+    expect.arrayContaining([
+      '/',
+      '/404',
+      '/atlas/components/drawer',
+      '/specimens/drawer--overlay',
+    ]),
+  )
+  expect(homeUnderLight).toBe('dark, rgb(255, 255, 255) on rgb(0, 0, 0)')
+  expect(changed).toEqual([])
+  expect(toggles).toEqual([])
+})
+
+test('no page of the site asks for an account, a key or a sign-in, and the files for agents answer a request that carries neither', async ({
+  page,
+  request,
+}) => {
+  // Arrange
+  const sitePages = builtAddresses('.html').filter(
+    (address) => !SPECIMEN_PAGE.test(address),
+  )
+  const agentFiles = [...builtAddresses('.md'), ...builtAddresses('.json')]
+  const asked: string[] = []
+  const refused: string[] = []
+
+  // Act
+  for (const address of sitePages) {
+    await page.goto(address)
+    // A field for a password or a key
+    const secretFields = await page
+      .locator(
+        'input[type="password"], input[autocomplete*="password"], input[autocomplete="username"], input[name*="key" i], input[name*="token" i]',
+      )
+      .count()
+    if (secretFields > 0) {
+      asked.push(`${address}: ${secretFields} fields for a password or a key`)
+    }
+    // A control that leads to an account
+    const names = await controlNamesOn(
+      page,
+      'a, button, input, summary, form, [role="button"], [role="link"]',
+    )
+    asked.push(
+      ...names
+        .filter((name) =>
+          /^(?:sign ?in|sign ?up|sign ?out|log ?in|log ?out|register|(?:create|my|your) account|account|get (?:an? )?api key|api keys?)$/iu.test(
+            name,
+          ),
+        )
+        .map((name) => `${address}: ${name}`),
+    )
+  }
+  // Each file an agent reads, asked for with no cookie and no key, and following no redirect
+  for (const address of agentFiles) {
+    const answer = await request.get(address, { maxRedirects: 0 })
+    if (
+      answer.status() !== 200 ||
+      answer.headers()['www-authenticate'] !== undefined
+    ) {
+      refused.push(`${address}: ${answer.status()}`)
+    }
+  }
+
+  // Assert
+  expect(sitePages).toEqual(
+    expect.arrayContaining(['/', '/404', '/atlas/components/drawer']),
+  )
+  expect(agentFiles).toEqual(
+    expect.arrayContaining([
+      '/atlas/components/drawer.md',
+      '/blume-search.json',
+      '/variants/drawer--overlay.json',
+    ]),
+  )
+  expect(asked).toEqual([])
+  expect(refused).toEqual([])
+})
+
+test('no text on any page of the site is set smaller than the smallest label, 13 px', async ({
+  page,
+}) => {
+  // Arrange
+  const sitePages = builtAddresses('.html').filter(
+    (address) => !SPECIMEN_PAGE.test(address),
+  )
+  const found: string[] = []
+
+  // Act
+  for (const address of sitePages) {
+    await page.goto(address)
+    const smallTexts = await page.evaluate(() => {
+      const small: string[] = []
+      const walker = document.createTreeWalker(
+        document.body,
+        NodeFilter.SHOW_TEXT,
+      )
+      // Every visible run of text, with the size it is set at
+      while (walker.nextNode()) {
+        const element = walker.currentNode.parentElement
+        const text = walker.currentNode.textContent?.trim() ?? ''
+        if (element && text !== '' && element.checkVisibility()) {
+          const fontSizePx = Number.parseFloat(
+            getComputedStyle(element).fontSize,
+          )
+          if (fontSizePx < 13) {
+            small.push(`${fontSizePx}px: ${text}`)
+          }
+        }
+      }
+      return small
+    })
+    found.push(...smallTexts.map((text) => `${address}: ${text}`))
+  }
+
+  // Assert
+  expect(sitePages).toEqual(
+    expect.arrayContaining([
+      '/',
+      '/404',
+      '/atlas',
+      '/atlas/components',
+      '/atlas/components/drawer',
+      '/licence',
+    ]),
+  )
+  expect(found).toEqual([])
+})
+
+test('every sentence on a page of the site is set at 16 px or more, the code and the links inside it too', async ({
+  page,
+}) => {
+  // Arrange
+  const sitePages = builtAddresses('.html').filter(
+    (address) => !SPECIMEN_PAGE.test(address),
+  )
+  const found: string[] = []
+  const sentencesRead: number[] = []
+
+  // Act
+  for (const address of sitePages) {
+    await page.goto(address)
+    const reading = await page.evaluate(() => {
+      // A sentence ends in a full stop, a question mark or an exclamation mark; a label or a meta line does not
+      const sentenceEnd = /[.!?…]["'”’)\]]*(?:\s|$)/u
+      const lines = new Map<Element, { text: string; fontSizePx: number }[]>()
+      const walker = document.createTreeWalker(
+        document.body,
+        NodeFilter.SHOW_TEXT,
+      )
+      // Every visible run of text, gathered under the block whose lines it flows in
+      while (walker.nextNode()) {
+        const element = walker.currentNode.parentElement
+        const text = walker.currentNode.textContent?.trim() ?? ''
+        if (element && text !== '' && element.checkVisibility()) {
+          let block = element
+          // Code, a link or emphasis inside a sentence flows in the lines of the block around it
+          while (
+            block.parentElement &&
+            ['inline', 'contents'].includes(getComputedStyle(block).display)
+          ) {
+            block = block.parentElement
+          }
+          const runs = lines.get(block) ?? []
+          runs.push({
+            text,
+            fontSizePx: Number.parseFloat(getComputedStyle(element).fontSize),
+          })
+          lines.set(block, runs)
+        }
+      }
+      const small: string[] = []
+      let sentences = 0
+      for (const runs of lines.values()) {
+        const whole = runs.map(({ text }) => text).join(' ')
+        // Text to read: three words or more that end as a sentence does
+        if (sentenceEnd.test(whole) && whole.split(/\s+/u).length >= 3) {
+          sentences += 1
+          small.push(
+            ...runs
+              .filter(({ fontSizePx }) => fontSizePx < 16)
+              .map(
+                ({ text, fontSizePx }) =>
+                  `${fontSizePx}px: "${text}" in "${whole}"`,
+              ),
+          )
+        }
+      }
+      return { small, sentences }
+    })
+    sentencesRead.push(reading.sentences)
+    found.push(...reading.small.map((text) => `${address}: ${text}`))
+  }
+
+  // Assert
+  expect(sitePages).toEqual(
+    expect.arrayContaining([
+      '/',
+      '/404',
+      '/atlas',
+      '/atlas/components',
+      '/atlas/components/drawer',
+      '/licence',
+    ]),
+  )
+  expect(sentencesRead.filter((sentences) => sentences === 0)).toEqual([])
+  expect(found).toEqual([])
+})
+
+test('the focus mark is the double ring at every Tab stop of every page of the site, 2 px of black against the control and then 2 px of white, and nothing clips it', async ({
+  page,
+}) => {
+  // Arrange
+  const sitePages = builtAddresses('.html').filter(
+    (address) => !SPECIMEN_PAGE.test(address),
+  )
+  // The ring is read as it stands: for this reader no colour eases in over a moment
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const found: string[] = []
+  const stopsOfPages: number[] = []
+
+  // Act
+  for (const address of sitePages) {
+    await page.goto(address)
+    await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+    let stops = 0
+    // Tab by Tab through the page, until the focus leaves it
+    for (;;) {
+      await page.keyboard.press('Tab')
+      const stop = await page.evaluate(() => {
+        const control = document.activeElement
+        // The focus has left the page
+        if (control === null || control === document.body) {
+          return null
+        }
+        const style = getComputedStyle(control)
+        const whiteRing = `${style.outlineWidth} ${style.outlineStyle} ${style.outlineColor}`
+        // Round the control, or inside it where the control fills its frame (the stage's own button)
+        const isInside = style.outlineOffset === '-4px'
+        const blackRing = isInside
+          ? 'rgb(0, 0, 0) 0px 0px 0px 2px inset'
+          : 'rgb(0, 0, 0) 0px 0px 0px 2px'
+        const problems: string[] = []
+        if (whiteRing !== '2px solid rgb(255, 255, 255)') {
+          problems.push(`the outer ring is ${whiteRing}`)
+        }
+        if (!isInside && style.outlineOffset !== '2px') {
+          problems.push(`the outer ring stands ${style.outlineOffset} off`)
+        }
+        if (!style.boxShadow.split(/,(?![^(]*\))/u)[0]?.includes(blackRing)) {
+          problems.push(`the inner ring is ${style.boxShadow}`)
+        }
+        // A frame on the way up that cuts what reaches out of it must hold the whole ring
+        const reachPx = isInside ? 0 : 4
+        const box = control.getBoundingClientRect()
+        for (
+          let frame = control.parentElement;
+          frame !== null;
+          frame = frame.parentElement
+        ) {
+          const frameStyle = getComputedStyle(frame)
+          const frameBox = frame.getBoundingClientRect()
+          const cutsAcross = frameStyle.overflowX !== 'visible'
+          const cutsDown = frameStyle.overflowY !== 'visible'
+          const isCut =
+            (cutsAcross &&
+              (box.left - reachPx < frameBox.left - 0.5 ||
+                box.right + reachPx > frameBox.right + 0.5)) ||
+            (cutsDown &&
+              (box.top - reachPx < frameBox.top - 0.5 ||
+                box.bottom + reachPx > frameBox.bottom + 0.5))
+          if (isCut) {
+            problems.push(
+              `<${frame.localName} class="${frame.className}"> clips the ring`,
+            )
+          }
+        }
+        return {
+          name: `<${control.localName}> ${control.textContent.trim() || control.getAttribute('aria-label')}`,
+          problems,
+        }
+      })
+      if (stop === null) {
+        break
+      }
+      stops += 1
+      found.push(
+        ...stop.problems.map(
+          (problem) => `${address}, ${stop.name}: ${problem}`,
+        ),
+      )
+    }
+    stopsOfPages.push(stops)
+  }
+
+  // Assert
+  expect(sitePages).toEqual(
+    expect.arrayContaining([
+      '/',
+      '/404',
+      '/atlas',
+      '/atlas/components',
+      '/atlas/components/drawer',
+      '/licence',
+    ]),
+  )
+  expect(stopsOfPages.filter((stops) => stops < 5)).toEqual([])
+  expect(found).toEqual([])
+})
+
+test('"you are here" in the sidebar and in the top bar is a white bar on a dark ground, 3:1 or more, with heavier type: never the colour alone', async ({
+  page,
+}) => {
+  // Arrange
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+
+  // Act
+  await page.goto('/atlas/components/drawer')
+  const marks = await page.evaluate(() => {
+    const rowHere = document.querySelector(
+      '[data-blume-nav-tree] a[aria-current="page"]',
+    )
+    const otherRow = document.querySelector(
+      '[data-blume-nav-tree] a[href="/atlas/components/modal"]',
+    )
+    const sectionHere = document.querySelector(
+      '.section-links.bar a[aria-current="true"]',
+    )
+    const topBar = document.querySelector('[data-blume-header]')
+    // One of them missing would leave the test with nothing to read
+    if (!rowHere || !otherRow || !sectionHere || !topBar) {
+      return null
+    }
+    const rowBar = getComputedStyle(rowHere, '::before')
+    const sectionBar = getComputedStyle(sectionHere, '::after')
+    return {
+      row: {
+        bar: `${rowBar.width} wide, ${rowBar.backgroundColor}`,
+        ground: getComputedStyle(rowHere).backgroundColor,
+        weight: getComputedStyle(rowHere).fontWeight,
+        weightOfAnotherRow: getComputedStyle(otherRow).fontWeight,
+        barOfAnotherRow: getComputedStyle(otherRow, '::before').content,
+      },
+      section: {
+        bar: `${sectionBar.height} high, ${sectionBar.backgroundColor}`,
+        ground: getComputedStyle(topBar).backgroundColor,
+        weight: getComputedStyle(sectionHere).fontWeight,
+      },
+    }
+  })
+
+  // Assert
+  // White on #181818 is 17.9:1, and white on the top bar, black that lets 14% of the black page through, 21:1: both
+  // far over the 3:1 a mark of state needs
+  expect(marks).toEqual({
+    row: {
+      bar: '2px wide, rgb(255, 255, 255)',
+      ground: 'rgb(24, 24, 24)',
+      weight: '600',
+      weightOfAnotherRow: '400',
+      barOfAnotherRow: 'none',
+    },
+    section: {
+      bar: '2px high, rgb(255, 255, 255)',
+      ground: 'rgba(0, 0, 0, 0.86)',
+      weight: '600',
+    },
+  })
+})
+
+test('"selected" on the stage is a white line under the tab\'s name on its raised segment, 3:1 or more, and "pressed" a ring round the tool: never the colour alone', async ({
+  page,
+}) => {
+  // Arrange
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/atlas/components/drawer')
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+
+  // Act
+  await page.getByRole('button', { name: 'Accessibility tree' }).click()
+  const groundUnderThePointer = await page
+    .locator('.stage-tool[aria-pressed="true"]')
+    .evaluate((tool) => getComputedStyle(tool).backgroundColor)
+  await page.mouse.move(0, 0)
+  const marks = await page.evaluate(() => {
+    const selectedTab = document.querySelector(
+      '.stage-tab[aria-selected="true"]',
+    )
+    const otherTab = document.querySelector('.stage-tab[aria-selected="false"]')
+    const pressedTool = document.querySelector(
+      '.stage-tool[aria-pressed="true"]',
+    )
+    const otherTool = document.querySelector('a.stage-tool')
+    // One of them missing would leave the test with nothing to read
+    if (!selectedTab || !otherTab || !pressedTool || !otherTool) {
+      return null
+    }
+    const tab = getComputedStyle(selectedTab)
+    return {
+      selected: {
+        line: `${tab.textDecorationLine}, ${tab.textDecorationColor}`,
+        ground: getComputedStyle(selectedTab, '::before').backgroundColor,
+        lineOfAnotherTab: getComputedStyle(otherTab).textDecorationLine,
+      },
+      pressed: {
+        ring: getComputedStyle(pressedTool).boxShadow,
+        ground: getComputedStyle(pressedTool).backgroundColor,
+        ringOfAnotherTool: getComputedStyle(otherTool).boxShadow,
+      },
+    }
+  })
+
+  // Assert
+  // White on #2e2e2e is 13.6:1, and the ring's #8c8c8c is 4.0:1 on #2e2e2e and 3.4:1 on the #3a3a3a the tool takes
+  // under the pointer: each over the 3:1 a mark of state needs
+  expect(groundUnderThePointer).toBe('rgb(58, 58, 58)')
+  expect(marks).toEqual({
+    selected: {
+      line: 'underline, rgb(255, 255, 255)',
+      ground: 'rgb(46, 46, 46)',
+      lineOfAnotherTab: 'none',
+    },
+    pressed: {
+      ring: 'rgb(140, 140, 140) 0px 0px 0px 1px inset',
+      ground: 'rgb(46, 46, 46)',
+      ringOfAnotherTool: 'none',
+    },
+  })
+})
+
+test('every page of the review build has no accessibility violations that axe finds', async ({
+  page,
+}) => {
+  // Arrange
+  const pages = builtAddresses('.html')
+  const found: string[] = []
+
+  // Act
+  for (const address of pages) {
+    await page.goto(address)
+    // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
+    await page.evaluate(async () => {
+      await Promise.allSettled(
+        document.getAnimations().map(async (animation) => animation.finished),
+      )
+    })
+    const results = await new AxeBuilder({ page }).analyze()
+    found.push(
+      ...results.violations.map(
+        (violation) =>
+          `${address}: ${violation.id} (${violation.nodes.length} elements)`,
+      ),
+    )
+  }
+
+  // Assert
+  expect(pages).toEqual(
+    expect.arrayContaining([
+      '/',
+      '/404',
+      '/atlas',
+      '/atlas/components',
+      '/atlas/components/drawer',
+      '/atlas/components/modal',
+      '/licence',
+      '/specimens/drawer--overlay',
+    ]),
+  )
+  expect(found).toEqual([])
+})

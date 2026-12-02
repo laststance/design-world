@@ -204,6 +204,8 @@ Black text on the white control: 21.00:1.
 
 Text to read is set at the 17px step, and at the compact 16px step where it stands beside or under the stage (the
 checks, the near entries, the stage's caption, the accessibility tree and a Prompt, which are set in Geist Mono).
+Code inside a sentence is text to read as well: Geist Mono at the compact 16px step, never the 0.875em of the words
+around it that Blume gives it.
 The 14px step is for labels, controls and meta lines only; nothing goes below 13px.
 Documentation pages (the entries and the indexes) take their title and section sizes from the approved mockups'
 `site.css` (`.doc h1`, `.doc h2`). `theme.css` raises Tailwind's smallest step, which Blume's chrome uses for small

@@ -123,6 +123,33 @@ test.describe('for a reader who asked for reduced motion', () => {
       ),
     ).toEqual([])
   })
+
+  test('a button stays as it is under the press: its face keeps its light and what is on it its size', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.goto('/atlas/components/drawer')
+    const search = page
+      .locator('[data-blume-header]')
+      .getByRole('button', { name: 'Search' })
+
+    // Act
+    await search.hover()
+    await page.mouse.down()
+    const underPress = await search.evaluate((button) => ({
+      face: getComputedStyle(button).filter,
+      content: button.firstElementChild
+        ? getComputedStyle(button.firstElementChild).scale
+        : 'nothing on it',
+    }))
+    // The press is called off: the pointer leaves the button before it lets go
+    await page.mouse.move(0, 400)
+    await page.mouse.up()
+
+    // Assert
+    expect(underPress).toEqual({ face: 'none', content: 'none' })
+  })
 })
 
 test.describe('for a reader who welcomes motion', () => {
@@ -391,5 +418,58 @@ test.describe('for a reader who welcomes motion', () => {
           !animation.includes('entry-stage-view'),
       ),
     ).toEqual([])
+  })
+  test('"you are here" slides down the sidebar from the row of the page the reader left to the row of the page they opened, over 480 ms', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.goto('/atlas/components/drawer')
+    await animationsEnded(page)
+    await startRecordingAnimations(page)
+
+    // Act
+    await page
+      .locator('[data-blume-nav-tree]')
+      .getByRole('link', { name: 'Modal', exact: true })
+      .click()
+    await expect(page).toHaveURL('/atlas/components/modal')
+
+    // Assert
+    await expect
+      .poll(async () => recordedAnimations(page))
+      .toEqual(
+        expect.arrayContaining([
+          '-ua-view-transition-group-anim-site-nav-current:480',
+        ]),
+      )
+  })
+
+  test('a button gives under the press: its face darkens and what is on it shrinks a little', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.goto('/atlas/components/drawer')
+    await animationsEnded(page)
+    const search = page
+      .locator('[data-blume-header]')
+      .getByRole('button', { name: 'Search' })
+
+    // Act
+    await search.hover()
+    await page.mouse.down()
+    const underPress = await search.evaluate((button) => ({
+      face: getComputedStyle(button).filter,
+      content: button.firstElementChild
+        ? getComputedStyle(button.firstElementChild).scale
+        : 'nothing on it',
+    }))
+    // The press is called off: the pointer leaves the button before it lets go
+    await page.mouse.move(0, 400)
+    await page.mouse.up()
+
+    // Assert
+    expect(underPress).toEqual({ face: 'brightness(0.82)', content: '0.97' })
   })
 })

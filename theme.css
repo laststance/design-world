@@ -73,6 +73,15 @@
   letter-spacing: -0.02em;
 }
 
+/* Code inside a sentence is text to read too: the mono face at the compact reading size, where Blume sets it at
+   0.875em of the words around it (under 15px). A code block and a heading's code keep their own sizes. */
+.prose
+  :where(p code, li code, dd code, td code, blockquote code):not(
+    :where(pre code)
+  ) {
+  font-size: 16px;
+}
+
 #blume-content article > h1 + p.text-lg {
   max-width: 760px;
   margin-top: 16px;
