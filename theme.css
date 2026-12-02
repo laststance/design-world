@@ -162,6 +162,11 @@
 :root {
   caret-color: var(--fg);
   scrollbar-color: var(--line-2) transparent;
+}
+
+/* Inherited from the root, and set on a link of an article too, to which Blume gives a fifth of its letters' size. */
+:root,
+.prose :where(a) {
   text-underline-offset: 3px;
 }
 

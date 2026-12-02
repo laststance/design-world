@@ -120,6 +120,11 @@ const { links, variant } = Astro.props
     letter-spacing: -0.015em;
   }
 
+  /* "You are here" keeps its heavier type at the sub-heading's size too. */
+  .menu a[aria-current] {
+    font-weight: 600;
+  }
+
   .menu a[aria-current]::after {
     inset-block: 14px;
     inset-inline-start: 0;

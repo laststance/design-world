@@ -4,6 +4,7 @@ import { expect, test } from 'vitest'
 
 import { readCustomProperty } from './lib/custom-property.ts'
 import { specimenWindowOf } from './lib/specimen-window.ts'
+import { ownStyleRules } from './style-sheets.ts'
 
 /** A row of a token table in DESIGN.md: the token and its value, each in backticks, in the first two cells. */
 const TOKEN_ROW = /^\|\s*`(?<token>--[\w-]+)`\s*\|\s*`(?<value>[^`]+)`\s*\|/gmu
@@ -320,7 +321,73 @@ test("DESIGN.md names every time the site's own motion takes and the easings it 
   )
 })
 
-test('DESIGN.md lists exactly the tokens that the two comparisons check', () => {
+test('DESIGN.md lists each size of type, each step of the spacing scale and each time that theme.css declares, with its value, and none that theme.css lacks', () => {
+  // Arrange
+  const designDocument = readFileSync(
+    new URL('./DESIGN.md', import.meta.url),
+    'utf8',
+  )
+  const themeStylesheet = readFileSync(
+    new URL('./theme.css', import.meta.url),
+    'utf8',
+  ).replaceAll(/\/\*[\s\S]*?\*\//gu, '')
+  const tokenOfAScale = /^--(?:type|space|dur|delay)-/u
+
+  // Act
+  const declared = [
+    ...themeStylesheet.matchAll(
+      /^\s*(?<token>--[\w-]+):\s*(?<value>[^;]+);/gmu,
+    ),
+  ]
+    .filter((declaration) =>
+      tokenOfAScale.test(declaration.groups?.token ?? ''),
+    )
+    .map(
+      (declaration) =>
+        `${declaration.groups?.token}: ${declaration.groups?.value}`,
+    )
+  const documented = [...designDocument.matchAll(TOKEN_ROW)]
+    .filter((row) => tokenOfAScale.test(row.groups?.token ?? ''))
+    .map((row) => `${row.groups?.token}: ${row.groups?.value}`)
+  const declaredButNotDocumented = declared.filter(
+    (token) => !documented.includes(token),
+  )
+  const documentedButNotDeclared = documented.filter(
+    (token) => !declared.includes(token),
+  )
+
+  // Assert
+  // Eleven sizes of type, sixteen steps of spacing, eleven durations and five delays
+  expect(declared).toHaveLength(43)
+  expect(declaredButNotDocumented).toEqual([])
+  expect(documentedButNotDeclared).toEqual([])
+})
+
+test('DESIGN.md gives the top bar the height that theme.css declares as --header-height, 4rem, and a single movement the shortest and the longest time of the theme', () => {
+  // Arrange
+  const designDocument = readFileSync(
+    new URL('./DESIGN.md', import.meta.url),
+    'utf8',
+  ).replaceAll(/\s+/gu, ' ')
+  const themeStylesheet = readFileSync(
+    new URL('./theme.css', import.meta.url),
+    'utf8',
+  )
+
+  // Act
+  const headerHeight = readCustomProperty(themeStylesheet, '--header-height')
+  const shortest = readCustomProperty(themeStylesheet, '--dur-hint')
+  const longest = readCustomProperty(themeStylesheet, '--dur-arrive')
+
+  // Assert
+  expect([headerHeight, shortest, longest]).toEqual(['4rem', '150ms', '620ms'])
+  expect(designDocument).toContain(
+    'as high as `--header-height` says: 4rem, 64px',
+  )
+  expect(designDocument).toContain('a single movement takes 150 to 620ms')
+})
+
+test('DESIGN.md lists exactly the tokens that the comparisons check', () => {
   // Arrange
   const designDocument = readFileSync(
     new URL('./DESIGN.md', import.meta.url),
@@ -346,9 +413,133 @@ test('DESIGN.md lists exactly the tokens that the two comparisons check', () => 
     '--s4',
     '--ok',
     '--no',
+    '--type-display',
+    '--type-heading-2',
+    '--type-doc-title',
+    '--type-heading-3',
+    '--type-doc-part',
+    '--type-heading-4',
+    '--type-site-name',
+    '--type-lead',
+    '--type-compact',
+    '--type-ui',
+    '--type-label',
+    '--space-2',
+    '--space-4',
+    '--space-6',
+    '--space-8',
+    '--space-10',
+    '--space-12',
+    '--space-14',
+    '--space-16',
+    '--space-20',
+    '--space-24',
+    '--space-32',
+    '--space-40',
+    '--space-48',
+    '--space-56',
+    '--space-64',
+    '--space-96',
     '--r-media',
     '--r-card',
     '--r-panel',
     '--r-pill',
+    '--dur-hint',
+    '--dur-leave',
+    '--dur-answer',
+    '--dur-fade',
+    '--dur-slide',
+    '--dur-draw',
+    '--dur-pulse',
+    '--dur-switch',
+    '--dur-move',
+    '--dur-arrive',
+    '--dur-none',
+    '--delay-first',
+    '--delay-step',
+    '--delay-last',
+    '--delay-behind',
+    '--delay-tick',
   ])
+})
+
+test('DESIGN.md states the browser’s own surfaces as theme.css draws them: selected text, the caret, the scrollbars, the place of an underline and numerals of one width', () => {
+  // Arrange
+  const designDocument = readFileSync(
+    new URL('./DESIGN.md', import.meta.url),
+    'utf8',
+  ).replaceAll(/\s+/gu, ' ')
+  const surfaceProperties = [
+    'background',
+    'color',
+    'caret-color',
+    'scrollbar-color',
+    'text-underline-offset',
+    'font-variant-numeric',
+  ]
+  const surfaceSelectors = [
+    '::selection',
+    ':root',
+    ':root, .prose :where(a)',
+    ':where(table, time, kbd, [data-numerals])',
+  ]
+
+  // Act
+  const surfaces = ownStyleRules()
+    .filter(
+      ({ file, selector }) =>
+        file === 'theme.css' && surfaceSelectors.includes(selector),
+    )
+    .flatMap(({ selector, declarations }) =>
+      declarations
+        .filter(({ property }) => surfaceProperties.includes(property))
+        .map(({ property, value }) => `${selector} { ${property}: ${value} }`),
+    )
+
+  // Assert
+  expect(surfaces).toEqual([
+    ':root { caret-color: var(--fg) }',
+    ':root { scrollbar-color: var(--line-2) transparent }',
+    ':root, .prose :where(a) { text-underline-offset: 3px }',
+    ':where(table, time, kbd, [data-numerals]) { font-variant-numeric: tabular-nums }',
+    '::selection { background: var(--fg) }',
+    '::selection { color: var(--bg) }',
+  ])
+  expect(designDocument).toContain(
+    '**Selected text**: black on white (`--bg` on `--fg`)',
+  )
+  expect(designDocument).toContain('**The caret** of a field: white (`--fg`)')
+  expect(designDocument).toContain(
+    '**Scrollbars**: a thumb of `--line-2` on no track',
+  )
+  expect(designDocument).toContain('**Underlines** stand 3px under their words')
+  expect(designDocument).toContain(
+    '**Numerals** have one width (tabular) where numbers stand under one another or change in place',
+  )
+})
+
+test('DESIGN.md describes each piece the design review added: the Prompt block, the "Not the same as" line, the fixed copy control, the full-screen menu, the double focus ring and the still with "Play" or "Try again"', () => {
+  // Arrange
+  const designDocument = readFileSync(
+    new URL('./DESIGN.md', import.meta.url),
+    'utf8',
+  ).replaceAll(/\s+/gu, ' ')
+  const descriptions = [
+    'A Prompt is set in Geist Mono at 16px in a block of its own, with a small dark "Copy"',
+    '"Not the same as" with one to three near entries, each linked with its difference in a few words',
+    'the copy control is fixed 16px above the bottom of the screen, never wider than 448px',
+    'which opens the full-screen menu: it covers the whole window under the top bar, edge to edge',
+    'The focus mark is a double ring: 2px of black against the element, then 2px of white.',
+    'The still shows first, and the whole pattern is in it at every screen, never cropped',
+    'a variant that moves by itself waits for "Play"',
+    '"Could not load", "Try again", "Open in a new tab"',
+  ]
+
+  // Act
+  const missingDescriptions = descriptions.filter(
+    (description) => !designDocument.includes(description),
+  )
+
+  // Assert
+  expect(missingDescriptions).toEqual([])
 })

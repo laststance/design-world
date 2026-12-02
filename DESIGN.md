@@ -2,12 +2,15 @@
 
 The values and rules every page of Design World follows. The values come from the approved mockups' `site.css`
 (measured on the reference pages). `theme.css` declares the same tokens, and `design-document.test.ts` fails when a
-colour or a radius in this file differs from it.
+token in this file (a colour, a radius, a size of type, a step of the spacing scale, a time or the top bar's height)
+differs from it. `style-tokens.test.ts` fails when a style sheet of the site writes a spacing, a size of type or a
+time out instead of taking its token.
 
 ## Rules
 
 - One dark scheme: there is no light scheme and no theme toggle.
-- Pills are for controls only. Names (an entry's other names, its near entries) are plain text.
+- Pills are for controls only. Names (an entry's other names, its near entries) are plain text. One rule draws the
+  pill ("The pill", below); a control's own rule adds only what sets it apart.
 - One white control on a screen, for the page's main action. The top bar has no white pill.
 - No text is set on key art or any other picture. No announcement banner, no floating button.
 - The word is "Prompt", never "Say".
@@ -24,7 +27,7 @@ colour or a radius in this file differs from it.
 - The site's own frame moves, and shows it: a page arrives block by block, a title travels between an index row and
   its page, the stage slides from one variant to the next, a control answers the press. All of it only under
   `prefers-reduced-motion: no-preference`, on one easing (`--ease-out`, fast away from the start, then a long
-  settle); a single movement takes 90 to 620ms and a page has arrived within a second. Under reduced motion nothing
+  settle); a single movement takes 150 to 620ms and a page has arrived within a second. Under reduced motion nothing
   of it animates. A specimen keeps its own motion: it is the thing shown.
 - Text to read is 16px or more, and no label is under 13px.
 - Text contrast is at least 4.5:1; marks of state are at least 3:1 and never colour alone.
@@ -36,12 +39,19 @@ colour or a radius in this file differs from it.
 
 ## The frame
 
-- **Top bar** (`components/SiteHeader.astro`, 64px high): the site's name at the left, then the live sections as text
-  links, then at the right the search field (Blume's search button shown as a field) and a dark grey "GitHub" pill.
-  The current section has heavier type and a 2px white bar under it.
+- **Top bar** (`components/SiteHeader.astro`, as high as `--header-height` says: 4rem, 64px): the site's name at the
+  left, then the live sections as text links, then at the right the search field (Blume's search button shown as a
+  field) and a dark grey "GitHub" pill. The current section has heavier type and a 2px white bar under it. What sticks
+  under the bar follows that one value: the sidebar, the contents column, the menu, the place where a heading stops
+  when a link scrolls to it, and the edge below which a change of page is drawn. Every page has this bar and no
+  other: the documentation pages through Blume's layout, a page of the site's own (the "Page not found" page) through
+  `components/SiteLayout.astro`, which hands the same parts to the same layout.
 - **Below 64rem** (1024px, or more for a reader whose browser has larger letters: the width from which Blume shows
-  its navigation drawer as the sidebar) the section links move behind a "Menu" pill, which opens that drawer: the
-  section links, then the page tree. While the menu is open the pill reads "Close" (its name is then "Close menu").
+  its navigation drawer as the sidebar) the section links move behind a "Menu" pill, which opens the full-screen
+  menu: it covers the whole window under the top bar, edge to edge, and holds the sections, one to a row at the
+  sub-heading step (22px), then the page tree. While the menu is open the pill reads "Close" (its name is then "Close
+  menu"), the page behind it is out of reach, and "Close" or Escape puts the menu away. It is Blume's navigation
+  drawer, laid out anew in `theme.css`; nothing is left of the page for a press outside it to land on.
 - **Below 400px** the bar's parts sit closer (8px apart, 12px from the edges), and no part is ever squeezed.
   **Below 360px** the "GitHub" pill leaves the bar and is the last row of the menu, so that the bar fits a 320px
   screen; where no script runs, and the menu cannot open, it stands in the bar in the Menu pill's place.
@@ -190,17 +200,19 @@ Black text on the white control: 21.00:1.
 
 ## Type
 
-| Step      | Size | Line height                       | Tracking | Weight | Use                                 |
-| --------- | ---- | --------------------------------- | -------- | ------ | ----------------------------------- |
-| Display   | 64px | 1                                 | -0.03em  | 500    | The page's one headline             |
-| Heading 2 | 48px | 1.16                              | -0.03em  | 500    | Section headlines                   |
-| Doc title | 40px | 1.1                               | -0.03em  | 500    | A documentation page's title        |
-| Doc part  | 26px | 1.2                               | -0.02em  | 500    | A documentation page's sections     |
-| Heading 3 | 30px | 1.2                               | -0.02em  | 500    | Article headings, large tile titles |
-| Heading 4 | 22px | 1.3                               | -0.015em | 500    | Sub-headings                        |
-| Lead      | 17px | 1.65 for reading, 1.4 for heading | -0.01em  | 400    | Text to read; small headings (500)  |
-| Compact   | 16px | 1.45 to 1.6                       | 0        | 400    | Text to read beside the stage       |
-| UI        | 14px | 1.4, or 1.6 for meta lines        | -0.01em  | 400    | Labels, links, meta lines           |
+| Token              | Value  | Step      | Line height                       | Tracking | Weight | Use                                 |
+| ------------------ | ------ | --------- | --------------------------------- | -------- | ------ | ----------------------------------- |
+| `--type-display`   | `64px` | Display   | 1                                 | -0.03em  | 500    | The page's one headline             |
+| `--type-heading-2` | `48px` | Heading 2 | 1.16                              | -0.03em  | 500    | Section headlines                   |
+| `--type-doc-title` | `40px` | Doc title | 1.1                               | -0.03em  | 500    | A documentation page's title        |
+| `--type-heading-3` | `30px` | Heading 3 | 1.2                               | -0.02em  | 500    | Article headings, large tile titles |
+| `--type-doc-part`  | `26px` | Doc part  | 1.2                               | -0.02em  | 500    | A documentation page's sections     |
+| `--type-heading-4` | `22px` | Heading 4 | 1.3                               | -0.015em | 500    | Sub-headings; a section in the menu |
+| `--type-site-name` | `20px` | Site name | 1                                 | -0.035em | 600    | The site's name in the top bar      |
+| `--type-lead`      | `17px` | Lead      | 1.65 for reading, 1.4 for heading | -0.01em  | 400    | Text to read; small headings (500)  |
+| `--type-compact`   | `16px` | Compact   | 1.45 to 1.6                       | 0        | 400    | Text to read beside the stage       |
+| `--type-ui`        | `14px` | UI        | 1.4, or 1.6 for meta lines        | -0.01em  | 400    | Labels, links, meta lines           |
+| `--type-label`     | `13px` | Label     | 1.4                               | 0        | 400    | The smallest label: tags, keys      |
 
 Text to read is set at the 17px step, and at the compact 16px step where it stands beside or under the stage (the
 checks, the near entries, the stage's caption, the accessibility tree and a Prompt, which are set in Geist Mono).
@@ -232,6 +244,40 @@ the package's `LICENSE` file and its `metadata.json`):
 The OFL lets the site use, bundle and serve both fonts. The fonts may not be sold by themselves, and a copy that is
 passed on keeps its copyright notice and the licence.
 
+## Spacing
+
+A margin, a padding or a gap of the site's own style sheets takes its lengths from this scale, and writes none out.
+Up to 16px the scale rises by 2, for the inside of a control; above it by wider steps, for the room between blocks.
+
+| Token        | Value  | Use                                                          |
+| ------------ | ------ | ------------------------------------------------------------ |
+| `--space-2`  | `2px`  | Between the tabs of the stage, between rows of the menu      |
+| `--space-4`  | `4px`  | Inside the tabs' track; between a title and its meta line    |
+| `--space-6`  | `6px`  | Between a label and its mark                                 |
+| `--space-8`  | `8px`  | Between the parts of a control; the bar's parts on a phone   |
+| `--space-10` | `10px` | A row's sides; a pill's top and bottom when it has two lines |
+| `--space-12` | `12px` | The bar's parts; a small pill's sides                        |
+| `--space-14` | `14px` | The sides of a pill of the stage                             |
+| `--space-16` | `16px` | A pill's sides; the page's sides on a phone                  |
+| `--space-20` | `20px` | The inside of a row, a Prompt block                          |
+| `--space-24` | `24px` | Between the parts of a section; the menu's top               |
+| `--space-32` | `32px` | Between the section links; the page's sides from 640px       |
+| `--space-40` | `40px` | Between a section's heading and what came before it          |
+| `--space-48` | `48px` | Between sections; the menu's end                             |
+| `--space-56` | `56px` | Above the first screen's follow-on sections                  |
+| `--space-64` | `64px` | Between the first screen and the sections                    |
+| `--space-96` | `96px` | The room a page keeps above the fixed copy control           |
+
+## The pill
+
+The pill is the site's control: dark grey (`--s4`) with white words at the UI step (14px, weight 500), 36px high with
+16px at its sides, and fully round (`--r-pill`). Under the pointer it is a shade lighter (`--line-2`); on a device
+with a touch screen it is 44px high. One rule in `theme.css` draws it, for every element of the class `pill` and for
+the two controls Blume renders (its search button and "Copy page"), and a control's own rule adds only what sets it
+apart: the search field its width and its darker ground, a tab of the stage its bare ground inside the tabs' track, a
+pill of the stage its closer sides, the small "Copy" its 32px, and the copy control the white of a page's main
+action. `style-tokens.test.ts` fails when another rule gives a control the pill's radius.
+
 ## Radii
 
 | Token       | Value   | Use                                                   |
@@ -241,7 +287,40 @@ passed on keeps its copyright notice and the licence.
 | `--r-panel` | `22px`  | Panels and the stage                                  |
 | `--r-pill`  | `999px` | The pill: controls only                               |
 
+## The browser's own surfaces
+
+What the browser draws itself takes the palette too (`theme.css`):
+
+- **Selected text**: black on white (`--bg` on `--fg`), the page's colours turned round.
+- **The caret** of a field: white (`--fg`).
+- **Scrollbars**: a thumb of `--line-2` on no track, in the page and in every box that scrolls.
+- **Underlines** stand 3px under their words, so that they clear the descenders.
+- **Numerals** have one width (tabular) where numbers stand under one another or change in place: tables, dates and
+  times, keys, and whatever is marked `data-numerals`.
+
 ## Focus and motion
+
+Every time a transition or an animation of the site's own style sheets takes is one of these tokens, named for what
+the movement is; the stage's switch, which a script runs, keeps its own times (360ms, 200ms and 460ms, below).
+
+| Token            | Value    | Use                                                                    |
+| ---------------- | -------- | ---------------------------------------------------------------------- |
+| `--dur-hint`     | `150ms`  | A label that fades in under the pointer or the focus                   |
+| `--dur-leave`    | `160ms`  | What goes: the page the reader leaves, the menu as it closes           |
+| `--dur-answer`   | `180ms`  | What answers the reader: a row under the pointer, the menu as it opens |
+| `--dur-fade`     | `200ms`  | The running specimen fading in over its still                          |
+| `--dur-slide`    | `240ms`  | The arrow of an index row sliding into place                           |
+| `--dur-draw`     | `260ms`  | The tick of "Copied" being drawn                                       |
+| `--dur-pulse`    | `320ms`  | The pulse of "Copied"                                                  |
+| `--dur-switch`   | `440ms`  | The stage's strip moving from one variant to the next                  |
+| `--dur-move`     | `480ms`  | What two pages share, moving from its place to its place               |
+| `--dur-arrive`   | `620ms`  | A block of a page rising into place                                    |
+| `--dur-none`     | `0.01ms` | Under reduced motion: no time to speak of, yet an end to wait for      |
+| `--delay-first`  | `40ms`   | Before the first block of an arriving page                             |
+| `--delay-step`   | `45ms`   | From one block of an arriving page to the next                         |
+| `--delay-last`   | `380ms`  | The latest any block starts                                            |
+| `--delay-behind` | `60ms`   | Before the next page's column fades in behind the one that leaves      |
+| `--delay-tick`   | `80ms`   | Before the tick of "Copied" is drawn, after its pulse has begun        |
 
 - `theme.css` draws the focus mark on `:focus-visible`: `box-shadow: 0 0 0 2px var(--bg)` for the black ring and
   `outline: 2px solid var(--fg)` with a 2px offset for the white ring.
@@ -267,6 +346,8 @@ passed on keeps its copyright notice and the licence.
   keyboard takes a lighter shade with a ring, shows an arrow at its end, which slides into place over 240ms, and
   rises by 3px (180ms). Under the press a button darkens and what is on it gives a little (it is drawn at 0.97 of its
   size); the button itself keeps its size, so that a press near its edge is not lost.
+- The menu fades in and rises 8px into place as it opens (180ms) and fades out as it closes (160ms); it stays in
+  reach until its fade is over, and is in reach at once as it opens.
 - A movement runs on `--ease-out`, `cubic-bezier(0.16, 1, 0.3, 1)`; a fade of opacity or colour on the browser's
   `ease-out`. The running specimen fades in over its still (200ms), which goes only once that fade is over (a change of
   no length, `linear`), and the label of "Operate the specimen" fades in under the pointer or the focus (150ms).
