@@ -201,19 +201,25 @@ Black text on the white control: 21.00:1.
 
 ## Type
 
-| Token              | Value  | Step      | Line height                       | Tracking | Weight | Use                                 |
-| ------------------ | ------ | --------- | --------------------------------- | -------- | ------ | ----------------------------------- |
-| `--type-display`   | `64px` | Display   | 1                                 | -0.03em  | 500    | The page's one headline             |
-| `--type-heading-2` | `48px` | Heading 2 | 1.16                              | -0.03em  | 500    | Section headlines                   |
-| `--type-doc-title` | `40px` | Doc title | 1.1                               | -0.03em  | 500    | A documentation page's title        |
-| `--type-heading-3` | `30px` | Heading 3 | 1.2                               | -0.02em  | 500    | Article headings, large tile titles |
-| `--type-doc-part`  | `26px` | Doc part  | 1.2                               | -0.02em  | 500    | A documentation page's sections     |
-| `--type-heading-4` | `22px` | Heading 4 | 1.3                               | -0.015em | 500    | Sub-headings; a section in the menu |
-| `--type-site-name` | `20px` | Site name | 1                                 | -0.035em | 600    | The site's name in the top bar      |
-| `--type-lead`      | `17px` | Lead      | 1.65 for reading, 1.4 for heading | -0.01em  | 400    | Text to read; small headings (500)  |
-| `--type-compact`   | `16px` | Compact   | 1.45 to 1.6                       | 0        | 400    | Text to read beside the stage       |
-| `--type-ui`        | `14px` | UI        | 1.4, or 1.6 for meta lines        | -0.01em  | 400    | Labels, links, meta lines           |
-| `--type-label`     | `13px` | Label     | 1.4                               | 0        | 400    | The smallest label: tags, keys      |
+| Token              | Value  | Step      | Line height                                            | Tracking                                 | Weight | Use                                         |
+| ------------------ | ------ | --------- | ------------------------------------------------------ | ---------------------------------------- | ------ | ------------------------------------------- |
+| `--type-display`   | `64px` | Display   | 1                                                      | -0.03em                                  | 500    | The page's one headline                     |
+| `--type-heading-2` | `48px` | Heading 2 | 1.16                                                   | -0.03em                                  | 500    | Section headlines                           |
+| `--type-doc-title` | `40px` | Doc title | 1.1                                                    | -0.03em                                  | 500    | A documentation page's title                |
+| `--type-heading-3` | `30px` | Heading 3 | 1.2                                                    | -0.02em                                  | 500    | Article headings, large tile titles         |
+| `--type-doc-part`  | `26px` | Doc part  | 1.2                                                    | -0.02em                                  | 500    | A documentation page's sections             |
+| `--type-heading-4` | `22px` | Heading 4 | 1.3                                                    | -0.015em                                 | 500    | Sub-headings; a section in the menu         |
+| `--type-site-name` | `20px` | Site name | The page's, 1.5                                        | -0.035em                                 | 600    | The site's name in the top bar              |
+| `--type-lead`      | `17px` | Lead      | 1.65 for reading, 1.4 for a small heading              | -0.01em on an entry page, none elsewhere | 400    | Text to read; small headings (500)          |
+| `--type-compact`   | `16px` | Compact   | 1.45 to 1.65                                           | The page's; none in Geist Mono           | 400    | Text to read beside the stage               |
+| `--type-ui`        | `14px` | UI        | 1.4; 1.5 to 1.6 for labels and meta lines; 1 in a pill | The page's                               | 400    | Labels, links, meta lines; 500 in a control |
+| `--type-label`     | `13px` | Label     | 1.5                                                    | The page's                               | 400    | The smallest label: tags, keys              |
+
+A heading takes the line height and the tracking of its step, and `design-document.test.ts` fails on a rule of the
+site's own style sheets that sets a heading step's size with another. The tracking of other words is the page's: an
+entry page sets its words 0.17px tighter (-0.01em of the 17px step, a length every part of the page inherits whatever
+its size), Geist Mono there is set with none, and a page that is no entry page (an index, the licence, the top bar)
+sets none.
 
 Text to read is set at the 17px step, and at the compact 16px step where it stands beside or under the stage (the
 checks, the near entries, the stage's caption, the accessibility tree and a Prompt, which are set in Geist Mono).

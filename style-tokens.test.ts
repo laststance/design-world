@@ -1,5 +1,8 @@
+import { readFileSync } from 'node:fs'
+
 import { expect, test } from 'vitest'
 
+import { readCustomProperty } from './lib/custom-property.ts'
 import { ownStyleRules } from './style-sheets.ts'
 
 /** A length written out: a number with a unit of length, where a token of the theme's scale belongs. */
@@ -145,5 +148,26 @@ test('the pill is drawn by one rule: only the pill’s rule in theme.css gives a
   expect(rulesWithThePillsRadius).toEqual([
     'features/entry/entry-page.css: [data-entry-page] .stage-tabs',
     "theme.css: .pill, [data-blume-search-open], [data-entry-page] .entry-actions [data-blume-copy-page], body > a[href='#blume-content']",
+  ])
+})
+
+test('the theme rounds a corner by its role: 8 px for a picture, 14 px for a card, 22 px for a panel, and a control is a pill', () => {
+  // Arrange
+  const themeStylesheet = readFileSync(
+    new URL('./theme.css', import.meta.url),
+    'utf8',
+  )
+
+  // Act
+  const radii = (
+    ['--r-media', '--r-card', '--r-panel', '--r-pill'] as const
+  ).map((token) => `${token}: ${readCustomProperty(themeStylesheet, token)}`)
+
+  // Assert
+  expect(radii).toEqual([
+    '--r-media: 8px',
+    '--r-card: 14px',
+    '--r-panel: 22px',
+    '--r-pill: 999px',
   ])
 })

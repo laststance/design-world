@@ -9,6 +9,17 @@ import { ownStyleRules } from './style-sheets.ts'
 /** A row of a token table in DESIGN.md: the token and its value, each in backticks, in the first two cells. */
 const TOKEN_ROW = /^\|\s*`(?<token>--[\w-]+)`\s*\|\s*`(?<value>[^`]+)`\s*\|/gmu
 
+/**
+ * A row of DESIGN.md's type table: the step's token and size, each in backticks, its name, its line height, its
+ * tracking and its weight.
+ */
+const TYPE_ROW =
+  /^\|\s*`(?<token>--type-[\w-]+)`\s*\|\s*`(?<size>[^`]+)`\s*\|\s*(?<step>[^|]+?)\s*\|\s*(?<lineHeight>[^|]+?)\s*\|\s*(?<tracking>[^|]+?)\s*\|\s*(?<weight>[^|]+?)\s*\|/gmu
+
+/** The steps of the type scale that set a heading: each has one line height and one tracking. */
+const HEADING_STEP =
+  /^var\((?<token>--type-(?:display|heading-2|doc-title|heading-3|doc-part|heading-4))\)$/u
+
 /** A time a style sheet takes from the theme: one of its durations or delays, by its token. */
 const TIME_TOKEN = /var\((--(?:dur|delay)-[\w-]+)\)/gu
 
@@ -542,4 +553,143 @@ test('DESIGN.md describes each piece the design review added: the Prompt block, 
 
   // Assert
   expect(missingDescriptions).toEqual([])
+})
+
+test('the type scale is the design’s: 64 px set solid at -0.03em, 48 px on a line of 1.16, 30 px on 1.2, 22 px, 17 px on 1.65 for reading and 14 px on 1.4 for the interface, each heading in weight 500', () => {
+  // Arrange
+  const designDocument = readFileSync(
+    new URL('./DESIGN.md', import.meta.url),
+    'utf8',
+  )
+  const themeStylesheet = readFileSync(
+    new URL('./theme.css', import.meta.url),
+    'utf8',
+  )
+  const stepsOfTheDesign = [
+    '--type-display',
+    '--type-heading-2',
+    '--type-heading-3',
+    '--type-heading-4',
+    '--type-lead',
+    '--type-ui',
+  ] as const
+
+  // Act
+  const sizesOfTheTheme = stepsOfTheDesign.map(
+    (token) => `${token}: ${readCustomProperty(themeStylesheet, token)}`,
+  )
+  const stepsAsDocumented = [...designDocument.matchAll(TYPE_ROW)]
+    .map((row) => row.groups)
+    .filter((step) => step !== undefined)
+    .filter((step) => stepsOfTheDesign.some((token) => token === step.token))
+    .map((step) =>
+      [step.token, step.size, step.lineHeight, step.tracking, step.weight].join(
+        ' | ',
+      ),
+    )
+
+  // Assert
+  expect(sizesOfTheTheme).toEqual([
+    '--type-display: 64px',
+    '--type-heading-2: 48px',
+    '--type-heading-3: 30px',
+    '--type-heading-4: 22px',
+    '--type-lead: 17px',
+    '--type-ui: 14px',
+  ])
+  expect(stepsAsDocumented).toEqual([
+    '--type-display | 64px | 1 | -0.03em | 500',
+    '--type-heading-2 | 48px | 1.16 | -0.03em | 500',
+    '--type-heading-3 | 30px | 1.2 | -0.02em | 500',
+    '--type-heading-4 | 22px | 1.3 | -0.015em | 500',
+    '--type-lead | 17px | 1.65 for reading, 1.4 for a small heading | -0.01em on an entry page, none elsewhere | 400',
+    "--type-ui | 14px | 1.4; 1.5 to 1.6 for labels and meta lines; 1 in a pill | The page's | 400",
+  ])
+})
+
+test('a heading of the site’s own style sheets that is set at a step of the type scale takes that step’s line height and tracking as DESIGN.md lists them', () => {
+  // Arrange
+  const designDocument = readFileSync(
+    new URL('./DESIGN.md', import.meta.url),
+    'utf8',
+  )
+  const typeOfStep = new Map(
+    [...designDocument.matchAll(TYPE_ROW)].map((row) => [
+      row.groups?.token,
+      `line-height: ${row.groups?.lineHeight}; letter-spacing: ${row.groups?.tracking}`,
+    ]),
+  )
+
+  // Act
+  const headings = ownStyleRules().flatMap(
+    ({ file, selector, declarations }) => {
+      const valueOf = (property: string): string | undefined =>
+        declarations.find((declaration) => declaration.property === property)
+          ?.value
+      const step = HEADING_STEP.exec(valueOf('font-size') ?? '')?.groups?.token
+      // A rule that sets no heading step's size is no heading of the scale
+      return step === undefined
+        ? []
+        : [
+            {
+              where: `${file}: ${selector} at ${step}`,
+              typeAsSet: `line-height: ${valueOf('line-height')}; letter-spacing: ${valueOf('letter-spacing')}`,
+              typeOfItsStep: typeOfStep.get(step),
+            },
+          ]
+    },
+  )
+  const headingsOffTheirStep = headings
+    .filter(({ typeAsSet, typeOfItsStep }) => typeAsSet !== typeOfItsStep)
+    .map(({ where, typeAsSet }) => `${where} has ${typeAsSet}`)
+
+  // Assert
+  expect(headings.map(({ where }) => where)).toEqual([
+    'components/SectionLinks.astro: .menu a at --type-heading-4',
+    'features/entry/entry-page.css: [data-entry-page] .entry-section-head h2 at --type-doc-part',
+    'features/entry/entry-page.css: [data-entry-page] .entry-variant h3 at --type-heading-4',
+    'theme.css: .prose :where(h1) at --type-doc-title',
+    'theme.css: .prose :where(h2) at --type-doc-part',
+  ])
+  expect(headingsOffTheirStep).toEqual([])
+})
+
+test('DESIGN.md records the terms of the two typefaces the site serves, the SIL Open Font License 1.1, as the installed font packages state them at the versions it names', () => {
+  // Arrange
+  const designDocument = readFileSync(
+    new URL('./DESIGN.md', import.meta.url),
+    'utf8',
+  )
+  const fontPackages = ['@fontsource/albert-sans', '@fontsource/geist-mono']
+
+  // Act
+  const installedPackages = fontPackages.map((name) => {
+    const manifest: unknown = JSON.parse(
+      readFileSync(
+        new URL(`./node_modules/${name}/package.json`, import.meta.url),
+        'utf8',
+      ),
+    )
+    return `${name} ${String(Reflect.get(Object(manifest), 'version'))} ${String(Reflect.get(Object(manifest), 'license'))}`
+  })
+  const termsAsRecorded = [
+    '| Text, headings | Albert Sans | 400, 400 italic, 500, 600, Latin | `@fontsource/albert-sans` 5.3.0 |',
+    '| Code, Prompts  | Geist Mono  | 400, 500, Latin                  | `@fontsource/geist-mono` 5.3.0  |',
+    '- **Albert Sans**: SIL Open Font License 1.1 (`OFL-1.1`).',
+    '- **Geist Mono**: SIL Open Font License 1.1 (`OFL-1.1`).',
+    'The OFL lets the site use, bundle and serve both fonts.',
+  ].filter((line) => designDocument.includes(line))
+
+  // Assert
+  expect(installedPackages).toEqual([
+    '@fontsource/albert-sans 5.3.0 OFL-1.1',
+    '@fontsource/geist-mono 5.3.0 OFL-1.1',
+  ])
+  expect(termsAsRecorded).toEqual([
+    '| Text, headings | Albert Sans | 400, 400 italic, 500, 600, Latin | `@fontsource/albert-sans` 5.3.0 |',
+    '| Code, Prompts  | Geist Mono  | 400, 500, Latin                  | `@fontsource/geist-mono` 5.3.0  |',
+    '- **Albert Sans**: SIL Open Font License 1.1 (`OFL-1.1`).',
+    '- **Geist Mono**: SIL Open Font License 1.1 (`OFL-1.1`).',
+    'The OFL lets the site use, bundle and serve both fonts.',
+  ])
 })
