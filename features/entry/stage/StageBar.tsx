@@ -52,7 +52,7 @@ export function StageBar({
       <div className="stage-tools">
         <button
           aria-pressed={isTreeShown}
-          className="stage-tool"
+          className="stage-tool pill"
           onClick={onToggleTree}
           type="button"
         >
@@ -60,7 +60,7 @@ export function StageBar({
         </button>
         {view.variants.map((variant) => (
           <a
-            className="stage-tool"
+            className="stage-tool pill"
             data-variant-part={variant.id}
             href={variant.specimenAddress}
             key={variant.id}
@@ -122,7 +122,7 @@ function VariantTabs({
         <button
           aria-controls={`${view.entryId}-stage-view`}
           aria-selected={variant.id === selected.id}
-          className="stage-tab"
+          className="stage-tab pill"
           data-variant-tab={variant.id}
           id={`${view.entryId}-stage-tab-${variant.id}`}
           key={variant.id}

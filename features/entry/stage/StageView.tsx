@@ -223,11 +223,11 @@ function StageNotice({
     <div className="stage-notice" role="status">
       <p>Could not load</p>
       <div className="stage-notice-actions">
-        <button className="stage-pill" onClick={onRetry} type="button">
+        <button className="stage-pill pill" onClick={onRetry} type="button">
           Try again
         </button>
         <a
-          className="stage-pill"
+          className="stage-pill pill"
           href={selected.specimenAddress}
           rel="noopener"
           target="_blank"
@@ -258,7 +258,11 @@ function PlayButton({
     return null
   }
   return (
-    <button className="stage-pill stage-play" onClick={onPlay} type="button">
+    <button
+      className="stage-pill stage-play pill"
+      onClick={onPlay}
+      type="button"
+    >
       Play
     </button>
   )
@@ -292,7 +296,7 @@ function OperateButton({
       ref={operateRef}
       type="button"
     >
-      <span className="stage-pill">Operate the specimen</span>
+      <span className="stage-pill pill">Operate the specimen</span>
     </button>
   )
 }
@@ -342,7 +346,7 @@ function LeaveStrip({
         }}
         role="button"
       >
-        <span className="stage-pill">Leave the specimen</span>
+        <span className="stage-pill pill">Leave the specimen</span>
         <span aria-hidden="true" className="stage-leave-hint">
           or press outside it
         </span>

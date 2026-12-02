@@ -67,7 +67,7 @@ const sectionLinks = headerSectionLinks(
   <button
     aria-controls="blume-nav-drawer"
     aria-expanded="false"
-    class="menu-button"
+    class="menu-button pill"
     data-blume-nav-toggle
     type="button"
   >
@@ -90,7 +90,7 @@ const sectionLinks = headerSectionLinks(
         version={searchVersion}
       />
     )}
-    <a class="github" href={REPOSITORY_URL}>
+    <a class="github pill" href={REPOSITORY_URL}>
       GitHub
     </a>
   </div>
@@ -103,17 +103,18 @@ const sectionLinks = headerSectionLinks(
 </script>
 
 <style>
-  /* The bar Blume's layouts expect: sticky, 64px high (their sidebar and contents stick at 4rem below it). It takes no
-     part in a change of page: it stays still, and takes a press, while the content moves (theme.css). */
+  /* The bar Blume's layouts expect: sticky, as high as theme.css says (--header-height, which Blume's sidebar and
+     contents column stick below). It takes no part in a change of page: it stays still, and takes a press, while the
+     content moves (theme.css). */
   .site-header {
     position: sticky;
     top: 0;
     z-index: 40;
     display: flex;
     align-items: center;
-    gap: 12px;
-    height: 64px;
-    padding-inline: 16px;
+    gap: var(--space-12);
+    height: var(--header-height);
+    padding-inline: var(--space-16);
     background: rgb(0 0 0 / 0.86);
     backdrop-filter: blur(14px);
   }
@@ -121,7 +122,7 @@ const sectionLinks = headerSectionLinks(
   .site-name {
     flex-shrink: 0;
     color: var(--fg);
-    font-size: 20px;
+    font-size: var(--type-site-name);
     font-weight: 600;
     letter-spacing: -0.035em;
     text-decoration: none;
@@ -132,40 +133,12 @@ const sectionLinks = headerSectionLinks(
     display: flex;
     flex-shrink: 0;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-10);
     margin-left: auto;
   }
 
-  /* The controls of the bar are pills: Menu and GitHub dark grey, the search field a shade darker. */
-  .menu-button,
-  .github,
-  .tools :global([data-blume-search-open]) {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    height: 36px;
-    border: 0;
-    border-radius: var(--r-pill);
-    color: var(--fg);
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 1;
-    text-decoration: none;
-    cursor: pointer;
-  }
-
-  .menu-button,
-  .github {
-    padding: 0 16px;
-    background: var(--s4);
-  }
-
-  .menu-button:hover,
-  .github:hover {
-    background: var(--line-2);
-  }
+  /* The controls of the bar are pills (theme.css has the pill's rule): Menu and GitHub as the rule draws them, the
+     search field a shade darker. */
 
   /* The Menu pill reads "Close" while the menu is open (its name is then "Close menu"). */
   .menu-button[aria-expanded='false'] .menu-open,
@@ -199,7 +172,7 @@ const sectionLinks = headerSectionLinks(
   .tools :global([data-blume-search-open])::after {
     background: var(--s4);
     color: var(--fg);
-    font-size: 13px;
+    font-size: var(--type-label);
     font-weight: 400;
   }
 
@@ -207,17 +180,17 @@ const sectionLinks = headerSectionLinks(
      narrower than its word); below 360px the "GitHub" pill leaves the bar and is the last row of the menu. */
   @media (max-width: 399.98px) {
     .site-header {
-      gap: 8px;
-      padding-inline: 12px;
+      gap: var(--space-8);
+      padding-inline: var(--space-12);
     }
 
     .tools {
-      gap: 8px;
+      gap: var(--space-8);
     }
 
     .menu-button,
     .github {
-      padding: 0 12px;
+      padding: 0 var(--space-12);
     }
   }
 
@@ -240,12 +213,6 @@ const sectionLinks = headerSectionLinks(
 
   /* A device with a touch screen gets controls at least 44px tall, the site's name included. */
   @media (any-pointer: coarse) {
-    .menu-button,
-    .github,
-    .tools :global([data-blume-search-open]) {
-      height: 44px;
-    }
-
     .site-name {
       display: inline-flex;
       align-items: center;
@@ -255,14 +222,14 @@ const sectionLinks = headerSectionLinks(
 
   @media (min-width: 640px) {
     .site-header {
-      padding-inline: 32px;
+      padding-inline: var(--space-32);
     }
 
     .tools :global([data-blume-search-open]) {
       justify-content: flex-start;
-      gap: 10px;
+      gap: var(--space-10);
       width: 210px;
-      padding: 0 14px;
+      padding: 0 var(--space-14);
     }
 
     /* The field's word is the button's own name; ::before, as Blume's tooltip has ::after, set after the icon. */
@@ -276,7 +243,7 @@ const sectionLinks = headerSectionLinks(
      Blume's own, in rem: at a larger default font size the drawer stays a drawer for longer, and Menu stays with it. */
   @media (min-width: 64rem) {
     .site-header {
-      gap: 40px;
+      gap: var(--space-40);
     }
 
     .menu-button {

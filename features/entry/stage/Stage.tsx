@@ -131,7 +131,10 @@ export function Stage({ view, selected, onSelect }: StageProps): ReactElement {
       className="stage"
       role="region"
     >
-      <a className="stage-skip" href={`#${view.entryId}-first-screen-prompt`}>
+      <a
+        className="stage-skip pill"
+        href={`#${view.entryId}-first-screen-prompt`}
+      >
         Skip the specimen
       </a>
       <StageBar

@@ -6,7 +6,7 @@
 
 [data-entry-page] {
   color: var(--fg-2);
-  font-size: 17px;
+  font-size: var(--type-lead);
   line-height: 1.65;
   letter-spacing: -0.01em;
 }
@@ -14,11 +14,11 @@
 /* An entry page's top is tighter than Blume's article top, so that at 1280 by 720 the definition, the whole stage
    and the copy control are inside the first screen. */
 #blume-content:has([data-entry-page]) {
-  padding-top: 12px;
+  padding-top: var(--space-12);
 }
 
 #blume-content article:has([data-entry-page]) > h1 + p.text-lg {
-  margin-top: 8px;
+  margin-top: var(--space-8);
 }
 
 /* Text hidden from sight but read out: the live regions of the copy controls. */
@@ -41,8 +41,9 @@
   list-style: none;
 }
 
-/* Links in running text: white and underlined, so they never rest on colour alone. */
-.entry-page[data-entry-page] a {
+/* Links in running text: white and underlined, so they never rest on colour alone. A link that is a pill is a control,
+   drawn by the pill's own rule (theme.css). */
+.entry-page[data-entry-page] a:where(:not(.pill)) {
   color: var(--fg);
   font-weight: inherit;
   text-decoration: underline;
@@ -51,59 +52,59 @@
   text-underline-offset: 3px;
 }
 
-.entry-page[data-entry-page] a:hover {
+.entry-page[data-entry-page] a:where(:not(.pill)):hover {
   text-decoration-color: var(--fg);
 }
 
 /* The top: the facts at the left, the page's actions at the right from 1024px. */
 [data-entry-page] .entry-top {
   display: grid;
-  gap: 12px 24px;
-  margin-top: 12px;
+  gap: var(--space-12) var(--space-24);
+  margin-top: var(--space-12);
 }
 
 @media (min-width: 1024px) {
   [data-entry-page] .entry-top {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: start;
-    gap: 48px;
+    gap: var(--space-48);
   }
 }
 
 [data-entry-page] .entry-facts {
   display: grid;
-  gap: 4px;
+  gap: var(--space-4);
 }
 
 [data-entry-page] .entry-fact {
   display: grid;
-  gap: 2px;
+  gap: var(--space-2);
 }
 
 @media (min-width: 640px) {
   [data-entry-page] .entry-fact {
     grid-template-columns: 150px minmax(0, 1fr);
     align-items: baseline;
-    gap: 16px;
+    gap: var(--space-16);
   }
 }
 
 [data-entry-page] .entry-fact dt {
   color: var(--fg-2);
-  font-size: 14px;
+  font-size: var(--type-ui);
   line-height: 1.6;
 }
 
 /* Other names and near entries are plain text: pills are for controls only. */
 [data-entry-page] .entry-fact dd {
   color: var(--fg);
-  font-size: 16px;
+  font-size: var(--type-compact);
   line-height: 1.55;
 }
 
 [data-entry-page] .entry-near {
   display: grid;
-  gap: 4px;
+  gap: var(--space-4);
 }
 
 .entry-page[data-entry-page] .entry-near a,
@@ -117,7 +118,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 20px;
+  gap: var(--space-12) var(--space-20);
 }
 
 [data-entry-page] .entry-actions [data-blume-page-actions] {
@@ -128,25 +129,14 @@
   display: none;
 }
 
+/* Blume's "Copy page" is a pill of the site here (theme.css names it in the pill's rule): as wide as its words. */
 [data-entry-page] .entry-actions [data-blume-copy-page] {
-  display: inline-flex;
-  gap: 8px;
+  gap: var(--space-8);
   width: auto;
-  height: 36px;
-  padding: 0 16px;
-  border-radius: var(--r-pill);
-  background: var(--s4);
-  color: var(--fg);
-  font-size: 14px;
-  font-weight: 500;
-}
-
-[data-entry-page] .entry-actions [data-blume-copy-page]:hover {
-  background: var(--line-2);
 }
 
 .entry-page[data-entry-page] .entry-report {
-  font-size: 14px;
+  font-size: var(--type-ui);
 }
 
 @media (any-pointer: coarse) {
@@ -165,21 +155,21 @@
    text to read: it keeps the measure of the definition above, whatever the width of the first screen. */
 [data-entry-page] .entry-section {
   max-width: 760px;
-  margin-top: 56px;
+  margin-top: var(--space-56);
 }
 
 [data-entry-page] .entry-section-head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 12px;
-  padding-bottom: 14px;
+  gap: var(--space-4) var(--space-12);
+  padding-bottom: var(--space-14);
   border-bottom: 1px solid var(--line);
 }
 
 [data-entry-page] .entry-section-head h2 {
   color: var(--fg);
-  font-size: 26px;
+  font-size: var(--type-doc-part);
   font-weight: 500;
   line-height: 1.2;
   letter-spacing: -0.02em;
@@ -188,12 +178,12 @@
 
 [data-entry-page] .entry-count {
   color: var(--fg-2);
-  font-size: 14px;
+  font-size: var(--type-ui);
 }
 
 /* The Variants section: one row per variant, below the first screen. */
 [data-entry-page] .entry-variant {
-  padding: 24px 0;
+  padding: var(--space-24) 0;
   border-bottom: 1px solid var(--line);
 }
 
@@ -201,9 +191,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-top: 16px;
-  margin-bottom: 8px;
+  gap: var(--space-12);
+  margin-top: var(--space-16);
+  margin-bottom: var(--space-8);
 }
 
 [data-entry-page] .entry-prompt-head .entry-label {
@@ -217,7 +207,7 @@
 
 [data-entry-page] .entry-variant h3 {
   color: var(--fg);
-  font-size: 22px;
+  font-size: var(--type-heading-4);
   font-weight: 500;
   line-height: 1.3;
   letter-spacing: -0.015em;
@@ -228,22 +218,22 @@
 }
 
 [data-entry-page] .entry-meta {
-  margin-top: 4px;
-  font-size: 14px;
+  margin-top: var(--space-4);
+  font-size: var(--type-ui);
   line-height: 1.6;
 }
 
 [data-entry-page] .entry-kept {
-  margin-top: 16px;
+  margin-top: var(--space-16);
   color: var(--fg);
 }
 
 [data-entry-page] .entry-label {
   display: block;
-  margin-top: 16px;
-  margin-bottom: 4px;
+  margin-top: var(--space-16);
+  margin-bottom: var(--space-4);
   color: var(--fg-2);
-  font-size: 14px;
+  font-size: var(--type-ui);
   font-weight: 500;
   line-height: 1.6;
 }
@@ -254,42 +244,42 @@
 
 /* A Prompt is set in the mono face, at the size of text to read, in a block of its own to copy from. */
 [data-entry-page] .entry-prompt {
-  padding: 16px 18px;
+  padding: var(--space-16) var(--space-20);
   border: 1px solid var(--line);
   border-radius: var(--r-card);
   background: var(--s1);
   color: var(--fg);
   font-family: var(--blume-font-mono);
-  font-size: 16px;
+  font-size: var(--type-compact);
   line-height: 1.65;
   letter-spacing: 0;
   white-space: pre-wrap;
 }
 
 [data-entry-page] .entry-section > .entry-prompt {
-  margin-top: 20px;
+  margin-top: var(--space-20);
 }
 
 /* Read and See: publisher and kind, then the title and what to look for, then the state. */
 [data-entry-page] .entry-source {
   display: grid;
-  gap: 8px;
-  padding: 24px 0;
+  gap: var(--space-8);
+  padding: var(--space-24) 0;
   border-bottom: 1px solid var(--line);
 }
 
 @media (min-width: 1024px) {
   [data-entry-page] .entry-source {
     grid-template-columns: 190px minmax(0, 1fr) 210px;
-    gap: 28px;
+    gap: var(--space-24);
   }
 }
 
 [data-entry-page] .entry-source-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 12px;
-  font-size: 14px;
+  gap: var(--space-4) var(--space-12);
+  font-size: var(--type-ui);
   line-height: 1.6;
 }
 
@@ -300,13 +290,13 @@
 }
 
 .entry-page[data-entry-page] .entry-source-title {
-  font-size: 17px;
+  font-size: var(--type-lead);
   font-weight: 500;
   line-height: 1.4;
 }
 
 [data-entry-page] .entry-look-for {
-  margin-top: 6px;
+  margin-top: var(--space-6);
 }
 
 [data-entry-page] .entry-look-for-label {
@@ -318,11 +308,11 @@
 [data-entry-page] .entry-state {
   align-self: start;
   justify-self: start;
-  padding: 2px 8px;
+  padding: var(--space-2) var(--space-8);
   border-radius: 6px;
   background: var(--s4);
   color: var(--fg);
-  font-size: 13px;
+  font-size: var(--type-label);
   line-height: 1.5;
 }
 
@@ -335,7 +325,7 @@
 
 /* Check: one sentence per row, each judged true or false on the result. */
 [data-entry-page] .entry-checks li {
-  padding: 14px 0;
+  padding: var(--space-14) 0;
   border-bottom: 1px solid var(--line);
   color: var(--fg);
 }
@@ -344,13 +334,13 @@
    they answered, and do not. */
 [data-entry-page] .entry-failed {
   display: none;
-  margin-top: 16px;
-  padding: 10px 14px;
+  margin-top: var(--space-16);
+  padding: var(--space-10) var(--space-14);
   border: 1px solid var(--line-2);
   border-radius: var(--r-card);
   background: var(--s2);
   color: var(--fg);
-  font-size: 16px;
+  font-size: var(--type-compact);
   line-height: 1.5;
 }
 
@@ -383,8 +373,8 @@
   --first-screen-top: 374px;
 
   display: grid;
-  gap: 24px;
-  margin-top: 20px;
+  gap: var(--space-24);
+  margin-top: var(--space-20);
 }
 
 /* On a device with a touch screen every target above the stage is 44px high, which starts its view 57px lower. */
@@ -422,7 +412,7 @@
   position: relative;
   container: entry-stage / inline-size;
   display: grid;
-  gap: 8px;
+  gap: var(--space-8);
   min-width: 0;
 }
 
@@ -432,12 +422,7 @@
   top: 0;
   left: 0;
   z-index: 3;
-  padding: 6px 14px;
-  border-radius: var(--r-pill);
-  background: var(--s4);
-  color: var(--fg);
-  font-size: 14px;
-  text-decoration: none;
+  padding: 0 var(--space-14);
   transform: translateY(-120%);
   opacity: 0;
   /* Out of sight it lies over the page's actions: it takes no press there */
@@ -455,34 +440,28 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--space-8);
 }
 
 /* The variant switch: a segmented control. The selected segment's look comes from the rules that follow the
    address (EntryFirstScreen.astro), so it is right from the first paint. */
 [data-entry-page] .stage-tabs {
   display: inline-flex;
-  gap: 2px;
-  padding: 3px;
+  gap: var(--space-2);
+  padding: var(--space-4);
   border-radius: var(--r-pill);
   background: var(--s3);
   /* The mark slides behind every tab's word, also another tab's: the list is what it is stacked in, not its own tab */
   isolation: isolate;
 }
 
+/* A tab is a pill with no ground of its own: the mark behind the selected one is its ground. */
 [data-entry-page] .stage-tab {
   position: relative;
-  height: 30px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: var(--r-pill);
+  height: 28px;
+  padding: 0 var(--space-14);
   background: transparent;
   color: var(--fg-2);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1;
-  cursor: pointer;
 }
 
 /* The mark of the selected tab; its look comes from the rules that follow the address. */
@@ -495,12 +474,13 @@
 }
 
 [data-entry-page] .stage-tab:hover {
+  background: transparent;
   color: var(--fg);
 }
 
 [data-entry-page] .stage-single {
   color: var(--fg);
-  font-size: 14px;
+  font-size: var(--type-ui);
   font-weight: 500;
 }
 
@@ -508,33 +488,14 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-8);
 }
 
-/* The stage's dark pills: its tools, Play, Try again and the label of "Operate the specimen". */
+/* The stage's dark pills (its tools, Play, Try again and the label of "Operate the specimen") sit a little closer
+   than the top bar's. */
 .entry-page[data-entry-page] .stage-tool,
 .entry-page[data-entry-page] .stage-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 36px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: var(--r-pill);
-  background: var(--s4);
-  color: var(--fg);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1;
-  text-decoration: none;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.entry-page[data-entry-page] .stage-tool:hover,
-.entry-page[data-entry-page] .stage-pill:hover {
-  background: var(--line-2);
+  padding: 0 var(--space-14);
 }
 
 [data-entry-page] .stage-tool[aria-pressed='true'] {
@@ -647,12 +608,12 @@
   position: absolute;
   inset: 0;
   margin: 0;
-  padding: 18px 22px;
+  padding: var(--space-20) var(--space-24);
   overflow: auto;
   background: var(--s1);
   color: var(--fg);
   font-family: var(--blume-font-mono);
-  font-size: 16px;
+  font-size: var(--type-compact);
   line-height: 1.6;
   letter-spacing: 0;
   white-space: pre;
@@ -661,8 +622,8 @@
 /* When the tree was recorded: in the still's state, which the running specimen may have left since. */
 [data-entry-page] .stage-tree-note {
   display: block;
-  margin-bottom: 14px;
-  padding-bottom: 12px;
+  margin-bottom: var(--space-14);
+  padding-bottom: var(--space-12);
   border-bottom: 1px solid var(--line);
   color: var(--fg-2);
   font-family: var(--blume-font-body);
@@ -679,7 +640,7 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  padding: 0 0 16px;
+  padding: 0 0 var(--space-16);
   border: 0;
   border-radius: var(--r-card);
   background: transparent;
@@ -736,7 +697,7 @@
 
   [data-entry-page] .stage-operate {
     align-items: flex-start;
-    padding: 8px 0 0;
+    padding: var(--space-8) 0 0;
   }
 
   [data-entry-page] .stage-operate .stage-pill {
@@ -760,9 +721,9 @@
     flex: 1;
     align-items: center;
     justify-content: center;
-    gap: 12px;
+    gap: var(--space-12);
     min-width: 0;
-    padding: 0 16px;
+    padding: 0 var(--space-16);
     border: 0;
     border-radius: var(--r-card);
     background: transparent;
@@ -782,7 +743,7 @@
   [data-entry-page] .stage-leave-hint {
     min-width: 0;
     color: var(--fg-2);
-    font-size: 14px;
+    font-size: var(--type-ui);
     line-height: 1.4;
     text-align: left;
   }
@@ -807,23 +768,23 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 16px;
-  padding: 10px 12px 10px 16px;
+  gap: var(--space-8) var(--space-16);
+  padding: var(--space-10) var(--space-12) var(--space-10) var(--space-16);
   border-radius: var(--r-card);
   background: rgb(0 0 0 / 0.86);
   color: var(--fg);
-  font-size: 14px;
+  font-size: var(--type-ui);
 }
 
 [data-entry-page] .stage-notice-actions {
   display: flex;
-  gap: 8px;
+  gap: var(--space-8);
 }
 
 /* The caption says why the variant was kept: text to read, at the compact reading size. */
 [data-entry-page] .stage-caption {
   color: var(--fg-2);
-  font-size: 16px;
+  font-size: var(--type-compact);
   line-height: 1.5;
 }
 
@@ -836,46 +797,49 @@
 [data-entry-page] .first-screen-prompt {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-8);
   min-width: 0;
 }
 
 [data-entry-page] .first-screen-label {
-  margin-top: 8px;
+  margin-top: var(--space-8);
   color: var(--fg-2);
-  font-size: 14px;
+  font-size: var(--type-ui);
   font-weight: 500;
   line-height: 1.5;
 }
 
 [data-entry-page] .first-screen-count {
-  margin-left: 6px;
+  margin-left: var(--space-6);
   font-weight: 400;
 }
 
 [data-entry-page] .first-screen-prompt-text {
-  padding: 12px 14px;
+  padding: var(--space-12) var(--space-14);
 }
 
 [data-entry-page] .first-screen-checks {
   display: grid;
-  gap: 6px;
+  gap: var(--space-6);
 }
 
 [data-entry-page] .first-screen-checks li {
   display: grid;
   grid-template-columns: 14px minmax(0, 1fr);
-  gap: 8px;
+  gap: var(--space-8);
   color: var(--fg);
-  font-size: 16px;
+  font-size: var(--type-compact);
   line-height: 1.45;
 }
 
 /* A ring beside each check: something to judge, not yet judged. */
 [data-entry-page] .first-screen-checks li::before {
-  width: 9px;
-  height: 9px;
-  margin-top: 7px;
+  --ring-size: 9px;
+
+  width: var(--ring-size);
+  height: var(--ring-size);
+  /* In the middle of the check's first line, however many lines it runs to */
+  margin-top: calc((1lh - var(--ring-size)) / 2);
   border: 1.5px solid var(--fg-3);
   border-radius: 50%;
   content: '';
@@ -883,7 +847,7 @@
 
 .entry-page[data-entry-page] .first-screen-more {
   align-self: flex-start;
-  font-size: 14px;
+  font-size: var(--type-ui);
 }
 
 /* ---------- The copy controls ---------- */
@@ -892,18 +856,16 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 10px;
+  gap: var(--space-10);
 }
 
+/* The copy control's pill may run to two lines: its label names the variant and counts the checks. */
 [data-entry-page] .copy-button {
   display: inline-grid;
-  text-wrap: balance;
-  border: 0;
-  border-radius: var(--r-pill);
-  font: inherit;
-  font-weight: 500;
+  height: auto;
   line-height: 1.2;
-  cursor: pointer;
+  text-wrap: balance;
+  white-space: normal;
 }
 
 /* The label and "Copied" share one cell: the control is as wide as the wider of the two, and never changes width. */
@@ -912,7 +874,7 @@
   grid-area: 1 / 1;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--space-8);
 }
 
 [data-entry-page]
@@ -927,10 +889,9 @@
 /* The page's one white control: the Prompt of the variant on the stage and every check. */
 [data-entry-page] .copy-control[data-tone='primary'] .copy-button {
   min-height: 44px;
-  padding: 10px 18px;
+  padding: var(--space-10) var(--space-20);
   background: var(--fg);
   color: var(--bg);
-  font-size: 14px;
   text-align: center;
 }
 
@@ -941,27 +902,12 @@
 /* The small dark "Copy" beside a single Prompt. */
 [data-entry-page] .copy-control[data-tone='quiet'] .copy-button {
   height: 32px;
-  padding: 0 12px;
-  background: var(--s4);
-  color: var(--fg);
-  font-size: 14px;
+  padding: 0 var(--space-12);
 }
 
-[data-entry-page] .copy-control[data-tone='quiet'] .copy-button:hover {
-  background: var(--line-2);
-}
-
+/* On a touch screen a pill is a 44px target by the pill's own rule (theme.css); these links are made one here. */
 @media (any-pointer: coarse) {
-  [data-entry-page] .copy-control[data-tone='quiet'] .copy-button,
-  [data-entry-page] .copy-by-hand-close,
-  [data-entry-page] .stage-tab,
-  .entry-page[data-entry-page] .stage-tool,
-  .entry-page[data-entry-page] .stage-pill {
-    min-height: 44px;
-  }
-
   .entry-page[data-entry-page] .first-screen-more,
-  .entry-page[data-entry-page] .stage-skip,
   .entry-page[data-entry-page] .entry-near a,
   .entry-page[data-entry-page] .entry-variant h3 a,
   .entry-page[data-entry-page] .entry-source-title {
@@ -974,9 +920,9 @@
 /* When the browser refuses the clipboard: the text, selected, with one line to copy it by hand. */
 [data-entry-page] .copy-by-hand {
   display: grid;
-  gap: 8px;
+  gap: var(--space-8);
   width: 100%;
-  padding: 12px;
+  padding: var(--space-12);
   border: 1px solid var(--line-2);
   border-radius: var(--r-card);
   background: var(--s2);
@@ -984,40 +930,29 @@
 
 [data-entry-page] .copy-by-hand-line {
   color: var(--fg);
-  font-size: 16px;
+  font-size: var(--type-compact);
   line-height: 1.5;
 }
 
 [data-entry-page] .copy-by-hand-text {
   width: 100%;
-  padding: 10px 12px;
+  padding: var(--space-10) var(--space-12);
   border: 1px solid var(--line-2);
   border-radius: var(--r-card);
   background: var(--s1);
   color: var(--fg);
   font-family: var(--blume-font-mono);
-  font-size: 16px;
+  font-size: var(--type-compact);
   line-height: 1.6;
   resize: vertical;
   /* Two lines of it at least, also in a window that is too short for the box */
   min-height: 72px;
 }
 
-[data-entry-page] .copy-by-hand-close:hover {
-  background: var(--line-2);
-}
-
 [data-entry-page] .copy-by-hand-close {
   justify-self: start;
   height: 32px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: var(--r-pill);
-  background: var(--s4);
-  color: var(--fg);
-  font: inherit;
-  font-size: 14px;
-  cursor: pointer;
+  padding: 0 var(--space-12);
 }
 
 /* Where the stage and the Prompt stack (a window under 1264px: a phone, a tablet, a small laptop), the copy control is
@@ -1025,11 +960,11 @@
    room for it under everything else it holds, and a control the keyboard goes to comes to rest above it. */
 @media (max-width: 1263.98px), (max-width: 78.99rem) {
   :root:has([data-entry-page]) {
-    scroll-padding-block-end: 88px;
+    scroll-padding-block-end: var(--space-96);
   }
 
   #blume-content:has([data-entry-page]) {
-    padding-bottom: 88px;
+    padding-bottom: var(--space-96);
   }
 
   [data-entry-page] .copy-control[data-tone='primary'] {
@@ -1082,27 +1017,28 @@
 @media (prefers-reduced-motion: no-preference) {
   /* The running specimen fades in over its still, which goes only once the fade is over. */
   [data-entry-page] .stage-frame {
-    transition: opacity 200ms ease-out;
+    transition: opacity var(--dur-fade) ease-out;
   }
 
   [data-entry-page] .stage-view[data-phase='ready'] .stage-still {
-    transition: visibility 0s linear 200ms;
+    transition: visibility 0s linear var(--dur-fade);
   }
 
   [data-entry-page] .stage-operate .stage-pill {
-    transition: opacity 150ms ease-out;
+    transition: opacity var(--dur-hint) ease-out;
   }
 
   /* "Copied": the control pulses once and its tick draws itself. */
   [data-entry-page] .copy-control[data-outcome='copied'] .copy-button {
-    animation: entry-copy-confirm 320ms ease-out;
+    animation: entry-copy-confirm var(--dur-pulse) ease-out;
   }
 
   /* The tick is always there, hidden: it draws itself each time the control reads "Copied". */
   [data-entry-page] .copy-control[data-outcome='copied'] .copy-tick path {
     stroke-dasharray: 16;
     stroke-dashoffset: 16;
-    animation: entry-copy-tick 260ms ease-out 80ms forwards;
+    animation: entry-copy-tick var(--dur-draw) ease-out var(--delay-tick)
+      forwards;
   }
 
   /* A switch of variant (variant-switch.ts says which way the reader went). The stage is a strip: the picture on it
@@ -1111,16 +1047,16 @@
   ::view-transition-group(entry-stage-view) {
     overflow: clip;
     border-radius: var(--r-panel);
-    animation-duration: 440ms;
+    animation-duration: var(--dur-switch);
     animation-timing-function: var(--ease-out);
   }
 
   :root[data-stage-switch]::view-transition-old(entry-stage-view) {
-    animation: 440ms var(--ease-out) both entry-stage-out;
+    animation: var(--dur-switch) var(--ease-out) both entry-stage-out;
   }
 
   :root[data-stage-switch]::view-transition-new(entry-stage-view) {
-    animation: 440ms var(--ease-out) both entry-stage-in;
+    animation: var(--dur-switch) var(--ease-out) both entry-stage-in;
   }
 
   :root[data-stage-switch='back']::view-transition-old(entry-stage-view) {
@@ -1135,9 +1071,12 @@
      stage, the Prompt and the checks, then each section, none of them later than 380ms. */
   [data-entry-page] > :is(.entry-top, section),
   [data-entry-page] .entry-first-screen > * {
-    animation: 620ms var(--ease-out)
-      min(380ms, calc(40ms + var(--arrive-step, 0) * 45ms)) backwards
-      site-arrive;
+    animation: var(--dur-arrive) var(--ease-out)
+      min(
+        var(--delay-last),
+        calc(var(--delay-first) + var(--arrive-step, 0) * var(--delay-step))
+      )
+      backwards site-arrive;
   }
 
   [data-entry-page] > .entry-top {
