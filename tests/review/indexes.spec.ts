@@ -122,6 +122,47 @@ test('the home page lists what is live, with a link to the Components area', asy
   ).toBeVisible()
 })
 
+test('the "Page not found" page gives a way on: under its words the list of what is live, with a link to the Components area, and no link to an address the build does not answer', async ({
+  page,
+}) => {
+  // Arrange
+  const notFoundPath = '/404'
+
+  // Act
+  await page.goto(notFoundPath)
+  const components = page
+    .locator('#blume-content')
+    .getByRole('listitem')
+    .filter({ has: page.getByRole('link', { name: 'Components' }) })
+  const hrefs = await page
+    .locator('a[href^="/"]')
+    .evaluateAll((links) =>
+      links.map((link) => link.getAttribute('href') ?? ''),
+    )
+  const addressesThatDoNotAnswer: string[] = []
+  // Each address the page links is asked for once, since a link to a file the build lacks is a dead end
+  for (const address of new Set(hrefs)) {
+    const answer = await page.request.get(address)
+    // An address that answers with the page or the file is no dead end
+    if (answer.status() !== 200) {
+      addressesThatDoNotAnswer.push(`${address}: ${answer.status()}`)
+    }
+  }
+
+  // Assert
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Page not found' }),
+  ).toBeVisible()
+  expect(addressesThatDoNotAnswer).toEqual([])
+  await expect(components.getByRole('link')).toHaveAttribute(
+    'href',
+    '/atlas/components',
+  )
+  await expect(
+    components.getByText(`Atlas · ${entryCount('components')}`),
+  ).toBeVisible()
+})
+
 test('the home page sends the reader to an area, the step its list leads to, in words right above that list', async ({
   page,
 }) => {

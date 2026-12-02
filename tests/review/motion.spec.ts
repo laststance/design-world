@@ -189,6 +189,103 @@ test.describe('for a reader who welcomes motion', () => {
     ).toBe(false)
   })
 
+  test('on a machine six times slower a page change keeps no press waiting for its pictures: the next page takes a press from the first frame it is there, while the transition still runs, within a second of the press on the link', async ({
+    page,
+    context,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.goto('/atlas/components/drawer')
+    await expect(page.locator('.stage-view')).toHaveAttribute(
+      'data-phase',
+      'ready',
+    )
+    await animationsEnded(page)
+    const devtools = await context.newCDPSession(page)
+    await devtools.send('Emulation.setCPUThrottlingRate', { rate: 6 })
+    await page.evaluate(() => {
+      const frames: string[] = []
+      Reflect.set(window, 'framesSinceThePress', frames)
+      let pressedAt = 0
+      document.addEventListener(
+        'click',
+        () => {
+          pressedAt = performance.now()
+        },
+        { capture: true, once: true },
+      )
+      const look = (): void => {
+        // From the press on, each frame notes the page it shows, whether a control of its content would take a
+        // press, and whether a picture of the transition is still on its way
+        if (pressedAt > 0) {
+          const control = document.querySelector('#blume-content .entry-near a')
+          const box = control?.getBoundingClientRect()
+          const hit =
+            box === undefined
+              ? null
+              : document.elementFromPoint(
+                  box.x + box.width / 2,
+                  box.y + box.height / 2,
+                )
+          const isPictureOnItsWay = document
+            .getAnimations()
+            .some(
+              (animation) =>
+                animation.effect instanceof KeyframeEffect &&
+                (animation.effect.pseudoElement ?? '').startsWith(
+                  '::view-transition',
+                ),
+            )
+          frames.push(
+            [
+              Math.round(performance.now() - pressedAt),
+              location.pathname,
+              control?.contains(hit) === true ? 'takes a press' : 'no press',
+              isPictureOnItsWay ? 'pictures' : 'no picture',
+            ].join(' | '),
+          )
+        }
+        requestAnimationFrame(look)
+      }
+      requestAnimationFrame(look)
+    })
+
+    // Act
+    await page
+      .locator('.entry-near')
+      .getByRole('link', { name: 'Modal' })
+      .click()
+    await expect(page).toHaveURL('/atlas/components/modal')
+    await animationsEnded(page)
+    const frames = await page.evaluate(() => {
+      const noted: unknown = Reflect.get(window, 'framesSinceThePress')
+      return Array.isArray(noted) ? noted.map(String) : []
+    })
+    const framesOfTheNextPage = frames.filter((frame) =>
+      frame.includes(' | /atlas/components/modal | '),
+    )
+    const framesWithoutAPress = framesOfTheNextPage.filter((frame) =>
+      frame.includes(' | no press | '),
+    )
+    const framesWithPictures = framesOfTheNextPage.filter((frame) =>
+      frame.endsWith(' | pictures'),
+    )
+    const [firstFrameOfTheNextPage = ''] = framesOfTheNextPage
+    const msFromThePressToTheNextPage = Number.parseInt(
+      firstFrameOfTheNextPage,
+      10,
+    )
+    test.info().annotations.push({
+      type: 'cost of a page change at a sixth of the speed',
+      description: `the next page took a press ${msFromThePressToTheNextPage} ms after the press on the link; its pictures ran for ${framesWithPictures.length} frames more`,
+    })
+
+    // Assert
+    expect(framesWithPictures.length).toBeGreaterThan(0)
+    expect(framesWithoutAPress).toEqual([])
+    expect(msFromThePressToTheNextPage).toBeLessThan(1000)
+  })
+
   test('on a direct visit each block of the Components index rises 28 px into place over 620 ms, the next one 45 ms after the one before it', async ({
     page,
   }) => {
