@@ -59,26 +59,28 @@ test('every page of the site has one top bar, the site’s own with the same par
   expect(barsThatDiffer).toEqual([])
 })
 
-test('the top bar is as high as --header-height says, 64 px, and what stands under it follows that one value: with 96 px the sidebar, the contents column and the place a heading stops at all move 32 px down', async ({
+test('the top bar is as high as --header-height says, 64 px, and what sticks under it on a scrolled page follows that one value: with 96 px the sidebar, the contents column and the place a heading stops at all stand 32 px lower', async ({
   page,
 }) => {
   // Arrange
   await page.setViewportSize({ width: 1440, height: 480 })
   await page.goto('/licence')
-  const offsetsUnderTheBar = async (): Promise<(number | string)[]> => {
-    await page.evaluate(() => {
-      window.scrollTo(0, 240)
+  const offsetsUnderTheBar = async (): Promise<(number | string)[]> =>
+    page.evaluate(() => {
+      // The page is scrolled at once, never smoothly, so that what sticks under the bar is read where it sticks
+      window.scrollTo({ top: 240, behavior: 'instant' })
+      return [
+        window.scrollY,
+        document.querySelector('[data-blume-header]')?.getBoundingClientRect()
+          .height ?? 'no top bar',
+        document
+          .querySelector('[data-blume-nav-drawer]')
+          ?.getBoundingClientRect().top ?? 'no sidebar',
+        document.querySelector('[data-blume-toc]')?.getBoundingClientRect()
+          .top ?? 'no contents column',
+        getComputedStyle(document.documentElement).scrollPaddingTop,
+      ]
     })
-    return page.evaluate(() => [
-      document.querySelector('[data-blume-header]')?.getBoundingClientRect()
-        .height ?? 'no top bar',
-      document.querySelector('[data-blume-nav-drawer]')?.getBoundingClientRect()
-        .top ?? 'no sidebar',
-      document.querySelector('[data-blume-toc]')?.getBoundingClientRect().top ??
-        'no contents column',
-      getComputedStyle(document.documentElement).scrollPaddingTop,
-    ])
-  }
 
   // Act
   const offsetsAsBuilt = await offsetsUnderTheBar()
@@ -88,8 +90,8 @@ test('the top bar is as high as --header-height says, 64 px, and what stands und
   const offsetsUnderATallerBar = await offsetsUnderTheBar()
 
   // Assert
-  expect(offsetsAsBuilt).toEqual([64, 64, 64, '72px'])
-  expect(offsetsUnderATallerBar).toEqual([96, 96, 96, '104px'])
+  expect(offsetsAsBuilt).toEqual([240, 64, 64, 64, '72px'])
+  expect(offsetsUnderATallerBar).toEqual([240, 96, 96, 96, '104px'])
 })
 
 test('below 64rem the sections are behind "Menu", which opens the full-screen menu: at 720 and at 390 px it covers the whole window under the top bar, edge to edge, with the sections above the page tree, and the page behind it is out of reach', async ({
