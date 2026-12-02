@@ -23,6 +23,10 @@ pnpm preview:review   # serve the review build at http://localhost:4321 (it stop
 pnpm specimens:record # make the review build, then record each variant's still and accessibility tree
 ```
 
+Run by hand, `pnpm preview` and `pnpm preview:review` serve at `http://localhost:4321`, which answers on `localhost` and
+not on `127.0.0.1`. Only the test suite adds `--host 127.0.0.1` and a port of its own to them (8821 for the production
+build, 8822 for the review build).
+
 `pnpm specimens:record` writes each file it records into a folder of its own beside the file's place (`.recording-*`),
 then moves each over its place in one step, one place after the other, and removes its folders once they are empty. It
 assumes that no other writer changes the project's folders while it runs, those folders among them: it looks at the
