@@ -188,6 +188,56 @@ test.describe('for a reader who welcomes motion', () => {
     ).toBe(false)
   })
 
+  test('on a direct visit each block of the Components index rises 28 px into place over 620 ms, the next one 45 ms after the one before it', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
+
+    // Act
+    await page.goto('/atlas/components')
+    const arrival = await page.evaluate(() => {
+      // The keyframes of the arrival, wherever a style sheet holds them
+      const framesIn = (rules: CSSRuleList): string[] =>
+        [...rules].flatMap((rule) => {
+          if (rule instanceof CSSKeyframesRule) {
+            return rule.name === 'site-arrive'
+              ? [...rule.cssRules].map((frame) => frame.cssText)
+              : []
+          }
+          return rule instanceof CSSGroupingRule ? framesIn(rule.cssRules) : []
+        })
+      return {
+        // Each block that arrives, in the page's order, with how long it takes and when it starts
+        blocks: [...document.querySelectorAll('#blume-content *')].flatMap(
+          (block) => {
+            const style = getComputedStyle(block)
+            return style.animationName === 'site-arrive'
+              ? [
+                  `${block.localName}: ${style.animationDuration} after ${style.animationDelay}, ${style.animationTimingFunction}`,
+                ]
+              : []
+          },
+        ),
+        frames: [...document.styleSheets].flatMap((sheet) =>
+          framesIn(sheet.cssRules),
+        ),
+      }
+    })
+
+    // Assert
+    expect(arrival).toEqual({
+      blocks: [
+        'nav: 0.62s after 0.04s, cubic-bezier(0.16, 1, 0.3, 1)',
+        'p: 0.62s after 0.085s, cubic-bezier(0.16, 1, 0.3, 1)',
+        'li: 0.62s after 0.175s, cubic-bezier(0.16, 1, 0.3, 1)',
+        'li: 0.62s after 0.22s, cubic-bezier(0.16, 1, 0.3, 1)',
+        'div: 0.62s after 0.38s, cubic-bezier(0.16, 1, 0.3, 1)',
+      ],
+      frames: ['0% { opacity: 0; translate: 0px 28px; }'],
+    })
+  })
+
   test("opening an entry from its row carries the row's title to the page's title: both bear one name", async ({
     page,
   }) => {

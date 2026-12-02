@@ -689,14 +689,15 @@ test('"you are here" in the sidebar and in the top bar is a white bar on a dark 
     const sectionBar = getComputedStyle(sectionHere, '::after')
     return {
       row: {
-        bar: `${rowBar.width} wide, ${rowBar.backgroundColor}`,
+        // A bar with no content is not drawn, whatever its size and colour
+        bar: `${rowBar.content} ${rowBar.width} wide, ${rowBar.backgroundColor}`,
         ground: getComputedStyle(rowHere).backgroundColor,
         weight: getComputedStyle(rowHere).fontWeight,
         weightOfAnotherRow: getComputedStyle(otherRow).fontWeight,
         barOfAnotherRow: getComputedStyle(otherRow, '::before').content,
       },
       section: {
-        bar: `${sectionBar.height} high, ${sectionBar.backgroundColor}`,
+        bar: `${sectionBar.content} ${sectionBar.height} high, ${sectionBar.backgroundColor}`,
         ground: getComputedStyle(topBar).backgroundColor,
         weight: getComputedStyle(sectionHere).fontWeight,
       },
@@ -708,14 +709,14 @@ test('"you are here" in the sidebar and in the top bar is a white bar on a dark 
   // far over the 3:1 a mark of state needs
   expect(marks).toEqual({
     row: {
-      bar: '2px wide, rgb(255, 255, 255)',
+      bar: '"" 2px wide, rgb(255, 255, 255)',
       ground: 'rgb(24, 24, 24)',
       weight: '600',
       weightOfAnotherRow: '400',
       barOfAnotherRow: 'none',
     },
     section: {
-      bar: '2px high, rgb(255, 255, 255)',
+      bar: '"" 2px high, rgb(255, 255, 255)',
       ground: 'rgba(0, 0, 0, 0.86)',
       weight: '600',
     },
