@@ -183,7 +183,7 @@
     "requires": "Not found (W1, 404): the home ask box and a way into the live sections.",
     "state": "open",
     "built": "partly",
-    "note": "Blume's 404 with Blume's header and no way into the live sections (live DX review)."
+    "note": "pages/404.astro is in the site's frame with a way into what is live (DX-LIVE-F7). The home ask box is not built yet."
   },
   {
     "id": "BODY-sc-w1-every-w1-page-live",
@@ -423,8 +423,8 @@
     ],
     "requires": "The not-found page has the site's own top bar and offers the search with its states and the closing link to what is open.",
     "state": "open",
-    "built": "no",
-    "note": "Blume's default 404 at HEAD; it links /llms.txt, which the review build does not write (deferred)."
+    "built": "partly",
+    "note": "pages/404.astro has the site's own top bar and the list of what is live (tests/review/shell.spec.ts, tests/review/indexes.spec.ts). The search with its states is not on it yet."
   },
   {
     "id": "DX-SEARCH-matches-names-other-names-and-descriptions",
@@ -504,9 +504,13 @@
       }
     ],
     "requires": "The not-found page shows the site's top bar and a way into the live sections, not only \"Back to home\", and links no file the build does not write (llms.txt in the review build).",
-    "state": "open",
-    "built": "no",
-    "note": "#4. The page is Blume's at HEAD; the custom layout comes with the remaining Wave 1 pages. The miss behaviour on it is a separate row (DXT8)."
+    "state": "met",
+    "check": {
+      "file": "tests/review/indexes.spec.ts",
+      "name": "the \"Page not found\" page gives a way on: under its words the list of what is live, with a link to the Components area, and no link to an address the build does not answer"
+    },
+    "red": "on the build of the code as it was before this step the page was Blume's, which links /llms.txt, a file the review build does not write; the test failed with (diff: + \"/llms.txt: 404\",). With the list taken out of pages/404.astro it failed with \"element(s) not found\" for the link to the Components area. (2026-12-03).",
+    "note": "#4. pages/404.astro stands in components/SiteLayout.astro and lists what is live, as the home page does. Its top bar: tests/review/shell.spec.ts (\"every page of the site has one top bar, the site’s own with the same parts: a documentation page and the \"Page not found\" page alike\"), which failed on /404 before. The miss behaviour on it is a separate row (DXT8)."
   },
   {
     "id": "DX-DXT2-the-agents-page-names-only-what-the-site-serves",
@@ -635,8 +639,8 @@
     ],
     "requires": "SiteLayout.astro is the layout of every custom page (home, variants, atlas, a-z, decisions) with the same SiteHeader.",
     "state": "open",
-    "built": "no",
-    "note": "D36 defers the custom layout and the home page to the second PR. No custom page exists; / is a documentation page."
+    "built": "partly",
+    "note": "components/SiteLayout.astro exists and hands Blume's RootLayout the site's Header and MobileNav; the \"Page not found\" page stands in it. The pages the row names (home, variants, atlas, a-z, decisions) are not custom pages yet: / is a documentation page."
   },
   {
     "id": "ENG-D9-own-head-tags",
@@ -660,9 +664,13 @@
       }
     ],
     "requires": "A test fails when a documentation page and a custom page do not carry the same header.",
-    "state": "open",
-    "built": "no",
-    "note": "No custom page exists. header.spec.ts tests the header on documentation pages only."
+    "state": "met",
+    "check": {
+      "file": "tests/review/shell.spec.ts",
+      "name": "every page of the site has one top bar, the site’s own with the same parts: a documentation page and the \"Page not found\" page alike"
+    },
+    "red": "on the build of the code as it was before this step the \"Page not found\" page stood under Blume's own header; the test failed with (diff: + \"/404: 1 header: \",). (2026-12-03).",
+    "note": "The test opens every page the build writes, so a custom page is under it from the build that first has it. pages/404.astro is the one custom page in the site's frame so far."
   },
   {
     "id": "ENG-TD-flow-home-search-entry-copy",

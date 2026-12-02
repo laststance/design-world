@@ -612,7 +612,7 @@
     "requires": "Blume's own layout, drafts rule, llms.txt, Markdown copies, search, sitemap, robots, redirects, 404 page, fonts, client router and its check and validate commands are used as they are, not rebuilt.",
     "state": "owner",
     "owner": "Judges that no part Blume already gives was built a second time.",
-    "note": "Replaced through components.ts: the Header and MobileNav parts. The search dialog is still Blume’s (issue #3)."
+    "note": "Replaced through components.ts: the Header and MobileNav parts. Replaced by a page of the site: the 404 page (pages/404.astro, in the site's frame, which DX-LIVE-F7 and BODY-page-not-found ask for). The search dialog is still Blume’s (issue #3)."
   },
   {
     "id": "ENG-S0-tests-cover-edges-and-errors",
