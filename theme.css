@@ -115,7 +115,7 @@
 }
 
 /* On a device with a touch screen Blume's own rows and links are 44px targets too: the page tree (the menu below
-   1024px), the path above a title, and the page's actions. */
+   1024px), the path above a title, the page's actions, and the links of the footer. */
 @media (any-pointer: coarse) {
   [data-blume-nav-tree] a,
   [data-blume-page-actions] :is(a, button, summary),
@@ -127,6 +127,7 @@
 
   #blume-content > nav:first-child a,
   #blume-content .blume-heading-anchor,
+  [data-blume-footer] a,
   body > a[href='#blume-content'] {
     display: inline-flex;
     align-items: center;

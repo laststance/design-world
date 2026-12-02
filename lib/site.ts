@@ -8,6 +8,17 @@ export const SITE_DESCRIPTION =
 /** The site's source repository: the header's GitHub link and the place readers report a problem. */
 export const REPOSITORY_URL = 'https://github.com/laststance/design-world'
 
+/**
+ * The footer's line on every page: the licences in short, as the licence page gives them in full.
+ *
+ * The owner chose both on 2026-12-02; `LICENSE`, `LICENSE-CONTENT` and `content/licence.mdx` say the same
+ * (`licence.test.ts` keeps them in step).
+ */
+export const LICENCE_LINE = 'Design World · content CC BY 4.0 · code MIT'
+
+/** The page that says which licence covers what, as the footer of every page links it. */
+export const LICENCE_PAGE = { label: 'Licence', path: '/licence' } as const
+
 /** One top-level section of the site, as a navigation list shows it. */
 export interface Section {
   /** The section's name, as its link reads. */

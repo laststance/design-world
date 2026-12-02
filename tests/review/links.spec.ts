@@ -79,6 +79,7 @@ test('every link of every page of the review build leads to a page of the site, 
       '/atlas/components',
       '/atlas/components/drawer',
       '/atlas/components/modal',
+      '/licence',
       '/specimens/drawer--overlay',
     ]),
   )

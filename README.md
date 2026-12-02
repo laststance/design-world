@@ -304,4 +304,13 @@ at what a specimen page answers: `curl -sI https://<the site>/specimens/<variant
 
 ## Licence
 
-Licence: not chosen yet.
+The owner chose two licences on 2026-12-02:
+
+- The code is under the [MIT licence](LICENSE): the site's code, the specimens under `specimens/`, and the stills and
+  accessibility trees recorded from them under `variants/`.
+- The content is under [CC BY 4.0](LICENSE-CONTENT): the text of the pages under `content/` and of the variant files
+  under `variants/` (titles, Prompts, reasons and credits).
+
+The site says the same on its licence page (`content/licence.mdx`, at `/licence`), which the footer of every page
+links, and `package.json` names both as one SPDX expression. `licence.test.ts` keeps the files, the page and this
+section in step.

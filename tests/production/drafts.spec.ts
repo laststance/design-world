@@ -303,7 +303,7 @@ test("the test of the agents' text files refuses a file that comes with another 
   )
 })
 
-test('the sidebar of the production build lists the home page and what is published, and nothing else', async ({
+test('the sidebar of the production build lists the home page, the licence page and what is published, and nothing else', async ({
   page,
 }) => {
   // Arrange
@@ -324,11 +324,12 @@ test('the sidebar of the production build lists the home page and what is publis
   const titles = links.map((title) => title.trim())
 
   // Assert
-  expect(titles[0]).toBe('Design World')
+  // The two pages that are no entry and are published in every build come first
+  expect(titles.slice(0, 2)).toEqual(['Design World', 'Licence'])
   expect(titles.filter((title) => draftTitles.includes(title))).toEqual([])
   expect(titles).toEqual(expect.arrayContaining(publishedTitles))
-  // With nothing published there is nothing beside the home page, no empty section either
-  expect(IS_ANYTHING_PUBLISHED || titles.length === 1).toBe(true)
+  // With nothing published there is nothing beside those two pages, no empty section either
+  expect(IS_ANYTHING_PUBLISHED || titles.length === 2).toBe(true)
 })
 
 test('the production home page says so honestly while nothing is published, and only then', async ({

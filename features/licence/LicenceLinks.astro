@@ -1,0 +1,20 @@
+---
+/**
+ * The licence page's links, as rows: each licence in short and in full, and where to report a picture that is not
+ * the site's. Rows and not links inside the sentences, so that each is a 44px target on a touch screen.
+ *
+ * Registered as an MDX component in components.ts and used in content/licence.mdx; Blume renders it at build time.
+ * The page's Markdown copy comes from its serializer, {@link licenceLinksMarkdown}.
+ *
+ * @example
+ * ```mdx
+ * <LicenceLinks />
+ * ```
+ */
+import LinkRows from '../indexes/LinkRows.astro'
+import { licenceLinkRows } from './licence-links.ts'
+
+const rows = licenceLinkRows()
+---
+
+<LinkRows rows={rows} />

@@ -14,6 +14,7 @@ import {
   entryPageDirectionsMarkdown,
   liveContentsMarkdown,
 } from './features/indexes/index-markdown.ts'
+import { licenceLinksMarkdown } from './features/licence/licence-links.ts'
 import { recordBuildMoment, takeBuildMoment } from './lib/build-moment.ts'
 import {
   CONTENT_FOLDER,
@@ -30,7 +31,13 @@ import {
 } from './lib/host-headers.ts'
 import { PAGE_MOVES_LINE } from './lib/page-moves-line.ts'
 import { TERM_KEYS } from './lib/schemas.ts'
-import { SITE_DESCRIPTION, SITE_NAME, siteUrlFrom } from './lib/site.ts'
+import {
+  LICENCE_LINE,
+  LICENCE_PAGE,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  siteUrlFrom,
+} from './lib/site.ts'
 import {
   SPECIMEN_REGISTRY_MODULE,
   specimenRegistrySource,
@@ -319,6 +326,11 @@ export default defineConfig({
   // No "Open in chat": it hands the page's public address to other products, and a page copies in three ways only
   // (the Prompt with its checks, a Prompt, the page).
   ai: { openInChat: false },
+  // The foot of every page: which licence covers what, in one line, and the page that says it in full.
+  footer: {
+    copyright: LICENCE_LINE,
+    links: [{ label: LICENCE_PAGE.label, href: LICENCE_PAGE.path }],
+  },
   agents: {
     // The Markdown each of the site's tags becomes in the agent-facing copies (`<page>.md`, llms-full.txt, the
     // search index), so that no copy carries a component tag.
@@ -328,6 +340,7 @@ export default defineConfig({
       LiveContents: liveContentsMarkdown,
       AtlasAreas: atlasAreasMarkdown,
       AreaEntries: areaEntriesMarkdown,
+      LicenceLinks: licenceLinksMarkdown,
     },
   },
   seo: {
