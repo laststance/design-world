@@ -77,6 +77,103 @@ function codeBlocksOf(source: string): CodeBlock[] {
 }
 
 /**
+ * Describes a logical operator (`a && b`, `a || b`, `a ?? b`), which chooses between two values.
+ *
+ * @param node - A node of a code block.
+ * @param sourceFile - The block's syntax tree, to read the operator's text from.
+ * @returns One description when the node is such an operator, none otherwise.
+ */
+function logicalOperatorFindings(
+  node: ts.Node,
+  sourceFile: ts.SourceFile,
+): string[] {
+  return ts.isBinaryExpression(node) &&
+    LOGICAL_OPERATORS.has(node.operatorToken.kind)
+    ? [`logical ${node.operatorToken.getText(sourceFile)}`]
+    : []
+}
+
+/**
+ * Says whether a function declaration is the `getStaticPaths` that Astro asks of a page, kept to one `return`: it may
+ * only hand back what a module works out.
+ *
+ * @param node - A function declaration of a code block.
+ * @returns Whether it is `getStaticPaths` with a return statement as its only statement.
+ */
+function isStaticPathsReturn(node: ts.FunctionDeclaration): boolean {
+  const statements = node.body?.statements ?? []
+  const [onlyStatement] = statements
+  return (
+    node.name?.text === 'getStaticPaths' &&
+    statements.length === 1 &&
+    onlyStatement !== undefined &&
+    ts.isReturnStatement(onlyStatement)
+  )
+}
+
+/**
+ * Describes what a single node does that a template does not: a statement or an expression that decides, repeats or
+ * fails, a choice between two values, an arrow function with a block body, or a function of its own.
+ *
+ * @param node - A node of a code block.
+ * @param sourceFile - The block's syntax tree.
+ * @returns One description for each finding, empty for a node that is layout.
+ */
+function findingsOfNode(node: ts.Node, sourceFile: ts.SourceFile): string[] {
+  const isFunctionOfItsOwn =
+    ts.isFunctionDeclaration(node) && !isStaticPathsReturn(node)
+  return [
+    ...(LOGIC_KINDS.has(node.kind)
+      ? [ts.SyntaxKind[node.kind] ?? 'unknown syntax']
+      : []),
+    ...logicalOperatorFindings(node, sourceFile),
+    // An arrow function may only map a value, as one expression
+    ...(ts.isArrowFunction(node) && ts.isBlock(node.body)
+      ? ['arrow function with a block body']
+      : []),
+    ...(isFunctionOfItsOwn ? ['function of its own'] : []),
+  ]
+}
+
+/**
+ * Says whether a top-level statement only brings in or declares: an import, a type, a constant or a function.
+ *
+ * @param statement - A top-level statement of a frontmatter.
+ * @returns Whether it is one of those.
+ */
+function isDeclarationStatement(statement: ts.Statement): boolean {
+  return (
+    ts.isImportDeclaration(statement) ||
+    ts.isInterfaceDeclaration(statement) ||
+    ts.isTypeAliasDeclaration(statement) ||
+    ts.isVariableStatement(statement) ||
+    ts.isFunctionDeclaration(statement)
+  )
+}
+
+/**
+ * Describes a top-level statement of a kind its block does not take: a script element imports and calls, and a
+ * frontmatter declares and takes constants.
+ *
+ * @param statement - A top-level statement of a code block.
+ * @param kind - Whether the block is a frontmatter or a script element.
+ * @returns One description when the statement does not belong, none otherwise.
+ */
+function statementFindings(
+  statement: ts.Statement,
+  kind: CodeBlock['kind'],
+): string[] {
+  const isCall =
+    ts.isExpressionStatement(statement) &&
+    ts.isCallExpression(statement.expression)
+  const isAllowed =
+    kind === 'script'
+      ? ts.isImportDeclaration(statement) || isCall
+      : isDeclarationStatement(statement)
+  return isAllowed ? [] : [`statement ${ts.SyntaxKind[statement.kind]}`]
+}
+
+/**
  * Finds what a block of an Astro file does that a template does not: a branch, a loop, a class, a function of its
  * own, a choice between two values, or a statement of a kind its block does not take.
  *
@@ -93,56 +190,16 @@ function logicIn(block: CodeBlock): string[] {
   )
   const findings: string[] = []
   const visit = (node: ts.Node): void => {
-    // A statement or an expression that decides, repeats or fails
-    if (LOGIC_KINDS.has(node.kind)) {
-      findings.push(ts.SyntaxKind[node.kind] ?? 'unknown syntax')
-    }
-    // `a && b`, `a || b` and `a ?? b` choose between two values
-    if (
-      ts.isBinaryExpression(node) &&
-      LOGICAL_OPERATORS.has(node.operatorToken.kind)
-    ) {
-      findings.push(`logical ${node.operatorToken.getText(sourceFile)}`)
-    }
-    // An arrow function may only map a value, as one expression
-    if (ts.isArrowFunction(node) && ts.isBlock(node.body)) {
-      findings.push('arrow function with a block body')
-    }
-    // Astro asks for `getStaticPaths` in a page, and it may only return what a module works out
-    if (ts.isFunctionDeclaration(node)) {
-      const [onlyStatement] = node.body?.statements ?? []
-      const isStaticPathsReturn =
-        node.name?.text === 'getStaticPaths' &&
-        node.body?.statements.length === 1 &&
-        onlyStatement !== undefined &&
-        ts.isReturnStatement(onlyStatement)
-      if (!isStaticPathsReturn) {
-        findings.push(`function ${node.name?.text ?? '(anonymous)'}`)
-      }
-    }
+    findings.push(...findingsOfNode(node, sourceFile))
     ts.forEachChild(node, visit)
   }
   visit(sourceFile)
-  for (const statement of sourceFile.statements) {
-    const isCallStatement =
-      ts.isExpressionStatement(statement) &&
-      ts.isCallExpression(statement.expression)
-    const isDeclaration =
-      ts.isImportDeclaration(statement) ||
-      ts.isInterfaceDeclaration(statement) ||
-      ts.isTypeAliasDeclaration(statement) ||
-      ts.isVariableStatement(statement) ||
-      ts.isFunctionDeclaration(statement)
-    // A script element calls what it imports; frontmatter declares and takes
-    const isAllowed =
-      block.kind === 'script'
-        ? ts.isImportDeclaration(statement) || isCallStatement
-        : isDeclaration
-    if (!isAllowed) {
-      findings.push(`statement ${ts.SyntaxKind[statement.kind]}`)
-    }
-  }
-  return findings
+  return [
+    ...findings,
+    ...sourceFile.statements.flatMap((statement) =>
+      statementFindings(statement, block.kind),
+    ),
+  ]
 }
 
 /**

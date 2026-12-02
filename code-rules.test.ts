@@ -149,6 +149,28 @@ function functionGaps(parts: FunctionParts, docstring: Docstring): string[] {
 }
 
 /**
+ * Gives the function that a constant holds, when its value is an arrow function or a function expression (a
+ * component).
+ *
+ * @param statement - A top-level statement.
+ * @returns The function's name and parts, or `undefined` when the statement is no such constant.
+ */
+function functionInConstant(
+  statement: ts.Statement,
+): { name: string; parts: FunctionParts } | undefined {
+  const declaration = ts.isVariableStatement(statement)
+    ? statement.declarationList.declarations[0]
+    : undefined
+  const initializer = declaration?.initializer
+  const isFunction =
+    initializer !== undefined &&
+    (ts.isArrowFunction(initializer) || ts.isFunctionExpression(initializer))
+  return declaration !== undefined && isFunction
+    ? { name: declaration.name.getText(), parts: initializer }
+    : undefined
+}
+
+/**
  * Gives the function an exported declaration holds, when it holds one: a function declaration, or a constant that is
  * an arrow function or a function expression (a component).
  *
@@ -158,21 +180,9 @@ function functionGaps(parts: FunctionParts, docstring: Docstring): string[] {
 function functionOf(
   statement: ts.Statement,
 ): { name: string; parts: FunctionParts } | undefined {
-  if (ts.isFunctionDeclaration(statement)) {
-    return { name: statement.name?.text ?? 'default', parts: statement }
-  }
-  const declaration = ts.isVariableStatement(statement)
-    ? statement.declarationList.declarations[0]
-    : undefined
-  const initializer = declaration?.initializer
-  if (
-    declaration !== undefined &&
-    initializer !== undefined &&
-    (ts.isArrowFunction(initializer) || ts.isFunctionExpression(initializer))
-  ) {
-    return { name: declaration.name.getText(), parts: initializer }
-  }
-  return undefined
+  return ts.isFunctionDeclaration(statement)
+    ? { name: statement.name?.text ?? 'default', parts: statement }
+    : functionInConstant(statement)
 }
 
 /**
@@ -230,41 +240,78 @@ function hasArrangeActAssertInOrder(body: string): boolean {
 }
 
 /**
- * Lists the ways one call breaks the owner's test rules: a short form of `test`, a skipped or focused test, or a
- * `test(` without its three comments in order.
+ * Describes a call of a short form of `test`: `it(`, `xit(` and the others.
  *
- * @param call - A call expression of a test file.
- * @returns One description for each break, empty when the call breaks no rule.
+ * @param callee - The expression a call calls.
+ * @returns One description when the callee is such a short form, none otherwise.
  */
-function testCallBreaks(call: ts.CallExpression): string[] {
-  const callee = call.expression
-  const calleeName = ts.isIdentifier(callee) ? callee.text : ''
+function shortFormBreaks(callee: ts.Expression): string[] {
+  const name = ts.isIdentifier(callee) ? callee.text : ''
+  return SHORT_FORMS_OF_TEST.includes(name) ? [`calls ${name}(`] : []
+}
+
+/**
+ * Describes a call that skips, focuses or postpones a test: `test.skip(`, `test.only(`, `test.todo(`, `test.fixme(`.
+ *
+ * @param callee - The expression a call calls.
+ * @returns One description when the callee is such a call, none otherwise.
+ */
+function skipBreaks(callee: ts.Expression): string[] {
   const skips =
     ts.isPropertyAccessExpression(callee) &&
     ts.isIdentifier(callee.expression) &&
     ['test', 'it', 'describe'].includes(callee.expression.text) &&
     CALLS_THAT_SKIP.includes(callee.name.text)
+  return skips ? [`calls ${callee.getText()}(`] : []
+}
+
+/**
+ * Describes a `test(` whose body lacks the Arrange, Act and Assert comments in order.
+ *
+ * @param call - A call expression of a test file.
+ * @returns One description when the call is such a test, none otherwise.
+ */
+function arrangeActAssertBreaks(call: ts.CallExpression): string[] {
+  const isTest =
+    ts.isIdentifier(call.expression) && call.expression.text === 'test'
   const body = call.arguments
     .find(
       (argument) =>
         ts.isArrowFunction(argument) || ts.isFunctionExpression(argument),
     )
     ?.getText()
-  return [
-    ...(SHORT_FORMS_OF_TEST.includes(calleeName)
-      ? [`calls ${calleeName}(`]
-      : []),
-    ...(skips ? [`calls ${callee.getText()}(`] : []),
-    ...(calleeName === 'test' &&
-    body !== undefined &&
-    !hasArrangeActAssertInOrder(body)
-      ? ['has a test body without // Arrange, // Act, // Assert in order']
-      : []),
-    // `toBeVisible` is the owner's word for what is shown on screen
-    ...(ts.isPropertyAccessExpression(callee) &&
+  return isTest && body !== undefined && !hasArrangeActAssertInOrder(body)
+    ? ['has a test body without // Arrange, // Act, // Assert in order']
+    : []
+}
+
+/**
+ * Describes an assertion with `toBeInTheDocument`, where `toBeVisible` is the owner's word for what is on screen.
+ *
+ * @param callee - The expression a call calls.
+ * @returns One description when the callee is that assertion, none otherwise.
+ */
+function inTheDocumentBreaks(callee: ts.Expression): string[] {
+  return ts.isPropertyAccessExpression(callee) &&
     callee.name.text === 'toBeInTheDocument'
-      ? ['asserts with toBeInTheDocument, where toBeVisible is the word']
-      : []),
+    ? ['asserts with toBeInTheDocument, where toBeVisible is the word']
+    : []
+}
+
+/**
+ * Lists the ways one call breaks the owner's test rules: a short form of `test`, a skipped or focused test, a
+ * `test(` without its three comments in order, or an assertion with `toBeInTheDocument`.
+ *
+ * @param call - A call expression of a test file.
+ * @returns One description for each break, empty when the call breaks no rule.
+ */
+function testCallBreaks(call: ts.CallExpression): string[] {
+  const callee = call.expression
+  return [
+    ...shortFormBreaks(callee),
+    ...skipBreaks(callee),
+    ...arrangeActAssertBreaks(call),
+    ...inTheDocumentBreaks(callee),
   ]
 }
 
