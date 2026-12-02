@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
+import ts from 'typescript'
 import { z } from 'zod'
 
 /**
@@ -343,27 +344,42 @@ export function readLedger(projectRoot: string): Ledger {
 }
 
 /**
- * Tells whether a test file declares a test with the given title: `test(` followed by the title in quotes, as the
- * source has it (a title with a variable is found by its template's words).
+ * Lists the titles of the tests a file declares: the first argument of each call of `test` itself, as the source
+ * writes it between its quotes (a title with a variable is kept by its template's words).
  *
- * A title in a comment or in another call does not count: the row would name a check that never runs.
+ * The file is read by TypeScript's parser, so a test in a comment or in a string, or a title that another call than
+ * `test` gets (`suite.test(`), is no test: its row would name a check that never runs.
  *
+ * @param file - The test file's path, which says whether it holds JSX.
  * @param text - The test file's text.
- * @param name - The title, as written between the quotes.
- * @returns Whether the file holds such a test.
+ * @returns The titles of the file's tests.
  */
-function holdsTest(text: string, name: string): boolean {
-  return ["'", '"', '`'].some((quote) => {
-    const quoted = `${quote}${name}${quote}`
-    let at = text.indexOf(quoted)
-    // Each place the quoted title stands: it is a test's title only right after `test(`
-    while (at !== -1) {
-      // The title is a test's only right after a call of test itself, not after another call such as x.test(
-      if (/(?<![.\w])test\(\s*$/u.test(text.slice(0, at))) return true
-      at = text.indexOf(quoted, at + 1)
+function testTitlesIn(file: string, text: string): ReadonlySet<string> {
+  const sourceFile = ts.createSourceFile(
+    file,
+    text,
+    ts.ScriptTarget.Latest,
+    true,
+    file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
+  )
+  const titles = new Set<string>()
+  const visit = (node: ts.Node): void => {
+    const isTest =
+      ts.isCallExpression(node) &&
+      ts.isIdentifier(node.expression) &&
+      node.expression.text === 'test'
+    const title = isTest ? node.arguments[0] : undefined
+    // A title is a string or a template: what stands between its quotes is the test's name, as the ledger writes it
+    if (
+      title !== undefined &&
+      (ts.isStringLiteralLike(title) || ts.isTemplateExpression(title))
+    ) {
+      titles.add(title.getText(sourceFile).slice(1, -1))
     }
-    return false
-  })
+    ts.forEachChild(node, visit)
+  }
+  visit(sourceFile)
+  return titles
 }
 
 /**
@@ -387,19 +403,25 @@ export function checkProblems(
   rows: readonly LedgerRow[],
   readText: (path: string) => string | undefined,
 ): string[] {
-  const texts = new Map<string, string | undefined>()
+  const titlesOfFiles = new Map<string, ReadonlySet<string> | undefined>()
   return rows.flatMap((row) => {
     // An owner's row has no check, and an open row has one only once its test is written
     if (row.state === 'owner' || row.check === undefined) return []
     const { file, name } = row.check
-    // Each file is read once, however many rows name it
-    if (!texts.has(file)) texts.set(file, readText(file))
-    const text = texts.get(file)
+    // Each file is read and parsed once, however many rows name it
+    if (!titlesOfFiles.has(file)) {
+      const text = readText(file)
+      titlesOfFiles.set(
+        file,
+        text === undefined ? undefined : testTitlesIn(file, text),
+      )
+    }
+    const titles = titlesOfFiles.get(file)
     // A row that names a test file the project lacks has a check that can never run
-    if (text === undefined) {
+    if (titles === undefined) {
       return [`row "${row.id}": its check’s file ${file} does not exist.`]
     }
-    return holdsTest(text, name)
+    return titles.has(name)
       ? []
       : [`row "${row.id}": ${file} holds no test named "${name}".`]
   })
