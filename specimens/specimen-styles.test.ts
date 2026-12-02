@@ -149,7 +149,7 @@ function failureOf(
   )
 }
 
-test('a build that shows no variant with a specimen leaves every file of specimens/ out of its styles, beside the tests, the scripts, the test files and the documents at the root', () => {
+test('a build that shows no variant with a specimen leaves every file of specimens/ out of its styles, beside the tests, the scripts, the spec ledger, the test files and the documents at the root', () => {
   // Arrange
   const projectRoot = writeProject(PROJECT_FILES)
 
@@ -164,6 +164,7 @@ test('a build that shows no variant with a specimen leaves every file of specime
   const expected = [
     `${root}/tests`,
     `${root}/scripts`,
+    `${root}/spec`,
     `${root}/**/*.test.{ts,tsx}`,
     `${root}/CLAUDE.md`,
     `${root}/DESIGN.md`,
@@ -197,6 +198,7 @@ test('a build that shows Overlay alone keeps its specimen, the route and what th
   expect(leftOut).toEqual([
     `${root}/tests`,
     `${root}/scripts`,
+    `${root}/spec`,
     `${root}/**/*.test.{ts,tsx}`,
     `${root}/CLAUDE.md`,
     `${root}/DESIGN.md`,
@@ -222,6 +224,7 @@ test('a build that shows Push keeps the helpers it names, and the ones they name
   expect(leftOut).toEqual([
     `${root}/tests`,
     `${root}/scripts`,
+    `${root}/spec`,
     `${root}/**/*.test.{ts,tsx}`,
     `${root}/CLAUDE.md`,
     `${root}/DESIGN.md`,
@@ -250,6 +253,7 @@ test('the review build, which shows every variant, keeps every specimen and help
   expect(leftOut).toEqual([
     `${root}/tests`,
     `${root}/scripts`,
+    `${root}/spec`,
     `${root}/**/*.test.{ts,tsx}`,
     `${root}/CLAUDE.md`,
     `${root}/DESIGN.md`,

@@ -1,0 +1,88 @@
+[
+  {
+    "id": "CEO-E4-namedin-field",
+    "from": [
+      {
+        "where": "Data; Next Steps 17",
+        "line": 101
+      },
+      {
+        "where": "CEO review E4 (D12)",
+        "line": 2502
+      }
+    ],
+    "requires": "Each Components entry has namedIn: its name in each design system the site introduces, each name with a link to that system's own documentation.",
+    "state": "open",
+    "built": "no",
+    "note": "No namedIn key in lib/schemas.ts. Estimate: about 300 more links."
+  },
+  {
+    "id": "DES-P2-system-names-each-with-its-link",
+    "from": [
+      {
+        "where": "CEO review E4 (D12)",
+        "line": 2502
+      },
+      {
+        "where": "Design Pass 2 (names in each system)",
+        "line": 4789
+      }
+    ],
+    "requires": "A system page lists the names it gives to entries, each with its link.",
+    "state": "open",
+    "built": "no",
+    "note": "Needs namedIn (step 17); no system page at HEAD."
+  },
+  {
+    "id": "CEO-E4-owner-dates-names",
+    "from": [
+      {
+        "where": "CEO review E4 (D12)",
+        "line": 2524
+      }
+    ],
+    "requires": "The owner opens and dates the links of the names, about 300 more.",
+    "state": "owner",
+    "owner": "Opens and dates the links of the names in each design system (about 300).",
+    "note": "About 8 hours of review, with the review helper."
+  },
+  {
+    "id": "CEO-SEC4-no-equivalent-in-words",
+    "from": [
+      {
+        "where": "CEO review Section 4 (interaction table)",
+        "line": 2802
+      }
+    ],
+    "requires": "A system page shows an explicit 'no equivalent' for a component the system lacks, never a blank.",
+    "state": "open",
+    "built": "no",
+    "note": "Needs the system pages and namedIn."
+  },
+  {
+    "id": "CEO-SEC6-name-needs-dated-source",
+    "from": [
+      {
+        "where": "CEO review Section 6 (tests)",
+        "line": 2845
+      }
+    ],
+    "requires": "The build fails a checked entry that has a name in namedIn without a dated source, and a system page lists exactly the names in the data.",
+    "state": "open",
+    "built": "no",
+    "note": "Build rule, unit test."
+  },
+  {
+    "id": "DES-D22-none-is-written-in-words",
+    "from": [
+      {
+        "where": "Design D22 (STATES)",
+        "line": 4674
+      }
+    ],
+    "requires": "'None' is written in words and never left blank: a system with no equivalent for an entry says 'no equivalent'.",
+    "state": "open",
+    "built": "no",
+    "note": "Needs the system pages and namedIn lists (steps 16 and 17)."
+  }
+]

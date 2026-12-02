@@ -16,6 +16,7 @@
     "preview:review": "astro preview --root .blume-review --ignore-lock",
     "specimens:record": "pnpm build:review && jiti scripts/record-specimens.ts",
     "check": "jiti scripts/check-content.ts",
+    "spec:status": "jiti scripts/spec-status.ts",
     "validate": "blume validate --strict",
     "doctor": "blume doctor",
     "typecheck": "tsc --noEmit",

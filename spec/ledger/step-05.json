@@ -1,0 +1,278 @@
+[
+  {
+    "id": "CEO-F3-helper-records-content-hash",
+    "from": [
+      {
+        "where": "Data",
+        "line": 106
+      },
+      {
+        "where": "CEO review F3 (D24)",
+        "line": 3323
+      }
+    ],
+    "requires": "The review helper records a hash of what was reviewed: a link's address and lookFor, a variant's own code and text.",
+    "state": "open",
+    "built": "no",
+    "note": "The hash is why Milestone 1 reviews come after the helper (step 5)."
+  },
+  {
+    "id": "BODY-shared-shell-change-not-in-hash",
+    "from": [
+      {
+        "where": "Data",
+        "line": 106
+      }
+    ],
+    "requires": "A change to a family's shared shell does not change the hash of its variants.",
+    "state": "open",
+    "built": "no",
+    "note": "CEO review F3."
+  },
+  {
+    "id": "CEO-I1-review-helper-writes-dates",
+    "from": [
+      {
+        "where": "The review helper",
+        "line": 176
+      },
+      {
+        "where": "CEO review I1 (D16)",
+        "line": 2614
+      }
+    ],
+    "requires": "A review helper the owner starts in a terminal shows one draft at a time, opens the link or the running draft variant, shows what to look for, and writes lastSeen or checked only on the owner's yes.",
+    "state": "open",
+    "built": "no",
+    "note": "No helper exists at HEAD; dates and statuses are edited by hand. Built in step 5 before Milestone 1 (F2)."
+  },
+  {
+    "id": "BODY-helper-writes-on-yes",
+    "from": [
+      {
+        "where": "The review helper; Success Criteria (v1)",
+        "line": 176
+      }
+    ],
+    "requires": "On the owner's yes the helper writes today's date into `lastSeen` or sets the variant to `checked`, and is the only thing that writes either; on a no it leaves the item a draft and can record why.",
+    "state": "open",
+    "built": "no",
+    "note": "The add skill and every drafting agent leave both keys alone."
+  },
+  {
+    "id": "BODY-helper-summary-of-waiting",
+    "from": [
+      {
+        "where": "The review helper",
+        "line": 176
+      }
+    ],
+    "requires": "At start, and on its own without a terminal, the helper prints what waits (links, variants, entries by area) and each area's and each kind of site's count against its v1 floor.",
+    "state": "open",
+    "built": "no",
+    "note": "CEO review O1, F10."
+  },
+  {
+    "id": "BODY-helper-needs-terminal",
+    "from": [
+      {
+        "where": "The review helper",
+        "line": 178
+      }
+    ],
+    "requires": "Started without a terminal the helper does not wait: it exits with an error saying publishing needs the owner at a terminal and naming the summary, which needs none.",
+    "state": "open",
+    "built": "no",
+    "note": "DX review D8."
+  },
+  {
+    "id": "CEO-F7-take-down-action",
+    "from": [
+      {
+        "where": "The review helper",
+        "line": 178
+      },
+      {
+        "where": "CEO review F7 (D27)",
+        "line": 3466
+      }
+    ],
+    "requires": "The review helper has a take-down action that sets a variant and every decision that names it back to draft in one step, so the build still passes; a test covers it.",
+    "state": "open",
+    "built": "no",
+    "note": "The build rule behind it: a checked decision that names a draft variant fails the build (Section 6 row)."
+  },
+  {
+    "id": "CEO-F2-owner-reviews-milestone-one",
+    "from": [
+      {
+        "where": "Next Steps 5",
+        "line": 282
+      },
+      {
+        "where": "CEO review F2 (D23)",
+        "line": 1875
+      }
+    ],
+    "requires": "At Milestone 1 the owner dates the sources and marks the variants of the first decision with the review helper, so that nothing falls back to draft later for want of a hash.",
+    "state": "owner",
+    "owner": "Dates the first decision’s sources and marks its variants checked, with the review helper.",
+    "note": "Step 5 text, outside this section. At HEAD no source has lastSeen and every variant is draft."
+  },
+  {
+    "id": "CEO-I1-only-writer",
+    "from": [
+      {
+        "where": "CEO review I1 (D16)",
+        "line": 2592
+      }
+    ],
+    "requires": "Only the review helper writes lastSeen and checked; the add skill and drafting agents never write them.",
+    "state": "open",
+    "built": "no",
+    "note": "The schema accepts lastSeen and checked from any editor; the CI rule that fails a pull request changing them is an engineering item (18)."
+  },
+  {
+    "id": "CEO-SEC2-helper-needs-terminal",
+    "from": [
+      {
+        "where": "CEO review Section 2 (error map)",
+        "line": 2718
+      }
+    ],
+    "requires": "The review helper exits when an agent or a script starts it: it needs a person at the keyboard.",
+    "state": "open",
+    "built": "no",
+    "note": "A terminal shows presence, not identity."
+  },
+  {
+    "id": "CEO-SEC2-helper-skip-keeps-draft",
+    "from": [
+      {
+        "where": "CEO review Section 2 (error map)",
+        "line": 2719
+      }
+    ],
+    "requires": "When a link will not open (timeout, bot wall) the owner answers no or skips in the review helper, and the item stays a draft with the reason kept.",
+    "state": "open",
+    "built": "no",
+    "note": "The helper writes nothing on no or skip."
+  },
+  {
+    "id": "CEO-SEC4-helper-answers-are-idempotent",
+    "from": [
+      {
+        "where": "CEO review Section 4 (interaction table)",
+        "line": 2803
+      }
+    ],
+    "requires": "In the review helper, answering yes twice writes the same date twice and changes nothing, and a run stopped half way keeps each answer already written.",
+    "state": "open",
+    "built": "no",
+    "note": "By design: each answer is written as it is given."
+  },
+  {
+    "id": "CEO-O1-helper-summary",
+    "from": [
+      {
+        "where": "CEO review O1 (D21)",
+        "line": 3184
+      }
+    ],
+    "requires": "The review helper starts with a summary of the links, variants and entries that wait, by area, and each area's count against its v1 floor; the same summary runs on demand.",
+    "state": "open",
+    "built": "no",
+    "note": "Example: '42 links, 9 variants and 3 entries wait; Motion has 11 of 18'. F10 adds the count per kind of site."
+  },
+  {
+    "id": "CEO-F3-edit-after-review-is-draft",
+    "from": [
+      {
+        "where": "CEO review F3 (D24)",
+        "line": 3323
+      }
+    ],
+    "requires": "A build rule makes an item a draft again when it no longer matches its recorded hash; the helper's list shows it as waiting for re-review.",
+    "state": "open",
+    "built": "no",
+    "note": "No hash is recorded anywhere at HEAD. lastSeen is a bare date; checked is a status."
+  },
+  {
+    "id": "CEO-F3-shared-shell-edit-changes-nothing",
+    "from": [
+      {
+        "where": "CEO review F3 (D24)",
+        "line": 3323
+      }
+    ],
+    "requires": "An edit to a family's shared shell does not make a reviewed variant a draft again.",
+    "state": "open",
+    "built": "no",
+    "note": "Only a variant's own code and text count."
+  },
+  {
+    "id": "CEO-F10-summary-counts-kinds",
+    "from": [
+      {
+        "where": "CEO review F10 (D28)",
+        "line": 2871
+      }
+    ],
+    "requires": "The review helper's summary counts entries and variants per kind of site.",
+    "state": "open",
+    "built": "no",
+    "note": "Shows a skew toward one kind of site before v1."
+  },
+  {
+    "id": "DES-D30-review-helper-refuses-failing-variant",
+    "from": [
+      {
+        "where": "Design DST18 (add skill and review helper)",
+        "line": 4958
+      }
+    ],
+    "requires": "The review helper asks the question and refuses a variant whose accessibility check fails.",
+    "state": "open",
+    "built": "no",
+    "note": "The review helper is step 5; none at HEAD."
+  },
+  {
+    "id": "DX-D8-review-helper-without-a-terminal-says-so",
+    "from": [
+      {
+        "where": "DX D8",
+        "line": 4279
+      }
+    ],
+    "requires": "The review helper started with no terminal exits non-zero on stderr: publishing needs the owner at a terminal (NO_TERMINAL), nothing was changed, do not retry, and the summary command needs no terminal.",
+    "state": "open",
+    "built": "no",
+    "note": "The CAP4 path that capped Pass 3 at 4. The helper is step 5 and not built. Code names are placeholders."
+  },
+  {
+    "id": "ENG-C4-owner-publishes-and-dates",
+    "from": [
+      {
+        "where": "Eng2 Scope C4",
+        "line": 5089
+      }
+    ],
+    "requires": "Only the owner writes draft: false, marks a variant checked and writes a source's lastSeen; no agent does.",
+    "state": "owner",
+    "owner": "Writes draft: false, marks a variant checked and writes a source’s lastSeen; no agent does.",
+    "note": "Only content/licence.mdx is published, with the owner's leave (2026-12-02). The review helper (step 5) is not built. Issue #13 lists publishing as the owner's."
+  },
+  {
+    "id": "ENG-ARCH-review-helper-script",
+    "from": [
+      {
+        "where": "Eng2 Architecture diagram (scripts)",
+        "line": 5112
+      }
+    ],
+    "requires": "A review helper script exists under scripts/ for the owner's reviews of sources and variants.",
+    "state": "open",
+    "built": "no",
+    "note": "Not built. Next Steps step 5 describes what it does."
+  }
+]

@@ -1,0 +1,736 @@
+[
+  {
+    "id": "BODY-key-art-one-generator",
+    "from": [
+      {
+        "where": "Constraints",
+        "line": 36
+      }
+    ],
+    "requires": "Key art comes from one generator, not from files drawn page by page.",
+    "state": "open",
+    "built": "no",
+    "note": "No key art exists yet."
+  },
+  {
+    "id": "BODY-search-retrieval-check",
+    "from": [
+      {
+        "where": "Search",
+        "line": 136
+      }
+    ],
+    "requires": "A retrieval check shows that a phrase found only in one entry's `describedAs` returns that entry.",
+    "state": "open",
+    "built": "no",
+    "note": "search-keywords.test.ts tests the derivation, not retrieval through Orama."
+  },
+  {
+    "id": "BODY-search-thirty-descriptions-owner",
+    "from": [
+      {
+        "where": "Search",
+        "line": 136
+      }
+    ],
+    "requires": "The owner writes 30 descriptions with their expected entries, frozen before any `describedAs` is tuned.",
+    "state": "owner",
+    "owner": "Writes 30 descriptions with the entry each should find, before any describedAs is tuned.",
+    "note": "Tuning uses a separate handful."
+  },
+  {
+    "id": "BODY-search-spike-pass-mark",
+    "from": [
+      {
+        "where": "Search",
+        "line": 136
+      }
+    ],
+    "requires": "The spike passes when the right entry is in the top three for at least 24 of the 30 descriptions, run against the first ten Components entries and the decisions, and again on the v1 index.",
+    "state": "open",
+    "built": "no",
+    "note": "Eng review D23; none of the home box, Cmd-K dialog or not-found page is built until it is settled."
+  },
+  {
+    "id": "ENG-D8-own-index-if-spike-fails",
+    "from": [
+      {
+        "where": "Search",
+        "line": 137
+      },
+      {
+        "where": "Eng2 D8; T14",
+        "line": 5158
+      }
+    ],
+    "requires": "If the spike fails, an index of our own with stop words and a boosted describedAs field replaces Blume's keywords, before any outside service.",
+    "state": "open",
+    "built": "no",
+    "note": "Conditional on the spike. The pass mark of 24 of 30 is unchanged."
+  },
+  {
+    "id": "BODY-search-no-result",
+    "from": [
+      {
+        "where": "Search",
+        "line": 138
+      }
+    ],
+    "requires": "A search with no result shows the words typed and says '0 results'; the search dialog, the home box and the not-found page behave the same way.",
+    "state": "open",
+    "built": "no",
+    "note": "Blume's dialog says only 'No results found.' (live DX review)."
+  },
+  {
+    "id": "BODY-search-closing-link-and-closed-areas",
+    "from": [
+      {
+        "where": "Search",
+        "line": 138
+      }
+    ],
+    "requires": "Every list of results ends with a link to browse the areas that opens only what is live (at Wave 1 the Components index), and a search with no result names in one sentence the areas not open yet.",
+    "state": "open",
+    "built": "no",
+    "note": "Design review D16, ledger row MISS-W1."
+  },
+  {
+    "id": "BODY-tiles-picture-title-meta",
+    "from": [
+      {
+        "where": "Visual design",
+        "line": 191
+      }
+    ],
+    "requires": "A tile is a picture, a title and one meta line, with no card around it.",
+    "state": "open",
+    "built": "no",
+    "note": "Used by the home page, the Atlas landing and the Variants page."
+  },
+  {
+    "id": "BODY-colour-only-in-key-art",
+    "from": [
+      {
+        "where": "Visual design; What Makes This Cool",
+        "line": 192
+      }
+    ],
+    "requires": "Colour appears only in key art (soft gradients, schematic drawings of the pattern, specimens that run); key art is the thing itself, and no text is set on it.",
+    "state": "open",
+    "built": "partly",
+    "note": "The site is monochrome and has no key art yet (design review D8)."
+  },
+  {
+    "id": "BODY-page-home",
+    "from": [
+      {
+        "where": "Visual design (page-type table)",
+        "line": 198
+      }
+    ],
+    "requires": "Home (W1, `/`): ask box, giant tile with a right rail, rows, large squares and a closing panel, under a headline that says what a reader gets and one worked example.",
+    "state": "open",
+    "built": "partly",
+    "note": "`/` is a documentation page listing what is live (eng review D36); the designed home is a later pull request."
+  },
+  {
+    "id": "BODY-page-agents",
+    "from": [
+      {
+        "where": "Visual design (page-type table)",
+        "line": 210
+      }
+    ],
+    "requires": "For agents (W1, `/agents`): a quickstart with steps and tabs, stating the MCP address.",
+    "state": "open",
+    "built": "no",
+    "note": "The top bar's 'Connect your agent' pill points here."
+  },
+  {
+    "id": "BODY-page-principles",
+    "from": [
+      {
+        "where": "Visual design (page-type table)",
+        "line": 211
+      }
+    ],
+    "requires": "Principles (W1, `/about`): plain prose.",
+    "state": "open",
+    "built": "no",
+    "note": "No /about page exists; the top bar links only live sections."
+  },
+  {
+    "id": "BODY-page-search",
+    "from": [
+      {
+        "where": "Visual design (page-type table)",
+        "line": 214
+      }
+    ],
+    "requires": "Search (W1, Cmd-K): the home ask box as a dialog.",
+    "state": "open",
+    "built": "partly",
+    "note": "Blume's search dialog opens from the top bar field with its default wording; its states are not replaced."
+  },
+  {
+    "id": "BODY-page-not-found",
+    "from": [
+      {
+        "where": "Visual design (page-type table)",
+        "line": 215
+      }
+    ],
+    "requires": "Not found (W1, 404): the home ask box and a way into the live sections.",
+    "state": "open",
+    "built": "partly",
+    "note": "Blume's 404 with Blume's header and no way into the live sections (live DX review)."
+  },
+  {
+    "id": "BODY-sc-w1-every-w1-page-live",
+    "from": [
+      {
+        "where": "Success Criteria (W1)",
+        "line": 251
+      }
+    ],
+    "requires": "Every W1 row of the page-type table is live.",
+    "state": "open",
+    "built": "partly",
+    "note": "Live: domain index, entry page. Partly: home, search, not found. Missing: decisions index, For agents, Principles."
+  },
+  {
+    "id": "DX-D4-first-result-under-two-minutes",
+    "from": [
+      {
+        "where": "Success Criteria (First result)",
+        "line": 266
+      },
+      {
+        "where": "DX D4",
+        "line": 4092
+      }
+    ],
+    "requires": "From the home page, when the search puts the entry in its top three, a reader has the entry's Prompt copied with its checks in view in under two minutes (home page, open entry, press copy).",
+    "state": "open",
+    "built": "partly",
+    "note": "Live audit: 3 steps, about 2 s by script, nobody timed (5499). The search is still Blume's. The clock applies from Wave 1; measuring is DXT11 and #12."
+  },
+  {
+    "id": "DES-D7-home-headline-says-what-you-get",
+    "from": [
+      {
+        "where": "Design D7 (HOME-FIRST)",
+        "line": 4661
+      }
+    ],
+    "requires": "The home page headline says what a reader gets: the name, the thing running and the sentence for an agent.",
+    "state": "open",
+    "built": "no",
+    "note": "content/index.mdx has no headline and no box yet; the home first screen is the second pull request. The words stay sample copy."
+  },
+  {
+    "id": "DES-D7-home-worked-example",
+    "from": [
+      {
+        "where": "Design D7 (HOME-FIRST)",
+        "line": 4661
+      }
+    ],
+    "requires": "Directly under the box the home page shows one worked example: a description, the name it returns and a still picture of that entry's specimen, which opens the entry.",
+    "state": "open",
+    "built": "no",
+    "note": "No box and no example at HEAD. The picture is a still, never a live frame (live frames stay on a variant's own page)."
+  },
+  {
+    "id": "DES-D7-home-box-and-large-tile-stay",
+    "from": [
+      {
+        "where": "Design D7 (HOME-FIRST)",
+        "line": 4661
+      }
+    ],
+    "requires": "The home page keeps the box and the large tile below the worked example.",
+    "state": "open",
+    "built": "no",
+    "note": "'The large tile' is known only from the approved home.html; what it holds is unclear at HEAD."
+  },
+  {
+    "id": "DES-D12-no-copy-control-in-search",
+    "from": [
+      {
+        "where": "Design D12 (COPY-SET)",
+        "line": 4665
+      }
+    ],
+    "requires": "A list of search results has no copy control and no ⌘C shortcut.",
+    "state": "open",
+    "built": "yes",
+    "note": "True by absence: Blume's own search dialog has neither. Keep it so when the Search part is replaced."
+  },
+  {
+    "id": "DES-D14-home-one-white-control",
+    "from": [
+      {
+        "where": "Design D14 (ONE-PRIMARY)",
+        "line": 4667
+      }
+    ],
+    "requires": "On the home page the send control of the box is the one white control, and the first screen holds no other and no banner.",
+    "state": "open",
+    "built": "no",
+    "note": "No box at HEAD. DST1's test (exactly one white control, no announcement banner) is not written."
+  },
+  {
+    "id": "DES-D14-connect-your-agent-pill",
+    "from": [
+      {
+        "where": "Design D14 (ONE-PRIMARY)",
+        "line": 4667
+      }
+    ],
+    "requires": "The top bar has a dark grey 'Connect your agent' pill beside 'GitHub', shown once the agents page is live.",
+    "state": "open",
+    "built": "no",
+    "note": "No such pill and no /agents page at HEAD. Step 9 is a guess: the document gives no step for /agents."
+  },
+  {
+    "id": "DES-D15-search-result-shows-definition",
+    "from": [
+      {
+        "where": "DX NEIGHBOURS",
+        "line": 4209
+      },
+      {
+        "where": "Design D15 (NEIGHBOURS)",
+        "line": 4659
+      }
+    ],
+    "requires": "Each search result shows the entry's name, its area and its definition sentence.",
+    "state": "open",
+    "built": "no",
+    "note": "Blume's default result rows show a body snippet; the Search part is not replaced yet (live review deferred it)."
+  },
+  {
+    "id": "ENG-TD-flow-search-no-result-leads-on",
+    "from": [
+      {
+        "where": "DX MISS-W1",
+        "line": 4207
+      },
+      {
+        "where": "Design D16 (LIVE-ONLY)",
+        "line": 4668
+      },
+      {
+        "where": "Eng2 Tests flow 6",
+        "line": 5205
+      }
+    ],
+    "requires": "A search with no result shows the typed words, '0 results', the areas not yet open and a closing link to browse.",
+    "state": "open",
+    "built": "no",
+    "note": "Issue #3: Blume answers 'No results found.' and offers no way on."
+  },
+  {
+    "id": "DES-MISS-W1-closing-link-opens-what-is-open",
+    "from": [
+      {
+        "where": "Design MISS-W1",
+        "line": 4657
+      }
+    ],
+    "requires": "The closing link under every list of search results opens what is open: the Components index at Wave 1, the Atlas landing from step 11, with words that name where it goes.",
+    "state": "open",
+    "built": "no",
+    "note": "No closing link at HEAD. Follows from DX D7 and D16, not asked of the owner."
+  },
+  {
+    "id": "DES-D22-search-before-typing-examples",
+    "from": [
+      {
+        "where": "Design D22 (STATES)",
+        "line": 4674
+      }
+    ],
+    "requires": "Before the reader types, the search shows three example descriptions.",
+    "state": "open",
+    "built": "no",
+    "note": "Blume's dialog shows curated or first sidebar pages (its empty-state setting)."
+  },
+  {
+    "id": "DES-D22-search-loading-searching",
+    "from": [
+      {
+        "where": "Design D22 (STATES)",
+        "line": 4674
+      }
+    ],
+    "requires": "While the search index loads, the search says 'Searching…'.",
+    "state": "open",
+    "built": "no",
+    "note": "Search wording is Blume's at HEAD (live review deferred it)."
+  },
+  {
+    "id": "ENG-FM5-search-index-cannot-load",
+    "from": [
+      {
+        "where": "Design D22 (STATES)",
+        "line": 4674
+      },
+      {
+        "where": "Eng2 Failure modes 5; Tests flow 7",
+        "line": 5264
+      }
+    ],
+    "requires": "When the search index cannot be fetched, search says 'Search is not available right now' with 'Try again' and a link to browse.",
+    "state": "open",
+    "built": "no",
+    "note": "The search part is Blume's own (issue #3)."
+  },
+  {
+    "id": "DES-D27-search-is-a-full-screen-sheet-below-640",
+    "from": [
+      {
+        "where": "Design D27 (SMALL-SCREENS)",
+        "line": 4679
+      }
+    ],
+    "requires": "Under 640px the search is a sheet that fills the screen.",
+    "state": "open",
+    "built": "no",
+    "note": "Blume's dialog is w-[min(62.5rem,94vw)] with an 8vh top margin. DST8: at 390px the sheet's left edge is at 0."
+  },
+  {
+    "id": "DES-LIVE-index-pages-copy-label",
+    "from": [
+      {
+        "where": "Design review of the running site (2026-11-30)",
+        "line": 5578
+      }
+    ],
+    "requires": "The index pages' page action reads 'Copy page', as on an entry, and not Blume's 'Copy as Markdown'.",
+    "state": "open",
+    "built": "no",
+    "note": "The built /, /atlas and /atlas/components show 'Copy as Markdown'; deferred to an issue."
+  },
+  {
+    "id": "DES-LIVE-not-found-page-of-the-site",
+    "from": [
+      {
+        "where": "Design review of the running site (2026-11-30)",
+        "line": 5578
+      }
+    ],
+    "requires": "The not-found page has the site's own top bar and offers the search with its states and the closing link to what is open.",
+    "state": "open",
+    "built": "no",
+    "note": "Blume's default 404 at HEAD; it links /llms.txt, which the review build does not write (deferred)."
+  },
+  {
+    "id": "DX-SEARCH-matches-names-other-names-and-descriptions",
+    "from": [
+      {
+        "where": "DX D3",
+        "line": 4066
+      }
+    ],
+    "requires": "The search finds an entry from its name, its other names and its \"described as\" phrases, so a reader's own words (\"side panel\", \"slide-over\") find it.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "content.test.ts",
+      "name": "every entry on disk is indexed by exactly the keywords derived from its other names and descriptions"
+    },
+    "note": "Blume's search indexes the derived keywords; the live audit found Drawer or Modal 5 of 5 (5501). The 24-of-30 spike is another section's row."
+  },
+  {
+    "id": "DX-D7-a-miss-shows-the-typed-words-and-zero-results",
+    "from": [
+      {
+        "where": "DX D7",
+        "line": 4199
+      }
+    ],
+    "requires": "A search with no result shows the typed words and \"0 results\", and offers no automatic \"closest match\".",
+    "state": "open",
+    "built": "no",
+    "note": "Blume's dialog says only \"No results found.\" (#3). A search through the MCP tool is a separate row (DXT6)."
+  },
+  {
+    "id": "DX-D7-every-list-of-results-ends-with-a-browse-link",
+    "from": [
+      {
+        "where": "DX D7",
+        "line": 4199
+      }
+    ],
+    "requires": "Every list of search results ends with a link that opens what is open to browse, and the words of the link name what it opens.",
+    "state": "open",
+    "built": "no",
+    "note": "D7 said \"browse the twelve areas\"; design D16 (LIVE-ONLY) and MISS-W1 changed it to what is live. #3: a miss can link only once its page exists."
+  },
+  {
+    "id": "DX-MISS-W1-the-link-opens-the-components-index-at-wave-1",
+    "from": [
+      {
+        "where": "DX MISS-W1",
+        "line": 4207
+      }
+    ],
+    "requires": "At Wave 1 the closing link opens the Components index, the one live area; from step 11 it opens the Atlas landing.",
+    "state": "open",
+    "built": "no",
+    "note": "Settled by design D16 and its MISS-W1 row. The Components index exists at HEAD (tests/review/indexes.spec.ts); the link does not."
+  },
+  {
+    "id": "DX-DXT8-the-miss-behaves-alike-in-dialog-home-and-404",
+    "from": [
+      {
+        "where": "DX DXT8",
+        "line": 4421
+      }
+    ],
+    "requires": "A query with no result behaves alike in the search dialog, on the home page and on the not-found page: the typed words, \"0 results\" and the closing link.",
+    "state": "open",
+    "built": "no",
+    "note": "Verify of DXT8. The dialog and the not-found page are Blume's at HEAD (#3, #4); the home page has no search box yet."
+  },
+  {
+    "id": "DX-LIVE-F7-the-not-found-page-has-the-sites-top-bar-and-live-links",
+    "from": [
+      {
+        "where": "DX live F7",
+        "line": 5564
+      }
+    ],
+    "requires": "The not-found page shows the site's top bar and a way into the live sections, not only \"Back to home\", and links no file the build does not write (llms.txt in the review build).",
+    "state": "open",
+    "built": "no",
+    "note": "#4. The page is Blume's at HEAD; the custom layout comes with the remaining Wave 1 pages. The miss behaviour on it is a separate row (DXT8)."
+  },
+  {
+    "id": "DX-DXT2-the-agents-page-names-only-what-the-site-serves",
+    "from": [
+      {
+        "where": "DX DXT2",
+        "line": 4394
+      }
+    ],
+    "requires": "The \"For agents\" page names only commands, addresses and tools the site serves (the MCP route, <page>.md, /llms.txt, /llms-full.txt, list_pages, get_page, search, get_variant) and no /terms.json.",
+    "state": "open",
+    "built": "no",
+    "note": "No /agents page at HEAD (a remaining Wave 1 page). The mockup's sample named addresses the plan does not have."
+  },
+  {
+    "id": "DX-DXT2-the-agents-page-has-a-checked-snippet-per-client",
+    "from": [
+      {
+        "where": "DX DXT2",
+        "line": 4394
+      }
+    ],
+    "requires": "The \"For agents\" page has one snippet each for Claude Code, Cursor and Codex, each checked against that client's own documentation.",
+    "state": "open",
+    "built": "no",
+    "note": "At plan time only Claude Code's form (claude mcp add --transport http <name> <url>) was checked (4147)."
+  },
+  {
+    "id": "DX-DXT2-the-add-md-rule-covers-content-pages-only",
+    "from": [
+      {
+        "where": "DX DXT2",
+        "line": 4394
+      }
+    ],
+    "requires": "The page states the \"add .md\" rule for content pages only and shows a variant's address beside its entry's twin, since a variant's address has no twin.",
+    "state": "open",
+    "built": "no",
+    "note": "Outside finding 9. The mockup's \"add .md to any address\" is wrong for the links the site hands out for variants."
+  },
+  {
+    "id": "DX-DXT2-each-command-is-run-once-against-the-deployed-site",
+    "from": [
+      {
+        "where": "DX DXT2",
+        "line": 4397
+      }
+    ],
+    "requires": "Before Wave 1 is called done, each command on the \"For agents\" page has been run once against the deployed site.",
+    "state": "open",
+    "built": "no",
+    "note": "The deploy exists (https://design-world-two.vercel.app, #17). Still needs a published entry, which only the owner can make (draft: false); only /licence is published."
+  },
+  {
+    "id": "DX-DXT11-the-measured-time-is-recorded-next-to-the-target",
+    "from": [
+      {
+        "where": "DX DXT11",
+        "line": 4430
+      }
+    ],
+    "requires": "After Wave 1 ships, /devex-review runs on the live site and the measured time is recorded next to the two-minute target.",
+    "state": "open",
+    "built": "no",
+    "note": "The live audit (5499) ran a script on a local build. The deploy exists (#17) but only /licence is published, so the clock cannot run on it yet; \"no way of measuring was approved\" (4334)."
+  },
+  {
+    "id": "DX-LIVE-F7-the-clock-is-timed-with-people",
+    "from": [
+      {
+        "where": "DX live F7",
+        "line": 5564
+      }
+    ],
+    "requires": "The path \"home page, open Drawer, copy the Prompt with its checks\" is timed with people, with no tracking of readers unless the owner chooses it.",
+    "state": "owner",
+    "owner": "Arranges people and times the path with them.",
+    "note": "#12. DX NOT-in-scope (4365) excludes timing on a schedule and counting misses; this is a one-off. It needs people the owner arranges."
+  },
+  {
+    "id": "DX-LIVE-F7-the-search-dialog-uses-the-sites-own-words",
+    "from": [
+      {
+        "where": "DX live F7",
+        "line": 5564
+      }
+    ],
+    "requires": "The search dialog's field and states use the site's own words, not Blume's \"Search documentation...\" and \"No results found.\"",
+    "state": "open",
+    "built": "no",
+    "note": "#3, the Search part of the second pull request; design D22 gives its states. The dialog is Blume's at HEAD."
+  },
+  {
+    "id": "ENG-D8-search-part-of-our-own",
+    "from": [
+      {
+        "where": "Eng2 D8; T14",
+        "line": 5158
+      }
+    ],
+    "requires": "A Search part of our own replaces Blume's dialog from the start and shows the design review's states, including a miss that leads somewhere.",
+    "state": "open",
+    "built": "no",
+    "note": "Issue #3: the dialog is still Blume's ('Search documentation...', 'No results found.')."
+  },
+  {
+    "id": "ENG-D8-search-spike-24-of-30",
+    "from": [
+      {
+        "where": "Eng2 D8; T14",
+        "line": 5158
+      }
+    ],
+    "requires": "The search spike runs the 30 frozen descriptions against the first ten Components entries and passes at 24 of 30.",
+    "state": "open",
+    "built": "no",
+    "note": "Not run. Only two entries exist."
+  },
+  {
+    "id": "ENG-D9-sitelayout-for-custom-pages",
+    "from": [
+      {
+        "where": "Eng2 D9; T7; D36; Architecture diagram",
+        "line": 5159
+      }
+    ],
+    "requires": "SiteLayout.astro is the layout of every custom page (home, variants, atlas, a-z, decisions) with the same SiteHeader.",
+    "state": "open",
+    "built": "no",
+    "note": "D36 defers the custom layout and the home page to the second PR. No custom page exists; / is a documentation page."
+  },
+  {
+    "id": "ENG-D9-own-head-tags",
+    "from": [
+      {
+        "where": "Eng2 D9; Finding 12",
+        "line": 5159
+      }
+    ],
+    "requires": "A custom layout writes its own title, description, canonical, social-card and structured-data tags.",
+    "state": "open",
+    "built": "no",
+    "note": "No custom layout exists."
+  },
+  {
+    "id": "ENG-D9-same-header-on-every-page-type",
+    "from": [
+      {
+        "where": "Eng2 D9; T7; Tests path 20",
+        "line": 5226
+      }
+    ],
+    "requires": "A test fails when a documentation page and a custom page do not carry the same header.",
+    "state": "open",
+    "built": "no",
+    "note": "No custom page exists. header.spec.ts tests the header on documentation pages only."
+  },
+  {
+    "id": "ENG-TD-flow-home-search-entry-copy",
+    "from": [
+      {
+        "where": "Eng2 Tests flow 1",
+        "line": 5198
+      }
+    ],
+    "requires": "An end-to-end test goes from the home page through search to an entry and copies its Prompt.",
+    "state": "open",
+    "built": "no",
+    "note": "Search is Blume's dialog and the home page is a documentation page; no such test."
+  },
+  {
+    "id": "ENG-TD-flow-describedas-phrase-finds-entry",
+    "from": [
+      {
+        "where": "Eng2 Tests flow 5",
+        "line": 5204
+      }
+    ],
+    "requires": "A describedAs phrase typed into search finds its entry.",
+    "state": "open",
+    "built": "partly",
+    "check": {
+      "file": "lib/search-keywords.test.ts",
+      "name": "finds Drawer by its other names and the distinctive words people describe it with"
+    },
+    "note": "Unit test of derived keywords only; no browser search test."
+  },
+  {
+    "id": "ENG-PERF-search-index-loaded-on-first-search",
+    "from": [
+      {
+        "where": "Eng2 Performance 3",
+        "line": 5249
+      }
+    ],
+    "requires": "The search index loads on the first search, and its size at about 300 entries is measured in the search spike.",
+    "state": "open",
+    "built": "partly",
+    "note": "Blume imports its search client on first use. No size is measured."
+  },
+  {
+    "id": "ENG-WT-catalog-shape-frozen-while-lanes-run",
+    "from": [
+      {
+        "where": "Eng2 Worktree parallelization",
+        "line": 5293
+      }
+    ],
+    "requires": "After the first pull request, the search, custom-page and agent-output lanes run side by side, and lib/catalog.ts does not change shape while they run.",
+    "state": "open",
+    "built": "no",
+    "note": "The lanes have not started."
+  },
+  {
+    "id": "ENG-NF-home-page-custom-page",
+    "from": [
+      {
+        "where": "Eng2 D28 not-in-first-PR; D36",
+        "line": 5489
+      }
+    ],
+    "requires": "The home page is a custom page on SiteLayout whose first screen shows a pattern running.",
+    "state": "open",
+    "built": "no",
+    "note": "/ is a documentation page (content/index.mdx). Issue #7 asks for the running pattern."
+  }
+]

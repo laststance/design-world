@@ -1,0 +1,675 @@
+[
+  {
+    "id": "BODY-english-first-content",
+    "from": [
+      {
+        "where": "Constraints",
+        "line": 28
+      }
+    ],
+    "requires": "The site's pages, Prompts and checks are written in English first.",
+    "state": "open",
+    "built": "yes",
+    "note": "Every page under content/ is in English."
+  },
+  {
+    "id": "BODY-no-third-party-images-or-assets",
+    "from": [
+      {
+        "where": "Constraints",
+        "line": 29
+      }
+    ],
+    "requires": "No third-party image is republished and no openai.com asset (logo, OpenAI Sans, key art) is used: examples are links plus the site's own words, and every visual is built for the site.",
+    "state": "open",
+    "built": "yes",
+    "note": "The licence page says the site holds no screenshots of other products."
+  },
+  {
+    "id": "BODY-variants-share-shells-content-in-files",
+    "from": [
+      {
+        "where": "Constraints",
+        "line": 36
+      }
+    ],
+    "requires": "Variants share one shell and their sample data instead of copying text, and content lives in files under content/ and variants/, not in large TypeScript literals.",
+    "state": "open",
+    "built": "yes",
+    "note": "specimens/shared/ holds the fake application and sample data of the four specimens; `fallow dupes` passes."
+  },
+  {
+    "id": "BODY-prompt-wording-everywhere",
+    "from": [
+      {
+        "where": "What an entry page opens with; Data",
+        "line": 95
+      }
+    ],
+    "requires": "The part once called Say is called Prompt everywhere: controls, headings, what agents receive and the site's own wording; no page or Markdown copy carries the label 'Say'.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/markdown-copy.spec.ts",
+      "name": "the Markdown copy of Drawer holds no component tag and never the word \"Say\""
+    },
+    "note": "Design review D12, D13. The one test reads the Markdown copy of Drawer; none reads a rendered page for the word."
+  },
+  {
+    "id": "BODY-agents-never-write-lastseen-draft-false-checked",
+    "from": [
+      {
+        "where": "Data; The add skill",
+        "line": 103
+      }
+    ],
+    "requires": "No agent or script writes `lastSeen`, `draft: false` or a variant's `checked`; only the owner's review does.",
+    "state": "open",
+    "built": "yes",
+    "note": "A convention (CLAUDE.md): no content file has a lastSeen and every entry is a draft."
+  },
+  {
+    "id": "CEO-A4-no-storybook-connection",
+    "from": [
+      {
+        "where": "mui-storybook",
+        "line": 142
+      },
+      {
+        "where": "CEO review A4 (D8) / X3",
+        "line": 2315
+      }
+    ],
+    "requires": "The site links to no Storybook, frames no story and adopts no Storybook; MUI's own component stories (the 63 folders) are not brought in.",
+    "state": "open",
+    "built": "yes",
+    "note": "Holds at HEAD: no Storybook or MUI dependency in package.json. No test."
+  },
+  {
+    "id": "DES-SCOPE-dark-scheme-only",
+    "from": [
+      {
+        "where": "Open Questions 2",
+        "line": 231
+      },
+      {
+        "where": "Design NOT in scope",
+        "line": 4866
+      }
+    ],
+    "requires": "The site ships one dark scheme and has no light scheme and no theme toggle.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/header.spec.ts",
+      "name": "the top bar has the site name, the search field and a GitHub link, and no theme toggle"
+    }
+  },
+  {
+    "id": "DES-D16-live-only-links",
+    "from": [
+      {
+        "where": "Visual design",
+        "line": 220
+      },
+      {
+        "where": "Design D16 (LIVE-ONLY)",
+        "line": 4668
+      }
+    ],
+    "requires": "Every link, chip and list on the site shows only what is live: no link leads to a section or an area with nothing published.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/production/drafts.spec.ts",
+      "name": "every link on the production home page opens a page, and none leads into an empty Atlas"
+    }
+  },
+  {
+    "id": "CEO-X5-several-pull-requests",
+    "from": [
+      {
+        "where": "CEO review X5 (owner instruction)",
+        "line": 1853
+      }
+    ],
+    "requires": "v1 ships as several pull requests with no scope limit: one per page or mechanism, and a series of small ones for imports, systems and entries.",
+    "state": "owner",
+    "owner": "Sees from the repository’s pull requests that v1 came as several, one per page or mechanism.",
+    "note": "Process rule, no test. The foundation and the first entry are in (PR #1)."
+  },
+  {
+    "id": "CEO-X6-nothing-removed",
+    "from": [
+      {
+        "where": "CEO review X6 (owner instruction)",
+        "line": 1854
+      }
+    ],
+    "requires": "No approved scope is cut or deferred and no direction changes unless the owner changes it by name.",
+    "state": "owner",
+    "owner": "Is the only one who cuts or defers approved scope or changes a direction, by name.",
+    "note": "Governs the plan, not testable. The ledger exists to prove it."
+  },
+  {
+    "id": "CEO-C1-dark-scheme-only",
+    "from": [
+      {
+        "where": "CEO review C1 (D14), clarification 4",
+        "line": 1862
+      }
+    ],
+    "requires": "v1 ships in the dark scheme only; the light scheme stays an open question.",
+    "state": "open",
+    "built": "yes",
+    "note": "theme.css declares color-scheme dark; no light theme exists. No test names the rule."
+  },
+  {
+    "id": "CEO-NOT-offered-extras-not-in-v1",
+    "from": [
+      {
+        "where": "CEO review NOT in scope",
+        "line": 3666
+      }
+    ],
+    "requires": "Offered and not asked, so not built in v1: an Atom feed with a New rail, a share image per entry, an issue form for finds, a 'surprise me' link, arrow keys to step through variants, a 'seen at' credits list on /licence.",
+    "state": "owner",
+    "owner": "Left these out of v1 by not asking for them; the arrow keys of the variant tabs came back with the design review’s accessibility floor.",
+    "note": "HEAD has arrow keys on the variant switch (tab pattern, later A11Y-FLOOR) and the licence page is uncommitted work; the CEO text predates both."
+  },
+  {
+    "id": "CEO-NOT-beyond-v1",
+    "from": [
+      {
+        "where": "CEO review NOT in scope",
+        "line": 3675
+      }
+    ],
+    "requires": "Beyond v1: no per-entry measurement of Prompts (the effect test measures three tasks once), no finds sent by other people, no light scheme.",
+    "state": "owner",
+    "owner": "Left these beyond v1.",
+    "note": "None of the three exists at HEAD."
+  },
+  {
+    "id": "DES-D8-no-text-on-key-art",
+    "from": [
+      {
+        "where": "Design D8 (TEXT-ON-ART)",
+        "line": 4662
+      }
+    ],
+    "requires": "No text is set on key art: a name or title stands under its picture on the black ground, and only the drawing itself is on the art.",
+    "state": "open",
+    "built": "yes",
+    "note": "True by absence: no key art exists at HEAD. DST12's test (no text inside an art element on any built page) is not written."
+  },
+  {
+    "id": "DES-D12-no-for-your-agent-label",
+    "from": [
+      {
+        "where": "Design D12 (COPY-SET)",
+        "line": 4665
+      }
+    ],
+    "requires": "'For your agent' is not used as a label anywhere on the site.",
+    "state": "open",
+    "built": "yes",
+    "note": "grep of content, features, lib, components, specimens, README and DESIGN.md finds none."
+  },
+  {
+    "id": "DES-D13-prompt-never-say-on-site",
+    "from": [
+      {
+        "where": "Design D13 (VOCAB)",
+        "line": 4666
+      }
+    ],
+    "requires": "The site calls the part of an entry 'Prompt' (Read, See, Prompt, Check) in its controls, headings and sentences, and never 'Say'.",
+    "state": "open",
+    "built": "yes",
+    "note": "grep finds 'Say' only in DESIGN.md's rule. No test scans rendered pages; DST4 asks for one."
+  },
+  {
+    "id": "DES-D19-no-ask-the-atlas-control",
+    "from": [
+      {
+        "where": "Design D19 (MOCKUP-ONLY)",
+        "line": 4671
+      }
+    ],
+    "requires": "No floating 'Ask the atlas' control is built: the top bar's search field with ⌘K does that job.",
+    "state": "open",
+    "built": "yes",
+    "note": "True by absence; the search field with its ⌘K hint is in the bar."
+  },
+  {
+    "id": "DES-D19-no-announcement-banner",
+    "from": [
+      {
+        "where": "Design D19 (MOCKUP-ONLY)",
+        "line": 4671
+      }
+    ],
+    "requires": "No announcement banner is built: the Changelog page does that job.",
+    "state": "open",
+    "built": "yes",
+    "note": "True by absence at HEAD."
+  },
+  {
+    "id": "DES-D20-no-suggest-a-source",
+    "from": [
+      {
+        "where": "Design D20 (REPORT)",
+        "line": 4672
+      }
+    ],
+    "requires": "'Suggest a source' is not built: a suggestion goes through 'Report a problem'.",
+    "state": "open",
+    "built": "yes",
+    "note": "True by absence."
+  },
+  {
+    "id": "DES-MOTION-page-arrives-block-by-block",
+    "from": [
+      {
+        "where": "Design MOTION-SITE (owner's reversal of D24)",
+        "line": 5574
+      }
+    ],
+    "requires": "A page change takes the old page away upwards and brings the next page in block by block: each block rises 28px, 45ms apart, over 620ms, also on a direct visit.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/motion.spec.ts",
+      "name": "a navigation takes the page away, brings the next one in block by block, and keeps the top bar still"
+    },
+    "note": "Numbers are the live review's; theme.css has 160ms out, 180ms in, 620ms arrival."
+  },
+  {
+    "id": "DES-MOTION-top-bar-stays-still",
+    "from": [
+      {
+        "where": "Design MOTION-SITE (owner's reversal of D24)",
+        "line": 5574
+      }
+    ],
+    "requires": "The top bar does not animate when the page changes.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/motion.spec.ts",
+      "name": "a navigation takes the page away, brings the next one in block by block, and keeps the top bar still"
+    }
+  },
+  {
+    "id": "DES-MOTION-you-are-here-slides",
+    "from": [
+      {
+        "where": "Design MOTION-SITE (owner's reversal of D24)",
+        "line": 5574
+      }
+    ],
+    "requires": "'You are here' slides down the sidebar when the page changes.",
+    "state": "open",
+    "built": "yes",
+    "note": "theme.css names it site-nav-current; no test records its animation."
+  },
+  {
+    "id": "DES-MOTION-button-gives-under-press",
+    "from": [
+      {
+        "where": "Design MOTION-SITE (owner's reversal of D24)",
+        "line": 5574
+      }
+    ],
+    "requires": "A button gives under the press.",
+    "state": "open",
+    "built": "yes",
+    "note": "theme.css :active rule for buttons, tabs and summaries; no test."
+  },
+  {
+    "id": "DES-MOTION-reduced-motion-nothing-moves",
+    "from": [
+      {
+        "where": "Design MOTION-SITE (owner's reversal of D24)",
+        "line": 4676
+      }
+    ],
+    "requires": "For a reader who asked for reduced motion nothing of the site's own motion runs: transitions are off and no animation lasts over 0.01ms.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/motion.spec.ts",
+      "name": "nothing of the site moves on a navigation between documentation pages"
+    },
+    "note": "A second test covers the stage switch."
+  },
+  {
+    "id": "DES-MOTION-detail-written-in-design-md",
+    "from": [
+      {
+        "where": "Design DST16 (motion), MOTION-SITE",
+        "line": 4950
+      }
+    ],
+    "requires": "DESIGN.md records which motions the site has, where, how long they last and on what easing.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "design-document.test.ts",
+      "name": "DESIGN.md gives the arrival that the style sheets draw, each block over 620ms and none later than 380ms, so that a page's last row or section is in place within the second"
+    },
+    "note": "The test pins the arrival only; the rest of the motion section is prose."
+  },
+  {
+    "id": "DES-MOTION-owner-judges-the-videos",
+    "from": [
+      {
+        "where": "Design MOTION-SITE (owner's reversal of D24)",
+        "line": 5574
+      }
+    ],
+    "requires": "The owner judges the site's motion on the two videos (no-preference and reduce) and accepts or changes the reviewer's choices.",
+    "state": "owner",
+    "owner": "Watches the two motion videos and accepts or changes the choices.",
+    "note": "Two videos were recorded for the design review; the detail is the reviewer’s and revisable."
+  },
+  {
+    "id": "ENG-T20-no-sideways-scroll-at-four-widths",
+    "from": [
+      {
+        "where": "Design D27 (SMALL-SCREENS)",
+        "line": 4679
+      },
+      {
+        "where": "Eng2 T20; D28 item 9",
+        "line": 5375
+      }
+    ],
+    "requires": "No page scrolls sideways at 390, 720, 1280 and 1440 px wide.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/layout.spec.ts",
+      "name": "no page scrolls sideways at 320, 360, 390, 720, 1280 and 1440 px wide"
+    },
+    "note": "The test also covers 320 and 360 px, and since #17 the licence page."
+  },
+  {
+    "id": "DES-D29-axe-check-per-page-type",
+    "from": [
+      {
+        "where": "Design D29 (A11Y-FLOOR)",
+        "line": 4681
+      }
+    ],
+    "requires": "An automatic accessibility check (axe through Playwright) runs for every page type and finds no violation.",
+    "state": "open",
+    "built": "partly",
+    "check": {
+      "file": "tests/review/accessibility.spec.ts",
+      "name": "the Drawer page has no accessibility violations that axe finds"
+    },
+    "note": "Covers home, Components index, Drawer, open menu, tree lens and each specimen page. Decision, search, landing and Variants pages do not exist."
+  },
+  {
+    "id": "DES-D29-text-contrast-4-5-to-1",
+    "from": [
+      {
+        "where": "Design D29 (A11Y-FLOOR)",
+        "line": 4681
+      }
+    ],
+    "requires": "Text against its ground is at least 4.5:1 (3:1 for large text).",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/accessibility.spec.ts",
+      "name": "the Components index has no accessibility violations that axe finds"
+    },
+    "note": "axe's colour-contrast rule is the assertion."
+  },
+  {
+    "id": "DES-D29-state-marks-3-to-1-not-colour-alone",
+    "from": [
+      {
+        "where": "Design D29 (A11Y-FLOOR)",
+        "line": 4681
+      }
+    ],
+    "requires": "A mark of state ('selected', 'you are here') is at least 3:1 against its ground and never rests on colour alone.",
+    "state": "open",
+    "built": "yes",
+    "note": "Fixed in the live review (the selected tab was 1.17:1). axe does not test non-text contrast; no test measures it."
+  },
+  {
+    "id": "DES-D29-double-focus-ring",
+    "from": [
+      {
+        "where": "Design D29 (A11Y-FLOOR)",
+        "line": 4681
+      }
+    ],
+    "requires": "The keyboard focus mark is a double ring, black then white, that shows on every ground and is not clipped by key art.",
+    "state": "open",
+    "built": "yes",
+    "note": "theme.css :focus-visible. stage-keyboard.spec.ts asserts the white 2px ring on the Prompt only; no key art exists."
+  },
+  {
+    "id": "DES-D29-touch-targets-44px",
+    "from": [
+      {
+        "where": "Design D29 (A11Y-FLOOR)",
+        "line": 4681
+      }
+    ],
+    "requires": "On a screen operated by touch every control is at least 44px; with a mouse the approved sizes stay.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/touch.spec.ts",
+      "name": "on a phone every link and button of ${path} is at least 44 px high, or its row is"
+    }
+  },
+  {
+    "id": "DES-D29-no-label-under-13px",
+    "from": [
+      {
+        "where": "Design D29 (A11Y-FLOOR)",
+        "line": 4681
+      }
+    ],
+    "requires": "No text on a page is set smaller than the smallest label, 13px.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/layout.spec.ts",
+      "name": "no text on the Drawer page is set smaller than the smallest label, 13 px"
+    }
+  },
+  {
+    "id": "DES-D29-text-to-read-16px-or-more",
+    "from": [
+      {
+        "where": "Design D29 (A11Y-FLOOR)",
+        "line": 4681
+      }
+    ],
+    "requires": "Text to read is 16px or more.",
+    "state": "open",
+    "built": "yes",
+    "note": "DESIGN.md: lead 17px, compact 16px; the live review raised 14px text. No test asserts 16px."
+  },
+  {
+    "id": "DES-D31-owner-judges-the-built-screens",
+    "from": [
+      {
+        "where": "Design D31 (REDRAW)",
+        "line": 4683
+      }
+    ],
+    "requires": "The owner judges the built screens at the four widths, in place of the board D31 asked for, and chooses or corrects them.",
+    "state": "owner",
+    "owner": "Looks at the built screens at the four widths and chooses or corrects them.",
+    "note": "Unresolved Decision 2 of the design review: the owner has not seen them."
+  },
+  {
+    "id": "DES-P4-colour-only-inside-key-art",
+    "from": [
+      {
+        "where": "Design Pass 4 (the look)",
+        "line": 4820
+      }
+    ],
+    "requires": "Colour appears only inside key art: no coloured page ground, no icon in a coloured circle, no coloured side border and no emoji.",
+    "state": "open",
+    "built": "yes",
+    "note": "True while no key art exists. A list of prohibitions kept as one rule; no test."
+  },
+  {
+    "id": "DES-LIVE-open-in-chat-is-off",
+    "from": [
+      {
+        "where": "Design review of the running site (2026-11-30)",
+        "line": 5580
+      }
+    ],
+    "requires": "Blume's 'Open in chat' is off on every page: the owner's three kinds of copy do not include it.",
+    "state": "open",
+    "built": "yes",
+    "check": {
+      "file": "tests/review/indexes.spec.ts",
+      "name": "no page offers \"Open in chat\": the home page, the indexes and an entry page keep their address to themselves"
+    }
+  },
+  {
+    "id": "DES-LIVE-owner-reviews-auto-decided-choices",
+    "from": [
+      {
+        "where": "Design review of the running site (2026-11-30)",
+        "line": 5580
+      }
+    ],
+    "requires": "The owner reviews the choices made for them under the goal: the motion detail, 'Open in chat' off, the Menu pill 'Close', the 760px measure, the 448px control and titles-only transitions.",
+    "state": "owner",
+    "owner": "Reviews the design choices made under the goal and corrects any of them.",
+    "note": "Each is marked auto-decided and open to correction."
+  },
+  {
+    "id": "DES-MOCKUP-look-follows-the-sixteen-approved-pages",
+    "from": [
+      {
+        "where": "Design Approved Mockups",
+        "line": 5024
+      }
+    ],
+    "requires": "The built site follows the 16 mockups approved on 2026-11-29 for its look, with this review's changes: dark top-bar pills, no banner, no floating control, no text on key art, 'Prompt' for 'Say'.",
+    "state": "owner",
+    "owner": "Judges by eye that the built site follows the 16 approved mockups.",
+    "note": "Judged by eye against the mockups; the built pages carry the changes listed."
+  },
+  {
+    "id": "DX-PERSONA-no-account-no-key",
+    "from": [
+      {
+        "where": "DX D2",
+        "line": 4055
+      }
+    ],
+    "requires": "Searching, reading, copying a Prompt and reading the agent files need no account, key or sign-in anywhere on the site.",
+    "state": "open",
+    "built": "yes",
+    "note": "Static site with no sign-in. Also declared in the clock (4078) and the checklist (4463). No test asserts it."
+  },
+  {
+    "id": "DX-LIVE-F6-the-owner-decides-whether-to-report-the-glob-to-blume",
+    "from": [
+      {
+        "where": "DX live F6",
+        "line": 5563
+      }
+    ],
+    "requires": "The owner decides whether to report Blume's whole-root glob to Blume upstream.",
+    "state": "owner",
+    "owner": "Decides whether to report Blume’s whole-root glob upstream.",
+    "note": "The owner's call (5563), listed in #13. The project works around it with a patch (patchedDependencies)."
+  },
+  {
+    "id": "ENG-S0-blume-parts-as-they-are",
+    "from": [
+      {
+        "where": "Eng2 Step 0 A",
+        "line": 5043
+      }
+    ],
+    "requires": "Blume's own layout, drafts rule, llms.txt, Markdown copies, search, sitemap, robots, redirects, 404 page, fonts, client router and its check and validate commands are used as they are, not rebuilt.",
+    "state": "open",
+    "built": "yes",
+    "note": "Replaced parts are the Header and MobileNav only (D9). The search dialog is still Blume's (issue #3). Blume's doctor and audit commands are not run in CI."
+  },
+  {
+    "id": "ENG-S0-tests-cover-edges-and-errors",
+    "from": [
+      {
+        "where": "Eng2 Step 0 A (Completeness)",
+        "line": 5046
+      }
+    ],
+    "requires": "Every feature ships with tests of its edges and its error paths, not only the happy path, as the owner's standing rule and the goal both ask.",
+    "state": "open",
+    "built": "yes",
+    "note": "fallow health scores CRAP from measured V8 coverage, so a branch with no test fails it. PR #1 reports 739 unit tests."
+  },
+  {
+    "id": "ENG-S0-spike-code-rewritten-not-copied",
+    "from": [
+      {
+        "where": "Eng2 What already exists",
+        "line": 5286
+      }
+    ],
+    "requires": "The spike's working versions (bare page, stage, layout, schemas, endpoint, fallow zones) are rewritten to the owner's code rules, not copied into the repository.",
+    "state": "open",
+    "built": "yes",
+    "note": "The spike lives under the ignored .gstack/tmp; no file of it is tracked."
+  },
+  {
+    "id": "ENG-S0-blume-not-ejected",
+    "from": [
+      {
+        "where": "Eng2 NOT in scope",
+        "line": 5280
+      }
+    ],
+    "requires": "Blume is not ejected: the site replaces parts through components.ts and an integration in the configuration, and nothing else of Blume is copied in.",
+    "state": "open",
+    "built": "yes",
+    "note": "Upstream defects are fixed by three patchedDependencies (Blume, Astro router, @astrojs/react), not by ejecting."
+  },
+  {
+    "id": "ENG-OWNER-review-auto-decided-choices",
+    "from": [
+      {
+        "where": "Eng2 header (goal)",
+        "line": 5030
+      }
+    ],
+    "requires": "The owner reviews the choices D1 to D38 that were auto-decided under the goal and corrects any of them; none is an answer of the owner's.",
+    "state": "owner",
+    "owner": "Reviews the engineering choices D1 to D38 made under the goal and corrects any of them.",
+    "note": "Issue #13 lists the choices made without the owner in #1; D1 to D38 are not itemised there."
+  },
+  {
+    "id": "ENG-CQ-owner-code-rules-apply-to-every-file",
+    "from": [
+      {
+        "where": "Eng2 Code quality 2",
+        "line": 5181
+      }
+    ],
+    "requires": "Docstrings, branch comments, {@link}, tests named by behaviour in Arrange-Act-Assert with test and hard-coded expectations, and code kept with its feature apply to every file written, including a subagent's.",
+    "state": "open",
+    "built": "partly",
+    "note": "Lint enforces the ts-prefixer rules only. The rest holds by convention; no it( exists in tests."
+  }
+]

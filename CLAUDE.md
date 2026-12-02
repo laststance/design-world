@@ -174,6 +174,14 @@ A reference site about interface design for developers who build UI with a codin
   alike), every page and every Markdown copy, and records it in the build's runtime folder once the build is done
   (`.blume-review/design-world-build-moment.txt`, a new file moved over the record, never written through a link there):
   the review tests judge from it, never from their own clock.
+- `spec/ledger/`: the spec ledger, one row for each thing the design document requires, one file per step of its plan
+  (`step-00.json` holds the rules that stand through every step). `lib/spec-ledger.ts` reads and judges it,
+  `scripts/spec-status.ts` (`pnpm spec:status`, `--open` for every open row) prints how far the plan is, and the root
+  guard `spec-ledger.test.ts` fails on a row in no state, a row that lacks what its state asks for, and a check that
+  names no test of the project. A row is `met` only with a test that was seen to fail while the requirement was not
+  met: write the test first, or break the code and watch the named test fail, and say which in `red`. Never write
+  `met` for a check nobody saw fail, never delete a row to make a step green, and leave a row of state `owner` to the
+  owner. A step is green when none of its rows is open.
 - `tests/`: Playwright specs only: `tests/review/` runs against the review build, `tests/production/` against the
   production build. A spec imports no module that imports `blume/core/*` (Node cannot strip types inside
   `node_modules`); the lens reads the committed trees with `node:fs`, and the specs take their cases from the
@@ -252,8 +260,9 @@ A reference site about interface design for developers who build UI with a codin
   Nor do its style sheets hold a rule that only a left-out specimen asks for: the integration hands Tailwind, as Vite
   loads Blume's two generated style sheets (found by their paths from the project's folder, as the judge below compares
   paths), an `@source not` for each file or link of `specimens/` no shown variant
-  runs (all of it in a build that shows none) and for the tests, the scripts, the test files and the documents at the
-  root (`README.md`, `CLAUDE.md`, `DESIGN.md`), which name classes (`specimens/specimen-styles.ts`). What a shown variant
+  runs (all of it in a build that shows none) and for the tests, the scripts, the spec ledger (`spec/`), the test files
+  and the documents at the root (`README.md`, `CLAUDE.md`, `DESIGN.md`), which name classes
+  (`specimens/specimen-styles.ts`). What a shown variant
   runs is what the specimen route and the shown
   specimens import, however deep and wherever the file is (a helper of the route under `pages/` is read like a file of
   `specimens/`; only the choice of the files that get an `@source not` keeps to `specimens/`), read by TypeScript's

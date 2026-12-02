@@ -1,0 +1,374 @@
+[
+  {
+    "id": "BODY-page-changelog",
+    "from": [
+      {
+        "where": "Visual design (page-type table)",
+        "line": 212
+      }
+    ],
+    "requires": "Changelog (W2, `/changelog`): release-note rows with filters.",
+    "state": "open",
+    "built": "no",
+    "note": "Takes the place of the announcement banner (design review D19)."
+  },
+  {
+    "id": "BODY-page-variants-index",
+    "from": [
+      {
+        "where": "Visual design (page-type table)",
+        "line": 216
+      }
+    ],
+    "requires": "Variants index (W2, `/variants`, an item of the top bar): every shown variant as a tile with its still, a title and one meta line, newest first.",
+    "state": "open",
+    "built": "no",
+    "note": "Design review D4, D6, D18; about 200 tiles loaded as they come into view."
+  },
+  {
+    "id": "BODY-variants-page-filters-in-address",
+    "from": [
+      {
+        "where": "Visual design (page-type table); Next Steps 20",
+        "line": 216
+      }
+    ],
+    "requires": "The Variants page filters by area, origin, platform and kind of site, and keeps the filters in the address.",
+    "state": "open",
+    "built": "no",
+    "note": "Design review D18; the filters run in an island that reads and writes the address."
+  },
+  {
+    "id": "BODY-variants-tile-opens-entry-on-variant",
+    "from": [
+      {
+        "where": "Visual design (page-type table); Next Steps 20",
+        "line": 216
+      }
+    ],
+    "requires": "A tile opens its entry with that variant on the stage, at an address of its own, and Back returns to the list with its filters kept.",
+    "state": "open",
+    "built": "no",
+    "note": "The entry page already opens on `?variant=<id>`."
+  },
+  {
+    "id": "CEO-E1-variants-page",
+    "from": [
+      {
+        "where": "CEO review E1 (D9)",
+        "line": 2367
+      }
+    ],
+    "requires": "A page lists every published variant as a wall, with filters by area, origin (found, trial, original) and platform.",
+    "state": "open",
+    "built": "no",
+    "note": "The design review (D4, D6, D18) fixed its address /variants and its rules. /variants is in SECTIONS but no page exists."
+  },
+  {
+    "id": "CEO-SEC4-variants-tiles-are-stills",
+    "from": [
+      {
+        "where": "CEO review Section 4 (interaction table)",
+        "line": 2798
+      }
+    ],
+    "requires": "The page that lists every variant shows each tile as a picture of our own specimen, loaded as it comes into view, never as a live frame.",
+    "state": "open",
+    "built": "no",
+    "note": "About 200 tiles. Variant stills (.png) are committed beside each variant file."
+  },
+  {
+    "id": "DES-D22-variants-filter-matches-nothing",
+    "from": [
+      {
+        "where": "CEO review Section 4 (interaction table)",
+        "line": 2799
+      },
+      {
+        "where": "Design D22 (STATES)",
+        "line": 4674
+      }
+    ],
+    "requires": "A Variants filter that matches nothing shows '0 variants', the filters in force and 'Clear filters'.",
+    "state": "open",
+    "built": "no",
+    "note": "No Variants page at HEAD."
+  },
+  {
+    "id": "CEO-REVIEW-changelog-page",
+    "from": [
+      {
+        "where": "CEO review required outputs (applied without a question)",
+        "line": 3634
+      }
+    ],
+    "requires": "A Changelog page is built together with the page that lists every variant.",
+    "state": "open",
+    "built": "no",
+    "note": "Moved into step 20 by the reviewer for the owner to overrule. No changelog page at HEAD."
+  },
+  {
+    "id": "DES-D6-variants-page-at-variants",
+    "from": [
+      {
+        "where": "Design D6 (VARIANTS-HOME)",
+        "line": 4656
+      }
+    ],
+    "requires": "A page that lists every variant exists, named 'Variants', at the address /variants.",
+    "state": "open",
+    "built": "no",
+    "note": "No page at /variants at HEAD (pages/ holds only the specimen route). lib/site.ts SECTIONS already names the section and its path."
+  },
+  {
+    "id": "DES-D6-all-variants-link",
+    "from": [
+      {
+        "where": "Design D6 (VARIANTS-HOME)",
+        "line": 4656
+      }
+    ],
+    "requires": "The stage of every entry has a link 'All variants ›' to the Variants page.",
+    "state": "open",
+    "built": "no",
+    "note": "Absent at HEAD. D16 means the link shows only once the Variants page is live."
+  },
+  {
+    "id": "DES-D18-tile-opens-entry-on-variant",
+    "from": [
+      {
+        "where": "Design D18 (VARIANTS-PAGE)",
+        "line": 4670
+      }
+    ],
+    "requires": "A tile on the Variants page opens its entry with that variant on the stage.",
+    "state": "open",
+    "built": "no",
+    "note": "No Variants page at HEAD."
+  },
+  {
+    "id": "DES-D18-back-keeps-filters",
+    "from": [
+      {
+        "where": "Design D18 (VARIANTS-PAGE)",
+        "line": 4670
+      }
+    ],
+    "requires": "Back from an entry opened from the Variants page returns to the list with its filters kept.",
+    "state": "open",
+    "built": "no",
+    "note": "DST11 verifies it with a filtered address."
+  },
+  {
+    "id": "DES-D18-newest-first",
+    "from": [
+      {
+        "where": "Design D18 (VARIANTS-PAGE)",
+        "line": 4670
+      }
+    ],
+    "requires": "The Variants page orders its tiles newest first.",
+    "state": "open",
+    "built": "no",
+    "note": "The VARIANT schema has no date field, so 'newest' has nothing to sort by yet."
+  },
+  {
+    "id": "DES-D18-filters-area-origin-platform",
+    "from": [
+      {
+        "where": "Design D18 (VARIANTS-PAGE)",
+        "line": 4670
+      }
+    ],
+    "requires": "The Variants page filters by area, origin and platform.",
+    "state": "open",
+    "built": "no",
+    "note": "Origin and platform exist as variant fields; the filter island does not."
+  },
+  {
+    "id": "DES-D18-filters-kept-in-address",
+    "from": [
+      {
+        "where": "Design D18 (VARIANTS-PAGE)",
+        "line": 4670
+      }
+    ],
+    "requires": "The Variants page keeps its filters in the page address, so that a filtered address reloads to the same list.",
+    "state": "open",
+    "built": "no",
+    "note": "The page is built ahead of time, so an island reads and writes the address (Blume table, line 4728)."
+  },
+  {
+    "id": "DES-D18-kind-of-site-filter",
+    "from": [
+      {
+        "where": "Design D18 (VARIANTS-PAGE)",
+        "line": 4670
+      }
+    ],
+    "requires": "The Variants page filters by kind of site: Product app, Marketing site, Shop, Editorial, Portfolio, Documentation.",
+    "state": "open",
+    "built": "no",
+    "note": "The owner named the kinds on 2026-12-02. The schemas have no kind-of-site field yet (see DES-WWO-kinds-of-site)."
+  },
+  {
+    "id": "DES-D18-origin-marks-chosen-and-found",
+    "from": [
+      {
+        "where": "Design D18 (VARIANTS-PAGE), Approved Mockups",
+        "line": 5022
+      }
+    ],
+    "requires": "A tile shows 'Chosen' only for a variant kept from a trial, and a variant found elsewhere says where it was seen.",
+    "state": "open",
+    "built": "no",
+    "note": "Schema side exists: chosen is refused unless origin is trial (schemas.test.ts). The tile does not exist."
+  },
+  {
+    "id": "DES-D18-grid-of-still-tiles",
+    "from": [
+      {
+        "where": "Design Approved Mockups (Variants page)",
+        "line": 5022
+      }
+    ],
+    "requires": "The Variants page shows its title with the count, a row of filters and a grid of tiles, each a still, a title and one meta line.",
+    "state": "open",
+    "built": "no",
+    "note": "Stills load as they come into view."
+  },
+  {
+    "id": "DES-D18-heading-never-says-running",
+    "from": [
+      {
+        "where": "Design Approved Mockups (Variants page)",
+        "line": 5022
+      }
+    ],
+    "requires": "The Variants page heading does not say 'running' over still pictures.",
+    "state": "open",
+    "built": "no",
+    "note": "The mockup's sample copy said 'running'; the tiles are stills."
+  },
+  {
+    "id": "ENG-D24-tile-fallback-plain-ground",
+    "from": [
+      {
+        "where": "Design Pass 2 (Variants page), as settled by Eng D24",
+        "line": 4787
+      },
+      {
+        "where": "Eng2 D24",
+        "line": 5174
+      }
+    ],
+    "requires": "A tile whose still fails shows its title and meta on a plain ground.",
+    "state": "open",
+    "built": "no",
+    "note": "No tile exists."
+  },
+  {
+    "id": "DES-D18-no-filter-value-without-entries",
+    "from": [
+      {
+        "where": "Design Pass 2 (Variants page)",
+        "line": 4787
+      }
+    ],
+    "requires": "A filter value with nothing published is not offered.",
+    "state": "open",
+    "built": "no",
+    "note": "Follows D16."
+  },
+  {
+    "id": "DES-D19-changelog-page",
+    "from": [
+      {
+        "where": "Design D19 (MOCKUP-ONLY)",
+        "line": 4671
+      }
+    ],
+    "requires": "A Changelog page exists.",
+    "state": "open",
+    "built": "no",
+    "note": "Step 20 adds it; the page is named only as already doing the banner's job."
+  },
+  {
+    "id": "DES-D21-same-still-in-tile-and-home-example",
+    "from": [
+      {
+        "where": "Design D21 (STAGE-STATES)",
+        "line": 4673
+      }
+    ],
+    "requires": "The tile on the Variants page and the picture of the home page's example are the variant's own still, not a second picture.",
+    "state": "open",
+    "built": "no",
+    "note": "Neither the tile nor the example exists at HEAD; the still files and their addresses do."
+  },
+  {
+    "id": "DES-MOCKUP-variants-page-matches-approved-picture",
+    "from": [
+      {
+        "where": "Design Approved Mockups",
+        "line": 5022
+      }
+    ],
+    "requires": "The owner confirms that the built Variants page matches its approved mockup.",
+    "state": "owner",
+    "owner": "Confirms that the built Variants page matches the approved mockup.",
+    "note": "The one of D4's four chosen screens that still stands."
+  },
+  {
+    "id": "DX-DXT7-the-changelog-page-lists-what-readers-need",
+    "from": [
+      {
+        "where": "DX DXT7",
+        "line": 4414
+      }
+    ],
+    "requires": "A Changelog page exists and lists new entries, moved entries and changed Prompt sentences.",
+    "state": "open",
+    "built": "no",
+    "note": "Step 20 builds the page; none exists at HEAD. What it lists is open in the plan (4464)."
+  },
+  {
+    "id": "ENG-D13-tile-still-grows-into-stage",
+    "from": [
+      {
+        "where": "Eng2 D13; T19",
+        "line": 5163
+      }
+    ],
+    "requires": "A tile's still and the stage share a view-transition name so that the still grows into the stage.",
+    "state": "open",
+    "built": "no",
+    "note": "No tile exists (Variants page, step 20). Shared names do exist for a row's title (entry-title-<id>) and for the stage (entry-stage-view)."
+  },
+  {
+    "id": "ENG-PERF-variants-page-lazy-tiles",
+    "from": [
+      {
+        "where": "Eng2 Performance 4",
+        "line": 5250
+      }
+    ],
+    "requires": "The Variants page loads about 200 tiles of stills with width and height set, as they come into view, and filters them in the browser.",
+    "state": "open",
+    "built": "no",
+    "note": "The Variants page does not exist."
+  },
+  {
+    "id": "ENG-NF-variants-page",
+    "from": [
+      {
+        "where": "Eng2 D28 not-in-first-PR",
+        "line": 5489
+      }
+    ],
+    "requires": "A page lists every variant.",
+    "state": "open",
+    "built": "no",
+    "note": "Not built; the per-variant addresses already exist."
+  }
+]

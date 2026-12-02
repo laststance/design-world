@@ -876,8 +876,9 @@ const ROOT_DOCUMENTS = ['CLAUDE.md', 'DESIGN.md', 'README.md']
 
 /**
  * Lists the paths a build's style sheets must not read for classes, beside what Blume has them read (the whole
- * project): the tests, the scripts, every test file and the documents at the root, none of them a source of the site's
- * styles (the production tests name each specimen's classes, the documents name classes in prose), and each file or
+ * project): the tests, the scripts, the spec ledger, every test file and the documents at the root, none of them a
+ * source of the site's styles (the production tests name each specimen's classes, the ledger's rows and the documents
+ * name classes in prose), and each file or
  * link of `specimens/` the build runs none of ({@link modulesInUse}, which follows the specimen route and the shown
  * specimens wherever their imports lead, inside the project). Tailwind would otherwise write a rule for a class that
  * only the specimen of a variant the build leaves out asks for. A link is listed, never followed, so that one leading
@@ -910,7 +911,7 @@ const ROOT_DOCUMENTS = ['CLAUDE.md', 'DESIGN.md', 'README.md']
  * @example
  * ```ts
  * sourcesLeftOutOfStyles('/project', ['drawer--overlay'])
- * // => ['/project/tests', '/project/scripts', '/project/**\/*.test.{ts,tsx}', '/project/CLAUDE.md', …,
+ * // => ['/project/tests', '/project/scripts', '/project/spec', '/project/**\/*.test.{ts,tsx}', '/project/CLAUDE.md', …,
  * //     '/project/specimens/drawer/Inline.tsx', …]
  * sourcesLeftOutOfStyles('/project', []) // => […, every file and link of /project/specimens]
  * ```
@@ -925,6 +926,7 @@ export function sourcesLeftOutOfStyles(
   return [
     join(projectRoot, 'tests'),
     join(projectRoot, 'scripts'),
+    join(projectRoot, 'spec'),
     join(projectRoot, '**', '*.test.{ts,tsx}'),
     ...ROOT_DOCUMENTS.map((document) => join(projectRoot, document)),
     // Of what the build runs only specimens/ is in question: every other file is the site's own, read in every build

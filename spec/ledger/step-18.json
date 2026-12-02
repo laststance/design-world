@@ -1,0 +1,153 @@
+[
+  {
+    "id": "BODY-page-galleries",
+    "from": [
+      {
+        "where": "Visual design (page-type table)",
+        "line": 206
+      }
+    ],
+    "requires": "Galleries and picks (W2, `/galleries`): a showcase of gallery cards and picks.",
+    "state": "open",
+    "built": "no",
+    "note": "No /galleries page exists."
+  },
+  {
+    "id": "BODY-page-pick",
+    "from": [
+      {
+        "where": "Visual design (page-type table)",
+        "line": 207
+      }
+    ],
+    "requires": "Pick page (W2, `/galleries/picks/<slug>`): one column with a fact grid.",
+    "state": "open",
+    "built": "no",
+    "note": "No pick page exists."
+  },
+  {
+    "id": "DES-WWO-six-further-galleries",
+    "from": [
+      {
+        "where": "Next Steps 18; Success Criteria (v1)",
+        "line": 298
+      },
+      {
+        "where": "CEO review A5a (D6)",
+        "line": 2254
+      },
+      {
+        "where": "Design Working without the owner",
+        "line": 4697
+      }
+    ],
+    "requires": "Galleries lists six further galleries beside the owner's first six: The Component Gallery, Refero, Godly, Land-book, Page Flows, 21st.dev.",
+    "state": "open",
+    "built": "no",
+    "note": "The owner chose them on 2026-12-02."
+  },
+  {
+    "id": "BODY-owner-picks-six-galleries",
+    "from": [
+      {
+        "where": "Next Steps 18",
+        "line": 298
+      }
+    ],
+    "requires": "The owner picks the six galleries beyond the six named in the first prompt.",
+    "state": "owner",
+    "owner": "Picked on 2026-12-02: The Component Gallery, Refero, Godly, Land-book, Page Flows, 21st.dev.",
+    "note": "Picked on 2026-12-02: The Component Gallery, Refero, Godly, Land-book, Page Flows, 21st.dev."
+  },
+  {
+    "id": "BODY-owner-chooses-pick-subjects",
+    "from": [
+      {
+        "where": "Next Steps 18",
+        "line": 298
+      }
+    ],
+    "requires": "The owner chooses the subject of each of the ten picks.",
+    "state": "owner",
+    "owner": "Chose on 2026-12-02: onboarding flows; motion that explains where a thing went; dashboards with calm density; pricing pages; command palettes; dark themes that keep their hierarchy; bento layouts on a phone; empty states with something to do; settings screens; data tables.",
+    "note": "Chosen on 2026-12-02: onboarding flows; motion that explains where a thing went; calm dashboards; pricing pages; command palettes; dark themes; bento on a phone; empty states; settings; data tables."
+  },
+  {
+    "id": "BODY-ten-picks",
+    "from": [
+      {
+        "where": "Next Steps 18; Success Criteria (v1)",
+        "line": 298
+      }
+    ],
+    "requires": "Ten pick pages exist on the subjects the owner chose on 2026-12-02; each outside link on them is a source use with `lookFor` and an owner-set `lastSeen`.",
+    "state": "open",
+    "built": "no",
+    "note": "Subjects chosen by the owner on 2026-12-02 (BODY-owner-chooses-pick-subjects)."
+  },
+  {
+    "id": "CEO-A4-gallery-card-links-repository",
+    "from": [
+      {
+        "where": "CEO review A4 (D8)",
+        "line": 2321
+      }
+    ],
+    "requires": "The mui-storybook gallery card links to its GitHub repository, not to a Storybook.",
+    "state": "open",
+    "built": "no",
+    "note": "The hosted copy answered HTTP 401 on 2026-11-29."
+  },
+  {
+    "id": "CEO-A5a-picks-first-five",
+    "from": [
+      {
+        "where": "CEO review A5a (D6)",
+        "line": 2254
+      }
+    ],
+    "requires": "Five picks are published: onboarding flows; motion that explains where a thing went; dashboards with calm density; pricing pages; command palettes.",
+    "state": "open",
+    "built": "no",
+    "note": "Subjects chosen by the owner on 2026-12-02 (ten in all, not yet in the spec)."
+  },
+  {
+    "id": "CEO-A5a-picks-last-five",
+    "from": [
+      {
+        "where": "CEO review A5a (D6)",
+        "line": 2254
+      }
+    ],
+    "requires": "Five more picks are published: dark themes that keep their hierarchy; bento layouts on a phone; empty states with something to do; settings screens; data tables.",
+    "state": "open",
+    "built": "no",
+    "note": "Subjects chosen by the owner on 2026-12-02. Each pick's links are dated by the owner."
+  },
+  {
+    "id": "DES-WWO-ten-picks-have-chosen-subjects",
+    "from": [
+      {
+        "where": "Design Working without the owner",
+        "line": 4697
+      }
+    ],
+    "requires": "The ten picks have the subjects the owner chose.",
+    "state": "open",
+    "built": "no",
+    "note": "The owner chose the subjects on 2026-12-02; the document does not list them."
+  },
+  {
+    "id": "ENG-NIS-galleries",
+    "from": [
+      {
+        "where": "Eng2 NOT in scope",
+        "line": 5278
+      }
+    ],
+    "requires": "The galleries and the pick page are built.",
+    "state": "open",
+    "built": "no",
+    "note": "Deferred. The owner picks six galleries and the subject of each pick."
+  }
+]
