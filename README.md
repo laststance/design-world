@@ -198,6 +198,31 @@ history. `DESIGN.md` has the rules.
    on a `dynamicallyLoaded` list that differs from the registry.
 4. Run `pnpm specimens:record`, look at the still and read the tree's diff, and commit both.
 
+## The frame and the tokens
+
+Every page stands in one frame: the top bar (`components/SiteHeader.astro`), below 64rem the full-screen menu behind
+"Menu" (`components/MobileNav.astro`), and Blume's footer with the licence line. A documentation page gets it through
+Blume's layout, whose `Header` and `MobileNav` parts `components.ts` replaces; a page under `pages/` gets it through
+`components/SiteLayout.astro`, which hands Blume's `RootLayout` the same two parts. `pages/404.astro`, the "Page not
+found" page, is the first such page: it lists what is live, as the home page does. `tests/review/shell.spec.ts` opens
+every page a build writes and fails on one with another bar, a second header, another footer or a second white
+control.
+
+`theme.css` holds the tokens: the palette, the radii, `--header-height` (the bar, what sticks under it and where a
+heading stops all follow it), the sizes of type, the spacing scale, the durations and delays, and the one rule that
+draws a pill. `style-tokens.test.ts` fails on a margin, a padding, a gap, a font size or a time written out in the
+site's own style sheets, on a second rule that draws a pill, and on a transition or an animation outside
+`prefers-reduced-motion: no-preference`; `design-document.test.ts` keeps the tables of `DESIGN.md` in step with the
+theme.
+
+Whether a section or an area is live is one question, `isLive(catalog, address)` in `lib/catalog.ts`: the top bar,
+the menu, the lists of the home page and the Atlas and the index pages a build leaves out all ask it.
+
+Blume's internals (four layout pieces, its frontmatter reader, a font type, `blume:data` and `blume:examples-theme`)
+are each imported by one file of the site. `blume-internals.test.ts` holds that list and fails, internal by internal,
+when the installed Blume no longer has one of them, or no longer writes a mark (`data-blume-*`, `--blume-*`,
+`#blume-*`) the site names.
+
 ## Checks
 
 | Check                | Command             | What runs                                                                                                                                                                                                                              |
