@@ -21,6 +21,7 @@
         "scripts/build-published-sample.ts",
         "scripts/check-content.ts",
         "scripts/check-live-site.ts",
+        "scripts/daily-rebuild.ts",
         "scripts/record-specimens.ts",
         "scripts/review.ts",
         "scripts/spec-status.ts"

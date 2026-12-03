@@ -457,6 +457,13 @@ the production site must give its home page and its licence page under their tit
 wrote, and send a specimen page's address with `frame-ancestors 'self'`; a branch's preview must send a reader who is
 not signed in to Vercel's sign-in.
 
+What the site says of a source (seen on a day, or over 180 days ago) is worked out when the site is built, so the
+Rebuild workflow (`.github/workflows/rebuild.yml`) asks Vercel once a day for a new production build of `main`
+(`pnpm rebuild:daily`, `scripts/daily-rebuild.ts`), through a deploy hook of the project: make one for the branch
+`main` (Vercel, Settings, Git, Deploy Hooks) and keep its address as the repository secret `VERCEL_DEPLOY_HOOK`. The
+address is itself the secret, and the script sends it to Vercel's deploy hooks alone. Without the secret a run asks
+nobody and says so in a warning.
+
 The project's settings live in
 Vercel's dashboard, where no check of the repository's files reads them: no framework preset, `pnpm build`, the output folder
 `dist`, and the variable `ENABLE_EXPERIMENTAL_COREPACK=1`, so that a build runs the pnpm that `package.json` names.

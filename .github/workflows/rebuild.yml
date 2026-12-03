@@ -1,0 +1,34 @@
+name: Rebuild
+
+# What the site says of a source (seen on a day, or over 180 days ago) is worked out when the site is built. Once a
+# day Vercel is asked for a new production build of main, so that it is as of today and not as of the last merge.
+on:
+  schedule:
+    - cron: '17 21 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rebuild
+  cancel-in-progress: true
+
+jobs:
+  rebuild:
+    name: Daily rebuild
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Prepare environment
+        uses: ./.github/actions/prepare
+
+      # The deploy hook of the Vercel project, for the branch main. Without it the step asks nobody and says so.
+      - name: Ask Vercel for a new production build
+        env:
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: pnpm rebuild:daily

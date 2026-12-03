@@ -68,8 +68,12 @@
     ],
     "requires": "A daily rebuild refreshes the states of sources once a deploy exists.",
     "state": "open",
-    "built": "no",
-    "note": "No scheduled workflow exists. The site is deployed (#17) and rebuilds on a merge to main, so link states go stale between merges."
+    "built": "partly",
+    "check": {
+      "file": "ci-workflows.test.ts",
+      "name": "once a day the Rebuild workflow asks Vercel for a new production build through pnpm rebuild:daily, with the project’s deploy hook from the repository’s secrets and nothing written into the repository"
+    },
+    "note": "The Rebuild workflow runs once a day and asks Vercel for a new production build of main through the project's deploy hook (scripts/daily-rebuild.ts, pnpm rebuild:daily). The hook is the repository secret VERCEL_DEPLOY_HOOK, which is not set yet: until the owner makes one (Vercel, Settings, Git, Deploy Hooks) a run asks nobody and says so in a warning. Seen failing: \"once a day the Rebuild workflow asks Vercel for a new production build through pnpm rebuild:daily, with the project’s deploy hook from the repository’s secrets and nothing written into the repository\" (ci-workflows.test.ts): had the Rebuild workflow run once a week in .github/workflows/rebuild.yml; the test failed with \"AssertionError: expected [ { cron: '17 21 * * 1' } ] to deeply equal [ { cron: '17 21 * * *' } ]\". (2026-12-03). \"with the project’s deploy hook the daily rebuild asks Vercel for a new production build at that address\" (scripts/daily-rebuild.test.ts): had rebuildRequest in scripts/daily-rebuild.ts ask nobody when it has the hook; the test failed with \"AssertionError: expected { kind: 'no-hook', …(1) } to deeply equal { kind: 'ask', …(1) }\". (2026-12-03)."
   },
   {
     "id": "BODY-llms-txt-and-markdown-copies",

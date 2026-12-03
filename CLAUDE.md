@@ -170,7 +170,9 @@ A reference site about interface design for developers who build UI with a codin
   writes by hand: a `lastSeen` or a `checked` without the hash the helper records fails every command.
   `check-live-site.ts` (run by `pnpm live production` or `pnpm live preview <branch>`; its rules in `live-site.ts`)
   asks the deployed site what it answers; the Live workflow runs it on the `status` event, once Vercel reports a
-  deployment of a commit as done (Vercel posts commit statuses, no GitHub deployments).
+  deployment of a commit as done (Vercel posts commit statuses, no GitHub deployments). `daily-rebuild.ts` (run by
+  `pnpm rebuild:daily` in the Rebuild workflow, once a day) asks Vercel for a new production build through the
+  project's deploy hook, the repository secret `VERCEL_DEPLOY_HOOK`; without it a run asks nobody and says so.
   A script is named in `.fallowrc.json`
   as an entry point, one by one. `scripts/patches/` holds the patches of Blume (`blume-patch.test.ts`), of Astro's
   router (`tests/walk/moves.spec.ts`) and of Astro's React renderer (`react-renderer-patch.test.ts`).
