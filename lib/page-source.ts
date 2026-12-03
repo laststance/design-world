@@ -23,6 +23,7 @@ interface PageSource {
  */
 function takeApart(path: string, text: string): PageSource {
   const { frontmatter, body } = PAGE.exec(text)?.groups ?? {}
+  // A page file opens with its frontmatter between two lines of dashes; any other text is no page
   if (frontmatter === undefined || body === undefined) {
     throw new Error(`${path} has no frontmatter.`)
   }
@@ -50,6 +51,7 @@ export function frontmatterOf(
   text: string,
 ): Readonly<Record<string, unknown>> {
   const data: unknown = parse(takeApart(path, text).frontmatter)
+  // YAML that reads as a bare value, or as nothing, has no keys to give
   if (typeof data !== 'object' || data === null) {
     throw new Error(`The frontmatter of ${path} is no list of keys.`)
   }

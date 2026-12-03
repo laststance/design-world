@@ -189,6 +189,7 @@ test.describe('with motion', () => {
           ?.click()
       }
       const start: unknown = Reflect.get(document, 'startViewTransition')
+      // A browser without view transitions has none to start: the tab is pressed as the swap begins
       if (typeof start !== 'function') {
         Reflect.set(window, 'walkRouterTransition', 'none')
         document.addEventListener('astro:before-swap', pressTheTab, {
@@ -257,6 +258,7 @@ test.describe('with motion', () => {
     // without view transitions switches at once, and its pages end the same
     await page.evaluate(() => {
       const start: unknown = Reflect.get(document, 'startViewTransition')
+      // Without view transitions the switch happens at once, so there is no update to hold back
       if (typeof start !== 'function') {
         return
       }
@@ -292,6 +294,7 @@ test.describe('with motion', () => {
         const updates: unknown[] = Array.isArray(held) ? held.splice(0) : []
         // Each update runs once, in the order the switches asked
         for (const run of updates) {
+          // The window hands its list back as unknown, so only an entry that is a function is run as an update
           if (typeof run === 'function') {
             Reflect.apply(run, undefined, [])
           }
@@ -344,6 +347,7 @@ test.describe('with motion', () => {
     // without view transitions switches at once, and its pages end the same
     await page.evaluate(() => {
       const start: unknown = Reflect.get(document, 'startViewTransition')
+      // Without view transitions the switch happens at once, so there is no update to hold back
       if (typeof start !== 'function') {
         return
       }
@@ -390,6 +394,7 @@ test.describe('with motion', () => {
       const waiting: unknown[] = Array.isArray(held) ? held.splice(0) : []
       // Each update runs once, in the order the switches asked
       for (const run of waiting) {
+        // The window hands its list back as unknown, so only an entry that is a function is run as an update
         if (typeof run === 'function') {
           Reflect.apply(run, undefined, [])
         }
@@ -421,6 +426,7 @@ test.describe('with motion', () => {
     // without view transitions switches at once, and its pages end the same
     await page.evaluate(() => {
       const start: unknown = Reflect.get(document, 'startViewTransition')
+      // Without view transitions the switch happens at once, so there is no update to hold back
       if (typeof start !== 'function') {
         return
       }
@@ -482,6 +488,7 @@ test.describe('with motion', () => {
       const waiting: unknown[] = Array.isArray(held) ? held.splice(0) : []
       // Each update runs once, in the order the switches asked
       for (const run of waiting) {
+        // The window hands its list back as unknown, so only an entry that is a function is run as an update
         if (typeof run === 'function') {
           Reflect.apply(run, undefined, [])
         }
@@ -513,6 +520,7 @@ test.describe('with motion', () => {
     // without view transitions switches at once, and its pages end the same
     await page.evaluate(() => {
       const start: unknown = Reflect.get(document, 'startViewTransition')
+      // Without view transitions the switch happens at once, so there is no update to hold back
       if (typeof start !== 'function') {
         return
       }
@@ -562,6 +570,7 @@ test.describe('with motion', () => {
       const waiting: unknown[] = Array.isArray(held) ? held.splice(0) : []
       // Each update runs once, in the order the switches asked
       for (const run of waiting) {
+        // The window hands its list back as unknown, so only an entry that is a function is run as an update
         if (typeof run === 'function') {
           Reflect.apply(run, undefined, [])
         }
@@ -593,6 +602,7 @@ test.describe('with motion', () => {
     // without view transitions switches at once, and its pages end the same
     await page.evaluate(() => {
       const start: unknown = Reflect.get(document, 'startViewTransition')
+      // Without view transitions the switch happens at once, so there is no update to hold back
       if (typeof start !== 'function') {
         return
       }
@@ -644,6 +654,7 @@ test.describe('with motion', () => {
       const waiting: unknown[] = Array.isArray(held) ? held.splice(0) : []
       // Each update runs once, in the order the switches asked
       for (const run of waiting) {
+        // The window hands its list back as unknown, so only an entry that is a function is run as an update
         if (typeof run === 'function') {
           Reflect.apply(run, undefined, [])
         }
@@ -743,6 +754,7 @@ test("a second link pressed while the first one's page waits to be put in place 
         ?.click()
     }
     const start: unknown = Reflect.get(document, 'startViewTransition')
+    // Without view transitions there is none to wait for: the second link is pressed as the first page is asked for
     if (typeof start !== 'function') {
       document.addEventListener(
         'astro:before-preparation',
@@ -797,12 +809,14 @@ test('a link pressed again, and Back, each before the page of the move before th
   // can on a busy machine; the link is pressed again, and Back, the moment each of those moves starts its transition
   await page.evaluate(() => {
     const start: unknown = Reflect.get(document, 'startViewTransition')
+    // Without view transitions a move's page is put in place at once, so no later move can come before it
     if (typeof start !== 'function') {
       return
     }
     const signals: AbortSignal[] = []
     document.addEventListener('astro:before-preparation', (event) => {
       const signal: unknown = Reflect.get(event, 'signal')
+      // The router gives each move a signal that a newer move aborts; it is kept to tell when a move is called off
       if (signal instanceof AbortSignal) {
         signals.push(signal)
       }
@@ -873,6 +887,7 @@ test('a change of page whose transition the browser skips, as it does when the t
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   page.on('console', (message) => {
+    // Only an error of the console counts: the page may log and warn as it likes
     if (message.type() === 'error') {
       errors.push(message.text())
     }
@@ -882,6 +897,7 @@ test('a change of page whose transition the browser skips, as it does when the t
   // The browser skips the router's transition the moment it starts; one without view transitions has none to skip
   await page.evaluate(() => {
     const start: unknown = Reflect.get(document, 'startViewTransition')
+    // Without view transitions there is none for the browser to skip: the change of page is the plain swap
     if (typeof start !== 'function') {
       return
     }
@@ -919,6 +935,7 @@ test('a page left before React has hydrated its stage, as on a machine too busy 
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   page.on('console', (message) => {
+    // Only an error of the console counts: the page may log and warn as it likes
     if (message.type() === 'error') {
       errors.push(message.text())
     }

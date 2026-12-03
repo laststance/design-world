@@ -60,6 +60,7 @@ for (const still of STILLS) {
     )
     // The stage frames the specimen inert, so nothing in it has focus: neither does the still
     await page.evaluate(() => {
+      // An element that holds focus lets it go, as nothing does in the stage's frame
       if (document.activeElement instanceof HTMLElement) {
         document.activeElement.blur()
       }

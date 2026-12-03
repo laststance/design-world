@@ -61,6 +61,7 @@ export function liveContentsList(catalog: Catalog, siteUrl?: string): string {
  */
 export function atlasAreasList(catalog: Catalog, siteUrl?: string): string {
   const links = liveAreaLinks(catalog)
+  // Without a live area the copy says what the page says: nothing is published
   if (links.length === 0) {
     return NOTHING_PUBLISHED
   }
@@ -95,6 +96,7 @@ export function areaEntriesList(
   siteUrl?: string,
 ): string {
   const links = areaEntryLinks(catalog, area)
+  // An area with no entry in this build says what its page says: nothing is published
   if (links.length === 0) {
     return NOTHING_PUBLISHED
   }

@@ -8,9 +8,13 @@
       }
     ],
     "requires": "The site's pages, Prompts and checks are written in English first.",
-    "state": "open",
-    "built": "yes",
-    "note": "Every page under content/ is in English."
+    "state": "met",
+    "check": {
+      "file": "content-language.test.ts",
+      "name": "writes the pages and the variants in English first: no letter of another script, and English function words in at least 15% of the words of each page and variant file"
+    },
+    "red": "wrote the title of variants/drawer/drawer--overlay.json in Japanese; the test failed with \"AssertionError: expected [ Array(1) ] to deeply equal []\" (diff: - [] / +   \"variants/drawer/drawer--overlay.json\",). A French Prompt and reason in the same file failed it too (on filesNotInEnglish, 15% of the words being English function words). (2026-12-03).",
+    "note": "A heuristic: no letter of another script, and English function words in at least 15% of the words of any text of 30 words or more."
   },
   {
     "id": "BODY-no-third-party-images-or-assets",
@@ -21,8 +25,12 @@
       }
     ],
     "requires": "No third-party image is republished and no openai.com asset (logo, OpenAI Sans, key art) is used: examples are links plus the site's own words, and every visual is built for the site.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
+    "check": {
+      "file": "site-assets.test.ts",
+      "name": "holds no third-party image or OpenAI asset: every picture is the still of one of the site's variants, no font, film or sound file is kept, the fonts are the two open ones of Fontsource, and nothing of the site loads from another address or names OpenAI Sans"
+    },
+    "red": "added a component that renders an img whose source is an openai.com address; the test failed with \"AssertionError: expected [ Array(1) ] to deeply equal []\" (diff: - [] / +   \"components/zz-probe.astro: element with a source\",). A picture that is no variant's still (variants/drawer/logo.png), a font file (assets/fonts/openai-sans.woff2) and a style sheet that names OpenAI Sans failed it too (on picturesThatAreNoStill, fontFilmAndSoundFiles and loadsFromAnotherAddress). (2026-12-03).",
     "note": "The licence page says the site holds no screenshots of other products."
   },
   {
@@ -34,8 +42,12 @@
       }
     ],
     "requires": "Variants share one shell and their sample data instead of copying text, and content lives in files under content/ and variants/, not in large TypeScript literals.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
+    "check": {
+      "file": "specimen-shell.test.ts",
+      "name": "builds every variant on one shared shell and keeps each variant's texts in its file: every specimen imports AppScreen from specimens/shared/, no source file holds a Prompt or a reason, and fallow dupes runs at its defaults in pnpm verify and in CI"
+    },
+    "red": "made the modal specimen import its own screen (../shared/OwnScreen.tsx) instead of the shared AppScreen; the test failed with \"AssertionError: expected [ 'modal/Confirmation.tsx' ] to deeply equal []\" (diff: - [] / +   \"modal/Confirmation.tsx\",). A lib file that holds the Prompt of drawer--overlay as a string literal, and a dupes script without --fail-on-issues, failed it too (on sourceFilesHoldingAText and on the dupes script). (2026-12-03).",
     "note": "specimens/shared/ holds the fake application and sample data of the four specimens; `fallow dupes` passes."
   },
   {
@@ -44,29 +56,24 @@
       {
         "where": "What an entry page opens with; Data",
         "line": 95
-      }
-    ],
-    "requires": "The part once called Say is called Prompt everywhere: controls, headings, what agents receive and the site's own wording; no page or Markdown copy carries the label 'Say'.",
-    "state": "open",
-    "built": "yes",
-    "check": {
-      "file": "tests/review/markdown-copy.spec.ts",
-      "name": "the Markdown copy of Drawer holds no component tag and never the word \"Say\""
-    },
-    "note": "Design review D12, D13. The one test reads the Markdown copy of Drawer; none reads a rendered page for the word."
-  },
-  {
-    "id": "BODY-agents-never-write-lastseen-draft-false-checked",
-    "from": [
+      },
       {
-        "where": "Data; The add skill",
-        "line": 103
+        "where": "Design D13 (VOCAB)",
+        "line": 4666
+      },
+      {
+        "where": "Eng2 Code quality 4",
+        "line": 5183
       }
     ],
-    "requires": "No agent or script writes `lastSeen`, `draft: false` or a variant's `checked`; only the owner's review does.",
-    "state": "open",
-    "built": "yes",
-    "note": "A convention (CLAUDE.md): no content file has a lastSeen and every entry is a draft."
+    "requires": "The part once called Say is called Prompt everywhere: controls, headings, what agents receive and the site’s own wording; a test fails if a rendered page or a Markdown copy carries the label or heading “Say”.",
+    "state": "met",
+    "check": {
+      "file": "tests/review/site-rules.spec.ts",
+      "name": "no page and no Markdown copy bears the label or the heading \"Say\", and no variant file has a key of that name"
+    },
+    "red": "With the heading \"Prompt\" of the entry page and of its Markdown copy changed to \"Say\", the test reported \"/atlas/components/drawer: <h2> Say\" and \"/atlas/components/drawer.md: ## Say\", and the same for Modal (2026-12-03).",
+    "note": "Reads every page, every Markdown copy and every variant file of the review build. The words inside a sentence are no label."
   },
   {
     "id": "CEO-A4-no-storybook-connection",
@@ -81,9 +88,13 @@
       }
     ],
     "requires": "The site links to no Storybook, frames no story and adopts no Storybook; MUI's own component stories (the 63 folders) are not brought in.",
-    "state": "open",
-    "built": "yes",
-    "note": "Holds at HEAD: no Storybook or MUI dependency in package.json. No test."
+    "state": "met",
+    "check": {
+      "file": "stack.test.ts",
+      "name": "has no Storybook: no dependency of Storybook or MUI, no .storybook folder or *.stories file, and no iframe or link to a hosted Storybook in the pages or the variant files"
+    },
+    "red": "added a .storybook/main.ts file; the test failed with \"AssertionError: expected [ '.storybook/main.ts' ] to deeply equal []\" (diff: - [] / +   \".storybook/main.ts\",). A content page with an iframe, and one with a link to design.chromatic.com, failed it too (on filesWithAnIframe and on hostedStorybookAddresses), while a link to the laststance/mui-storybook repository passed. (2026-12-03).",
+    "note": "No Storybook or MUI dependency, folder, story file, frame or link."
   },
   {
     "id": "DES-SCOPE-dark-scheme-only",
@@ -93,17 +104,22 @@
         "line": 231
       },
       {
+        "where": "CEO review C1 (D14), clarification 4",
+        "line": 1862
+      },
+      {
         "where": "Design NOT in scope",
         "line": 4866
       }
     ],
     "requires": "The site ships one dark scheme and has no light scheme and no theme toggle.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
     "check": {
-      "file": "tests/review/header.spec.ts",
-      "name": "the top bar has the site name, the search field and a GitHub link, and no theme toggle"
-    }
+      "file": "tests/review/site-rules.spec.ts",
+      "name": "every page keeps its dark scheme for a reader whose system asks for a light one, and no page of the site has a control that changes the theme"
+    },
+    "red": "With a light scheme added under prefers-color-scheme: light, the test reported the home page as \"dark, rgb(0, 0, 0) on rgb(0, 0, 0)\" where it expects white on black; with a button \"Toggle theme\" in the top bar and the scheme left alone it reported \"/: Toggle theme\" (2026-12-03).",
+    "note": "A specimen may show a switch of theme as its subject: its page is held to the scheme, not to the controls."
   },
   {
     "id": "DES-D16-live-only-links",
@@ -118,12 +134,13 @@
       }
     ],
     "requires": "Every link, chip and list on the site shows only what is live: no link leads to a section or an area with nothing published.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
     "check": {
       "file": "tests/production/drafts.spec.ts",
       "name": "every link on the production home page opens a page, and none leads into an empty Atlas"
-    }
+    },
+    "red": "With liveSections made to return every section, the test reported \"/decisions 404\", \"/atlas 404\" and \"/variants 404\" among the links of the production home page (2026-12-03).",
+    "note": "The review build is crawled for dead links by tests/review/links.spec.ts."
   },
   {
     "id": "CEO-X5-several-pull-requests",
@@ -152,19 +169,6 @@
     "note": "Governs the plan, not testable. The ledger exists to prove it."
   },
   {
-    "id": "CEO-C1-dark-scheme-only",
-    "from": [
-      {
-        "where": "CEO review C1 (D14), clarification 4",
-        "line": 1862
-      }
-    ],
-    "requires": "v1 ships in the dark scheme only; the light scheme stays an open question.",
-    "state": "open",
-    "built": "yes",
-    "note": "theme.css declares color-scheme dark; no light theme exists. No test names the rule."
-  },
-  {
     "id": "CEO-NOT-offered-extras-not-in-v1",
     "from": [
       {
@@ -191,19 +195,6 @@
     "note": "None of the three exists at HEAD."
   },
   {
-    "id": "DES-D8-no-text-on-key-art",
-    "from": [
-      {
-        "where": "Design D8 (TEXT-ON-ART)",
-        "line": 4662
-      }
-    ],
-    "requires": "No text is set on key art: a name or title stands under its picture on the black ground, and only the drawing itself is on the art.",
-    "state": "open",
-    "built": "yes",
-    "note": "True by absence: no key art exists at HEAD. DST12's test (no text inside an art element on any built page) is not written."
-  },
-  {
     "id": "DES-D12-no-for-your-agent-label",
     "from": [
       {
@@ -212,22 +203,13 @@
       }
     ],
     "requires": "'For your agent' is not used as a label anywhere on the site.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
+    "check": {
+      "file": "tests/review/site-rules.spec.ts",
+      "name": "no page and no Markdown copy uses \"For your agent\" as a label"
+    },
+    "red": "With a label \"For your agent\" added to the entry page and to its Markdown copy, the test reported \"/atlas/components/drawer: <p> For your agent\" and \"/atlas/components/drawer.md: **For your agent**\" (2026-12-03).",
     "note": "grep of content, features, lib, components, specimens, README and DESIGN.md finds none."
-  },
-  {
-    "id": "DES-D13-prompt-never-say-on-site",
-    "from": [
-      {
-        "where": "Design D13 (VOCAB)",
-        "line": 4666
-      }
-    ],
-    "requires": "The site calls the part of an entry 'Prompt' (Read, See, Prompt, Check) in its controls, headings and sentences, and never 'Say'.",
-    "state": "open",
-    "built": "yes",
-    "note": "grep finds 'Say' only in DESIGN.md's rule. No test scans rendered pages; DST4 asks for one."
   },
   {
     "id": "DES-D19-no-ask-the-atlas-control",
@@ -238,8 +220,12 @@
       }
     ],
     "requires": "No floating 'Ask the atlas' control is built: the top bar's search field with ⌘K does that job.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
+    "check": {
+      "file": "tests/review/site-rules.spec.ts",
+      "name": "no page has an \"Ask the atlas\" control: the search field of the top bar is the one place to ask"
+    },
+    "red": "With a button \"Ask the atlas\" added to the top bar, the test reported \"/: Ask the atlas\" and the same for the five other pages that bar is on (2026-12-03).",
     "note": "True by absence; the search field with its ⌘K hint is in the bar."
   },
   {
@@ -251,9 +237,13 @@
       }
     ],
     "requires": "No announcement banner is built: the Changelog page does that job.",
-    "state": "open",
-    "built": "yes",
-    "note": "True by absence at HEAD."
+    "state": "met",
+    "check": {
+      "file": "tests/review/site-rules.spec.ts",
+      "name": "no page of the site has an announcement banner: nothing stands above the top bar, and no other bar lies across the window"
+    },
+    "red": "With a strip 32px high added above the top bar, the test reported \"/: the top bar begins at 32\" and the strip itself on each page with that bar (2026-12-03).",
+    "note": "Also fails on Blume's own banner (data-blume-banner), which its configuration can turn on."
   },
   {
     "id": "DES-D20-no-suggest-a-source",
@@ -264,8 +254,12 @@
       }
     ],
     "requires": "'Suggest a source' is not built: a suggestion goes through 'Report a problem'.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
+    "check": {
+      "file": "tests/review/site-rules.spec.ts",
+      "name": "no page offers \"Suggest a source\": an entry page offers \"Report a problem\", which a suggestion goes through"
+    },
+    "red": "With a link \"Suggest a source\" added beside \"Report a problem\", the test reported \"/atlas/components/drawer: Suggest a source\" and the same for Modal (2026-12-03).",
     "note": "True by absence."
   },
   {
@@ -277,13 +271,13 @@
       }
     ],
     "requires": "A page change takes the old page away upwards and brings the next page in block by block: each block rises 28px, 45ms apart, over 620ms, also on a direct visit.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
     "check": {
       "file": "tests/review/motion.spec.ts",
-      "name": "a navigation takes the page away, brings the next one in block by block, and keeps the top bar still"
+      "name": "on a direct visit each block of the Components index rises 28 px into place over 620 ms, the next one 45 ms after the one before it"
     },
-    "note": "Numbers are the live review's; theme.css has 160ms out, 180ms in, 620ms arrival."
+    "red": "With the blocks' arrival cut from 620ms to 300ms in theme.css, the test reported \"nav: 0.3s after 0.04s\" and 0.3s for each block after it (2026-12-03).",
+    "note": "The change of page is in 'a navigation takes the page away, brings the next one in block by block, and keeps the top bar still', which did not fail on that cut: a shared part's own arrival still ran for 620ms."
   },
   {
     "id": "DES-MOTION-top-bar-stays-still",
@@ -294,12 +288,12 @@
       }
     ],
     "requires": "The top bar does not animate when the page changes.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
     "check": {
       "file": "tests/review/motion.spec.ts",
       "name": "a navigation takes the page away, brings the next one in block by block, and keeps the top bar still"
-    }
+    },
+    "red": "With the top bar given view-transition-name: site-header, the test's last expectation reported true where it expects false: an animation named for the top bar ran (2026-12-03)."
   },
   {
     "id": "DES-MOTION-you-are-here-slides",
@@ -310,8 +304,12 @@
       }
     ],
     "requires": "'You are here' slides down the sidebar when the page changes.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
+    "check": {
+      "file": "tests/review/motion.spec.ts",
+      "name": "\"you are here\" slides down the sidebar from the row of the page the reader left to the row of the page they opened, over 480 ms"
+    },
+    "red": "With view-transition-name: site-nav-current taken out of theme.css, the test waited five seconds for \"-ua-view-transition-group-anim-site-nav-current:480\" and never got it (2026-12-03).",
     "note": "theme.css names it site-nav-current; no test records its animation."
   },
   {
@@ -323,8 +321,12 @@
       }
     ],
     "requires": "A button gives under the press.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
+    "check": {
+      "file": "tests/review/motion.spec.ts",
+      "name": "a button gives under the press: its face darkens and what is on it shrinks a little"
+    },
+    "red": "With the :active rules of theme.css emptied, the test reported face \"none\" and content \"none\" where it expects brightness(0.82) and 0.97 (2026-12-03).",
     "note": "theme.css :active rule for buttons, tabs and summaries; no test."
   },
   {
@@ -336,13 +338,13 @@
       }
     ],
     "requires": "For a reader who asked for reduced motion nothing of the site's own motion runs: transitions are off and no animation lasts over 0.01ms.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
     "check": {
       "file": "tests/review/motion.spec.ts",
       "name": "nothing of the site moves on a navigation between documentation pages"
     },
-    "note": "A second test covers the stage switch."
+    "red": "With the reduced-motion rules of theme.css switched off, the test reported \"-ua-view-transition-fade-out:250\" and \"-ua-view-transition-fade-in:250\"; with the :active rules put outside the motion query, the test of a button under the press for this reader reported brightness(0.82) and 0.97 (2026-12-03).",
+    "note": "Two more tests hold it: 'nothing of the site moves when the stage switches variant' and 'a button stays as it is under the press: its face keeps its light and what is on it its size'."
   },
   {
     "id": "DES-MOTION-detail-written-in-design-md",
@@ -353,13 +355,13 @@
       }
     ],
     "requires": "DESIGN.md records which motions the site has, where, how long they last and on what easing.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
     "check": {
       "file": "design-document.test.ts",
-      "name": "DESIGN.md gives the arrival that the style sheets draw, each block over 620ms and none later than 380ms, so that a page's last row or section is in place within the second"
+      "name": "DESIGN.md names every time the site's own motion takes and the easings it runs on, as the style sheets and the stage's switch declare them"
     },
-    "note": "The test pins the arrival only; the rest of the motion section is prose."
+    "red": "Written first: before DESIGN.md named the 150ms of the label of \"Operate the specimen\" and the 240ms of a row's arrow, the test reported \"expected [ 150, 240 ] to deeply equal []\" (2026-12-03).",
+    "note": "A second test pins the arrival (620ms, none later than 380ms); it reported \"expected [ [ 620, 300, 620 ], 380 ]\" when theme.css cut one arrival to 300ms."
   },
   {
     "id": "DES-MOTION-owner-judges-the-videos",
@@ -387,12 +389,12 @@
       }
     ],
     "requires": "No page scrolls sideways at 390, 720, 1280 and 1440 px wide.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
     "check": {
       "file": "tests/review/layout.spec.ts",
       "name": "no page scrolls sideways at 320, 360, 390, 720, 1280 and 1440 px wide"
     },
+    "red": "With three more controls in the top bar and a block 2400px wide on the entry page, the test reported \"/ at 320\": 197 and a sideways scroll at each narrow width (2026-12-03).",
     "note": "The test also covers 320 and 360 px, and since #17 the licence page."
   },
   {
@@ -404,13 +406,13 @@
       }
     ],
     "requires": "An automatic accessibility check (axe through Playwright) runs for every page type and finds no violation.",
-    "state": "open",
-    "built": "partly",
+    "state": "met",
     "check": {
-      "file": "tests/review/accessibility.spec.ts",
-      "name": "the Drawer page has no accessibility violations that axe finds"
+      "file": "tests/review/site-rules.spec.ts",
+      "name": "every page of the review build has no accessibility violations that axe finds"
     },
-    "note": "Covers home, Components index, Drawer, open menu, tree lens and each specimen page. Decision, search, landing and Variants pages do not exist."
+    "red": "With the footer's line set in #444 and a strip added outside every landmark, the test reported \"color-contrast\" and \"region\" on each page of the site, /404, /atlas and /licence among them, which no other axe test opens (2026-12-03).",
+    "note": "Takes its pages from the files the review build writes, so a decision, search, landing or Variants page is under it from the build that first has it. The open menu, the tree lens and each specimen page keep their own tests in accessibility.spec.ts."
   },
   {
     "id": "DES-D29-text-contrast-4-5-to-1",
@@ -421,13 +423,13 @@
       }
     ],
     "requires": "Text against its ground is at least 4.5:1 (3:1 for large text).",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
     "check": {
-      "file": "tests/review/accessibility.spec.ts",
-      "name": "the Components index has no accessibility violations that axe finds"
+      "file": "tests/review/site-rules.spec.ts",
+      "name": "every page of the review build has no accessibility violations that axe finds"
     },
-    "note": "axe's colour-contrast rule is the assertion."
+    "red": "With the footer's line set in #444 on black (2.2:1), the test reported \"color-contrast\" on every page of the site (2026-12-03).",
+    "note": "axe's colour-contrast rule is the assertion, on every page the review build writes."
   },
   {
     "id": "DES-D29-state-marks-3-to-1-not-colour-alone",
@@ -438,9 +440,13 @@
       }
     ],
     "requires": "A mark of state ('selected', 'you are here') is at least 3:1 against its ground and never rests on colour alone.",
-    "state": "open",
-    "built": "yes",
-    "note": "Fixed in the live review (the selected tab was 1.17:1). axe does not test non-text contrast; no test measures it."
+    "state": "met",
+    "check": {
+      "file": "tests/review/site-rules.spec.ts",
+      "name": "\"you are here\" in the sidebar and in the top bar is a white bar on a dark ground, 3:1 or more, with heavier type: never the colour alone"
+    },
+    "red": "With the content of the sidebar's bar taken away, the test reported \"none 2px wide, rgb(255, 255, 255)\" for it; the test beside it reported \"line: none\" once the selected tab had no line under its name and \"ring: none\" once a pressed tool had no ring (2026-12-03).",
+    "note": "The second test is '\"selected\" on the stage is a white line under the tab's name on its raised segment, 3:1 or more, and \"pressed\" a ring round the tool: never the colour alone'. The two name the five marks the site has; a mark it gets later needs its own lines there."
   },
   {
     "id": "DES-D29-double-focus-ring",
@@ -451,9 +457,13 @@
       }
     ],
     "requires": "The keyboard focus mark is a double ring, black then white, that shows on every ground and is not clipped by key art.",
-    "state": "open",
-    "built": "yes",
-    "note": "theme.css :focus-visible. stage-keyboard.spec.ts asserts the white 2px ring on the Prompt only; no key art exists."
+    "state": "met",
+    "check": {
+      "file": "tests/review/site-rules.spec.ts",
+      "name": "the focus mark is the double ring at every Tab stop of every page of the site, 2 px of black against the control and then 2 px of white, and nothing clips it"
+    },
+    "red": "With the black ring's box-shadow taken out of :focus-visible and the sidebar given overflow: hidden, the test reported \"the inner ring is none\" at every Tab stop and \"<nav class=\\\"\\\"> clips the ring\" at 36 of them (2026-12-03).",
+    "note": "No key art exists yet: a page with key art is under the same test from the build that first has it."
   },
   {
     "id": "DES-D29-touch-targets-44px",
@@ -464,12 +474,13 @@
       }
     ],
     "requires": "On a screen operated by touch every control is at least 44px; with a mouse the approved sizes stay.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
     "check": {
       "file": "tests/review/touch.spec.ts",
       "name": "on a phone every link and button of ${path} is at least 44 px high, or its row is"
-    }
+    },
+    "red": "With the 44px minimum of Blume's rows and links lowered to 30px in theme.css, the test reported \"Skip to content\" at 40px and further targets under 44px on / (2026-12-03).",
+    "note": "The sizes a mouse gets are held by the stills and by the layout tests, not by this test."
   },
   {
     "id": "DES-D29-no-label-under-13px",
@@ -480,12 +491,13 @@
       }
     ],
     "requires": "No text on a page is set smaller than the smallest label, 13px.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
     "check": {
-      "file": "tests/review/layout.spec.ts",
-      "name": "no text on the Drawer page is set smaller than the smallest label, 13 px"
-    }
+      "file": "tests/review/site-rules.spec.ts",
+      "name": "no text on any page of the site is set smaller than the smallest label, 13 px"
+    },
+    "red": "With the footer's line set at 12px, the test reported \"/: 12px: Design World · content CC BY 4.0 · code MIT\" and the same for the six other pages of the site (2026-12-03).",
+    "note": "Every page of the site's own. A specimen's page is left out: it is a fake application at its own scale, whose status marks are 12px."
   },
   {
     "id": "DES-D29-text-to-read-16px-or-more",
@@ -496,9 +508,13 @@
       }
     ],
     "requires": "Text to read is 16px or more.",
-    "state": "open",
-    "built": "yes",
-    "note": "DESIGN.md: lead 17px, compact 16px; the live review raised 14px text. No test asserts 16px."
+    "state": "met",
+    "check": {
+      "file": "tests/review/site-rules.spec.ts",
+      "name": "every sentence on a page of the site is set at 16 px or more, the code and the links inside it too"
+    },
+    "red": "Written first: before theme.css set code inside a sentence at 16px, the test reported \"/licence: 14.875px: \\\"llms.txt\\\" in \\\"Files for agents. llms.txt , the Markdown copy of each page …\\\"\" (2026-12-03).",
+    "note": "Text to read is taken as a sentence: three words or more that end in a full stop, a question mark or an exclamation mark, with everything that flows in its lines. A specimen's page is left out, as for the smallest label."
   },
   {
     "id": "DES-D31-owner-judges-the-built-screens",
@@ -514,19 +530,6 @@
     "note": "Unresolved Decision 2 of the design review: the owner has not seen them."
   },
   {
-    "id": "DES-P4-colour-only-inside-key-art",
-    "from": [
-      {
-        "where": "Design Pass 4 (the look)",
-        "line": 4820
-      }
-    ],
-    "requires": "Colour appears only inside key art: no coloured page ground, no icon in a coloured circle, no coloured side border and no emoji.",
-    "state": "open",
-    "built": "yes",
-    "note": "True while no key art exists. A list of prohibitions kept as one rule; no test."
-  },
-  {
     "id": "DES-LIVE-open-in-chat-is-off",
     "from": [
       {
@@ -535,12 +538,12 @@
       }
     ],
     "requires": "Blume's 'Open in chat' is off on every page: the owner's three kinds of copy do not include it.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
     "check": {
       "file": "tests/review/indexes.spec.ts",
       "name": "no page offers \"Open in chat\": the home page, the indexes and an entry page keep their address to themselves"
-    }
+    },
+    "red": "With ai.openInChat set to true in blume.config.ts, the test reported \"/: 6 chat links, 2 chat menus\" and the same for the two indexes (2026-12-03)."
   },
   {
     "id": "DES-LIVE-owner-reviews-auto-decided-choices",
@@ -577,9 +580,13 @@
       }
     ],
     "requires": "Searching, reading, copying a Prompt and reading the agent files need no account, key or sign-in anywhere on the site.",
-    "state": "open",
-    "built": "yes",
-    "note": "Static site with no sign-in. Also declared in the clock (4078) and the checklist (4463). No test asserts it."
+    "state": "met",
+    "check": {
+      "file": "tests/review/site-rules.spec.ts",
+      "name": "no page of the site asks for an account, a key or a sign-in, and the files for agents answer a request that carries neither"
+    },
+    "red": "With a link \"Sign in\" added to the top bar, the test reported \"/: Sign in\" and the same for the five other pages that bar is on (2026-12-03).",
+    "note": "The half about the files (each Markdown copy and JSON file answers 200 to a request with no cookie and no key) was not seen failing: the suite's server refuses nothing. Also declared in the clock (4078) and the checklist (4463)."
   },
   {
     "id": "DX-LIVE-F6-the-owner-decides-whether-to-report-the-glob-to-blume",
@@ -603,9 +610,9 @@
       }
     ],
     "requires": "Blume's own layout, drafts rule, llms.txt, Markdown copies, search, sitemap, robots, redirects, 404 page, fonts, client router and its check and validate commands are used as they are, not rebuilt.",
-    "state": "open",
-    "built": "yes",
-    "note": "Replaced parts are the Header and MobileNav only (D9). The search dialog is still Blume's (issue #3). Blume's doctor and audit commands are not run in CI."
+    "state": "owner",
+    "owner": "Judges that no part Blume already gives was built a second time.",
+    "note": "Replaced through components.ts: the Header and MobileNav parts. The search dialog is still Blume’s (issue #3)."
   },
   {
     "id": "ENG-S0-tests-cover-edges-and-errors",
@@ -616,9 +623,13 @@
       }
     ],
     "requires": "Every feature ships with tests of its edges and its error paths, not only the happy path, as the owner's standing rule and the goal both ask.",
-    "state": "open",
-    "built": "yes",
-    "note": "fallow health scores CRAP from measured V8 coverage, so a branch with no test fails it. PR #1 reports 739 unit tests."
+    "state": "met",
+    "check": {
+      "file": "ci-workflows.test.ts",
+      "name": "fails the run on a function whose branches the unit tests do not reach: fallow health scores CRAP from measured coverage of every folder with logic, at its default thresholds, in pnpm verify and in the health job"
+    },
+    "red": "added a health threshold (maxCrap 100) to .fallowrc.json, which lowers the CRAP gate from its default; the test failed with \"AssertionError: expected { …(7) } to not have property \"health\"\". (2026-12-03).",
+    "note": "Held through the health gate: fallow health scores CRAP from measured V8 coverage at its default thresholds, so a function whose branches no test reaches fails it. The tests themselves are not read."
   },
   {
     "id": "ENG-S0-spike-code-rewritten-not-copied",
@@ -629,8 +640,8 @@
       }
     ],
     "requires": "The spike's working versions (bare page, stage, layout, schemas, endpoint, fallow zones) are rewritten to the owner's code rules, not copied into the repository.",
-    "state": "open",
-    "built": "yes",
+    "state": "owner",
+    "owner": "Judges that the code in the repository was written to the code rules and is no copy of the spike, which only the owner’s machine holds.",
     "note": "The spike lives under the ignored .gstack/tmp; no file of it is tracked."
   },
   {
@@ -642,8 +653,12 @@
       }
     ],
     "requires": "Blume is not ejected: the site replaces parts through components.ts and an integration in the configuration, and nothing else of Blume is copied in.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
+    "check": {
+      "file": "stack.test.ts",
+      "name": "is not ejected from Blume: no astro.config, no src/ folder and no copy of its components, scripts that call blume, no dependency that an eject adds, and its own parts only through components.ts and an integration in blume.config.ts"
+    },
+    "red": "added an astro.config.mjs that opens with the header Blume's eject writes; the test failed with \"AssertionError: expected [ 'astro.config.mjs' ] to deeply equal []\" (diff: - [] / +   \"astro.config.mjs\",). (2026-12-03).",
     "note": "Upstream defects are fixed by three patchedDependencies (Blume, Astro router, @astrojs/react), not by ejecting."
   },
   {
@@ -668,8 +683,12 @@
       }
     ],
     "requires": "Docstrings, branch comments, {@link}, tests named by behaviour in Arrange-Act-Assert with test and hard-coded expectations, and code kept with its feature apply to every file written, including a subagent's.",
-    "state": "open",
-    "built": "partly",
-    "note": "Lint enforces the ts-prefixer rules only. The rest holds by convention; no it( exists in tests."
+    "state": "met",
+    "check": {
+      "file": "code-rules.test.ts",
+      "name": "applies the owner's code rules to every file written: each exported function, class and constant has a docstring with its @param, @returns, @throws and @example, each .astro component opens with one, a docstring names a symbol of the project with {@link}, each if, loop and switch has a comment before it, and no test calls it, skips or focuses a test, lacks its Arrange, Act and Assert comments, opens its title with what the code returns, or takes the expected value of an assertion from another file of the project"
+    },
+    "red": "Seen failing on the project as it was (2026-12-03): three docstrings named a symbol of the project in backticks (expected [ …(3) ] to deeply equal []), 129 branches and loops had no comment before them (expected [ …(129) ] to deeply equal []) and eight assertions took their expected value from another file of the project (expected [ …(8) ] to deeply equal []); with one title rewritten to open with “returns the value:” it reported lib/custom-property.test.ts:5 as a test whose title opens with what the code returns. Seen failing again once the scan parsed each file a single time (2026-12-03): with the comment before the if of lib/utc-day.ts taken out, expected [ Array(1) ] to deeply equal [], naming lib/utc-day.ts:33.",
+    "note": "The scan takes an if, a loop and a switch for a branch (no ternary, try, else or case arm, and no “non-obvious line”), reads of a title only whether it opens with “returns” or “should”, and of an expected value only a name that an assertion takes straight from an import of the project (one that reaches it through a constant of the test is not read). That code stays with its feature is held by the zones of .fallowrc.json (fallow-config.test.ts)."
   }
 ]

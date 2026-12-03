@@ -217,10 +217,24 @@ test('the Drawer page lists its three sources to read, each with what to look fo
   const drawerPath = '/atlas/components/drawer'
   const drawerSources =
     entryStates().find(({ address }) => address === drawerPath)?.sources ?? []
+  // Where each source stands with the owner as its record has it, judged from the moment the build took: not yet
+  // opened until the owner writes a day
+  const buildMoment = recordedBuildMoment(REVIEW_RUNTIME)
+  const statesByRecord = drawerSources.map(
+    (source) => linkState(source, buildMoment).words,
+  )
 
   // Act
   await page.goto(drawerPath)
   const read = page.getByRole('region', { name: 'Read', exact: true })
+  const statesShown = await read.locator('.entry-state').allInnerTexts()
+  const statesThatDiffer = statesByRecord.flatMap((words, index) =>
+    statesShown[index]?.trim() === words
+      ? []
+      : [
+          `source ${index + 1} shows "${statesShown[index]}", its record gives "${words}"`,
+        ],
+  )
 
   // Assert
   await expect(read.getByRole('link')).toHaveText([
@@ -235,13 +249,8 @@ test('the Drawer page lists its three sources to read, each with what to look fo
   await expect(
     read.getByText('the difference between a standard and a modal side sheet'),
   ).toBeVisible()
-  // Each source says where it stands with the owner as its record has it, judged from the moment the build took: not
-  // yet opened until the owner writes a day
-  await expect(read.locator('.entry-state')).toHaveText(
-    drawerSources.map(
-      (source) => linkState(source, recordedBuildMoment(REVIEW_RUNTIME)).words,
-    ),
-  )
+  await expect(read.locator('.entry-state')).toHaveCount(3)
+  expect(statesThatDiffer).toEqual([])
 })
 
 test('the Drawer page leaves the See section out while it has no place to see', async ({

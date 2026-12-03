@@ -23,6 +23,10 @@ pnpm preview:review   # serve the review build at http://localhost:4321 (it stop
 pnpm specimens:record # make the review build, then record each variant's still and accessibility tree
 ```
 
+Run by hand, `pnpm preview` and `pnpm preview:review` serve at `http://localhost:4321`, which answers on `localhost` and
+not on `127.0.0.1`. Only the test suite adds `--host 127.0.0.1` and a port of its own to them (8821 for the production
+build, 8822 for the review build).
+
 `pnpm specimens:record` writes each file it records into a folder of its own beside the file's place (`.recording-*`),
 then moves each over its place in one step, one place after the other, and removes its folders once they are empty. It
 assumes that no other writer changes the project's folders while it runs, those folders among them: it looks at the
@@ -249,7 +253,10 @@ file of the same name in from elsewhere, which the looks narrow and cannot rule 
 change that neither the times nor the two readings show is not seen.
 
 CI runs the same checks on every push to `main` and every pull request to `main` (`.github/workflows/`), both builds
-included, plus a report-only fallow job (audit, flags, security, suppressions) that writes to the job summary.
+included, plus a report-only fallow job (audit, flags, security, similar code, suppressions) that writes to the job
+summary. Similar code comes from fallow's companion package (`fallow-similar-code`, a development dependency at
+fallow's own release) and a local model the job downloads; `pnpm exec fallow similar-code setup --local` gets the
+model on a machine, and `pnpm exec fallow similar-code` lists the candidates.
 
 On a new machine, `pnpm test:e2e` and `pnpm walk` need the browsers once: `pnpm exec playwright install chromium
 firefox webkit`.

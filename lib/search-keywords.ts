@@ -90,10 +90,12 @@ export function deriveSearchKeywords(
   // Each other name is a keyword as it stands, once
   for (const otherName of otherNames) {
     const phrase = otherName.trim().toLowerCase()
+    // A name that repeats an earlier one adds nothing to the index
     if (keywords.includes(phrase)) {
       continue
     }
     keywords.push(phrase)
+    // The words of a name are noted, so that a description does not bring them in again
     for (const word of phrase.split(WHITE_SPACE)) {
       wordsInKeywords.add(word)
     }
@@ -101,8 +103,10 @@ export function deriveSearchKeywords(
 
   // From the descriptions, only the distinctive words that no keyword holds yet
   for (const description of describedAs) {
+    // Each word of a description is judged on its own, apart from the words around it
     for (const rawWord of description.split(WHITE_SPACE)) {
       const word = rawWord.toLowerCase().replaceAll(EDGE_PUNCTUATION, '')
+      // Bare punctuation, a stop word and a word some keyword holds already would only crowd the index
       if (word === '' || STOP_WORDS.has(word) || wordsInKeywords.has(word)) {
         continue
       }

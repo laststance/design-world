@@ -31,6 +31,7 @@ test('on a phone the top bar and the entry page offer targets at least 44 px hig
 
   // Act
   const heights: number[] = []
+  // Each control is measured where the phone lays it out; one that is not there has no box and counts as 0 high
   for (const control of controls) {
     const box = await control.boundingBox()
     heights.push(box?.height ?? 0)
@@ -41,6 +42,7 @@ test('on a phone the top bar and the entry page offer targets at least 44 px hig
   expect(heights.filter((height) => height < 44)).toEqual([])
 })
 
+// Every page of the site, each a test of its own, so that the page that fails names itself
 for (const path of [
   '/',
   '/atlas',

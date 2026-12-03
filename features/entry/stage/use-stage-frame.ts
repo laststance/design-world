@@ -175,6 +175,7 @@ export function useStageFrame(input: {
     if (message === null) {
       return
     }
+    // An exit is the reader's Escape inside the specimen, which leaves the frame; the rest tells of its state
     if (message.type === 'exit') {
       leaveWithEscape(message)
     } else {

@@ -197,6 +197,11 @@ async function hindranceOfKey(page: Page): Promise<string | null> {
  * Only the key the browser itself delivers counts. The note of the key goes to the runner as the key comes, so a key
  * that goes astray and loads another document is told as such too.
  *
+ * The key is pressed once the page has answered one more time after the focus. A browser sends a key to where it
+ * takes the focus to be, and it hears of a focus the control hands on as it takes it (into a frame, say) only after
+ * the script that focused the control has answered: a key sent at once went, in WebKit on a busy machine, to the
+ * page's own window, where nothing had the focus any more, which no reader's key does.
+ *
  * @param page - The page.
  * @param selector - The control.
  * @throws {@link KeyNotTaken} when the control did not take the focus, or the key went to another element.
@@ -213,6 +218,9 @@ async function press(page: Page, selector: string): Promise<void> {
   if (hindrance !== null) {
     throw new KeyNotTaken(hindrance)
   }
+  // One more answer from the page before the key: it comes after whatever the control queued as it took the focus,
+  // and after the browser has heard where the focus went, so that the key goes where a reader's would
+  await page.evaluate(() => undefined)
   await page.keyboard.press(PRESS_KEY)
   const keyHindrance = await hindranceOfKey(page)
   // The key went to another element than the control, or the control has gone

@@ -740,6 +740,7 @@ test("the still shows the whole pattern at every screen: the window's on a deskt
     await page.goto('/atlas/components/drawer')
     pictures.push(
       await page.locator('.stage-still:visible').evaluate((still) => {
+        // A stage that shows no picture has nothing to measure, and the expected list holds no null
         if (!(still instanceof HTMLImageElement)) {
           return null
         }
@@ -948,6 +949,7 @@ for (const { width, height, way } of [
       })
     })
     await page.setViewportSize({ width, height })
+    // Opened directly the page is a full load; reached by a link of the site it is the router's swap
     if (way === 'opened directly') {
       await page.goto('/atlas/components/drawer')
     } else {

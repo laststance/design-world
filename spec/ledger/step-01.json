@@ -8,13 +8,13 @@
       }
     ],
     "requires": "`reference/` is git-ignored, never committed, published or shipped, and a production build contains nothing from it.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
     "check": {
       "file": "tests/production/published.spec.ts",
       "name": "a build does not look into reference/: the math of a page there brings nothing into it"
     },
-    "note": ".gitignore lists reference/ and .gstack/ (one file tracked there). The Vercel deploy builds from Git, which holds none of it; no .vercelignore. Blume's whole-project glob is patched."
+    "red": "With Blume's patch taken out of the installed copy, the sample's build read reference/probe.mdx and the test reported \"index.html: KaTeX\" and the style sheet that draws math (2026-12-03).",
+    "note": ".gitignore lists reference/ and .gstack/ (one file tracked there). The Vercel deploy builds from Git, which holds none of it; no .vercelignore."
   },
   {
     "id": "BODY-fallow-four-checks-in-ci",
@@ -22,11 +22,19 @@
       {
         "where": "Constraints; Success Criteria (M1, v1)",
         "line": 34
+      },
+      {
+        "where": "Eng2 T3; D38; D28 item 2",
+        "line": 5307
       }
     ],
     "requires": "CI runs `fallow dead-code`, `dupes`, `architecture` and `health` with `--fail-on-issues` on every push and pull request.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
+    "check": {
+      "file": "ci-workflows.test.ts",
+      "name": "runs the four fallow checks on every push to main and every pull request, each through its package.json script, which carries --fail-on-issues and no threshold"
+    },
+    "red": "dropped --fail-on-issues from the dupes script of package.json; the test failed with \"AssertionError: expected [ …(4) ] to deeply equal [ …(4) ]\" (diff: -   \"fallow dupes --fail-on-issues\", / +   \"fallow dupes\",). (2026-12-03).",
     "note": "One job per check in .github/workflows/fallow.yml (fallow 3.50.0), not the matrix line 272 names; the package.json scripts carry the flags."
   },
   {
@@ -38,8 +46,12 @@
       }
     ],
     "requires": "Pull requests also run `fallow audit --base <ref>` on the changed code.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
+    "check": {
+      "file": "ci-workflows.test.ts",
+      "name": "runs fallow audit on the changed code of every pull request, from the pull request's base commit, as a report-only job that cannot fail the run"
+    },
+    "red": "made the analyses job read its audit base from github.event.before only, so a pull request is no longer audited against its base commit; the test failed with \"AssertionError: expected '${{ github.event.before }}' to contain 'github.event.pull_request.base.sha'\". (2026-12-03).",
     "note": "The report-only `analyses` job runs it with FALLOW_AUDIT_BASE (continue-on-error), also on pushes to main, and writes to the job summary; it never fails the run."
   },
   {
@@ -48,11 +60,19 @@
       {
         "where": "Constraints",
         "line": 34
+      },
+      {
+        "where": "Eng2 T3; D38; Prior learnings",
+        "line": 5307
       }
     ],
     "requires": "`fallow health` is scored from measured coverage: the unit-test run writes `coverage/coverage-final.json` first, and a missing file fails the job instead of falling back to an estimate.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
+    "check": {
+      "file": "ci-workflows.test.ts",
+      "name": "scores fallow health from the measured coverage of the unit tests: the health job measures it first, and the health script reads coverage/coverage-final.json, which fallow will not do without"
+    },
+    "red": "removed the 'Measure unit test coverage' step (pnpm test:unit) from the health job of fallow.yml; the test failed with \"AssertionError: expected [ 'pnpm health' ] to deeply equal [ 'pnpm test:unit', 'pnpm health' ]\" (diff: -   \"pnpm test:unit\",). It also runs fallow health in a fixture project with no coverage file and expects exit status 2 with \"coverage: failed to read coverage file\"; a fixture that holds the file, as if fallow no longer failed on a missing one, fails it with \"expected +0 to be 2\". (2026-12-03).",
     "note": "The health job runs `pnpm test:unit` then `pnpm health`."
   },
   {
@@ -61,11 +81,19 @@
       {
         "where": "Constraints",
         "line": 35
+      },
+      {
+        "where": "Design Working without the owner",
+        "line": 4700
       }
     ],
     "requires": "`.fallowrc.json` sets no threshold and no `ignoreFindings`, there are no baseline files, and the code holds no suppression markers.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
+    "check": {
+      "file": "fallow-config.test.ts",
+      "name": "holds fallow at its defaults: .fallowrc.json sets no threshold, no ignored finding and no override, no baseline file or flag exists, and no file holds a suppression marker"
+    },
+    "red": "added a health threshold (maxCyclomatic 40) to .fallowrc.json; the test failed with \"AssertionError: expected [ 'health' ] to deeply equal []\" (diff: - [] / +   \"health\",). A fallow suppression comment in a new lib file, and a new fallow-baselines/dead-code.json, failed it too (on filesWithAMarker and on baselineFiles). (2026-12-03).",
     "note": ".fallowrc.json holds entry points, zones and boundary rules only. CLAUDE.md forbids weakening a check."
   },
   {
@@ -77,8 +105,12 @@
       }
     ],
     "requires": "The site runs on Blume 2.2.7 (Astro 7), pinned exactly, on Node 24 with pnpm and strict TypeScript; React only in islands, Tailwind v4, Base UI and Zod.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
+    "check": {
+      "file": "stack.test.ts",
+      "name": "runs on Blume 2.2.7 with Astro 7 and Tailwind v4, with React, Base UI and Zod, on Node 24 with pnpm and strict TypeScript"
+    },
+    "red": "made tsconfig.json extend astro/tsconfigs/base instead of astro/tsconfigs/strict (TypeScript no longer strict); the test failed with \"AssertionError: expected undefined to be true // Object.is equality\". (2026-12-03).",
     "note": "package.json: blume 2.2.7, @base-ui/react 1.9.0, zod 4.6.7, engines node 24.x; Tailwind v4 comes with Blume. Replaces Next.js and Fumadocs (design review D32, row APPROACH)."
   },
   {
@@ -90,8 +122,12 @@
       }
     ],
     "requires": "CI on GitHub Actions runs lint, type check, unit tests (Vitest with V8 coverage) and the Playwright browser tests, including the lens snapshot test.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
+    "check": {
+      "file": "ci-workflows.test.ts",
+      "name": "runs lint, type check, unit tests with V8 coverage and the Playwright tests, the lens snapshot test among them, as the jobs of CI"
+    },
+    "red": "made the typecheck workflow run tsc --version instead of pnpm typecheck; the test failed with \"AssertionError: expected [ 'pnpm exec tsc --version' ] to deeply equal [ 'pnpm typecheck' ]\" (diff: -   \"pnpm typecheck\", / +   \"pnpm exec tsc --version\",). (2026-12-03).",
     "note": "Workflows: lint, typecheck, test and e2e; format, build, walk and fallow are there too, which the plan does not list."
   },
   {
@@ -103,22 +139,13 @@
       }
     ],
     "requires": "Every pull request runs lint, types, Vitest with coverage, Playwright (lens and keyboard), the four fallow checks and fallow audit.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
+    "check": {
+      "file": "ci-workflows.test.ts",
+      "name": "has every pull request run the gates: lint, types, unit tests with coverage, the Playwright tests (the lens and the keyboard among them), the four fallow checks and fallow audit"
+    },
+    "red": "took the pull_request trigger out of e2e.yml, so the Playwright tests run only on pushes to main; the test failed with \"AssertionError: expected [ 'e2e.yml: pnpm test:e2e' ] to deeply equal []\" (diff: - [] / +   \"e2e.yml: pnpm test:e2e\",). (2026-12-03).",
     "note": "Workflows: lint, typecheck, test, e2e, fallow, format, build, walk. fallow audit is report-only. The capture-hash, package and no-date checks are separate rows."
-  },
-  {
-    "id": "DES-D32-fallow-in-ci-at-defaults",
-    "from": [
-      {
-        "where": "Design Working without the owner",
-        "line": 4700
-      }
-    ],
-    "requires": "fallow is installed and runs in CI at its default thresholds, with no baseline file and no suppression.",
-    "state": "open",
-    "built": "yes",
-    "note": ".github/workflows/fallow.yml runs the four gates; CLAUDE.md forbids a baseline or suppression."
   },
   {
     "id": "DES-D32-react-only-in-islands",
@@ -129,9 +156,13 @@
       }
     ],
     "requires": "React runs only in islands (the specimens and the interactive controls); the rest of the site is Astro components.",
-    "state": "open",
-    "built": "yes",
-    "note": "EntryStage, CopyControl and the specimens are React; pages and layout are .astro. No test."
+    "state": "met",
+    "check": {
+      "file": "astro-files.test.ts",
+      "name": "runs React only in islands: every .tsx file and every file that imports React, react-dom or Base UI is in features/entry/stage/, features/entry/copy/ or specimens/, and each React component an .astro file renders carries a client: directive"
+    },
+    "red": "took the client:load directive off <EntryStage> in features/entry/EntryFirstScreen.astro; the test failed with \"AssertionError: expected [ Array(1) ] to deeply equal []\" (diff: - [] / +   \"features/entry/EntryFirstScreen.astro: EntryStage\",). A lib file that imports useState from react failed it too (on reactFilesOutsideIslands). (2026-12-03).",
+    "note": "EntryStage, CopyControl and the specimens are React; pages and layout are .astro."
   },
   {
     "id": "DX-P6-the-readme-gives-the-commands-to-run-the-site-locally",
@@ -142,9 +173,13 @@
       }
     ],
     "requires": "The README gives the commands to install, run and build the site locally (pnpm install, pnpm dev, pnpm build), the versions of Node and pnpm, and the address the dev server serves.",
-    "state": "open",
-    "built": "yes",
-    "note": "README \"Install and run\". No test reads the README. Answers the plan's \"no README is mentioned\" (4317)."
+    "state": "met",
+    "check": {
+      "file": "documents.test.ts",
+      "name": "has the README give the commands to install, run and build the site, the versions of Node and pnpm, and the address of the dev server, each as the project has it"
+    },
+    "red": "took the address http://localhost:4321 out of the pnpm dev line of the README; the test failed with \"AssertionError: expected [ …(3) ] to deeply equal [ …(3) ]\" (diff: -   \"pnpm dev              # serve the site with hot reload at http://localhost:4321, drafts shown\", / +   \"pnpm dev              # serve the site with hot reload, drafts shown\",). (2026-12-03).",
+    "note": "README \"Install and run\". Answers the plan's \"no README is mentioned\" (4317)."
   },
   {
     "id": "DX-LIVE-F4-the-documents-name-the-real-preview-address",
@@ -155,9 +190,13 @@
       }
     ],
     "requires": "README and CLAUDE.md say that pnpm preview and pnpm preview:review serve at http://localhost:4321 when run by hand, and that only the test suite adds 127.0.0.1 and its own ports.",
-    "state": "open",
-    "built": "yes",
-    "note": "Fixed in the live review (it named 8822 for the review build; 8821 is the production build). No test reads the documents."
+    "state": "met",
+    "check": {
+      "file": "documents.test.ts",
+      "name": "has README and CLAUDE.md name the address of a preview run by hand (http://localhost:4321) and say that only the test suite adds --host 127.0.0.1 and its own ports, which are the ports the suite uses"
+    },
+    "red": "put back the mistake of the live review: the README names http://localhost:8822 for pnpm preview:review; the test failed with \"AssertionError: expected [ …(2) ] to deeply equal [ …(2) ]\" (diff: -   \"pnpm preview:review   # serve the review build at http://localhost:4321 (it stops where the port is taken)\", / +   \"pnpm preview:review   # serve the review build at http://localhost:8822 (it stops where the port is taken)\",). (2026-12-03).",
+    "note": "Fixed in the live review (it named 8822 for the review build; 8821 is the production build). Since 2026-12-03 the README also says that a preview run by hand answers on localhost:4321 and that only the suite adds --host 127.0.0.1 and its ports."
   },
   {
     "id": "DX-LIVE-F6-claude-md-states-that-blume-globs-the-project-root",
@@ -168,8 +207,12 @@
       }
     ],
     "requires": "CLAUDE.md states that Blume globs the whole project root on every build, reference/ included, and how the project keeps reference/ out.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
+    "check": {
+      "file": "documents.test.ts",
+      "name": "has CLAUDE.md say that Blume globs the whole project root on every build, reference/ included, and that the patch of Blume in scripts/patches/ keeps reference/ out, as pnpm-workspace.yaml's patchedDependencies has it"
+    },
+    "red": "reworded the sentence of CLAUDE.md so that it says Blume reads the project root, not that it globs it; the test failed with \"AssertionError: expected '' to contain 'On every build Blume globs the projec…'\" (diff: - On every build Blume globs the project root for `*.tsx`, `*.jsx`, `*.md` and `*.mdx` (to detect React and math) and no setting of its own excludes a folder: `scripts/patches/` patches it to leave `reference/` out (`patchedDependencies` in `pnpm-workspace.yaml`).). (2026-12-03).",
     "note": "CLAUDE.md \"Never\" section; the patch is guarded by tests/production/published.spec.ts. The live review measured about 0.1 s."
   },
   {
@@ -181,9 +224,13 @@
       }
     ],
     "requires": "reference/ is ignored before the first git add, git ls-files lists nothing under it, and no commit holds it.",
-    "state": "open",
-    "built": "yes",
-    "note": ".gitignore line 2. git ls-files has no reference/ path and git log -- reference/ is empty. No test pins it."
+    "state": "met",
+    "check": {
+      "file": "ignored-files.test.ts",
+      "name": "keeps reference/ out of git: ignored by .gitignore, with no tracked file under it and no commit that holds a path of it"
+    },
+    "red": "deleted the reference/ line from .gitignore; the test failed with \"AssertionError: paths of reference/ that .gitignore lets in: expected [ Array(2) ] to deeply equal []\" (diff: - [] / +   \"reference/some-site/home.png\",). (2026-12-03).",
+    "note": ".gitignore line 2. git ls-files has no reference/ path and git log -- reference/ is empty."
   },
   {
     "id": "ENG-D1-gstack-ignored",
@@ -194,8 +241,12 @@
       }
     ],
     "requires": ".gstack/ is ignored so that no private plan copy or scratch file is committed, and git ls-files is read before any push.",
-    "state": "open",
-    "built": "partly",
+    "state": "met",
+    "check": {
+      "file": "ignored-files.test.ts",
+      "name": "keeps .gstack/ out of git except for the pre-gate policy: only .gstack/pregate.json is tracked, and any other path of the folder is ignored"
+    },
+    "red": "deleted the .gstack/* line from .gitignore; the test failed with \"AssertionError: private paths of .gstack/ that .gitignore lets in: expected [ '.gstack/plans/design.md', …(1) ] to deeply equal []\" (diff: - [] / +   \".gstack/plans/design.md\",). (2026-12-03).",
     "note": ".gstack/* is ignored except pregate.json, tracked by owner decision (05cc6ce, issue #13). T1's 'ls-files lists neither folder' does not hold."
   },
   {
@@ -207,9 +258,13 @@
       }
     ],
     "requires": "Local tool folders are ignored before the first git add.",
-    "state": "open",
-    "built": "yes",
-    "note": ".gitignore lists .claude/, .serena/, .idea/, .playwright-cli/, .vercel/ and .env*. No test pins it."
+    "state": "met",
+    "check": {
+      "file": "ignored-files.test.ts",
+      "name": "ignores the local tool folders and the files that hold secrets (.claude/, .serena/, .idea/, .playwright-cli/, .vercel/, .env*), and tracks nothing in them"
+    },
+    "red": "deleted the .serena/ line from .gitignore; the test failed with \"AssertionError: local paths that .gitignore lets in: expected [ '.serena/memories/notes.md' ] to deeply equal []\" (diff: - [] / +   \".serena/memories/notes.md\",). (2026-12-03).",
+    "note": ".gitignore lists .claude/, .serena/, .idea/, .playwright-cli/, .vercel/ and .env*."
   },
   {
     "id": "ENG-D2-node-24-and-pnpm",
@@ -220,12 +275,12 @@
       }
     ],
     "requires": ".node-version holds 24, CI reads it, and pnpm is the package manager.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
     "check": {
-      "file": "node-version.test.ts",
-      "name": "the host builds the site with the Node.js release CI tests it on: package.json asks for the major that .node-version names, and no later one"
+      "file": "ci-workflows.test.ts",
+      "name": "installs Node.js 24 from .node-version and the pnpm release package.json names, with the frozen pnpm lockfile, in every job of CI, and has pnpm as the package manager"
     },
+    "red": "made the prepare action of CI install Node.js 22 by number instead of reading .node-version; the test failed with \"AssertionError: expected undefined to be '.node-version' // Object.is equality\". (2026-12-03).",
     "note": "engines.node is 24.x (since #17), packageManager pnpm@12.23.0. The prepare action reads .node-version."
   },
   {
@@ -237,8 +292,12 @@
       }
     ],
     "requires": "Blume is pinned to exactly 2.2.7 in package.json.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
+    "check": {
+      "file": "stack.test.ts",
+      "name": "pins Blume to exactly 2.2.7 and every other dependency to an exact release, with no range, and the installed Blume is 2.2.7"
+    },
+    "red": "wrote the range ^2.2.7 for blume in package.json; the test failed with \"AssertionError: expected '^2.2.7' to be '2.2.7' // Object.is equality\". (2026-12-03).",
     "note": "The dependency is '2.2.7' with no range. The patches in scripts/patches need redoing on an upgrade of Blume, Astro or @astrojs/react."
   },
   {
@@ -250,8 +309,12 @@
       }
     ],
     "requires": "pnpm build writes the static site in CI, and a server build is refused.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
+    "check": {
+      "file": "ci-workflows.test.ts",
+      "name": "builds the static site in CI with pnpm build and refuses a build that Astro does not report as static: the configuration hands what Astro says to assertStaticBuild once the build is done"
+    },
+    "red": "took the assertStaticBuild(buildOutput) call out of the astro:build:done hook of blume.config.ts, so a server build is no longer refused; the test failed with \"AssertionError: expected [] to deeply equal [ [ 'buildOutput' ] ]\" (diff: -     \"buildOutput\", / -   ],). (2026-12-03).",
     "note": "assertStaticBuild in lib/host-headers.ts refuses server output."
   },
   {
@@ -263,9 +326,13 @@
       }
     ],
     "requires": "An .astro file is a template: any logic it runs is a function imported from a .ts module with unit tests, and no second test framework is added for .astro files.",
-    "state": "open",
-    "built": "yes",
-    "note": "Inline scripts only call functions such as installMenuToggle. fallow health at default thresholds runs in CI."
+    "state": "met",
+    "check": {
+      "file": "astro-files.test.ts",
+      "name": "keeps every .astro file a template: its frontmatter and scripts import, declare types, take constants from calls and call functions, with no branch, loop, class or function of their own, every .ts module they import has a unit test beside it, and no second test framework is installed"
+    },
+    "red": "added an if statement that throws to the frontmatter of components/MobileNav.astro; the test failed with \"AssertionError: expected [ …(3) ] to deeply equal []\" (diff: - [] / +   \"components/MobileNav.astro (frontmatter): IfStatement\",). A function declared in the script of SiteHeader.astro, the removal of components/menu-toggle.test.ts, and a jest devDependency failed it too (on logicFound, modulesWithoutATest and otherTestFrameworks). (2026-12-03).",
+    "note": "The scan reads each file's frontmatter and script elements; an expression in a template is not read. Inline scripts only call functions such as installMenuToggle."
   },
   {
     "id": "ENG-TEST-vitest-v8-coverage-file",
@@ -276,8 +343,12 @@
       }
     ],
     "requires": "Vitest runs the unit tests in CI and writes V8 coverage to coverage/coverage-final.json for fallow health.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
+    "check": {
+      "file": "ci-workflows.test.ts",
+      "name": "runs the unit tests with V8 coverage and writes coverage/coverage-final.json, in pnpm test:unit and in the CI unit job"
+    },
+    "red": "took the json reporter out of the coverage reporters in vitest.config.ts, so coverage/coverage-final.json is no longer written; the test failed with \"AssertionError: expected [ 'text-summary' ] to deeply equal ArrayContaining [\"json\"]\" (diff: -   \"json\",). (2026-12-03).",
     "note": "vitest.config.ts writes the coverage file."
   },
   {
@@ -289,9 +360,9 @@
       }
     ],
     "requires": "No CI time budget is set until a first run has been timed.",
-    "state": "open",
-    "built": "yes",
-    "note": "No budget is set. PR #1 reports run times (walk 2m28s and 3m17s, end-to-end 3m23s)."
+    "state": "owner",
+    "owner": "Sees on pull request #1 that its runs were timed (the walker 2m28s and 3m17s, the end-to-end tests 3m23s) before any budget was set; none is set.",
+    "note": "The workflows’ timeout-minutes stop a job that hangs; they are no budget."
   },
   {
     "id": "ENG-T3-format-lint-typecheck-jobs",
@@ -302,8 +373,12 @@
       }
     ],
     "requires": "CI runs format, lint and typecheck as jobs of their own.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
+    "check": {
+      "file": "ci-workflows.test.ts",
+      "name": "runs format, lint and type checks as jobs of their own, each the only job of a workflow that runs on every push to main and every pull request"
+    },
+    "red": "made format.yml run pnpm format (which writes) instead of pnpm format:check; the test failed with \"AssertionError: expected [ [ [ 'pnpm format' ] ], …(2) ] to deeply equal [ [ [ 'pnpm format:check' ] ], …(2) ]\" (diff: -       \"pnpm format:check\", / +       \"pnpm format\",). (2026-12-03).",
     "note": "Also format.yml ('Check formatting') and lint.yml ('Run Lint')."
   },
   {
@@ -315,35 +390,13 @@
       }
     ],
     "requires": "CI builds the site and runs blume check and blume validate.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
+    "check": {
+      "file": "ci-workflows.test.ts",
+      "name": "builds the site in CI and runs blume check and blume validate: the build job runs pnpm build, then the checks that call Blume's own check and validate"
+    },
+    "red": "took the 'Run blume validate' step (pnpm validate) out of build.yml; the test failed with \"AssertionError: expected [ 'pnpm build', …(2) ] to deeply equal [ 'pnpm build', …(3) ]\" (diff: -   \"pnpm validate\",). (2026-12-03).",
     "note": "build.yml also runs the production build, the review build and pnpm check."
-  },
-  {
-    "id": "ENG-T3-fallow-four-gates-default",
-    "from": [
-      {
-        "where": "Eng2 T3; D38; D28 item 2",
-        "line": 5307
-      }
-    ],
-    "requires": "fallow health, dupes, dead-code and architecture run in CI on Node 24 at default thresholds with no baseline and no suppression.",
-    "state": "open",
-    "built": "yes",
-    "note": "Jobs for dupes, dead-code and architecture likewise. No baseline file and no fallow-ignore in the code."
-  },
-  {
-    "id": "ENG-T3-health-needs-measured-coverage",
-    "from": [
-      {
-        "where": "Eng2 T3; D38; Prior learnings",
-        "line": 5307
-      }
-    ],
-    "requires": "The health job measures unit-test coverage on the same revision and fails when the coverage file is missing.",
-    "state": "open",
-    "built": "yes",
-    "note": "The job comment says fallow stops with an error when the file is missing."
   },
   {
     "id": "ENG-T3-report-only-analyses",
@@ -354,9 +407,13 @@
       }
     ],
     "requires": "fallow audit, flags, security, similar code and suppressions run as report-only analyses.",
-    "state": "open",
-    "built": "partly",
-    "note": "audit, flags, security and suppressions are reported. Similar code is not."
+    "state": "met",
+    "check": {
+      "file": "ci-workflows.test.ts",
+      "name": "reports fallow audit, flags, security candidates, similar code and suppressions into the summary of a job that cannot fail the run: each step swallows its exit status, and the similar-code companion is installed at fallow's own release"
+    },
+    "red": "written first: while no step of the analyses job ran fallow similar-code, the test failed with \"AssertionError: expected [ 'audit', 'flags', 'security', …(1) ] to deeply equal [ 'audit', 'flags', 'security', …(2) ]\" (diff: -   \"similar-code\",). With the step in place, a suppressions step that no longer swallows its exit status failed it too (on scriptsThatCanFail). (2026-12-03).",
+    "note": "The `analyses` job of fallow.yml (continue-on-error) writes all five to the job summary. Similar code needs the companion package fallow-similar-code (a devDependency at the release of fallow) and a local model the job downloads (Apache-2.0)."
   },
   {
     "id": "ENG-T3-every-job-green-on-first-pr",
@@ -367,9 +424,8 @@
       }
     ],
     "requires": "Every CI job is green on the first pull request.",
-    "state": "open",
-    "built": "yes",
-    "note": "PR #1 merged on 2026-12-01 with 15 green checks."
+    "state": "owner",
+    "owner": "Sees on pull request #1 that its 15 checks were green when it merged on 2026-12-01."
   },
   {
     "id": "ENG-T4-fallow-config-entry-points-and-ignores",
@@ -380,8 +436,12 @@
       }
     ],
     "requires": "The fallow configuration names Blume's folders as entry points and ignores astro:* and blume:* dependencies.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
+    "check": {
+      "file": "fallow-config.test.ts",
+      "name": "names Blume's folders as fallow entry points (content, pages and the variant files' endpoints) and ignores the astro:* and blume:* virtual modules, each entry-point pattern matching a file"
+    },
+    "red": "took the pages/**/*.astro entry point out of the blume framework of .fallowrc.json; the test failed with \"AssertionError: expected [ 'content/**/*.{md,mdx}', …(1) ] to deeply equal [ 'content/**/*.{md,mdx}', …(2) ]\" (diff: -   \"pages/**/*.astro\",). (2026-12-03).",
     "note": ".fallowrc.json: framework blume with content, pages and endpoint entry points; ignoreDependencies; dynamicallyLoaded for the four specimens."
   },
   {
@@ -393,9 +453,13 @@
       }
     ],
     "requires": "A check fails when any source file is in no zone, so that a whole folder cannot escape the boundary rules.",
-    "state": "open",
-    "built": "yes",
-    "note": "Done by coverage.requireAllFiles in .fallowrc.json, not by a test that lists the files."
+    "state": "met",
+    "check": {
+      "file": "fallow-config.test.ts",
+      "name": "has fallow architecture fail for a source file that no zone holds: requireAllFiles is on in .fallowrc.json, and a folder that no zone names is reported"
+    },
+    "red": "turned boundaries.coverage.requireAllFiles off in .fallowrc.json; the test failed with \"AssertionError: expected { requireAllFiles: false } to deeply equal { requireAllFiles: true }\" (diff: -   \"requireAllFiles\": true, / +   \"requireAllFiles\": false,). (2026-12-03).",
+    "note": "Done by coverage.requireAllFiles in .fallowrc.json; the test asks fallow itself, on a fixture that takes the project's boundaries."
   },
   {
     "id": "ENG-T4-zone-matches-a-file",
@@ -406,9 +470,13 @@
       }
     ],
     "requires": "A test fails when a zone matches no file.",
-    "state": "open",
-    "built": "no",
-    "note": "Outside voice finding 8 found this check too weak; D34's stronger check is built, the weaker one is not."
+    "state": "met",
+    "check": {
+      "file": "fallow-config.test.ts",
+      "name": "fails when a boundary zone matches no file: every zone of .fallowrc.json holds at least one file, as fallow counts them"
+    },
+    "red": "added a zone named ghost, whose pattern ghost/** matches no file, to .fallowrc.json; the test failed with \"AssertionError: expected [ 'ghost' ] to deeply equal []\" (diff: - [] / +   \"ghost\",). (2026-12-03).",
+    "note": "Outside voice finding 8 found this check too weak; D34's stronger check is built too. The test asks fallow for each zone's file count."
   },
   {
     "id": "ENG-D28-coderabbit-file",
@@ -419,8 +487,12 @@
       }
     ],
     "requires": "A CodeRabbit configuration file is in the repository.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
+    "check": {
+      "file": "coderabbit.test.ts",
+      "name": "has a CodeRabbit configuration in the repository: .coderabbit.yaml is tracked, parses as YAML, reviews every pull request when it opens, and reads the guideline files CLAUDE.md and DESIGN.md, which exist"
+    },
+    "red": "removed .coderabbit.yaml from the checkout; the test failed with \"Error: ENOENT: no such file or directory, open '.coderabbit.yaml'\". (2026-12-03).",
     "note": ".coderabbit.yaml (Japanese review comments, assertive profile)."
   },
   {
@@ -432,12 +504,29 @@
       }
     ],
     "requires": "A test fails when Blume's MDX component registry names a file under specimens/.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
     "check": {
       "file": "component-registry.test.ts",
       "name": "Blume's component registry names no file under specimens/"
     },
+    "red": "imported a specimen (./specimens/drawer/Overlay.tsx) in components.ts, the file of Blume's component registry; the test failed with \"AssertionError: expected [ './specimens/drawer/Overlay.tsx' ] to deeply equal []\" (diff: - [] / +   \"./specimens/drawer/Overlay.tsx\",). (2026-12-03).",
     "note": "A second test shows that the guard catches a specimen named by an import or a path."
+  },
+  {
+    "id": "ENG-T4-deliberate-violation-tried",
+    "from": [
+      {
+        "where": "Eng2 T4; Next Steps step 4",
+        "line": 5314
+      }
+    ],
+    "requires": "One deliberate boundary violation is tried once and makes the architecture check fail.",
+    "state": "met",
+    "check": {
+      "file": "fallow-config.test.ts",
+      "name": "has fallow architecture fail on a deliberate boundary violation: a file of lib/ that imports a feature and a component that imports a specimen are each reported, with the two zones"
+    },
+    "red": "let lib import features in the rules of .fallowrc.json; the test failed with \"AssertionError: expected [ Array(1) ] to deeply equal [ …(2) ]\" (diff: -   \"lib/helper.ts -> features/feature.ts (lib -> features)\",). (2026-12-03).",
+    "note": "Tried by hand on the project on 2026-12-03: lib/utc-day.ts importing features/entry/entry-view.ts made `pnpm architecture` end with exit code 1 and \"lib/utc-day.ts:1 -> features/entry/entry-view.ts (lib -> features)\"; the change was never committed. The test tries two violations again on every run, on a fixture that takes the project's boundaries."
   }
 ]

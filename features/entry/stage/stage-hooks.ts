@@ -118,6 +118,7 @@ export function useElementWidth(): readonly [
         const observer = new ResizeObserver((entries) => {
           // One element is observed, so the last entry is its latest size
           const entry = entries.at(-1)
+          // A report with no entry has no size to take, so the width stays as it was
           if (entry) {
             setWidthPx(entry.contentRect.width)
           }

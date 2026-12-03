@@ -384,6 +384,7 @@ for (const specimen of ['drawer--push', 'drawer--inline']) {
       await page.keyboard.press('Tab')
       await noteStop()
     }
+    // Shift+Tab from past the panel goes back through it into the list, the way Tab went
     for (let press = 0; press < 3; press += 1) {
       await page.keyboard.press('Shift+Tab')
       await noteStop()
@@ -451,6 +452,7 @@ test("Push's drawer gives way in its own time when it closes, its content in vie
     Reflect.set(window, 'moves', [])
     Reflect.set(window, 'looks', looks)
     element.addEventListener('transitionrun', (event) => {
+      // Only a transition's event names the property that moves
       if (event instanceof TransitionEvent) {
         Reflect.get(window, 'moves').push(event.propertyName)
       }
@@ -462,6 +464,7 @@ test("Push's drawer gives way in its own time when it closes, its content in vie
       if (widthPx > 0 && widthPx < 360) {
         looks.push(style.visibility)
       }
+      // The drawer is looked at on every frame until it has closed, and not after
       if (widthPx > 0) {
         requestAnimationFrame(look)
       }
@@ -731,6 +734,7 @@ test('a specimen that runs leaves nothing of what stood in for it, and its page 
   // Arrange
   const pictures: string[] = []
   page.on('request', (request) => {
+    // Only a request for a picture is noted: the page asks for scripts and styles too
     if (request.resourceType() === 'image') {
       pictures.push(request.url())
     }

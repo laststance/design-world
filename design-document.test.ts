@@ -213,6 +213,83 @@ test("DESIGN.md gives the arrival that the style sheets draw, each block over 62
   expect([givesTheSecond, latestStartMs + 620 <= 1000]).toEqual([true, true])
 })
 
+test("DESIGN.md names every time the site's own motion takes and the easings it runs on, as the style sheets and the stage's switch declare them", () => {
+  // Arrange
+  const designDocument = readFileSync(
+    new URL('./DESIGN.md', import.meta.url),
+    'utf8',
+  )
+  const styleSheets = [
+    './theme.css',
+    './features/entry/entry-page.css',
+    './features/indexes/LinkRows.astro',
+  ]
+    .map((path) => readFileSync(new URL(path, import.meta.url), 'utf8'))
+    .join('\n')
+  const stageSwitch = readFileSync(
+    new URL('./features/entry/stage/live-switch.ts', import.meta.url),
+    'utf8',
+  )
+
+  // Act
+  // Each movement a style sheet declares: an animation is one, a transition one for each property it names
+  const movements = [
+    ...styleSheets.matchAll(
+      /(?<![\w-])(?<kind>animation|animation-duration|transition):\s*(?<value>[^;]+);/gu,
+    ),
+  ].flatMap((found) =>
+    found.groups?.kind === 'transition'
+      ? (found.groups.value?.split(',') ?? [])
+      : [found.groups?.value ?? ''],
+  )
+  // The first time a movement gives is how long it takes; one of no length (a switch, or reduced motion) is none
+  const styleSheetTimesMs = movements.flatMap((movement) => {
+    const time = /(?<![\w.-])(?<amount>\d*\.?\d+)(?<unit>ms|s)\b/u.exec(
+      movement,
+    )
+    const timeMs =
+      Number(time?.groups?.amount) * (time?.groups?.unit === 's' ? 1000 : 1)
+    return timeMs >= 1 ? [timeMs] : []
+  })
+  const switchTimesMs = [
+    ...stageSwitch.matchAll(/(?:_DURATION_MS = |duration: )(?<ms>\d+)/gu),
+  ].map((found) => Number(found.groups?.ms))
+  const timesMs = [
+    ...new Set([...styleSheetTimesMs, ...switchTimesMs]),
+  ].toSorted((earlier, later) => earlier - later)
+  const easings = [
+    ...new Set(
+      movements.flatMap(
+        (movement) =>
+          /var\(--ease-out\)|cubic-bezier\([^)]*\)|(?<![\w-])(?:ease-in-out|ease-out|ease-in|ease|linear)(?![\w-])/u.exec(
+            movement,
+          ) ?? [],
+      ),
+    ),
+  ].toSorted()
+  // The section on motion and the principle that leads to it: the document's lines break anywhere
+  const motionText = designDocument.replaceAll(/\s+/gu, ' ')
+  const unnamedTimesMs = timesMs.filter(
+    (timeMs) => !motionText.includes(`${timeMs}ms`),
+  )
+
+  // Assert
+  expect(timesMs).toEqual([
+    150, 160, 180, 200, 240, 260, 320, 360, 440, 460, 480, 620,
+  ])
+  expect(unnamedTimesMs).toEqual([])
+  expect(easings).toEqual(['ease-out', 'linear', 'var(--ease-out)'])
+  expect(
+    readCustomProperty(
+      readFileSync(new URL('./theme.css', import.meta.url), 'utf8'),
+      '--ease-out',
+    ),
+  ).toBe('cubic-bezier(0.16, 1, 0.3, 1)')
+  expect(motionText).toContain(
+    "A movement runs on `--ease-out`, `cubic-bezier(0.16, 1, 0.3, 1)`; a fade of opacity or colour on the browser's `ease-out`",
+  )
+})
+
 test('DESIGN.md lists exactly the tokens that the two comparisons check', () => {
   // Arrange
   const designDocument = readFileSync(

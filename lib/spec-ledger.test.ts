@@ -376,6 +376,69 @@ test('names a check whose file does not exist, and one whose test is not in its 
   ])
 })
 
+test('takes a test that is commented out, or one that another call than test declares, for no test: its row names a check that never runs', () => {
+  // Arrange
+  const rowNaming = (id: string, name: string): Record<string, unknown> => ({
+    id,
+    from: [{ where: 'CEO review L1', line: 2700 }],
+    requires: 'The repository holds both licences.',
+    state: 'open',
+    built: 'yes',
+    check: { file: 'licence.test.ts', name },
+  })
+  const { rows } = parseLedger(
+    filesOfEveryStep({
+      'step-06.json': JSON.stringify([
+        rowNaming(
+          'CEO-L1-in-a-line-comment',
+          'the code is under the MIT licence',
+        ),
+        rowNaming(
+          'CEO-L1-in-a-block-comment',
+          'the content is under CC BY 4.0',
+        ),
+        rowNaming('CEO-L1-in-another-call', 'the footer names both licences'),
+        rowNaming('CEO-L1-in-a-string', 'the page links both licences'),
+        rowNaming('CEO-L1-a-test', 'the README names both licences'),
+      ]),
+    }),
+  )
+  const texts: Readonly<Record<string, string>> = {
+    'licence.test.ts': [
+      "import { expect, test } from 'vitest'",
+      '',
+      "// test('the code is under the MIT licence', () => {",
+      '//   expect(1).toBe(1)',
+      '// })',
+      '',
+      '/*',
+      "test('the content is under CC BY 4.0', () => {",
+      '  expect(1).toBe(1)',
+      '})',
+      '*/',
+      '',
+      "suite.test('the footer names both licences', () => {})",
+      '',
+      'const laterOn = "test(\'the page links both licences\', () => {})"',
+      '',
+      "test('the README names both licences', () => {",
+      '  expect(1).toBe(1)',
+      '})',
+    ].join('\n'),
+  }
+
+  // Act
+  const problems = checkProblems(rows, (path) => texts[path])
+
+  // Assert
+  expect(problems).toEqual([
+    'row "CEO-L1-in-a-line-comment": licence.test.ts holds no test named "the code is under the MIT licence".',
+    'row "CEO-L1-in-a-block-comment": licence.test.ts holds no test named "the content is under CC BY 4.0".',
+    'row "CEO-L1-in-another-call": licence.test.ts holds no test named "the footer names both licences".',
+    'row "CEO-L1-in-a-string": licence.test.ts holds no test named "the page links both licences".',
+  ])
+})
+
 test('finds a test whose title is written over two lines or with a variable, by the words of its source', () => {
   // Arrange
   const { rows } = parseLedger(

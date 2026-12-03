@@ -95,6 +95,7 @@ test('the scale follows the stage when the window is resized', async ({
     .toBe(710)
 })
 
+// A tablet's window and a phone's, each a test of its own, so that the width that fails names itself
 for (const windowSize of [
   { width: 720, height: 900 },
   { width: 390, height: 844 },
@@ -173,13 +174,16 @@ test('nothing around the fixed copy control holds it away from the screen, in ol
         'backdropFilter',
         'willChange',
       ] as const
+      // Each ancestor of the control is looked at, since any one of them could be what fixed elements are placed by
       for (
         let element = control.parentElement;
         element !== null;
         element = element.parentElement
       ) {
         const style = getComputedStyle(element)
+        // Each property is read on its own, so that a finding names the one that holds the control
         for (const property of properties) {
+          // Any value but the initial one makes the element what fixed elements inside it are placed by
           if (!['none', 'normal', 'auto', ''].includes(style[property])) {
             found.push(
               `${element.tagName} ${element.className}: ${property} ${style[property]}`,
@@ -254,6 +258,7 @@ for (const windowSize of [
       await page.keyboard.press('Tab')
       const stop = await page.evaluate(() => {
         const element = document.activeElement
+        // Focus on the page itself, or on nothing, has left the controls: there is no stop to judge
         if (element === null || element === document.body) {
           return null
         }
@@ -270,6 +275,7 @@ for (const windowSize of [
         return { words: element.textContent.trim(), isSeen }
       })
       stops.add(stop?.words ?? '')
+      // A control that none of the three points shows is taken to lie behind the copy control or the top bar
       if (stop?.isSeen === false) {
         hidden.push(stop.words)
       }

@@ -65,6 +65,7 @@ export function compareAccessibilityTree(
     return { outcome: 'missing' }
   }
   const running = accessibilityTreeText(snapshot)
+  // A tree equal to the committed file to the last character has no line to name
   if (running === committed) {
     return { outcome: 'equal' }
   }

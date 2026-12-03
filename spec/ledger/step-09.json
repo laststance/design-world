@@ -732,5 +732,31 @@
     "state": "open",
     "built": "no",
     "note": "/ is a documentation page (content/index.mdx). Issue #7 asks for the running pattern."
+  },
+  {
+    "id": "DES-D8-no-text-on-key-art",
+    "from": [
+      {
+        "where": "Design D8 (TEXT-ON-ART)",
+        "line": 4662
+      }
+    ],
+    "requires": "No text is set on key art: a name or title stands under its picture on the black ground, and only the drawing itself is on the art.",
+    "state": "open",
+    "built": "yes",
+    "note": "True by absence: no key art exists at HEAD. DST12's test (no text inside an art element on any built page) is not written."
+  },
+  {
+    "id": "DES-P4-colour-only-inside-key-art",
+    "from": [
+      {
+        "where": "Design Pass 4 (the look)",
+        "line": 4820
+      }
+    ],
+    "requires": "Colour appears only inside key art: no coloured page ground, no icon in a coloured circle, no coloured side border and no emoji.",
+    "state": "open",
+    "built": "yes",
+    "note": "True while no key art exists. A list of prohibitions kept as one rule; no test."
   }
 ]

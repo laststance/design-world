@@ -267,6 +267,7 @@ export async function prepareWalkPage(page: Page): Promise<WalkPage> {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   page.on('console', (message) => {
+    // Only an error of the console is reported; the page may log and warn as it likes
     if (message.type() === 'error') {
       errors.push(message.text())
     }
@@ -379,6 +380,7 @@ export async function prepareWalkPage(page: Page): Promise<WalkPage> {
     const waiting: (() => void)[] = []
     Reflect.set(window, 'walkRefuse', (): number => {
       const refusals = waiting.splice(0)
+      // Each copy still waiting for its answer is refused now, in the order it was asked
       for (const refuse of refusals) {
         refuse()
       }
@@ -389,6 +391,7 @@ export async function prepareWalkPage(page: Page): Promise<WalkPage> {
       value: {
         writeText: async (text: string): Promise<void> => {
           const answer: unknown = Reflect.get(window, 'walkClipboardAnswer')
+          // A clipboard that accepts takes the text at once, and the walk reads it back as what was copied
           if (answer === 'accept') {
             Reflect.set(window, 'walkClipboardText', text)
             return undefined
@@ -397,6 +400,7 @@ export async function prepareWalkPage(page: Page): Promise<WalkPage> {
             const refuse = (): void => {
               reject(new DOMException('refused', 'NotAllowedError'))
             }
+            // A late answer keeps its refusal until the walker gives it; any other answer refuses at once
             if (answer === 'wait') {
               waiting.push(refuse)
             } else {

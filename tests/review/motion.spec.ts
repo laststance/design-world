@@ -14,6 +14,7 @@ async function startRecordingAnimations(page: Page): Promise<void> {
     const seen = new Set<string>()
     Reflect.set(window, 'recordedAnimations', seen)
     const record = (): void => {
+      // Whatever runs on this frame is noted once, by its name and duration, however many frames it lasts
       for (const animation of document.getAnimations()) {
         const name =
           animation instanceof CSSAnimation
@@ -123,6 +124,33 @@ test.describe('for a reader who asked for reduced motion', () => {
       ),
     ).toEqual([])
   })
+
+  test('a button stays as it is under the press: its face keeps its light and what is on it its size', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.goto('/atlas/components/drawer')
+    const search = page
+      .locator('[data-blume-header]')
+      .getByRole('button', { name: 'Search' })
+
+    // Act
+    await search.hover()
+    await page.mouse.down()
+    const underPress = await search.evaluate((button) => ({
+      face: getComputedStyle(button).filter,
+      content: button.firstElementChild
+        ? getComputedStyle(button.firstElementChild).scale
+        : 'nothing on it',
+    }))
+    // The press is called off: the pointer leaves the button before it lets go
+    await page.mouse.move(0, 400)
+    await page.mouse.up()
+
+    // Assert
+    expect(underPress).toEqual({ face: 'none', content: 'none' })
+  })
 })
 
 test.describe('for a reader who welcomes motion', () => {
@@ -159,6 +187,57 @@ test.describe('for a reader who welcomes motion', () => {
     expect(
       animations.some((animation) => animation.includes('site-header')),
     ).toBe(false)
+  })
+
+  test('on a direct visit each block of the Components index rises 28 px into place over 620 ms, the next one 45 ms after the one before it', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
+
+    // Act
+    await page.goto('/atlas/components')
+    const arrival = await page.evaluate(() => {
+      // The keyframes of the arrival, wherever a style sheet holds them
+      const framesIn = (rules: CSSRuleList): string[] =>
+        [...rules].flatMap((rule) => {
+          // A keyframes rule holds frames and no rules to look in; it counts only when it is the arrival's
+          if (rule instanceof CSSKeyframesRule) {
+            return rule.name === 'site-arrive'
+              ? [...rule.cssRules].map((frame) => frame.cssText)
+              : []
+          }
+          return rule instanceof CSSGroupingRule ? framesIn(rule.cssRules) : []
+        })
+      return {
+        // Each block that arrives, in the page's order, with how long it takes and when it starts
+        blocks: [...document.querySelectorAll('#blume-content *')].flatMap(
+          (block) => {
+            const style = getComputedStyle(block)
+            return style.animationName === 'site-arrive'
+              ? [
+                  `${block.localName}: ${style.animationDuration} after ${style.animationDelay}, ${style.animationTimingFunction}`,
+                ]
+              : []
+          },
+        ),
+        frames: [...document.styleSheets].flatMap((sheet) =>
+          framesIn(sheet.cssRules),
+        ),
+      }
+    })
+
+    // Assert
+    expect(arrival).toEqual({
+      blocks: [
+        'nav: 0.62s after 0.04s, cubic-bezier(0.16, 1, 0.3, 1)',
+        'p: 0.62s after 0.085s, cubic-bezier(0.16, 1, 0.3, 1)',
+        'li: 0.62s after 0.175s, cubic-bezier(0.16, 1, 0.3, 1)',
+        'li: 0.62s after 0.22s, cubic-bezier(0.16, 1, 0.3, 1)',
+        'div: 0.62s after 0.38s, cubic-bezier(0.16, 1, 0.3, 1)',
+      ],
+      frames: ['0% { opacity: 0; translate: 0px 28px; }'],
+    })
   })
 
   test("opening an entry from its row carries the row's title to the page's title: both bear one name", async ({
@@ -391,5 +470,58 @@ test.describe('for a reader who welcomes motion', () => {
           !animation.includes('entry-stage-view'),
       ),
     ).toEqual([])
+  })
+  test('"you are here" slides down the sidebar from the row of the page the reader left to the row of the page they opened, over 480 ms', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.goto('/atlas/components/drawer')
+    await animationsEnded(page)
+    await startRecordingAnimations(page)
+
+    // Act
+    await page
+      .locator('[data-blume-nav-tree]')
+      .getByRole('link', { name: 'Modal', exact: true })
+      .click()
+    await expect(page).toHaveURL('/atlas/components/modal')
+
+    // Assert
+    await expect
+      .poll(async () => recordedAnimations(page))
+      .toEqual(
+        expect.arrayContaining([
+          '-ua-view-transition-group-anim-site-nav-current:480',
+        ]),
+      )
+  })
+
+  test('a button gives under the press: its face darkens and what is on it shrinks a little', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.goto('/atlas/components/drawer')
+    await animationsEnded(page)
+    const search = page
+      .locator('[data-blume-header]')
+      .getByRole('button', { name: 'Search' })
+
+    // Act
+    await search.hover()
+    await page.mouse.down()
+    const underPress = await search.evaluate((button) => ({
+      face: getComputedStyle(button).filter,
+      content: button.firstElementChild
+        ? getComputedStyle(button.firstElementChild).scale
+        : 'nothing on it',
+    }))
+    // The press is called off: the pointer leaves the button before it lets go
+    await page.mouse.move(0, 400)
+    await page.mouse.up()
+
+    // Assert
+    expect(underPress).toEqual({ face: 'brightness(0.82)', content: '0.97' })
   })
 })

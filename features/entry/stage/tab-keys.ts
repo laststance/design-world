@@ -17,6 +17,7 @@ function tabIndexOfKey(
   currentIndex: number,
   tabCount: number,
 ): number | null {
+  // Only the four keys of a tab list move it: Right and Left step round the list, Home and End go to its ends
   switch (key) {
     case 'ArrowRight':
       return (currentIndex + 1) % tabCount

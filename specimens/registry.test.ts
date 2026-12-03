@@ -65,6 +65,7 @@ function unloadedComponents(
   const queue = [...registeredFiles]
   // The queue grows while it is walked, so every file reached has its own imports followed once
   for (const file of queue) {
+    // Each file that a reached file imports is reached through it
     for (const imported of importsOf(file)) {
       // A file reached before has its imports queued already
       if (!reached.has(imported)) {
@@ -164,13 +165,24 @@ test('tells fallow that the generated registry loads exactly its specimens, so f
     ),
   )
 
+  const registeredFiles = Object.values(SPECIMEN_FILES).map(
+    (file) => `specimens/${file}`,
+  )
+
   // Act
-  const describedFiles = fallowConfig.dynamicallyLoaded.toSorted()
+  const describedFiles = fallowConfig.dynamicallyLoaded
+  const registeredButNotDescribed = registeredFiles.filter(
+    (file) => !describedFiles.includes(file),
+  )
+  const describedButNotRegistered = describedFiles.filter(
+    (file) => !registeredFiles.includes(file),
+  )
+  const describedTwice = describedFiles.filter(
+    (file, index) => describedFiles.indexOf(file) !== index,
+  )
 
   // Assert
-  expect(describedFiles).toEqual(
-    Object.values(SPECIMEN_FILES)
-      .map((file) => `specimens/${file}`)
-      .toSorted(),
-  )
+  expect(registeredButNotDescribed).toEqual([])
+  expect(describedButNotRegistered).toEqual([])
+  expect(describedTwice).toEqual([])
 })

@@ -847,19 +847,6 @@
     "note": "Built specimen pages link /_astro/_id_.<hash>.css (113 KB) alike. No test pins it."
   },
   {
-    "id": "ENG-T4-deliberate-violation-tried",
-    "from": [
-      {
-        "where": "Eng2 T4; Next Steps step 4",
-        "line": 5314
-      }
-    ],
-    "requires": "One deliberate boundary violation is tried once and makes the architecture check fail.",
-    "state": "open",
-    "built": "no",
-    "note": "No record in the commit messages or in PR #1."
-  },
-  {
     "id": "ENG-D27-lens-and-flow-tests-on-review-build",
     "from": [
       {

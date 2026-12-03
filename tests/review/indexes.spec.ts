@@ -34,6 +34,7 @@ for (const [area, entries] of ENTRIES_BY_AREA) {
     await expect(list.getByRole('link')).toHaveText(
       byTitle.map(({ title }) => title),
     )
+    // Each definition is looked for on its own, so that the one an index lacks is the one the failure names
     for (const { definition } of byTitle) {
       await expect(list.getByText(definition)).toBeVisible()
     }

@@ -65,6 +65,7 @@ export function installMenuToggle(
         return
       }
       const isOpen = root.toggleAttribute(NAV_OPEN_ATTRIBUTE)
+      // Only an opening places the drawer under the header; a closing has nothing to place
       if (isOpen) {
         hangDrawerFromHeader()
       }

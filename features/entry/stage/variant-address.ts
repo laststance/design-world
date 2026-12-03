@@ -500,6 +500,7 @@ export function keepSamePageLinksInPlace(view: Window): () => void {
       // The router assigns the address in a continuation of this dispatch; a task later the browser's entry for
       // the fragment is there, and where it has no state it takes the router's (unless the stage is gone by then)
       view.setTimeout(() => {
+        // Only an entry without state takes the router's, and none does once the stage is gone
         if (!listeners.signal.aborted && view.history.state === null) {
           view.history.replaceState(routerState, '')
         }
@@ -526,6 +527,7 @@ interface ScrollPosition {
  * @returns The position, or `null` when the state holds none.
  */
 function scrollPositionOf(state: unknown): ScrollPosition | null {
+  // Only an object can hold the position that the router writes into an entry's state
   if (typeof state !== 'object' || state === null) {
     return null
   }
@@ -574,6 +576,7 @@ export function keepSamePageHistoryInPlace(view: Window): () => void {
           move.state === null &&
           linkToPlaceOnItsWay?.href === view.location.href
         linkToPlaceOnItsWay = null
+        // The move a link to a place makes is no Back or Forward, so only the other moves are counted
         if (!isLinkToPlace) {
           historyMoveCount += 1
         }

@@ -501,6 +501,7 @@ function readEntry(
   if (!parsed.success) {
     problems.push(...problemsFromIssues(file.path, parsed.error.issues))
   }
+  // A misplaced file or a failed schema is reported above, and no entry is built from either
   if (!(isPlacedRight && parsed.success)) {
     return undefined
   }
@@ -561,6 +562,7 @@ function checkUniqueness(
 ): void {
   const fileById = new Map<string, string>()
   const fileByTitle = new Map<string, string>()
+  // The first entry with an id or a title keeps it; every later one that repeats it is reported
   for (const entry of entries) {
     const fileWithId = fileById.get(entry.id)
     // An id is the file name, so a clash is between areas
@@ -572,6 +574,7 @@ function checkUniqueness(
       })
     }
     const fileWithTitle = fileByTitle.get(entry.title)
+    // The Markdown copy finds an entry by its title, so no two entries may share one
     if (fileWithTitle) {
       problems.push({
         file: entry.file,
@@ -595,7 +598,9 @@ function checkNearEntries(
   problems: CatalogProblem[],
 ): void {
   const ids = new Set(entries.map((entry) => entry.id))
+  // Every entry's list of near entries is checked: a line of it may name no entry, or its own entry
   for (const entry of entries) {
+    // Each line of the list is judged on its own, and a problem names its place in the list
     for (const [index, near] of entry.notTheSameAs.entries()) {
       const key = `notTheSameAs[${index}].entry`
       // An entry is never confused with itself
@@ -641,6 +646,7 @@ function readVariant(
     return undefined
   }
   const parsed = VARIANT.safeParse(file.data)
+  // A variant that fails its schema has no id or entry to check any further
   if (!parsed.success) {
     problems.push(...problemsFromIssues(file.path, parsed.error.issues))
     return undefined
@@ -662,6 +668,7 @@ function readVariant(
       message: `is "${variant.entry}", but the file is in the "${location.entry}" folder.`,
     })
   }
+  // A variant of no entry would have no page to be shown on
   if (!entryIds.has(variant.entry)) {
     problems.push({
       file: file.path,
@@ -690,6 +697,7 @@ function checkPositions(
   problems: CatalogProblem[],
 ): void {
   const fileByPlace = new Map<string, string>()
+  // Each variant claims the place its position names in its entry, the files in the order they were read
   for (const { entry, position, file } of variants) {
     // A variant without a position follows the others, so it takes no place
     if (position === undefined) {
@@ -697,6 +705,7 @@ function checkPositions(
     }
     const place = `${entry} ${position}`
     const other = fileByPlace.get(place)
+    // The first variant to claim a place keeps it; a later one that claims it again is the one reported
     if (other === undefined) {
       fileByPlace.set(place, file)
     } else {
@@ -727,11 +736,13 @@ function checkIndexPages(
   const indexFolders = new Set(
     entries.flatMap((entry) => [atlasRoot, `${atlasRoot}/${entry.area}`]),
   )
+  // The Atlas's own folder and each folder of an area that holds an entry have to have an index page
   for (const folder of indexFolders) {
     const page = contentFiles.find(
       ({ path }) =>
         path === `${folder}/index.mdx` || path === `${folder}/index.md`,
     )
+    // The site links to the index of each such folder, so it has to exist, and no draft of its own may hide it
     if (page === undefined) {
       problems.push({
         file: `${folder}/index.mdx`,
@@ -767,6 +778,7 @@ function checkEveryPage(
   contentFiles: readonly ContentFile[],
   problems: CatalogProblem[],
 ): void {
+  // Every page file is looked at, since Blume publishes any page that does not say it is a draft
   for (const { path, frontmatter } of contentFiles) {
     const index = INDEX_FILE.exec(path)
     const isKnownIndex =
@@ -819,10 +831,12 @@ export function buildCatalog(input: CatalogInput): Catalog {
   const entries: Entry[] = []
   // Only pages with type: term are entries; checkEveryPage looks at the others
   for (const file of input.contentFiles) {
+    // A page that is no term is no entry and has no entry keys to read
     if (file.frontmatter.type !== 'term') {
       continue
     }
     const entry = readEntry(file, problems)
+    // A file that failed to read has its problems reported already and builds no entry
     if (entry) {
       entries.push(entry)
     }
@@ -835,8 +849,10 @@ export function buildCatalog(input: CatalogInput): Catalog {
 
   const entryIds = new Set(entries.map((entry) => entry.id))
   const variants: Variant[] = []
+  // Each variant file is read on its own, so that one build reports every file that is wrong
   for (const file of input.variantFiles) {
     const variant = readVariant(file, entryIds, problems)
+    // A variant file that failed to read has its problems reported already and builds no variant
     if (variant) {
       variants.push(variant)
     }

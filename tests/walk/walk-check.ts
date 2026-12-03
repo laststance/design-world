@@ -517,10 +517,12 @@ async function documentOfFrame(page: Page): Promise<number | null> {
   return page.evaluate(() => {
     const frame = document.querySelector<HTMLIFrameElement>('.stage-frame')
     const frameDocument = frame?.contentDocument
+    // Without a frame, or without a document the page can read, there is no document to number
     if (!frameDocument) {
       return null
     }
     const given = Number(Reflect.get(frameDocument, 'walkNumber') ?? 0)
+    // A document seen before keeps its number, so that the load of another one shows as a new number
     if (given > 0) {
       return given
     }

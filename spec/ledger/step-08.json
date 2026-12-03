@@ -621,23 +621,6 @@
     "note": "Entry pages only; the index pages still read Blume's 'Copy as Markdown' (see DES-LIVE-index-copy-label)."
   },
   {
-    "id": "DES-D13-prompt-in-agent-output",
-    "from": [
-      {
-        "where": "Design D13 (VOCAB)",
-        "line": 4666
-      }
-    ],
-    "requires": "The headings of what agents receive, such as the Markdown copy of an entry, say 'Prompt' and never 'Say'.",
-    "state": "open",
-    "built": "yes",
-    "check": {
-      "file": "tests/review/markdown-copy.spec.ts",
-      "name": "the Markdown copy of Drawer holds no component tag and never the word \"Say\""
-    },
-    "note": "The test reads the Drawer's copy only."
-  },
-  {
     "id": "DES-D14-entry-one-white-control",
     "from": [
       {
@@ -1667,23 +1650,6 @@
       "name": "says from the start that its stage and copy controls do not answer, and how to copy the Prompt instead"
     },
     "note": "The stage and the copy control say so. Blume's search dialog says nothing about needing JavaScript."
-  },
-  {
-    "id": "ENG-CQ-prompt-never-say-test",
-    "from": [
-      {
-        "where": "Eng2 Code quality 4",
-        "line": 5183
-      }
-    ],
-    "requires": "A test fails if a rendered page or a Markdown copy carries the label or heading 'Say'.",
-    "state": "open",
-    "built": "partly",
-    "check": {
-      "file": "tests/review/markdown-copy.spec.ts",
-      "name": "the Markdown copy of Drawer holds no component tag and never the word \"Say\""
-    },
-    "note": "Only the Markdown copy of Drawer is tested; no test reads a rendered page for the word. DESIGN.md states the rule."
   },
   {
     "id": "ENG-TD-flow-switch-variant-changes-sentence-label-copy",

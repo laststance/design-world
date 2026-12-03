@@ -204,6 +204,8 @@ Black text on the white control: 21.00:1.
 
 Text to read is set at the 17px step, and at the compact 16px step where it stands beside or under the stage (the
 checks, the near entries, the stage's caption, the accessibility tree and a Prompt, which are set in Geist Mono).
+Code inside a sentence is text to read as well: Geist Mono at the compact 16px step, never the 0.875em of the words
+around it that Blume gives it.
 The 14px step is for labels, controls and meta lines only; nothing goes below 13px.
 Documentation pages (the entries and the indexes) take their title and section sizes from the approved mockups'
 `site.css` (`.doc h1`, `.doc h2`). `theme.css` raises Tailwind's smallest step, which Blume's chrome uses for small
@@ -262,9 +264,12 @@ passed on keeps its copyright notice and the licence.
   (360ms), which fade in (200ms); the next Prompt rises into place (460ms). A press made while a switch is on its way
   starts from the variant asked for last.
 - The "Copied" confirmation pulses once (320ms) and draws its tick (260ms). An index row under the pointer or the
-  keyboard takes a lighter shade with a ring, shows an arrow at its end and rises by 3px (180ms). Under the
-  press a button darkens and what is on it gives a little (it is drawn at 0.97 of its size); the button itself keeps
-  its size, so that a press near its edge is not lost.
+  keyboard takes a lighter shade with a ring, shows an arrow at its end, which slides into place over 240ms, and
+  rises by 3px (180ms). Under the press a button darkens and what is on it gives a little (it is drawn at 0.97 of its
+  size); the button itself keeps its size, so that a press near its edge is not lost.
+- A movement runs on `--ease-out`, `cubic-bezier(0.16, 1, 0.3, 1)`; a fade of opacity or colour on the browser's
+  `ease-out`. The running specimen fades in over its still (200ms), which goes only once that fade is over (a change of
+  no length, `linear`), and the label of "Operate the specimen" fades in under the pointer or the focus (150ms).
 - Under `prefers-reduced-motion: reduce`, `theme.css` stops every view-transition animation (`::view-transition-group`,
   `-old` and `-new` of every name) and hides every old picture, so page changes and switches are instant with no
   double frame. It turns every transition off (Blume's menu slide and colour fades included; a transition of any
