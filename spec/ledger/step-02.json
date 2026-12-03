@@ -138,9 +138,9 @@
     "state": "met",
     "check": {
       "file": "tests/review/shell.spec.ts",
-      "name": "below 64rem the sections are behind \"Menu\", which opens the full-screen menu: at 720 and at 390 px it covers the whole window under the top bar, edge to edge, with the sections above the page tree, and the page behind it is out of reach"
+      "name": "below 64rem the sections are behind \"Menu\", which opens the full-screen menu: at 720 and at 390 px it covers the whole window under the top bar, edge to edge, with the sections above the page tree, and the page behind it is out of reach and does not scroll"
     },
-    "red": "on the build of the code as it was before this step the menu was Blume's drawer, 256 px wide; the test failed with (diff: - \"isMenuAtTheRightEdge\": true, / + \"isMenuAtTheRightEdge\": false, / - \"width\": 720, / + \"width\": 256, and the same at 390 px). With the bar's section links shown at every width it failed with (diff: - \"isBarHoldingTheSections\": false, / + \"isBarHoldingTheSections\": true,). (2026-12-03).",
+    "red": "on the build of the code as it was before this step the menu was Blume's drawer, 256 px wide; the test failed with (diff: - \"isMenuAtTheRightEdge\": true, / + \"isMenuAtTheRightEdge\": false, / - \"width\": 720, / + \"width\": 256, and the same at 390 px). With the bar's section links shown at every width it failed with (diff: - \"isBarHoldingTheSections\": false, / + \"isBarHoldingTheSections\": true,). (2026-12-03). Seen failing again once the test measured the menu against the window a page can draw on, which leaves out the room a system keeps for the window's scrollbar (2026-12-03): with the built menu's right side 40 px in it failed with (diff: - \"roomLeftAtTheRight\": 0, / + \"roomLeftAtTheRight\": 40,), and with the page behind left to scroll with (diff: - \"doesThePageBehindScroll\": false, / + \"doesThePageBehindScroll\": true,). With the bar's section links shown at every width in the built style sheet it failed again with (diff: - \"isBarHoldingTheSections\": false, / + \"isBarHoldingTheSections\": true,).",
     "note": "Design review D27. The switch is at 64rem, where Blume's drawer becomes the sidebar."
   },
   {
@@ -325,9 +325,9 @@
     "state": "met",
     "check": {
       "file": "tests/review/shell.spec.ts",
-      "name": "below 64rem the sections are behind \"Menu\", which opens the full-screen menu: at 720 and at 390 px it covers the whole window under the top bar, edge to edge, with the sections above the page tree, and the page behind it is out of reach"
+      "name": "below 64rem the sections are behind \"Menu\", which opens the full-screen menu: at 720 and at 390 px it covers the whole window under the top bar, edge to edge, with the sections above the page tree, and the page behind it is out of reach and does not scroll"
     },
-    "red": "on the build of the code as it was before this step the menu was Blume's drawer, 256 px wide; the test failed with (diff: - \"isMenuAtTheRightEdge\": true, / + \"isMenuAtTheRightEdge\": false, / - \"width\": 720, / + \"width\": 256, and the same at 390 px). (2026-12-03).",
+    "red": "on the build of the code as it was before this step the menu was Blume's drawer, 256 px wide; the test failed with (diff: - \"isMenuAtTheRightEdge\": true, / + \"isMenuAtTheRightEdge\": false, / - \"width\": 720, / + \"width\": 256, and the same at 390 px). (2026-12-03). Seen failing again once the test measured the menu against the window a page can draw on, which leaves out the room a system keeps for the window's scrollbar (2026-12-03): with the built menu's right side 40 px in it failed with (diff: - \"roomLeftAtTheRight\": 0, / + \"roomLeftAtTheRight\": 40,), and with the page behind left to scroll with (diff: - \"doesThePageBehindScroll\": false, / + \"doesThePageBehindScroll\": true,).",
     "note": "Blume's drawer, drawn by theme.css as a menu that covers the window under the top bar; Blume makes the page behind it inert while it is open. DESIGN.md, \"The frame\"."
   },
   {

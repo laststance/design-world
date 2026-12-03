@@ -97,7 +97,7 @@ test('the top bar is as high as --header-height says, 64 px, and what sticks und
   expect(offsetsUnderATallerBar).toEqual([240, 96, 96, 96, '104px'])
 })
 
-test('below 64rem the sections are behind "Menu", which opens the full-screen menu: at 720 and at 390 px it covers the whole window under the top bar, edge to edge, with the sections above the page tree, and the page behind it is out of reach', async ({
+test('below 64rem the sections are behind "Menu", which opens the full-screen menu: at 720 and at 390 px it covers the whole window under the top bar, edge to edge, with the sections above the page tree, and the page behind it is out of reach and does not scroll', async ({
   page,
 }) => {
   // Arrange
@@ -124,19 +124,32 @@ test('below 64rem the sections are behind "Menu", which opens the full-screen me
     menus.push({
       width,
       isBarHoldingTheSections,
-      menuBox: await menu.boundingBox(),
+      // Where the menu stands in the window as far as a page can draw on it, which a layer fixed to every edge shows:
+      // a system that keeps room for the window's scrollbar (Linux, Windows) keeps it while the menu is open too,
+      // empty, and nothing of a page reaches into it
+      menuPlace: await menu.evaluate((element) => {
+        const windowLayer = document.createElement('div')
+        windowLayer.style.cssText = 'position: fixed; inset: 0'
+        document.documentElement.append(windowLayer)
+        const windowBox = windowLayer.getBoundingClientRect()
+        windowLayer.remove()
+        const box = element.getBoundingClientRect()
+        return {
+          left: box.left - windowBox.left,
+          top: box.top - windowBox.top,
+          roomLeftAtTheRight: windowBox.right - box.right,
+          roomLeftBelow: windowBox.bottom - box.bottom,
+        }
+      }),
       areSectionsAboveThePageTree:
         (sectionsBox?.y ?? Infinity) < (pageTreeRowBox?.y ?? -Infinity),
-      isMenuAtTheRightEdge: await page.evaluate(
-        (windowWidth) =>
-          document
-            .elementFromPoint(windowWidth - 8, 400)
-            ?.closest('#blume-nav-drawer') !== null,
-        width,
-      ),
       isPageBehindInert: await page
         .locator('#blume-content')
         .evaluate((content) => content.closest('[inert]') !== null),
+      // With no scrollbar of its own, the window gives a reader nothing to scroll the page behind the menu with
+      doesThePageBehindScroll: await page.evaluate(
+        () => getComputedStyle(document.documentElement).overflowY !== 'hidden',
+      ),
     })
   }
 
@@ -145,18 +158,18 @@ test('below 64rem the sections are behind "Menu", which opens the full-screen me
     {
       width: 720,
       isBarHoldingTheSections: false,
-      menuBox: { x: 0, y: 64, width: 720, height: 736 },
+      menuPlace: { left: 0, top: 64, roomLeftAtTheRight: 0, roomLeftBelow: 0 },
       areSectionsAboveThePageTree: true,
-      isMenuAtTheRightEdge: true,
       isPageBehindInert: true,
+      doesThePageBehindScroll: false,
     },
     {
       width: 390,
       isBarHoldingTheSections: false,
-      menuBox: { x: 0, y: 64, width: 390, height: 736 },
+      menuPlace: { left: 0, top: 64, roomLeftAtTheRight: 0, roomLeftBelow: 0 },
       areSectionsAboveThePageTree: true,
-      isMenuAtTheRightEdge: true,
       isPageBehindInert: true,
+      doesThePageBehindScroll: false,
     },
   ])
 })

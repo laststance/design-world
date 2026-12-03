@@ -51,8 +51,10 @@ time out instead of taking its token.
   its navigation drawer as the sidebar) the section links move behind a "Menu" pill, which opens the full-screen
   menu: it covers the whole window under the top bar, edge to edge, and holds the sections, one to a row at the
   sub-heading step (22px), then the page tree. While the menu is open the pill reads "Close" (its name is then "Close
-  menu"), the page behind it is out of reach, and "Close" or Escape puts the menu away. It is Blume's navigation
-  drawer, laid out anew in `theme.css`; nothing is left of the page for a press outside it to land on.
+  menu"), the page behind it is out of reach and does not scroll, and "Close" or Escape puts the menu away. It is
+  Blume's navigation drawer, laid out anew in `theme.css`; nothing is left of the page for a press outside it to land
+  on. Where a system keeps room for the window's scrollbar (Linux, Windows), that room stays, empty, while the menu is
+  open, so that nothing moves: the menu reaches as far as a page can draw.
 - **Below 400px** the bar's parts sit closer (8px apart, 12px from the edges), and no part is ever squeezed.
   **Below 360px** the "GitHub" pill leaves the bar and is the last row of the menu, so that the bar fits a 320px
   screen; where no script runs, and the menu cannot open, it stands in the bar in the Menu pill's place.
