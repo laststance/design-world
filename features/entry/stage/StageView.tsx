@@ -56,13 +56,13 @@ export function StageView({
 }: StageViewProps): ReactElement {
   return (
     <div
-      aria-labelledby={`${view.entryId}-stage-tab-${selected.id}`}
+      aria-labelledby={`${view.subjectId}-stage-tab-${selected.id}`}
       className="stage-view"
       data-entered={frame.entered ? '' : undefined}
       data-layout={layout?.mode}
       data-phase={frame.state.phase}
       data-tree={isTreeShown ? '' : undefined}
-      id={`${view.entryId}-stage-view`}
+      id={`${view.subjectId}-stage-view`}
       ref={measure}
       role={view.variants.length > 1 ? 'tabpanel' : 'group'}
       // The inline head line names the view after the address's tab before this renders in the browser
@@ -386,7 +386,7 @@ function StageTree({
       {/* Only a tree that was recorded says how */}
       {variant.accessibilityTree !== null && (
         <span className="stage-tree-note">
-          {`Recorded in a window of ${String(variant.window.widthPx)} by ${String(variant.window.heightPx)} pixels, in the still's state: ${variant.stillDescription}. It does not follow the running specimen.`}
+          {`Chromium’s computed tree: other browsers and screen readers can differ. Recorded in a window of ${String(variant.window.widthPx)} by ${String(variant.window.heightPx)} pixels, in the still's state: ${variant.stillDescription}. It does not follow the running specimen.`}
         </span>
       )}
       {variant.accessibilityTree ?? 'No accessibility tree is recorded yet.'}

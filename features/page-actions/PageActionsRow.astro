@@ -1,0 +1,40 @@
+---
+/**
+ * The two actions a reader has on a page: "Copy page", which copies the page's Markdown copy (Blume's page action,
+ * the same text as the address with `.md`), and "Report a problem", which opens a new issue with the page's address
+ * filled in.
+ *
+ * Rendered by {@link EntryPage} beside an entry's facts and by {@link DecisionPage} under a decision's opening. It is
+ * the one file of the site that imports Blume's page actions.
+ *
+ * @example
+ * ```astro
+ * <PageActionsRow reportProblemAddress={view.reportProblemAddress} route="/atlas/components/drawer" />
+ * ```
+ */
+import PageActions from 'blume/components/layout/PageActions.astro'
+
+import { blumeData } from '../../lib/blume-data.ts'
+
+interface Props {
+  /** The page's root-relative address, whose Markdown copy "Copy page" copies. */
+  route: `/${string}`
+  /** Where "Report a problem" leads. */
+  reportProblemAddress: string
+}
+
+const { route, reportProblemAddress } = Astro.props
+---
+
+<div class="entry-actions" data-entry-actions>
+  <PageActions
+    divider={false}
+    openInChat={[]}
+    route={route}
+    strings={{ ...blumeData.ui.actions, copyMarkdown: 'Copy page' }}
+  />
+  <a class="entry-report" href={reportProblemAddress}>
+    {' '}
+    Report a problem{' '}
+  </a>
+</div>

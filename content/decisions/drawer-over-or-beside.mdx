@@ -3,6 +3,8 @@ title: A drawer over the page or beside it?
 description: An overlay drawer takes the page away while it is open and a push drawer leaves it in use, so the choice follows what the reader does with the list meanwhile.
 type: decision
 draft: true
+sidebar:
+  label: 'Drawer: over or beside'
 question: Does the page behind the drawer stay usable while the drawer is open?
 variants:
   - id: drawer--overlay
@@ -29,6 +31,8 @@ checks:
   - The drawer has a visible close button with an accessible name.
 ---
 
+<DecisionPage>
+
 The two drawers look alike at rest: a panel at the right edge with the details of one row. They differ in one thing,
 and it decides the rest: what the reader can do with the list while the panel is open.
 
@@ -47,7 +51,19 @@ reader presses another row and the drawer shows that row; nothing is closed firs
 comparing rows, or editing one while reading the others. It costs room. Each side has to work at its narrower width,
 and a phone has no room to share, so there the drawer opens under the list, or covers it after all.
 
+## Side by side
+
+| Aspect                 | Overlay                                   | Push                                                   |
+| ---------------------- | ----------------------------------------- | ------------------------------------------------------ |
+| The page behind it     | Dimmed and inert                          | In view and in use                                     |
+| Keyboard focus         | Stays in the drawer until it closes       | Moves between the list and the drawer                  |
+| Another row            | Close the drawer first                    | Press it: the drawer shows that row                    |
+| Closing                | Escape, the close button, a press outside | Escape, the close button                               |
+| In a window 390px wide | Covers nearly all of the page             | Opens under the list, no taller than 60% of the window |
+
 ## What does not differ
 
 Both close on Escape and on a visible close button, and both return focus to the row that opened them. Neither is the
 place for a question that has to be answered before going on: that is a modal.
+
+</DecisionPage>

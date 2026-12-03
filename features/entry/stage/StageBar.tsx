@@ -44,7 +44,7 @@ export function StageBar({
       ) : (
         <p
           className="stage-single"
-          id={`${view.entryId}-stage-tab-${selected.id}`}
+          id={`${view.subjectId}-stage-tab-${selected.id}`}
         >
           {selected.title}
         </p>
@@ -113,18 +113,18 @@ function VariantTabs({
 
   return (
     <div
-      aria-label={`Variants of ${view.entryTitle}`}
+      aria-label={`Variants of ${view.subjectTitle}`}
       className="stage-tabs"
       ref={tabList}
       role="tablist"
     >
       {view.variants.map((variant, index) => (
         <button
-          aria-controls={`${view.entryId}-stage-view`}
+          aria-controls={`${view.subjectId}-stage-view`}
           aria-selected={variant.id === selected.id}
           className="stage-tab pill"
           data-variant-tab={variant.id}
-          id={`${view.entryId}-stage-tab-${variant.id}`}
+          id={`${view.subjectId}-stage-tab-${variant.id}`}
           key={variant.id}
           onClick={() => {
             onSelect(variant.id)

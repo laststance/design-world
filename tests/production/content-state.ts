@@ -3,13 +3,30 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { parse } from 'yaml'
 
 import { entryPlaceOf, frontmatterOf } from '../../lib/page-source.ts'
-import { SOURCE_FILE, TERM_PAGE, VARIANT } from '../../lib/schemas.ts'
+import {
+  DECISION_PAGE,
+  SOURCE_FILE,
+  TERM_PAGE,
+  VARIANT,
+} from '../../lib/schemas.ts'
 import type { Source, SourceUse } from '../../lib/schemas.ts'
 
 import { asSearched } from './built-files.ts'
 
 /** The folder of the entries, one folder per area. */
 const ATLAS_ROOT = new URL('../../content/atlas/', import.meta.url)
+
+/** The folder of the decisions, one file each. */
+const DECISIONS_ROOT = new URL('../../content/decisions/', import.meta.url)
+
+/** A decision's file, by its name: the decision's id and the page format. */
+const DECISION_FILE = /^(?<id>[^/]+)\.mdx?$/u
+
+/** What follows a page's frontmatter: everything after its second line of dashes. */
+const PAGE_BODY = /^---\r?\n[\s\S]*?\r?\n---\r?\n(?<body>[\s\S]*)$/u
+
+/** A line of an article that is no sentence to read: a tag, a heading, a row of a table, or nothing. */
+const NO_PROSE_LINE = /^(?:\s*$|<|#|\|)/u
 
 /** The folder of the variants, one folder per entry. */
 const VARIANTS_ROOT = new URL('../../variants/', import.meta.url)
@@ -33,6 +50,17 @@ interface EntryState {
    * Every text of its frontmatter (its checks too) and of the sources it names, which its Markdown copy gives readers
    * whole: of a source its title, address, publisher and kind with what to look for, never the id the file names it by.
    */
+  readonly readerTexts: readonly string[]
+}
+
+/** One decision as its file describes it. */
+interface DecisionState {
+  /** The address of the decision's page. */
+  readonly address: string
+  readonly isPublished: boolean
+  /** The decision in one sentence, its question, when to choose each variant, and the paragraphs of its article. */
+  readonly prose: readonly string[]
+  /** Every text of its frontmatter and of the sources it names, with its article, which its page gives readers. */
   readonly readerTexts: readonly string[]
 }
 
@@ -177,23 +205,96 @@ export function variantStates(): VariantState[] {
     })
 }
 
-/** Some entries and variants: what a build leaves out, or what it publishes. */
-interface ContentSet {
-  readonly entries: readonly EntryState[]
-  readonly variants: readonly VariantState[]
+/**
+ * Gives the paragraphs of a page's article: the lines of its body that are sentences to read, each run of them joined
+ * as one paragraph. A tag, a heading and a row of a table are left out.
+ *
+ * @param pageText - The page file's whole text.
+ * @returns The paragraphs, in order.
+ */
+function paragraphsOf(pageText: string): string[] {
+  const body = PAGE_BODY.exec(pageText)?.groups?.body ?? ''
+  return body
+    .split(/\r?\n/u)
+    .reduce<string[][]>(
+      (paragraphs, line) =>
+        // A line that is no prose ends the paragraph before it
+        NO_PROSE_LINE.test(line)
+          ? [...paragraphs, []]
+          : [...paragraphs.slice(0, -1), [...(paragraphs.at(-1) ?? []), line]],
+      [[]],
+    )
+    .filter((lines) => lines.length > 0)
+    .map((lines) => lines.join(' '))
 }
 
 /**
- * Lists the prose of some entries and variants: an entry's definition and its own Prompt, a variant's Prompt and the
- * reason it was kept.
+ * Reads what the content says of each decision: whether its own file says `draft: false`, and every sentence of it. It
+ * reads the files by itself, apart from the catalog and from Blume, so that it can say what their build must hold.
  *
- * @param set - The entries and the variants.
+ * The production tests compare the build with it, and so stay right when the owner publishes a decision.
+ *
+ * @returns The decisions, by path.
+ *
+ * @example
+ * ```ts
+ * decisionStates().map(({ address, isPublished }) => [address, isPublished])
+ * // => [['/decisions/drawer-over-or-beside', false]]
+ * ```
+ */
+export function decisionStates(): DecisionState[] {
+  return readdirSync(DECISIONS_ROOT, { encoding: 'utf8' })
+    .toSorted()
+    .flatMap((file) => {
+      const id = DECISION_FILE.exec(file)?.groups?.id
+      // A folder, or a file that is no page
+      if (id === undefined) {
+        return []
+      }
+      const pageText = readFileSync(new URL(file, DECISIONS_ROOT), 'utf8')
+      const frontmatter = frontmatterOf(file, pageText)
+      const { description, question, variants, read, draft } =
+        DECISION_PAGE.parse(frontmatter)
+      const article = paragraphsOf(pageText)
+      return [
+        {
+          address: `/decisions/${id}`,
+          isPublished: draft === false,
+          prose: [
+            description,
+            question,
+            ...variants.map(({ chooseWhen }) => chooseWhen),
+            ...article,
+          ],
+          readerTexts: [
+            ...textsIn({ ...frontmatter, read: sourcesOf(read) }),
+            ...article,
+          ],
+        },
+      ]
+    })
+}
+
+/** Some entries, variants and decisions: what a build leaves out, or what it publishes. */
+interface ContentSet {
+  readonly entries: readonly EntryState[]
+  readonly variants: readonly VariantState[]
+  /** The decisions; none unless given. */
+  readonly decisions?: readonly DecisionState[]
+}
+
+/**
+ * Lists the prose of some entries, variants and decisions: an entry's definition and its own Prompt, a variant's
+ * Prompt and the reason it was kept, and a decision's sentence, question, conditions and article.
+ *
+ * @param set - The entries, the variants and the decisions.
  * @returns Their prose, entries first.
  */
-function proseOf({ entries, variants }: ContentSet): string[] {
+function proseOf({ entries, variants, decisions = [] }: ContentSet): string[] {
   return [
     ...entries.flatMap(({ definition, prompt }) => [definition, prompt]),
     ...variants.flatMap(({ prompt, keptBecause }) => [prompt, keptBecause]),
+    ...decisions.flatMap(({ prose }) => prose),
   ]
 }
 
@@ -204,10 +305,15 @@ function proseOf({ entries, variants }: ContentSet): string[] {
  * @param set - The entries and the variants.
  * @returns Their texts, entries first.
  */
-function readerTextsOf({ entries, variants }: ContentSet): string[] {
+function readerTextsOf({
+  entries,
+  variants,
+  decisions = [],
+}: ContentSet): string[] {
   return [
     ...entries.flatMap(({ readerTexts }) => readerTexts),
     ...variants.flatMap(({ readerTexts }) => readerTexts),
+    ...decisions.flatMap(({ readerTexts }) => readerTexts),
   ]
 }
 

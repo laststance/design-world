@@ -11,8 +11,8 @@
  * <EntryVariants rows={view.variantRows} variantCount="3 variants" />
  * ```
  */
-import { CopyControl } from './copy/CopyControl.tsx'
 import type { VariantRow } from './entry-view.ts'
+import PromptBlock from './PromptBlock.astro'
 
 interface Props {
   /** The variants the build shows, in the entry's order. */
@@ -41,18 +41,11 @@ const { rows, variantCount } = Astro.props
             <span class="entry-label">Kept because</span>
             {row.keptBecause}
           </p>
-          <div class="entry-prompt-head">
-            <p class="entry-label">Prompt</p>
-            <CopyControl
-              announcement={row.copiedAnnouncement}
-              client:idle
-              label="Copy"
-              nameDetail={row.copyNameDetail}
-              text={row.prompt}
-              tone="quiet"
-            />
-          </div>
-          <p class="entry-prompt">{row.prompt}</p>
+          <PromptBlock
+            copiedAnnouncement={row.copiedAnnouncement}
+            copyNameDetail={row.copyNameDetail}
+            prompt={row.prompt}
+          />
         </li>
       ))}
     </ul>

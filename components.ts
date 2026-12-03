@@ -2,6 +2,7 @@ import { defineComponents } from 'blume'
 
 import MobileNav from './components/MobileNav.astro'
 import SiteHeader from './components/SiteHeader.astro'
+import DecisionPage from './features/decision/DecisionPage.astro'
 import EntryPage from './features/entry/EntryPage.astro'
 import AreaEntries from './features/indexes/AreaEntries.astro'
 import AtlasAreas from './features/indexes/AtlasAreas.astro'
@@ -19,6 +20,7 @@ export default defineComponents({
   },
   mdx: {
     EntryPage,
+    DecisionPage,
     EntryPageDirections,
     LiveContents,
     AtlasAreas,

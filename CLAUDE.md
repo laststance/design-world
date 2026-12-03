@@ -35,16 +35,16 @@ A reference site about interface design for developers who build UI with a codin
   `atlas/<area>/index.mdx` are the indexes; `atlas/<area>/<entry-id>.mdx` are the entries (`type: term`, body
   `<EntryPage />`).
   `sources/<id>.yaml` are the outside pages the content cites, one file each, which a page names by the file's name
-  under `read` or `see`; `decisions/<slug>.mdx` are the decisions (`type: decision`), which the catalog reads and
-  checks and no build shows yet: Blume passes over the folder until their page exists (`pagesNotBuiltYet` in
-  `lib/catalog.ts`); `checked-variants.json` lists the ids of the variants the owner has checked, so that none is
+  under `read` or `see`; `decisions/<slug>.mdx` are the decisions (`type: decision`, body the article inside
+  `<DecisionPage>`; a title that is a question takes a `sidebar.label` that is none, since a row of the page tree is
+  a label at 14px); `checked-variants.json` lists the ids of the variants the owner has checked, so that none is
   renamed afterwards (the owner's change that marks a variant `"checked"` adds its id there).
 - `variants/<entry-id>/<variant-id>.json`: one file per variant of an entry, with its still (`<variant-id>.png`), the
   still for a phone's stage (`<variant-id>.narrow.png`) and its accessibility tree (`<variant-id>.aria.yml`) beside
   it, all written by `pnpm specimens:record`.
 - `components.ts`: Blume's component registry. `layout` replaces Blume's `Header` and `MobileNav`; `mdx` adds the
-  tags the content uses (`EntryPage`, `LiveContents`, `EntryPageDirections`, `AtlasAreas`, `AreaEntries`,
-  `LicenceLinks`). A file
+  tags the content uses (`EntryPage`, `DecisionPage`, `LiveContents`, `EntryPageDirections`, `AtlasAreas`,
+  `AreaEntries`, `LicenceLinks`). A file
   under `specimens/` never goes in it (`component-registry.test.ts` fails if one does).
 - `components/`: the site's chrome. `SiteHeader.astro` (the top bar), `MobileNav.astro` (the full-screen menu below
   64rem, the width at which Blume's drawer becomes the sidebar; use that width, never 1024px, for what goes with it),
@@ -52,16 +52,26 @@ A reference site about interface design for developers who build UI with a codin
   of a page under `pages/`: Blume's `RootLayout` with the site's `Header` and `MobileNav`, the two parts
   `components.ts` replaces for the documentation pages. Every page has this one top bar and no other
   (`tests/review/shell.spec.ts` opens every page a build writes): a new page under `pages/` stands in `SiteLayout`,
-  never in a layout of Blume's own.
+  never in a layout of Blume's own. `SiteLayout` has two frames (`site-frame.ts`): beside the page tree, as a content
+  page stands, and the whole width, for a page with a layout of its own (a decision), which then writes its own first
+  heading and has no second `<header>`.
 - `features/<feature>/`: a feature's own components, logic and tests. `features/entry/`: the entry page
-  (`EntryPage.astro`, `EntryFirstScreen.astro`, `EntryVariants.astro`, `EntrySources.astro`, its view in
+  (`EntryPage.astro`, `EntryFirstScreen.astro`, `EntryVariants.astro`, `EntrySources.astro`, `EntrySection.astro`,
+  `PromptBlock.astro`, its view in
   `entry-view.ts`, its Markdown copy in `entry-markdown.ts`, the issue link in `report-problem.ts`, the inline head
   line in `variant-address-line.ts`); `features/entry/stage/`: the first screen's island (`EntryStage.tsx`: the stage,
   its bar, the frame and its protocol, the Prompt and checks) with its logic in `.ts` modules; `features/entry/copy/`:
   the copy control. `features/indexes/`: the derived lists of the home page and the indexes, the home page's
   directions about an entry page (given only while its list links an area), and their Markdown copies.
   `features/variant-files/`: the JSON file and the still of each shown variant (two prerendered routes).
-  `features/licence/`: the licence page's links as rows (`LicenceLinks.astro`, `licence-links.ts`). A link inside a
+  `features/licence/`: the licence page's links as rows (`LicenceLinks.astro`, `licence-links.ts`).
+  `features/decision/`: the decision page (`DecisionPage.astro`, the tag a decision's file wraps its article in; its
+  view in `decision-view.ts`, its Markdown copy in `decision-markdown.ts`, the page's contents in
+  `article-sections.ts`, read from the article as it was rendered, and the route's pages in `decision-pages.ts`). It
+  shows the entry page's first screen and sections with a decision's variants and checks; each of those parts stands
+  in a block that carries the entry page's root (`data-entry-page`), which their styles hang from, and the article
+  stands outside them, with Blume's article styles. `features/page-actions/`: "Copy page" and "Report a problem"
+  (`PageActionsRow.astro`, the one file that imports Blume's page actions). A link inside a
   sentence is no 44px target on a touch screen (`tests/review/touch.spec.ts` fails on one), so a page's links stand as
   rows or controls.
 - `specimens/`: the running variants (React, Base UI, Tailwind). `specimens/<entry-id>/` holds an entry's specimens,
@@ -98,6 +108,11 @@ A reference site about interface design for developers who build UI with a codin
   writes none of what it would generate there itself: of `/404` its own page with that page's Markdown and JSON
   copies, so a build has `404.html` and neither `404.md` nor `404.json`. The page imports from `components/`,
   `features/` and `lib/`, which the `pages` zone of `.fallowrc.json` allows.
+- `pages/decisions/[slug].astro`: the decision route, one page for each decision the build shows
+  (`features/decision/decision-pages.ts` lists them), which Blume mounts in every build. A decision's file is a
+  content page at the same address, so that Blume writes its Markdown copy, its search record and its line in
+  `llms.txt`; the route outranks Blume's own page there, and Astro's build log says so once for each decision
+  ("conflicts with higher priority route"): that warning is expected.
 - `pages/_specimens/[id].astro`: the specimens' page, one specimen page for each variant the build shows
   (`specimens/specimen-pages.ts` lists them). The integration in `blume.config.ts` mounts it (its path is
   `SPECIMEN_ROUTE` of `specimens/specimen-styles.ts`, which reads what it imports) at
@@ -123,7 +138,10 @@ A reference site about interface design for developers who build UI with a codin
   failed run the set is made whole (git, or a new run), not judged by a green suite. It refuses to start while anything
   answers on its port (8823), and records only a server that hands out the file it has put into this checkout's build.
   `build-published-sample.ts` (run by `pnpm build:published`; what the sample is: `published-sample.ts`) builds the
-  site with one entry published and one of its variants checked, for `tests/production/published.spec.ts`. The sample
+  site with one entry published and one of its variants checked, for `tests/production/published.spec.ts`, twice:
+  first with a base address, into `.published-sample/hosted/dist/` (only such a build writes a sitemap, which a test
+  reads for the pages it lists), then into `.published-sample/dist/`, which every other test of the sample reads.
+  The sample
   also has the owner open that entry's first source to read 180 days before the moment its build is pinned at
   (`DESIGN_WORLD_BUILD_MOMENT`), and no other source of any entry, whatever the real files say: seen from that moment,
   stale from any later clock, so a page or a Markdown copy that judged from a clock of its own fails the tests. It

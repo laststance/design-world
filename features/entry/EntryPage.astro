@@ -21,15 +21,15 @@
  * <EntryPage />
  * ```
  */
-import PageActions from 'blume/components/layout/PageActions.astro'
-
 import { blumeData } from '../../lib/blume-data.ts'
 import { buildMomentOf } from '../../lib/build-moment.ts'
 import { loadCatalog } from '../../lib/catalog.ts'
+import PageActionsRow from '../page-actions/PageActionsRow.astro'
 import { CopyControl } from './copy/CopyControl.tsx'
 import EntryFirstScreen from './EntryFirstScreen.astro'
 import './entry-page.css'
 import { entryPageView } from './entry-view.ts'
+import EntrySection from './EntrySection.astro'
 import EntrySources from './EntrySources.astro'
 import EntryVariants from './EntryVariants.astro'
 
@@ -69,17 +69,10 @@ const { entry } = view
         </dd>
       </div>
     </dl>
-    <div class="entry-actions" data-entry-actions>
-      <PageActions
-        divider={false}
-        openInChat={[]}
-        route={entry.address}
-        strings={{ ...blumeData.ui.actions, copyMarkdown: 'Copy page' }}
-      />
-      <a class="entry-report" href={view.reportProblemAddress}>
-        Report a problem
-      </a>
-    </div>
+    <PageActionsRow
+      reportProblemAddress={view.reportProblemAddress}
+      route={entry.address}
+    />
   </div>
 
   <style is:inline set:html={view.sharedTitleStyles}></style>
@@ -106,15 +99,11 @@ const { entry } = view
     <p class="entry-prompt">{entry.prompt}</p>
   </section>
 
-  <section aria-labelledby="check" class="entry-section">
-    <div class="entry-section-head">
-      <h2 id="check">Check</h2>
-      <span class="entry-count">{view.checkCount}</span>
-    </div>
+  <EntrySection count={view.checkCount} heading="Check" id="check">
     <ul class="entry-checks">
       {entry.checks.map((check) => (
         <li>{check}</li>
       ))}
     </ul>
-  </section>
+  </EntrySection>
 </div>

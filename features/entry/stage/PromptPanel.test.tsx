@@ -50,8 +50,8 @@ const PUSH: StageVariantView = {
 
 /** Drawer's first screen with six checks, of which five show. */
 const VIEW: FirstScreenView = {
-  entryId: 'drawer',
-  entryTitle: 'Drawer',
+  subjectId: 'drawer',
+  subjectTitle: 'Drawer',
   variants: [PUSH],
   prompt: 'Open the details in a drawer anchored to the right edge.',
   copyLabel: 'Copy prompt + 6 checks',

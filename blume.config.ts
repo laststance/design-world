@@ -6,6 +6,7 @@ import { defineConfig } from 'blume'
 import type { BlumeConfig } from 'blume'
 import type { LocalFontConfig } from 'blume/theme/fonts.ts'
 
+import { decisionPageMarkdown } from './features/decision/decision-markdown.ts'
 import { entryPageMarkdown } from './features/entry/entry-markdown.ts'
 import { VARIANT_ADDRESS_LINE } from './features/entry/variant-address-line.ts'
 import {
@@ -19,7 +20,6 @@ import { recordBuildMoment, takeBuildMoment } from './lib/build-moment.ts'
 import {
   CONTENT_FOLDER,
   loadCatalog,
-  pagesNotBuiltYet,
   shownVariants,
   unpublishedIndexPages,
 } from './lib/catalog.ts'
@@ -31,7 +31,7 @@ import {
   assertStaticBuild,
 } from './lib/host-headers.ts'
 import { PAGE_MOVES_LINE } from './lib/page-moves-line.ts'
-import { TERM_KEYS } from './lib/schemas.ts'
+import { DECISION_KEYS, TERM_KEYS } from './lib/schemas.ts'
 import {
   LICENCE_LINE,
   LICENCE_PAGE,
@@ -295,13 +295,15 @@ export default defineConfig({
   content: {
     root: CONTENT_FOLDER,
     // An index page that would list nothing in this build is left out, so that no page, sidebar row, search result
-    // or llms.txt line leads to an area or a section with nothing published. So is a page of a kind no build has a
-    // template for yet (a decision), whose file the catalog reads and checks all the same.
-    exclude: [...unpublishedIndexPages(catalog), ...pagesNotBuiltYet()],
+    // or llms.txt line leads to an area or a section with nothing published.
+    exclude: unpublishedIndexPages(catalog),
     types: {
       // An entry of the Atlas: Blume checks these keys on every page with `type: term` (a missing or unknown key
       // fails the build at the file); the catalog parses them again with the same schemas.
       term: { frontmatter: TERM_KEYS },
+      // A decision: Blume checks these keys on every page with `type: decision`, and the catalog parses them again
+      // with the same schemas.
+      decision: { frontmatter: DECISION_KEYS },
     },
   },
   // A static build; the base address is configuration (SITE_URL) and stays unset until a domain is chosen.
@@ -338,6 +340,7 @@ export default defineConfig({
     // search index), so that no copy carries a component tag.
     markdownComponents: {
       EntryPage: entryPageMarkdown,
+      DecisionPage: decisionPageMarkdown,
       EntryPageDirections: entryPageDirectionsMarkdown,
       LiveContents: liveContentsMarkdown,
       AtlasAreas: atlasAreasMarkdown,

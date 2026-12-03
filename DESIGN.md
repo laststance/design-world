@@ -65,6 +65,24 @@ time out instead of taking its token.
 - **Sidebar**: Blume's page tree. "You are here" is a 2px white bar beside the row and heavier type, on top of the
   row's shade.
 
+## The decision page
+
+A decision page stands in the site's frame at the whole width (`components/SiteLayout.astro`, frame `whole-width`):
+the same top bar, no page tree beside it and no path above it, a body up to 1180px wide in the middle of the window,
+and the site's footer. Its opening is set in the middle: "Decision" (14px, the second grey), the title as the page's
+one headline (the display step from 64rem, the documentation title step below), the decision in one sentence (17px,
+at most 640px wide), how much there is to compare, read and check (14px, the third grey), then "Copy page" and
+"Report a problem". Under it, at the left edge of the body: the question (the sub-heading step) and a table of two
+columns, "Choose" and "When", one row to a variant (16px; hairlines between the rows). Then the entry page's first
+screen with the decision's variants and checks (below), 40px under the table.
+
+The reading part follows 64px lower: from 64rem the contents ("On this page", 14px links, the second grey) stand in a
+column 200px wide beside a column of text at most 760px wide, and stay in view while the page scrolls, 24px under the
+top bar; below 64rem they stand above the text. The text is the article as Blume sets any article, then the entry
+page's sections: Read, Prompt (each variant with its entry's name, which leads to the entry on that variant, and a
+"Copy" of its own) and Check, where each check is a card (14px corners, the first surface, 16px text) in a grid of
+columns at least 220px wide.
+
 ## The entry page
 
 An entry page uses Blume's `wide` mode (sidebar and title, no contents column). From the top: the entry's name (the

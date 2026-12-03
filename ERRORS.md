@@ -320,3 +320,9 @@ decision says `draft: true`.
 
 Every page in `content/decisions/` but its index is a decision. Without `type: decision` its keys are not checked. Add
 `type: decision` and the decision's keys, or move the page elsewhere.
+
+### DW1606
+
+**Two decisions have one title.**
+
+The Markdown copy of a decision's page finds its decision by the title. Give one of the two another title.

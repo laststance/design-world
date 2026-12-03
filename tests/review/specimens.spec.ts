@@ -18,6 +18,36 @@ test('a specimen page stays out of search, and names no canonical address beside
   await expect(page).toHaveTitle('Drawer, Overlay variant - Design World')
 })
 
+test('every specimen page loads one style sheet, the same file for every variant, so that a browser keeps it once', async ({
+  page,
+}) => {
+  // Arrange
+  const specimenPaths = [
+    '/specimens/drawer--overlay',
+    '/specimens/drawer--push',
+    '/specimens/drawer--inline',
+    '/specimens/modal--confirm',
+  ]
+  const sheetsOfEachPage: string[][] = []
+
+  // Act
+  // Each variant's page in turn: the style sheets its document links
+  for (const specimenPath of specimenPaths) {
+    await page.goto(specimenPath)
+    sheetsOfEachPage.push(
+      await page
+        .locator('link[rel="stylesheet"]')
+        .evaluateAll((links) =>
+          links.map((link) => link.getAttribute('href') ?? ''),
+        ),
+    )
+  }
+
+  // Assert
+  expect(sheetsOfEachPage.map((sheets) => sheets.length)).toEqual([1, 1, 1, 1])
+  expect(new Set(sheetsOfEachPage.flat()).size).toBe(1)
+})
+
 test("a specimen page is bare: its own document with Blume's styles and none of the site's frame", async ({
   page,
 }) => {

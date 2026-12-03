@@ -9,6 +9,10 @@
  * parts `components.ts` registers for content pages, and the page's title and description as the first blocks of the
  * article, as Blume's own route writes them. The page has no contents column: its body takes the column's width.
  *
+ * A page with a layout of its own (a decision) asks for the whole width: no page tree stands beside it, the body
+ * spans the window under the top bar (`theme.css` widens Blume's centred column for it), and the page writes its own
+ * first heading. The path above the page, the page's end and the site's footer stay.
+ *
  * @example
  * ```astro
  * <SiteLayout title="This page is not in the atlas" route="/404" isListed={false}>
@@ -20,6 +24,8 @@ import RootLayout from 'blume/components/layout/RootLayout.astro'
 
 import { blumeData } from '../lib/blume-data.ts'
 import MobileNav from './MobileNav.astro'
+import { frameLayoutOf } from './site-frame.ts'
+import type { SiteFrame } from './site-frame.ts'
 import SiteHeader from './SiteHeader.astro'
 
 interface Props {
@@ -31,10 +37,19 @@ interface Props {
   route: `/${string}`
   /** Whether a search engine may list the page; a page that says no also names no canonical address. */
   isListed: boolean
+  /** The frame the page stands in; beside the page tree unless given. */
+  frame?: SiteFrame
 }
 
-const { title, description, route, isListed } = Astro.props
+const {
+  title,
+  description,
+  route,
+  isListed,
+  frame = 'beside-the-page-tree',
+} = Astro.props
 const { config, navigation, ui } = blumeData
+const { pageMode, isHeadingTheLayouts } = frameLayoutOf(frame)
 ---
 
 <RootLayout
@@ -55,7 +70,7 @@ const { config, navigation, ui } = blumeData
   navigation={navigation}
   noindex={!isListed}
   page={{ title, description, route }}
-  pageMode="wide"
+  pageMode={pageMode}
   pagination={false}
   related={false}
   searchEnabled={config.search.enabled}
@@ -66,7 +81,11 @@ const { config, navigation, ui } = blumeData
   toc={config.toc}
   ui={ui}
 >
-  <h1>{title}</h1>
-  {description && <p class="text-lg text-muted-foreground">{description}</p>}
-  <slot />
+  {isHeadingTheLayouts && <h1>{title}</h1>}
+  {isHeadingTheLayouts && description && (
+    <p class="text-lg text-muted-foreground">{description}</p>
+  )}
+  <div class="site-frame" data-site-frame={frame}>
+    <slot />
+  </div>
 </RootLayout>

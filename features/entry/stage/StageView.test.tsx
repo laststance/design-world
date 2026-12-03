@@ -39,8 +39,8 @@ const OVERLAY: StageVariantView = {
 
 /** Drawer's first screen with one variant. */
 const VIEW: FirstScreenView = {
-  entryId: 'drawer',
-  entryTitle: 'Drawer',
+  subjectId: 'drawer',
+  subjectTitle: 'Drawer',
   variants: [OVERLAY],
   prompt: 'Open the details in a drawer.',
   copyLabel: 'Copy prompt + 2 checks',
@@ -372,6 +372,26 @@ test("says above the accessibility tree that it was recorded in the variant's ow
       'Recorded in a window of 1024 by 576 pixels, in the still&#x27;s state: Drawer, the Overlay variant, in its open state. It does not follow the running specimen.',
     ),
   ).toBe(true)
+})
+
+test('says above the accessibility tree, in one line, that it is Chromium’s computed tree and that other browsers and screen readers can differ', () => {
+  // Arrange
+  const state: FrameState = {
+    phase: 'ready',
+    variantId: 'drawer--overlay',
+    token: 'a1',
+  }
+
+  // Act
+  const html = viewHtml(state, { isTreeShown: true })
+  const note = /<span class="stage-tree-note">(?<words>[^<]*)<\/span>/u.exec(
+    html,
+  )?.groups?.words
+
+  // Assert
+  expect(note?.split('. ')[0]).toBe(
+    'Chromium’s computed tree: other browsers and screen readers can differ',
+  )
 })
 
 test('says only that no accessibility tree is recorded yet for a variant that has none, and nothing of how one was recorded', () => {

@@ -712,6 +712,40 @@ test("on a phone the still that stands in for the specimen is the one taken at a
   ])
 })
 
+test('when the specimen’s address is blocked the still stays, and after eight seconds on the screen the stage says "Could not load" with "Try again" and "Open in a new tab"; "Try again" brings the specimen once its address answers', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.route('**/specimens/**', async (route) => route.abort())
+  await page.goto('/atlas/components/drawer')
+  const stageView = page.locator('.stage-view')
+  const notice = stageView.locator('.stage-notice')
+
+  // Act
+  await expect(notice).toBeVisible({ timeout: 15_000 })
+  const whatTheStageShows = {
+    words: await notice.locator('p').textContent(),
+    isTheStillShown: await stageView.locator('.stage-still:visible').count(),
+    tryAgain: await notice.getByRole('button', { name: 'Try again' }).count(),
+    openInANewTab: await notice
+      .getByRole('link', { name: 'Open in a new tab' })
+      .getAttribute('href'),
+  }
+  await page.unroute('**/specimens/**')
+  await notice.getByRole('button', { name: 'Try again' }).click()
+
+  // Assert
+  expect(whatTheStageShows).toEqual({
+    words: 'Could not load',
+    isTheStillShown: 1,
+    tryAgain: 1,
+    openInANewTab: '/specimens/drawer--overlay',
+  })
+  await expect(stageView).toHaveAttribute('data-phase', 'ready')
+  await expect(notice).toHaveCount(0)
+})
+
 test("the still shows the whole pattern at every screen: the window's on a desktop and on a tablet, never cropped, and a phone's on a phone", async ({
   browser,
 }) => {

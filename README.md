@@ -99,10 +99,11 @@ place only (plain, after the command): any other way fails the command too.
 - **Decision**: one MDX file per question, `content/decisions/<slug>.mdx`, with `type: decision`: its `question`, the
   two or three `variants` it compares, each by its id with `chooseWhen`, at least four sources under `read` and at
   least five `checks`, which hold whichever variant is chosen. Its article is written once, with no text of a
-  variant's own. The catalog reads and checks every decision at every command; the page itself is not built yet, so
-  Blume is told to pass over the folder (`pagesNotBuiltYet` in `lib/catalog.ts`). A decision is published
-  (`draft: false`, the owner's alone) only once every variant it compares is checked and its entry published: the
-  build fails otherwise, naming the decision and the variant.
+  variant's own, inside the one tag `<DecisionPage>`, which lays the page out around it. The catalog reads and checks
+  every decision at every command. A decision is published (`draft: false`, the owner's alone) only once every variant
+  it compares is checked and its entry published: the build fails otherwise, naming the decision and the variant. Its
+  title is often a question, so its row in the page tree takes a label that is none (`sidebar.label`): a row there is a
+  label at 14px, and a sentence is set at 16px or more.
 - **Variant**: one JSON file per variant, `variants/<entry-id>/<variant-id>.json`, with the id `<entry-id>--<slug>`,
   which never changes once the owner has checked the variant: `content/checked-variants.json` lists the ids of the
   checked ones, and a build without a variant of a listed id fails, so a rename is refused. Its schema is `VARIANT`
@@ -169,6 +170,23 @@ place only (plain, after the command): any other way fails the command too.
   (`agents.markdownComponents`) turn the site's tags into plain Markdown there, so an entry's copy carries the whole
   entry and no component tag; each variant comes with its address on the entry and its JSON file, absolute once the
   site has a base address (`SITE_URL`).
+
+## The decision page
+
+A decision's page (`/decisions/<slug>`) is a page of the site's own: the route `pages/decisions/[slug].astro` renders
+the decision's file through `<DecisionPage>` (`features/decision/`), in the site's frame at the whole width, with the
+same top bar and no page tree beside it. The file is a content page at the same address too, so that Blume writes its
+Markdown copy, its search record and its line in `llms.txt`; the route outranks Blume's own page there, which Astro
+says in the build's log once for each decision ("conflicts with higher priority route").
+
+From the top it reads: what kind of page it is, the title, the decision in one sentence, how much there is to
+compare, read and check, "Copy page" and "Report a problem"; the question, with each variant and when to choose it;
+the stage with the variants it compares, the Prompt of the one on show, the checks and "Copy prompt for <variant> + n
+checks" (the entry page's first screen, with the decision's checks); then, beside the contents, which stay in view
+from 64rem, the article, Read, each variant's Prompt with a "Copy" of its own and the way to its entry, and the
+checks as cards. `?variant=<id>` opens the page on a variant, as on an entry. The Markdown copy carries the question,
+each variant with when to choose it, its address, its JSON file and its Prompt, then the article, the sources and the
+checks.
 
 ## The entry page
 
