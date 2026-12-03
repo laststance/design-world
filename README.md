@@ -3,6 +3,8 @@
 Design World is a reference site about interface design for developers who build UI with a coding agent. Each entry
 names a UI pattern, gives a Prompt and checks to paste into the agent, and runs the variants it has.
 
+The site is at [design-world-two.vercel.app](https://design-world-two.vercel.app).
+
 The repository holds the site's frame (header, menu, theme), the content model, and the first two entries, Drawer
 and Modal, both drafts. An entry page with a variant to show opens on a stage where its variants run (each one a page
 of its own, framed on the stage), with the variant's Prompt, the entry's checks and a control that copies them; one

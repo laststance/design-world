@@ -1,0 +1,153 @@
+import { existsSync, readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+
+import { expect, test } from '@playwright/test'
+
+/** The production build of the sample of a partly published site (`pnpm build:published`). */
+const SAMPLE_OUTPUT = fileURLToPath(
+  new URL('../../.published-sample/dist/', import.meta.url),
+)
+
+/** The same sample built with a base address, which a sitemap and the social cards need. */
+const HOSTED_SAMPLE_OUTPUT = fileURLToPath(
+  new URL('../../.published-sample/hosted/dist/', import.meta.url),
+)
+
+/** The pages the sample publishes, by the file of each. */
+const PAGES = [
+  'index.html',
+  'atlas/index.html',
+  'atlas/components/index.html',
+  'atlas/components/drawer/index.html',
+  'licence/index.html',
+]
+
+/** A page's title, as its file writes it. */
+const TITLE = /<title>(?<title>[^<]*)<\/title>/u
+
+/** A page's description for search engines and link previews, as its file writes it. */
+const DESCRIPTION = /<meta name="description" content="(?<description>[^"]*)"/u
+
+/** The picture a link preview shows for a page, as its file names it. */
+const CARD = /<meta property="og:image" content="(?<card>[^"]*)"/u
+
+test('every page the sample publishes has its Markdown twin at its address with .md added, and the build has llms.txt and llms-full.txt', () => {
+  // Arrange
+  const files = [
+    'index.md',
+    'atlas.md',
+    'atlas/components.md',
+    'atlas/components/drawer.md',
+    'licence.md',
+    'llms.txt',
+    'llms-full.txt',
+  ]
+
+  // Act
+  const missing = files.filter((file) => !existsSync(`${SAMPLE_OUTPUT}${file}`))
+
+  // Assert
+  expect(missing).toEqual([])
+})
+
+test('llms.txt lists the published pages section by section in the order of the site’s page tree: the home page and the licence, then the Atlas, its area and the entry', () => {
+  // Arrange
+  const text = readFileSync(`${SAMPLE_OUTPUT}llms.txt`, 'utf8')
+  const pagesPart = text.slice(0, text.indexOf('## Agent resources'))
+
+  // Act
+  const outline = pagesPart
+    .split('\n')
+    .map(
+      (line) =>
+        /^#{2,3} .+$/u.exec(line)?.[0] ??
+        /^- \[[^\]]+\]\((?<address>[^)]+)\)/u.exec(line)?.groups?.address,
+    )
+    .filter((part) => part !== undefined)
+
+  // Assert
+  expect(outline).toEqual([
+    '## Docs',
+    '/',
+    '/licence',
+    '## Atlas',
+    '/atlas',
+    '### Components',
+    '/atlas/components',
+    '/atlas/components/drawer',
+  ])
+})
+
+test('every page the sample publishes has a title and a description of its own: an entry’s are its name and its definition', () => {
+  // Arrange
+  const pages = PAGES.map((page) =>
+    readFileSync(`${SAMPLE_OUTPUT}${page}`, 'utf8'),
+  )
+
+  // Act
+  const words = pages.map((page) => [
+    TITLE.exec(page)?.groups?.title,
+    DESCRIPTION.exec(page)?.groups?.description,
+  ])
+
+  // Assert
+  expect(words).toEqual([
+    [
+      'Design World',
+      'Interface patterns for developers who build UI with a coding agent. Each entry names a pattern, gives a Prompt to paste and runs the variants it has.',
+    ],
+    [
+      'Atlas - Design World',
+      'The patterns of interface design, one entry for each, grouped into areas.',
+    ],
+    [
+      'Components - Design World',
+      'The parts an interface is built from, one entry for each part.',
+    ],
+    [
+      'Drawer - Design World',
+      'A drawer is a panel anchored to an edge of the screen that slides in over or beside the page while the page behind it stays in view.',
+    ],
+    [
+      'Licence - Design World',
+      "What you may do with this site's text and code, and what on it belongs to someone else.",
+    ],
+  ])
+})
+
+test('with a base address the build writes a sitemap of the published pages and a social card for each, which the page names for link previews at that address', () => {
+  // Arrange
+  const sitemap = readFileSync(`${HOSTED_SAMPLE_OUTPUT}sitemap.xml`, 'utf8')
+  const pages = PAGES.map((page) =>
+    readFileSync(`${HOSTED_SAMPLE_OUTPUT}${page}`, 'utf8'),
+  )
+
+  // Act
+  const listed = [...sitemap.matchAll(/<loc>(?<address>[^<]+)<\/loc>/gu)].map(
+    (match) => match.groups?.address,
+  )
+  const cards = pages.map((page) => CARD.exec(page)?.groups?.card ?? '')
+  const cardsWithoutAFile = cards.filter(
+    (card) =>
+      !existsSync(
+        `${HOSTED_SAMPLE_OUTPUT}${card.replace('https://design-world.example/', '')}`,
+      ),
+  )
+
+  // Assert
+  expect(listed.toSorted()).toEqual([
+    'https://design-world.example/',
+    'https://design-world.example/atlas',
+    'https://design-world.example/atlas/components',
+    'https://design-world.example/atlas/components/drawer',
+    'https://design-world.example/licence',
+  ])
+  expect(cards).toEqual([
+    'https://design-world.example/og/index.png',
+    'https://design-world.example/og/atlas.png',
+    'https://design-world.example/og/atlas/components.png',
+    'https://design-world.example/og/atlas/components/drawer.png',
+    'https://design-world.example/og/licence.png',
+  ])
+  expect(cardsWithoutAFile).toEqual([])
+})

@@ -53,3 +53,47 @@ test('the registry guard catches a specimen named by an import or by a path', ()
     './specimens/drawer/Push.astro',
   ])
 })
+
+/** The tags of one block of a source text: the names at the start of the lines between the block's braces. */
+const TAG_LINE = /^\s+(?<tag>[A-Z][A-Za-z]+)\b/gmu
+
+/**
+ * Lists the tags a block of a source text names, each at the start of a line of its own.
+ *
+ * @param source - The source text.
+ * @param opening - The line that opens the block, as `mdx: {`.
+ * @returns The tags, in the order they are written.
+ */
+function tagsOfBlock(source: string, opening: string): string[] {
+  const start = source.indexOf(opening)
+  const block = source.slice(start + opening.length, source.indexOf('}', start))
+  return [...block.matchAll(TAG_LINE)].map((match) => match.groups?.tag ?? '')
+}
+
+test('every tag the site adds to MDX has a Markdown serializer in the configuration, so that no copy of a page carries a component tag', () => {
+  // Arrange
+  const registrySource = readFileSync(
+    new URL('./components.ts', import.meta.url),
+    'utf8',
+  )
+  const configurationSource = readFileSync(
+    new URL('./blume.config.ts', import.meta.url),
+    'utf8',
+  )
+
+  // Act
+  const tags = tagsOfBlock(registrySource, 'mdx: {')
+  const serialized = tagsOfBlock(configurationSource, 'markdownComponents: {')
+
+  // Assert
+  expect(tags).toEqual([
+    'EntryPage',
+    'DecisionPage',
+    'EntryPageDirections',
+    'LiveContents',
+    'AtlasAreas',
+    'AreaEntries',
+    'LicenceLinks',
+  ])
+  expect(serialized).toEqual(tags)
+})
