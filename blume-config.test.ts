@@ -38,6 +38,8 @@ const SOURCE_SEEN_ON_DECEMBER_2 = {
   source: 'm3-side-sheets-overview',
   lookFor: 'the two kinds of side sheet',
   lastSeen: '2026-12-02',
+  reviewHash:
+    '9be1f1f9400f979066147032f1e392712621b58fbee8bfb02b5b7c48e76c27b2',
 }
 
 test("takes the command's moment before it has the content checked, so that a lastSeen is judged from the moment the pages are", async () => {
@@ -145,7 +147,7 @@ test('a dev server given a moment judges a lastSeen from that moment, as a build
   expect(isTaken).toBe(false)
 })
 
-test('Blume checks an entry’s frontmatter with the schemas the catalog parses it with: the configuration gives the page type "term" the eight keys of an entry, each the very schema the catalog’s own holds', async () => {
+test('Blume checks an entry’s frontmatter with the schemas the catalog parses it with: the configuration gives the page type "term" the nine keys of an entry, each the very schema the catalog’s own holds', async () => {
   // Arrange
   const commandLine = process.argv
   process.argv = ['node', '/project/node_modules/blume/bin/blume.mjs', 'build']
@@ -175,6 +177,7 @@ test('Blume checks an entry’s frontmatter with the schemas the catalog parses 
     'checks',
     'read',
     'see',
+    'siteKinds',
   ])
   expect(keysTheCatalogParsesOtherwise).toEqual([])
 })

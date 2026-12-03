@@ -394,7 +394,7 @@
       "name": "the boundaries let a specimen’s own test import the specimen it tests: fallow architecture reports nothing for a test file under specimens/, by the project’s own zones and rules"
     },
     "red": "put the specimens' test files into the zone specimen-registry in .fallowrc.json, which may import no specimen; the test failed with \"AssertionError: expected 1 to be +0 // Object.is equality\". (2026-12-03).",
-    "note": "The specimens zone of .fallowrc.json holds the specimens' tests (specimens/registry.test.ts and others)."
+    "note": "The specimens zone of .fallowrc.json holds the specimens' tests (specimens/specimen-styles.test.ts and others)."
   },
   {
     "id": "ENG-D5-unscaled-under-614",

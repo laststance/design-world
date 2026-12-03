@@ -49,6 +49,7 @@ import {
   stillFile,
   unpublishedIndexPages,
   variantDataAddress,
+  variantFileReviewHash,
 } from './catalog.ts'
 import type {
   Catalog,
@@ -56,6 +57,7 @@ import type {
   SourceFile,
   VariantFile,
 } from './catalog.ts'
+import { useReviewHash, variantReviewHash } from './review-hash.ts'
 
 /** Drawer as its file reads: a draft entry of the Components area that names Modal as a near entry. */
 const DRAWER_FILE: ContentFile = {
@@ -156,6 +158,10 @@ const DRAWER_WITH_A_SOURCE: ContentFile = {
         source: 'm3-side-sheets-overview',
         lookFor: 'the two kinds of side sheet',
         lastSeen: '2026-11-24',
+        reviewHash: useReviewHash({
+          url: 'https://m3.material.io/components/side-sheets/overview',
+          lookFor: 'the two kinds of side sheet',
+        }),
       },
     ],
   },
@@ -182,8 +188,25 @@ const OVERLAY_FILE: VariantFile = {
   data: OVERLAY_DATA,
 }
 
+/**
+ * Gives a variant's JSON as the review helper leaves it once the owner has checked the variant: the status, and the
+ * hash of the variant as it stands (a fixture has no code of its own).
+ *
+ * @param data - The variant's JSON.
+ * @returns The JSON of the checked variant.
+ */
+function checkedByTheOwner<Data extends object>(
+  data: Data,
+): Data & { status: 'checked'; reviewHash: string } {
+  return {
+    ...data,
+    status: 'checked',
+    reviewHash: variantReviewHash({ data, code: '' }),
+  }
+}
+
 /** The JSON of Modal's checked variant. */
-const CONFIRM_DATA = {
+const CONFIRM_DATA = checkedByTheOwner({
   id: 'modal--confirm',
   entry: 'modal',
   title: 'Confirmation',
@@ -194,8 +217,7 @@ const CONFIRM_DATA = {
   platform: 'web',
   movesByItself: false,
   stillState: 'open',
-  status: 'checked',
-}
+})
 
 /** A checked variant of Modal. */
 const CONFIRM_FILE: VariantFile = {
@@ -346,7 +368,7 @@ test('hides even a checked variant while its entry is a draft', () => {
   // Arrange
   const checkedOverlayFile: VariantFile = {
     ...OVERLAY_FILE,
-    data: { ...OVERLAY_DATA, status: 'checked' },
+    data: checkedByTheOwner(OVERLAY_DATA),
   }
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
@@ -1949,6 +1971,10 @@ test('refuses a source last seen on a day that has not come, quoting the day and
           source: 'm3-side-sheets-overview',
           lookFor: 'the two kinds of side sheet',
           lastSeen: '2999-01-01',
+          reviewHash: useReviewHash({
+            url: 'https://m3.material.io/components/side-sheets/overview',
+            lookFor: 'the two kinds of side sheet',
+          }),
         },
       ],
     },
@@ -2733,7 +2759,7 @@ test('fails on a published decision that compares a draft variant, naming the de
   }
   const checkedOverlay: VariantFile = {
     ...OVERLAY_FILE,
-    data: { ...OVERLAY_DATA, status: 'checked' },
+    data: checkedByTheOwner(OVERLAY_DATA),
   }
 
   // Act
@@ -2768,11 +2794,11 @@ test('fails on a published decision that compares a checked variant of a draft e
   }
   const checkedOverlay: VariantFile = {
     ...OVERLAY_FILE,
-    data: { ...OVERLAY_DATA, status: 'checked' },
+    data: checkedByTheOwner(OVERLAY_DATA),
   }
   const checkedPush: VariantFile = {
     ...PUSH_FILE,
-    data: { ...PUSH_DATA, status: 'checked' },
+    data: checkedByTheOwner(PUSH_DATA),
   }
 
   // Act
@@ -2812,11 +2838,11 @@ test('takes a published decision whose variants are all checked and of a publish
   }
   const checkedOverlay: VariantFile = {
     ...OVERLAY_FILE,
-    data: { ...OVERLAY_DATA, status: 'checked' },
+    data: checkedByTheOwner(OVERLAY_DATA),
   }
   const checkedPush: VariantFile = {
     ...PUSH_FILE,
-    data: { ...PUSH_DATA, status: 'checked' },
+    data: checkedByTheOwner(PUSH_DATA),
   }
 
   // Act
@@ -2999,9 +3025,11 @@ test('fails on a checked variant that the list of checked variants does not hold
 
 test('refuses to rename a variant that was checked: once its id is in the list of checked variants, a build without a variant of that id fails, naming the id', () => {
   // Arrange
+  // The variant under its new name, a draft again: a draft carries no hash of a review
+  const { reviewHash: hashOfTheReview, ...confirmData } = CONFIRM_DATA
   const renamedFile: VariantFile = {
     path: 'variants/modal/modal--ask.json',
-    data: { ...CONFIRM_DATA, id: 'modal--ask', status: 'draft' },
+    data: { ...confirmData, id: 'modal--ask', status: 'draft' },
   }
 
   // Act
@@ -3271,4 +3299,191 @@ test('fails on two decisions with one title, naming the second file and the firs
       'ERRORS.md explains each code under a heading of its own: ERRORS.md#dw1606',
     ].join('\n'),
   )
+})
+
+test('the day of a review counts for what the owner looked at: a use whose address or what to look for changed since has no day and waits again, and one that still matches keeps its day', () => {
+  // Arrange
+  const reviewHash = useReviewHash({
+    url: 'https://m3.material.io/components/side-sheets/overview',
+    lookFor: 'the two kinds of side sheet',
+  })
+  const drawer: ContentFile = {
+    ...DRAWER_FILE,
+    frontmatter: {
+      ...DRAWER_FILE.frontmatter,
+      read: [
+        {
+          source: 'm3-side-sheets-overview',
+          lookFor: 'the two kinds of side sheet',
+          lastSeen: '2026-11-24',
+          reviewHash,
+        },
+        {
+          source: 'm3-side-sheets-overview',
+          lookFor: 'when a side sheet is modal',
+          lastSeen: '2026-11-24',
+          reviewHash,
+        },
+      ],
+    },
+  }
+  const movedSource: SourceFile = {
+    ...SIDE_SHEETS_SOURCE,
+    data: {
+      title: 'Side sheets',
+      url: 'https://m3.material.io/components/side-sheets/guidelines',
+      publisher: 'Material Design 3',
+      kind: 'Guidelines',
+    },
+  }
+
+  // Act
+  const states = [SIDE_SHEETS_SOURCE, movedSource].map((sourceFile) =>
+    buildCatalog({
+      contentFiles: [...INDEX_FILES, drawer, MODAL_FILE],
+      sourceFiles: [sourceFile],
+      variantFiles: [],
+      showDrafts: true,
+    })
+      .entries.find(({ id }) => id === 'drawer')
+      ?.read.map((source) => [source.lastSeen, source.changedSinceReview]),
+  )
+
+  // Assert
+  expect(states).toEqual([
+    [
+      ['2026-11-24', undefined],
+      [undefined, true],
+    ],
+    [
+      [undefined, true],
+      [undefined, true],
+    ],
+  ])
+})
+
+test('a checked variant whose own text or code changed since its review is a draft again, whatever its file says: production shows it only as it was reviewed, and a new place among the variants changes nothing', () => {
+  // Arrange
+  const publishedDrawer: ContentFile = {
+    ...DRAWER_FILE,
+    frontmatter: { ...DRAWER_FILE.frontmatter, draft: false },
+  }
+  const reviewedCode = 'export default function Overlay() {\n  return null\n}\n'
+  const reviewed = {
+    ...OVERLAY_DATA,
+    status: 'checked',
+    reviewHash: variantReviewHash({ data: OVERLAY_DATA, code: reviewedCode }),
+  }
+  const variantFiles: VariantFile[] = [
+    { ...OVERLAY_FILE, data: reviewed, ownCode: reviewedCode },
+    {
+      ...OVERLAY_FILE,
+      data: reviewed,
+      ownCode: `${reviewedCode}// one line more\n`,
+    },
+    {
+      ...OVERLAY_FILE,
+      data: { ...reviewed, prompt: 'Open the details over the page.' },
+      ownCode: reviewedCode,
+    },
+    {
+      ...OVERLAY_FILE,
+      data: { ...reviewed, position: 2 },
+      ownCode: reviewedCode,
+    },
+  ]
+
+  // Act
+  const catalogs = variantFiles.map((variantFile) =>
+    buildCatalog({
+      contentFiles: [...INDEX_FILES, publishedDrawer, MODAL_FILE],
+      variantFiles: [variantFile],
+      showDrafts: false,
+    }),
+  )
+  const states = catalogs.map((catalog) => [
+    shownVariants(catalog).map(({ variant }) => variant.id),
+    catalog.variants[0]?.status,
+    catalog.variants[0]?.changedSinceReview,
+  ])
+
+  // Assert
+  expect(states).toEqual([
+    [['drawer--overlay'], 'checked', undefined],
+    [[], 'draft', true],
+    [[], 'draft', true],
+    [['drawer--overlay'], 'checked', undefined],
+  ])
+})
+
+test('a change to the shell a family of specimens shares changes no variant’s hash: the catalog reads the variant’s own file of specimens/ and nothing it imports', () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-own-code-'))
+  onTestFinished(() => {
+    rmSync(projectRoot, { recursive: true })
+  })
+  mkdirSync(join(projectRoot, 'content'))
+  mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
+  mkdirSync(join(projectRoot, 'specimens/drawer'), { recursive: true })
+  mkdirSync(join(projectRoot, 'specimens/shared'), { recursive: true })
+  writeFileSync(
+    join(projectRoot, 'content/index.mdx'),
+    '---\ntitle: Design World\n---\n',
+  )
+  writeFileSync(
+    join(projectRoot, 'variants/drawer/drawer--overlay.json'),
+    JSON.stringify(OVERLAY_DATA),
+  )
+  writeFileSync(
+    join(projectRoot, 'specimens/drawer/Overlay.tsx'),
+    "import { AppScreen } from '../shared/AppScreen.tsx'\nimport { Panel } from './PanelParts.tsx'\n",
+  )
+  writeFileSync(
+    join(projectRoot, 'specimens/drawer/PanelParts.tsx'),
+    'export const Panel = () => null\n',
+  )
+  writeFileSync(
+    join(projectRoot, 'specimens/shared/AppScreen.tsx'),
+    'export const AppScreen = () => null\n',
+  )
+  const hashNow = (): string => {
+    const [overlay] = readCatalogFiles(projectRoot).variantFiles
+    return overlay === undefined ? 'no variant' : variantFileReviewHash(overlay)
+  }
+  const reviewed = hashNow()
+
+  // Act
+  writeFileSync(
+    join(projectRoot, 'specimens/shared/AppScreen.tsx'),
+    'export const AppScreen = () => "a wider sidebar"\n',
+  )
+  writeFileSync(
+    join(projectRoot, 'specimens/drawer/PanelParts.tsx'),
+    'export const Panel = () => "a taller head"\n',
+  )
+  const afterTheShellsChanged = hashNow()
+  writeFileSync(
+    join(projectRoot, 'specimens/drawer/Overlay.tsx'),
+    "import { AppScreen } from '../shared/AppScreen.tsx'\n",
+  )
+  const afterItsOwnFileChanged = hashNow()
+
+  // Assert
+  expect([
+    afterTheShellsChanged === reviewed,
+    afterItsOwnFileChanged === reviewed,
+  ]).toEqual([true, false])
+})
+
+test('every variant on disk has code of its own for a review to vouch for: the catalog reads the file its specimen runs from', () => {
+  // Arrange
+  const projectRoot = fileURLToPath(new URL('..', import.meta.url))
+
+  // Act
+  const variantsWithoutOwnCode = readCatalogFiles(projectRoot)
+    .variantFiles.filter(({ ownCode }) => typeof ownCode !== 'string')
+    .map(({ path }) => path)
+
+  // Assert
+  expect(variantsWithoutOwnCode).toEqual([])
 })

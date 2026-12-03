@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 
 import { buildCatalog } from '../../lib/catalog.ts'
 import type { ContentFile, SourceFile, VariantFile } from '../../lib/catalog.ts'
+import { useReviewHash } from '../../lib/review-hash.ts'
 
 import { decisionPageView } from './decision-view.ts'
 
@@ -166,6 +167,10 @@ const DECISION_FILE: ContentFile = {
         source: 'fluent2-drawer-usage',
         lookFor: 'when to use an inline drawer',
         lastSeen: '2026-11-24',
+        reviewHash: useReviewHash({
+          url: 'https://fluent2.microsoft.design/components/web/react/core/drawer/usage',
+          lookFor: 'when to use an inline drawer',
+        }),
       },
       {
         source: 'm3-side-sheets-guidelines',

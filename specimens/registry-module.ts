@@ -1,4 +1,4 @@
-import { SPECIMEN_FILES } from './registry.ts'
+import { SPECIMEN_FILES } from '../lib/specimen-files.ts'
 
 /**
  * The id the specimen host imports its registry by. No file has it: the integration in `blume.config.ts` serves it

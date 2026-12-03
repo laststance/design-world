@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 
 import { buildCatalog } from '../../lib/catalog.ts'
 import type { ContentFile, SourceFile, VariantFile } from '../../lib/catalog.ts'
+import { useReviewHash } from '../../lib/review-hash.ts'
 
 import { entryPageView } from './entry-view.ts'
 
@@ -42,6 +43,10 @@ const DRAWER_FILE: ContentFile = {
         source: 'mdn-dialog-element',
         lookFor: 'show() against showModal()',
         lastSeen: '2026-11-24',
+        reviewHash: useReviewHash({
+          url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog',
+          lookFor: 'show() against showModal()',
+        }),
       },
     ],
     see: [],

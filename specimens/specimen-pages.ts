@@ -102,7 +102,7 @@ export function specimenPagePaths(
   // A variant the build shows has to run somewhere
   if (withoutSpecimen.length > 0) {
     throw new Error(
-      `No specimen in specimens/registry.ts runs ${withoutSpecimen.join(', ')}. Add one under specimens/<entry-id>/ and register it.`,
+      `No specimen in lib/specimen-files.ts runs ${withoutSpecimen.join(', ')}. Add one under specimens/<entry-id>/ and register it.`,
     )
   }
   return shown.map(({ entry, variant }) => {

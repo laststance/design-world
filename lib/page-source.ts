@@ -112,21 +112,81 @@ export function withFrontmatterValue(
   })
 }
 
-/** The lists of an entry's frontmatter that hold its sources: those to read, and the places to see the pattern. */
+/** The lists of a page's frontmatter that hold its sources: those to read, and the places to see the pattern. */
 const SOURCE_LISTS = ['read', 'see'] as const
 
-/** A source of an entry that the owner opened: in which list, at which place in it (0 is the first), on which day. */
-export interface SourceSeen {
+/** The keys of a use that a review writes: the day the owner opened the source, and the hash of what was looked at. */
+const REVIEW_KEYS = ['lastSeen', 'reviewHash'] as const
+
+/**
+ * A source of a page that the owner opened: in which list, at which place in it (0 is the first), on which day, and
+ * the hash of what was looked at ({@link useReviewHash}).
+ */
+interface SourceSeen {
   readonly list: (typeof SOURCE_LISTS)[number]
   readonly index: number
   /** The day, written `YYYY-MM-DD`. */
   readonly day: string
+  /** The hash of the source's address and of what the use looks for, as the review helper records it. */
+  readonly reviewHash: string
+}
+
+/**
+ * Writes into a frontmatter that the owner opened one source of the page: the day, in quotes as the owner writes one
+ * (YAML would read a bare day as a date, which the schema refuses), and the hash of what was looked at.
+ *
+ * @param path - The file's path, for the error.
+ * @param frontmatter - The frontmatter, as a YAML document, which is changed.
+ * @param seen - The source the owner opened, and when.
+ * @throws When the page has the list given but no source at the place given in it (a page without the list at all is
+ * none the catalog takes, which says so).
+ */
+function setSeen(path: string, frontmatter: Document, seen: SourceSeen): void {
+  const { list, index, day, reviewHash } = seen
+  // A source the page lists; a page with the list but no such source in it cannot have it opened
+  if (frontmatter.hasIn([list, index])) {
+    const quotedDay = new Scalar(day)
+    quotedDay.type = Scalar.QUOTE_SINGLE
+    frontmatter.setIn([list, index, 'lastSeen'], quotedDay)
+    frontmatter.setIn([list, index, 'reviewHash'], reviewHash)
+  } else if (frontmatter.has(list)) {
+    throw new Error(
+      `${path} has no source ${index + 1} under "${list}" for the owner to have opened.`,
+    )
+  }
+}
+
+/**
+ * Gives a page's text in which the owner has opened one of its sources on a day, with the hash of what was looked at;
+ * every other source, and everything else, stays as it is written.
+ *
+ * The review helper calls it as the owner answers yes to a link, for an entry or a decision.
+ *
+ * @param path - The file's path, for the error.
+ * @param text - The file's text.
+ * @param seen - The source the owner opened, and when.
+ * @returns The new text.
+ * @throws When the text has no frontmatter, or the page has the list given but no source at the place given in it.
+ *
+ * @example
+ * ```ts
+ * withSourceSeen('drawer.mdx', '---\nread:\n  - source: a\n  - source: b\n---\n', { list: 'read', index: 1, day: '2026-12-03', reviewHash: '9be1…' })
+ * // => "---\nread:\n  - source: a\n  - source: b\n    lastSeen: '2026-12-03'\n    reviewHash: 9be1…\n---\n"
+ * ```
+ */
+export function withSourceSeen(
+  path: string,
+  text: string,
+  seen: SourceSeen,
+): string {
+  return withChangedFrontmatter(path, text, (frontmatter) => {
+    setSeen(path, frontmatter, seen)
+  })
 }
 
 /**
  * Gives an entry's text in which the owner has opened the sources given, each on its day, and none other: every other
- * source loses its `lastSeen`, and everything else stays as it is written. A day is written in quotes, as the owner
- * writes one: YAML would read a bare day as a date, which the entry's schema refuses.
+ * source loses its `lastSeen` and the hash of its review, and everything else stays as it is written.
  *
  * The sample of a partly published site calls it for every entry, so that the days its build judges are the sample's
  * own, whatever the real files say.
@@ -140,8 +200,8 @@ export interface SourceSeen {
  *
  * @example
  * ```ts
- * withSourcesSeen('drawer.mdx', "---\nread:\n  - title: A\n    lastSeen: '2026-11-24'\n  - title: B\n---\n", [{ list: 'read', index: 1, day: '2026-05-31' }])
- * // => "---\nread:\n  - title: A\n  - title: B\n    lastSeen: '2026-05-31'\n---\n"
+ * withSourcesSeen('drawer.mdx', "---\nread:\n  - source: a\n    lastSeen: '2026-11-24'\n    reviewHash: 4c0d…\n  - source: b\n---\n", [{ list: 'read', index: 1, day: '2026-05-31', reviewHash: '9be1…' }])
+ * // => "---\nread:\n  - source: a\n  - source: b\n    lastSeen: '2026-05-31'\n    reviewHash: 9be1…\n---\n"
  * ```
  */
 export function withSourcesSeen(
@@ -149,35 +209,35 @@ export function withSourcesSeen(
   text: string,
   seen: readonly SourceSeen[],
 ): string {
-  return withChangedFrontmatter(path, text, (document) => {
+  return withChangedFrontmatter(path, text, (frontmatter) => {
     // No source keeps a day of its own
     for (const list of SOURCE_LISTS) {
-      const sources = document.get(list)
-      // A list of sources, as an entry has; anything else is the schema's to refuse
-      if (isSeq(sources)) {
-        // Every source of the list
-        for (const source of sources.items) {
-          // A source written as keys and values; one written otherwise is the schema's to refuse
-          if (isMap(source)) {
-            source.delete('lastSeen')
-          }
-        }
-      }
+      forgetReviews(frontmatter.get(list))
     }
     // Then each source given has its day
-    for (const { list, index, day } of seen) {
-      // A source the entry lists; an entry with the list but no such source in it cannot have it opened
-      if (document.hasIn([list, index])) {
-        const quotedDay = new Scalar(day)
-        quotedDay.type = Scalar.QUOTE_SINGLE
-        document.setIn([list, index, 'lastSeen'], quotedDay)
-      } else if (document.has(list)) {
-        throw new Error(
-          `${path} has no source ${index + 1} under "${list}" for the owner to have opened.`,
-        )
-      }
+    for (const source of seen) {
+      setSeen(path, frontmatter, source)
     }
   })
+}
+
+/**
+ * Takes the day and the hash of a review off every source of one list of a frontmatter.
+ *
+ * @param sources - The list's node: a list of sources, as a page has; anything else is the schema's to refuse.
+ */
+function forgetReviews(sources: unknown): void {
+  // Only a list holds sources
+  if (!isSeq(sources)) {
+    return
+  }
+  // Every source written as keys and values; one written otherwise is the schema's to refuse
+  for (const source of sources.items.filter((item) => isMap(item))) {
+    // Each key a review wrote goes
+    for (const key of REVIEW_KEYS) {
+      source.delete(key)
+    }
+  }
 }
 
 /** The folder Blume reads pages from, as the start of a path from the project root. */

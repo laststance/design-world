@@ -12,10 +12,18 @@ import { join } from 'node:path'
 
 import { expect, onTestFinished, test } from 'vitest'
 
-import { readFrontmatter } from '../lib/catalog.ts'
-import { TERM_PAGE } from '../lib/schemas.ts'
+import {
+  buildCatalog,
+  readCatalogFiles,
+  shownEntries,
+  shownVariants,
+} from '../lib/catalog.ts'
 
-import { asInSample, sampleFileOf } from './published-sample.ts'
+import {
+  asInSample,
+  sampleFileOf,
+  sampleReviewWrites,
+} from './published-sample.ts'
 
 test('publishes Drawer and leaves every other entry a draft, whatever their own files say', () => {
   // Arrange
@@ -49,7 +57,10 @@ test('takes an entry and a variant however an author writes them: with a comment
       'content/atlas/components/drawer.mdx',
       '---\ntitle: "Drawer"\ndraft: true # pending review\n---\n',
     ],
-    ['variants/drawer/drawer--overlay.json', '{"status":"draft","id":"a"}'],
+    [
+      'variants/drawer/drawer--overlay.json',
+      '{"status":"checked","reviewHash":"9be1f1f9400f979066147032f1e392712621b58fbee8bfb02b5b7c48e76c27b2","id":"a"}',
+    ],
   ] as const
 
   // Act
@@ -58,16 +69,19 @@ test('takes an entry and a variant however an author writes them: with a comment
   // Assert
   expect(texts).toEqual([
     '---\ntitle: "Drawer"\ndraft: false # pending review\n---\n',
-    '{\n  "status": "checked",\n  "id": "a"\n}\n',
+    '{\n  "status": "draft",\n  "id": "a"\n}\n',
   ])
 })
 
-test('has the owner check the Overlay variant and no other, whatever their own files say', () => {
+test('copies every variant as a draft with no hash of a review, whatever its own file says: the owner’s check is written into the copy afterwards', () => {
   // Arrange
   const files = [
     ['variants/drawer/drawer--overlay.json', '{\n  "status": "draft"\n}\n'],
     ['variants/drawer/drawer--push.json', '{\n  "status": "draft"\n}\n'],
-    ['variants/modal/modal--confirm.json', '{\n  "status": "checked"\n}\n'],
+    [
+      'variants/modal/modal--confirm.json',
+      '{\n  "status": "checked",\n  "reviewHash": "9be1f1f9400f979066147032f1e392712621b58fbee8bfb02b5b7c48e76c27b2"\n}\n',
+    ],
   ] as const
 
   // Act
@@ -75,13 +89,13 @@ test('has the owner check the Overlay variant and no other, whatever their own f
 
   // Assert
   expect(texts).toEqual([
-    '{\n  "status": "checked"\n}\n',
+    '{\n  "status": "draft"\n}\n',
     '{\n  "status": "draft"\n}\n',
     '{\n  "status": "draft"\n}\n',
   ])
 })
 
-test('lists the Overlay variant, and no other, among the variants the owner has checked, whatever the real list says', () => {
+test('copies the list of checked variants empty, whatever the real list says: the owner’s check adds the sample’s one variant afterwards', () => {
   // Arrange
   const realLists = ['[]\n', '["modal--confirm", "drawer--push"]\n']
 
@@ -91,7 +105,7 @@ test('lists the Overlay variant, and no other, among the variants the owner has 
   )
 
   // Assert
-  expect(lists).toEqual(['["drawer--overlay"]\n', '["drawer--overlay"]\n'])
+  expect(lists).toEqual(['[]\n', '[]\n'])
 })
 
 test('leaves every decision a draft, whatever its own file says: the sample checks one variant alone', () => {
@@ -211,7 +225,7 @@ test("leaves out of the sample an older recorder's leftover file and a recording
   ])
 })
 
-test('finds what it changes in the real files of the entry and the variant it publishes', () => {
+test('finds what it changes in the real files of the entry it publishes and of the variant the owner checks', () => {
   // Arrange
   const paths = [
     'content/atlas/components/drawer.mdx',
@@ -226,7 +240,7 @@ test('finds what it changes in the real files of the entry and the variant it pu
   // Assert
   expect([
     texts[0]?.includes('\ndraft: false\n'),
-    texts[1]?.includes('"status": "checked"'),
+    texts[1]?.includes('"status": "draft"'),
   ]).toEqual([true, true])
 })
 
@@ -298,7 +312,7 @@ test('refuses a file of the project whose folder is a link to a folder elsewhere
   )
 })
 
-test('has the owner open the first source to read of the published entry on the sample day, and no other source of any entry, whatever their own files say', () => {
+test('copies every entry with no source opened, whatever its own file says: no day and no hash of a review of the real content reaches the sample', () => {
   // Arrange
   const files = [
     [
@@ -309,10 +323,12 @@ test('has the owner open the first source to read of the published entry on the 
         'read:',
         '  - title: Side sheets',
         "    lastSeen: '2026-11-24'",
+        '    reviewHash: 9be1f1f9400f979066147032f1e392712621b58fbee8bfb02b5b7c48e76c27b2',
         '  - title: The Dialog element',
         'see:',
         '  - title: A gallery',
         "    lastSeen: '2026-11-20'",
+        '    reviewHash: 4c0d6f0e3a1b2c3d4e5f60718293a4b5c6d7e8f9a0b1c2d3e4f5061728394a5b',
         '---',
         '',
       ].join('\n'),
@@ -325,6 +341,7 @@ test('has the owner open the first source to read of the published entry on the 
         'read:',
         '  - title: Dialog pattern',
         "    lastSeen: '2026-11-24'",
+        '    reviewHash: 9be1f1f9400f979066147032f1e392712621b58fbee8bfb02b5b7c48e76c27b2',
         'see: []',
         '---',
         '',
@@ -342,7 +359,6 @@ test('has the owner open the first source to read of the published entry on the 
       'draft: false',
       'read:',
       '  - title: Side sheets',
-      "    lastSeen: '2026-05-31'",
       '  - title: The Dialog element',
       'see:',
       '  - title: A gallery',
@@ -361,43 +377,105 @@ test('has the owner open the first source to read of the published entry on the 
   ])
 })
 
-test('refuses a published entry that lists no source to read, naming it: the sample would have no opened source to judge', () => {
+/**
+ * Copies the project's content, variants and specimens into a folder as the sample's build does, each file as the
+ * sample has it.
+ *
+ * @param sampleRoot - The folder of the copy.
+ */
+function copyAsTheSampleDoes(sampleRoot: string): void {
+  const paths = execFileSync(
+    'git',
+    [
+      'ls-files',
+      '-z',
+      '--cached',
+      '--others',
+      '--exclude-standard',
+      'content',
+      'variants',
+      'specimens',
+    ],
+    { encoding: 'utf8' },
+  )
+    .split('\0')
+    .filter((path) => path !== '')
+  // Each file in its place in the copy: a text of the content as the sample has it, anything else as it is
+  for (const path of paths) {
+    mkdirSync(join(sampleRoot, path, '..'), { recursive: true })
+    writeFileSync(join(sampleRoot, path), sampleFileOf(process.cwd(), path))
+  }
+}
+
+test('has the owner’s two reviews written into the copy by the review helper’s writers: the production catalog of the sample then shows Drawer with its first source seen on the sample’s day and no other, and the Overlay variant alone', () => {
   // Arrange
-  const text = '---\ndraft: true\nread: []\nsee: []\n---\n'
+  const sampleRoot = mkdtempSync(join(tmpdir(), 'design-world-sample-'))
+  onTestFinished(() => {
+    rmSync(sampleRoot, { recursive: true })
+  })
+  copyAsTheSampleDoes(sampleRoot)
 
   // Act
-  const copy = (() => {
-    try {
-      return asInSample('content/atlas/components/drawer.mdx', text)
-    } catch (error) {
-      return error instanceof Error ? error.message : null
-    }
-  })()
+  const writes = sampleReviewWrites({
+    files: readCatalogFiles(sampleRoot),
+    read: (file) => readFileSync(join(sampleRoot, file), 'utf8'),
+  })
+  // Each file the reviews write, in the copy
+  for (const { file, text } of writes) {
+    writeFileSync(join(sampleRoot, file), text)
+  }
+  const catalog = buildCatalog({
+    ...readCatalogFiles(sampleRoot),
+    showDrafts: false,
+  })
+  const drawer = shownEntries(catalog).find(({ id }) => id === 'drawer')
 
   // Assert
-  expect(copy).toBe(
-    'content/atlas/components/drawer.mdx has no source 1 under "read" for the owner to have opened.',
-  )
-})
-
-test('gives the real file of the published entry its opened source as a quoted day, which the catalog reads as a day and not as a date', () => {
-  // Arrange
-  const path = 'content/atlas/components/drawer.mdx'
-
-  // Act
-  const parsed = TERM_PAGE.safeParse(
-    readFrontmatter(path, asInSample(path, readFileSync(path, 'utf8'))),
-  )
-
-  // Assert
-  // The first source to read was opened on the sample's day, and no other source of the entry was
-  expect([
-    parsed.success,
-    parsed.data?.read[0]?.lastSeen,
-    [...(parsed.data?.read.slice(1) ?? []), ...(parsed.data?.see ?? [])]
+  expect(writes.map(({ file }) => file)).toEqual([
+    'content/atlas/components/drawer.mdx',
+    'variants/drawer/drawer--overlay.json',
+    'content/checked-variants.json',
+  ])
+  expect(shownEntries(catalog).map(({ id }) => id)).toEqual(['drawer'])
+  expect(shownVariants(catalog).map(({ variant }) => variant.id)).toEqual([
+    'drawer--overlay',
+  ])
+  expect(drawer?.read[0]?.lastSeen).toBe('2026-05-31')
+  expect(
+    [...(drawer?.read.slice(1) ?? []), ...(drawer?.see ?? [])]
       .map(({ lastSeen }) => lastSeen)
       .filter((lastSeen) => lastSeen !== undefined),
-  ]).toEqual([true, '2026-05-31', []])
+  ).toEqual([])
+})
+
+test('refuses a sample whose published entry lists no source to read, naming the entry: the sample would have no opened source to judge', () => {
+  // Arrange
+  const sampleRoot = mkdtempSync(join(tmpdir(), 'design-world-sample-'))
+  onTestFinished(() => {
+    rmSync(sampleRoot, { recursive: true })
+  })
+  copyAsTheSampleDoes(sampleRoot)
+  const files = readCatalogFiles(sampleRoot)
+  const withoutSources = {
+    ...files,
+    contentFiles: files.contentFiles.map((file) =>
+      file.path === 'content/atlas/components/drawer.mdx'
+        ? { ...file, frontmatter: { ...file.frontmatter, read: [] } }
+        : file,
+    ),
+  }
+
+  // Act
+  const review = () =>
+    sampleReviewWrites({
+      files: withoutSources,
+      read: (file) => readFileSync(join(sampleRoot, file), 'utf8'),
+    })
+
+  // Assert
+  expect(review).toThrow(
+    'The entry at /atlas/components/drawer has no source 1 under "read" for the owner to have opened.',
+  )
 })
 
 test('refuses a folder in place of a file of the project, naming it, instead of failing on a read of it', () => {
@@ -477,6 +555,6 @@ test("copies a still's bytes as they are and a variant's file as the sample has 
   // Assert
   expect([still, variant]).toEqual([
     Buffer.from([0x89, 0x50, 0x4e, 0x47]),
-    '{\n  "status": "checked"\n}\n',
+    '{"status":"draft"}',
   ])
 })

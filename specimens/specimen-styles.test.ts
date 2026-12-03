@@ -15,7 +15,8 @@ import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 import { expect, onTestFinished, test } from 'vitest'
 
-import { SPECIMEN_IDS } from './registry.ts'
+import { SPECIMEN_IDS } from '../lib/specimen-files.ts'
+
 import {
   filesOnlyLeftOutSpecimensLoad,
   keptFilesNeverLoaded,
@@ -39,7 +40,7 @@ const PROJECT_FILES: Readonly<Record<string, string>> = {
   'pages/_specimens/[id].astro': [
     '---',
     "import { loadCatalog } from '../../lib/catalog.ts'",
-    "import { SPECIMEN_IDS } from '../../specimens/registry.ts'",
+    "import { SPECIMEN_IDS } from '../../lib/specimen-files.ts'",
     "import SpecimenDocument from '../../specimens/SpecimenDocument.astro'",
     "import SpecimenHost from '../../specimens/SpecimenHost.tsx'",
     "import { specimenPagePaths } from '../../specimens/specimen-pages.ts'",
@@ -48,7 +49,8 @@ const PROJECT_FILES: Readonly<Record<string, string>> = {
     '<SpecimenDocument><SpecimenHost client:only="react" /></SpecimenDocument>',
     '',
   ].join('\n'),
-  'lib/catalog.ts': 'export const loadCatalog = () => ({})\n',
+  'lib/catalog.ts':
+    "import { SPECIMEN_FILES } from './specimen-files.ts'\n\nexport const loadCatalog = () => ({ SPECIMEN_FILES })\n",
   'specimens/SpecimenHost.tsx':
     "import { SPECIMENS } from 'virtual:design-world/specimen-registry'\nimport { connect } from './frame-bridge.ts'\n",
   'specimens/frame-bridge.ts': 'export const connect = () => {}\n',
@@ -56,7 +58,7 @@ const PROJECT_FILES: Readonly<Record<string, string>> = {
     "---\nimport 'blume:examples-theme'\n---\n\n<slot />\n",
   'specimens/specimen-pages.ts':
     "import { loadCatalog } from '../lib/catalog.ts'\n\nexport const PAGES = []\n",
-  'specimens/registry.ts': 'export const SPECIMEN_FILES = {}\n',
+  'lib/specimen-files.ts': 'export const SPECIMEN_FILES = {}\n',
   'specimens/drawer/Overlay.tsx':
     "import { AppScreen } from '../shared/AppScreen.tsx'\nimport type { State } from '../../lib/states.ts'\n",
   'specimens/drawer/Push.tsx':
@@ -179,7 +181,6 @@ test('a build that shows no variant with a specimen leaves every file of specime
     `${root}/specimens/drawer/Push.tsx`,
     `${root}/specimens/frame-bridge.ts`,
     `${root}/specimens/modal/Confirmation.tsx`,
-    `${root}/specimens/registry.ts`,
     `${root}/specimens/shared/AppScreen.tsx`,
     `${root}/specimens/shared/FileDetails.tsx`,
     `${root}/specimens/specimen-pages.ts`,
@@ -672,8 +673,8 @@ test('a build fails, naming the variant, when the registry names a file for it t
 
   // Assert
   expect(failures).toEqual([
-    "specimens/registry.ts names '../Shared.tsx' for drawer--overlay, which leads out of specimens/",
-    "specimens/registry.ts names '../../Shared.tsx' for drawer--overlay, which leads out of specimens/",
+    "lib/specimen-files.ts names '../Shared.tsx' for drawer--overlay, which leads out of specimens/",
+    "lib/specimen-files.ts names '../../Shared.tsx' for drawer--overlay, which leads out of specimens/",
   ])
 })
 
@@ -1381,7 +1382,7 @@ test('the judge stops a build at a file the scan kept that the build never ran: 
   const loadedByVite = [
     'pages/_specimens/[id].astro',
     'lib/catalog.ts',
-    'specimens/registry.ts',
+    'lib/specimen-files.ts',
     'specimens/SpecimenDocument.astro',
     'specimens/SpecimenHost.tsx',
     'specimens/frame-bridge.ts',
@@ -1422,7 +1423,7 @@ test('the judge holds a checkout given in another letter case than its folder ha
   const loadedByVite = [
     'pages/_specimens/[id].astro',
     'lib/catalog.ts',
-    'specimens/registry.ts',
+    'lib/specimen-files.ts',
     'specimens/SpecimenDocument.astro',
     'specimens/SpecimenHost.tsx',
     'specimens/frame-bridge.ts',
@@ -1513,9 +1514,11 @@ test('the judge stops a build that shows no variant at a file outside specimens/
     shownVariantIds: [],
     sources,
   })
-  // Every build's own pages load the catalog, which the specimen route imports too
+  // Every build's own pages load the catalog and the list of the specimens' files it reads, which the specimen
+  // route imports too
   for (const judge of [homeAlone, withSiteModule]) {
     judge.moduleLoaded(join(projectRoot, 'lib/catalog.ts'))
+    judge.moduleLoaded(join(projectRoot, 'lib/specimen-files.ts'))
   }
   // In the second build a module of the site loads the file too
   withSiteModule.moduleLoaded(join(projectRoot, 'lib/drawer-classes.ts'))
@@ -1560,9 +1563,11 @@ test('the judge stops a build that shows no variant at a file outside specimens/
     shownVariantIds: ['modal--confirm'],
     sources: sourcesLeftOutOfStyles(projectRoot, ['modal--confirm']),
   })
-  // Every build's own pages load the catalog, which the specimen route imports too
+  // Every build's own pages load the catalog and the list of the specimens' files it reads, which the specimen
+  // route imports too
   for (const judge of [homeAlone, withSiteModule]) {
     judge.moduleLoaded(join(projectRoot, 'lib/catalog.ts'))
+    judge.moduleLoaded(join(projectRoot, 'lib/specimen-files.ts'))
   }
   // In the second build a module of the site loads the file too
   withSiteModule.moduleLoaded(join(projectRoot, 'lib/specimen-waiting.ts'))
@@ -1571,7 +1576,7 @@ test('the judge stops a build that shows no variant at a file outside specimens/
     'pages/_specimens/[id].astro',
     'lib/catalog.ts',
     'lib/specimen-waiting.ts',
-    'specimens/registry.ts',
+    'lib/specimen-files.ts',
     'specimens/SpecimenDocument.astro',
     'specimens/SpecimenHost.tsx',
     'specimens/frame-bridge.ts',
@@ -1617,8 +1622,10 @@ test('the judge lets a build pass when only a specimen it leaves out imports a p
     shownVariantIds: [],
     sources: sourcesLeftOutOfStyles(projectRoot, []),
   })
-  // Every build's own pages load the catalog, which the specimen route imports too
+  // Every build's own pages load the catalog and the list of the specimens' files it reads, which the specimen
+  // route imports too
   judge.moduleLoaded(join(projectRoot, 'lib/catalog.ts'))
+  judge.moduleLoaded(join(projectRoot, 'lib/specimen-files.ts'))
 
   // Act
   const failure = stoppedBy(judge.buildDone)

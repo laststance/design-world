@@ -75,8 +75,9 @@ A reference site about interface design for developers who build UI with a codin
   sentence is no 44px target on a touch screen (`tests/review/touch.spec.ts` fails on one), so a page's links stand as
   rows or controls.
 - `specimens/`: the running variants (React, Base UI, Tailwind). `specimens/<entry-id>/` holds an entry's specimens,
-  `specimens/shared/` the fake application and the sample data they share, `registry.ts` the file of each specimen
-  by its variant's id (data, no import), `registry-module.ts` the text of the registry module the host imports
+  `specimens/shared/` the fake application and the sample data they share, `registry-module.ts` the text of the
+  registry module the host imports, built from `lib/specimen-files.ts` (the file of each specimen by its variant's id:
+  data, no import, kept in `lib/` because the catalog reads it too)
   (`virtual:design-world/specimen-registry`: a lazy import of each variant the build shows; `specimen-registry.d.ts`
   is its type), `SpecimenHost.tsx` the one island that runs one, `SpecimenBoundary.tsx` what it shows when that one
   cannot load (the route's fallback says so when the host itself has not come), `SpecimenDocument.astro` the bare
@@ -84,11 +85,12 @@ A reference site about interface design for developers who build UI with a codin
   protocol (same origin, no security boundary: nothing but a specimen goes in the frame), `escape-key.ts` what an
   Escape of the page's own is. A drawer that stands in the layout (Push, Inline) is a plain panel
   (`drawer/PanelParts.tsx`, `row-panel.ts`): Base UI's portal keeps Tab going round it. Only `pages/` imports from
-  `specimens/`, and only those public files (`.fallowrc.json`); `registry.ts`, `registry-module.ts` and
+  `specimens/`, and only those public files (`.fallowrc.json`); `registry-module.ts` and
   `specimen-styles.ts` (the paths a build's style sheets leave out) are a zone of their own, which `blume.config.ts`
   reads too. Nothing imports a specimen but the generated module, so
-  `.fallowrc.json` names each specimen's file in `dynamicallyLoaded`, in step with the registry (`registry.test.ts`
-  fails otherwise); a specimen never goes in `components.ts`. A new specimen gets its lines in
+  `.fallowrc.json` names each specimen's file in `dynamicallyLoaded`, in step with `lib/specimen-files.ts`
+  (`lib/specimen-files.test.ts` fails otherwise); a specimen never goes in `components.ts`. A file of `specimens/`
+  re-exports nothing (the guard of shared class lists fails on one). A new specimen gets its lines in
   `tests/production/specimen-texts.ts`: a text only its code has, which the production tests look for in a build, and a
   class only it asks for, whose rule they look for in the rules the browser parsed of a build's style sheets. A build's
   style sheets keep every class
@@ -156,7 +158,17 @@ A reference site about interface design for developers who build UI with a codin
   they do not rule it out. Node gives no snapshot of a file either, so a change that neither the times nor the two
   readings show is not seen.
   `check-content.ts` (run by `pnpm check`) runs Blume's check without drafts and with them, and fails on any diagnostic
-  and any warning (`content-diagnostics.ts`), which Blume's `--strict` does not. A script is named in `.fallowrc.json`
+  and any warning (`content-diagnostics.ts`), which Blume's `--strict` does not.
+  `review.ts` (run by `pnpm review`; `pnpm review:summary` for the summary alone) is the review helper, the only thing
+  that writes `lastSeen` and `checked`: `review-command.ts` reads how it was started and refuses a review or a
+  take-down without a terminal (DW2001; the codes are in `lib/review-errors.ts`), `review-items.ts` lists what waits,
+  `review-summary.ts` counts it against the v1 floors, `review-session.ts` asks one item at a time and takes a variant
+  down, and `review-writes.ts` holds every text a review writes (`catalog-boundary.test.ts` fails when anything but
+  the session and the sample loads it). The sample of a partly published site is published through those writers
+  (`sampleReviewWrites`). `own-review-server.ts` serves a checkout's review build from a server of the script's own,
+  for the recording (port 8823) and the helper (8825). Never run `pnpm review` for the owner, and never write what it
+  writes by hand: a `lastSeen` or a `checked` without the hash the helper records fails every command.
+  A script is named in `.fallowrc.json`
   as an entry point, one by one. `scripts/patches/` holds the patches of Blume (`blume-patch.test.ts`), of Astro's
   router (`tests/walk/moves.spec.ts`) and of Astro's React renderer (`react-renderer-patch.test.ts`).
 - `lib/`: pure TypeScript shared across features. `lib/catalog.ts` is the one reader of content and the one builder of
@@ -180,8 +192,14 @@ A reference site about interface design for developers who build UI with a codin
   list. `lib/page-moves-line.ts` is the
   inline head line that marks where a move inside the site stands, `lib/page-moves.ts` what reads its marks (an island
   imports only the reader, so that the line is not bundled with it). `lib/page-source.ts` reads a page's frontmatter
-  apart from Blume and the catalog, for the sample of a partly published site and the production tests alone (`yaml`
-  is a development dependency); `lib/page-files.ts` says which files under `content/` are pages Blume builds (no part
+  apart from Blume and the catalog, and writes one key of it, for the sample of a partly published site, the review
+  helper and the production tests alone (`yaml` is a development dependency). `lib/review-hash.ts` gives the hash of
+  what a review vouches for: a link's address and `lookFor`; a variant's own keys (all but `status`, `reviewHash` and
+  `position`) and its own specimen file, never the shell it shares. The catalog compares it with the recorded
+  `reviewHash`: a use that changed since has no `lastSeen`, a variant that changed since is a draft, and each is marked
+  `changedSinceReview`. `lib/specimen-accessibility.ts` runs axe on a specimen's own page for the review helper, in a
+  page of a browser context (axe opens one of its own there), and `tests/review/review-accessibility.spec.ts` runs the
+  same function on the review build; `lib/page-files.ts` says which files under `content/` are pages Blume builds (no part
   of the path starting with `_` or `.`), for the catalog and `lib/page-source.ts` alike. `lib/head-line.ts` turns a
   function's source into an inline head line, keeping its line breaks (the code writes no semicolons).
   `lib/host-headers.ts` puts the specimen pages' `frame-ancestors 'self'` into the host files Blume writes into a build
@@ -349,7 +367,7 @@ A reference site about interface design for developers who build UI with a codin
   out, a script element of an Astro component with a `src`, one in an HTML comment too (or a start tag that may hide
   one: an expression, a spread, a quote left open at its first `>`), a path from the project's root (`/…`) or a
   subpath import (`#…`), an address with a scheme (`file:`, `data:`, `http:`, `https:`), a relative path that leads
-  out of the project, a path of `specimens/registry.ts` that leads out of `specimens/` (naming the variant), a
+  out of the project, a path of `lib/specimen-files.ts` that leads out of `specimens/` (naming the variant), a
   Markdown or MDX page (its own imports are not read), `new URL(…, import.meta.url)`, `new Worker(…)` and
   `new SharedWorker(…)`, a relative path that names a folder holding a `package.json` (Vite reads that file before the
   folder's `index`), and
@@ -363,7 +381,7 @@ A reference site about interface design for developers who build UI with a codin
   configuration: it fails closed, as intended. A link under `specimens/` is listed as itself and never followed, and a
   file the route or a shown specimen loads that is a link, or lies behind one, fails the build, naming it. A style sheet
   asked for as a script (`?raw`, `?url`, `?worker`) is left alone, as Tailwind leaves it, and every path is compared
-  and written in Vite's form (slashes, on Windows too). A shown variant with no specimen in `specimens/registry.ts`
+  and written in Vite's form (slashes, on Windows too). A shown variant with no specimen in `lib/specimen-files.ts`
   fails the build. The scan is a forecast, and Vite's own loading judges it (`scanJudge`, in the integration's plugin,
   comparing paths from the project's folder, taken as given and as Vite spells it, its real path in the disk's spelling
   (`realpathSync.native`, the call Vite names its modules with, on Windows with the drive letter as given), so that a

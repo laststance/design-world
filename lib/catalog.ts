@@ -1,5 +1,5 @@
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
-import { join, relative, sep } from 'node:path'
+import { join, posix, relative, sep } from 'node:path'
 
 import matter from 'blume/core/frontmatter.ts'
 import { parse as parseYaml } from 'yaml'
@@ -13,6 +13,7 @@ import {
   withOwnProgramPath,
 } from './draft-mode.ts'
 import { isPageFile } from './page-files.ts'
+import { useReviewHash, variantReviewHash } from './review-hash.ts'
 import {
   AREA_IDS,
   AREA_LABELS,
@@ -26,18 +27,23 @@ import {
 } from './schemas.ts'
 import type {
   AreaId,
+  SiteKindId,
   Source,
   SourceData,
   SourceUse,
   VariantData,
 } from './schemas.ts'
 import { deriveSearchKeywords } from './search-keywords.ts'
+import { SPECIMEN_FILES } from './specimen-files.ts'
 
 /** The folder Blume reads pages from (`content.root` in blume.config.ts). */
 export const CONTENT_FOLDER = 'content'
 
 /** The folder that holds one JSON file per variant, in a folder per entry. */
 const VARIANTS_FOLDER = 'variants'
+
+/** The folder that holds the specimens, each variant's own code among them, relative to the project root. */
+const SPECIMENS_FOLDER = 'specimens'
 
 /** The folder of the content that holds one YAML file per source, which every page that uses the source shares. */
 const SOURCES_FOLDER = 'sources'
@@ -108,6 +114,11 @@ export interface VariantFile {
   readonly hasNarrowStill?: boolean
   /** The text of the variant's committed accessibility tree (`<variant-id>.aria.yml`), or `null` without one. */
   readonly accessibilityTree?: string | null
+  /**
+   * The text of the variant's own specimen file ({@link SPECIMEN_FILES}), or `null` without one: with the file's own
+   * keys and values, what the owner's review of the variant vouches for.
+   */
+  readonly ownCode?: string | null
 }
 
 /** A source file as the reader found it: where it is and its parsed YAML, before any schema. */
@@ -174,6 +185,8 @@ export interface Entry {
   readonly checks: readonly string[]
   readonly read: readonly Source[]
   readonly see: readonly Source[]
+  /** The kinds of site the pattern is for; none while its page names none. */
+  readonly siteKinds?: readonly SiteKindId[]
 }
 
 /** One variant a decision compares, as the decision's frontmatter names it. */
@@ -215,6 +228,11 @@ export interface Variant extends VariantData {
   readonly hasNarrowStill: boolean
   /** The text of the variant's committed accessibility tree, or `null` while it has none. */
   readonly accessibilityTree: string | null
+  /**
+   * Set when the owner once checked the variant, and its own text or code has changed since: its `status` here is
+   * `draft` again, whatever its file says, and it waits for the owner's review.
+   */
+  readonly changedSinceReview?: true
 }
 
 /** Everything the site publishes about entries, variants and decisions, and whether this build shows drafts. */
@@ -599,7 +617,7 @@ function resolveUses(
   sources: ReadonlyMap<string, SourceData>,
   problems: ContentProblem[],
 ): Source[] {
-  return uses.flatMap(({ source: id, ...use }, index) => {
+  return uses.flatMap(({ source: id, lastSeen, reviewHash, ...use }, index) => {
     const source = sources.get(id)
     // A use of a source that has no file leads nowhere
     if (source === undefined) {
@@ -611,7 +629,18 @@ function resolveUses(
       })
       return []
     }
-    return [{ ...source, ...use }]
+    // A use nobody has opened yet has no day to judge
+    if (lastSeen === undefined) {
+      return [{ ...source, ...use }]
+    }
+    // The day counts for what the owner looked at: this address, and this thing to look for there
+    const isAsReviewed =
+      reviewHash === useReviewHash({ url: source.url, lookFor: use.lookFor })
+    return [
+      isAsReviewed
+        ? { ...source, ...use, lastSeen }
+        : { ...source, ...use, changedSinceReview: true },
+    ]
   })
 }
 
@@ -744,6 +773,7 @@ function readEntry(
       sources,
       problems,
     ),
+    siteKinds: page.siteKinds,
   }
 }
 
@@ -1125,13 +1155,41 @@ function readVariant(
       message: `no entry "${variant.entry}" exists: an entry id is the name of its file under content/atlas/<area>/.`,
     })
   }
-  return {
+  const read = {
     ...variant,
     file: file.path,
     hasStill: file.hasStill ?? false,
     hasNarrowStill: file.hasNarrowStill ?? false,
     accessibilityTree: file.accessibilityTree ?? null,
   }
+  // A check counts for what the owner looked at: the variant's own text and its own code as they were then
+  const isChangedSinceReview =
+    variant.status === 'checked' &&
+    variant.reviewHash !== variantFileReviewHash(file)
+  return isChangedSinceReview
+    ? { ...read, status: 'draft', changedSinceReview: true }
+    : read
+}
+
+/**
+ * Gives the hash of what a review of a variant vouches for, from its file as the reader found it: its own keys and
+ * values and the text of its own specimen file.
+ *
+ * {@link readVariant} compares it with the hash the variant's file records; the review helper writes it as the owner
+ * checks the variant, and the sample of a partly published site as it checks its one.
+ *
+ * @param file - The variant file, with its own code.
+ * @returns The hash, 64 characters of 0-9 and a-f.
+ *
+ * @example
+ * ```ts
+ * variantFileReviewHash(readCatalogFiles(process.cwd()).variantFiles[0]) // => 'c41d…' (64 characters)
+ * ```
+ */
+export function variantFileReviewHash(
+  file: Pick<VariantFile, 'data' | 'ownCode'>,
+): string {
+  return variantReviewHash({ data: file.data, code: file.ownCode ?? '' })
 }
 
 /**
@@ -2036,8 +2094,15 @@ export function readCatalogFiles(
         projectRoot,
         accessibilityTreeFile({ file: file.path }),
       )
+      const ownCodeFile = SPECIMEN_FILES[posix.basename(relativePath, '.json')]
+      const ownCodePath = join(projectRoot, SPECIMENS_FOLDER, ownCodeFile ?? '')
       return {
         ...file,
+        // A variant with no specimen yet, or one whose file is gone, has no code of its own
+        ownCode:
+          ownCodeFile !== undefined && existsSync(ownCodePath)
+            ? readFileSync(ownCodePath, 'utf8')
+            : null,
         hasStill: existsSync(join(projectRoot, stillFile({ file: file.path }))),
         hasNarrowStill: existsSync(
           join(projectRoot, stillFile({ file: file.path }, 'narrow')),

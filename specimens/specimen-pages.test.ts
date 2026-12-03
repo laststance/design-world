@@ -184,6 +184,6 @@ test('fails the build on a shown variant that no specimen runs, naming its file'
 
   // Assert
   expect(build).toThrow(
-    'No specimen in specimens/registry.ts runs variants/modal/modal--confirm.json.',
+    'No specimen in lib/specimen-files.ts runs variants/modal/modal--confirm.json.',
   )
 })

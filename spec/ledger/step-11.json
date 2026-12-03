@@ -33,9 +33,13 @@
       }
     ],
     "requires": "Variants and entries carry a kind-of-site tag with six values: Product app, Marketing site, Shop, Editorial, Portfolio, Documentation.",
-    "state": "open",
-    "built": "no",
-    "note": "The owner named the six on 2026-12-02. No field in lib/schemas.ts. Feeds DES-D18-kind-of-site-filter."
+    "state": "met",
+    "check": {
+      "file": "lib/schemas.test.ts",
+      "name": "an entry and a variant may say which kinds of site they are for, each one of the six and none twice; any other kind is refused, naming its place"
+    },
+    "red": "had SITE_KINDS in lib/schemas.ts take any word for a kind of site; the test failed with \"AssertionError: expected [ Array(5) ] to deeply equal [ [], [ [ 'siteKinds', 1 ] ], …(3) ]\". (2026-12-03).",
+    "note": "SITE_KIND_IDS and SITE_KIND_LABELS in lib/schemas.ts; siteKinds on TERM_KEYS and VARIANT. Built with step 5, whose summary counts the kinds. Feeds DES-D18-kind-of-site-filter."
   },
   {
     "id": "BODY-owner-names-kinds-of-site",

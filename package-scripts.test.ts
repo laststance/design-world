@@ -78,3 +78,20 @@ test('there are two builds of the site: pnpm build, the production build, which 
       'DESIGN_WORLD_SHOW_DRAFTS=1 BLUME_RUNTIME_DIR=.blume-review blume build --preview',
   })
 })
+
+test('the review helper is a script of the project: pnpm review starts scripts/review.ts, which exists, and pnpm review:summary the same script for its summary alone', () => {
+  // Arrange
+  const scripts = packageScripts()
+
+  // Act
+  const helper = [scripts.review, scripts['review:summary']]
+  // By its path from the project's root, where the tests run: a guard at the root imports nothing of scripts/
+  const script = readFileSync('scripts/review.ts', 'utf8')
+
+  // Assert
+  expect(helper).toEqual([
+    'jiti scripts/review.ts',
+    'jiti scripts/review.ts --summary',
+  ])
+  expect(script).toContain('async function review(): Promise<void> {')
+})
