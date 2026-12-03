@@ -77,7 +77,7 @@ test('the first decision on disk compares the overlay drawer with the push drawe
   // Assert
   expect(firstDecision).toEqual({
     file: 'content/decisions/drawer-over-or-beside.mdx',
-    isDraft: true,
+    isDraft: false,
     variants: [
       { id: 'drawer--overlay', hasAPrompt: true, saysWhenToChooseIt: true },
       { id: 'drawer--push', hasAPrompt: true, saysWhenToChooseIt: true },

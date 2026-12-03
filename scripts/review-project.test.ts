@@ -225,8 +225,9 @@ test('an edit to the shell the specimens share leaves every reviewed variant che
   addALine('specimens/shared/AppScreen.tsx')
   addALine('specimens/drawer/PanelParts.tsx')
   const afterTheShellsChanged = waitingNow()
-  addALine('specimens/drawer/Push.tsx')
-  const afterPushChanged = waitingNow()
+  // Inline is compared by no decision: a published decision whose variant falls back to a draft stops the build
+  addALine('specimens/drawer/Inline.tsx')
+  const afterInlineChanged = waitingNow()
   const draftsForProduction = buildCatalog({
     ...readCatalogFiles(projectRoot),
     showDrafts: false,
@@ -236,8 +237,8 @@ test('an edit to the shell the specimens share leaves every reviewed variant che
 
   // Assert
   expect(afterTheShellsChanged).toEqual([])
-  expect(afterPushChanged).toEqual([
-    'variants/drawer/drawer--push.json: changed',
+  expect(afterInlineChanged).toEqual([
+    'variants/drawer/drawer--inline.json: changed',
   ])
-  expect(draftsForProduction).toEqual(['drawer--push'])
+  expect(draftsForProduction).toEqual(['drawer--inline'])
 })
