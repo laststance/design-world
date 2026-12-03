@@ -83,7 +83,7 @@ export function forgetKeyNote(page: Page): void {
  *
  * @example
  * ```ts
- * takeKeyNote(page) // => { isOnControl: false, recipient: 'a.walk-key-link', meant: 'button.stage-tab', hindrance: null }
+ * takeKeyNote(page) // => { isOnControl: false, recipient: 'a.walk-key-link', meant: 'button.stage-tab.pill', hindrance: null }
  * ```
  */
 export function takeKeyNote(page: Page): KeyNote | undefined {

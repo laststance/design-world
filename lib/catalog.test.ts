@@ -21,8 +21,8 @@ import {
   entryAtAddress,
   entryOnVariantAddress,
   entryTitled,
+  isLive,
   liveAreas,
-  liveSectionPaths,
   loadCatalog,
   markdownCopyAddress,
   nearEntries,
@@ -382,7 +382,92 @@ test('counts only published entries towards a live area in the production build'
   ])
 })
 
-test('makes the Atlas a live section once one of its entries is published', () => {
+test('says every area and the Atlas live once each of the twelve areas has an entry the build shows, and no other section', () => {
+  // Arrange
+  const areaIds = [
+    'components',
+    'patterns',
+    'layout',
+    'typography',
+    'color',
+    'motion',
+    'effects',
+    'styles',
+    'pages',
+    'ux',
+    'accessibility',
+    'systems',
+  ] as const
+  const entryFiles: ContentFile[] = areaIds.map((area) => ({
+    path: `content/atlas/${area}/${area}-sample.mdx`,
+    frontmatter: {
+      ...MODAL_FILE.frontmatter,
+      title: `Sample of ${area}`,
+      area,
+      notTheSameAs: [{ entry: 'modal', difference: 'is another entry' }],
+    },
+  }))
+  const indexFiles: ContentFile[] = areaIds.map((area) => ({
+    path: `content/atlas/${area}/index.mdx`,
+    frontmatter: { title: `Index of ${area}` },
+  }))
+  const catalog = buildCatalog({
+    contentFiles: [
+      { path: 'content/atlas/index.mdx', frontmatter: { title: 'Atlas' } },
+      ...indexFiles,
+      DRAWER_FILE,
+      MODAL_FILE,
+      ...entryFiles,
+    ],
+    variantFiles: [],
+    showDrafts: false,
+  })
+  const sectionsAndAreas = [
+    '/decisions',
+    '/atlas',
+    '/variants',
+    '/systems',
+    '/galleries',
+    '/exhibitions',
+    '/about',
+    '/atlas/components',
+    '/atlas/patterns',
+    '/atlas/layout',
+    '/atlas/typography',
+    '/atlas/color',
+    '/atlas/motion',
+    '/atlas/effects',
+    '/atlas/styles',
+    '/atlas/pages',
+    '/atlas/ux',
+    '/atlas/accessibility',
+    '/atlas/systems',
+  ]
+
+  // Act
+  const liveAddresses = sectionsAndAreas.filter((address) =>
+    isLive(catalog, address),
+  )
+
+  // Assert
+  expect(liveAddresses).toEqual([
+    '/atlas',
+    '/atlas/components',
+    '/atlas/patterns',
+    '/atlas/layout',
+    '/atlas/typography',
+    '/atlas/color',
+    '/atlas/motion',
+    '/atlas/effects',
+    '/atlas/styles',
+    '/atlas/pages',
+    '/atlas/ux',
+    '/atlas/accessibility',
+    '/atlas/systems',
+  ])
+})
+
+test('says the Atlas and the one area with a published entry live in the production build, and no area whose entries are all drafts', () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
@@ -391,13 +476,23 @@ test('makes the Atlas a live section once one of its entries is published', () =
   })
 
   // Act
-  const livePaths = liveSectionPaths(catalog)
+  const liveness = [
+    '/atlas',
+    '/atlas/components',
+    '/atlas/patterns',
+    '/atlas/systems',
+  ].map((address) => `${address}: ${isLive(catalog, address)}`)
 
   // Assert
-  expect([...livePaths]).toEqual(['/atlas'])
+  expect(liveness).toEqual([
+    '/atlas: true',
+    '/atlas/components: true',
+    '/atlas/patterns: false',
+    '/atlas/systems: false',
+  ])
 })
 
-test('leaves every section unlinked while every entry is a draft', () => {
+test('says no section and no area live while every entry is a draft', () => {
   // Arrange
   const draftModalFile: ContentFile = {
     ...MODAL_FILE,
@@ -408,12 +503,62 @@ test('leaves every section unlinked while every entry is a draft', () => {
     variantFiles: [],
     showDrafts: false,
   })
+  const sectionsAndAreas = [
+    '/decisions',
+    '/atlas',
+    '/variants',
+    '/systems',
+    '/galleries',
+    '/exhibitions',
+    '/about',
+    '/atlas/components',
+    '/atlas/patterns',
+    '/atlas/layout',
+    '/atlas/typography',
+    '/atlas/color',
+    '/atlas/motion',
+    '/atlas/effects',
+    '/atlas/styles',
+    '/atlas/pages',
+    '/atlas/ux',
+    '/atlas/accessibility',
+    '/atlas/systems',
+  ]
 
   // Act
-  const livePaths = liveSectionPaths(catalog)
+  const liveAddresses = sectionsAndAreas.filter((address) =>
+    isLive(catalog, address),
+  )
 
   // Assert
-  expect([...livePaths]).toEqual([])
+  expect(liveAddresses).toEqual([])
+})
+
+test('takes an address that is neither a section’s nor an area’s for not live: an entry’s page, the home page, a page outside the Atlas', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    variantFiles: [],
+    showDrafts: true,
+  })
+
+  // Act
+  const liveness = [
+    '/atlas/components/modal',
+    '/',
+    '/licence',
+    '/atlas/components/',
+    '/atlas/nowhere',
+  ].map((address) => `${address}: ${isLive(catalog, address)}`)
+
+  // Assert
+  expect(liveness).toEqual([
+    '/atlas/components/modal: false',
+    '/: false',
+    '/licence: false',
+    '/atlas/components/: false',
+    '/atlas/nowhere: false',
+  ])
 })
 
 test('leaves out the Atlas index and every area index while nothing is published', () => {

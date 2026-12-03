@@ -42,26 +42,27 @@ test('names the seven top-level sections in navigation order', () => {
 
 test('links only Atlas while Atlas is the one section with published content', () => {
   // Arrange
-  const livePaths = new Set(['/atlas'])
+  const isSectionLive = (path: string): boolean => path === '/atlas'
 
   // Act
-  const linkedSections = liveSections(livePaths)
+  const linkedSections = liveSections(isSectionLive)
 
   // Assert
   expect(linkedSections).toEqual([{ label: 'Atlas', path: '/atlas' }])
 })
 
-test('links every live section in navigation order, whatever order the live paths come in', () => {
+test('links every live section in navigation order, whatever order the question names them in', () => {
   // Arrange
   const sections: Section[] = [
     { label: 'Decisions', path: '/decisions' },
     { label: 'Atlas', path: '/atlas' },
     { label: 'About', path: '/about' },
   ]
-  const livePaths = new Set(['/about', '/decisions', '/atlas'])
+  const isSectionLive = (path: string): boolean =>
+    ['/about', '/decisions', '/atlas'].includes(path)
 
   // Act
-  const linkedSections = liveSections(livePaths, sections)
+  const linkedSections = liveSections(isSectionLive, sections)
 
   // Assert
   expect(linkedSections).toEqual([
@@ -73,10 +74,10 @@ test('links every live section in navigation order, whatever order the live path
 
 test('links no section while nothing is published', () => {
   // Arrange
-  const livePaths = new Set<string>()
+  const isSectionLive = (): boolean => false
 
   // Act
-  const linkedSections = liveSections(livePaths)
+  const linkedSections = liveSections(isSectionLive)
 
   // Assert
   expect(linkedSections).toEqual([])

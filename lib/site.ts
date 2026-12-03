@@ -31,7 +31,7 @@ export interface Section {
  * The seven top-level sections, in the order every navigation list shows them.
  *
  * The single source for the header, the menu and any other list of sections. Whether a section is linked depends
- * on what is published in it, which the catalog knows; {@link liveSections} combines the two.
+ * on what is published in it, which the catalog knows ({@link isLive}); {@link liveSections} combines the two.
  */
 export const SECTIONS: readonly Section[] = [
   { label: 'Decisions', path: '/decisions' },
@@ -46,10 +46,10 @@ export const SECTIONS: readonly Section[] = [
 /**
  * Lists the sections a navigation list may link to, so that no list links to a section with nothing published.
  *
- * The header and the menu call it while a page renders at build time, with the live section paths from the catalog
- * ({@link liveSectionPaths}); tests pass their own lists.
+ * The header and the menu call it while a page renders at build time ({@link liveSectionLinks}), with the catalog's
+ * {@link isLive} as the question; tests ask their own.
  *
- * @param livePaths - The paths of the sections that have published content in this build.
+ * @param isSectionLive - Says whether the section at a path has anything this build shows.
  * @param sections - The sections to choose from; {@link SECTIONS} unless the caller passes its own list.
  * @returns
  * - The live sections, in the order they have in `sections`
@@ -57,15 +57,15 @@ export const SECTIONS: readonly Section[] = [
  *
  * @example
  * ```ts
- * liveSections(new Set(['/atlas'])) // => [{ label: 'Atlas', path: '/atlas' }]
- * liveSections(new Set()) // => []
+ * liveSections((path) => path === '/atlas') // => [{ label: 'Atlas', path: '/atlas' }]
+ * liveSections(() => false) // => []
  * ```
  */
 export function liveSections(
-  livePaths: ReadonlySet<string>,
+  isSectionLive: (path: Section['path']) => boolean,
   sections: readonly Section[] = SECTIONS,
 ): Section[] {
-  return sections.filter((section) => livePaths.has(section.path))
+  return sections.filter((section) => isSectionLive(section.path))
 }
 
 /**

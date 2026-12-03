@@ -78,7 +78,12 @@ export function CopyControl({
       data-tone={tone}
       onKeyDown={closeOnEscape}
     >
-      <button className="copy-button" onClick={copy} ref={button} type="button">
+      <button
+        className="copy-button pill"
+        onClick={copy}
+        ref={button}
+        type="button"
+      >
         {/* Both faces keep their place in one cell, so the control keeps its width when it reads "Copied"; the face
             not shown is hidden from assistive technology too */}
         <span
@@ -194,7 +199,11 @@ function CopyByHand({
         rows={6}
         value={text}
       />
-      <button className="copy-by-hand-close" onClick={onClose} type="button">
+      <button
+        className="copy-by-hand-close pill"
+        onClick={onClose}
+        type="button"
+      >
         Close
       </button>
     </div>

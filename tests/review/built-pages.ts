@@ -23,7 +23,7 @@ const PAGE_END = /\.html$/u
  * @example
  * ```ts
  * builtAddresses('.html') // => ['/', '/404', '/atlas', '/atlas/components', …, '/specimens/modal--confirm']
- * builtAddresses('.md') // => ['/404.md', '/atlas.md', '/atlas/components.md', …]
+ * builtAddresses('.md') // => ['/atlas.md', '/atlas/components.md', …, '/licence.md']
  * ```
  */
 export function builtAddresses(ending: '.html' | '.json' | '.md'): string[] {

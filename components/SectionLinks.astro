@@ -5,7 +5,7 @@
  * never rests on colour alone.
  *
  * Rendered by {@link SiteHeader} and {@link MobileNav} while a page renders; they pass the links from
- * {@link headerSectionLinks}, which only ever holds live sections.
+ * {@link liveSectionLinks}, which only ever holds live sections.
  *
  * @example
  * ```astro
@@ -46,7 +46,7 @@ const { links, variant } = Astro.props
 
   a {
     color: var(--fg);
-    font-size: 14px;
+    font-size: var(--type-ui);
     line-height: 1.4;
     text-decoration: none;
   }
@@ -75,13 +75,13 @@ const { links, variant } = Astro.props
   }
 
   .bar ul {
-    gap: 30px;
+    gap: var(--space-32);
   }
 
   .bar a {
     display: inline-flex;
     align-items: center;
-    height: 64px;
+    height: var(--header-height);
   }
 
   .bar a[aria-current]::after {
@@ -96,28 +96,37 @@ const { links, variant } = Astro.props
     }
   }
 
-  /* The menu: one link per row, above the page tree, at the size of the tree's own rows. */
+  /* The menu: one section per row in the size of a sub-heading, above the page tree, whose rows keep their own size. */
   .menu {
-    margin-bottom: 16px;
-    padding-bottom: 16px;
+    margin-bottom: var(--space-24);
+    padding-bottom: var(--space-24);
     border-bottom: 1px solid var(--line);
   }
 
   .menu ul {
     flex-direction: column;
-    gap: 2px;
+    gap: var(--space-2);
   }
 
   .menu a {
     display: flex;
     align-items: center;
-    min-height: 44px;
-    padding: 0 10px;
+    min-height: 56px;
+    padding: 0 var(--space-10);
     border-radius: 10px;
+    font-size: var(--type-heading-4);
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+  }
+
+  /* "You are here" keeps its heavier type at the sub-heading's size too. */
+  .menu a[aria-current] {
+    font-weight: 600;
   }
 
   .menu a[aria-current]::after {
-    inset-block: 10px;
+    inset-block: 14px;
     inset-inline-start: 0;
     width: 2px;
   }

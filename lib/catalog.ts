@@ -983,9 +983,46 @@ export function shownVariants(
 }
 
 /**
+ * Says whether a section or an area of the site is live in this build: whether a reader who opens it finds anything
+ * there. It is the one judge of that, so that no navigation list, chip or list of links leads to an empty place: an
+ * area is live while the build shows one of its entries, and the Atlas while one of its areas is. No other section
+ * holds content yet, so none of them is live.
+ *
+ * {@link liveAreas} and {@link unpublishedIndexPages} ask it for the areas, and the top bar and the menu for the
+ * sections ({@link liveSectionLinks}).
+ *
+ * @param catalog - The catalog.
+ * @param address - The root-relative address of a section's landing page or of an area's index, with no slash at
+ *   its end.
+ * @returns
+ * - `true` for an area with a shown entry, and for the Atlas while one of its areas has one
+ * - `false` for any other section, for an area without a shown entry, and for an address that is neither's
+ *
+ * @example
+ * ```ts
+ * isLive(reviewCatalog, '/atlas/components') // => true
+ * isLive(reviewCatalog, '/atlas') // => true
+ * isLive(reviewCatalog, '/decisions') // => false
+ * isLive(productionCatalogOfDrafts, '/atlas') // => false
+ * ```
+ */
+export function isLive(catalog: Catalog, address: string): boolean {
+  // The Atlas is live while one of its areas is
+  if (address === ATLAS_ADDRESS) {
+    return AREA_IDS.some((area) => isLive(catalog, areaAddress(area)))
+  }
+  const areaAtAddress = AREA_IDS.find((area) => areaAddress(area) === address)
+  // An area is live while this build shows one of its entries; any other address is no place that can be live
+  return (
+    areaAtAddress !== undefined &&
+    shownEntries(catalog, areaAtAddress).length > 0
+  )
+}
+
+/**
  * Lists the areas with at least one entry in this build, so that lists link to no empty area.
  *
- * The home page, the Atlas index and the live sections call it.
+ * The home page and the Atlas index call it; {@link isLive} says which areas they are.
  *
  * @param catalog - The catalog.
  * @returns The live areas in the Atlas's order, each with its address and its number of shown entries.
@@ -997,30 +1034,14 @@ export function shownVariants(
  * ```
  */
 export function liveAreas(catalog: Catalog): LiveArea[] {
-  return AREA_IDS.map((area) => ({
-    id: area,
-    label: AREA_LABELS[area],
-    address: areaAddress(area),
-    entryCount: shownEntries(catalog, area).length,
-  })).filter((area) => area.entryCount > 0)
-}
-
-/**
- * Lists the paths of the top-level sections with published content in this build, for the header and the menu.
- *
- * Only the Atlas holds content so far: it is live while any of its areas is.
- *
- * @param catalog - The catalog.
- * @returns The live section paths: `/atlas` or nothing.
- *
- * @example
- * ```ts
- * liveSectionPaths(reviewCatalog) // => Set { '/atlas' }
- * liveSectionPaths(productionCatalogOfDrafts) // => Set {}
- * ```
- */
-export function liveSectionPaths(catalog: Catalog): ReadonlySet<string> {
-  return new Set(liveAreas(catalog).length > 0 ? [ATLAS_ADDRESS] : [])
+  return AREA_IDS.filter((area) => isLive(catalog, areaAddress(area))).map(
+    (area) => ({
+      id: area,
+      label: AREA_LABELS[area],
+      address: areaAddress(area),
+      entryCount: shownEntries(catalog, area).length,
+    }),
+  )
 }
 
 /**
@@ -1038,14 +1059,13 @@ export function liveSectionPaths(catalog: Catalog): ReadonlySet<string> {
  * ```
  */
 export function unpublishedIndexPages(catalog: Catalog): string[] {
-  const liveAreaIds = new Set(liveAreas(catalog).map((area) => area.id))
-  const emptyAreaPages = AREA_IDS.filter((area) => !liveAreaIds.has(area)).map(
-    (area) => `${ATLAS_FOLDER}/${area}/index.{md,mdx}`,
-  )
+  const emptyAreaPages = AREA_IDS.filter(
+    (area) => !isLive(catalog, areaAddress(area)),
+  ).map((area) => `${ATLAS_FOLDER}/${area}/index.{md,mdx}`)
   // The Atlas's own index goes too when no area is live
-  return liveAreaIds.size === 0
-    ? [`${ATLAS_FOLDER}/index.{md,mdx}`, ...emptyAreaPages]
-    : emptyAreaPages
+  return isLive(catalog, ATLAS_ADDRESS)
+    ? emptyAreaPages
+    : [`${ATLAS_FOLDER}/index.{md,mdx}`, ...emptyAreaPages]
 }
 
 /**

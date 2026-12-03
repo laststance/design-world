@@ -707,7 +707,7 @@ for (const way of ['Close', 'Escape']) {
     expect([
       container.querySelector('.copy-by-hand'),
       document.activeElement?.className,
-    ]).toEqual([null, 'copy-button'])
+    ]).toEqual([null, 'copy-button pill'])
   })
 }
 

@@ -14,13 +14,12 @@
  * export default defineComponents({ layout: { MobileNav } })
  * ```
  */
+import type { NavNode, UIStrings } from 'blume'
 import NavTree from 'blume/components/layout/NavTree.astro'
-import type { UIStrings } from 'blume/core/i18n-ui.ts'
-import type { NavNode } from 'blume/core/types.ts'
 
-import { liveSectionPaths, loadCatalog } from '../lib/catalog.ts'
-import { liveSections, REPOSITORY_URL } from '../lib/site.ts'
-import { headerSectionLinks } from './header-links.ts'
+import { loadCatalog } from '../lib/catalog.ts'
+import { REPOSITORY_URL } from '../lib/site.ts'
+import { liveSectionLinks } from './header-links.ts'
 import SectionLinks from './SectionLinks.astro'
 
 interface Props {
@@ -38,10 +37,7 @@ interface Props {
 
 const { items, currentRoute, fragmentBase, ids, strings } = Astro.props
 
-const sectionLinks = headerSectionLinks(
-  liveSections(liveSectionPaths(loadCatalog())),
-  currentRoute,
-)
+const sectionLinks = liveSectionLinks(loadCatalog(), currentRoute)
 ---
 
 {sectionLinks.length > 0 && (
@@ -67,8 +63,8 @@ const sectionLinks = headerSectionLinks(
   @media (max-width: 359.98px) {
     .menu-github {
       display: block;
-      margin: 16px 0 0;
-      padding-top: 16px;
+      margin: var(--space-16) 0 0;
+      padding-top: var(--space-16);
       border-top: 1px solid var(--line);
     }
 
@@ -76,10 +72,10 @@ const sectionLinks = headerSectionLinks(
       display: flex;
       align-items: center;
       min-height: 44px;
-      padding: 0 10px;
+      padding: 0 var(--space-10);
       border-radius: 10px;
       color: var(--fg);
-      font-size: 14px;
+      font-size: var(--type-ui);
       line-height: 1.4;
       text-decoration: none;
     }

@@ -142,10 +142,10 @@ test('selects the first variant on the server, the default the address can overr
   // Assert
   expect([
     html.includes(
-      'aria-selected="true" class="stage-tab" data-variant-tab="drawer--overlay"',
+      'aria-selected="true" class="stage-tab pill" data-variant-tab="drawer--overlay"',
     ),
     html.includes(
-      'aria-selected="false" class="stage-tab" data-variant-tab="drawer--push"',
+      'aria-selected="false" class="stage-tab pill" data-variant-tab="drawer--push"',
     ),
   ]).toEqual([true, true])
 })

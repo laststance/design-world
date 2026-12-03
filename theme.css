@@ -24,12 +24,77 @@
   --r-panel: 22px;
   --r-pill: 999px;
 
+  /* The top bar's height. The bar itself, what sticks under it (Blume's sidebar and its contents column, the menu) and
+     where a heading stops when a link scrolls to it all follow this one value. */
+  --header-height: 4rem;
+
+  /* Type: the sizes of DESIGN.md's steps. A unit test fails when the two differ, and on a size written out elsewhere. */
+  --type-display: 64px;
+  --type-heading-2: 48px;
+  --type-doc-title: 40px;
+  --type-heading-3: 30px;
+  --type-doc-part: 26px;
+  --type-heading-4: 22px;
+  --type-site-name: 20px;
+  --type-lead: 17px;
+  --type-compact: 16px;
+  --type-ui: 14px;
+  --type-label: 13px;
+
+  /* Spacing: the lengths a margin, a padding or a gap of the site's own styles may take. Up to 16px they rise by 2,
+     for the inside of a control; above it by wider steps, for the room between blocks. */
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-14: 14px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-56: 56px;
+  --space-64: 64px;
+  --space-96: 96px;
+
+  /* Durations: how long each kind of movement takes (DESIGN.md, "Focus and motion", says what each is for). */
+  --dur-hint: 150ms;
+  --dur-leave: 160ms;
+  --dur-answer: 180ms;
+  --dur-fade: 200ms;
+  --dur-slide: 240ms;
+  --dur-draw: 260ms;
+  --dur-pulse: 320ms;
+  --dur-switch: 440ms;
+  --dur-move: 480ms;
+  --dur-arrive: 620ms;
+  /* No time to speak of, for a reader who asked for less motion: the animation still ends, so that code waiting for
+     its end goes on. */
+  --dur-none: 0.01ms;
+
+  /* Delays: the first block of an arrival, the step from one block to the next, the latest any block starts, the
+     column that comes in behind the one that leaves, and the tick that follows its control's pulse. */
+  --delay-first: 40ms;
+  --delay-step: 45ms;
+  --delay-last: 380ms;
+  --delay-behind: 60ms;
+  --delay-tick: 80ms;
+
   /* Blume's one corner radius (cards, code blocks, callouts, inputs) is the card radius. */
   --blume-radius: var(--r-card);
 
   /* Tailwind's smallest type step, which Blume's chrome sets its small print in (12px), raised to the smallest
      label size. */
   --text-xs: 0.8125rem;
+
+  /* Blume hangs the menu from 4rem unless the page measures the bar itself (menu-toggle.ts does, on each opening). */
+  --blume-drawer-top: var(--header-height);
+
+  /* A heading a link scrolls to stops under the bar, with half a line of room (Blume: 4.5rem under its 4rem bar). */
+  scroll-padding-top: calc(var(--header-height) + 0.5rem);
 }
 
 /* Blume declares its colour tokens for light pages under :root, and again under the dark selector, which outranks it:
@@ -52,23 +117,157 @@
   box-shadow: 0 0 0 2px var(--bg);
 }
 
+/* The pill: the site's control, dark grey with white words, one line high. Every control of the site takes its shape,
+   its size and its type from this rule, by the class or, where Blume renders the control, by Blume's own mark (its
+   search button, its "Copy page", and its "Skip to content" link, which Blume draws white: white is for a page's main
+   action); a rule of its own gives a control only what sets it apart (the search field's width, the white of a page's
+   main action). */
+.pill,
+[data-blume-search-open],
+[data-entry-page] .entry-actions [data-blume-copy-page],
+body > a[href='#blume-content'] {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 var(--space-16);
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--s4);
+  color: var(--fg);
+  font-family: inherit;
+  font-size: var(--type-ui);
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pill:hover,
+[data-entry-page] .entry-actions [data-blume-copy-page]:hover {
+  background: var(--line-2);
+}
+
+/* On a device with a touch screen a pill is a 44px target. */
+@media (any-pointer: coarse) {
+  .pill,
+  [data-blume-search-open],
+  [data-entry-page] .entry-actions [data-blume-copy-page],
+  body > a[href='#blume-content'] {
+    min-height: 44px;
+  }
+}
+
+/* "Skip to content" shows once the keyboard is on it, a little in from the window's corner, so that its focus mark is
+   whole. It lies over the start of the top bar, which is not painted there meanwhile (SiteHeader.astro). */
+body > a[href='#blume-content']:focus {
+  inset-block-start: var(--space-8);
+  inset-inline-start: var(--space-8);
+}
+
+/* The browser's own surfaces take the palette too (DESIGN.md, "The browser's own surfaces"): the caret of a field,
+   the scrollbars, the place of an underline under its words, and numerals of one width where numbers stand under one
+   another or change in place. Selected text is further down. */
+:root {
+  caret-color: var(--fg);
+  scrollbar-color: var(--line-2) transparent;
+}
+
+/* Inherited from the root, and set on a link of an article too, to which Blume gives a fifth of its letters' size. */
+:root,
+.prose :where(a) {
+  text-underline-offset: 3px;
+}
+
+:where(table, time, kbd, [data-numerals]) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* What sticks under the top bar stands at the bar's own height: Blume writes 4rem into each (its sidebar from 64rem
+   on, its contents column), which this replaces. */
+@media (min-width: 64rem) {
+  [data-blume-nav-drawer] {
+    top: var(--header-height);
+    height: calc(100dvh - var(--header-height));
+  }
+}
+
+[data-blume-toc] {
+  top: var(--header-height);
+  height: calc(100dvh - var(--header-height));
+}
+
+/* The menu ("Menu" in the top bar, below 64rem): Blume's navigation drawer, laid out as a full screen under the bar
+   instead of a panel at its side. It holds the sections, then the page tree. Closed, it is out of sight and out of
+   reach where it stands; it opens with a fade and a short rise, for a reader who has not asked for less motion. */
+@media (width < 64rem) {
+  [data-blume-nav-drawer] {
+    inset-inline: 0;
+    width: auto;
+    max-width: none;
+    padding: var(--space-24) var(--space-16) var(--space-48);
+    border: 0;
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 calc(-1 * var(--space-8));
+  }
+
+  :root[data-blume-nav-open] [data-blume-nav-drawer] {
+    visibility: visible;
+    opacity: 1;
+    translate: none;
+  }
+
+  /* The menu covers the whole page under the bar, so the cover Blume lays over the page to take a press outside its
+     drawer has nothing left to cover: "Close" in the bar and Escape close the menu. */
+  [data-blume-nav-toggle]:not([data-blume-header] *) {
+    display: none;
+  }
+}
+
+@media (width < 64rem) and (min-width: 640px) {
+  /* From 640px the bar's own sides are 32px, and the menu's rows start under the site's name. */
+  [data-blume-nav-drawer] {
+    padding-inline: var(--space-32);
+  }
+}
+
+@media (width < 64rem) and (prefers-reduced-motion: no-preference) {
+  /* Leaving, the menu stays in reach until its fade is over; arriving, it is in reach at once. */
+  [data-blume-nav-drawer] {
+    transition:
+      opacity var(--dur-leave) ease-out,
+      translate var(--dur-leave) var(--ease-out),
+      visibility 0s linear var(--dur-leave);
+  }
+
+  :root[data-blume-nav-open] [data-blume-nav-drawer] {
+    transition:
+      opacity var(--dur-answer) ease-out,
+      translate var(--dur-answer) var(--ease-out),
+      visibility 0s;
+  }
+}
+
 /* Documentation pages. Text to read is set at 17px; the title at the documentation title size; the description
    under it (an entry's one-sentence definition) at 17px in white. */
 .prose {
   color: var(--fg-2);
-  font-size: 17px;
+  font-size: var(--type-lead);
   line-height: 1.65;
 }
 
 .prose :where(h1) {
   color: var(--fg);
-  font-size: 40px;
+  font-size: var(--type-doc-title);
   line-height: 1.1;
   letter-spacing: -0.03em;
 }
 
 .prose :where(h2) {
-  font-size: 26px;
+  font-size: var(--type-doc-part);
   line-height: 1.2;
   letter-spacing: -0.02em;
 }
@@ -79,14 +278,14 @@
   :where(p code, li code, dd code, td code, blockquote code):not(
     :where(pre code)
   ) {
-  font-size: 16px;
+  font-size: var(--type-compact);
 }
 
 #blume-content article > h1 + p.text-lg {
   max-width: 760px;
-  margin-top: 16px;
+  margin-top: var(--space-16);
   color: var(--fg);
-  font-size: 17px;
+  font-size: var(--type-lead);
   line-height: 1.65;
 }
 
@@ -136,8 +335,7 @@
 
   #blume-content > nav:first-child a,
   #blume-content .blume-heading-anchor,
-  [data-blume-footer] a,
-  body > a[href='#blume-content'] {
+  [data-blume-footer] a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -146,7 +344,7 @@
 
 /* The search dialog's key hints, which Blume sets under 11px, at the smallest label size. */
 [data-blume-search-dialog] kbd {
-  font-size: 13px;
+  font-size: var(--type-label);
 }
 
 /* The site's own movement (DESIGN.md, "Focus and motion"): only for a reader who has not asked for less motion, and
@@ -171,7 +369,7 @@
 /* The pictures lie over the page: a press goes through them, and they stay below the top bar. */
 ::view-transition {
   pointer-events: none;
-  clip-path: inset(64px 0 0);
+  clip-path: inset(var(--header-height) 0 0);
 }
 
 /* "You are here" slides from the row the reader left to the row they opened. Only the sidebar: below 64rem the
@@ -187,29 +385,31 @@
   /* The page the reader leaves goes first, upwards; the next page's column fades in behind it while its blocks rise
      one after the other (below), so that the two never cross. */
   ::view-transition-old(page-content) {
-    animation: 160ms var(--ease-out) both site-content-out;
+    animation: var(--dur-leave) var(--ease-out) both site-content-out;
   }
 
   /* Over once it has run: an animation that went on filling would keep the column a layer of its own, under the top
      bar with everything in it. */
   :root[data-page-move='arrived'] #blume-content {
-    animation: 180ms ease-out 60ms backwards site-content-in;
+    animation: var(--dur-answer) ease-out var(--delay-behind) backwards
+      site-content-in;
   }
 
   /* What two pages share moves from its place on the one to its place on the other: "you are here" in the sidebar,
      and an entry's or an area's title between its row on an index and its own page. */
   ::view-transition-group(.site-shared) {
-    animation-duration: 480ms;
+    animation-duration: var(--dur-move);
     animation-timing-function: var(--ease-out);
   }
 
   /* A shared part that only one of the two pages has leaves and arrives with the content it belongs to. */
   ::view-transition-old(.site-shared):only-child {
-    animation: 160ms var(--ease-out) both site-content-out;
+    animation: var(--dur-leave) var(--ease-out) both site-content-out;
   }
 
   ::view-transition-new(.site-shared):only-child {
-    animation: 620ms var(--ease-out) 40ms backwards site-arrive;
+    animation: var(--dur-arrive) var(--ease-out) var(--delay-first) backwards
+      site-arrive;
   }
 
   /* Arrival: each block of a page's content rises into place, one after the other. The blocks are in the page from
@@ -223,9 +423,12 @@
   .link-rows > li,
   .not-prose > .list-lead,
   .not-prose > .empty {
-    animation: 620ms var(--ease-out)
-      min(380ms, calc(40ms + var(--arrive-step, 0) * 45ms)) backwards
-      site-arrive;
+    animation: var(--dur-arrive) var(--ease-out)
+      min(
+        var(--delay-last),
+        calc(var(--delay-first) + var(--arrive-step, 0) * var(--delay-step))
+      )
+      backwards site-arrive;
   }
 
   #blume-content article > p.text-lg {
@@ -272,8 +475,8 @@
   /* Under words that lead into it, each row of a list comes one step later than its own step: the words come first. */
   .list-lead + .link-rows > li {
     animation-delay: min(
-      380ms,
-      calc(40ms + (var(--arrive-step, 0) + 1) * 45ms)
+      var(--delay-last),
+      calc(var(--delay-first) + (var(--arrive-step, 0) + 1) * var(--delay-step))
     );
   }
 
@@ -334,7 +537,7 @@
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
+    animation-duration: var(--dur-none) !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0s !important;
     transition-delay: 0s !important;

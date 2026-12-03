@@ -21,9 +21,9 @@
  * <EntryPage />
  * ```
  */
-import data from 'blume:data'
 import PageActions from 'blume/components/layout/PageActions.astro'
 
+import { blumeData } from '../../lib/blume-data.ts'
 import { buildMomentOf } from '../../lib/build-moment.ts'
 import { loadCatalog } from '../../lib/catalog.ts'
 import { CopyControl } from './copy/CopyControl.tsx'
@@ -37,7 +37,7 @@ const view = entryPageView(
   loadCatalog(),
   Astro.url.pathname,
   buildMomentOf(process.env),
-  data.config.site,
+  blumeData.config.site,
 )
 const { entry } = view
 ---
@@ -74,7 +74,7 @@ const { entry } = view
         divider={false}
         openInChat={[]}
         route={entry.address}
-        strings={{ ...data.ui.actions, copyMarkdown: 'Copy page' }}
+        strings={{ ...blumeData.ui.actions, copyMarkdown: 'Copy page' }}
       />
       <a class="entry-report" href={view.reportProblemAddress}>
         Report a problem

@@ -319,7 +319,7 @@ test('a keyboard press of a burst on a control that is not enabled, or whose foc
       'the Push tab disabled (0ms) > tab Push (0ms) > the Inline tab hidden (0ms) > tab Inline (0ms) > a trap that holds the focus on the copy control (0ms) > tab Overlay (0ms)',
     broken: [
       'tab Push (0ms): could not be done: element is not enabled',
-      'tab Overlay (0ms): could not be done: focus went to button.copy-button',
+      'tab Overlay (0ms): could not be done: focus went to button.copy-button.pill',
     ],
   })
 })
@@ -431,7 +431,7 @@ test('a keyboard press of a burst whose control hands the focus on a moment afte
     taken:
       'the Push tab hands the focus on to the copy control a moment after it takes it (0ms) > tab Push (0ms)',
     broken: [
-      'tab Push (0ms): could not be done: the key went to button.copy-button, not to button.stage-tab',
+      'tab Push (0ms): could not be done: the key went to button.copy-button.pill, not to button.stage-tab.pill',
     ],
   })
 })
@@ -501,7 +501,7 @@ test('a keyboard press of a burst whose key goes to another element while its co
     taken:
       'the Push tab hands the focus on to the copy control a moment after it takes it, and the copy control hides the tab as it takes the key (0ms) > tab Push (0ms) > the Push tab shown again (0ms)',
     broken: [
-      'tab Push (0ms): could not be done: the key went to button.copy-button, not to button.stage-tab',
+      'tab Push (0ms): could not be done: the key went to button.copy-button.pill, not to button.stage-tab.pill',
     ],
   })
 })
@@ -577,7 +577,7 @@ test("a keyboard press of a burst whose key never comes to its control's documen
     taken:
       'the Push tab hands the focus on into a frame a moment after it takes it, and the frame hides the tab as it takes the key (0ms) > tab Push (0ms) > the Push tab shown again, and the frame gone (0ms)',
     broken: [
-      'tab Push (0ms): could not be done: the key went to nothing, not to button.stage-tab',
+      'tab Push (0ms): could not be done: the key went to nothing, not to button.stage-tab.pill',
     ],
   })
 })
@@ -652,7 +652,7 @@ test("a keyboard press of a burst whose key goes to another element while its co
     taken:
       'the Push tab hands the focus on to the copy control a moment after it takes it, and a listener on the window hides the tab as the key comes (0ms) > tab Push (0ms) > the Push tab shown again (0ms)',
     broken: [
-      'tab Push (0ms): could not be done: the key went to button.copy-button, not to button.stage-tab',
+      'tab Push (0ms): could not be done: the key went to button.copy-button.pill, not to button.stage-tab.pill',
     ],
   })
 })
@@ -711,7 +711,7 @@ test("a keyboard press of a burst whose control a script sends a key of its own 
     taken:
       "the Push tab sends itself the step's key and hands the focus on to the copy control a moment after it takes it (0ms) > tab Push (0ms)",
     broken: [
-      'tab Push (0ms): could not be done: the key went to button.copy-button, not to button.stage-tab',
+      'tab Push (0ms): could not be done: the key went to button.copy-button.pill, not to button.stage-tab.pill',
     ],
   })
 })
@@ -791,7 +791,7 @@ test('a keyboard press of a burst whose key goes to another element fails the bu
     taken:
       "the Push tab hands the focus on to the copy control a moment after it takes it, and the copy control takes the tab's class as it takes the key (0ms) > tab Push (0ms) > the copy control given its class back (0ms)",
     broken: [
-      'tab Push (0ms): could not be done: the key went to button.copy-button, not to button.stage-tab',
+      'tab Push (0ms): could not be done: the key went to button.copy-button.pill, not to button.stage-tab.pill',
     ],
   })
 })
@@ -849,7 +849,7 @@ test('a keyboard press of a burst whose control hands the focus on to a link, wh
     taken:
       'the Push tab hands the focus on a moment after it takes it to a link to the Components index, which the router leaves to the browser (0ms) > tab Push (0ms)',
     broken: [
-      'tab Push (0ms): could not be done: the key went to a.walk-key-link, not to button.stage-tab',
+      'tab Push (0ms): could not be done: the key went to a.walk-key-link, not to button.stage-tab.pill',
     ],
   })
 })

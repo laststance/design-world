@@ -58,7 +58,7 @@ const { rows } = Astro.props
 <style>
   /* The list reaches 12px past the text on both sides, so that a lifted row's shade frames its words. */
   .link-rows {
-    margin: 24px -12px 0;
+    margin: var(--space-24) calc(-1 * var(--space-12)) 0;
     padding: 0;
     border-top: 1px solid var(--line);
     list-style: none;
@@ -66,7 +66,7 @@ const { rows } = Astro.props
 
   li {
     position: relative;
-    padding: 18px 12px;
+    padding: var(--space-20) var(--space-12);
     border-bottom: 1px solid var(--line);
   }
 
@@ -80,10 +80,10 @@ const { rows } = Astro.props
 
   li::after {
     position: absolute;
-    top: 18px;
+    top: var(--space-20);
     right: 16px;
     color: var(--fg-2);
-    font-size: 17px;
+    font-size: var(--type-lead);
     line-height: 1.4;
     opacity: 0;
     translate: -6px 0;
@@ -101,15 +101,15 @@ const { rows } = Astro.props
   @media (prefers-reduced-motion: no-preference) {
     li {
       transition:
-        transform 180ms var(--ease-out),
-        background-color 180ms ease-out,
-        box-shadow 180ms ease-out;
+        transform var(--dur-answer) var(--ease-out),
+        background-color var(--dur-answer) ease-out,
+        box-shadow var(--dur-answer) ease-out;
     }
 
     li::after {
       transition:
-        opacity 180ms ease-out,
-        translate 240ms var(--ease-out);
+        opacity var(--dur-answer) ease-out,
+        translate var(--dur-slide) var(--ease-out);
     }
 
     li:hover,
@@ -120,7 +120,7 @@ const { rows } = Astro.props
 
   a {
     color: var(--fg);
-    font-size: 17px;
+    font-size: var(--type-lead);
     font-weight: 500;
     line-height: 1.4;
     text-decoration: underline;
@@ -147,14 +147,14 @@ const { rows } = Astro.props
   }
 
   p {
-    margin: 6px 0 0;
+    margin: var(--space-6) 0 0;
     color: var(--fg-2);
-    font-size: 17px;
+    font-size: var(--type-lead);
     line-height: 1.65;
   }
 
   .empty {
-    margin-top: 24px;
+    margin-top: var(--space-24);
     color: var(--fg);
   }
 </style>

@@ -1,0 +1,31 @@
+---
+/**
+ * The page a host gives for an address the site does not have, in the site's own frame: the top bar and the menu, the
+ * page tree beside it, and under the words the home page's list of what is live, as a way on. Blume's own not-found
+ * page, which this one replaces, shows Blume's header and links only home.
+ *
+ * Blume mounts it at `/404` in every build, in place of the page it would generate there (a page under `pages/` wins),
+ * and a static build writes it as `404.html`, which hosts answer a missing address with. Its words are the ones
+ * Blume's page had.
+ *
+ * @example
+ * ```sh
+ * curl -s -o /dev/null -w '%{http_code}' https://design-world.example/no-such-page # => 404, with this page
+ * ```
+ */
+import SiteLayout from '../components/SiteLayout.astro'
+import LiveContents from '../features/indexes/LiveContents.astro'
+import { blumeData } from '../lib/blume-data.ts'
+
+const { title, description } = blumeData.ui.notFound
+---
+
+<SiteLayout
+  description={description}
+  isListed={false}
+  route="/404"
+  title={title}
+>
+  <h2>Pattern library</h2>
+  <LiveContents />
+</SiteLayout>

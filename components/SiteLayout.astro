@@ -1,0 +1,72 @@
+---
+/**
+ * The shell of a page that is no content page (a route under `pages/`): Blume's documentation layout with the site's
+ * own top bar and menu, so that such a page has the same frame as every page Blume builds from `content/`, the page
+ * tree beside it and the footer under it. Blume's `PageLayout`, which its own custom pages use, renders Blume's
+ * header instead: no page of the site uses it.
+ *
+ * A page under `pages/` wraps its body in it (`pages/404.astro` is the first). It hands Blume's `RootLayout` the two
+ * parts `components.ts` registers for content pages, and the page's title and description as the first blocks of the
+ * article, as Blume's own route writes them. The page has no contents column: its body takes the column's width.
+ *
+ * @example
+ * ```astro
+ * <SiteLayout title="This page is not in the atlas" route="/404" isListed={false}>
+ *   <p>The address may have changed.</p>
+ * </SiteLayout>
+ * ```
+ */
+import RootLayout from 'blume/components/layout/RootLayout.astro'
+
+import { blumeData } from '../lib/blume-data.ts'
+import MobileNav from './MobileNav.astro'
+import SiteHeader from './SiteHeader.astro'
+
+interface Props {
+  /** The page's title: its first heading, and the tab's words before the site's name. */
+  title: string
+  /** One sentence under the title, which is also the page's description for a search engine. */
+  description?: string
+  /** The page's root-relative address, which marks "you are here" and names the page for Blume's parts. */
+  route: `/${string}`
+  /** Whether a search engine may list the page; a page that says no also names no canonical address. */
+  isListed: boolean
+}
+
+const { title, description, route, isListed } = Astro.props
+const { config, navigation, ui } = blumeData
+---
+
+<RootLayout
+  analytics={config.analytics}
+  appleIcon={config.appleIcon}
+  banner={config.banner}
+  codeWrap={config.codeWrap}
+  discovery={config.discovery}
+  favicon={config.favicon}
+  feedback={false}
+  feeds={blumeData.feeds}
+  fontCssVars={blumeData.fontCssVars}
+  headings={[]}
+  imageZoom={config.imageZoom}
+  indexable={isListed}
+  layout={{ Header: SiteHeader, MobileNav }}
+  logo={config.logo}
+  navigation={navigation}
+  noindex={!isListed}
+  page={{ title, description, route }}
+  pageMode="wide"
+  pagination={false}
+  related={false}
+  searchEnabled={config.search.enabled}
+  site={{ title: config.title, description: config.description }}
+  siteUrl={config.site}
+  structuredDataEnabled={config.structuredData}
+  themeMode={config.theme.mode}
+  toc={config.toc}
+  ui={ui}
+>
+  <h1>{title}</h1>
+  {description && <p class="text-lg text-muted-foreground">{description}</p>}
+  <slot />
+</RootLayout>

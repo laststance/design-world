@@ -41,9 +41,13 @@ A reference site about interface design for developers who build UI with a codin
   tags the content uses (`EntryPage`, `LiveContents`, `EntryPageDirections`, `AtlasAreas`, `AreaEntries`,
   `LicenceLinks`). A file
   under `specimens/` never goes in it (`component-registry.test.ts` fails if one does).
-- `components/`: the site's chrome. `SiteHeader.astro` (the top bar), `MobileNav.astro` (the menu below 64rem, the
-  width at which Blume's drawer becomes the sidebar; use that width, never 1024px, for what goes with it),
-  `SectionLinks.astro`, and their logic in `header-links.ts` and `menu-toggle.ts`.
+- `components/`: the site's chrome. `SiteHeader.astro` (the top bar), `MobileNav.astro` (the full-screen menu below
+  64rem, the width at which Blume's drawer becomes the sidebar; use that width, never 1024px, for what goes with it),
+  `SectionLinks.astro`, their logic in `header-links.ts` and `menu-toggle.ts`, and `SiteLayout.astro`, the page shell
+  of a page under `pages/`: Blume's `RootLayout` with the site's `Header` and `MobileNav`, the two parts
+  `components.ts` replaces for the documentation pages. Every page has this one top bar and no other
+  (`tests/review/shell.spec.ts` opens every page a build writes): a new page under `pages/` stands in `SiteLayout`,
+  never in a layout of Blume's own.
 - `features/<feature>/`: a feature's own components, logic and tests. `features/entry/`: the entry page
   (`EntryPage.astro`, `EntryFirstScreen.astro`, `EntryVariants.astro`, `EntrySources.astro`, its view in
   `entry-view.ts`, its Markdown copy in `entry-markdown.ts`, the issue link in `report-problem.ts`, the inline head
@@ -84,7 +88,12 @@ A reference site about interface design for developers who build UI with a codin
   picture, a font, a style sheet), and a class written in a module the site loads too (a `lib/` module the stage
   imports as well) gets its rule in every build, whatever uses it: a specimen's classes belong in a file of
   `specimens/`.
-- `pages/_specimens/[id].astro`: the one custom page, one specimen page for each variant the build shows
+- `pages/404.astro`: the "Page not found" page, in the site's frame through `SiteLayout.astro`, with the home page's
+  list of what is live as a way on. Blume mounts a page under `pages/` whose name starts with no `_` at its path, and
+  writes none of what it would generate there itself: of `/404` its own page with that page's Markdown and JSON
+  copies, so a build has `404.html` and neither `404.md` nor `404.json`. The page imports from `components/`,
+  `features/` and `lib/`, which the `pages` zone of `.fallowrc.json` allows.
+- `pages/_specimens/[id].astro`: the specimens' page, one specimen page for each variant the build shows
   (`specimens/specimen-pages.ts` lists them). The integration in `blume.config.ts` mounts it (its path is
   `SPECIMEN_ROUTE` of `specimens/specimen-styles.ts`, which reads what it imports) at
   `/specimens/<variant-id>`, and only in a build that shows a variant: a route with no page still has its island
@@ -130,7 +139,15 @@ A reference site about interface design for developers who build UI with a codin
 - `lib/`: pure TypeScript shared across features. `lib/catalog.ts` is the one reader of content and the one builder
   of addresses; no other module reads content or builds a site address. `lib/schemas.ts` holds the Zod schemas
   (`blume.config.ts` and the catalog both use them). `lib/site.ts` holds the site name, the repository, `SITE_URL`
-  and the seven sections; a section is linked only when the catalog reports it live. `lib/page-moves-line.ts` is the
+  and the seven sections. Whether a section or an area is live is one question, `isLive(catalog, address)` of the
+  catalog: every list asks it (`liveAreas` for the home page and the Atlas, `unpublishedIndexPages` for the index
+  pages a build leaves out, `liveSectionLinks` of `components/header-links.ts` for the top bar and the menu), and a
+  new navigation list, chip or list of links asks it too, never the entries themselves. `lib/blume-data.ts` is the
+  one file that imports `blume:data`, Blume's snapshot of the site (`blume-modules.d.ts` declares its type for `tsc`):
+  each internal of Blume the site uses is imported by one file, and `blume-internals.test.ts` holds the list, with a
+  test for each that fails when the installed Blume no longer has it, and one for the marks of Blume the site names
+  (`data-blume-*`, `--blume-*`, `#blume-*`). A new import of `blume/…` or `blume:…` goes behind one file and into that
+  list. `lib/page-moves-line.ts` is the
   inline head line that marks where a move inside the site stands, `lib/page-moves.ts` what reads its marks (an island
   imports only the reader, so that the line is not bundled with it). `lib/page-source.ts` reads a page's frontmatter
   apart from Blume and the catalog, for the sample of a partly published site and the production tests alone (`yaml`
@@ -188,13 +205,16 @@ A reference site about interface design for developers who build UI with a codin
   variants' and the entries' files (`recorded-variants.ts`, `content-state.ts`), never from a list written by hand.
 - Root: `blume.config.ts` (with the integration that injects the variant files' routes, the specimen route and the
   two head lines, and serves the specimen host its registry module, built from the variants the build shows),
-  `components.ts`, `theme.css` (the palette, the overrides of Blume's chrome and the page transition;
+  `components.ts`, `theme.css` (the tokens, the overrides of Blume's chrome and the page transition;
   `blume.config.ts` reads Blume's two colours from it), `astro-components.d.ts` (the `.astro` module type for `tsc`),
   `vercel.json` (the specimen pages' `frame-ancestors 'self'` beside the header rules Blume writes for its hosts: a
   Git-connected Vercel project reads this file and never the build's, and `tests/production/host-files.spec.ts` fails
   when it lacks a key or a rule the build writes, or holds one otherwise, also where another rule changes what it does
   for their order; an empty list asks nothing of it),
-  `DESIGN.md` and `design-document.test.ts`, which keeps the two in step, and
+  `DESIGN.md` and `design-document.test.ts`, which keeps the two in step, `style-sheets.ts` (reads the rules of the
+  site's own style sheets, each with the at-rules it stands under: `theme.css`, the features' style sheets and the
+  style blocks of the components, the features and the pages, never the specimens) and `style-tokens.test.ts`, which
+  holds those rules to the theme, and
   the root guard tests (`host-headers.test.ts` for `vercel.json`, and for the files and folders at the root through
   which a host can rewrite an address unread, `specimen-files.test.ts` for the committed stills and
   trees, `package-scripts.test.ts` for the scripts that build what the tests read, `build-dependencies.test.ts` for the
@@ -204,6 +224,24 @@ A reference site about interface design for developers who build UI with a codin
   fixture's content, never the checkout's).
 - Every source file must be in a zone of `.fallowrc.json` (`coverage.requireAllFiles` fails on any file outside
   one): a new folder needs a zone and a rule before fallow passes.
+
+## Styles
+
+- `theme.css` holds the tokens, and `DESIGN.md` lists each with its value (`design-document.test.ts` fails when the
+  two differ): the palette, the radii by role (`--r-media`, `--r-card`, `--r-panel`, `--r-pill`), `--header-height`
+  (the top bar, what sticks under it and where a heading stops all follow it), the sizes of type (`--type-*`), the
+  spacing scale (`--space-*`), the durations and delays (`--dur-*`, `--delay-*`).
+- In the site's own style sheets a margin, a padding or a gap takes its lengths from the spacing scale, a font size
+  is a step of the type scale, and a time of a transition or an animation is a duration or a delay of the theme: none
+  is written out (`style-tokens.test.ts`). A heading set at a step of the type scale takes that step's line height
+  and tracking from `DESIGN.md`'s type table. A value the scale lacks gets a token and a row in `DESIGN.md`, not a
+  number in a rule.
+- A control is a pill by the one rule of `theme.css` (the class `pill`; the three controls Blume renders, its search
+  button, "Copy page" and "Skip to content", are named in that rule): no other rule gives a control the pill's radius,
+  and a page has one white control at most, its main action.
+- Every transition and animation stands under `@media (prefers-reduced-motion: no-preference)`; the theme's block for
+  `reduce` only stops motion.
+- The specimens are no part of this: each runs in a document of its own, on Tailwind's classes.
 
 ## Content and builds
 

@@ -174,7 +174,7 @@ test('a fade that begins as a scroll ends and outlasts the time a movement may t
   const { moving } = await observe(page)
 
   // Assert
-  expect(moving).toEqual(['opacity on span.stage-pill'])
+  expect(moving).toEqual(['opacity on span.stage-pill.pill'])
 })
 
 test('what begins only once the page has stayed still for the whole time is left to the next step, not taken for a movement that never ended', async ({
