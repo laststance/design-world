@@ -13,11 +13,11 @@ const CONTROLS = [
   '[data-blume-nav-tree] a:not([aria-current])',
 ]
 
-/** How long after a switch or a change of page the controls are looked at: longer than anything moves. */
+/**
+ * How long the controls are looked at once the browser has its picture of a switch or a change of page: longer than
+ * anything moves.
+ */
 const WATCH_MS = 900
-
-/** The frames a browser needs to take its picture of the page, in which no press reaches anything. */
-const PICTURE_FRAMES = 2
 
 /**
  * Looks, in every frame from a moment on, at what lies under the middle of each control the window shows, and keeps
@@ -25,19 +25,41 @@ const PICTURE_FRAMES = 2
  * watch began that has lost its box since (gone from the page, hidden, or of no size) with no control of the same
  * words drawn in its stead, which no press can reach at all.
  *
+ * A look made while the browser takes its picture for a view transition does not count: from the moment a transition
+ * is asked for until it is ready to move, the browser holds the rendering and gives every press to the root of the
+ * document, whatever the page holds. How long that takes is the machine's doing (a runner with a slow processor needs
+ * many frames for it), so the watch asks the transition itself, and goes on for {@link WATCH_MS} after its last
+ * picture: a watch that began before the picture was taken still sees everything that moves.
+ *
  * @param page - The page.
  * @param from - The event of the document the watch starts at, or nothing to start it at once.
- * @returns What gives, once the watch is over, how many looks at a control the window showed there were and the
- * controls that were missed, each with the milliseconds since the start.
+ * @returns What gives, once the watch is over, how many looks at a control the window showed counted and the controls
+ * that were missed, each with the milliseconds since the start.
  */
 async function watchPresses(
   page: Page,
   from?: string,
 ): Promise<() => Promise<{ looks: number; missed: string[] }>> {
   await page.evaluate(
-    ([controls, watchMs, pictureFrames, event]) => {
+    ([controls, watchMs, event]) => {
       const result = { looks: 0, missed: [] as string[], isOver: false }
       Reflect.set(window, 'watchedPresses', result)
+      // The view transitions whose picture the browser is still taking: each from its start until it is ready to
+      // move, or is given up
+      let picturesBeingTaken = 0
+      // A browser without view transitions takes no picture
+      if ('startViewTransition' in document) {
+        const startViewTransition = document.startViewTransition.bind(document)
+        document.startViewTransition = (...update) => {
+          const transition = startViewTransition(...update)
+          picturesBeingTaken += 1
+          const isTaken = (): void => {
+            picturesBeingTaken -= 1
+          }
+          transition.ready.then(isTaken, isTaken)
+          return transition
+        }
+      }
       const isBetween = (value: number, limit: number): boolean =>
         value > 0 && value < limit
       // Whether the window shows the middle of a control, and what a press there would reach instead of it, if it
@@ -80,13 +102,16 @@ async function watchPresses(
       // or have a control of the same words drawn in its stead (the part of the variant now on the stage takes the
       // place of the part of the one that left)
       const shownAtFirst = new Map<Element, string>()
-      const missedNow = (isFirstLook: boolean): string[] => {
+      const lookAtControls = (
+        isFirstLook: boolean,
+      ): { looks: number; missed: string[] } => {
         const all = [...document.querySelectorAll(String(controls))]
+        let looks = 0
         const covered = all.flatMap((control) => {
           const { isShown, instead } = pressOn(control)
           // Only a control the window shows is looked at
           if (isShown) {
-            result.looks += 1
+            looks += 1
           }
           // The first look notes what the window shows: each must keep its box from then on
           if (isShown && isFirstLook) {
@@ -98,24 +123,28 @@ async function watchPresses(
         const gone = [...shownAtFirst].flatMap(([control, words]) =>
           hasBox(control) || drawnWords.has(words) ? [] : [`${words}: gone`],
         )
-        return [...covered, ...gone]
+        return { looks, missed: [...covered, ...gone] }
       }
       const start = (): void => {
         const startMs = performance.now()
-        let frame = 0
+        let watchedSinceMs = startMs
+        let isFirstLook = true
         const look = (): void => {
-          const passedMs = performance.now() - startMs
-          const missed = missedNow(frame === 0)
-          frame += 1
-          // The frames in which the browser takes its picture do not count
-          if (frame > Number(pictureFrames)) {
+          const nowMs = performance.now()
+          const { looks, missed } = lookAtControls(isFirstLook)
+          isFirstLook = false
+          // While the browser takes its picture no press reaches anything, and the watch's time begins anew
+          if (picturesBeingTaken > 0) {
+            watchedSinceMs = nowMs
+          } else {
+            result.looks += looks
             result.missed.push(
               ...missed.map(
-                (words) => `${words} at ${Math.round(passedMs)} ms`,
+                (words) => `${words} at ${Math.round(nowMs - startMs)} ms`,
               ),
             )
           }
-          result.isOver = passedMs >= Number(watchMs)
+          result.isOver = nowMs - watchedSinceMs >= Number(watchMs)
           // Every frame is looked at until the watch's time is up
           if (!result.isOver) {
             requestAnimationFrame(look)
@@ -130,7 +159,7 @@ async function watchPresses(
         document.addEventListener(String(event), start, { once: true })
       }
     },
-    [CONTROLS.join(', '), WATCH_MS, PICTURE_FRAMES, from] as const,
+    [CONTROLS.join(', '), WATCH_MS, from] as const,
   )
   return async () => {
     await page.waitForFunction(

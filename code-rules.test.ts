@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { basename } from 'node:path'
 
 import ts from 'typescript'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 
 import { projectFiles } from './git-files.ts'
 
@@ -33,19 +33,37 @@ const TITLE_OPENING_OF_IMPLEMENTATION = /^(?:returns?|should)\b/iu
 const NAMES_ASTRO_ASKS_OF_A_ROUTE = ['getStaticPaths']
 
 /**
- * Parses a source file.
+ * The time the scan may take: it reads every source file of the project, so its time grows with the project, and a
+ * run that measures coverage on a machine with two cores takes several times as long as a laptop does.
+ */
+const SCANNING_EVERY_FILE_TIMEOUT_MS = 60_000
+
+vi.setConfig({ testTimeout: SCANNING_EVERY_FILE_TIMEOUT_MS })
+
+/** The syntax tree of each file parsed so far, by its path: every rule reads the one tree of a file. */
+const parsedFiles = new Map<string, ts.SourceFile>()
+
+/**
+ * Parses a source file, once: four rules read each file, and each of them parsing it anew doubled the scan's time.
  *
  * @param file - The file's path from the project's root.
  * @returns The file's syntax tree, with parents set.
  */
 function parse(file: string): ts.SourceFile {
-  return ts.createSourceFile(
+  const parsed = parsedFiles.get(file)
+  // A file already parsed keeps its tree
+  if (parsed !== undefined) {
+    return parsed
+  }
+  const sourceFile = ts.createSourceFile(
     file,
     readFileSync(file, 'utf8'),
     ts.ScriptTarget.Latest,
     true,
     file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
   )
+  parsedFiles.set(file, sourceFile)
+  return sourceFile
 }
 
 /**
