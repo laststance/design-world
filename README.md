@@ -90,9 +90,24 @@ place only (plain, after the command): any other way fails the command too.
   body of `<EntryPage />` only; the page is rendered from the frontmatter. The title is the entry's name and the
   description its one-sentence definition. The other keys (`area`, `otherNames`, `describedAs`, `notTheSameAs`,
   `prompt`, `checks`, `read`, `see`, and `search.keywords`) are declared in `lib/schemas.ts`; Blume checks them on
-  every `type: term` page, so a missing or unknown key fails the build at the file.
+  every `type: term` page, so a missing or unknown key fails the build at the file. `describedAs` holds two to five
+  phrases: the ways people describe the thing before they know its name.
+- **Source**: one YAML file per outside page, `content/sources/<id>.yaml`, with its `title`, `url`, `publisher` and
+  `kind`, which every page that uses it shares. A page names it under `read` or `see` by the file's name and adds what
+  is its own: `lookFor`, and `lastSeen`, the day the owner last opened it (a quoted `YYYY-MM-DD`, written by the owner
+  alone). The catalog joins the two, and fails on a use that names no file and on two files with one address.
+- **Decision**: one MDX file per question, `content/decisions/<slug>.mdx`, with `type: decision`: its `question`, the
+  two or three `variants` it compares, each by its id with `chooseWhen`, at least four sources under `read` and at
+  least five `checks`, which hold whichever variant is chosen. Its article is written once, with no text of a
+  variant's own. The catalog reads and checks every decision at every command; the page itself is not built yet, so
+  Blume is told to pass over the folder (`pagesNotBuiltYet` in `lib/catalog.ts`). A decision is published
+  (`draft: false`, the owner's alone) only once every variant it compares is checked and its entry published: the
+  build fails otherwise, naming the decision and the variant.
 - **Variant**: one JSON file per variant, `variants/<entry-id>/<variant-id>.json`, with the id `<entry-id>--<slug>`,
-  which never changes once published. Its schema is `VARIANT` in `lib/schemas.ts`. Beside it are its still
+  which never changes once the owner has checked the variant: `content/checked-variants.json` lists the ids of the
+  checked ones, and a build without a variant of a listed id fails, so a rename is refused. Its schema is `VARIANT`
+  in `lib/schemas.ts`; a variant found elsewhere or kept from a trial names the capture or the session it came from
+  by `sourceHash`, the SHA-256 of that file, which is never in the repository. Beside it are its still
   (`<variant-id>.png`), the still a phone's stage shows (`<variant-id>.narrow.png`, none for a mobile variant) and its
   accessibility tree (`<variant-id>.aria.yml`), all written by `pnpm specimens:record` and committed. Its optional
   `position` says where it comes among its entry's variants (1 is first); the first one the build shows is the one the
@@ -138,13 +153,18 @@ place only (plain, after the command): any other way fails the command too.
   puts two inline head lines: one marks `<html>` with the variant an address names (`?variant=<id>`) and selects its
   tab, the other marks where a move inside the site stands (`lib/page-moves-line.ts`), which `theme.css` and the stage
   read.
-- **Catalog**: `lib/catalog.ts` is the one reader of content and the one builder of addresses. It parses every
-  entry and variant again with the same schemas, applies the drafts rule, knows which areas and sections are live,
-  and fails the build, naming the file and the key, when a variant or a `notTheSameAs` names no entry, when
-  `search.keywords` differ from the words derived from `otherNames` and `describedAs`, when a page would be published
-  although nobody has said so (one in the Atlas without `type: term`, one anywhere else without `draft`, an entry
-  without `draft`), when two variants of an entry have one `position`, when an area with an entry has no index page,
-  when a file is misplaced, or when it is a link.
+- **Catalog**: `lib/catalog.ts` is the one reader of content and the one builder of addresses
+  (`catalog-boundary.test.ts` lists the few other modules that open a file, take a page's frontmatter from Blume or
+  write an address out, and fails on any module that is not on its list). It finds an entry by its address, its id,
+  its title or one of its other names, and what leads to an entry: the entries that name it as a near entry and the
+  decisions that compare its variants. It parses every entry, decision, source and variant again with the same
+  schemas, applies the drafts rule, knows which areas and sections are live, and fails the build, naming the file and
+  the key, when a variant or a `notTheSameAs` names no entry, when `search.keywords` differ from the words derived
+  from `otherNames` and `describedAs`, when a page would be published although nobody has said so (one in the Atlas
+  without `type: term`, one anywhere else without `draft`, an entry without `draft`), when two variants of an entry
+  have one `position`, when an area with an entry has no index page, when a file is misplaced, or when it is a link.
+  It lists every problem at once, each with the value that caused it, what to do and a code that never changes
+  (`DW1208`); `ERRORS.md` explains each code under a heading of its own, and the list ends with those places.
 - **Markdown copy**: Blume writes `<page>.md` beside every page. Serializers in `blume.config.ts`
   (`agents.markdownComponents`) turn the site's tags into plain Markdown there, so an entry's copy carries the whole
   entry and no component tag; each variant comes with its address on the entry and its JSON file, absolute once the
@@ -174,13 +194,16 @@ history. `DESIGN.md` has the rules.
 1. Copy `content/atlas/components/drawer.mdx` to `content/atlas/<area>/<entry-id>.mdx` (an area from `AREA_IDS`). The
    first entry of an area needs the area's index page too, `content/atlas/<area>/index.mdx` (without `draft`: a build
    that shows none of its entries leaves it out); the build fails until it is there.
-2. Fill in the frontmatter; keep `draft: true` (an entry without the key fails the build). Run `pnpm build` once: if `search.keywords` are out of step, the
-   error gives the list to paste.
+2. Fill in the frontmatter; keep `draft: true` (an entry without the key fails the build). A source under `read` or
+   `see` is named by its file: add `content/sources/<id>.yaml` first for one the site does not have yet, after
+   opening the page it names. Run `pnpm build` once: if `search.keywords` are out of step, the error gives the list to
+   paste.
 3. Add its variants as `variants/<entry-id>/<entry-id>--<slug>.json`, each with `"status": "draft"`, and give them a
    `position` when the first by title is not the one to open on.
 4. Add a specimen for each variant (below), then run `pnpm specimens:record` for the stills and the trees.
 5. Read it in the review build (`pnpm build:review && pnpm preview:review`).
-6. Only the owner publishes: writing `draft: false`, marking a variant `"checked"`, writing a source's `lastSeen`.
+6. Only the owner publishes: writing `draft: false`, marking a variant `"checked"` (its id goes on
+   `content/checked-variants.json` in the same change), writing a source's `lastSeen`.
 
 ### Adding a specimen
 

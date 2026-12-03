@@ -1,8 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs'
 
+import { parse } from 'yaml'
+
 import { entryPlaceOf, frontmatterOf } from '../../lib/page-source.ts'
-import { TERM_PAGE, VARIANT } from '../../lib/schemas.ts'
-import type { Source } from '../../lib/schemas.ts'
+import { SOURCE_FILE, TERM_PAGE, VARIANT } from '../../lib/schemas.ts'
+import type { Source, SourceUse } from '../../lib/schemas.ts'
 
 import { asSearched } from './built-files.ts'
 
@@ -11,6 +13,9 @@ const ATLAS_ROOT = new URL('../../content/atlas/', import.meta.url)
 
 /** The folder of the variants, one folder per entry. */
 const VARIANTS_ROOT = new URL('../../variants/', import.meta.url)
+
+/** The folder of the sources, one file each, which the entries that use a source share. */
+const SOURCES_ROOT = new URL('../../content/sources/', import.meta.url)
 
 /** One entry as its file describes it. */
 interface EntryState {
@@ -24,7 +29,10 @@ interface EntryState {
   /** The sources to read, with where each stands with the owner. */
   readonly sources: readonly Source[]
   readonly isPublished: boolean
-  /** Every text of its frontmatter (its checks and its sources' words too), which its Markdown copy gives readers whole. */
+  /**
+   * Every text of its frontmatter (its checks too) and of the sources it names, which its Markdown copy gives readers
+   * whole: of a source its title, address, publisher and kind with what to look for, never the id the file names it by.
+   */
   readonly readerTexts: readonly string[]
 }
 
@@ -60,6 +68,23 @@ function textsIn(value: unknown): string[] {
 }
 
 /**
+ * Joins each use of a source with the source's own file, as the catalog does for a page, read here from the files
+ * themselves.
+ *
+ * @param uses - The uses of a list of an entry's frontmatter.
+ * @returns Each source as a reader gets it: its file's title, address, publisher and kind, with what to look for and
+ * the day the owner last saw it.
+ */
+function sourcesOf(uses: readonly SourceUse[]): Source[] {
+  return uses.map(({ source, ...use }) => ({
+    ...SOURCE_FILE.parse(
+      parse(readFileSync(new URL(`${source}.yaml`, SOURCES_ROOT), 'utf8')),
+    ),
+    ...use,
+  }))
+}
+
+/**
  * Reads what the content says is published: every entry, and whether its own file says `draft: false`. It reads the
  * files by itself, apart from the catalog and from Blume, so that it can say what their build must hold.
  *
@@ -85,17 +110,22 @@ export function entryStates(): EntryState[] {
         path,
         readFileSync(new URL(path, ATLAS_ROOT), 'utf8'),
       )
-      const { title, description, prompt, read, draft } =
+      const { title, description, prompt, read, see, draft } =
         TERM_PAGE.parse(frontmatter)
+      const sources = sourcesOf(read)
       return [
         {
           ...place,
           title,
           definition: description,
           prompt,
-          sources: read,
+          sources,
           isPublished: draft === false,
-          readerTexts: textsIn(frontmatter),
+          readerTexts: textsIn({
+            ...frontmatter,
+            read: sources,
+            see: sourcesOf(see),
+          }),
         },
       ]
     })

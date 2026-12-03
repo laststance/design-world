@@ -20,20 +20,11 @@ checks:
   - Escape closes the dialog.
   - Focus returns to the control that opened the dialog.
 read:
-  - title: Dialog (Modal) Pattern
-    url: https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/
-    publisher: W3C APG
-    kind: Pattern
+  - source: w3c-apg-dialog-modal
     lookFor: where focus goes when the dialog opens
-  - title: The Dialog element
-    url: https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog
-    publisher: MDN
-    kind: Reference
+  - source: mdn-dialog-element
     lookFor: the ::backdrop and inert behaviour of showModal()
-  - title: Dialogs
-    url: https://m3.material.io/components/dialogs/overview
-    publisher: Material Design 3
-    kind: Guidelines
+  - source: m3-dialogs-overview
     lookFor: when a dialog is the wrong choice
 see: []
 search:

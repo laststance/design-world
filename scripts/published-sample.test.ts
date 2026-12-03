@@ -81,6 +81,36 @@ test('has the owner check the Overlay variant and no other, whatever their own f
   ])
 })
 
+test('lists the Overlay variant, and no other, among the variants the owner has checked, whatever the real list says', () => {
+  // Arrange
+  const realLists = ['[]\n', '["modal--confirm", "drawer--push"]\n']
+
+  // Act
+  const lists = realLists.map((text) =>
+    asInSample('content/checked-variants.json', text),
+  )
+
+  // Assert
+  expect(lists).toEqual(['["drawer--overlay"]\n', '["drawer--overlay"]\n'])
+})
+
+test('leaves every decision a draft, whatever its own file says: the sample checks one variant alone', () => {
+  // Arrange
+  const text =
+    '---\ntitle: A drawer over the page or beside it?\ntype: decision\ndraft: false\n---\n\nThe two drawers look alike at rest.\n'
+
+  // Act
+  const inSample = asInSample(
+    'content/decisions/drawer-over-or-beside.mdx',
+    text,
+  )
+
+  // Assert
+  expect(inSample).toBe(
+    '---\ntitle: A drawer over the page or beside it?\ntype: decision\ndraft: true\n---\n\nThe two drawers look alike at rest.\n',
+  )
+})
+
 test('leaves every other file as it is, index pages among them', () => {
   // Arrange
   const files = [

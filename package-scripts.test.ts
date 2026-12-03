@@ -46,3 +46,35 @@ test('builds the sites the tests and the walker read with addresses of no host, 
     'SITE_URL= VERCEL= pnpm build:review',
   ])
 })
+
+// Blume shows draft pages in its dev server by itself; the catalog shows draft variants only when the variable is 1,
+// and lib/draft-mode.ts stops a command in which the two disagree
+test('the dev server shows drafts by the one variable the builds read: pnpm dev sets DESIGN_WORLD_SHOW_DRAFTS=1 for blume dev', () => {
+  // Arrange
+  const scripts = packageScripts()
+
+  // Act
+  const devServer = scripts.dev
+
+  // Assert
+  expect(devServer).toBe('DESIGN_WORLD_SHOW_DRAFTS=1 blume dev')
+})
+
+test('there are two builds of the site: pnpm build, the production build, which leaves drafts out, and pnpm build:review, which shows them by the variable and --preview, in a runtime folder of its own', () => {
+  // Arrange
+  const scripts = packageScripts()
+
+  // Act
+  const builds = Object.fromEntries(
+    Object.entries(scripts).filter(([, command]) =>
+      /\bblume build\b/u.test(command),
+    ),
+  )
+
+  // Assert
+  expect(builds).toEqual({
+    build: 'blume build',
+    'build:review':
+      'DESIGN_WORLD_SHOW_DRAFTS=1 BLUME_RUNTIME_DIR=.blume-review blume build --preview',
+  })
+})

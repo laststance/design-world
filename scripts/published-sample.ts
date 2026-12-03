@@ -53,6 +53,12 @@ export const SAMPLE_BUILD_MOMENT = '2026-11-27T12:00:00.000Z'
 /** A variant's file. */
 const VARIANT_FILE = /^variants\/[^/]+\/[^/]+\.json$/u
 
+/** The list of the variants the owner has checked, which a build holds every checked variant to. */
+const CHECKED_VARIANTS_FILE = 'content/checked-variants.json'
+
+/** A decision's file. */
+const DECISION_FILE = /^content\/decisions\/[^/]+\.mdx?$/u
+
 /**
  * Gives a variant's file with the status the sample wants of it.
  *
@@ -76,9 +82,10 @@ function variantInSample(path: string, text: string): string {
 }
 
 /**
- * Gives a file of the project as the sample has it: an entry or a variant says what the sample wants of it, every other
- * file stays as it is. An entry is published or a draft, and its sources opened or not, as the sample has them: only
- * the published entry's first source to read was opened, on the sample's day.
+ * Gives a file of the project as the sample has it: an entry or a variant says what the sample wants of it, the list of
+ * checked variants holds the one the sample checks, a decision is a draft, and every other file stays as it is. An
+ * entry is published or a draft, and its sources opened or not, as the sample has them: only the published entry's
+ * first source to read was opened, on the sample's day.
  *
  * The sample's build script calls it for each file it copies.
  *
@@ -105,6 +112,14 @@ export function asInSample(path: string, text: string): string {
       withFrontmatterValue(path, text, 'draft', !isPublished),
       isPublished ? [SEEN_SOURCE] : [],
     )
+  }
+  // The list of checked variants holds the one the sample checks, and no other
+  if (path === CHECKED_VARIANTS_FILE) {
+    return `${JSON.stringify([CHECKED_VARIANT.replace(/^.*\/|\.json$/gu, '')])}\n`
+  }
+  // A decision compares variants the sample leaves drafts, so it is a draft itself
+  if (DECISION_FILE.test(path)) {
+    return withFrontmatterValue(path, text, 'draft', true)
   }
   return VARIANT_FILE.test(path) ? variantInSample(path, text) : text
 }

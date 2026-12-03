@@ -597,5 +597,31 @@
     "state": "open",
     "built": "no",
     "note": "Next Steps step 12 runs this as the journey test ('build me a settings screen'). No MCP route exists."
+  },
+  {
+    "id": "BODY-errors-say-what-value-next",
+    "from": [
+      {
+        "where": "Agent output (DX review D8)",
+        "line": 128
+      }
+    ],
+    "requires": "Every error the project emits says what failed, with the value that caused it, and what to do next, and is signalled as a failure in the way of its surface (exit status, MCP error, HTTP status).",
+    "state": "open",
+    "built": "partly",
+    "note": "Moved from step 3, which built the content's part: a content problem names the file and the key, quotes the value, says what to do and ends the command with status 1 on standard error (content-errors.test.ts, lib/content-problems.test.ts). The other surfaces the rule names come with their steps: the review helper (5), the Markdown copies (6), the MCP tools (7), the add skill (10), the registry addresses and get_variant (12), where the row is judged whole. Live DX review: 7/10."
+  },
+  {
+    "id": "BODY-errors-stable-code-and-reference",
+    "from": [
+      {
+        "where": "Agent output (DX review D8)",
+        "line": 128
+      }
+    ],
+    "requires": "Every error the project emits carries a code that does not change, and an unexpected failure also carries a reference number.",
+    "state": "open",
+    "built": "partly",
+    "note": "Moved from step 3, which built the content's part: each content problem carries a code that never changes (DW1001 to DW1605 in lib/content-problems.ts, explained in ERRORS.md; lib/content-problems.test.ts pins every code). A reference number for an unexpected failure needs a surface that answers a request: the MCP server (7) and the registry (12), where the row is judged whole."
   }
 ]

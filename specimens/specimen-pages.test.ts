@@ -16,7 +16,7 @@ const MODAL_FILE: ContentFile = {
     draft: true,
     area: 'components',
     otherNames: [],
-    describedAs: ['popup that blocks the page'],
+    describedAs: ['popup that blocks the page', 'blocks the page'],
     notTheSameAs: [{ entry: 'drawer', difference: 'is anchored to an edge' }],
     prompt: 'Ask for the confirmation in a modal dialog.',
     checks: [
@@ -46,7 +46,10 @@ const DRAWER_FILE: ContentFile = {
     ...MODAL_FILE.frontmatter,
     title: 'Drawer',
     description: 'A drawer is a panel anchored to an edge of the screen.',
-    describedAs: ['panel that slides in from the right'],
+    describedAs: [
+      'panel that slides in from the right',
+      'slides in from the right',
+    ],
     notTheSameAs: [{ entry: 'modal', difference: 'blocks the page behind it' }],
     search: { keywords: ['panel', 'slides', 'right'] },
   },

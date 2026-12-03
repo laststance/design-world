@@ -15,10 +15,14 @@ import {
   absoluteAddress,
   accessibilityTreeFile,
   areaAddress,
+  backlinksOf,
   buildCatalog,
   CatalogError,
+  decisionAddress,
+  entriesNamed,
   entryAddress,
   entryAtAddress,
+  entryById,
   entryOnVariantAddress,
   entryTitled,
   isLive,
@@ -26,6 +30,9 @@ import {
   loadCatalog,
   markdownCopyAddress,
   nearEntries,
+  pagesNotBuiltYet,
+  parseCheckedVariantsFile,
+  parseSourceFile,
   parseVariantFile,
   readCatalogFiles,
   readFrontmatter,
@@ -40,7 +47,12 @@ import {
   unpublishedIndexPages,
   variantDataAddress,
 } from './catalog.ts'
-import type { Catalog, ContentFile, VariantFile } from './catalog.ts'
+import type {
+  Catalog,
+  ContentFile,
+  SourceFile,
+  VariantFile,
+} from './catalog.ts'
 
 /** Drawer as its file reads: a draft entry of the Components area that names Modal as a near entry. */
 const DRAWER_FILE: ContentFile = {
@@ -53,7 +65,10 @@ const DRAWER_FILE: ContentFile = {
     draft: true,
     area: 'components',
     otherNames: ['side panel'],
-    describedAs: ['panel that slides in from the right'],
+    describedAs: [
+      'panel that slides in from the right',
+      'slides in from the right',
+    ],
     notTheSameAs: [
       {
         entry: 'modal',
@@ -83,7 +98,7 @@ const MODAL_FILE: ContentFile = {
     draft: false,
     area: 'components',
     otherNames: ['dialog'],
-    describedAs: ['popup that blocks the page'],
+    describedAs: ['popup that blocks the page', 'blocks the page'],
     notTheSameAs: [
       {
         entry: 'drawer',
@@ -115,6 +130,32 @@ const INDEX_FILES: readonly ContentFile[] = [
 const HOME_FILE: ContentFile = {
   path: 'content/index.mdx',
   frontmatter: { title: 'Design World', description: 'The home page.' },
+}
+
+/** Material Design 3's page on side sheets, as its source file reads. */
+const SIDE_SHEETS_SOURCE: SourceFile = {
+  path: 'content/sources/m3-side-sheets-overview.yaml',
+  data: {
+    title: 'Side sheets',
+    url: 'https://m3.material.io/components/side-sheets/overview',
+    publisher: 'Material Design 3',
+    kind: 'Guidelines',
+  },
+}
+
+/** Drawer with one source to read, named by its id, which the owner has opened. */
+const DRAWER_WITH_A_SOURCE: ContentFile = {
+  ...DRAWER_FILE,
+  frontmatter: {
+    ...DRAWER_FILE.frontmatter,
+    read: [
+      {
+        source: 'm3-side-sheets-overview',
+        lookFor: 'the two kinds of side sheet',
+        lastSeen: '2026-11-24',
+      },
+    ],
+  },
 }
 
 /** The JSON of a draft variant of Drawer. */
@@ -742,7 +783,7 @@ test('fails on an entry outside content/atlas/<area>/, naming the file', () => {
 
   // Assert
   expect(build).toThrow(
-    '- content/drawer.mdx, type: a page with type: term lives at content/atlas/<area>/<entry-id>.mdx, its file name the entry id.',
+    '- content/drawer.mdx, type: a page with type: term lives at content/atlas/<area>/<entry-id>.mdx, its file name the entry id. (DW1201)',
   )
 })
 
@@ -801,7 +842,7 @@ test('fails on an entry whose area key differs from its folder', () => {
 
   // Assert
   expect(build).toThrow(
-    '- content/atlas/components/drawer.mdx, area: is "layout", but the file is in the "components" folder.',
+    '- content/atlas/components/drawer.mdx, area: is "layout", but the file is in the "components" folder. (DW1202)',
   )
 })
 
@@ -822,7 +863,7 @@ test('fails on an entry that sets a slug, which would move its page', () => {
 
   // Assert
   expect(build).toThrow(
-    "- content/atlas/components/drawer.mdx, slug: an entry's address comes from its file; remove slug.",
+    "- content/atlas/components/drawer.mdx, slug: an entry's address comes from its file; remove slug. (DW1203)",
   )
 })
 
@@ -846,7 +887,7 @@ test('fails on a missing key, naming the file and the key', () => {
 
   // Assert
   expect(build).toThrow(
-    '- content/atlas/components/drawer.mdx, prompt: Invalid input: expected string, received undefined',
+    '- content/atlas/components/drawer.mdx, prompt: is missing: add it (expected string). (DW1101)',
   )
 })
 
@@ -882,10 +923,7 @@ test('fails on an unknown key in a source, naming that key', () => {
       ...DRAWER_FILE.frontmatter,
       read: [
         {
-          title: 'Side sheets',
-          url: 'https://m3.material.io/components/side-sheets/overview',
-          publisher: 'Material Design 3',
-          kind: 'Guidelines',
+          source: 'm3-side-sheets-overview',
           lookFor: 'the two kinds of side sheet',
           author: 'Someone',
         },
@@ -897,13 +935,14 @@ test('fails on an unknown key in a source, naming that key', () => {
   const build = () =>
     buildCatalog({
       contentFiles: [...INDEX_FILES, fileWithUnknownKey, MODAL_FILE],
+      sourceFiles: [SIDE_SHEETS_SOURCE],
       variantFiles: [],
       showDrafts: true,
     })
 
   // Assert
   expect(build).toThrow(
-    '- content/atlas/components/drawer.mdx, read[0].author: is not a key this file can have: remove it, or declare it in lib/schemas.ts.',
+    '- content/atlas/components/drawer.mdx, read[0].author: is not a key this file can have: remove it, or declare it in lib/schemas.ts. (DW1102)',
   )
 })
 
@@ -927,7 +966,7 @@ test('fails on search keywords that differ from the derived ones, giving the rig
 
   // Assert
   expect(build).toThrow(
-    '- content/atlas/components/drawer.mdx, search.keywords: must be ["side panel","slides","right"], the words derived from otherNames and describedAs.',
+    '- content/atlas/components/drawer.mdx, search.keywords: must be ["side panel","slides","right"], the words derived from otherNames and describedAs. (DW1204)',
   )
 })
 
@@ -948,7 +987,7 @@ test('fails on two entries with the same title', () => {
 
   // Assert
   expect(build).toThrow(
-    '- content/atlas/components/modal.mdx, title: "Drawer" is also the title of content/atlas/components/drawer.mdx; entry titles are unique.',
+    '- content/atlas/components/modal.mdx, title: "Drawer" is also the title of content/atlas/components/drawer.mdx; entry titles are unique. (DW1206)',
   )
 })
 
@@ -973,7 +1012,7 @@ test('fails on two entries with the same id in different areas', () => {
 
   // Assert
   expect(build).toThrow(
-    '- content/atlas/layout/drawer.mdx, type: the entry id "drawer" is also the id of content/atlas/components/drawer.mdx; entry ids are unique across areas.',
+    '- content/atlas/layout/drawer.mdx, type: the entry id "drawer" is also the id of content/atlas/components/drawer.mdx; entry ids are unique across areas. (DW1205)',
   )
 })
 
@@ -997,7 +1036,7 @@ test('fails on a near entry that does not exist, naming the file and the key', (
 
   // Assert
   expect(build).toThrow(
-    '- content/atlas/components/drawer.mdx, notTheSameAs[0].entry: no entry "modl" exists: an entry id is the name of its file under content/atlas/<area>/.',
+    '- content/atlas/components/drawer.mdx, notTheSameAs[0].entry: no entry "modl" exists: an entry id is the name of its file under content/atlas/<area>/. (DW1208)',
   )
 })
 
@@ -1021,7 +1060,7 @@ test('fails on an entry that names itself as a near entry', () => {
 
   // Assert
   expect(build).toThrow(
-    '- content/atlas/components/drawer.mdx, notTheSameAs[0].entry: names the entry itself: name another entry, or remove the line.',
+    '- content/atlas/components/drawer.mdx, notTheSameAs[0].entry: names the entry itself: name another entry, or remove the line. (DW1207)',
   )
 })
 
@@ -1054,7 +1093,7 @@ test('fails on a variant of an entry that does not exist, naming the file and th
 
   // Assert
   expect(build).toThrow(
-    '- variants/popover/popover--anchored.json, entry: no entry "popover" exists: an entry id is the name of its file under content/atlas/<area>/.',
+    '- variants/popover/popover--anchored.json, entry: no entry "popover" exists: an entry id is the name of its file under content/atlas/<area>/. (DW1304)',
   )
 })
 
@@ -1075,7 +1114,7 @@ test('fails on a variant whose file name differs from its id', () => {
 
   // Assert
   expect(build).toThrow(
-    '- variants/drawer/drawer--dimmed.json, id: is "drawer--overlay", but the file is named "drawer--dimmed.json".',
+    '- variants/drawer/drawer--dimmed.json, id: is "drawer--overlay", but the file is named "drawer--dimmed.json". (DW1302)',
   )
 })
 
@@ -1096,7 +1135,7 @@ test('fails on a variant in the folder of another entry', () => {
 
   // Assert
   expect(build).toThrow(
-    '- variants/modal/drawer--overlay.json, entry: is "drawer", but the file is in the "modal" folder.',
+    '- variants/modal/drawer--overlay.json, entry: is "drawer", but the file is in the "modal" folder. (DW1303)',
   )
 })
 
@@ -1117,7 +1156,7 @@ test('fails on a variant file outside a folder of its entry', () => {
 
   // Assert
   expect(build).toThrow(
-    '- variants/drawer--overlay.json, id: a variant file lives at variants/<entry-id>/<variant-id>.json.',
+    '- variants/drawer--overlay.json, id: a variant file lives at variants/<entry-id>/<variant-id>.json. (DW1301)',
   )
 })
 
@@ -1137,7 +1176,9 @@ test('fails on a variant that breaks its schema, naming the key', () => {
     })
 
   // Assert
-  expect(build).toThrow('- variants/drawer/drawer--overlay.json, platform:')
+  expect(build).toThrow(
+    '- variants/drawer/drawer--overlay.json, platform: is "watch": Invalid option: expected one of "web"|"desktop"|"mobile"|"terminal" (DW1103)',
+  )
 })
 
 test('reports every problem of a build at once', () => {
@@ -1170,8 +1211,9 @@ test('reports every problem of a build at once', () => {
   expect(thrown instanceof CatalogError ? thrown.message : thrown).toBe(
     [
       'The content has 2 problems:',
-      '- content/atlas/components/drawer.mdx, notTheSameAs[0].entry: no entry "modl" exists: an entry id is the name of its file under content/atlas/<area>/.',
-      '- variants/drawer/drawer--dimmed.json, id: is "drawer--overlay", but the file is named "drawer--dimmed.json".',
+      '- content/atlas/components/drawer.mdx, notTheSameAs[0].entry: no entry "modl" exists: an entry id is the name of its file under content/atlas/<area>/. (DW1208)',
+      '- variants/drawer/drawer--dimmed.json, id: is "drawer--overlay", but the file is named "drawer--dimmed.json". (DW1302)',
+      'ERRORS.md explains each code under a heading of its own: ERRORS.md#dw1208, ERRORS.md#dw1302',
     ].join('\n'),
   )
 })
@@ -1179,7 +1221,12 @@ test('reports every problem of a build at once', () => {
 test('writes a single problem as "a problem"', () => {
   // Arrange
   const error = new CatalogError([
-    { file: 'variants/drawer/x.json', key: 'id', message: 'is wrong.' },
+    {
+      code: 'DW1302',
+      file: 'variants/drawer/x.json',
+      key: 'id',
+      message: 'is wrong.',
+    },
   ])
 
   // Act
@@ -1187,7 +1234,11 @@ test('writes a single problem as "a problem"', () => {
 
   // Assert
   expect(message).toBe(
-    'The content has a problem:\n- variants/drawer/x.json, id: is wrong.',
+    [
+      'The content has a problem:',
+      '- variants/drawer/x.json, id: is wrong. (DW1302)',
+      'ERRORS.md explains each code under a heading of its own: ERRORS.md#dw1302',
+    ].join('\n'),
   )
 })
 
@@ -1295,6 +1346,282 @@ test('fails on frontmatter that is not YAML, naming the file', () => {
 
   // Assert
   expect(read).toThrow('- content/broken.mdx, frontmatter: is not valid YAML:')
+  expect(read).toThrow('(DW1002)')
+})
+
+test("an entry gets each source it names whole: the source's own file with what the entry looks for there and the day the owner last saw it", () => {
+  // Arrange
+  const input = {
+    contentFiles: [...INDEX_FILES, DRAWER_WITH_A_SOURCE, MODAL_FILE],
+    sourceFiles: [SIDE_SHEETS_SOURCE],
+    variantFiles: [],
+    showDrafts: true,
+  }
+
+  // Act
+  const drawer = buildCatalog(input).entries.find(({ id }) => id === 'drawer')
+
+  // Assert
+  expect(drawer?.read).toEqual([
+    {
+      title: 'Side sheets',
+      url: 'https://m3.material.io/components/side-sheets/overview',
+      publisher: 'Material Design 3',
+      kind: 'Guidelines',
+      lookFor: 'the two kinds of side sheet',
+      lastSeen: '2026-11-24',
+    },
+  ])
+})
+
+test('two entries that name one source share its file, each with what it looks for there', () => {
+  // Arrange
+  const modalWithTheSource: ContentFile = {
+    ...MODAL_FILE,
+    frontmatter: {
+      ...MODAL_FILE.frontmatter,
+      see: [
+        {
+          source: 'm3-side-sheets-overview',
+          lookFor: 'when a modal side sheet is the wrong choice',
+        },
+      ],
+    },
+  }
+
+  // Act
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_WITH_A_SOURCE, modalWithTheSource],
+    sourceFiles: [SIDE_SHEETS_SOURCE],
+    variantFiles: [],
+    showDrafts: true,
+  })
+
+  // Assert
+  expect(
+    catalog.entries.map((entry) => [
+      entry.id,
+      [...entry.read, ...entry.see].map(
+        (source) => `${source.url}: ${source.lookFor}`,
+      ),
+    ]),
+  ).toEqual([
+    [
+      'drawer',
+      [
+        'https://m3.material.io/components/side-sheets/overview: the two kinds of side sheet',
+      ],
+    ],
+    [
+      'modal',
+      [
+        'https://m3.material.io/components/side-sheets/overview: when a modal side sheet is the wrong choice',
+      ],
+    ],
+  ])
+})
+
+test('fails on a use of a source that has no file, naming the file and the key and saying where an id comes from', () => {
+  // Arrange
+  const input = {
+    contentFiles: [...INDEX_FILES, DRAWER_WITH_A_SOURCE, MODAL_FILE],
+    sourceFiles: [],
+    variantFiles: [],
+    showDrafts: true,
+  }
+
+  // Act
+  const build = () => buildCatalog(input)
+
+  // Assert
+  expect(build).toThrow(
+    '- content/atlas/components/drawer.mdx, read[0].source: no source "m3-side-sheets-overview" exists: a source id is the name of its file under content/sources/. (DW1502)',
+  )
+})
+
+test('fails on a source file that is not at content/sources/<id>.yaml: in a folder of its own, with another ending, or with a name that is no id', () => {
+  // Arrange
+  const misplacedFiles: SourceFile[] = [
+    'content/sources/guidelines/m3-side-sheets-overview.yaml',
+    'content/sources/m3-side-sheets-overview.yml',
+    'content/sources/M3 Side Sheets.yaml',
+  ].map((path) => ({ ...SIDE_SHEETS_SOURCE, path }))
+
+  // Act
+  const messages = misplacedFiles.map((file) => {
+    try {
+      buildCatalog({
+        contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+        sourceFiles: [file],
+        variantFiles: [],
+        showDrafts: true,
+      })
+      return 'no problem'
+    } catch (error) {
+      return error instanceof CatalogError ? error.message : String(error)
+    }
+  })
+
+  // Assert
+  expect(messages).toEqual([
+    [
+      'The content has a problem:',
+      '- content/sources/guidelines/m3-side-sheets-overview.yaml, (whole file): a source file lives at content/sources/<id>.yaml, its name the source id: lowercase words and numbers joined by single hyphens. (DW1501)',
+      'ERRORS.md explains each code under a heading of its own: ERRORS.md#dw1501',
+    ].join('\n'),
+    [
+      'The content has a problem:',
+      '- content/sources/m3-side-sheets-overview.yml, (whole file): a source file lives at content/sources/<id>.yaml, its name the source id: lowercase words and numbers joined by single hyphens. (DW1501)',
+      'ERRORS.md explains each code under a heading of its own: ERRORS.md#dw1501',
+    ].join('\n'),
+    [
+      'The content has a problem:',
+      '- content/sources/M3 Side Sheets.yaml, (whole file): a source file lives at content/sources/<id>.yaml, its name the source id: lowercase words and numbers joined by single hyphens. (DW1501)',
+      'ERRORS.md explains each code under a heading of its own: ERRORS.md#dw1501',
+    ].join('\n'),
+  ])
+})
+
+test('fails on a source file that lacks a key or has one of a use, naming the file and the key', () => {
+  // Arrange
+  const fileOfAUse: SourceFile = {
+    path: 'content/sources/m3-side-sheets-overview.yaml',
+    data: {
+      title: 'Side sheets',
+      url: 'https://m3.material.io/components/side-sheets/overview',
+      kind: 'Guidelines',
+      lookFor: 'the two kinds of side sheet',
+    },
+  }
+
+  // Act
+  const build = () =>
+    buildCatalog({
+      contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+      sourceFiles: [fileOfAUse],
+      variantFiles: [],
+      showDrafts: true,
+    })
+
+  // Assert
+  expect(build).toThrow(
+    [
+      'The content has 2 problems:',
+      '- content/sources/m3-side-sheets-overview.yaml, publisher: is missing: add it (expected string). (DW1101)',
+      '- content/sources/m3-side-sheets-overview.yaml, lookFor: is not a key this file can have: remove it, or declare it in lib/schemas.ts. (DW1102)',
+      'ERRORS.md explains each code under a heading of its own: ERRORS.md#dw1101, ERRORS.md#dw1102',
+    ].join('\n'),
+  )
+})
+
+test('fails on two source files with one address, naming the second file and the first', () => {
+  // Arrange
+  const sameAddressFile: SourceFile = {
+    path: 'content/sources/side-sheets.yaml',
+    data: {
+      title: 'Side sheets, overview',
+      url: 'https://m3.material.io/components/side-sheets/overview',
+      publisher: 'Material Design 3',
+      kind: 'Guidelines',
+    },
+  }
+
+  // Act
+  const build = () =>
+    buildCatalog({
+      contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+      sourceFiles: [SIDE_SHEETS_SOURCE, sameAddressFile],
+      variantFiles: [],
+      showDrafts: true,
+    })
+
+  // Assert
+  expect(build).toThrow(
+    '- content/sources/side-sheets.yaml, url: is "https://m3.material.io/components/side-sheets/overview", which content/sources/m3-side-sheets-overview.yaml has too: one source has one file. (DW1503)',
+  )
+})
+
+test('reads a source file as YAML', () => {
+  // Arrange
+  const text = [
+    'title: Side sheets',
+    'url: https://m3.material.io/components/side-sheets/overview',
+    'publisher: Material Design 3',
+    'kind: Guidelines',
+    '',
+  ].join('\n')
+
+  // Act
+  const file = parseSourceFile(
+    'content/sources/m3-side-sheets-overview.yaml',
+    text,
+  )
+
+  // Assert
+  expect(file).toEqual({
+    path: 'content/sources/m3-side-sheets-overview.yaml',
+    data: {
+      title: 'Side sheets',
+      url: 'https://m3.material.io/components/side-sheets/overview',
+      publisher: 'Material Design 3',
+      kind: 'Guidelines',
+    },
+  })
+})
+
+test('fails on a source file that is not YAML, naming the file', () => {
+  // Arrange
+  const text = 'title: "Side sheets\nurl: https://m3.material.io\n'
+
+  // Act
+  const read = () =>
+    parseSourceFile('content/sources/m3-side-sheets-overview.yaml', text)
+
+  // Assert
+  expect(read).toThrow(
+    '- content/sources/m3-side-sheets-overview.yaml, (whole file): is not valid YAML:',
+  )
+  expect(read).toThrow('(DW1004)')
+})
+
+test('reads the source files of content/sources beside the pages, and takes no source file for a page', () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-sources-'))
+  onTestFinished(() => {
+    rmSync(projectRoot, { recursive: true })
+  })
+  mkdirSync(join(projectRoot, 'content/sources'), { recursive: true })
+  writeFileSync(
+    join(projectRoot, 'content/index.mdx'),
+    '---\ntitle: Design World\n---\n',
+  )
+  writeFileSync(
+    join(projectRoot, 'content/sources/mdn-dialog-element.yaml'),
+    'title: The Dialog element\nurl: https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog\npublisher: MDN\nkind: Reference\n',
+  )
+
+  // Act
+  const files = readCatalogFiles(projectRoot)
+
+  // Assert
+  expect(files).toEqual({
+    contentFiles: [
+      { path: 'content/index.mdx', frontmatter: { title: 'Design World' } },
+    ],
+    sourceFiles: [
+      {
+        path: 'content/sources/mdn-dialog-element.yaml',
+        data: {
+          title: 'The Dialog element',
+          url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog',
+          publisher: 'MDN',
+          kind: 'Reference',
+        },
+      },
+    ],
+    variantFiles: [],
+    checkedVariantsFile: { path: 'content/checked-variants.json', data: [] },
+  })
 })
 
 test('reads a variant file as JSON', () => {
@@ -1322,6 +1649,7 @@ test('fails on a variant file that is not JSON, naming the file', () => {
   expect(read).toThrow(
     '- variants/drawer/drawer--push.json, (whole file): is not valid JSON:',
   )
+  expect(read).toThrow('(DW1003)')
 })
 
 test('fails on a variant file whose JSON is not an object, naming the whole file', () => {
@@ -1341,7 +1669,7 @@ test('fails on a variant file whose JSON is not an object, naming the whole file
 
   // Assert
   expect(build).toThrow(
-    '- variants/drawer/drawer--overlay.json, (whole file): Invalid input: expected object, received array',
+    '- variants/drawer/drawer--overlay.json, (whole file): is ["drawer--overlay"]: Invalid input: expected object, received array (DW1103)',
   )
 })
 
@@ -1353,7 +1681,12 @@ test('reads no files from a folder without content or variants, rather than fail
   const files = readCatalogFiles(folderWithoutContent)
 
   // Assert
-  expect(files).toEqual({ contentFiles: [], variantFiles: [] })
+  expect(files).toEqual({
+    checkedVariantsFile: { path: 'content/checked-variants.json', data: [] },
+    contentFiles: [],
+    sourceFiles: [],
+    variantFiles: [],
+  })
 })
 
 /** The JSON of a draft variant of Drawer that pushes the list. */
@@ -1457,7 +1790,7 @@ test('fails on two variants of an entry at the same place, naming the second fil
   expect(build).toThrow(
     [
       'The content has a problem:',
-      '- variants/drawer/drawer--push.json, position: is 1, which variants/drawer/drawer--overlay.json has too: give each variant of an entry a place of its own.',
+      '- variants/drawer/drawer--push.json, position: is 1, which variants/drawer/drawer--overlay.json has too: give each variant of an entry a place of its own. (DW1305)',
     ].join('\n'),
   )
 })
@@ -1501,7 +1834,7 @@ test('fails on a first entry of an area whose index page is missing, naming the 
   expect(build).toThrow(
     [
       'The content has a problem:',
-      '- content/atlas/components/index.mdx, (whole file): is missing, and the site links to it because its folder holds an entry: copy the index page of another area.',
+      '- content/atlas/components/index.mdx, (whole file): is missing, and the site links to it because its folder holds an entry: copy the index page of another area. (DW1401)',
     ].join('\n'),
   )
 })
@@ -1531,7 +1864,7 @@ test('fails on an index page that is a draft, which a published entry would leav
   expect(build).toThrow(
     [
       'The content has a problem:',
-      '- content/atlas/index.mdx, draft: is not for an index page: a build that shows none of its entries leaves the page out by itself.',
+      '- content/atlas/index.mdx, draft: is not for an index page: a build that shows none of its entries leaves the page out by itself. (DW1402)',
     ].join('\n'),
   )
 })
@@ -1569,7 +1902,7 @@ test('refuses an entry that does not say whether it is a draft, which Blume woul
 
   // Assert
   expect(build).toThrow(
-    '- content/atlas/components/drawer.mdx, draft: does not say whether the entry is published: write `draft: true`. Only the owner publishes an entry, by writing `draft: false`.',
+    '- content/atlas/components/drawer.mdx, draft: does not say whether the entry is published: write `draft: true`. Only the owner publishes an entry, by writing `draft: false`. (DW1101)',
   )
 })
 
@@ -1598,7 +1931,126 @@ test('refuses an entry that writes the same check twice, naming the file and the
 
   // Assert
   expect(build).toThrow(
-    '- content/atlas/components/drawer.mdx, checks[3]: repeats the check "Escape closes the drawer.": write each check once.',
+    '- content/atlas/components/drawer.mdx, checks[3]: repeats the check "Escape closes the drawer.": write each check once. (DW1104)',
+  )
+})
+
+test('refuses a source last seen on a day that has not come, quoting the day and naming the file and the key', () => {
+  // Arrange
+  const fileSeenInTheFuture: ContentFile = {
+    ...DRAWER_FILE,
+    frontmatter: {
+      ...DRAWER_FILE.frontmatter,
+      read: [
+        {
+          source: 'm3-side-sheets-overview',
+          lookFor: 'the two kinds of side sheet',
+          lastSeen: '2999-01-01',
+        },
+      ],
+    },
+  }
+
+  // Act
+  const build = () =>
+    buildCatalog({
+      contentFiles: [...INDEX_FILES, fileSeenInTheFuture, MODAL_FILE],
+      sourceFiles: [SIDE_SHEETS_SOURCE],
+      variantFiles: [],
+      showDrafts: false,
+    })
+
+  // Assert
+  expect(build).toThrow(
+    '- content/atlas/components/drawer.mdx, read[0].lastSeen: is "2999-01-01", a day later than tomorrow (UTC): write the day the source was last opened. (DW1105)',
+  )
+})
+
+test('refuses a variant whose id does not start with its entry id, quoting both', () => {
+  // Arrange
+  const fileOfAnotherEntry: VariantFile = {
+    path: 'variants/drawer/modal--overlay.json',
+    data: { ...OVERLAY_DATA, id: 'modal--overlay' },
+  }
+
+  // Act
+  const build = () =>
+    buildCatalog({
+      contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+      variantFiles: [fileOfAnotherEntry],
+      showDrafts: true,
+    })
+
+  // Assert
+  expect(build).toThrow(
+    '- variants/drawer/modal--overlay.json, id: is "modal--overlay", but its entry is "drawer": a variant id is its entry id, two hyphens and a slug. (DW1106)',
+  )
+})
+
+test('refuses a find without the hash of its source, naming the file, the key and the code', () => {
+  // Arrange
+  const foundFile: VariantFile = {
+    ...OVERLAY_FILE,
+    data: { ...OVERLAY_DATA, origin: 'found' },
+  }
+
+  // Act
+  const build = () =>
+    buildCatalog({
+      contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+      variantFiles: [foundFile],
+      showDrafts: true,
+    })
+
+  // Assert
+  expect(build).toThrow(
+    '- variants/drawer/drawer--overlay.json, sourceHash: is missing, and the variant\'s origin is "found": a find or a trial names the capture or the session it came from by its SHA-256, 64 characters of 0-9 and a-f. (DW1108)',
+  )
+})
+
+test('refuses the hash of a source on a variant made for this site, naming the file, the key and the code', () => {
+  // Arrange
+  const hashedFile: VariantFile = {
+    ...OVERLAY_FILE,
+    data: {
+      ...OVERLAY_DATA,
+      sourceHash:
+        '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',
+    },
+  }
+
+  // Act
+  const build = () =>
+    buildCatalog({
+      contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+      variantFiles: [hashedFile],
+      showDrafts: true,
+    })
+
+  // Assert
+  expect(build).toThrow(
+    '- variants/drawer/drawer--overlay.json, sourceHash: is set, but the variant\'s origin is "original": only a find or a trial came from a source to name. Remove sourceHash. (DW1109)',
+  )
+})
+
+test('refuses a variant made for this site that says whether it was chosen, which only a trial decides', () => {
+  // Arrange
+  const chosenFile: VariantFile = {
+    ...OVERLAY_FILE,
+    data: { ...OVERLAY_DATA, chosen: true },
+  }
+
+  // Act
+  const build = () =>
+    buildCatalog({
+      contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+      variantFiles: [chosenFile],
+      showDrafts: true,
+    })
+
+  // Assert
+  expect(build).toThrow(
+    '- variants/drawer/drawer--overlay.json, chosen: is set, but the variant\'s origin is "original": only a variant from a trial says whether it was chosen. Remove chosen. (DW1107)',
   )
 })
 
@@ -1817,7 +2269,9 @@ test('a page in the Atlas that says neither type: term nor draft fails every com
   expect(build).toThrow(
     'content/atlas/components/toast.mdx, type: is missing: a page in the Atlas is an entry',
   )
-  expect(build).toThrow('content/atlas/toast.mdx, type: is missing')
+  expect(build).toThrow(
+    '- content/atlas/toast.mdx, type: is missing: a page in the Atlas is an entry, and only type: term has its keys checked. Without it the page would be published as it is. (DW1403)',
+  )
 })
 
 test('a page outside the Atlas, and an index of no area, say whether they are drafts', () => {
@@ -1833,7 +2287,9 @@ test('a page outside the Atlas, and an index of no area, say whether they are dr
     buildCatalog({ contentFiles, variantFiles: [], showDrafts: false })
 
   // Assert
-  expect(build).toThrow('content/about.mdx, draft: is missing')
+  expect(build).toThrow(
+    '- content/about.mdx, draft: is missing: write draft: true. A page that does not say so is published. (DW1404)',
+  )
   expect(build).toThrow('content/showroom/index.md, draft: is missing')
 })
 
@@ -1903,7 +2359,9 @@ test('a link among the content or the variants fails every command: it would pub
   const read = (): unknown => readCatalogFiles(projectRoot)
 
   // Assert
-  expect(read).toThrow('content/index.mdx, (whole file): is a link')
+  expect(read).toThrow(
+    '- content/index.mdx, (whole file): is a link: put the file itself there. (DW1001)',
+  )
   rmSync(join(projectRoot, 'content/index.mdx'))
   expect(read).toThrow(
     'variants/drawer/drawer--push.png, (whole file): is a link',
@@ -1925,4 +2383,764 @@ test('a content or variants folder that is a link is refused as well', () => {
 
   // Assert
   expect(read).toThrow('variants, (whole file): is a link')
+})
+
+/** The files of four sources a decision names, beside Material Design 3's page on side sheets. */
+const DECISION_SOURCES: SourceFile[] = [
+  {
+    path: 'content/sources/fluent2-drawer-usage.yaml',
+    data: {
+      title: 'React Drawer',
+      url: 'https://fluent2.microsoft.design/components/web/react/core/drawer/usage',
+      publisher: 'Microsoft Fluent 2',
+      kind: 'Guidelines',
+    },
+  },
+  {
+    path: 'content/sources/m3-side-sheets-guidelines.yaml',
+    data: {
+      title: 'Side sheets',
+      url: 'https://m3.material.io/components/side-sheets/guidelines',
+      publisher: 'Material Design 3',
+      kind: 'Guidelines',
+    },
+  },
+  {
+    path: 'content/sources/atlassian-drawer-usage.yaml',
+    data: {
+      title: 'Drawer',
+      url: 'https://atlassian.design/components/drawer/usage',
+      publisher: 'Atlassian Design System',
+      kind: 'Guidelines',
+    },
+  },
+  {
+    path: 'content/sources/mdn-inert.yaml',
+    data: {
+      title: 'inert',
+      url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/inert',
+      publisher: 'MDN',
+      kind: 'Reference',
+    },
+  },
+]
+
+/** A draft decision as its file reads: it compares two variants of Drawer on one question. */
+const DECISION_FILE: ContentFile = {
+  path: 'content/decisions/drawer-over-or-beside.mdx',
+  frontmatter: {
+    title: 'A drawer over the page or beside it?',
+    description:
+      'An overlay drawer takes the page away while it is open and a push drawer leaves it in use.',
+    type: 'decision',
+    draft: true,
+    question:
+      'Does the page behind the drawer stay usable while the drawer is open?',
+    variants: [
+      {
+        id: 'drawer--overlay',
+        chooseWhen: 'The details are one task to finish or put away.',
+      },
+      {
+        id: 'drawer--push',
+        chooseWhen:
+          'The reader goes back and forth between the list and the details.',
+      },
+    ],
+    read: [
+      {
+        source: 'fluent2-drawer-usage',
+        lookFor: 'when to use an inline drawer',
+      },
+      {
+        source: 'm3-side-sheets-guidelines',
+        lookFor: 'what the body area does',
+      },
+      {
+        source: 'atlassian-drawer-usage',
+        lookFor: 'the section on covered UI',
+      },
+      { source: 'mdn-inert', lookFor: 'what inert takes away' },
+    ],
+    checks: [
+      'Escape closes the drawer.',
+      'Focus returns to the row that opened the drawer.',
+      'The drawer has a visible close button with an accessible name.',
+      'No part of the list lies under the drawer unless the list is dimmed.',
+      'In a window 390px wide the drawer is inside the window.',
+    ],
+  },
+}
+
+test('reads a decision at content/decisions/<slug>.mdx: its address, its question, the variants it compares with when to choose each, its sources whole and its checks', () => {
+  // Arrange
+  const input = {
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE, DECISION_FILE],
+    sourceFiles: DECISION_SOURCES,
+    variantFiles: [OVERLAY_FILE, PUSH_FILE],
+    showDrafts: true,
+  }
+
+  // Act
+  const { decisions } = buildCatalog(input)
+
+  // Assert
+  expect(decisions).toEqual([
+    {
+      id: 'drawer-over-or-beside',
+      address: '/decisions/drawer-over-or-beside',
+      file: 'content/decisions/drawer-over-or-beside.mdx',
+      title: 'A drawer over the page or beside it?',
+      description:
+        'An overlay drawer takes the page away while it is open and a push drawer leaves it in use.',
+      draft: true,
+      question:
+        'Does the page behind the drawer stay usable while the drawer is open?',
+      variants: [
+        {
+          id: 'drawer--overlay',
+          chooseWhen: 'The details are one task to finish or put away.',
+        },
+        {
+          id: 'drawer--push',
+          chooseWhen:
+            'The reader goes back and forth between the list and the details.',
+        },
+      ],
+      read: [
+        {
+          title: 'React Drawer',
+          url: 'https://fluent2.microsoft.design/components/web/react/core/drawer/usage',
+          publisher: 'Microsoft Fluent 2',
+          kind: 'Guidelines',
+          lookFor: 'when to use an inline drawer',
+        },
+        {
+          title: 'Side sheets',
+          url: 'https://m3.material.io/components/side-sheets/guidelines',
+          publisher: 'Material Design 3',
+          kind: 'Guidelines',
+          lookFor: 'what the body area does',
+        },
+        {
+          title: 'Drawer',
+          url: 'https://atlassian.design/components/drawer/usage',
+          publisher: 'Atlassian Design System',
+          kind: 'Guidelines',
+          lookFor: 'the section on covered UI',
+        },
+        {
+          title: 'inert',
+          url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/inert',
+          publisher: 'MDN',
+          kind: 'Reference',
+          lookFor: 'what inert takes away',
+        },
+      ],
+      checks: [
+        'Escape closes the drawer.',
+        'Focus returns to the row that opened the drawer.',
+        'The drawer has a visible close button with an accessible name.',
+        'No part of the list lies under the drawer unless the list is dimmed.',
+        'In a window 390px wide the drawer is inside the window.',
+      ],
+    },
+  ])
+})
+
+test('builds the address of a decision from its id', () => {
+  // Arrange
+  const id = 'drawer-over-or-beside'
+
+  // Act
+  const address = decisionAddress(id)
+
+  // Assert
+  expect(address).toBe('/decisions/drawer-over-or-beside')
+})
+
+test('a content without decisions has none, and a find needs none: a variant belongs to its entry alone, with no question to decide', () => {
+  // Arrange
+  const foundFile: VariantFile = {
+    ...OVERLAY_FILE,
+    data: {
+      ...OVERLAY_DATA,
+      origin: 'found',
+      credit: 'Seen in a mail application, November 2026',
+      sourceHash:
+        '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',
+    },
+  }
+
+  // Act
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    variantFiles: [foundFile],
+    showDrafts: true,
+  })
+
+  // Assert
+  expect([
+    catalog.decisions,
+    catalog.variants.map(({ id, origin }) => [id, origin]),
+  ]).toEqual([[], [['drawer--overlay', 'found']]])
+})
+
+test('fails on a decision without its question or without when to choose a variant, naming the file and each key', () => {
+  // Arrange
+  const { question: _question, ...frontmatter } = DECISION_FILE.frontmatter
+  const fileWithoutThem: ContentFile = {
+    path: DECISION_FILE.path,
+    frontmatter: {
+      ...frontmatter,
+      variants: [
+        {
+          id: 'drawer--overlay',
+          chooseWhen: 'The details are one task to finish or put away.',
+        },
+        { id: 'drawer--push' },
+      ],
+    },
+  }
+
+  // Act
+  const build = () =>
+    buildCatalog({
+      contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE, fileWithoutThem],
+      sourceFiles: DECISION_SOURCES,
+      variantFiles: [OVERLAY_FILE, PUSH_FILE],
+      showDrafts: true,
+    })
+
+  // Assert
+  expect(build).toThrow(
+    [
+      'The content has 2 problems:',
+      '- content/decisions/drawer-over-or-beside.mdx, question: is missing: add it (expected string). (DW1101)',
+      '- content/decisions/drawer-over-or-beside.mdx, variants[1].chooseWhen: is missing: add it (expected string). (DW1101)',
+      'ERRORS.md explains each code under a heading of its own: ERRORS.md#dw1101',
+    ].join('\n'),
+  )
+})
+
+test('fails on a page with type: decision that is not at content/decisions/<slug>.mdx, naming the file', () => {
+  // Arrange
+  const misplacedFile: ContentFile = {
+    ...DECISION_FILE,
+    path: 'content/atlas/components/drawer-over-or-beside.mdx',
+  }
+
+  // Act
+  const build = () =>
+    buildCatalog({
+      contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE, misplacedFile],
+      sourceFiles: DECISION_SOURCES,
+      variantFiles: [OVERLAY_FILE, PUSH_FILE],
+      showDrafts: true,
+    })
+
+  // Assert
+  expect(build).toThrow(
+    "- content/atlas/components/drawer-over-or-beside.mdx, type: a page with type: decision lives at content/decisions/<slug>.mdx, its file name the decision's id: lowercase words joined by single hyphens. (DW1601)",
+  )
+})
+
+test("fails on a page in the decisions' folder that is no decision, which Blume would publish as it is", () => {
+  // Arrange
+  const plainPage: ContentFile = {
+    path: 'content/decisions/notes.mdx',
+    frontmatter: { title: 'Notes', draft: true },
+  }
+
+  // Act
+  const build = () =>
+    buildCatalog({
+      contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE, plainPage],
+      variantFiles: [],
+      showDrafts: true,
+    })
+
+  // Assert
+  expect(build).toThrow(
+    "- content/decisions/notes.mdx, type: is missing: a page in the decisions' folder is a decision, and only type: decision has its keys checked. (DW1605)",
+  )
+})
+
+test('fails on a decision that names a variant that does not exist, naming the file and the key and saying where an id comes from', () => {
+  // Arrange
+  const input = {
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE, DECISION_FILE],
+    sourceFiles: DECISION_SOURCES,
+    variantFiles: [OVERLAY_FILE],
+    showDrafts: true,
+  }
+
+  // Act
+  const build = () => buildCatalog(input)
+
+  // Assert
+  expect(build).toThrow(
+    '- content/decisions/drawer-over-or-beside.mdx, variants[1].id: no variant "drawer--push" exists: a variant id is the name of its file under variants/<entry-id>/. (DW1602)',
+  )
+})
+
+test('fails on a decision that compares a variant with itself, naming the second place', () => {
+  // Arrange
+  const fileWithRepeat: ContentFile = {
+    ...DECISION_FILE,
+    frontmatter: {
+      ...DECISION_FILE.frontmatter,
+      variants: [
+        {
+          id: 'drawer--overlay',
+          chooseWhen: 'The details are one task to finish or put away.',
+        },
+        {
+          id: 'drawer--overlay',
+          chooseWhen: 'The reader goes back and forth.',
+        },
+      ],
+    },
+  }
+
+  // Act
+  const build = () =>
+    buildCatalog({
+      contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE, fileWithRepeat],
+      sourceFiles: DECISION_SOURCES,
+      variantFiles: [OVERLAY_FILE, PUSH_FILE],
+      showDrafts: true,
+    })
+
+  // Assert
+  expect(build).toThrow(
+    '- content/decisions/drawer-over-or-beside.mdx, variants[1].id: is "drawer--overlay" again: a decision compares each variant once. (DW1603)',
+  )
+})
+
+test('fails on a published decision that compares a draft variant, naming the decision and the variant', () => {
+  // Arrange
+  const publishedDecision: ContentFile = {
+    ...DECISION_FILE,
+    frontmatter: { ...DECISION_FILE.frontmatter, draft: false },
+  }
+  const publishedDrawer: ContentFile = {
+    ...DRAWER_FILE,
+    frontmatter: { ...DRAWER_FILE.frontmatter, draft: false },
+  }
+  const checkedOverlay: VariantFile = {
+    ...OVERLAY_FILE,
+    data: { ...OVERLAY_DATA, status: 'checked' },
+  }
+
+  // Act
+  const build = () =>
+    buildCatalog({
+      contentFiles: [
+        ...INDEX_FILES,
+        publishedDrawer,
+        MODAL_FILE,
+        publishedDecision,
+      ],
+      sourceFiles: DECISION_SOURCES,
+      variantFiles: [checkedOverlay, PUSH_FILE],
+      showDrafts: false,
+    })
+
+  // Assert
+  expect(build).toThrow(
+    [
+      'The content has a problem:',
+      '- content/decisions/drawer-over-or-beside.mdx, draft: is false, but its variant "drawer--push" is a draft: a decision is published only once the owner has checked every variant it compares. (DW1604)',
+      'ERRORS.md explains each code under a heading of its own: ERRORS.md#dw1604',
+    ].join('\n'),
+  )
+})
+
+test('fails on a published decision that compares a checked variant of a draft entry, naming the decision, the variant and the entry', () => {
+  // Arrange
+  const publishedDecision: ContentFile = {
+    ...DECISION_FILE,
+    frontmatter: { ...DECISION_FILE.frontmatter, draft: false },
+  }
+  const checkedOverlay: VariantFile = {
+    ...OVERLAY_FILE,
+    data: { ...OVERLAY_DATA, status: 'checked' },
+  }
+  const checkedPush: VariantFile = {
+    ...PUSH_FILE,
+    data: { ...PUSH_DATA, status: 'checked' },
+  }
+
+  // Act
+  const build = () =>
+    buildCatalog({
+      contentFiles: [
+        ...INDEX_FILES,
+        DRAWER_FILE,
+        MODAL_FILE,
+        publishedDecision,
+      ],
+      sourceFiles: DECISION_SOURCES,
+      variantFiles: [checkedOverlay, checkedPush],
+      showDrafts: false,
+    })
+
+  // Assert
+  expect(build).toThrow(
+    [
+      'The content has 2 problems:',
+      '- content/decisions/drawer-over-or-beside.mdx, draft: is false, but its variant "drawer--overlay" belongs to the entry "drawer", which is a draft: a decision is published only once every variant it compares is. (DW1604)',
+      '- content/decisions/drawer-over-or-beside.mdx, draft: is false, but its variant "drawer--push" belongs to the entry "drawer", which is a draft: a decision is published only once every variant it compares is. (DW1604)',
+      'ERRORS.md explains each code under a heading of its own: ERRORS.md#dw1604',
+    ].join('\n'),
+  )
+})
+
+test('takes a published decision whose variants are all checked and of a published entry', () => {
+  // Arrange
+  const publishedDecision: ContentFile = {
+    ...DECISION_FILE,
+    frontmatter: { ...DECISION_FILE.frontmatter, draft: false },
+  }
+  const publishedDrawer: ContentFile = {
+    ...DRAWER_FILE,
+    frontmatter: { ...DRAWER_FILE.frontmatter, draft: false },
+  }
+  const checkedOverlay: VariantFile = {
+    ...OVERLAY_FILE,
+    data: { ...OVERLAY_DATA, status: 'checked' },
+  }
+  const checkedPush: VariantFile = {
+    ...PUSH_FILE,
+    data: { ...PUSH_DATA, status: 'checked' },
+  }
+
+  // Act
+  const catalog = buildCatalog({
+    contentFiles: [
+      ...INDEX_FILES,
+      publishedDrawer,
+      MODAL_FILE,
+      publishedDecision,
+    ],
+    sourceFiles: DECISION_SOURCES,
+    variantFiles: [checkedOverlay, checkedPush],
+    showDrafts: false,
+  })
+
+  // Assert
+  expect(catalog.decisions.map(({ id, draft }) => [id, draft])).toEqual([
+    ['drawer-over-or-beside', false],
+  ])
+})
+
+test('fails on a decision that sets a slug, which would move its page', () => {
+  // Arrange
+  const fileWithSlug: ContentFile = {
+    ...DECISION_FILE,
+    frontmatter: { ...DECISION_FILE.frontmatter, slug: 'drawer' },
+  }
+
+  // Act
+  const build = () =>
+    buildCatalog({
+      contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE, fileWithSlug],
+      sourceFiles: DECISION_SOURCES,
+      variantFiles: [OVERLAY_FILE, PUSH_FILE],
+      showDrafts: true,
+    })
+
+  // Assert
+  expect(build).toThrow(
+    "- content/decisions/drawer-over-or-beside.mdx, slug: a decision's address comes from its file; remove slug. (DW1203)",
+  )
+})
+
+test('leaves the decisions out of every build until their page is built: Blume is told to pass over their folder', () => {
+  // Arrange
+  const expectedGlobs = ['decisions/**/*.{md,mdx}']
+
+  // Act
+  const globs = pagesNotBuiltYet()
+
+  // Assert
+  expect(globs).toEqual(expectedGlobs)
+})
+
+test('finds an entry by its id, and none for an id no entry has', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    variantFiles: [],
+    showDrafts: true,
+  })
+
+  // Act
+  const found = ['drawer', 'modal', 'popover'].map(
+    (id) => entryById(catalog, id)?.title,
+  )
+
+  // Assert
+  expect(found).toEqual(['Drawer', 'Modal', undefined])
+})
+
+test('finds the entries a name leads to: a title or one of the other names, whatever the case of its letters and the spaces around it', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    variantFiles: [],
+    showDrafts: true,
+  })
+
+  // Act
+  const found = ['Drawer', ' side panel ', 'DIALOG', 'sheet'].map((name) =>
+    entriesNamed(catalog, name).map(({ id }) => id),
+  )
+
+  // Assert
+  expect(found).toEqual([['drawer'], ['drawer'], ['modal'], []])
+})
+
+test('a name leads to no entry this build leaves out: a draft has no page to lead to in production', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    variantFiles: [],
+    showDrafts: false,
+  })
+
+  // Act
+  const found = ['side panel', 'dialog'].map((name) =>
+    entriesNamed(catalog, name).map(({ id }) => id),
+  )
+
+  // Assert
+  expect(found).toEqual([[], ['modal']])
+})
+
+test('lists what leads to an entry: the entries that name it as a near entry and the decisions that compare one of its variants', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE, DECISION_FILE],
+    sourceFiles: DECISION_SOURCES,
+    variantFiles: [OVERLAY_FILE, PUSH_FILE, CONFIRM_FILE],
+    showDrafts: true,
+  })
+  const drawer = entryById(catalog, 'drawer')
+  const modal = entryById(catalog, 'modal')
+  // Both entries are in the fixture
+  if (drawer === undefined || modal === undefined) {
+    throw new Error('The fixture lost an entry.')
+  }
+
+  // Act
+  const backlinks = [drawer, modal].map((entry) => {
+    const { nearEntries: near, decisions } = backlinksOf(catalog, entry)
+    return {
+      entry: entry.id,
+      namedAsNearBy: near.map(({ id }) => id),
+      comparedIn: decisions.map(({ id }) => id),
+    }
+  })
+
+  // Assert
+  expect(backlinks).toEqual([
+    {
+      entry: 'drawer',
+      namedAsNearBy: ['modal'],
+      comparedIn: ['drawer-over-or-beside'],
+    },
+    { entry: 'modal', namedAsNearBy: ['drawer'], comparedIn: [] },
+  ])
+})
+
+test('what leads to an entry holds nothing this build leaves out: a draft entry and a draft decision lead nowhere in production', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE, DECISION_FILE],
+    sourceFiles: DECISION_SOURCES,
+    variantFiles: [OVERLAY_FILE, PUSH_FILE, CONFIRM_FILE],
+    showDrafts: false,
+  })
+  const drawer = entryById(catalog, 'drawer')
+  const modal = entryById(catalog, 'modal')
+  // Both entries are in the fixture
+  if (drawer === undefined || modal === undefined) {
+    throw new Error('The fixture lost an entry.')
+  }
+
+  // Act
+  const backlinks = [drawer, modal].map((entry) => {
+    const { nearEntries: near, decisions } = backlinksOf(catalog, entry)
+    return {
+      entry: entry.id,
+      namedAsNearBy: near.map(({ id }) => id),
+      comparedIn: decisions.map(({ id }) => id),
+    }
+  })
+
+  // Assert
+  expect(backlinks).toEqual([
+    { entry: 'drawer', namedAsNearBy: ['modal'], comparedIn: [] },
+    { entry: 'modal', namedAsNearBy: [], comparedIn: [] },
+  ])
+})
+
+test('fails on a checked variant that the list of checked variants does not hold, saying where to add its id', () => {
+  // Arrange
+  const input = {
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    variantFiles: [CONFIRM_FILE],
+    checkedVariantsFile: { path: 'content/checked-variants.json', data: [] },
+    showDrafts: false,
+  }
+
+  // Act
+  const build = () => buildCatalog(input)
+
+  // Assert
+  expect(build).toThrow(
+    '- variants/modal/modal--confirm.json, status: is "checked", but content/checked-variants.json does not hold "modal--confirm": add the id there, so that it is kept from now on. (DW1306)',
+  )
+})
+
+test('refuses to rename a variant that was checked: once its id is in the list of checked variants, a build without a variant of that id fails, naming the id', () => {
+  // Arrange
+  const renamedFile: VariantFile = {
+    path: 'variants/modal/modal--ask.json',
+    data: { ...CONFIRM_DATA, id: 'modal--ask', status: 'draft' },
+  }
+
+  // Act
+  const build = () =>
+    buildCatalog({
+      contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+      variantFiles: [renamedFile],
+      checkedVariantsFile: {
+        path: 'content/checked-variants.json',
+        data: ['modal--confirm'],
+      },
+      showDrafts: true,
+    })
+
+  // Assert
+  expect(build).toThrow(
+    [
+      'The content has a problem:',
+      '- content/checked-variants.json, [0]: is "modal--confirm", and no variant has that id any more: a variant\'s id never changes once it is checked. Give the variant its id back, or take the id off this list where the variant is withdrawn for good. (DW1307)',
+      'ERRORS.md explains each code under a heading of its own: ERRORS.md#dw1307',
+    ].join('\n'),
+  )
+})
+
+test('takes a checked variant whose id the list holds, and a variant on the list that is a draft again', () => {
+  // Arrange
+  const draftAgainFile: VariantFile = {
+    ...OVERLAY_FILE,
+    data: { ...OVERLAY_DATA, status: 'draft' },
+  }
+
+  // Act
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    variantFiles: [CONFIRM_FILE, draftAgainFile],
+    checkedVariantsFile: {
+      path: 'content/checked-variants.json',
+      data: ['drawer--overlay', 'modal--confirm'],
+    },
+    showDrafts: true,
+  })
+
+  // Assert
+  expect(catalog.variants.map(({ id, status }) => [id, status])).toEqual([
+    ['drawer--overlay', 'draft'],
+    ['modal--confirm', 'checked'],
+  ])
+})
+
+test('fails on a list of checked variants that is no list of variant ids, naming the place and quoting the value', () => {
+  // Arrange
+  const lists = [['modal--confirm', 'Modal, confirmation'], { modal: true }]
+
+  // Act
+  const messages = lists.map((data) => {
+    try {
+      buildCatalog({
+        contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+        variantFiles: [CONFIRM_FILE],
+        checkedVariantsFile: { path: 'content/checked-variants.json', data },
+        showDrafts: true,
+      })
+      return 'no problem'
+    } catch (error) {
+      return error instanceof CatalogError ? error.message : String(error)
+    }
+  })
+
+  // Assert
+  expect(messages).toEqual([
+    [
+      'The content has a problem:',
+      '- content/checked-variants.json, [1]: is "Modal, confirmation": A variant id is the entry id, two hyphens and a slug of lowercase words joined by single hyphens. (DW1103)',
+      'ERRORS.md explains each code under a heading of its own: ERRORS.md#dw1103',
+    ].join('\n'),
+    [
+      'The content has a problem:',
+      '- content/checked-variants.json, (whole file): is {"modal":true}: Invalid input: expected array, received object (DW1103)',
+      'ERRORS.md explains each code under a heading of its own: ERRORS.md#dw1103',
+    ].join('\n'),
+  ])
+})
+
+test('reads the list of checked variants as JSON, and fails on one that is not, naming the file', () => {
+  // Arrange
+  const texts = ['["modal--confirm"]\n', '[modal--confirm]']
+
+  // Act
+  const results = texts.map((text) => {
+    try {
+      return parseCheckedVariantsFile('content/checked-variants.json', text)
+    } catch (error) {
+      return error instanceof CatalogError
+        ? error.message.split('\n')[1]?.replace(/JSON:.*\(/u, 'JSON: … (')
+        : String(error)
+    }
+  })
+
+  // Assert
+  expect(results).toEqual([
+    { path: 'content/checked-variants.json', data: ['modal--confirm'] },
+    '- content/checked-variants.json, (whole file): is not valid JSON: … (DW1005)',
+  ])
+})
+
+test('reads the list of checked variants from content/checked-variants.json, and judges the files on disk by it', () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-checked-'))
+  onTestFinished(() => {
+    rmSync(projectRoot, { recursive: true })
+  })
+  mkdirSync(join(projectRoot, 'content'))
+  writeFileSync(
+    join(projectRoot, 'content/index.mdx'),
+    '---\ntitle: Design World\n---\n',
+  )
+  writeFileSync(
+    join(projectRoot, 'content/checked-variants.json'),
+    '["modal--confirm"]\n',
+  )
+
+  // Act
+  const files = readCatalogFiles(projectRoot)
+  const build = () => buildCatalog({ ...files, showDrafts: false })
+
+  // Assert
+  expect(files.checkedVariantsFile).toEqual({
+    path: 'content/checked-variants.json',
+    data: ['modal--confirm'],
+  })
+  expect(build).toThrow(
+    '- content/checked-variants.json, [0]: is "modal--confirm", and no variant has that id any more',
+  )
 })

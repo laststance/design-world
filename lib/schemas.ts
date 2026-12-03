@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { buildMomentOr } from './build-moment.ts'
+import { problemOf } from './content-problems.ts'
 import { SPECIMEN_STATES } from './specimen-states.ts'
 import { utcDayNumber, utcDayNumberOf } from './utc-day.ts'
 
@@ -70,6 +71,12 @@ export const VARIANT_ID = z
       'A variant id is the entry id, two hyphens and a slug of lowercase words joined by single hyphens.',
   })
 
+/**
+ * The ids of the variants the owner has checked, as `content/checked-variants.json` lists them: an id on the list
+ * never changes afterwards.
+ */
+export const CHECKED_VARIANT_IDS = z.array(VARIANT_ID)
+
 /** An address on the web that a reader can open. */
 const WEB_ADDRESS = z.url({
   protocol: /^https?$/u,
@@ -83,7 +90,7 @@ const LAST_SEEN_LEEWAY_DAYS = 1
  * Tells whether a day is no later than tomorrow in UTC, which is the latest day the owner can have opened a source
  * on when a build runs: the owner's clock is up to a day ahead of the build machine's.
  *
- * The `lastSeen` rule of {@link SOURCE} calls it whenever a frontmatter is checked, with the build's moment, or the
+ * The `lastSeen` rule of {@link SOURCE_USE} calls it whenever a frontmatter is checked, with the build's moment, or the
  * clock's outside a build and in the dev server, which takes no moment unless it is given one ({@link buildMomentOr});
  * tests pass fixed moments.
  *
@@ -113,24 +120,111 @@ export function isNotLaterThanTomorrow(isoDay: string, now: Date): boolean {
 const LAST_SEEN = z.iso
   // A text that is no date ends here: the rule below works with a date only
   .date({ error: 'Write lastSeen as a quoted YYYY-MM-DD day.', abort: true })
-  .refine(
-    (isoDay) =>
-      isNotLaterThanTomorrow(isoDay, buildMomentOr(process.env, new Date())),
-    { error: 'lastSeen is later than tomorrow (UTC).' },
-  )
+  .superRefine((isoDay, context) => {
+    const moment = buildMomentOr(process.env, new Date())
+    // The owner cannot have opened the source on a day that has not come
+    if (!isNotLaterThanTomorrow(isoDay, moment)) {
+      context.addIssue({
+        code: 'custom',
+        message: `is "${isoDay}", a day later than tomorrow (UTC): write the day the source was last opened.`,
+        params: problemOf('DW1105'),
+      })
+    }
+  })
 
-/** One thing to read or to look at, under Read or See on an entry page. */
-export const SOURCE = z.strictObject({
+/** A source's id: the name of its file under `content/sources/`, lowercase words and numbers joined by single hyphens. */
+export const SOURCE_ID = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/u, {
+  error:
+    'A source id is the name of its file under content/sources/: lowercase words and numbers joined by single hyphens.',
+})
+
+/**
+ * A source as its own file describes it, `content/sources/<id>.yaml`: where it is, what it is called, who publishes it
+ * and what kind of thing it is. Every page that uses the source shares the file; what a page says of the source stays
+ * with its use ({@link SOURCE_USE}).
+ */
+export const SOURCE_FILE = z.strictObject({
   title: TEXT,
   url: WEB_ADDRESS,
   publisher: TEXT,
   kind: TEXT,
+})
+
+/**
+ * One use of a source, under Read or See on an entry page: the source by its id, what to look for there, and the day
+ * the owner last opened it and found that.
+ */
+export const SOURCE_USE = z.strictObject({
+  source: SOURCE_ID,
   lookFor: TEXT,
   lastSeen: LAST_SEEN.optional(),
 })
 
-/** One source as the catalog hands it out. */
-export type Source = z.infer<typeof SOURCE>
+/** A source as its own file describes it. */
+export type SourceData = z.infer<typeof SOURCE_FILE>
+
+/** One use of a source as a page writes it. */
+export type SourceUse = z.infer<typeof SOURCE_USE>
+
+/** One source as the catalog hands it out to a page: its own file joined with what the page says of it. */
+export type Source = SourceData & Omit<SourceUse, 'source'>
+
+/** The fewest checks an entry has. */
+const ENTRY_CHECKS_MIN = 3
+
+/** The fewest checks a decision has (the design document's first milestone). */
+const DECISION_CHECKS_MIN = 5
+
+/** The fewest sources a decision names (the design document's first milestone). */
+const DECISION_SOURCES_MIN = 4
+
+/** The fewest and the most variants a decision compares. */
+const DECISION_VARIANTS_MIN = 2
+const DECISION_VARIANTS_MAX = 3
+
+/**
+ * Declares a page's checks: sentences that can be judged true or false on the result. Each is written once: the copied
+ * Prompt lists every check, and the page knows each by its words.
+ *
+ * The entry's and the decision's keys call it, each with its own fewest.
+ *
+ * @param fewest - How many checks a page of the kind has at least.
+ * @returns The schema of the list.
+ *
+ * @example
+ * ```ts
+ * checksOf(3).safeParse(['Escape closes it.', 'Focus returns.']).success // => false
+ * ```
+ */
+function checksOf(fewest: number): z.ZodArray<typeof TEXT> {
+  return z
+    .array(TEXT)
+    .min(fewest)
+    .superRefine((checks, context) => {
+      // A check written again is reported where it stands again, so that the file names the line to remove
+      checks.forEach((check, index) => {
+        // Only a check that came before counts as the first
+        if (checks.indexOf(check) !== index) {
+          context.addIssue({
+            code: 'custom',
+            path: [index],
+            message: `repeats the check "${check}": write each check once.`,
+            params: problemOf('DW1104'),
+          })
+        }
+      })
+    })
+}
+
+/** The fewest phrases an entry is described by. */
+const DESCRIBED_AS_MIN = 2
+
+/** The most phrases an entry is described by. */
+const DESCRIBED_AS_MAX = 5
+
+/** What an entry with fewer or more phrases is told: the count, and what the phrases are. */
+const DESCRIBED_AS_COUNT =
+  'Write two to five phrases: the ways people describe the thing before they know its name.'
 
 /** A near entry that readers confuse with this one, and the difference in a few words. */
 const NOT_THE_SAME_AS = z.strictObject({
@@ -149,7 +243,10 @@ export const TERM_KEYS = {
   /** Other names the pattern goes by. They show as plain text under "Also called". */
   otherNames: z.array(TEXT),
   /** Plain phrases people use before they know the name ("panel that slides in from the right"). */
-  describedAs: z.array(TEXT).min(1),
+  describedAs: z
+    .array(TEXT)
+    .min(DESCRIBED_AS_MIN, { error: DESCRIBED_AS_COUNT })
+    .max(DESCRIBED_AS_MAX, { error: DESCRIBED_AS_COUNT }),
   /** One to three near entries readers confuse with this one. */
   notTheSameAs: z.array(NOT_THE_SAME_AS).min(1).max(3),
   /** The entry's own Prompt: the behaviour to ask a coding agent for, naming no library. */
@@ -158,26 +255,11 @@ export const TERM_KEYS = {
    * Sentences that can be judged true or false on the result; they hold for every variant. Each is written once: the
    * copied Prompt lists every check, and the page knows each by its words.
    */
-  checks: z
-    .array(TEXT)
-    .min(3)
-    .superRefine((checks, context) => {
-      // A check written again is reported where it stands again, so that the file names the line to remove
-      checks.forEach((check, index) => {
-        // Only a check that came before counts as the first
-        if (checks.indexOf(check) !== index) {
-          context.addIssue({
-            code: 'custom',
-            path: [index],
-            message: `repeats the check "${check}": write each check once.`,
-          })
-        }
-      })
-    }),
-  /** Sources to read. */
-  read: z.array(SOURCE),
-  /** Places to look at the pattern in use. */
-  see: z.array(SOURCE),
+  checks: checksOf(ENTRY_CHECKS_MIN),
+  /** Sources to read, each by its id. */
+  read: z.array(SOURCE_USE),
+  /** Places to look at the pattern in use, each by its id. */
+  see: z.array(SOURCE_USE),
 }
 
 /**
@@ -236,21 +318,93 @@ export const VARIANT = z
     position: z.int().min(1).optional(),
     /** For a variant kept from a trial: whether it was the one chosen. */
     chosen: z.boolean().optional(),
+    /**
+     * For a find or a trial: the SHA-256 of the capture or the session it came from, which is kept outside the
+     * repository. The hash names it without a file name, a path or anything taken from it.
+     */
+    sourceHash: z
+      .string()
+      .regex(/^[0-9a-f]{64}$/u, {
+        error:
+          'Write the SHA-256 of the capture or the session, 64 characters of 0-9 and a-f: never its name or its path.',
+      })
+      .optional(),
   })
-  .refine(
-    (variant) => variant.chosen === undefined || variant.origin === 'trial',
-    { path: ['chosen'], error: 'Only a variant from a trial has chosen.' },
-  )
   .superRefine((variant, context) => {
+    // Only a trial chooses among its variants
+    if (variant.chosen !== undefined && variant.origin !== 'trial') {
+      context.addIssue({
+        code: 'custom',
+        path: ['chosen'],
+        message: `is set, but the variant's origin is "${variant.origin}": only a variant from a trial says whether it was chosen. Remove chosen.`,
+        params: problemOf('DW1107'),
+      })
+    }
+    const cameFromASource = variant.origin !== 'original'
+    // A find or a trial came from a capture or a session, which its hash names
+    if (cameFromASource && variant.sourceHash === undefined) {
+      context.addIssue({
+        code: 'custom',
+        path: ['sourceHash'],
+        message: `is missing, and the variant's origin is "${variant.origin}": a find or a trial names the capture or the session it came from by its SHA-256, 64 characters of 0-9 and a-f.`,
+        params: problemOf('DW1108'),
+      })
+    }
+    // What is made for this site came from none
+    if (!cameFromASource && variant.sourceHash !== undefined) {
+      context.addIssue({
+        code: 'custom',
+        path: ['sourceHash'],
+        message: `is set, but the variant's origin is "${variant.origin}": only a find or a trial came from a source to name. Remove sourceHash.`,
+        params: problemOf('DW1109'),
+      })
+    }
     // The message quotes both values: either the id or the entry may be the one that is wrong
     if (!variant.id.startsWith(`${variant.entry}--`)) {
       context.addIssue({
         code: 'custom',
         path: ['id'],
         message: `is "${variant.id}", but its entry is "${variant.entry}": a variant id is its entry id, two hyphens and a slug.`,
+        params: problemOf('DW1106'),
       })
     }
   })
 
 /** A variant's data after {@link VARIANT} has parsed it. */
 export type VariantData = z.infer<typeof VARIANT>
+
+/**
+ * One variant a decision compares: the variant by its id, and the condition that favours it. It holds nothing else: a
+ * decision's article is written once, with no text of a variant's own.
+ */
+const DECISION_VARIANT = z.strictObject({
+  id: VARIANT_ID,
+  chooseWhen: TEXT,
+})
+
+/**
+ * A decision's whole frontmatter as the catalog reads it (`content/decisions/<slug>.mdx`, `type: decision`): the one
+ * property being decided as a question, the two or three variants it compares, each with when to choose it, the sources
+ * to read and the checks that hold whichever variant is chosen. The title and the description are Blume's keys, and
+ * `draft` is required, as on an entry.
+ */
+export const DECISION_PAGE = z.looseObject({
+  title: TEXT,
+  description: TEXT,
+  // Required, although Blume takes a page without it for a published one: a decision that forgot it must not be published
+  draft: z.boolean({
+    error:
+      'does not say whether the decision is published: write `draft: true`. Only the owner publishes a decision, by writing `draft: false`.',
+  }),
+  /** The one property being decided. */
+  question: TEXT,
+  /** The variants compared, in the order the page shows them. */
+  variants: z
+    .array(DECISION_VARIANT)
+    .min(DECISION_VARIANTS_MIN)
+    .max(DECISION_VARIANTS_MAX),
+  /** Sources to read, each by its id. */
+  read: z.array(SOURCE_USE).min(DECISION_SOURCES_MIN),
+  /** Sentences that can be judged true or false on the result, whichever variant is chosen. */
+  checks: checksOf(DECISION_CHECKS_MIN),
+})

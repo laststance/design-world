@@ -22,7 +22,10 @@ const DRAWER_FILE: ContentFile = {
     draft: true,
     area: 'components',
     otherNames: [],
-    describedAs: ['panel that slides in from the right'],
+    describedAs: [
+      'panel that slides in from the right',
+      'slides in from the right',
+    ],
     notTheSameAs: [{ entry: 'modal', difference: 'blocks the page behind it' }],
     prompt: 'Open the details in a drawer anchored to the right edge.',
     checks: [
@@ -47,7 +50,7 @@ const MODAL_FILE: ContentFile = {
     draft: true,
     area: 'components',
     otherNames: [],
-    describedAs: ['popup that blocks the page'],
+    describedAs: ['popup that blocks the page', 'blocks the page'],
     notTheSameAs: [{ entry: 'drawer', difference: 'is anchored to an edge' }],
     prompt: 'Ask for the confirmation in a modal dialog.',
     checks: [
