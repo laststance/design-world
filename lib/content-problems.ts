@@ -49,6 +49,7 @@ export const CONTENT_PROBLEMS = {
   DW1604:
     'A published decision compares a variant that production does not show',
   DW1605: "A page in the decisions' folder is no decision",
+  DW1606: 'Two decisions have one title',
 } as const
 
 /** The code of one kind of content problem, such as `DW1208`. */

@@ -61,6 +61,7 @@ test('keeps every code with the meaning it was given: none is renumbered, reused
     DW1604:
       'A published decision compares a variant that production does not show',
     DW1605: "A page in the decisions' folder is no decision",
+    DW1606: 'Two decisions have one title',
   })
 })
 

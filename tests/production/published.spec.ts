@@ -11,13 +11,26 @@ import {
   openBuildPage,
   whole,
 } from './built-files.ts'
-import { draftOnlyProse, entryStates, variantStates } from './content-state.ts'
+import {
+  decisionStates,
+  draftOnlyProse,
+  entryStates,
+  variantStates,
+} from './content-state.ts'
 import { SPECIMEN_CLASSES, SPECIMEN_TEXTS } from './specimen-texts.ts'
 
 /** The folder of the sample build: Drawer published with its Overlay variant checked, everything else a draft. */
 const SAMPLE_OUTPUT = fileURLToPath(
   new URL('../../.published-sample/dist/', import.meta.url),
 )
+
+/** The folder of the same sample built with a base address: only a build that has one writes a sitemap. */
+const HOSTED_SAMPLE_OUTPUT = fileURLToPath(
+  new URL('../../.published-sample/hosted/dist/', import.meta.url),
+)
+
+/** An address of a specimen page, wherever a file writes one. */
+const SPECIMEN_ADDRESS = /\/specimens\/[a-z0-9-]*/gu
 
 /**
  * Tells which files of the sample build are there.
@@ -66,17 +79,64 @@ test('a published entry has its page, its copies, its indexes and its checked va
   ])
 })
 
-test('a draft beside a published entry, and a draft variant beside a checked one, have no file', () => {
+test('the page a shown variant runs on is listed nowhere: the sitemap of the sample built with a base address, its search index and its two files for agents name the published entry’s page and no address under /specimens/', () => {
+  // Arrange
+  const lists = [
+    'sitemap.xml',
+    'blume-search.json',
+    'llms.txt',
+    'llms-full.txt',
+  ]
+
+  // Act
+  const isTheSpecimenPageBuilt = existsSync(
+    join(HOSTED_SAMPLE_OUTPUT, 'specimens/drawer--overlay/index.html'),
+  )
+  const listed = lists.map((file) => {
+    const text = readFileSync(join(HOSTED_SAMPLE_OUTPUT, file), 'utf8')
+    return {
+      file,
+      namesThePublishedEntry: text.includes('/atlas/components/drawer'),
+      specimenAddresses: text.match(SPECIMEN_ADDRESS) ?? [],
+    }
+  })
+
+  // Assert
+  expect(isTheSpecimenPageBuilt).toBe(true)
+  expect(listed).toEqual([
+    {
+      file: 'sitemap.xml',
+      namesThePublishedEntry: true,
+      specimenAddresses: [],
+    },
+    {
+      file: 'blume-search.json',
+      namesThePublishedEntry: true,
+      specimenAddresses: [],
+    },
+    { file: 'llms.txt', namesThePublishedEntry: true, specimenAddresses: [] },
+    {
+      file: 'llms-full.txt',
+      namesThePublishedEntry: true,
+      specimenAddresses: [],
+    },
+  ])
+})
+
+test('a draft beside a published entry, a draft decision, and a draft variant beside a checked one, have no file', () => {
   // Arrange
   const paths = [
-    ...entryStates()
-      .filter(({ address }) => address !== '/atlas/components/drawer')
-      .flatMap(({ address }) => [
-        `${address.slice(1)}/index.html`,
-        `${address.slice(1)}.md`,
-        `${address.slice(1)}.mdx`,
-        `api/docs/pages${address}.json`,
-      ]),
+    ...[
+      ...entryStates().filter(
+        ({ address }) => address !== '/atlas/components/drawer',
+      ),
+      ...decisionStates(),
+    ].flatMap(({ address }) => [
+      `${address.slice(1)}/index.html`,
+      `${address.slice(1)}.md`,
+      `${address.slice(1)}.mdx`,
+      `api/docs/pages${address}.json`,
+    ]),
     ...variantStates()
       .filter(({ id }) => id !== 'drawer--overlay')
       .flatMap(({ id }) => [
@@ -95,7 +155,7 @@ test('a draft beside a published entry, and a draft variant beside a checked one
   expect(found.filter(([, isThere]) => isThere)).toEqual([])
 })
 
-test('no file of a partly published build names a draft variant, carries its Prompt, its code or its styles, and none links to a draft entry', async ({
+test('no file of a partly published build names a draft variant, carries its Prompt, its code or its styles, and none links to a draft entry or carries a sentence of a draft decision', async ({
   page,
 }) => {
   // Arrange
@@ -108,11 +168,18 @@ test('no file of a partly published build names a draft variant, carries its Pro
     (variant) => !isCheckedVariant(variant),
   )
   const needles = [
-    ...draftEntries.map(({ address }) => whole(address)),
+    ...[...draftEntries, ...decisionStates()].map(({ address }) =>
+      whole(address),
+    ),
     ...draftVariants.flatMap(({ id }) => [whole(id), SPECIMEN_TEXTS[id] ?? '']),
     // A sentence the published entry or the checked variant shares with a draft is theirs to publish
     ...draftOnlyProse(
-      { entries: draftEntries, variants: draftVariants },
+      {
+        entries: draftEntries,
+        variants: draftVariants,
+        // The sample publishes no decision: each is a draft there, whatever its file says
+        decisions: decisionStates(),
+      },
       {
         entries: entryStates().filter(isPublishedEntry),
         variants: variantStates().filter(isCheckedVariant),

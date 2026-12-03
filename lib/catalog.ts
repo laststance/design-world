@@ -229,6 +229,14 @@ export interface Catalog {
   readonly decisions: readonly Decision[]
 }
 
+/** One variant a decision compares, as a page shows it: the variant, its entry, and the condition that favours it. */
+export interface Compared {
+  readonly variant: Variant
+  readonly entry: Entry
+  /** The condition that favours this variant. */
+  readonly chooseWhen: string
+}
+
 /** What leads to an entry: the entries that name it as a near entry, and the decisions that compare its variants. */
 interface Backlinks {
   readonly nearEntries: readonly Entry[]
@@ -992,6 +1000,35 @@ function checkUniqueness(
 }
 
 /**
+ * Reports a decision whose title another decision has: the Markdown copy of a decision's page finds its decision by
+ * the title, as an entry's does.
+ *
+ * @param decisions - Every decision read.
+ * @param problems - Where problems are collected.
+ */
+function checkDecisionTitles(
+  decisions: readonly Decision[],
+  problems: ContentProblem[],
+): void {
+  const fileByTitle = new Map<string, string>()
+  // The first decision with a title keeps it; every later one that repeats it is reported
+  for (const decision of decisions) {
+    const fileWithTitle = fileByTitle.get(decision.title)
+    // A title is taken once
+    if (fileWithTitle === undefined) {
+      fileByTitle.set(decision.title, decision.file)
+    } else {
+      problems.push({
+        code: 'DW1606',
+        file: decision.file,
+        key: 'title',
+        message: `"${decision.title}" is also the title of ${fileWithTitle}; decision titles are unique.`,
+      })
+    }
+  }
+}
+
+/**
  * Reports every `notTheSameAs` that names no entry, or the entry itself.
  *
  * @param entries - Every entry.
@@ -1273,6 +1310,7 @@ export function buildCatalog(input: CatalogInput): Catalog {
     .flatMap((file) => readDecision(file, sources, problems) ?? [])
   checkUniqueness(entries, problems)
   checkNearEntries(entries, problems)
+  checkDecisionTitles(decisions, problems)
 
   checkEveryPage(input.contentFiles, problems)
   checkIndexPages(entries, input.contentFiles, problems)
@@ -1344,23 +1382,6 @@ function isEntryShown(catalog: Catalog, entry: Entry): boolean {
  */
 function isDecisionShown(catalog: Catalog, decision: Decision): boolean {
   return catalog.showDrafts || !decision.draft
-}
-
-/**
- * Lists the pages no build has a template for yet, as globs for Blume's `content.exclude`: the decisions, whose page
- * the plan builds in its fourth step. The catalog reads and checks their files all the same.
- *
- * `blume.config.ts` hands them to Blume beside {@link unpublishedIndexPages}.
- *
- * @returns Globs relative to the content root.
- *
- * @example
- * ```ts
- * pagesNotBuiltYet() // => ['decisions/**\/*.{md,mdx}']
- * ```
- */
-export function pagesNotBuiltYet(): string[] {
-  return [`${DECISIONS_FOLDER}/**/*.{md,mdx}`]
 }
 
 /**
@@ -1540,6 +1561,21 @@ export function unpublishedIndexPages(catalog: Catalog): string[] {
 }
 
 /**
+ * Gives the path of a page's address: without its query, its fragment and a trailing slash.
+ *
+ * @param address - A root-relative address.
+ * @returns The path, as the catalog writes a page's address.
+ *
+ * @example
+ * ```ts
+ * pagePathOf('/atlas/components/drawer/?variant=drawer--push#check') // => '/atlas/components/drawer'
+ * ```
+ */
+function pagePathOf(address: string): string {
+  return address.replace(/[?#].*$/u, '').replace(/(.)\/$/u, '$1')
+}
+
+/**
  * Finds the entry whose page is at an address, ignoring a trailing slash, a query and a fragment.
  *
  * The entry page calls it with its own address.
@@ -1557,8 +1593,101 @@ export function entryAtAddress(
   catalog: Catalog,
   address: string,
 ): Entry | undefined {
-  const path = address.replace(/[?#].*$/u, '').replace(/(.)\/$/u, '$1')
+  const path = pagePathOf(address)
   return catalog.entries.find((entry) => entry.address === path)
+}
+
+/**
+ * Lists the decisions this build shows: every one in the review build, the published ones in production.
+ *
+ * The decision route calls it for the pages to build.
+ *
+ * @param catalog - The catalog.
+ * @returns The shown decisions, by title.
+ *
+ * @example
+ * ```ts
+ * shownDecisions(catalog).map((decision) => decision.id) // => ['drawer-over-or-beside'] in the review build
+ * ```
+ */
+export function shownDecisions(catalog: Catalog): Decision[] {
+  return catalog.decisions.filter((decision) =>
+    isDecisionShown(catalog, decision),
+  )
+}
+
+/**
+ * Finds the decision whose page is at an address, ignoring a trailing slash, a query and a fragment.
+ *
+ * The decision page calls it with its own address.
+ *
+ * @param catalog - The catalog.
+ * @param address - A root-relative address.
+ * @returns The decision, or `undefined` when no decision's page is there.
+ *
+ * @example
+ * ```ts
+ * decisionAtAddress(catalog, '/decisions/drawer-over-or-beside?variant=drawer--push')?.id // => 'drawer-over-or-beside'
+ * ```
+ */
+export function decisionAtAddress(
+  catalog: Catalog,
+  address: string,
+): Decision | undefined {
+  const path = pagePathOf(address)
+  return catalog.decisions.find((decision) => decision.address === path)
+}
+
+/**
+ * Finds a decision by its title, which the catalog keeps unique among decisions.
+ *
+ * The Markdown copy of a decision's page calls it: a serializer gets the page's frontmatter only.
+ *
+ * @param catalog - The catalog.
+ * @param title - A page's title.
+ * @returns The decision, or `undefined` when no decision has that title.
+ *
+ * @example
+ * ```ts
+ * decisionTitled(catalog, 'A drawer over the page or beside it?')?.id // => 'drawer-over-or-beside'
+ * ```
+ */
+export function decisionTitled(
+  catalog: Catalog,
+  title: string,
+): Decision | undefined {
+  return catalog.decisions.find((decision) => decision.title === title)
+}
+
+/**
+ * Gives the variants a decision compares, in the decision's order, each with its entry and the condition that
+ * favours it.
+ *
+ * The decision page and its Markdown copy call it.
+ *
+ * @param catalog - The catalog.
+ * @param decision - A decision.
+ * @returns The compared variants.
+ *
+ * @example
+ * ```ts
+ * comparedVariantsOf(catalog, decision).map(({ variant }) => variant.id) // => ['drawer--overlay', 'drawer--push']
+ * ```
+ */
+export function comparedVariantsOf(
+  catalog: Catalog,
+  decision: Decision,
+): Compared[] {
+  return decision.variants.flatMap((compared) => {
+    const variant = catalog.variants.find(({ id }) => id === compared.id)
+    const entry = variant && entryById(catalog, variant.entry)
+    // The catalog refuses a decision that names no variant, and a variant of no entry, so this only skips what
+    // cannot happen
+    if (!variant || !entry) {
+      return []
+    }
+    return [{ variant, entry, chooseWhen: compared.chooseWhen }]
+  })
 }
 
 /**

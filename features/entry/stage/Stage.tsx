@@ -53,7 +53,7 @@ export function Stage({ view, selected, onSelect }: StageProps): ReactElement {
     movesByItself: selected.movesByItself,
     playPressed: playedVariantIds.includes(selected.id),
   })
-  const viewId = `${view.entryId}-stage-view`
+  const viewId = `${view.subjectId}-stage-view`
   const frameRef = useRef<HTMLIFrameElement>(null)
   const operateRef = useRef<HTMLButtonElement>(null)
   const frame = useStageFrame({
@@ -127,13 +127,13 @@ export function Stage({ view, selected, onSelect }: StageProps): ReactElement {
 
   return (
     <div
-      aria-label={`${view.entryTitle} running`}
+      aria-label={`${view.subjectTitle} running`}
       className="stage"
       role="region"
     >
       <a
         className="stage-skip pill"
-        href={`#${view.entryId}-first-screen-prompt`}
+        href={`#${view.subjectId}-first-screen-prompt`}
       >
         Skip the specimen
       </a>

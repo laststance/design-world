@@ -17,6 +17,9 @@ import {
   areaAddress,
   backlinksOf,
   buildCatalog,
+  comparedVariantsOf,
+  decisionAtAddress,
+  decisionTitled,
   CatalogError,
   decisionAddress,
   entriesNamed,
@@ -30,7 +33,6 @@ import {
   loadCatalog,
   markdownCopyAddress,
   nearEntries,
-  pagesNotBuiltYet,
   parseCheckedVariantsFile,
   parseSourceFile,
   parseVariantFile,
@@ -38,6 +40,7 @@ import {
   readFrontmatter,
   readStill,
   showDraftsFrom,
+  shownDecisions,
   shownEntries,
   shownVariants,
   shownVariantsOf,
@@ -2857,17 +2860,6 @@ test('fails on a decision that sets a slug, which would move its page', () => {
   )
 })
 
-test('leaves the decisions out of every build until their page is built: Blume is told to pass over their folder', () => {
-  // Arrange
-  const expectedGlobs = ['decisions/**/*.{md,mdx}']
-
-  // Act
-  const globs = pagesNotBuiltYet()
-
-  // Assert
-  expect(globs).toEqual(expectedGlobs)
-})
-
 test('finds an entry by its id, and none for an id no entry has', () => {
   // Arrange
   const catalog = buildCatalog({
@@ -3142,5 +3134,141 @@ test('reads the list of checked variants from content/checked-variants.json, and
   })
   expect(build).toThrow(
     '- content/checked-variants.json, [0]: is "modal--confirm", and no variant has that id any more',
+  )
+})
+
+test('lists the decisions a build shows: every one in the review build, and none that is a draft in the production build', () => {
+  // Arrange
+  const files = {
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE, DECISION_FILE],
+    sourceFiles: DECISION_SOURCES,
+    variantFiles: [OVERLAY_FILE, PUSH_FILE],
+  }
+
+  // Act
+  const shown = [true, false].map((showDrafts) =>
+    shownDecisions(buildCatalog({ ...files, showDrafts })).map(
+      (decision) => decision.id,
+    ),
+  )
+
+  // Assert
+  expect(shown).toEqual([['drawer-over-or-beside'], []])
+})
+
+test('finds a decision by its page address, with or without a trailing slash or a query, and none at another address', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE, DECISION_FILE],
+    sourceFiles: DECISION_SOURCES,
+    variantFiles: [OVERLAY_FILE, PUSH_FILE],
+    showDrafts: true,
+  })
+
+  // Act
+  const found = [
+    '/decisions/drawer-over-or-beside',
+    '/decisions/drawer-over-or-beside/',
+    '/decisions/drawer-over-or-beside?variant=drawer--push',
+    '/decisions/drawer-over-or-beside#check',
+    '/decisions',
+    '/atlas/components/drawer',
+  ].map((address) => decisionAtAddress(catalog, address)?.id)
+
+  // Assert
+  expect(found).toEqual([
+    'drawer-over-or-beside',
+    'drawer-over-or-beside',
+    'drawer-over-or-beside',
+    'drawer-over-or-beside',
+    undefined,
+    undefined,
+  ])
+})
+
+test('finds a decision by its title, and none by a title no decision has', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE, DECISION_FILE],
+    sourceFiles: DECISION_SOURCES,
+    variantFiles: [OVERLAY_FILE, PUSH_FILE],
+    showDrafts: true,
+  })
+
+  // Act
+  const found = ['A drawer over the page or beside it?', 'Drawer'].map(
+    (title) => decisionTitled(catalog, title)?.id,
+  )
+
+  // Assert
+  expect(found).toEqual(['drawer-over-or-beside', undefined])
+})
+
+test('gives the variants a decision compares, in the decision’s order, each with its entry and when to choose it', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE, DECISION_FILE],
+    sourceFiles: DECISION_SOURCES,
+    variantFiles: [PUSH_FILE, OVERLAY_FILE],
+    showDrafts: true,
+  })
+  const [decision] = catalog.decisions
+
+  // Act
+  const compared = decision
+    ? comparedVariantsOf(catalog, decision).map(
+        ({ variant, entry, chooseWhen }) => ({
+          variant: variant.id,
+          entry: entry.title,
+          chooseWhen,
+        }),
+      )
+    : []
+
+  // Assert
+  expect(compared).toEqual([
+    {
+      variant: 'drawer--overlay',
+      entry: 'Drawer',
+      chooseWhen: 'The details are one task to finish or put away.',
+    },
+    {
+      variant: 'drawer--push',
+      entry: 'Drawer',
+      chooseWhen:
+        'The reader goes back and forth between the list and the details.',
+    },
+  ])
+})
+
+test('fails on two decisions with one title, naming the second file and the first: the Markdown copy finds a decision by its title', () => {
+  // Arrange
+  const sameTitleElsewhere: ContentFile = {
+    ...DECISION_FILE,
+    path: 'content/decisions/drawer-covering-or-pushing.mdx',
+  }
+
+  // Act
+  const build = () =>
+    buildCatalog({
+      contentFiles: [
+        ...INDEX_FILES,
+        DRAWER_FILE,
+        MODAL_FILE,
+        DECISION_FILE,
+        sameTitleElsewhere,
+      ],
+      sourceFiles: DECISION_SOURCES,
+      variantFiles: [OVERLAY_FILE, PUSH_FILE],
+      showDrafts: true,
+    })
+
+  // Assert
+  expect(build).toThrow(
+    [
+      'The content has a problem:',
+      '- content/decisions/drawer-covering-or-pushing.mdx, title: "A drawer over the page or beside it?" is also the title of content/decisions/drawer-over-or-beside.mdx; decision titles are unique. (DW1606)',
+      'ERRORS.md explains each code under a heading of its own: ERRORS.md#dw1606',
+    ].join('\n'),
   )
 })

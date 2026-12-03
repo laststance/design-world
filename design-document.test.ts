@@ -644,8 +644,12 @@ test('a heading of the site’s own style sheets that is set at a step of the ty
     .map(({ where, typeAsSet }) => `${where} has ${typeAsSet}`)
 
   // Assert
-  expect(headings.map(({ where }) => where)).toEqual([
+  // By name: git lists a file it does not track yet apart from the others, so the order found is no fact of the styles
+  expect(headings.map(({ where }) => where).toSorted()).toEqual([
     'components/SectionLinks.astro: .menu a at --type-heading-4',
+    'features/decision/decision-page.css: [data-decision-page] .decision-choose h2 at --type-heading-4',
+    'features/decision/decision-page.css: [data-decision-page] .decision-title at --type-display',
+    'features/decision/decision-page.css: [data-decision-page] .decision-title at --type-doc-title',
     'features/entry/entry-page.css: [data-entry-page] .entry-section-head h2 at --type-doc-part',
     'features/entry/entry-page.css: [data-entry-page] .entry-variant h3 at --type-heading-4',
     'theme.css: .prose :where(h1) at --type-doc-title',

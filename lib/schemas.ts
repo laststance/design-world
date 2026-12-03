@@ -383,19 +383,14 @@ const DECISION_VARIANT = z.strictObject({
 })
 
 /**
- * A decision's whole frontmatter as the catalog reads it (`content/decisions/<slug>.mdx`, `type: decision`): the one
+ * The keys of a decision's frontmatter beyond Blume's own (`content/decisions/<slug>.mdx`, `type: decision`): the one
  * property being decided as a question, the two or three variants it compares, each with when to choose it, the sources
- * to read and the checks that hold whichever variant is chosen. The title and the description are Blume's keys, and
- * `draft` is required, as on an entry.
+ * to read and the checks that hold whichever variant is chosen.
+ *
+ * `blume.config.ts` gives them to Blume for the page type `decision`, which checks them on every such page; the
+ * catalog parses them again through {@link DECISION_PAGE}.
  */
-export const DECISION_PAGE = z.looseObject({
-  title: TEXT,
-  description: TEXT,
-  // Required, although Blume takes a page without it for a published one: a decision that forgot it must not be published
-  draft: z.boolean({
-    error:
-      'does not say whether the decision is published: write `draft: true`. Only the owner publishes a decision, by writing `draft: false`.',
-  }),
+export const DECISION_KEYS = {
   /** The one property being decided. */
   question: TEXT,
   /** The variants compared, in the order the page shows them. */
@@ -407,4 +402,19 @@ export const DECISION_PAGE = z.looseObject({
   read: z.array(SOURCE_USE).min(DECISION_SOURCES_MIN),
   /** Sentences that can be judged true or false on the result, whichever variant is chosen. */
   checks: checksOf(DECISION_CHECKS_MIN),
+}
+
+/**
+ * A decision's whole frontmatter as the catalog reads it: {@link DECISION_KEYS} plus the Blume keys the catalog uses.
+ * The title and the description are Blume's, and `draft` is required, as on an entry.
+ */
+export const DECISION_PAGE = z.looseObject({
+  title: TEXT,
+  description: TEXT,
+  // Required, although Blume takes a page without it for a published one: a decision that forgot it must not be published
+  draft: z.boolean({
+    error:
+      'does not say whether the decision is published: write `draft: true`. Only the owner publishes a decision, by writing `draft: false`.',
+  }),
+  ...DECISION_KEYS,
 })

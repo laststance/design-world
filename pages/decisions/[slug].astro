@@ -1,0 +1,46 @@
+---
+/**
+ * The decision route: one page per decision the build shows, at `/decisions/<slug>`, in the site's own frame at the
+ * whole width, with no page tree beside it. The page is the decision's content file rendered through its own tag
+ * ({@link DecisionPage}), which lays out the whole page around the article.
+ *
+ * Blume mounts it in every build. The decision's file is a content page too, at the same address, so that Blume
+ * writes its Markdown copy, its search record and its line in `llms.txt`; this route outranks Blume's own page there
+ * (Astro prefers the more specific route and says so in the build's log). Astro builds one page per path that
+ * `getStaticPaths` lists, so a draft decision has no page in the production build.
+ *
+ * @example
+ * ```text
+ * /decisions/drawer-over-or-beside   (the review build; absent from production while the decision is a draft)
+ * ```
+ */
+import BlumePage from 'blume/components/BlumePage.astro'
+
+import SiteLayout from '../../components/SiteLayout.astro'
+import DecisionPage from '../../features/decision/DecisionPage.astro'
+import { decisionPagePaths } from '../../features/decision/decision-pages.ts'
+import type { DecisionPageProps } from '../../features/decision/decision-pages.ts'
+import { blumeData } from '../../lib/blume-data.ts'
+import { loadCatalog } from '../../lib/catalog.ts'
+
+export function getStaticPaths() {
+  return decisionPagePaths(loadCatalog(), blumeData.routes)
+}
+
+interface Props {
+  /** The page's decision, as far as the page's frame needs it. */
+  page: DecisionPageProps
+}
+
+const { page } = Astro.props
+---
+
+<SiteLayout
+  description={page.description}
+  frame="whole-width"
+  isListed={true}
+  route={page.address}
+  title={page.title}
+>
+  <BlumePage components={{ DecisionPage }} id={page.entryId} />
+</SiteLayout>

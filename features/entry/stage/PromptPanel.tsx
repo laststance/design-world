@@ -30,7 +30,7 @@ export function PromptPanel({
   return (
     <div
       className="first-screen-prompt"
-      id={`${view.entryId}-first-screen-prompt`}
+      id={`${view.subjectId}-first-screen-prompt`}
       tabIndex={-1}
     >
       <CopyControl

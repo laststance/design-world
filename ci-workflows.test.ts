@@ -346,6 +346,62 @@ test('runs lint, type check, unit tests with V8 coverage and the Playwright test
   expect(lens).toContain('compareAccessibilityTree')
 })
 
+test('the lens, the keyboard, the flows, the accessibility check and the widths are tested on the review build, where drafts show, and the drafts’ test on the production build alone', () => {
+  // Arrange
+  const specsOnTheReviewBuild = [
+    'accessibility.spec.ts',
+    'decision-page.spec.ts',
+    'entry-page.spec.ts',
+    'layout.spec.ts',
+    'lens.spec.ts',
+    'stage-keyboard.spec.ts',
+  ]
+  const draftsTest = 'drafts.spec.ts'
+
+  // Act
+  const folderOf = (name: string): string =>
+    playwrightConfig.projects?.find((project) => project.name === name)
+      ?.testDir ?? ''
+  const serverOf = (name: string): string =>
+    String(
+      playwrightConfig.projects?.find((project) => project.name === name)?.use
+        ?.baseURL,
+    )
+  const places = {
+    reviewFolder: folderOf('review'),
+    reviewServer: serverOf('review'),
+    productionFolder: folderOf('production'),
+    productionServer: serverOf('production'),
+    specsInTheReviewFolder: specsOnTheReviewBuild.filter((spec) =>
+      existsSync(join(folderOf('review'), spec)),
+    ),
+    specsInTheProductionFolder: specsOnTheReviewBuild.filter((spec) =>
+      existsSync(join(folderOf('production'), spec)),
+    ),
+    foldersOfTheDraftsTest: ['review', 'production'].filter((name) =>
+      existsSync(join(folderOf(name), draftsTest)),
+    ),
+  }
+
+  // Assert
+  expect(places).toEqual({
+    reviewFolder: './tests/review',
+    reviewServer: 'http://127.0.0.1:8822',
+    productionFolder: './tests/production',
+    productionServer: 'http://127.0.0.1:8821',
+    specsInTheReviewFolder: [
+      'accessibility.spec.ts',
+      'decision-page.spec.ts',
+      'entry-page.spec.ts',
+      'layout.spec.ts',
+      'lens.spec.ts',
+      'stage-keyboard.spec.ts',
+    ],
+    specsInTheProductionFolder: [],
+    foldersOfTheDraftsTest: ['production'],
+  })
+})
+
 test('has every pull request run the gates: lint, types, unit tests with coverage, the Playwright tests (the lens and the keyboard among them), the four fallow checks and fallow audit', () => {
   // Arrange
   const gates = [

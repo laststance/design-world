@@ -12,6 +12,7 @@ test('no page scrolls sideways at 320, 360, 390, 720, 1280 and 1440 px wide', as
     '/',
     '/atlas/components',
     '/atlas/components/drawer',
+    '/decisions/drawer-over-or-beside',
     '/licence',
   ]
   const windowWidthsPx = [320, 360, 390, 720, 1280, 1440]
@@ -55,6 +56,12 @@ test('no page scrolls sideways at 320, 360, 390, 720, 1280 and 1440 px wide', as
     '/atlas/components/drawer at 720': 0,
     '/atlas/components/drawer at 1280': 0,
     '/atlas/components/drawer at 1440': 0,
+    '/decisions/drawer-over-or-beside at 320': 0,
+    '/decisions/drawer-over-or-beside at 360': 0,
+    '/decisions/drawer-over-or-beside at 390': 0,
+    '/decisions/drawer-over-or-beside at 720': 0,
+    '/decisions/drawer-over-or-beside at 1280': 0,
+    '/decisions/drawer-over-or-beside at 1440': 0,
     '/licence at 320': 0,
     '/licence at 360': 0,
     '/licence at 390': 0,

@@ -13,7 +13,7 @@ import { variantSelectionStyles } from './variant-selection.ts'
 /** How many checks the first screen lists before it links the rest. */
 const CHECKS_SHOWN = 5
 
-/** The anchor of the entry page's Check section, where "n more" leads. */
+/** The anchor of the page's Check section, where "n more" leads. */
 const CHECK_SECTION_ADDRESS = '#check'
 
 /** One variant as the stage shows it: everything it needs, worked out on the server. */
@@ -50,10 +50,15 @@ export interface StageVariantView {
   readonly movesByItself: boolean
 }
 
-/** What the first screen of an entry page shows: the stage (when the build shows variants) and the Prompt panel. */
+/**
+ * What the first screen of an entry page or of a decision page shows: the stage (when the build shows variants) and
+ * the Prompt panel.
+ */
 export interface FirstScreenView {
-  readonly entryId: string
-  readonly entryTitle: string
+  /** The id of the entry or the decision, which the first screen's own ids begin with. */
+  readonly subjectId: string
+  /** The title of the entry or the decision, which names the stage. */
+  readonly subjectTitle: string
   /** The variants on the stage, the default first; empty when the build shows none (no stage). */
   readonly variants: readonly StageVariantView[]
   /** The entry's own Prompt, shown when no variant is. */
@@ -86,23 +91,47 @@ function narrowStillOf(variant: Variant): StageVariantView['narrowStill'] {
 }
 
 /**
+ * Whose first screen it is: an entry with its own variants, or a decision with the variants it compares.
+ */
+interface FirstScreenSubject {
+  /** The id of the entry or the decision. */
+  readonly id: string
+  /** Its title. */
+  readonly title: string
+  /** The Prompt shown when the build shows no variant: an entry's own. A decision is shown with its variants only. */
+  readonly prompt: string
+  /** The checks that hold whichever variant is on the stage. */
+  readonly checks: readonly string[]
+  /** The variants the build shows, the default first, each with the entry it belongs to. */
+  readonly variants: readonly {
+    readonly entry: Pick<Entry, 'title'>
+    readonly variant: Variant
+  }[]
+}
+
+/**
  * Works out one variant as the stage shows it: its copy label and text, its still and specimen addresses, its
  * window and the words that name it.
  *
- * @param entry - The variant's entry.
+ * @param entry - The variant's entry, which its still and its frame are named after.
  * @param variant - The variant.
+ * @param checks - The checks the copy control puts on the clipboard with the variant's Prompt.
  * @returns The variant's view.
  */
-function stageVariantView(entry: Entry, variant: Variant): StageVariantView {
-  const checkCount = countWords(entry.checks.length, 'check', 'checks')
+function stageVariantView(
+  entry: Pick<Entry, 'title'>,
+  variant: Variant,
+  checks: readonly string[],
+): StageVariantView {
+  const checkCount = countWords(checks.length, 'check', 'checks')
   return {
     id: variant.id,
     title: variant.title,
     credit: variant.credit,
     keptBecause: variant.keptBecause,
     prompt: variant.prompt,
-    copyLabel: promptCopyLabel(variant.title, entry.checks.length),
-    copyText: promptCopyText(variant.prompt, entry.checks),
+    copyLabel: promptCopyLabel(variant.title, checks.length),
+    copyText: promptCopyText(variant.prompt, checks),
     copiedAnnouncement: `Copied the Prompt for ${variant.title} and ${checkCount}.`,
     stillAddress: variant.hasStill ? stillAddress(variant.id) : null,
     narrowStill: narrowStillOf(variant),
@@ -116,9 +145,47 @@ function stageVariantView(entry: Entry, variant: Variant): StageVariantView {
 }
 
 /**
- * Works out the first screen of an entry page: the stage's variants (every still, Prompt and label, so that the
- * server's HTML holds them all), the entry's Prompt for an entry without a shown variant, and the checks, the first
- * five of six or more with a link to the rest.
+ * Works out a first screen: the stage's variants (every still, Prompt and label, so that the server's HTML holds
+ * them all), the subject's own Prompt for one without a shown variant, and the checks, the first five of six or more
+ * with a link to the rest.
+ *
+ * {@link firstScreenView} calls it for an entry, and the decision page's view for a decision.
+ *
+ * @param subject - Whose first screen it is, with its checks and the variants the build shows.
+ * @returns The first screen's view.
+ *
+ * @example
+ * ```ts
+ * firstScreenOf({ id: 'drawer-over-or-beside', title: 'A drawer over the page or beside it?', prompt: '', checks, variants })
+ *   .variants[0]?.copyLabel // => 'Copy prompt for Overlay + 6 checks'
+ * ```
+ */
+export function firstScreenOf(subject: FirstScreenSubject): FirstScreenView {
+  const { checks } = subject
+  const checkCount = countWords(checks.length, 'check', 'checks')
+  // Six checks or more: the first five, and a link to the rest
+  const hiddenCheckCount =
+    checks.length > CHECKS_SHOWN ? checks.length - CHECKS_SHOWN : 0
+  return {
+    subjectId: subject.id,
+    subjectTitle: subject.title,
+    variants: subject.variants.map(({ entry, variant }) =>
+      stageVariantView(entry, variant, checks),
+    ),
+    prompt: subject.prompt,
+    copyLabel: promptCopyLabel(null, checks.length),
+    copyText: promptCopyText(subject.prompt, checks),
+    copiedAnnouncement: `Copied the Prompt and ${checkCount}.`,
+    checks: checks.slice(0, CHECKS_SHOWN),
+    checkCount,
+    moreChecks: hiddenCheckCount > 0 ? `${hiddenCheckCount} more` : null,
+    checksAddress: CHECK_SECTION_ADDRESS,
+  }
+}
+
+/**
+ * Works out the first screen of an entry page: the entry's variants on the stage, its own Prompt for an entry
+ * without a shown variant, and its checks ({@link firstScreenOf}).
  *
  * The entry page's view calls it while the page renders; the stage's island renders what it returns.
  *
@@ -135,23 +202,13 @@ export function firstScreenView(
   entry: Entry,
   variants: readonly Variant[],
 ): FirstScreenView {
-  const checkCount = countWords(entry.checks.length, 'check', 'checks')
-  // Six checks or more: the first five, and a link to the rest
-  const hiddenCheckCount =
-    entry.checks.length > CHECKS_SHOWN ? entry.checks.length - CHECKS_SHOWN : 0
-  return {
-    entryId: entry.id,
-    entryTitle: entry.title,
-    variants: variants.map((variant) => stageVariantView(entry, variant)),
+  return firstScreenOf({
+    id: entry.id,
+    title: entry.title,
     prompt: entry.prompt,
-    copyLabel: promptCopyLabel(null, entry.checks.length),
-    copyText: promptCopyText(entry.prompt, entry.checks),
-    copiedAnnouncement: `Copied the Prompt and ${checkCount}.`,
-    checks: entry.checks.slice(0, CHECKS_SHOWN),
-    checkCount,
-    moreChecks: hiddenCheckCount > 0 ? `${hiddenCheckCount} more` : null,
-    checksAddress: CHECK_SECTION_ADDRESS,
-  }
+    checks: entry.checks,
+    variants: variants.map((variant) => ({ entry, variant })),
+  })
 }
 
 /**

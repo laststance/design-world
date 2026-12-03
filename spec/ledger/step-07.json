@@ -732,5 +732,18 @@
     "state": "open",
     "built": "no",
     "note": "Not built. scripts/check-content.ts fails on content diagnostics and warnings only."
+  },
+  {
+    "id": "BODY-variant-addresses-unlisted",
+    "from": [
+      {
+        "where": "How variants run",
+        "line": 86
+      }
+    ],
+    "requires": "Variant addresses are not listed in llms.txt, search, the sitemap or the MCP page list.",
+    "state": "open",
+    "built": "partly",
+    "note": "Moved from step 4, which holds three of the four lists: tests/production/published.spec.ts (\"the page a shown variant runs on is listed nowhere: …\") reads the sitemap, the search index and the two llms files of a build that shows a variant, and was seen to fail on a specimen address written into the sitemap (2026-12-03). The MCP server's list of pages comes with the MCP server."
   }
 ]

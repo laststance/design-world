@@ -308,7 +308,7 @@ test('no module takes the content in past the catalog: none loads Astro’s cont
   expect(waysPastTheCatalog).toEqual({ 'lib/blume-data.ts': ['blume:data'] })
 })
 
-test('a page’s frontmatter as Blume hands it over is taken in one place: the entry’s Markdown copy takes the title from it, by which the catalog finds the entry', () => {
+test('a page’s frontmatter as Blume hands it over is taken for one thing: the Markdown copy of an entry and that of a decision take the title from it, by which the catalog finds theirs', () => {
   // Arrange
   const modules = projectFiles()
     .filter(isModuleOutsideTheTests)
@@ -330,6 +330,9 @@ test('a page’s frontmatter as Blume hands it over is taken in one place: the e
 
   // Assert
   expect(linesThatTakeAFrontmatter).toEqual({
+    'features/decision/decision-markdown.ts': [
+      'const { title } = context.frontmatter',
+    ],
     'features/entry/entry-markdown.ts': [
       'const { title } = context.frontmatter',
     ],

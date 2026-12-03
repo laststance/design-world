@@ -1,0 +1,235 @@
+/* The decision page (`DecisionPage.astro`), in the frame of the whole width: an opening set in the middle, the
+   question with its table, the first screen, then the contents beside the article. The page's actions, the stage,
+   the Prompt panel, the copy controls, the sections and the source rows are the entry page's (`entry-page.css`):
+   each stands in a block that carries the entry page's root. These rules are the decision's own, and carry its root
+   to outrank Blume's article styles; the article itself keeps those styles. */
+
+/* The resets come first; each class rule below has the same weight and so wins by coming later. */
+.decision-page[data-decision-page]
+  :where(.decision-opening, .decision-choose, .decision-contents)
+  :where(h1, h2, p, ul, ol, table) {
+  margin: 0;
+}
+
+.decision-page[data-decision-page]
+  :where(.decision-opening, .decision-contents)
+  :where(ul, ol) {
+  padding: 0;
+  list-style: none;
+}
+
+/* The opening: what kind of page this is, its title as the page's one headline, the decision in one sentence, how
+   much there is to compare, read and check, and the page's actions. */
+[data-decision-page] .decision-opening {
+  display: grid;
+  justify-items: center;
+  padding-top: var(--space-32);
+  text-align: center;
+}
+
+[data-decision-page] .decision-kicker {
+  color: var(--fg-2);
+  font-size: var(--type-ui);
+  line-height: 1.5;
+}
+
+[data-decision-page] .decision-title {
+  max-width: 880px;
+  margin-top: var(--space-12);
+  color: var(--fg);
+  font-size: var(--type-doc-title);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+@media (min-width: 64rem) {
+  [data-decision-page] .decision-title {
+    font-size: var(--type-display);
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+}
+
+[data-decision-page] .decision-lead {
+  max-width: 640px;
+  margin-top: var(--space-20);
+  color: var(--fg-2);
+  font-size: var(--type-lead);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+[data-decision-page] .decision-facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-4) var(--space-8);
+  margin-top: var(--space-16);
+  color: var(--fg-3);
+  font-size: var(--type-ui);
+  line-height: 1.5;
+}
+
+/* A dot between two facts, drawn before each but the first, so that a line never ends on one. */
+[data-decision-page] .decision-facts li + li::before {
+  margin-right: var(--space-8);
+  content: '·';
+}
+
+[data-decision-page] .decision-opening .entry-actions {
+  justify-content: center;
+}
+
+/* The question, and under it each variant with when to choose it: the first thing after the opening. */
+[data-decision-page] .decision-choose {
+  margin-top: var(--space-56);
+}
+
+[data-decision-page] .decision-choose h2 {
+  color: var(--fg);
+  font-size: var(--type-heading-4);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+[data-decision-page] .decision-choose table {
+  width: 100%;
+  margin-top: var(--space-16);
+  border-collapse: collapse;
+  text-align: left;
+}
+
+[data-decision-page] .decision-choose :is(th, td) {
+  padding: var(--space-14) var(--space-24) var(--space-14) 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+[data-decision-page] .decision-choose thead th {
+  padding-top: 0;
+  padding-bottom: var(--space-10);
+  color: var(--fg-3);
+  font-size: var(--type-label);
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+[data-decision-page] .decision-choose tbody th {
+  width: 25%;
+  color: var(--fg);
+  font-size: var(--type-compact);
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+[data-decision-page] .decision-choose tbody td {
+  color: var(--fg-2);
+  font-size: var(--type-compact);
+  line-height: 1.45;
+}
+
+/* The first screen follows the table. */
+[data-decision-page] .entry-first-screen {
+  margin-top: var(--space-40);
+}
+
+/* The page's actions stand in the middle, under the opening's words. */
+[data-decision-page] .decision-opening .entry-page {
+  margin-top: var(--space-24);
+}
+
+/* The reading part: the contents, then the article and the closing sections. From 64rem the contents stand beside
+   them and stay in view while the page scrolls. */
+[data-decision-page] .decision-reading {
+  display: grid;
+  gap: var(--space-32);
+  margin-top: var(--space-64);
+}
+
+@media (min-width: 64rem) {
+  [data-decision-page] .decision-reading {
+    grid-template-columns: 200px minmax(0, 760px);
+    justify-content: center;
+    gap: var(--space-64);
+  }
+
+  [data-decision-page] .decision-contents {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-24));
+    align-self: start;
+  }
+}
+
+[data-decision-page] .decision-contents-title {
+  color: var(--fg-3);
+  font-size: var(--type-label);
+  line-height: 1.5;
+}
+
+[data-decision-page] .decision-contents ol {
+  display: grid;
+  margin-top: var(--space-8);
+}
+
+.decision-page[data-decision-page] .decision-contents a {
+  display: block;
+  padding: var(--space-4) 0;
+  color: var(--fg-2);
+  font-size: var(--type-ui);
+  font-weight: 400;
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+.decision-page[data-decision-page] .decision-contents a:hover {
+  color: var(--fg);
+}
+
+/* The article is text to read at the measure of a section; its first block starts where the contents do. */
+[data-decision-page] .decision-main {
+  min-width: 0;
+}
+
+[data-decision-page] .decision-article > :first-child {
+  margin-top: 0;
+}
+
+/* The first of the closing sections follows the article at a section's distance; the entry page's rule gives it. */
+
+/* A variant in the Prompt section names its entry, which leads to the entry's page on that variant. */
+.decision-page[data-decision-page] .decision-variant-of a {
+  color: var(--fg);
+  font-weight: 400;
+}
+
+/* The checks, each a card: a sentence that is true or false of the result. */
+[data-decision-page] .decision-checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-12);
+  margin-top: var(--space-20);
+}
+
+[data-decision-page] .decision-checks li {
+  padding: var(--space-16) var(--space-20);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--s1);
+  color: var(--fg);
+  font-size: var(--type-compact);
+  line-height: 1.45;
+}
+
+/* On a touch screen a link of the contents and the link to a variant's entry are 44px targets. */
+@media (any-pointer: coarse) {
+  .decision-page[data-decision-page] .decision-contents a,
+  .decision-page[data-decision-page] .decision-variant-of a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

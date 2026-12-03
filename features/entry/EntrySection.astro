@@ -1,0 +1,33 @@
+---
+/**
+ * One section of an entry page or of a decision page: its heading at the documentation section size with its count
+ * beside it, a rule under both, then what the section holds.
+ *
+ * Rendered by {@link EntryPage} for Check and by {@link DecisionPage} for Prompt and Check.
+ *
+ * @example
+ * ```astro
+ * <EntrySection count="4 checks" heading="Check" id="check">
+ *   <ul class="entry-checks">…</ul>
+ * </EntrySection>
+ * ```
+ */
+interface Props {
+  /** The heading's id, which the page's links lead to. */
+  id: string
+  /** The heading's word. */
+  heading: string
+  /** How much the section holds, in words ("4 checks"). */
+  count: string
+}
+
+const { id, heading, count } = Astro.props
+---
+
+<section aria-labelledby={id} class="entry-section">
+  <div class="entry-section-head">
+    <h2 id={id}>{heading}</h2>
+    <span class="entry-count">{count}</span>
+  </div>
+  <slot />
+</section>

@@ -1,0 +1,147 @@
+---
+/**
+ * The page of a decision, around its article: the opening (what kind of page it is, the title, the decision in one
+ * sentence, how much there is to compare, read and check, and the page's actions); the question with each variant
+ * and when to choose it; the first screen ({@link EntryFirstScreen}: the stage with the variants compared, the Prompt
+ * of the one on show, the checks and the copy control); then, beside the page's contents, the article as its file
+ * writes it, Read ({@link EntrySources}), each variant's Prompt with its own "Copy", and the checks as cards.
+ *
+ * A decision's file wraps its article in this tag, and nothing else about the decision is typed in the page itself.
+ * The decision route (`pages/decisions/[slug].astro`) renders the file's body with it, in the frame of the whole
+ * width; it finds its decision by the page's own address. The contents list the article's sections as they were
+ * rendered ({@link decisionContents}). The page's Markdown copy comes from the tag's serializer,
+ * {@link decisionPageMarkdown}. The parts the page shares with an entry page (the page's actions, the first screen,
+ * the closing sections) each stand in a block that carries the entry page's root, `data-entry-page`, which their
+ * styles hang from; the article stands outside those blocks, so that it reads as any article Blume renders.
+ *
+ * @example
+ * ```mdx
+ * ---
+ * title: A drawer over the page or beside it?
+ * type: decision
+ * ---
+ *
+ * <DecisionPage>
+ *
+ * The two drawers look alike at rest.
+ *
+ * </DecisionPage>
+ * ```
+ */
+import { blumeData } from '../../lib/blume-data.ts'
+import { buildMomentOf } from '../../lib/build-moment.ts'
+import { loadCatalog } from '../../lib/catalog.ts'
+import EntryFirstScreen from '../entry/EntryFirstScreen.astro'
+import '../entry/entry-page.css'
+import EntrySection from '../entry/EntrySection.astro'
+import EntrySources from '../entry/EntrySources.astro'
+import PromptBlock from '../entry/PromptBlock.astro'
+import PageActionsRow from '../page-actions/PageActionsRow.astro'
+import { decisionContents } from './article-sections.ts'
+import './decision-page.css'
+import { decisionPageView } from './decision-view.ts'
+
+const view = decisionPageView(
+  loadCatalog(),
+  Astro.url.pathname,
+  buildMomentOf(process.env),
+  blumeData.config.site,
+)
+const { decision } = view
+const articleHtml = await Astro.slots.render('default')
+const contents = decisionContents(articleHtml)
+---
+
+<div class="decision-page" data-decision-page>
+  <div class="decision-opening not-prose">
+    <p class="decision-kicker">Decision</p>
+    <h1 class="decision-title">{decision.title}</h1>
+    <p class="decision-lead">{decision.description}</p>
+    <ul class="decision-facts">
+      {view.facts.map((fact) => (
+        <li>{fact}</li>
+      ))}
+    </ul>
+    <div class="entry-page not-prose" data-entry-page>
+      <PageActionsRow
+        reportProblemAddress={view.reportProblemAddress}
+        route={decision.address}
+      />
+    </div>
+  </div>
+
+  <section aria-labelledby="question" class="decision-choose not-prose">
+    <h2 id="question">{decision.question}</h2>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Choose</th>
+          <th scope="col">When</th>
+        </tr>
+      </thead>
+      <tbody>
+        {view.chooseRows.map((row) => (
+          <tr>
+            <th scope="row">{row.title}</th>
+            <td>{row.chooseWhen}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+
+  <div class="entry-page not-prose" data-entry-page>
+    <EntryFirstScreen styles={view.firstScreenStyles} view={view.firstScreen} />
+  </div>
+
+  <div class="decision-reading">
+    <nav
+      aria-labelledby="decision-contents-title"
+      class="decision-contents not-prose"
+    >
+      <p class="decision-contents-title" id="decision-contents-title">
+        On this page
+      </p>
+      <ol>
+        {contents.map((section) => (
+          <li>
+            <a href={`#${section.id}`} set:html={section.titleHtml} />
+          </li>
+        ))}
+      </ol>
+    </nav>
+    <div class="decision-main">
+      <div class="decision-article" set:html={articleHtml} />
+
+      <div class="entry-page not-prose" data-entry-page>
+        <EntrySources section={view.sourceSection} />
+
+        <EntrySection count={view.promptCount} heading="Prompt" id="prompt">
+          <ul class="entry-variant-rows">
+            {view.promptRows.map((row) => (
+              <li class="entry-variant">
+                <h3>{row.title}</h3>
+                <p class="entry-meta decision-variant-of">
+                  A variant of <a href={row.entryAddress}>{row.entryTitle}</a>
+                </p>
+                <PromptBlock
+                  copiedAnnouncement={row.copiedAnnouncement}
+                  copyNameDetail={row.copyNameDetail}
+                  prompt={row.prompt}
+                />
+              </li>
+            ))}
+          </ul>
+        </EntrySection>
+
+        <EntrySection count={view.checkCount} heading="Check" id="check">
+          <ul class="decision-checks">
+            {decision.checks.map((check) => (
+              <li>{check}</li>
+            ))}
+          </ul>
+        </EntrySection>
+      </div>
+    </div>
+  </div>
+</div>

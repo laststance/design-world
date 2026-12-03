@@ -171,5 +171,18 @@
     "state": "open",
     "built": "no",
     "note": "Deferred. The owner chooses the subjects."
+  },
+  {
+    "id": "DES-D32-custom-pages-for-other-page-types",
+    "from": [
+      {
+        "where": "Design D32 (APPROACH), Blume table",
+        "line": 4713
+      }
+    ],
+    "requires": "Decision, system, gallery and exhibition pages are custom .astro pages under pages/, each with its own layout and with no sidebar.",
+    "state": "open",
+    "built": "partly",
+    "note": "Moved from step 4, which built the first of the four kinds: a decision page is pages/decisions/[slug].astro in the site's frame at the whole width, with no page tree (ENG-T15-decision-page-is-custom-page). System pages come with step 16, gallery pages with 18 and exhibition pages with 19, where the row is judged whole."
   }
 ]

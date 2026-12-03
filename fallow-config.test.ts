@@ -237,6 +237,52 @@ test('has fallow architecture fail on a deliberate boundary violation: a file of
   ])
 })
 
+test('the boundaries let a specimen’s own test import the specimen it tests: fallow architecture reports nothing for a test file under specimens/, by the project’s own zones and rules', () => {
+  // Arrange
+  const { boundaries } = readConfiguration()
+  const fixture = mkdtempSync(join(tmpdir(), 'design-world-specimen-test-'))
+  mkdirSync(join(fixture, 'specimens', 'drawer'), { recursive: true })
+  writeFileSync(
+    join(fixture, 'package.json'),
+    '{ "private": true, "type": "module" }\n',
+  )
+  writeFileSync(
+    join(fixture, 'specimens', 'drawer', 'row-panel.ts'),
+    'export const panel = 1\n',
+  )
+  writeFileSync(
+    join(fixture, 'specimens', 'drawer', 'row-panel.test.ts'),
+    "import { panel } from './row-panel.ts'\n\nexport const tested = panel\n",
+  )
+  // The fixture takes the project's own boundaries: the rules tried are the ones the project is held to
+  writeFileSync(
+    join(fixture, '.fallowrc.json'),
+    JSON.stringify({
+      entry: ['specimens/drawer/row-panel.test.ts'],
+      boundaries,
+    }),
+  )
+
+  // Act
+  let run: { status: number; stdout: string }
+  try {
+    run = runFallow(
+      ['architecture', '--fail-on-issues', '--format', 'json'],
+      fixture,
+    )
+  } finally {
+    rmSync(fixture, { recursive: true })
+  }
+  const report: ArchitectureReport = JSON.parse(run.stdout)
+
+  // Assert
+  expect(run.status).toBe(0)
+  expect([
+    report.boundary_violations.length,
+    report.boundary_coverage_violations.length,
+  ]).toEqual([0, 0])
+})
+
 test('fails when a boundary zone matches no file: every zone of .fallowrc.json holds at least one file, as fallow counts them', () => {
   // Arrange
   const { boundaries } = readConfiguration()

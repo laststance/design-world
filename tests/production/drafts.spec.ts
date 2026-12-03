@@ -11,36 +11,50 @@ import {
   findInScripts,
   whole,
 } from './built-files.ts'
-import { draftOnlyProse, entryStates, variantStates } from './content-state.ts'
+import {
+  decisionStates,
+  draftOnlyProse,
+  entryStates,
+  variantStates,
+} from './content-state.ts'
 import { SPECIMEN_CLASSES, SPECIMEN_TEXTS } from './specimen-texts.ts'
 
 /** The folder of the production build, which the suite serves. */
 const PRODUCTION_OUTPUT = fileURLToPath(new URL('../../dist/', import.meta.url))
 
-/** What the content files say of each entry and variant: the build must hold what is published, and nothing else. */
+/**
+ * What the content files say of each entry, variant and decision: the build must hold what is published, and nothing
+ * else.
+ */
 const ENTRIES = entryStates()
 const VARIANTS = variantStates()
+const DECISIONS = decisionStates()
 
 /** Whether anything at all is published. */
 const IS_ANYTHING_PUBLISHED = ENTRIES.some(({ isPublished }) => isPublished)
 
-/** The prose that only a draft has: an entry's definition and own Prompt, a variant's Prompt and the reason it was kept. */
+/**
+ * The prose that only a draft has: an entry's definition and own Prompt, a variant's Prompt and the reason it was kept,
+ * a decision's sentence, question, conditions and article.
+ */
 const DRAFT_PROSE = draftOnlyProse(
   {
     entries: ENTRIES.filter(({ isPublished }) => !isPublished),
     variants: VARIANTS.filter(({ isShown }) => !isShown),
+    decisions: DECISIONS.filter(({ isPublished }) => !isPublished),
   },
   {
     entries: ENTRIES.filter(({ isPublished }) => isPublished),
     variants: VARIANTS.filter(({ isShown }) => isShown),
+    decisions: DECISIONS.filter(({ isPublished }) => isPublished),
   },
 )
 
 /** What names a draft: its page's address, or its id. */
 const DRAFT_NAMES = [
-  ...ENTRIES.filter(({ isPublished }) => !isPublished).map(
-    ({ address }) => address,
-  ),
+  ...[...ENTRIES, ...DECISIONS]
+    .filter(({ isPublished }) => !isPublished)
+    .map(({ address }) => address),
   ...VARIANTS.filter(({ isShown }) => !isShown).map(({ id }) => id),
 ].map((name) => whole(name))
 
@@ -136,8 +150,8 @@ function expectedStatuses(
   return addresses.map((address) => `${address} ${isThere ? 200 : 404}`)
 }
 
-// Every entry of the Atlas, whether it is a draft or published
-for (const { address, isPublished } of ENTRIES) {
+// Every entry of the Atlas and every decision, whether it is a draft or published
+for (const { address, isPublished } of [...ENTRIES, ...DECISIONS]) {
   test(`the production build has ${isPublished ? 'the' : 'no'} page, Markdown copy and JSON page of ${address}, which is ${isPublished ? 'published' : 'a draft'}`, async ({
     request,
   }) => {

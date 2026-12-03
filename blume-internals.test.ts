@@ -124,9 +124,10 @@ test('each internal of Blume the site uses is imported by one file of the site, 
 
   // Assert
   expect(importersOf).toEqual({
+    'blume/components/BlumePage.astro': ['pages/decisions/[slug].astro'],
     'blume/components/layout/NavTree.astro': ['components/MobileNav.astro'],
     'blume/components/layout/PageActions.astro': [
-      'features/entry/EntryPage.astro',
+      'features/page-actions/PageActionsRow.astro',
     ],
     'blume/components/layout/RootLayout.astro': ['components/SiteLayout.astro'],
     'blume/components/layout/Search.astro': ['components/SiteHeader.astro'],
@@ -157,16 +158,30 @@ test('Blume still has the page tree the menu renders, NavTree.astro, with the pr
   expect(propsBlumeNoLongerTakes).toEqual([])
 })
 
-test('Blume still has the page’s actions the entry page renders, PageActions.astro, with the props features/entry/EntryPage.astro passes it', () => {
+test('Blume still has the page’s actions an entry page and a decision page render, PageActions.astro, with the props features/page-actions/PageActionsRow.astro passes it', () => {
   // Arrange
-  const propsTheEntryPagePasses = ['divider', 'openInChat', 'route', 'strings']
+  const propsTheActionsRowPasses = ['divider', 'openInChat', 'route', 'strings']
 
   // Act
   const propsOfThePageActions = propsOfBlumePart(
     'components/layout/PageActions.astro',
   )
-  const propsBlumeNoLongerTakes = propsTheEntryPagePasses.filter(
+  const propsBlumeNoLongerTakes = propsTheActionsRowPasses.filter(
     (prop) => !propsOfThePageActions.includes(prop),
+  )
+
+  // Assert
+  expect(propsBlumeNoLongerTakes).toEqual([])
+})
+
+test('Blume still has the part that renders a content page’s body inside a page of the site’s own, BlumePage.astro, with the props pages/decisions/[slug].astro passes it', () => {
+  // Arrange
+  const propsTheDecisionRoutePasses = ['components', 'id']
+
+  // Act
+  const propsOfThePart = propsOfBlumePart('components/BlumePage.astro')
+  const propsBlumeNoLongerTakes = propsTheDecisionRoutePasses.filter(
+    (prop) => !propsOfThePart.includes(prop),
   )
 
   // Assert

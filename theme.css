@@ -316,6 +316,23 @@ body > a[href='#blume-content']:focus {
   text-wrap: pretty;
 }
 
+/* A page of the site's own stands in a frame (SiteLayout.astro), which is no box of its own: the page's blocks are
+   laid out as the article's. In the frame of the whole width (a decision) the article spans up to 1180px, the width
+   the stage and the tables of such a page are drawn for, where Blume's centred column is 54rem; and the path above
+   the page goes, since the page's opening says what it is. */
+.site-frame {
+  display: contents;
+}
+
+#blume-content > article:has(> [data-site-frame='whole-width']) {
+  max-width: 1180px;
+}
+
+#blume-content:has(> article > [data-site-frame='whole-width'])
+  > nav:first-child {
+  display: none;
+}
+
 /* Selected text takes the page's own two colours, turned round. */
 ::selection {
   background: var(--fg);
