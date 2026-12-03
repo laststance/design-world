@@ -14,7 +14,10 @@ const DRAWER: Entry = {
   definition: 'A drawer is a panel anchored to an edge of the screen.',
   draft: true,
   otherNames: [],
-  describedAs: ['panel that slides in from the right'],
+  describedAs: [
+    'panel that slides in from the right',
+    'slides in from the right',
+  ],
   notTheSameAs: [{ entry: 'modal', difference: 'blocks the page' }],
   prompt: 'Open the details in a drawer anchored to the right edge.',
   checks: [

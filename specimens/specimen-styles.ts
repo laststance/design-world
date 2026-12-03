@@ -872,7 +872,7 @@ export function toVitePath(
 }
 
 /** The documents at the project's root, which name classes in prose and are no source of the site's styles. */
-const ROOT_DOCUMENTS = ['CLAUDE.md', 'DESIGN.md', 'README.md']
+const ROOT_DOCUMENTS = ['CLAUDE.md', 'DESIGN.md', 'ERRORS.md', 'README.md']
 
 /**
  * Lists the paths a build's style sheets must not read for classes, beside what Blume has them read (the whole

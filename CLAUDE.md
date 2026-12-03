@@ -34,6 +34,11 @@ A reference site about interface design for developers who build UI with a codin
 - `content/`: Blume's content root. `index.mdx` is the home page (`/`); `atlas/index.mdx` and
   `atlas/<area>/index.mdx` are the indexes; `atlas/<area>/<entry-id>.mdx` are the entries (`type: term`, body
   `<EntryPage />`).
+  `sources/<id>.yaml` are the outside pages the content cites, one file each, which a page names by the file's name
+  under `read` or `see`; `decisions/<slug>.mdx` are the decisions (`type: decision`), which the catalog reads and
+  checks and no build shows yet: Blume passes over the folder until their page exists (`pagesNotBuiltYet` in
+  `lib/catalog.ts`); `checked-variants.json` lists the ids of the variants the owner has checked, so that none is
+  renamed afterwards (the owner's change that marks a variant `"checked"` adds its id there).
 - `variants/<entry-id>/<variant-id>.json`: one file per variant of an entry, with its still (`<variant-id>.png`), the
   still for a phone's stage (`<variant-id>.narrow.png`) and its accessibility tree (`<variant-id>.aria.yml`) beside
   it, all written by `pnpm specimens:record`.
@@ -136,9 +141,16 @@ A reference site about interface design for developers who build UI with a codin
   and any warning (`content-diagnostics.ts`), which Blume's `--strict` does not. A script is named in `.fallowrc.json`
   as an entry point, one by one. `scripts/patches/` holds the patches of Blume (`blume-patch.test.ts`), of Astro's
   router (`tests/walk/moves.spec.ts`) and of Astro's React renderer (`react-renderer-patch.test.ts`).
-- `lib/`: pure TypeScript shared across features. `lib/catalog.ts` is the one reader of content and the one builder
-  of addresses; no other module reads content or builds a site address. `lib/schemas.ts` holds the Zod schemas
-  (`blume.config.ts` and the catalog both use them). `lib/site.ts` holds the site name, the repository, `SITE_URL`
+- `lib/`: pure TypeScript shared across features. `lib/catalog.ts` is the one reader of content and the one builder of
+  addresses; no other module reads content or builds a site address (`catalog-boundary.test.ts` lists the few modules
+  that open a file, take a page's frontmatter from Blume or write an address out, each with its reason, and fails on a
+  module that is not on its list: add one there only for a reason of that kind). `lib/schemas.ts` holds the Zod
+  schemas (`blume.config.ts` and the catalog both use them).
+  `lib/content-problems.ts` holds the codes of the problems the
+  content can have (`DW1208`), how the list of them is written and how a schema's issue becomes a problem with the
+  value quoted. A code never changes and never gets a second meaning; a new kind of problem gets a new code there and
+  a heading that is the code alone in `ERRORS.md` (`errors-document.test.ts` fails when the two differ), and a rule of
+  a schema names its code with `problemOf`. `lib/site.ts` holds the site name, the repository, `SITE_URL`
   and the seven sections. Whether a section or an area is live is one question, `isLive(catalog, address)` of the
   catalog: every list asks it (`liveAreas` for the home page and the Atlas, `unpublishedIndexPages` for the index
   pages a build leaves out, `liveSectionLinks` of `components/header-links.ts` for the top bar and the menu), and a
@@ -221,7 +233,11 @@ A reference site about interface design for developers who build UI with a codin
   packages `blume.config.ts` and the modules of the project it loads import, read by TypeScript's parser, each of
   which a build needs in `dependencies` (`typescript` too, the parser of the styles' scan), `blume-config.test.ts` for
   the moment the configuration takes before it has the content checked, and the none the dev server takes, on a
-  fixture's content, never the checkout's).
+  fixture's content, never the checkout's, and that Blume checks an entry with the schemas the catalog parses it
+  with, `errors-document.test.ts` for `ERRORS.md`, which explains each code of a
+  content problem, `content-errors.test.ts` for the status and the standard error of a command that a content
+  problem stops, run as a command of Blume's on a fixture, and `catalog-boundary.test.ts` for what the catalog alone
+  does).
 - Every source file must be in a zone of `.fallowrc.json` (`coverage.requireAllFiles` fails on any file outside
   one): a new folder needs a zone and a rule before fallow passes.
 
@@ -258,8 +274,9 @@ A reference site about interface design for developers who build UI with a codin
   switch of its own for draft pages (`blume dev`, `blume sync`, `blume translate`, `blume version <id>`, or `--preview`); `loadCatalog` fails the command when
   the two disagree (`lib/draft-mode.ts`), so run the scripts, which set both, and never one switch alone.
 - `blume.config.ts` loads the catalog when Blume loads the configuration: a wrong file fails every command at once,
-  naming the file and the key. It also leaves out the index pages that would list nothing (`content.exclude`); an area
-  with an entry must have its index page, without `draft`.
+  naming the file and the key. It also leaves out the index pages that would list nothing (`content.exclude`), and
+  the decisions, whose page no build has a template for yet; an area with an entry must have its index page, without
+  `draft`.
 - Blume publishes every page that does not say `draft: true`. So every page in the Atlas's folders but the indexes is
   an entry (`type: term`) and says `draft: true` or `draft: false`, and so does every page anywhere else. An entry's
   frontmatter names no variant: it is published whole, in the Markdown copy, so the order of an entry's variants is
@@ -299,7 +316,7 @@ A reference site about interface design for developers who build UI with a codin
   loads Blume's two generated style sheets (found by their paths from the project's folder, as the judge below compares
   paths), an `@source not` for each file or link of `specimens/` no shown variant
   runs (all of it in a build that shows none) and for the tests, the scripts, the spec ledger (`spec/`), the test files
-  and the documents at the root (`README.md`, `CLAUDE.md`, `DESIGN.md`), which name classes
+  and the documents at the root (`README.md`, `CLAUDE.md`, `DESIGN.md`, `ERRORS.md`), which name classes
   (`specimens/specimen-styles.ts`). What a shown variant
   runs is what the specimen route and the shown
   specimens import, however deep and wherever the file is (a helper of the route under `pages/` is read like a file of

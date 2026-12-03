@@ -113,6 +113,10 @@ test('records nothing of the production build while every variant is a draft', (
       ...variant,
       status: 'draft',
     })),
+    decisions: reviewCatalog.decisions.map((decision) => ({
+      ...decision,
+      draft: true,
+    })),
   }
 
   // Act

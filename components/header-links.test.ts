@@ -78,7 +78,10 @@ test('links the Atlas in the top bar and the menu once an entry is published, ma
       draft: true,
       area: 'components',
       otherNames: ['side panel'],
-      describedAs: ['panel that slides in from the right'],
+      describedAs: [
+        'panel that slides in from the right',
+        'slides in from the right',
+      ],
       notTheSameAs: [
         {
           entry: 'modal',
@@ -106,7 +109,7 @@ test('links the Atlas in the top bar and the menu once an entry is published, ma
       draft: false,
       area: 'components',
       otherNames: ['dialog'],
-      describedAs: ['popup that blocks the page'],
+      describedAs: ['popup that blocks the page', 'blocks the page'],
       notTheSameAs: [
         {
           entry: 'drawer',

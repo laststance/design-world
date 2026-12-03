@@ -2,8 +2,11 @@ import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 
 import matter from 'blume/core/frontmatter.ts'
+import { parse as parseYaml } from 'yaml'
 import type { z } from 'zod'
 
+import { describeProblems, problemsFromIssues } from './content-problems.ts'
+import type { ContentProblem } from './content-problems.ts'
 import {
   draftSwitchProblem,
   isOneOffBlumeCommand,
@@ -13,11 +16,21 @@ import { isPageFile } from './page-files.ts'
 import {
   AREA_IDS,
   AREA_LABELS,
+  CHECKED_VARIANT_IDS,
+  DECISION_PAGE,
   ENTRY_ID,
+  SOURCE_FILE,
+  SOURCE_ID,
   TERM_PAGE,
   VARIANT,
 } from './schemas.ts'
-import type { AreaId, Source, VariantData } from './schemas.ts'
+import type {
+  AreaId,
+  Source,
+  SourceData,
+  SourceUse,
+  VariantData,
+} from './schemas.ts'
 import { deriveSearchKeywords } from './search-keywords.ts'
 
 /** The folder Blume reads pages from (`content.root` in blume.config.ts). */
@@ -25,6 +38,12 @@ export const CONTENT_FOLDER = 'content'
 
 /** The folder that holds one JSON file per variant, in a folder per entry. */
 const VARIANTS_FOLDER = 'variants'
+
+/** The folder of the content that holds one YAML file per source, which every page that uses the source shares. */
+const SOURCES_FOLDER = 'sources'
+
+/** A source's own file: `content/sources/<id>.yaml`, in no folder of its own. */
+const SOURCE_FILE_PLACE = /^content\/sources\/(?<id>[^/]+)\.yaml$/u
 
 /** The environment variable that lets the catalog show drafts; `build:review` and `dev` set it to `1`. */
 const SHOW_DRAFTS_VARIABLE = 'DESIGN_WORLD_SHOW_DRAFTS'
@@ -37,6 +56,19 @@ const ATLAS_FOLDER = 'atlas'
 
 /** Where an entry's file lives: `content/atlas/<area>/<entry-id>.mdx` (or `.md`). */
 const ENTRY_FILE = /^content\/atlas\/(?<area>[^/]+)\/(?<id>[^/]+)\.mdx?$/u
+
+/**
+ * The file that lists the id of every variant the owner has checked. A variant's id is part of addresses that people
+ * keep (its own page, its JSON file, its still), so it never changes once the variant is checked: the list is what
+ * remembers it.
+ */
+const CHECKED_VARIANTS_FILE = 'content/checked-variants.json'
+
+/** The folder of the content that holds the decisions, and the start of their addresses. */
+const DECISIONS_FOLDER = 'decisions'
+
+/** A decision's own file: `content/decisions/<slug>.mdx`, the file named after the decision's id. */
+const DECISION_FILE = /^content\/decisions\/(?<id>[^/]+)\.mdx?$/u
 
 /** Where a variant's file lives: `variants/<entry-id>/<variant-id>.json`. */
 const VARIANT_FILE = /^variants\/(?<entry>[^/]+)\/(?<id>[^/]+)\.json$/u
@@ -78,10 +110,36 @@ export interface VariantFile {
   readonly accessibilityTree?: string | null
 }
 
-/** What {@link buildCatalog} builds from: every page file, every variant file, and whether drafts show. */
+/** A source file as the reader found it: where it is and its parsed YAML, before any schema. */
+export interface SourceFile {
+  /** The path from the project root, with forward slashes (`content/sources/mdn-dialog-element.yaml`). */
+  readonly path: string
+  /** The file's YAML value. */
+  readonly data: unknown
+}
+
+/** The list of checked variants as the reader found it: where it is and its parsed JSON, before any schema. */
+export interface CheckedVariantsFile {
+  /** The path from the project root (`content/checked-variants.json`). */
+  readonly path: string
+  /** The file's JSON value; an empty list where the project has no such file yet. */
+  readonly data: unknown
+}
+
+/**
+ * What {@link buildCatalog} builds from: every page file, every source file, every variant file, the list of checked
+ * variants, and whether drafts show.
+ */
 interface CatalogInput {
   readonly contentFiles: readonly ContentFile[]
+  /** The files of `content/sources/`; none unless given. */
+  readonly sourceFiles?: readonly SourceFile[]
   readonly variantFiles: readonly VariantFile[]
+  /**
+   * The list of checked variants. The files on disk always come with it ({@link readCatalogFiles}); a catalog built
+   * from plain objects without one is not judged by it.
+   */
+  readonly checkedVariantsFile?: CheckedVariantsFile
   readonly showDrafts: boolean
 }
 
@@ -118,6 +176,35 @@ export interface Entry {
   readonly see: readonly Source[]
 }
 
+/** One variant a decision compares, as the decision's frontmatter names it. */
+interface ComparedVariant {
+  /** The variant's id. */
+  readonly id: string
+  /** The condition that favours this variant. */
+  readonly chooseWhen: string
+}
+
+/** One decision, read and checked: two or three variants compared on one question. */
+export interface Decision {
+  /** The decision's id: its file name. */
+  readonly id: string
+  /** The root-relative address of the decision's page. */
+  readonly address: `/${string}`
+  /** The path of the decision's file from the project root. */
+  readonly file: string
+  readonly title: string
+  /** The decision in one sentence (its frontmatter `description`). */
+  readonly description: string
+  /** Whether the decision is still a draft (Blume's `draft`). */
+  readonly draft: boolean
+  /** The one property being decided. */
+  readonly question: string
+  /** The variants compared, in the order the page shows them. */
+  readonly variants: readonly ComparedVariant[]
+  readonly read: readonly Source[]
+  readonly checks: readonly string[]
+}
+
 /** One variant of an entry, read and checked. */
 export interface Variant extends VariantData {
   /** The path of the variant's file from the project root. */
@@ -130,7 +217,7 @@ export interface Variant extends VariantData {
   readonly accessibilityTree: string | null
 }
 
-/** Everything the site publishes about entries and variants, and whether this build shows drafts. */
+/** Everything the site publishes about entries, variants and decisions, and whether this build shows drafts. */
 export interface Catalog {
   /** Whether drafts show: true in the review build, false in the production build. */
   readonly showDrafts: boolean
@@ -138,13 +225,14 @@ export interface Catalog {
   readonly entries: readonly Entry[]
   /** Every variant, drafts included, by entry and then title. */
   readonly variants: readonly Variant[]
+  /** Every decision, drafts included, by title. */
+  readonly decisions: readonly Decision[]
 }
 
-/** One thing wrong with the content: the file, the key in it, and what is wrong. */
-interface CatalogProblem {
-  readonly file: string
-  readonly key: string
-  readonly message: string
+/** What leads to an entry: the entries that name it as a near entry, and the decisions that compare its variants. */
+interface Backlinks {
+  readonly nearEntries: readonly Entry[]
+  readonly decisions: readonly Decision[]
 }
 
 /** An area of the Atlas with at least one entry shown in this build. */
@@ -164,82 +252,27 @@ export interface NearEntry {
 }
 
 /**
- * Writes every problem on a line of its own, file first, so that a failed build names each file and key.
- *
- * @param problems - The problems {@link buildCatalog} found.
- * @returns The message of the {@link CatalogError}.
- */
-function describeProblems(problems: readonly CatalogProblem[]): string {
-  const lines = problems.map(
-    (problem) => `- ${problem.file}, ${problem.key}: ${problem.message}`,
-  )
-  return [
-    `The content has ${problems.length === 1 ? 'a problem' : `${problems.length} problems`}:`,
-    ...lines,
-  ].join('\n')
-}
-
-/**
- * The error a build fails with when the content is wrong: its message lists every problem with its file and key.
+ * The error a build fails with when the content is wrong: its message lists every problem with its file, its key and
+ * its code ({@link describeProblems}).
  *
  * {@link buildCatalog} throws it after checking every file, so that one build reports every problem at once; the
  * file readers throw it for a file that cannot be parsed at all.
  *
  * @example
  * ```ts
- * throw new CatalogError([{ file: 'variants/drawer/drawer--push.json', key: 'entry', message: 'no entry "drawr" exists' }])
+ * throw new CatalogError([
+ *   { code: 'DW1304', file: 'variants/drawer/drawer--push.json', key: 'entry', message: 'no entry "drawr" exists' },
+ * ])
  * ```
  */
 export class CatalogError extends Error {
-  readonly problems: readonly CatalogProblem[]
+  readonly problems: readonly ContentProblem[]
 
-  constructor(problems: readonly CatalogProblem[]) {
+  constructor(problems: readonly ContentProblem[]) {
     super(describeProblems(problems))
     this.name = 'CatalogError'
     this.problems = problems
   }
-}
-
-/**
- * Writes a schema issue's path the way a reader finds the key in the file (`notTheSameAs[0].entry`).
- *
- * @param path - The issue's path, as Zod gives it.
- * @returns The key, or `(whole file)` for an issue about the file as a whole.
- */
-function keyFromPath(path: readonly PropertyKey[]): string {
-  const key = path.reduce<string>((written, part) => {
-    // A list position reads as an index; a key follows a dot (none before the first)
-    if (typeof part === 'number') {
-      return `${written}[${part}]`
-    }
-    return written === '' ? String(part) : `${written}.${String(part)}`
-  }, '')
-  return key === '' ? '(whole file)' : key
-}
-
-/**
- * Turns the issues of a schema into problems that name the file and the key.
- *
- * @param file - The file the schema checked.
- * @param issues - The schema's issues.
- * @returns One problem per issue, and one per unknown key.
- */
-function problemsFromIssues(
-  file: string,
-  issues: readonly z.core.$ZodIssue[],
-): CatalogProblem[] {
-  return issues.flatMap((issue) => {
-    // Zod reports unknown keys on their parent; each unknown key is named on its own
-    if (issue.code === 'unrecognized_keys') {
-      return issue.keys.map((unknownKey) => ({
-        file,
-        key: keyFromPath([...issue.path, unknownKey]),
-        message:
-          'is not a key this file can have: remove it, or declare it in lib/schemas.ts.',
-      }))
-    }
-    return [{ file, key: keyFromPath(issue.path), message: issue.message }]
-  })
 }
 
 /**
@@ -308,6 +341,23 @@ export function entryOnVariantAddress(
   variantId: string,
 ): string {
   return `${entry.address}?variant=${encodeURIComponent(variantId)}`
+}
+
+/**
+ * Builds the address of a decision's page, the same route Blume gives its file under `content/decisions/`.
+ *
+ * The catalog calls it for every decision it reads.
+ *
+ * @param id - The decision's id: its file name.
+ * @returns The root-relative address, without a trailing slash.
+ *
+ * @example
+ * ```ts
+ * decisionAddress('drawer-over-or-beside') // => '/decisions/drawer-over-or-beside'
+ * ```
+ */
+export function decisionAddress(id: string): `/${string}` {
+  return `/${DECISIONS_FOLDER}/${id}`
 }
 
 /**
@@ -472,15 +522,154 @@ export function showDraftsFrom(
 }
 
 /**
- * Reads one entry: checks where its file is and parses its frontmatter with the entry schema.
+ * Reads every source file: checks where each is and parses it with the source schema. Two files with one address are
+ * one source written twice, which two pages could then date apart.
+ *
+ * @param files - The files of `content/sources/`.
+ * @param problems - Where problems are collected.
+ * @returns Each source by its id, the name of its file; a file that is misplaced, fails the schema or repeats an
+ * address gives none.
+ */
+function readSources(
+  files: readonly SourceFile[],
+  problems: ContentProblem[],
+): Map<string, SourceData> {
+  const sources = new Map<string, SourceData>()
+  const fileByAddress = new Map<string, string>()
+  // Each source file is read on its own, so that one build reports every file that is wrong
+  for (const file of files) {
+    const id = SOURCE_FILE_PLACE.exec(file.path)?.groups?.id
+    // Only content/sources/<id>.yaml is a source's place, and only an id names it: uses refer to the file by its name
+    if (id === undefined || !SOURCE_ID.safeParse(id).success) {
+      problems.push({
+        code: 'DW1501',
+        file: file.path,
+        key: '(whole file)',
+        message:
+          'a source file lives at content/sources/<id>.yaml, its name the source id: lowercase words and numbers joined by single hyphens.',
+      })
+      continue
+    }
+    const parsed = SOURCE_FILE.safeParse(file.data)
+    // A source that fails its schema has no address to show
+    if (!parsed.success) {
+      problems.push(
+        ...problemsFromIssues(file.path, parsed.error.issues, file.data),
+      )
+      continue
+    }
+    const fileWithAddress = fileByAddress.get(parsed.data.url)
+    // The first file with an address keeps it; a later one that repeats it is the one reported
+    if (fileWithAddress !== undefined) {
+      problems.push({
+        code: 'DW1503',
+        file: file.path,
+        key: 'url',
+        message: `is "${parsed.data.url}", which ${fileWithAddress} has too: one source has one file.`,
+      })
+      continue
+    }
+    fileByAddress.set(parsed.data.url, file.path)
+    sources.set(id, parsed.data)
+  }
+  return sources
+}
+
+/**
+ * Joins each use of a source on a page with the source's own file, so that a page shows where to go, what it is and
+ * what to look for there.
+ *
+ * @param place - The page's file and the list the uses stand in.
+ * @param uses - The uses, as the page's frontmatter writes them.
+ * @param sources - Every source by its id.
+ * @param problems - Where problems are collected.
+ * @returns The sources as a page shows them; a use that names no source gives none and is reported.
+ */
+function resolveUses(
+  place: { readonly file: string; readonly list: 'read' | 'see' },
+  uses: readonly SourceUse[],
+  sources: ReadonlyMap<string, SourceData>,
+  problems: ContentProblem[],
+): Source[] {
+  return uses.flatMap(({ source: id, ...use }, index) => {
+    const source = sources.get(id)
+    // A use of a source that has no file leads nowhere
+    if (source === undefined) {
+      problems.push({
+        code: 'DW1502',
+        file: place.file,
+        key: `${place.list}[${index}].source`,
+        message: `no source "${id}" exists: a source id is the name of its file under content/sources/.`,
+      })
+      return []
+    }
+    return [{ ...source, ...use }]
+  })
+}
+
+/**
+ * Parses a page's frontmatter with the schema of its type, and reports every schema problem with the file and the key.
+ *
+ * {@link readEntry} and {@link readDecision} call it, each with its own schema.
+ *
+ * @param schema - The schema of the page's type.
+ * @param file - The page file.
+ * @param problems - Where problems are collected.
+ * @returns The page's keys and values, or `undefined` when the frontmatter fails the schema.
+ */
+function parsePage<Page>(
+  schema: z.ZodType<Page>,
+  file: ContentFile,
+  problems: ContentProblem[],
+): Page | undefined {
+  const parsed = schema.safeParse(file.frontmatter)
+  // Every schema problem is reported, with the file and the key
+  if (!parsed.success) {
+    problems.push(
+      ...problemsFromIssues(file.path, parsed.error.issues, file.frontmatter),
+    )
+    return undefined
+  }
+  return parsed.data
+}
+
+/**
+ * Reports a page that sets a slug although its address comes from its file: the slug would move the page away from
+ * the address the catalog gives it, and from every link to it.
+ *
+ * @param file - The page file.
+ * @param pageKind - What the page is, as the message names it.
+ * @param problems - Where problems are collected.
+ */
+function checkNoSlug(
+  file: ContentFile,
+  pageKind: 'an entry' | 'a decision',
+  problems: ContentProblem[],
+): void {
+  // Blume would take the slug for the page's address
+  if ('slug' in file.frontmatter) {
+    problems.push({
+      code: 'DW1203',
+      file: file.path,
+      key: 'slug',
+      message: `${pageKind}'s address comes from its file; remove slug.`,
+    })
+  }
+}
+
+/**
+ * Reads one entry: checks where its file is, parses its frontmatter with the entry schema, and joins each source it
+ * names with that source's file.
  *
  * @param file - A page file whose frontmatter has `type: term`.
+ * @param sources - Every source by its id.
  * @param problems - Where problems are collected.
  * @returns The entry, or `undefined` when its file is misplaced or its frontmatter fails the schema.
  */
 function readEntry(
   file: ContentFile,
-  problems: CatalogProblem[],
+  sources: ReadonlyMap<string, SourceData>,
+  problems: ContentProblem[],
 ): Entry | undefined {
   const location = ENTRY_FILE.exec(file.path)?.groups
   const folder = location?.area ?? ''
@@ -490,42 +679,33 @@ function readEntry(
   // The address of an entry comes from its file, so a misplaced or misnamed file has none
   if (!isPlacedRight) {
     problems.push({
+      code: 'DW1201',
       file: file.path,
       key: 'type',
       message:
         'a page with type: term lives at content/atlas/<area>/<entry-id>.mdx, its file name the entry id.',
     })
   }
-  const parsed = TERM_PAGE.safeParse(file.frontmatter)
-  // Every schema problem is reported, with the file and the key
-  if (!parsed.success) {
-    problems.push(...problemsFromIssues(file.path, parsed.error.issues))
-  }
-  // A misplaced file or a failed schema is reported above, and no entry is built from either
-  if (!(isPlacedRight && parsed.success)) {
+  const page = parsePage(TERM_PAGE, file, problems)
+  // A misplaced file or a failed schema is reported by now, and no entry is built from either
+  if (!isPlacedRight || page === undefined) {
     return undefined
   }
-  const page = parsed.data
   // The folder and the area key both name the entry's area, so they have to agree
   if (page.area !== folder) {
     problems.push({
+      code: 'DW1202',
       file: file.path,
       key: 'area',
       message: `is "${page.area}", but the file is in the "${folder}" folder.`,
     })
   }
-  // A slug would move the page away from the address the catalog gives it
-  if ('slug' in file.frontmatter) {
-    problems.push({
-      file: file.path,
-      key: 'slug',
-      message: "an entry's address comes from its file; remove slug.",
-    })
-  }
+  checkNoSlug(file, 'an entry', problems)
   const keywords = deriveSearchKeywords(page.otherNames, page.describedAs)
   // Blume indexes search.keywords, which have to follow otherNames and describedAs
   if (JSON.stringify(page.search.keywords) !== JSON.stringify(keywords)) {
     problems.push({
+      code: 'DW1204',
       file: file.path,
       key: 'search.keywords',
       message: `must be ${JSON.stringify(keywords)}, the words derived from otherNames and describedAs.`,
@@ -544,8 +724,230 @@ function readEntry(
     notTheSameAs: page.notTheSameAs,
     prompt: page.prompt,
     checks: page.checks,
-    read: page.read,
-    see: page.see,
+    read: resolveUses(
+      { file: file.path, list: 'read' },
+      page.read,
+      sources,
+      problems,
+    ),
+    see: resolveUses(
+      { file: file.path, list: 'see' },
+      page.see,
+      sources,
+      problems,
+    ),
+  }
+}
+
+/**
+ * Reads one decision: checks where its file is, parses its frontmatter with the decision schema, and joins each source
+ * it names with that source's file. Whether its variants exist is looked at once the variants are read
+ * ({@link checkDecisions}).
+ *
+ * @param file - A page file whose frontmatter has `type: decision`.
+ * @param sources - Every source by its id.
+ * @param problems - Where problems are collected.
+ * @returns The decision, or `undefined` when its file is misplaced or its frontmatter fails the schema.
+ */
+function readDecision(
+  file: ContentFile,
+  sources: ReadonlyMap<string, SourceData>,
+  problems: ContentProblem[],
+): Decision | undefined {
+  const id = DECISION_FILE.exec(file.path)?.groups?.id ?? ''
+  const isPlacedRight = id !== 'index' && ENTRY_ID.safeParse(id).success
+  // The address of a decision comes from its file, so a misplaced or misnamed file has none
+  if (!isPlacedRight) {
+    problems.push({
+      code: 'DW1601',
+      file: file.path,
+      key: 'type',
+      message:
+        "a page with type: decision lives at content/decisions/<slug>.mdx, its file name the decision's id: lowercase words joined by single hyphens.",
+    })
+  }
+  const page = parsePage(DECISION_PAGE, file, problems)
+  // A misplaced file or a failed schema is reported by now, and no decision is built from either
+  if (!isPlacedRight || page === undefined) {
+    return undefined
+  }
+  checkNoSlug(file, 'a decision', problems)
+  return {
+    id,
+    address: decisionAddress(id),
+    file: file.path,
+    title: page.title,
+    description: page.description,
+    draft: page.draft,
+    question: page.question,
+    variants: page.variants,
+    read: resolveUses(
+      { file: file.path, list: 'read' },
+      page.read,
+      sources,
+      problems,
+    ),
+    checks: page.checks,
+  }
+}
+
+/**
+ * Says why production does not show a variant a published decision compares, if it does not: the variant is a draft,
+ * or its entry is.
+ *
+ * @param variant - A variant the decision names.
+ * @param entries - Every entry.
+ * @returns What keeps the variant out of production, or `null` when nothing does.
+ */
+function whyNotPublished(
+  variant: Variant,
+  entries: readonly Entry[],
+): string | null {
+  // Only the owner's review checks a variant
+  if (variant.status !== 'checked') {
+    return `its variant "${variant.id}" is a draft: a decision is published only once the owner has checked every variant it compares.`
+  }
+  const isEntryADraft = entries.some(
+    (entry) => entry.id === variant.entry && entry.draft,
+  )
+  // A checked variant of a draft entry has no page, no file and no still in production either
+  return isEntryADraft
+    ? `its variant "${variant.id}" belongs to the entry "${variant.entry}", which is a draft: a decision is published only once every variant it compares is.`
+    : null
+}
+
+/**
+ * Holds the variants to the list of checked variants: a checked variant whose id the list lacks is reported, so that
+ * the list is whole, and so is an id on the list that no variant has any more, since a variant's id never changes once
+ * it is checked (a file renamed, or removed, would break every address that holds the id).
+ *
+ * @param file - The list of checked variants.
+ * @param variants - Every variant read.
+ * @param problems - Where problems are collected.
+ */
+function checkCheckedVariants(
+  file: CheckedVariantsFile,
+  variants: readonly Variant[],
+  problems: ContentProblem[],
+): void {
+  const parsed = CHECKED_VARIANT_IDS.safeParse(file.data)
+  // A list that is no list of ids says nothing of any variant
+  if (!parsed.success) {
+    problems.push(
+      ...problemsFromIssues(file.path, parsed.error.issues, file.data),
+    )
+    return
+  }
+  const listed = new Set(parsed.data)
+  // Each checked variant is on the list from the moment it is checked
+  for (const variant of variants) {
+    // Only a checked variant has an id to keep
+    if (variant.status === 'checked' && !listed.has(variant.id)) {
+      problems.push({
+        code: 'DW1306',
+        file: variant.file,
+        key: 'status',
+        message: `is "checked", but ${file.path} does not hold "${variant.id}": add the id there, so that it is kept from now on.`,
+      })
+    }
+  }
+  const variantIds = new Set(variants.map((variant) => variant.id))
+  // Each id on the list still names a variant, checked or a draft again
+  for (const [index, id] of parsed.data.entries()) {
+    // A variant that was renamed or removed has left its id behind
+    if (!variantIds.has(id)) {
+      problems.push({
+        code: 'DW1307',
+        file: file.path,
+        key: `[${index}]`,
+        message: `is "${id}", and no variant has that id any more: a variant's id never changes once it is checked. Give the variant its id back, or take the id off this list where the variant is withdrawn for good.`,
+      })
+    }
+  }
+}
+
+/**
+ * Judges one line of a decision's list of variants: the variant exists, the decision names it once, and a published
+ * decision compares only what production shows.
+ *
+ * @param decision - The decision the line is part of.
+ * @param compared - The line: a variant's id, and when to choose it.
+ * @param index - The line's place in the list, which a problem names.
+ * @param variants - Every variant.
+ * @param entries - Every entry.
+ * @returns The line's problem, or `undefined` when it has none.
+ */
+function comparedVariantProblem(
+  decision: Decision,
+  compared: ComparedVariant,
+  index: number,
+  variants: readonly Variant[],
+  entries: readonly Entry[],
+): ContentProblem | undefined {
+  const key = `variants[${index}].id`
+  const variant = variants.find(({ id }) => id === compared.id)
+  // A decision compares variants that run somewhere
+  if (variant === undefined) {
+    return {
+      code: 'DW1602',
+      file: decision.file,
+      key,
+      message: `no variant "${compared.id}" exists: a variant id is the name of its file under variants/<entry-id>/.`,
+    }
+  }
+  const isNamedBefore = decision.variants
+    .slice(0, index)
+    .some(({ id }) => id === compared.id)
+  // A variant is compared once
+  if (isNamedBefore) {
+    return {
+      code: 'DW1603',
+      file: decision.file,
+      key,
+      message: `is "${compared.id}" again: a decision compares each variant once.`,
+    }
+  }
+  const hindrance = decision.draft ? null : whyNotPublished(variant, entries)
+  // A published decision would show a stage with a variant that production leaves out
+  return hindrance === null
+    ? undefined
+    : {
+        code: 'DW1604',
+        file: decision.file,
+        key: 'draft',
+        message: `is false, but ${hindrance}`,
+      }
+}
+
+/**
+ * Reports, for each decision, a variant it names that does not exist or that it names twice, and, for a published
+ * decision, a variant that production does not show: a decision is published only once every variant it compares is.
+ *
+ * @param decisions - Every decision read.
+ * @param variants - Every variant read.
+ * @param entries - Every entry read.
+ * @param problems - Where problems are collected.
+ */
+function checkDecisions(
+  decisions: readonly Decision[],
+  variants: readonly Variant[],
+  entries: readonly Entry[],
+  problems: ContentProblem[],
+): void {
+  // Each decision's variants are looked at in their order, so that a problem names its place in the list
+  for (const decision of decisions) {
+    problems.push(
+      ...decision.variants.flatMap(
+        (compared, index) =>
+          comparedVariantProblem(
+            decision,
+            compared,
+            index,
+            variants,
+            entries,
+          ) ?? [],
+      ),
+    )
   }
 }
 
@@ -558,7 +960,7 @@ function readEntry(
  */
 function checkUniqueness(
   entries: readonly Entry[],
-  problems: CatalogProblem[],
+  problems: ContentProblem[],
 ): void {
   const fileById = new Map<string, string>()
   const fileByTitle = new Map<string, string>()
@@ -568,6 +970,7 @@ function checkUniqueness(
     // An id is the file name, so a clash is between areas
     if (fileWithId) {
       problems.push({
+        code: 'DW1205',
         file: entry.file,
         key: 'type',
         message: `the entry id "${entry.id}" is also the id of ${fileWithId}; entry ids are unique across areas.`,
@@ -577,6 +980,7 @@ function checkUniqueness(
     // The Markdown copy finds an entry by its title, so no two entries may share one
     if (fileWithTitle) {
       problems.push({
+        code: 'DW1206',
         file: entry.file,
         key: 'title',
         message: `"${entry.title}" is also the title of ${fileWithTitle}; entry titles are unique.`,
@@ -595,7 +999,7 @@ function checkUniqueness(
  */
 function checkNearEntries(
   entries: readonly Entry[],
-  problems: CatalogProblem[],
+  problems: ContentProblem[],
 ): void {
   const ids = new Set(entries.map((entry) => entry.id))
   // Every entry's list of near entries is checked: a line of it may name no entry, or its own entry
@@ -606,6 +1010,7 @@ function checkNearEntries(
       // An entry is never confused with itself
       if (near.entry === entry.id) {
         problems.push({
+          code: 'DW1207',
           file: entry.file,
           key,
           message:
@@ -613,6 +1018,7 @@ function checkNearEntries(
         })
       } else if (!ids.has(near.entry)) {
         problems.push({
+          code: 'DW1208',
           file: entry.file,
           key,
           message: `no entry "${near.entry}" exists: an entry id is the name of its file under content/atlas/<area>/.`,
@@ -633,12 +1039,13 @@ function checkNearEntries(
 function readVariant(
   file: VariantFile,
   entryIds: ReadonlySet<string>,
-  problems: CatalogProblem[],
+  problems: ContentProblem[],
 ): Variant | undefined {
   const location = VARIANT_FILE.exec(file.path)?.groups
   // Only variants/<entry-id>/<variant-id>.json is a variant's place
   if (!location?.entry || !location.id) {
     problems.push({
+      code: 'DW1301',
       file: file.path,
       key: 'id',
       message: 'a variant file lives at variants/<entry-id>/<variant-id>.json.',
@@ -648,13 +1055,16 @@ function readVariant(
   const parsed = VARIANT.safeParse(file.data)
   // A variant that fails its schema has no id or entry to check any further
   if (!parsed.success) {
-    problems.push(...problemsFromIssues(file.path, parsed.error.issues))
+    problems.push(
+      ...problemsFromIssues(file.path, parsed.error.issues, file.data),
+    )
     return undefined
   }
   const variant = parsed.data
   // The file name and the id both name the variant, so they have to agree
   if (variant.id !== location.id) {
     problems.push({
+      code: 'DW1302',
       file: file.path,
       key: 'id',
       message: `is "${variant.id}", but the file is named "${location.id}.json".`,
@@ -663,6 +1073,7 @@ function readVariant(
   // So do the folder and the entry
   if (variant.entry !== location.entry) {
     problems.push({
+      code: 'DW1303',
       file: file.path,
       key: 'entry',
       message: `is "${variant.entry}", but the file is in the "${location.entry}" folder.`,
@@ -671,6 +1082,7 @@ function readVariant(
   // A variant of no entry would have no page to be shown on
   if (!entryIds.has(variant.entry)) {
     problems.push({
+      code: 'DW1304',
       file: file.path,
       key: 'entry',
       message: `no entry "${variant.entry}" exists: an entry id is the name of its file under content/atlas/<area>/.`,
@@ -694,7 +1106,7 @@ function readVariant(
  */
 function checkPositions(
   variants: readonly Variant[],
-  problems: CatalogProblem[],
+  problems: ContentProblem[],
 ): void {
   const fileByPlace = new Map<string, string>()
   // Each variant claims the place its position names in its entry, the files in the order they were read
@@ -710,6 +1122,7 @@ function checkPositions(
       fileByPlace.set(place, file)
     } else {
       problems.push({
+        code: 'DW1305',
         file,
         key: 'position',
         message: `is ${position}, which ${other} has too: give each variant of an entry a place of its own.`,
@@ -730,7 +1143,7 @@ function checkPositions(
 function checkIndexPages(
   entries: readonly Entry[],
   contentFiles: readonly ContentFile[],
-  problems: CatalogProblem[],
+  problems: ContentProblem[],
 ): void {
   const atlasRoot = `${CONTENT_FOLDER}/${ATLAS_FOLDER}`
   const indexFolders = new Set(
@@ -745,6 +1158,7 @@ function checkIndexPages(
     // The site links to the index of each such folder, so it has to exist, and no draft of its own may hide it
     if (page === undefined) {
       problems.push({
+        code: 'DW1401',
         file: `${folder}/index.mdx`,
         key: '(whole file)',
         message:
@@ -752,6 +1166,7 @@ function checkIndexPages(
       })
     } else if (page.frontmatter.draft === true) {
       problems.push({
+        code: 'DW1402',
         file: page.path,
         key: 'draft',
         message:
@@ -765,18 +1180,22 @@ function checkIndexPages(
 const INDEX_FILE =
   /^content\/(?:index|atlas\/index|atlas\/(?<area>[^/]+)\/index)\.mdx?$/u
 
+/** A page in the decisions' folder that is not the folder's index. */
+const DECISIONS_PAGE = /^content\/decisions\/(?!index\.mdx?$)/u
+
 /**
  * Reports a page that Blume would publish although nobody has said so: in the Atlas one that is no entry (it lacks
- * `type: term`, which a file just begun can), and anywhere else one that does not say whether it is a draft. Blume
- * publishes every page that does not say `draft: true`. The index pages of the home page, the Atlas and its areas need
- * no such key ({@link unpublishedIndexPages} leaves out what lists nothing).
+ * `type: term`, which a file just begun can), in the decisions' folder one that is no decision, and anywhere else one
+ * that does not say whether it is a draft. Blume publishes every page that does not say `draft: true`. The index pages
+ * of the home page, the Atlas and its areas need no such key ({@link unpublishedIndexPages} leaves out what lists
+ * nothing).
  *
  * @param contentFiles - Every page file.
  * @param problems - Where problems are collected.
  */
 function checkEveryPage(
   contentFiles: readonly ContentFile[],
-  problems: CatalogProblem[],
+  problems: ContentProblem[],
 ): void {
   // Every page file is looked at, since Blume publishes any page that does not say it is a draft
   for (const { path, frontmatter } of contentFiles) {
@@ -784,20 +1203,33 @@ function checkEveryPage(
     const isKnownIndex =
       index !== null &&
       (index.groups?.area === undefined || isAreaId(index.groups.area))
-    // The index pages, and the entries, which have checks of their own
-    if (isKnownIndex || frontmatter.type === 'term') {
+    const hasChecksOfItsOwn =
+      frontmatter.type === 'term' || frontmatter.type === 'decision'
+    // The index pages, and the entries and the decisions, which have checks of their own
+    if (isKnownIndex || hasChecksOfItsOwn) {
       continue
     }
-    // A page in the Atlas's folder is an entry; a page elsewhere says whether it is published
+    // A page in the Atlas's folder is an entry, one in the decisions' a decision; a page elsewhere says whether it is
+    // published
     if (path.startsWith(`${CONTENT_FOLDER}/${ATLAS_FOLDER}/`)) {
       problems.push({
+        code: 'DW1403',
         file: path,
         key: 'type',
         message:
           'is missing: a page in the Atlas is an entry, and only type: term has its keys checked. Without it the page would be published as it is.',
       })
+    } else if (DECISIONS_PAGE.test(path)) {
+      problems.push({
+        code: 'DW1605',
+        file: path,
+        key: 'type',
+        message:
+          "is missing: a page in the decisions' folder is a decision, and only type: decision has its keys checked.",
+      })
     } else if (typeof frontmatter.draft !== 'boolean') {
       problems.push({
+        code: 'DW1404',
         file: path,
         key: 'draft',
         message:
@@ -808,17 +1240,19 @@ function checkEveryPage(
 }
 
 /**
- * Builds the catalog from files already read, checking every entry and variant and the references between them.
+ * Builds the catalog from files already read, checking every entry, variant, decision and source and the references
+ * between them.
  *
  * {@link loadCatalog} calls it with the files on disk; tests call it with plain objects. It is the one place that
- * turns content into entries and variants.
+ * turns content into entries, variants and decisions.
  *
- * @param input - The page files, the variant files and whether drafts show.
- * @returns The catalog: every entry by title, every variant by entry and title.
- * @throws {@link CatalogError} listing every problem (file and key) when any file is wrong: a misplaced or invalid
- * entry or variant, a page that would be published although nobody has said so, a `notTheSameAs` or a variant `entry`
- * that names no entry, keywords that differ from the derived ones, a repeated id, title or position, or an index page
- * that is missing or a draft.
+ * @param input - The page files, the source files, the variant files and whether drafts show.
+ * @returns The catalog: every entry by title, every variant by entry and title, every decision by title.
+ * @throws {@link CatalogError} listing every problem (file, key and code) when any file is wrong: a misplaced or invalid
+ * entry, variant, decision or source, a page that would be published although nobody has said so, a `notTheSameAs`, a
+ * variant `entry`, a use or a decision's variant that names nothing, keywords that differ from the derived ones, a
+ * repeated id, title or position, a published decision that compares a variant production does not show, or an index
+ * page that is missing or a draft.
  *
  * @example
  * ```ts
@@ -827,20 +1261,16 @@ function checkEveryPage(
  * ```
  */
 export function buildCatalog(input: CatalogInput): Catalog {
-  const problems: CatalogProblem[] = []
-  const entries: Entry[] = []
-  // Only pages with type: term are entries; checkEveryPage looks at the others
-  for (const file of input.contentFiles) {
-    // A page that is no term is no entry and has no entry keys to read
-    if (file.frontmatter.type !== 'term') {
-      continue
-    }
-    const entry = readEntry(file, problems)
-    // A file that failed to read has its problems reported already and builds no entry
-    if (entry) {
-      entries.push(entry)
-    }
-  }
+  const problems: ContentProblem[] = []
+  const sources = readSources(input.sourceFiles ?? [], problems)
+  // Only pages with type: term are entries, and only those with type: decision are decisions; checkEveryPage looks at
+  // the others. A file that failed to read has its problems reported already and builds nothing
+  const entries = input.contentFiles
+    .filter(({ frontmatter }) => frontmatter.type === 'term')
+    .flatMap((file) => readEntry(file, sources, problems) ?? [])
+  const decisions = input.contentFiles
+    .filter(({ frontmatter }) => frontmatter.type === 'decision')
+    .flatMap((file) => readDecision(file, sources, problems) ?? [])
   checkUniqueness(entries, problems)
   checkNearEntries(entries, problems)
 
@@ -858,6 +1288,11 @@ export function buildCatalog(input: CatalogInput): Catalog {
     }
   }
   checkPositions(variants, problems)
+  // The files on disk come with the list of checked variants; a catalog built from plain objects may come without
+  if (input.checkedVariantsFile !== undefined) {
+    checkCheckedVariants(input.checkedVariantsFile, variants, problems)
+  }
+  checkDecisions(decisions, variants, entries, problems)
 
   // One build reports every problem at once
   if (problems.length > 0) {
@@ -872,6 +1307,9 @@ export function buildCatalog(input: CatalogInput): Catalog {
       (first, second) =>
         first.entry.localeCompare(second.entry, 'en') ||
         first.title.localeCompare(second.title, 'en'),
+    ),
+    decisions: decisions.toSorted((first, second) =>
+      first.title.localeCompare(second.title, 'en'),
     ),
   }
 }
@@ -890,6 +1328,39 @@ export function buildCatalog(input: CatalogInput): Catalog {
  */
 function isEntryShown(catalog: Catalog, entry: Entry): boolean {
   return catalog.showDrafts || !entry.draft
+}
+
+/**
+ * Tells whether this build shows a decision: a published one always, a draft only in the review build.
+ *
+ * @param catalog - The catalog.
+ * @param decision - The decision.
+ * @returns Whether the decision counts as shown in this build.
+ *
+ * @example
+ * ```ts
+ * isDecisionShown({ ...catalog, showDrafts: false }, draftDecision) // => false
+ * ```
+ */
+function isDecisionShown(catalog: Catalog, decision: Decision): boolean {
+  return catalog.showDrafts || !decision.draft
+}
+
+/**
+ * Lists the pages no build has a template for yet, as globs for Blume's `content.exclude`: the decisions, whose page
+ * the plan builds in its fourth step. The catalog reads and checks their files all the same.
+ *
+ * `blume.config.ts` hands them to Blume beside {@link unpublishedIndexPages}.
+ *
+ * @returns Globs relative to the content root.
+ *
+ * @example
+ * ```ts
+ * pagesNotBuiltYet() // => ['decisions/**\/*.{md,mdx}']
+ * ```
+ */
+export function pagesNotBuiltYet(): string[] {
+  return [`${DECISIONS_FOLDER}/**/*.{md,mdx}`]
 }
 
 /**
@@ -1091,6 +1562,79 @@ export function entryAtAddress(
 }
 
 /**
+ * Finds the entry with an id, shown in this build or not: ids are what a variant, a near entry and a decision's
+ * variant refer to.
+ *
+ * {@link nearEntries} and {@link backlinksOf} call it.
+ *
+ * @param catalog - The catalog.
+ * @param id - An entry's id: its file name.
+ * @returns The entry, or `undefined` when no entry has that id.
+ *
+ * @example
+ * ```ts
+ * entryById(catalog, 'drawer')?.title // => 'Drawer'
+ * ```
+ */
+export function entryById(catalog: Catalog, id: string): Entry | undefined {
+  return catalog.entries.find((entry) => entry.id === id)
+}
+
+/**
+ * Finds the entries a name leads to in this build: those titled so, and those that go by it as another name, whatever
+ * the case of the letters and the spaces around the name. A reader, or an agent, who knows a pattern by another of
+ * its names finds the entry through it.
+ *
+ * @param catalog - The catalog.
+ * @param name - A title or another name.
+ * @returns The entries this build shows that carry the name, by title; none for a name no shown entry carries.
+ *
+ * @example
+ * ```ts
+ * entriesNamed(reviewCatalog, 'Side panel').map((entry) => entry.id) // => ['drawer']
+ * ```
+ */
+export function entriesNamed(catalog: Catalog, name: string): Entry[] {
+  const wanted = name.trim().toLowerCase()
+  return shownEntries(catalog).filter((entry) =>
+    [entry.title, ...entry.otherNames].some(
+      (carried) => carried.trim().toLowerCase() === wanted,
+    ),
+  )
+}
+
+/**
+ * Lists what leads to an entry in this build: the entries that name it as a near entry, and the decisions that compare
+ * one of its variants. Nothing this build leaves out is among them.
+ *
+ * @param catalog - The catalog.
+ * @param entry - The entry.
+ * @returns The shown entries that name it under `notTheSameAs`, and the shown decisions that compare a variant of it.
+ *
+ * @example
+ * ```ts
+ * backlinksOf(reviewCatalog, drawer).decisions.map((decision) => decision.id) // => ['drawer-over-or-beside']
+ * ```
+ */
+export function backlinksOf(catalog: Catalog, entry: Entry): Backlinks {
+  const variantIds = new Set(
+    catalog.variants
+      .filter((variant) => variant.entry === entry.id)
+      .map((variant) => variant.id),
+  )
+  return {
+    nearEntries: shownEntries(catalog).filter((other) =>
+      other.notTheSameAs.some((near) => near.entry === entry.id),
+    ),
+    decisions: catalog.decisions.filter(
+      (decision) =>
+        isDecisionShown(catalog, decision) &&
+        decision.variants.some(({ id }) => variantIds.has(id)),
+    ),
+  }
+}
+
+/**
  * Finds the entry with a title. Titles are unique (the catalog refuses repeats), and a title is what the Markdown
  * copy has to go by: Blume hands a serializer the page's frontmatter, not its file.
  *
@@ -1127,9 +1671,7 @@ export function entryTitled(
  */
 export function nearEntries(catalog: Catalog, entry: Entry): NearEntry[] {
   return entry.notTheSameAs.flatMap((near) => {
-    const nearEntry = catalog.entries.find(
-      (candidate) => candidate.id === near.entry,
-    )
+    const nearEntry = entryById(catalog, near.entry)
     // The catalog refuses a reference to no entry, so this only skips what cannot happen
     if (!nearEntry) {
       return []
@@ -1145,8 +1687,8 @@ export function nearEntries(catalog: Catalog, entry: Entry): NearEntry[] {
 }
 
 /**
- * Lists the files under a folder of the project, with forward slashes, in a stable order; nothing when the folder is
- * missing. A link is refused, wherever it leads: what the site publishes is a file of the project, and a link would put
+ * Lists the files under a folder of the project, however deep, with forward slashes, in a stable order; nothing when
+ * the folder is missing. A link is refused, wherever it leads: what the site publishes is a file of the project, and a link would put
  * a file of the machine that builds the site in its place, or let the recording write over one.
  *
  * @param projectRoot - The project's folder.
@@ -1162,13 +1704,14 @@ function listFiles(projectRoot: string, folder: string): string[] {
     return []
   }
   const found = rootStats.isSymbolicLink()
-    ? [{ path: folder, isLink: true }]
+    ? [{ path: folder, isLink: true, isFolder: false }]
     : readdirSync(root, { recursive: true, withFileTypes: true }).map(
         (entry) => ({
           path: relative(projectRoot, join(entry.parentPath, entry.name))
             .split(sep)
             .join('/'),
           isLink: entry.isSymbolicLink(),
+          isFolder: entry.isDirectory(),
         }),
       )
   const links = found.filter(({ isLink }) => isLink)
@@ -1176,13 +1719,17 @@ function listFiles(projectRoot: string, folder: string): string[] {
   if (links.length > 0) {
     throw new CatalogError(
       links.map(({ path }) => ({
+        code: 'DW1001',
         file: path,
         key: '(whole file)',
         message: 'is a link: put the file itself there.',
       })),
     )
   }
-  return found.map(({ path }) => path.slice(folder.length + 1)).toSorted()
+  return found
+    .filter(({ isFolder }) => !isFolder)
+    .map(({ path }) => path.slice(folder.length + 1))
+    .toSorted()
 }
 
 /**
@@ -1207,6 +1754,7 @@ export function readFrontmatter(
   } catch (error) {
     throw new CatalogError([
       {
+        code: 'DW1002',
         file: path,
         key: 'frontmatter',
         message: `is not valid YAML: ${String(error)}`,
@@ -1234,6 +1782,7 @@ export function parseVariantFile(path: string, text: string): VariantFile {
   } catch (error) {
     throw new CatalogError([
       {
+        code: 'DW1003',
         file: path,
         key: '(whole file)',
         message: `is not valid JSON: ${String(error)}`,
@@ -1243,14 +1792,80 @@ export function parseVariantFile(path: string, text: string): VariantFile {
 }
 
 /**
- * Reads every page file under the content root and every variant file under the variants folder, unchecked.
+ * Parses the JSON of the list of checked variants.
+ *
+ * @param path - The file's path from the project root.
+ * @param text - The file's text.
+ * @returns The list's file, before any schema.
+ * @throws {@link CatalogError} naming the file when the text is not JSON.
+ *
+ * @example
+ * ```ts
+ * parseCheckedVariantsFile('content/checked-variants.json', '["drawer--overlay"]').data // => ['drawer--overlay']
+ * ```
+ */
+export function parseCheckedVariantsFile(
+  path: string,
+  text: string,
+): CheckedVariantsFile {
+  try {
+    const data: unknown = JSON.parse(text)
+    return { path, data }
+  } catch (error) {
+    throw new CatalogError([
+      {
+        code: 'DW1005',
+        file: path,
+        key: '(whole file)',
+        message: `is not valid JSON: ${String(error)}`,
+      },
+    ])
+  }
+}
+
+/**
+ * Parses a source file's YAML.
+ *
+ * @param path - The file's path from the project root.
+ * @param text - The file's text.
+ * @returns The source file, before any schema.
+ * @throws {@link CatalogError} naming the file when the text is not YAML.
+ *
+ * @example
+ * ```ts
+ * parseSourceFile('content/sources/mdn-dialog-element.yaml', 'title: The Dialog element\n').data
+ * // => { title: 'The Dialog element' }
+ * ```
+ */
+export function parseSourceFile(path: string, text: string): SourceFile {
+  try {
+    const data: unknown = parseYaml(text)
+    return { path, data }
+  } catch (error) {
+    throw new CatalogError([
+      {
+        code: 'DW1004',
+        file: path,
+        key: '(whole file)',
+        message: `is not valid YAML: ${String(error)}`,
+      },
+    ])
+  }
+}
+
+/**
+ * Reads every page file and every source file under the content root, the list of checked variants there, and every
+ * variant file under the variants folder, unchecked. A file of `content/sources/` that is no page is a source file,
+ * whatever its name: the catalog says which of them is misplaced. A project without the list has an empty one: no
+ * variant of it may be checked.
  *
  * {@link loadCatalog} builds the catalog from what it returns; the content guard test reads the raw frontmatter
  * through it.
  *
  * @param projectRoot - The project's folder.
- * @returns The page files and the variant files, each by path.
- * @throws {@link CatalogError} naming the file when a frontmatter or a variant file cannot be parsed, or is a link.
+ * @returns The page files, the source files and the variant files, each by path, and the list of checked variants.
+ * @throws {@link CatalogError} naming the file when a frontmatter, a source file, a variant file or the list cannot be
+ * parsed, or is a link.
  *
  * @example
  * ```ts
@@ -1260,16 +1875,27 @@ export function parseVariantFile(path: string, text: string): VariantFile {
  */
 export function readCatalogFiles(
   projectRoot: string,
-): Pick<CatalogInput, 'contentFiles' | 'variantFiles'> {
+): Required<Omit<CatalogInput, 'showDrafts'>> {
   const contentRoot = join(projectRoot, CONTENT_FOLDER)
   const variantsRoot = join(projectRoot, VARIANTS_FOLDER)
-  const contentFiles = listFiles(projectRoot, CONTENT_FOLDER)
-    .filter(isPageFile)
-    .map((relativePath) => {
-      const path = `${CONTENT_FOLDER}/${relativePath}`
-      const text = readFileSync(join(contentRoot, relativePath), 'utf8')
-      return { path, frontmatter: readFrontmatter(path, text) }
-    })
+  const filesOfContent = listFiles(projectRoot, CONTENT_FOLDER)
+  const contentFiles = filesOfContent.filter(isPageFile).map((relativePath) => {
+    const path = `${CONTENT_FOLDER}/${relativePath}`
+    const text = readFileSync(join(contentRoot, relativePath), 'utf8')
+    return { path, frontmatter: readFrontmatter(path, text) }
+  })
+  const sourceFiles = filesOfContent
+    .filter(
+      (relativePath) =>
+        relativePath.startsWith(`${SOURCES_FOLDER}/`) &&
+        !isPageFile(relativePath),
+    )
+    .map((relativePath) =>
+      parseSourceFile(
+        `${CONTENT_FOLDER}/${relativePath}`,
+        readFileSync(join(contentRoot, relativePath), 'utf8'),
+      ),
+    )
   const variantFiles = listFiles(projectRoot, VARIANTS_FOLDER)
     .filter((relativePath) => relativePath.endsWith('.json'))
     .map((relativePath) => {
@@ -1293,7 +1919,15 @@ export function readCatalogFiles(
           : null,
       }
     })
-  return { contentFiles, variantFiles }
+  const checkedVariantsPath = join(projectRoot, CHECKED_VARIANTS_FILE)
+  // A project that has checked no variant yet may have no list
+  const checkedVariantsFile = existsSync(checkedVariantsPath)
+    ? parseCheckedVariantsFile(
+        CHECKED_VARIANTS_FILE,
+        readFileSync(checkedVariantsPath, 'utf8'),
+      )
+    : { path: CHECKED_VARIANTS_FILE, data: [] }
+  return { contentFiles, sourceFiles, variantFiles, checkedVariantsFile }
 }
 
 /**

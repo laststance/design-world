@@ -1,0 +1,53 @@
+---
+title: A drawer over the page or beside it?
+description: An overlay drawer takes the page away while it is open and a push drawer leaves it in use, so the choice follows what the reader does with the list meanwhile.
+type: decision
+draft: true
+question: Does the page behind the drawer stay usable while the drawer is open?
+variants:
+  - id: drawer--overlay
+    chooseWhen: The details are one task to finish or put away, and the reader needs nothing from the list meanwhile.
+  - id: drawer--push
+    chooseWhen: 'The reader goes back and forth between the list and the details: compares rows, or edits one row while reading the others.'
+read:
+  - source: fluent2-drawer-usage
+    lookFor: when it says to use an inline drawer and when an overlay one
+  - source: m3-side-sheets-guidelines
+    lookFor: what the body area does when a standard side sheet opens
+  - source: nngroup-modal-nonmodal-dialogs
+    lookFor: what a modal dialog costs a reader who needs the content behind it
+  - source: atlassian-drawer-usage
+    lookFor: the section "Be aware of covered UI"
+  - source: mdn-inert
+    lookFor: what inert takes away from the content behind a modal surface
+checks:
+  - While the drawer is open, a row of the list takes a press if, and only if, the list is not dimmed.
+  - Tab reaches every control that looks usable while the drawer is open, and no control of a dimmed page.
+  - Escape closes the drawer, and focus returns to the row that opened it.
+  - No part of the list lies under the drawer unless the list is dimmed.
+  - In a window 390px wide the drawer and its close button are inside the window.
+  - The drawer has a visible close button with an accessible name.
+---
+
+The two drawers look alike at rest: a panel at the right edge with the details of one row. They differ in one thing,
+and it decides the rest: what the reader can do with the list while the panel is open.
+
+## Over the page
+
+An overlay drawer covers part of the page and dims the rest. The page behind it is inert: it takes no press and no key,
+and a screen reader does not read it. The drawer has the reader's whole attention, and it is put away before anything
+else happens. That suits details that are one task: a form to fill in and save, a record to read and close. It costs
+the reader the context. Whatever the drawer covers cannot be looked up, and a reader who needs a value from the list
+closes the drawer, finds the value and opens the drawer again.
+
+## Beside the page
+
+A push drawer takes its room from the page instead of covering it: the list becomes narrower and stays in use. The
+reader presses another row and the drawer shows that row; nothing is closed first. That suits going back and forth:
+comparing rows, or editing one while reading the others. It costs room. Each side has to work at its narrower width,
+and a phone has no room to share, so there the drawer opens under the list, or covers it after all.
+
+## What does not differ
+
+Both close on Escape and on a visible close button, and both return focus to the row that opened them. Neither is the
+place for a question that has to be answered before going on: that is a modal.

@@ -19,6 +19,7 @@ import { recordBuildMoment, takeBuildMoment } from './lib/build-moment.ts'
 import {
   CONTENT_FOLDER,
   loadCatalog,
+  pagesNotBuiltYet,
   shownVariants,
   unpublishedIndexPages,
 } from './lib/catalog.ts'
@@ -294,8 +295,9 @@ export default defineConfig({
   content: {
     root: CONTENT_FOLDER,
     // An index page that would list nothing in this build is left out, so that no page, sidebar row, search result
-    // or llms.txt line leads to an area or a section with nothing published.
-    exclude: unpublishedIndexPages(catalog),
+    // or llms.txt line leads to an area or a section with nothing published. So is a page of a kind no build has a
+    // template for yet (a decision), whose file the catalog reads and checks all the same.
+    exclude: [...unpublishedIndexPages(catalog), ...pagesNotBuiltYet()],
     types: {
       // An entry of the Atlas: Blume checks these keys on every page with `type: term` (a missing or unknown key
       // fails the build at the file); the catalog parses them again with the same schemas.

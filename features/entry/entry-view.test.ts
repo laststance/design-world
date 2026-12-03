@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 
 import { buildCatalog } from '../../lib/catalog.ts'
-import type { ContentFile, VariantFile } from '../../lib/catalog.ts'
+import type { ContentFile, SourceFile, VariantFile } from '../../lib/catalog.ts'
 
 import { entryPageView } from './entry-view.ts'
 
@@ -16,7 +16,10 @@ const DRAWER_FILE: ContentFile = {
     draft: true,
     area: 'components',
     otherNames: ['side panel', 'slide-over'],
-    describedAs: ['panel that slides in from the right'],
+    describedAs: [
+      'panel that slides in from the right',
+      'slides in from the right',
+    ],
     notTheSameAs: [
       {
         entry: 'modal',
@@ -32,17 +35,11 @@ const DRAWER_FILE: ContentFile = {
     ],
     read: [
       {
-        title: 'Side sheets',
-        url: 'https://m3.material.io/components/side-sheets/overview',
-        publisher: 'Material Design 3',
-        kind: 'Guidelines',
+        source: 'm3-side-sheets-overview',
         lookFor: 'the difference between a standard and a modal side sheet',
       },
       {
-        title: 'The Dialog element',
-        url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog',
-        publisher: 'MDN',
-        kind: 'Reference',
+        source: 'mdn-dialog-element',
         lookFor: 'show() against showModal()',
         lastSeen: '2026-11-24',
       },
@@ -63,7 +60,7 @@ const MODAL_FILE: ContentFile = {
     mode: 'wide',
     area: 'components',
     otherNames: [],
-    describedAs: ['popup that blocks the page'],
+    describedAs: ['popup that blocks the page', 'blocks the page'],
     notTheSameAs: [
       {
         entry: 'drawer',
@@ -79,16 +76,44 @@ const MODAL_FILE: ContentFile = {
     read: [],
     see: [
       {
-        title: 'The Component Gallery',
-        url: 'https://component.gallery/components/modal/',
-        publisher: 'The Component Gallery',
-        kind: 'Gallery',
+        source: 'component-gallery-modal',
         lookFor: 'the names each design system gives it',
       },
     ],
     search: { keywords: ['popup', 'blocks', 'page'] },
   },
 }
+
+/** The files of the three sources the two entries name. */
+const SOURCE_FILES: SourceFile[] = [
+  {
+    path: 'content/sources/m3-side-sheets-overview.yaml',
+    data: {
+      title: 'Side sheets',
+      url: 'https://m3.material.io/components/side-sheets/overview',
+      publisher: 'Material Design 3',
+      kind: 'Guidelines',
+    },
+  },
+  {
+    path: 'content/sources/mdn-dialog-element.yaml',
+    data: {
+      title: 'The Dialog element',
+      url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog',
+      publisher: 'MDN',
+      kind: 'Reference',
+    },
+  },
+  {
+    path: 'content/sources/component-gallery-modal.yaml',
+    data: {
+      title: 'The Component Gallery',
+      url: 'https://component.gallery/components/modal/',
+      publisher: 'The Component Gallery',
+      kind: 'Gallery',
+    },
+  },
+]
 
 /** The index pages every entry needs: the Atlas's and the one of its area. */
 const INDEX_FILES: readonly ContentFile[] = [
@@ -140,6 +165,7 @@ test('shows the other names as plain text, joined by commas', () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    sourceFiles: SOURCE_FILES,
     variantFiles: VARIANT_FILES,
     showDrafts: true,
   })
@@ -160,6 +186,7 @@ test('has no "Also called" text for an entry without other names', () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    sourceFiles: SOURCE_FILES,
     variantFiles: VARIANT_FILES,
     showDrafts: true,
   })
@@ -180,6 +207,7 @@ test('names each near entry with its difference and a link to its page', () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    sourceFiles: SOURCE_FILES,
     variantFiles: VARIANT_FILES,
     showDrafts: true,
   })
@@ -206,6 +234,7 @@ test('lists the variants the review build publishes in the Variants section, eac
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    sourceFiles: SOURCE_FILES,
     variantFiles: VARIANT_FILES,
     showDrafts: true,
   })
@@ -235,6 +264,7 @@ test("words each row's Copy after its variant: what completes its name and what 
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    sourceFiles: SOURCE_FILES,
     variantFiles: VARIANT_FILES,
     showDrafts: true,
   })
@@ -260,6 +290,7 @@ test("names the page's title as the entry's row on its area's index names it", (
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    sourceFiles: SOURCE_FILES,
     variantFiles: VARIANT_FILES,
     showDrafts: true,
   })
@@ -282,6 +313,7 @@ test('puts the variants the review build publishes on the stage of the first scr
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    sourceFiles: SOURCE_FILES,
     variantFiles: VARIANT_FILES,
     showDrafts: true,
   })
@@ -312,6 +344,7 @@ test('lists no variant and puts none on the stage when every variant of a publis
   }
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, publishedDrawerFile, MODAL_FILE],
+    sourceFiles: SOURCE_FILES,
     variantFiles: VARIANT_FILES,
     showDrafts: false,
   })
@@ -336,6 +369,7 @@ test('gives each source to read its state with the owner, and leaves See out whe
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    sourceFiles: SOURCE_FILES,
     variantFiles: VARIANT_FILES,
     showDrafts: true,
   })
@@ -370,6 +404,7 @@ test('leaves Read out when it is empty and keeps See', () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    sourceFiles: SOURCE_FILES,
     variantFiles: VARIANT_FILES,
     showDrafts: true,
   })
@@ -392,6 +427,7 @@ test('counts the checks', () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    sourceFiles: SOURCE_FILES,
     variantFiles: VARIANT_FILES,
     showDrafts: true,
   })
@@ -412,6 +448,7 @@ test('reports a problem with the full address of the page once the site has one'
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    sourceFiles: SOURCE_FILES,
     variantFiles: VARIANT_FILES,
     showDrafts: true,
   })
@@ -434,6 +471,7 @@ test('refuses to render an entry on a page that is no entry', () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    sourceFiles: SOURCE_FILES,
     variantFiles: VARIANT_FILES,
     showDrafts: true,
   })

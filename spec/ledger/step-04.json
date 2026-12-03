@@ -992,5 +992,18 @@
       "name": "waits for Play before running a variant that moves by itself for a reader who asked for reduced motion"
     },
     "note": "Unit level only: movesByItself is false for all four variants, so no browser test can run it."
+  },
+  {
+    "id": "BODY-decision-question-choosewhen",
+    "from": [
+      {
+        "where": "Data",
+        "line": 101
+      }
+    ],
+    "requires": "A decision states its `question` and, for each variant, `chooseWhen`; the build fails without them, the page shows them above the stage and the Markdown copy carries them.",
+    "state": "open",
+    "built": "partly",
+    "note": "Moved from step 3, which built its first clause: a decision without `question`, or without `chooseWhen` for one of its variants, fails every command, naming the file and each key (lib/schemas.test.ts \"refuses a decision without its question, or without when to choose one of its variants, naming each key\", lib/catalog.test.ts \"fails on a decision without its question or without when to choose a variant, naming the file and each key\"; both seen failing on 2026-12-03). The page that shows them above the stage, and the Markdown copy that carries them, come with the decision page."
   }
 ]

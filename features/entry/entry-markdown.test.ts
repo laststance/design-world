@@ -1,7 +1,7 @@
 import { expect, onTestFinished, test, vi } from 'vitest'
 
 import { buildCatalog, entryTitled } from '../../lib/catalog.ts'
-import type { ContentFile, VariantFile } from '../../lib/catalog.ts'
+import type { ContentFile, SourceFile, VariantFile } from '../../lib/catalog.ts'
 
 import { entryMarkdown, entryPageMarkdown } from './entry-markdown.ts'
 
@@ -16,7 +16,10 @@ const DRAWER_FILE: ContentFile = {
     draft: true,
     area: 'components',
     otherNames: ['side panel', 'slide-over'],
-    describedAs: ['panel that slides in from the right'],
+    describedAs: [
+      'panel that slides in from the right',
+      'slides in from the right',
+    ],
     notTheSameAs: [
       {
         entry: 'modal',
@@ -32,17 +35,11 @@ const DRAWER_FILE: ContentFile = {
     ],
     read: [
       {
-        title: 'Side sheets',
-        url: 'https://m3.material.io/components/side-sheets/overview',
-        publisher: 'Material Design 3',
-        kind: 'Guidelines',
+        source: 'm3-side-sheets-overview',
         lookFor: 'the difference between a standard and a modal side sheet',
       },
       {
-        title: 'The Dialog element',
-        url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog',
-        publisher: 'MDN',
-        kind: 'Reference',
+        source: 'mdn-dialog-element',
         lookFor: 'show() against showModal()',
         lastSeen: '2026-11-24',
       },
@@ -63,7 +60,7 @@ const MODAL_FILE: ContentFile = {
     mode: 'wide',
     area: 'components',
     otherNames: [],
-    describedAs: ['popup that blocks the page'],
+    describedAs: ['popup that blocks the page', 'blocks the page'],
     notTheSameAs: [
       {
         entry: 'drawer',
@@ -79,16 +76,44 @@ const MODAL_FILE: ContentFile = {
     read: [],
     see: [
       {
-        title: 'The Component Gallery',
-        url: 'https://component.gallery/components/modal/',
-        publisher: 'The Component Gallery',
-        kind: 'Gallery',
+        source: 'component-gallery-modal',
         lookFor: 'the names each design system gives it',
       },
     ],
     search: { keywords: ['popup', 'blocks', 'page'] },
   },
 }
+
+/** The files of the three sources the two entries name. */
+const SOURCE_FILES: SourceFile[] = [
+  {
+    path: 'content/sources/m3-side-sheets-overview.yaml',
+    data: {
+      title: 'Side sheets',
+      url: 'https://m3.material.io/components/side-sheets/overview',
+      publisher: 'Material Design 3',
+      kind: 'Guidelines',
+    },
+  },
+  {
+    path: 'content/sources/mdn-dialog-element.yaml',
+    data: {
+      title: 'The Dialog element',
+      url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog',
+      publisher: 'MDN',
+      kind: 'Reference',
+    },
+  },
+  {
+    path: 'content/sources/component-gallery-modal.yaml',
+    data: {
+      title: 'The Component Gallery',
+      url: 'https://component.gallery/components/modal/',
+      publisher: 'The Component Gallery',
+      kind: 'Gallery',
+    },
+  },
+]
 
 /** The index pages every entry needs: the Atlas's and the one of its area. */
 const INDEX_FILES: readonly ContentFile[] = [
@@ -140,6 +165,7 @@ test('writes the whole entry as plain Markdown: definition, names, near entries,
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    sourceFiles: SOURCE_FILES,
     variantFiles: VARIANT_FILES,
     showDrafts: true,
   })
@@ -214,6 +240,7 @@ test('once the site has a base address every address of the copy is absolute: an
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    sourceFiles: SOURCE_FILES,
     variantFiles: VARIANT_FILES,
     showDrafts: true,
   })
@@ -283,6 +310,7 @@ test('names a near entry without a link, and lists no variants, when the product
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    sourceFiles: SOURCE_FILES,
     variantFiles: VARIANT_FILES,
     showDrafts: false,
   })
