@@ -20,6 +20,7 @@
     "review": "jiti scripts/review.ts",
     "review:summary": "jiti scripts/review.ts --summary",
     "live": "jiti scripts/check-live-site.ts",
+    "rebuild:daily": "jiti scripts/daily-rebuild.ts",
     "validate": "blume validate --strict",
     "doctor": "blume doctor",
     "typecheck": "tsc --noEmit",

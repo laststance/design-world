@@ -652,3 +652,39 @@ test('once Vercel reports a deployment as done, the Live workflow asks the deplo
   ])
   expect(scripts.live).toBe('jiti scripts/check-live-site.ts')
 })
+
+test('once a day the Rebuild workflow asks Vercel for a new production build through pnpm rebuild:daily, with the project’s deploy hook from the repository’s secrets and nothing written into the repository', () => {
+  // Arrange
+  const scripts = packageScripts()
+  const workflow: {
+    readonly on: {
+      readonly schedule?: readonly { readonly cron: string }[]
+      readonly workflow_dispatch?: unknown
+    }
+    readonly permissions: Readonly<Record<string, string>>
+    readonly jobs: Readonly<
+      Record<
+        string,
+        {
+          readonly steps: readonly (Step & {
+            readonly env?: Readonly<Record<string, string>>
+          })[]
+        }
+      >
+    >
+  } = parse(readFileSync('.github/workflows/rebuild.yml', 'utf8'))
+
+  // Act
+  const steps = workflow.jobs.rebuild?.steps ?? []
+  const asking = steps.find((step) => step.run !== undefined)
+
+  // Assert
+  expect(workflow.on.schedule).toEqual([{ cron: '17 21 * * *' }])
+  expect(Object.keys(workflow.on)).toEqual(['schedule', 'workflow_dispatch'])
+  expect(workflow.permissions).toEqual({ contents: 'read' })
+  expect(asking?.run).toBe('pnpm rebuild:daily')
+  expect(asking?.env).toEqual({
+    VERCEL_DEPLOY_HOOK: '${{ secrets.VERCEL_DEPLOY_HOOK }}',
+  })
+  expect(scripts['rebuild:daily']).toBe('jiti scripts/daily-rebuild.ts')
+})
