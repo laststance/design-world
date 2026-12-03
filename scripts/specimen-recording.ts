@@ -729,11 +729,14 @@ export function putInPlace(
   }
 }
 
-/** The signals that end the recording script from outside: an interrupt from the keyboard, and a request to stop. */
-const STOP_SIGNALS = ['SIGINT', 'SIGTERM'] as const
+/**
+ * The signals that end a script from outside: an interrupt from the keyboard, a request to stop, and the loss of its
+ * terminal (a window closed while the review helper waits for an answer).
+ */
+const STOP_SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP'] as const
 
 /**
- * Stops the script's preview server when the script itself is interrupted or told to stop. The server runs in a
+ * Stops the script's preview server when the script itself is interrupted, told to stop or left without its terminal. The server runs in a
  * process group of its own, which a signal to the script does not reach, and the script's `finally` does not run on a
  * signal: without this, the server would stay up and a later run would record it.
  *
@@ -757,7 +760,7 @@ export function stopServerOnSignal(input: {
   readonly stop: () => void
   readonly exit: (code: number) => void
 }): void {
-  // Either signal stops the server, then ends the script as failed
+  // Each of the signals stops the server, then ends the script as failed
   for (const signal of STOP_SIGNALS) {
     input.runner.once(signal, () => {
       input.stop()

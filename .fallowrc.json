@@ -21,6 +21,7 @@
         "scripts/build-published-sample.ts",
         "scripts/check-content.ts",
         "scripts/record-specimens.ts",
+        "scripts/review.ts",
         "scripts/spec-status.ts"
       ],
       "entryPointRole": "support"
@@ -41,7 +42,6 @@
       {
         "name": "specimen-registry",
         "patterns": [
-          "specimens/registry.ts",
           "specimens/registry-module.ts",
           "specimens/specimen-styles.ts"
         ]
@@ -78,7 +78,7 @@
           "specimen-registry"
         ]
       },
-      { "from": "specimen-registry", "allow": ["specimen-registry"] },
+      { "from": "specimen-registry", "allow": ["specimen-registry", "lib"] },
       {
         "from": "specimens",
         "allow": ["specimens", "lib", "specimen-registry"]

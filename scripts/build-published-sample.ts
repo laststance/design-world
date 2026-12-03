@@ -8,6 +8,9 @@
  * link), which it would otherwise copy as a file the link leads to, at a file that changed while it was opened or read,
  * or at one that is no regular file.
  *
+ * Once the files are copied, it has the owner's two reviews written into the copy by the review helper's own writers
+ * ({@link sampleReviewWrites}): the sample is published the way the site is.
+ *
  * It builds the sample twice. First with a base address, into `.published-sample/hosted/dist/`: only a build that has
  * one writes a sitemap, which the tests read for the pages it lists. Then as the caller's environment says, into
  * `.published-sample/dist/`, the build every other test of the sample reads.
@@ -15,6 +18,7 @@
 import { execFileSync } from 'node:child_process'
 import {
   mkdirSync,
+  readFileSync,
   renameSync,
   rmSync,
   symlinkSync,
@@ -22,7 +26,13 @@ import {
 } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 
-import { SAMPLE_BUILD_MOMENT, sampleFileOf } from './published-sample.ts'
+import { readCatalogFiles } from '../lib/catalog.ts'
+
+import {
+  SAMPLE_BUILD_MOMENT,
+  sampleFileOf,
+  sampleReviewWrites,
+} from './published-sample.ts'
 
 /** The sample's folder. Git ignores it, and its leading dot keeps Blume's own search for pages out of it. */
 const SAMPLE = '.published-sample'
@@ -51,6 +61,13 @@ for (const path of paths) {
   const copy = join(SAMPLE, path)
   mkdirSync(dirname(copy), { recursive: true })
   writeFileSync(copy, sampleFileOf(process.cwd(), path))
+}
+// The owner's two reviews, written into the copy as the review helper writes them
+for (const { file, text } of sampleReviewWrites({
+  files: readCatalogFiles(SAMPLE),
+  read: (file) => readFileSync(join(SAMPLE, file), 'utf8'),
+})) {
+  writeFileSync(join(SAMPLE, file), text)
 }
 symlinkSync('../node_modules', join(SAMPLE, 'node_modules'))
 // A page with math in a folder of the private folder's name, which a build must never look into: if it does, it finds

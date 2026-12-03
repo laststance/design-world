@@ -1112,7 +1112,7 @@ test('works with a disk that has no means to remove a file: it looks at paths, m
   ])
 })
 
-test('stops its server and leaves as failed when the script is interrupted or told to stop', () => {
+test('stops its server and leaves as failed when the script is interrupted, told to stop, or loses its terminal', () => {
   // Arrange
   const handlers = new Map<string, () => void>()
   const happened: string[] = []
@@ -1127,11 +1127,19 @@ test('stops its server and leaves as failed when the script is interrupted or to
   // Act
   handlers.get('SIGINT')?.()
   handlers.get('SIGTERM')?.()
+  handlers.get('SIGHUP')?.()
 
   // Assert
   expect([[...handlers.keys()], happened]).toEqual([
-    ['SIGINT', 'SIGTERM'],
-    ['server stopped', 'left with 1', 'server stopped', 'left with 1'],
+    ['SIGINT', 'SIGTERM', 'SIGHUP'],
+    [
+      'server stopped',
+      'left with 1',
+      'server stopped',
+      'left with 1',
+      'server stopped',
+      'left with 1',
+    ],
   ])
 })
 

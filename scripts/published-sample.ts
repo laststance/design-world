@@ -11,12 +11,22 @@ import {
 import type { BigIntStats } from 'node:fs'
 import { join } from 'node:path'
 
+import { buildCatalog, variantFileReviewHash } from '../lib/catalog.ts'
 import {
   entryPlaceOf,
   withFrontmatterValue,
+  withSourceSeen,
   withSourcesSeen,
 } from '../lib/page-source.ts'
-import type { SourceSeen } from '../lib/page-source.ts'
+import { useReviewHash } from '../lib/review-hash.ts'
+
+import type { ProjectFiles } from './review-items.ts'
+import {
+  CHECKED_VARIANTS_FILE,
+  variantCheckedWrites,
+  withVariantReview,
+} from './review-writes.ts'
+import type { FileWrite } from './review-writes.ts'
 
 /**
  * What the sample of a partly published site is: Drawer published with its Overlay variant checked, every other entry
@@ -28,6 +38,10 @@ import type { SourceSeen } from '../lib/page-source.ts'
  * 2026-11-27T12:00:00.000Z, 180 days later. From that moment the source was seen 180 days ago, no more, so the page and
  * its Markdown copy say "Seen May 31, 2026"; judged from any later clock it would be "over 180 days ago", which is how
  * the production tests tell a page or a copy that judged from a clock of its own.
+ *
+ * The copy leaves every source unopened and every variant a draft ({@link asInSample}); the owner's two reviews are
+ * then written into it by the review helper's own writers ({@link sampleReviewWrites}), with the hashes the catalog
+ * holds them to, so that the sample is published the way the site is.
  */
 
 /** The address of the entry the sample publishes. */
@@ -36,8 +50,8 @@ const PUBLISHED_ENTRY = '/atlas/components/drawer'
 /** The variant the sample has the owner check. */
 const CHECKED_VARIANT = 'variants/drawer/drawer--overlay.json'
 
-/** The source of the published entry the sample has the owner open, and when: 180 days before the build's moment. */
-const SEEN_SOURCE: SourceSeen = { list: 'read', index: 0, day: '2026-05-31' }
+/** The day the sample has the owner open the published entry's first source to read. */
+const SEEN_DAY = '2026-05-31'
 
 /**
  * The moment the sample's build judges its sources from (`DESIGN_WORLD_BUILD_MOMENT`), 180 days after the owner opened
@@ -53,75 +67,113 @@ export const SAMPLE_BUILD_MOMENT = '2026-11-27T12:00:00.000Z'
 /** A variant's file. */
 const VARIANT_FILE = /^variants\/[^/]+\/[^/]+\.json$/u
 
-/** The list of the variants the owner has checked, which a build holds every checked variant to. */
-const CHECKED_VARIANTS_FILE = 'content/checked-variants.json'
-
 /** A decision's file. */
 const DECISION_FILE = /^content\/decisions\/[^/]+\.mdx?$/u
 
 /**
- * Gives a variant's file with the status the sample wants of it.
+ * Gives a file of the project as the sample's copy has it before the owner's reviews are written into it: Drawer is
+ * published and every other entry a draft, no source of any entry was opened, every variant is a draft, the list of
+ * checked variants is empty, a decision is a draft, and every other file stays as it is.
  *
- * @param path - The file's path.
- * @param text - The file's text.
- * @returns The file's text for the sample.
- * @throws When the file is no JSON, or does not say whether the owner has checked the variant.
- */
-function variantInSample(path: string, text: string): string {
-  const variant: unknown = JSON.parse(text)
-  // Every variant's file carries its status: one without it would show the real state instead of the sample's
-  if (
-    typeof variant !== 'object' ||
-    variant === null ||
-    !('status' in variant)
-  ) {
-    throw new Error(`${path} has no "status".`)
-  }
-  const status = path === CHECKED_VARIANT ? 'checked' : 'draft'
-  return `${JSON.stringify({ ...variant, status }, null, 2)}\n`
-}
-
-/**
- * Gives a file of the project as the sample has it: an entry or a variant says what the sample wants of it, the list of
- * checked variants holds the one the sample checks, a decision is a draft, and every other file stays as it is. An
- * entry is published or a draft, and its sources opened or not, as the sample has them: only the published entry's
- * first source to read was opened, on the sample's day.
- *
- * The sample's build script calls it for each file it copies.
+ * The sample's build script calls it for each file it copies; {@link sampleReviewWrites} then gives what the owner's
+ * two reviews write.
  *
  * @param path - The file's path from the project root.
  * @param text - The file's text.
  * @returns The text for the sample.
- * @throws When an entry or a variant does not say whether it is published; when the published entry lists sources to
- * read but has no first one.
+ * @throws When an entry or a variant does not say whether it is published.
  *
  * @example
  * ```ts
- * asInSample('content/atlas/components/drawer.mdx', '---\ndraft: true\nread:\n  - title: A\n---\n')
- * // => "---\ndraft: false\nread:\n  - title: A\n    lastSeen: '2026-05-31'\n---\n"
+ * asInSample('content/atlas/components/drawer.mdx', "---\ndraft: true\nread:\n  - source: a\n    lastSeen: '2026-11-24'\n    reviewHash: 9be1…\n---\n")
+ * // => '---\ndraft: false\nread:\n  - source: a\n---\n'
  * asInSample('content/atlas/components/modal.mdx', '---\ndraft: true\n---\n') // => '---\ndraft: true\n---\n'
  * ```
  */
 export function asInSample(path: string, text: string): string {
   const entry = entryPlaceOf(path)
-  // An entry, whose state and sources are the sample's; a variant, whose status is; any other file as it is
+  // An entry, whose state is the sample's and whose sources nobody opened; a variant, a draft; any other file as it is
   if (entry !== null) {
-    const isPublished = entry.address === PUBLISHED_ENTRY
     return withSourcesSeen(
       path,
-      withFrontmatterValue(path, text, 'draft', !isPublished),
-      isPublished ? [SEEN_SOURCE] : [],
+      withFrontmatterValue(
+        path,
+        text,
+        'draft',
+        entry.address !== PUBLISHED_ENTRY,
+      ),
+      [],
     )
   }
-  // The list of checked variants holds the one the sample checks, and no other
+  // The owner has checked no variant yet
   if (path === CHECKED_VARIANTS_FILE) {
-    return `${JSON.stringify([CHECKED_VARIANT.replace(/^.*\/|\.json$/gu, '')])}\n`
+    return '[]\n'
   }
   // A decision compares variants the sample leaves drafts, so it is a draft itself
   if (DECISION_FILE.test(path)) {
     return withFrontmatterValue(path, text, 'draft', true)
   }
-  return VARIANT_FILE.test(path) ? variantInSample(path, text) : text
+  return VARIANT_FILE.test(path) ? withVariantReview(path, text, null) : text
+}
+
+/**
+ * Gives what the owner's two reviews write into the sample's copy, by the review helper's own writers: the published
+ * entry's first source to read was opened on the sample's day, and the Overlay variant is checked, each with the hash
+ * of what was looked at, and the list of checked variants holds the variant.
+ *
+ * The sample's build script calls it once every file is copied, and writes each file it returns.
+ *
+ * @param sample - The copy's files as the catalog's reader gives them, and how to read one of them by its path.
+ * @returns Each file with its new text.
+ * @throws When the copy has no published entry, that entry lists no source to read, or the copy has no Overlay variant:
+ * the sample would have nothing to judge.
+ *
+ * @example
+ * ```ts
+ * sampleReviewWrites({ files: readCatalogFiles('.published-sample'), read }).map(({ file }) => file)
+ * // => ['content/atlas/components/drawer.mdx', 'variants/drawer/drawer--overlay.json', 'content/checked-variants.json']
+ * ```
+ */
+export function sampleReviewWrites(sample: {
+  readonly files: ProjectFiles
+  readonly read: (file: string) => string
+}): FileWrite[] {
+  const catalog = buildCatalog({ ...sample.files, showDrafts: true })
+  const entry = catalog.entries.find(
+    ({ address }) => address === PUBLISHED_ENTRY,
+  )
+  const firstSource = entry?.read[0]
+  // The sample judges the state of one opened source: an entry without one gives it nothing to judge
+  if (entry === undefined || firstSource === undefined) {
+    throw new Error(
+      `The entry at ${PUBLISHED_ENTRY} has no source 1 under "read" for the owner to have opened.`,
+    )
+  }
+  const variant = sample.files.variantFiles.find(
+    ({ path }) => path === CHECKED_VARIANT,
+  )
+  // The sample shows one checked variant beside drafts
+  if (variant === undefined) {
+    throw new Error(`${CHECKED_VARIANT} is missing: the sample checks it.`)
+  }
+  return [
+    {
+      file: entry.file,
+      text: withSourceSeen(entry.file, sample.read(entry.file), {
+        list: 'read',
+        index: 0,
+        day: SEEN_DAY,
+        reviewHash: useReviewHash(firstSource),
+      }),
+    },
+    ...variantCheckedWrites({
+      file: CHECKED_VARIANT,
+      text: sample.read(CHECKED_VARIANT),
+      id: CHECKED_VARIANT.replace(/^.*\/|\.json$/gu, ''),
+      reviewHash: variantFileReviewHash(variant),
+      checkedList: sample.read(CHECKED_VARIANTS_FILE),
+    }),
+  ]
 }
 
 /** The files whose text the sample may change; everything else is copied as bytes (the stills are pictures). */

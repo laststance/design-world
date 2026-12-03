@@ -4,7 +4,7 @@ import { expect, test } from 'vitest'
 import { parse } from 'yaml'
 
 import { projectFiles } from './git-files.ts'
-import { SPECIMEN_FILES } from './specimens/registry.ts'
+import { SPECIMEN_FILES } from './lib/specimen-files.ts'
 
 /** The texts of a variant file that are written for readers, which no source file may copy. */
 interface VariantTexts {

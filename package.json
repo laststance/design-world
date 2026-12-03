@@ -17,6 +17,8 @@
     "specimens:record": "pnpm build:review && jiti scripts/record-specimens.ts",
     "check": "jiti scripts/check-content.ts",
     "spec:status": "jiti scripts/spec-status.ts",
+    "review": "jiti scripts/review.ts",
+    "review:summary": "jiti scripts/review.ts --summary",
     "validate": "blume validate --strict",
     "doctor": "blume doctor",
     "typecheck": "tsc --noEmit",

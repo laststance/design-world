@@ -4,12 +4,11 @@ import { posix } from 'node:path'
 import { expect, test } from 'vitest'
 import { z } from 'zod'
 
-import { loadCatalog, shownVariants } from '../lib/catalog.ts'
-
-import { SPECIMEN_FILES, SPECIMEN_IDS } from './registry.ts'
+import { loadCatalog, shownVariants } from './catalog.ts'
+import { SPECIMEN_FILES, SPECIMEN_IDS } from './specimen-files.ts'
 
 /** The `specimens/` folder, which the registry's paths start from. */
-const SPECIMENS_FOLDER = new URL('./', import.meta.url)
+const SPECIMENS_FOLDER = new URL('../specimens/', import.meta.url)
 
 /** A relative import in TypeScript source: the path between the quotes after `from`. */
 const RELATIVE_IMPORT =

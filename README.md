@@ -21,6 +21,8 @@ pnpm build:published  # a sample of the site once part of it is published: .publ
 pnpm preview          # serve the production build at http://localhost:4321
 pnpm preview:review   # serve the review build at http://localhost:4321 (it stops where the port is taken)
 pnpm specimens:record # make the review build, then record each variant's still and accessibility tree
+pnpm review:summary   # what waits for the owner's review, and each area and kind of site against its v1 floor
+pnpm review           # the owner's review, at a terminal: one draft at a time (see "The review helper")
 ```
 
 Run by hand, `pnpm preview` and `pnpm preview:review` serve at `http://localhost:4321`, which answers on `localhost` and
@@ -94,8 +96,10 @@ place only (plain, after the command): any other way fails the command too.
   phrases: the ways people describe the thing before they know its name.
 - **Source**: one YAML file per outside page, `content/sources/<id>.yaml`, with its `title`, `url`, `publisher` and
   `kind`, which every page that uses it shares. A page names it under `read` or `see` by the file's name and adds what
-  is its own: `lookFor`, and `lastSeen`, the day the owner last opened it (a quoted `YYYY-MM-DD`, written by the owner
-  alone). The catalog joins the two, and fails on a use that names no file and on two files with one address.
+  is its own: `lookFor`, and `lastSeen`, the day the owner last opened it (a quoted `YYYY-MM-DD`) with `reviewHash`,
+  the hash of the address and of `lookFor` as they were that day. Only the review helper writes the two, together. The
+  catalog joins a use with its file, fails on a use that names no file and on two files with one address, and takes
+  the day away from a use whose address or `lookFor` changed since: it waits for the owner again.
 - **Decision**: one MDX file per question, `content/decisions/<slug>.mdx`, with `type: decision`: its `question`, the
   two or three `variants` it compares, each by its id with `chooseWhen`, at least four sources under `read` and at
   least five `checks`, which hold whichever variant is chosen. Its article is written once, with no text of a
@@ -108,7 +112,11 @@ place only (plain, after the command): any other way fails the command too.
   which never changes once the owner has checked the variant: `content/checked-variants.json` lists the ids of the
   checked ones, and a build without a variant of a listed id fails, so a rename is refused. Its schema is `VARIANT`
   in `lib/schemas.ts`; a variant found elsewhere or kept from a trial names the capture or the session it came from
-  by `sourceHash`, the SHA-256 of that file, which is never in the repository. Beside it are its still
+  by `sourceHash`, the SHA-256 of that file, which is never in the repository. Its `status` is `draft` until the owner
+  checks it with the review helper, which writes `checked` with `reviewHash`, the hash of the variant's own text and
+  of its own specimen file as they were then; a checked variant that has changed since is a draft again for every
+  build. An entry and a variant may name the kinds of site they are for under `siteKinds` (`product-app`,
+  `marketing-site`, `shop`, `editorial`, `portfolio`, `documentation`). Beside it are its still
   (`<variant-id>.png`), the still a phone's stage shows (`<variant-id>.narrow.png`, none for a mobile variant) and its
   accessibility tree (`<variant-id>.aria.yml`), all written by `pnpm specimens:record` and committed. Its optional
   `position` says where it comes among its entry's variants (1 is first); the first one the build shows is the one the
@@ -118,7 +126,7 @@ place only (plain, after the command): any other way fails the command too.
   page of its own at `/specimens/<variant-id>`: its own document with no part of the site's frame, `noindex` (and no
   canonical link beside it). One route (`pages/_specimens/[id].astro`) renders one island, `specimens/SpecimenHost.tsx`,
   which loads the variant's specimen as a lazy chunk of its own from a registry each build generates:
-  `specimens/registry.ts` names the file of every specimen, and the integration in `blume.config.ts` serves the host
+  `lib/specimen-files.ts` names the file of every specimen, and the integration in `blume.config.ts` serves the host
   a module with no file (`virtual:design-world/specimen-registry`) that imports the specimens of the variants the
   build shows and no others, so a build holds no code of a specimen it leaves out; nor do its style sheets hold a rule
   only such a specimen asks for, since the integration has Tailwind leave out every file of `specimens/` that no shown
@@ -232,11 +240,12 @@ history. `DESIGN.md` has the rules.
 2. Mark its overlay `data-specimen-overlay` (Base UI marks it `data-open` while open; a hand-made panel sets it) and
    the control focus goes to when the reader enters the frame `data-specimen-start`. An Escape while an overlay is
    open is the overlay's; the next one leaves the frame.
-3. Register its file in `specimens/registry.ts` under the variant's id (never in `components.ts`), and add the same
+3. Register its file in `lib/specimen-files.ts` under the variant's id (never in `components.ts`), and add the same
    path to `dynamicallyLoaded` in `.fallowrc.json`: only the registry module each build generates loads it, which
-   fallow cannot follow. A shown variant without a specimen fails the build; `specimens/registry.test.ts` fails on a
+   fallow cannot follow. A shown variant without a specimen fails the build; `lib/specimen-files.test.ts` fails on a
    registered file that does not exist, on a component in the entry's folder that no registered specimen loads, and
-   on a `dynamicallyLoaded` list that differs from the registry.
+   on a `dynamicallyLoaded` list that differs from the registry. The list is in `lib/` because the catalog reads it
+   too, for the code a review of the variant vouches for.
 4. Run `pnpm specimens:record`, look at the still and read the tree's diff, and commit both.
 
 ## The frame and the tokens
@@ -326,6 +335,43 @@ model on a machine, and `pnpm exec fallow similar-code` lists the candidates.
 
 On a new machine, `pnpm test:e2e` and `pnpm walk` need the browsers once: `pnpm exec playwright install chromium
 firefox webkit`.
+
+## The review helper
+
+Nothing is published by hand. `pnpm review` is the owner's way to publish, and the only thing that writes `lastSeen`
+and `checked`:
+
+```sh
+pnpm review:summary                       # what waits; needs no terminal
+pnpm review                               # review what waits, one item at a time; needs the owner at a terminal
+pnpm review --take-down <variant-id>      # a published variant back to draft, with the decisions that compare it
+```
+
+- **The summary** counts the links, variants and entries that wait, gives each area its published entries against its
+  v1 floor (Components 100, Layout 30, 18 in each other area that holds entries) with what waits there, and each kind
+  of site its published entries and variants against its floor of ten. It also says what was reviewed before and waits
+  again. The helper prints it when it starts.
+- **The review** makes the review build of the checkout and serves it from a server of its own (port 8825), so that
+  what the owner looks at is what the hash is taken from. For a link it shows the page, the source and what to look
+  for, and opens the link. For a draft variant it runs the accessibility check on the specimen first and refuses a
+  variant that fails it; else it shows the Prompt, why the variant was kept, its credit and its entry's checks, and
+  opens the entry on that variant. Of a rebuild (a variant found elsewhere or kept from a trial) it asks first whether
+  it still shows what the design was kept for and whether its credit says what differs from the original.
+- **The answers**: `y` writes today's date and the hash of what was looked at into that use, or `checked` and the hash
+  into the variant's file and the variant's id into `content/checked-variants.json`. `n` writes nothing to the item and
+  keeps the reason, if one is given, in `content/review-notes.json`, by the hash of the item as it was. `s` writes
+  nothing. `q` stops; each answer is written as it is given, so what was answered stays. A second yes changes nothing.
+- **What a review vouches for**: a link's address and `lookFor`; a variant's own keys (all but `status`, `reviewHash`
+  and `position`) and the one file of `specimens/` its specimen runs from (`lib/specimen-files.ts`). The shell a family
+  of specimens shares is no part of it. When either changes, the catalog takes the item for a draft again and the
+  helper lists it as waiting again; a `lastSeen` or a `checked` without its hash fails every command (DW1110, DW1111).
+- **The take-down** makes a published variant a draft, without its hash, and every published decision that compares
+  it a draft too, in one step: a variant made a draft alone fails the build while a published decision names it.
+- **No terminal**: started by an agent, a script or a pipe, the review and the take-down stop at once with status 1
+  and one sentence on standard error (DW2001): nothing was changed, a retry will not help, and the summary needs no
+  terminal. A terminal shows that a person is there, not who.
+
+The entries themselves are published by the owner's own `draft: false`; the helper never writes it.
 
 ## The spec ledger
 

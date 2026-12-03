@@ -132,6 +132,55 @@ const LAST_SEEN = z.iso
     }
   })
 
+/**
+ * The hash the review helper records with a review: the SHA-256 of what the owner reviewed (`lib/review-hash.ts`). The
+ * catalog compares it with the item as it stands, and a review whose hash no longer matches counts for nothing.
+ */
+const REVIEW_HASH = z.string().regex(/^[0-9a-f]{64}$/u, {
+  error:
+    'Only the review helper writes this hash, 64 characters of 0-9 and a-f, as it records a review (`pnpm review`).',
+})
+
+/** The ids of the six kinds of site the owner named (2026-12-02), in the order the summaries list them. */
+export const SITE_KIND_IDS = [
+  'product-app',
+  'marketing-site',
+  'shop',
+  'editorial',
+  'portfolio',
+  'documentation',
+] as const
+
+/** The id of one kind of site. */
+export type SiteKindId = (typeof SITE_KIND_IDS)[number]
+
+/** The name of each kind of site, as the owner gave it. */
+export const SITE_KIND_LABELS: Readonly<Record<SiteKindId, string>> = {
+  'product-app': 'Product app',
+  'marketing-site': 'Marketing site',
+  shop: 'Shop',
+  editorial: 'Editorial',
+  portfolio: 'Portfolio',
+  documentation: 'Documentation',
+}
+
+/** The kinds of site an entry or a variant is for: any of the six, each once. */
+const SITE_KINDS = z
+  .array(z.enum(SITE_KIND_IDS))
+  .superRefine((kinds, context) => {
+    // A kind written again is reported where it stands again
+    kinds.forEach((kind, index) => {
+      // Only a kind that came before counts as the first
+      if (kinds.indexOf(kind) !== index) {
+        context.addIssue({
+          code: 'custom',
+          path: [index],
+          message: `repeats the kind "${kind}": name each kind of site once.`,
+        })
+      }
+    })
+  })
+
 /** A source's id: the name of its file under `content/sources/`, lowercase words and numbers joined by single hyphens. */
 export const SOURCE_ID = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/u, {
   error:
@@ -154,11 +203,36 @@ export const SOURCE_FILE = z.strictObject({
  * One use of a source, under Read or See on an entry page: the source by its id, what to look for there, and the day
  * the owner last opened it and found that.
  */
-export const SOURCE_USE = z.strictObject({
-  source: SOURCE_ID,
-  lookFor: TEXT,
-  lastSeen: LAST_SEEN.optional(),
-})
+export const SOURCE_USE = z
+  .strictObject({
+    source: SOURCE_ID,
+    lookFor: TEXT,
+    lastSeen: LAST_SEEN.optional(),
+    /** The hash of what the owner reviewed that day, which the review helper writes with the day. */
+    reviewHash: REVIEW_HASH.optional(),
+  })
+  .superRefine((use, context) => {
+    // The helper writes the day and the hash together: a hash alone vouches for no review
+    if (use.reviewHash !== undefined && use.lastSeen === undefined) {
+      context.addIssue({
+        code: 'custom',
+        path: ['reviewHash'],
+        message:
+          'is set, but the use has no lastSeen: the review helper writes the two together (`pnpm review`). Remove reviewHash.',
+        params: problemOf('DW1110'),
+      })
+    }
+    // A day alone was typed by hand: nothing says what was looked at that day
+    if (use.lastSeen !== undefined && use.reviewHash === undefined) {
+      context.addIssue({
+        code: 'custom',
+        path: ['lastSeen'],
+        message:
+          'is set, but the use has no reviewHash: only the review helper writes lastSeen, with the hash of what the owner looked at (`pnpm review`). Remove lastSeen.',
+        params: problemOf('DW1110'),
+      })
+    }
+  })
 
 /** A source as its own file describes it. */
 export type SourceData = z.infer<typeof SOURCE_FILE>
@@ -167,7 +241,14 @@ export type SourceData = z.infer<typeof SOURCE_FILE>
 export type SourceUse = z.infer<typeof SOURCE_USE>
 
 /** One source as the catalog hands it out to a page: its own file joined with what the page says of it. */
-export type Source = SourceData & Omit<SourceUse, 'source'>
+export type Source = SourceData &
+  Omit<SourceUse, 'source' | 'reviewHash'> & {
+    /**
+     * Set when the owner once opened the source for this use, and its address or what to look for there has changed
+     * since: the day no longer counts, and the use waits for the owner's review again.
+     */
+    readonly changedSinceReview?: true
+  }
 
 /** The fewest checks an entry has. */
 const ENTRY_CHECKS_MIN = 3
@@ -260,6 +341,8 @@ export const TERM_KEYS = {
   read: z.array(SOURCE_USE),
   /** Places to look at the pattern in use, each by its id. */
   see: z.array(SOURCE_USE),
+  /** The kinds of site the pattern is for; none while nobody has said. */
+  siteKinds: SITE_KINDS.optional(),
 }
 
 /**
@@ -329,8 +412,32 @@ export const VARIANT = z
           'Write the SHA-256 of the capture or the session, 64 characters of 0-9 and a-f: never its name or its path.',
       })
       .optional(),
+    /** The hash of what the owner reviewed, which the review helper writes as it marks the variant checked. */
+    reviewHash: REVIEW_HASH.optional(),
+    /** The kinds of site the variant is for; none while nobody has said. */
+    siteKinds: SITE_KINDS.optional(),
   })
   .superRefine((variant, context) => {
+    // A draft has no review to vouch for: the helper takes the hash away with the status
+    if (variant.reviewHash !== undefined && variant.status !== 'checked') {
+      context.addIssue({
+        code: 'custom',
+        path: ['reviewHash'],
+        message:
+          'is set, but the variant is a draft: the review helper writes it as it marks a variant checked, and takes it away with a take-down (`pnpm review`). Remove reviewHash.',
+        params: problemOf('DW1111'),
+      })
+    }
+    // A status alone was typed by hand: nothing says what the owner looked at
+    if (variant.status === 'checked' && variant.reviewHash === undefined) {
+      context.addIssue({
+        code: 'custom',
+        path: ['status'],
+        message:
+          'is "checked", but the variant has no reviewHash: only the review helper marks a variant checked, with the hash of what the owner looked at (`pnpm review`). Write "draft".',
+        params: problemOf('DW1111'),
+      })
+    }
     // Only a trial chooses among its variants
     if (variant.chosen !== undefined && variant.origin !== 'trial') {
       context.addIssue({

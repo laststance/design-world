@@ -5,6 +5,8 @@ import {
   AREA_LABELS,
   DECISION_PAGE,
   ENTRY_ID,
+  SITE_KIND_IDS,
+  SITE_KIND_LABELS,
   isNotLaterThanTomorrow,
   SOURCE_FILE,
   SOURCE_USE,
@@ -12,6 +14,10 @@ import {
   VARIANT,
   VARIANT_ID,
 } from './schemas.ts'
+
+/** A hash as the review helper records one: 64 characters of 0-9 and a-f. */
+const A_REVIEW_HASH =
+  '9be1f1f9400f979066147032f1e392712621b58fbee8bfb02b5b7c48e76c27b2'
 
 test('accepts a lastSeen of today', () => {
   // Arrange
@@ -57,6 +63,7 @@ test('gives a build pinned at a moment the same verdict on a lastSeen on any day
   const use = {
     source: 'm3-side-sheets-overview',
     lookFor: 'the two kinds of side sheet',
+    reviewHash: A_REVIEW_HASH,
   }
   const machineDays = ['2026-12-08T12:00:00.000Z', '2026-12-13T12:00:00.000Z']
 
@@ -417,6 +424,7 @@ test('accepts a use of a source that says what to look for, with the day the own
       source: 'm3-side-sheets-overview',
       lookFor: 'the two kinds of side sheet',
       lastSeen: '2026-11-24',
+      reviewHash: A_REVIEW_HASH,
     },
   ]
 
@@ -533,6 +541,7 @@ test('refuses a lastSeen far in the future', () => {
     source: 'm3-side-sheets-overview',
     lookFor: 'the two kinds of side sheet',
     lastSeen: '2999-01-01',
+    reviewHash: A_REVIEW_HASH,
   }
 
   // Act
@@ -550,6 +559,7 @@ test('accepts a lastSeen in the past', () => {
     source: 'm3-side-sheets-overview',
     lookFor: 'the two kinds of side sheet',
     lastSeen: '2020-01-01',
+    reviewHash: A_REVIEW_HASH,
   }
 
   // Act
@@ -1131,6 +1141,235 @@ test('refuses a decision that does not say whether it is published, which Blume 
     [
       ['draft'],
       'does not say whether the decision is published: write `draft: true`. Only the owner publishes a decision, by writing `draft: false`.',
+    ],
+  ])
+})
+
+test('accepts a use with the day the owner last saw the source and the hash the review helper recorded with it', () => {
+  // Arrange
+  const use = {
+    source: 'm3-side-sheets-overview',
+    lookFor: 'the two kinds of side sheet',
+    lastSeen: '2026-11-24',
+    reviewHash: A_REVIEW_HASH,
+  }
+
+  // Act
+  const result = SOURCE_USE.safeParse(use)
+
+  // Assert
+  expect(result.success).toBe(true)
+})
+
+test('refuses the hash of a review on a use without the day of that review, naming the key and saying who writes the two', () => {
+  // Arrange
+  const use = {
+    source: 'm3-side-sheets-overview',
+    lookFor: 'the two kinds of side sheet',
+    reviewHash: A_REVIEW_HASH,
+  }
+
+  // Act
+  const result = SOURCE_USE.safeParse(use)
+
+  // Assert
+  expect(
+    result.error?.issues.map((issue) => [issue.path, issue.message]),
+  ).toEqual([
+    [
+      ['reviewHash'],
+      'is set, but the use has no lastSeen: the review helper writes the two together (`pnpm review`). Remove reviewHash.',
+    ],
+  ])
+})
+
+test('refuses a review hash that is no SHA-256, on a use and on a variant, saying who writes one', () => {
+  // Arrange
+  const use = {
+    source: 'm3-side-sheets-overview',
+    lookFor: 'the two kinds of side sheet',
+    lastSeen: '2026-11-24',
+    reviewHash: 'seen-by-the-owner',
+  }
+  const variant = {
+    id: 'drawer--overlay',
+    entry: 'drawer',
+    title: 'Overlay',
+    origin: 'original',
+    credit: 'Made for this site, November 2026',
+    keptBecause: 'The page stays in view but dimmed.',
+    prompt: 'Open the details in a drawer from the right.',
+    platform: 'web',
+    movesByItself: false,
+    stillState: 'open',
+    status: 'checked',
+    reviewHash: 'checked-by-the-owner',
+  }
+
+  // Act
+  const messages = [SOURCE_USE.safeParse(use), VARIANT.safeParse(variant)].map(
+    (result) => result.error?.issues.map((issue) => issue.message),
+  )
+
+  // Assert
+  expect(messages).toEqual([
+    [
+      'Only the review helper writes this hash, 64 characters of 0-9 and a-f, as it records a review (`pnpm review`).',
+    ],
+    [
+      'Only the review helper writes this hash, 64 characters of 0-9 and a-f, as it records a review (`pnpm review`).',
+    ],
+  ])
+})
+
+test('accepts the hash of a review on a checked variant, and refuses it on a draft, naming the key: a draft has no review to vouch for', () => {
+  // Arrange
+  const checked = {
+    id: 'drawer--overlay',
+    entry: 'drawer',
+    title: 'Overlay',
+    origin: 'original',
+    credit: 'Made for this site, November 2026',
+    keptBecause: 'The page stays in view but dimmed.',
+    prompt: 'Open the details in a drawer from the right.',
+    platform: 'web',
+    movesByItself: false,
+    stillState: 'open',
+    status: 'checked',
+    reviewHash: A_REVIEW_HASH,
+  }
+  const draft = { ...checked, status: 'draft' }
+
+  // Act
+  const problems = [checked, draft].map(
+    (variant) =>
+      VARIANT.safeParse(variant).error?.issues.map((issue) => [
+        issue.path,
+        issue.message,
+      ]) ?? [],
+  )
+
+  // Assert
+  expect(problems).toEqual([
+    [],
+    [
+      [
+        ['reviewHash'],
+        'is set, but the variant is a draft: the review helper writes it as it marks a variant checked, and takes it away with a take-down (`pnpm review`). Remove reviewHash.',
+      ],
+    ],
+  ])
+})
+
+test('the site knows six kinds of site, each by its id and the name the owner gave it', () => {
+  // Arrange
+  const kindIds = SITE_KIND_IDS
+
+  // Act
+  const kinds = kindIds.map((kind) => `${kind}: ${SITE_KIND_LABELS[kind]}`)
+
+  // Assert
+  expect(kinds).toEqual([
+    'product-app: Product app',
+    'marketing-site: Marketing site',
+    'shop: Shop',
+    'editorial: Editorial',
+    'portfolio: Portfolio',
+    'documentation: Documentation',
+  ])
+})
+
+test('an entry and a variant may say which kinds of site they are for, each one of the six and none twice; any other kind is refused, naming its place', () => {
+  // Arrange
+  const entry = {
+    title: 'Drawer',
+    description: 'A drawer is a panel anchored to an edge of the screen.',
+    draft: true,
+    area: 'components',
+    otherNames: [],
+    describedAs: [
+      'panel that slides in from the right',
+      'slides in from the right',
+    ],
+    notTheSameAs: [{ entry: 'modal', difference: 'blocks the page' }],
+    prompt: 'Open the details in a drawer.',
+    checks: ['Escape closes it.', 'Focus returns.', 'It has a close button.'],
+    read: [],
+    see: [],
+  }
+  const variant = {
+    id: 'drawer--overlay',
+    entry: 'drawer',
+    title: 'Overlay',
+    origin: 'original',
+    credit: 'Made for this site, November 2026',
+    keptBecause: 'The page stays in view but dimmed.',
+    prompt: 'Open the details in a drawer from the right.',
+    platform: 'web',
+    movesByItself: false,
+    stillState: 'open',
+    status: 'draft',
+  }
+
+  // Act
+  const problems = [
+    TERM_PAGE.safeParse({ ...entry, siteKinds: ['product-app', 'shop'] }),
+    TERM_PAGE.safeParse({ ...entry, siteKinds: ['product-app', 'game'] }),
+    TERM_PAGE.safeParse({ ...entry, siteKinds: ['shop', 'shop'] }),
+    VARIANT.safeParse({ ...variant, siteKinds: ['documentation'] }),
+    VARIANT.safeParse({ ...variant, siteKinds: ['intranet'] }),
+  ].map((result) => result.error?.issues.map((issue) => issue.path) ?? [])
+
+  // Assert
+  expect(problems).toEqual([
+    [],
+    [['siteKinds', 1]],
+    [['siteKinds', 1]],
+    [],
+    [['siteKinds', 0]],
+  ])
+})
+
+test('refuses a lastSeen typed by hand, without the hash the review helper records with it, and a checked typed by hand in the same way, naming the key and the helper', () => {
+  // Arrange
+  const use = {
+    source: 'm3-side-sheets-overview',
+    lookFor: 'the two kinds of side sheet',
+    lastSeen: '2026-11-24',
+  }
+  const variant = {
+    id: 'drawer--overlay',
+    entry: 'drawer',
+    title: 'Overlay',
+    origin: 'original',
+    credit: 'Made for this site, November 2026',
+    keptBecause: 'The page stays in view but dimmed.',
+    prompt: 'Open the details in a drawer from the right.',
+    platform: 'web',
+    movesByItself: false,
+    stillState: 'open',
+    status: 'checked',
+  }
+
+  // Act
+  const problems = [SOURCE_USE.safeParse(use), VARIANT.safeParse(variant)].map(
+    (result) =>
+      result.error?.issues.map((issue) => [issue.path, issue.message]) ?? [],
+  )
+
+  // Assert
+  expect(problems).toEqual([
+    [
+      [
+        ['lastSeen'],
+        'is set, but the use has no reviewHash: only the review helper writes lastSeen, with the hash of what the owner looked at (`pnpm review`). Remove lastSeen.',
+      ],
+    ],
+    [
+      [
+        ['status'],
+        'is "checked", but the variant has no reviewHash: only the review helper marks a variant checked, with the hash of what the owner looked at (`pnpm review`). Write "draft".',
+      ],
     ],
   ])
 })

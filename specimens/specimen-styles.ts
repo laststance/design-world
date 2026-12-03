@@ -12,7 +12,7 @@ import {
 
 import ts from 'typescript'
 
-import { SPECIMEN_FILES } from './registry.ts'
+import { SPECIMEN_FILES } from '../lib/specimen-files.ts'
 
 /**
  * The specimen route, as a path from the project's folder. The integration in `blume.config.ts` mounts it, and what it
@@ -123,6 +123,9 @@ const OUTSIDE_REMEDY =
 /** What the scan's error says to do about a script element that may load a file by its `src`. */
 const SCRIPT_SOURCE_REMEDY =
   'Import the file in the frontmatter or in the code of a script element, or teach specimens/specimen-styles.ts to read it. A script element in an HTML comment counts as well: the scan does not tell a comment from markup.'
+
+/** The module that lists the specimens' files, which the scan's error names for a path it refuses. */
+const SPECIMEN_FILES_MODULE = 'lib/specimen-files.ts'
 
 /** What the scan's error says to do about a registered specimen that is no file of specimens/. */
 const REGISTRY_REMEDY =
@@ -664,7 +667,7 @@ function specimenFilesOf(
     // A specimen is a file of specimens/, which a build that does not show it leaves out of its styles
     if (!isInside(file, specimensFolder)) {
       throw unreadConstruct(
-        join(specimensFolder, 'registry.ts'),
+        join(projectRoot, SPECIMEN_FILES_MODULE),
         projectRoot,
         `names '${registered}' for ${variantId}, which leads out of specimens/`,
         REGISTRY_REMEDY,

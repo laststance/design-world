@@ -12,9 +12,13 @@
       }
     ],
     "requires": "The review helper records a hash of what was reviewed: a link's address and lookFor, a variant's own code and text.",
-    "state": "open",
-    "built": "no",
-    "note": "The hash is why Milestone 1 reviews come after the helper (step 5)."
+    "state": "met",
+    "check": {
+      "file": "scripts/review-session.test.ts",
+      "name": "the helper shows one link at a time with where it stands and what to look for, opens it, and on the owner’s yes writes today’s date and the hash of what was looked at into that use"
+    },
+    "red": "had setSeen in lib/page-source.ts write the day without the hash of the review; the test failed with \"AssertionError: expected '---\\ntitle: Drawer\\nread:\\n  - source…' to be '---\\ntitle: Drawer\\nread:\\n  - source…' // Object.is equality\". (2026-12-03).",
+    "note": "lib/review-hash.ts gives the two hashes; the helper writes one with every yes (reviewHash beside lastSeen, and beside \"checked\"). Also \"the hash of a reviewed variant is one of its own text and its own code: a word of its Prompt or a line of its specimen changed since makes it another\" (lib/review-hash.test.ts): left a variant's own code out of variantReviewHash in lib/review-hash.ts; the test failed with \"AssertionError: expected [ true, false, true ] to deeply equal [ true, false, false ]\". (2026-12-03)."
   },
   {
     "id": "BODY-shared-shell-change-not-in-hash",
@@ -25,9 +29,13 @@
       }
     ],
     "requires": "A change to a family's shared shell does not change the hash of its variants.",
-    "state": "open",
-    "built": "no",
-    "note": "CEO review F3."
+    "state": "met",
+    "check": {
+      "file": "lib/catalog.test.ts",
+      "name": "a change to the shell a family of specimens shares changes no variant’s hash: the catalog reads the variant’s own file of specimens/ and nothing it imports"
+    },
+    "red": "had readCatalogFiles in lib/catalog.ts add the shared screen's code to a variant's own code; the test failed with \"AssertionError: expected [ false, false ] to deeply equal [ true, false ]\". (2026-12-03).",
+    "note": "A variant's own code is the one file lib/specimen-files.ts names for it (the list moved there from specimens/registry.ts, so that the catalog can read it); what that file imports is no part of the hash."
   },
   {
     "id": "CEO-I1-review-helper-writes-dates",
@@ -42,9 +50,13 @@
       }
     ],
     "requires": "A review helper the owner starts in a terminal shows one draft at a time, opens the link or the running draft variant, shows what to look for, and writes lastSeen or checked only on the owner's yes.",
-    "state": "open",
-    "built": "no",
-    "note": "No helper exists at HEAD; dates and statuses are edited by hand. Built in step 5 before Milestone 1 (F2)."
+    "state": "met",
+    "check": {
+      "file": "scripts/review-session.test.ts",
+      "name": "the helper opens a draft variant as it runs in the review build, shows its Prompt, why it was kept, its credit and its entry’s checks, and on the owner’s yes marks it checked with its hash and puts its id on the list"
+    },
+    "red": "had reviewVariant in scripts/review-session.ts not open the running variant; the test failed with \"AssertionError: expected [] to deeply equal [ Array(1) ]\". (2026-12-03).",
+    "note": "pnpm review (scripts/review.ts): the summary, then one item at a time. It makes the review build of the checkout and serves it from a server of its own (port 8825). Also \"the helper shows one link at a time with where it stands and what to look for, opens it, and on the owner’s yes writes today’s date and the hash of what was looked at into that use\" (scripts/review-session.test.ts): had setSeen in lib/page-source.ts write the day without the hash of the review; the test failed with \"AssertionError: expected '---\\ntitle: Drawer\\nread:\\n  - source…' to be '---\\ntitle: Drawer\\nread:\\n  - source…' // Object.is equality\". (2026-12-03)."
   },
   {
     "id": "BODY-helper-writes-on-yes",
@@ -55,9 +67,13 @@
       }
     ],
     "requires": "On the owner's yes the helper writes today's date into `lastSeen` or sets the variant to `checked`, and is the only thing that writes either; on a no it leaves the item a draft and can record why.",
-    "state": "open",
-    "built": "no",
-    "note": "The add skill and every drafting agent leave both keys alone."
+    "state": "met",
+    "check": {
+      "file": "scripts/review-session.test.ts",
+      "name": "on a no the page stays as it was and the reason is kept with the item; on a skip nothing is written at all"
+    },
+    "red": "had reviewLink in scripts/review-session.ts write the day on a no as well; the test failed with \"AssertionError: expected [ …(2) ] to deeply equal [ 'content/review-notes.json' ]\". (2026-12-03).",
+    "note": "A yes writes the day and the hash, or \"checked\", the hash and the id on the list of checked variants; a no writes the reason into content/review-notes.json and nothing into the item; a skip writes nothing. Also \"on a no the page stays as it was and the reason is kept with the item; on a skip nothing is written at all\" (scripts/review-session.test.ts): had keepNo in scripts/review-session.ts drop the reason; the test failed with \"AssertionError: expected '{\\n  \"b0f8639fce77cc097950fa44df7d872…' to be '{\\n  \"b0f8639fce77cc097950fa44df7d872…' // Object.is equality\". (2026-12-03)."
   },
   {
     "id": "BODY-helper-summary-of-waiting",
@@ -68,9 +84,13 @@
       }
     ],
     "requires": "At start, and on its own without a terminal, the helper prints what waits (links, variants, entries by area) and each area's and each kind of site's count against its v1 floor.",
-    "state": "open",
-    "built": "no",
-    "note": "CEO review O1, F10."
+    "state": "met",
+    "check": {
+      "file": "scripts/review-summary.test.ts",
+      "name": "the summary opens with the links, variants and entries that wait, then gives each area its published entries against its v1 floor (100, 30, 18, none for Systems) with what waits there"
+    },
+    "red": "set the floor of Components to 18 in scripts/review-summary.ts; the test failed with \"AssertionError: expected [ …(16) ] to deeply equal [ …(16) ]\". (2026-12-03).",
+    "note": "scripts/review-summary.ts: 100 for Components, 30 for Layout, 18 for each other area, none for Systems; ten for each kind of site. pnpm review:summary prints it without a terminal. Also \"the summary runs with no terminal: it ends with status 0 and prints what waits, each area against its floor and each kind of site against its own\" (scripts/review.test.ts): had reviewCommand in scripts/review-command.ts give the summary only at a terminal; the test failed with \"AssertionError: expected [ 1, …(1) ] to deeply equal [ +0, '' ]\". (2026-12-03)."
   },
   {
     "id": "BODY-helper-needs-terminal",
@@ -81,9 +101,13 @@
       }
     ],
     "requires": "Started without a terminal the helper does not wait: it exits with an error saying publishing needs the owner at a terminal and naming the summary, which needs none.",
-    "state": "open",
-    "built": "no",
-    "note": "DX review D8."
+    "state": "met",
+    "check": {
+      "file": "scripts/review.test.ts",
+      "name": "started with no terminal the helper ends with status 1, says on standard error that publishing needs the owner at a terminal, that nothing was changed and not to retry, names the summary command, and prints nothing else"
+    },
+    "red": "had scripts/review.ts end with status 0 after an error; the test failed with \"AssertionError: expected { status: +0, stdout: '', …(1) } to deeply equal { status: 1, stdout: '', …(1) }\". (2026-12-03).",
+    "note": "The real script is started with no terminal on its input or output: status 1, one sentence on standard error, nothing on standard output."
   },
   {
     "id": "CEO-F7-take-down-action",
@@ -98,9 +122,13 @@
       }
     ],
     "requires": "The review helper has a take-down action that sets a variant and every decision that names it back to draft in one step, so the build still passes; a test covers it.",
-    "state": "open",
-    "built": "no",
-    "note": "The build rule behind it: a checked decision that names a draft variant fails the build (Section 6 row)."
+    "state": "met",
+    "check": {
+      "file": "scripts/review-project.test.ts",
+      "name": "a take-down always builds: with everything published, taking down a variant a published decision compares leaves a production catalog that shows neither, where the variant made a draft alone fails the build"
+    },
+    "red": "had takeDownWrites in scripts/review-writes.ts leave the decisions as they were; the test failed with \"CatalogError: The content has a problem:\". (2026-12-03).",
+    "note": "pnpm review --take-down <variant-id>. The test publishes a copy of the project's own content through the helper, shows that the variant made a draft alone fails the build (DW1604), then takes it down and builds."
   },
   {
     "id": "CEO-F2-owner-reviews-milestone-one",
@@ -128,9 +156,13 @@
       }
     ],
     "requires": "Only the review helper writes lastSeen and checked; the add skill and drafting agents never write them.",
-    "state": "open",
-    "built": "no",
-    "note": "The schema accepts lastSeen and checked from any editor; the CI rule that fails a pull request changing them is an engineering item (18)."
+    "state": "met",
+    "check": {
+      "file": "catalog-boundary.test.ts",
+      "name": "only the review helper writes lastSeen and checked: the module that writes a review into a file, scripts/review-writes.ts, is loaded by the helper’s session and by the sample of a partly published site, which is published through it, and by nothing else"
+    },
+    "red": "had scripts/spec-status.ts load scripts/review-writes.ts; the test failed with \"AssertionError: expected [ 'scripts/published-sample.ts', …(4) ] to deeply equal [ 'scripts/published-sample.ts', …(3) ]\". (2026-12-03).",
+    "note": "Every text a review writes is in scripts/review-writes.ts (and withSourceSeen of lib/page-source.ts, whose loaders another guard lists). The rule has teeth in the build: a lastSeen or a \"checked\" without the hash the helper records fails every command (DW1110, DW1111). Also \"refuses a lastSeen typed by hand, without the hash the review helper records with it, and a checked typed by hand in the same way, naming the key and the helper\" (lib/schemas.test.ts): had SOURCE_USE in lib/schemas.ts take a lastSeen without a reviewHash; the test failed with \"AssertionError: expected [ [], [ [ [ 'status' ], …(1) ] ] ] to deeply equal [ [ [ [ 'lastSeen' ], …(1) ] ], …(1) ]\". (2026-12-03). The CI rule for a pull request of the add skill is ENG-D20, in step 10."
   },
   {
     "id": "CEO-SEC2-helper-needs-terminal",
@@ -141,9 +173,13 @@
       }
     ],
     "requires": "The review helper exits when an agent or a script starts it: it needs a person at the keyboard.",
-    "state": "open",
-    "built": "no",
-    "note": "A terminal shows presence, not identity."
+    "state": "met",
+    "check": {
+      "file": "scripts/review-command.test.ts",
+      "name": "started without a terminal the helper does not wait: a review and a take-down stop at once with DW2001, saying that nothing was changed, not to retry, and that the summary needs no terminal"
+    },
+    "red": "took the look for a terminal out of reviewCommand in scripts/review-command.ts; the test failed with \"AssertionError: expected [ { kind: 'review' }, …(1) ] to deeply equal [ …(2) ]\". (2026-12-03).",
+    "note": "reviewCommand looks for a terminal on the input and the output before anything is read or written (DW2001). A terminal shows presence, not identity."
   },
   {
     "id": "CEO-SEC2-helper-skip-keeps-draft",
@@ -154,9 +190,13 @@
       }
     ],
     "requires": "When a link will not open (timeout, bot wall) the owner answers no or skips in the review helper, and the item stays a draft with the reason kept.",
-    "state": "open",
-    "built": "no",
-    "note": "The helper writes nothing on no or skip."
+    "state": "met",
+    "check": {
+      "file": "scripts/review-writes.test.ts",
+      "name": "a no keeps the reason with the item it was given for, by the hash of what was looked at, and a yes takes the item’s note away"
+    },
+    "red": "had withReviewNote in scripts/review-writes.ts keep no note; the test failed with \"AssertionError: expected '{}\\n' to be '{\\n  \"9be1f1f9400f979066147032f1e3927…' // Object.is equality\". (2026-12-03).",
+    "note": "The reason is kept in content/review-notes.json by the hash of the item as it was, with the day; the helper shows it with the item the next time, and a yes takes it away."
   },
   {
     "id": "CEO-SEC4-helper-answers-are-idempotent",
@@ -167,9 +207,13 @@
       }
     ],
     "requires": "In the review helper, answering yes twice writes the same date twice and changes nothing, and a run stopped half way keeps each answer already written.",
-    "state": "open",
-    "built": "no",
-    "note": "By design: each answer is written as it is given."
+    "state": "met",
+    "check": {
+      "file": "scripts/review-session.test.ts",
+      "name": "a second yes to the same link on the same day leaves the page the same to the letter"
+    },
+    "red": "had setSeen in lib/page-source.ts add the use once more with each yes; the test failed with \"AssertionError: expected '---\\ntitle: Drawer\\nread:\\n  - source…' to be '---\\ntitle: Drawer\\nread:\\n  - source…' // Object.is equality\". (2026-12-03).",
+    "note": "Each answer is written as it is given. Also \"a run the owner stops half way keeps each answer already given: the first yes is on disk, and the items after the stop are untouched\" (scripts/review-session.test.ts): had writeYes in scripts/review-session.ts write nothing; the test failed with \"AssertionError: expected [] to deeply equal [ Array(1) ]\". (2026-12-03)."
   },
   {
     "id": "CEO-O1-helper-summary",
@@ -180,9 +224,13 @@
       }
     ],
     "requires": "The review helper starts with a summary of the links, variants and entries that wait, by area, and each area's count against its v1 floor; the same summary runs on demand.",
-    "state": "open",
-    "built": "no",
-    "note": "Example: '42 links, 9 variants and 3 entries wait; Motion has 11 of 18'. F10 adds the count per kind of site."
+    "state": "met",
+    "check": {
+      "file": "scripts/review.test.ts",
+      "name": "the summary runs with no terminal: it ends with status 0 and prints what waits, each area against its floor and each kind of site against its own"
+    },
+    "red": "had reviewCommand in scripts/review-command.ts give the summary only at a terminal; the test failed with \"AssertionError: expected [ 1, …(1) ] to deeply equal [ +0, '' ]\". (2026-12-03).",
+    "note": "The helper prints the summary when it starts; pnpm review:summary prints it alone. Also \"the summary opens with the links, variants and entries that wait, then gives each area its published entries against its v1 floor (100, 30, 18, none for Systems) with what waits there\" (scripts/review-summary.test.ts): set the floor of Components to 18 in scripts/review-summary.ts; the test failed with \"AssertionError: expected [ …(16) ] to deeply equal [ …(16) ]\". (2026-12-03)."
   },
   {
     "id": "CEO-F3-edit-after-review-is-draft",
@@ -193,9 +241,13 @@
       }
     ],
     "requires": "A build rule makes an item a draft again when it no longer matches its recorded hash; the helper's list shows it as waiting for re-review.",
-    "state": "open",
-    "built": "no",
-    "note": "No hash is recorded anywhere at HEAD. lastSeen is a bare date; checked is a status."
+    "state": "met",
+    "check": {
+      "file": "lib/catalog.test.ts",
+      "name": "a checked variant whose own text or code changed since its review is a draft again, whatever its file says: production shows it only as it was reviewed, and a new place among the variants changes nothing"
+    },
+    "red": "had readVariant in lib/catalog.ts take every recorded hash for the hash of the variant as it stands; the test failed with \"AssertionError: expected [ …(4) ] to deeply equal [ …(4) ]\". (2026-12-03).",
+    "note": "The catalog compares each recorded hash with the item as it stands: a use that changed has no lastSeen, a variant that changed has the status draft, and each is marked changedSinceReview. Also \"the day of a review counts for what the owner looked at: a use whose address or what to look for changed since has no day and waits again, and one that still matches keeps its day\" (lib/catalog.test.ts): had resolveUses in lib/catalog.ts take every recorded hash for the hash of the use as it stands; the test failed with \"AssertionError: expected [ [ …(2) ], [ …(2) ] ] to deeply equal [ [ …(2) ], …(1) ]\". (2026-12-03). Also \"a checked variant whose own code or text changed since its review waits again, and a change of nothing but its place among the variants leaves it reviewed\" (scripts/review-items.test.ts): had waitingVariants in scripts/review-items.ts call every waiting variant new; the test failed with \"AssertionError: expected [ [], …(3) ] to deeply equal [ [], …(3) ]\". (2026-12-03)."
   },
   {
     "id": "CEO-F3-shared-shell-edit-changes-nothing",
@@ -206,9 +258,13 @@
       }
     ],
     "requires": "An edit to a family's shared shell does not make a reviewed variant a draft again.",
-    "state": "open",
-    "built": "no",
-    "note": "Only a variant's own code and text count."
+    "state": "met",
+    "check": {
+      "file": "scripts/review-project.test.ts",
+      "name": "an edit to the shell the specimens share leaves every reviewed variant checked, and an edit to a variant’s own file makes that variant, and no other, a draft that waits again"
+    },
+    "red": "had readCatalogFiles in lib/catalog.ts add the shared screen's code to a variant's own code; the test failed with \"AssertionError: expected [ …(4) ] to deeply equal []\". (2026-12-03).",
+    "note": "On a copy of the project's own content, reviewed whole: a line added to specimens/shared/AppScreen.tsx and to specimens/drawer/PanelParts.tsx leaves nothing waiting; a line added to specimens/drawer/Push.tsx makes Push, and no other variant, wait again."
   },
   {
     "id": "CEO-F10-summary-counts-kinds",
@@ -219,9 +275,13 @@
       }
     ],
     "requires": "The review helper's summary counts entries and variants per kind of site.",
-    "state": "open",
-    "built": "no",
-    "note": "Shows a skew toward one kind of site before v1."
+    "state": "met",
+    "check": {
+      "file": "scripts/review-summary.test.ts",
+      "name": "the summary counts, for each of the six kinds of site, the published entries and the checked variants tagged with it against the floor of ten; a draft counts for no kind"
+    },
+    "red": "had reviewSummary in scripts/review-summary.ts count drafts for a kind of site too; the test failed with \"AssertionError: expected [ …(7) ] to deeply equal [ …(7) ]\". (2026-12-03).",
+    "note": "siteKinds on entries and variants (lib/schemas.ts); the summary counts what production shows."
   },
   {
     "id": "DES-D30-review-helper-refuses-failing-variant",
@@ -232,9 +292,13 @@
       }
     ],
     "requires": "The review helper asks the question and refuses a variant whose accessibility check fails.",
-    "state": "open",
-    "built": "no",
-    "note": "The review helper is step 5; none at HEAD."
+    "state": "met",
+    "check": {
+      "file": "scripts/review-session.test.ts",
+      "name": "the helper refuses a variant whose accessibility check fails: it names the broken rules, asks nothing, opens nothing and writes nothing"
+    },
+    "red": "had reviewVariant in scripts/review-session.ts ask the owner about a variant whose accessibility check fails; the test failed with \"AssertionError: expected [ '', '1 of 1', …(9) ] to deeply equal [ '', '1 of 1', …(2) ]\". (2026-12-03).",
+    "note": "The helper runs axe on the specimen's own page in the review build before it asks anything (lib/specimen-accessibility.ts). Also \"of a rebuild the helper first asks whether it still shows what the design was kept for and whether its credit says what differs; only two yeses mark it checked\" (scripts/review-session.test.ts): had askAboutVariant in scripts/review-session.ts skip the question about a rebuild; the test failed with \"AssertionError: expected [ …(2) ] to deeply equal [ …(2) ]\". (2026-12-03). Also \"the accessibility check the review helper runs names the rule a specimen breaks: a button with no name is reported as button-name\" (tests/review/review-accessibility.spec.ts), in a browser on the review build: had specimenViolations report no rule; the test failed with \"Expected: [\"button-name\"], Received: []\". (2026-12-03). The first run of the helper at a terminal found the check asking axe for a page of a context it could not open one in; the test above runs the same function."
   },
   {
     "id": "DX-D8-review-helper-without-a-terminal-says-so",
@@ -245,9 +309,13 @@
       }
     ],
     "requires": "The review helper started with no terminal exits non-zero on stderr: publishing needs the owner at a terminal (NO_TERMINAL), nothing was changed, do not retry, and the summary command needs no terminal.",
-    "state": "open",
-    "built": "no",
-    "note": "The CAP4 path that capped Pass 3 at 4. The helper is step 5 and not built. Code names are placeholders."
+    "state": "met",
+    "check": {
+      "file": "lib/review-errors.test.ts",
+      "name": "the error of a helper started with no terminal says that publishing needs the owner at a terminal, that nothing was changed, not to retry, and which command needs none, with its code"
+    },
+    "red": "took \"Nothing was changed. Do not retry\" out of the error in lib/review-errors.ts; the test failed with \"AssertionError: expected [ 'ReviewError', 'DW2001', …(1) ] to deeply equal [ 'ReviewError', 'DW2001', …(1) ]\". (2026-12-03).",
+    "note": "The code is DW2001 (the plan's NO_TERMINAL was a placeholder); ERRORS.md explains it, with DW2002 to DW2004. Also \"started with no terminal the helper ends with status 1, says on standard error that publishing needs the owner at a terminal, that nothing was changed and not to retry, names the summary command, and prints nothing else\" (scripts/review.test.ts): had scripts/review.ts end with status 0 after an error; the test failed with \"AssertionError: expected { status: +0, stdout: '', …(1) } to deeply equal { status: 1, stdout: '', …(1) }\". (2026-12-03)."
   },
   {
     "id": "ENG-C4-owner-publishes-and-dates",
@@ -275,8 +343,12 @@
       }
     ],
     "requires": "A review helper script exists under scripts/ for the owner's reviews of sources and variants.",
-    "state": "open",
-    "built": "no",
-    "note": "Not built. Next Steps step 5 describes what it does."
+    "state": "met",
+    "check": {
+      "file": "package-scripts.test.ts",
+      "name": "the review helper is a script of the project: pnpm review starts scripts/review.ts, which exists, and pnpm review:summary the same script for its summary alone"
+    },
+    "red": "had pnpm review start another script in package.json; the test failed with \"AssertionError: expected [ 'jiti scripts/spec-status.ts', …(1) ] to deeply equal [ 'jiti scripts/review.ts', …(1) ]\". (2026-12-03).",
+    "note": "scripts/review.ts with review-command.ts, review-items.ts, review-summary.ts, review-session.ts and review-writes.ts; own-review-server.ts serves the review build for it and for the recording."
   }
 ]

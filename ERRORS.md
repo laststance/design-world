@@ -16,8 +16,10 @@ problem's code. The command ends with status 1 and writes the list to standard e
 of its own (`Failed to load config`), whose link leads to Blume's documentation of the configuration: the lines above
 are the ones to read.
 
-A code never changes and never gets a second meaning. `lib/content-problems.ts` holds the codes, and
-`errors-document.test.ts` fails when this document and that list differ.
+A code never changes and never gets a second meaning. `lib/content-problems.ts` holds the codes of the content, and
+`lib/review-errors.ts` those of the review helper (`pnpm review`), whose errors are a sentence of their own on
+standard error: what failed, what to do, the code, and where this document explains it. `errors-document.test.ts`
+fails when this document and those two lists differ.
 
 ## A file that cannot be read
 
@@ -122,6 +124,22 @@ its name, its path or anything taken from it. Add the hash, or correct `origin`.
 **A variant made for this site has the hash of a source.**
 
 A variant whose `origin` is `original` came from no capture and no session. Remove `sourceHash`, or correct `origin`.
+
+### DW1110
+
+**A use has the day of a review or its hash without the other.**
+
+The review helper (`pnpm review`) writes `lastSeen` and `reviewHash` together as the owner answers yes: the day the
+source was opened, and the hash of its address and of what was looked for. A day without a hash was typed by hand, and
+a hash without a day vouches for nothing. Remove the one that stands alone; only the helper writes the two.
+
+### DW1111
+
+**A variant is checked without the hash of its review, or a draft with one.**
+
+The review helper writes `reviewHash` as it marks a variant `checked`, and takes it away when the variant is taken
+down. A `checked` without a hash was typed by hand: write `draft`. A hash on a draft vouches for nothing: remove it.
+Only the helper writes the two.
 
 ## Entries
 
@@ -326,3 +344,35 @@ Every page in `content/decisions/` but its index is a decision. Without `type: d
 **Two decisions have one title.**
 
 The Markdown copy of a decision's page finds its decision by the title. Give one of the two another title.
+
+## The review helper
+
+### DW2001
+
+**The review helper was started without a terminal.**
+
+`pnpm review` publishes: on the owner's yes it writes `lastSeen` or `checked`. That needs the owner at a keyboard, so
+the helper looks for a terminal on its input and its output, and stops at once without one: an agent, a script or a
+pipe started it. Nothing was changed. A retry ends the same way: ask the owner to run the command in a terminal.
+`pnpm review:summary` prints what waits and needs no terminal.
+
+### DW2002
+
+**The review helper was given an argument it does not know.**
+
+It takes none (the review), `--summary` (what waits, alone), or `--take-down <variant-id>` (one published variant
+back to draft, with the decisions that compare it). The message quotes what it was given. Nothing was changed.
+
+### DW2003
+
+**A variant to take down does not exist.**
+
+`pnpm review --take-down <variant-id>` names a variant by its id, which is the name of its file under
+`variants/<entry-id>/` without `.json`. No variant has the id given. Nothing was changed.
+
+### DW2004
+
+**A variant to take down is not published.**
+
+Only a variant whose file says `checked` is on the public site. The file of the variant given says `draft`, so there
+is nothing to take down. Nothing was changed.

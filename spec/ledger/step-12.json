@@ -414,7 +414,7 @@
     "requires": "A registry address with no item answers 404 with a body naming the address, a stable code and where the items are listed.",
     "state": "open",
     "built": "no",
-    "note": "Pass 3 path \"registry-missing\". No registry item exists (specimens/registry.ts is the host's own module, not the shadcn registry)."
+    "note": "Pass 3 path \"registry-missing\". No registry item exists (lib/specimen-files.ts is the host's own module, not the shadcn registry)."
   },
   {
     "id": "DX-DXT6-each-error-says-whether-to-retry-and-what-changed",

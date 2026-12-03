@@ -89,7 +89,7 @@
       "file": "catalog-boundary.test.ts",
       "name": "the content comes from its files through the catalog alone: of the modules outside the tests only those listed here open a file, each for the files its line names"
     },
-    "red": "added `import { readFileSync } from 'node:fs'` to features/entry/entry-view.ts; the test failed with \"AssertionError: expected [ 'blume.config.ts', …(12) ] to deeply equal [ 'blume.config.ts', …(11) ]\" (diff: + \"features/entry/entry-view.ts\",). (2026-12-03).",
+    "red": "added `import { readFileSync } from 'node:fs'` to features/entry/entry-view.ts; the test failed with \"AssertionError: expected [ 'blume.config.ts', …(12) ] to deeply equal [ 'blume.config.ts', …(11) ]\" (diff: + \"features/entry/entry-view.ts\",). (2026-12-03). Witnessed again with the review helper: had scripts/review-command.ts load node:fs; the test failed with \"AssertionError: expected [ 'blume.config.ts', …(13) ] to deeply equal [ 'blume.config.ts', …(12) ]\". (2026-12-03).",
     "note": "catalog-boundary.test.ts lists the modules that open a file, take a frontmatter or write an address out, and fails on any other. catalog-boundary.test.ts (\"no module takes the content in past the catalog: none loads Astro’s content collections, a file of content or data as a module, or a glob of files, and Blume’s snapshot of the site comes in through lib/blume-data.ts alone\") failed with + \"features/indexes/AreaEntries.astro\": [ \"astro:content\", \"../../variants/drawer/drawer--overlay.json\", \"import.meta.glob()\", ] once that component imported the three. catalog-boundary.test.ts (\"the reader of a page’s file beside the catalog, lib/page-source.ts, is loaded by the sample of a partly published site and by the production tests alone, and by no module of the site\") failed with + \"features/entry/entry-view.ts\" once that module imported lib/page-source.ts. \"the catalog builds the site’s addresses: no other module writes one out but those listed here, each for what its line names\" (catalog-boundary.test.ts) was seen to fail too: wrote a template `/stills/${…}` into features/entry/entry-view.ts, and it said \"AssertionError: expected [ 'blume.config.ts', …(6) ] to deeply equal [ 'blume.config.ts', …(5) ]\". lib/page-source.ts reads a page's file beside the catalog, for the sample of a partly published site and the production tests alone. Search and llms.txt are Blume's own, from the pages the catalog has checked."
   },
   {
@@ -583,9 +583,9 @@
     "state": "met",
     "check": {
       "file": "blume-config.test.ts",
-      "name": "Blume checks an entry’s frontmatter with the schemas the catalog parses it with: the configuration gives the page type \"term\" the eight keys of an entry, each the very schema the catalog’s own holds"
+      "name": "Blume checks an entry’s frontmatter with the schemas the catalog parses it with: the configuration gives the page type \"term\" the nine keys of an entry, each the very schema the catalog’s own holds"
     },
-    "red": "gave Blume another schema for `prompt` than TERM_KEYS has, in blume.config.ts; the test failed with \"AssertionError: expected [ 'prompt' ] to deeply equal []\". (2026-12-03).",
+    "red": "gave Blume another schema for `prompt` than TERM_KEYS has, in blume.config.ts; the test failed with \"AssertionError: expected [ 'prompt' ] to deeply equal []\". (2026-12-03). Witnessed again once an entry had nine keys (siteKinds): gave Blume another schema for `prompt` than TERM_KEYS has, in blume.config.ts; the test failed with \"AssertionError: expected [ 'prompt' ] to deeply equal []\". (2026-12-03).",
     "note": "blume.config.ts gives Blume TERM_KEYS for the page type `term`, and TERM_PAGE, which the catalog parses with, holds the same schemas. \"fails on a variant that breaks its schema, naming the key\" (lib/catalog.test.ts) was seen to fail too: had readVariant in lib/catalog.ts drop a variant's schema problems, and it said \"AssertionError: expected [Function build] to throw an error\"."
   },
   {
@@ -619,7 +619,7 @@
       "file": "lib/catalog.test.ts",
       "name": "refuses to rename a variant that was checked: once its id is in the list of checked variants, a build without a variant of that id fails, naming the id"
     },
-    "red": "took the check of the list's ids (DW1307) out of checkCheckedVariants in lib/catalog.ts; the test failed with \"AssertionError: expected [Function build] to throw an error\". (2026-12-03).",
+    "red": "took the check of the list's ids (DW1307) out of checkCheckedVariants in lib/catalog.ts; the test failed with \"AssertionError: expected [Function build] to throw an error\". (2026-12-03). Witnessed again once a checked variant carried the hash of its review: took the check of the list's ids (DW1307) out of checkCheckedVariants in lib/catalog.ts; the test failed with \"AssertionError: expected [Function build] to throw an error\". (2026-12-03).",
     "note": "content/checked-variants.json holds the id of every checked variant (empty today: none is checked). \"fails on a checked variant that the list of checked variants does not hold, saying where to add its id\" (lib/catalog.test.ts) was seen to fail too: took the check of a checked variant against the list (DW1306) out of checkCheckedVariants in lib/catalog.ts, and it said \"AssertionError: expected [Function build] to throw an error\". A rename is refused; no old address is redirected."
   },
   {
