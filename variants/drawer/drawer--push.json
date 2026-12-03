@@ -9,6 +9,7 @@
   "platform": "web",
   "movesByItself": false,
   "stillState": "open",
-  "status": "draft",
+  "status": "checked",
+  "reviewHash": "2926d4e8486237408e13631eae087ce7045b5bd41ffd42175383bb2575e48037",
   "position": 2
 }

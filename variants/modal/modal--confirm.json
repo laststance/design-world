@@ -9,5 +9,6 @@
   "platform": "web",
   "movesByItself": false,
   "stillState": "open",
-  "status": "draft"
+  "status": "checked",
+  "reviewHash": "931f586d84166f1d5f2b0a49700fc09ac06573beb9c57920054e5e412ba26c2d"
 }
