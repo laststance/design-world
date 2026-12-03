@@ -1,0 +1,37 @@
+name: Live
+
+# Vercel reports each deployment as a status of its commit. Once one is done, ask the deployed site what it answers:
+# no check of the repository's files can read what the host really serves.
+on:
+  status:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-${{ github.event.sha }}
+  cancel-in-progress: true
+
+jobs:
+  live:
+    name: Live site
+    if: github.event.context == 'Vercel' && github.event.state == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Prepare environment
+        uses: ./.github/actions/prepare
+
+      # A commit of main is the production deployment; any other is a branch's preview, for the owner's team alone.
+      - name: Ask the deployed site what it answers
+        env:
+          BRANCHES: ${{ join(github.event.branches.*.name, ' ') }}
+        run: |
+          case " $BRANCHES " in
+            *" main "*) pnpm live production ;;
+            *) pnpm live preview "${BRANCHES%% *}" ;;
+          esac

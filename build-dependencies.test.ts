@@ -164,3 +164,22 @@ test('every package the configuration and the modules of the project it loads ne
   expect(loaded).toEqual(expect.arrayContaining(['blume', 'typescript', 'zod']))
   expect(notDependencies).toEqual([])
 })
+
+test('the site is built static with no adapter of a host: package.json names none of Astro’s adapters, so Vercel serves the files the build writes', () => {
+  // Arrange
+  const manifest: {
+    readonly dependencies?: Readonly<Record<string, string>>
+    readonly devDependencies?: Readonly<Record<string, string>>
+  } = JSON.parse(readFileSync('package.json', 'utf8'))
+
+  // Act
+  const adapters = Object.keys({
+    ...manifest.dependencies,
+    ...manifest.devDependencies,
+  }).filter((name) =>
+    /^@astrojs\/(?:vercel|netlify|cloudflare|node|deno)$/u.test(name),
+  )
+
+  // Assert
+  expect(adapters).toEqual([])
+})

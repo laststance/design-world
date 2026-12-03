@@ -623,3 +623,32 @@ test('builds the static site in CI with pnpm build and refuses a build that Astr
   expect(refusesAServerBuild).toThrow('This is a server build')
   expect(letsAStaticBuildPass).not.toThrow()
 })
+
+test('once Vercel reports a deployment as done, the Live workflow asks the deployed site what it answers: the production site for a commit of main, the branch’s preview for any other, each through pnpm live', () => {
+  // Arrange
+  const scripts = packageScripts()
+  const source = readFileSync('.github/workflows/live.yml', 'utf8')
+  const workflow: {
+    readonly on: Readonly<Record<string, unknown>>
+    readonly jobs: Readonly<Record<string, Job>>
+  } = parse(source)
+
+  // Act
+  const job = workflow.jobs.live
+  const commands = runCommandsOf(job)
+    .join('\n')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line.includes('pnpm live'))
+
+  // Assert
+  expect(Object.keys(workflow.on)).toEqual(['status'])
+  expect(job?.if).toBe(
+    "github.event.context == 'Vercel' && github.event.state == 'success'",
+  )
+  expect(commands).toEqual([
+    '*" main "*) pnpm live production ;;',
+    '*) pnpm live preview "${BRANCHES%% *}" ;;',
+  ])
+  expect(scripts.live).toBe('jiti scripts/check-live-site.ts')
+})
