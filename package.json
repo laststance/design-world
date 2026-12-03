@@ -19,6 +19,7 @@
     "spec:status": "jiti scripts/spec-status.ts",
     "review": "jiti scripts/review.ts",
     "review:summary": "jiti scripts/review.ts --summary",
+    "live": "jiti scripts/check-live-site.ts",
     "validate": "blume validate --strict",
     "doctor": "blume doctor",
     "typecheck": "tsc --noEmit",

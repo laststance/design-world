@@ -25,6 +25,7 @@ pnpm preview:review   # serve the review build at http://localhost:4321 (it stop
 pnpm specimens:record # make the review build, then record each variant's still and accessibility tree
 pnpm review:summary   # what waits for the owner's review, and each area and kind of site against its v1 floor
 pnpm review           # the owner's review, at a terminal: one draft at a time (see "The review helper")
+pnpm live production  # ask the deployed site what it answers (the Live workflow runs it after each deployment)
 ```
 
 Run by hand, `pnpm preview` and `pnpm preview:review` serve at `http://localhost:4321`, which answers on `localhost` and
@@ -442,14 +443,23 @@ one give a host the same), or when a host file of the build lacks the rule as it
 
 The site is deployed on Vercel, at https://design-world-two.vercel.app: the project `design-world` of the team
 `laststance`, connected to this repository. A merge to `main` is the production deploy, and a push to any other branch
-gets a preview, which Vercel's Standard Protection shows only to members of the team. The project's settings live in
-Vercel's dashboard, where no check of the repository reads them: no framework preset, `pnpm build`, the output folder
+gets a preview, which Vercel's Standard Protection shows only to members of the team. A deployment that turns out bad
+is rolled back in Vercel's dashboard (Instant Rollback) or with `vercel rollback --scope laststance`: the previous
+deployment serves again while the fix is made.
+
+Vercel reports each deployment as a status of its commit, and the Live workflow (`.github/workflows/live.yml`) then
+asks the deployed site what it answers (`pnpm live production`, `pnpm live preview <branch>`; `scripts/live-site.ts`):
+the production site must give its home page and its licence page under their titles, hold nothing at an address nobody
+wrote, and send a specimen page's address with `frame-ancestors 'self'`; a branch's preview must send a reader who is
+not signed in to Vercel's sign-in.
+
+The project's settings live in
+Vercel's dashboard, where no check of the repository's files reads them: no framework preset, `pnpm build`, the output folder
 `dist`, and the variable `ENABLE_EXPERIMENTAL_COREPACK=1`, so that a build runs the pnpm that `package.json` names.
 Vercel takes the Node.js release from `engines` in `package.json` before its own setting, so that field names the
 major of `.node-version` and no later one (`node-version.test.ts`). The production build shows no specimen page while
-every variant is a draft, so one look is still owed once the first variant is shown:
-`curl -sI https://design-world-two.vercel.app/specimens/<variant-id>` must show a `content-security-policy` line with
-`frame-ancestors 'self'`.
+every variant is a draft: until the first one is shown, the live check reads the frame rule from the answer of an
+address under `/specimens/` that holds no page, and one look at the stage of a published entry is still owed.
 
 ## Licence
 

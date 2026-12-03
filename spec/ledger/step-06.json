@@ -12,9 +12,13 @@
       }
     ],
     "requires": "The static build is deployed to production on Vercel (team scope laststance) on merge to main.",
-    "state": "open",
-    "built": "yes",
-    "note": "design-world-two.vercel.app answers 200 from Vercel, built when #17 merged. CLAUDE.md names the team; no check in the repository reads the host's settings."
+    "state": "met",
+    "check": {
+      "file": "ci-workflows.test.ts",
+      "name": "once Vercel reports a deployment as done, the Live workflow asks the deployed site what it answers: the production site for a commit of main, the branch’s preview for any other, each through pnpm live"
+    },
+    "red": "had the Live workflow wait for a status of Netlify's in .github/workflows/live.yml; the test failed with \"AssertionError: expected 'github.event.context == \\'Netlify\\' &…' to be 'github.event.context == \\'Vercel\\' &&…' // Object.is equality\". (2026-12-03).",
+    "note": "Vercel builds each commit of main and reports it as a status of the commit; the Live workflow then reads https://design-world-two.vercel.app. Also \"a production site that is down, serves another site, answers a missing page with 200, or sends a specimen page without the frame rule is reported, each with what it answered\" (scripts/live-site.test.ts): had productionProblems in scripts/live-site.ts take any answer for an address nobody wrote; the test failed with \"AssertionError: expected [ …(3) ] to deeply equal [ …(4) ]\". (2026-12-03)."
   },
   {
     "id": "ENG-NIS-deploy-owner-decision",
@@ -178,9 +182,13 @@
       }
     ],
     "requires": "A preview of a pushed branch on Vercel can be opened only by someone signed in to the owner's Vercel team.",
-    "state": "open",
-    "built": "yes",
-    "note": "A branch preview answers 302 to Vercel's sign-in (README: Standard Protection). Previews run `pnpm build`, so they show no drafts; the dev server and the review build do (eng review D11)."
+    "state": "met",
+    "check": {
+      "file": "scripts/live-site.test.ts",
+      "name": "a preview that sends a reader without a sign-in to Vercel’s sign-in has no problem, and one that answers with the site itself is reported: a preview is for the owner’s team alone"
+    },
+    "red": "had previewProblems in scripts/live-site.ts take any answer of a preview; the test failed with \"AssertionError: expected [ [], [], [], [] ] to deeply equal [ [], [], …(2) ]\". (2026-12-03).",
+    "note": "The Live workflow asks the preview of each pushed branch, once Vercel reports it deployed: it must send a reader who is not signed in to Vercel's sign-in (on 2026-12-03 a preview answered 302 to vercel.com/sso-api). The setting itself is in Vercel's dashboard."
   },
   {
     "id": "BODY-page-licence",
@@ -313,7 +321,7 @@
     "requires": "Every merge to main deploys the production site on Vercel under the laststance team scope, and a bad deploy is rolled back by serving the previous deployment.",
     "state": "open",
     "built": "partly",
-    "note": "The owner asked for a production deploy on 2026-12-02. vercel.json and Vercel-aware SITE_URL exist; no deployment is evidenced in the repository (no .vercel link)."
+    "note": "Vercel deploys each commit of main under the team laststance, and the Live workflow reads the production site after it (ENG-NIS-deploy-production-on-vercel). A bad deploy is rolled back in Vercel's dashboard or with `vercel rollback` (README, \"Hosting\"): a feature of the host, which no check of the project runs."
   },
   {
     "id": "DES-D32-markdown-copy-of-every-page",
@@ -379,9 +387,13 @@
       }
     ],
     "requires": "The site is deployed on Vercel as a static build, without a Vercel adapter.",
-    "state": "open",
-    "built": "no",
-    "note": "Not deployed at HEAD. vercel.json carries the frame rule. The owner asked for a production deploy on 2026-12-02; the goal had excluded one."
+    "state": "met",
+    "check": {
+      "file": "build-dependencies.test.ts",
+      "name": "the site is built static with no adapter of a host: package.json names none of Astro’s adapters, so Vercel serves the files the build writes"
+    },
+    "red": "named Astro's Vercel adapter among the dependencies of package.json for the run; the test failed with \"AssertionError: expected [ '@astrojs/vercel' ] to deeply equal []\". (2026-12-03).",
+    "note": "Blume's default static build, served by Vercel from dist/ (README, \"Hosting\"). A build Astro does not report as static stops (assertStaticBuild, guarded in ci-workflows.test.ts), and the Live workflow reads the deployed site."
   },
   {
     "id": "DES-WWO-licence-files-and-page",
@@ -601,9 +613,13 @@
       }
     ],
     "requires": "Pull-request previews, which show drafts, are limited to the owner's Vercel team.",
-    "state": "open",
-    "built": "partly",
-    "note": "CLAUDE.md says a branch other than main gets a preview that only the team sees. The setting is in Vercel's dashboard; no check in the repository reads it."
+    "state": "met",
+    "check": {
+      "file": "scripts/live-site.test.ts",
+      "name": "a preview that sends a reader without a sign-in to Vercel’s sign-in has no problem, and one that answers with the site itself is reported: a preview is for the owner’s team alone"
+    },
+    "red": "had previewProblems in scripts/live-site.ts take any answer of a preview; the test failed with \"AssertionError: expected [ [], [], [], [] ] to deeply equal [ [], [], …(2) ]\". (2026-12-03).",
+    "note": "Read from the live preview by the Live workflow. A preview is built by `pnpm build` today, so it shows no draft; previews that show drafts are CEO-P2-previews-build-with-drafts."
   },
   {
     "id": "ENG-TD-flow-markdown-copy-golden",
@@ -644,9 +660,13 @@
       }
     ],
     "requires": "After the first deploy, one request for a specimen page (curl -sI) shows frame-ancestors 'self' in its response, so that the stage is not blank on the deployed site.",
-    "state": "open",
-    "built": "partly",
-    "note": "On 2026-12-03 /specimens/drawer--overlay on design-world-two.vercel.app gave 404 with frame-ancestors 'self'. No variant is published, so no stage to see; no CI step reads the live site."
+    "state": "met",
+    "check": {
+      "file": "scripts/live-site.test.ts",
+      "name": "a production site that is down, serves another site, answers a missing page with 200, or sends a specimen page without the frame rule is reported, each with what it answered"
+    },
+    "red": "had productionProblems in scripts/live-site.ts not read the Content-Security-Policy of a specimen page; the test failed with \"AssertionError: expected [ …(3) ] to deeply equal [ …(4) ]\". (2026-12-03).",
+    "note": "The Live workflow asks an address under /specimens/ of the production site after each deployment and reads frame-ancestors 'self' from its Content-Security-Policy. No variant is published yet, so the address holds no page and the stage itself is still to be looked at once (README, \"Hosting\")."
   },
   {
     "id": "ENG-D28-entry-markdown-copy-contents",
