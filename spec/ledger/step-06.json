@@ -42,13 +42,13 @@
       }
     ],
     "requires": "The Markdown copy writes each source's state after its link in the same words as the page.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
     "check": {
-      "file": "tests/review/markdown-copy.spec.ts",
-      "name": "the Markdown copy of Drawer carries the sources with what to look for, the Prompt and the checks"
+      "file": "tests/production/published.spec.ts",
+      "name": "the published entry's Markdown copy says where its opened source stands as of the moment the sample's build is pinned at, not as of the day it is read"
     },
-    "note": "Judged from the build's pinned moment, as the page is."
+    "red": "wrote \"Not yet opened by the owner\" in place of \"Seen May 31, 2026\" in the sample's built Markdown copy of Drawer; the test failed with \"Error: expect(received).toMatch(expected) (Expected pattern: /\\. Seen May 31, 2026\\.$/u / Received string:  \"- [Side sheets](https://m3.material.io/components/side-sheets/overview) (Material Design 3, Guidelines). Look for: the difference between a standard and a modal side sheet. Not yet opened by the owner.\")\". (2026-12-03).",
+    "note": "Judged from the build's pinned moment, as the page is. The red was made in the built file: the same words stand in the page (the test before it in the file)."
   },
   {
     "id": "ENG-D7-daily-rebuild",
@@ -76,13 +76,13 @@
       }
     ],
     "requires": "The built site serves `/llms.txt`, `/llms-full.txt` and a Markdown copy `<page>.md` of every published content page.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
     "check": {
-      "file": "tests/production/licence.spec.ts",
-      "name": "the production site gives the licence page to agents: its Markdown copy names both licences and llms.txt lists the page"
+      "file": "tests/production/published.spec.ts",
+      "name": "a published entry has its page, its copies, its indexes and its checked variant"
     },
-    "note": "Blume writes all three."
+    "red": "took the built Markdown copy atlas/components/drawer.md out of the sample's build; the test failed with \"Error: expect(received).toEqual(expected) // deep equality (\"atlas/components/drawer/index.html\", / \"atlas/components/drawer.md\",)\". (2026-12-03).",
+    "note": "Blume writes all three. The test names the published entry's .md and .mdx copies in the sample of a partly published site; llms.txt and llms-full.txt are read by the drafts' tests of both builds."
   },
   {
     "id": "BODY-llms-full-per-section",
@@ -106,12 +106,12 @@
       }
     ],
     "requires": "One Markdown renderer writes a whole entry: definition, other names, near entries, each variant with address, JSON file, credit, reason and Prompt, Read and See with look-for and state, Prompt and checks.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
     "check": {
       "file": "features/entry/entry-markdown.test.ts",
       "name": "writes the whole entry as plain Markdown: definition, names, near entries, variants, sources, Prompt and checks"
     },
+    "red": "left the checks out of an entry's Markdown copy in features/entry/entry-markdown.ts; the test failed with \"AssertionError: expected 'A drawer is a panel anchored to an ed…' to be 'A drawer is a panel anchored to an ed…' // Object.is equality\". (2026-12-03).",
     "note": "features/entry/entry-markdown.ts, registered under agents.markdownComponents."
   },
   {
@@ -127,13 +127,13 @@
       }
     ],
     "requires": "A JSON file is written at build for each published variant and for no other id; it holds the Prompt, the entry's checks and both addresses.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
     "check": {
-      "file": "tests/review/variant-files.spec.ts",
-      "name": "a shown variant's JSON file gives an agent its Prompt, its entry's checks and its addresses"
+      "file": "features/variant-files/variant-record.test.ts",
+      "name": "writes a JSON file for every variant the review build shows and for no other id"
     },
-    "note": "Also tested: no file for an unknown id (variant-files.spec.ts) and none for a draft in production (variant-record.test.ts)."
+    "red": "had variantRecordPaths in features/variant-files/variant-record.ts leave the first shown variant without a file; the test failed with \"AssertionError: expected [ 'modal--confirm' ] to deeply equal [ 'drawer--push', 'modal--confirm' ]\". (2026-12-03).",
+    "note": "Also \"writes no JSON file and copies no still of a draft in the production build\" (same file): had variantRecordPaths in features/variant-files/variant-record.ts write a file for a draft in production too; the test failed with \"AssertionError: expected [ Array(2) ] to deeply equal [ [], [] ]\". (2026-12-03)."
   },
   {
     "id": "BODY-variant-json-published-only",
@@ -144,12 +144,12 @@
       }
     ],
     "requires": "An id outside the list of published variants has no JSON file.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
     "check": {
-      "file": "tests/review/variant-files.spec.ts",
-      "name": "no JSON file and no specimen page exist for an id outside the list of shown variants"
+      "file": "features/variant-files/variant-record.test.ts",
+      "name": "writes no JSON file and copies no still of a draft in the production build"
     },
+    "red": "had variantRecordPaths in features/variant-files/variant-record.ts write a file for a draft in production too; the test failed with \"AssertionError: expected [ Array(2) ] to deeply equal [ [], [] ]\". (2026-12-03).",
     "note": "Eng review D15."
   },
   {
@@ -161,13 +161,13 @@
       }
     ],
     "requires": "Components with no Markdown form (the stage, indexes, home page) define one through a serializer, so no Markdown copy carries a component tag; a stage becomes the list of its variants with their Prompts and addresses.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
     "check": {
       "file": "tests/review/markdown-copy.spec.ts",
       "name": "the Markdown copies of the home page and the indexes list what is live, the home page under the words that send the reader to an area, without component tags"
     },
-    "note": "Serializers in blume.config.ts under agents.markdownComponents."
+    "red": "took the serializer of LiveContents out of blume.config.ts; the test failed with \"Error: expect(received).toEqual(expected) // deep equality / Array [ / -   false, / +   true, / false,\". (2026-12-03).",
+    "note": "Serializers in blume.config.ts under agents.markdownComponents; the stage becomes the list of its variants with their Prompts and addresses (ENG-D28)."
   },
   {
     "id": "BODY-previews-owner-team-only",
@@ -191,13 +191,13 @@
       }
     ],
     "requires": "Licence and sources (M1, `/licence`): plain prose saying which licence covers what and what is not ours.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
     "check": {
-      "file": "tests/production/licence.spec.ts",
-      "name": "the production licence page gives the text CC BY 4.0 and the code MIT, and links each licence in short and in full"
+      "file": "licence.test.ts",
+      "name": "the licence page is published, so that the production site says which licence covers what"
     },
-    "note": "content/licence.mdx, published by the owner's allowance on this one page (PR #17)."
+    "red": "made content/licence.mdx a draft for the run; the test failed with \"AssertionError: expected true to be false // Object.is equality\". (2026-12-03).",
+    "note": "content/licence.mdx, published by the owner's leave for this one page (2026-12-02)."
   },
   {
     "id": "BODY-licence-mit-code",
@@ -208,12 +208,12 @@
       }
     ],
     "requires": "The code is under the MIT licence of Laststance.io, in the file `LICENSE`.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
     "check": {
       "file": "licence.test.ts",
       "name": "the code is under the MIT licence of Laststance.io, in the file LICENSE"
     },
+    "red": "took the file LICENSE away for the run (its text untouched); the test failed with \"Error: ENOENT: no such file or directory, open 'LICENSE'\". (2026-12-03).",
     "note": "The owner chose MIT for code on 2026-12-02."
   },
   {
@@ -225,12 +225,12 @@
       }
     ],
     "requires": "The content is under CC BY 4.0, in the file `LICENSE-CONTENT`.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
     "check": {
       "file": "licence.test.ts",
       "name": "the content is under Creative Commons Attribution 4.0 International, in the file LICENSE-CONTENT"
     },
+    "red": "took the file LICENSE-CONTENT away for the run (its text untouched); the test failed with \"Error: ENOENT: no such file or directory, open 'LICENSE-CONTENT'\". (2026-12-03).",
     "note": "The owner chose CC BY 4.0 for content on 2026-12-02."
   },
   {
@@ -324,12 +324,13 @@
       }
     ],
     "requires": "Every content page has a Markdown copy at <route>.md.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
     "check": {
-      "file": "tests/review/markdown-copy.spec.ts",
-      "name": "the Markdown copy of Drawer carries its definition, other names and near entry with a link"
-    }
+      "file": "tests/production/agents-files.spec.ts",
+      "name": "every page the sample publishes has its Markdown twin at its address with .md added, and the build has llms.txt and llms-full.txt"
+    },
+    "red": "took licence.md and llms-full.txt out of the sample's build; the test failed with \"Error: expect(received).toEqual(expected) // deep equality / - Array [] / + Array [ / +   \"licence.md\", / +   \"llms-full.txt\",\". (2026-12-03).",
+    "note": "Each published page of the sample: the home page, the Atlas, its area, the entry and the licence page."
   },
   {
     "id": "DES-D32-llms-txt-served",
@@ -340,13 +341,13 @@
       }
     ],
     "requires": "/llms.txt is served, with its sections in the sidebar's order.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
     "check": {
-      "file": "tests/production/home.spec.ts",
-      "name": "the production home page, its Markdown copy and llms.txt describe each entry by what every entry gives, a Prompt to paste and the variants it has, and promise no running variant to an entry that shows none"
+      "file": "tests/production/agents-files.spec.ts",
+      "name": "llms.txt lists the published pages section by section in the order of the site’s page tree: the home page and the licence, then the Atlas, its area and the entry"
     },
-    "note": "The review build does not write llms.txt (live review). The test reads the production build and the description only."
+    "red": "swapped the headings \"Docs\" and \"Atlas\" in the sample's built llms.txt; the test failed with \"Error: expect(received).toEqual(expected) // deep equality / -   \"## Docs\", / +   \"## Atlas\", / -   \"## Atlas\", / +   \"## Docs\",\". (2026-12-03).",
+    "note": "The sample's llms.txt: Docs (the home page, the licence), then Atlas with its area and the entry, the order of the page tree. Only a production build writes llms.txt. The red was made in the built file."
   },
   {
     "id": "ENG-T13-serializers-for-site-tags",
@@ -361,13 +362,13 @@
       }
     ],
     "requires": "Each of the site's tags has a Markdown serializer, so that no copy of a page carries a component tag.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
     "check": {
-      "file": "tests/review/markdown-copy.spec.ts",
-      "name": "the Markdown copies of the home page and the indexes list what is live, the home page under the words that send the reader to an area, without component tags"
+      "file": "component-registry.test.ts",
+      "name": "every tag the site adds to MDX has a Markdown serializer in the configuration, so that no copy of a page carries a component tag"
     },
-    "note": "Serializers are in blume.config.ts (agents.markdownComponents)."
+    "red": "took the serializer of LicenceLinks out of blume.config.ts; the test failed with \"AssertionError: expected [ 'EntryPage', 'DecisionPage', …(4) ] to deeply equal [ 'EntryPage', 'DecisionPage', …(5) ]\". (2026-12-03).",
+    "note": "component-registry.test.ts reads the tags components.ts adds to MDX and the serializers blume.config.ts names, and holds them equal."
   },
   {
     "id": "DES-D32-static-deploy-on-vercel",
@@ -391,9 +392,13 @@
       }
     ],
     "requires": "The repository holds a licence for the code (MIT) and one for the content (CC BY 4.0), and the site says which covers what.",
-    "state": "open",
-    "built": "no",
-    "note": "Owner chose on 2026-12-02. At HEAD no licence file exists; LICENSE, LICENSE-CONTENT and content/licence.mdx are uncommitted work in the tree."
+    "state": "met",
+    "check": {
+      "file": "licence.test.ts",
+      "name": "package.json names both licences as one SPDX expression"
+    },
+    "red": "named MIT alone in the license field of package.json for the run; the test failed with \"AssertionError: expected { name: 'design-world', …(8) } to match object { license: 'MIT AND CC-BY-4.0' }\". (2026-12-03).",
+    "note": "LICENSE, LICENSE-CONTENT, the licence page, the footer line, package.json and the README say the same (licence.test.ts)."
   },
   {
     "id": "DX-D8-md-twin-of-a-missing-page-answers-404-with-a-code",
@@ -417,9 +422,13 @@
       }
     ],
     "requires": "Every page the build writes has its own title and meta description, an entry's from its title and its definition, so a search engine or a link preview gets real words.",
-    "state": "open",
-    "built": "partly",
-    "note": "Blume writes them from frontmatter; only the home page's and llms.txt's descriptions are tested (production home.spec). DXT1's per-page-type statement is not in the repository."
+    "state": "met",
+    "check": {
+      "file": "tests/production/agents-files.spec.ts",
+      "name": "every page the sample publishes has a title and a description of its own: an entry’s are its name and its definition"
+    },
+    "red": "gave the sample's built page of Drawer the home page's description; the test failed with \"Error: expect(received).toEqual(expected) // deep equality / -     \"A drawer is a panel anchored to an edge of the screen that slides in over or beside the page while the page behind it stays in view.\", / +     \"Interface patterns for developers who build UI with a coding agent. Each entry names a pattern, gives a Prompt to past\". (2026-12-03).",
+    "note": "Blume writes both from the frontmatter: an entry's title is its name and its description its definition. Read from the five pages the sample publishes."
   },
   {
     "id": "DX-DXT1-sitemap-and-social-cards-need-a-base-address",
@@ -430,9 +439,13 @@
       }
     ],
     "requires": "With a public base address the build writes sitemap.xml and the social cards for link previews; the address comes from SITE_URL, or from Vercel's build variables.",
-    "state": "open",
-    "built": "partly",
-    "note": "A deploy exists now (#17). lib/site.test.ts tests the address taken from Vercel's variables; no test reads the built sitemap or cards. README line 45 still says \"no deploy exists\"."
+    "state": "met",
+    "check": {
+      "file": "tests/production/agents-files.spec.ts",
+      "name": "with a base address the build writes a sitemap of the published pages and a social card for each, which the page names for link previews at that address"
+    },
+    "red": "took the card og/licence.png out of the sample built with a base address; the test failed with \"Error: expect(received).toEqual(expected) // deep equality / - Array [] / + Array [ / +   \"https://design-world.example/og/licence.png\", / + ]\". (2026-12-03).",
+    "note": "The sample built with a base address (https://design-world.example): sitemap.xml lists its five pages and each page names a card under og/ that the build wrote. The address comes from SITE_URL or Vercel's variables (lib/site.test.ts)."
   },
   {
     "id": "DX-DXT1-the-readme-says-who-the-site-is-for-and-links-to-it",
@@ -443,9 +456,13 @@
       }
     ],
     "requires": "The README says who the site is for (developers who build UI with a coding agent) and links to the site once it has an address.",
-    "state": "open",
-    "built": "yes",
-    "note": "The README opens with the audience; its Hosting section gives https://design-world-two.vercel.app (#17) as plain text."
+    "state": "met",
+    "check": {
+      "file": "readme.test.ts",
+      "name": "the README opens by saying who the site is for, developers who build UI with a coding agent, and links to the site at its address"
+    },
+    "red": "wrote the test first, while the README gave the address as plain text in its Hosting section only; it failed with \"AssertionError: expected '# Design World\\n\\nDesign World is a r…' to contain '[design-world-two.vercel.app](https:/…'\". (2026-12-03).",
+    "note": "The README opens with the audience and a link to https://design-world-two.vercel.app."
   },
   {
     "id": "DX-P2-the-twin-is-the-address-plus-md-and-the-llms-files-exist",
@@ -456,13 +473,13 @@
       }
     ],
     "requires": "A content page's Markdown twin is its address with .md added, and /llms.txt and /llms-full.txt exist.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
     "check": {
-      "file": "tests/review/markdown-copy.spec.ts",
-      "name": "the Markdown copy of Drawer carries its definition, other names and near entry with a link"
+      "file": "tests/production/agents-files.spec.ts",
+      "name": "every page the sample publishes has its Markdown twin at its address with .md added, and the build has llms.txt and llms-full.txt"
     },
-    "note": "Blume writes them; each site tag has a serializer. Production specs read both llms files (drafts.spec); the twin address is read in markdown-copy.spec."
+    "red": "took licence.md and llms-full.txt out of the sample's build; the test failed with \"Error: expect(received).toEqual(expected) // deep equality / - Array [] / + Array [ / +   \"licence.md\", / +   \"llms-full.txt\",\". (2026-12-03).",
+    "note": "Blume writes them; the test reads the sample of a partly published site, where an entry is published. The red was made in the built files."
   },
   {
     "id": "DX-P7-the-repository-carries-a-code-and-a-content-licence",
@@ -473,13 +490,13 @@
       }
     ],
     "requires": "The repository carries the licences the owner chose: MIT for the code and CC BY 4.0 for the content.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
     "check": {
       "file": "licence.test.ts",
-      "name": "the code is under the MIT licence of Laststance.io, in the file LICENSE"
+      "name": "package.json names both licences as one SPDX expression"
     },
-    "note": "Owner answered 2026-12-02; merged to main in #17 with a licence page, a footer line and tests. The content half: licence.test.ts \"the content is under Creative Commons Attribution 4.0 ...\"."
+    "red": "named MIT alone in the license field of package.json for the run; the test failed with \"AssertionError: expected { name: 'design-world', …(8) } to match object { license: 'MIT AND CC-BY-4.0' }\". (2026-12-03).",
+    "note": "Owner answered 2026-12-02; merged to main in #17 with a licence page, a footer line and tests."
   },
   {
     "id": "ENG-P13-host-redirect-keeps-query",
@@ -503,13 +520,13 @@
       }
     ],
     "requires": "A licence file for the code (LICENSE) exists once the owner has chosen.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
     "check": {
       "file": "licence.test.ts",
       "name": "the code is under the MIT licence of Laststance.io, in the file LICENSE"
     },
-    "note": "MIT, by the owner's choice of 2026-12-02; added by #17. The plan said no licence file until then."
+    "red": "took the file LICENSE away for the run (its text untouched); the test failed with \"Error: ENOENT: no such file or directory, open 'LICENSE'\". (2026-12-03).",
+    "note": "MIT, by the owner's choice of 2026-12-02; added by #17."
   },
   {
     "id": "ENG-C3-licence-file-content-cc-by",
@@ -520,12 +537,12 @@
       }
     ],
     "requires": "A licence file for the content (LICENSE-CONTENT) exists once the owner has chosen.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
     "check": {
       "file": "licence.test.ts",
       "name": "the content is under Creative Commons Attribution 4.0 International, in the file LICENSE-CONTENT"
     },
+    "red": "took the file LICENSE-CONTENT away for the run (its text untouched); the test failed with \"Error: ENOENT: no such file or directory, open 'LICENSE-CONTENT'\". (2026-12-03).",
     "note": "CC BY 4.0, by the owner's choice of 2026-12-02; added by #17."
   },
   {
@@ -537,12 +554,12 @@
       }
     ],
     "requires": "A licence page on the site tells which licence covers the code and which the content.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
     "check": {
-      "file": "tests/production/licence.spec.ts",
-      "name": "the production licence page gives the text CC BY 4.0 and the code MIT, and links each licence in short and in full"
+      "file": "licence.test.ts",
+      "name": "the licence page is published, so that the production site says which licence covers what"
     },
+    "red": "made content/licence.mdx a draft for the run; the test failed with \"AssertionError: expected true to be false // Object.is equality\". (2026-12-03).",
     "note": "content/licence.mdx at /licence is published with the owner's leave (2026-12-02), the one page published so far."
   },
   {
@@ -554,13 +571,13 @@
       }
     ],
     "requires": "Markdown copies carry each source's date and its state as of the build.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
     "check": {
-      "file": "tests/review/markdown-copy.spec.ts",
-      "name": "the Markdown copy of Drawer carries the sources with what to look for, the Prompt and the checks"
+      "file": "tests/production/published.spec.ts",
+      "name": "the published entry's Markdown copy says where its opened source stands as of the moment the sample's build is pinned at, not as of the day it is read"
     },
-    "note": "Words are 'Seen <date>' or 'Not yet opened by the owner'; llms-full.txt carries them too. The build moment is pinned (DESIGN_WORLD_BUILD_MOMENT) and recorded in .blume-review."
+    "red": "wrote \"Not yet opened by the owner\" in place of \"Seen May 31, 2026\" in the sample's built Markdown copy of Drawer; the test failed with \"Error: expect(received).toMatch(expected) (Expected pattern: /\\. Seen May 31, 2026\\.$/u / Received string:  \"- [Side sheets](https://m3.material.io/components/side-sheets/overview) (Material Design 3, Guidelines). Look for: the difference between a standard and a modal side sheet. Not yet opened by the owner.\")\". (2026-12-03).",
+    "note": "Words are \"Seen <date>\" or \"Not yet opened by the owner\"; the build moment is pinned (DESIGN_WORLD_BUILD_MOMENT)."
   },
   {
     "id": "ENG-D7-llms-txt-carries-date-and-state",
@@ -597,13 +614,13 @@
       }
     ],
     "requires": "The entry's Markdown copy says 'Prompt', never 'Say', and holds no raw component tag, compared with a golden text; a component with no serializer fails CI.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
     "check": {
       "file": "tests/review/markdown-copy.spec.ts",
       "name": "the Markdown copy of Drawer holds no component tag and never the word \"Say\""
     },
-    "note": "The golden is hard-coded text in markdown-copy.spec.ts. Pages other than Drawer are not tested for the word Say."
+    "red": "took the serializer of EntryPage out of blume.config.ts; the test failed with \"Error: expect(received).not.toMatch(expected) / Expected pattern: not /<\\/?[A-Z][A-Za-z0-9]*[\\s/>]/u / Received string:      \"--- / title: Drawer / description: A drawer is a panel anchored to an edge of the screen that slides in over or beside the page while the page behind it stays in view.\". (2026-12-03).",
+    "note": "The golden is hard-coded text in markdown-copy.spec.ts; a tag with no serializer also fails the unit guard of the registry (ENG-T13)."
   },
   {
     "id": "ENG-T23-measure-entry-page-after-deploy",
@@ -640,12 +657,12 @@
       }
     ],
     "requires": "The Markdown copy of an entry carries its definition, 'Not the same as', each variant with its Prompt and address, the sources and the checks.",
-    "state": "open",
-    "built": "yes",
+    "state": "met",
     "check": {
       "file": "tests/review/markdown-copy.spec.ts",
       "name": "the Markdown copy of Drawer carries each variant with its title, address, JSON file and Prompt"
     },
-    "note": "Siblings cover the definition and near entry, and the sources, Prompt and checks."
+    "red": "left the address of a variant's JSON file out of an entry's Markdown copy in features/entry/entry-markdown.ts; the test failed with \"Error: expect(received).toContain(expected) // indexOf / Expected substring: \"### Overlay· / Address: /atlas/components/drawer?variant=drawer--overlay· / Data: /variants/drawer--overlay.json· / Credit: Made for this site, November 2026·\". (2026-12-03).",
+    "note": "Siblings in the same file cover the definition and the near entry, and the sources, the Prompt and the checks."
   }
 ]
