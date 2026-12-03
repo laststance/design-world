@@ -205,6 +205,8 @@ A reference site about interface design for developers who build UI with a codin
   same function on the review build; `lib/page-files.ts` says which files under `content/` are pages Blume builds (no part
   of the path starting with `_` or `.`), for the catalog and `lib/page-source.ts` alike. `lib/head-line.ts` turns a
   function's source into an inline head line, keeping its line breaks (the code writes no semicolons).
+  `lib/section-llms.ts` writes a full file for each section a build has pages of (`<section>/llms-full.txt`, from the
+  Markdown twins, once the build is done) and gives llms.txt the sentence that names them.
   `lib/host-headers.ts` puts the specimen pages' `frame-ancestors 'self'` into the host files Blume writes into a build
   (`vercel.json`, `_headers`); the site's integration calls it once a build is done. Nothing in a build says which host
   it will go to, so a build Blume publishes stops unless it holds both (Blume's default static build writes both),

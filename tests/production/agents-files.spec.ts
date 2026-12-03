@@ -151,3 +151,35 @@ test('with a base address the build writes a sitemap of the published pages and 
   ])
   expect(cardsWithoutAFile).toEqual([])
 })
+
+test('each section the sample publishes has every page of its own in one file at <section>/llms-full.txt, which llms.txt names: the Atlas’s holds the Atlas, its area and the entry and no other page, and a section with no page has no file', () => {
+  // Arrange
+  const sectionFile = readFileSync(
+    `${SAMPLE_OUTPUT}atlas/llms-full.txt`,
+    'utf8',
+  )
+  const index = readFileSync(`${SAMPLE_OUTPUT}llms.txt`, 'utf8')
+
+  // Act
+  const pages = [...sectionFile.matchAll(/^Source: (?<address>.+)$/gmu)].map(
+    (match) => match.groups?.address,
+  )
+  const otherSections = ['decisions', 'systems', 'galleries'].filter(
+    (section) => existsSync(`${SAMPLE_OUTPUT}${section}/llms-full.txt`),
+  )
+
+  // Assert
+  expect(sectionFile.split('\n')[0]).toBe('# Design World: Atlas')
+  expect(pages).toEqual([
+    '/atlas',
+    '/atlas/components',
+    '/atlas/components/drawer',
+  ])
+  expect(sectionFile).toContain(
+    'A drawer is a panel anchored to an edge of the screen that slides in over or beside the page while the page behind it stays in view.',
+  )
+  expect(otherSections).toEqual([])
+  expect(index).toContain(
+    'Each section also has every page of its own in one file: Atlas at /atlas/llms-full.txt.',
+  )
+})

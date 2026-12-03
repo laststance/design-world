@@ -97,9 +97,13 @@
       }
     ],
     "requires": "A `llms-full.txt` exists for each section of the site.",
-    "state": "open",
-    "built": "no",
-    "note": "Blume writes one llms-full.txt and none per section (Blume table)."
+    "state": "met",
+    "check": {
+      "file": "tests/production/agents-files.spec.ts",
+      "name": "each section the sample publishes has every page of its own in one file at <section>/llms-full.txt, which llms.txt names: the Atlas’s holds the Atlas, its area and the entry and no other page, and a section with no page has no file"
+    },
+    "red": "wrote the licence page in place of Drawer in the sample's built atlas/llms-full.txt; the test failed with \"Error: expect(received).toEqual(expected) // deep equality / -   \"/atlas/components/drawer\", / +   \"/licence\",\". (2026-12-03).",
+    "note": "lib/section-llms.ts writes <section>/llms-full.txt from the Markdown twins once a build is done (Blume writes one llms-full.txt and none per section), and llms.txt names the file of each live section. Also \"a build gets a full file for each section that has pages, at <section>/llms-full.txt, with the section’s pages in the order of their addresses, and none for a section without a page\" (lib/section-llms.test.ts): had writeSectionLlmsFiles in lib/section-llms.ts write no file; the test failed with \"AssertionError: expected [] to deeply equal [ 'atlas/llms-full.txt' ]\". (2026-12-03)."
   },
   {
     "id": "BODY-entry-markdown-whole-entry",
