@@ -265,6 +265,8 @@ test('the content comes from its files through the catalog alone: of the modules
     'lib/draft-mode.ts',
     // The host files of a build and of the checkout (vercel.json, _headers, _redirects)
     'lib/host-headers.ts',
+    // The Markdown twins a build has written, and the full file of each section it writes from them
+    'lib/section-llms.ts',
     // The spec ledger, and the tests its rows name
     'lib/spec-ledger.ts',
     // The folder of the sample of a partly published site, which it writes

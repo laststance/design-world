@@ -165,6 +165,10 @@ place only (plain, after the command): any other way fails the command too.
   puts two inline head lines: one marks `<html>` with the variant an address names (`?variant=<id>`) and selects its
   tab, the other marks where a move inside the site stands (`lib/page-moves-line.ts`), which `theme.css` and the stage
   read.
+- **Files for agents**: Blume writes `llms.txt` (the published pages), `llms-full.txt` (their Markdown in one file)
+  and a Markdown twin of each page at its address with `.md` added. The integration adds a full file for each section
+  a build has pages of, `<section>/llms-full.txt` (`lib/section-llms.ts`, from the twins, once the build is done), and
+  `llms.txt` names those of the live sections.
 - **Catalog**: `lib/catalog.ts` is the one reader of content and the one builder of addresses
   (`catalog-boundary.test.ts` lists the few other modules that open a file, take a page's frontmatter from Blume or
   write an address out, and fails on any module that is not on its list). It finds an entry by its address, its id,

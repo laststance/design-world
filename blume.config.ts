@@ -19,6 +19,7 @@ import { licenceLinksMarkdown } from './features/licence/licence-links.ts'
 import { recordBuildMoment, takeBuildMoment } from './lib/build-moment.ts'
 import {
   CONTENT_FOLDER,
+  isLive,
   loadCatalog,
   shownVariants,
   unpublishedIndexPages,
@@ -33,8 +34,14 @@ import {
 import { PAGE_MOVES_LINE } from './lib/page-moves-line.ts'
 import { DECISION_KEYS, TERM_KEYS } from './lib/schemas.ts'
 import {
+  sectionLlmsDetails,
+  writeSectionLlmsFiles,
+} from './lib/section-llms.ts'
+import {
   LICENCE_LINE,
   LICENCE_PAGE,
+  liveSections,
+  SECTIONS,
   SITE_DESCRIPTION,
   SITE_NAME,
   siteUrlFrom,
@@ -201,6 +208,8 @@ const buildSteps: AstroIntegration = {
     // Blume's integration comes before the site's, so its vercel.json and _headers are there by now
     'astro:build:done': ({ dir }) => {
       styleScanJudge.buildDone()
+      // The Markdown twins are written by now: each section gets every page of its own in one file
+      writeSectionLlmsFiles(fileURLToPath(dir), SECTIONS)
       addSpecimenFrameRule(fileURLToPath(dir))
       // A build Blume publishes must carry the rule in both host files, or a host it goes to would send none
       assertOutputCarriesTheRule(fileURLToPath(dir), runtimeFolder)
@@ -336,6 +345,12 @@ export default defineConfig({
     links: [{ label: LICENCE_PAGE.label, href: LICENCE_PAGE.path }],
   },
   agents: {
+    // llms.txt names the full file of each section this build shows (`<section>/llms-full.txt`)
+    llmsTxt: {
+      details: sectionLlmsDetails(
+        liveSections((path) => isLive(catalog, path)),
+      ),
+    },
     // The Markdown each of the site's tags becomes in the agent-facing copies (`<page>.md`, llms-full.txt, the
     // search index), so that no copy carries a component tag.
     markdownComponents: {
