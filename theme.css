@@ -350,6 +350,12 @@ body > a[href='#blume-content']:focus {
     min-height: 44px;
   }
 
+  /* The menu's rows are 48px, above the 44px a touch asks for: the menu rises as it opens, so a row lies between whole
+     pixels, and the two edges of a box of exactly 44px, read as floats, can come out a hair under 44. */
+  [data-blume-nav-drawer] [data-blume-nav-tree] a {
+    min-height: var(--space-48);
+  }
+
   #blume-content > nav:first-child a,
   #blume-content .blume-heading-anchor,
   [data-blume-footer] a {
