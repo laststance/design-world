@@ -943,6 +943,12 @@
     scroll-padding-block-end: var(--space-96);
   }
 
+  /* WebKit on Linux ignores the root's scroll-padding when Tab scrolls a control into view; scroll-margin on the control is honoured everywhere, so it still comes to rest above the copy control */
+  [data-entry-page]
+    :is(a[href], button, input, select, textarea, summary, [tabindex]) {
+    scroll-margin-block-end: var(--space-96);
+  }
+
   #blume-content:has([data-entry-page]) {
     padding-bottom: var(--space-96);
   }

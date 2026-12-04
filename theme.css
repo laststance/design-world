@@ -573,3 +573,8 @@ body > a[href='#blume-content']:focus {
 [data-blume-nav-drawer] {
   scroll-padding-block: var(--space-8);
 }
+
+/* WebKit on Linux ignores the drawer's scroll-padding when Tab scrolls a link into view; scroll-margin on the link is honoured everywhere, so the focus ring stays inside the scrolling aside */
+[data-blume-nav-drawer] a {
+  scroll-margin-block: var(--space-8);
+}
