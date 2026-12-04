@@ -10,10 +10,14 @@ import { expect, test } from '@playwright/test'
 
 /**
  * How long a server has to give up on a port that is held: one that serves on the next port never does. A server that
- * gives up does so within a few seconds, and the time ends well inside the test's own 30 seconds, which began before
- * the port was held: the test ends on its own look, not on Playwright's.
+ * gives up does so within a few seconds on a machine at rest, but its command had not come that far after 15 seconds
+ * beside a full run of the suite, whose workers hold the cores it starts on. The test has this time and half a minute
+ * more ({@link SETUP_AND_TEARDOWN_MS}): it ends on its own look, not on Playwright's.
  */
-const GIVE_UP_TIMEOUT_MS = 15_000
+const GIVE_UP_TIMEOUT_MS = 60_000
+
+/** The time the test has beside the server's: to hold the port before it, and to stop what it started after it. */
+const SETUP_AND_TEARDOWN_MS = 30_000
 
 /** What the race between the server's end and the time it has gives when the time runs out first. */
 const STILL_SERVING = 'still serving'
@@ -70,6 +74,7 @@ test.afterEach(async () => {
 // there too when this runs: the end-to-end suite builds it first
 test('the preview server stops when its port is held, instead of serving the site on the next one', async () => {
   // Arrange
+  test.setTimeout(GIVE_UP_TIMEOUT_MS + SETUP_AND_TEARDOWN_MS)
   const holder = createServer()
   leftToTeardown.holders.push(holder)
   holder.listen(0, '127.0.0.1')

@@ -200,6 +200,23 @@ the site names.
 | Health               | `pnpm health`       | `fallow health`, scored from the coverage of `pnpm test:unit` (run that first)                         |
 | Everything           | `pnpm verify`       | Every check above, in that order                                                                       |
 
+**How the run is split.** Measured on a machine of 16 cores in Chromium, each row once or twice:
+
+| Set-up                                                                | Tests | Time         | Failed  |
+| --------------------------------------------------------------------- | ----- | ------------ | ------- |
+| A rule of every page as one test, `fullyParallel` off, half the cores | 785   | 811 to 830 s | 0 to 1  |
+| The same with `fullyParallel` on                                      | 785   | 298 to 299 s | 0       |
+| The same with three quarters of the cores, or all of them             | 785   | 279 to 333 s | 7 to 8  |
+| A rule of every page as one test for each ten pages, half the cores   | 968   | 218 to 228 s | 0       |
+| The same with three quarters of the cores                             | 968   | 157 s        | 0       |
+| The same with every core: the local setting                           | 968   | 134 s        | 0       |
+| The same in two `--shard` processes at once, 4 or 8 workers each      | 968   | 211 to 235 s | 8 to 16 |
+| The same in four `--shard` processes at once, 2 workers each          | 968   | 383 s        | 17      |
+
+A local run takes every core and no shard (`workers` in `playwright.config.ts`). A shard pays where it is a machine of
+its own, so CI runs the suite in shards. One test that opened every page alone set the time of the whole run,
+whatever the workers: a rule of every page is one test for each ten pages (`pagesInParts` in `tests/site/built-pages.ts`).
+
 The fallow checks fail on any finding at fallow's default thresholds. There are no baseline files and no suppression
 comments. The zones of `.fallowrc.json` let only the specimen route import `specimens/`, and only through its public
 files (`SpecimenHost.tsx`, `SpecimenDocument.astro`, `specimen-pages.ts`). The registry module and

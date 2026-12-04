@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 
-import { builtAddresses } from './built-pages.ts'
+import { builtAddresses, pagesInParts } from './built-pages.ts'
+import { pressTab } from './tab-key.ts'
 
 /**
  * The frame every page of the site stands in: the one top bar, the menu below 64rem, the footer, and the tokens of
@@ -11,56 +12,62 @@ import { builtAddresses } from './built-pages.ts'
 /** The specimens' pages: bare documents of a fake application, without the site's frame. */
 const SPECIMEN_PAGE = /^\/specimens\//u
 
+/** Every page of the build, the specimens' pages too: a link of the footer leads to one of them. */
+const PAGES = builtAddresses('.html')
+
+/** The site's own pages: every page of the build but the specimens' pages. A rule of every page reads them in parts. */
+const SITE_PAGES = PAGES.filter((address) => !SPECIMEN_PAGE.test(address))
+
 /** How far the focus mark reaches beyond its element: 2px of room, then a ring of 2px (theme.css). */
 const FOCUS_MARK_REACH_PX = 4
 
-test('every page of the site has one top bar, the site’s own with the same parts: a documentation page and the "Page not found" page alike', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1440, height: 900 })
-  const addresses = builtAddresses('.html').filter(
-    (address) => !SPECIMEN_PAGE.test(address),
-  )
-  const barsThatDiffer: string[] = []
+// One test for each part of the build's pages, so that the parts run side by side
+for (const part of pagesInParts(SITE_PAGES)) {
+  test(`every page of the site has one top bar, the site’s own with the same parts: a documentation page and the "Page not found" page alike (${part.name})`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1440, height: 900 })
+    const barsThatDiffer: string[] = []
 
-  // Act
-  // Each page of the build is opened, since any one of them can stand in another frame
-  for (const address of addresses) {
-    await page.goto(address)
-    const bar = await page.evaluate(() => {
-      const headers = document.querySelectorAll('header, [role="banner"]')
-      const parts = [
-        ...document.querySelectorAll(
-          'header.site-header[data-blume-header] :is(a, button)',
-        ),
-      ]
-        .filter((part) => part.checkVisibility())
-        .map((part) =>
-          [
-            part.getAttribute('aria-label') ?? part.textContent.trim(),
-            part.getAttribute('href') ?? '',
-          ]
-            .join(' ')
-            .trim(),
-        )
-      return `${headers.length} header: ${parts.join(' | ')}`
-    })
-    // A page whose bar is another one, or that has a second header beside it, is named with what it has
-    if (
-      bar !==
-      '1 header: Design World / | Atlas /atlas | Search | GitHub https://github.com/laststance/design-world'
-    ) {
-      barsThatDiffer.push(`${address}: ${bar}`)
+    // Act
+    // Each page of the build is opened, since any one of them can stand in another frame
+    for (const address of part.addresses) {
+      await page.goto(address)
+      const bar = await page.evaluate(() => {
+        const headers = document.querySelectorAll('header, [role="banner"]')
+        const parts = [
+          ...document.querySelectorAll(
+            'header.site-header[data-blume-header] :is(a, button)',
+          ),
+        ]
+          .filter((part) => part.checkVisibility())
+          .map((part) =>
+            [
+              part.getAttribute('aria-label') ?? part.textContent.trim(),
+              part.getAttribute('href') ?? '',
+            ]
+              .join(' ')
+              .trim(),
+          )
+        return `${headers.length} header: ${parts.join(' | ')}`
+      })
+      // A page whose bar is another one, or that has a second header beside it, is named with what it has
+      if (
+        bar !==
+        '1 header: Design World / | Atlas /atlas | Search | GitHub https://github.com/laststance/design-world'
+      ) {
+        barsThatDiffer.push(`${address}: ${bar}`)
+      }
     }
-  }
 
-  // Assert
-  expect(addresses).toEqual(
-    expect.arrayContaining(['/', '/404', '/atlas/components/drawer']),
-  )
-  expect(barsThatDiffer).toEqual([])
-})
+    // Assert
+    expect(SITE_PAGES).toEqual(
+      expect.arrayContaining(['/', '/404', '/atlas/components/drawer']),
+    )
+    expect(barsThatDiffer).toEqual([])
+  })
+}
 
 test('the top bar is as high as --header-height says, 64 px, and what sticks under it on a scrolled page follows that one value: with 96 px the sidebar, the contents column and the place a heading stops at all stand 32 px lower', async ({
   page,
@@ -125,7 +132,7 @@ test('below 64rem the sections are behind "Menu", which opens the full-screen me
       width,
       isBarHoldingTheSections,
       // Where the menu stands in the window as far as a page can draw on it, which a layer fixed to every edge shows:
-      // a system that keeps room for the window's scrollbar (Linux, Windows) keeps it while the menu is open too,
+      // a window that keeps room for its scrollbar keeps it while the menu is open too,
       // empty, and nothing of a page reaches into it
       menuPlace: await menu.evaluate((element) => {
         const windowLayer = document.createElement('div')
@@ -174,91 +181,96 @@ test('below 64rem the sections are behind "Menu", which opens the full-screen me
   ])
 })
 
-test('every page of the site ends with the shared footer: the licence line, and links that each lead to a page the build has', async ({
-  page,
-}) => {
-  // Arrange
-  const builtPages = builtAddresses('.html')
-  const addresses = builtPages.filter((address) => !SPECIMEN_PAGE.test(address))
-  const footersThatDiffer: string[] = []
-  const linksToNoPage: string[] = []
+// One test for each part of the build's pages, so that the parts run side by side
+for (const part of pagesInParts(SITE_PAGES)) {
+  test(`every page of the site ends with the shared footer: the licence line, and links that each lead to a page the build has (${part.name})`, async ({
+    page,
+  }) => {
+    // Arrange
+    const footersThatDiffer: string[] = []
+    const linksToNoPage: string[] = []
 
-  // Act
-  // Each page of the build is opened, since any one of them can end otherwise
-  for (const address of addresses) {
-    await page.goto(address)
-    const footers = (await page.locator('footer').allInnerTexts()).map(
-      (words) => words.replaceAll(/\s+/gu, ' ').trim(),
-    )
-    // A page with no footer, with two, or with other words in it is named with what it has
-    if (
-      footers.join(' + ') !==
-      'Licence Design World · content CC BY 4.0 · code MIT'
-    ) {
-      footersThatDiffer.push(`${address}: ${footers.join(' + ')}`)
+    // Act
+    // Each page of the build is opened, since any one of them can end otherwise
+    for (const address of part.addresses) {
+      await page.goto(address)
+      const footers = (await page.locator('footer').allInnerTexts()).map(
+        (words) => words.replaceAll(/\s+/gu, ' ').trim(),
+      )
+      // A page with no footer, with two, or with other words in it is named with what it has
+      if (
+        footers.join(' + ') !==
+        'Licence Design World · content CC BY 4.0 · code MIT'
+      ) {
+        footersThatDiffer.push(`${address}: ${footers.join(' + ')}`)
+      }
+      const linkAddresses = await page
+        .locator('footer a')
+        .evaluateAll((links) =>
+          links.map((link) => link.getAttribute('href') ?? ''),
+        )
+      linksToNoPage.push(
+        ...linkAddresses
+          .filter((linkAddress) => !PAGES.includes(linkAddress))
+          .map((linkAddress) => `${address} links ${linkAddress}`),
+      )
     }
-    const linkAddresses = await page
-      .locator('footer a')
-      .evaluateAll((links) =>
-        links.map((link) => link.getAttribute('href') ?? ''),
-      )
-    linksToNoPage.push(
-      ...linkAddresses
-        .filter((linkAddress) => !builtPages.includes(linkAddress))
-        .map((linkAddress) => `${address} links ${linkAddress}`),
+
+    // Assert
+    expect(SITE_PAGES).toEqual(
+      expect.arrayContaining(['/', '/404', '/atlas/components/drawer']),
     )
-  }
+    expect(footersThatDiffer).toEqual([])
+    expect(linksToNoPage).toEqual([])
+  })
+}
 
-  // Assert
-  expect(addresses).toEqual(
-    expect.arrayContaining(['/', '/404', '/atlas/components/drawer']),
-  )
-  expect(footersThatDiffer).toEqual([])
-  expect(linksToNoPage).toEqual([])
-})
+// One test for each part of the build's pages, so that the parts run side by side
+for (const part of pagesInParts(SITE_PAGES)) {
+  test(`a page has one white control at most, the copy control of an entry page: every other control is dark, the "Skip to content" link too (${part.name})`, async ({
+    page,
+  }) => {
+    // Arrange
+    const whiteControlsOf = new Map<string, string>()
 
-test('a page has one white control at most, the copy control of an entry page: every other control is dark, the "Skip to content" link too', async ({
-  page,
-}) => {
-  // Arrange
-  const addresses = builtAddresses('.html').filter(
-    (address) => !SPECIMEN_PAGE.test(address),
-  )
-  const whiteControlsOf = new Map<string, string>()
-
-  // Act
-  // Each page of the build is opened, since any one of them can have a second white control
-  for (const address of addresses) {
-    await page.goto(address)
-    const whiteControls = await page
-      .locator('a, button, summary, input, select, textarea, [role="button"]')
-      .evaluateAll((controls) =>
-        controls
-          .filter(
-            (control) =>
-              getComputedStyle(control).backgroundColor ===
-              'rgb(255, 255, 255)',
-          )
-          .map(
-            (control) => `${control.localName}.${control.classList[0] ?? ''}`,
-          ),
+    // Act
+    // Each page of the build is opened, since any one of them can have a second white control
+    for (const address of part.addresses) {
+      await page.goto(address)
+      const whiteControls = await page
+        .locator('a, button, summary, input, select, textarea, [role="button"]')
+        .evaluateAll((controls) =>
+          controls
+            .filter(
+              (control) =>
+                getComputedStyle(control).backgroundColor ===
+                'rgb(255, 255, 255)',
+            )
+            .map(
+              (control) => `${control.localName}.${control.classList[0] ?? ''}`,
+            ),
+        )
+      whiteControlsOf.set(address, whiteControls.join(', '))
+    }
+    const pagesWithAnotherWhiteControl = [...whiteControlsOf]
+      .filter(
+        ([, whiteControls]) =>
+          whiteControls !== '' && whiteControls !== 'button.copy-button',
       )
-    whiteControlsOf.set(address, whiteControls.join(', '))
-  }
-  const pagesWithAnotherWhiteControl = [...whiteControlsOf]
-    .filter(
-      ([, whiteControls]) =>
-        whiteControls !== '' && whiteControls !== 'button.copy-button',
-    )
-    .map(([address, whiteControls]) => `${address}: ${whiteControls}`)
+      .map(([address, whiteControls]) => `${address}: ${whiteControls}`)
 
-  // Assert
-  expect(whiteControlsOf.get('/atlas/components/drawer')).toBe(
-    'button.copy-button',
-  )
-  expect(whiteControlsOf.get('/')).toBe('')
-  expect(pagesWithAnotherWhiteControl).toEqual([])
-})
+    // Assert
+    expect(SITE_PAGES).toEqual(
+      expect.arrayContaining(['/', '/atlas/components/drawer']),
+    )
+    // The two pages the rule is known by, in the part that opens them: an entry page has its copy control, the home page none
+    expect(
+      whiteControlsOf.get('/atlas/components/drawer') ?? 'button.copy-button',
+    ).toBe('button.copy-button')
+    expect(whiteControlsOf.get('/') ?? '').toBe('')
+    expect(pagesWithAnotherWhiteControl).toEqual([])
+  })
+}
 
 test('the pills of the top bar are dark grey with white words, "Menu" and "GitHub" alike, and the search field a shade darker: no control of the bar is white', async ({
   page,
@@ -303,7 +315,7 @@ test('while "Skip to content" shows, no part of the top bar shows beside it: the
   for (const width of [320, 390, 720, 1440]) {
     await page.setViewportSize({ width, height: 800 })
     await page.goto('/')
-    await page.keyboard.press('Tab')
+    await pressTab(page)
     await expect(
       page.getByRole('link', { name: 'Skip to content' }),
     ).toBeFocused()
@@ -335,7 +347,7 @@ test('while "Skip to content" shows, no part of the top bar shows beside it: the
     partsShowingBesideTheLink.push(
       ...partsShowing.map((part) => `${width}px: ${part}`),
     )
-    await page.keyboard.press('Tab')
+    await pressTab(page)
     focusAfterTheNextTab.push(
       await page.evaluate((windowWidth) => {
         const focused = document.activeElement
@@ -464,7 +476,12 @@ test('the words of a page are set in Albert Sans and a Prompt in Geist Mono, and
         ...new Set(
           [...document.fonts]
             .filter((face) => face.status === 'loaded')
-            .map((face) => face.family.replace(/-[0-9a-f]{16}.*$/u, '')),
+            // Firefox and WebKit give a family's name with its quotation marks, Chromium without
+            .map((face) =>
+              face.family
+                .replaceAll(/["']/gu, '')
+                .replace(/-[0-9a-f]{16}.*$/u, ''),
+            ),
         ),
       ].toSorted(),
     }
@@ -522,7 +539,10 @@ test('the words of a page are set by the type scale: its title at 40 px and its 
       return [
         selector,
         style.fontSize,
-        style.lineHeight,
+        // WebKit gives a line height as its float (31.200001px for 31.2px): it is told to a hundredth of a pixel
+        style.lineHeight.replace(/^[\d.]+(?=px$)/u, (px) =>
+          String(Math.round(Number(px) * 100) / 100),
+        ),
         style.letterSpacing,
         style.fontWeight,
       ].join(' | ')
