@@ -1,0 +1,23 @@
+- main:
+  - heading "Choice cards" [level=1]
+  - paragraph: "Each card is a real radio button inside a label: choose with a press or with the arrow keys."
+  - group "Choose a plan":
+    - text: Choose a plan
+    - heading "Rest" [level=2]
+    - radio "Basic For one small project"
+    - strong: Basic
+    - text: For one small project
+    - heading "Hover (held on)" [level=2]
+    - radio "Standard For a few projects"
+    - strong: Standard
+    - text: For a few projects
+    - heading "Focus (held on)" [level=2]
+    - radio "Extended For a whole team"
+    - strong: Extended
+    - text: For a whole team
+    - heading "Selected" [level=2]
+    - radio "Archive Keeps old work" [checked]
+    - strong: Archive
+    - text: Keeps old work
+    - heading "Loading" [level=2]
+    - status: Loading plan details

@@ -3,6 +3,10 @@ import { fileURLToPath } from 'node:url'
 
 import { expect, test } from '@playwright/test'
 
+import { AREA, AREA_LABELS } from '../../lib/schemas.ts'
+
+import { entryStates } from './content-state.ts'
+
 /** The production build of the sample of a partly published site (`pnpm build:published`). */
 const SAMPLE_OUTPUT = fileURLToPath(new URL('../../dist/', import.meta.url))
 
@@ -19,6 +23,30 @@ const PAGES = [
   'atlas/components/drawer/index.html',
   'licence/index.html',
 ]
+
+/**
+ * The entries as their files describe them, by area, in the order of the site's page tree: the build lists every
+ * area that holds an entry and every entry, whatever the content holds by now.
+ */
+const ENTRIES_BY_AREA = Map.groupBy(entryStates(), ({ area }) => area)
+
+/** The address of each area's index and of each entry, below the Atlas's own index, in the order of the page tree. */
+const ATLAS_PAGES_BELOW_THE_INDEX = [...ENTRIES_BY_AREA].flatMap(
+  ([area, entries]) => [
+    `/atlas/${area}`,
+    ...entries.map(({ address }) => address),
+  ],
+)
+
+/**
+ * The outline of the Atlas below its index as llms.txt writes it: for each area that holds an entry its heading, its
+ * index and its entries.
+ */
+const AREA_OUTLINE = [...ENTRIES_BY_AREA].flatMap(([area, entries]) => [
+  `### ${AREA_LABELS[AREA.parse(area)]}`,
+  `/atlas/${area}`,
+  ...entries.map(({ address }) => address),
+])
 
 /** A page's title, as its file writes it. */
 const TITLE = /<title>(?<title>[^<]*)<\/title>/u
@@ -70,10 +98,7 @@ test('llms.txt lists the published pages section by section in the order of the 
     '/licence',
     '## Atlas',
     '/atlas',
-    '### Components',
-    '/atlas/components',
-    '/atlas/components/drawer',
-    '/atlas/components/modal',
+    ...AREA_OUTLINE,
     '## Decisions',
     '/decisions/drawer-over-or-beside',
   ])
@@ -136,15 +161,17 @@ test('with a base address the build writes a sitemap of the published pages and 
   )
 
   // Assert
-  expect(listed.toSorted()).toEqual([
-    'https://design-world.example/',
-    'https://design-world.example/atlas',
-    'https://design-world.example/atlas/components',
-    'https://design-world.example/atlas/components/drawer',
-    'https://design-world.example/atlas/components/modal',
-    'https://design-world.example/decisions/drawer-over-or-beside',
-    'https://design-world.example/licence',
-  ])
+  expect(listed.toSorted()).toEqual(
+    [
+      'https://design-world.example/',
+      'https://design-world.example/atlas',
+      ...ATLAS_PAGES_BELOW_THE_INDEX.map(
+        (address) => `https://design-world.example${address}`,
+      ),
+      'https://design-world.example/decisions/drawer-over-or-beside',
+      'https://design-world.example/licence',
+    ].toSorted(),
+  )
   expect(cards).toEqual([
     'https://design-world.example/og/index.png',
     'https://design-world.example/og/atlas.png',
@@ -173,12 +200,7 @@ test('each section the sample publishes has every page of its own in one file at
 
   // Assert
   expect(sectionFile.split('\n')[0]).toBe('# Design World: Atlas')
-  expect(pages).toEqual([
-    '/atlas',
-    '/atlas/components',
-    '/atlas/components/drawer',
-    '/atlas/components/modal',
-  ])
+  expect(pages).toEqual(['/atlas', ...ATLAS_PAGES_BELOW_THE_INDEX])
   expect(sectionFile).toContain(
     'A drawer is a panel anchored to an edge of the screen that slides in over or beside the page while the page behind it stays in view.',
   )

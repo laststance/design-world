@@ -1,0 +1,70 @@
+---
+title: 'Linear gradient'
+description: 'A linear gradient blends two or more colors along a straight line at a given angle.'
+type: term
+mode: wide
+area: color
+otherNames:
+  - 'linear-gradient()'
+  - 'Gradient background'
+  - 'Color gradient'
+describedAs:
+  - 'a colour that fades smoothly into another along a straight line'
+  - 'a background that goes from purple at the top to pink at the bottom'
+describedAsJa:
+  - 'ある色が別の色へ直線に沿ってなめらかに変わる'
+  - '上が紫、下がピンクへと移り変わる背景'
+notTheSameAs: []
+prompt: 'Fill an area with a smooth blend from one color to the next along a straight line, set by an angle or by a direction such as to the right. Give each color stop a position, make a hard edge by giving two stops the same position, and keep a plain color behind the gradient as a fallback. Keep any text above it readable at both ends of the blend, and treat the gradient as decoration so no information depends on it.'
+checks:
+  - 'The colors blend smoothly along a straight line at the set angle.'
+  - 'Changing the angle from 90 to 180 degrees turns a left to right blend into a top to bottom blend.'
+  - 'Moving a color stop changes where that color is at full strength.'
+  - 'Text on the gradient meets the AA contrast minimum at both ends.'
+  - 'A hard edge shows only where two stops share one position.'
+read:
+  - title: 'linear-gradient() CSS function'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/gradient/linear-gradient'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the angle and color-stop syntax with examples at 45 degrees and with multiple positions'
+  - title: 'Gradients'
+    url: 'https://web.dev/learn/css/gradients'
+    publisher: 'web.dev'
+    kind: 'Article'
+    lookFor: 'the linear gradient section beside radial, conic and repeating gradients'
+  - title: 'Color gradient'
+    url: 'https://en.wikipedia.org/wiki/Color_gradient'
+    publisher: 'Wikipedia'
+    kind: 'Reference'
+    lookFor: 'the strict definition of a gradient and the shapes it can take'
+  - title: 'CSS Gradients Guide'
+    url: 'https://css-tricks.com/a-complete-guide-to-css-gradients/'
+    publisher: 'CSS-Tricks'
+    kind: 'Article'
+    lookFor: 'linear gradient recipes such as striped backgrounds and easing the blend'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - linear-gradient()
+    - gradient background
+    - color gradient
+    - colour
+    - fades
+    - smoothly
+    - another
+    - along
+    - straight
+    - line
+    - goes
+    - purple
+    - top
+    - pink
+    - bottom
+    - ある色が別の色へ直線に沿ってなめらかに変わる
+    - 上が紫、下がピンクへと移り変わる背景
+---
+
+<EntryPage />

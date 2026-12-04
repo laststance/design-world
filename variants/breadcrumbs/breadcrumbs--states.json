@@ -1,0 +1,13 @@
+{
+  "id": "breadcrumbs--states",
+  "entry": "breadcrumbs",
+  "title": "Trail of links",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A labelled list of links with the current page marked, and a collapsed middle that opens on a press.",
+  "prompt": "Show a row of links from the home page down to the parent of the current page, separated by a chevron or a slash, with the current page last as plain text. Wrap them in a navigation landmark named breadcrumb, mark the last item as the current page, and keep the row above the page title. When the trail is too long, collapse the middle items into a menu that keeps the first and the last, and on a small screen show only the link back to the parent.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "breadcrumbs/states.html"
+}

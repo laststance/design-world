@@ -1,0 +1,30 @@
+- main:
+  - heading "Dividers" [level=1]
+  - paragraph: Four kinds of rule between real controls.
+  - heading "Horizontal" [level=2]
+  - button "Account"
+  - separator
+  - button "Billing"
+  - heading "Vertical" [level=2]
+  - group "Text style":
+    - button "Bold"
+    - separator
+    - button "Italic"
+  - heading "With label" [level=2]
+  - button "Continue with email"
+  - separator
+  - text: or
+  - separator
+  - button "Continue with a code"
+  - heading "Inset" [level=2]
+  - list:
+    - listitem:
+      - button "Profile"
+    - listitem:
+      - separator
+    - listitem:
+      - button "Security"
+    - listitem:
+      - separator
+    - listitem:
+      - button "Notifications"

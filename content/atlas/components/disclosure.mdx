@@ -1,0 +1,73 @@
+---
+title: 'Disclosure'
+description: 'A disclosure is a single control that shows or hides one block of related content.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Details'
+  - 'Expandable section'
+  - 'Show-hide'
+  - 'Collapsible'
+describedAs:
+  - 'one heading that shows or hides a block of text'
+  - 'link like Show more that opens extra content'
+describedAsJa:
+  - '一つの見出しで文章を出したり隠したりする部品'
+  - 'もっと見るを押すと開く部分'
+notTheSameAs: []
+prompt: 'Build one button, with a text label and a small arrow, that shows or hides a single block of related content under it. Report the expanded or collapsed state on the button for screen readers, toggle on Enter and Space, and turn the arrow to match the state. Keep the content in the page order right after the button, start collapsed unless the content is needed at once, and keep the target at least 44 pixels high on a touch screen.'
+checks:
+  - 'Activating the button shows or hides the block.'
+  - 'A screen reader hears whether the block is expanded or collapsed.'
+  - 'Enter and Space both toggle the block.'
+  - 'The arrow or icon changes direction with the state.'
+  - 'The block sits directly after the button in the reading order.'
+read:
+  - title: 'Disclosure (Show/Hide) Pattern'
+    url: 'https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/'
+    publisher: 'W3C APG'
+    kind: 'Pattern'
+    lookFor: 'the keyboard interaction and the expanded state on the button'
+  - title: '<details> HTML details disclosure element'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/details'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the summary element, usage notes and styling the details element'
+  - title: 'Accordion (Disclosure)'
+    url: 'https://namethatui.com/web/accordion'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'the anatomy of a disclosure and the names for each part'
+  - title: 'Details'
+    url: 'https://primer.style/product/components/details/'
+    publisher: 'GitHub Primer'
+    kind: 'Documentation'
+    lookFor: 'a summary that toggles hidden content and the default closed state'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - details
+    - expandable section
+    - show-hide
+    - collapsible
+    - one
+    - heading
+    - shows
+    - hides
+    - block
+    - text
+    - link
+    - like
+    - show
+    - more
+    - opens
+    - extra
+    - content
+    - 一つの見出しで文章を出したり隠したりする部品
+    - もっと見るを押すと開く部分
+---
+
+<EntryPage />

@@ -1,0 +1,19 @@
+- main:
+  - heading "Focus ring" [level=1]
+  - paragraph: Four ways to draw focus on one button. Press Tab to see each real ring; the second button of each pair holds its focus on.
+  - heading "None" [level=2]
+  - paragraph: "The ring is removed: a keyboard reader cannot tell where they are."
+  - button "Save"
+  - button "Save (focus held)"
+  - heading "Focus" [level=2]
+  - paragraph: Drawn on any focus, including a mouse press.
+  - button "Save"
+  - button "Save (focus held)"
+  - heading "Focus-visible" [level=2]
+  - paragraph: Drawn for the keyboard, left out for a mouse press.
+  - button "Save"
+  - button "Save (focus held)"
+  - heading "High-contrast" [level=2]
+  - paragraph: A white ring with a dark gap, which shows on light and dark backgrounds.
+  - button "Save"
+  - button "Save (focus held)"

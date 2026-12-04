@@ -1,0 +1,18 @@
+- main:
+  - heading "Badges on buttons" [level=1]
+  - paragraph: Each badge sits on a real button. The count is part of the button's name, so a screen reader hears it too.
+  - heading "Dot" [level=2]
+  - button "Messages new activity"
+  - heading "Count" [level=2]
+  - button "Inbox 3 new items"
+  - heading "Count over 99" [level=2]
+  - button "Inbox 99+ new items"
+  - heading "Text" [level=2]
+  - button "Reports New"
+  - heading "Hidden at zero" [level=2]
+  - button "Archive"
+  - paragraph: A count of 0 shows no badge.
+  - heading "Hover (held on)" [level=2]
+  - button "Inbox 3 new items"
+  - heading "Focus (held on)" [level=2]
+  - button "Inbox 3 new items"

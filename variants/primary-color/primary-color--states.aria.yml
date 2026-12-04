@@ -1,0 +1,25 @@
+- main:
+  - heading "Primary color" [level=1]
+  - paragraph: One set of shared values paints the primary button in a light panel and a dark panel.
+  - heading "Light" [level=2]
+  - text: Rest
+  - button "Save"
+  - text: Hover (held on)
+  - button "Save"
+  - text: Focus (held on)
+  - button "Save"
+  - text: Press (held on)
+  - button "Save"
+  - text: Disabled
+  - button "Save" [disabled]
+  - heading "Dark" [level=2]
+  - text: Rest
+  - button "Save"
+  - text: Hover (held on)
+  - button "Save"
+  - text: Focus (held on)
+  - button "Save"
+  - text: Press (held on)
+  - button "Save"
+  - text: Disabled
+  - button "Save" [disabled]

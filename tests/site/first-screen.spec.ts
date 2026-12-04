@@ -219,7 +219,8 @@ for (const windowSize of [
         behavior: 'instant',
       })
     })
-    const nextCard = page.getByRole('link', { name: 'Next Modal' })
+    // The page's Next card, whichever entry follows Drawer in the order of the area
+    const nextCard = page.getByRole('link', { name: /^Next /u })
     const card = await nextCard.boundingBox()
     const control = await page
       .locator('.first-screen-prompt > .copy-control')

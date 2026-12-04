@@ -1,9 +1,16 @@
 import { expect, test } from '@playwright/test'
 
+import { AREA_IDS, AREA_LABELS } from '../../lib/schemas.ts'
+
 import { entryStates } from './content-state.ts'
 
 /** The entries as their files describe them, by area: the build shows every one. */
 const ENTRIES_BY_AREA = Map.groupBy(entryStates(), ({ area }) => area)
+
+/** The names of the areas that hold an entry, in the order of the areas: the home page lists each of them. */
+const AREA_NAMES_WITH_ENTRIES = AREA_IDS.filter((area) =>
+  ENTRIES_BY_AREA.has(area),
+).map((area) => AREA_LABELS[area])
 
 /**
  * Writes the number of an area's entries as the indexes do.
@@ -184,7 +191,7 @@ test('the home page sends the reader to an area, the step its list leads to, in 
   )
   await expect(
     words.locator('xpath=following-sibling::*[1]').getByRole('link'),
-  ).toHaveText(['Components'])
+  ).toHaveText(AREA_NAMES_WITH_ENTRIES)
   await expect(article.getByText('Open a pattern below')).toHaveCount(0)
 })
 
@@ -254,6 +261,10 @@ test("a press on a row's definition opens the entry: the whole row is the link's
   const definition = page.getByText(
     'A drawer is a panel anchored to an edge of the screen that slides in over or beside the page while the page behind it stays in view.',
   )
+  // The row may lie below the first screen: bring it to the middle, at once, before its place is read
+  await definition.evaluate((element) => {
+    element.scrollIntoView({ block: 'center', behavior: 'instant' })
+  })
   const box = await definition.boundingBox()
 
   // Act
@@ -278,6 +289,10 @@ test("a press on the arrow a row shows under the pointer opens the row's page", 
     .getByRole('main')
     .getByRole('listitem')
     .filter({ hasText: 'A drawer is a panel anchored to an edge' })
+  // The row may lie below the first screen: bring it to the middle, at once, before its place is read
+  await row.evaluate((element) => {
+    element.scrollIntoView({ block: 'center', behavior: 'instant' })
+  })
   const box = await row.boundingBox()
   // The arrow stands 16px from the row's right edge, on the line of the row's title
   const arrowX = (box?.x ?? 0) + (box?.width ?? 0) - 22
@@ -308,6 +323,10 @@ test('a row that rises under the pointer stays under it: a press on its lower ed
     .getByRole('main')
     .getByRole('listitem')
     .filter({ hasText: 'A drawer is a panel anchored to an edge' })
+  // The row may lie below the first screen: bring it to the middle, at once, before its place is read
+  await row.evaluate((element) => {
+    element.scrollIntoView({ block: 'center', behavior: 'instant' })
+  })
   const box = await row.boundingBox()
   const { x = 0, y = 0, width = 0, height = 0 } = box ?? {}
 
