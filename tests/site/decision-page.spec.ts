@@ -215,30 +215,44 @@ test('the contents of the decision page list the article’s sections and then R
   const contents = page.getByRole('navigation', { name: 'On this page' })
 
   // Act
-  const links = await contents
-    .getByRole('link')
-    .evaluateAll((anchors) =>
-      anchors.map((anchor) => [
+  await page.locator('#what-does-not-differ').scrollIntoViewIfNeeded()
+  // The page scrolls by its own call: an iPhone and an iPad have no mouse wheel (mobile WebKit takes none)
+  await page.evaluate(() => {
+    scrollBy(0, 300)
+  })
+  // One resolve of the nav reads everything: Playwright's Firefox (Juggler) crashes the page ("Page crashed") when a
+  // role+name locator, named by aria-labelledby, is resolved again after a child locator ran
+  const read = await contents.evaluate(async (nav) => {
+    // Wait for the sticky contents to settle at their place, as long as a poll of five seconds would
+    const deadline = Date.now() + 5000
+    while (
+      Math.round(nav.getBoundingClientRect().top) !== 88 &&
+      Date.now() < deadline
+    ) {
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+    }
+    const box = nav.getBoundingClientRect()
+    return {
+      links: [...nav.querySelectorAll('a')].map((anchor) => [
         anchor.textContent.trim(),
         anchor.getAttribute('href'),
         document
           .querySelector(anchor.getAttribute('href') ?? ':not(*)')
           ?.tagName.toLowerCase() ?? null,
       ]),
-    )
-  await page.locator('#what-does-not-differ').scrollIntoViewIfNeeded()
-  // The page scrolls by its own call: an iPhone and an iPad have no mouse wheel (mobile WebKit takes none)
-  await page.evaluate(() => {
-    scrollBy(0, 300)
+      top: Math.round(box.top),
+      inViewport:
+        box.width > 0 &&
+        box.height > 0 &&
+        box.top < innerHeight &&
+        box.bottom > 0 &&
+        box.left < innerWidth &&
+        box.right > 0,
+    }
   })
-  await expect
-    .poll(async () =>
-      contents.evaluate((nav) => Math.round(nav.getBoundingClientRect().top)),
-    )
-    .toBe(88)
 
   // Assert
-  expect(links).toEqual([
+  expect(read.links).toEqual([
     ['Over the page', '#over-the-page', 'h2'],
     ['Beside the page', '#beside-the-page', 'h2'],
     ['Side by side', '#side-by-side', 'h2'],
@@ -247,7 +261,8 @@ test('the contents of the decision page list the article’s sections and then R
     ['Prompt', '#prompt', 'h2'],
     ['Check', '#check', 'h2'],
   ])
-  await expect(contents).toBeInViewport()
+  expect(read.top).toBe(88)
+  expect(read.inViewport).toBe(true)
 })
 
 test('the decision page compares its variants in two tables: when to choose each, above the stage, and aspect by aspect in the article', async ({
