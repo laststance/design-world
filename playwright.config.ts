@@ -17,6 +17,8 @@ export default defineConfig({
   testDir: './tests/site',
   outputDir: './test-results',
   forbidOnly: true,
+  // The tests of one file run side by side, so a shard is a share of the tests, not of the files
+  fullyParallel: true,
   // One job of CI's matrix runs one part of the suite
   shard:
     SHARD_CURRENT > 0 && SHARD_TOTAL > 0
