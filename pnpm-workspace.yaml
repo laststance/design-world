@@ -22,7 +22,14 @@ publicHoistPattern:
 # unmounted while it still hydrates (the swap came before React had run) as an error, #424, though the page it was on
 # is gone. The patch has nothing reported for such a root and leaves every other report as React makes it.
 # scripts/react-renderer-patch.test.ts and tests/walk/moves.spec.ts fail on a renderer without it.
+# Base UI's FocusGuard (the visually hidden span before and after a popup that the focus trap uses) is a role="button"
+# on WebKit under an Apple OS, so that VoiceOver's cursor triggers the trap's focus handler. It has no name, and axe
+# reports it as aria-command-name on Safari, iPhone and iPad (mui/base-ui issue 5237: the maintainer keeps the role and
+# suggests excluding the guards from axe, which this site does not do). The patch keeps the role and gives the
+# guard the name "Focus boundary" with it; a guard that stays aria-hidden has none, and a name its caller passes wins.
+# scripts/base-ui-focus-guard-patch.test.ts fails on a Base UI without it.
 patchedDependencies:
   '@astrojs/react-renderer@0.1.3': scripts/patches/@astrojs__react-renderer@0.1.3.patch
+  '@base-ui/react@1.9.0': scripts/patches/@base-ui__react@1.9.0.patch
   astro@7.4.13: scripts/patches/astro@7.4.13.patch
   blume@2.2.7: scripts/patches/blume@2.2.7.patch
