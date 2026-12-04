@@ -110,7 +110,10 @@ for (const windowSize of [
     await page.goto('/atlas/components/drawer')
 
     // Act
-    await page.mouse.wheel(0, 1200)
+    // The page scrolls by its own call: an iPhone and an iPad have no mouse wheel (mobile WebKit takes none)
+    await page.evaluate(() => {
+      scrollBy(0, 1200)
+    })
     const copy = page.locator('.copy-control[data-tone="primary"]')
     const copyBox = await copy.locator('.copy-button').boundingBox()
     const sidewaysOverflowPx = await page.evaluate(

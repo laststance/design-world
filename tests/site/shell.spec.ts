@@ -539,7 +539,10 @@ test('the words of a page are set by the type scale: its title at 40 px and its 
       return [
         selector,
         style.fontSize,
-        style.lineHeight,
+        // WebKit gives a line height as its float (31.200001px for 31.2px): it is told to a hundredth of a pixel
+        style.lineHeight.replace(/^[\d.]+(?=px$)/u, (px) =>
+          String(Math.round(Number(px) * 100) / 100),
+        ),
         style.letterSpacing,
         style.fontWeight,
       ].join(' | ')

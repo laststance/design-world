@@ -227,7 +227,10 @@ test('the contents of the decision page list the article’s sections and then R
       ]),
     )
   await page.locator('#what-does-not-differ').scrollIntoViewIfNeeded()
-  await page.mouse.wheel(0, 300)
+  // The page scrolls by its own call: an iPhone and an iPad have no mouse wheel (mobile WebKit takes none)
+  await page.evaluate(() => {
+    scrollBy(0, 300)
+  })
   await expect
     .poll(async () =>
       contents.evaluate((nav) => Math.round(nav.getBoundingClientRect().top)),
