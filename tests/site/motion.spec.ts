@@ -54,7 +54,16 @@ async function recordedAnimations(page: Page): Promise<string[]> {
 async function animationsEnded(page: Page): Promise<void> {
   await page.evaluate(async () => {
     await Promise.allSettled(
-      document.getAnimations().map(async (animation) => animation.finished),
+      document
+        .getAnimations()
+        // Only what is drawn is waited for: on an iPhone, WebKit never settles `finished` of a
+        // transition on an element that is not shown, and the test ran out of time
+        .filter(
+          (animation) =>
+            animation.effect instanceof KeyframeEffect &&
+            animation.effect.target?.checkVisibility() === true,
+        )
+        .map(async (animation) => animation.finished),
     )
     await new Promise<void>((resolve) => {
       requestAnimationFrame(() => {

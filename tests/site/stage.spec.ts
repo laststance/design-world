@@ -450,7 +450,16 @@ test('a press on the lower edge of "Copy page" reaches that button, not the hidd
   // by the time it is pressed
   await page.evaluate(async () => {
     await Promise.allSettled(
-      document.getAnimations().map(async (animation) => animation.finished),
+      document
+        .getAnimations()
+        // Only what is drawn is waited for: on an iPhone, WebKit never settles `finished` of a
+        // transition on an element that is not shown, and the test ran out of time
+        .filter(
+          (animation) =>
+            animation.effect instanceof KeyframeEffect &&
+            animation.effect.target?.checkVisibility() === true,
+        )
+        .map(async (animation) => animation.finished),
     )
   })
   const copyPage = page.getByRole('button', { name: 'Copy page' })
@@ -922,7 +931,16 @@ for (const edge of ['left', 'right'] as const) {
     // The page has arrived: its blocks rise in over their first second
     await page.evaluate(async () => {
       await Promise.allSettled(
-        document.getAnimations().map(async (animation) => animation.finished),
+        document
+          .getAnimations()
+          // Only what is drawn is waited for: on an iPhone, WebKit never settles `finished` of a
+          // transition on an element that is not shown, and the test ran out of time
+          .filter(
+            (animation) =>
+              animation.effect instanceof KeyframeEffect &&
+              animation.effect.target?.checkVisibility() === true,
+          )
+          .map(async (animation) => animation.finished),
       )
     })
     const copyButton = page.locator(
@@ -997,7 +1015,16 @@ for (const { width, height, way } of [
     // The page has arrived: until then its blocks, the control's among them, are layers of their own under the top bar
     await page.evaluate(async () => {
       await Promise.allSettled(
-        document.getAnimations().map(async (animation) => animation.finished),
+        document
+          .getAnimations()
+          // Only what is drawn is waited for: on an iPhone, WebKit never settles `finished` of a
+          // transition on an element that is not shown, and the test ran out of time
+          .filter(
+            (animation) =>
+              animation.effect instanceof KeyframeEffect &&
+              animation.effect.target?.checkVisibility() === true,
+          )
+          .map(async (animation) => animation.finished),
       )
     })
     const control = page.locator('.first-screen-prompt > .copy-control')
