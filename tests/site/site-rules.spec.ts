@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 import { builtAddresses, pagesInParts } from './built-pages.ts'
+import { pressTab } from './tab-key.ts'
 
 /**
  * The rules that stand on every page, whatever the step of the plan that added the page: each test here takes its
@@ -712,7 +713,7 @@ for (const part of pagesInParts(SITE_PAGES)) {
       let stops = 0
       // Tab by Tab through the page, until the focus leaves it
       for (;;) {
-        await page.keyboard.press('Tab')
+        await pressTab(page)
         const stop = await page.evaluate(() => {
           const control = document.activeElement
           // The focus has left the page

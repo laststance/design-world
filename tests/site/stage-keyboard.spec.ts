@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { pressTab } from './tab-key.ts'
+
 test('from the page, Tab passes the stage in one stop: "Operate the specimen", then the copy control', async ({
   page,
 }) => {
@@ -16,11 +18,11 @@ test('from the page, Tab passes the stage in one stop: "Operate the specimen", t
     .focus()
 
   // Act
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   await expect(
     page.getByRole('button', { name: 'Operate the specimen' }),
   ).toBeFocused()
-  await page.keyboard.press('Tab')
+  await pressTab(page)
 
   // Assert
   await expect(
@@ -38,7 +40,7 @@ test('"Skip the specimen" precedes the stage and moves on to the Prompt and the 
   await page.getByRole('link', { name: 'Report a problem' }).focus()
 
   // Act
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   const skip = page.getByRole('link', { name: 'Skip the specimen' })
   await expect(skip).toBeFocused()
   await page.keyboard.press('Enter')
@@ -272,7 +274,7 @@ test('an entry whose specimen opens with a drawer keeps focus on the page: the f
   )
 
   // Act
-  await page.keyboard.press('Tab')
+  await pressTab(page)
 
   // Assert
   await expect(
@@ -292,7 +294,7 @@ test('an entry whose specimen opens with a dialog that traps focus keeps focus o
   )
 
   // Act
-  await page.keyboard.press('Tab')
+  await pressTab(page)
 
   // Assert
   await expect(

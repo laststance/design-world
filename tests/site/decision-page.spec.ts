@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { pressTab } from './tab-key.ts'
+
 test('the decision page reads from the top: its title, the question, each variant with when to choose it, the stage with its switch, then "Copy prompt for Overlay + 6 checks"', async ({
   page,
 }) => {
@@ -403,7 +405,7 @@ for (const variant of [
       .focus()
 
     // Act
-    await page.keyboard.press('Tab')
+    await pressTab(page)
     const operate = page.getByRole('button', { name: 'Operate the specimen' })
     await expect(operate).toBeFocused()
     await page.keyboard.press('Enter')

@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { pressTab } from './tab-key.ts'
+
 test('a specimen page stays out of search, and names no canonical address beside its noindex', async ({
   page,
 }) => {
@@ -230,9 +232,9 @@ test('Confirmation keeps Tab inside the dialog, going round its answers, and Esc
   await expect(cancel).toBeFocused()
 
   // Act
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   await expect(dialog.getByRole('button', { name: 'Delete' })).toBeFocused()
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   // Past the last answer focus comes round to the first one, a frame later
   await expect(cancel).toBeFocused()
   await page.keyboard.press('Escape')
@@ -411,12 +413,12 @@ for (const specimen of ['drawer--push', 'drawer--inline']) {
 
     // Act
     for (let press = 0; press < 9; press += 1) {
-      await page.keyboard.press('Tab')
+      await pressTab(page)
       await noteStop()
     }
     // Shift+Tab from past the panel goes back through it into the list, the way Tab went
     for (let press = 0; press < 3; press += 1) {
-      await page.keyboard.press('Shift+Tab')
+      await pressTab(page, 'back')
       await noteStop()
     }
 
@@ -462,7 +464,7 @@ test('Push takes focus when it opens, leaves it in the list when another row is 
   await expect(close).toBeHidden()
   await expect(otherRow).toBeFocused()
   await page.getByRole('button', { name: 'Launch checklist' }).focus()
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   await expect(page.locator(':focus')).toHaveCount(0)
 })
 

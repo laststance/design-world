@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 import { builtAddresses, pagesInParts } from './built-pages.ts'
+import { pressTab } from './tab-key.ts'
 
 /**
  * The frame every page of the site stands in: the one top bar, the menu below 64rem, the footer, and the tokens of
@@ -314,7 +315,7 @@ test('while "Skip to content" shows, no part of the top bar shows beside it: the
   for (const width of [320, 390, 720, 1440]) {
     await page.setViewportSize({ width, height: 800 })
     await page.goto('/')
-    await page.keyboard.press('Tab')
+    await pressTab(page)
     await expect(
       page.getByRole('link', { name: 'Skip to content' }),
     ).toBeFocused()
@@ -346,7 +347,7 @@ test('while "Skip to content" shows, no part of the top bar shows beside it: the
     partsShowingBesideTheLink.push(
       ...partsShowing.map((part) => `${width}px: ${part}`),
     )
-    await page.keyboard.press('Tab')
+    await pressTab(page)
     focusAfterTheNextTab.push(
       await page.evaluate((windowWidth) => {
         const focused = document.activeElement

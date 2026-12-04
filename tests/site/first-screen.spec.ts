@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { pressTab } from './tab-key.ts'
+
 test('at 1280 by 720 the definition, the whole stage and the copy control are in the first screen, the stage at least 614 px wide', async ({
   page,
 }) => {
@@ -256,7 +258,7 @@ for (const windowSize of [
 
     // Act
     for (let press = 0; press < 45; press += 1) {
-      await page.keyboard.press('Tab')
+      await pressTab(page)
       const stop = await page.evaluate(() => {
         const element = document.activeElement
         // Focus on the page itself, or on nothing, has left the controls: there is no stop to judge
