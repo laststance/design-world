@@ -1,0 +1,74 @@
+---
+title: 'Form labels'
+description: 'Form labels are visible text associated with input controls so that users and assistive technology know the purpose of each field.'
+type: term
+mode: wide
+area: accessibility
+otherNames:
+  - 'Input labels'
+  - 'label element'
+  - 'Visible labels'
+describedAs:
+  - 'the text beside or above a field that says what to type, and clicking it focuses the field'
+  - 'a form where each box has a clear name'
+describedAsJa:
+  - '入力欄の横や上にあり、何を入れるかを示す文字で、押すと欄に移る'
+  - '各欄にはっきりした名前がある入力フォーム'
+notTheSameAs:
+  - entry: form-field
+    difference: 'the whole field with its label, box, help and message; the label is only its name'
+prompt: 'Give every form control a visible label that is tied to it with a real label element and a for attribute, so a click on the text moves focus to the box and a screen reader reads the name. Put the label above the box by default, and beside it only when there is room. A floating label must shrink above the text and stay visible once the box has a value. Never use a placeholder as the only name. Keep the label text in the click target of a checkbox or radio, and make that target at least 44 px tall.'
+checks:
+  - 'Each input has a label element whose for value matches the id of the input.'
+  - 'Clicking the label text puts focus in the box.'
+  - 'A box that has a value still shows its label.'
+  - 'No input is named by a placeholder alone.'
+  - 'The label of a checkbox is part of its 44 px click target.'
+read:
+  - title: 'Understanding Success Criterion 3.3.2: Labels or Instructions'
+    url: 'https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html'
+    publisher: 'W3C WAI'
+    kind: 'Guidelines'
+    lookFor: 'the paragraph that begins "A U.S. phone number separates the area code, exchange," and uses the name "Visible labels"'
+  - title: 'Labeling Controls | Web Accessibility Initiative (WAI)'
+    url: 'https://www.w3.org/WAI/tutorials/forms/labels/'
+    publisher: 'W3C'
+    kind: 'Documentation'
+    lookFor: 'the heading "Hiding the label element" and the text under it'
+  - title: 'WebAIM: Creating Accessible Forms - General Form Accessibility'
+    url: 'https://webaim.org/techniques/forms/'
+    publisher: 'WebAIM'
+    kind: 'Article'
+    lookFor: 'the heading "Associate Form Labels with Controls" and the text under it'
+  - title: '<label> HTML label element'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/label'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the heading "<label> HTML label element" and the text under it'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - input labels
+    - label element
+    - visible labels
+    - text
+    - above
+    - field
+    - says
+    - what
+    - type
+    - clicking
+    - focuses
+    - form
+    - each
+    - box
+    - has
+    - clear
+    - name
+    - 入力欄の横や上にあり、何を入れるかを示す文字で、押すと欄に移る
+    - 各欄にはっきりした名前がある入力フォーム
+---
+
+<EntryPage />

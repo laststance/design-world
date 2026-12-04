@@ -1,0 +1,80 @@
+---
+title: 'Avatar'
+description: 'A small picture, usually round, that stands for a person or an account and falls back to initials or a plain silhouette when no photo exists.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Profile Picture'
+  - 'Profile Image'
+  - 'User Picture'
+describedAs:
+  - 'small round picture of a person next to their name'
+  - 'circle with a letter or two inside when there is no photo'
+  - 'tiny face beside a comment or a message'
+describedAsJa:
+  - '名前のそばに出る小さな丸い顔写真'
+  - '写真がないとき頭文字が入っている丸'
+  - 'コメントの横にある小さな人の絵'
+notTheSameAs:
+  - entry: badge
+    difference: 'a count or label on an item, not a picture of a person'
+prompt: "Build an avatar as a round picture of 48 px by default, with sizes of 24 px and 64 px. Show the photo when there is one, then the first letters of the name, then a plain silhouette. Give the picture an accessible name, the person's name. A status dot sits at the bottom right and carries a word or a shape as well as colour. Use a rounded square for a team. Crop the photo to fill the shape, never stretch it."
+checks:
+  - 'The avatar is round at 48 px and the photo fills it without stretch.'
+  - 'Without a photo it shows two initials, and without a name a silhouette.'
+  - 'The status dot differs by shape or word, not only by colour.'
+  - 'The avatar has an accessible name.'
+  - 'A team avatar is a rounded square, not a circle.'
+read:
+  - title: 'Avatar'
+    url: 'https://component.gallery/components/avatar/'
+    publisher: 'The Component Gallery'
+    kind: 'Reference'
+    lookFor: 'the heading "Avatar" and the text under it'
+  - title: 'Avatar'
+    url: 'https://primer.style/product/components/avatar/'
+    publisher: 'GitHub Primer'
+    kind: 'Documentation'
+    lookFor: 'the heading "Avatar" and the text under it'
+  - title: 'Avatar'
+    url: 'https://open-ui.org/components/avatar.research/'
+    publisher: 'Open UI'
+    kind: 'Reference'
+    lookFor: 'the heading "Avatar" and the text under it'
+  - title: 'Avatar'
+    url: 'https://ant.design/components/avatar'
+    publisher: 'Ant Design'
+    kind: 'Documentation'
+    lookFor: 'the heading "Avatar" and the text under it'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - profile picture
+    - profile image
+    - user picture
+    - small
+    - round
+    - person
+    - next
+    - their
+    - name
+    - circle
+    - letter
+    - two
+    - inside
+    - there
+    - no
+    - photo
+    - tiny
+    - face
+    - comment
+    - message
+    - 名前のそばに出る小さな丸い顔写真
+    - 写真がないとき頭文字が入っている丸
+    - コメントの横にある小さな人の絵
+---
+
+<EntryPage />

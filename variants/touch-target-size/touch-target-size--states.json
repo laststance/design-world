@@ -1,0 +1,13 @@
+{
+  "id": "touch-target-size--states",
+  "entry": "touch-target-size",
+  "title": "Three target sizes",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "The same page buttons at 24, 44 and 48 px with a fingertip circle that can be turned on.",
+  "prompt": "Make every control that a finger presses at least 44 by 44 px, and use 48 px for the main actions. Never go below 24 by 24 px, and when a target is smaller than 44 px keep a gap so a 24 px circle drawn on it does not touch another target. Grow the hit area with padding or a larger label, not by growing the picture alone. Keep at least 8 px between neighbours, and check the size on a phone width of 390 px, not on a desktop pointer.",
+  "platform": "mobile",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "touch-target-size/states.html"
+}

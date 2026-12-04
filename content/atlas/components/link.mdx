@@ -1,0 +1,71 @@
+---
+title: 'Link'
+description: 'Text or an image that leads to another page, a spot on the same page or a file when it is activated.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Hyperlink'
+  - 'Anchor'
+  - 'Text link'
+describedAs:
+  - 'underlined words I click to go somewhere else'
+  - 'coloured text that opens another page'
+describedAsJa:
+  - '押すと別のページへ行く下線付きの文字'
+  - '色が違っていて移動できる語句'
+notTheSameAs:
+  - entry: breadcrumbs
+    difference: 'a trail of links to parent pages, not a single link'
+prompt: 'Make each link an a element with an href and text that says where it goes. Underline it so colour is not the only cue, and give it five looks: rest, hover (thicker underline, lighter colour), focus (a 3 px :focus-visible outline), active (pressed) and visited (a second colour). Make every standalone link a target of at least 44 px by 44 px. For an unavailable link, leave out the href, set aria-disabled to true and say why in words next to it.'
+checks:
+  - 'The link is an a element with an href that leads to a real address.'
+  - "The link text names its destination and is not 'click here'."
+  - 'The link has an underline or another cue besides colour.'
+  - 'Hover, focus and active each look different from rest.'
+  - 'A standalone link is at least 44 px tall and 44 px wide.'
+read:
+  - title: 'Link'
+    url: 'https://component.gallery/components/link/'
+    publisher: 'The Component Gallery'
+    kind: 'Reference'
+    lookFor: 'the heading "Link" and the text under it'
+  - title: 'Link Pattern'
+    url: 'https://www.w3.org/WAI/ARIA/apg/patterns/link/'
+    publisher: 'W3C APG'
+    kind: 'Pattern'
+    lookFor: 'the heading "Link Pattern" and the text under it'
+  - title: '<a> HTML anchor element'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/a'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the heading "<a> HTML anchor element" and the text under it'
+  - title: 'Link'
+    url: 'https://primer.style/product/components/link/'
+    publisher: 'GitHub Primer'
+    kind: 'Documentation'
+    lookFor: 'the heading "Link" and the text under it'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - hyperlink
+    - anchor
+    - text link
+    - underlined
+    - words
+    - i
+    - click
+    - go
+    - somewhere
+    - else
+    - coloured
+    - opens
+    - another
+    - page
+    - 押すと別のページへ行く下線付きの文字
+    - 色が違っていて移動できる語句
+---
+
+<EntryPage />

@@ -1,0 +1,58 @@
+---
+title: 'Focus Order'
+description: 'The sequence in which interactive elements receive keyboard focus as the person presses Tab, which should follow the meaning of the page.'
+type: term
+mode: wide
+area: accessibility
+otherNames:
+  - 'Tab order'
+  - 'Tab sequence'
+  - 'Keyboard order'
+describedAs:
+  - 'order in which the Tab key visits the buttons and links on the page'
+  - 'highlight that jumps in a strange order'
+describedAsJa:
+  - 'タブキーでボタンやリンクを巡る順番'
+  - '変な順に飛ぶ強調の枠'
+notTheSameAs:
+  - entry: focus-ring
+    difference: 'the mark that shows where focus is, not the order of the stops'
+prompt: 'Keep the order of focus the same as the reading order, by writing the elements in that order in the source. Do not use a positive tabindex and do not reorder with CSS order or grid placement where it changes the Tab path. Hidden elements, with display none or the hidden attribute, are not stops. After the last stop, focus leaves to the browser, and one more Tab returns to the first. Check by pressing Tab through the whole page.'
+checks:
+  - 'Tab visits controls in the same order as they read on the screen.'
+  - 'No element has a tabindex above 0.'
+  - 'A hidden element takes no focus until it is shown.'
+  - 'After the last control, focus leaves the page, and one more Tab returns to the first.'
+  - 'The focus ring never jumps backwards on the screen without reason.'
+read:
+  - title: 'Understanding Success Criterion 2.4.3: Focus Order'
+    url: 'https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html'
+    publisher: 'W3C WAI'
+    kind: 'Guidelines'
+    lookFor: 'the heading "Understanding SC 2.4.3 Focus Order (Level A)" and the text under it'
+  - title: 'tabindex HTML global attribute'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/tabindex'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the paragraph that begins "The focus navigation order of these elements is defined" and holds the words of the name "Focus Order"'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - tab order
+    - tab sequence
+    - keyboard order
+    - key
+    - visits
+    - buttons
+    - links
+    - page
+    - highlight
+    - jumps
+    - strange
+    - タブキーでボタンやリンクを巡る順番
+    - 変な順に飛ぶ強調の枠
+---
+
+<EntryPage />

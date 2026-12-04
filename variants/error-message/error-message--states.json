@@ -1,0 +1,13 @@
+{
+  "id": "error-message--states",
+  "entry": "error-message",
+  "title": "One field, five errors",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "One email field with a hidden, shown, bordered, fixed and several-error message, plus a field that shows its error when you type a wrong address.",
+  "prompt": "Show the error message directly below the field it belongs to. Say what is wrong and how to fix it in plain words, for example 'Enter an email like name@example.com', not 'Invalid input'. Start the message with a word or an icon such as 'Error:' so red is not the only cue. Give the field a 2 px red border, aria-invalid and an aria-describedby that points at the message. Remove the message as soon as the value is fixed. When several fields fail, list them at the top with a link to each field.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "error-message/states.html"
+}

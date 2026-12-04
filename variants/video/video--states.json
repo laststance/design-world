@@ -1,0 +1,13 @@
+{
+  "id": "video--states",
+  "entry": "video",
+  "title": "Nine player states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A drawn video player in poster, playing, paused, muted, loading, ended, error, hover and focus states, with a Play checkbox for the motion.",
+  "prompt": "Use a video element with controls, a poster picture and a text name, and never autoplay with sound. Show one main button whose label changes: Play, Pause, Replay, or Retry after an error. Show the time and a progress bar, a mute button that says Mute or Unmute, and the word Loading with a ring while it buffers. On error show a message in words and a Retry button. Every button is at least 44 px and has a visible focus ring. Do not start moving pictures when the page loads.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "video/states.html"
+}

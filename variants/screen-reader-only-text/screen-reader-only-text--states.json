@@ -1,0 +1,13 @@
+{
+  "id": "screen-reader-only-text--states",
+  "entry": "screen-reader-only-text",
+  "title": "Visible and hidden text",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "The same delete button with visible words, with visually hidden words that a check box reveals, and with display none that removes them.",
+  "prompt": "Add a visually hidden utility class (often named sr-only) for text that screen readers must read but sighted users need not see, such as the name of an icon-only button or the words opens in a new window. Hide it with a clip rectangle, a 1 px size, a negative margin, overflow hidden and absolute position, never with display: none, visibility: hidden or the hidden attribute, because those remove it from the accessibility tree. Keep the class off anything that should also be seen. Check the result in the accessibility tree.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "screen-reader-only-text/states.html"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "viewport-meta--states",
+  "entry": "viewport-meta",
+  "title": "With and without tag",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A phone page with the viewport tag and a shrunk copy without it, plus a checkbox that adds or removes the tag.",
+  "prompt": "Put <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> in the head of every page. Without it a phone lays the page out about 980 px wide and shrinks it, so the text becomes tiny. Do not add maximum-scale or user-scalable=no, because they stop people from zooming. After you add the tag, check the page at 390 px: there is no sideways scroll and body text looks about 16 px.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "viewport-meta/states.html"
+}

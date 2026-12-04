@@ -1,0 +1,72 @@
+---
+title: 'Code Block'
+description: 'A box that shows several lines of source code or terminal text in a fixed-width font, keeping its spaces and line breaks.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Code Snippet'
+  - 'Fenced Code Block'
+  - 'Code Sample'
+describedAs:
+  - 'dark box of fixed-width text with lines of a program'
+  - 'text box with a copy button showing commands to run'
+  - 'several lines of source code in colours'
+describedAsJa:
+  - '等幅の文字でプログラムが並ぶ暗い箱'
+  - 'コピー用の印が付いた実行コマンドの欄'
+  - '色分けされた何行ものソース'
+notTheSameAs:
+  - entry: monospaced-font
+    difference: 'a typeface whose letters share one width, while the code block is the box that uses one'
+prompt: 'Build a code block as a pre element with a code element inside, in a monospace font, with spaces and line breaks kept. Let long lines scroll sideways inside the box, or wrap them when the content is prose-like, and give a scrolling box tabindex 0 and an accessible name so the keyboard can scroll it. Add optional line numbers, highlighted lines, a file name bar and a Copy button that changes to Copied for a moment. Keep text contrast at 4.5:1 or more and do not let the box widen the page.'
+checks:
+  - 'The code sits in a pre element with a code element inside it.'
+  - 'Spaces and line breaks of the source are kept.'
+  - 'A box that scrolls can be focused with Tab and scrolled with the arrow keys.'
+  - 'The Copy button changes its words to Copied after use.'
+  - 'A long line never makes the page scroll sideways.'
+read:
+  - title: 'Code blocks'
+    url: 'https://docusaurus.io/docs/markdown-features/code-blocks'
+    publisher: 'docusaurus.io'
+    kind: 'Documentation'
+    lookFor: 'the heading "Code blocks" and the text under it'
+  - title: 'Code Block'
+    url: 'https://supabase.com/design-system/docs/fragments/code-block'
+    publisher: 'supabase.com'
+    kind: 'Documentation'
+    lookFor: 'the heading "Code Block" and the text under it'
+  - title: 'Creating and highlighting code blocks'
+    url: 'https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-and-highlighting-code-blocks'
+    publisher: 'GitHub Docs'
+    kind: 'Documentation'
+    lookFor: 'the heading "Creating and highlighting code blocks" and the text under it'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - code snippet
+    - fenced code block
+    - code sample
+    - dark
+    - box
+    - fixed-width
+    - text
+    - lines
+    - program
+    - copy
+    - button
+    - showing
+    - commands
+    - run
+    - several
+    - source
+    - colours
+    - 等幅の文字でプログラムが並ぶ暗い箱
+    - コピー用の印が付いた実行コマンドの欄
+    - 色分けされた何行ものソース
+---
+
+<EntryPage />

@@ -1,0 +1,13 @@
+{
+  "id": "alt-text--states",
+  "entry": "alt-text",
+  "title": "Three alt values",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Informative, empty and missing alt text, with what a reader hears, and a switch for the broken picture.",
+  "prompt": "Give every meaningful image an alt attribute that says what the image tells the reader, in a short plain sentence, not the file name and not the words 'image of'. For a purely decorative image, write alt with an empty value, so a screen reader skips it. Never leave the attribute out. When the image holds text, repeat that text. Keep the description to what matters in this place on this page.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "alt-text/states.html"
+}

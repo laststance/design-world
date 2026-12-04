@@ -1,0 +1,13 @@
+{
+  "id": "avatar--states",
+  "entry": "avatar",
+  "title": "Seven avatar looks",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Photo, initials, silhouette, status dot, small, large and square, with a switch for the status.",
+  "prompt": "Build an avatar as a round picture of 48 px by default, with sizes of 24 px and 64 px. Show the photo when there is one, then the first letters of the name, then a plain silhouette. Give the picture an accessible name, the person's name. A status dot sits at the bottom right and carries a word or a shape as well as colour. Use a rounded square for a team. Crop the photo to fill the shape, never stretch it.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "avatar/states.html"
+}

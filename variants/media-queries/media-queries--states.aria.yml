@@ -1,0 +1,16 @@
+- main:
+  - heading "Media queries" [level=1]
+  - paragraph: The same page in three frames. Under each frame is the rule that picks its layout. A real media query marks the frame that matches your window.
+  - paragraph:
+    - text: "Your window now:"
+    - strong: wide, 1024 px or more
+  - heading "at 1280 px" [level=2]
+  - paragraph: Your window matches this frame
+  - paragraph: "@media (min-width: 1024px)"
+  - paragraph: "This rule matches: three columns."
+  - heading "at 768 px" [level=2]
+  - paragraph: "@media (min-width: 600px)"
+  - paragraph: "Only this rule matches: the menu moves on top and two columns remain."
+  - heading "at 390 px" [level=2]
+  - paragraph: no min-width rule matches
+  - paragraph: "Only the base rules apply: one column."

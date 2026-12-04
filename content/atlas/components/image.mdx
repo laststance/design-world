@@ -1,0 +1,68 @@
+---
+title: 'Image'
+description: 'A still graphic placed in a page or a screen, such as a photo, an illustration or a diagram.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Picture'
+describedAs:
+  - 'photo placed inside the flow of the page'
+  - 'rectangular graphic sitting between paragraphs'
+  - 'still shot with rounded corners next to some text'
+describedAsJa:
+  - '文章の間に置かれた写真'
+  - '段落の合間にある長方形の絵'
+  - '文の横に添えた角の丸い写真'
+notTheSameAs: []
+prompt: 'Place the picture with a native img element that has width and height or an aspect ratio, so the layout does not jump while it loads. Write alt text that says what the picture shows, or an empty alt when it only decorates. Show a placeholder while it loads and a visible fallback with the alt text when it breaks. Wrap a captioned picture in figure and figcaption, and give rounded corners one radius token.'
+checks:
+  - 'The img element has alt text, or an empty alt when it is decoration.'
+  - 'The box keeps its shape while the picture loads, so the text below does not move.'
+  - 'A broken picture shows its alt text in place of the picture.'
+  - 'A caption sits in a figcaption inside the same figure.'
+  - 'A zoomable picture opens and closes with Enter or Space.'
+read:
+  - title: 'Image'
+    url: 'https://component.gallery/components/image/'
+    publisher: 'The Component Gallery'
+    kind: 'Reference'
+    lookFor: 'the heading "Image" and the text under it'
+  - title: '<img> HTML image embed element'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/img'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the heading "<img> HTML image embed element" and the text under it'
+  - title: 'Image'
+    url: 'https://open-ui.org/components/image.research/'
+    publisher: 'Open UI'
+    kind: 'Reference'
+    lookFor: 'the heading "Image" and the text under it'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - picture
+    - photo
+    - placed
+    - inside
+    - flow
+    - page
+    - rectangular
+    - graphic
+    - sitting
+    - paragraphs
+    - still
+    - shot
+    - rounded
+    - corners
+    - next
+    - some
+    - text
+    - 文章の間に置かれた写真
+    - 段落の合間にある長方形の絵
+    - 文の横に添えた角の丸い写真
+---
+
+<EntryPage />

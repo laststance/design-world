@@ -1,0 +1,365 @@
+<main class="sp" id="sp-top">
+  <h1>Media queries</h1>
+  <p class="lead">
+    The same page in three frames. Under each frame is the rule that picks its
+    layout. A real media query marks the frame that matches your window.
+  </p>
+  <p class="you">
+    Your window now: <strong class="y-narrow">narrow, under 600 px</strong
+    ><strong class="y-mid">medium, 600 to 1023 px</strong
+    ><strong class="y-wide">wide, 1024 px or more</strong>
+  </p>
+  <div class="grid">
+    <section class="cell c-1280">
+      <h2 class="state">at 1280 px</h2>
+      <p class="here">
+        <span class="mark play" aria-hidden="true"></span>Your window matches
+        this frame
+      </p>
+      <div class="frame f1280" aria-hidden="true">
+        <div class="mock m3">
+          <div class="b">Menu</div>
+          <div class="b">Card</div>
+          <div class="b">Card</div>
+        </div>
+      </div>
+      <p class="val">@media (min-width: 1024px)</p>
+      <p class="note">This rule matches: three columns.</p>
+    </section>
+    <section class="cell c-768">
+      <h2 class="state">at 768 px</h2>
+      <p class="here">
+        <span class="mark play" aria-hidden="true"></span>Your window matches
+        this frame
+      </p>
+      <div class="frame f768" aria-hidden="true">
+        <div class="mock m2">
+          <div class="b">Menu</div>
+          <div class="b">Card</div>
+          <div class="b">Card</div>
+        </div>
+      </div>
+      <p class="val">@media (min-width: 600px)</p>
+      <p class="note">
+        Only this rule matches: the menu moves on top and two columns remain.
+      </p>
+    </section>
+    <section class="cell c-390">
+      <h2 class="state">at 390 px</h2>
+      <p class="here">
+        <span class="mark play" aria-hidden="true"></span>Your window matches
+        this frame
+      </p>
+      <div class="frame f390" aria-hidden="true">
+        <div class="mock m1">
+          <div class="b">Menu</div>
+          <div class="b">Card</div>
+          <div class="b">Card</div>
+        </div>
+      </div>
+      <p class="val">no min-width rule matches</p>
+      <p class="note">Only the base rules apply: one column.</p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp fieldset,
+  .sp figure {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .val {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #f5f5f5;
+    overflow-wrap: anywhere;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .choice {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .sp .choice legend {
+    padding: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .mark {
+    display: inline-block;
+    width: 1.25em;
+    flex: none;
+    font-weight: 700;
+  }
+  .sp .ok .mark {
+    color: #7cb7ff;
+  }
+  .sp .list {
+    display: grid;
+    gap: 4px;
+  }
+  .sp .list li {
+    display: flex;
+    gap: 8px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+  }
+  .sp summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  .sp summary::-webkit-details-marker {
+    display: none;
+  }
+  .sp summary::before {
+    content: '+';
+    width: 1em;
+    font-weight: 700;
+  }
+  .sp details[open] > summary::before {
+    content: '\2212';
+  }
+  .sp .you {
+    font-size: 0.875rem;
+    color: #b3b3b3;
+  }
+  .sp .you strong {
+    color: #f5f5f5;
+  }
+  .sp .y-mid,
+  .sp .y-wide,
+  .sp .here {
+    display: none;
+  }
+  .sp .here {
+    align-items: center;
+    gap: 4px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #7cb7ff;
+  }
+  .sp .frame {
+    padding: 8px;
+    border: 1px solid #6b6b6b;
+    border-radius: 8px;
+    background: #0a0a0a;
+  }
+  .sp .f1280 {
+    width: 100%;
+  }
+  .sp .f768 {
+    width: 62%;
+  }
+  .sp .f390 {
+    width: 38%;
+  }
+  .sp .mock {
+    display: grid;
+    gap: 6px;
+  }
+  .sp .m3 {
+    grid-template-columns: 1fr 2fr 2fr;
+  }
+  .sp .m2 {
+    grid-template-columns: 1fr 1fr;
+  }
+  .sp .m2 .b:first-child {
+    grid-column: 1 / -1;
+  }
+  .sp .m1 {
+    grid-template-columns: 1fr;
+  }
+  .sp .b {
+    min-width: 0;
+    min-height: 40px;
+    padding: 6px;
+    border: 1px dashed #7a7a7a;
+    border-radius: 6px;
+    background: #1a1a1a;
+    color: #d4d4d4;
+    font-size: 0.75rem;
+    line-height: 1.3;
+  }
+  @media (min-width: 600px) {
+    .sp .y-narrow {
+      display: none;
+    }
+    .sp .y-mid {
+      display: inline;
+    }
+  }
+  @media (min-width: 1024px) {
+    .sp .y-mid {
+      display: none;
+    }
+    .sp .y-wide {
+      display: inline;
+    }
+  }
+  @media (max-width: 599px) {
+    .sp .c-390 .here {
+      display: flex;
+    }
+  }
+  @media (min-width: 600px) and (max-width: 1023px) {
+    .sp .c-768 .here {
+      display: flex;
+    }
+  }
+  @media (min-width: 1024px) {
+    .sp .c-1280 .here {
+      display: flex;
+    }
+  }
+  .sp .mark.tick,
+  .sp .mark.cross,
+  .sp .mark.play {
+    position: relative;
+    height: 1.4em;
+    vertical-align: top;
+  }
+  .sp .mark.tick::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 5px;
+    box-sizing: border-box;
+    width: 6px;
+    height: 11px;
+    margin-top: -7px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  .sp .mark.cross::before,
+  .sp .mark.cross::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 3px;
+    width: 12px;
+    height: 2px;
+    margin-top: -1px;
+    background: currentColor;
+    transform: rotate(45deg);
+  }
+  .sp .mark.cross::after {
+    transform: rotate(-45deg);
+  }
+  .sp .mark.play::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 4px;
+    margin-top: -5px;
+    border-style: solid;
+    border-width: 5px 0 5px 8px;
+    border-color: transparent transparent transparent currentColor;
+  }
+</style>

@@ -1,0 +1,13 @@
+{
+  "id": "bottom-navigation--states",
+  "entry": "bottom-navigation",
+  "title": "Three and five items",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A phone-width bottom bar with three items, five items, count and dot badges, and hover and focus held on.",
+  "prompt": "Add a bottom navigation bar for the three to five top-level places of a phone-sized layout. Put it in a nav element with an aria-label, one link per place, an icon and a visible text label for each, and aria-current=\"page\" on the current one. Each item is at least 44 px by 44 px, and the bar keeps clear of the device safe area. Show a count badge or a dot with hidden words for screen readers. Do not use it for more than five places or for actions.",
+  "platform": "mobile",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "bottom-navigation/states.html"
+}

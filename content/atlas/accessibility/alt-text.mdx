@@ -1,0 +1,71 @@
+---
+title: 'Alt text'
+description: 'Alt text is a short text equivalent of an image, given in the alt attribute, so that people who cannot see the image get the same information.'
+type: term
+mode: wide
+area: accessibility
+otherNames:
+  - 'Text alternative'
+  - 'Alternative text'
+  - 'alt attribute'
+describedAs:
+  - 'a short written description of a picture that a screen reader says aloud'
+  - 'the words that appear when an image fails to load'
+describedAsJa:
+  - 'スクリーンリーダーが読み上げる、画像の短い文章での説明'
+  - '画像が読み込めないときに代わりに表示される言葉'
+notTheSameAs: []
+prompt: "Give every meaningful image an alt attribute that says what the image tells the reader, in a short plain sentence, not the file name and not the words 'image of'. For a purely decorative image, write alt with an empty value, so a screen reader skips it. Never leave the attribute out. When the image holds text, repeat that text. Keep the description to what matters in this place on this page."
+checks:
+  - 'An image that carries facts has an alt attribute with those facts in words.'
+  - 'A decorative image has alt set to an empty value, not a missing attribute.'
+  - 'No image on the page lacks an alt attribute.'
+  - "No alt text starts with 'image of' or ends with a file extension."
+  - 'A screen reader says nothing for a decorative image.'
+read:
+  - title: 'Understanding Success Criterion 1.1.1: Non-text Content'
+    url: 'https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html'
+    publisher: 'W3C WAI'
+    kind: 'Guidelines'
+    lookFor: 'the paragraph that begins "Guideline: Text Alternatives" and uses the name "Text alternative"'
+  - title: 'WebAIM: Alternative Text'
+    url: 'https://webaim.org/techniques/alttext/'
+    publisher: 'WebAIM'
+    kind: 'Article'
+    lookFor: 'the heading "Alternative Text" and the text under it'
+  - title: 'Alt Text: What to Write'
+    url: 'https://www.nngroup.com/articles/write-alt-text/'
+    publisher: 'Nielsen Norman Group'
+    kind: 'Article'
+    lookFor: 'the heading "Alt Text: What to Write" and the text under it'
+  - title: '<img> HTML image embed element'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/img'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the heading "Alternative text" and the text under it'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - text alternative
+    - alternative text
+    - alt attribute
+    - short
+    - written
+    - description
+    - picture
+    - screen
+    - reader
+    - says
+    - aloud
+    - words
+    - appear
+    - image
+    - fails
+    - load
+    - スクリーンリーダーが読み上げる、画像の短い文章での説明
+    - 画像が読み込めないときに代わりに表示される言葉
+---
+
+<EntryPage />

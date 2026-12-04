@@ -1,0 +1,13 @@
+{
+  "id": "button--states",
+  "entry": "button",
+  "title": "Six button states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "One button shown at rest, hover, focus, pressed, disabled and loading, with hover, focus and pressed held on for a phone.",
+  "prompt": "Build the action as a native button element with type=\"button\", or type=\"submit\" inside a form, and a visible label that names the action, such as Send invoice. Style rest, hover, focus-visible, active, disabled and loading states, each different by more than colour. While loading, keep the label, set aria-busy and block a second press. Keep every button at least 44 by 44 px. Do not use a link or a div for an action.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "button/states.html"
+}

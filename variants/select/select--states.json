@@ -1,0 +1,13 @@
+{
+  "id": "select--states",
+  "entry": "select",
+  "title": "Select states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A real select with hover, focus, disabled and error states, plus drawn open and option-highlighted lists with check marks.",
+  "prompt": "Use a native select element with a visible label tied to it by for and id, so the browser gives you the list, the keyboard and the touch picker. Style the closed box with a clear edge, the chosen value and a chevron, and keep its height at least 44 px. Show hover, a 3 px focus ring, disabled and error states. In the error state add a red edge, an icon and a message linked with aria-describedby, and set aria-invalid. Add a placeholder option only when no choice is a safe default. Do not replace it with a custom list unless you need what the native one cannot do.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "select/states.html"
+}

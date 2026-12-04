@@ -1,0 +1,13 @@
+{
+  "id": "placeholder-text--states",
+  "entry": "placeholder-text",
+  "title": "Kept and broken",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A placeholder with a label kept, and a placeholder as the only name broken, empty and while typing.",
+  "prompt": "Use a placeholder only as a faint example of the answer, such as name@example.com, and always keep a visible label above the box. Set the placeholder text to at least 4.5 to 1 contrast against the box. Never put the field name, the rule or a required note in the placeholder alone, because it vanishes on the first key. Do not rely on it for a hint that the reader must read while typing; put that in text under the box.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "placeholder-text/states.html"
+}

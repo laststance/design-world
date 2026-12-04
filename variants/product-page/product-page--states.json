@@ -1,0 +1,13 @@
+{
+  "id": "product-page--states",
+  "entry": "product-page",
+  "title": "Product page wireframe",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A wireframe of the regions of a product page at 1280, 768 and 390 px, each region named.",
+  "prompt": "Build one product page with, in order on a phone: photos, name and price, size choices, the Add to cart button, then the description. At wide widths put the photos on one side and the buying choices on the other. Make size choices real radio inputs with labels, keep Add to cart the one filled button, and show an unavailable size as disabled with words. Give each photo alt text.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "product-page/states.html"
+}

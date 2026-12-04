@@ -1,0 +1,71 @@
+---
+title: 'Textarea'
+description: 'A form control for typing text over many lines that grows or scrolls as the text gets longer.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Text area'
+  - 'Multiline text field'
+  - 'Multi-line text input'
+describedAs:
+  - 'big box for writing several lines'
+  - 'message box I can drag larger at the corner'
+describedAsJa:
+  - '何行も書ける大きな入力欄'
+  - '角を引いて広げられる書き込み枠'
+notTheSameAs:
+  - entry: form-field
+    difference: 'the label, control and messages around any field, not the multiline control'
+prompt: 'Use a native textarea with a visible label for text of many lines. Give it a min-height of at least 3 rows, let it grow with resize: vertical, and keep its width at 100% of the container. Draw a 3 px focus ring, a dim look for disabled, a dotted edge for read-only (still focusable and copyable), and a 2 px red border with an error message and aria-invalid for error. Show a count only when there is a limit, and keep placeholder text for an example, not for the label.'
+checks:
+  - 'The textarea is a textarea element with a label linked by for and id.'
+  - 'Dragging the corner changes the height and never makes it wider than its container.'
+  - 'A disabled textarea cannot take focus, and a read-only one can.'
+  - 'The error state has a message, a red border and aria-invalid set to true.'
+  - 'At 390 px the text wraps and the page has no sideways scroll.'
+read:
+  - title: 'Textarea'
+    url: 'https://component.gallery/components/textarea/'
+    publisher: 'The Component Gallery'
+    kind: 'Reference'
+    lookFor: 'the heading "Textarea" and the text under it'
+  - title: '<textarea> HTML textarea element'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/textarea'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the heading "<textarea> HTML textarea element" and the text under it'
+  - title: 'Textarea'
+    url: 'https://primer.style/product/components/textarea/'
+    publisher: 'GitHub Primer'
+    kind: 'Documentation'
+    lookFor: 'the heading "Textarea" and the text under it'
+  - title: 'Textarea'
+    url: 'https://design-system.service.gov.uk/components/textarea/'
+    publisher: 'GOV.UK Design System'
+    kind: 'Pattern'
+    lookFor: 'the heading "Textarea" and the text under it'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - text area
+    - multiline text field
+    - multi-line text input
+    - big
+    - box
+    - writing
+    - several
+    - lines
+    - message
+    - i
+    - can
+    - drag
+    - larger
+    - corner
+    - 何行も書ける大きな入力欄
+    - 角を引いて広げられる書き込み枠
+---
+
+<EntryPage />

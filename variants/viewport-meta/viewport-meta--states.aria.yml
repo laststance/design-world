@@ -1,0 +1,18 @@
+- main:
+  - heading "Viewport meta tag" [level=1]
+  - paragraph: One line in the page head decides whether a phone shows the page at its real width or as a shrunk copy of a wide page. The two phones are drawings.
+  - heading "With tag" [level=2]
+  - paragraph: The head holds the tag. The page uses the phone’s real width, so text stays readable.
+  - code: <meta name="viewport" content="width=device-width, initial-scale=1">
+  - paragraph: "Page width used: 390 px. Text looks 16 px."
+  - paragraph: "Passes: the layout fits the screen"
+  - heading "Without tag" [level=2]
+  - paragraph: The head has no viewport meta tag. The phone lays the page out wide, then shrinks it.
+  - paragraph: No viewport meta tag in the head.
+  - paragraph: "Page width used: about 980 px, shrunk to fit. Text looks about 6 px."
+  - paragraph: "Fails: a tiny copy of the page"
+  - heading "Try it" [level=2]
+  - paragraph: Tick or clear the box to add or remove the tag.
+  - checkbox "Tag in the head" [checked]
+  - text: Tag in the head
+  - paragraph: "Page width used: 390 px. Text looks 16 px."

@@ -1,0 +1,64 @@
+---
+title: 'Checkout page'
+description: 'A checkout page collects shipping, billing and payment details to complete a purchase.'
+type: term
+mode: wide
+area: pages
+otherNames:
+  - 'Checkout'
+  - 'Payment page'
+  - 'Order form'
+describedAs:
+  - 'the steps where you enter delivery details and a card and press pay'
+  - 'a form for address, shipping and payment with an order summary'
+describedAsJa:
+  - '配送先やカードを入力して支払いを押す手順'
+  - '住所、配送、支払いの入力欄と注文の概要があるフォーム'
+notTheSameAs: []
+prompt: 'Build a checkout page that collects one kind of detail per step: address, shipping, payment, then a review that lists everything before the Place order button. Show the current step and the steps done, keep an order summary with the total in view, and update the total when the shipping choice changes. Use native inputs with labels, the right input types and autocomplete values, and clear errors in words. Let the buyer go back without losing what they typed. Do not ask for an account before the order.'
+checks:
+  - 'The current step is named and marked with more than colour.'
+  - 'An order summary with the total is visible in every step.'
+  - 'Choosing a faster delivery changes the total.'
+  - 'Every input has a visible label.'
+  - 'The review step lists address, delivery and payment before Place order.'
+read:
+  - title: 'The Mobile Checkout Experience'
+    url: 'https://www.nngroup.com/articles/mobile-checkout-ux/'
+    publisher: 'Nielsen Norman Group'
+    kind: 'Article'
+    lookFor: 'the heading "The Mobile Checkout Experience" and the text under it'
+  - title: 'Checkout UX Best Practices 2026 – Baymard Institute'
+    url: 'https://baymard.com/research-articles/current-state-of-checkout-ux'
+    publisher: 'baymard.com'
+    kind: 'Article'
+    lookFor: 'the heading "Checkout UX 2026: 10 Pitfalls and Best Practices (Most Sites Have Mediocre-to-Poor Performance)" and the text under it'
+  - title: 'Online shopping'
+    url: 'https://en.wikipedia.org/wiki/Online_shopping'
+    publisher: 'Wikipedia'
+    kind: 'Reference'
+    lookFor: 'the paragraph that begins "Once a particular product has been found and selected" and uses the name "Checkout"'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - checkout
+    - payment page
+    - order form
+    - steps
+    - you
+    - enter
+    - delivery
+    - details
+    - card
+    - press
+    - pay
+    - address
+    - shipping
+    - summary
+    - 配送先やカードを入力して支払いを押す手順
+    - 住所、配送、支払いの入力欄と注文の概要があるフォーム
+---
+
+<EntryPage />

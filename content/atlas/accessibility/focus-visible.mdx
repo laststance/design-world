@@ -1,0 +1,73 @@
+---
+title: 'Focus visible'
+description: 'Focus visible requires that the keyboard focus indicator of any control is clearly visible, and :focus-visible shows it for keyboard users.'
+type: term
+mode: wide
+area: accessibility
+otherNames:
+  - 'Focus indicator'
+  - 'Focus ring'
+  - ':focus-visible'
+describedAs:
+  - 'a clear outline that shows which button or link the keyboard is on right now'
+  - 'the glow around a field when you tab into it'
+describedAsJa:
+  - 'キーボードがいまどのボタンやリンクにあるかを示す、はっきりした枠'
+  - 'Tabで入力欄に移ると、そのまわりに出る光'
+notTheSameAs:
+  - entry: focus-ring
+    difference: 'the drawn ring itself; focus visible is the rule that it must be seen, and :focus-visible says when it shows'
+prompt: 'Give every button, link and form field a clear focus ring that shows when the keyboard is on it. Use the :focus-visible selector, not :focus, so a mouse click on a button draws no ring while Tab does, and a text field still shows one when clicked. Draw the ring as a 3 px outline with a 2 px offset in a colour with at least 3:1 contrast against its surroundings. Never write outline: none without a replacement ring, and do not let a sticky header or a dialog cover the focused control.'
+checks:
+  - 'Pressing Tab onto a button draws a ring at least 2 px thick.'
+  - 'Clicking a button with the mouse draws no ring.'
+  - 'Clicking into a text field draws a ring.'
+  - 'The ring has at least 3:1 contrast against the colour next to it.'
+  - 'No rule sets outline to none on an element without drawing a replacement ring.'
+read:
+  - title: 'Understanding Success Criterion 2.4.7: Focus Visible'
+    url: 'https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html'
+    publisher: 'W3C WAI'
+    kind: 'Guidelines'
+    lookFor: 'the heading "Understanding SC 2.4.7 Focus Visible (Level AA)" and the text under it'
+  - title: ':focus-visible CSS pseudo-class'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:focus-visible'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the heading ":focus-visible CSS pseudo-class" and the text under it'
+  - title: 'Focus Ring (:focus-visible)'
+    url: 'https://namethatui.com/web/focus-ring-web'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'the heading "Focus Ring (:focus-visible)" and the text under it'
+  - title: 'Beautiful accessibility with Floating Focus'
+    url: 'https://css-tricks.com/beautiful-accessibility-with-floating-focus/'
+    publisher: 'CSS-Tricks'
+    kind: 'Article'
+    lookFor: 'the paragraph that begins "Imagine if your :focus styles animated from element to" and uses the name "Focus ring"'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - focus indicator
+    - focus ring
+    - :focus-visible
+    - clear
+    - outline
+    - shows
+    - button
+    - link
+    - keyboard
+    - right
+    - now
+    - glow
+    - around
+    - field
+    - you
+    - tab
+    - キーボードがいまどのボタンやリンクにあるかを示す、はっきりした枠
+    - Tabで入力欄に移ると、そのまわりに出る光
+---
+
+<EntryPage />

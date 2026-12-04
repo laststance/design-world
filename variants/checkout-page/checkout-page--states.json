@@ -1,0 +1,13 @@
+{
+  "id": "checkout-page--states",
+  "entry": "checkout-page",
+  "title": "Four checkout steps",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Address, shipping, payment and review as four named steps with an order summary, where the delivery choice changes the total.",
+  "prompt": "Build a checkout page that collects one kind of detail per step: address, shipping, payment, then a review that lists everything before the Place order button. Show the current step and the steps done, keep an order summary with the total in view, and update the total when the shipping choice changes. Use native inputs with labels, the right input types and autocomplete values, and clear errors in words. Let the buyer go back without losing what they typed. Do not ask for an account before the order.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "checkout-page/states.html"
+}

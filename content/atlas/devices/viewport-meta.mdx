@@ -1,0 +1,63 @@
+---
+title: 'Viewport meta tag'
+description: 'The viewport meta tag tells mobile browsers how to size and scale the page, usually with width=device-width and initial-scale=1.'
+type: term
+mode: wide
+area: devices
+otherNames:
+  - 'meta viewport'
+  - 'width=device-width'
+describedAs:
+  - 'a line in the page head that makes a phone show the page at its real width instead of a tiny zoomed-out copy'
+  - 'the setting that stops the page looking shrunk on a phone'
+describedAsJa:
+  - '携帯でページを縮小されたものではなく実際の幅で表示させる、ページの先頭にある1行'
+  - '携帯でページが小さく見えるのを防ぐ設定'
+notTheSameAs:
+  - entry: responsive-layout
+    difference: 'a layout that changes with the width; the tag only tells the phone to use its real width'
+prompt: 'Put <meta name="viewport" content="width=device-width, initial-scale=1"> in the head of every page. Without it a phone lays the page out about 980 px wide and shrinks it, so the text becomes tiny. Do not add maximum-scale or user-scalable=no, because they stop people from zooming. After you add the tag, check the page at 390 px: there is no sideways scroll and body text looks about 16 px.'
+checks:
+  - 'The head holds a viewport meta tag with width=device-width.'
+  - 'The tag also sets initial-scale=1.'
+  - 'The tag does not contain user-scalable=no or maximum-scale.'
+  - 'At 390 px the page has no sideways scroll.'
+read:
+  - title: '<meta name="viewport"> HTML attribute value'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta/name/viewport'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the heading "Using a meta viewport size" and the text under it'
+  - title: 'CSS viewport'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Viewport'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the paragraph that begins "Content designed for large viewports may exhibit a variety" and uses the name "Viewport meta tag"'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - meta viewport
+    - width=device-width
+    - line
+    - page
+    - head
+    - makes
+    - phone
+    - show
+    - real
+    - width
+    - instead
+    - tiny
+    - zoomed-out
+    - copy
+    - setting
+    - stops
+    - looking
+    - shrunk
+    - 携帯でページを縮小されたものではなく実際の幅で表示させる、ページの先頭にある1行
+    - 携帯でページが小さく見えるのを防ぐ設定
+---
+
+<EntryPage />

@@ -1,0 +1,343 @@
+<main class="sp" id="sp-top">
+  <h1>Dark mode by system setting</h1>
+  <p class="lead">
+    The page does not ask. It reads the device's light or dark setting and
+    matches it.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Light</h2>
+      <p class="chip">System setting: light</p>
+      <div class="panel pl">
+        <p class="p-title">Weekly report</p>
+        <p class="quiet">Follows the device, no switch on the page</p>
+        <p class="p-sum">12 tasks done</p>
+        <p><span class="p-tag">On time</span></p>
+        <button type="button" class="p-btn">Open report</button>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Dark</h2>
+      <p class="chip">System setting: dark</p>
+      <div class="panel pd">
+        <p class="p-title">Weekly report</p>
+        <p class="quiet">Follows the device, no switch on the page</p>
+        <p class="p-sum">12 tasks done</p>
+        <p><span class="p-tag">On time</span></p>
+        <button type="button" class="p-btn">Open report</button>
+      </div>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Pretend the setting</h2>
+      <fieldset class="choice">
+        <legend>System setting</legend>
+        <div class="opts">
+          <label class="opt"
+            ><input
+              class="vh"
+              type="radio"
+              name="ds"
+              id="ds-light"
+              checked
+            /><span>Light</span></label
+          >
+          <label class="opt"
+            ><input class="vh" type="radio" name="ds" id="ds-dark" /><span
+              >Dark</span
+            ></label
+          >
+        </div>
+      </fieldset>
+      <div class="panel px">
+        <p class="p-title">Weekly report</p>
+        <p class="quiet">Same page, same words, new colors</p>
+        <p class="p-sum">12 tasks done</p>
+        <p><span class="p-tag">On time</span></p>
+        <button type="button" class="p-btn">Open report</button>
+      </div>
+      <p class="note">
+        On a real device you change this in the system settings, not on the
+        page.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">What the page reads</h2>
+      <p class="code">@media (prefers-color-scheme: dark)</p>
+      <p class="note">
+        True when the system is set to dark. The page then uses its dark colors.
+      </p>
+      <p class="code">color-scheme: light dark</p>
+      <p class="note">
+        Lets built-in parts, such as form controls, follow the same setting.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp ol {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #f5f5f5;
+  }
+
+  .sp .choice {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp .choice legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid #767676;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .opt:hover,
+  .sp .opt.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .opt:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #14243a;
+  }
+  .sp .opt:has(input:focus-visible),
+  .sp .opt.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt span::before {
+    content: '' / '\25CB  ';
+    display: inline-block;
+    box-sizing: border-box;
+    width: 12px;
+    height: 12px;
+    margin-right: 8px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    vertical-align: -1px;
+  }
+  .sp .opt input:checked + span::before {
+    content: '' / '\25CF  ';
+    background: currentColor;
+  }
+  .sp .opt.chk span::before {
+    content: '' / '\25A1  ';
+    border-radius: 2px;
+  }
+  .sp .opt.chk input:checked + span::before {
+    content: '' / '\25A0  ';
+    background: currentColor;
+  }
+
+  .sp .chip {
+    justify-self: start;
+    padding: 2px 10px;
+    border: 1px solid #767676;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .sp .panel {
+    display: grid;
+    gap: 4px;
+    justify-items: start;
+    padding: 16px;
+    border: 1px solid #d4d4d4;
+    border-radius: 12px;
+  }
+  .sp .p-title {
+    font-weight: 600;
+  }
+  .sp .quiet {
+    font-size: 0.875rem;
+  }
+  .sp .p-sum {
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .sp .p-tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .sp .p-btn {
+    min-width: 44px;
+    min-height: 44px;
+    margin-top: 8px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 10px;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .pl,
+  .sp .px {
+    background: #f5f5f5;
+    border-color: #d4d4d4;
+    color: #171717;
+  }
+  .sp .pl .quiet,
+  .sp .px .quiet {
+    color: #525252;
+  }
+  .sp .pl .p-tag,
+  .sp .px .p-tag {
+    background: #dcfce7;
+    color: #14532d;
+  }
+  .sp .pl .p-btn,
+  .sp .px .p-btn {
+    background: #2f5fe0;
+    color: #ffffff;
+  }
+  .sp .pd,
+  .sp:has(#ds-dark:checked) .px {
+    background: #262626;
+    border-color: #525252;
+    color: #f5f5f5;
+  }
+  .sp .pd .quiet,
+  .sp:has(#ds-dark:checked) .px .quiet {
+    color: #c4c4c4;
+  }
+  .sp .pd .p-tag,
+  .sp:has(#ds-dark:checked) .px .p-tag {
+    background: #14532d;
+    color: #dcfce7;
+  }
+  .sp .pd .p-btn,
+  .sp:has(#ds-dark:checked) .px .p-btn {
+    background: #7cb7ff;
+    color: #0a0a0a;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp .p-tag::before {
+    content: '' / '';
+    display: inline-block;
+    box-sizing: border-box;
+    width: 6px;
+    height: 11px;
+    margin: 0 8px 0 3px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    vertical-align: 1px;
+  }
+</style>

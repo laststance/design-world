@@ -1,0 +1,13 @@
+{
+  "id": "textarea--states",
+  "entry": "textarea",
+  "title": "Textarea in seven states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "One message box at rest, focus, filled, resizing, disabled, read-only and error, with the real resize corner.",
+  "prompt": "Use a native textarea with a visible label for text of many lines. Give it a min-height of at least 3 rows, let it grow with resize: vertical, and keep its width at 100% of the container. Draw a 3 px focus ring, a dim look for disabled, a dotted edge for read-only (still focusable and copyable), and a 2 px red border with an error message and aria-invalid for error. Show a count only when there is a limit, and keep placeholder text for an example, not for the label.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "textarea/states.html"
+}

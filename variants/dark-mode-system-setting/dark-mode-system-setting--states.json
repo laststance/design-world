@@ -1,0 +1,13 @@
+{
+  "id": "dark-mode-system-setting--states",
+  "entry": "dark-mode-system-setting",
+  "title": "Page follows the device",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "The same report panel under a light and a dark system setting, a radio group that pretends the setting, and the two CSS features the page reads.",
+  "prompt": "Make the page follow the device setting with the prefers-color-scheme media feature. Set color-scheme: light dark on the root so built-in controls follow, and put the dark values in one @media (prefers-color-scheme: dark) block of colour tokens, not as copies of every rule. Use a dark grey ground, not pure black, and keep text contrast at 4.5 to 1 or more in both schemes. Check images, shadows and borders in both. Decide the scheme in CSS so the page never flashes the wrong colours on load. If you add a manual switch, the system setting is its first default.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "dark-mode-system-setting/states.html"
+}

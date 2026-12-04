@@ -1,0 +1,62 @@
+---
+title: 'Touch target size'
+description: 'Touch target size is the dimension of the area that responds to a touch, commonly 44 points on iOS and 48 dp on Android.'
+type: term
+mode: wide
+area: devices
+otherNames:
+  - 'Tap target'
+  - 'Hit area'
+  - 'Minimum touch target'
+  - '44 px target'
+describedAs:
+  - 'buttons and links big enough for a fingertip, with space between them'
+  - 'tiny controls that you press by mistake'
+describedAsJa:
+  - '指先で押せる大きさと間隔のあるボタンやリンク'
+  - '間違って押してしまう小さなコントロール'
+notTheSameAs: []
+prompt: 'Make every control that a finger presses at least 44 by 44 px, and use 48 px for the main actions. Never go below 24 by 24 px, and when a target is smaller than 44 px keep a gap so a 24 px circle drawn on it does not touch another target. Grow the hit area with padding or a larger label, not by growing the picture alone. Keep at least 8 px between neighbours, and check the size on a phone width of 390 px, not on a desktop pointer.'
+checks:
+  - 'Every button and link is at least 44 px wide and 44 px tall at 390 px.'
+  - 'The main actions are 48 px tall.'
+  - 'No target is smaller than 24 by 24 px.'
+  - 'Neighbouring targets are 8 px apart or more.'
+  - 'The padded area, not only the icon, responds to a press.'
+read:
+  - title: 'Touch Targets on Touchscreens'
+    url: 'https://www.nngroup.com/articles/touch-target-size/'
+    publisher: 'Nielsen Norman Group'
+    kind: 'Article'
+    lookFor: 'the paragraph that begins "As a new parent, I increasingly find myself using" and uses the name "Touch target size"'
+  - title: 'Understanding Success Criterion 2.5.8: Target Size (Minimum)'
+    url: 'https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html'
+    publisher: 'W3C WAI'
+    kind: 'Guidelines'
+    lookFor: 'the paragraph that begins "Touchscreen devices and user agents generally have internal heuristics" and holds the words of the name "Touch target size"'
+see: []
+platform: mobile
+tier: 1
+search:
+  keywords:
+    - tap target
+    - hit area
+    - minimum touch target
+    - 44 px target
+    - buttons
+    - links
+    - big
+    - enough
+    - fingertip
+    - space
+    - them
+    - tiny
+    - controls
+    - you
+    - press
+    - mistake
+    - 指先で押せる大きさと間隔のあるボタンやリンク
+    - 間違って押してしまう小さなコントロール
+---
+
+<EntryPage />

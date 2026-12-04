@@ -1,0 +1,13 @@
+{
+  "id": "blog-post--states",
+  "entry": "blog-post",
+  "title": "Blog post wireframe",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A wireframe of the regions of a blog post at 1280, 768 and 390 px, each region named.",
+  "prompt": "Lay out one post as a single reading column: the headline as the only h1, then the byline with the author and a dated time element, an optional lead picture, the body with short paragraphs and subheadings, and a list of related posts at the end. Keep the body near 60 to 75 characters per line, scale pictures to the column, and stack the related posts in one column on a phone. Give the page its own title element.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "blog-post/states.html"
+}

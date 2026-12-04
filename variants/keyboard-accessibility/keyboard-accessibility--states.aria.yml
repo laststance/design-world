@@ -1,0 +1,24 @@
+- main:
+  - heading "Keyboard accessibility" [level=1]
+  - paragraph: Every control works with keys alone. Each key below has a real control to try it on.
+  - heading "Tab" [level=2]
+  - paragraph: Tab moves focus to the next control. Press it and watch the ring.
+  - button "Projects"
+  - button "Invoices"
+  - button "Team"
+  - heading "Shift+Tab" [level=2]
+  - paragraph: "Shift + Tab moves focus back. Focus Invoices, then press it: the ring returns to Projects."
+  - button "Projects"
+  - button "Invoices"
+  - heading "Enter" [level=2]
+  - paragraph: Enter follows a link and presses a button. This link jumps to the top of this page.
+  - link "Open invoice list":
+    - /url: "#sp-top"
+  - heading "Space" [level=2]
+  - paragraph: Space ticks a checkbox and presses a button.
+  - checkbox "Include archived invoices"
+  - text: Include archived invoices
+  - paragraph: "Now: not ticked"
+  - heading "Esc" [level=2]
+  - paragraph: Esc closes a panel that opened over the page. Focus goes back to the button that opened it.
+  - button "Open filters"

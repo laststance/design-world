@@ -1,0 +1,13 @@
+{
+  "id": "page-title--states",
+  "entry": "page-title",
+  "title": "Page title in tabs",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A browser tab that follows the page you pick, then a kept case with unique titles and two broken cases.",
+  "prompt": "Give every page its own title element in the head, with the page topic first and the site name last, for example \"Invoices - Sample Desk\". Keep each title short enough to read in a tab, never leave it empty, never reuse one title on several pages, and never keep a template default. When a single-page app changes view, update document.title as well, so the tab and the history list name the new page.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "page-title/states.html"
+}

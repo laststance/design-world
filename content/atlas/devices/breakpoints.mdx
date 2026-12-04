@@ -1,0 +1,66 @@
+---
+title: 'Breakpoints'
+description: 'Breakpoints are the viewport widths at which a responsive layout changes, expressed as media query conditions.'
+type: term
+mode: wide
+area: devices
+otherNames:
+  - 'Responsive breakpoints'
+  - 'Layout breakpoints'
+  - 'Media query breakpoints'
+describedAs:
+  - 'the window widths at which a page rearranges itself, such as from one column to three'
+  - 'the points where a phone layout turns into a tablet layout'
+describedAsJa:
+  - '1列から3列へ、のように、ページが並びを変える窓の幅'
+  - '携帯向けの配置がタブレット向けに切り替わる境目'
+notTheSameAs: []
+prompt: 'Choose breakpoints where the content breaks, not at named devices. Write the base styles for the narrowest screen, then add min-width media queries, for example at 600 px and 1024 px, taking the values from one list in the design tokens. Check the layout at 390 px, 768 px and 1280 px. Between the points, let the layout stretch with fluid widths. No sideways scroll at any width, and each touch target stays at least 44 px.'
+checks:
+  - 'The base styles hold the one column layout, and min-width queries add columns.'
+  - 'All breakpoint values come from one list.'
+  - 'The layout shows 1 column at 390 px, 2 at 768 px and 3 at 1280 px.'
+  - 'The page has no sideways scroll at any width.'
+  - 'Each touch target is at least 44 px at every width.'
+read:
+  - title: 'Breakpoints in Responsive Design'
+    url: 'https://www.nngroup.com/articles/breakpoints-in-responsive-design/'
+    publisher: 'Nielsen Norman Group'
+    kind: 'Article'
+    lookFor: 'the heading "Breakpoints in Responsive Design" and the text under it'
+  - title: 'Breakpoints'
+    url: 'https://m3.material.io/foundations/layout/breakpoints/overview'
+    publisher: 'Material Design 3'
+    kind: 'Guidelines'
+    lookFor: 'the page title, which holds the name "Breakpoints"'
+  - title: 'Media queries'
+    url: 'https://web.dev/learn/design/media-queries'
+    publisher: 'web.dev'
+    kind: 'Article'
+    lookFor: 'the heading "Choose breakpoints based on the content" and the text under it'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - responsive breakpoints
+    - layout breakpoints
+    - media query breakpoints
+    - window
+    - widths
+    - page
+    - rearranges
+    - itself
+    - such
+    - one
+    - column
+    - three
+    - points
+    - phone
+    - turns
+    - tablet
+    - 1列から3列へ、のように、ページが並びを変える窓の幅
+    - 携帯向けの配置がタブレット向けに切り替わる境目
+---
+
+<EntryPage />

@@ -1,0 +1,13 @@
+{
+  "id": "contrast-minimum-aa--states",
+  "entry": "contrast-minimum-aa",
+  "title": "Three grey pairs",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Three grey texts on white with measured ratios, each marked passes or fails for body text and for large text.",
+  "prompt": "Make every text colour pass WCAG AA contrast against the colour behind it: at least 4.5:1 for normal text and at least 3:1 for large text (24 px, or 18.5 px and bold). Measure each pair with a contrast checker instead of judging by eye, and test text on images, gradients, hover states and disabled states too. Fix a failing pair by darkening the text or lightening the ground, never by shrinking the text. Do not carry meaning by colour alone.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "contrast-minimum-aa/states.html"
+}

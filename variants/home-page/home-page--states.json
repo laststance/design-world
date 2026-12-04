@@ -1,0 +1,13 @@
+{
+  "id": "home-page--states",
+  "entry": "home-page",
+  "title": "Three widths",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "The four regions of a home page as a wireframe at 1280, 768 and 390 px, with radios that mark one region.",
+  "prompt": "Build the home page with four regions in this order: a header with the site name and the main links, a hero that says in one sentence what the site is and has one main action, a row of links to the main sections, and a footer. At 1280 px put the hero copy beside its picture and the section links in three columns. At 768 px use two columns, and at 390 px stack everything in one column and fold the main links behind a Menu button. Keep every control at least 44 px tall.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "home-page/states.html"
+}

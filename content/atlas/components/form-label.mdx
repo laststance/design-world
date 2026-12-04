@@ -1,0 +1,73 @@
+---
+title: 'Form Label'
+description: 'A text caption tied to a form control that names it and, when clicked, moves focus to that control.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Label'
+  - 'Input label'
+  - 'Field label'
+describedAs:
+  - 'word above or beside a box that says what to type there'
+  - 'caption I can click to put the cursor in the box'
+describedAsJa:
+  - '欄の上や横にある何を書くか示す語'
+  - '押すと欄にカーソルが入る見出し'
+notTheSameAs:
+  - entry: form-field
+    difference: 'the whole group of label, box, help text and message; the label is one part of it'
+prompt: 'Build the form label as a label element tied to its input with for and id. Show it above the box at 14 px and 600 weight. On hover underline it, and while the box has focus colour it blue and keep the box ring. For a required field write the word required in the label text, not a colour alone. Dim the label and the box when disabled. On error keep the label, give the box a red edge and put a message with an icon and the word Error under it, linked with aria-describedby.'
+checks:
+  - 'Clicking the label focuses the input.'
+  - 'A required field says required in words inside the label.'
+  - 'The label of a disabled field is dimmed and the box cannot take focus.'
+  - 'The error state shows an icon and the word Error, not only a red edge.'
+  - 'The error message is linked to the input with aria-describedby.'
+read:
+  - title: 'Label'
+    url: 'https://component.gallery/components/label/'
+    publisher: 'The Component Gallery'
+    kind: 'Reference'
+    lookFor: 'the heading "Label" and the text under it'
+  - title: '<label> HTML label element'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/label'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the heading "<label> HTML label element" and the text under it'
+  - title: 'Text input'
+    url: 'https://carbondesignsystem.com/components/text-input/usage/'
+    publisher: 'IBM Carbon Design System'
+    kind: 'Documentation'
+    lookFor: 'the heading "Labels" and the text under it'
+  - title: 'Form Field'
+    url: 'https://namethatui.com/web/form-field'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'the paragraph that begins "/ <label for> · ::placeholder /" and uses the name "Label"'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - label
+    - input label
+    - field label
+    - word
+    - above
+    - box
+    - says
+    - what
+    - type
+    - there
+    - caption
+    - i
+    - can
+    - click
+    - put
+    - cursor
+    - 欄の上や横にある何を書くか示す語
+    - 押すと欄にカーソルが入る見出し
+---
+
+<EntryPage />

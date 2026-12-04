@@ -1,0 +1,13 @@
+{
+  "id": "form-label--states",
+  "entry": "form-label",
+  "title": "Six label states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "One label and box in rest, hover, focus within, required, disabled and error states.",
+  "prompt": "Build the form label as a label element tied to its input with for and id. Show it above the box at 14 px and 600 weight. On hover underline it, and while the box has focus colour it blue and keep the box ring. For a required field write the word required in the label text, not a colour alone. Dim the label and the box when disabled. On error keep the label, give the box a red edge and put a message with an icon and the word Error under it, linked with aria-describedby.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "form-label/states.html"
+}

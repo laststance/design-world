@@ -1,0 +1,460 @@
+<main class="sp" id="sp-top">
+  <h1>A cart page at three widths</h1>
+  <p class="lead">
+    The items, the totals and the way to pay, laid out for 1280, 768 and 390 px.
+    Each frame is narrower than the one before.
+  </p>
+  <fieldset class="mark">
+    <legend class="state">Mark a region</legend>
+    <div class="opts">
+      <label class="ctl opt"
+        ><input type="radio" name="ct-mark" id="ct-none" checked />None</label
+      ><label class="ctl opt"
+        ><input type="radio" name="ct-mark" id="ct-header" />Header</label
+      ><label class="ctl opt"
+        ><input type="radio" name="ct-mark" id="ct-items" />Items</label
+      ><label class="ctl opt"
+        ><input type="radio" name="ct-mark" id="ct-summary" />Summary</label
+      ><label class="ctl opt"
+        ><input type="radio" name="ct-mark" id="ct-action" />Checkout
+        action</label
+      >
+    </div>
+  </fieldset>
+  <div class="grid one">
+    <section class="cell">
+      <h2 class="state">At 1280 px</h2>
+      <div class="frame w1280">
+        <div class="r r-header">
+          <span class="tag">Header</span>
+          <div class="flex">
+            <span class="logo">Logo</span><span>Cart (2 items)</span>
+          </div>
+        </div>
+        <div class="body">
+          <div class="r r-items">
+            <span class="tag">Items</span>
+            <div class="li">
+              <span class="th" aria-hidden="true"></span
+              ><strong class="nm">Desk lamp</strong><span>$24.00</span
+              ><span>Qty 1</span><span class="rm">Remove</span>
+            </div>
+            <div class="li">
+              <span class="th" aria-hidden="true"></span
+              ><strong class="nm">Notebook set</strong><span>$12.00</span
+              ><span>Qty 1</span><span class="rm">Remove</span>
+            </div>
+          </div>
+          <div class="r r-summary">
+            <span class="tag">Summary</span>
+            <div class="sum">
+              <div class="tots">
+                <div class="t2"><span>Subtotal</span><span>$36.00</span></div>
+                <div class="t2"><span>Shipping</span><span>$4.00</span></div>
+                <div class="t2 tot"><span>Total</span><span>$40.00</span></div>
+              </div>
+              <span class="mb main r-action">Checkout</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">At 768 px</h2>
+      <div class="frame w768">
+        <div class="r r-header">
+          <span class="tag">Header</span>
+          <div class="flex">
+            <span class="logo">Logo</span><span>Cart (2 items)</span>
+          </div>
+        </div>
+        <div class="body">
+          <div class="r r-items">
+            <span class="tag">Items</span>
+            <div class="li">
+              <span class="th" aria-hidden="true"></span
+              ><strong class="nm">Desk lamp</strong><span>$24.00</span
+              ><span>Qty 1</span><span class="rm">Remove</span>
+            </div>
+            <div class="li">
+              <span class="th" aria-hidden="true"></span
+              ><strong class="nm">Notebook set</strong><span>$12.00</span
+              ><span>Qty 1</span><span class="rm">Remove</span>
+            </div>
+          </div>
+          <div class="r r-summary">
+            <span class="tag">Summary</span>
+            <div class="sum">
+              <div class="tots">
+                <div class="t2"><span>Subtotal</span><span>$36.00</span></div>
+                <div class="t2"><span>Shipping</span><span>$4.00</span></div>
+                <div class="t2 tot"><span>Total</span><span>$40.00</span></div>
+              </div>
+              <span class="mb main r-action">Checkout</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">At 390 px</h2>
+      <div class="frame w390">
+        <div class="r r-header">
+          <span class="tag">Header</span>
+          <div class="flex">
+            <span class="logo">Logo</span><span>Cart (2 items)</span>
+          </div>
+        </div>
+        <div class="body">
+          <div class="r r-items">
+            <span class="tag">Items</span>
+            <div class="li">
+              <span class="th" aria-hidden="true"></span
+              ><strong class="nm">Desk lamp</strong><span>$24.00</span
+              ><span>Qty 1</span><span class="rm">Remove</span>
+            </div>
+            <div class="li">
+              <span class="th" aria-hidden="true"></span
+              ><strong class="nm">Notebook set</strong><span>$12.00</span
+              ><span>Qty 1</span><span class="rm">Remove</span>
+            </div>
+          </div>
+          <div class="r r-summary">
+            <span class="tag">Summary</span>
+            <div class="sum">
+              <div class="tots">
+                <div class="t2"><span>Subtotal</span><span>$36.00</span></div>
+                <div class="t2"><span>Shipping</span><span>$4.00</span></div>
+                <div class="t2 tot"><span>Total</span><span>$40.00</span></div>
+              </div>
+              <span class="mb main r-action">Checkout</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.875em;
+    line-height: 1;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #8a8a8a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .btn:hover,
+  .sp .btn.is-hover {
+    border-color: #d4d4d4;
+    background: #2c2c2c;
+  }
+  .sp .btn:active {
+    background: #3a3a3a;
+  }
+  .sp .btn:focus-visible,
+  .sp .btn.is-focus,
+  .sp .in:focus-visible,
+  .sp .in.is-focus,
+  .sp a:focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .in {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #8a8a8a;
+    border-radius: 8px;
+    background: #0a0a0a;
+    color: #f5f5f5;
+    font: inherit;
+  }
+  .sp .in:hover,
+  .sp .in.is-hover {
+    border-color: #d4d4d4;
+  }
+  .sp .in::placeholder {
+    color: #a3a3a3;
+    opacity: 1;
+  }
+  .sp .ctl {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 44px;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  .sp .ctl input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .ctl:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .btn,
+    .sp .in {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+    }
+  }
+  .sp .grid.one {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp .mark {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp .mark legend {
+    padding: 0;
+    margin-bottom: 8px;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .opt {
+    padding: 0 12px;
+    border: 1px solid #6b6b6b;
+    border-radius: 10px;
+    background: #1a1a1a;
+  }
+  .sp .opt:has(input:checked) {
+    border-color: #7cb7ff;
+  }
+  .sp .frame {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+    padding: 8px;
+    border: 1px solid #8a8a8a;
+    border-radius: 10px;
+    background: #0a0a0a;
+  }
+  .sp .w1280 {
+    width: 100%;
+  }
+  .sp .w768 {
+    width: 66%;
+    min-width: min(100%, 12rem);
+  }
+  .sp .w390 {
+    width: 40%;
+    min-width: min(100%, 8.5rem);
+  }
+  .sp .r {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+    padding: 8px;
+    border: 1px solid #4a4a4a;
+    border-radius: 6px;
+    background: #141414;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+    overflow-wrap: anywhere;
+  }
+  .sp .tag {
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .mb {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 28px;
+    padding: 0 10px;
+    border: 1px solid #8a8a8a;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    line-height: 1.2;
+    color: #f5f5f5;
+  }
+  .sp .mb.main {
+    border-color: #7cb7ff;
+    background: #7cb7ff;
+    color: #0a0a0a;
+    font-weight: 700;
+  }
+  .sp .logo {
+    font-weight: 700;
+    color: #f5f5f5;
+  }
+  .sp .flex {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+  }
+
+  .sp .body {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+  .sp .w1280 .body {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .sp .li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    padding: 6px 0;
+  }
+  .sp .li + .li {
+    border-top: 1px solid #3a3a3a;
+  }
+  .sp .th {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border: 1px dashed #8a8a8a;
+    border-radius: 4px;
+  }
+  .sp .nm {
+    flex: 1 1 4rem;
+    min-width: 0;
+    color: #f5f5f5;
+  }
+  .sp .rm {
+    text-decoration: underline;
+  }
+  .sp .sum {
+    display: grid;
+    gap: 8px;
+  }
+  .sp .tots {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+  .sp .t2 {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 8px;
+  }
+  .sp .tot {
+    font-weight: 700;
+    color: #f5f5f5;
+  }
+  .sp .w768 .sum {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+  .sp .w390 .mb.main {
+    justify-self: stretch;
+  }
+  .sp:has(#ct-header:checked) .r-header,
+  .sp:has(#ct-items:checked) .r-items,
+  .sp:has(#ct-summary:checked) .r-summary {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 1px;
+    background: #1a2a40;
+  }
+  .sp:has(#ct-action:checked) .mb.r-action {
+    outline: 3px solid #f5f5f5;
+    outline-offset: 2px;
+  }
+</style>

@@ -1,0 +1,78 @@
+---
+title: 'List'
+description: 'A group of related items shown one under another, with bullets or numbers when the order or the count matters.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Unordered List'
+  - 'Ordered List'
+  - 'Bulleted List'
+  - 'Numbered List'
+describedAs:
+  - 'lines of items one under another with a dot in front of each'
+  - 'numbered steps one per line'
+  - 'plain column of short text rows'
+describedAsJa:
+  - '先頭に点が付いて縦に並ぶ項目'
+  - '番号が付いて順に並ぶ手順'
+  - '短い文が縦に連なったもの'
+notTheSameAs: []
+prompt: 'Build lists with real ul and ol elements and li items. Use ol with numbers only when the order matters, ul with bullets for a group of equals, and no marker for short plain rows; if you remove the markers with CSS, add role list so the list is still announced. Nest a list inside an li, never beside it. Keep a gap of 8 px between items, add a thin divider only for long rows, and give each icon a status word next to it so meaning never rests on the icon alone.'
+checks:
+  - 'Every item is an li inside a ul or an ol.'
+  - 'A list with numbers is an ol and its order matters.'
+  - 'A nested list sits inside an li of its parent.'
+  - 'A list with icons also shows a status word on each row.'
+  - 'The gap between items is the same in every list.'
+read:
+  - title: 'List'
+    url: 'https://component.gallery/components/list/'
+    publisher: 'The Component Gallery'
+    kind: 'Reference'
+    lookFor: 'the heading "List" and the text under it'
+  - title: '<ul> HTML unordered list element'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/ul'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the heading "<ul> HTML unordered list element" and the text under it'
+  - title: '<ol> HTML ordered list element'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/ol'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the heading "<ol> HTML ordered list element" and the text under it'
+  - title: 'List'
+    url: 'https://open-ui.org/components/list.research/'
+    publisher: 'Open UI'
+    kind: 'Reference'
+    lookFor: 'the heading "List" and the text under it'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - unordered list
+    - ordered list
+    - bulleted list
+    - numbered list
+    - lines
+    - items
+    - one
+    - another
+    - dot
+    - front
+    - each
+    - steps
+    - per
+    - line
+    - plain
+    - column
+    - short
+    - text
+    - rows
+    - 先頭に点が付いて縦に並ぶ項目
+    - 番号が付いて順に並ぶ手順
+    - 短い文が縦に連なったもの
+---
+
+<EntryPage />

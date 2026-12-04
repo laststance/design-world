@@ -1,0 +1,70 @@
+---
+title: 'Heading'
+description: 'A line of text, set larger than the body, that names the section below it and gives the page its outline.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Subheading'
+  - 'Section Heading'
+describedAs:
+  - 'large bold line that opens a new part of the page'
+  - 'bigger text above a block of body text'
+  - 'line of text that names the content under it'
+describedAsJa:
+  - 'ページの新しい区切りを始める大きな太字'
+  - '本文の上に置かれた大きめの文字'
+  - '下に続く内容の名前になっている一行'
+notTheSameAs:
+  - entry: card
+    difference: 'a bounded box that groups content; a heading only names the content under it'
+prompt: 'Build the heading with the real h1 to h6 element at the level the page outline needs, and set its size with a class from the type scale, never by choosing the level for looks. Use one h1 per page. If the heading has an anchor link, give the link an aria-label that names the heading, make it 44 px square on touch, and show it on hover and focus. If a heading is truncated, keep the full text in the DOM and give the reader a way to see it whole.'
+checks:
+  - 'The heading is a real h1 to h6 element, not a styled div.'
+  - 'The page has one h1.'
+  - 'The anchor link has an aria-label that names the heading.'
+  - 'The anchor link is at least 44 px by 44 px.'
+  - 'A truncated heading keeps its full text in the DOM.'
+read:
+  - title: 'Heading'
+    url: 'https://component.gallery/components/heading/'
+    publisher: 'The Component Gallery'
+    kind: 'Reference'
+    lookFor: 'the heading "Heading" and the text under it'
+  - title: 'Heading'
+    url: 'https://primer.style/product/components/heading/'
+    publisher: 'GitHub Primer'
+    kind: 'Documentation'
+    lookFor: 'the heading "Heading" and the text under it'
+  - title: '<h1>–<h6> HTML section heading elements'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/Heading_Elements'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the heading "<h1>–<h6> HTML section heading elements" and the text under it'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - subheading
+    - section heading
+    - large
+    - bold
+    - line
+    - opens
+    - new
+    - part
+    - page
+    - bigger
+    - text
+    - above
+    - block
+    - body
+    - names
+    - content
+    - ページの新しい区切りを始める大きな太字
+    - 本文の上に置かれた大きめの文字
+    - 下に続く内容の名前になっている一行
+---
+
+<EntryPage />

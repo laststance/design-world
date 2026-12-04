@@ -1,0 +1,13 @@
+{
+  "id": "image--states",
+  "entry": "image",
+  "title": "Six image states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "One picture shown loaded, loading, broken, with a caption, rounded and zoomable, drawn with CSS.",
+  "prompt": "Place the picture with a native img element that has width and height or an aspect ratio, so the layout does not jump while it loads. Write alt text that says what the picture shows, or an empty alt when it only decorates. Show a placeholder while it loads and a visible fallback with the alt text when it breaks. Wrap a captioned picture in figure and figcaption, and give rounded corners one radius token.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "image/states.html"
+}

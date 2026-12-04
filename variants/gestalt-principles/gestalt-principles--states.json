@@ -1,0 +1,13 @@
+{
+  "id": "gestalt-principles--states",
+  "entry": "gestalt-principles",
+  "title": "Three grouping rules",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Proximity, similarity and common region, each with a made-up example that keeps the rule and one that breaks it.",
+  "prompt": "Group related items with the Gestalt cues and check that they agree with the content. Put related things closer to each other than to unrelated things (proximity), give items of one kind one look (similarity), and put a group inside one box or panel when it must read as one unit (common region). Use one cue per job and never let spacing, style and boxes point at different groups. Do not rely on colour alone to show a group.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "gestalt-principles/states.html"
+}

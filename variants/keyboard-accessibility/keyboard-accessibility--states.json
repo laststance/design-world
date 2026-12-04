@@ -1,0 +1,13 @@
+{
+  "id": "keyboard-accessibility--states",
+  "entry": "keyboard-accessibility",
+  "title": "Five keys, five controls",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Tab, Shift+Tab, Enter, Space and Esc each with a real control to try.",
+  "prompt": "Make every link, button and field usable with the keyboard alone. Use native elements: links and buttons take Enter, buttons and checkboxes take Space, and Tab with Shift+Tab move focus in reading order. Show a visible focus ring on every stop. A panel that opens over the page closes with Esc and returns focus to the control that opened it. Do not use a click handler on a div where a button would do, and never remove the focus outline without a replacement.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "keyboard-accessibility/states.html"
+}

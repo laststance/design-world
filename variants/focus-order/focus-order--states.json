@@ -1,0 +1,13 @@
+{
+  "id": "focus-order--states",
+  "entry": "focus-order",
+  "title": "Six stops of Tab",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "First, next, last, wrap to the browser, a skipped hidden item and an out-of-order case.",
+  "prompt": "Keep the order of focus the same as the reading order, by writing the elements in that order in the source. Do not use a positive tabindex and do not reorder with CSS order or grid placement where it changes the Tab path. Hidden elements, with display none or the hidden attribute, are not stops. After the last stop, focus leaves to the browser, and one more Tab returns to the first. Check by pressing Tab through the whole page.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "focus-order/states.html"
+}

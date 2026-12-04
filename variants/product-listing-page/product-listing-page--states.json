@@ -1,0 +1,13 @@
+{
+  "id": "product-listing-page--states",
+  "entry": "product-listing-page",
+  "title": "Listing at three widths",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A listing page wireframe at 1280, 768 and 390 px, with numbered regions and a native details control for the folded filters.",
+  "prompt": "Build a product listing page with a header, a sort control, filters, a grid of product cards and a way to move through the results. At 1280 px show filters as an open side column and four columns of cards. At 768 px fold filters behind a button and use three columns. At 390 px use two columns and open filters in a panel from a button, with controls 44 px tall. Show the result count and the active filters, each with a way to remove it, and restore the scroll position after Back. Each card is one link to its product.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "product-listing-page/states.html"
+}
