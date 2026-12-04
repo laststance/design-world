@@ -7,10 +7,6 @@ It cuts every step that waits on the owner (drafts, `checked`, `lastSeen`, the r
 spec ledger). `CLAUDE.md`, the spec ledger and the code still describe those steps as of this commit; where they and
 this goal disagree, this goal is the newer word.
 
-On 2026-12-05 the owner abolished the Prompt and changed one line of the text below: every entry carries "Used for"
-in its place (where the thing is usually used and what it does there, 2 to 4 sentences in our own words, about the
-length of the old Prompt). `CLAUDE.md` and the code still name the Prompt until that change lands.
-
 ```text
 design-world を「よく見るアレの名前が全部わかる辞典」として v99 まで作り切って、毎 version 本番に出せ。
 次の一切れではない。
