@@ -7,6 +7,10 @@ It cuts every step that waits on the owner (drafts, `checked`, `lastSeen`, the r
 spec ledger). `CLAUDE.md`, the spec ledger and the code still describe those steps as of this commit; where they and
 this goal disagree, this goal is the newer word.
 
+On 2026-12-05 the owner abolished the Prompt and changed one line of the text below: every entry carries "Used for"
+in its place (where the thing is usually used and what it does there, 2 to 4 sentences in our own words, about the
+length of the old Prompt). `CLAUDE.md` and the code still name the Prompt until that change lands.
+
 ```text
 design-world を「よく見るアレの名前が全部わかる辞典」として v99 まで作り切って、毎 version 本番に出せ。
 次の一切れではない。
@@ -80,7 +84,7 @@ entry 2、variant 4、12 area のうち 1、全部 draft。inventory なし。
 - v99: entry 3,000 以上。inventory に行き先のない行が 0。
 
 ■ 全 entry が持つもの
-名前、別名、あいまいな説明（英語と日本語）、1 文の定義、Prompt、check 3 つ、link check が通る source 2 つ以上、
+名前、別名、あいまいな説明（英語と日本語）、1 文の定義、Used for（よく使われる場面とそこでの役目を、自分の言葉で 2〜4 文）、check 3 つ、link check が通る source 2 つ以上、
 その page で動く見本 1 つ以上。見本は mouse、keyboard、touch で操作できる。
 その部品にある状態（hover、focus、press、disabled、loading、empty、error、drag 中、drop 先、paste 後）を
 全部見せて、状態の名前も書く。390、768、1280 px で崩れない。device で形が変わるものは device ごとの variant。
