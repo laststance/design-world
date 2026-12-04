@@ -11,7 +11,7 @@ import {
   liveAreaLinks,
 } from './index-lists.ts'
 
-/** Drawer as its file reads: a draft of the Components area. */
+/** Drawer as its file reads: an entry of the Components area. */
 const DRAWER_FILE: ContentFile = {
   path: 'content/atlas/components/drawer.mdx',
   frontmatter: {
@@ -19,23 +19,31 @@ const DRAWER_FILE: ContentFile = {
     description: 'A drawer is a panel anchored to an edge of the screen.',
     type: 'term',
     mode: 'wide',
-    draft: true,
     area: 'components',
     otherNames: [],
     describedAs: [
       'panel that slides in from the right',
       'slides in from the right',
     ],
+    describedAsJa: ['画面に出る部品', '名前を知らない部品'],
     notTheSameAs: [{ entry: 'modal', difference: 'blocks the page' }],
     prompt: 'Open the details in a drawer anchored to the right edge.',
     checks: ['Escape closes it.', 'Focus returns.', 'It has a close button.'],
     read: [],
     see: [],
-    search: { keywords: ['panel', 'slides', 'right'] },
+    search: {
+      keywords: [
+        'panel',
+        'slides',
+        'right',
+        '画面に出る部品',
+        '名前を知らない部品',
+      ],
+    },
   },
 }
 
-/** Modal as its file reads: a draft of the Components area. */
+/** Modal as its file reads: an entry of the Components area. */
 const MODAL_FILE: ContentFile = {
   path: 'content/atlas/components/modal.mdx',
   frontmatter: {
@@ -43,16 +51,24 @@ const MODAL_FILE: ContentFile = {
     description: 'A modal is a dialog that blocks the page behind it.',
     type: 'term',
     mode: 'wide',
-    draft: true,
     area: 'components',
     otherNames: [],
     describedAs: ['popup that blocks the page', 'blocks the page'],
+    describedAsJa: ['画面に出る部品', '名前を知らない部品'],
     notTheSameAs: [{ entry: 'drawer', difference: 'is anchored to an edge' }],
     prompt: 'Ask for the confirmation in a modal dialog.',
     checks: ['Tab stays inside.', 'Escape closes it.', 'Focus returns.'],
     read: [],
     see: [],
-    search: { keywords: ['popup', 'blocks', 'page'] },
+    search: {
+      keywords: [
+        'popup',
+        'blocks',
+        'page',
+        '画面に出る部品',
+        '名前を知らない部品',
+      ],
+    },
   },
 }
 
@@ -70,7 +86,6 @@ test('links each live area with its section and its number of entries', () => {
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [],
-    showDrafts: true,
   })
 
   // Act
@@ -89,12 +104,11 @@ test('links each live area with its section and its number of entries', () => {
   ])
 })
 
-test('links no area while every entry is a draft in the production build', () => {
+test('links no area while the site has no entry, even with the index pages of its areas', () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES],
     variantFiles: [],
-    showDrafts: false,
   })
 
   // Act
@@ -106,11 +120,10 @@ test('links no area while every entry is a draft in the production build', () =>
 
 test('the home page gives its directions about an entry page, beginning "On an entry page", while its library lists an area, and promises only what every entry page gives, as an entry with no variant shown and no source to read: its Prompt and its checks', () => {
   // Arrange
-  // Entries whose build shows no variant (no stage) and which have no source (no Read)
+  // Entries that have no variant (no stage) and no source (no Read)
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [],
-    showDrafts: true,
   })
 
   // Act
@@ -120,12 +133,11 @@ test('the home page gives its directions about an entry page, beginning "On an e
   expect(directions).toBe('On an entry page, copy the Prompt and its checks.')
 })
 
-test('the home page gives no directions about an entry page while nothing is published: there is no entry page to go to', () => {
+test('the home page gives no directions about an entry page while the site has no entry: there is no entry page to go to', () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES],
     variantFiles: [],
-    showDrafts: false,
   })
 
   // Act
@@ -164,7 +176,6 @@ test("lists an area's entries with their definitions on the area's own page", ()
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [],
-    showDrafts: true,
   })
 
   // Act
@@ -194,7 +205,6 @@ test("refuses to list an area's entries on another area's page", () => {
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [],
-    showDrafts: true,
   })
 
   // Act
@@ -206,12 +216,11 @@ test("refuses to list an area's entries on another area's page", () => {
   )
 })
 
-test('lists no entry of an area whose entries are all drafts in the production build', () => {
+test('lists no entry of an area that has an index page and no entry', () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES],
     variantFiles: [],
-    showDrafts: false,
   })
 
   // Act

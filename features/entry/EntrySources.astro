@@ -1,8 +1,7 @@
 ---
 /**
  * One of an entry page's source sections, Read or See: each source as a row with its publisher and kind, its title
- * as a link out, what to look for in it, and where it stands with the owner ("Not yet opened by the owner" until the
- * owner records a `lastSeen`).
+ * as a link out, and what to look for in it.
  *
  * Rendered by {@link EntryPage} for each section that has a source; an empty section is never passed in.
  *
@@ -42,9 +41,6 @@ const { section } = Astro.props
             <span class="entry-look-for-label">Look for:</span> {row.lookFor}
           </p>
         </div>
-        <p class="entry-state" data-state={row.state.kind}>
-          {row.state.words}
-        </p>
       </li>
     ))}
   </ul>

@@ -1,4 +1,5 @@
-import { SPECIMEN_FILES } from '../lib/specimen-files.ts'
+import { isStaticSpecimen, specimenFile } from '../lib/catalog.ts'
+import type { Variant } from '../lib/catalog.ts'
 
 /**
  * The id the specimen host imports its registry by. No file has it: the integration in `blume.config.ts` serves it
@@ -6,45 +7,55 @@ import { SPECIMEN_FILES } from '../lib/specimen-files.ts'
  */
 export const SPECIMEN_REGISTRY_MODULE = 'virtual:design-world/specimen-registry'
 
+/** The module that turns a fragment of markup into a specimen the host can run, from the project's folder. */
+const STATIC_SPECIMEN_MODULE = 'specimens/StaticSpecimen.tsx'
+
 /**
  * Builds the source text of the registry the specimen host imports ({@link SPECIMEN_REGISTRY_MODULE}): `SPECIMENS`,
- * with one lazily loaded component per variant the build shows and none for the others. The bundler makes a chunk
- * of each specimen the text imports and of no other, so a build that leaves a variant out holds none of its code.
+ * with one lazily loaded component per variant, from the file each variant names (`specimen`). A React specimen
+ * (`.tsx`) is loaded as the component it exports; a static one (`.html`) is loaded as text and wrapped
+ * ({@link staticSpecimen}). The bundler makes a chunk of each, so a specimen page loads its own specimen and no other.
  *
- * The integration in `blume.config.ts` calls it when Vite loads the module, with the variants the catalog shows.
+ * The integration in `blume.config.ts` calls it when Vite loads the module, with the catalog's variants: no list of
+ * specimens is kept by hand.
  *
- * @param shownVariantIds - The ids of the variants the build shows.
- * @param specimensFolder - The absolute path of the `specimens/` folder, without a trailing slash. Astro's root is
- * Blume's runtime folder, so the module names each component by its absolute path.
- * @returns The module's text: one entry per shown variant with a specimen, or an empty registry when the build shows
- * none. A shown variant without a specimen gets no entry; the specimen route fails the build on it.
+ * @param variants - Every variant: its id and the file it names.
+ * @param projectRoot - The absolute path of the project, without a trailing slash. Astro's root is Blume's runtime
+ * folder, so the module names each file by its absolute path.
+ * @returns The module's text: one entry per variant, or an empty registry when there is none.
  *
  * @example
  * ```ts
- * specimenRegistrySource(['drawer--push'], '/project/specimens')
+ * specimenRegistrySource([{ id: 'drawer--push', specimen: 'drawer/Push.tsx' }], '/project')
  * // => 'import { lazy } from "react"\n\nexport const SPECIMENS = {\n  "drawer--push": lazy(() => import("/project/specimens/drawer/Push.tsx")),\n}\n'
- * specimenRegistrySource([], '/project/specimens') // => 'export const SPECIMENS = {}\n'
+ * specimenRegistrySource([], '/project') // => 'export const SPECIMENS = {}\n'
  * ```
  */
 export function specimenRegistrySource(
-  shownVariantIds: readonly string[],
-  specimensFolder: string,
+  variants: readonly Pick<Variant, 'id' | 'specimen'>[],
+  projectRoot: string,
 ): string {
-  const entries = shownVariantIds.flatMap((variantId) => {
-    const file = SPECIMEN_FILES[variantId]
-    // A variant without a specimen gets no entry: the specimen route fails the build on it, naming the variant's file
-    if (file === undefined) {
-      return []
-    }
-    const path = JSON.stringify(`${specimensFolder}/${file}`)
-    return [`  ${JSON.stringify(variantId)}: lazy(() => import(${path})),`]
-  })
   // With nothing to load, the module imports nothing either
-  if (entries.length === 0) {
+  if (variants.length === 0) {
     return 'export const SPECIMENS = {}\n'
   }
+  const hasStaticSpecimen = variants.some(isStaticSpecimen)
+  const entries = variants.map((variant) => {
+    const path = `${projectRoot}/${specimenFile(variant)}`
+    const loading = isStaticSpecimen(variant)
+      ? // The fragment's text, as Vite gives a file asked for with ?raw, made a component
+        `import(${JSON.stringify(`${path}?raw`)}).then((fragment) => ({ default: staticSpecimen(fragment.default) }))`
+      : `import(${JSON.stringify(path)})`
+    return `  ${JSON.stringify(variant.id)}: lazy(() => ${loading}),`
+  })
   return [
     'import { lazy } from "react"',
+    // Only a build with a static specimen loads what wraps one
+    ...(hasStaticSpecimen
+      ? [
+          `import { staticSpecimen } from ${JSON.stringify(`${projectRoot}/${STATIC_SPECIMEN_MODULE}`)}`,
+        ]
+      : []),
     '',
     'export const SPECIMENS = {',
     ...entries,

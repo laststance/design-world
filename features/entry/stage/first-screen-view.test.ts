@@ -12,12 +12,12 @@ const DRAWER: Entry = {
   file: 'content/atlas/components/drawer.mdx',
   title: 'Drawer',
   definition: 'A drawer is a panel anchored to an edge of the screen.',
-  draft: true,
   otherNames: [],
   describedAs: [
     'panel that slides in from the right',
     'slides in from the right',
   ],
+  describedAsJa: ['画面に出る部品', '名前を知らない部品'],
   notTheSameAs: [{ entry: 'modal', difference: 'blocks the page' }],
   prompt: 'Open the details in a drawer anchored to the right edge.',
   checks: [
@@ -42,7 +42,7 @@ const OVERLAY: Variant = {
   platform: 'web',
   movesByItself: false,
   stillState: 'open',
-  status: 'draft',
+  specimen: 'drawer/Overlay.tsx',
   file: 'variants/drawer/drawer--overlay.json',
   hasStill: true,
   hasNarrowStill: true,

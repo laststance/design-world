@@ -40,7 +40,7 @@ export function accessibilityTreeText(snapshot: string): string {
 /**
  * Compares a running specimen's tree with its committed file, requiring the two to be equal to the last character.
  *
- * The lens test calls it for every specimen page of the review build; its unit tests prove that a missing file and
+ * The lens test calls it for every specimen page with a recorded tree; its unit tests prove that a missing file and
  * an added control both fail.
  *
  * @param snapshot - The text `ariaSnapshot()` returned for the specimen page.

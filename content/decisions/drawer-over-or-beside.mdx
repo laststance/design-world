@@ -2,7 +2,6 @@
 title: A drawer over the page or beside it?
 description: An overlay drawer takes the page away while it is open and a push drawer leaves it in use, so the choice follows what the reader does with the list meanwhile.
 type: decision
-draft: false
 sidebar:
   label: 'Drawer: over or beside'
 question: Does the page behind the drawer stay usable while the drawer is open?
@@ -12,15 +11,30 @@ variants:
   - id: drawer--push
     chooseWhen: 'The reader goes back and forth between the list and the details: compares rows, or edits one row while reading the others.'
 read:
-  - source: fluent2-drawer-usage
+  - title: React Drawer
+    url: https://fluent2.microsoft.design/components/web/react/core/drawer/usage
+    publisher: Microsoft Fluent 2
+    kind: Guidelines
     lookFor: when it says to use an inline drawer and when an overlay one
-  - source: m3-side-sheets-guidelines
+  - title: Side sheets
+    url: https://m3.material.io/components/side-sheets/guidelines
+    publisher: Material Design 3
+    kind: Guidelines
     lookFor: what the body area does when a standard side sheet opens
-  - source: nngroup-modal-nonmodal-dialogs
+  - title: 'Modal & Nonmodal Dialogs: When (& When Not) to Use Them'
+    url: https://www.nngroup.com/articles/modal-nonmodal-dialog/
+    publisher: Nielsen Norman Group
+    kind: Article
     lookFor: what a modal dialog costs a reader who needs the content behind it
-  - source: atlassian-drawer-usage
+  - title: Drawer
+    url: https://atlassian.design/components/drawer/usage
+    publisher: Atlassian Design System
+    kind: Guidelines
     lookFor: the section "Be aware of covered UI"
-  - source: mdn-inert
+  - title: inert HTML global attribute
+    url: https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/inert
+    publisher: MDN
+    kind: Reference
     lookFor: what inert takes away from the content behind a modal surface
 checks:
   - While the drawer is open, a row of the list takes a press if, and only if, the list is not dimmed.

@@ -48,3 +48,4 @@ playwright-report/
 
 # Share this project's agent instructions despite the owner's global ignore rules.
 !/CLAUDE.md
+.hosted-build/

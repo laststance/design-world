@@ -1,8 +1,7 @@
 import { expect, test } from 'vitest'
 
 import { buildCatalog } from '../../lib/catalog.ts'
-import type { ContentFile, SourceFile, VariantFile } from '../../lib/catalog.ts'
-import { useReviewHash } from '../../lib/review-hash.ts'
+import type { ContentFile, VariantFile } from '../../lib/catalog.ts'
 
 import { entryPageView } from './entry-view.ts'
 
@@ -14,13 +13,13 @@ const DRAWER_FILE: ContentFile = {
     description: 'A drawer is a panel anchored to an edge of the screen.',
     type: 'term',
     mode: 'wide',
-    draft: true,
     area: 'components',
     otherNames: ['side panel', 'slide-over'],
     describedAs: [
       'panel that slides in from the right',
       'slides in from the right',
     ],
+    describedAsJa: ['画面に出る部品', '名前を知らない部品'],
     notTheSameAs: [
       {
         entry: 'modal',
@@ -36,21 +35,31 @@ const DRAWER_FILE: ContentFile = {
     ],
     read: [
       {
-        source: 'm3-side-sheets-overview',
+        title: 'Side sheets',
+        url: 'https://m3.material.io/components/side-sheets/overview',
+        publisher: 'Material Design 3',
+        kind: 'Guidelines',
         lookFor: 'the difference between a standard and a modal side sheet',
       },
       {
-        source: 'mdn-dialog-element',
+        title: 'The Dialog element',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog',
+        publisher: 'MDN',
+        kind: 'Reference',
         lookFor: 'show() against showModal()',
-        lastSeen: '2026-11-24',
-        reviewHash: useReviewHash({
-          url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog',
-          lookFor: 'show() against showModal()',
-        }),
       },
     ],
     see: [],
-    search: { keywords: ['side panel', 'slide-over', 'slides', 'right'] },
+    search: {
+      keywords: [
+        'side panel',
+        'slide-over',
+        'slides',
+        'right',
+        '画面に出る部品',
+        '名前を知らない部品',
+      ],
+    },
   },
 }
 
@@ -61,11 +70,11 @@ const MODAL_FILE: ContentFile = {
     title: 'Modal',
     description: 'A modal is a dialog that blocks the page behind it.',
     type: 'term',
-    draft: false,
     mode: 'wide',
     area: 'components',
     otherNames: [],
     describedAs: ['popup that blocks the page', 'blocks the page'],
+    describedAsJa: ['画面に出る部品', '名前を知らない部品'],
     notTheSameAs: [
       {
         entry: 'drawer',
@@ -81,44 +90,24 @@ const MODAL_FILE: ContentFile = {
     read: [],
     see: [
       {
-        source: 'component-gallery-modal',
+        title: 'The Component Gallery',
+        url: 'https://component.gallery/components/modal/',
+        publisher: 'The Component Gallery',
+        kind: 'Gallery',
         lookFor: 'the names each design system gives it',
       },
     ],
-    search: { keywords: ['popup', 'blocks', 'page'] },
+    search: {
+      keywords: [
+        'popup',
+        'blocks',
+        'page',
+        '画面に出る部品',
+        '名前を知らない部品',
+      ],
+    },
   },
 }
-
-/** The files of the three sources the two entries name. */
-const SOURCE_FILES: SourceFile[] = [
-  {
-    path: 'content/sources/m3-side-sheets-overview.yaml',
-    data: {
-      title: 'Side sheets',
-      url: 'https://m3.material.io/components/side-sheets/overview',
-      publisher: 'Material Design 3',
-      kind: 'Guidelines',
-    },
-  },
-  {
-    path: 'content/sources/mdn-dialog-element.yaml',
-    data: {
-      title: 'The Dialog element',
-      url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog',
-      publisher: 'MDN',
-      kind: 'Reference',
-    },
-  },
-  {
-    path: 'content/sources/component-gallery-modal.yaml',
-    data: {
-      title: 'The Component Gallery',
-      url: 'https://component.gallery/components/modal/',
-      publisher: 'The Component Gallery',
-      kind: 'Gallery',
-    },
-  },
-]
 
 /** The index pages every entry needs: the Atlas's and the one of its area. */
 const INDEX_FILES: readonly ContentFile[] = [
@@ -144,7 +133,7 @@ const VARIANT_FILES: VariantFile[] = [
       platform: 'web',
       movesByItself: false,
       stillState: 'open',
-      status: 'draft',
+      specimen: 'drawer/Overlay.tsx',
     },
   },
   {
@@ -161,7 +150,7 @@ const VARIANT_FILES: VariantFile[] = [
       platform: 'web',
       movesByItself: false,
       stillState: 'open',
-      status: 'draft',
+      specimen: 'drawer/Push.tsx',
     },
   },
 ]
@@ -170,18 +159,11 @@ test('shows the other names as plain text, joined by commas', () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
-    sourceFiles: SOURCE_FILES,
     variantFiles: VARIANT_FILES,
-    showDrafts: true,
   })
 
   // Act
-  const view = entryPageView(
-    catalog,
-    '/atlas/components/drawer',
-    new Date('2026-11-30T09:00:00Z'),
-    null,
-  )
+  const view = entryPageView(catalog, '/atlas/components/drawer', null)
 
   // Assert
   expect(view.otherNames).toBe('side panel, slide-over')
@@ -191,18 +173,11 @@ test('has no "Also called" text for an entry without other names', () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
-    sourceFiles: SOURCE_FILES,
     variantFiles: VARIANT_FILES,
-    showDrafts: true,
   })
 
   // Act
-  const view = entryPageView(
-    catalog,
-    '/atlas/components/modal',
-    new Date('2026-11-30T09:00:00Z'),
-    null,
-  )
+  const view = entryPageView(catalog, '/atlas/components/modal', null)
 
   // Assert
   expect(view.otherNames).toBe('')
@@ -212,18 +187,11 @@ test('names each near entry with its difference and a link to its page', () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
-    sourceFiles: SOURCE_FILES,
     variantFiles: VARIANT_FILES,
-    showDrafts: true,
   })
 
   // Act
-  const view = entryPageView(
-    catalog,
-    '/atlas/components/drawer',
-    new Date('2026-11-30T09:00:00Z'),
-    null,
-  )
+  const view = entryPageView(catalog, '/atlas/components/drawer', null)
 
   // Assert
   expect(view.nearEntries).toEqual([
@@ -239,18 +207,11 @@ test('lists the variants the review build publishes in the Variants section, eac
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
-    sourceFiles: SOURCE_FILES,
     variantFiles: VARIANT_FILES,
-    showDrafts: true,
   })
 
   // Act
-  const view = entryPageView(
-    catalog,
-    '/atlas/components/drawer',
-    new Date('2026-11-30T09:00:00Z'),
-    null,
-  )
+  const view = entryPageView(catalog, '/atlas/components/drawer', null)
 
   // Assert
   expect([
@@ -269,18 +230,11 @@ test("words each row's Copy after its variant: what completes its name and what 
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
-    sourceFiles: SOURCE_FILES,
     variantFiles: VARIANT_FILES,
-    showDrafts: true,
   })
 
   // Act
-  const view = entryPageView(
-    catalog,
-    '/atlas/components/drawer',
-    new Date('2026-11-30T09:00:00Z'),
-    null,
-  )
+  const view = entryPageView(catalog, '/atlas/components/drawer', null)
 
   // Assert
   expect(
@@ -295,18 +249,11 @@ test("names the page's title as the entry's row on its area's index names it", (
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
-    sourceFiles: SOURCE_FILES,
     variantFiles: VARIANT_FILES,
-    showDrafts: true,
   })
 
   // Act
-  const view = entryPageView(
-    catalog,
-    '/atlas/components/drawer',
-    new Date('2026-11-30T09:00:00Z'),
-    null,
-  )
+  const view = entryPageView(catalog, '/atlas/components/drawer', null)
 
   // Assert
   expect(view.sharedTitleStyles).toBe(
@@ -318,18 +265,11 @@ test('puts the variants the review build publishes on the stage of the first scr
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
-    sourceFiles: SOURCE_FILES,
     variantFiles: VARIANT_FILES,
-    showDrafts: true,
   })
 
   // Act
-  const view = entryPageView(
-    catalog,
-    '/atlas/components/drawer',
-    new Date('2026-11-30T09:00:00Z'),
-    null,
-  )
+  const view = entryPageView(catalog, '/atlas/components/drawer', null)
 
   // Assert
   expect([
@@ -341,51 +281,15 @@ test('puts the variants the review build publishes on the stage of the first scr
   ])
 })
 
-test('lists no variant and puts none on the stage when every variant of a published entry is a draft in production', () => {
-  // Arrange
-  const publishedDrawerFile: ContentFile = {
-    ...DRAWER_FILE,
-    frontmatter: { ...DRAWER_FILE.frontmatter, draft: false },
-  }
-  const catalog = buildCatalog({
-    contentFiles: [...INDEX_FILES, publishedDrawerFile, MODAL_FILE],
-    sourceFiles: SOURCE_FILES,
-    variantFiles: VARIANT_FILES,
-    showDrafts: false,
-  })
-
-  // Act
-  const view = entryPageView(
-    catalog,
-    '/atlas/components/drawer',
-    new Date('2026-11-30T09:00:00Z'),
-    null,
-  )
-
-  // Assert
-  expect([
-    view.variantRows,
-    view.firstScreen.variants,
-    view.firstScreenStyles,
-  ]).toEqual([[], [], ''])
-})
-
-test('gives each source to read its state with the owner, and leaves See out when it is empty', () => {
+test('gives the sources to read as a section with its count, and leaves See out when it is empty', () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
-    sourceFiles: SOURCE_FILES,
     variantFiles: VARIANT_FILES,
-    showDrafts: true,
   })
 
   // Act
-  const view = entryPageView(
-    catalog,
-    '/atlas/components/drawer',
-    new Date('2026-11-30T09:00:00Z'),
-    null,
-  )
+  const view = entryPageView(catalog, '/atlas/components/drawer', null)
 
   // Assert
   expect(
@@ -393,14 +297,12 @@ test('gives each source to read its state with the owner, and leaves See out whe
       heading: section.heading,
       id: section.id,
       count: section.count,
-      states: section.rows.map((row) => row.state.words),
     })),
   ).toEqual([
     {
       heading: 'Read',
       id: 'read',
       count: '2 sources',
-      states: ['Not yet opened by the owner', 'Seen Nov 24, 2026'],
     },
   ])
 })
@@ -409,18 +311,11 @@ test('leaves Read out when it is empty and keeps See', () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
-    sourceFiles: SOURCE_FILES,
     variantFiles: VARIANT_FILES,
-    showDrafts: true,
   })
 
   // Act
-  const view = entryPageView(
-    catalog,
-    '/atlas/components/modal',
-    new Date('2026-11-30T09:00:00Z'),
-    null,
-  )
+  const view = entryPageView(catalog, '/atlas/components/modal', null)
 
   // Assert
   expect(
@@ -432,18 +327,11 @@ test('counts the checks', () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
-    sourceFiles: SOURCE_FILES,
     variantFiles: VARIANT_FILES,
-    showDrafts: true,
   })
 
   // Act
-  const view = entryPageView(
-    catalog,
-    '/atlas/components/drawer',
-    new Date('2026-11-30T09:00:00Z'),
-    null,
-  )
+  const view = entryPageView(catalog, '/atlas/components/drawer', null)
 
   // Assert
   expect(view.checkCount).toBe('4 checks')
@@ -453,16 +341,13 @@ test('reports a problem with the full address of the page once the site has one'
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
-    sourceFiles: SOURCE_FILES,
     variantFiles: VARIANT_FILES,
-    showDrafts: true,
   })
 
   // Act
   const view = entryPageView(
     catalog,
     '/atlas/components/drawer',
-    new Date('2026-11-30T09:00:00Z'),
     'https://design-world.example',
   )
 
@@ -476,14 +361,11 @@ test('refuses to render an entry on a page that is no entry', () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
-    sourceFiles: SOURCE_FILES,
     variantFiles: VARIANT_FILES,
-    showDrafts: true,
   })
 
   // Act
-  const render = () =>
-    entryPageView(catalog, '/atlas', new Date('2026-11-30T09:00:00Z'), null)
+  const render = () => entryPageView(catalog, '/atlas', null)
 
   // Assert
   expect(render).toThrow(

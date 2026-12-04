@@ -1,6 +1,5 @@
 import type { ComponentMarkdownContext } from 'blume'
 
-import { buildMomentOf } from '../../lib/build-moment.ts'
 import {
   absoluteAddress,
   entryOnVariantAddress,
@@ -11,21 +10,19 @@ import {
   variantDataAddress,
 } from '../../lib/catalog.ts'
 import type { Catalog, Entry } from '../../lib/catalog.ts'
-import { linkState } from '../../lib/link-state.ts'
 import { markdownLink, markdownQuote } from '../../lib/markdown.ts'
 import type { Source } from '../../lib/schemas.ts'
 import { siteUrlFrom } from '../../lib/site.ts'
 
 /**
- * Writes one Read or See source as a Markdown list item: its title linked, its publisher and kind, what to look for,
- * and where it stands with the owner.
+ * Writes one Read or See source as a Markdown list item: its title linked, its publisher and kind, and what to look
+ * for.
  *
  * @param source - The source.
- * @param today - The moment of the build.
  * @returns The list item.
  */
-function sourceItem(source: Source, today: Date): string {
-  return `- ${markdownLink(source.title, source.url)} (${source.publisher}, ${source.kind}). Look for: ${source.lookFor}. ${linkState(source, today).words}.`
+function sourceItem(source: Source): string {
+  return `- ${markdownLink(source.title, source.url)} (${source.publisher}, ${source.kind}). Look for: ${source.lookFor}.`
 }
 
 /**
@@ -37,22 +34,20 @@ function sourceItem(source: Source, today: Date): string {
  * {@link entryPageMarkdown} calls it for the `.md` copy Blume writes beside the page (and for `llms-full.txt` and
  * the search index); tests call it with a catalog of plain objects.
  *
- * @param catalog - The catalog, which decides which variants and near entries this build shows.
+ * @param catalog - The catalog.
  * @param entry - The entry.
- * @param today - The moment of the build, for the state of each source.
  * @param siteUrl - The site's base address, or nothing while no domain is chosen.
  * @returns The Markdown that replaces `<EntryPage />` in the copy.
  *
  * @example
  * ```ts
- * entryMarkdown(catalog, drawer, new Date()).split('\n')[0]
+ * entryMarkdown(catalog, drawer).split('\n')[0]
  * // => 'A drawer is a panel anchored to an edge of the screen that slides in over or beside the page while the page behind it stays in view.'
  * ```
  */
 export function entryMarkdown(
   catalog: Catalog,
   entry: Entry,
-  today: Date,
   siteUrl?: string,
 ): string {
   const blocks: string[] = [entry.definition]
@@ -62,18 +57,17 @@ export function entryMarkdown(
     blocks.push(`Also called: ${entry.otherNames.join(', ')}.`)
   }
 
-  const nearItems = nearEntries(catalog, entry).map((near) => {
-    // A near entry left out of this build is named without a link
-    const name =
-      near.address === null
-        ? near.title
-        : markdownLink(near.title, absoluteAddress(near.address, siteUrl))
-    return `- ${name}: ${near.difference}`
-  })
-  blocks.push(['Not the same as:', '', ...nearItems].join('\n'))
+  const nearItems = nearEntries(catalog, entry).map(
+    (near) =>
+      `- ${markdownLink(near.title, absoluteAddress(near.address, siteUrl))}: ${near.difference}`,
+  )
+  // "Not the same as" only when the entry names a near entry
+  if (nearItems.length > 0) {
+    blocks.push(['Not the same as:', '', ...nearItems].join('\n'))
+  }
 
   const variants = shownVariantsOf(catalog, entry)
-  // The variants appear only when this build publishes some
+  // The variants appear only when the entry has some
   if (variants.length > 0) {
     blocks.push('## Variants')
     // The variants follow each other in their order of position, the first being the one the stage opens on
@@ -105,7 +99,7 @@ export function entryMarkdown(
     if (sources.length > 0) {
       blocks.push(
         `## ${heading}`,
-        sources.map((source) => sourceItem(source, today)).join('\n'),
+        sources.map((source) => sourceItem(source)).join('\n'),
       )
     }
   }
@@ -125,13 +119,11 @@ export function entryMarkdown(
  *
  * `blume.config.ts` registers it under `agents.markdownComponents`; Blume calls it while it writes the agent-facing
  * Markdown of each page holding the tag. Blume hands a serializer the page's frontmatter, not its file, so the entry
- * is found by its title, which no other entry has. It judges the sources from the moment the build took, as the page
- * does ({@link buildMomentOf}), so that the page and its copy say the same of each source.
+ * is found by its title, which no other entry has.
  *
  * @param context - What Blume hands a serializer; only the page's frontmatter is read.
  * @returns The entry's Markdown (see {@link entryMarkdown}).
- * @throws When the page's title is no entry's: the tag was put on a page that is no entry; when the build took no
- * moment.
+ * @throws When the page's title is no entry's: the tag was put on a page that is no entry.
  *
  * @example
  * ```ts
@@ -151,10 +143,5 @@ export function entryPageMarkdown(
       `<EntryPage /> is on a page titled ${JSON.stringify(title)}, which is no entry. It belongs in the files under content/atlas/<area>/ with type: term.`,
     )
   }
-  return entryMarkdown(
-    catalog,
-    entry,
-    buildMomentOf(process.env),
-    siteUrlFrom(process.env),
-  )
+  return entryMarkdown(catalog, entry, siteUrlFrom(process.env))
 }

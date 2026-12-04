@@ -394,7 +394,7 @@ test('says above the accessibility tree, in one line, that it is Chromium’s co
   )
 })
 
-test('says only that no accessibility tree is recorded yet for a variant that has none, and nothing of how one was recorded', () => {
+test('shows no accessibility tree, and no note on how one was recorded, for a variant that has none while the lens is on', () => {
   // Arrange
   const unrecorded: StageVariantView = { ...OVERLAY, accessibilityTree: null }
   const state: FrameState = {
@@ -430,8 +430,10 @@ test('says only that no accessibility tree is recorded yet for a variant that ha
 
   // Assert
   expect([
-    html.includes('No accessibility tree is recorded yet.'),
-    html.includes('Recorded in a window'),
+    html.includes('aria-label="Accessibility tree of Overlay"'),
+    html.includes('class="stage-tree"'),
     html.includes('stage-tree-note'),
-  ]).toEqual([true, false, false])
+    html.includes('Recorded in a window'),
+    html.includes('data-tree=""'),
+  ]).toEqual([false, false, false, false, true])
 })

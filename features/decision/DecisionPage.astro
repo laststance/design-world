@@ -29,7 +29,6 @@
  * ```
  */
 import { blumeData } from '../../lib/blume-data.ts'
-import { buildMomentOf } from '../../lib/build-moment.ts'
 import { loadCatalog } from '../../lib/catalog.ts'
 import EntryFirstScreen from '../entry/EntryFirstScreen.astro'
 import '../entry/entry-page.css'
@@ -44,7 +43,6 @@ import { decisionPageView } from './decision-view.ts'
 const view = decisionPageView(
   loadCatalog(),
   Astro.url.pathname,
-  buildMomentOf(process.env),
   blumeData.config.site,
 )
 const { decision } = view

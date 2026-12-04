@@ -21,7 +21,7 @@ import type { SpecimenWindow } from '../lib/specimen-window.ts'
 /** One recording of a specimen: where it runs, the window it runs in, and the files the recording writes. */
 export interface RecordingJob {
   readonly variantId: string
-  /** The specimen page's address in its still state, from the review build's root. */
+  /** The specimen page's address in its still state, from the build's root. */
   readonly address: string
   /** The window the still is taken at. */
   readonly window: SpecimenWindow
@@ -32,18 +32,18 @@ export interface RecordingJob {
 }
 
 /**
- * Lists what the recording script records: every variant the review build shows, at its window size and, for a wide
+ * Lists what the recording script records: every variant, at its window size and, for a wide
  * one, at a phone's stage, in its still state (forced through `?state=`, so that the still never depends on a
  * default).
  *
- * The recording script (`record-specimens.ts`) calls it with the review build's catalog.
+ * The recording script (`record-specimens.ts`) calls it with the catalog.
  *
- * @param catalog - The catalog of the review build.
+ * @param catalog - The catalog.
  * @returns One job per still of the shown variants.
  *
  * @example
  * ```ts
- * recordingJobs(reviewCatalog)[0]
+ * recordingJobs(catalog)[0]
  * // => { variantId: 'drawer--overlay', address: '/specimens/drawer--overlay?state=open', window: { widthPx: 1024, heightPx: 576 }, stillPath: 'variants/drawer/drawer--overlay.png', treePath: 'variants/drawer/drawer--overlay.aria.yml' }
  * ```
  */
@@ -77,7 +77,7 @@ interface RequestOptions {
 }
 
 /**
- * Makes sure nothing answers yet at the address the recording script is about to serve the review build on. The
+ * Makes sure nothing answers yet at the address the recording script is about to serve the build on. The
  * preview server refuses a port that is held (`strictPort`, which `blume.config.ts` sets), so a server left over from an
  * earlier run, or one of another checkout, would stop the script's own server from starting, and would answer in its
  * place: this says so before the script starts its server, with the address.
@@ -86,7 +86,7 @@ interface RequestOptions {
  *
  * Whatever takes the connection holds the port, also when it never answers.
  *
- * @param origin - The address the script serves the review build on.
+ * @param origin - The address the script serves the build on.
  * @param request - Asks the address (the script passes `fetch`).
  * @param timeoutMs - How long something that takes the connection has for its answer.
  * @throws When anything holds the port.
@@ -180,7 +180,7 @@ export async function waitForOwnServer(input: {
     await new Promise((resolve) => setTimeout(resolve, input.pauseMs))
   }
   throw new Error(
-    `This checkout's review build did not answer at ${new URL(input.address).origin} in time: its server is slow, or another server has taken the port.`,
+    `This checkout's build did not answer at ${new URL(input.address).origin} in time: its server is slow, or another server has taken the port.`,
   )
 }
 
@@ -731,7 +731,7 @@ export function putInPlace(
 
 /**
  * The signals that end a script from outside: an interrupt from the keyboard, a request to stop, and the loss of its
- * terminal (a window closed while the review helper waits for an answer).
+ * terminal (a window closed while the script runs).
  */
 const STOP_SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP'] as const
 

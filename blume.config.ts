@@ -16,7 +16,6 @@ import {
   liveContentsMarkdown,
 } from './features/indexes/index-markdown.ts'
 import { licenceLinksMarkdown } from './features/licence/licence-links.ts'
-import { recordBuildMoment, takeBuildMoment } from './lib/build-moment.ts'
 import {
   CONTENT_FOLDER,
   isLive,
@@ -53,7 +52,6 @@ import {
 import {
   leftOutSourcesTransform,
   projectFoldersOf,
-  scanJudge,
   sourcesLeftOutOfStyles,
   SPECIMEN_ROUTE,
 } from './specimens/specimen-styles.ts'
@@ -61,20 +59,12 @@ import {
 /** The project's folder. */
 const PROJECT_ROOT = fileURLToPath(new URL('.', import.meta.url))
 
-// The moment this command judges the sources from (how long ago the owner last opened each), taken once and before the
-// content is read: Blume loads this file twice, and the environment carries the first load's moment
-// (DESIGN_WORLD_BUILD_MOMENT, which can also be given) to the catalog's check of every lastSeen, to the second load, to
-// every page and to every Markdown copy, which read it there. The dev server, which goes on for days, takes none unless
-// it is given one (null): each check of the content and each page it renders judges from the clock.
-const BUILD_MOMENT = takeBuildMoment(process.env, new Date())
-
-// The catalog reads every entry and variant when Blume loads this file, so that a wrong file (an unknown entry, a
-// near entry or a variant's entry that does not exist, keywords out of step, a lastSeen later than the day after the
-// build's moment) fails every command at once, naming the file and the key. It shows drafts only when
-// DESIGN_WORLD_SHOW_DRAFTS is 1 (the review build and dev).
+// The catalog reads every entry, variant and decision when Blume loads this file, so that a wrong file (an unknown
+// entry, a near entry or a variant's entry that does not exist, keywords out of step, a specimen file that is not
+// there) fails every command at once, naming the file and the key. What is written is published: no page is a draft.
 const catalog = loadCatalog({ projectRoot: PROJECT_ROOT })
 
-/** Astro's root, Blume's runtime folder for this build, where the build records its moment; known once Astro sets up. */
+/** Astro's root, Blume's runtime folder for this build; known once Astro sets up. */
 let runtimeFolder: string | undefined
 
 /**
@@ -168,46 +158,31 @@ const projectFile = (path: string): string =>
 /** The id Vite knows the specimen registry by once it is resolved; the NUL keeps other plugins from reading a file. */
 const RESOLVED_SPECIMEN_REGISTRY = `\0${SPECIMEN_REGISTRY_MODULE}`
 
-// The variants this build shows: the only ones with a specimen page, and the only specimens it bundles.
-const shownVariantIds = shownVariants(catalog).map(({ variant }) => variant.id)
+// Every variant: each has a specimen page, and the specimen host loads each one's specimen as a chunk of its own.
+const variants = shownVariants(catalog).map(({ variant }) => variant)
 
-// The text of the specimen host's registry for this build: a lazy import of each variant the catalog shows, and
-// nothing of the others, so that the bundler leaves every other specimen out of the build.
+// The text of the specimen host's registry: a lazy import of each variant's specimen, from the file the variant names.
 const specimenRegistry = specimenRegistrySource(
-  shownVariantIds,
-  projectFile('./specimens'),
+  variants,
+  PROJECT_ROOT.replace(/\/$/u, ''),
 )
 
-// What this build's style sheets do not read for classes: the tests, the scripts, the test files, the documents at the
-// root, and every file of specimens/ that no shown variant runs, so that Tailwind writes no rule that only a left-out
-// specimen asks for.
-const sourcesLeftOut = sourcesLeftOutOfStyles(PROJECT_ROOT, shownVariantIds)
+// What the style sheets do not read for classes: the tests, the scripts, the test files and the documents at the
+// root, which name classes in prose and in expected values.
+const sourcesLeftOut = sourcesLeftOutOfStyles(PROJECT_ROOT)
 
-// Vite's own loading judges that forecast: a module the command runs that it left out, and once a build is done a file
-// it kept that the build never ran, or a file outside specimens/ that only what the build leaves out imports (the
-// left-out specimens, and in a build that shows no variant the specimen route), stop the command.
-const styleScanJudge = scanJudge({
-  projectRoot: PROJECT_ROOT,
-  shownVariantIds,
-  sources: sourcesLeftOut,
-})
-
-// The site's own build steps, which Blume has no setting for: a JSON file per shown variant (for agents), a copy of
-// each shown variant's still (for the stage), the specimen route, the two inline head lines (one marks <html> with the
-// variant an entry's address asks for before the first paint, the other with where a move inside the site stands), and
-// the registry the specimen host imports, served to Vite as a module with no file, and the paths Tailwind leaves out of
-// Blume's two style sheets. The routes are prerendered from the catalog and the registry and the paths are built from
-// it, so the production build holds nothing of a draft, not even a style rule. Once the build is done
-// the host files Blume wrote into it get the specimen pages' frame-ancestors, the build stops unless both were there
-// to get it (nothing in a build says which host it goes to; Blume publishes no build in a runtime folder of its own),
-// it is a static one and the checkout's root lets only the site frame a specimen page, and its runtime folder gets the
-// record of the moment it judged the sources from, which the review tests read.
+// The site's own build steps, which Blume has no setting for: a JSON file per variant (for agents), a copy of each
+// variant's still where it has one (for the stage), the specimen route, the two inline head lines (one marks <html>
+// with the variant an entry's address asks for before the first paint, the other with where a move inside the site
+// stands), the registry the specimen host imports, served to Vite as a module with no file, and the paths Tailwind
+// leaves out of Blume's two style sheets. Once the build is done the host files Blume wrote into it get the specimen
+// pages' frame-ancestors, and the build stops unless both were there to get it (nothing in a build says which host it
+// goes to), it is a static one and the checkout's root lets only the site frame a specimen page.
 const buildSteps: AstroIntegration = {
   name: 'design-world-build-steps',
   hooks: {
     // Blume's integration comes before the site's, so its vercel.json and _headers are there by now
     'astro:build:done': ({ dir }) => {
-      styleScanJudge.buildDone()
       // The Markdown twins are written by now: each section gets every page of its own in one file
       writeSectionLlmsFiles(fileURLToPath(dir), SECTIONS)
       addSpecimenFrameRule(fileURLToPath(dir))
@@ -216,10 +191,6 @@ const buildSteps: AstroIntegration = {
       // These checks read only what a static build writes, and a host that builds from the checkout reads its root too
       assertStaticBuild(buildOutput)
       assertCheckoutRootLetsOnlyTheSiteFrame(PROJECT_ROOT)
-      // Astro sets up before it builds, and a build takes its moment, so both are known by now
-      if (runtimeFolder !== undefined && BUILD_MOMENT !== null) {
-        recordBuildMoment(runtimeFolder, BUILD_MOMENT)
-      }
     },
     'astro:config:done': ({ buildOutput: output }) => {
       buildOutput = output
@@ -251,8 +222,8 @@ const buildSteps: AstroIntegration = {
         entrypoint: projectFile('./features/variant-files/still-endpoint.ts'),
         prerender: true,
       })
-      // A route with no page still has its island bundled, so a build that shows no variant has no specimen route
-      if (shownVariantIds.length > 0) {
+      // A route with no page still has its island bundled, so a site without a variant has no specimen route
+      if (variants.length > 0) {
         injectRoute({
           pattern: '/specimens/[id]',
           entrypoint: projectFile(`./${SPECIMEN_ROUTE}`),
@@ -283,11 +254,8 @@ const buildSteps: AstroIntegration = {
               transform: {
                 // Before Tailwind's own transform (an enforce: 'pre' one of no order), which writes the rules
                 order: 'pre',
-                // Every module Vite loads is held to the forecast, and only Blume's two style sheets get its paths
-                handler: (code, id) => {
-                  styleScanJudge.moduleLoaded(id)
-                  return withSourcesLeftOut(code, id)
-                },
+                // Only Blume's two style sheets get the paths; every other module stays as it is
+                handler: (code, id) => withSourcesLeftOut(code, id),
               },
             },
           ],
@@ -303,8 +271,8 @@ export default defineConfig({
   integrations: [buildSteps],
   content: {
     root: CONTENT_FOLDER,
-    // An index page that would list nothing in this build is left out, so that no page, sidebar row, search result
-    // or llms.txt line leads to an area or a section with nothing published.
+    // An index page that would list nothing is left out, so that no page, sidebar row, search result or llms.txt
+    // line leads to an area with no entry.
     exclude: unpublishedIndexPages(catalog),
     types: {
       // An entry of the Atlas: Blume checks these keys on every page with `type: term` (a missing or unknown key
@@ -345,7 +313,7 @@ export default defineConfig({
     links: [{ label: LICENCE_PAGE.label, href: LICENCE_PAGE.path }],
   },
   agents: {
-    // llms.txt names the full file of each section this build shows (`<section>/llms-full.txt`)
+    // llms.txt names the full file of each live section (`<section>/llms-full.txt`)
     llmsTxt: {
       details: sectionLlmsDetails(
         liveSections((path) => isLive(catalog, path)),

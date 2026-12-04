@@ -6,7 +6,6 @@ import {
 } from '../../lib/catalog.ts'
 import type { Catalog, Decision } from '../../lib/catalog.ts'
 import { countWords } from '../../lib/count-words.ts'
-import { linkState } from '../../lib/link-state.ts'
 import type { SourceSection } from '../entry/entry-view.ts'
 import { reportProblemAddress } from '../entry/report-problem.ts'
 import {
@@ -62,28 +61,26 @@ interface DecisionPageView {
 
 /**
  * Works out what a decision page shows: the question and each variant with when to choose it, above the stage; the
- * stage with those variants, whose copy control copies the Prompt on show with the decision's checks; the sources,
- * each with where it stands with the owner; each variant's Prompt with the way to its entry; and the issue link.
+ * stage with those variants, whose copy control copies the Prompt on show with the decision's checks; the sources;
+ * each variant's Prompt with the way to its entry; and the issue link.
  *
  * `DecisionPage.astro` calls it with the page's own address while the page renders.
  *
  * @param catalog - The catalog.
  * @param pageAddress - The address of the page the tag is on.
- * @param today - The day the sources' states are judged from: the build's moment.
  * @param siteUrl - The site's base address, or `null` while it has none; the issue then names the page's path.
  * @returns The page's view.
  * @throws When the page is no decision's: the tag belongs in a decision's file only.
  *
  * @example
  * ```ts
- * decisionPageView(loadCatalog(), '/decisions/drawer-over-or-beside', buildMomentOf(process.env), null).facts
+ * decisionPageView(loadCatalog(), '/decisions/drawer-over-or-beside', null).facts
  * // => ['2 variants', '5 sources', '6 checks']
  * ```
  */
 export function decisionPageView(
   catalog: Catalog,
   pageAddress: string,
-  today: Date,
   siteUrl: string | null,
 ): DecisionPageView {
   const decision = decisionAtAddress(catalog, pageAddress)
@@ -122,10 +119,7 @@ export function decisionPageView(
       heading: 'Read',
       id: 'read',
       count: sourceCount,
-      rows: decision.read.map((source) => ({
-        ...source,
-        state: linkState(source, today),
-      })),
+      rows: decision.read,
     },
     promptRows: compared.map(({ variant, entry }) => ({
       id: variant.id,

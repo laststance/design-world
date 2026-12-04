@@ -26,7 +26,7 @@ import {
  *
  * @example
  * ```ts
- * liveContentsList(reviewCatalog)
+ * liveContentsList(catalog)
  * // => 'Choose an area to find a pattern.\n\n- [Components](/atlas/components), in the Atlas: 2 entries'
  * ```
  */
@@ -56,12 +56,12 @@ export function liveContentsList(catalog: Catalog, siteUrl?: string): string {
  *
  * @example
  * ```ts
- * atlasAreasList(reviewCatalog) // => '- [Components](/atlas/components): 2 entries'
+ * atlasAreasList(catalog) // => '- [Components](/atlas/components): 2 entries'
  * ```
  */
 export function atlasAreasList(catalog: Catalog, siteUrl?: string): string {
   const links = liveAreaLinks(catalog)
-  // Without a live area the copy says what the page says: nothing is published
+  // Without a live area the copy says what the page says: nothing is published yet
   if (links.length === 0) {
     return NOTHING_PUBLISHED
   }
@@ -86,7 +86,7 @@ export function atlasAreasList(catalog: Catalog, siteUrl?: string): string {
  *
  * @example
  * ```ts
- * areaEntriesList(reviewCatalog, 'components').split('\n')[0]
+ * areaEntriesList(catalog, 'components').split('\n')[0]
  * // => '- [Drawer](/atlas/components/drawer): A drawer is a panel anchored to an edge of the screen ...'
  * ```
  */
@@ -96,7 +96,7 @@ export function areaEntriesList(
   siteUrl?: string,
 ): string {
   const links = areaEntryLinks(catalog, area)
-  // An area with no entry in this build says what its page says: nothing is published
+  // An area with no entry says what its page says: nothing is published yet
   if (links.length === 0) {
     return NOTHING_PUBLISHED
   }
@@ -116,15 +116,15 @@ export function areaEntriesList(
  * `blume.config.ts` registers it under `agents.markdownComponents`; Blume calls it while it writes the home page's
  * agent-facing Markdown.
  *
- * @returns The directions (see {@link entryPageDirections}), or an empty string while nothing is published.
+ * @returns The directions (see {@link entryPageDirections}), or an empty string while the site has no entry.
  *
  * @example
  * ```ts
- * entryPageDirectionsMarkdown() // => '' in the production build, for now
+ * entryPageDirectionsMarkdown() // => '' while the site has no entry
  * ```
  */
 export function entryPageDirectionsMarkdown(): string {
-  // While nothing is published the copy, as the page, says nothing of an entry page, and keeps no tag in its place
+  // While the site has no entry the copy, as the page, says nothing of an entry page, and keeps no tag in its place
   return entryPageDirections(loadCatalog()) ?? ''
 }
 
@@ -139,7 +139,7 @@ export function entryPageDirectionsMarkdown(): string {
  *
  * @example
  * ```ts
- * liveContentsMarkdown() // => 'Nothing is published yet.' in the production build, for now
+ * liveContentsMarkdown() // => 'Nothing is published yet.' while the site has no entry
  * ```
  */
 export function liveContentsMarkdown(): string {
@@ -155,7 +155,7 @@ export function liveContentsMarkdown(): string {
  *
  * @example
  * ```ts
- * atlasAreasMarkdown() // => '- [Components](/atlas/components): 2 entries' in the review build
+ * atlasAreasMarkdown() // => '- [Components](/atlas/components): 2 entries'
  * ```
  */
 export function atlasAreasMarkdown(): string {

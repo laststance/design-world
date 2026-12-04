@@ -21,7 +21,7 @@ export const CHOOSE_AN_AREA = 'Choose an area to find a pattern.'
 /**
  * The home page's directions about an entry page: what every entry page gives, its Prompt and its checks, named by
  * their parts (never by the side of the screen they stand on). Nothing more is promised: a stage comes only with a
- * variant the build shows, and Read only with sources. They begin with the page they are about, so that a reader knows
+ * variant, and Read only with sources. They begin with the page they are about, so that a reader knows
  * where to look.
  */
 const ENTRY_PAGE_DIRECTIONS =
@@ -59,11 +59,11 @@ interface EntryLink {
  * while Blume writes them.
  *
  * @param catalog - The catalog.
- * @returns One link per live area, in the Atlas's order; none while nothing is published.
+ * @returns One link per live area, in the Atlas's order; none while the site has no entry.
  *
  * @example
  * ```ts
- * liveAreaLinks(reviewCatalog)
+ * liveAreaLinks(catalog)
  * // => [{ label: 'Components', address: '/atlas/components', section: 'Atlas', entryCount: '2 entries' }]
  * ```
  */
@@ -89,8 +89,8 @@ export function liveAreaLinks(catalog: Catalog): AreaLink[] {
  *
  * @example
  * ```ts
- * entryPageDirections(reviewCatalog) // => 'On an entry page, copy the Prompt and its checks.'
- * entryPageDirections(productionCatalog) // => null, while nothing is published
+ * entryPageDirections(catalog) // => 'On an entry page, copy the Prompt and its checks.'
+ * entryPageDirections(catalogWithoutEntries) // => null, while the site has no entry
  * ```
  */
 export function entryPageDirections(catalog: Catalog): string | null {
@@ -122,7 +122,7 @@ export function areaNamed(area: unknown): AreaId {
 }
 
 /**
- * Lists an area's entries that this build shows, with their definitions, for the area's index page.
+ * Lists an area's entries, with their definitions, for the area's index page.
  *
  * {@link AreaEntries} calls it while it renders (with its page's address, which has to be the area's), and the
  * Markdown copy of the page while Blume writes it (without one: Blume hands a serializer no address).
@@ -135,7 +135,7 @@ export function areaNamed(area: unknown): AreaId {
  *
  * @example
  * ```ts
- * areaEntryLinks(reviewCatalog, 'components', '/atlas/components').map((entry) => entry.title)
+ * areaEntryLinks(catalog, 'components', '/atlas/components').map((entry) => entry.title)
  * // => ['Drawer', 'Modal']
  * ```
  */

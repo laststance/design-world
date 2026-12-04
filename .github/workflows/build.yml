@@ -26,13 +26,9 @@ jobs:
       - name: Prepare environment
         uses: ./.github/actions/prepare
 
-      # The production build: drafts left out, as the site is deployed.
+      # The one build: everything written is published, as the site is deployed.
       - name: Run Build
         run: pnpm build
-
-      # The review build: drafts shown, in its own runtime (.blume-review/), beside the production build.
-      - name: Run review build
-        run: pnpm build:review
 
       # astro check over the .astro pages, their components and the configuration; content diagnostics fail it too.
       - name: Run blume check

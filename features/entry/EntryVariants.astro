@@ -1,10 +1,10 @@
 ---
 /**
- * The Variants section of an entry page, below the first screen and above Read: every variant the build shows, in
+ * The Variants section of an entry page, below the first screen and above Read: every variant of the entry, in
  * the entry's order, as a row with its title (a link to the entry on that variant), its credit, why it was kept, and
  * its Prompt with a small "Copy" that copies that one Prompt. The page is complete here without JavaScript.
  *
- * Rendered by {@link EntryPage} while an entry page renders; when the build shows no variant, it renders nothing.
+ * Rendered by {@link EntryPage} while an entry page renders; for an entry without a variant, it renders nothing.
  *
  * @example
  * ```astro
@@ -15,7 +15,7 @@ import type { VariantRow } from './entry-view.ts'
 import PromptBlock from './PromptBlock.astro'
 
 interface Props {
-  /** The variants the build shows, in the entry's order. */
+  /** The entry's variants, in its order. */
   rows: readonly VariantRow[]
   /** "3 variants". */
   variantCount: string

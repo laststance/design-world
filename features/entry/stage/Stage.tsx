@@ -26,7 +26,7 @@ interface StageProps {
  * (the still, then the running specimen in a frame scaled to the stage's width) and, under it, the variant's credit
  * and why it was kept.
  *
- * {@link EntryStage} renders it when the build shows the entry's variants.
+ * {@link EntryStage} renders it when the entry has variants.
  *
  * @param props - The first screen's view, the variant on the stage and how to show another.
  * @returns The stage.
@@ -37,7 +37,9 @@ interface StageProps {
  * ```
  */
 export function Stage({ view, selected, onSelect }: StageProps): ReactElement {
-  const [isTreeShown, setIsTreeShown] = useState(false)
+  const [isTreeAsked, setIsTreeAsked] = useState(false)
+  // Only a variant whose tree is recorded can show it: one without has no such tool, and shows its specimen
+  const isTreeShown = isTreeAsked && selected.accessibilityTree !== null
   // "Play" is pressed for one variant: another one that moves by itself asks again
   const [playedVariantIds, setPlayedVariantIds] = useState<readonly string[]>(
     [],
@@ -142,7 +144,7 @@ export function Stage({ view, selected, onSelect }: StageProps): ReactElement {
         onSelect={select}
         onToggleTree={() => {
           frame.leave()
-          setIsTreeShown((shown) => !shown)
+          setIsTreeAsked((asked) => !asked)
         }}
         selected={selected}
         view={view}

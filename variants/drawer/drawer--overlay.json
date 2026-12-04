@@ -9,7 +9,6 @@
   "platform": "web",
   "movesByItself": false,
   "stillState": "open",
-  "status": "checked",
-  "reviewHash": "dbe18b4897ab86d44024a7411fe11e1caac417462c198f147ded3ab2be03a66c",
+  "specimen": "drawer/Overlay.tsx",
   "position": 1
 }

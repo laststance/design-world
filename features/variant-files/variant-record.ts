@@ -5,7 +5,6 @@ import {
   specimenAddress,
 } from '../../lib/catalog.ts'
 import type { Catalog, Entry, StillSize, Variant } from '../../lib/catalog.ts'
-import { narrowWindowOf } from '../../lib/specimen-window.ts'
 
 /** A variant as its JSON file gives it to an agent: what it is, its Prompt, its entry's checks and its addresses. */
 interface VariantRecord {
@@ -27,7 +26,7 @@ interface VariantRecord {
   readonly specimenAddress: string
 }
 
-/** A shown variant and its entry, as the JSON route's and the still route's pages carry them. */
+/** A variant and its entry, as the JSON route's and the still route's pages carry them. */
 interface VariantFilePath {
   readonly params: { readonly id: string }
   readonly props: { readonly entry: Entry; readonly variant: Variant }
@@ -75,17 +74,16 @@ export interface StillPath {
 }
 
 /**
- * Lists the pages of the JSON route: one per variant this build shows, so that a draft has no JSON file in the
- * production build and an id outside the list has none at all.
+ * Lists the pages of the JSON route: one per variant, and none for an id no variant has.
  *
  * The JSON route returns it from `getStaticPaths`.
  *
- * @param catalog - The catalog, which decides what this build shows.
- * @returns One path per shown variant, with the variant and its entry.
+ * @param catalog - The catalog.
+ * @returns One path per variant, with the variant and its entry.
  *
  * @example
  * ```ts
- * variantRecordPaths(reviewCatalog).map((path) => path.params.id)
+ * variantRecordPaths(catalog).map((path) => path.params.id)
  * // => ['drawer--overlay', 'drawer--push', 'drawer--inline', 'modal--confirm']
  * ```
  */
@@ -97,20 +95,18 @@ export function variantRecordPaths(catalog: Catalog): VariantFilePath[] {
 }
 
 /**
- * Lists the pages of the still route: one per still beside the files of the variants this build shows (the one at the
- * variant's window, and the narrow one, whose id ends in `.narrow`), so that the production build holds no still of a
- * draft. A still that is missing gets no file; the stills guard test fails on it.
+ * Lists the pages of the still route: one per still beside the variants' files (the one at the variant's window, and
+ * the narrow one, whose id ends in `.narrow`). A variant without a still gets no file: stills are optional.
  *
  * The still route returns it from `getStaticPaths`.
  *
- * @param catalog - The catalog, which decides what this build shows.
- * @returns One path per still of the shown variants.
+ * @param catalog - The catalog.
+ * @returns One path per still.
  *
  * @example
  * ```ts
- * stillPaths(reviewCatalog).map((path) => path.params.id)
+ * stillPaths(catalog).map((path) => path.params.id)
  * // => ['drawer--overlay', 'drawer--overlay.narrow', 'drawer--push', …]
- * stillPaths(productionCatalogOfDrafts) // => []
  * ```
  */
 export function stillPaths(catalog: Catalog): StillPath[] {
@@ -129,47 +125,4 @@ export function stillPaths(catalog: Catalog): StillPath[] {
       : []
     return [...atWindow, ...atPhone]
   })
-}
-
-/**
- * Lists the shown variants that miss a still, so that a test can fail on them by name: every variant has one at its
- * own window, and one for a phone's stage unless its own window is a phone's.
- *
- * The stills guard test calls it with the review build's catalog.
- *
- * @param catalog - The catalog.
- * @returns The files of the shown variants that have not both of their stills beside them.
- *
- * @example
- * ```ts
- * variantsWithoutStill(reviewCatalog) // => [] once every still is taken
- * ```
- */
-export function variantsWithoutStill(catalog: Catalog): string[] {
-  return shownVariants(catalog)
-    .filter(({ variant }) => {
-      const needsNarrowStill = narrowWindowOf(variant.platform) !== null
-      return !variant.hasStill || (needsNarrowStill && !variant.hasNarrowStill)
-    })
-    .map(({ variant }) => variant.file)
-}
-
-/**
- * Lists the shown variants whose accessibility tree is not committed, which the stage's "Accessibility tree" button
- * could not show.
- *
- * The stills guard test calls it with the review build's catalog.
- *
- * @param catalog - The catalog.
- * @returns The files of the shown variants that have no `.aria.yml` beside them.
- *
- * @example
- * ```ts
- * variantsWithoutAccessibilityTree(reviewCatalog) // => [] once every tree is recorded
- * ```
- */
-export function variantsWithoutAccessibilityTree(catalog: Catalog): string[] {
-  return shownVariants(catalog)
-    .filter(({ variant }) => variant.accessibilityTree === null)
-    .map(({ variant }) => variant.file)
 }

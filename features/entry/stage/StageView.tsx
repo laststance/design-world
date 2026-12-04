@@ -119,7 +119,7 @@ function StageStill({
 }: {
   readonly variant: StageVariantView
 }): ReactElement {
-  // A variant whose still is not taken yet shows the stage's own surface
+  // A variant without a still shows the stage's own surface, in its window's size, until its specimen is ready
   if (variant.stillAddress === null) {
     return <div className="stage-still" data-variant-part={variant.id} />
   }
@@ -356,14 +356,14 @@ function LeaveStrip({
 }
 
 /**
- * One variant's committed accessibility tree, shown in place of the picture while the lens is on, under a line that
+ * One variant's recorded accessibility tree, shown in place of the picture while the lens is on, under a line that
  * says where and in which state it was recorded: in the variant's own window and in the still's state, so that a
  * reader who has closed the drawer in the running specimen, or reads on a phone whose narrower stage hides some of it,
- * knows why the tree says otherwise. A variant with no tree yet says only that. It scrolls, so the keyboard can reach
- * it. It fills the view from its top: the label's strip of a touch screen is gone with the label while it shows.
+ * knows why the tree says otherwise. It scrolls, so the keyboard can reach it. It fills the view from its top: the
+ * label's strip of a touch screen is gone with the label while it shows.
  *
  * @param props - The variant, and whether the lens is on.
- * @returns The tree, or nothing while the lens is off.
+ * @returns The tree, or nothing while the lens is off or the variant has no recorded tree.
  */
 function StageTree({
   variant,
@@ -372,8 +372,8 @@ function StageTree({
   readonly variant: StageVariantView
   readonly isShown: boolean
 }): ReactElement | null {
-  // The tree replaces the picture only while the lens is on
-  if (!isShown) {
+  // The tree replaces the picture only while the lens is on, and only a recorded tree can
+  if (!isShown || variant.accessibilityTree === null) {
     return null
   }
   return (
@@ -383,13 +383,10 @@ function StageTree({
       data-variant-part={variant.id}
       tabIndex={0}
     >
-      {/* Only a tree that was recorded says how */}
-      {variant.accessibilityTree !== null && (
-        <span className="stage-tree-note">
-          {`Chromium’s computed tree: other browsers and screen readers can differ. Recorded in a window of ${String(variant.window.widthPx)} by ${String(variant.window.heightPx)} pixels, in the still's state: ${variant.stillDescription}. It does not follow the running specimen.`}
-        </span>
-      )}
-      {variant.accessibilityTree ?? 'No accessibility tree is recorded yet.'}
+      <span className="stage-tree-note">
+        {`Chromium’s computed tree: other browsers and screen readers can differ. Recorded in a window of ${String(variant.window.widthPx)} by ${String(variant.window.heightPx)} pixels, in the still's state: ${variant.stillDescription}. It does not follow the running specimen.`}
+      </span>
+      {variant.accessibilityTree}
     </pre>
   )
 }

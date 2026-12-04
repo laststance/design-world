@@ -64,25 +64,30 @@ const WHITE_SPACE = /\s+/u
 
 /**
  * Derives an entry's search keywords from its other names and the plain phrases people describe it with, so that
- * Blume's search finds the entry by them without whole sentences in the index.
+ * Blume's search finds the entry by them without whole English sentences in the index.
  *
- * The other names stay whole (they are short phrases already). Each description is cut into words, and a word is
- * kept when it is not a stop word and is not in a keyword already. The catalog calls it when it reads an entry and
- * fails the build when the entry's `search.keywords` differ, so the keywords Blume indexes always follow the names.
+ * The other names stay whole (they are short phrases already). Each English description is cut into words, and a word
+ * is kept when it is not a stop word and is not in a keyword already. Each Japanese description stays whole: Japanese
+ * writes no spaces between words, and a person searches by such a phrase or a part of it. The catalog calls it when it
+ * reads an entry and fails the build when the entry's `search.keywords` differ, so the keywords Blume indexes always
+ * follow the names; `pnpm keywords:fix` writes them.
  *
  * @param otherNames - The entry's `otherNames`.
  * @param describedAs - The entry's `describedAs`.
- * @returns The keywords in the order they were found, lowercase, each once.
+ * @param describedAsJa - The entry's `describedAsJa`; none unless given.
+ * @returns The keywords in the order they were found, each once: the names and the English words lowercase, then the
+ * Japanese phrases as written.
  *
  * @example
  * ```ts
- * deriveSearchKeywords(['side panel'], ['panel that slides in from the right'])
- * // => ['side panel', 'slides', 'right']
+ * deriveSearchKeywords(['side panel'], ['panel that slides in from the right'], ['右から出てくるパネル'])
+ * // => ['side panel', 'slides', 'right', '右から出てくるパネル']
  * ```
  */
 export function deriveSearchKeywords(
   otherNames: readonly string[],
   describedAs: readonly string[],
+  describedAsJa: readonly string[] = [],
 ): string[] {
   const keywords: string[] = []
   const wordsInKeywords = new Set<string>()
@@ -112,6 +117,14 @@ export function deriveSearchKeywords(
       }
       keywords.push(word)
       wordsInKeywords.add(word)
+    }
+  }
+
+  // Each Japanese phrase whole, once
+  for (const phrase of describedAsJa.map((described) => described.trim())) {
+    // A phrase written twice adds nothing to the index
+    if (!keywords.includes(phrase)) {
+      keywords.push(phrase)
     }
   }
 

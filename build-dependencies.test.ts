@@ -161,7 +161,7 @@ test('every package the configuration and the modules of the project it loads ne
 
   // Assert
   // The modules the configuration loads reach Blume, Zod and the parser the styles' scan reads the specimens with
-  expect(loaded).toEqual(expect.arrayContaining(['blume', 'typescript', 'zod']))
+  expect(loaded).toEqual(expect.arrayContaining(['blume', 'zod']))
   expect(notDependencies).toEqual([])
 })
 

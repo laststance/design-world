@@ -1,4 +1,4 @@
-import { expect, onTestFinished, test, vi } from 'vitest'
+import { expect, test } from 'vitest'
 
 import {
   AREA_IDS,
@@ -7,81 +7,11 @@ import {
   ENTRY_ID,
   SITE_KIND_IDS,
   SITE_KIND_LABELS,
-  isNotLaterThanTomorrow,
-  SOURCE_FILE,
-  SOURCE_USE,
+  SOURCE,
   TERM_PAGE,
   VARIANT,
   VARIANT_ID,
 } from './schemas.ts'
-
-/** A hash as the review helper records one: 64 characters of 0-9 and a-f. */
-const A_REVIEW_HASH =
-  '9be1f1f9400f979066147032f1e392712621b58fbee8bfb02b5b7c48e76c27b2'
-
-test('accepts a lastSeen of today', () => {
-  // Arrange
-  const now = new Date('2026-11-30T15:00:00Z')
-
-  // Act
-  const isAccepted = isNotLaterThanTomorrow('2026-11-30', now)
-
-  // Assert
-  expect(isAccepted).toBe(true)
-})
-
-test('accepts a lastSeen of tomorrow, the owner being nine hours ahead of the build', () => {
-  // Arrange
-  const now = new Date('2026-11-30T15:00:00Z')
-
-  // Act
-  const isAccepted = isNotLaterThanTomorrow('2026-12-01', now)
-
-  // Assert
-  expect(isAccepted).toBe(true)
-})
-
-test('refuses a lastSeen of the day after tomorrow', () => {
-  // Arrange
-  const now = new Date('2026-11-30T15:00:00Z')
-
-  // Act
-  const isAccepted = isNotLaterThanTomorrow('2026-12-02', now)
-
-  // Assert
-  expect(isAccepted).toBe(false)
-})
-
-test('gives a build pinned at a moment the same verdict on a lastSeen on any day its machine runs it, from that moment and not from the clock', () => {
-  // Arrange
-  vi.stubEnv('DESIGN_WORLD_BUILD_MOMENT', '2026-12-10T12:00:00.000Z')
-  vi.useFakeTimers({ toFake: ['Date'] })
-  onTestFinished(() => {
-    vi.useRealTimers()
-    vi.unstubAllEnvs()
-  })
-  const use = {
-    source: 'm3-side-sheets-overview',
-    lookFor: 'the two kinds of side sheet',
-    reviewHash: A_REVIEW_HASH,
-  }
-  const machineDays = ['2026-12-08T12:00:00.000Z', '2026-12-13T12:00:00.000Z']
-
-  // Act
-  const verdicts = machineDays.map((machineDay) => {
-    vi.setSystemTime(new Date(machineDay))
-    return ['2026-12-10', '2026-12-11', '2026-12-12'].map(
-      (lastSeen) => SOURCE_USE.safeParse({ ...use, lastSeen }).success,
-    )
-  })
-
-  // Assert
-  // The day of the moment and the next one pass, the day after that fails, whichever day the machine says
-  expect(verdicts).toEqual([
-    [true, true, false],
-    [true, true, false],
-  ])
-})
 
 test('accepts an entry frontmatter with every key', () => {
   // Arrange
@@ -90,24 +20,38 @@ test('accepts an entry frontmatter with every key', () => {
     description: 'A drawer is a panel anchored to an edge of the screen.',
     type: 'term',
     mode: 'wide',
-    draft: true,
     area: 'components',
     otherNames: ['side panel'],
     describedAs: [
       'panel that slides in from the right',
       'slides in from the right',
     ],
+    describedAsJa: ['右から出てくるパネル', '横から開く板'],
     notTheSameAs: [{ entry: 'modal', difference: 'blocks the page' }],
     prompt: 'Open the details in a drawer.',
     checks: ['Escape closes it.', 'Focus returns.', 'It has a close button.'],
     read: [
       {
-        source: 'm3-side-sheets-overview',
+        title: 'Side sheets',
+        url: 'https://m3.material.io/components/side-sheets/overview',
+        publisher: 'Material Design 3',
+        kind: 'Guidelines',
         lookFor: 'the two kinds of side sheet',
       },
     ],
     see: [],
-    search: { keywords: ['side panel', 'slides', 'right'] },
+    siteKinds: ['product-app'],
+    platform: 'web',
+    tier: 1,
+    search: {
+      keywords: [
+        'side panel',
+        'slides',
+        'right',
+        '右から出てくるパネル',
+        '横から開く板',
+      ],
+    },
   }
 
   // Act
@@ -122,13 +66,13 @@ test('refuses an entry frontmatter without a Prompt, naming the key', () => {
   const frontmatter = {
     title: 'Drawer',
     description: 'A drawer is a panel anchored to an edge of the screen.',
-    draft: true,
     area: 'components',
     otherNames: [],
     describedAs: [
       'panel that slides in from the right',
       'slides in from the right',
     ],
+    describedAsJa: ['右から出てくるパネル', '横から開く板'],
     notTheSameAs: [{ entry: 'modal', difference: 'blocks the page' }],
     checks: ['Escape closes it.', 'Focus returns.', 'It has a close button.'],
     read: [],
@@ -147,13 +91,13 @@ test('refuses an entry with fewer than three checks', () => {
   const frontmatter = {
     title: 'Drawer',
     description: 'A drawer is a panel anchored to an edge of the screen.',
-    draft: true,
     area: 'components',
     otherNames: [],
     describedAs: [
       'panel that slides in from the right',
       'slides in from the right',
     ],
+    describedAsJa: ['右から出てくるパネル', '横から開く板'],
     notTheSameAs: [{ entry: 'modal', difference: 'blocks the page' }],
     prompt: 'Open the details in a drawer.',
     checks: ['Escape closes it.', 'Focus returns.'],
@@ -173,13 +117,13 @@ test('refuses an entry that writes the same check twice, naming the place of the
   const frontmatter = {
     title: 'Drawer',
     description: 'A drawer is a panel anchored to an edge of the screen.',
-    draft: true,
     area: 'components',
     otherNames: [],
     describedAs: [
       'panel that slides in from the right',
       'slides in from the right',
     ],
+    describedAsJa: ['右から出てくるパネル', '横から開く板'],
     notTheSameAs: [{ entry: 'modal', difference: 'blocks the page' }],
     prompt: 'Open the details in a drawer.',
     checks: [
@@ -206,51 +150,18 @@ test('refuses an entry that writes the same check twice, naming the place of the
   ])
 })
 
-test('refuses an entry that names no near entry, or more than three', () => {
-  // Arrange
-  const near = { entry: 'modal', difference: 'blocks the page' }
-  const withNoNearEntry = {
-    title: 'Drawer',
-    description: 'A drawer is a panel anchored to an edge of the screen.',
-    draft: true,
-    area: 'components',
-    otherNames: [],
-    describedAs: [
-      'panel that slides in from the right',
-      'slides in from the right',
-    ],
-    notTheSameAs: [],
-    prompt: 'Open the details in a drawer.',
-    checks: ['Escape closes it.', 'Focus returns.', 'It has a close button.'],
-    read: [],
-    see: [],
-  }
-  const withFourNearEntries = {
-    ...withNoNearEntry,
-    notTheSameAs: [near, near, near, near],
-  }
-
-  // Act
-  const results = [withNoNearEntry, withFourNearEntries].map(
-    (frontmatter) => TERM_PAGE.safeParse(frontmatter).success,
-  )
-
-  // Assert
-  expect(results).toEqual([false, false])
-})
-
 test('refuses an entry described by one phrase, or by six, naming the key and how many belong there: two to five ways people describe the thing before they know its name', () => {
   // Arrange
   const describedByTwo = {
     title: 'Drawer',
     description: 'A drawer is a panel anchored to an edge of the screen.',
-    draft: true,
     area: 'components',
     otherNames: [],
     describedAs: [
       'panel that slides in from the right',
       'sidebar that opens over the page',
     ],
+    describedAsJa: ['右から出てくるパネル', '横から開く板'],
     notTheSameAs: [{ entry: 'modal', difference: 'blocks the page' }],
     prompt: 'Open the details in a drawer.',
     checks: ['Escape closes it.', 'Focus returns.', 'It has a close button.'],
@@ -309,7 +220,7 @@ test('refuses an entry described by one phrase, or by six, naming the key and ho
   ])
 })
 
-test('the Atlas has twelve areas, each by the id of its folder and the name its pages show', () => {
+test('the Atlas has fourteen areas, each by the id of its folder and the name its pages show', () => {
   // Arrange
   const areaIds = AREA_IDS
 
@@ -320,6 +231,7 @@ test('the Atlas has twelve areas, each by the id of its folder and the name its 
   expect(areas).toEqual([
     'components: Components',
     'patterns: Patterns',
+    'interactions: Interactions',
     'layout: Layout',
     'typography: Typography',
     'color: Color',
@@ -329,22 +241,23 @@ test('the Atlas has twelve areas, each by the id of its folder and the name its 
     'pages: Pages',
     'ux: UX',
     'accessibility: Accessibility',
+    'devices: Devices',
     'systems: Systems',
   ])
 })
 
-test('refuses an area outside the twelve', () => {
+test('refuses an area outside the fourteen', () => {
   // Arrange
   const frontmatter = {
     title: 'Drawer',
     description: 'A drawer is a panel anchored to an edge of the screen.',
-    draft: true,
     area: 'widgets',
     otherNames: [],
     describedAs: [
       'panel that slides in from the right',
       'slides in from the right',
     ],
+    describedAsJa: ['右から出てくるパネル', '横から開く板'],
     notTheSameAs: [{ entry: 'modal', difference: 'blocks the page' }],
     prompt: 'Open the details in a drawer.',
     checks: ['Escape closes it.', 'Focus returns.', 'It has a close button.'],
@@ -357,216 +270,6 @@ test('refuses an area outside the twelve', () => {
 
   // Assert
   expect(result.error?.issues.map((issue) => issue.path)).toEqual([['area']])
-})
-
-test('accepts a source file with its address, title, publisher and kind', () => {
-  // Arrange
-  const source = {
-    title: 'Side sheets',
-    url: 'https://m3.material.io/components/side-sheets/overview',
-    publisher: 'Material Design 3',
-    kind: 'Guidelines',
-  }
-
-  // Act
-  const result = SOURCE_FILE.safeParse(source)
-
-  // Assert
-  expect(result.success).toBe(true)
-})
-
-test('refuses a source file that lacks its address, its title, its publisher or its kind, naming each', () => {
-  // Arrange
-  const source = {}
-
-  // Act
-  const result = SOURCE_FILE.safeParse(source)
-
-  // Assert
-  expect(result.error?.issues.map((issue) => issue.path)).toEqual([
-    ['title'],
-    ['url'],
-    ['publisher'],
-    ['kind'],
-  ])
-})
-
-test('refuses in a source file what belongs to one use of the source: what to look for there, and when the owner last saw it', () => {
-  // Arrange
-  const source = {
-    title: 'Side sheets',
-    url: 'https://m3.material.io/components/side-sheets/overview',
-    publisher: 'Material Design 3',
-    kind: 'Guidelines',
-    lookFor: 'the two kinds of side sheet',
-    lastSeen: '2026-11-24',
-  }
-
-  // Act
-  const result = SOURCE_FILE.safeParse(source)
-
-  // Assert
-  expect(
-    result.error?.issues.map((issue) =>
-      issue.code === 'unrecognized_keys' ? issue.keys : issue.code,
-    ),
-  ).toEqual([['lookFor', 'lastSeen']])
-})
-
-test('accepts a use of a source that says what to look for, with the day the owner last saw it or without', () => {
-  // Arrange
-  const uses = [
-    {
-      source: 'm3-side-sheets-overview',
-      lookFor: 'the two kinds of side sheet',
-    },
-    {
-      source: 'm3-side-sheets-overview',
-      lookFor: 'the two kinds of side sheet',
-      lastSeen: '2026-11-24',
-      reviewHash: A_REVIEW_HASH,
-    },
-  ]
-
-  // Act
-  const verdicts = uses.map((use) => SOURCE_USE.safeParse(use).success)
-
-  // Assert
-  expect(verdicts).toEqual([true, true])
-})
-
-test('refuses a use of a source that does not say what to look for, naming the key', () => {
-  // Arrange
-  const use = { source: 'm3-side-sheets-overview' }
-
-  // Act
-  const result = SOURCE_USE.safeParse(use)
-
-  // Assert
-  expect(result.error?.issues.map((issue) => issue.path)).toEqual([['lookFor']])
-})
-
-test('refuses in a use what belongs to the source itself, as its title written again', () => {
-  // Arrange
-  const use = {
-    source: 'm3-side-sheets-overview',
-    lookFor: 'the two kinds of side sheet',
-    title: 'Side sheets',
-  }
-
-  // Act
-  const result = SOURCE_USE.safeParse(use)
-
-  // Assert
-  expect(
-    result.error?.issues.map((issue) =>
-      issue.code === 'unrecognized_keys' ? issue.keys : issue.code,
-    ),
-  ).toEqual([['title']])
-})
-
-test('refuses a use that names its source by anything but the name of its file', () => {
-  // Arrange
-  const sources = [
-    'https://m3.material.io/components/side-sheets/overview',
-    'Side sheets',
-    'm3_side_sheets',
-    'm3-side-sheets-overview',
-  ]
-
-  // Act
-  const verdicts = sources.map(
-    (source) =>
-      SOURCE_USE.safeParse({ source, lookFor: 'the two kinds of side sheet' })
-        .success,
-  )
-
-  // Assert
-  expect(verdicts).toEqual([false, false, false, true])
-})
-
-test('refuses a source address that is not on the web', () => {
-  // Arrange
-  const source = {
-    title: 'Side sheets',
-    url: 'ftp://m3.material.io/side-sheets',
-    publisher: 'Material Design 3',
-    kind: 'Guidelines',
-  }
-
-  // Act
-  const result = SOURCE_FILE.safeParse(source)
-
-  // Assert
-  expect(result.error?.issues.map((issue) => issue.message)).toEqual([
-    'Give the full address, starting with https:// or http://.',
-  ])
-})
-
-test('refuses a lastSeen that YAML read as a date, asking for a quoted day', () => {
-  // Arrange
-  const use = {
-    source: 'm3-side-sheets-overview',
-    lookFor: 'the two kinds of side sheet',
-    lastSeen: new Date('2026-11-24T00:00:00Z'),
-  }
-
-  // Act
-  const result = SOURCE_USE.safeParse(use)
-
-  // Assert
-  expect(result.error?.issues.map((issue) => issue.message)).toEqual([
-    'Write lastSeen as a quoted YYYY-MM-DD day.',
-  ])
-})
-
-test('refuses a lastSeen that is no day of the calendar', () => {
-  // Arrange
-  const use = {
-    source: 'm3-side-sheets-overview',
-    lookFor: 'the two kinds of side sheet',
-    lastSeen: '2026-02-30',
-  }
-
-  // Act
-  const result = SOURCE_USE.safeParse(use)
-
-  // Assert
-  expect(result.success).toBe(false)
-})
-
-test('refuses a lastSeen far in the future', () => {
-  // Arrange
-  const use = {
-    source: 'm3-side-sheets-overview',
-    lookFor: 'the two kinds of side sheet',
-    lastSeen: '2999-01-01',
-    reviewHash: A_REVIEW_HASH,
-  }
-
-  // Act
-  const result = SOURCE_USE.safeParse(use)
-
-  // Assert
-  expect(result.error?.issues.map((issue) => issue.message)).toEqual([
-    'is "2999-01-01", a day later than tomorrow (UTC): write the day the source was last opened.',
-  ])
-})
-
-test('accepts a lastSeen in the past', () => {
-  // Arrange
-  const use = {
-    source: 'm3-side-sheets-overview',
-    lookFor: 'the two kinds of side sheet',
-    lastSeen: '2020-01-01',
-    reviewHash: A_REVIEW_HASH,
-  }
-
-  // Act
-  const result = SOURCE_USE.safeParse(use)
-
-  // Assert
-  expect(result.success).toBe(true)
 })
 
 test('refuses an entry id that Blume would read as an ordering prefix', () => {
@@ -609,7 +312,7 @@ test('accepts a variant with every key', () => {
     platform: 'web',
     movesByItself: false,
     stillState: 'open',
-    status: 'draft',
+    specimen: 'drawer/Overlay.tsx',
   }
 
   // Act
@@ -632,7 +335,7 @@ test('refuses an unknown key in a variant', () => {
     platform: 'web',
     movesByItself: false,
     stillState: 'open',
-    status: 'draft',
+    specimen: 'drawer/Overlay.tsx',
     order: 1,
   }
 
@@ -658,7 +361,7 @@ test('refuses a still state that no specimen can start in, naming the two it can
     platform: 'web',
     movesByItself: false,
     stillState: 'Closed',
-    status: 'draft',
+    specimen: 'drawer/Overlay.tsx',
   }
 
   // Act
@@ -688,7 +391,7 @@ test('accepts chosen on a variant from a trial', () => {
     platform: 'web',
     movesByItself: false,
     stillState: 'open',
-    status: 'draft',
+    specimen: 'drawer/Overlay.tsx',
     chosen: true,
     sourceHash:
       '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',
@@ -713,7 +416,7 @@ test('a find or a trial names the capture or the session it came from by its has
     platform: 'web',
     movesByItself: false,
     stillState: 'open',
-    status: 'draft',
+    specimen: 'drawer/Overlay.tsx',
   }
 
   // Act
@@ -754,7 +457,7 @@ test('refuses the hash of a source on a variant made for this site, which came f
     platform: 'web',
     movesByItself: false,
     stillState: 'open',
-    status: 'draft',
+    specimen: 'drawer/Overlay.tsx',
     sourceHash:
       '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',
   }
@@ -786,7 +489,7 @@ test('refuses a hash of a source that is no SHA-256, saying how one is written',
     platform: 'web',
     movesByItself: false,
     stillState: 'open',
-    status: 'draft',
+    specimen: 'drawer/Overlay.tsx',
     sourceHash: 'captures/mail-drawer.png',
   }
 
@@ -817,7 +520,7 @@ test('refuses chosen on a variant that is not from a trial', () => {
     platform: 'web',
     movesByItself: false,
     stillState: 'open',
-    status: 'draft',
+    specimen: 'drawer/Overlay.tsx',
     chosen: true,
   }
 
@@ -848,7 +551,7 @@ test('refuses a variant id that does not start with its entry id', () => {
     platform: 'web',
     movesByItself: false,
     stillState: 'open',
-    status: 'draft',
+    specimen: 'drawer/Overlay.tsx',
   }
 
   // Act
@@ -871,7 +574,7 @@ test('quotes both the id and the entry when a variant id does not start with its
     platform: 'web',
     movesByItself: false,
     stillState: 'open',
-    status: 'draft',
+    specimen: 'drawer/Overlay.tsx',
   }
 
   // Act
@@ -896,7 +599,7 @@ test('refuses a reason for keeping a variant that runs over one line', () => {
     platform: 'web',
     movesByItself: false,
     stillState: 'open',
-    status: 'draft',
+    specimen: 'drawer/Overlay.tsx',
   }
 
   // Act
@@ -934,30 +637,12 @@ test('refuses a place that is no whole number from 1', () => {
   expect(results).toEqual([false, false, false, false, false])
 })
 
-test('names the key of a lastSeen that is no date, instead of failing without one', () => {
-  // Arrange
-  const use = {
-    source: 'm3-side-sheets-overview',
-    lookFor: 'the difference between a standard and a modal side sheet',
-    lastSeen: 'yesterday',
-  }
-
-  // Act
-  const result = SOURCE_USE.safeParse(use)
-
-  // Assert
-  expect(
-    result.error?.issues.map((issue) => [issue.path, issue.message]),
-  ).toEqual([[['lastSeen'], 'Write lastSeen as a quoted YYYY-MM-DD day.']])
-})
-
 /** A decision's frontmatter with every key: the question, two variants with when to choose each, four sources, five checks. */
 const DECISION_FRONTMATTER = {
   title: 'A drawer over the page or beside it?',
   description:
     'An overlay drawer takes the page away while it is open and a push drawer leaves it in use.',
   type: 'decision',
-  draft: true,
   question:
     'Does the page behind the drawer stay usable while the drawer is open?',
   variants: [
@@ -971,12 +656,13 @@ const DECISION_FRONTMATTER = {
         'The reader goes back and forth between the list and the details.',
     },
   ],
-  read: [
-    { source: 'fluent2-drawer-usage', lookFor: 'when to use an inline drawer' },
-    { source: 'm3-side-sheets-guidelines', lookFor: 'what the body area does' },
-    { source: 'atlassian-drawer-usage', lookFor: 'the section on covered UI' },
-    { source: 'mdn-inert', lookFor: 'what inert takes away' },
-  ],
+  read: ['fluent2', 'material', 'atlassian', 'mdn'].map((site) => ({
+    title: `Drawers at ${site}`,
+    url: `https://example.org/${site}/drawer`,
+    publisher: site,
+    kind: 'Guidelines',
+    lookFor: 'what the page behind the drawer does',
+  })),
   checks: [
     'Escape closes the drawer.',
     'Focus returns to the row that opened the drawer.',
@@ -1004,7 +690,6 @@ test('refuses a decision without its question, or without when to choose one of 
     description:
       'An overlay drawer takes the page away while it is open and a push drawer leaves it in use.',
     type: 'decision',
-    draft: true,
     variants: [
       {
         id: 'drawer--overlay',
@@ -1127,140 +812,6 @@ test('refuses a decision that writes the same check twice, naming the place of t
   ])
 })
 
-test('refuses a decision that does not say whether it is published, which Blume would publish', () => {
-  // Arrange
-  const { draft: _draft, ...frontmatter } = DECISION_FRONTMATTER
-
-  // Act
-  const result = DECISION_PAGE.safeParse(frontmatter)
-
-  // Assert
-  expect(
-    result.error?.issues.map((issue) => [issue.path, issue.message]),
-  ).toEqual([
-    [
-      ['draft'],
-      'does not say whether the decision is published: write `draft: true`. Only the owner publishes a decision, by writing `draft: false`.',
-    ],
-  ])
-})
-
-test('accepts a use with the day the owner last saw the source and the hash the review helper recorded with it', () => {
-  // Arrange
-  const use = {
-    source: 'm3-side-sheets-overview',
-    lookFor: 'the two kinds of side sheet',
-    lastSeen: '2026-11-24',
-    reviewHash: A_REVIEW_HASH,
-  }
-
-  // Act
-  const result = SOURCE_USE.safeParse(use)
-
-  // Assert
-  expect(result.success).toBe(true)
-})
-
-test('refuses the hash of a review on a use without the day of that review, naming the key and saying who writes the two', () => {
-  // Arrange
-  const use = {
-    source: 'm3-side-sheets-overview',
-    lookFor: 'the two kinds of side sheet',
-    reviewHash: A_REVIEW_HASH,
-  }
-
-  // Act
-  const result = SOURCE_USE.safeParse(use)
-
-  // Assert
-  expect(
-    result.error?.issues.map((issue) => [issue.path, issue.message]),
-  ).toEqual([
-    [
-      ['reviewHash'],
-      'is set, but the use has no lastSeen: the review helper writes the two together (`pnpm review`). Remove reviewHash.',
-    ],
-  ])
-})
-
-test('refuses a review hash that is no SHA-256, on a use and on a variant, saying who writes one', () => {
-  // Arrange
-  const use = {
-    source: 'm3-side-sheets-overview',
-    lookFor: 'the two kinds of side sheet',
-    lastSeen: '2026-11-24',
-    reviewHash: 'seen-by-the-owner',
-  }
-  const variant = {
-    id: 'drawer--overlay',
-    entry: 'drawer',
-    title: 'Overlay',
-    origin: 'original',
-    credit: 'Made for this site, November 2026',
-    keptBecause: 'The page stays in view but dimmed.',
-    prompt: 'Open the details in a drawer from the right.',
-    platform: 'web',
-    movesByItself: false,
-    stillState: 'open',
-    status: 'checked',
-    reviewHash: 'checked-by-the-owner',
-  }
-
-  // Act
-  const messages = [SOURCE_USE.safeParse(use), VARIANT.safeParse(variant)].map(
-    (result) => result.error?.issues.map((issue) => issue.message),
-  )
-
-  // Assert
-  expect(messages).toEqual([
-    [
-      'Only the review helper writes this hash, 64 characters of 0-9 and a-f, as it records a review (`pnpm review`).',
-    ],
-    [
-      'Only the review helper writes this hash, 64 characters of 0-9 and a-f, as it records a review (`pnpm review`).',
-    ],
-  ])
-})
-
-test('accepts the hash of a review on a checked variant, and refuses it on a draft, naming the key: a draft has no review to vouch for', () => {
-  // Arrange
-  const checked = {
-    id: 'drawer--overlay',
-    entry: 'drawer',
-    title: 'Overlay',
-    origin: 'original',
-    credit: 'Made for this site, November 2026',
-    keptBecause: 'The page stays in view but dimmed.',
-    prompt: 'Open the details in a drawer from the right.',
-    platform: 'web',
-    movesByItself: false,
-    stillState: 'open',
-    status: 'checked',
-    reviewHash: A_REVIEW_HASH,
-  }
-  const draft = { ...checked, status: 'draft' }
-
-  // Act
-  const problems = [checked, draft].map(
-    (variant) =>
-      VARIANT.safeParse(variant).error?.issues.map((issue) => [
-        issue.path,
-        issue.message,
-      ]) ?? [],
-  )
-
-  // Assert
-  expect(problems).toEqual([
-    [],
-    [
-      [
-        ['reviewHash'],
-        'is set, but the variant is a draft: the review helper writes it as it marks a variant checked, and takes it away with a take-down (`pnpm review`). Remove reviewHash.',
-      ],
-    ],
-  ])
-})
-
 test('the site knows six kinds of site, each by its id and the name the owner gave it', () => {
   // Arrange
   const kindIds = SITE_KIND_IDS
@@ -1284,13 +835,13 @@ test('an entry and a variant may say which kinds of site they are for, each one 
   const entry = {
     title: 'Drawer',
     description: 'A drawer is a panel anchored to an edge of the screen.',
-    draft: true,
     area: 'components',
     otherNames: [],
     describedAs: [
       'panel that slides in from the right',
       'slides in from the right',
     ],
+    describedAsJa: ['右から出てくるパネル', '横から開く板'],
     notTheSameAs: [{ entry: 'modal', difference: 'blocks the page' }],
     prompt: 'Open the details in a drawer.',
     checks: ['Escape closes it.', 'Focus returns.', 'It has a close button.'],
@@ -1308,7 +859,7 @@ test('an entry and a variant may say which kinds of site they are for, each one 
     platform: 'web',
     movesByItself: false,
     stillState: 'open',
-    status: 'draft',
+    specimen: 'drawer/Overlay.tsx',
   }
 
   // Act
@@ -1330,13 +881,124 @@ test('an entry and a variant may say which kinds of site they are for, each one 
   ])
 })
 
-test('refuses a lastSeen typed by hand, without the hash the review helper records with it, and a checked typed by hand in the same way, naming the key and the helper', () => {
+test('a source of a page is written whole: its address on the web, its title, its publisher, its kind and what to look for there; one that lacks any of them, or carries another key, is refused, naming the key', () => {
   // Arrange
-  const use = {
-    source: 'm3-side-sheets-overview',
+  const source = {
+    title: 'Side sheets',
+    url: 'https://m3.material.io/components/side-sheets/overview',
+    publisher: 'Material Design 3',
+    kind: 'Guidelines',
     lookFor: 'the two kinds of side sheet',
-    lastSeen: '2026-11-24',
   }
+  const { lookFor, ...withoutWhatToLookFor } = source
+  const sources = [
+    source,
+    withoutWhatToLookFor,
+    { ...source, url: 'm3.material.io/components/side-sheets' },
+    { ...source, lastSeen: '2026-11-24' },
+    { ...source, title: ' ' },
+  ]
+
+  // Act
+  const problems = sources.map(
+    (candidate) =>
+      SOURCE.safeParse(candidate).error?.issues.map(
+        (issue) => `${issue.path.join('.')}: ${issue.code}`,
+      ) ?? [],
+  )
+
+  // Assert
+  expect(lookFor).toBe('the two kinds of side sheet')
+  expect(problems).toEqual([
+    [],
+    ['lookFor: invalid_type'],
+    ['url: invalid_format'],
+    [': unrecognized_keys'],
+    ['title: too_small'],
+  ])
+})
+
+test('an entry is described in Japanese too, by two to five phrases that hold Japanese writing; one without them, or with a phrase in Latin letters alone, is refused, naming the key', () => {
+  // Arrange
+  const entry = {
+    title: 'Drawer',
+    description: 'A drawer is a panel anchored to an edge of the screen.',
+    area: 'components',
+    otherNames: [],
+    describedAs: [
+      'panel that slides in from the right',
+      'slides in from the right',
+    ],
+    prompt: 'Open the details in a drawer.',
+    checks: ['Escape closes it.', 'Focus returns.', 'It has a close button.'],
+    read: [],
+  }
+  const candidates = [
+    { ...entry, describedAsJa: ['右から出てくるパネル', '横から開く板'] },
+    entry,
+    { ...entry, describedAsJa: ['右から出てくるパネル'] },
+    { ...entry, describedAsJa: ['右から出てくるパネル', 'side panel'] },
+  ]
+
+  // Act
+  const problems = candidates.map(
+    (candidate) =>
+      TERM_PAGE.safeParse(candidate).error?.issues.map(
+        (issue) => `${issue.path.join('.')}: ${issue.message}`,
+      ) ?? [],
+  )
+
+  // Assert
+  expect(problems).toEqual([
+    [],
+    ['describedAsJa: Invalid input: expected array, received undefined'],
+    [
+      'describedAsJa: Write two to five phrases: the ways people describe the thing before they know its name.',
+    ],
+    [
+      'describedAsJa.1: Write the phrase in Japanese: the way a person describes the thing in that language before they know its name.',
+    ],
+  ])
+})
+
+test('an entry may leave out its near entries and its places to see, and may say what it runs on (any, web, desktop, mobile, terminal) and how often a person meets it (1, 2 or 3); any other platform or tier is refused', () => {
+  // Arrange
+  const entry = {
+    title: 'Drawer',
+    description: 'A drawer is a panel anchored to an edge of the screen.',
+    area: 'components',
+    otherNames: [],
+    describedAs: [
+      'panel that slides in from the right',
+      'slides in from the right',
+    ],
+    describedAsJa: ['右から出てくるパネル', '横から開く板'],
+    prompt: 'Open the details in a drawer.',
+    checks: ['Escape closes it.', 'Focus returns.', 'It has a close button.'],
+    read: [],
+  }
+
+  // Act
+  const bare = TERM_PAGE.safeParse(entry)
+  const problems = [
+    { ...entry, platform: 'terminal', tier: 3 },
+    { ...entry, platform: 'any' },
+    { ...entry, platform: 'watch' },
+    { ...entry, tier: 4 },
+  ].map(
+    (candidate) =>
+      TERM_PAGE.safeParse(candidate).error?.issues.map((issue) =>
+        issue.path.join('.'),
+      ) ?? [],
+  )
+
+  // Assert
+  expect([bare.data?.notTheSameAs, bare.data?.see]).toEqual([[], []])
+  expect(problems).toEqual([[], [], ['platform'], ['tier']])
+})
+
+test('a variant names the file of its specimen under specimens/, a React component or a fragment of markup; one without it, or with a path of another kind, is refused, saying how one is written', () => {
+  // Arrange
   const variant = {
     id: 'drawer--overlay',
     entry: 'drawer',
@@ -1348,28 +1010,75 @@ test('refuses a lastSeen typed by hand, without the hash the review helper recor
     platform: 'web',
     movesByItself: false,
     stillState: 'open',
-    status: 'checked',
   }
+  const specimens = [
+    'drawer/Overlay.tsx',
+    'badge/dot.html',
+    'patterns/kanban/Board.tsx',
+    'Overlay.tsx',
+    '../lib/catalog.ts',
+    'drawer/overlay.css',
+    '/drawer/Overlay.tsx',
+  ]
 
   // Act
-  const problems = [SOURCE_USE.safeParse(use), VARIANT.safeParse(variant)].map(
-    (result) =>
-      result.error?.issues.map((issue) => [issue.path, issue.message]) ?? [],
+  const withoutSpecimen = VARIANT.safeParse(variant).error?.issues.map(
+    (issue) => issue.path,
+  )
+  const messages = specimens.map(
+    (specimen) =>
+      VARIANT.safeParse({ ...variant, specimen }).error?.issues.map(
+        (issue) => issue.message,
+      ) ?? [],
   )
 
   // Assert
-  expect(problems).toEqual([
+  expect(withoutSpecimen).toEqual([['specimen']])
+  expect(messages).toEqual([
+    [],
+    [],
+    [],
     [
-      [
-        ['lastSeen'],
-        'is set, but the use has no reviewHash: only the review helper writes lastSeen, with the hash of what the owner looked at (`pnpm review`). Remove lastSeen.',
-      ],
+      'Write the path of the specimen file under specimens/, such as "drawer/Overlay.tsx" or "badge/dot.html": lowercase folders, then a .tsx or .html file.',
     ],
     [
-      [
-        ['status'],
-        'is "checked", but the variant has no reviewHash: only the review helper marks a variant checked, with the hash of what the owner looked at (`pnpm review`). Write "draft".',
-      ],
+      'Write the path of the specimen file under specimens/, such as "drawer/Overlay.tsx" or "badge/dot.html": lowercase folders, then a .tsx or .html file.',
+    ],
+    [
+      'Write the path of the specimen file under specimens/, such as "drawer/Overlay.tsx" or "badge/dot.html": lowercase folders, then a .tsx or .html file.',
+    ],
+    [
+      'Write the path of the specimen file under specimens/, such as "drawer/Overlay.tsx" or "badge/dot.html": lowercase folders, then a .tsx or .html file.',
     ],
   ])
+})
+
+test('a variant’s file says nothing of a review: a status or the hash of a review is a key it cannot have', () => {
+  // Arrange
+  const variant = {
+    id: 'drawer--overlay',
+    entry: 'drawer',
+    title: 'Overlay',
+    origin: 'original',
+    credit: 'Made for this site, November 2026',
+    keptBecause: 'The page stays in view but dimmed.',
+    prompt: 'Open the details in a drawer from the right.',
+    platform: 'web',
+    movesByItself: false,
+    stillState: 'open',
+    specimen: 'drawer/Overlay.tsx',
+  }
+
+  // Act
+  const codes = [
+    { ...variant, status: 'checked' },
+    { ...variant, reviewHash: 'a'.repeat(64) },
+  ].map(
+    (candidate) =>
+      VARIANT.safeParse(candidate).error?.issues.map((issue) => issue.code) ??
+      [],
+  )
+
+  // Assert
+  expect(codes).toEqual([['unrecognized_keys'], ['unrecognized_keys']])
 })

@@ -51,7 +51,7 @@ export interface StageVariantView {
 }
 
 /**
- * What the first screen of an entry page or of a decision page shows: the stage (when the build shows variants) and
+ * What the first screen of an entry page or of a decision page shows: the stage (when there are variants) and
  * the Prompt panel.
  */
 export interface FirstScreenView {
@@ -59,7 +59,7 @@ export interface FirstScreenView {
   readonly subjectId: string
   /** The title of the entry or the decision, which names the stage. */
   readonly subjectTitle: string
-  /** The variants on the stage, the default first; empty when the build shows none (no stage). */
+  /** The variants on the stage, the default first; empty when there is none (no stage). */
   readonly variants: readonly StageVariantView[]
   /** The entry's own Prompt, shown when no variant is. */
   readonly prompt: string
@@ -98,11 +98,11 @@ interface FirstScreenSubject {
   readonly id: string
   /** Its title. */
   readonly title: string
-  /** The Prompt shown when the build shows no variant: an entry's own. A decision is shown with its variants only. */
+  /** The Prompt shown when there is no variant: an entry's own. A decision is shown with its variants only. */
   readonly prompt: string
   /** The checks that hold whichever variant is on the stage. */
   readonly checks: readonly string[]
-  /** The variants the build shows, the default first, each with the entry it belongs to. */
+  /** The variants, the default first, each with the entry it belongs to. */
   readonly variants: readonly {
     readonly entry: Pick<Entry, 'title'>
     readonly variant: Variant
@@ -151,7 +151,7 @@ function stageVariantView(
  *
  * {@link firstScreenView} calls it for an entry, and the decision page's view for a decision.
  *
- * @param subject - Whose first screen it is, with its checks and the variants the build shows.
+ * @param subject - Whose first screen it is, with its checks and its variants.
  * @returns The first screen's view.
  *
  * @example
@@ -190,7 +190,7 @@ export function firstScreenOf(subject: FirstScreenSubject): FirstScreenView {
  * The entry page's view calls it while the page renders; the stage's island renders what it returns.
  *
  * @param entry - The entry.
- * @param variants - The variants the build shows, in the entry's order.
+ * @param variants - The entry's variants, in its order.
  * @returns The first screen's view.
  *
  * @example

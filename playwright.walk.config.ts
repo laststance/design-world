@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 
-/** The port the walker serves the review build (.blume-review/dist/) on, apart from the end-to-end suite's. */
+/** The port the walker serves the build (dist/) on, apart from the end-to-end suite's. */
 const WALK_PORT = 8824
 
 /**
@@ -9,11 +9,11 @@ const WALK_PORT = 8824
  */
 const OTHER_SERVER = process.env.WALK_URL ?? ''
 
-/** Where the review build is served for the walker. */
+/** Where the build is served for the walker. */
 const WALK_URL = OTHER_SERVER || `http://127.0.0.1:${WALK_PORT}`
 
 // The walker: every sequence of three of a reader's sixteen actions (`WALK_ALL=1`), or a seeded sample of them, in the
-// three engines, on the review build. `pnpm walk` makes the build first.
+// three engines, on the build. `pnpm walk` makes the build first.
 export default defineConfig({
   testDir: './tests/walk',
   outputDir: './test-results/walk',
@@ -30,7 +30,7 @@ export default defineConfig({
   ],
   ...(OTHER_SERVER === '' && {
     webServer: {
-      command: `pnpm preview:review --host 127.0.0.1 --port ${WALK_PORT}`,
+      command: `pnpm preview --host 127.0.0.1 --port ${WALK_PORT}`,
       url: WALK_URL,
       reuseExistingServer: false,
     },

@@ -107,8 +107,7 @@
   gap: var(--space-4);
 }
 
-.entry-page[data-entry-page] .entry-near a,
-[data-entry-page] .entry-near-name {
+.entry-page[data-entry-page] .entry-near a {
   font-weight: 500;
 }
 
@@ -270,7 +269,7 @@
 
 @media (min-width: 1024px) {
   [data-entry-page] .entry-source {
-    grid-template-columns: 190px minmax(0, 1fr) 210px;
+    grid-template-columns: 190px minmax(0, 1fr);
     gap: var(--space-24);
   }
 }
@@ -302,25 +301,6 @@
 [data-entry-page] .entry-look-for-label {
   color: var(--fg);
   font-weight: 500;
-}
-
-/* The state is a tag (not a pill): its words carry it, so it never rests on colour. */
-[data-entry-page] .entry-state {
-  align-self: start;
-  justify-self: start;
-  padding: var(--space-2) var(--space-8);
-  border-radius: 6px;
-  background: var(--s4);
-  color: var(--fg);
-  font-size: var(--type-label);
-  line-height: 1.5;
-}
-
-@media (min-width: 1024px) {
-  [data-entry-page] .entry-state {
-    justify-self: end;
-    text-align: right;
-  }
 }
 
 /* Check: one sentence per row, each judged true or false on the result. */

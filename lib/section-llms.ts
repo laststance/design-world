@@ -96,8 +96,7 @@ function twinsOf(outputFolder: string, section: Section): PageTwin[] {
 
 /**
  * Writes a full file for each section a build has pages of, at `<section>/llms-full.txt`: the Markdown of every page
- * of the section in one file, beside the site's own `llms-full.txt`. A build holds a twin only for a page it
- * publishes, so a draft is in none.
+ * of the section in one file, beside the site's own `llms-full.txt`.
  *
  * The site's integration calls it once a build is done, when the twins are written.
  *
@@ -130,9 +129,9 @@ export function writeSectionLlmsFiles(
 /**
  * Gives the sentence that tells a reader of llms.txt where each live section's full file is.
  *
- * `blume.config.ts` hands it to Blume as the details of llms.txt, with the sections this build shows.
+ * `blume.config.ts` hands it to Blume as the details of llms.txt, with the live sections.
  *
- * @param liveSections - The sections with pages in this build.
+ * @param liveSections - The sections with pages.
  * @returns The sentence, or `undefined` while no section is live.
  *
  * @example

@@ -34,7 +34,8 @@
     "specimens/drawer/Overlay.tsx",
     "specimens/drawer/Push.tsx",
     "specimens/drawer/Inline.tsx",
-    "specimens/modal/Confirmation.tsx"
+    "specimens/modal/Confirmation.tsx",
+    "specimens/StaticSpecimen.tsx"
   ],
   "boundaries": {
     "zones": [

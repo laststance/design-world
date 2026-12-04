@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 
 import { buildCatalog } from '../../lib/catalog.ts'
-import type { ContentFile, SourceFile, VariantFile } from '../../lib/catalog.ts'
+import type { ContentFile, VariantFile } from '../../lib/catalog.ts'
 
 import { decisionPagePaths } from './decision-pages.ts'
 
@@ -13,19 +13,27 @@ const DRAWER_FILE: ContentFile = {
     description: 'A drawer is a panel anchored to an edge of the screen.',
     type: 'term',
     mode: 'wide',
-    draft: true,
     area: 'components',
     otherNames: ['side panel'],
     describedAs: [
       'panel that slides in from the right',
       'slides in from the right',
     ],
+    describedAsJa: ['画面に出る部品', '名前を知らない部品'],
     notTheSameAs: [{ entry: 'modal', difference: 'blocks the page' }],
     prompt: 'Open the details in a drawer anchored to the right edge.',
     checks: ['Escape closes it.', 'Focus returns.', 'It has a close button.'],
     read: [],
     see: [],
-    search: { keywords: ['side panel', 'slides', 'right'] },
+    search: {
+      keywords: [
+        'side panel',
+        'slides',
+        'right',
+        '画面に出る部品',
+        '名前を知らない部品',
+      ],
+    },
   },
 }
 
@@ -37,16 +45,24 @@ const MODAL_FILE: ContentFile = {
     description: 'A modal is a dialog that blocks the page behind it.',
     type: 'term',
     mode: 'wide',
-    draft: true,
     area: 'components',
     otherNames: [],
     describedAs: ['popup that blocks the page', 'blocks the page'],
+    describedAsJa: ['画面に出る部品', '名前を知らない部品'],
     notTheSameAs: [{ entry: 'drawer', difference: 'is anchored to an edge' }],
     prompt: 'Ask for the confirmation in a modal dialog.',
     checks: ['Tab stays inside.', 'Escape closes it.', 'Focus returns.'],
     read: [],
     see: [],
-    search: { keywords: ['popup', 'blocks', 'page'] },
+    search: {
+      keywords: [
+        'popup',
+        'blocks',
+        'page',
+        '画面に出る部品',
+        '名前を知らない部品',
+      ],
+    },
   },
 }
 
@@ -73,27 +89,25 @@ const VARIANT_FILES: VariantFile[] = ['overlay', 'push'].map((slug) => ({
     platform: 'web',
     movesByItself: false,
     stillState: 'open',
-    status: 'draft',
+    specimen: 'drawer/Components.tsx',
   },
 }))
 
-/** The files of the four sources the decision names. */
-const SOURCE_FILES: SourceFile[] = [
+/** The four sources the decision names, each written whole. */
+const READ_SOURCES = [
   'fluent2-drawer-usage',
   'm3-side-sheets-guidelines',
   'atlassian-drawer-usage',
   'mdn-inert',
 ].map((id) => ({
-  path: `content/sources/${id}.yaml`,
-  data: {
-    title: id,
-    url: `https://sources.example/${id}`,
-    publisher: 'A publisher',
-    kind: 'Guidelines',
-  },
+  title: id,
+  url: `https://sources.example/${id}`,
+  publisher: 'A publisher',
+  kind: 'Guidelines',
+  lookFor: 'what the page says of drawers',
 }))
 
-/** A draft decision as its file reads: Overlay against Push. */
+/** A decision as its file reads: Overlay against Push. */
 const DECISION_FILE: ContentFile = {
   path: 'content/decisions/drawer-over-or-beside.mdx',
   frontmatter: {
@@ -101,19 +115,13 @@ const DECISION_FILE: ContentFile = {
     description:
       'An overlay drawer takes the page away while it is open and a push drawer leaves it in use.',
     type: 'decision',
-    draft: true,
     question:
       'Does the page behind the drawer stay usable while the drawer is open?',
     variants: [
       { id: 'drawer--overlay', chooseWhen: 'The details are one task.' },
       { id: 'drawer--push', chooseWhen: 'The reader goes back and forth.' },
     ],
-    read: [
-      { source: 'fluent2-drawer-usage', lookFor: 'when to use each' },
-      { source: 'm3-side-sheets-guidelines', lookFor: 'the body area' },
-      { source: 'atlassian-drawer-usage', lookFor: 'covered UI' },
-      { source: 'mdn-inert', lookFor: 'what inert takes away' },
-    ],
+    read: READ_SOURCES,
     checks: [
       'Escape closes the drawer.',
       'Focus returns to the row that opened the drawer.',
@@ -127,7 +135,6 @@ const DECISION_FILE: ContentFile = {
 /** The files of the site, as both builds read them. */
 const FILES = {
   contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE, DECISION_FILE],
-  sourceFiles: SOURCE_FILES,
   variantFiles: VARIANT_FILES,
 }
 
@@ -139,7 +146,7 @@ const DECISION_ROUTE = {
 
 test('the decision route has one page for each decision the build shows, with its title, its sentence, its address and the content entry its body is rendered from', () => {
   // Arrange
-  const catalog = buildCatalog({ ...FILES, showDrafts: true })
+  const catalog = buildCatalog({ ...FILES })
   const routes = [
     { path: '/', entryId: 'index.mdx' },
     DECISION_ROUTE,
@@ -169,20 +176,9 @@ test('the decision route has one page for each decision the build shows, with it
   ])
 })
 
-test('a draft decision has no page in the production build, whatever pages Blume lists', () => {
-  // Arrange
-  const catalog = buildCatalog({ ...FILES, showDrafts: false })
-
-  // Act
-  const paths = decisionPagePaths(catalog, [DECISION_ROUTE])
-
-  // Assert
-  expect(paths).toEqual([])
-})
-
 test('the route stops the build when Blume has no page at a shown decision’s address, naming the file and the address: the two would disagree on what the build shows', () => {
   // Arrange
-  const catalog = buildCatalog({ ...FILES, showDrafts: true })
+  const catalog = buildCatalog({ ...FILES })
   const routesWithoutTheDecision = [{ path: '/', entryId: 'index.mdx' }]
 
   // Act
@@ -190,6 +186,6 @@ test('the route stops the build when Blume has no page at a shown decision’s a
 
   // Assert
   expect(list).toThrow(
-    'The build shows the decision content/decisions/drawer-over-or-beside.mdx, but Blume has no page at /decisions/drawer-over-or-beside: the catalog and Blume disagree on what this build shows.',
+    'The catalog has the decision content/decisions/drawer-over-or-beside.mdx, but Blume has no page at /decisions/drawer-over-or-beside: the catalog and Blume disagree on what the site holds.',
   )
 })

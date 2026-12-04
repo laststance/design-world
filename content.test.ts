@@ -1,54 +1,28 @@
 import { expect, test } from 'vitest'
 
-import { loadCatalog, readCatalogFiles } from './lib/catalog.ts'
-import { TERM_PAGE } from './lib/schemas.ts'
-import { deriveSearchKeywords } from './lib/search-keywords.ts'
+import { loadCatalog } from './lib/catalog.ts'
 
 /** One sentence: it opens with a capital letter and holds one full stop, its last character. */
 const ONE_SENTENCE = /^[A-Z][^.!?]*\.$/u
 
-test('every entry on disk is indexed by exactly the keywords derived from its other names and descriptions', () => {
+test('the content on disk builds one catalog of entries, variants and decisions, every entry indexed by exactly the keywords derived from its names and descriptions', () => {
   // Arrange
-  const { contentFiles } = readCatalogFiles(process.cwd())
-  const entryFiles = contentFiles.filter(
-    (file) => file.frontmatter.type === 'term',
-  )
+  const build = () => loadCatalog()
 
   // Act
-  const mismatches = entryFiles.flatMap((file) => {
-    const page = TERM_PAGE.parse(file.frontmatter)
-    const derivedKeywords = deriveSearchKeywords(
-      page.otherNames,
-      page.describedAs,
-    )
-    return JSON.stringify(page.search.keywords) ===
-      JSON.stringify(derivedKeywords)
-      ? []
-      : [{ file: file.path, derivedKeywords }]
-  })
+  const catalog = build()
 
   // Assert
-  expect(mismatches).toEqual([])
-})
-
-test('the content on disk builds a catalog for the production build and for the review build', () => {
-  // Arrange
-  const environments = [{}, { DESIGN_WORLD_SHOW_DRAFTS: '1' }]
-
-  // Act
-  const showDrafts = environments.map(
-    (environment) => loadCatalog({ environment }).showDrafts,
-  )
-
-  // Assert
-  expect(showDrafts).toEqual([false, true])
+  // A wrong keyword list, a missing specimen file or a draft key fails the build with its code
+  expect(build).not.toThrow()
+  expect(catalog.entries.length).toBeGreaterThan(0)
+  expect(catalog.variants.length).toBeGreaterThan(0)
+  expect(catalog.decisions.length).toBeGreaterThan(0)
 })
 
 test('the first decision on disk compares the overlay drawer with the push drawer, each with a Prompt of its own, names five sources with what to look for in each, and has six checks of one sentence each', () => {
   // Arrange
-  const catalog = loadCatalog({
-    environment: { DESIGN_WORLD_SHOW_DRAFTS: '1' },
-  })
+  const catalog = loadCatalog()
   const decision = catalog.decisions.find(
     (candidate) => candidate.id === 'drawer-over-or-beside',
   )
@@ -56,7 +30,6 @@ test('the first decision on disk compares the overlay drawer with the push drawe
   // Act
   const firstDecision = {
     file: decision?.file,
-    isDraft: decision?.draft,
     variants: decision?.variants.map((compared) => ({
       id: compared.id,
       hasAPrompt: catalog.variants.some(
@@ -77,7 +50,6 @@ test('the first decision on disk compares the overlay drawer with the push drawe
   // Assert
   expect(firstDecision).toEqual({
     file: 'content/decisions/drawer-over-or-beside.mdx',
-    isDraft: false,
     variants: [
       { id: 'drawer--overlay', hasAPrompt: true, saysWhenToChooseIt: true },
       { id: 'drawer--push', hasAPrompt: true, saysWhenToChooseIt: true },

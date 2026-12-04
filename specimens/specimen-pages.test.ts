@@ -5,7 +5,7 @@ import type { ContentFile, VariantFile } from '../lib/catalog.ts'
 
 import { specimenPagePaths } from './specimen-pages.ts'
 
-/** Modal as its file reads: a draft entry of the Components area. */
+/** Modal as its file reads: an entry of the Components area. */
 const MODAL_FILE: ContentFile = {
   path: 'content/atlas/components/modal.mdx',
   frontmatter: {
@@ -13,10 +13,10 @@ const MODAL_FILE: ContentFile = {
     description: 'A modal is a dialog that blocks the page behind it.',
     type: 'term',
     mode: 'wide',
-    draft: true,
     area: 'components',
     otherNames: [],
     describedAs: ['popup that blocks the page', 'blocks the page'],
+    describedAsJa: ['ページを止めるポップアップ', 'ページを止める'],
     notTheSameAs: [{ entry: 'drawer', difference: 'is anchored to an edge' }],
     prompt: 'Ask for the confirmation in a modal dialog.',
     checks: [
@@ -26,7 +26,15 @@ const MODAL_FILE: ContentFile = {
     ],
     read: [],
     see: [],
-    search: { keywords: ['popup', 'blocks', 'page'] },
+    search: {
+      keywords: [
+        'popup',
+        'blocks',
+        'page',
+        'ページを止めるポップアップ',
+        'ページを止める',
+      ],
+    },
   },
 }
 
@@ -50,12 +58,21 @@ const DRAWER_FILE: ContentFile = {
       'panel that slides in from the right',
       'slides in from the right',
     ],
+    describedAsJa: ['右から出てくるパネル', '右から出てくる'],
     notTheSameAs: [{ entry: 'modal', difference: 'blocks the page behind it' }],
-    search: { keywords: ['panel', 'slides', 'right'] },
+    search: {
+      keywords: [
+        'panel',
+        'slides',
+        'right',
+        '右から出てくるパネル',
+        '右から出てくる',
+      ],
+    },
   },
 }
 
-/** Confirmation, a draft variant of Modal. */
+/** Confirmation, a variant of Modal. */
 const CONFIRM_FILE: VariantFile = {
   path: 'variants/modal/modal--confirm.json',
   data: {
@@ -69,20 +86,19 @@ const CONFIRM_FILE: VariantFile = {
     platform: 'web',
     movesByItself: false,
     stillState: 'open',
-    status: 'draft',
+    specimen: 'modal/Confirmation.tsx',
   },
 }
 
-test('builds a specimen page for each variant the review build shows, titled with its entry and variant', () => {
+test('builds a specimen page for each variant, titled with its entry and variant', () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [CONFIRM_FILE],
-    showDrafts: true,
   })
 
   // Act
-  const paths = specimenPagePaths(catalog, ['modal--confirm'])
+  const paths = specimenPagePaths(catalog)
 
   // Assert
   expect(paths).toEqual([
@@ -95,7 +111,7 @@ test('builds a specimen page for each variant the review build shows, titled wit
           title: 'Modal, Confirmation variant - Design World',
           still: null,
           withoutScriptsWords:
-            'Scripts are off in this browser, and the specimen runs only as a script: no still of it is taken yet to show in its place.',
+            'Scripts are off in this browser, and the specimen runs only as a script: this variant has no still to show in its place.',
         },
       },
     },
@@ -107,11 +123,10 @@ test("gives a specimen page its variant's picture, which stands in for a specime
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [{ ...CONFIRM_FILE, hasStill: true }],
-    showDrafts: true,
   })
 
   // Act
-  const paths = specimenPagePaths(catalog, ['modal--confirm'])
+  const paths = specimenPagePaths(catalog)
 
   // Assert
   expect(paths[0]?.props.page.still).toEqual({
@@ -126,11 +141,10 @@ test("a specimen page read without scripts says that it shows the still in the s
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [{ ...CONFIRM_FILE, hasStill: true }],
-    showDrafts: true,
   })
 
   // Act
-  const paths = specimenPagePaths(catalog, ['modal--confirm'])
+  const paths = specimenPagePaths(catalog)
 
   // Assert
   expect(paths[0]?.props.page.withoutScriptsWords).toBe(
@@ -143,47 +157,14 @@ test('a specimen page read without scripts promises no still while its variant a
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [CONFIRM_FILE],
-    showDrafts: true,
   })
 
   // Act
-  const page = specimenPagePaths(catalog, ['modal--confirm'])[0]?.props.page
+  const page = specimenPagePaths(catalog)[0]?.props.page
 
   // Assert
   expect([page?.still, page?.withoutScriptsWords]).toEqual([
     null,
-    'Scripts are off in this browser, and the specimen runs only as a script: no still of it is taken yet to show in its place.',
+    'Scripts are off in this browser, and the specimen runs only as a script: this variant has no still to show in its place.',
   ])
-})
-
-test('builds no specimen page of a draft in the production build', () => {
-  // Arrange
-  const catalog = buildCatalog({
-    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
-    variantFiles: [CONFIRM_FILE],
-    showDrafts: false,
-  })
-
-  // Act
-  const paths = specimenPagePaths(catalog, ['modal--confirm'])
-
-  // Assert
-  expect(paths).toEqual([])
-})
-
-test('fails the build on a shown variant that no specimen runs, naming its file', () => {
-  // Arrange
-  const catalog = buildCatalog({
-    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
-    variantFiles: [CONFIRM_FILE],
-    showDrafts: true,
-  })
-
-  // Act
-  const build = () => specimenPagePaths(catalog, [])
-
-  // Assert
-  expect(build).toThrow(
-    'No specimen in lib/specimen-files.ts runs variants/modal/modal--confirm.json.',
-  )
 })
