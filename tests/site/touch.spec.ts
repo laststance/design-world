@@ -116,7 +116,8 @@ test('on a phone a reader who leaves the specimen by its strip keeps their place
   // The strip, at the view's top, low on the screen above the copy control fixed at its bottom, and most of the stage
   // below the screen's edge, as a reader who scrolled the page up to the specimen's top sees it
   const before = await view.evaluate((element) => {
-    scrollTo(0, element.getBoundingClientRect().top + scrollY - 560)
+    // A whole pixel: WebKit scrolls to whole pixels only, and Chromium to a part of one
+    scrollTo(0, Math.round(element.getBoundingClientRect().top + scrollY - 560))
     const box = element.getBoundingClientRect()
     return {
       scrollY,

@@ -2,76 +2,80 @@ import { expect, test } from '@playwright/test'
 
 import { pressTab } from './tab-key.ts'
 
-test('at 1280 by 720 the definition, the whole stage and the copy control are in the first screen, the stage at least 614 px wide', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 720 })
+test(
+  'at 1280 by 720 the definition, the whole stage and the copy control are in the first screen, the stage at least 614 px wide',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
 
-  // Act
-  await page.goto('/atlas/components/drawer')
-  await expect(page.locator('.stage-view')).toHaveAttribute(
-    'data-phase',
-    'ready',
-  )
-  const boxes = await page.evaluate(() => {
-    const box = (
-      selector: string,
-    ): { top: number; bottom: number; width: number } => {
-      const rect = document.querySelector(selector)?.getBoundingClientRect()
-      return {
-        top: rect?.top ?? -1,
-        bottom: rect?.bottom ?? 9999,
-        width: rect?.width ?? 0,
+    // Act
+    await page.goto('/atlas/components/drawer')
+    await expect(page.locator('.stage-view')).toHaveAttribute(
+      'data-phase',
+      'ready',
+    )
+    const boxes = await page.evaluate(() => {
+      const box = (
+        selector: string,
+      ): { top: number; bottom: number; width: number } => {
+        const rect = document.querySelector(selector)?.getBoundingClientRect()
+        return {
+          top: rect?.top ?? -1,
+          bottom: rect?.bottom ?? 9999,
+          width: rect?.width ?? 0,
+        }
       }
-    }
-    return {
-      definition: box('#blume-content article > h1 + p'),
-      bar: box('.stage-bar'),
-      view: box('.stage-view'),
-      copy: box('.copy-control[data-tone="primary"] .copy-button'),
-    }
-  })
+      return {
+        definition: box('#blume-content article > h1 + p'),
+        bar: box('.stage-bar'),
+        view: box('.stage-view'),
+        copy: box('.copy-control[data-tone="primary"] .copy-button'),
+      }
+    })
 
-  // Assert
-  expect({
-    definitionInView:
-      boxes.definition.top >= 0 && boxes.definition.bottom <= 720,
-    barInView: boxes.bar.top >= 0 && boxes.bar.bottom <= 720,
-    viewInView: boxes.view.top >= 0 && boxes.view.bottom <= 720,
-    copyInView: boxes.copy.top >= 0 && boxes.copy.bottom <= 720,
-    stageWideEnough: boxes.view.width >= 614,
-  }).toEqual({
-    definitionInView: true,
-    barInView: true,
-    viewInView: true,
-    copyInView: true,
-    stageWideEnough: true,
-  })
-})
+    // Assert
+    expect({
+      definitionInView:
+        boxes.definition.top >= 0 && boxes.definition.bottom <= 720,
+      barInView: boxes.bar.top >= 0 && boxes.bar.bottom <= 720,
+      viewInView: boxes.view.top >= 0 && boxes.view.bottom <= 720,
+      copyInView: boxes.copy.top >= 0 && boxes.copy.bottom <= 720,
+      stageWideEnough: boxes.view.width >= 614,
+    }).toEqual({
+      definitionInView: true,
+      barInView: true,
+      viewInView: true,
+      copyInView: true,
+      stageWideEnough: true,
+    })
+  },
+)
 
-test('at 1280 by 720 the stage scales the 1024 by 576 window to its width', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 720 })
+test(
+  'at 1280 by 720 the stage scales the 1024 by 576 window to its width',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
 
-  // Act
-  await page.goto('/atlas/components/drawer')
-  await expect(page.locator('.stage-view')).toHaveAttribute(
-    'data-layout',
-    'scaled',
-  )
-  const frameBox = await page.locator('iframe.stage-frame').boundingBox()
-  const viewBox = await page.locator('.stage-view').boundingBox()
+    // Act
+    await page.goto('/atlas/components/drawer')
+    await expect(page.locator('.stage-view')).toHaveAttribute(
+      'data-layout',
+      'scaled',
+    )
+    const frameBox = await page.locator('iframe.stage-frame').boundingBox()
+    const viewBox = await page.locator('.stage-view').boundingBox()
 
-  // Assert
-  expect([
-    Math.round(frameBox?.width ?? 0),
-    Math.round(frameBox?.height ?? 0),
-    Math.round(viewBox?.height ?? 0),
-  ]).toEqual([615, 346, 346])
-})
+    // Assert
+    expect([
+      Math.round(frameBox?.width ?? 0),
+      Math.round(frameBox?.height ?? 0),
+      Math.round(viewBox?.height ?? 0),
+    ]).toEqual([615, 346, 346])
+  },
+)
 
 test('the scale follows the stage when the window is resized', async ({
   page,

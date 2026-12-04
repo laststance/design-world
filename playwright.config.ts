@@ -33,6 +33,20 @@ export const CHROMIUM_ONLY_SPECS: readonly {
 /** The globs of {@link CHROMIUM_ONLY_SPECS}, as the other four projects name them in `testIgnore`. */
 const CHROMIUM_ONLY_FILES = CHROMIUM_ONLY_SPECS.map(({ spec }) => `**/${spec}`)
 
+/**
+ * Leaves out of Firefox and WebKit the tests tagged `@chromium`: such a test drives the browser through Chromium's
+ * DevTools protocol (the browser's default letter size, a slower processor, a finger's drag), which the others lack.
+ * The guard test in `ci-workflows.test.ts` holds every tagged test by its file.
+ */
+const NEEDS_CHROMIUM = /@chromium/u
+
+/**
+ * Leaves out of the iPhone and the iPad the tests tagged `@chromium` or `@desktop`. A test tagged `@desktop` is of
+ * the layout for a mouse and a keyboard in a desktop's window; a device with a touch screen gets the touch layout in
+ * that window too, which `touch.spec.ts` and `touch-tablet.spec.ts` hold.
+ */
+const NEEDS_CHROMIUM_OR_A_DESKTOP = /@chromium|@desktop/u
+
 /** Where the suite's own server answers. */
 const SITE_URL = `http://127.0.0.1:${SITE_PORT}`
 
@@ -88,6 +102,7 @@ export default defineConfig({
         },
       },
       testIgnore: CHROMIUM_ONLY_FILES,
+      grepInvert: NEEDS_CHROMIUM,
     },
     {
       name: 'webkit',
@@ -97,6 +112,7 @@ export default defineConfig({
         permissions: ['clipboard-read'],
       },
       testIgnore: CHROMIUM_ONLY_FILES,
+      grepInvert: NEEDS_CHROMIUM,
     },
     {
       name: 'iphone',
@@ -106,6 +122,7 @@ export default defineConfig({
         permissions: ['clipboard-read'],
       },
       testIgnore: CHROMIUM_ONLY_FILES,
+      grepInvert: NEEDS_CHROMIUM_OR_A_DESKTOP,
     },
     {
       name: 'ipad',
@@ -115,6 +132,7 @@ export default defineConfig({
         permissions: ['clipboard-read'],
       },
       testIgnore: CHROMIUM_ONLY_FILES,
+      grepInvert: NEEDS_CHROMIUM_OR_A_DESKTOP,
     },
   ],
   webServer: {

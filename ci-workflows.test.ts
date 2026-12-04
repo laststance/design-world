@@ -859,3 +859,44 @@ test('once a day the Rebuild workflow asks Vercel for a new production build thr
   })
   expect(scripts['rebuild:daily']).toBe('jiti scripts/daily-rebuild.ts')
 })
+
+test('leaves a tagged test out of the projects that cannot run it, and no test is tagged without a change to this list: only chromium runs a test that needs its DevTools protocol, and neither iphone nor ipad one of the layout for a mouse and a keyboard', () => {
+  // Arrange
+  const projects = playwrightConfig.projects ?? []
+  const specFolder = new URL('./tests/site/', import.meta.url)
+
+  // Act
+  const leftOutBy = Object.fromEntries(
+    projects.map((project) => [project.name, String(project.grepInvert ?? '')]),
+  )
+  const taggedIn = Object.fromEntries(
+    readdirSync(specFolder)
+      .filter((file) => file.endsWith('.spec.ts'))
+      .map((file): [string, string[]] => [
+        file,
+        [
+          ...readFileSync(new URL(file, specFolder), 'utf8').matchAll(
+            /tag: '(?<tag>@[a-z]+)'/gu,
+          ),
+        ].map((found) => found.groups?.tag ?? ''),
+      ])
+      .filter(([, tags]) => tags.length > 0),
+  )
+
+  // Assert
+  expect(leftOutBy).toEqual({
+    chromium: '',
+    firefox: '/@chromium/u',
+    webkit: '/@chromium/u',
+    iphone: '/@chromium|@desktop/u',
+    ipad: '/@chromium|@desktop/u',
+  })
+  expect(taggedIn).toEqual({
+    'first-screen.spec.ts': ['@desktop', '@desktop'],
+    'header.spec.ts': ['@chromium'],
+    'motion.spec.ts': ['@chromium'],
+    'specimens.spec.ts': ['@chromium'],
+    'stage-keyboard.spec.ts': ['@desktop'],
+    'stage.spec.ts': ['@desktop', '@desktop'],
+  })
+})

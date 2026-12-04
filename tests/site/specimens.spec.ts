@@ -339,53 +339,55 @@ test('Inline stays open on an Escape that only puts away what an input method is
 test.describe('Overlay on a touch screen', () => {
   test.use({ hasTouch: true, viewport: { width: 1024, height: 576 } })
 
-  test('closes on a swipe to the right, with focus back on its row, and stays open on a drag up or down', async ({
-    page,
-  }) => {
-    // Arrange
-    await page.goto('/specimens/drawer--overlay')
-    await expect(page.locator('html')).toHaveAttribute(
-      'data-specimen-ready',
-      '',
-    )
-    const drawer = page.getByRole('dialog', { name: 'Release notes' })
-    const box = await drawer.boundingBox()
-    const start = { x: (box?.x ?? 0) + 40, y: (box?.y ?? 0) + 200 }
-    const touch = await page.context().newCDPSession(page)
-    const drag = async (dx: number, dy: number): Promise<void> => {
-      await touch.send('Input.dispatchTouchEvent', {
-        type: 'touchStart',
-        touchPoints: [start],
-      })
-      // In steps, as a finger moves
-      for (let step = 1; step <= 10; step += 1) {
+  test(
+    'closes on a swipe to the right, with focus back on its row, and stays open on a drag up or down',
+    { tag: '@chromium' },
+    async ({ page }) => {
+      // Arrange
+      await page.goto('/specimens/drawer--overlay')
+      await expect(page.locator('html')).toHaveAttribute(
+        'data-specimen-ready',
+        '',
+      )
+      const drawer = page.getByRole('dialog', { name: 'Release notes' })
+      const box = await drawer.boundingBox()
+      const start = { x: (box?.x ?? 0) + 40, y: (box?.y ?? 0) + 200 }
+      const touch = await page.context().newCDPSession(page)
+      const drag = async (dx: number, dy: number): Promise<void> => {
         await touch.send('Input.dispatchTouchEvent', {
-          type: 'touchMove',
-          touchPoints: [
-            { x: start.x + (dx * step) / 10, y: start.y + (dy * step) / 10 },
-          ],
+          type: 'touchStart',
+          touchPoints: [start],
         })
-        await page.waitForTimeout(16)
+        // In steps, as a finger moves
+        for (let step = 1; step <= 10; step += 1) {
+          await touch.send('Input.dispatchTouchEvent', {
+            type: 'touchMove',
+            touchPoints: [
+              { x: start.x + (dx * step) / 10, y: start.y + (dy * step) / 10 },
+            ],
+          })
+          await page.waitForTimeout(16)
+        }
+        await touch.send('Input.dispatchTouchEvent', {
+          type: 'touchEnd',
+          touchPoints: [],
+        })
       }
-      await touch.send('Input.dispatchTouchEvent', {
-        type: 'touchEnd',
-        touchPoints: [],
-      })
-    }
 
-    // Act
-    await drag(0, 180)
-    await page.waitForTimeout(400)
-    const isOpenAfterDragDown = await drawer.isVisible()
-    await drag(260, 0)
+      // Act
+      await drag(0, 180)
+      await page.waitForTimeout(400)
+      const isOpenAfterDragDown = await drawer.isVisible()
+      await drag(260, 0)
 
-    // Assert
-    expect(isOpenAfterDragDown).toBe(true)
-    await expect(page.getByRole('dialog')).toHaveCount(0)
-    await expect(
-      page.getByRole('button', { name: 'Release notes' }),
-    ).toBeFocused()
-  })
+      // Assert
+      expect(isOpenAfterDragDown).toBe(true)
+      await expect(page.getByRole('dialog')).toHaveCount(0)
+      await expect(
+        page.getByRole('button', { name: 'Release notes' }),
+      ).toBeFocused()
+    },
+  )
 })
 
 // The drawers that stand in the layout: nothing holds the keyboard in them

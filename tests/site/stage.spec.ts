@@ -605,36 +605,41 @@ test("on a phone the label's strip says how to leave the specimen once the reade
   expect(stripsOnceLeft).toBe(0)
 })
 
-test('on a desktop nothing lies over the specimen while the reader is inside it: there is no strip to say how to leave, and its "Leave the specimen" is out of the accessibility tree', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 720 })
-  await page.goto('/atlas/components/drawer')
-  await expect(page.locator('.stage-view')).toHaveAttribute(
-    'data-phase',
-    'ready',
-  )
+test(
+  'on a desktop nothing lies over the specimen while the reader is inside it: there is no strip to say how to leave, and its "Leave the specimen" is out of the accessibility tree',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.goto('/atlas/components/drawer')
+    await expect(page.locator('.stage-view')).toHaveAttribute(
+      'data-phase',
+      'ready',
+    )
 
-  // Act
-  await page.locator('.stage-view').click()
-  await expect(page.locator('.stage-view')).toHaveAttribute('data-entered', '')
-  const view = await page.locator('.stage-view').boundingBox()
-  const specimen = await page.locator('iframe.stage-frame').boundingBox()
+    // Act
+    await page.locator('.stage-view').click()
+    await expect(page.locator('.stage-view')).toHaveAttribute(
+      'data-entered',
+      '',
+    )
+    const view = await page.locator('.stage-view').boundingBox()
+    const specimen = await page.locator('iframe.stage-frame').boundingBox()
 
-  // Assert
-  // The strip is in the page, hidden, and a role finds no button in it
-  await expect(page.locator('.stage-view .stage-leave')).toBeAttached()
-  await expect(page.locator('.stage-view .stage-leave')).toBeHidden()
-  await expect(
-    page.getByRole('button', { name: 'Leave the specimen' }),
-  ).toHaveCount(0)
-  expect(
-    view && specimen
-      ? [Math.round(specimen.y - view.y), Math.round(view.height)]
-      : null,
-  ).toEqual([0, 346])
-})
+    // Assert
+    // The strip is in the page, hidden, and a role finds no button in it
+    await expect(page.locator('.stage-view .stage-leave')).toBeAttached()
+    await expect(page.locator('.stage-view .stage-leave')).toBeHidden()
+    await expect(
+      page.getByRole('button', { name: 'Leave the specimen' }),
+    ).toHaveCount(0)
+    expect(
+      view && specimen
+        ? [Math.round(specimen.y - view.y), Math.round(view.height)]
+        : null,
+    ).toEqual([0, 346])
+  },
+)
 
 test('on a phone the accessibility tree fills the stage from its top: the strip of the label, gone with it, leaves no empty band above the tree', async ({
   browser,
@@ -919,58 +924,60 @@ test.describe('a page read without scripts', () => {
 
 // The edges of the stage and of the copy control, where a control that gave way under the press would lose it
 for (const edge of ['left', 'right'] as const) {
-  test(`a press 2px from the ${edge} edge of the stage lets the reader in, and one 2px from the ${edge} edge of the copy control copies`, async ({
-    page,
-  }) => {
-    // Arrange
-    await page.emulateMedia({ reducedMotion: 'no-preference' })
-    await page.setViewportSize({ width: 1280, height: 720 })
-    await page.goto('/atlas/components/drawer')
-    const view = page.locator('.stage-view')
-    await expect(view).toHaveAttribute('data-phase', 'ready')
-    // The page has arrived: its blocks rise in over their first second
-    await page.evaluate(async () => {
-      await Promise.allSettled(
-        document
-          .getAnimations()
-          // Only what is drawn is waited for: on an iPhone, WebKit never settles `finished` of a
-          // transition on an element that is not shown, and the test ran out of time
-          .filter(
-            (animation) =>
-              animation.effect instanceof KeyframeEffect &&
-              animation.effect.target?.checkVisibility() === true,
-          )
-          .map(async (animation) => animation.finished),
+  test(
+    `a press 2px from the ${edge} edge of the stage lets the reader in, and one 2px from the ${edge} edge of the copy control copies`,
+    { tag: '@desktop' },
+    async ({ page }) => {
+      // Arrange
+      await page.emulateMedia({ reducedMotion: 'no-preference' })
+      await page.setViewportSize({ width: 1280, height: 720 })
+      await page.goto('/atlas/components/drawer')
+      const view = page.locator('.stage-view')
+      await expect(view).toHaveAttribute('data-phase', 'ready')
+      // The page has arrived: its blocks rise in over their first second
+      await page.evaluate(async () => {
+        await Promise.allSettled(
+          document
+            .getAnimations()
+            // Only what is drawn is waited for: on an iPhone, WebKit never settles `finished` of a
+            // transition on an element that is not shown, and the test ran out of time
+            .filter(
+              (animation) =>
+                animation.effect instanceof KeyframeEffect &&
+                animation.effect.target?.checkVisibility() === true,
+            )
+            .map(async (animation) => animation.finished),
+        )
+      })
+      const copyButton = page.locator(
+        '.first-screen-prompt > .copy-control > .copy-button',
       )
-    })
-    const copyButton = page.locator(
-      '.first-screen-prompt > .copy-control > .copy-button',
-    )
-    const pressNearEdge = async (
-      box: { x: number; y: number; width: number; height: number } | null,
-    ): Promise<void> => {
-      const { x = 0, y = 0, width = 0, height = 0 } = box ?? {}
-      await page.mouse.move(
-        edge === 'left' ? x + 2 : x + width - 2,
-        y + height / 2,
-      )
-      await page.mouse.down()
-      // A press takes a while: the control has answered it by the time it is let go
-      await page.waitForTimeout(120)
-      await page.mouse.up()
-    }
+      const pressNearEdge = async (
+        box: { x: number; y: number; width: number; height: number } | null,
+      ): Promise<void> => {
+        const { x = 0, y = 0, width = 0, height = 0 } = box ?? {}
+        await page.mouse.move(
+          edge === 'left' ? x + 2 : x + width - 2,
+          y + height / 2,
+        )
+        await page.mouse.down()
+        // A press takes a while: the control has answered it by the time it is let go
+        await page.waitForTimeout(120)
+        await page.mouse.up()
+      }
 
-    // Act
-    await pressNearEdge(await copyButton.boundingBox())
-    // The browser answers a copy when it has the time, and "Copied" stays for two seconds
-    await expect(
-      page.locator('.first-screen-prompt > .copy-control'),
-    ).toHaveAttribute('data-outcome', 'copied')
-    await pressNearEdge(await view.boundingBox())
+      // Act
+      await pressNearEdge(await copyButton.boundingBox())
+      // The browser answers a copy when it has the time, and "Copied" stays for two seconds
+      await expect(
+        page.locator('.first-screen-prompt > .copy-control'),
+      ).toHaveAttribute('data-outcome', 'copied')
+      await pressNearEdge(await view.boundingBox())
 
-    // Assert
-    await expect(view).toHaveAttribute('data-entered', '')
-  })
+      // Assert
+      await expect(view).toHaveAttribute('data-entered', '')
+    },
+  )
 }
 
 // A page zoomed to 400% (twice), and a phone on its side; opened directly, and reached by a link of the site, which
