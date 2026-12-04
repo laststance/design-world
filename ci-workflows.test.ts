@@ -565,16 +565,21 @@ test('leaves out of firefox, webkit, iphone and ipad only the specs that Chromiu
   expect(CHROMIUM_ONLY_SPECS.map(({ spec }) => spec)).toEqual([
     'stills.spec.ts',
     'touch-laptop.spec.ts',
+    'lens.spec.ts',
   ])
   expect(CHROMIUM_ONLY_SPECS.every(({ reason }) => reason.length > 20)).toBe(
     true,
   )
   expect(ignoredBy).toEqual({
     chromium: [],
-    firefox: ['**/stills.spec.ts', '**/touch-laptop.spec.ts'],
-    webkit: ['**/stills.spec.ts', '**/touch-laptop.spec.ts'],
-    iphone: ['**/stills.spec.ts', '**/touch-laptop.spec.ts'],
-    ipad: ['**/stills.spec.ts', '**/touch-laptop.spec.ts'],
+    firefox: [
+      '**/stills.spec.ts',
+      '**/touch-laptop.spec.ts',
+      '**/lens.spec.ts',
+    ],
+    webkit: ['**/stills.spec.ts', '**/touch-laptop.spec.ts', '**/lens.spec.ts'],
+    iphone: ['**/stills.spec.ts', '**/touch-laptop.spec.ts', '**/lens.spec.ts'],
+    ipad: ['**/stills.spec.ts', '**/touch-laptop.spec.ts', '**/lens.spec.ts'],
   })
 })
 

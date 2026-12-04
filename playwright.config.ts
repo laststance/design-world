@@ -11,7 +11,7 @@ const SITE_PORT = 8821
  *
  * @example
  * ```ts
- * CHROMIUM_ONLY_SPECS.map(({ spec }) => spec) // => ['stills.spec.ts', 'touch-laptop.spec.ts']
+ * CHROMIUM_ONLY_SPECS.map(({ spec }) => spec) // => ['stills.spec.ts', 'touch-laptop.spec.ts', 'lens.spec.ts']
  * ```
  */
 export const CHROMIUM_ONLY_SPECS: readonly {
@@ -27,6 +27,11 @@ export const CHROMIUM_ONLY_SPECS: readonly {
     spec: 'touch-laptop.spec.ts',
     reason:
       'it launches Chromium with Blink settings that give a fine and a coarse pointer at once',
+  },
+  {
+    spec: 'lens.spec.ts',
+    reason:
+      "the committed accessibility trees (.aria.yml) are recorded with Chromium, and WebKit's tree of a dialog also holds the focus guards that Base UI makes buttons for VoiceOver",
   },
 ]
 
