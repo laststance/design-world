@@ -10,20 +10,14 @@ export const CONTENT_PROBLEMS = {
   DW1001: 'A file or a folder of the content is a link',
   DW1002: 'The frontmatter of a page is not YAML',
   DW1003: 'A variant file is not JSON',
-  DW1004: 'A source file is not YAML',
-  DW1005: 'The list of checked variants is not JSON',
   DW1101: 'A key is missing',
   DW1102: 'A file has a key it cannot have',
   DW1103: 'A value does not fit its key',
   DW1104: 'A check is written twice',
-  DW1105: 'A lastSeen is later than tomorrow',
   DW1106: 'A variant id does not start with its entry id',
   DW1107: 'A variant that is no trial says whether it was chosen',
   DW1108: 'A find or a trial lacks the hash of its source',
   DW1109: 'A variant made for this site has the hash of a source',
-  DW1110: 'A use has the day of a review or its hash without the other',
-  DW1111:
-    'A variant is checked without the hash of its review, or a draft with one',
   DW1201: 'An entry is not at content/atlas/<area>/<entry-id>.mdx',
   DW1202: 'An entry names another area than its folder',
   DW1203: 'A page whose address comes from its file sets a slug',
@@ -37,22 +31,42 @@ export const CONTENT_PROBLEMS = {
   DW1303: 'A variant names another entry than its folder',
   DW1304: 'The entry of a variant does not exist',
   DW1305: 'Two variants of an entry claim one position',
+  DW1308: 'The specimen file of a variant does not exist',
+  DW1401: 'An index page the site links to is missing',
+  DW1403: 'A page in the Atlas is no entry',
+  DW1405: 'A page says it is a draft',
+  DW1601: 'A decision is not at content/decisions/<slug>.mdx',
+  DW1602: 'A decision names a variant that does not exist',
+  DW1603: 'A decision names a variant twice',
+  DW1605: "A page in the decisions' folder is no decision",
+  DW1606: 'Two decisions have one title',
+} as const
+
+/**
+ * The codes of problems the content can no longer have, each with the meaning it had: the rules behind them are gone
+ * (drafts, the owner's reviews, the source files, the review helper), and so are their headings in `ERRORS.md`. They
+ * stay on record so that no code is ever given a second meaning: a new problem takes a number that neither list holds.
+ */
+export const RETIRED_CONTENT_PROBLEMS = {
+  DW1004: 'A source file is not YAML',
+  DW1005: 'The list of checked variants is not JSON',
+  DW1105: 'A lastSeen is later than tomorrow',
+  DW1110: 'A use has the day of a review or its hash without the other',
+  DW1111:
+    'A variant is checked without the hash of its review, or a draft with one',
   DW1306: 'A checked variant is not on the list of checked variants',
   DW1307: 'An id on the list of checked variants names no variant',
-  DW1401: 'An index page the site links to is missing',
   DW1402: 'An index page is a draft',
-  DW1403: 'A page in the Atlas is no entry',
   DW1404: 'A page does not say whether it is a draft',
   DW1501: 'A source file is not at content/sources/<id>.yaml',
   DW1502: 'A use names a source that does not exist',
   DW1503: 'Two source files have one address',
-  DW1601: 'A decision is not at content/decisions/<slug>.mdx',
-  DW1602: 'A decision names a variant that does not exist',
-  DW1603: 'A decision names a variant twice',
   DW1604:
     'A published decision compares a variant that production does not show',
-  DW1605: "A page in the decisions' folder is no decision",
-  DW1606: 'Two decisions have one title',
+  DW2001: 'The review helper was started without a terminal',
+  DW2002: 'The review helper was given an argument it does not know',
+  DW2003: 'A variant to take down does not exist',
+  DW2004: 'A variant to take down is not published',
 } as const
 
 /** The code of one kind of content problem, such as `DW1208`. */
@@ -219,7 +233,7 @@ function quoteValue(value: unknown): string {
  *
  * @param message - The message of the schema's issue.
  * @returns
- * - For a message of the schema's own (an entry without `draft`): that message
+ * - For a message of the schema's own: that message
  * - For Zod's: that the key is missing, with what Zod expected there
  *
  * @example

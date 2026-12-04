@@ -30,8 +30,8 @@ jobs:
       - name: Install Chromium for Playwright
         run: pnpm exec playwright install --with-deps chromium
 
-      # Builds the production site and the review site, serves both on 127.0.0.1, and runs tests/review/ against the
-      # review build and tests/production/ against the production build.
+      # Builds the site twice (once with a base address, for the files only such a build writes), serves the build on
+      # 127.0.0.1 and runs tests/site/ against it.
       - name: Run end-to-end tests
         run: pnpm test:e2e
 

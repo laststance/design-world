@@ -47,7 +47,7 @@ const CONTENT_PAST_THE_CATALOG =
 const FRONTMATTER = 'frontmatter'
 
 /** The two modules whose work is to take a page's text apart: the catalog, and the reader beside it for the sample. */
-const READERS_OF_A_PAGE_FILE = ['lib/catalog.ts', 'lib/page-source.ts']
+const READERS_OF_A_PAGE_FILE = ['lib/catalog.ts', 'scripts/entry-keywords.ts']
 
 /**
  * An address of the site written out: the root of a section, of the licence page, of the specimen pages, of the
@@ -257,26 +257,18 @@ test('the content comes from its files through the catalog alone: of the modules
   expect(modulesThatOpenFiles).toEqual([
     // theme.css, for the two colours Blume is given
     'blume.config.ts',
-    // The record of the moment a build judged the sources from, in the build's runtime folder
-    'lib/build-moment.ts',
+    // The real path of the command that runs, to tell which of Blume's commands it is
+    'lib/blume-command.ts',
     // The content: every page, source and variant file, and whether a variant has its stills and its tree
     'lib/catalog.ts',
-    // The real path of the command that runs, to tell which of Blume's commands it is
-    'lib/draft-mode.ts',
     // The host files of a build and of the checkout (vercel.json, _headers, _redirects)
     'lib/host-headers.ts',
     // The Markdown twins a build has written, and the full file of each section it writes from them
     'lib/section-llms.ts',
-    // The spec ledger, and the tests its rows name
-    'lib/spec-ledger.ts',
-    // The folder of the sample of a partly published site, which it writes
-    'scripts/build-published-sample.ts',
-    // The proof file by which a script knows the server of the review build it started
-    'scripts/own-review-server.ts',
-    // Each file of the project as bytes, for that sample: it parses no content but through lib/page-source.ts
-    'scripts/published-sample.ts',
-    // The pages, the variants' files and the notes the owner's answers are written into, by the review helper alone
-    'scripts/review.ts',
+    // The entries' files, whose search keywords it writes anew (pnpm keywords:fix)
+    'scripts/fix-keywords.ts',
+    // The proof file by which a script knows the server of the build it started
+    'scripts/own-build-server.ts',
     // The stills and trees it writes beside the variants' files
     'scripts/specimen-recording.ts',
     // The code under specimens/ and what it imports, for the style sheets' scan
@@ -343,9 +335,9 @@ test('a page’s frontmatter as Blume hands it over is taken for one thing: the 
   })
 })
 
-test('the reader of a page’s file beside the catalog, lib/page-source.ts, is loaded by the sample of a partly published site, by the review helper, which writes the owner’s answer into a page, and by the production tests alone, and by no module of the site', () => {
+test('the reader of a page’s file beside the catalog, scripts/entry-keywords.ts, is loaded by the script that writes the entries’ search keywords anew (pnpm keywords:fix) and by its own test alone, and by no module of the site', () => {
   // Arrange
-  const pageSourceReader = new URL('lib/page-source.ts', PROJECT_ROOT).href
+  const pageFileReader = new URL('scripts/entry-keywords.ts', PROJECT_ROOT).href
   const codeFiles = projectFiles().filter(
     (file) => CODE.test(file) && !TYPES_ALONE.test(file),
   )
@@ -354,18 +346,14 @@ test('the reader of a page’s file beside the catalog, lib/page-source.ts, is l
   const filesThatLoadIt = codeFiles.filter((file) =>
     modulesNamedIn(file).some(
       (module) =>
-        new URL(module, new URL(file, PROJECT_ROOT)).href === pageSourceReader,
+        new URL(module, new URL(file, PROJECT_ROOT)).href === pageFileReader,
     ),
   )
 
   // Assert
   expect(filesThatLoadIt).toEqual([
-    'lib/page-source.test.ts',
-    'scripts/published-sample.ts',
-    'scripts/review-project.test.ts',
-    'scripts/review-session.ts',
-    'scripts/review-writes.ts',
-    'tests/production/content-state.ts',
+    'scripts/entry-keywords.test.ts',
+    'scripts/fix-keywords.ts',
   ])
 })
 
@@ -386,35 +374,7 @@ test('the catalog builds the site’s addresses: no other module writes one out 
     'lib/catalog.ts',
     // The folder of the specimen pages, as a host's header rule names it
     'lib/host-headers.ts',
-    // The address of an entry's file, for the sample and the production tests, which read apart from the catalog
-    'lib/page-source.ts',
     // The seven sections and the licence page: the list the catalog reports the live ones of
     'lib/site.ts',
-    // The entry the sample publishes
-    'scripts/published-sample.ts',
-  ])
-})
-
-test('only the review helper writes lastSeen and checked: the module that writes a review into a file, scripts/review-writes.ts, is loaded by the helper’s session and by the sample of a partly published site, which is published through it, and by nothing else', () => {
-  // Arrange
-  const reviewWriters = new URL('scripts/review-writes.ts', PROJECT_ROOT).href
-  const codeFiles = projectFiles().filter(
-    (file) => CODE.test(file) && !TYPES_ALONE.test(file),
-  )
-
-  // Act
-  const filesThatLoadIt = codeFiles.filter((file) =>
-    modulesNamedIn(file).some(
-      (module) =>
-        new URL(module, new URL(file, PROJECT_ROOT)).href === reviewWriters,
-    ),
-  )
-
-  // Assert
-  expect(filesThatLoadIt).toEqual([
-    'scripts/published-sample.ts',
-    'scripts/review-project.test.ts',
-    'scripts/review-session.ts',
-    'scripts/review-writes.test.ts',
   ])
 })

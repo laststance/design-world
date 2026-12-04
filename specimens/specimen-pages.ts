@@ -12,11 +12,11 @@ const WITHOUT_SCRIPTS_WITH_STILL_WORDS =
   'Scripts are off in this browser, so this page shows a still of the specimen: the specimen itself runs only as a script.'
 
 /**
- * What a page read without scripts says while its variant has no still yet: the specimen runs only as a script, and
+ * What a page read without scripts says for a variant that has no still: the specimen runs only as a script, and
  * there is no picture to show in its place, so none is promised.
  */
 const WITHOUT_SCRIPTS_WITHOUT_STILL_WORDS =
-  'Scripts are off in this browser, and the specimen runs only as a script: no still of it is taken yet to show in its place.'
+  'Scripts are off in this browser, and the specimen runs only as a script: this variant has no still to show in its place.'
 
 /** What a specimen page needs to render, worked out when the route lists its pages. */
 export interface SpecimenPage {
@@ -47,7 +47,7 @@ interface SpecimenPagePath {
  *
  * @param entry - The variant's entry.
  * @param variant - The variant.
- * @returns The picture, or `null` for a variant that has none yet.
+ * @returns The picture, or `null` for a variant that has none.
  */
 function stillOf(entry: Entry, variant: Variant): SpecimenPage['still'] {
   return variant.hasStill
@@ -60,52 +60,35 @@ function stillOf(entry: Entry, variant: Variant): SpecimenPage['still'] {
 }
 
 /**
- * Chooses what a page read without scripts says, with the picture it shows: the still, once the variant has one;
- * until then, words alone, which promise no picture.
+ * Chooses what a page read without scripts says, with the picture it shows: the still, where the variant has one;
+ * else words alone, which promise no picture.
  *
- * @param still - The picture that stands in for the specimen, or `null` while the variant has none.
+ * @param still - The picture that stands in for the specimen, or `null` where the variant has none.
  * @returns The words for the page's `<noscript>`.
  */
 function withoutScriptsWordsFor(still: SpecimenPage['still']): string {
-  // A variant awaiting its first still has no picture to show: the words say only that the specimen needs a script
+  // A variant without a still has no picture to show: the words say only that the specimen needs a script
   return still === null
     ? WITHOUT_SCRIPTS_WITHOUT_STILL_WORDS
     : WITHOUT_SCRIPTS_WITH_STILL_WORDS
 }
 
 /**
- * Lists the specimen pages a build has: one per variant the build shows, so that a draft's page is absent from the
- * production build, and none for any other id.
+ * Lists the specimen pages the site has: one per variant, and none for any other id.
  *
- * The specimen route (`pages/_specimens/[id].astro`) returns it from `getStaticPaths`, with the catalog and the
- * registry's ids.
+ * The specimen route (`pages/_specimens/[id].astro`) returns it from `getStaticPaths`, with the catalog.
  *
- * @param catalog - The catalog, which decides what this build shows.
- * @param specimenIds - The variant ids the specimen registry has a specimen for.
- * @returns One path per shown variant, carrying what its page needs.
- * @throws When a shown variant has no specimen: its page would run nothing.
+ * @param catalog - The catalog.
+ * @returns One path per variant, carrying what its page needs.
  *
  * @example
  * ```ts
- * specimenPagePaths(reviewCatalog, SPECIMEN_IDS)[0]
+ * specimenPagePaths(catalog)[0]
  * // => { params: { id: 'drawer--overlay' }, props: { page: { variantId: 'drawer--overlay', stillState: 'open', title: 'Drawer, Overlay variant - Design World', still: { … }, withoutScriptsWords: 'Scripts are off in this browser, so this page shows a still of the specimen: …' } } }
  * ```
  */
-export function specimenPagePaths(
-  catalog: Catalog,
-  specimenIds: readonly string[],
-): SpecimenPagePath[] {
-  const shown = shownVariants(catalog)
-  const withoutSpecimen = shown
-    .filter(({ variant }) => !specimenIds.includes(variant.id))
-    .map(({ variant }) => variant.file)
-  // A variant the build shows has to run somewhere
-  if (withoutSpecimen.length > 0) {
-    throw new Error(
-      `No specimen in lib/specimen-files.ts runs ${withoutSpecimen.join(', ')}. Add one under specimens/<entry-id>/ and register it.`,
-    )
-  }
-  return shown.map(({ entry, variant }) => {
+export function specimenPagePaths(catalog: Catalog): SpecimenPagePath[] {
+  return shownVariants(catalog).map(({ entry, variant }) => {
     const still = stillOf(entry, variant)
     return {
       params: { id: variant.id },

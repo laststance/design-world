@@ -40,22 +40,22 @@ export function headerSectionLinks(
 }
 
 /**
- * Lists the links of the top bar and the menu for one page: the sections that are live in this build, with the one
+ * Lists the links of the top bar and the menu for one page: the sections that are live, with the one
  * the page is in marked. A section with nothing published is not linked, since {@link isLive} is the one that says
  * which sections are live.
  *
  * {@link SiteHeader} and {@link MobileNav} call it while a page renders, with the build's catalog and the page's
  * route.
  *
- * @param catalog - The catalog of this build.
+ * @param catalog - The catalog.
  * @param currentRoute - The route of the page being rendered.
  * @returns One link per live section, in navigation order; none while no section is live.
  *
  * @example
  * ```ts
- * liveSectionLinks(reviewCatalog, '/atlas/components/drawer')
+ * liveSectionLinks(catalog, '/atlas/components/drawer')
  * // => [{ label: 'Atlas', href: '/atlas', isCurrent: true }]
- * liveSectionLinks(productionCatalogOfDrafts, '/') // => []
+ * liveSectionLinks(catalogWithoutEntries, '/') // => []
  * ```
  */
 export function liveSectionLinks(

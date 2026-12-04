@@ -1,7 +1,7 @@
 /**
  * The still route, `/stills/<variant-id>.png` and `/stills/<variant-id>.narrow.png`: the build step that copies a
  * variant's stills from beside its file into the build's output. The integration in blume.config.ts injects it as a prerendered route, so a build holds the
- * stills of the variants it shows and no other: the production build holds no still of a draft.
+ * stills the variants have: a variant without a still gets none.
  */
 import { loadCatalog, readStill } from '../../lib/catalog.ts'
 
@@ -14,7 +14,7 @@ interface StillEndpointContext {
 }
 
 /**
- * Lists the stills the build copies: those of the variants the build shows.
+ * Lists the stills the build copies: those the variants have.
  *
  * Astro calls it once while it builds the route's files.
  *
@@ -22,7 +22,7 @@ interface StillEndpointContext {
  *
  * @example
  * ```ts
- * getStaticPaths().map((path) => path.params.id) // => [] in the production build while every variant is a draft
+ * getStaticPaths().map((path) => path.params.id) // => ['drawer--overlay', 'drawer--overlay.narrow', …]
  * ```
  */
 export function getStaticPaths(): ReturnType<typeof stillPaths> {

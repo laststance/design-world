@@ -1,17 +1,16 @@
 import { z } from 'zod'
 
-import { buildMomentOr } from './build-moment.ts'
 import { problemOf } from './content-problems.ts'
 import { SPECIMEN_STATES } from './specimen-states.ts'
-import { utcDayNumber, utcDayNumberOf } from './utc-day.ts'
 
 /**
- * The twelve areas of the Atlas, in the order every list shows them. An entry's `area` is one of them, and the
+ * The fourteen areas of the Atlas, in the order every list shows them. An entry's `area` is one of them, and the
  * entry's file lives in the folder of that name under `content/atlas/`.
  */
 export const AREA_IDS = [
   'components',
   'patterns',
+  'interactions',
   'layout',
   'typography',
   'color',
@@ -21,6 +20,7 @@ export const AREA_IDS = [
   'pages',
   'ux',
   'accessibility',
+  'devices',
   'systems',
 ] as const
 
@@ -31,6 +31,7 @@ export type AreaId = (typeof AREA_IDS)[number]
 export const AREA_LABELS: Readonly<Record<AreaId, string>> = {
   components: 'Components',
   patterns: 'Patterns',
+  interactions: 'Interactions',
   layout: 'Layout',
   typography: 'Typography',
   color: 'Color',
@@ -40,6 +41,7 @@ export const AREA_LABELS: Readonly<Record<AreaId, string>> = {
   pages: 'Pages',
   ux: 'UX',
   accessibility: 'Accessibility',
+  devices: 'Devices',
   systems: 'Systems',
 }
 
@@ -63,7 +65,7 @@ export const ENTRY_ID = z.string().regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u, {
     'An entry id is lowercase words joined by single hyphens, starting with a letter.',
 })
 
-/** A variant's id: its entry's id, two hyphens, and a slug of its own (`drawer--overlay`). It never changes once published. */
+/** A variant's id: its entry's id, two hyphens, and a slug of its own (`drawer--overlay`). Addresses hold it, so it is not changed once the variant is on the site. */
 export const VARIANT_ID = z
   .string()
   .regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*--[a-z0-9]+(?:-[a-z0-9]+)*$/u, {
@@ -71,74 +73,10 @@ export const VARIANT_ID = z
       'A variant id is the entry id, two hyphens and a slug of lowercase words joined by single hyphens.',
   })
 
-/**
- * The ids of the variants the owner has checked, as `content/checked-variants.json` lists them: an id on the list
- * never changes afterwards.
- */
-export const CHECKED_VARIANT_IDS = z.array(VARIANT_ID)
-
 /** An address on the web that a reader can open. */
 const WEB_ADDRESS = z.url({
   protocol: /^https?$/u,
   error: 'Give the full address, starting with https:// or http://.',
-})
-
-/** Days by which a `lastSeen` may run ahead of the build's UTC day: the owner's clock is nine hours ahead of CI. */
-const LAST_SEEN_LEEWAY_DAYS = 1
-
-/**
- * Tells whether a day is no later than tomorrow in UTC, which is the latest day the owner can have opened a source
- * on when a build runs: the owner's clock is up to a day ahead of the build machine's.
- *
- * The `lastSeen` rule of {@link SOURCE_USE} calls it whenever a frontmatter is checked, with the build's moment, or the
- * clock's outside a build and in the dev server, which takes no moment unless it is given one ({@link buildMomentOr});
- * tests pass fixed moments.
- *
- * @param isoDay - The day to judge, written `YYYY-MM-DD`.
- * @param now - The moment the check judges from; only its UTC day counts.
- * @returns
- * - `true` for any day up to and including tomorrow (UTC)
- * - `false` for the day after tomorrow and later
- * @throws When `isoDay` is not written `YYYY-MM-DD`.
- *
- * @example
- * ```ts
- * isNotLaterThanTomorrow('2026-12-01', new Date('2026-11-30T12:00:00Z')) // => true
- * isNotLaterThanTomorrow('2026-12-02', new Date('2026-11-30T12:00:00Z')) // => false
- * ```
- */
-export function isNotLaterThanTomorrow(isoDay: string, now: Date): boolean {
-  return utcDayNumber(isoDay) <= utcDayNumberOf(now) + LAST_SEEN_LEEWAY_DAYS
-}
-
-/**
- * The day the owner last opened a source and checked that it still matches what the entry claims. Only the owner
- * writes it, quoted, because YAML would turn an unquoted date into a date object. It is judged from the moment the
- * build judges its sources from, so that a build pinned at a moment (`DESIGN_WORLD_BUILD_MOMENT`) passes or fails the
- * same on any day; the dev server, which goes on for days, judges it from the clock as each page renders.
- */
-const LAST_SEEN = z.iso
-  // A text that is no date ends here: the rule below works with a date only
-  .date({ error: 'Write lastSeen as a quoted YYYY-MM-DD day.', abort: true })
-  .superRefine((isoDay, context) => {
-    const moment = buildMomentOr(process.env, new Date())
-    // The owner cannot have opened the source on a day that has not come
-    if (!isNotLaterThanTomorrow(isoDay, moment)) {
-      context.addIssue({
-        code: 'custom',
-        message: `is "${isoDay}", a day later than tomorrow (UTC): write the day the source was last opened.`,
-        params: problemOf('DW1105'),
-      })
-    }
-  })
-
-/**
- * The hash the review helper records with a review: the SHA-256 of what the owner reviewed (`lib/review-hash.ts`). The
- * catalog compares it with the item as it stands, and a review whose hash no longer matches counts for nothing.
- */
-const REVIEW_HASH = z.string().regex(/^[0-9a-f]{64}$/u, {
-  error:
-    'Only the review helper writes this hash, 64 characters of 0-9 and a-f, as it records a review (`pnpm review`).',
 })
 
 /** The ids of the six kinds of site the owner named (2026-12-02), in the order the summaries list them. */
@@ -181,74 +119,21 @@ const SITE_KINDS = z
     })
   })
 
-/** A source's id: the name of its file under `content/sources/`, lowercase words and numbers joined by single hyphens. */
-export const SOURCE_ID = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/u, {
-  error:
-    'A source id is the name of its file under content/sources/: lowercase words and numbers joined by single hyphens.',
-})
-
 /**
- * A source as its own file describes it, `content/sources/<id>.yaml`: where it is, what it is called, who publishes it
- * and what kind of thing it is. Every page that uses the source shares the file; what a page says of the source stays
- * with its use ({@link SOURCE_USE}).
+ * One source of a page, under Read or See: where it is, what it is called, who publishes it, what kind of thing it is,
+ * and what to look for there. A page writes each of its sources whole; two pages that cite one address each say what
+ * they look for in it.
  */
-export const SOURCE_FILE = z.strictObject({
+export const SOURCE = z.strictObject({
   title: TEXT,
   url: WEB_ADDRESS,
   publisher: TEXT,
   kind: TEXT,
+  lookFor: TEXT,
 })
 
-/**
- * One use of a source, under Read or See on an entry page: the source by its id, what to look for there, and the day
- * the owner last opened it and found that.
- */
-export const SOURCE_USE = z
-  .strictObject({
-    source: SOURCE_ID,
-    lookFor: TEXT,
-    lastSeen: LAST_SEEN.optional(),
-    /** The hash of what the owner reviewed that day, which the review helper writes with the day. */
-    reviewHash: REVIEW_HASH.optional(),
-  })
-  .superRefine((use, context) => {
-    // The helper writes the day and the hash together: a hash alone vouches for no review
-    if (use.reviewHash !== undefined && use.lastSeen === undefined) {
-      context.addIssue({
-        code: 'custom',
-        path: ['reviewHash'],
-        message:
-          'is set, but the use has no lastSeen: the review helper writes the two together (`pnpm review`). Remove reviewHash.',
-        params: problemOf('DW1110'),
-      })
-    }
-    // A day alone was typed by hand: nothing says what was looked at that day
-    if (use.lastSeen !== undefined && use.reviewHash === undefined) {
-      context.addIssue({
-        code: 'custom',
-        path: ['lastSeen'],
-        message:
-          'is set, but the use has no reviewHash: only the review helper writes lastSeen, with the hash of what the owner looked at (`pnpm review`). Remove lastSeen.',
-        params: problemOf('DW1110'),
-      })
-    }
-  })
-
-/** A source as its own file describes it. */
-export type SourceData = z.infer<typeof SOURCE_FILE>
-
-/** One use of a source as a page writes it. */
-export type SourceUse = z.infer<typeof SOURCE_USE>
-
-/** One source as the catalog hands it out to a page: its own file joined with what the page says of it. */
-export type Source = SourceData &
-  Omit<SourceUse, 'source' | 'reviewHash'> & {
-    /**
-     * Set when the owner once opened the source for this use, and its address or what to look for there has changed
-     * since: the day no longer counts, and the use waits for the owner's review again.
-     */
-    readonly changedSinceReview?: true
-  }
+/** One source as a page writes it and as the catalog hands it out. */
+export type Source = z.infer<typeof SOURCE>
 
 /** The fewest checks an entry has. */
 const ENTRY_CHECKS_MIN = 3
@@ -307,6 +192,22 @@ const DESCRIBED_AS_MAX = 5
 const DESCRIBED_AS_COUNT =
   'Write two to five phrases: the ways people describe the thing before they know its name.'
 
+/** What a Japanese phrase holds at least one of: hiragana, katakana or a kanji. */
+const JAPANESE_CHARACTER =
+  /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u
+
+/** A plain phrase in Japanese, as a person describes the thing before they know its name. */
+const JAPANESE_PHRASE = TEXT.regex(JAPANESE_CHARACTER, {
+  error:
+    'Write the phrase in Japanese: the way a person describes the thing in that language before they know its name.',
+})
+
+/** What an entry runs on, or `any` for a thing that is the same everywhere. */
+const ENTRY_PLATFORMS = ['any', 'web', 'desktop', 'mobile', 'terminal'] as const
+
+/** How often a person meets the thing: 1 on most sites and apps, 2 common, 3 special. */
+const TIERS = [1, 2, 3] as const
+
 /** A near entry that readers confuse with this one, and the difference in a few words. */
 const NOT_THE_SAME_AS = z.strictObject({
   entry: ENTRY_ID,
@@ -328,8 +229,13 @@ export const TERM_KEYS = {
     .array(TEXT)
     .min(DESCRIBED_AS_MIN, { error: DESCRIBED_AS_COUNT })
     .max(DESCRIBED_AS_MAX, { error: DESCRIBED_AS_COUNT }),
-  /** One to three near entries readers confuse with this one. */
-  notTheSameAs: z.array(NOT_THE_SAME_AS).min(1).max(3),
+  /** The same in Japanese ("右から出てくるパネル"): the search finds an entry by them too. */
+  describedAsJa: z
+    .array(JAPANESE_PHRASE)
+    .min(DESCRIBED_AS_MIN, { error: DESCRIBED_AS_COUNT })
+    .max(DESCRIBED_AS_MAX, { error: DESCRIBED_AS_COUNT }),
+  /** The near entries readers confuse with this one; none where it is confused with nothing. */
+  notTheSameAs: z.array(NOT_THE_SAME_AS).default([]),
   /** The entry's own Prompt: the behaviour to ask a coding agent for, naming no library. */
   prompt: TEXT,
   /**
@@ -337,27 +243,26 @@ export const TERM_KEYS = {
    * copied Prompt lists every check, and the page knows each by its words.
    */
   checks: checksOf(ENTRY_CHECKS_MIN),
-  /** Sources to read, each by its id. */
-  read: z.array(SOURCE_USE),
-  /** Places to look at the pattern in use, each by its id. */
-  see: z.array(SOURCE_USE),
+  /** Sources to read, each written whole. */
+  read: z.array(SOURCE),
+  /** Places to look at the pattern in use, each written whole; none where the page names none. */
+  see: z.array(SOURCE).default([]),
   /** The kinds of site the pattern is for; none while nobody has said. */
   siteKinds: SITE_KINDS.optional(),
+  /** What the thing runs on; left out, it counts as the same everywhere. */
+  platform: z.enum(ENTRY_PLATFORMS).optional(),
+  /** How often a person meets the thing (1 on most sites and apps, 2 common, 3 special); the lists put 1 first. */
+  tier: z.union(TIERS.map((tier) => z.literal(tier))).optional(),
 }
 
 /**
  * An entry's whole frontmatter as the catalog reads it: {@link TERM_KEYS} plus the Blume keys the catalog uses.
- * The title is the entry's name and the description its one-sentence definition; both are required for an entry, and
- * so is `draft`, although Blume leaves them optional on other pages. Other Blume keys (`type`, `mode`, ...) pass through.
+ * The title is the entry's name and the description its one-sentence definition; both are required for an entry,
+ * although Blume leaves them optional on other pages. Other Blume keys (`type`, `mode`, ...) pass through.
  */
 export const TERM_PAGE = z.looseObject({
   title: TEXT,
   description: TEXT,
-  // Required, although Blume takes a page without it for a published one: an entry that forgot it must not be published
-  draft: z.boolean({
-    error:
-      'does not say whether the entry is published: write `draft: true`. Only the owner publishes an entry, by writing `draft: false`.',
-  }),
   search: z
     .looseObject({ keywords: z.array(z.string()).default([]) })
     .default({ keywords: [] }),
@@ -370,8 +275,16 @@ const ORIGINS = ['found', 'trial', 'original'] as const
 /** What a variant runs on. */
 const PLATFORMS = ['web', 'desktop', 'mobile', 'terminal'] as const
 
-/** A variant is a draft until the owner's review marks it checked. */
-const VARIANT_STATUSES = ['draft', 'checked'] as const
+/**
+ * A variant's specimen: the path of its file under `specimens/`, a folder or more and a file name. A React component
+ * (`.tsx`) runs with behaviour; a fragment of markup (`.html`) needs none.
+ */
+const SPECIMEN_PATH = z
+  .string()
+  .regex(/^(?:[a-z0-9][a-z0-9-]*\/)+[A-Za-z0-9][A-Za-z0-9-]*\.(?:tsx|html)$/u, {
+    error:
+      'Write the path of the specimen file under specimens/, such as "drawer/Overlay.tsx" or "badge/dot.html": lowercase folders, then a .tsx or .html file.',
+  })
 
 /**
  * One variant of an entry: a version of the pattern that runs. Each lives in a JSON file of its own,
@@ -392,11 +305,11 @@ export const VARIANT = z
     stillState: z.enum(SPECIMEN_STATES, {
       error: `names no state a specimen can start in: write "${SPECIMEN_STATES.join('" or "')}".`,
     }),
-    status: z.enum(VARIANT_STATUSES),
+    /** The file under `specimens/` that runs the variant: a React component or a fragment of markup. */
+    specimen: SPECIMEN_PATH,
     /**
-     * Where the variant comes among its entry's: 1 is first, and the first one a build shows is the one the stage
-     * opens on. Optional: variants without it follow those that have it, by title. It is in the variant's own file
-     * because an entry's frontmatter is published whole, in the page's Markdown copy, and must name no draft.
+     * Where the variant comes among its entry's: 1 is first, and the first one is the one the stage opens on.
+     * Optional: variants without it follow those that have it, by title.
      */
     position: z.int().min(1).optional(),
     /** For a variant kept from a trial: whether it was the one chosen. */
@@ -412,32 +325,10 @@ export const VARIANT = z
           'Write the SHA-256 of the capture or the session, 64 characters of 0-9 and a-f: never its name or its path.',
       })
       .optional(),
-    /** The hash of what the owner reviewed, which the review helper writes as it marks the variant checked. */
-    reviewHash: REVIEW_HASH.optional(),
     /** The kinds of site the variant is for; none while nobody has said. */
     siteKinds: SITE_KINDS.optional(),
   })
   .superRefine((variant, context) => {
-    // A draft has no review to vouch for: the helper takes the hash away with the status
-    if (variant.reviewHash !== undefined && variant.status !== 'checked') {
-      context.addIssue({
-        code: 'custom',
-        path: ['reviewHash'],
-        message:
-          'is set, but the variant is a draft: the review helper writes it as it marks a variant checked, and takes it away with a take-down (`pnpm review`). Remove reviewHash.',
-        params: problemOf('DW1111'),
-      })
-    }
-    // A status alone was typed by hand: nothing says what the owner looked at
-    if (variant.status === 'checked' && variant.reviewHash === undefined) {
-      context.addIssue({
-        code: 'custom',
-        path: ['status'],
-        message:
-          'is "checked", but the variant has no reviewHash: only the review helper marks a variant checked, with the hash of what the owner looked at (`pnpm review`). Write "draft".',
-        params: problemOf('DW1111'),
-      })
-    }
     // Only a trial chooses among its variants
     if (variant.chosen !== undefined && variant.origin !== 'trial') {
       context.addIssue({
@@ -505,23 +396,18 @@ export const DECISION_KEYS = {
     .array(DECISION_VARIANT)
     .min(DECISION_VARIANTS_MIN)
     .max(DECISION_VARIANTS_MAX),
-  /** Sources to read, each by its id. */
-  read: z.array(SOURCE_USE).min(DECISION_SOURCES_MIN),
+  /** Sources to read, each written whole. */
+  read: z.array(SOURCE).min(DECISION_SOURCES_MIN),
   /** Sentences that can be judged true or false on the result, whichever variant is chosen. */
   checks: checksOf(DECISION_CHECKS_MIN),
 }
 
 /**
  * A decision's whole frontmatter as the catalog reads it: {@link DECISION_KEYS} plus the Blume keys the catalog uses.
- * The title and the description are Blume's, and `draft` is required, as on an entry.
+ * The title and the description are Blume's, and both are required, as on an entry.
  */
 export const DECISION_PAGE = z.looseObject({
   title: TEXT,
   description: TEXT,
-  // Required, although Blume takes a page without it for a published one: a decision that forgot it must not be published
-  draft: z.boolean({
-    error:
-      'does not say whether the decision is published: write `draft: true`. Only the owner publishes a decision, by writing `draft: false`.',
-  }),
   ...DECISION_KEYS,
 })

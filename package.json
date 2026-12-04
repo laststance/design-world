@@ -8,17 +8,13 @@
     "node": "24.x"
   },
   "scripts": {
-    "dev": "DESIGN_WORLD_SHOW_DRAFTS=1 blume dev",
+    "dev": "blume dev",
     "build": "blume build",
-    "build:review": "DESIGN_WORLD_SHOW_DRAFTS=1 BLUME_RUNTIME_DIR=.blume-review blume build --preview",
-    "build:published": "jiti scripts/build-published-sample.ts",
+    "build:hosted": "SITE_URL=https://design-world.example VERCEL= blume build && rm -rf .hosted-build && mkdir .hosted-build && mv dist .hosted-build/dist",
     "preview": "blume preview",
-    "preview:review": "astro preview --root .blume-review --ignore-lock",
-    "specimens:record": "pnpm build:review && jiti scripts/record-specimens.ts",
+    "specimens:record": "pnpm build && jiti scripts/record-specimens.ts",
+    "keywords:fix": "jiti scripts/fix-keywords.ts",
     "check": "jiti scripts/check-content.ts",
-    "spec:status": "jiti scripts/spec-status.ts",
-    "review": "jiti scripts/review.ts",
-    "review:summary": "jiti scripts/review.ts --summary",
     "live": "jiti scripts/check-live-site.ts",
     "rebuild:daily": "jiti scripts/daily-rebuild.ts",
     "validate": "blume validate --strict",
@@ -28,9 +24,9 @@
     "format": "prettier --write . '!reference/**' '!.gstack/**' '!.claude/**'",
     "format:check": "prettier --check . '!reference/**' '!.gstack/**' '!.claude/**'",
     "test:unit": "vitest run --coverage",
-    "test:e2e": "SITE_URL= VERCEL= pnpm build && SITE_URL= VERCEL= pnpm build:review && SITE_URL= VERCEL= pnpm build:published && playwright test",
-    "walk": "SITE_URL= VERCEL= pnpm build:review && WALK_URL= playwright test --config playwright.walk.config.ts",
-    "walk:all": "SITE_URL= VERCEL= pnpm build:review && WALK_URL= WALK_ALL=1 playwright test --config playwright.walk.config.ts",
+    "test:e2e": "pnpm build:hosted && SITE_URL= VERCEL= pnpm build && playwright test",
+    "walk": "SITE_URL= VERCEL= pnpm build && WALK_URL= playwright test --config playwright.walk.config.ts",
+    "walk:all": "SITE_URL= VERCEL= pnpm build && WALK_URL= WALK_ALL=1 playwright test --config playwright.walk.config.ts",
     "dead-code": "fallow dead-code --fail-on-issues",
     "dupes": "fallow dupes --fail-on-issues",
     "architecture": "fallow architecture --fail-on-issues",
@@ -44,7 +40,6 @@
     "blume": "2.2.7",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "typescript": "6.0.3",
     "yaml": "2.9.1",
     "zod": "4.6.7"
   },
@@ -65,6 +60,7 @@
     "jiti": "2.7.0",
     "prettier": "3.10.1",
     "prettier-plugin-astro": "1.1.2",
+    "typescript": "6.0.3",
     "vitest": "5.1.2"
   }
 }

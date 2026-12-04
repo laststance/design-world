@@ -32,8 +32,8 @@ interface SpecimenHostProps {
  * the stage that frames it ({@link connectSpecimenFrame}) once the specimen has mounted. A framed page is held out
  * of the reader's reach from before its specimen exists ({@link holdFramedPage}), and a specimen that cannot load says
  * so on the page ({@link SpecimenBoundary}). The registry is a module the build
- * generates ({@link specimenRegistrySource}) with the specimens of the variants it shows and no others, so the host
- * bundles no specimen that the build leaves out.
+ * generates ({@link specimenRegistrySource}) from the variants' files, each specimen a chunk of its own, so a specimen
+ * page loads its own specimen and no other. A React specimen and a static one (a fragment of markup) run alike.
  *
  * Rendered by the specimen route (`pages/_specimens/[id].astro`) with `client:only="react"`: a specimen page shows
  * nothing but its waiting words (after four seconds, the route's until the host is there and the host's until the

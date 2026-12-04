@@ -13,7 +13,7 @@ import {
   liveContentsMarkdown,
 } from './index-markdown.ts'
 
-/** Drawer as its file reads: a draft of the Components area. */
+/** Drawer as its file reads: an entry of the Components area. */
 const DRAWER_FILE: ContentFile = {
   path: 'content/atlas/components/drawer.mdx',
   frontmatter: {
@@ -21,23 +21,31 @@ const DRAWER_FILE: ContentFile = {
     description: 'A drawer is a panel anchored to an edge of the screen.',
     type: 'term',
     mode: 'wide',
-    draft: true,
     area: 'components',
     otherNames: [],
     describedAs: [
       'panel that slides in from the right',
       'slides in from the right',
     ],
+    describedAsJa: ['画面に出る部品', '名前を知らない部品'],
     notTheSameAs: [{ entry: 'modal', difference: 'blocks the page' }],
     prompt: 'Open the details in a drawer anchored to the right edge.',
     checks: ['Escape closes it.', 'Focus returns.', 'It has a close button.'],
     read: [],
     see: [],
-    search: { keywords: ['panel', 'slides', 'right'] },
+    search: {
+      keywords: [
+        'panel',
+        'slides',
+        'right',
+        '画面に出る部品',
+        '名前を知らない部品',
+      ],
+    },
   },
 }
 
-/** Modal as its file reads: a draft of the Components area. */
+/** Modal as its file reads: an entry of the Components area. */
 const MODAL_FILE: ContentFile = {
   path: 'content/atlas/components/modal.mdx',
   frontmatter: {
@@ -45,16 +53,24 @@ const MODAL_FILE: ContentFile = {
     description: 'A modal is a dialog that blocks the page behind it.',
     type: 'term',
     mode: 'wide',
-    draft: true,
     area: 'components',
     otherNames: [],
     describedAs: ['popup that blocks the page', 'blocks the page'],
+    describedAsJa: ['画面に出る部品', '名前を知らない部品'],
     notTheSameAs: [{ entry: 'drawer', difference: 'is anchored to an edge' }],
     prompt: 'Ask for the confirmation in a modal dialog.',
     checks: ['Tab stays inside.', 'Escape closes it.', 'Focus returns.'],
     read: [],
     see: [],
-    search: { keywords: ['popup', 'blocks', 'page'] },
+    search: {
+      keywords: [
+        'popup',
+        'blocks',
+        'page',
+        '画面に出る部品',
+        '名前を知らない部品',
+      ],
+    },
   },
 }
 
@@ -72,7 +88,6 @@ test("writes the home page's list of what is live as Markdown links, under the w
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [],
-    showDrafts: true,
   })
 
   // Act
@@ -84,12 +99,11 @@ test("writes the home page's list of what is live as Markdown links, under the w
   )
 })
 
-test('writes the empty state on the home page while nothing is published, with no words that send the reader on', () => {
+test('writes the empty state on the home page while the site has no entry, with no words that send the reader on', () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES],
     variantFiles: [],
-    showDrafts: false,
   })
 
   // Act
@@ -104,7 +118,6 @@ test("writes the Atlas index's live areas with their number of entries", () => {
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [],
-    showDrafts: true,
   })
 
   // Act
@@ -114,12 +127,11 @@ test("writes the Atlas index's live areas with their number of entries", () => {
   expect(markdown).toBe('- [Components](/atlas/components): 2 entries')
 })
 
-test('writes the empty state on the Atlas index while nothing is published', () => {
+test('writes the empty state on the Atlas index while the site has no entry', () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES],
     variantFiles: [],
-    showDrafts: false,
   })
 
   // Act
@@ -134,7 +146,6 @@ test("writes an area's entries with their definitions", () => {
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [],
-    showDrafts: true,
   })
 
   // Act
@@ -154,7 +165,6 @@ test('once the site has a base address every list links absolute addresses', () 
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [],
-    showDrafts: true,
   })
   const siteUrl = 'https://design-world.example'
 
@@ -175,7 +185,6 @@ test('once the site has a base address every list links absolute addresses', () 
 
 test("the lists Blume writes take the base address from the build's SITE_URL", () => {
   // Arrange
-  vi.stubEnv('DESIGN_WORLD_SHOW_DRAFTS', '1')
   vi.stubEnv('SITE_URL', 'https://design-world.example')
   onTestFinished(() => {
     vi.unstubAllEnvs()
@@ -203,25 +212,20 @@ test("the lists Blume writes take the base address from the build's SITE_URL", (
 
 test('the home page\'s Markdown copy gives the directions about an entry page that the page gives while its library lists an area, beginning "On an entry page"', () => {
   // Arrange
-  vi.stubEnv('DESIGN_WORLD_SHOW_DRAFTS', '1')
-  onTestFinished(() => {
-    vi.unstubAllEnvs()
-  })
+  // The real content, whose entries the build lists, whatever else it holds by now
 
   // Act
-  // The real content, whose entries a build that shows drafts lists, whatever else it holds by now
   const markdown = entryPageDirectionsMarkdown()
 
   // Assert
   expect(markdown).toBe('On an entry page, copy the Prompt and its checks.')
 })
 
-test('writes the empty state on an area index while its entries are drafts', () => {
+test('writes the empty state on an area index while the area has no entry', () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES],
     variantFiles: [],
-    showDrafts: false,
   })
 
   // Act

@@ -27,8 +27,8 @@ interface DecisionPagePath {
 }
 
 /**
- * Lists the pages of the decision route: one for each decision the build shows, with what the page needs before its
- * article renders. A draft decision has no page in the production build.
+ * Lists the pages of the decision route: one for each decision, with what the page needs before its
+ * article renders.
  *
  * `pages/decisions/[slug].astro` returns it from `getStaticPaths`.
  *
@@ -52,7 +52,7 @@ export function decisionPagePaths(
     // Blume builds a page for every content file it shows, so a missing one means the two disagree on what is shown
     if (route === undefined) {
       throw new Error(
-        `The build shows the decision ${decision.file}, but Blume has no page at ${decision.address}: the catalog and Blume disagree on what this build shows.`,
+        `The catalog has the decision ${decision.file}, but Blume has no page at ${decision.address}: the catalog and Blume disagree on what the site holds.`,
       )
     }
     return {

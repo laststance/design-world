@@ -33,17 +33,17 @@ test('has the README give the commands to install, run and build the site, the v
   // Assert
   expect(commandLines).toEqual([
     'pnpm install          # install the pinned dependencies',
-    'pnpm dev              # serve the site with hot reload at http://localhost:4321, drafts shown',
-    'pnpm build            # the production build: dist/, drafts left out',
+    'pnpm dev              # serve the site with hot reload at http://localhost:4321',
+    'pnpm build            # the build: dist/, everything written is published',
   ])
-  expect(manifest.scripts.dev).toBe('DESIGN_WORLD_SHOW_DRAFTS=1 blume dev')
+  expect(manifest.scripts.dev).toBe('blume dev')
   expect(manifest.scripts.build).toBe('blume build')
   expect(readmeOnOneLine).toContain(
     `You need Node.js ${nodeMajor} (\`.node-version\`) and pnpm ${pnpmRelease} (the \`packageManager\` field of \`package.json\`).`,
   )
 })
 
-test('has README and CLAUDE.md name the address of a preview run by hand (http://localhost:4321) and say that only the test suite adds --host 127.0.0.1 and its own ports, which are the ports the suite uses', () => {
+test('has README and CLAUDE.md name the address of a preview run by hand (http://localhost:4321) and say that only the test suite adds --host 127.0.0.1 and its own port, which is the port the suite uses', () => {
   // Arrange
   const readme = readFileSync('README.md', 'utf8')
   const readmeOnOneLine = readOnOneLine('README.md')
@@ -58,31 +58,24 @@ test('has README and CLAUDE.md name the address of a preview run by hand (http:/
   // Act
   const previewLines = readme
     .split('\n')
-    .filter((line) => /^pnpm preview(?::review)?\s/u.test(line))
+    .filter((line) => /^pnpm preview\s/u.test(line))
 
   // Assert
   expect(previewLines).toEqual([
-    'pnpm preview          # serve the production build at http://localhost:4321',
-    'pnpm preview:review   # serve the review build at http://localhost:4321 (it stops where the port is taken)',
+    'pnpm preview          # serve the build at http://localhost:4321',
   ])
   expect(readmeOnOneLine).toContain(
-    'Only the test suite adds `--host 127.0.0.1` and a port of its own to them (8821 for the production build, 8822 for the review build).',
+    'Only the test suite adds `--host 127.0.0.1` and a port of its own to it (8821).',
   )
   expect(claudeOnOneLine).toContain(
-    'run by hand, each serves at http://localhost:4321, which answers on `localhost` and not on `127.0.0.1`',
+    'run by hand, it serves at http://localhost:4321, which answers on `localhost` and not on `127.0.0.1`',
   )
   expect(claudeOnOneLine).toContain(
-    'the suite adds `--host 127.0.0.1 --port <port>` to `pnpm preview` and `pnpm preview:review`',
+    'the suite adds `--host 127.0.0.1 --port 8821` to `pnpm preview`',
   )
-  // The scripts carry no host and no port, so that a run by hand takes the default address
+  // The script carries no host and no port, so that a run by hand takes the default address
   expect(manifest.scripts.preview).toBe('blume preview')
-  expect(manifest.scripts['preview:review']).toBe(
-    'astro preview --root .blume-review --ignore-lock',
-  )
-  expect(suiteCommands).toEqual([
-    'pnpm preview --host 127.0.0.1 --port 8821',
-    'pnpm preview:review --host 127.0.0.1 --port 8822',
-  ])
+  expect(suiteCommands).toEqual(['pnpm preview --host 127.0.0.1 --port 8821'])
 })
 
 test("has CLAUDE.md say that Blume globs the whole project root on every build, reference/ included, and that the patch of Blume in scripts/patches/ keeps reference/ out, as pnpm-workspace.yaml's patchedDependencies has it", () => {
@@ -103,10 +96,8 @@ test("has CLAUDE.md say that Blume globs the whole project root on every build, 
   expect(globItem).toContain(
     'On every build Blume globs the project root for `*.tsx`, `*.jsx`, `*.md` and `*.mdx` (to detect React and math) and no setting of its own excludes a folder: `scripts/patches/` patches it to leave `reference/` out (`patchedDependencies` in `pnpm-workspace.yaml`).',
   )
-  expect(globItem).toContain(
-    '`tests/production/published.spec.ts` fails without it',
-  )
+  expect(globItem).toContain('`scripts/blume-patch.test.ts` fails without it')
   expect(patchPath).toBe('scripts/patches/blume@2.2.7.patch')
   expect(existsSync('scripts/patches/blume@2.2.7.patch')).toBe(true)
-  expect(existsSync('tests/production/published.spec.ts')).toBe(true)
+  expect(existsSync('scripts/blume-patch.test.ts')).toBe(true)
 })

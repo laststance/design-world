@@ -3,7 +3,6 @@ title: Modal
 description: A modal is a dialog that takes over the screen and blocks the page behind it until the reader answers or closes it.
 type: term
 mode: wide
-draft: false
 area: components
 otherNames:
   - modal dialog
@@ -11,6 +10,9 @@ otherNames:
 describedAs:
   - popup that blocks the page
   - confirmation box in the middle of the screen
+describedAsJa:
+  - 画面の真ん中に出て後ろを操作できなくする箱
+  - 確認を求めるポップアップ
 notTheSameAs:
   - entry: drawer
     difference: is anchored to an edge and can leave the page usable
@@ -20,11 +22,20 @@ checks:
   - Escape closes the dialog.
   - Focus returns to the control that opened the dialog.
 read:
-  - source: w3c-apg-dialog-modal
+  - title: Dialog (Modal) Pattern
+    url: https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/
+    publisher: W3C APG
+    kind: Pattern
     lookFor: where focus goes when the dialog opens
-  - source: mdn-dialog-element
+  - title: The Dialog element
+    url: https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog
+    publisher: MDN
+    kind: Reference
     lookFor: the ::backdrop and inert behaviour of showModal()
-  - source: m3-dialogs-overview
+  - title: Dialogs
+    url: https://m3.material.io/components/dialogs/overview
+    publisher: Material Design 3
+    kind: Guidelines
     lookFor: when a dialog is the wrong choice
 see: []
 search:
@@ -38,6 +49,8 @@ search:
     - box
     - middle
     - screen
+    - 画面の真ん中に出て後ろを操作できなくする箱
+    - 確認を求めるポップアップ
 ---
 
 <EntryPage />

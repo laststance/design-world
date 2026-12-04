@@ -16,9 +16,9 @@ interface StageBarProps {
 
 /**
  * The stage's bar: the switch between the variants (a tab list that the arrow keys, Home and End move; a single
- * variant is named instead), the "Accessibility tree" button that swaps the picture for the variant's committed
- * tree, and "Open in a new tab" to the variant's own page. Each variant's link is in the server's HTML; the page's CSS
- * shows the one on the stage.
+ * variant is named instead), the "Accessibility tree" button that swaps the picture for the variant's recorded
+ * tree, and "Open in a new tab" to the variant's own page. Each variant's button and link are in the server's HTML;
+ * the page's CSS shows those of the variant on the stage, and a variant with no recorded tree has no such button.
  *
  * {@link Stage} renders it.
  *
@@ -50,14 +50,21 @@ export function StageBar({
         </p>
       )}
       <div className="stage-tools">
-        <button
-          aria-pressed={isTreeShown}
-          className="stage-tool pill"
-          onClick={onToggleTree}
-          type="button"
-        >
-          Accessibility tree
-        </button>
+        {view.variants
+          // Only a variant whose tree is recorded has a tree to show
+          .filter((variant) => variant.accessibilityTree !== null)
+          .map((variant) => (
+            <button
+              aria-pressed={isTreeShown}
+              className="stage-tool pill"
+              data-variant-part={variant.id}
+              key={variant.id}
+              onClick={onToggleTree}
+              type="button"
+            >
+              Accessibility tree
+            </button>
+          ))}
         {view.variants.map((variant) => (
           <a
             className="stage-tool pill"

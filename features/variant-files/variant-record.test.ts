@@ -7,8 +7,6 @@ import {
   stillPaths,
   variantRecord,
   variantRecordPaths,
-  variantsWithoutAccessibilityTree,
-  variantsWithoutStill,
 } from './variant-record.ts'
 
 /** Drawer as its file reads: a draft entry with three checks. */
@@ -19,13 +17,13 @@ const DRAWER_FILE: ContentFile = {
     description: 'A drawer is a panel anchored to an edge of the screen.',
     type: 'term',
     mode: 'wide',
-    draft: true,
     area: 'components',
     otherNames: [],
     describedAs: [
       'panel that slides in from the right',
       'slides in from the right',
     ],
+    describedAsJa: ['画面に出る部品', '名前を知らない部品'],
     notTheSameAs: [{ entry: 'modal', difference: 'blocks the page behind it' }],
     prompt: 'Open the details in a drawer anchored to the right edge.',
     checks: [
@@ -35,7 +33,15 @@ const DRAWER_FILE: ContentFile = {
     ],
     read: [],
     see: [],
-    search: { keywords: ['panel', 'slides', 'right'] },
+    search: {
+      keywords: [
+        'panel',
+        'slides',
+        'right',
+        '画面に出る部品',
+        '名前を知らない部品',
+      ],
+    },
   },
 }
 
@@ -47,10 +53,10 @@ const MODAL_FILE: ContentFile = {
     description: 'A modal is a dialog that blocks the page behind it.',
     type: 'term',
     mode: 'wide',
-    draft: true,
     area: 'components',
     otherNames: [],
     describedAs: ['popup that blocks the page', 'blocks the page'],
+    describedAsJa: ['画面に出る部品', '名前を知らない部品'],
     notTheSameAs: [{ entry: 'drawer', difference: 'is anchored to an edge' }],
     prompt: 'Ask for the confirmation in a modal dialog.',
     checks: [
@@ -60,7 +66,15 @@ const MODAL_FILE: ContentFile = {
     ],
     read: [],
     see: [],
-    search: { keywords: ['popup', 'blocks', 'page'] },
+    search: {
+      keywords: [
+        'popup',
+        'blocks',
+        'page',
+        '画面に出る部品',
+        '名前を知らない部品',
+      ],
+    },
   },
 }
 
@@ -87,7 +101,7 @@ const PUSH_FILE: VariantFile = {
     platform: 'web',
     movesByItself: false,
     stillState: 'open',
-    status: 'draft',
+    specimen: 'drawer/Push.tsx',
   },
   hasStill: true,
   accessibilityTree: '- main\n',
@@ -107,7 +121,7 @@ const CONFIRM_FILE: VariantFile = {
     platform: 'web',
     movesByItself: false,
     stillState: 'open',
-    status: 'draft',
+    specimen: 'modal/Confirmation.tsx',
   },
 }
 
@@ -116,7 +130,6 @@ test("gives an agent a variant's facts, its Prompt, its entry's checks and its t
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [PUSH_FILE],
-    showDrafts: true,
   })
   const [path] = variantRecordPaths(catalog)
 
@@ -150,7 +163,6 @@ test("makes a record's addresses absolute once the site has a base address", () 
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [PUSH_FILE],
-    showDrafts: true,
   })
   const [path] = variantRecordPaths(catalog)
 
@@ -175,7 +187,6 @@ test('writes a JSON file for every variant the review build shows and for no oth
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [PUSH_FILE, CONFIRM_FILE],
-    showDrafts: true,
   })
 
   // Act
@@ -185,27 +196,11 @@ test('writes a JSON file for every variant the review build shows and for no oth
   expect(ids).toEqual(['drawer--push', 'modal--confirm'])
 })
 
-test('writes no JSON file and copies no still of a draft in the production build', () => {
-  // Arrange
-  const catalog = buildCatalog({
-    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
-    variantFiles: [PUSH_FILE, CONFIRM_FILE],
-    showDrafts: false,
-  })
-
-  // Act
-  const files = [variantRecordPaths(catalog), stillPaths(catalog)]
-
-  // Assert
-  expect(files).toEqual([[], []])
-})
-
 test('copies each still of the shown variants that have them, the narrow one under an id of its own', () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
     variantFiles: [{ ...PUSH_FILE, hasNarrowStill: true }, CONFIRM_FILE],
-    showDrafts: true,
   })
 
   // Act
@@ -220,60 +215,4 @@ test('copies each still of the shown variants that have them, the narrow one und
     ['drawer--push', 'drawer--push', 'window'],
     ['drawer--push.narrow', 'drawer--push', 'narrow'],
   ])
-})
-
-test('names every shown variant that has no still or no committed accessibility tree', () => {
-  // Arrange
-  const catalog = buildCatalog({
-    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
-    variantFiles: [{ ...PUSH_FILE, hasNarrowStill: true }, CONFIRM_FILE],
-    showDrafts: true,
-  })
-
-  // Act
-  const missing = [
-    variantsWithoutStill(catalog),
-    variantsWithoutAccessibilityTree(catalog),
-  ]
-
-  // Assert
-  expect(missing).toEqual([
-    ['variants/modal/modal--confirm.json'],
-    ['variants/modal/modal--confirm.json'],
-  ])
-})
-
-test("names a shown variant that has no still for a phone's stage, unless its own window is a phone's", () => {
-  // Arrange
-  const catalog = buildCatalog({
-    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
-    variantFiles: [
-      { ...PUSH_FILE, hasStill: true, hasNarrowStill: false },
-      {
-        ...CONFIRM_FILE,
-        data: {
-          id: 'modal--confirm',
-          entry: 'modal',
-          title: 'Confirmation',
-          origin: 'original',
-          credit: 'Made for this site, November 2026',
-          keptBecause: 'It asks one question.',
-          prompt: 'Ask for the confirmation in a modal dialog.',
-          platform: 'mobile',
-          movesByItself: false,
-          stillState: 'open',
-          status: 'draft',
-        },
-        hasStill: true,
-        hasNarrowStill: false,
-      },
-    ],
-    showDrafts: true,
-  })
-
-  // Act
-  const withoutStill = variantsWithoutStill(catalog)
-
-  // Assert
-  expect(withoutStill).toEqual(['variants/drawer/drawer--push.json'])
 })

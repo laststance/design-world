@@ -17,7 +17,6 @@ import { join, relative } from 'node:path'
 import { expect, onTestFinished, test } from 'vitest'
 
 import { loadCatalog } from '../lib/catalog.ts'
-import type { Catalog } from '../lib/catalog.ts'
 
 import {
   assertNothingAnswers,
@@ -32,9 +31,7 @@ import type { RecordingJob } from './specimen-recording.ts'
 
 test("records every variant the review build shows, at its window size and at a phone's stage, in its forced still state", () => {
   // Arrange
-  const reviewCatalog = loadCatalog({
-    environment: { DESIGN_WORLD_SHOW_DRAFTS: '1' },
-  })
+  const reviewCatalog = loadCatalog({})
 
   // Act
   const jobs = recordingJobs(reviewCatalog)
@@ -98,32 +95,6 @@ test("records every variant the review build shows, at its window size and at a 
       treePath: null,
     },
   ])
-})
-
-test('records nothing of the production build while every variant is a draft', () => {
-  // Arrange
-  const reviewCatalog = loadCatalog({
-    environment: { DESIGN_WORLD_SHOW_DRAFTS: '1' },
-  })
-  // Whatever the owner has published since: here everything is a draft
-  const productionCatalog: Catalog = {
-    showDrafts: false,
-    entries: reviewCatalog.entries.map((entry) => ({ ...entry, draft: true })),
-    variants: reviewCatalog.variants.map((variant) => ({
-      ...variant,
-      status: 'draft',
-    })),
-    decisions: reviewCatalog.decisions.map((decision) => ({
-      ...decision,
-      draft: true,
-    })),
-  }
-
-  // Act
-  const jobs = recordingJobs(productionCatalog)
-
-  // Assert
-  expect(jobs).toEqual([])
 })
 
 test('refuses to record while something already answers on its port: only its own server may be recorded', async () => {
@@ -1183,7 +1154,7 @@ test('records no other server: one that answers without the text of this build i
 
   // Assert
   await expect(wait).rejects.toThrow(
-    "This checkout's review build did not answer at http://127.0.0.1:8823 in time: its server is slow, or another server has taken the port.",
+    "This checkout's build did not answer at http://127.0.0.1:8823 in time: its server is slow, or another server has taken the port.",
   )
 })
 

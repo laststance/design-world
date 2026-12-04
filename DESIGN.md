@@ -1,6 +1,6 @@
 # Design World: design
 
-The values and rules every page of Design World follows. The values come from the approved mockups' `site.css`
+The values and rules every page of Design World follows. The values come from the mockups' `site.css`
 (measured on the reference pages). `theme.css` declares the same tokens, and `design-document.test.ts` fails when a
 token in this file (a colour, a radius, a size of type, a step of the spacing scale, a time or the top bar's height)
 differs from it. `style-tokens.test.ts` fails when a style sheet of the site writes a spacing, a size of type or a
@@ -91,8 +91,7 @@ text, "Not the same as" with one to three near entries, each linked with its dif
 page's actions at the right ("Copy page", a dark grey pill, and a "Report a problem" link). Then the first screen
 (below), then the section Variants (one row per variant: its name linking to `?variant=<id>`, its credit, why it was
 kept, and its Prompt with a small dark "Copy"), then the sections Read, See (left out when empty), Prompt and Check,
-each under a 26px heading with its count beside it. A source's state is a 13px tag whose words carry it ("Not yet
-opened by the owner"). A Prompt is set in Geist Mono at 16px in a block of its own, with a small dark "Copy".
+each under a 26px heading with its count beside it. A Prompt is set in Geist Mono at 16px in a block of its own, with a small dark "Copy".
 
 ### The first screen
 
@@ -250,7 +249,7 @@ checks, the near entries, the stage's caption, the accessibility tree and a Prom
 Code inside a sentence is text to read as well: Geist Mono at the compact 16px step, never the 0.875em of the words
 around it that Blume gives it.
 The 14px step is for labels, controls and meta lines only; nothing goes below 13px.
-Documentation pages (the entries and the indexes) take their title and section sizes from the approved mockups'
+Documentation pages (the entries and the indexes) take their title and section sizes from the mockups'
 `site.css` (`.doc h1`, `.doc h2`). `theme.css` raises Tailwind's smallest step, which Blume's chrome uses for small
 print, from 12px to 13px.
 
@@ -359,7 +358,7 @@ the movement is; the stage's switch, which a script runs, keeps its own times (3
   page as a picture, and an element that is a picture takes none; so only these are ever pictures: the content of the
   page the reader leaves, "you are here", a title two pages share, and the stage's view. Everything else moves as
   itself, or stands still. The pictures lie below the top bar and take no press themselves: the page under them
-  does, from the first frame it is there, however slowly a machine draws them (`tests/review/motion.spec.ts` runs a
+  does, from the first frame it is there, however slowly a machine draws them (`tests/site/motion.spec.ts` runs a
   change of page at a sixth of the processor's speed, and notes what it cost).
 - A change of page (`theme.css`, under `no-preference`): the page the reader leaves goes first, upwards, fading in
   160ms; the next page's column fades in behind it (180ms) while its blocks rise 28px into place one after the

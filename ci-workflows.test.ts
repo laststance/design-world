@@ -321,7 +321,7 @@ test('runs the unit tests with V8 coverage and writes coverage/coverage-final.js
 test('runs lint, type check, unit tests with V8 coverage and the Playwright tests, the lens snapshot test among them, as the jobs of CI', () => {
   // Arrange
   const scripts = packageScripts()
-  const lens = readFileSync('tests/review/lens.spec.ts', 'utf8')
+  const lens = readFileSync('tests/site/lens.spec.ts', 'utf8')
 
   // Act
   const commandsByWorkflow = {
@@ -330,9 +330,6 @@ test('runs lint, type check, unit tests with V8 coverage and the Playwright test
     unit: runCommandsOf(readWorkflow('test.yml').jobs.unit),
     e2e: runCommandsOf(readWorkflow('e2e.yml').jobs.e2e),
   }
-  const reviewProject = playwrightConfig.projects?.find(
-    (project) => project.name === 'review',
-  )
 
   // Assert
   expect(commandsByWorkflow.lint).toEqual(['pnpm lint'])
@@ -341,14 +338,14 @@ test('runs lint, type check, unit tests with V8 coverage and the Playwright test
   expect(commandsByWorkflow.e2e).toContain('pnpm test:e2e')
   expect(scripts['test:e2e']).toMatch(/&& playwright test$/u)
   expect(scripts['test:unit']).toBe('vitest run --coverage')
-  // The lens test, which compares each specimen's accessibility tree with its committed one, is in the review project
-  expect(reviewProject?.testDir).toBe('./tests/review')
+  // The lens test, which compares each specimen's accessibility tree with its committed one, is in the suite's folder
+  expect(playwrightConfig.testDir).toBe('./tests/site')
   expect(lens).toContain('compareAccessibilityTree')
 })
 
-test('the lens, the keyboard, the flows, the accessibility check and the widths are tested on the review build, where drafts show, and the drafts’ test on the production build alone', () => {
+test('the lens, the keyboard, the flows, the accessibility check and the widths are tested on the one build, which the suite serves on a port of its own', () => {
   // Arrange
-  const specsOnTheReviewBuild = [
+  const specsOnTheBuild = [
     'accessibility.spec.ts',
     'decision-page.spec.ts',
     'entry-page.spec.ts',
@@ -356,40 +353,25 @@ test('the lens, the keyboard, the flows, the accessibility check and the widths 
     'lens.spec.ts',
     'stage-keyboard.spec.ts',
   ]
-  const draftsTest = 'drafts.spec.ts'
 
   // Act
-  const folderOf = (name: string): string =>
-    playwrightConfig.projects?.find((project) => project.name === name)
-      ?.testDir ?? ''
-  const serverOf = (name: string): string =>
-    String(
-      playwrightConfig.projects?.find((project) => project.name === name)?.use
-        ?.baseURL,
-    )
+  const suiteFolder = playwrightConfig.testDir ?? ''
+  const projects = playwrightConfig.projects ?? []
   const places = {
-    reviewFolder: folderOf('review'),
-    reviewServer: serverOf('review'),
-    productionFolder: folderOf('production'),
-    productionServer: serverOf('production'),
-    specsInTheReviewFolder: specsOnTheReviewBuild.filter((spec) =>
-      existsSync(join(folderOf('review'), spec)),
-    ),
-    specsInTheProductionFolder: specsOnTheReviewBuild.filter((spec) =>
-      existsSync(join(folderOf('production'), spec)),
-    ),
-    foldersOfTheDraftsTest: ['review', 'production'].filter((name) =>
-      existsSync(join(folderOf(name), draftsTest)),
+    suiteFolder,
+    projects: projects.map((project) => project.name),
+    servers: projects.map((project) => String(project.use?.baseURL)),
+    specsInTheSuiteFolder: specsOnTheBuild.filter((spec) =>
+      existsSync(join(suiteFolder, spec)),
     ),
   }
 
   // Assert
   expect(places).toEqual({
-    reviewFolder: './tests/review',
-    reviewServer: 'http://127.0.0.1:8822',
-    productionFolder: './tests/production',
-    productionServer: 'http://127.0.0.1:8821',
-    specsInTheReviewFolder: [
+    suiteFolder: './tests/site',
+    projects: ['site'],
+    servers: ['http://127.0.0.1:8821'],
+    specsInTheSuiteFolder: [
       'accessibility.spec.ts',
       'decision-page.spec.ts',
       'entry-page.spec.ts',
@@ -397,8 +379,6 @@ test('the lens, the keyboard, the flows, the accessibility check and the widths 
       'lens.spec.ts',
       'stage-keyboard.spec.ts',
     ],
-    specsInTheProductionFolder: [],
-    foldersOfTheDraftsTest: ['production'],
   })
 })
 
@@ -430,9 +410,9 @@ test('has every pull request run the gates: lint, types, unit tests with coverag
 
   // Assert
   expect(gatesWithoutAPullRequestRun).toEqual([])
-  // The lens and keyboard tests are specs of the review project, which pnpm test:e2e runs
-  expect(existsSync('tests/review/lens.spec.ts')).toBe(true)
-  expect(existsSync('tests/review/stage-keyboard.spec.ts')).toBe(true)
+  // The lens and keyboard tests are specs of the suite, which pnpm test:e2e runs
+  expect(existsSync('tests/site/lens.spec.ts')).toBe(true)
+  expect(existsSync('tests/site/stage-keyboard.spec.ts')).toBe(true)
 })
 
 test('runs format, lint and type checks as jobs of their own, each the only job of a workflow that runs on every push to main and every pull request', () => {
@@ -472,12 +452,7 @@ test("builds the site in CI and runs blume check and blume validate: the build j
   const buildCommands = runCommandsOf(workflow.jobs.build)
 
   // Assert
-  expect(buildCommands).toEqual([
-    'pnpm build',
-    'pnpm build:review',
-    'pnpm check',
-    'pnpm validate',
-  ])
+  expect(buildCommands).toEqual(['pnpm build', 'pnpm check', 'pnpm validate'])
   expect(runsOnPushAndPullRequest(workflow)).toBe(true)
   expect(scripts.build).toBe('blume build')
   expect(scripts.check).toBe('jiti scripts/check-content.ts')

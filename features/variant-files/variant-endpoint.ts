@@ -15,7 +15,7 @@ interface VariantEndpointContext {
 }
 
 /**
- * Lists the JSON files the build writes: one per variant the build shows.
+ * Lists the JSON files the build writes: one per variant.
  *
  * Astro calls it once while it builds the route's pages.
  *
@@ -23,7 +23,7 @@ interface VariantEndpointContext {
  *
  * @example
  * ```ts
- * getStaticPaths()[0]?.params // => { id: 'drawer--overlay' } in the review build
+ * getStaticPaths()[0]?.params // => { id: 'drawer--overlay' }
  * ```
  */
 export function getStaticPaths(): ReturnType<typeof variantRecordPaths> {

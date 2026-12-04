@@ -2,7 +2,7 @@ import { createServer } from 'node:http'
 
 import { errors, expect, test } from '@playwright/test'
 
-import { recordedVariants } from '../review/recorded-variants.ts'
+import { recordedVariants } from '../site/recorded-variants.ts'
 
 import { ACTIONS } from './walk-actions.ts'
 import type { WalkAction } from './walk-actions.ts'

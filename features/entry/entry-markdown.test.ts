@@ -1,8 +1,7 @@
 import { expect, onTestFinished, test, vi } from 'vitest'
 
 import { buildCatalog, entryTitled } from '../../lib/catalog.ts'
-import type { ContentFile, SourceFile, VariantFile } from '../../lib/catalog.ts'
-import { useReviewHash } from '../../lib/review-hash.ts'
+import type { ContentFile, VariantFile } from '../../lib/catalog.ts'
 
 import { entryMarkdown, entryPageMarkdown } from './entry-markdown.ts'
 
@@ -14,13 +13,13 @@ const DRAWER_FILE: ContentFile = {
     description: 'A drawer is a panel anchored to an edge of the screen.',
     type: 'term',
     mode: 'wide',
-    draft: true,
     area: 'components',
     otherNames: ['side panel', 'slide-over'],
     describedAs: [
       'panel that slides in from the right',
       'slides in from the right',
     ],
+    describedAsJa: ['画面に出る部品', '名前を知らない部品'],
     notTheSameAs: [
       {
         entry: 'modal',
@@ -36,21 +35,31 @@ const DRAWER_FILE: ContentFile = {
     ],
     read: [
       {
-        source: 'm3-side-sheets-overview',
+        title: 'Side sheets',
+        url: 'https://m3.material.io/components/side-sheets/overview',
+        publisher: 'Material Design 3',
+        kind: 'Guidelines',
         lookFor: 'the difference between a standard and a modal side sheet',
       },
       {
-        source: 'mdn-dialog-element',
+        title: 'The Dialog element',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog',
+        publisher: 'MDN',
+        kind: 'Reference',
         lookFor: 'show() against showModal()',
-        lastSeen: '2026-11-24',
-        reviewHash: useReviewHash({
-          url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog',
-          lookFor: 'show() against showModal()',
-        }),
       },
     ],
     see: [],
-    search: { keywords: ['side panel', 'slide-over', 'slides', 'right'] },
+    search: {
+      keywords: [
+        'side panel',
+        'slide-over',
+        'slides',
+        'right',
+        '画面に出る部品',
+        '名前を知らない部品',
+      ],
+    },
   },
 }
 
@@ -61,11 +70,11 @@ const MODAL_FILE: ContentFile = {
     title: 'Modal',
     description: 'A modal is a dialog that blocks the page behind it.',
     type: 'term',
-    draft: false,
     mode: 'wide',
     area: 'components',
     otherNames: [],
     describedAs: ['popup that blocks the page', 'blocks the page'],
+    describedAsJa: ['画面に出る部品', '名前を知らない部品'],
     notTheSameAs: [
       {
         entry: 'drawer',
@@ -81,44 +90,24 @@ const MODAL_FILE: ContentFile = {
     read: [],
     see: [
       {
-        source: 'component-gallery-modal',
+        title: 'The Component Gallery',
+        url: 'https://component.gallery/components/modal/',
+        publisher: 'The Component Gallery',
+        kind: 'Gallery',
         lookFor: 'the names each design system gives it',
       },
     ],
-    search: { keywords: ['popup', 'blocks', 'page'] },
+    search: {
+      keywords: [
+        'popup',
+        'blocks',
+        'page',
+        '画面に出る部品',
+        '名前を知らない部品',
+      ],
+    },
   },
 }
-
-/** The files of the three sources the two entries name. */
-const SOURCE_FILES: SourceFile[] = [
-  {
-    path: 'content/sources/m3-side-sheets-overview.yaml',
-    data: {
-      title: 'Side sheets',
-      url: 'https://m3.material.io/components/side-sheets/overview',
-      publisher: 'Material Design 3',
-      kind: 'Guidelines',
-    },
-  },
-  {
-    path: 'content/sources/mdn-dialog-element.yaml',
-    data: {
-      title: 'The Dialog element',
-      url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog',
-      publisher: 'MDN',
-      kind: 'Reference',
-    },
-  },
-  {
-    path: 'content/sources/component-gallery-modal.yaml',
-    data: {
-      title: 'The Component Gallery',
-      url: 'https://component.gallery/components/modal/',
-      publisher: 'The Component Gallery',
-      kind: 'Gallery',
-    },
-  },
-]
 
 /** The index pages every entry needs: the Atlas's and the one of its area. */
 const INDEX_FILES: readonly ContentFile[] = [
@@ -144,7 +133,7 @@ const VARIANT_FILES: VariantFile[] = [
       platform: 'web',
       movesByItself: false,
       stillState: 'open',
-      status: 'draft',
+      specimen: 'drawer/Overlay.tsx',
     },
   },
   {
@@ -161,7 +150,7 @@ const VARIANT_FILES: VariantFile[] = [
       platform: 'web',
       movesByItself: false,
       stillState: 'open',
-      status: 'draft',
+      specimen: 'drawer/Push.tsx',
     },
   },
 ]
@@ -170,16 +159,12 @@ test('writes the whole entry as plain Markdown: definition, names, near entries,
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
-    sourceFiles: SOURCE_FILES,
     variantFiles: VARIANT_FILES,
-    showDrafts: true,
   })
   const drawer = entryTitled(catalog, 'Drawer')
 
   // Act
-  const markdown = drawer
-    ? entryMarkdown(catalog, drawer, new Date('2026-11-30T09:00:00Z'))
-    : 'no drawer'
+  const markdown = drawer ? entryMarkdown(catalog, drawer) : 'no drawer'
 
   // Assert
   expect(markdown).toBe(
@@ -224,8 +209,8 @@ test('writes the whole entry as plain Markdown: definition, names, near entries,
       '',
       '## Read',
       '',
-      '- [Side sheets](https://m3.material.io/components/side-sheets/overview) (Material Design 3, Guidelines). Look for: the difference between a standard and a modal side sheet. Not yet opened by the owner.',
-      '- [The Dialog element](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog) (MDN, Reference). Look for: show() against showModal(). Seen Nov 24, 2026.',
+      '- [Side sheets](https://m3.material.io/components/side-sheets/overview) (Material Design 3, Guidelines). Look for: the difference between a standard and a modal side sheet.',
+      '- [The Dialog element](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog) (MDN, Reference). Look for: show() against showModal().',
       '',
       '## Prompt',
       '',
@@ -245,20 +230,13 @@ test('once the site has a base address every address of the copy is absolute: an
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
-    sourceFiles: SOURCE_FILES,
     variantFiles: VARIANT_FILES,
-    showDrafts: true,
   })
   const drawer = entryTitled(catalog, 'Drawer')
 
   // Act
   const markdown = drawer
-    ? entryMarkdown(
-        catalog,
-        drawer,
-        new Date('2026-11-30T09:00:00Z'),
-        'https://design-world.example',
-      )
+    ? entryMarkdown(catalog, drawer, 'https://design-world.example')
     : 'no drawer'
 
   // Assert
@@ -290,65 +268,6 @@ test("the copy Blume writes takes the base address from the build's SITE_URL", (
   // Assert
   expect(markdown).toContain(
     'Data: https://design-world.example/variants/drawer--push.json',
-  )
-})
-
-test('the copy Blume writes refuses to judge the sources from a clock of its own when the build took no moment', () => {
-  // Arrange
-  vi.stubEnv('DESIGN_WORLD_SHOW_DRAFTS', '1')
-  vi.stubEnv('DESIGN_WORLD_BUILD_MOMENT', undefined)
-  onTestFinished(() => {
-    vi.unstubAllEnvs()
-  })
-
-  // Act
-  const serialize = () =>
-    entryPageMarkdown({ frontmatter: { title: 'Drawer' } })
-
-  // Assert
-  expect(serialize).toThrow(
-    'DESIGN_WORLD_BUILD_MOMENT is not set: blume.config.ts sets it when Blume loads it, before anything is rendered.',
-  )
-})
-
-test('names a near entry without a link, and lists no variants, when the production build leaves them out', () => {
-  // Arrange
-  const catalog = buildCatalog({
-    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
-    sourceFiles: SOURCE_FILES,
-    variantFiles: VARIANT_FILES,
-    showDrafts: false,
-  })
-  const modal = entryTitled(catalog, 'Modal')
-
-  // Act
-  const markdown = modal
-    ? entryMarkdown(catalog, modal, new Date('2026-11-30T09:00:00Z'))
-    : 'no modal'
-
-  // Assert
-  expect(markdown).toBe(
-    [
-      'A modal is a dialog that blocks the page behind it.',
-      '',
-      'Not the same as:',
-      '',
-      '- Drawer: is anchored to an edge and can leave the page usable',
-      '',
-      '## See',
-      '',
-      '- [The Component Gallery](https://component.gallery/components/modal/) (The Component Gallery, Gallery). Look for: the names each design system gives it. Not yet opened by the owner.',
-      '',
-      '## Prompt',
-      '',
-      '> Ask for the confirmation in a modal dialog centred on the screen.',
-      '',
-      '## Check',
-      '',
-      '- With the dialog open, Tab never reaches the page behind it.',
-      '- Escape closes the dialog.',
-      '- Focus returns to the control that opened the dialog.',
-    ].join('\n'),
   )
 })
 

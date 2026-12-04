@@ -22,7 +22,6 @@
  * ```
  */
 import { blumeData } from '../../lib/blume-data.ts'
-import { buildMomentOf } from '../../lib/build-moment.ts'
 import { loadCatalog } from '../../lib/catalog.ts'
 import PageActionsRow from '../page-actions/PageActionsRow.astro'
 import { CopyControl } from './copy/CopyControl.tsx'
@@ -36,7 +35,6 @@ import EntryVariants from './EntryVariants.astro'
 const view = entryPageView(
   loadCatalog(),
   Astro.url.pathname,
-  buildMomentOf(process.env),
   blumeData.config.site,
 )
 const { entry } = view
@@ -51,23 +49,20 @@ const { entry } = view
           <dd>{view.otherNames}</dd>
         </div>
       )}
-      <div class="entry-fact">
-        <dt>Not the same as</dt>
-        <dd>
-          <ul class="entry-near">
-            {view.nearEntries.map((near) => (
-              <li>
-                {near.address ? (
-                  <a href={near.address}>{near.title}</a>
-                ) : (
-                  <span class="entry-near-name">{near.title}</span>
-                )}
-                : {near.difference}
-              </li>
-            ))}
-          </ul>
-        </dd>
-      </div>
+      {view.nearEntries.length > 0 && (
+        <div class="entry-fact">
+          <dt>Not the same as</dt>
+          <dd>
+            <ul class="entry-near">
+              {view.nearEntries.map((near) => (
+                <li>
+                  <a href={near.address}>{near.title}</a>: {near.difference}
+                </li>
+              ))}
+            </ul>
+          </dd>
+        </div>
+      )}
     </dl>
     <PageActionsRow
       reportProblemAddress={view.reportProblemAddress}

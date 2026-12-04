@@ -1,8 +1,7 @@
 import { expect, test } from 'vitest'
 
 import { buildCatalog } from '../../lib/catalog.ts'
-import type { ContentFile, SourceFile, VariantFile } from '../../lib/catalog.ts'
-import { useReviewHash } from '../../lib/review-hash.ts'
+import type { ContentFile, VariantFile } from '../../lib/catalog.ts'
 
 import { decisionPageView } from './decision-view.ts'
 
@@ -14,19 +13,27 @@ const DRAWER_FILE: ContentFile = {
     description: 'A drawer is a panel anchored to an edge of the screen.',
     type: 'term',
     mode: 'wide',
-    draft: true,
     area: 'components',
     otherNames: ['side panel'],
     describedAs: [
       'panel that slides in from the right',
       'slides in from the right',
     ],
+    describedAsJa: ['画面に出る部品', '名前を知らない部品'],
     notTheSameAs: [{ entry: 'modal', difference: 'blocks the page' }],
     prompt: 'Open the details in a drawer anchored to the right edge.',
     checks: ['Escape closes it.', 'Focus returns.', 'It has a close button.'],
     read: [],
     see: [],
-    search: { keywords: ['side panel', 'slides', 'right'] },
+    search: {
+      keywords: [
+        'side panel',
+        'slides',
+        'right',
+        '画面に出る部品',
+        '名前を知らない部品',
+      ],
+    },
   },
 }
 
@@ -38,16 +45,24 @@ const MODAL_FILE: ContentFile = {
     description: 'A modal is a dialog that blocks the page behind it.',
     type: 'term',
     mode: 'wide',
-    draft: true,
     area: 'components',
     otherNames: [],
     describedAs: ['popup that blocks the page', 'blocks the page'],
+    describedAsJa: ['画面に出る部品', '名前を知らない部品'],
     notTheSameAs: [{ entry: 'drawer', difference: 'is anchored to an edge' }],
     prompt: 'Ask for the confirmation in a modal dialog.',
     checks: ['Tab stays inside.', 'Escape closes it.', 'Focus returns.'],
     read: [],
     see: [],
-    search: { keywords: ['popup', 'blocks', 'page'] },
+    search: {
+      keywords: [
+        'popup',
+        'blocks',
+        'page',
+        '画面に出る部品',
+        '名前を知らない部品',
+      ],
+    },
   },
 }
 
@@ -75,7 +90,7 @@ const VARIANT_FILES: VariantFile[] = [
       platform: 'web',
       movesByItself: false,
       stillState: 'open',
-      status: 'draft',
+      specimen: 'drawer/Push.tsx',
       position: 2,
     },
     hasStill: true,
@@ -93,50 +108,10 @@ const VARIANT_FILES: VariantFile[] = [
       platform: 'web',
       movesByItself: false,
       stillState: 'open',
-      status: 'draft',
+      specimen: 'drawer/Overlay.tsx',
       position: 1,
     },
     hasStill: true,
-  },
-]
-
-/** The files of the four sources the decision names. */
-const SOURCE_FILES: SourceFile[] = [
-  {
-    path: 'content/sources/fluent2-drawer-usage.yaml',
-    data: {
-      title: 'React Drawer',
-      url: 'https://fluent2.microsoft.design/components/web/react/core/drawer/usage',
-      publisher: 'Microsoft Fluent 2',
-      kind: 'Guidelines',
-    },
-  },
-  {
-    path: 'content/sources/m3-side-sheets-guidelines.yaml',
-    data: {
-      title: 'Side sheets',
-      url: 'https://m3.material.io/components/side-sheets/guidelines',
-      publisher: 'Material Design 3',
-      kind: 'Guidelines',
-    },
-  },
-  {
-    path: 'content/sources/atlassian-drawer-usage.yaml',
-    data: {
-      title: 'Drawer',
-      url: 'https://atlassian.design/components/drawer/usage',
-      publisher: 'Atlassian Design System',
-      kind: 'Guidelines',
-    },
-  },
-  {
-    path: 'content/sources/mdn-inert.yaml',
-    data: {
-      title: 'inert HTML global attribute',
-      url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/inert',
-      publisher: 'MDN',
-      kind: 'Reference',
-    },
   },
 ]
 
@@ -148,7 +123,6 @@ const DECISION_FILE: ContentFile = {
     description:
       'An overlay drawer takes the page away while it is open and a push drawer leaves it in use.',
     type: 'decision',
-    draft: true,
     question:
       'Does the page behind the drawer stay usable while the drawer is open?',
     variants: [
@@ -164,23 +138,33 @@ const DECISION_FILE: ContentFile = {
     ],
     read: [
       {
-        source: 'fluent2-drawer-usage',
+        title: 'React Drawer',
+        url: 'https://fluent2.microsoft.design/components/web/react/core/drawer/usage',
+        publisher: 'Microsoft Fluent 2',
+        kind: 'Guidelines',
         lookFor: 'when to use an inline drawer',
-        lastSeen: '2026-11-24',
-        reviewHash: useReviewHash({
-          url: 'https://fluent2.microsoft.design/components/web/react/core/drawer/usage',
-          lookFor: 'when to use an inline drawer',
-        }),
       },
       {
-        source: 'm3-side-sheets-guidelines',
+        title: 'Side sheets',
+        url: 'https://m3.material.io/components/side-sheets/guidelines',
+        publisher: 'Material Design 3',
+        kind: 'Guidelines',
         lookFor: 'what the body area does',
       },
       {
-        source: 'atlassian-drawer-usage',
+        title: 'Drawer',
+        url: 'https://atlassian.design/components/drawer/usage',
+        publisher: 'Atlassian Design System',
+        kind: 'Guidelines',
         lookFor: 'the section on covered UI',
       },
-      { source: 'mdn-inert', lookFor: 'what inert takes away' },
+      {
+        title: 'inert HTML global attribute',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/inert',
+        publisher: 'MDN',
+        kind: 'Reference',
+        lookFor: 'what inert takes away',
+      },
     ],
     checks: [
       'Escape closes the drawer.',
@@ -196,20 +180,15 @@ const DECISION_FILE: ContentFile = {
 /** The review build's catalog of the files above. */
 const CATALOG = buildCatalog({
   contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE, DECISION_FILE],
-  sourceFiles: SOURCE_FILES,
   variantFiles: VARIANT_FILES,
-  showDrafts: true,
 })
-
-/** The day the pages below are judged from. */
-const TODAY = new Date('2026-12-03T00:00:00.000Z')
 
 test('a decision page gives its question, each variant with when to choose it in the decision’s order, and how much there is to compare, read and check', () => {
   // Arrange
   const address = '/decisions/drawer-over-or-beside'
 
   // Act
-  const view = decisionPageView(CATALOG, address, TODAY, null)
+  const view = decisionPageView(CATALOG, address, null)
 
   // Assert
   expect({
@@ -244,7 +223,6 @@ test('the stage of a decision page holds the variants it compares, and its copy 
   const { firstScreen, firstScreenStyles } = decisionPageView(
     CATALOG,
     address,
-    TODAY,
     null,
   )
 
@@ -298,12 +276,12 @@ test('the stage of a decision page holds the variants it compares, and its copy 
   })
 })
 
-test('the Read section of a decision page lists each source whole, with where it stands with the owner', () => {
+test('the Read section of a decision page lists each source whole: its title, its address and what to look for', () => {
   // Arrange
   const address = '/decisions/drawer-over-or-beside'
 
   // Act
-  const { sourceSection } = decisionPageView(CATALOG, address, TODAY, null)
+  const { sourceSection } = decisionPageView(CATALOG, address, null)
 
   // Assert
   expect({
@@ -315,7 +293,6 @@ test('the Read section of a decision page lists each source whole, with where it
       row.publisher,
       row.url,
       row.lookFor,
-      row.state.words,
     ]),
   }).toEqual({
     heading: 'Read',
@@ -327,28 +304,24 @@ test('the Read section of a decision page lists each source whole, with where it
         'Microsoft Fluent 2',
         'https://fluent2.microsoft.design/components/web/react/core/drawer/usage',
         'when to use an inline drawer',
-        'Seen Nov 24, 2026',
       ],
       [
         'Side sheets',
         'Material Design 3',
         'https://m3.material.io/components/side-sheets/guidelines',
         'what the body area does',
-        'Not yet opened by the owner',
       ],
       [
         'Drawer',
         'Atlassian Design System',
         'https://atlassian.design/components/drawer/usage',
         'the section on covered UI',
-        'Not yet opened by the owner',
       ],
       [
         'inert HTML global attribute',
         'MDN',
         'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/inert',
         'what inert takes away',
-        'Not yet opened by the owner',
       ],
     ],
   })
@@ -359,12 +332,7 @@ test('the Prompt section of a decision page gives each variant’s Prompt to cop
   const address = '/decisions/drawer-over-or-beside'
 
   // Act
-  const { promptRows, promptCount } = decisionPageView(
-    CATALOG,
-    address,
-    TODAY,
-    null,
-  )
+  const { promptRows, promptCount } = decisionPageView(CATALOG, address, null)
 
   // Assert
   expect({ promptCount, promptRows }).toEqual({
@@ -397,11 +365,10 @@ test('"Report a problem" on a decision page opens a new issue that names the pag
   const address = '/decisions/drawer-over-or-beside'
 
   // Act
-  const withoutBase = decisionPageView(CATALOG, address, TODAY, null)
+  const withoutBase = decisionPageView(CATALOG, address, null)
   const withBase = decisionPageView(
     CATALOG,
     address,
-    TODAY,
     'https://design-world.example',
   )
 
@@ -420,7 +387,7 @@ test('the decision’s tag refuses a page that is no decision’s, naming the pa
   const address = '/atlas/components/drawer'
 
   // Act
-  const render = () => decisionPageView(CATALOG, address, TODAY, null)
+  const render = () => decisionPageView(CATALOG, address, null)
 
   // Assert
   expect(render).toThrow(

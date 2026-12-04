@@ -96,8 +96,7 @@ function twinsOf(outputFolder: string, section: Section): PageTwin[] {
 
 /**
  * Writes a full file for each section a build has pages of, at `<section>/llms-full.txt`: the Markdown of every page
- * of the section in one file, beside the site's own `llms-full.txt`. A build holds a twin only for a page it
- * publishes, so a draft is in none.
+ * of the section in one file, beside the site's own `llms-full.txt`.
  *
  * The site's integration calls it once a build is done, when the twins are written.
  *
@@ -130,9 +129,9 @@ export function writeSectionLlmsFiles(
 /**
  * Gives the sentence that tells a reader of llms.txt where each live section's full file is.
  *
- * `blume.config.ts` hands it to Blume as the details of llms.txt, with the sections this build shows.
+ * `blume.config.ts` hands it to Blume as the details of llms.txt, with the live sections.
  *
- * @param liveSections - The sections with pages in this build.
+ * @param liveSections - The sections with pages.
  * @returns The sentence, or `undefined` while no section is live.
  *
  * @example
@@ -152,4 +151,30 @@ export function sectionLlmsDetails(
     (section) => `${section.label} at ${section.path}/${FULL_FILE}`,
   )
   return `Each section also has every page of its own in one file: ${files.join(', ')}.`
+}
+
+/**
+ * Picks the sections that have a page below them, in the order given: the sections a build writes a file for, and so
+ * the ones the sentence of llms.txt names. A section counts by its pages, not by whether the site links it yet: a
+ * section with a page and no index page still has a file.
+ *
+ * The site's configuration calls it with the addresses of the catalog's entries and decisions.
+ *
+ * @param sections - The site's sections.
+ * @param pageAddresses - The address of each page the catalog holds.
+ * @returns The sections with at least one of those pages below them.
+ *
+ * @example
+ * ```ts
+ * sectionsWithPages(SECTIONS, addresses).map((section) => section.label)
+ * // => ['Decisions', 'Atlas'], when a page of each is among the addresses
+ * ```
+ */
+export function sectionsWithPages(
+  sections: readonly Section[],
+  pageAddresses: readonly string[],
+): Section[] {
+  return sections.filter((section) =>
+    pageAddresses.some((address) => address.startsWith(`${section.path}/`)),
+  )
 }

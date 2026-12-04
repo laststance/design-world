@@ -4,7 +4,7 @@ import { expect, test } from 'vitest'
 import { parse } from 'yaml'
 
 import { projectFiles } from './git-files.ts'
-import { SPECIMEN_FILES } from './lib/specimen-files.ts'
+import { loadCatalog, specimenFile } from './lib/catalog.ts'
 
 /** The texts of a variant file that are written for readers, which no source file may copy. */
 interface VariantTexts {
@@ -34,11 +34,13 @@ test("builds every variant on one shared shell and keeps each variant's texts in
   )
 
   // Act
-  const specimensWithoutTheShell = Object.values(SPECIMEN_FILES).filter(
+  // A static specimen (.html) is markup with no imports, so only the React ones take the shell
+  const reactSpecimenFiles = loadCatalog()
+    .variants.map((variant) => specimenFile(variant))
+    .filter((file) => file.endsWith('.tsx'))
+  const specimensWithoutTheShell = reactSpecimenFiles.filter(
     (file) =>
-      !readFileSync(`specimens/${file}`, 'utf8').includes(
-        "from '../shared/AppScreen.tsx'",
-      ),
+      !readFileSync(file, 'utf8').includes("from '../shared/AppScreen.tsx'"),
   )
   const writtenTexts = variantFiles.flatMap((file) => {
     const variant: VariantTexts = JSON.parse(readFileSync(file, 'utf8'))
@@ -57,7 +59,7 @@ test("builds every variant on one shared shell and keeps each variant's texts in
 
   // Assert
   // A scan that found no specimen and no variant would pass on nothing
-  expect(Object.keys(SPECIMEN_FILES).length).toBeGreaterThan(0)
+  expect(reactSpecimenFiles.length).toBeGreaterThan(0)
   expect(variantFiles.length).toBeGreaterThan(0)
   expect(specimensWithoutTheShell).toEqual([])
   expect(sourceFilesHoldingAText).toEqual([])

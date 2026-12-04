@@ -2,12 +2,12 @@ import { expect, test } from 'vitest'
 
 import { specimenRegistrySource } from './registry-module.ts'
 
-test('a build that shows only Push registers its specimen alone, so no other specimen is bundled', () => {
+test('a React specimen is registered by the file its variant names, so no other specimen is bundled', () => {
   // Arrange
-  const shownVariantIds = ['drawer--push']
+  const variants = [{ id: 'drawer--push', specimen: 'drawer/Push.tsx' }]
 
   // Act
-  const source = specimenRegistrySource(shownVariantIds, '/project/specimens')
+  const source = specimenRegistrySource(variants, '/project')
 
   // Assert
   expect(source).toBe(
@@ -22,28 +22,27 @@ test('a build that shows only Push registers its specimen alone, so no other spe
   )
 })
 
-test('a build that shows no variant registers no specimen and imports nothing', () => {
+test('a build with no variant registers no specimen and imports nothing', () => {
   // Arrange
-  const shownVariantIds: string[] = []
+  const variants: { id: string; specimen: string }[] = []
 
   // Act
-  const source = specimenRegistrySource(shownVariantIds, '/project/specimens')
+  const source = specimenRegistrySource(variants, '/project')
 
   // Assert
   expect(source).toBe('export const SPECIMENS = {}\n')
 })
 
-test('the review build registers every specimen, each loading its own file', () => {
+test('every variant is registered by its own file, in the order given', () => {
   // Arrange
-  const shownVariantIds = [
-    'drawer--overlay',
-    'drawer--push',
-    'drawer--inline',
-    'modal--confirm',
+  const variants = [
+    { id: 'drawer--overlay', specimen: 'drawer/Overlay.tsx' },
+    { id: 'drawer--push', specimen: 'drawer/Push.tsx' },
+    { id: 'modal--confirm', specimen: 'modal/Confirmation.tsx' },
   ]
 
   // Act
-  const source = specimenRegistrySource(shownVariantIds, '/project/specimens')
+  const source = specimenRegistrySource(variants, '/project')
 
   // Assert
   expect(source).toBe(
@@ -53,7 +52,6 @@ test('the review build registers every specimen, each loading its own file', () 
       'export const SPECIMENS = {',
       '  "drawer--overlay": lazy(() => import("/project/specimens/drawer/Overlay.tsx")),',
       '  "drawer--push": lazy(() => import("/project/specimens/drawer/Push.tsx")),',
-      '  "drawer--inline": lazy(() => import("/project/specimens/drawer/Inline.tsx")),',
       '  "modal--confirm": lazy(() => import("/project/specimens/modal/Confirmation.tsx")),',
       '}',
       '',
@@ -61,20 +59,21 @@ test('the review build registers every specimen, each loading its own file', () 
   )
 })
 
-test('a shown variant without a specimen gets no entry, leaving the error to the specimen route', () => {
+test('a static specimen (.html) is loaded as text and wrapped, and the wrapper is imported once', () => {
   // Arrange
-  const shownVariantIds = ['modal--alert', 'modal--confirm']
+  const variants = [{ id: 'badge--dot', specimen: 'badge/dot.html' }]
 
   // Act
-  const source = specimenRegistrySource(shownVariantIds, '/project/specimens')
+  const source = specimenRegistrySource(variants, '/project')
 
   // Assert
   expect(source).toBe(
     [
       'import { lazy } from "react"',
+      'import { staticSpecimen } from "/project/specimens/StaticSpecimen.tsx"',
       '',
       'export const SPECIMENS = {',
-      '  "modal--confirm": lazy(() => import("/project/specimens/modal/Confirmation.tsx")),',
+      '  "badge--dot": lazy(() => import("/project/specimens/badge/dot.html?raw").then((fragment) => ({ default: staticSpecimen(fragment.default) }))),',
       '}',
       '',
     ].join('\n'),

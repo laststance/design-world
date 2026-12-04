@@ -7,8 +7,6 @@ import {
 } from '../../lib/catalog.ts'
 import type { Catalog, Entry, NearEntry } from '../../lib/catalog.ts'
 import { countWords } from '../../lib/count-words.ts'
-import { linkState } from '../../lib/link-state.ts'
-import type { LinkState } from '../../lib/link-state.ts'
 import type { Source } from '../../lib/schemas.ts'
 import {
   pageTitleStyles,
@@ -22,18 +20,13 @@ import {
 } from './stage/first-screen-view.ts'
 import type { FirstScreenView } from './stage/first-screen-view.ts'
 
-/** A source as a row of Read or See shows it: the source and where it stands with the owner. */
-interface SourceRow extends Source {
-  readonly state: LinkState
-}
-
 /** Read or See: its heading, the id its heading anchors, the count beside it, and its rows. */
 export interface SourceSection {
   readonly heading: 'Read' | 'See'
   readonly id: 'read' | 'see'
   /** "3 sources" or "2 places". */
   readonly count: string
-  readonly rows: readonly SourceRow[]
+  readonly rows: readonly Source[]
 }
 
 /** A variant as a row of the Variants section shows it. */
@@ -63,7 +56,7 @@ interface EntryPageView {
   readonly firstScreenStyles: string
   /** The rule that names the page's title, which the entry's row on its area's index shares. */
   readonly sharedTitleStyles: string
-  /** The rows of the Variants section, in the entry's order; empty when the build shows no variant. */
+  /** The rows of the Variants section, in the entry's order; empty for an entry without a variant. */
   readonly variantRows: readonly VariantRow[]
   /** "3 variants". */
   readonly variantCount: string
@@ -78,26 +71,24 @@ interface EntryPageView {
 /**
  * Works out what an entry page shows, so that the page's template only lays it out.
  *
- * {@link EntryPage} calls it while the page renders, with its own address, the moment of the build and the site's
- * base address; tests call it with a catalog of plain objects.
+ * {@link EntryPage} calls it while the page renders, with its own address and the site's base address; tests call
+ * it with a catalog of plain objects.
  *
  * @param catalog - The catalog.
  * @param pageAddress - The address of the page being rendered.
- * @param today - The moment of the build, for the state of each source.
  * @param siteUrl - The site's base address, or nothing while no domain is chosen.
  * @returns The page's view.
  * @throws When no entry's page is at `pageAddress`: `<EntryPage />` was put on a page that is no entry.
  *
  * @example
  * ```ts
- * entryPageView(catalog, '/atlas/components/drawer', new Date(), null).otherNames
+ * entryPageView(catalog, '/atlas/components/drawer', null).otherNames
  * // => 'side panel, slide-over, side sheet'
  * ```
  */
 export function entryPageView(
   catalog: Catalog,
   pageAddress: string,
-  today: Date,
   siteUrl: string | null,
 ): EntryPageView {
   const entry = entryAtAddress(catalog, pageAddress)
@@ -114,19 +105,13 @@ export function entryPageView(
       heading: 'Read',
       id: 'read',
       count: countWords(entry.read.length, 'source', 'sources'),
-      rows: entry.read.map((source) => ({
-        ...source,
-        state: linkState(source, today),
-      })),
+      rows: entry.read,
     },
     {
       heading: 'See',
       id: 'see',
       count: countWords(entry.see.length, 'place', 'places'),
-      rows: entry.see.map((source) => ({
-        ...source,
-        state: linkState(source, today),
-      })),
+      rows: entry.see,
     },
   ]
   // A section with no source is left out, heading and all

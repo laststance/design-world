@@ -1,6 +1,5 @@
 import type { ComponentMarkdownContext } from 'blume'
 
-import { buildMomentOf } from '../../lib/build-moment.ts'
 import {
   absoluteAddress,
   comparedVariantsOf,
@@ -10,27 +9,25 @@ import {
   variantDataAddress,
 } from '../../lib/catalog.ts'
 import type { Catalog, Decision } from '../../lib/catalog.ts'
-import { linkState } from '../../lib/link-state.ts'
 import { markdownLink, markdownQuote } from '../../lib/markdown.ts'
 import { siteUrlFrom } from '../../lib/site.ts'
 
 /**
  * Writes a decision as Markdown for the page's copy: the decision in one sentence, its question, each variant with
  * when to choose it, its address on its entry's page, its JSON file and its Prompt, then the article as it is
- * written, the sources with where each stands with the owner, and the checks.
+ * written, the sources with what to look for in each, and the checks.
  *
  * {@link decisionPageMarkdown} calls it while Blume writes a decision's Markdown copy.
  *
  * @param catalog - The catalog.
  * @param decision - The decision.
  * @param article - The decision's article as Markdown, its components converted.
- * @param today - The day the sources' states are judged from: the build's moment.
  * @param siteUrl - The site's base address; without one the addresses stay root-relative.
  * @returns The Markdown, without the page's title.
  *
  * @example
  * ```ts
- * decisionMarkdown(catalog, decision, 'The two drawers look alike at rest.', new Date()).split('\n')[2]
+ * decisionMarkdown(catalog, decision, 'The two drawers look alike at rest.').split('\n')[2]
  * // => 'Question: Does the page behind the drawer stay usable while the drawer is open?'
  * ```
  */
@@ -38,7 +35,6 @@ export function decisionMarkdown(
   catalog: Catalog,
   decision: Decision,
   article: string,
-  today: Date,
   siteUrl?: string,
 ): string {
   const variantBlocks = comparedVariantsOf(catalog, decision).flatMap(
@@ -55,7 +51,7 @@ export function decisionMarkdown(
   )
   const sourceItems = decision.read.map(
     (source) =>
-      `- ${markdownLink(source.title, source.url)} (${source.publisher}, ${source.kind}). Look for: ${source.lookFor}. ${linkState(source, today).words}.`,
+      `- ${markdownLink(source.title, source.url)} (${source.publisher}, ${source.kind}). Look for: ${source.lookFor}.`,
   )
   return [
     decision.description,
@@ -102,7 +98,6 @@ export function decisionPageMarkdown(
     catalog,
     decision,
     context.children,
-    buildMomentOf(process.env),
     siteUrlFrom(process.env),
   )
 }

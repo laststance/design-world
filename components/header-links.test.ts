@@ -75,13 +75,13 @@ test('links the Atlas in the top bar and the menu once an entry is published, ma
       description: 'A drawer is a panel anchored to an edge of the screen.',
       type: 'term',
       mode: 'wide',
-      draft: true,
       area: 'components',
       otherNames: ['side panel'],
       describedAs: [
         'panel that slides in from the right',
         'slides in from the right',
       ],
+      describedAsJa: ['画面に出る部品', '名前を知らない部品'],
       notTheSameAs: [
         {
           entry: 'modal',
@@ -96,7 +96,15 @@ test('links the Atlas in the top bar and the menu once an entry is published, ma
       ],
       read: [],
       see: [],
-      search: { keywords: ['side panel', 'slides', 'right'] },
+      search: {
+        keywords: [
+          'side panel',
+          'slides',
+          'right',
+          '画面に出る部品',
+          '名前を知らない部品',
+        ],
+      },
     },
   }
   const modalFile: ContentFile = {
@@ -106,10 +114,10 @@ test('links the Atlas in the top bar and the menu once an entry is published, ma
       description: 'A modal is a dialog that blocks the page behind it.',
       type: 'term',
       mode: 'wide',
-      draft: false,
       area: 'components',
       otherNames: ['dialog'],
       describedAs: ['popup that blocks the page', 'blocks the page'],
+      describedAsJa: ['画面に出る部品', '名前を知らない部品'],
       notTheSameAs: [
         {
           entry: 'drawer',
@@ -125,7 +133,16 @@ test('links the Atlas in the top bar and the menu once an entry is published, ma
       ],
       read: [],
       see: [],
-      search: { keywords: ['dialog', 'popup', 'blocks', 'page'] },
+      search: {
+        keywords: [
+          'dialog',
+          'popup',
+          'blocks',
+          'page',
+          '画面に出る部品',
+          '名前を知らない部品',
+        ],
+      },
     },
   }
   const catalog = buildCatalog({
@@ -139,7 +156,6 @@ test('links the Atlas in the top bar and the menu once an entry is published, ma
       modalFile,
     ],
     variantFiles: [],
-    showDrafts: false,
   })
 
   // Act
@@ -154,7 +170,6 @@ test('links no section in the top bar and the menu while the build shows no entr
   const catalog = buildCatalog({
     contentFiles: [],
     variantFiles: [],
-    showDrafts: false,
   })
 
   // Act
