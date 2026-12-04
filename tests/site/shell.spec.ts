@@ -475,7 +475,12 @@ test('the words of a page are set in Albert Sans and a Prompt in Geist Mono, and
         ...new Set(
           [...document.fonts]
             .filter((face) => face.status === 'loaded')
-            .map((face) => face.family.replace(/-[0-9a-f]{16}.*$/u, '')),
+            // Firefox and WebKit give a family's name with its quotation marks, Chromium without
+            .map((face) =>
+              face.family
+                .replaceAll(/["']/gu, '')
+                .replace(/-[0-9a-f]{16}.*$/u, ''),
+            ),
         ),
       ].toSorted(),
     }
