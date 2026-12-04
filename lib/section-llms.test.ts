@@ -14,8 +14,10 @@ import { expect, onTestFinished, test } from 'vitest'
 import {
   sectionLlmsDetails,
   sectionLlmsText,
+  sectionsWithPages,
   writeSectionLlmsFiles,
 } from './section-llms.ts'
+import { SECTIONS } from './site.ts'
 import type { Section } from './site.ts'
 
 test('a section’s full file opens with the site and the section, then gives each page under its title and its address, the pages apart by a rule, as llms-full.txt does', () => {
@@ -148,4 +150,31 @@ test('llms.txt is told where each live section’s full file is, in one sentence
     'Each section also has every page of its own in one file: Atlas at /atlas/llms-full.txt.',
     'Each section also has every page of its own in one file: Decisions at /decisions/llms-full.txt, Atlas at /atlas/llms-full.txt.',
   ])
+})
+
+test('llms.txt names the file of every section that has a page below it, also a section the site does not link yet, in the order of the sections', () => {
+  // Arrange
+  const pageAddresses = [
+    '/decisions/drawer-over-or-beside',
+    '/atlas/components/drawer',
+  ]
+
+  // Act
+  const named = sectionsWithPages(SECTIONS, pageAddresses).map(
+    (section) => section.label,
+  )
+
+  // Assert
+  expect(named).toEqual(['Decisions', 'Atlas'])
+})
+
+test('llms.txt names no section file while no page stands below a section: the address of a section itself is no page of it', () => {
+  // Arrange
+  const pageAddresses = ['/atlas', '/licence']
+
+  // Act
+  const named = sectionsWithPages(SECTIONS, pageAddresses)
+
+  // Assert
+  expect(named).toEqual([])
 })

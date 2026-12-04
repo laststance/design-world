@@ -61,7 +61,7 @@ test('the Prompts of the variants that change layout in a narrow window say so',
 
 test("the review build puts none of the site's own files under /api/, the folder Blume's OpenAPI description covers", () => {
   // Arrange
-  const apiFolder = new URL('../../.blume-review/dist/api/', import.meta.url)
+  const apiFolder = new URL('../../dist/api/', import.meta.url)
 
   // Act
   const folders = readdirSync(apiFolder).toSorted()

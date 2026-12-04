@@ -301,7 +301,7 @@ async function serveBuild(
  *
  * @example
  * ```ts
- * await openBuildPage(page, '/project/.published-sample/dist/', '/atlas/components/drawer')
+ * await openBuildPage(page, '/project/dist/', '/atlas/components/drawer')
  * ```
  */
 export async function openBuildPage(
@@ -747,7 +747,7 @@ export async function findInBuild(
  *
  * @example
  * ```ts
- * findInScripts('/project/.published-sample/dist', ['[transform:translateX(var(--drawer-swipe-movement-x))]'])
+ * findInScripts('/project/dist', ['[transform:translateX(var(--drawer-swipe-movement-x))]'])
  * // => { scriptCount: 61, found: ['_astro/Overlay.K2fzR6lv.js: [transform:…]'] }
  * ```
  */

@@ -1,7 +1,7 @@
 import { readdirSync } from 'node:fs'
 
 /** The folder the review build writes its files into (`pnpm build:review`). */
-const REVIEW_OUTPUT = new URL('../../.blume-review/dist/', import.meta.url)
+const REVIEW_OUTPUT = new URL('../../dist/', import.meta.url)
 
 /** A page's own file: the `index.html` of its folder, which its address leaves out. */
 const FOLDER_PAGE = /(?:^|\/)index\.html$/u

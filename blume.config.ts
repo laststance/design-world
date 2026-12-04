@@ -18,7 +18,6 @@ import {
 import { licenceLinksMarkdown } from './features/licence/licence-links.ts'
 import {
   CONTENT_FOLDER,
-  isLive,
   loadCatalog,
   shownVariants,
   unpublishedIndexPages,
@@ -34,12 +33,12 @@ import { PAGE_MOVES_LINE } from './lib/page-moves-line.ts'
 import { DECISION_KEYS, TERM_KEYS } from './lib/schemas.ts'
 import {
   sectionLlmsDetails,
+  sectionsWithPages,
   writeSectionLlmsFiles,
 } from './lib/section-llms.ts'
 import {
   LICENCE_LINE,
   LICENCE_PAGE,
-  liveSections,
   SECTIONS,
   SITE_DESCRIPTION,
   SITE_NAME,
@@ -313,10 +312,15 @@ export default defineConfig({
     links: [{ label: LICENCE_PAGE.label, href: LICENCE_PAGE.path }],
   },
   agents: {
-    // llms.txt names the full file of each live section (`<section>/llms-full.txt`)
+    // llms.txt names the full file of each section that has a page (`<section>/llms-full.txt`)
     llmsTxt: {
       details: sectionLlmsDetails(
-        liveSections((path) => isLive(catalog, path)),
+        sectionsWithPages(
+          SECTIONS,
+          [...catalog.entries, ...catalog.decisions].map(
+            (page) => page.address,
+          ),
+        ),
       ),
     },
     // The Markdown each of the site's tags becomes in the agent-facing copies (`<page>.md`, llms-full.txt, the

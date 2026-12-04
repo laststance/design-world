@@ -152,3 +152,29 @@ export function sectionLlmsDetails(
   )
   return `Each section also has every page of its own in one file: ${files.join(', ')}.`
 }
+
+/**
+ * Picks the sections that have a page below them, in the order given: the sections a build writes a file for, and so
+ * the ones the sentence of llms.txt names. A section counts by its pages, not by whether the site links it yet: a
+ * section with a page and no index page still has a file.
+ *
+ * The site's configuration calls it with the addresses of the catalog's entries and decisions.
+ *
+ * @param sections - The site's sections.
+ * @param pageAddresses - The address of each page the catalog holds.
+ * @returns The sections with at least one of those pages below them.
+ *
+ * @example
+ * ```ts
+ * sectionsWithPages(SECTIONS, addresses).map((section) => section.label)
+ * // => ['Decisions', 'Atlas'], when a page of each is among the addresses
+ * ```
+ */
+export function sectionsWithPages(
+  sections: readonly Section[],
+  pageAddresses: readonly string[],
+): Section[] {
+  return sections.filter((section) =>
+    pageAddresses.some((address) => address.startsWith(`${section.path}/`)),
+  )
+}

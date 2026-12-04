@@ -4,13 +4,11 @@ import { fileURLToPath } from 'node:url'
 import { expect, test } from '@playwright/test'
 
 /** The production build of the sample of a partly published site (`pnpm build:published`). */
-const SAMPLE_OUTPUT = fileURLToPath(
-  new URL('../../.published-sample/dist/', import.meta.url),
-)
+const SAMPLE_OUTPUT = fileURLToPath(new URL('../../dist/', import.meta.url))
 
 /** The same sample built with a base address, which a sitemap and the social cards need. */
 const HOSTED_SAMPLE_OUTPUT = fileURLToPath(
-  new URL('../../.published-sample/hosted/dist/', import.meta.url),
+  new URL('../../.hosted-build/dist/', import.meta.url),
 )
 
 /** The pages the sample publishes, by the file of each. */
@@ -75,6 +73,9 @@ test('llms.txt lists the published pages section by section in the order of the 
     '### Components',
     '/atlas/components',
     '/atlas/components/drawer',
+    '/atlas/components/modal',
+    '## Decisions',
+    '/decisions/drawer-over-or-beside',
   ])
 })
 
@@ -140,6 +141,8 @@ test('with a base address the build writes a sitemap of the published pages and 
     'https://design-world.example/atlas',
     'https://design-world.example/atlas/components',
     'https://design-world.example/atlas/components/drawer',
+    'https://design-world.example/atlas/components/modal',
+    'https://design-world.example/decisions/drawer-over-or-beside',
     'https://design-world.example/licence',
   ])
   expect(cards).toEqual([
@@ -174,12 +177,13 @@ test('each section the sample publishes has every page of its own in one file at
     '/atlas',
     '/atlas/components',
     '/atlas/components/drawer',
+    '/atlas/components/modal',
   ])
   expect(sectionFile).toContain(
     'A drawer is a panel anchored to an edge of the screen that slides in over or beside the page while the page behind it stays in view.',
   )
-  expect(otherSections).toEqual([])
+  expect(otherSections).toEqual(['decisions'])
   expect(index).toContain(
-    'Each section also has every page of its own in one file: Atlas at /atlas/llms-full.txt.',
+    'Each section also has every page of its own in one file: Decisions at /decisions/llms-full.txt, Atlas at /atlas/llms-full.txt.',
   )
 })
