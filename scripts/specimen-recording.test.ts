@@ -34,9 +34,25 @@ test("records every variant the review build shows, at its window size and at a 
   const reviewCatalog = loadCatalog({})
 
   // Act
-  const jobs = recordingJobs(reviewCatalog)
+  const allJobs = recordingJobs(reviewCatalog)
+  // The fixed, named variants keep their hard-coded jobs; every other variant is covered by the count below
+  const jobs = allJobs.filter(({ variantId }) =>
+    [
+      'drawer--overlay',
+      'drawer--push',
+      'drawer--inline',
+      'modal--confirm',
+    ].includes(variantId),
+  )
 
   // Assert
+  // A variant has a wide job and a narrow one (a phone's variant has the wide one alone), whatever entries are added
+  expect(allJobs).toHaveLength(
+    reviewCatalog.variants.reduce(
+      (count, variant) => count + (variant.platform === 'mobile' ? 1 : 2),
+      0,
+    ),
+  )
   expect(jobs).toEqual([
     {
       variantId: 'drawer--overlay',
@@ -180,12 +196,12 @@ test('puts the recorded files in their places only once the last one is written,
     rmSync(projectRoot, { recursive: true })
   })
   mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
-  mkdirSync(join(projectRoot, 'tests/review'), { recursive: true })
+  mkdirSync(join(projectRoot, 'tests/site'), { recursive: true })
   writeFileSync(
     join(projectRoot, 'variants/drawer/drawer--push.png'),
     'old picture',
   )
-  writeFileSync(join(projectRoot, 'tests/review/still-looks.json'), '{"a":1}')
+  writeFileSync(join(projectRoot, 'tests/site/still-looks.json'), '{"a":1}')
   const happened: string[] = []
   // Each path the run gives the disk, from the project's folder
   const fromRoot = (path: string): string => relative(projectRoot, path)
@@ -194,7 +210,7 @@ test('puts the recorded files in their places only once the last one is written,
   putInPlace(
     [
       { path: 'variants/drawer/drawer--push.png', content: 'new picture' },
-      { path: 'tests/review/still-looks.json', content: '{}' },
+      { path: 'tests/site/still-looks.json', content: '{}' },
     ],
     projectRoot,
     {
@@ -224,12 +240,12 @@ test('puts the recorded files in their places only once the last one is written,
   expect(happened).toEqual([
     'make variants/drawer/.recording-1',
     'write variants/drawer/.recording-1/drawer--push.png wx',
-    'make tests/review/.recording-1',
-    'write tests/review/.recording-1/still-looks.json wx',
+    'make tests/site/.recording-1',
+    'write tests/site/.recording-1/still-looks.json wx',
     'move variants/drawer/.recording-1/drawer--push.png over variants/drawer/drawer--push.png',
-    'move tests/review/.recording-1/still-looks.json over tests/review/still-looks.json',
+    'move tests/site/.recording-1/still-looks.json over tests/site/still-looks.json',
     'remove the empty folder variants/drawer/.recording-1',
-    'remove the empty folder tests/review/.recording-1',
+    'remove the empty folder tests/site/.recording-1',
   ])
 })
 
@@ -240,12 +256,12 @@ test('puts each recorded file in its place with the very bytes it was given, its
     rmSync(projectRoot, { recursive: true })
   })
   mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
-  mkdirSync(join(projectRoot, 'tests/review'), { recursive: true })
+  mkdirSync(join(projectRoot, 'tests/site'), { recursive: true })
   writeFileSync(
     join(projectRoot, 'variants/drawer/drawer--push.png'),
     'old picture',
   )
-  writeFileSync(join(projectRoot, 'tests/review/still-looks.json'), '{"a":1}')
+  writeFileSync(join(projectRoot, 'tests/site/still-looks.json'), '{"a":1}')
 
   // Act
   putInPlace(
@@ -258,7 +274,7 @@ test('puts each recorded file in its place with the very bytes it was given, its
         path: 'variants/drawer/drawer--push.aria.yml',
         content: '- button "Close"\n',
       },
-      { path: 'tests/review/still-looks.json', content: '{}\n' },
+      { path: 'tests/site/still-looks.json', content: '{}\n' },
     ],
     projectRoot,
     NODE_DISK,
@@ -271,9 +287,9 @@ test('puts each recorded file in its place with the very bytes it was given, its
       join(projectRoot, 'variants/drawer/drawer--push.aria.yml'),
       'utf8',
     ),
-    readFileSync(join(projectRoot, 'tests/review/still-looks.json'), 'utf8'),
+    readFileSync(join(projectRoot, 'tests/site/still-looks.json'), 'utf8'),
     readdirSync(join(projectRoot, 'variants/drawer')).toSorted(),
-    readdirSync(join(projectRoot, 'tests/review')).toSorted(),
+    readdirSync(join(projectRoot, 'tests/site')).toSorted(),
   ]).toEqual([
     [137, 80, 78, 71, 0, 255],
     '- button "Close"\n',
@@ -290,13 +306,13 @@ test('touches no place when a recorded file cannot be written, and names the fol
     rmSync(projectRoot, { recursive: true })
   })
   mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
-  mkdirSync(join(projectRoot, 'tests/review'), { recursive: true })
+  mkdirSync(join(projectRoot, 'tests/site'), { recursive: true })
   const stillPlace = join(projectRoot, 'variants/drawer/drawer--push.png')
-  const looksPlace = join(projectRoot, 'tests/review/still-looks.json')
+  const looksPlace = join(projectRoot, 'tests/site/still-looks.json')
   writeFileSync(stillPlace, 'old picture')
   writeFileSync(looksPlace, '{"a":1}')
   const drawerRunFolder = join(projectRoot, 'variants/drawer/.recording-1')
-  const reviewRunFolder = join(projectRoot, 'tests/review/.recording-1')
+  const reviewRunFolder = join(projectRoot, 'tests/site/.recording-1')
   let writes = 0
 
   // Act
@@ -304,7 +320,7 @@ test('touches no place when a recorded file cannot be written, and names the fol
     putInPlace(
       [
         { path: 'variants/drawer/drawer--push.png', content: 'new picture' },
-        { path: 'tests/review/still-looks.json', content: '{}' },
+        { path: 'tests/site/still-looks.json', content: '{}' },
       ],
       projectRoot,
       {
@@ -337,7 +353,7 @@ test('touches no place when a recorded file cannot be written, and names the fol
     readFileSync(looksPlace, 'utf8'),
     readdirSync(join(projectRoot, 'variants/drawer')).toSorted(),
     readFileSync(join(drawerRunFolder, 'drawer--push.png'), 'utf8'),
-    readdirSync(join(projectRoot, 'tests/review')).toSorted(),
+    readdirSync(join(projectRoot, 'tests/site')).toSorted(),
   ]).toEqual([
     'old picture',
     '{"a":1}',
@@ -362,14 +378,14 @@ test('refuses the whole run, writing and moving nothing, when the folder of a pl
     'old picture',
   )
   writeFileSync(join(sharedFolder, 'still-looks.json'), '{"theirs":1}')
-  symlinkSync(sharedFolder, join(projectRoot, 'tests/review'))
+  symlinkSync(sharedFolder, join(projectRoot, 'tests/site'))
 
   // Act
   const put = (): void => {
     putInPlace(
       [
         { path: 'variants/drawer/drawer--push.png', content: 'new picture' },
-        { path: 'tests/review/still-looks.json', content: '{}' },
+        { path: 'tests/site/still-looks.json', content: '{}' },
       ],
       projectRoot,
       NODE_DISK,
@@ -378,7 +394,7 @@ test('refuses the whole run, writing and moving nothing, when the folder of a pl
 
   // Assert
   expect(put).toThrow(
-    `${join(projectRoot, 'tests/review')} is a link, not a folder of the project: no recorded file goes through it, and none was written.`,
+    `${join(projectRoot, 'tests/site')} is a link, not a folder of the project: no recorded file goes through it, and none was written.`,
   )
   expect([
     readFileSync(join(sharedFolder, 'still-looks.json'), 'utf8'),
@@ -404,15 +420,15 @@ test("refuses the whole run when a folder higher up on the way to a place is a l
   mkdirSync(join(sharedFolder, 'drawer'))
   writeFileSync(join(sharedFolder, 'drawer/drawer--push.png'), 'their picture')
   symlinkSync(sharedFolder, join(projectRoot, 'variants'))
-  mkdirSync(join(projectRoot, 'tests/review'), { recursive: true })
-  writeFileSync(join(projectRoot, 'tests/review/still-looks.json'), '{"a":1}')
+  mkdirSync(join(projectRoot, 'tests/site'), { recursive: true })
+  writeFileSync(join(projectRoot, 'tests/site/still-looks.json'), '{"a":1}')
 
   // Act
   const put = (): void => {
     putInPlace(
       [
         { path: 'variants/drawer/drawer--push.png', content: 'new picture' },
-        { path: 'tests/review/still-looks.json', content: '{}' },
+        { path: 'tests/site/still-looks.json', content: '{}' },
       ],
       projectRoot,
       NODE_DISK,
@@ -426,8 +442,8 @@ test("refuses the whole run when a folder higher up on the way to a place is a l
   expect([
     readFileSync(join(sharedFolder, 'drawer/drawer--push.png'), 'utf8'),
     readdirSync(join(sharedFolder, 'drawer')).toSorted(),
-    readFileSync(join(projectRoot, 'tests/review/still-looks.json'), 'utf8'),
-    readdirSync(join(projectRoot, 'tests/review')).toSorted(),
+    readFileSync(join(projectRoot, 'tests/site/still-looks.json'), 'utf8'),
+    readdirSync(join(projectRoot, 'tests/site')).toSorted(),
   ]).toEqual([
     'their picture',
     ['drawer--push.png'],
@@ -517,17 +533,17 @@ test('never writes through a link left where an earlier run kept a recording: th
   onTestFinished(() => {
     rmSync(projectRoot, { recursive: true })
   })
-  mkdirSync(join(projectRoot, 'tests/review'), { recursive: true })
+  mkdirSync(join(projectRoot, 'tests/site'), { recursive: true })
   writeFileSync(join(projectRoot, 'notes.txt'), 'my notes')
-  writeFileSync(join(projectRoot, 'tests/review/still-looks.json'), '{"a":1}')
+  writeFileSync(join(projectRoot, 'tests/site/still-looks.json'), '{"a":1}')
   symlinkSync(
     join(projectRoot, 'notes.txt'),
-    join(projectRoot, 'tests/review/still-looks.json.recording'),
+    join(projectRoot, 'tests/site/still-looks.json.recording'),
   )
 
   // Act
   putInPlace(
-    [{ path: 'tests/review/still-looks.json', content: '{}' }],
+    [{ path: 'tests/site/still-looks.json', content: '{}' }],
     projectRoot,
     NODE_DISK,
   )
@@ -535,12 +551,12 @@ test('never writes through a link left where an earlier run kept a recording: th
   // Assert
   expect([
     readFileSync(join(projectRoot, 'notes.txt'), 'utf8'),
-    readFileSync(join(projectRoot, 'tests/review/still-looks.json'), 'utf8'),
-    lstatSync(join(projectRoot, 'tests/review/still-looks.json.recording'), {
+    readFileSync(join(projectRoot, 'tests/site/still-looks.json'), 'utf8'),
+    lstatSync(join(projectRoot, 'tests/site/still-looks.json.recording'), {
       throwIfNoEntry: false,
     })?.isSymbolicLink(),
     readdirSync(projectRoot).toSorted(),
-    readdirSync(join(projectRoot, 'tests/review')).toSorted(),
+    readdirSync(join(projectRoot, 'tests/site')).toSorted(),
   ]).toEqual([
     'my notes',
     '{}',
@@ -557,19 +573,19 @@ test("replaces no link in a file's place: the run stops, naming it, and the link
     rmSync(projectRoot, { recursive: true })
   })
   mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
-  mkdirSync(join(projectRoot, 'tests/review'), { recursive: true })
+  mkdirSync(join(projectRoot, 'tests/site'), { recursive: true })
   writeFileSync(join(projectRoot, 'notes.png'), 'my picture')
   const stillPlace = join(projectRoot, 'variants/drawer/drawer--push.png')
   symlinkSync(join(projectRoot, 'notes.png'), stillPlace)
-  writeFileSync(join(projectRoot, 'tests/review/still-looks.json'), '{"a":1}')
-  const looksPlace = join(projectRoot, 'tests/review/still-looks.json')
+  writeFileSync(join(projectRoot, 'tests/site/still-looks.json'), '{"a":1}')
+  const looksPlace = join(projectRoot, 'tests/site/still-looks.json')
 
   // Act
   const put = (): void => {
     putInPlace(
       [
         { path: 'variants/drawer/drawer--push.png', content: 'new picture' },
-        { path: 'tests/review/still-looks.json', content: '{}' },
+        { path: 'tests/site/still-looks.json', content: '{}' },
       ],
       projectRoot,
       {
@@ -597,7 +613,7 @@ test("replaces no link in a file's place: the run stops, naming it, and the link
     readFileSync(join(projectRoot, 'notes.png'), 'utf8'),
     readFileSync(looksPlace, 'utf8'),
     readdirSync(join(projectRoot, 'variants/drawer')).toSorted(),
-    readdirSync(join(projectRoot, 'tests/review')).toSorted(),
+    readdirSync(join(projectRoot, 'tests/site')).toSorted(),
   ]).toEqual([
     true,
     join(projectRoot, 'notes.png'),
@@ -615,9 +631,9 @@ test('stops before it writes anything when the place of a recorded file holds a 
     rmSync(projectRoot, { recursive: true })
   })
   mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
-  mkdirSync(join(projectRoot, 'tests/review'), { recursive: true })
+  mkdirSync(join(projectRoot, 'tests/site'), { recursive: true })
   const stillPlace = join(projectRoot, 'variants/drawer/drawer--push.png')
-  const looksPlace = join(projectRoot, 'tests/review/still-looks.json')
+  const looksPlace = join(projectRoot, 'tests/site/still-looks.json')
   execFileSync('mkfifo', [stillPlace])
   writeFileSync(looksPlace, '{"a":1}')
 
@@ -626,7 +642,7 @@ test('stops before it writes anything when the place of a recorded file holds a 
     putInPlace(
       [
         { path: 'variants/drawer/drawer--push.png', content: 'new picture' },
-        { path: 'tests/review/still-looks.json', content: '{}' },
+        { path: 'tests/site/still-looks.json', content: '{}' },
       ],
       projectRoot,
       NODE_DISK,
@@ -643,7 +659,7 @@ test('stops before it writes anything when the place of a recorded file holds a 
     lstatSync(stillPlace).isFIFO(),
     readdirSync(join(projectRoot, 'variants/drawer')).toSorted(),
     readFileSync(looksPlace, 'utf8'),
-    readdirSync(join(projectRoot, 'tests/review')).toSorted(),
+    readdirSync(join(projectRoot, 'tests/site')).toSorted(),
   ]).toEqual([true, ['drawer--push.png'], '{"a":1}', ['still-looks.json']])
 })
 
@@ -654,11 +670,11 @@ test('puts no recorded file where a folder is, and leaves that folder and every 
     rmSync(projectRoot, { recursive: true })
   })
   mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
-  mkdirSync(join(projectRoot, 'tests/review/still-looks.json'), {
+  mkdirSync(join(projectRoot, 'tests/site/still-looks.json'), {
     recursive: true,
   })
   writeFileSync(
-    join(projectRoot, 'tests/review/still-looks.json/mine.txt'),
+    join(projectRoot, 'tests/site/still-looks.json/mine.txt'),
     'mine',
   )
   writeFileSync(
@@ -671,7 +687,7 @@ test('puts no recorded file where a folder is, and leaves that folder and every 
     putInPlace(
       [
         { path: 'variants/drawer/drawer--push.png', content: 'new picture' },
-        { path: 'tests/review/still-looks.json', content: '{}' },
+        { path: 'tests/site/still-looks.json', content: '{}' },
       ],
       projectRoot,
       NODE_DISK,
@@ -680,17 +696,17 @@ test('puts no recorded file where a folder is, and leaves that folder and every 
 
   // Assert
   expect(put).toThrow(
-    `${join(projectRoot, 'tests/review/still-looks.json')} is a folder: a recorded file goes there.`,
+    `${join(projectRoot, 'tests/site/still-looks.json')} is a folder: a recorded file goes there.`,
   )
   expect([
     readFileSync(join(projectRoot, 'variants/drawer/drawer--push.png'), 'utf8'),
     readFileSync(
-      join(projectRoot, 'tests/review/still-looks.json/mine.txt'),
+      join(projectRoot, 'tests/site/still-looks.json/mine.txt'),
       'utf8',
     ),
     readdirSync(projectRoot).toSorted(),
     readdirSync(join(projectRoot, 'variants/drawer')).toSorted(),
-    readdirSync(join(projectRoot, 'tests/review')).toSorted(),
+    readdirSync(join(projectRoot, 'tests/site')).toSorted(),
   ]).toEqual([
     'old picture',
     'mine',
@@ -707,9 +723,9 @@ test('keeps each old file in its place until its new file replaces it in one ste
     rmSync(projectRoot, { recursive: true })
   })
   mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
-  mkdirSync(join(projectRoot, 'tests/review'), { recursive: true })
+  mkdirSync(join(projectRoot, 'tests/site'), { recursive: true })
   const stillPlace = join(projectRoot, 'variants/drawer/drawer--push.png')
-  const looksPlace = join(projectRoot, 'tests/review/still-looks.json')
+  const looksPlace = join(projectRoot, 'tests/site/still-looks.json')
   writeFileSync(stillPlace, 'old picture')
   writeFileSync(looksPlace, '{"a":1}')
   const moments: string[] = []
@@ -725,7 +741,7 @@ test('keeps each old file in its place until its new file replaces it in one ste
   putInPlace(
     [
       { path: 'variants/drawer/drawer--push.png', content: 'new picture' },
-      { path: 'tests/review/still-looks.json', content: '{}' },
+      { path: 'tests/site/still-looks.json', content: '{}' },
     ],
     projectRoot,
     {
@@ -760,12 +776,12 @@ test('puts every file in its place when the folder of one is a volume of its own
     rmSync(projectRoot, { recursive: true })
   })
   mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
-  mkdirSync(join(projectRoot, 'tests/review'), { recursive: true })
+  mkdirSync(join(projectRoot, 'tests/site'), { recursive: true })
   writeFileSync(
     join(projectRoot, 'variants/drawer/drawer--push.png'),
     'old picture',
   )
-  writeFileSync(join(projectRoot, 'tests/review/still-looks.json'), '{"a":1}')
+  writeFileSync(join(projectRoot, 'tests/site/still-looks.json'), '{"a":1}')
   // variants/drawer is mounted from another disk: no file moves across its edge
   const volume = `${join(projectRoot, 'variants/drawer')}/`
 
@@ -773,7 +789,7 @@ test('puts every file in its place when the folder of one is a volume of its own
   putInPlace(
     [
       { path: 'variants/drawer/drawer--push.png', content: 'new picture' },
-      { path: 'tests/review/still-looks.json', content: '{}' },
+      { path: 'tests/site/still-looks.json', content: '{}' },
     ],
     projectRoot,
     {
@@ -793,10 +809,10 @@ test('puts every file in its place when the folder of one is a volume of its own
   // Assert
   expect([
     readFileSync(join(projectRoot, 'variants/drawer/drawer--push.png'), 'utf8'),
-    readFileSync(join(projectRoot, 'tests/review/still-looks.json'), 'utf8'),
+    readFileSync(join(projectRoot, 'tests/site/still-looks.json'), 'utf8'),
     readdirSync(projectRoot).toSorted(),
     readdirSync(join(projectRoot, 'variants/drawer')).toSorted(),
-    readdirSync(join(projectRoot, 'tests/review')).toSorted(),
+    readdirSync(join(projectRoot, 'tests/site')).toSorted(),
   ]).toEqual([
     'new picture',
     '{}',
@@ -813,20 +829,20 @@ test('touches no place when the first file cannot take its place, and names the 
     rmSync(projectRoot, { recursive: true })
   })
   mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
-  mkdirSync(join(projectRoot, 'tests/review'), { recursive: true })
+  mkdirSync(join(projectRoot, 'tests/site'), { recursive: true })
   const stillPlace = join(projectRoot, 'variants/drawer/drawer--push.png')
-  const looksPlace = join(projectRoot, 'tests/review/still-looks.json')
+  const looksPlace = join(projectRoot, 'tests/site/still-looks.json')
   writeFileSync(stillPlace, 'old picture')
   writeFileSync(looksPlace, '{"a":1}')
   const drawerRunFolder = join(projectRoot, 'variants/drawer/.recording-1')
-  const reviewRunFolder = join(projectRoot, 'tests/review/.recording-1')
+  const reviewRunFolder = join(projectRoot, 'tests/site/.recording-1')
 
   // Act
   const put = (): void => {
     putInPlace(
       [
         { path: 'variants/drawer/drawer--push.png', content: 'new picture' },
-        { path: 'tests/review/still-looks.json', content: '{}' },
+        { path: 'tests/site/still-looks.json', content: '{}' },
       ],
       projectRoot,
       {
@@ -867,13 +883,13 @@ test('says which places already hold their new files and which are as they were 
     rmSync(projectRoot, { recursive: true })
   })
   mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
-  mkdirSync(join(projectRoot, 'tests/review'), { recursive: true })
+  mkdirSync(join(projectRoot, 'tests/site'), { recursive: true })
   const treePlace = join(projectRoot, 'variants/drawer/drawer--push.aria.yml')
   const stillPlace = join(projectRoot, 'variants/drawer/drawer--push.png')
-  const looksPlace = join(projectRoot, 'tests/review/still-looks.json')
+  const looksPlace = join(projectRoot, 'tests/site/still-looks.json')
   writeFileSync(stillPlace, 'old picture')
   writeFileSync(looksPlace, '{"a":1}')
-  const reviewRunFolder = join(projectRoot, 'tests/review/.recording-1')
+  const reviewRunFolder = join(projectRoot, 'tests/site/.recording-1')
   let moves = 0
 
   // Act
@@ -882,7 +898,7 @@ test('says which places already hold their new files and which are as they were 
       [
         { path: 'variants/drawer/drawer--push.aria.yml', content: 'new tree' },
         { path: 'variants/drawer/drawer--push.png', content: 'new picture' },
-        { path: 'tests/review/still-looks.json', content: '{}' },
+        { path: 'tests/site/still-looks.json', content: '{}' },
       ],
       projectRoot,
       {
@@ -934,11 +950,11 @@ test('gives no git command when the places that already hold their new files had
     rmSync(projectRoot, { recursive: true })
   })
   mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
-  mkdirSync(join(projectRoot, 'tests/review'), { recursive: true })
+  mkdirSync(join(projectRoot, 'tests/site'), { recursive: true })
   const treePlace = join(projectRoot, 'variants/drawer/drawer--push.aria.yml')
-  const looksPlace = join(projectRoot, 'tests/review/still-looks.json')
+  const looksPlace = join(projectRoot, 'tests/site/still-looks.json')
   writeFileSync(looksPlace, '{"a":1}')
-  const reviewRunFolder = join(projectRoot, 'tests/review/.recording-1')
+  const reviewRunFolder = join(projectRoot, 'tests/site/.recording-1')
   let moves = 0
 
   // Act
@@ -946,7 +962,7 @@ test('gives no git command when the places that already hold their new files had
     putInPlace(
       [
         { path: 'variants/drawer/drawer--push.aria.yml', content: 'new tree' },
-        { path: 'tests/review/still-looks.json', content: '{}' },
+        { path: 'tests/site/still-looks.json', content: '{}' },
       ],
       projectRoot,
       {
@@ -990,9 +1006,9 @@ test('leaves a folder of its own that another writer has put a file in, with tha
     rmSync(projectRoot, { recursive: true })
   })
   mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
-  mkdirSync(join(projectRoot, 'tests/review'), { recursive: true })
+  mkdirSync(join(projectRoot, 'tests/site'), { recursive: true })
   const stillPlace = join(projectRoot, 'variants/drawer/drawer--push.png')
-  const looksPlace = join(projectRoot, 'tests/review/still-looks.json')
+  const looksPlace = join(projectRoot, 'tests/site/still-looks.json')
   writeFileSync(stillPlace, 'old picture')
   writeFileSync(looksPlace, '{"a":1}')
   const drawerRunFolder = join(projectRoot, 'variants/drawer/.recording-1')
@@ -1002,7 +1018,7 @@ test('leaves a folder of its own that another writer has put a file in, with tha
     putInPlace(
       [
         { path: 'variants/drawer/drawer--push.png', content: 'new picture' },
-        { path: 'tests/review/still-looks.json', content: '{}' },
+        { path: 'tests/site/still-looks.json', content: '{}' },
       ],
       projectRoot,
       {
@@ -1034,7 +1050,7 @@ test('leaves a folder of its own that another writer has put a file in, with tha
     readFileSync(looksPlace, 'utf8'),
     readdirSync(drawerRunFolder),
     readFileSync(join(drawerRunFolder, 'theirs.txt'), 'utf8'),
-    readdirSync(join(projectRoot, 'tests/review')).toSorted(),
+    readdirSync(join(projectRoot, 'tests/site')).toSorted(),
   ]).toEqual([
     'new picture',
     '{}',
@@ -1051,12 +1067,12 @@ test('works with a disk that has no means to remove a file: it looks at paths, m
     rmSync(projectRoot, { recursive: true })
   })
   mkdirSync(join(projectRoot, 'variants/drawer'), { recursive: true })
-  mkdirSync(join(projectRoot, 'tests/review'), { recursive: true })
+  mkdirSync(join(projectRoot, 'tests/site'), { recursive: true })
   writeFileSync(
     join(projectRoot, 'variants/drawer/drawer--push.png'),
     'old picture',
   )
-  writeFileSync(join(projectRoot, 'tests/review/still-looks.json'), '{"a":1}')
+  writeFileSync(join(projectRoot, 'tests/site/still-looks.json'), '{"a":1}')
   const asked = new Set<string>()
   // Notes the name of every function the run takes from its disk
   const disk = new Proxy(NODE_DISK, {
@@ -1070,7 +1086,7 @@ test('works with a disk that has no means to remove a file: it looks at paths, m
   putInPlace(
     [
       { path: 'variants/drawer/drawer--push.png', content: 'new picture' },
-      { path: 'tests/review/still-looks.json', content: '{}' },
+      { path: 'tests/site/still-looks.json', content: '{}' },
     ],
     projectRoot,
     disk,
@@ -1223,7 +1239,7 @@ test('gives every still, the tree once, and the fingerprints of all looks in one
       content: new Uint8Array([86]),
     },
     {
-      path: 'tests/review/still-looks.json',
+      path: 'tests/site/still-looks.json',
       content:
         '{\n  "variants/drawer/drawer--push.png": "look at 1024",\n  "variants/drawer/drawer--push.narrow.png": "look at 342"\n}\n',
     },

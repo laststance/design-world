@@ -1,0 +1,59 @@
+- main:
+  - heading "Breadcrumbs" [level=1]
+  - paragraph: A labelled trail of links to the levels above the current page. Press Tab to walk it.
+  - heading "Full" [level=2]
+  - navigation "Breadcrumb, full":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Projects":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Spring plan":
+          - /url: "#sp-top"
+      - listitem: Notes
+  - heading "Collapsed middle" [level=2]
+  - navigation "Breadcrumb, collapsed":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#sp-top"
+      - listitem:
+        - group: …
+      - listitem: Notes
+  - paragraph: Press the dots to show the hidden levels.
+  - heading "Current page" [level=2]
+  - navigation "Breadcrumb, current page":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#sp-top"
+      - listitem: Notes
+  - paragraph: The last item is text, not a link, and a screen reader says it is the current page.
+  - heading "With separators" [level=2]
+  - navigation "Breadcrumb, chevrons":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Projects":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Spring plan":
+          - /url: "#sp-top"
+      - listitem: Notes
+  - paragraph: The separators are drawn by CSS and left out of the reading order.
+  - heading "Link hover and focus (held on)" [level=2]
+  - navigation "Breadcrumb, link states":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Projects":
+          - /url: "#sp-top"
+      - listitem: Notes
+  - paragraph: Home is hovered. Projects has focus.

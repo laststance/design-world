@@ -1,0 +1,33 @@
+- main:
+  - heading "Accent color" [level=1]
+  - paragraph: "The same native controls with the browser's own accent and with one brand accent. Both are real controls: try them with mouse, keyboard or touch."
+  - heading "Default blue" [level=2]
+  - checkbox "Email me a weekly digest" [checked]
+  - text: Email me a weekly digest
+  - checkbox "Show archived items"
+  - text: Show archived items
+  - group "Layout":
+    - text: Layout
+    - radio "Compact" [checked]
+    - text: Compact
+    - radio "Roomy"
+    - text: Roomy
+  - text: Volume
+  - slider "Volume": "60"
+  - text: Upload progress
+  - progressbar "Upload progress": 60%
+  - heading "Brand accent" [level=2]
+  - checkbox "Email me a weekly digest" [checked]
+  - text: Email me a weekly digest
+  - checkbox "Show archived items"
+  - text: Show archived items
+  - group "Layout":
+    - text: Layout
+    - radio "Compact" [checked]
+    - text: Compact
+    - radio "Roomy"
+    - text: Roomy
+  - text: Volume
+  - slider "Volume": "60"
+  - text: Upload progress
+  - progressbar "Upload progress": 60%

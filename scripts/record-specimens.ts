@@ -2,7 +2,7 @@
  * Records every variant's specimen: its still (`variants/<entry-id>/<variant-id>.png`, taken at the
  * variant's window size in its still state), the still a phone's stage shows (`<variant-id>.narrow.png`) and its
  * accessibility tree (`<variant-id>.aria.yml`, the text the stage's "Accessibility tree" button shows and the lens test
- * compares with). It also writes the fingerprint of each still's look (`tests/review/still-looks.json`, which the test
+ * compares with). It also writes the fingerprint of each still's look (`tests/site/still-looks.json`, which the test
  * of the stills compares with). All of them are committed, and written once the last one is taken: each into a folder
  * of the run's own beside its place, then moved over the place, one place after the other ({@link putInPlace} says what
  * a failed run leaves, and how to get a whole set back).

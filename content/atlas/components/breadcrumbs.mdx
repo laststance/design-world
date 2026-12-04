@@ -1,0 +1,73 @@
+---
+title: 'Breadcrumbs'
+description: 'Breadcrumbs are a row of links from the top of a site down to the current page that shows where the page sits in the hierarchy.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Breadcrumb trail'
+  - 'Path navigation'
+  - 'Hierarchy trail'
+describedAs:
+  - 'row of links showing Home then Shop then Shoes'
+  - 'trail at the top that shows where this page sits'
+describedAsJa:
+  - 'ホーム、店、靴のように並ぶ現在地のリンク'
+  - 'ページの位置を示す上部の道すじ'
+notTheSameAs: []
+prompt: 'Show a row of links from the home page down to the parent of the current page, separated by a chevron or a slash, with the current page last as plain text. Wrap them in a navigation landmark named breadcrumb, mark the last item as the current page, and keep the row above the page title. When the trail is too long, collapse the middle items into a menu that keeps the first and the last, and on a small screen show only the link back to the parent.'
+checks:
+  - 'Every item but the last is a link to the page at that level.'
+  - 'The current page is plain text and is marked as the current page.'
+  - 'A screen reader announces a navigation landmark named breadcrumb.'
+  - 'A long trail collapses its middle items and keeps the first and last visible.'
+  - 'Separators are decoration and a screen reader skips them.'
+read:
+  - title: 'Breadcrumb Pattern'
+    url: 'https://www.w3.org/WAI/ARIA/apg/patterns/breadcrumb/'
+    publisher: 'W3C APG'
+    kind: 'Pattern'
+    lookFor: 'the landmark and current page markup in the breadcrumb pattern'
+  - title: 'Breadcrumbs'
+    url: 'https://component.gallery/components/breadcrumbs/'
+    publisher: 'The Component Gallery'
+    kind: 'Reference'
+    lookFor: 'the other names for it and real examples from many design systems'
+  - title: 'Breadcrumb'
+    url: 'https://getbootstrap.com/docs/5.3/components/breadcrumb/'
+    publisher: 'Bootstrap'
+    kind: 'Documentation'
+    lookFor: 'the dividers and the accessibility sections'
+  - title: 'Breadcrumbs'
+    url: 'https://namethatui.com/web/breadcrumbs'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'the anatomy of a breadcrumb trail and the names for each part'
+  - title: 'Breadcrumbs'
+    url: 'https://primer.style/product/components/breadcrumbs/'
+    publisher: 'GitHub Primer'
+    kind: 'Documentation'
+    lookFor: 'the overflow option that wraps items or collapses them into a menu'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - breadcrumb trail
+    - path navigation
+    - hierarchy trail
+    - row
+    - links
+    - showing
+    - home
+    - shop
+    - shoes
+    - top
+    - shows
+    - page
+    - sits
+    - ホーム、店、靴のように並ぶ現在地のリンク
+    - ページの位置を示す上部の道すじ
+---
+
+<EntryPage />

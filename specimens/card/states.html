@@ -1,0 +1,241 @@
+<main class="sp" id="sp-top">
+  <h1>Choice cards</h1>
+  <p class="lead">
+    Each card is a real radio button inside a label: choose with a press or with
+    the arrow keys.
+  </p>
+  <fieldset class="cards">
+    <legend>Choose a plan</legend>
+    <div class="grid">
+      <section class="cell">
+        <h2 class="state">Rest</h2>
+        <label class="card"
+          ><input class="vh" type="radio" name="plan" value="basic" /><strong
+            >Basic</strong
+          ><span class="desc">For one small project</span></label
+        >
+      </section>
+      <section class="cell">
+        <h2 class="state">Hover (held on)</h2>
+        <label class="card is-hover"
+          ><input class="vh" type="radio" name="plan" value="standard" /><strong
+            >Standard</strong
+          ><span class="desc">For a few projects</span></label
+        >
+      </section>
+      <section class="cell">
+        <h2 class="state">Focus (held on)</h2>
+        <label class="card is-focus"
+          ><input class="vh" type="radio" name="plan" value="extended" /><strong
+            >Extended</strong
+          ><span class="desc">For a whole team</span></label
+        >
+      </section>
+      <section class="cell">
+        <h2 class="state">Selected</h2>
+        <label class="card"
+          ><input
+            class="vh"
+            type="radio"
+            name="plan"
+            value="archive"
+            checked
+          /><strong>Archive</strong
+          ><span class="desc">Keeps old work</span></label
+        >
+      </section>
+      <section class="cell">
+        <h2 class="state">Loading</h2>
+        <div class="card is-loading" role="status" aria-busy="true">
+          <span class="bar"></span><span class="bar short"></span
+          ><span class="desc">Loading plan details</span>
+        </div>
+      </section>
+    </div>
+  </fieldset>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2 {
+    margin: 0;
+  }
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .pair {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #4a4a4a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .btn:hover,
+  .sp .btn.is-hover {
+    border-color: #8a8a8a;
+    background: #2c2c2c;
+  }
+  .sp .btn:active,
+  .sp .btn.is-active {
+    background: #3a3a3a;
+  }
+  .sp .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .btn {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+    }
+  }
+
+  .cards {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    display: grid;
+    gap: 12px;
+  }
+  .cards legend {
+    padding: 0;
+    margin: 0 0 12px;
+    color: #b3b3b3;
+    font-size: 0.875rem;
+  }
+  .card {
+    position: relative;
+    display: grid;
+    gap: 4px;
+    min-height: 44px;
+    padding: 16px;
+    border: 1px solid #4a4a4a;
+    border-radius: 12px;
+    background: #1b1b1b;
+    cursor: pointer;
+  }
+  .card strong {
+    font-weight: 600;
+  }
+  .card .desc {
+    font-size: 0.875rem;
+    color: #b3b3b3;
+  }
+  .card:hover,
+  .card.is-hover {
+    border-color: #a3a3a3;
+    background: #262626;
+  }
+  .card:has(input:focus-visible),
+  .card.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .card:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #15263a;
+    box-shadow: inset 0 0 0 1px #7cb7ff;
+  }
+  .card:has(input:checked) strong::before {
+    content: '\2713 ';
+    content: '\2713 ' / '';
+  }
+  .card.is-loading {
+    cursor: progress;
+  }
+  .card .bar {
+    display: block;
+    height: 12px;
+    border-radius: 6px;
+    background: #2e2e2e;
+  }
+  .card .bar.short {
+    width: 60%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .card {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+    }
+  }
+</style>

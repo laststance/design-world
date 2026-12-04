@@ -200,7 +200,7 @@ interface RecordedFile {
 }
 
 /** Where the fingerprints of the stills' looks go, which the test of the stills compares. */
-const LOOKS_FILE = 'tests/review/still-looks.json'
+const LOOKS_FILE = 'tests/site/still-looks.json'
 
 /**
  * Takes every recording and gives the files to write once the last one is taken, none before: a specimen that never
@@ -216,7 +216,7 @@ const LOOKS_FILE = 'tests/review/still-looks.json'
  * @example
  * ```ts
  * const files = await recordJobs(jobs, async (job) => record(job))
- * files.at(-1)?.path // => 'tests/review/still-looks.json'
+ * files.at(-1)?.path // => 'tests/site/still-looks.json'
  * ```
  */
 export async function recordJobs(
@@ -684,7 +684,7 @@ function placeFiles(
  * paths and the folders on the way once, before it writes, so a folder on the way that is swapped for a link after that
  * look is not seen, and it looks for no other writer in its folders, nor at a place between its steps. After a failed
  * run the tests fail on a mixed set only where an old file differs from the specimen as it runs now in what they
- * compare (`tests/review/stills.spec.ts` a look its fingerprint reads and a still's picture beyond its tolerance, the
+ * compare (`tests/site/stills.spec.ts` a look its fingerprint reads and a still's picture beyond its tolerance, the
  * lens test a tree), and any other difference is not seen: such a set is made whole (git, or a new run), not judged by
  * a green suite.
  *

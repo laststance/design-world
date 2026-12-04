@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
+import { entryStates } from './content-state.ts'
+
 /** The longest a reduced-motion animation lasts: theme.css turns transitions off and cuts animations to 0.01 ms. */
 const INSTANT_MS = 0.01
 
@@ -291,6 +293,14 @@ test.describe('for a reader who welcomes motion', () => {
   }) => {
     // Arrange
     await page.setViewportSize({ width: 1280, height: 720 })
+    // One row for each entry of the area: the first starts 175 ms in, each next one 45 ms after the one before it,
+    // and none later than the 380 ms at which the last block starts
+    const rows = entryStates()
+      .filter(({ area }) => area === 'components')
+      .map(
+        (_entry, row) =>
+          `li: 0.62s after ${Math.min(175 + 45 * row, 380) / 1000}s, cubic-bezier(0.16, 1, 0.3, 1)`,
+      )
 
     // Act
     await page.goto('/atlas/components')
@@ -329,8 +339,7 @@ test.describe('for a reader who welcomes motion', () => {
       blocks: [
         'nav: 0.62s after 0.04s, cubic-bezier(0.16, 1, 0.3, 1)',
         'p: 0.62s after 0.085s, cubic-bezier(0.16, 1, 0.3, 1)',
-        'li: 0.62s after 0.175s, cubic-bezier(0.16, 1, 0.3, 1)',
-        'li: 0.62s after 0.22s, cubic-bezier(0.16, 1, 0.3, 1)',
+        ...rows,
         'div: 0.62s after 0.38s, cubic-bezier(0.16, 1, 0.3, 1)',
       ],
       frames: ['0% { opacity: 0; translate: 0px 28px; }'],

@@ -1,0 +1,194 @@
+<main class="sp" id="sp-top">
+  <h1>Focus ring</h1>
+  <p class="lead">
+    Four ways to draw focus on one button. Press Tab to see each real ring; the
+    second button of each pair holds its focus on.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">None</h2>
+      <p class="note">
+        The ring is removed: a keyboard reader cannot tell where they are.
+      </p>
+      <div class="pair">
+        <button type="button" class="btn ring-none">Save</button
+        ><button type="button" class="btn ring-none is-focus">
+          Save (focus held)
+        </button>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">Drawn on any focus, including a mouse press.</p>
+      <div class="pair">
+        <button type="button" class="btn ring-focus">Save</button
+        ><button type="button" class="btn ring-focus is-focus">
+          Save (focus held)
+        </button>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus-visible</h2>
+      <p class="note">Drawn for the keyboard, left out for a mouse press.</p>
+      <div class="pair">
+        <button type="button" class="btn ring-visible">Save</button
+        ><button type="button" class="btn ring-visible is-focus">
+          Save (focus held)
+        </button>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">High-contrast</h2>
+      <p class="note">
+        A white ring with a dark gap, which shows on light and dark backgrounds.
+      </p>
+      <div class="pair">
+        <button type="button" class="btn ring-contrast">Save</button
+        ><button type="button" class="btn ring-contrast is-focus">
+          Save (focus held)
+        </button>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2 {
+    margin: 0;
+  }
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .pair {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #4a4a4a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .btn:hover,
+  .sp .btn.is-hover {
+    border-color: #8a8a8a;
+    background: #2c2c2c;
+  }
+  .sp .btn:active,
+  .sp .btn.is-active {
+    background: #3a3a3a;
+  }
+  .sp .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .btn {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+    }
+  }
+
+  .sp .ring-none:focus,
+  .sp .ring-none.is-focus {
+    outline: none;
+  }
+  .sp .ring-focus:focus,
+  .sp .ring-focus.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .ring-visible:focus {
+    outline: none;
+  }
+  .sp .ring-visible:focus-visible,
+  .sp .ring-visible.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .ring-contrast:focus {
+    outline: none;
+  }
+  .sp .ring-contrast:focus-visible,
+  .sp .ring-contrast.is-focus {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px #0a0a0a;
+  }
+</style>

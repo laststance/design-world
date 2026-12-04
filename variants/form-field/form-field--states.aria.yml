@@ -1,0 +1,31 @@
+- main:
+  - heading "Form field states" [level=1]
+  - paragraph: One native text input in seven states. The label, helper text and error text are tied to the input.
+  - heading "Rest" [level=2]
+  - text: Project name
+  - textbox "Project name":
+    - /placeholder: Spring plan
+  - heading "Focus (held on)" [level=2]
+  - text: Project name
+  - textbox "Project name":
+    - /placeholder: Spring plan
+  - heading "Filled" [level=2]
+  - text: Project name
+  - textbox "Project name": Spring plan
+  - heading "Helper text" [level=2]
+  - text: Project name
+  - textbox "Project name":
+    - /placeholder: Spring plan
+  - paragraph: Shown in the project list.
+  - heading "Error" [level=2]
+  - text: Project name
+  - textbox "Project name" [invalid]: Sp
+  - paragraph:
+    - strong: "Error:"
+    - text: Use at least 3 letters.
+  - heading "Disabled" [level=2]
+  - text: Project name
+  - textbox "Project name" [disabled]: Spring plan
+  - heading "Read-only" [level=2]
+  - text: Project name
+  - textbox "Project name": Spring plan

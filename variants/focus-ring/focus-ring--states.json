@@ -1,0 +1,13 @@
+{
+  "id": "focus-ring--states",
+  "entry": "focus-ring",
+  "title": "Four rings",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Four ways to draw focus on one button, each held on so that a phone can see it.",
+  "prompt": "Show a clear outline around whichever control has keyboard focus, at least 2 pixels thick and offset a little from the edge, in a color that stands out from both the control and the page. Show it for keyboard navigation and hide it for mouse clicks on buttons, but always show it in text fields. Never remove the outline without a replacement, keep it visible in the dark theme and in forced colors mode, and make sure it is not clipped by a parent with hidden overflow.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "focus-ring/states.html"
+}

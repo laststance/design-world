@@ -1,0 +1,13 @@
+{
+  "id": "form-field--states",
+  "entry": "form-field",
+  "title": "Text field states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "One native text input shown in all seven states, with the helper and error text tied to it.",
+  "prompt": "Group a visible label, an input, optional helper text and an error message in one block, with the label above the input. Connect the label, the helper text and the error to the input so a screen reader reads them together, mark required fields in the label text, and show the error under the input in words and an icon and not by color alone. Show states for rest, focus, filled, disabled, read-only and error, and on a small screen make the input full width with a font size that stops the page from zooming.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "form-field/states.html"
+}

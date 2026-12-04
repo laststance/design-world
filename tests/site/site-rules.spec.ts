@@ -10,6 +10,9 @@ import { builtAddresses } from './built-pages.ts'
  */
 test.use({ viewport: { width: 1280, height: 720 } })
 
+/** The time a test that opens every page of the build allows for each page: its load, its islands and its checks. */
+const MS_PER_PAGE = 5_000
+
 /** The specimens' pages: bare documents of a fake application, without the site's top bar, type and focus mark. */
 const SPECIMEN_PAGE = /^\/specimens\//u
 
@@ -333,6 +336,8 @@ test('every page keeps its dark scheme for a reader whose system asks for a ligh
 }) => {
   // Arrange
   const pages = builtAddresses('.html')
+  // The test opens every page twice, so the time it has grows with the build
+  test.setTimeout(MS_PER_PAGE * pages.length)
   const changed: string[] = []
   const toggles: string[] = []
   const look = async (): Promise<string> =>
@@ -860,6 +865,8 @@ test('every page of the review build has no accessibility violations that axe fi
 }) => {
   // Arrange
   const pages = builtAddresses('.html')
+  // The test opens every page and runs axe on it, so the time it has grows with the build
+  test.setTimeout(MS_PER_PAGE * pages.length)
   const found: string[] = []
 
   // Act

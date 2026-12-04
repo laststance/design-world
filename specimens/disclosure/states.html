@@ -1,0 +1,204 @@
+<main class="sp" id="sp-top">
+  <h1>Disclosure states</h1>
+  <p class="lead">
+    Native details and summary elements. Press Enter or Space on a heading to
+    open or close it.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Collapsed</h2>
+      <details class="disc">
+        <summary>Shipping notes</summary>
+        <p>Parcels leave on weekdays. Allow two days for packing.</p>
+      </details>
+    </section>
+    <section class="cell">
+      <h2 class="state">Expanded</h2>
+      <details class="disc" open>
+        <summary>Shipping notes</summary>
+        <p>Parcels leave on weekdays. Allow two days for packing.</p>
+      </details>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover (held on)</h2>
+      <details class="disc is-hover">
+        <summary>Shipping notes</summary>
+        <p>Parcels leave on weekdays. Allow two days for packing.</p>
+      </details>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus (held on)</h2>
+      <details class="disc is-focus">
+        <summary>Shipping notes</summary>
+        <p>Parcels leave on weekdays. Allow two days for packing.</p>
+      </details>
+    </section>
+  </div>
+  <p class="note">
+    Real hover and keyboard focus work on every heading above: press Tab, then
+    Enter or Space.
+  </p>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2 {
+    margin: 0;
+  }
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .pair {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #4a4a4a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .btn:hover,
+  .sp .btn.is-hover {
+    border-color: #8a8a8a;
+    background: #2c2c2c;
+  }
+  .sp .btn:active,
+  .sp .btn.is-active {
+    background: #3a3a3a;
+  }
+  .sp .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .btn {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+    }
+  }
+
+  .disc {
+    border: 1px solid #3a3a3a;
+    border-radius: 10px;
+    background: #1b1b1b;
+  }
+  .disc summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    list-style: none;
+    font-weight: 500;
+  }
+  .disc summary::-webkit-details-marker {
+    display: none;
+  }
+  .disc summary::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(-45deg);
+  }
+  .disc[open] summary::before {
+    transform: rotate(45deg);
+  }
+  .disc p {
+    padding: 4px 12px 12px;
+    color: #b3b3b3;
+  }
+  .disc summary:hover,
+  .disc.is-hover summary {
+    background: #2a2a2a;
+  }
+  .disc summary:focus-visible,
+  .disc.is-focus summary {
+    outline: 3px solid #7cb7ff;
+    outline-offset: -3px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .disc summary::before {
+      transition: transform 0.15s ease;
+    }
+  }
+</style>

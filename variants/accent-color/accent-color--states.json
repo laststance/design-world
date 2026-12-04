@@ -1,0 +1,13 @@
+{
+  "id": "accent-color--states",
+  "entry": "accent-color",
+  "title": "Two accents",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "The same native controls with the browser's accent and with one brand accent, side by side.",
+  "prompt": "Pick one bright color from the brand and use it only for what the person can act on or has chosen: checked boxes, selected tabs, active toggles and the keyboard focus mark. Set it once as a shared value so every control reads the same, apply it to native form controls through the browser's accent color property, and leave text, borders and backgrounds in neutral colors. Check that the accent keeps enough contrast against both light and dark backgrounds, and never let it be the only sign of a state.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "accent-color/states.html"
+}
