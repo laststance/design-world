@@ -49,6 +49,11 @@ jobs:
           retention-days: 1
 
   # The suite in five projects (Chrome, Firefox, Safari, an iPhone and an iPad), each project in shards, all at once.
+  # Playwright 1.65 gives each shard an equal block of the ordered test list, balanced by the number of tests and not by
+  # time, and the 175 parts of the rules of site-rules.spec.ts (up to 51 s each) all stood in shard 2: it ran 677 s in
+  # chromium, 998 s in ipad and 1101 s in webkit, against 116, 53 and 55 s in shard 3 (run 47432968108). The weights
+  # below (PWTEST_SHARD_WEIGHTS, read by Playwright) give the shard that holds the rules about a fifth of the tests of
+  # the others (README, "How the run is split").
   e2e:
     name: ${{ matrix.project }} ${{ matrix.shard }}/3
     needs: build
@@ -62,11 +67,11 @@ jobs:
         shard: [1, 2, 3]
         include:
           # The browser that runs the project; the iPhone and the iPad are WebKit with a device's window and touch
-          - { project: chromium, browser: chromium }
-          - { project: firefox, browser: firefox }
-          - { project: webkit, browser: webkit }
-          - { project: iphone, browser: webkit }
-          - { project: ipad, browser: webkit }
+          - { project: chromium, browser: chromium, weights: '396:92:480' }
+          - { project: firefox, browser: firefox, weights: '292:95:295' }
+          - { project: webkit, browser: webkit, weights: '303:85:294' }
+          - { project: iphone, browser: webkit, weights: '283:102:291' }
+          - { project: ipad, browser: webkit, weights: '283:102:291' }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -91,6 +96,8 @@ jobs:
       # Serves the build on 127.0.0.1 and runs the project's share of tests/site/ against it. Each shard writes a blob
       # report, which the report job merges.
       - name: Run end-to-end tests
+        env:
+          PWTEST_SHARD_WEIGHTS: ${{ matrix.weights }}
         run: pnpm test:e2e:built --project=${{ matrix.project }} --shard=${{ matrix.shard }}/3 --reporter=blob
 
       - name: Keep the blob report
