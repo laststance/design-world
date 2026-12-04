@@ -10,6 +10,13 @@ const FOLDER_PAGE = /(?:^|\/)index\.html$/u
 const PAGE_END = /\.html$/u
 
 /**
+ * How many pages one test of a rule of every page opens. A test that opened every page alone was the longest of the
+ * suite and grew with the build (252 seconds for the focus mark on 98 pages, while every other worker stood idle); ten
+ * pages keep it under half a minute, and the tests of the parts run side by side on the workers and in CI's shards.
+ */
+const PAGES_PER_PART = 10
+
+/**
  * Lists the address of every file of the review build whose name ends as asked, so that a rule of every page or of
  * every copy covers a file from the build that first writes it. It reads the build's folder itself: the specs import
  * nothing that imports Blume.
@@ -46,4 +53,33 @@ export function builtAddresses(ending: '.html' | '.json' | '.md'): string[] {
     )
   }
   return addresses
+}
+
+/**
+ * Splits the build's pages into the parts that the tests of a rule of every page take: one test opens one part, so a
+ * rule of every page is as many tests as the build has parts, and they run side by side.
+ *
+ * The specs of the rules that stand on every page call it as they are read, once for each rule.
+ *
+ * @param addresses - The pages the rule reads, in the build's order.
+ * @returns The parts in that order, each with the name its test bears and its ten pages (the last part has the rest).
+ *
+ * @example
+ * ```ts
+ * pagesInParts(builtAddresses('.html'))[1] // => { name: 'pages 11 to 20 of 284', addresses: ['/atlas/…', …] }
+ * ```
+ */
+export function pagesInParts(
+  addresses: readonly string[],
+): { readonly name: string; readonly addresses: readonly string[] }[] {
+  const parts: { name: string; addresses: readonly string[] }[] = []
+  // Each part takes the next ten pages; the last one takes what is left
+  for (let first = 0; first < addresses.length; first += PAGES_PER_PART) {
+    const part = addresses.slice(first, first + PAGES_PER_PART)
+    parts.push({
+      name: `pages ${String(first + 1)} to ${String(first + part.length)} of ${String(addresses.length)}`,
+      addresses: part,
+    })
+  }
+  return parts
 }
