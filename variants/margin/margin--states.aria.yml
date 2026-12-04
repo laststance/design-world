@@ -1,0 +1,31 @@
+- main:
+  - heading "Margin" [level=1]
+  - paragraph: Margin is the space outside a box's border. It pushes other boxes away. The amber area is the margin of the top box. Margin shows no background of its own.
+  - heading "0" [level=2]
+  - paragraph:
+    - code: "margin: 0"
+    - text: The box touches its neighbour.
+  - heading "16 px" [level=2]
+  - paragraph:
+    - code: "margin: 16px"
+    - text: 16 px of space on every side.
+  - heading "Auto" [level=2]
+  - paragraph:
+    - code: "margin-inline: auto"
+    - text: The free space is shared equally left and right.
+  - 'heading "Try it: change the margin of a real box" [level=2]'
+  - group "Margin":
+    - text: Margin
+    - radio "0"
+    - text: "0"
+    - radio "8 px"
+    - text: 8 px
+    - radio "16 px" [checked]
+    - text: 16 px
+    - radio "32 px"
+    - text: 32 px
+    - radio "Auto"
+    - text: Auto
+  - paragraph:
+    - text: "Now:"
+    - code: "margin: 16px"

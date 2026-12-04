@@ -1,0 +1,342 @@
+<main class="sp" id="sp-top">
+  <h1>Empty states</h1>
+  <p class="lead">
+    A list area with nothing in it says why and offers one main action. The
+    words change with the reason.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">First use</h2>
+      <div class="well">
+        <svg
+          class="art"
+          viewBox="0 0 64 64"
+          fill="none"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M8 18h18l6 6h24v28H8z" stroke="#9a9a9a" stroke-width="2.5" />
+          <path d="M32 31v14M25 38h14" stroke="#7cb7ff" stroke-width="3" />
+        </svg>
+        <h3>No projects yet</h3>
+        <p>Projects you create will show up here.</p>
+        <button type="button" class="btn btn-primary">Create a project</button>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">No search results</h2>
+      <div class="field">
+        <label for="es-search">Search projects</label>
+        <input id="es-search" type="search" value="roadmap" />
+      </div>
+      <div class="well">
+        <svg
+          class="art"
+          viewBox="0 0 64 64"
+          fill="none"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <circle cx="28" cy="28" r="15" stroke="#9a9a9a" stroke-width="2.5" />
+          <path d="M39 39l14 14" stroke="#9a9a9a" stroke-width="2.5" />
+          <path
+            d="M23 23l10 10M33 23L23 33"
+            stroke="#7cb7ff"
+            stroke-width="3"
+          />
+        </svg>
+        <div class="copy" role="status">
+          <h3>No results for "roadmap"</h3>
+          <p>Try a shorter word or check the spelling.</p>
+        </div>
+        <button type="button" class="btn btn-primary">Clear the search</button>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">All done</h2>
+      <div class="well">
+        <svg
+          class="art"
+          viewBox="0 0 64 64"
+          fill="none"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <circle cx="32" cy="32" r="22" stroke="#9a9a9a" stroke-width="2.5" />
+          <path d="M22 33l7 7 14-15" stroke="#7cb7ff" stroke-width="3" />
+        </svg>
+        <h3>All tasks are done</h3>
+        <p>Nothing is left on your list today.</p>
+        <button type="button" class="btn btn-primary">Add a task</button>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Error loading</h2>
+      <div class="well">
+        <svg
+          class="art"
+          viewBox="0 0 64 64"
+          fill="none"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M32 10L57 52H7z" stroke="#9a9a9a" stroke-width="2.5" />
+          <path d="M32 26v12" stroke="#7cb7ff" stroke-width="3" />
+          <circle cx="32" cy="45" r="1.5" stroke="#7cb7ff" stroke-width="2" />
+        </svg>
+        <div class="copy" role="alert">
+          <h3>Tasks did not load</h3>
+          <p>The list could not be reached. Check your connection.</p>
+        </div>
+        <button type="button" class="btn btn-primary">Try again</button>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Still loading</h2>
+      <div class="skel" role="status">
+        <p>Loading projects</p>
+        <span class="bar w1"></span>
+        <span class="bar w2"></span>
+        <span class="bar w3"></span>
+      </div>
+      <p class="note">
+        The empty view waits. It shows only when loading has ended with no
+        items.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Main button held on</h2>
+      <div class="row">
+        <button type="button" class="btn btn-primary is-hover">
+          Create (hover held)
+        </button>
+        <button type="button" class="btn btn-primary is-focus">
+          Create (focus held)
+        </button>
+      </div>
+      <p class="note">
+        Every main button above also shows the real hover and focus ring.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #6b6b6b;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .btn:hover,
+  .sp .btn.is-hover {
+    border-color: #9a9a9a;
+    background: #2c2c2c;
+  }
+  .sp .btn:active,
+  .sp .btn.is-active {
+    background: #3a3a3a;
+  }
+  .sp .btn:focus-visible,
+  .sp .btn.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .sp .btn-primary {
+    border-color: #7cb7ff;
+    background: #7cb7ff;
+    color: #0a0a0a;
+    font-weight: 600;
+  }
+  .sp .btn-primary:hover,
+  .sp .btn-primary.is-hover {
+    border-color: #a8d0ff;
+    background: #a8d0ff;
+  }
+  .sp .btn-primary:active,
+  .sp .btn-primary.is-active {
+    border-color: #5a9ee8;
+    background: #5a9ee8;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .btn {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+    }
+  }
+
+  .sp .well {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 24px 16px;
+    text-align: center;
+    border: 2px dashed #6b6b6b;
+    border-radius: 12px;
+  }
+  .sp .well h3 {
+    font-size: 1rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .sp .well p {
+    max-width: 17.5rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .well .btn {
+    margin-top: 8px;
+  }
+  .sp .copy {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+  }
+  .sp .art {
+    width: 64px;
+    height: 64px;
+    margin-bottom: 4px;
+  }
+  .sp .field {
+    display: grid;
+    gap: 4px;
+  }
+  .sp .field label {
+    font-size: 0.875rem;
+    color: #d4d4d4;
+  }
+  .sp .field input {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #6b6b6b;
+    border-radius: 10px;
+    background: #0a0a0a;
+    color: #f5f5f5;
+    font: inherit;
+  }
+  .sp .field input:focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .skel {
+    display: grid;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+  }
+  .sp .skel p {
+    font-size: 0.875rem;
+    color: #d4d4d4;
+  }
+  .sp .bar {
+    display: block;
+    height: 12px;
+    border-radius: 6px;
+    background: #3a3a3a;
+  }
+  .sp .w1 {
+    width: 100%;
+  }
+  .sp .w2 {
+    width: 80%;
+  }
+  .sp .w3 {
+    width: 55%;
+  }
+</style>

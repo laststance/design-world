@@ -1,0 +1,13 @@
+{
+  "id": "traffic-lights--states",
+  "entry": "traffic-lights",
+  "title": "Window buttons",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Three real 44 px buttons named close, minimise and zoom, shown active, hover, focus, pressed, inactive and full screen.",
+  "prompt": "Draw three round buttons in a row at the leading edge of a window's title bar, where red closes the window, yellow minimizes it and green enlarges it or enters full screen. At rest show plain coloured dots, and show a symbol in each dot when the pointer is over the group. Turn the dots grey while the window is inactive, hide them in full screen until the pointer reaches the top edge, and keep toolbar buttons clear of them. Give each button an accessible name and a keyboard shortcut, never give them another meaning, and use the standard dots only for real window controls, since fake ones confuse people.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "traffic-lights/states.html"
+}

@@ -1,0 +1,64 @@
+---
+title: 'Sidebar layout'
+description: 'A sidebar layout puts a narrow secondary column beside a wide main column, and it often stacks into one column when space runs short.'
+type: term
+mode: wide
+area: layout
+otherNames:
+  - 'Sidebar'
+  - 'Two-column layout'
+  - 'Sidebar and content'
+describedAs:
+  - 'a narrow column of links or tools next to a wide main column'
+  - 'main content with a strip on the left or right that stays beside it'
+describedAsJa:
+  - '幅の狭い列にリンクやツールがあり、その横に広い本文がある画面'
+  - '左か右に細い帯が付いた本文'
+notTheSameAs: []
+prompt: 'Lay out the page as a narrow secondary column beside a wide main column, and let the main column take all the width that is left. Give the side column a fixed or minimum width of about 240 px, and when the main column would shrink below about half of the container, wrap the side column above or below it so the page becomes one column. Keep the source order the same as the reading order, and mark the side column as a labelled landmark so a screen reader can find it and skip it. On a phone, stack the columns, or move the side column behind a button that a keyboard can reach and that tells assistive technology whether the column is open.'
+checks:
+  - 'At 1280 px wide the side column stands beside the main column.'
+  - 'At 390 px wide the side column no longer stands beside the main column.'
+  - 'The main column takes all the width the side column leaves.'
+  - 'A screen reader announces the side column as a landmark with its own label.'
+  - 'The Tab key reaches the controls in the same order as they appear on screen.'
+read:
+  - title: 'The Sidebar'
+    url: 'https://every-layout.dev/layouts/sidebar/'
+    publisher: 'Every Layout'
+    kind: 'Pattern'
+    lookFor: 'a sidebar that wraps below the content when the content gets too narrow'
+  - title: 'Sidebars · Bootstrap v5.3'
+    url: 'https://getbootstrap.com/docs/5.3/examples/sidebars/'
+    publisher: 'Bootstrap'
+    kind: 'Documentation'
+    lookFor: 'example sidebars with a link list, an icon-only version and a collapsible one'
+  - title: 'Sidebar (computing)'
+    url: 'https://en.wikipedia.org/wiki/Sidebar_(computing)'
+    publisher: 'Wikipedia'
+    kind: 'Reference'
+    lookFor: 'what a sidebar is in an application and how it differs from a toolbar'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - sidebar
+    - two-column layout
+    - sidebar and content
+    - narrow
+    - column
+    - links
+    - tools
+    - next
+    - wide
+    - main
+    - strip
+    - left
+    - right
+    - stays
+    - 幅の狭い列にリンクやツールがあり、その横に広い本文がある画面
+    - 左か右に細い帯が付いた本文
+---
+
+<EntryPage />

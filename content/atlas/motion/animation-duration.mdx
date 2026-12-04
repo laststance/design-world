@@ -1,0 +1,71 @@
+---
+title: 'Animation duration'
+description: 'Animation duration is how long an animation takes, usually 100 to 500 milliseconds for interface motion.'
+type: term
+mode: wide
+area: motion
+otherNames:
+  - 'Duration'
+  - 'Motion duration'
+  - 'Timing'
+describedAs:
+  - 'how many tenths of a second a movement lasts, from a quick blink to a slow glide'
+  - 'a menu that opens in a snap versus one that drifts open'
+describedAsJa:
+  - '動きが何分の1秒続くか、瞬きほどの速さからゆっくりした流れまで'
+  - 'ぱっと開くメニューと、ゆっくり開くメニュー'
+notTheSameAs:
+  - entry: easing
+    difference: 'the curve of speed within the duration, not the length of it'
+prompt: 'Set the duration of each interface animation by its distance and purpose: about 100 ms for small feedback such as a press or a toggle, 200 to 300 ms for menus and small panels, and up to 500 ms for large changes that cover much of the screen. Make an exit shorter than the matching entrance. Keep the durations in one set of named tokens, not as numbers spread through the styles. When the user asks for reduced motion, shorten or remove the movement but show the end state and move focus at once, and never make a keyboard action wait while an animation plays.'
+checks:
+  - 'A small feedback change, such as a toggle, finishes within 150 ms.'
+  - 'No interface animation lasts longer than 500 ms.'
+  - "A panel's exit is shorter than its entrance."
+  - 'Every duration in the styles comes from a named token.'
+  - 'With reduced motion on, the movement is removed and the end state shows at once.'
+read:
+  - title: 'Executing UX Animations: Duration and Motion Characteristics'
+    url: 'https://www.nngroup.com/articles/animation-duration/'
+    publisher: 'Nielsen Norman Group'
+    kind: 'Article'
+    lookFor: 'the 100 to 500 ms range and how distance and complexity change it'
+  - title: 'Easing and duration'
+    url: 'https://m3.material.io/styles/motion/easing-and-duration/applying-easing-and-duration'
+    publisher: 'Material Design 3'
+    kind: 'Guidelines'
+    lookFor: 'suggested durations for entering and exiting, and why exits are shorter'
+  - title: 'animation-duration CSS property'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/animation-duration'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'the time value syntax in seconds or milliseconds, and that negative values are invalid'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - duration
+    - motion duration
+    - timing
+    - many
+    - tenths
+    - second
+    - movement
+    - lasts
+    - quick
+    - blink
+    - slow
+    - glide
+    - menu
+    - opens
+    - snap
+    - versus
+    - one
+    - drifts
+    - open
+    - 動きが何分の1秒続くか、瞬きほどの速さからゆっくりした流れまで
+    - ぱっと開くメニューと、ゆっくり開くメニュー
+---
+
+<EntryPage />

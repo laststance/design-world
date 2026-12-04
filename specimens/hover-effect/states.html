@@ -1,0 +1,218 @@
+<main class="sp" id="sp-top">
+  <h1>Hover effect</h1>
+  <p class="lead">
+    A change while the pointer rests on something you can press. Each state is
+    held on by a class, then you can try the real thing.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Rest</h2>
+      <button type="button" class="btn">Open project</button>
+      <p class="val">background #1f1f1f<br />border #8a8a8a<br />y 0 px</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <button type="button" class="btn is-hover">Open project</button>
+      <p class="val">
+        background #2c2c2c<br />border #7cb7ff<br />y -2 px, shadow
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Active</h2>
+      <button type="button" class="btn is-active">Open project</button>
+      <p class="val">
+        background #3a3a3a<br />border #7cb7ff<br />y 0 px, no shadow
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Disabled</h2>
+      <button type="button" class="btn" disabled>Open project</button>
+      <p class="note">A disabled button has no hover effect.</p>
+    </section>
+  </div>
+  <div class="stack">
+    <section class="cell">
+      <h2 class="state">Try it</h2>
+      <p class="note">
+        Hover, press Tab, or press and hold. Keyboard focus shows the hover
+        change plus a ring.
+      </p>
+      <button type="button" class="btn try">Open project</button>
+      <a href="#sp-top" class="card-link"
+        ><span class="ct">Q4 budget</span
+        ><span class="cd">12 files, updated today</span></a
+      >
+      <p class="note">
+        Hover needs a pointer that can hover. A touch screen never sticks in
+        hover, and no action here depends on it.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Reduced motion</h2>
+      <p class="note">
+        If your system asks for reduced motion, the colour and border change at
+        once. The lift is dropped; the change is still seen.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul,
+  .sp fieldset {
+    margin: 0;
+    padding: 0;
+  }
+  .sp fieldset {
+    min-width: 0;
+    border: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .stack {
+    display: grid;
+    gap: 16px;
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .val {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    justify-self: start;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #8a8a8a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .sp .card-link {
+    display: grid;
+    gap: 2px;
+    justify-self: start;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 1px solid #8a8a8a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    text-decoration: none;
+  }
+  .sp .ct {
+    font-weight: 600;
+  }
+  .sp .cd {
+    font-size: 0.875rem;
+    color: #b3b3b3;
+  }
+  .sp .btn.is-hover,
+  .sp .try:focus-visible,
+  .sp .card-link:focus-visible {
+    background: #2c2c2c;
+    border-color: #7cb7ff;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px #000;
+  }
+  .sp .try:focus-visible,
+  .sp .card-link:focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 3px;
+  }
+  @media (hover: hover) {
+    .sp .try:hover,
+    .sp .card-link:hover {
+      background: #2c2c2c;
+      border-color: #7cb7ff;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px #000;
+    }
+  }
+  .sp .btn.is-active,
+  .sp .try:active,
+  .sp .card-link:active {
+    background: #3a3a3a;
+    border-color: #7cb7ff;
+    transform: translateY(0);
+    box-shadow: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .btn,
+    .sp .card-link {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        transform 150ms ease-out,
+        box-shadow 150ms ease-out;
+    }
+  }
+</style>

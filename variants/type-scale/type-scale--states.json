@@ -1,0 +1,13 @@
+{
+  "id": "type-scale--states",
+  "entry": "type-scale",
+  "title": "Five size steps",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Five named text styles with size, weight, line height and tracking, and a switch that shrinks the large steps for a phone.",
+  "prompt": "Define a short, fixed set of named text styles, such as display, headline, title, body and label, each with its own size, weight, line height and letter spacing. Store them as tokens and use only those styles for text, never a one-off size. Keep the steps far enough apart that people can tell them apart, and let the large steps get smaller on a small screen while body text stays at 16 px or more. Set sizes in relative units so that the scale grows with the reader's text size setting.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "type-scale/states.html"
+}

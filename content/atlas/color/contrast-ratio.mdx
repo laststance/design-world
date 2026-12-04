@@ -1,0 +1,68 @@
+---
+title: 'Contrast ratio'
+description: 'Contrast ratio is the ratio of the relative luminance of two colors, from 1:1 to 21:1, used to judge legibility.'
+type: term
+mode: wide
+area: color
+otherNames:
+  - 'Color contrast'
+  - 'Luminance contrast'
+  - 'Contrast'
+describedAs:
+  - 'how clearly text stands out from the colour behind it'
+  - 'light grey words on white that are hard to read'
+describedAsJa:
+  - '文字が背景の色からどれだけはっきり浮き出るか'
+  - '白地に薄い灰色で読みにくい文字'
+notTheSameAs: []
+prompt: 'Check every pair of text color and background color against the AA minimum: 4.5:1 for normal text, and 3:1 for large text and for the borders and icons of controls. Choose the colors of the light and dark themes separately and re-test each theme. Never use a lighter grey for placeholder, disabled or secondary text without measuring it first.'
+checks:
+  - 'Normal body text meets the AA minimum against its background.'
+  - 'Large text meets the lower AA minimum against its background.'
+  - 'Icons and input borders meet the minimum for interface parts against their background.'
+  - 'Placeholder text meets the AA minimum against the field background.'
+  - 'Each color theme passes the same checks on its own.'
+read:
+  - title: 'Understanding Success Criterion 1.4.3: Contrast (Minimum)'
+    url: 'https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html'
+    publisher: 'W3C WAI'
+    kind: 'Guidelines'
+    lookFor: 'the required ratios for text, the exceptions and the reasons behind the chosen ratios'
+  - title: 'Contrast (vision)'
+    url: 'https://en.wikipedia.org/wiki/Contrast_(vision)'
+    publisher: 'Wikipedia'
+    kind: 'Reference'
+    lookFor: 'how contrast is measured, with Weber, Michelson and RMS contrast defined'
+  - title: 'Low-Contrast Text Is Not the Answer'
+    url: 'https://www.nngroup.com/articles/low-contrast/'
+    publisher: 'Nielsen Norman Group'
+    kind: 'Article'
+    lookFor: 'why low-contrast text hurts reading and when designers still choose it'
+  - title: 'Using color wisely'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Colors/Using_color_wisely'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the color and accessibility part on keeping enough contrast for readers'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - color contrast
+    - luminance contrast
+    - contrast
+    - clearly
+    - text
+    - stands
+    - colour
+    - light
+    - grey
+    - words
+    - white
+    - hard
+    - read
+    - 文字が背景の色からどれだけはっきり浮き出るか
+    - 白地に薄い灰色で読みにくい文字
+---
+
+<EntryPage />

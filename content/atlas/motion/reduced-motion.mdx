@@ -1,0 +1,69 @@
+---
+title: 'Reduced motion'
+description: 'Reduced motion is a user setting, read by a page through the prefers-reduced-motion media feature, that asks for less non-essential animation.'
+type: term
+mode: wide
+area: motion
+otherNames:
+  - 'prefers-reduced-motion'
+  - 'Motion preference'
+  - 'Reduce motion'
+describedAs:
+  - 'a setting that makes sliding and zooming effects calmer or removes them'
+  - 'an app that stops its fancy movement for people who feel dizzy'
+describedAsJa:
+  - '滑ったり拡大したりする効果を控えめにする、または無くす設定'
+  - 'めまいを感じやすい人のために派手な動きを止めるアプリ'
+notTheSameAs:
+  - entry: animation-duration
+    difference: 'how long a movement takes; shortening it still leaves movement'
+prompt: "Read the user's reduced-motion setting through the prefers-reduced-motion media feature, and when it says reduce, remove or replace non-essential movement such as sliding, zooming, parallax and animation that starts by itself. Keep the meaning that the motion carried by using an instant change, a fade or a colour change instead, and keep only motion that explains a state change, made short and small. Never use motion alone to show a result, and give any animation that starts by itself a pause control. Test every screen that moves with the system setting turned on."
+checks:
+  - 'With the system setting on, no sliding, zooming or parallax movement plays.'
+  - 'With the system setting on, every change shows its end state at once.'
+  - 'Animation that starts by itself can be paused, whatever the setting says.'
+  - 'No information is lost when the motion is removed.'
+read:
+  - title: 'prefers-reduced-motion CSS media feature'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'the no-preference and reduce values, with an example that removes animation'
+  - title: 'Understanding Success Criterion 2.3.3: Animation from Interactions'
+    url: 'https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html'
+    publisher: 'W3C WAI'
+    kind: 'Guidelines'
+    lookFor: 'why motion from interaction can harm people with vestibular disorders, and how to avoid it'
+  - title: 'Respecting Users’ Motion Preferences'
+    url: 'https://www.smashingmagazine.com/2021/10/respecting-users-motion-preferences/'
+    publisher: 'Smashing Magazine'
+    kind: 'Article'
+    lookFor: 'how to read the setting in CSS and JavaScript, and design a reduced version'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - prefers-reduced-motion
+    - motion preference
+    - reduce motion
+    - setting
+    - makes
+    - sliding
+    - zooming
+    - effects
+    - calmer
+    - removes
+    - them
+    - app
+    - stops
+    - fancy
+    - movement
+    - people
+    - feel
+    - dizzy
+    - 滑ったり拡大したりする効果を控えめにする、または無くす設定
+    - めまいを感じやすい人のために派手な動きを止めるアプリ
+---
+
+<EntryPage />

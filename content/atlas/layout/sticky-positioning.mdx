@@ -1,0 +1,64 @@
+---
+title: 'Sticky positioning'
+description: 'Sticky positioning lets an element scroll normally until it reaches a set offset in its scroll container, and then holds it there.'
+type: term
+mode: wide
+area: layout
+otherNames:
+  - 'position: sticky'
+  - 'Sticky element'
+  - 'Sticky'
+  - 'Pinned element'
+  - 'position sticky'
+describedAs:
+  - 'an element that scrolls with the page until it reaches the top and then stays there'
+  - 'a heading that sticks under the top edge as you scroll past it'
+describedAsJa:
+  - 'ページと一緒に動き、上端に着くとそこで止まる要素'
+  - 'スクロールすると上端に張り付く見出し'
+notTheSameAs: []
+prompt: 'Use position: sticky with an inset such as top: 0 (or the height of the bar above it) so that the element scrolls with the page until it reaches that offset in its scroll container, and then stays there. Check that no ancestor between it and the scroll container sets overflow, and that its parent is tall enough, because the element stays stuck only while its parent is in view. Give it an opaque background and a stacking order so content that scrolls beneath it does not show through. On a small screen, keep the stuck element short so it does not cover most of the viewport, and make sure a focused control that scrolls into view is not hidden behind it.'
+checks:
+  - 'Before the offset is reached, the element scrolls with the page.'
+  - 'After the offset is reached, the element stays at the same distance from the top edge.'
+  - 'The element scrolls away when the bottom of its parent passes it.'
+  - 'Content that scrolls beneath the stuck element does not show through its background.'
+  - 'A focused control is never hidden behind the stuck element when it is scrolled into view.'
+read:
+  - title: 'position CSS property'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/position'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'the sticky value, its inset offsets and the scroll container it sticks within'
+  - title: 'Sticky vs. Fixed Positioning'
+    url: 'https://namethatui.com/web/sticky-fixed'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'how a sticky element differs from a fixed one, with its threshold and scroll container'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - 'position: sticky'
+    - sticky element
+    - sticky
+    - pinned element
+    - position sticky
+    - scrolls
+    - page
+    - reaches
+    - top
+    - stays
+    - there
+    - heading
+    - sticks
+    - edge
+    - you
+    - scroll
+    - past
+    - ページと一緒に動き、上端に着くとそこで止まる要素
+    - スクロールすると上端に張り付く見出し
+---
+
+<EntryPage />

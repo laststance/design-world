@@ -1,0 +1,40 @@
+- main:
+  - heading "Flexbox layout" [level=1]
+  - paragraph: Flexbox lays children out along one axis. The amber edge is the flex container. The numbered boxes are its items.
+  - heading "Row" [level=2]
+  - paragraph:
+    - code: "flex-direction: row"
+    - text: "main axis: left to right"
+  - heading "Row wrap" [level=2]
+  - paragraph:
+    - code: "flex-wrap: wrap"
+    - text: Items that do not fit move to the next line.
+  - heading "Column" [level=2]
+  - paragraph:
+    - code: "flex-direction: column"
+    - text: "main axis: top to bottom"
+  - heading "Space-between" [level=2]
+  - paragraph:
+    - code: "justify-content: space-between"
+    - text: The free space goes between the items.
+  - 'heading "Try it: change the container" [level=2]'
+  - group "Direction":
+    - text: Direction
+    - radio "Row" [checked]
+    - text: Row
+    - radio "Column"
+    - text: Column
+  - group "Justify content":
+    - text: Justify content
+    - radio "Start" [checked]
+    - text: Start
+    - radio "Center"
+    - text: Center
+    - radio "Space-between"
+    - text: Space-between
+  - text: A B C D
+  - paragraph:
+    - text: "Now:"
+    - code: "flex-direction: row"
+    - text: ;
+    - code: "justify-content: flex-start"

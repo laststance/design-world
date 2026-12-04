@@ -1,0 +1,19 @@
+- main:
+  - heading "Ease-out" [level=1]
+  - paragraph: Fast at the start, slow at the end. Check Move to compare it with a constant speed.
+  - heading "Move" [level=2]
+  - checkbox "Move all dots"
+  - text: Move all dots
+  - paragraph: Every dot takes 600 ms. Each curve is drawn beside its dot.
+  - heading "Compare curves" [level=2]
+  - paragraph: ease-out = cubic-bezier(0, 0, 0.58, 1)
+  - paragraph: cubic-bezier(0.2, 0, 0, 1)
+  - paragraph: linear
+  - heading "t 0" [level=2]
+  - paragraph: "Start of the time. Ease-out: 0% of the way. Linear: 0%."
+  - heading "t 0.5" [level=2]
+  - paragraph: "Half the time. Ease-out: 68% of the way. Linear (hollow ring): 50%."
+  - heading "t 1" [level=2]
+  - paragraph: "All of the time. Both: 100% of the way."
+  - heading "Reduced motion" [level=2]
+  - paragraph: If your system asks for reduced motion, the dots appear at their end position without moving.

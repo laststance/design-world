@@ -1,0 +1,13 @@
+{
+  "id": "empty-state--states",
+  "entry": "empty-state",
+  "title": "Four empty views",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A list area with nothing in it, drawn four ways, each with a picture, a heading, one sentence and one main button.",
+  "prompt": "Replace the empty view with a short explanation of why nothing is shown, and one primary action that fixes it, such as creating the first item or clearing a filter. Use different wording for first use, no search results, a cleared list and an error, and do not show the message while data is still loading. Put the explanation in a heading and text that a screen reader reads, mark any picture as decorative, and announce a no-results message without moving focus. On a small screen, centre the content in one column and keep the action at least 44 px tall.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "empty-state/states.html"
+}

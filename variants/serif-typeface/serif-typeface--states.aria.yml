@@ -1,0 +1,26 @@
+- main:
+  - heading "Serif typeface" [level=1]
+  - paragraph: Letters with small finishing strokes, called serifs, at the ends of their stems. The blue marks are the serifs.
+  - heading "Text sample" [level=2]
+  - paragraph:
+    - code: "font-family: ui-serif, Georgia, serif"
+  - paragraph: Rag
+  - paragraph: Send the March invoice to the design team today and check that each task has an owner.
+  - heading "The parts" [level=2]
+  - list:
+    - listitem: "Blue: a serif, the small foot at the end of a stroke"
+    - listitem: "White: the stems and the bar between them"
+  - heading "Side by side" [level=2]
+  - paragraph: "Rag serif: feet on the strokes"
+  - paragraph: "Rag sans-serif: plain ends"
+  - 'heading "Try it: reading size" [level=2]'
+  - group "Size of the paragraph":
+    - text: Size of the paragraph
+    - radio "16 px" [checked]
+    - text: 16 px
+    - radio "18 px"
+    - text: 18 px
+    - radio "20 px"
+    - text: 20 px
+  - paragraph: The team sent the March invoice on Friday. The client paid it three days later, and the file moved to the archive. Each task in the project now shows a clear owner and a due date.
+  - paragraph: Body text set in a serif stays at 16 px or more.

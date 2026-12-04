@@ -1,0 +1,268 @@
+<main class="sp" id="sp-top">
+  <h1>Typeface</h1>
+  <p class="lead">
+    The overall look of the letters. The same words take a different voice in
+    each family.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Serif</h2>
+      <p class="val"><code>font-family: ui-serif, Georgia, serif</code></p>
+      <p class="huge serif">Rag 123</p>
+      <p class="serif">
+        Send the March invoice to the design team today and check that each task
+        has an owner.
+      </p>
+      <p class="note">Serif letters carry small feet on their strokes.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Sans-serif</h2>
+      <p class="val"><code>font-family: system-ui, sans-serif</code></p>
+      <p class="huge sans">Rag 123</p>
+      <p class="sans">
+        Send the March invoice to the design team today and check that each task
+        has an owner.
+      </p>
+      <p class="note">Sans-serif letters end plainly.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Monospace</h2>
+      <p class="val"><code>font-family: ui-monospace, monospace</code></p>
+      <p class="huge mono">Rag 123</p>
+      <p class="mono">
+        Send the March invoice to the design team today and check that each task
+        has an owner.
+      </p>
+      <p class="note">Monospace letters all take the same width.</p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Try it: pick a family</h2>
+      <fieldset>
+        <legend class="note">Family of the paragraph</legend>
+        <div class="opts">
+          <label class="opt"
+            ><input type="radio" name="tf" id="tf-serif" /><span
+              >serif</span
+            ></label
+          >
+          <label class="opt"
+            ><input type="radio" name="tf" id="tf-sans" checked /><span
+              >sans-serif</span
+            ></label
+          >
+          <label class="opt"
+            ><input type="radio" name="tf" id="tf-mono" /><span
+              >monospace</span
+            ></label
+          >
+        </div>
+      </fieldset>
+      <p class="big tfp">
+        The team sent the March invoice on Friday. The client paid it three days
+        later, and the file moved to the archive. Each task in the project now
+        shows a clear owner and a due date.
+      </p>
+      <p class="note">A page uses no more than two typefaces.</p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .sp h2 {
+    margin: 0;
+  }
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .cell > * {
+    min-width: 0;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .val {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+    overflow-wrap: anywhere;
+  }
+  .sp .big {
+    max-width: 37.75rem;
+    overflow-wrap: anywhere;
+  }
+  .sp fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .sp legend {
+    padding: 0;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #6b6b6b;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .opt:hover {
+    border-color: #a0a0a0;
+    background: #2c2c2c;
+  }
+  .sp .opt:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #16263a;
+  }
+  .sp .opt:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .tile {
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #0f0f0f;
+  }
+  .sp .tag {
+    display: inline-block;
+    justify-self: start;
+    padding: 2px 10px;
+    border: 1px solid #6b6b6b;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+    overflow-wrap: anywhere;
+  }
+  .sp .serif {
+    font-family: ui-serif, Georgia, serif;
+  }
+  .sp .sans {
+    font-family: system-ui, sans-serif;
+  }
+  .sp .mono {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+  }
+  .sp .huge {
+    font-size: 2.25rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+  .sp .cell p {
+    overflow-wrap: anywhere;
+  }
+  .sp .tfp {
+    font-family: system-ui, sans-serif;
+  }
+  .sp:has(#tf-serif:checked) .tfp {
+    font-family: ui-serif, Georgia, serif;
+  }
+  .sp:has(#tf-sans:checked) .tfp {
+    font-family: system-ui, sans-serif;
+  }
+  .sp:has(#tf-mono:checked) .tfp {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+  }
+  /* A machine face (`ui-serif`, `system-ui`) gives a text the width of the machine's own font, so the text wraps at
+     another word on another machine: each such paragraph stands in a box of a set height that clips the rest, so that
+     no width of the text decides a place. */
+  .sp p.serif:not(.huge),
+  .sp p.sans:not(.huge) {
+    height: 4.5rem;
+    overflow: hidden;
+  }
+  .sp .tfp {
+    height: 6em;
+    overflow: hidden;
+  }
+  @media (max-width: 40rem) {
+    .sp .tfp {
+      height: 10.5em;
+    }
+  }
+</style>

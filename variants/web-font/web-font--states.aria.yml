@@ -1,0 +1,39 @@
+- main:
+  - heading "Web font" [level=1]
+  - paragraph: A font file that the page loads. Until it arrives, the reader sees a fallback font or nothing. Nothing is loaded here.
+  - heading "Web font loaded" [level=2]
+  - paragraph: web font (a serif stands in)
+  - paragraph: Send the March invoice today.
+  - paragraph:
+    - code: "font-family: ui-serif, Georgia, serif"
+  - paragraph: fallback (a sans stands in)
+  - paragraph: Send the March invoice today.
+  - paragraph:
+    - code: "font-family: system-ui, sans-serif"
+  - paragraph: No file loads here. A serif and a sans of this machine stand in for the web font and its fallback, so the swap can be seen.
+  - heading "Fallback text shown first" [level=2]
+  - paragraph:
+    - code: "font-display: swap"
+  - paragraph: Send the March invoice today.
+  - text: "fallback text is readable at once web font 0 ms: page asks for the file file arrives"
+  - heading "Text swaps to the web font" [level=2]
+  - paragraph:
+    - code: the file arrives
+  - paragraph: 1. fallback text
+  - paragraph: Send the March invoice today.
+  - paragraph: ↓ then the text swaps
+  - paragraph: 2. web font
+  - paragraph: Send the March invoice today.
+  - heading "Invisible text while loading" [level=2]
+  - paragraph:
+    - code: "font-display: block"
+  - text: "invisible text, blank space web font 0 ms: page asks for the file file arrives"
+  - 'heading "Try it: swap the font" [level=2]'
+  - group "Font of the paragraph":
+    - text: Font of the paragraph
+    - radio "web font (serif stands in)" [checked]
+    - text: web font (serif stands in)
+    - radio "fallback (sans stands in)"
+    - text: fallback (sans stands in)
+  - paragraph: The team sent the March invoice on Friday. The client paid it three days later, and the file moved to the archive. Each task in the project now shows a clear owner and a due date.
+  - paragraph: The two faces differ a lot, so the lines move when you swap. A fallback with similar metrics would keep them in place.

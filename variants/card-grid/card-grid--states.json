@@ -1,0 +1,13 @@
+{
+  "id": "card-grid--states",
+  "entry": "card-grid",
+  "title": "Cards that reflow",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Three fixed drawings show 3, 2 and 1 columns with an amber gap, and a live grid of link cards changes columns with its own width.",
+  "prompt": "Arrange cards of the same width in rows and columns with an even gap, each holding a picture, a title and a short text, and let the grid reflow to fewer columns as the space narrows, down to one column on a phone. Keep the cards in a row the same height and pin their actions to the bottom edge so that the buttons line up. Make each card one target or give it one clear link, keep the reading order the same as the visual order, and show a focus ring on the card that has keyboard focus. Let the number of columns follow the available width and not a list of devices.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "card-grid/states.html"
+}

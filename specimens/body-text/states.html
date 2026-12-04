@@ -1,0 +1,368 @@
+<main class="sp" id="sp-top">
+  <h1>Body text</h1>
+  <p class="lead">
+    The main reading text of a page. Size, line height and line length decide
+    how easy it is to read.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">16px / 1.5</h2>
+      <p class="val">font-size: 1rem;<br />line-height: 1.5</p>
+      <p class="b16">
+        Open invoices are listed by due date. Overdue rows move to the top, so
+        the team can send a reminder early.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">18px / 1.6</h2>
+      <p class="val">font-size: 1.125rem;<br />line-height: 1.6</p>
+      <p class="b18">
+        Open invoices are listed by due date. Overdue rows move to the top, so
+        the team can send a reminder early.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Too short: about 24 characters a line</h2>
+      <p class="val">measure: 24 characters</p>
+      <div
+        class="mbox"
+        role="region"
+        tabindex="0"
+        aria-label="Too short sample, scrolls sideways"
+      >
+        <p class="m m24">
+          Open invoices are listed by due date. Each row shows the client, the
+          amount and the days left. Overdue rows move to the top, so the team
+          can send a reminder before the end of the week.
+        </p>
+      </div>
+      <p class="note">Many short lines: the eye jumps back too often.</p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Comfortable: about 66 characters a line</h2>
+      <p class="val">measure: 66 characters</p>
+      <div
+        class="mbox"
+        role="region"
+        tabindex="0"
+        aria-label="Comfortable sample, scrolls sideways"
+      >
+        <p class="m m66">
+          Open invoices are listed by due date. Each row shows the client, the
+          amount and the days left. Overdue rows move to the top, so the team
+          can send a reminder before the end of the week.
+        </p>
+      </div>
+      <p class="note">Three even lines. This is the measure to aim for.</p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Too long: about 90 characters a line</h2>
+      <p class="val">measure: 90 characters</p>
+      <div
+        class="mbox"
+        role="region"
+        tabindex="0"
+        aria-label="Too long sample, scrolls sideways"
+      >
+        <p class="m m90">
+          Open invoices are listed by due date. Each row shows the client, the
+          amount and the days left. Overdue rows move to the top, so the team
+          can send a reminder before the end of the week.
+        </p>
+      </div>
+      <p class="note">
+        The eye loses its place when it returns to the next line. The three
+        samples use the same text, drawn small so the lengths can be compared;
+        on a phone a wide one scrolls sideways inside its box.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Switch the larger sample</h2>
+      <fieldset class="choices">
+        <legend>Size and line height</legend>
+        <label class="choice"
+          ><input type="radio" name="bt-size" id="bt-a" checked />16px /
+          1.5</label
+        >
+        <label class="choice"
+          ><input type="radio" name="bt-size" id="bt-b" />18px / 1.6</label
+        >
+        <label class="choice"
+          ><input type="radio" name="bt-size" id="bt-c" />14px / 1.2 (too small
+          and tight)</label
+        >
+      </fieldset>
+      <p class="val">
+        <span class="v v-a">font-size: 1rem;<br />line-height: 1.5</span
+        ><span class="v v-b">font-size: 1.125rem;<br />line-height: 1.6</span
+        ><span class="v v-c">font-size: 0.875rem;<br />line-height: 1.2</span>
+      </p>
+      <div class="bigbox">
+        <p class="big">
+          A task list is easier to read when each line has room. Short words,
+          clear gaps between paragraphs and a calm column let the team find the
+          next task at a glance, even at the end of a long day.
+        </p>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    align-items: start;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #6b6b6b;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .btn:hover,
+  .sp .btn.is-hover {
+    border-color: #9a9a9a;
+    background: #2c2c2c;
+  }
+  .sp .btn:active,
+  .sp .btn.is-active {
+    background: #3a3a3a;
+  }
+  .sp .btn:focus-visible,
+  .sp .btn.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .sp .btn-primary {
+    border-color: #7cb7ff;
+    background: #7cb7ff;
+    color: #0a0a0a;
+    font-weight: 600;
+  }
+  .sp .btn-primary:hover,
+  .sp .btn-primary.is-hover {
+    border-color: #a8d0ff;
+    background: #a8d0ff;
+  }
+  .sp .btn-primary:active,
+  .sp .btn-primary.is-active {
+    border-color: #5a9ee8;
+    background: #5a9ee8;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .btn {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+    }
+  }
+
+  .sp .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp .choices legend {
+    margin-bottom: 8px;
+    padding: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #6b6b6b;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .choice input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .choice:hover {
+    border-color: #9a9a9a;
+    background: #2c2c2c;
+  }
+  .sp .choice:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #1c2a3d;
+  }
+  .sp .choice:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .bigbox {
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #0a0a0a;
+  }
+
+  .sp .val {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .big {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp .v {
+    display: none;
+  }
+  .sp .samp {
+    font-size: 1.25rem;
+    line-height: 1.3;
+  }
+  .sp .b16 {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp .b18 {
+    font-size: 1.125rem;
+    line-height: 1.6;
+  }
+  .sp .mbox {
+    min-height: 44px;
+    overflow-x: auto;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #0a0a0a;
+  }
+  .sp .mbox:focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .mbox::-webkit-scrollbar {
+    height: 10px;
+  }
+  .sp .mbox::-webkit-scrollbar-track {
+    background: #262626;
+  }
+  .sp .mbox::-webkit-scrollbar-thumb {
+    border-radius: 5px;
+    background: #9a9a9a;
+  }
+  .sp .m {
+    width: max-content;
+    padding: 8px 12px;
+    border-left: 3px solid #7cb7ff;
+    font-size: clamp(0.5rem, 1.4vw, 0.875rem);
+    line-height: 1.5;
+  }
+  .sp .m24 {
+    max-width: calc(12em + 27px);
+  }
+  .sp .m66 {
+    max-width: calc(33em + 27px);
+  }
+  .sp .m90 {
+    max-width: calc(45em + 27px);
+  }
+  .sp:has(#bt-a:checked) .v-a,
+  .sp:has(#bt-b:checked) .v-b,
+  .sp:has(#bt-c:checked) .v-c {
+    display: block;
+  }
+  .sp:has(#bt-b:checked) .big {
+    font-size: 1.125rem;
+    line-height: 1.6;
+  }
+  .sp:has(#bt-c:checked) .big {
+    font-size: 0.875rem;
+    line-height: 1.2;
+  }
+</style>

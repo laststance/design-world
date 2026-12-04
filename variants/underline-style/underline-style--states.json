@@ -1,0 +1,13 @@
+{
+  "id": "underline-style--states",
+  "entry": "underline-style",
+  "title": "Underline looks",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Solid, dotted, dashed and wavy underlines with hover and focus, and a switch for line position and skip ink.",
+  "prompt": "Draw a line under text with a chosen style: solid for links, dotted or dashed for hints, and wavy for errors such as a misspelled word, and set its colour, thickness and distance from the text on purpose. Move the line a little lower than the default and make it skip over the descending parts of letters where it would touch them. Keep links recognisable by more than colour, which usually means keeping the underline, and let hover and focus change its thickness or colour. Do not underline text that is not a link, since people will try to click it.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "underline-style/states.html"
+}

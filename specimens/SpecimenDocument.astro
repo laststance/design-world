@@ -21,6 +21,8 @@
 import '@fontsource/albert-sans/latin-400.css'
 import '@fontsource/albert-sans/latin-500.css'
 import '@fontsource/albert-sans/latin-600.css'
+import '@fontsource/geist-mono/latin-400.css'
+import '@fontsource/geist-mono/latin-500.css'
 import 'blume:examples-theme'
 
 interface Props {
@@ -67,7 +69,8 @@ const { title } = Astro.props
     line-height: 1.5;
   }
 
-  /* The monospace face is the machine's own (SF Mono on macOS, DejaVu Sans Mono on Linux), and a face whose ascent and
+  /* The monospace face is Geist Mono, served with the page like Albert Sans (a specimen names it first: `'Geist Mono',
+     ui-monospace, monospace`), so that the letters of a mono text are as wide on every machine. A face whose ascent and
      descent differ from the text's lifts the line box when it sits on the baseline: top-aligned, the line stays as
      tall as its line height on every machine. */
   .static-specimen :is(code, kbd, samp) {

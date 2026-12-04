@@ -1,0 +1,443 @@
+<main class="sp" id="sp-top">
+  <h1>Minimalism</h1>
+  <p class="lead">
+    Only what earns its place stays. Empty space, one accent and strong type do
+    the work.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Card</h2>
+      <fieldset class="choices">
+        <legend>Show the card with</legend>
+        <label class="choice"
+          ><input type="radio" name="mn-density" id="mn-few" checked />Few
+          elements</label
+        >
+        <label class="choice"
+          ><input type="radio" name="mn-density" id="mn-all" />Everything added
+          back</label
+        >
+      </fieldset>
+      <article class="mncard">
+        <h3>Team invoices</h3>
+        <p>Twelve invoices are open this month.</p>
+        <p>Two are overdue and need a reminder.</p>
+        <p class="extra tags">
+          <span class="tg t1">New</span><span class="tg t2">Hot</span
+          ><span class="tg t3">Pro</span>
+        </p>
+        <p class="extra promo">Limited offer: 20% off this week</p>
+        <p class="extra stars">Rated 4.8 by 120 teams</p>
+        <div class="row">
+          <button type="button" class="mnbtn">Send reminders</button>
+          <button type="button" class="mnlink">View list</button>
+          <button type="button" class="mnbtn alt extra">Upgrade now</button>
+        </div>
+      </article>
+    </section>
+    <section class="cell">
+      <h2 class="state">Few elements</h2>
+      <div class="mn">
+        <h3>Plan the week</h3>
+        <button type="button" class="mnbtn">Start</button>
+      </div>
+      <p class="note">Three elements: a heading, a button, nothing else.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Much empty space</h2>
+      <div class="space"><p>Plan</p></div>
+      <p class="note">64px of space on each side of one word.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">One accent</h2>
+      <div class="mn">
+        <p class="grey">Grey for text</p>
+        <p class="acc">#7cb7ff, used once</p>
+      </div>
+      <p class="note">One colour marks the one thing to do.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Strong type</h2>
+      <div class="mn"><p class="big">Less, but clearer.</p></div>
+      <p class="note">One large line carries the page.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Button</h2>
+      <div class="row">
+        <button type="button" class="mnbtn">Rest</button>
+        <button type="button" class="mnbtn is-hover">Hover held</button>
+        <button type="button" class="mnbtn is-active">Pressed held</button>
+        <button type="button" class="mnbtn is-focus">Focus held</button>
+        <button type="button" class="mnbtn" disabled>Disabled</button>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Form</h2>
+      <div class="mn">
+        <div class="mf">
+          <label for="mn-name">Project name</label
+          ><input id="mn-name" type="text" />
+        </div>
+        <button type="button" class="mnbtn">Create</button>
+      </div>
+      <p class="note">One field and one action.</p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #6b6b6b;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .btn:hover,
+  .sp .btn.is-hover {
+    border-color: #9a9a9a;
+    background: #2c2c2c;
+  }
+  .sp .btn:active,
+  .sp .btn.is-active {
+    background: #3a3a3a;
+  }
+  .sp .btn:focus-visible,
+  .sp .btn.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .sp .btn-primary {
+    border-color: #7cb7ff;
+    background: #7cb7ff;
+    color: #0a0a0a;
+    font-weight: 600;
+  }
+  .sp .btn-primary:hover,
+  .sp .btn-primary.is-hover {
+    border-color: #a8d0ff;
+    background: #a8d0ff;
+  }
+  .sp .btn-primary:active,
+  .sp .btn-primary.is-active {
+    border-color: #5a9ee8;
+    background: #5a9ee8;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .btn {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+    }
+  }
+
+  .sp .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp .choices legend {
+    margin-bottom: 8px;
+    padding: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #6b6b6b;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .choice input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .choice:hover {
+    border-color: #9a9a9a;
+    background: #2c2c2c;
+  }
+  .sp .choice:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #1c2a3d;
+  }
+  .sp .choice:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .bigbox {
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #0a0a0a;
+  }
+
+  .sp .mncard {
+    display: grid;
+    justify-items: start;
+    gap: 16px;
+    padding: 40px 24px;
+    border-radius: 12px;
+    background: #0a0a0a;
+    border: 1px solid #2e2e2e;
+  }
+  .sp .mncard h3 {
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp .mncard p {
+    color: #b3b3b3;
+  }
+  .sp .mncard .row {
+    margin-top: 8px;
+  }
+  .sp .mncard .extra {
+    display: none;
+  }
+  .sp:has(#mn-all:checked) .mncard .extra {
+    display: flex;
+  }
+  .sp:has(#mn-all:checked) .mncard {
+    gap: 8px;
+    padding: 16px;
+  }
+  .sp .tags {
+    gap: 8px;
+  }
+  .sp .tg {
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #0a0a0a;
+  }
+  .sp .t1 {
+    background: #7cb7ff;
+  }
+  .sp .t2 {
+    background: #ffb86b;
+  }
+  .sp .t3 {
+    background: #ff8fc2;
+  }
+  .sp .promo {
+    padding: 8px 12px;
+    border: 2px dashed #ffb86b;
+    border-radius: 8px;
+    color: #ffb86b;
+    font-weight: 700;
+  }
+  .sp .stars {
+    color: #ffd166;
+  }
+  .sp .mn {
+    display: grid;
+    justify-items: start;
+    gap: 16px;
+    padding: 32px 16px;
+    border-radius: 8px;
+    background: #0a0a0a;
+  }
+  .sp .mn h3 {
+    font-size: 1.25rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp .space {
+    padding: 64px;
+    border-radius: 8px;
+    background: #0a0a0a;
+  }
+  .sp .space p {
+    font-weight: 600;
+  }
+  .sp .grey {
+    color: #b3b3b3;
+  }
+  .sp .acc {
+    color: #7cb7ff;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .sp .big {
+    font-size: 2rem;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .sp .mnbtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 24px;
+    border: 2px solid #7cb7ff;
+    border-radius: 22px;
+    background: #7cb7ff;
+    color: #0a0a0a;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sp .mnbtn.alt {
+    border-color: #ffb86b;
+    background: #ffb86b;
+    justify-self: start;
+  }
+  .sp .mnbtn:hover,
+  .sp .mnbtn.is-hover {
+    border-color: #a8d0ff;
+    background: #a8d0ff;
+  }
+  .sp .mnbtn:active,
+  .sp .mnbtn.is-active {
+    border-color: #5a9ee8;
+    background: #5a9ee8;
+  }
+  .sp .mnbtn:focus-visible,
+  .sp .mnbtn.is-focus,
+  .sp .mnlink:focus-visible {
+    outline: 3px solid #f5f5f5;
+    outline-offset: 2px;
+  }
+  .sp .mnbtn:disabled {
+    border-color: #3a3a3a;
+    background: #3a3a3a;
+    color: #b3b3b3;
+    cursor: not-allowed;
+  }
+  .sp .mnlink {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    background: transparent;
+    color: #f5f5f5;
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+  .sp .mf {
+    display: grid;
+    gap: 4px;
+    width: 100%;
+  }
+  .sp .mf label {
+    font-size: 0.875rem;
+    color: #d4d4d4;
+  }
+  .sp .mf input {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    border-bottom: 2px solid #9a9a9a;
+    background: transparent;
+    color: #f5f5f5;
+    font: inherit;
+  }
+  .sp .mf input:focus-visible {
+    border-bottom-color: #7cb7ff;
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+</style>

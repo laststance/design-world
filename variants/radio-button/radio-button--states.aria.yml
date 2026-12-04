@@ -1,0 +1,63 @@
+- main:
+  - heading "Radio button" [level=1]
+  - paragraph: One round control from a group, of which exactly one is chosen. Click a label to choose it. Tab enters a group once and the arrow keys move the choice.
+  - heading "Unselected" [level=2]
+  - group "Delivery":
+    - text: Delivery
+    - radio "Email"
+    - text: Email
+    - radio "Post"
+    - text: Post
+    - radio "Pickup"
+    - text: Pickup
+  - paragraph: Nothing is chosen yet. Choosing one fills its dot.
+  - heading "Selected" [level=2]
+  - group "Plan":
+    - text: Plan
+    - radio "Free"
+    - text: Free
+    - radio "Team" [checked]
+    - text: Team
+    - radio "Business"
+    - text: Business
+  - paragraph: Team is chosen. Choosing Free or Business clears it.
+  - heading "Hover held" [level=2]
+  - group "Sort by":
+    - text: Sort by
+    - radio "Date" [checked]
+    - text: Date
+    - radio "Name"
+    - text: Name
+    - radio "Size"
+    - text: Size
+  - paragraph: Held on by a class, so a phone shows it. Real hover works on every option.
+  - heading "Focus held" [level=2]
+  - group "Sort by":
+    - text: Sort by
+    - radio "Date" [checked]
+    - text: Date
+    - radio "Name"
+    - text: Name
+    - radio "Size"
+    - text: Size
+  - paragraph: Held on by a class. Real Tab shows the same ring.
+  - heading "Disabled" [level=2]
+  - group "Billing":
+    - text: Billing
+    - radio "Monthly" [disabled]
+    - text: Monthly
+    - radio "Yearly" [checked] [disabled]
+    - text: Yearly
+  - paragraph: Yearly is not available on this plan. Dim text, and Tab skips both.
+  - heading "Group with error" [level=2]
+  - radiogroup "Delivery" [invalid]:
+    - text: Delivery
+    - radio "Email"
+    - text: Email
+    - radio "Post"
+    - text: Post
+    - radio "Pickup"
+    - text: Pickup
+  - paragraph:
+    - strong: "Error:"
+    - text: Choose one delivery option.

@@ -1,0 +1,63 @@
+---
+title: 'Hex color code'
+description: 'A hex color code writes the red, green and blue values of a color as two hexadecimal digits each, prefixed with a hash sign.'
+type: term
+mode: wide
+area: color
+otherNames:
+  - 'Hexadecimal color'
+  - '#RRGGBB'
+  - 'Hex code'
+describedAs:
+  - 'a colour written as a hash sign and six letters and numbers'
+  - 'the code like #3366ff that you copy from a design tool'
+describedAsJa:
+  - '#のあとに6桁の英数字を付けた色の書き方'
+  - 'デザインツールからコピーする #3366ff のような記号'
+notTheSameAs:
+  - entry: rgb-color
+    difference: 'the same color as three decimal numbers from 0 to 255'
+prompt: 'Accept a color written as a hash sign followed by three, four, six or eight hexadecimal digits, and read it without regard to letter case. Show the code in a text field beside a swatch, validate as the person types, and reject any character that is not 0 to 9 or a to f. Expand a three-digit code by doubling each digit, read the last pair as transparency when it is present, and keep the stored value in one fixed form.'
+checks:
+  - 'A code of six digits updates the swatch to that color.'
+  - 'The three-digit code fff shows the same color as ffffff.'
+  - 'Upper case and lower case letters give the same color.'
+  - 'A character outside 0 to 9 and a to f shows an error.'
+  - 'The swatch and the field show the same color after every edit.'
+read:
+  - title: '<hex-color> CSS type'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/hex-color'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the three, four, six and eight digit forms and the hot pink example'
+  - title: 'Web colors'
+    url: 'https://en.wikipedia.org/wiki/Web_colors'
+    publisher: 'Wikipedia'
+    kind: 'Reference'
+    lookFor: 'the hex triplet, its shorthand form and converting RGB to hexadecimal'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - hexadecimal color
+    - '#rrggbb'
+    - hex code
+    - colour
+    - written
+    - hash
+    - sign
+    - six
+    - letters
+    - numbers
+    - like
+    - 3366ff
+    - you
+    - copy
+    - design
+    - tool
+    - '#のあとに6桁の英数字を付けた色の書き方'
+    - 'デザインツールからコピーする #3366ff のような記号'
+---
+
+<EntryPage />

@@ -1,0 +1,21 @@
+- main:
+  - heading "Loading spinner" [level=1]
+  - paragraph: A ring that shows work of unknown length. Nothing turns until you tick Play.
+  - checkbox "Play"
+  - text: Play
+  - heading "Spinning" [level=2]
+  - paragraph: A ring with a visible word. It turns only while Play is ticked.
+  - status: Loading invoices
+  - heading "Small" [level=2]
+  - paragraph: Sixteen pixels, for a line of text.
+  - status: Checking files
+  - heading "Large" [level=2]
+  - paragraph: Forty-eight pixels, for a whole panel.
+  - status: Preparing the project
+  - heading "Inside a button" [level=2]
+  - paragraph: "Left: ready. Right: busy, so a second press does nothing."
+  - button "Save invoice"
+  - button "Saving…" [disabled]
+  - heading "Reduced motion (still)" [level=2]
+  - paragraph: With reduced motion the ring stays still, even when Play is ticked. The words carry the meaning.
+  - status: Loading invoices… (still)

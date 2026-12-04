@@ -1,0 +1,31 @@
+- main:
+  - heading "Type scale" [level=1]
+  - paragraph: A short set of named text styles. Each step has a size, a weight, a line height and a tracking.
+  - heading "Screen" [level=2]
+  - group "Screen size":
+    - text: Screen size
+    - radio "Desktop" [checked]
+    - text: Desktop
+    - 'radio "Phone: large steps shrink"'
+    - text: "Phone: large steps shrink"
+  - paragraph: On a phone the large steps get smaller. Body stays at 1rem.
+  - heading "Display" [level=2]
+  - paragraph:
+    - code: size 2.5rem, weight 700, line height 1.1, tracking -0.02em
+  - paragraph: Send the invoice
+  - heading "Headline" [level=2]
+  - paragraph:
+    - code: size 2rem, weight 600, line height 1.2, tracking -0.01em
+  - paragraph: Send the invoice
+  - heading "Title" [level=2]
+  - paragraph:
+    - code: size 1.5rem, weight 600, line height 1.3, tracking 0
+  - paragraph: Send the invoice
+  - heading "Body" [level=2]
+  - paragraph:
+    - code: size 1rem, weight 400, line height 1.5, tracking 0
+  - paragraph: Send the invoice
+  - heading "Label" [level=2]
+  - paragraph:
+    - code: size 0.8125rem, weight 500, line height 1.3, tracking 0.02em
+  - paragraph: Send the invoice

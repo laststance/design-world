@@ -1,0 +1,43 @@
+- main:
+  - heading "Semantic colors" [level=1]
+  - paragraph: Four colors that each keep one meaning. Each message also has an icon and a word, so color is never the only sign.
+  - heading "Success" [level=2]
+  - paragraph:
+    - strong: Success.
+    - text: Invoice 1042 was saved.
+  - paragraph: "Light: back #dcfce7, edge #15803d, text #14532d"
+  - paragraph:
+    - strong: Success.
+    - text: Invoice 1042 was saved.
+  - paragraph: "Dark: back #0f2e1a, edge #4ade80, text #bbf7d0"
+  - group: ▸ Where it is used
+  - heading "Warning" [level=2]
+  - paragraph:
+    - strong: Warning.
+    - text: Invoice 1043 is due in 2 days.
+  - paragraph: "Light: back #fef3c7, edge #b45309, text #78350f"
+  - paragraph:
+    - strong: Warning.
+    - text: Invoice 1043 is due in 2 days.
+  - paragraph: "Dark: back #33260a, edge #fbbf24, text #fde68a"
+  - group: ▸ Where it is used
+  - heading "Error" [level=2]
+  - paragraph:
+    - strong: Error.
+    - text: Invoice 1044 could not be sent.
+  - paragraph: "Light: back #fee2e2, edge #b91c1c, text #7f1d1d"
+  - paragraph:
+    - strong: Error.
+    - text: Invoice 1044 could not be sent.
+  - paragraph: "Dark: back #3a1212, edge #f87171, text #fecaca"
+  - group: ▸ Where it is used
+  - heading "Info" [level=2]
+  - paragraph:
+    - strong: Info.
+    - text: Your team has 3 open tasks.
+  - paragraph: "Light: back #dbeafe, edge #1d4ed8, text #1e3a8a"
+  - paragraph:
+    - strong: Info.
+    - text: Your team has 3 open tasks.
+  - paragraph: "Dark: back #10264a, edge #7cb7ff, text #bfdbfe"
+  - group: ▸ Where it is used

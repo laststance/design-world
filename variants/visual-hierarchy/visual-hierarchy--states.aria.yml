@@ -1,0 +1,20 @@
+- main:
+  - heading "Visual hierarchy" [level=1]
+  - paragraph: The same card in two treatments. Only size, weight and colour change. Check Squint to blur both and see what still stands out.
+  - heading "Squint" [level=2]
+  - checkbox "Squint (blur)"
+  - text: Squint (blur)
+  - 'heading "Flat: all the same size" [level=2]'
+  - heading "Spring invoice run" [level=3]
+  - paragraph: 12 invoices, due 18 Dec
+  - paragraph: 3 need review
+  - button "Review invoices"
+  - button "Skip for now"
+  - paragraph: One level of emphasis. The eye has no place to start, and both buttons look equal.
+  - 'heading "Clear: one large title, quiet details" [level=2]'
+  - heading "Spring invoice run" [level=3]
+  - paragraph: 12 invoices, due 18 Dec
+  - paragraph: 3 need review
+  - button "Review invoices"
+  - button "Skip for now"
+  - paragraph: "Three levels: the title, the details, and one main action. The second action is quiet."

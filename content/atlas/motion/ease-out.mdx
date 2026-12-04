@@ -1,0 +1,77 @@
+---
+title: 'Ease-out'
+description: 'Ease-out starts an animation quickly and slows it toward the end, which suits elements entering the screen.'
+type: term
+mode: wide
+area: motion
+otherNames:
+  - 'Decelerate'
+  - 'Ease out'
+  - 'Deceleration easing'
+describedAs:
+  - 'a move that starts fast and settles gently at the end'
+  - 'a menu that slides in quickly and then slows to a stop'
+  - 'a motion that hits top speed at once and gets slower and slower'
+describedAsJa:
+  - '速く始まり、最後はやさしく止まる動き'
+  - 'さっと出てきて、ゆっくり止まるメニュー'
+notTheSameAs: []
+prompt: 'Use a decelerating curve, fast at the start and slow at the end, for elements that enter the screen or answer a press: the ease-out keyword, or a curve such as cubic-bezier(0.05, 0.7, 0.1, 1), over 200 to 300 ms. Do not use it for an element that leaves the screen; use an accelerating curve for exits, and a curve that eases at both ends for moves that begin and end on screen. Keep the curve in one named token so that every entrance uses the same one. With reduced motion on, show the end state without the movement.'
+checks:
+  - 'An element that enters the screen moves fastest at the start and slowest at the end.'
+  - 'The movement ends with a gentle stop, not a sudden one.'
+  - 'An element that leaves the screen does not use the ease-out curve.'
+  - 'Every entrance uses the same named curve.'
+  - 'With reduced motion on, the element appears at its end position without moving.'
+read:
+  - title: '<easing-function> CSS type'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/easing-function'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'the ease-out keyword and the cubic-bezier curve it stands for'
+  - title: 'Easing Functions Cheat Sheet'
+    url: 'https://easings.net/'
+    publisher: 'easings.net'
+    kind: 'Reference'
+    lookFor: 'plotted graphs of the ease-out curves, such as sine, quad and cubic'
+  - title: 'Easing and duration'
+    url: 'https://m3.material.io/styles/motion/easing-and-duration/applying-easing-and-duration'
+    publisher: 'Material Design 3'
+    kind: 'Guidelines'
+    lookFor: 'emphasized decelerate easing for elements that enter the screen'
+  - title: 'Understanding Easing Functions For CSS Animations And Transitions'
+    url: 'https://www.smashingmagazine.com/2021/04/easing-functions-css-animations-transitions/'
+    publisher: 'Smashing Magazine'
+    kind: 'Article'
+    lookFor: 'how the built-in easing keywords compare with custom cubic-bezier curves'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - decelerate
+    - ease out
+    - deceleration easing
+    - move
+    - starts
+    - fast
+    - settles
+    - gently
+    - end
+    - menu
+    - slides
+    - quickly
+    - slows
+    - stop
+    - motion
+    - hits
+    - top
+    - speed
+    - once
+    - gets
+    - slower
+    - 速く始まり、最後はやさしく止まる動き
+    - さっと出てきて、ゆっくり止まるメニュー
+---
+
+<EntryPage />

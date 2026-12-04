@@ -1,0 +1,13 @@
+{
+  "id": "pagination--states",
+  "entry": "pagination",
+  "title": "Page links in a row",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Real links with the current page marked, the first, middle and last pages, the ellipsis and a disabled Previous.",
+  "prompt": "Show a row of controls under a long list, with Previous and Next buttons around numbered page links, the current page highlighted and an ellipsis where numbers are skipped, while the first and last page stay reachable. Make each page a real link or button with a text label, mark the current one as the current page for screen readers, and disable Previous on the first page and Next on the last. Wrap the controls in a labelled navigation landmark and keep the address in step with the page so that reload and Back return to it. On a small screen show only Previous, Next and the current page number, each at least 44 pixels wide.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "pagination/states.html"
+}

@@ -1,0 +1,26 @@
+- main:
+  - heading "CSS Grid layout" [level=1]
+  - paragraph: Grid lays out boxes in rows and columns at once, with named areas. The amber lines are the gap between the tracks. The same five areas take three forms.
+  - heading "At 1280 px" [level=2]
+  - paragraph:
+    - code: "grid-template-columns: 12rem 1fr 10rem"
+    - text: 3 columns. Nav, main and aside sit side by side.
+  - heading "At 768 px" [level=2]
+  - paragraph:
+    - code: "grid-template-columns: 12rem 1fr"
+    - text: 2 columns. The aside moves under main.
+  - heading "At 390 px" [level=2]
+  - paragraph:
+    - code: "grid-template-columns: 1fr"
+    - text: 1 column. Every area stacks in reading order.
+  - 'heading "Live: the width of this box picks the form" [level=2]'
+  - group "Gap between areas":
+    - text: Gap between areas
+    - radio "0"
+    - text: "0"
+    - radio "8px"
+    - text: 8px
+    - radio "16px" [checked]
+    - text: 16px
+  - paragraph: "Now showing 3 columns: nav, main and aside side by side"
+  - text: Header Nav Main Aside Footer

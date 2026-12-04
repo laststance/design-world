@@ -1,0 +1,74 @@
+---
+title: 'Easing'
+description: 'Easing is the change of speed over the duration of an animation, defined by a timing function.'
+type: term
+mode: wide
+area: motion
+otherNames:
+  - 'Timing function'
+  - 'Easing curve'
+  - 'Ease'
+  - 'Bezier curve'
+describedAs:
+  - 'how a movement speeds up and slows down instead of going at one constant speed'
+  - 'a slide that starts slowly and then rushes'
+describedAsJa:
+  - '動きが一定の速さではなく、速くなったり遅くなったりする様子'
+  - 'ゆっくり始まって急に速くなるスライド'
+notTheSameAs:
+  - entry: animation-duration
+    difference: 'how long the movement takes, not how its speed changes'
+prompt: 'Give every animation an explicit easing curve instead of relying on the default or on linear: decelerate (ease-out) for elements that enter, accelerate (ease-in) for elements that leave, and ease-in-out for moves that begin and end on screen. Define each curve once as a named token, for example as a cubic-bezier value, and reuse it so that all motion in the interface feels the same. Use a linear curve only for movement that should stay constant, such as a progress bar or a spinner. With reduced motion on, remove the movement, since the curve only matters while it plays.'
+checks:
+  - 'Every animation in the styles names its easing curve.'
+  - 'Entering elements slow down as they arrive and leaving elements speed up as they go.'
+  - 'Only constant-speed movement, such as a spinner, uses a linear curve.'
+  - 'Each easing curve is defined once as a named token and reused.'
+read:
+  - title: 'Easing (Timing Function)'
+    url: 'https://namethatui.com/web/easing'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'the timing curve as a graph of progress over time, with linear and ease-out'
+  - title: '<easing-function> CSS type'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/easing-function'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'the keywords and the cubic-bezier, linear and steps functions'
+  - title: 'Easing and duration'
+    url: 'https://m3.material.io/styles/motion/easing-and-duration/tokens-specs'
+    publisher: 'Material Design 3'
+    kind: 'Guidelines'
+    lookFor: 'emphasized and standard easing tokens with their cubic-bezier values'
+  - title: 'Easing Functions Cheat Sheet'
+    url: 'https://easings.net/'
+    publisher: 'easings.net'
+    kind: 'Reference'
+    lookFor: 'a plotted curve and its numbers for each named easing'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - timing function
+    - easing curve
+    - ease
+    - bezier curve
+    - movement
+    - speeds
+    - slows
+    - down
+    - instead
+    - going
+    - one
+    - constant
+    - speed
+    - slide
+    - starts
+    - slowly
+    - rushes
+    - 動きが一定の速さではなく、速くなったり遅くなったりする様子
+    - ゆっくり始まって急に速くなるスライド
+---
+
+<EntryPage />

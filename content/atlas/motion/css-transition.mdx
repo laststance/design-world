@@ -1,0 +1,68 @@
+---
+title: 'CSS transition'
+description: 'A CSS transition animates the change of a property from its old value to a new one over a set duration.'
+type: term
+mode: wide
+area: motion
+otherNames:
+  - 'Transition'
+  - 'transition property'
+describedAs:
+  - 'a button that fades to a new colour smoothly when you hover it instead of snapping'
+  - 'a change of size or colour that takes a moment'
+describedAsJa:
+  - 'ホバーすると、いきなりではなくなめらかに色が変わるボタン'
+  - '少し時間をかけて大きさや色が変わる動き'
+notTheSameAs:
+  - entry: keyframe-animation
+    difference: 'runs through set steps with no change of state to start it'
+  - entry: hover-effect
+    difference: 'the visual change itself; a transition only smooths it'
+prompt: 'Animate a change of state with a CSS transition on the exact properties that change, such as background-color, opacity and transform, and never on all properties. Give each transition a duration of about 150 to 300 ms and an explicit easing curve, and put the transition on the base state so that it also plays when the state changes back. Run the same change on keyboard focus as on hover, and drop the movement when the user asks for reduced motion. On a touch screen, do not hide content or actions behind a hover change.'
+checks:
+  - 'Hovering the control changes its colour over about 200 ms instead of at once.'
+  - 'Moving the pointer away plays the change back smoothly to the start.'
+  - 'Keyboard focus produces the same change as hover.'
+  - 'Only the named properties transition, and no rule transitions all properties.'
+  - 'With reduced motion on, the change happens at once.'
+read:
+  - title: 'Using CSS transitions'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Transitions/Using'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the transition properties, the shorthand, and which properties can be animated'
+  - title: 'Transitions'
+    url: 'https://web.dev/learn/css/transitions'
+    publisher: 'web.dev'
+    kind: 'Article'
+    lookFor: 'the transition shorthand with property, duration, timing function and delay'
+  - title: 'An Interactive Guide to CSS Transitions • Josh W. Comeau'
+    url: 'https://www.joshwcomeau.com/animation/css-transitions/'
+    publisher: 'joshwcomeau.com'
+    kind: 'Article'
+    lookFor: 'interactive demos of timing functions, delays and why transform is a good property to animate'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - transition
+    - transition property
+    - button
+    - fades
+    - new
+    - colour
+    - smoothly
+    - you
+    - hover
+    - instead
+    - snapping
+    - change
+    - size
+    - takes
+    - moment
+    - ホバーすると、いきなりではなくなめらかに色が変わるボタン
+    - 少し時間をかけて大きさや色が変わる動き
+---
+
+<EntryPage />

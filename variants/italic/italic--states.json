@@ -1,0 +1,13 @@
+{
+  "id": "italic--states",
+  "entry": "italic",
+  "title": "Three slants",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "One serif line upright, italic and oblique, plus short emphasis and a switch for a larger sample.",
+  "prompt": "Use italic for short emphasis, titles of works, foreign words and technical terms, and never for whole paragraphs or long passages. Load a true italic of the typeface, and do not let the browser slant the upright letters into a fake one. Use the emphasis element for stress so that assistive technology can convey it, and keep size and contrast the same as in the upright text. On a small screen, keep italic runs short, because slanted lines are harder to read at small sizes.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "italic/states.html"
+}

@@ -1,0 +1,341 @@
+<main class="sp" id="sp-top">
+  <h1>Pointer</h1>
+  <p class="lead">
+    The shape that follows the mouse and changes to show what a click will do.
+    Move the pointer over each box to see the real cursor. The small picture
+    shows the same shape on a phone, which has no pointer.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Arrow</h2>
+      <code>cursor: default</code>
+      <div class="tg k-default">
+        <svg class="pic solid" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 3v16l4-3.5 2.6 5.5 2.4-1.1-2.5-5.4H18z" /></svg
+        ><span>Move the pointer here</span>
+      </div>
+      <p class="note">
+        The plain shape over empty space and text that is not editable.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Pointing hand</h2>
+      <code>cursor: pointer</code>
+      <div class="tg k-pointer">
+        <svg class="pic" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11l.5-.2a1.5 1.5 0 0 1 2 .7 1.5 1.5 0 0 1 2.2.5 1.5 1.5 0 0 1 2.3 1.3V16a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-4.6-2.2L4.5 15a1.4 1.4 0 0 1 2-2L9 15.5z"
+          /></svg
+        ><span>Move the pointer here</span>
+      </div>
+      <p class="note">Over a link or a button: this can be pressed.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Text beam</h2>
+      <code>cursor: text</code>
+      <div class="tg k-text">
+        <svg class="pic" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 4h6M12 4v16M9 20h6" /></svg
+        ><span>Move the pointer here</span>
+      </div>
+      <p class="note">Over text that can be edited or selected.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Crosshair</h2>
+      <code>cursor: crosshair</code>
+      <div class="tg k-crosshair">
+        <svg class="pic" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M12 3v6M12 15v6M3 12h6M15 12h6" /></svg
+        ><span>Move the pointer here</span>
+      </div>
+      <p class="note">For picking an exact point, such as a crop area.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Resize</h2>
+      <code>cursor: ew-resize</code>
+      <div class="tg k-resize">
+        <svg class="pic" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4" /></svg
+        ><span>Move the pointer here</span>
+      </div>
+      <p class="note">On an edge that can be dragged to change a width.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Busy</h2>
+      <code>cursor: progress</code>
+      <div class="tg k-busy">
+        <svg class="pic" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M7 3h10M7 21h10M8 3v4l4 5-4 5v4M16 3v4l-4 5 4 5v4" /></svg
+        ><span>Move the pointer here</span>
+      </div>
+      <p class="note">The app is working but still takes clicks.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Move</h2>
+      <code>cursor: move</code>
+      <div class="tg k-move">
+        <svg class="pic" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"
+          /></svg
+        ><span>Move the pointer here</span>
+      </div>
+      <p class="note">Over an item that can be dragged to a new place.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Not allowed</h2>
+      <code>cursor: not-allowed</code>
+      <div class="tg k-no">
+        <svg class="pic" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="8" />
+          <path d="M6.3 6.3l11.4 11.4" /></svg
+        ><span>Move the pointer here</span>
+      </div>
+      <p class="note">Over something that cannot be used now.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">By element</h2>
+      <p class="note">The browser picks the shape for real elements.</p>
+      <div class="by">
+        <a class="btn lk" href="#sp-top">Open the project list</a
+        ><code>link: pointing hand</code>
+      </div>
+      <div class="by">
+        <label for="sp-pin">Search tasks</label
+        ><input id="sp-pin" type="text" value="Late invoices" /><code
+          >text field: text beam</code
+        >
+      </div>
+      <div class="by">
+        <button type="button" class="btn" disabled>Delete project</button
+        ><code>disabled: not allowed</code>
+      </div>
+      <p class="note">
+        Never rely on the shape alone: keyboard and touch readers do not see it.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp .ic {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    max-width: 100%;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #808080;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .btn:hover,
+  .sp .btn.is-hover {
+    border-color: #f5f5f5;
+    background: #2c2c2c;
+  }
+  .sp .btn:focus-visible,
+  .sp .btn.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp code {
+    font:
+      0.8125rem 'Geist Mono',
+      ui-monospace,
+      monospace;
+    color: #d4d4d4;
+    overflow-wrap: anywhere;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .btn {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+    }
+  }
+
+  .sp .tg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 72px;
+    padding: 12px;
+    border: 1px dashed #808080;
+    border-radius: 10px;
+    background: #0f0f0f;
+    text-align: center;
+    user-select: none;
+  }
+  .sp .tg:hover {
+    border-style: solid;
+    border-color: #7cb7ff;
+    background: #10243a;
+  }
+  .sp .pic {
+    width: 32px;
+    height: 32px;
+    flex: none;
+    fill: none;
+    stroke: #f5f5f5;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sp .pic.solid {
+    fill: #f5f5f5;
+    stroke: #0a0a0a;
+    stroke-width: 1;
+  }
+  .sp .k-default {
+    cursor: default;
+  }
+  .sp .k-pointer {
+    cursor: pointer;
+  }
+  .sp .k-text {
+    cursor: text;
+  }
+  .sp .k-crosshair {
+    cursor: crosshair;
+  }
+  .sp .k-resize {
+    cursor: ew-resize;
+  }
+  .sp .k-busy {
+    cursor: progress;
+  }
+  .sp .k-move {
+    cursor: move;
+  }
+  .sp .k-no {
+    cursor: not-allowed;
+  }
+  .sp .by {
+    display: grid;
+    gap: 4px;
+    justify-items: start;
+  }
+  .sp .by label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .by input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #808080;
+    border-radius: 10px;
+    background: #0a0a0a;
+    color: #f5f5f5;
+    font: inherit;
+    cursor: text;
+  }
+  .sp .by input:focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .by .btn:disabled {
+    border-style: dashed;
+    border-color: #666;
+    background: transparent;
+    color: #9a9a9a;
+    cursor: not-allowed;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .tg {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+    }
+  }
+</style>

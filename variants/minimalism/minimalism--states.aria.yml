@@ -1,0 +1,41 @@
+- main:
+  - heading "Minimalism" [level=1]
+  - paragraph: Only what earns its place stays. Empty space, one accent and strong type do the work.
+  - heading "Card" [level=2]
+  - group "Show the card with":
+    - text: Show the card with
+    - radio "Few elements" [checked]
+    - text: Few elements
+    - radio "Everything added back"
+    - text: Everything added back
+  - article:
+    - heading "Team invoices" [level=3]
+    - paragraph: Twelve invoices are open this month.
+    - paragraph: Two are overdue and need a reminder.
+    - button "Send reminders"
+    - button "View list"
+  - heading "Few elements" [level=2]
+  - heading "Plan the week" [level=3]
+  - button "Start"
+  - paragraph: "Three elements: a heading, a button, nothing else."
+  - heading "Much empty space" [level=2]
+  - paragraph: Plan
+  - paragraph: 64px of space on each side of one word.
+  - heading "One accent" [level=2]
+  - paragraph: Grey for text
+  - paragraph: "#7cb7ff, used once"
+  - paragraph: One colour marks the one thing to do.
+  - heading "Strong type" [level=2]
+  - paragraph: Less, but clearer.
+  - paragraph: One large line carries the page.
+  - heading "Button" [level=2]
+  - button "Rest"
+  - button "Hover held"
+  - button "Pressed held"
+  - button "Focus held"
+  - button "Disabled" [disabled]
+  - heading "Form" [level=2]
+  - text: Project name
+  - textbox "Project name"
+  - button "Create"
+  - paragraph: One field and one action.

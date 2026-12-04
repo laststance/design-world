@@ -1,0 +1,13 @@
+{
+  "id": "tag--states",
+  "entry": "tag",
+  "title": "Tag kinds",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Plain, removable, linked and coloured tags, with a working remove control and a restore button.",
+  "prompt": "Show a small rounded label with a short keyword, category or status next to the item it describes, in a calm colour, with text that stays readable at a small size and has enough contrast. If a tag only gives information, make it plain text that a screen reader reads with the item; if it leads to a filtered list, make it a link. If people can remove it, add a close button with a name such as \"Remove design\" that deletes only that tag and moves focus to the next tag. Cut long text short with an ellipsis, let tags wrap onto a new line instead of overflowing, and never carry the meaning by colour alone.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "tag/states.html"
+}

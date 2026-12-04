@@ -1,0 +1,48 @@
+- main:
+  - heading "Underline style" [level=1]
+  - paragraph: "Four looks for the line under text. Each look has its own job: link, hint, soft link and mistake."
+  - heading "Solid" [level=2]
+  - link "Open invoice 1042":
+    - /url: "#sp-top"
+  - paragraph: "text-decoration-style: solid"
+  - paragraph: A link. The line says it can be pressed.
+  - heading "Dotted" [level=2]
+  - button "What is net 30?"
+  - paragraph: "text-decoration-style: dotted"
+  - paragraph: A hint. The word has help behind it.
+  - heading "Dashed" [level=2]
+  - link "Draft notes":
+    - /url: "#sp-top"
+  - paragraph: "text-decoration-style: dashed"
+  - paragraph: A softer link, such as one to a draft.
+  - heading "Wavy" [level=2]
+  - paragraph: Totl due in 14 days
+  - paragraph: "text-decoration-style: wavy"
+  - paragraph: A mistake in the text. It is not a link.
+  - heading "Hover and focus" [level=2]
+  - list:
+    - listitem:
+      - link "Open invoice":
+        - /url: "#sp-top"
+      - text: Hover or Tab to it
+    - listitem:
+      - link "Open invoice":
+        - /url: "#sp-top"
+      - text: Hover held on
+    - listitem:
+      - link "Open invoice":
+        - /url: "#sp-top"
+      - text: Focus held on
+  - heading "Line position" [level=2]
+  - group "Underline":
+    - text: Underline
+    - radio "● Default" [checked]
+    - text: ● Default
+    - radio "○ Lower, thicker"
+    - text: ○ Lower, thicker
+    - radio "○ No skip"
+    - text: ○ No skip
+  - link "Pending quotes and big jobs":
+    - /url: "#sp-top"
+  - paragraph: offset auto, skip-ink auto
+  - paragraph: Look at the letters g, p, q and j.

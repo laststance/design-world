@@ -1,0 +1,20 @@
+- main:
+  - heading "Responsive layout" [level=1]
+  - paragraph: One page, three forms. The amber tiles are the parts that reflow when the window changes. Below the drawings, a live page follows the real window width.
+  - heading "At 1280 px" [level=2]
+  - paragraph: Desktop · 3 columns Links sit in the header.
+  - heading "At 768 px" [level=2]
+  - paragraph: Tablet · 2 columns Links move into a menu.
+  - heading "At 390 px" [level=2]
+  - paragraph: Phone · 1 column Tiles stack.
+  - 'heading "Live: follows the real window width" [level=2]'
+  - paragraph: "On screen now: desktop form (1024 px and up): 3 columns, links in the header"
+  - text: Workroom
+  - navigation "Workroom sections":
+    - link "Projects":
+      - /url: "#sp-top"
+    - link "Invoices":
+      - /url: "#sp-top"
+    - link "Tasks":
+      - /url: "#sp-top"
+  - text: "Project Atlas Project Birch Invoice batch 12 Invoice batch 13 Task list: launch Task list: audit"

@@ -1,0 +1,13 @@
+{
+  "id": "switch--states",
+  "entry": "switch",
+  "title": "Native switch",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A native checkbox with role switch whose on and off state shows by position and by the words On and Off.",
+  "prompt": "Show a small track with a sliding thumb and a text label that names the setting, so that pressing it flips the setting between on and off and applies the change at once with no save button. Make it one control that works with a click, a press on its label and the Space key, expose it to screen readers as a switch with its label and its on or off state, and show the state by thumb position or text such as \"On\" as well as by colour. Show distinct off, on, hover, focus, disabled and loading states, and if a slow change fails, put the thumb back and show a message. On a small screen make the whole row at least 44 pixels tall so that the label is part of the target.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "switch/states.html"
+}

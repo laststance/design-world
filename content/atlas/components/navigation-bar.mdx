@@ -1,0 +1,70 @@
+---
+title: 'Navigation Bar'
+description: 'A navigation bar is a row of links, usually inside the site header, that takes a person to the main sections of a site.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Navbar'
+  - 'Top navigation'
+  - 'Main navigation'
+  - 'Top nav'
+describedAs:
+  - 'row of page links across the top'
+  - 'menu bar for the pages of a website'
+describedAsJa:
+  - '上に並ぶページへのリンクの列'
+  - 'ウェブサイトの各ページへ行くメニューの帯'
+notTheSameAs:
+  - entry: site-header
+    difference: 'the whole top strip, with logo and sign-in as well'
+prompt: 'Build a horizontal row of links near the top of the page, inside the page header, that lists the main sections of the site and wraps them in a labelled navigation landmark. Style the link of the current page so it stands out and expose it to screen readers as the current page, and give every link a hover style and a visible keyboard focus ring. Make each link reachable with Tab in reading order. Below a medium screen width, collapse the row into one menu button that opens the same links in a panel, closes on Escape and returns focus to the button.'
+checks:
+  - 'Every link in the bar can be reached with the Tab key in reading order.'
+  - 'The link of the current page looks different from the others and a screen reader announces it as the current page.'
+  - 'Hovering a link changes its look and the keyboard focus ring stays visible on each link.'
+  - 'On a narrow screen the links collapse into one button that opens them in a panel.'
+  - 'Escape closes the open panel and returns focus to the button.'
+read:
+  - title: 'Navbar'
+    url: 'https://getbootstrap.com/docs/5.3/components/navbar/'
+    publisher: 'Bootstrap'
+    kind: 'Documentation'
+    lookFor: 'the responsive collapse behaviour and the toggler button for small screens'
+  - title: 'Site Header vs. Navigation Bar'
+    url: 'https://namethatui.com/web/header-navbar'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'how the site header and the navigation bar inside it differ, with named parts'
+  - title: 'Navigation'
+    url: 'https://component.gallery/components/navigation/'
+    publisher: 'The Component Gallery'
+    kind: 'Reference'
+    lookFor: 'real navigation bars from many design systems, with their features listed'
+  - title: '<nav> HTML navigation section element'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/nav'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'when to use the nav element and how to label several navigation sections'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - navbar
+    - top navigation
+    - main navigation
+    - top nav
+    - row
+    - page
+    - links
+    - across
+    - menu
+    - bar
+    - pages
+    - website
+    - 上に並ぶページへのリンクの列
+    - ウェブサイトの各ページへ行くメニューの帯
+---
+
+<EntryPage />

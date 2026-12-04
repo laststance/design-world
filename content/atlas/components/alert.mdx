@@ -1,0 +1,76 @@
+---
+title: 'Alert'
+description: 'An alert is a message that tells the person about a result, change or problem, often in a colored box with an icon.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Notification'
+  - 'Message'
+  - 'Feedback message'
+describedAs:
+  - 'coloured box telling me something went right or wrong'
+  - 'notice that appears after an action'
+describedAsJa:
+  - '成功や失敗を知らせる色付きの箱'
+  - '操作の後に出る通知の枠'
+notTheSameAs:
+  - entry: banner
+    difference: 'spans the full width at the top of the page'
+prompt: 'Show a short message in a colored box with an icon, a title or one line of text and, when needed, a link or a close button. Pick the tone by meaning: info, success, warning or error, and never rely on color alone. Announce the message to screen readers as a live message without moving focus, give any close button an accessible name, and on a small screen let the text wrap inside a full-width box.'
+checks:
+  - 'Each tone has its own color and its own icon.'
+  - 'A new alert is announced by a screen reader without moving keyboard focus.'
+  - 'The close button has an accessible name and removes the alert.'
+  - 'Long text wraps inside the box and nothing is cut off.'
+  - 'Text and icon meet the AA contrast minimum on the box color.'
+read:
+  - title: 'Alert'
+    url: 'https://component.gallery/components/alert/'
+    publisher: 'The Component Gallery'
+    kind: 'Reference'
+    lookFor: 'the other names for it and real examples from many design systems'
+  - title: 'Alerts'
+    url: 'https://getbootstrap.com/docs/5.3/components/alerts/'
+    publisher: 'Bootstrap'
+    kind: 'Documentation'
+    lookFor: 'the contextual tones, the dismissing alert and the icons example'
+  - title: 'Alert Pattern'
+    url: 'https://www.w3.org/WAI/ARIA/apg/patterns/alert/'
+    publisher: 'W3C APG'
+    kind: 'Pattern'
+    lookFor: 'the live message behavior and why keyboard focus does not move'
+  - title: 'Inline Alert vs. Callout vs. Banner'
+    url: 'https://namethatui.com/web/alert-callout-banner'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'how an inline alert, a callout and a banner differ'
+  - title: 'ARIA: alert role'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/alert_role'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the alert role, how a live region announces it and the examples'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - notification
+    - message
+    - feedback message
+    - coloured
+    - box
+    - telling
+    - me
+    - something
+    - went
+    - right
+    - wrong
+    - notice
+    - appears
+    - action
+    - 成功や失敗を知らせる色付きの箱
+    - 操作の後に出る通知の枠
+---
+
+<EntryPage />

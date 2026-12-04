@@ -1,0 +1,65 @@
+- main:
+  - heading "Search field states" [level=1]
+  - paragraph: One single-line search field in each of its states. The clear control shows only while the field holds text.
+  - heading "Empty" [level=2]
+  - paragraph: "Type here: the clear control appears. Press Down for the native suggestion list."
+  - search "Search, empty":
+    - text: Search invoices
+    - combobox "Search invoices"
+  - heading "With text (clear control)" [level=2]
+  - paragraph: The clear control shows because the field holds text. Here it puts the sample text back; in the empty field it empties it.
+  - search "Search, with text":
+    - text: Search invoices
+    - searchbox "Search invoices": invoice 1041
+    - button "Clear search"
+  - heading "Focus (held on)" [level=2]
+  - paragraph: Tab into any field to see the real ring.
+  - search "Search, focus held on":
+    - text: Search invoices
+    - searchbox "Search invoices"
+  - heading "Recent searches" [level=2]
+  - paragraph: Focus on an empty field lists what was searched before.
+  - search "Search, recent searches":
+    - text: Search invoices
+    - searchbox "Search invoices"
+    - paragraph: Recent searches
+    - list "Recent searches":
+      - listitem:
+        - button "invoice 1041"
+      - listitem:
+        - button "overdue invoices"
+      - listitem:
+        - button "Q3 budget"
+  - heading "Suggestions" [level=2]
+  - paragraph: Typing lists matches. The typed part is bold.
+  - search "Search, suggestions":
+    - text: Search invoices
+    - searchbox "Search invoices": inv
+    - button "Clear search"
+    - list "Suggestions":
+      - listitem:
+        - button "inv oice 1041":
+          - strong: inv
+          - text: oice 1041
+      - listitem:
+        - button "inv oice 1042":
+          - strong: inv
+          - text: oice 1042
+      - listitem:
+        - button "inv oices this month":
+          - strong: inv
+          - text: oices this month
+  - heading "No result" [level=2]
+  - paragraph: The field keeps the text and a message says nothing matched.
+  - search "Search, no result":
+    - text: Search invoices
+    - searchbox "Search invoices": invoce
+    - button "Clear search"
+    - status:
+      - strong: No results
+      - text: for “invoce”. Check the spelling or clear the search.
+  - heading "Disabled" [level=2]
+  - paragraph: Search is off while the list syncs. The field cannot take focus.
+  - search "Search, disabled":
+    - text: Search invoices
+    - searchbox "Search invoices" [disabled]

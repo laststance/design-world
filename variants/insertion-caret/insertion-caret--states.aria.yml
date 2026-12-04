@@ -1,0 +1,44 @@
+- main:
+  - heading "Insertion caret" [level=1]
+  - paragraph: The thin line where the next typed letter goes. Click into a real field to see the browser's own caret. The drawn lines show the same states on a phone.
+  - checkbox "Play the drawn blinking caret"
+  - text: Play the drawn blinking caret
+  - heading "Blinking" [level=2]
+  - paragraph: Quarterly plan
+  - paragraph: "Idle: the caret blinks slowly. Play is off, so this one stands still."
+  - paragraph: If your system asks for reduced motion, the caret never blinks. The blue bar shows when that is so.
+  - heading "Solid while typing" [level=2]
+  - paragraph: Quarterly plan v
+  - paragraph: While keys go in or the caret moves, it stays solid. It blinks again when you stop.
+  - heading "Hidden" [level=2]
+  - paragraph: Quarterly plan
+  - paragraph: The field lost focus, so no caret is drawn. Clicking back in brings it back.
+  - heading "Range selected" [level=2]
+  - paragraph: Quarterly plan
+  - paragraph: A highlight takes the place of the caret. Select text in a real field below with Shift and the arrow keys.
+  - heading "Auto" [level=2]
+  - paragraph:
+    - code: "caret-color: auto"
+  - text: Project name
+  - textbox "Project name": Quarterly plan
+  - heading "Accent" [level=2]
+  - paragraph:
+    - code: "caret-color: #7cb7ff"
+  - text: Project name
+  - textbox "Project name": Quarterly plan
+  - heading "Amber" [level=2]
+  - paragraph:
+    - code: "caret-color: #ffb454"
+  - text: Project name
+  - textbox "Project name": Quarterly plan
+  - heading "Transparent" [level=2]
+  - paragraph:
+    - code: "caret-color: transparent"
+  - text: Project name
+  - textbox "Project name": Quarterly plan
+  - heading "Textarea" [level=2]
+  - paragraph:
+    - code: "caret-color: #7cb7ff"
+    - text: on several lines.
+  - text: Notes
+  - textbox "Notes": Call the client on Monday. Send invoice 204.

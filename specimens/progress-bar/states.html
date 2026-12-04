@@ -1,0 +1,326 @@
+<main class="sp" id="sp-top">
+  <h1>Progress bar</h1>
+  <p class="lead">
+    A bar whose filled part shows how much of a task is done. Each bar is a real
+    progress element with a name, a value and a range.
+  </p>
+  <label class="play"
+    ><input type="checkbox" id="sp-play" /><span
+      >Play the unknown-length bar</span
+    ></label
+  >
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Determinate</h2>
+      <progress aria-label="Report export" value="60" max="100">60%</progress>
+      <p class="pct">60%</p>
+      <p class="note">
+        The fill is the real share of work done. It never moves back.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Indeterminate</h2>
+      <progress aria-label="Searching files">Working</progress>
+      <p class="pct">Unknown length</p>
+      <p class="note">
+        Stripes mean the total is not known yet. Play is off, so they stand
+        still.
+      </p>
+      <p class="note rm">
+        If your system asks for reduced motion, the stripes never move. The blue
+        bar shows when that is so.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Complete</h2>
+      <progress class="good" aria-label="Backup" value="100" max="100">
+        100%
+      </progress>
+      <p class="msg ok">
+        <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="10" cy="10" r="8" />
+          <path d="M6.5 10.5l2.5 2.5 4.5-5" /></svg
+        ><span><strong>Complete:</strong> Backup finished, 100%.</span>
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Error</h2>
+      <progress
+        class="bad"
+        aria-label="Upload"
+        aria-describedby="sp-pe"
+        value="40"
+        max="100"
+      >
+        40%
+      </progress>
+      <p class="msg" id="sp-pe">
+        <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="10" cy="10" r="8" />
+          <path d="M7 7l6 6M13 7l-6 6" /></svg
+        ><span
+          ><strong>Error:</strong> The upload stopped at 40%. The network
+          dropped.</span
+        >
+      </p>
+      <button type="button" class="btn">Retry upload</button>
+    </section>
+    <section class="cell">
+      <h2 class="state">With label</h2>
+      <div class="lbl">
+        <label for="sp-pl">Uploading 3 of 8 files</label
+        ><span class="pct">38%</span>
+      </div>
+      <progress id="sp-pl" value="3" max="8">3 of 8 files</progress>
+      <p class="note">
+        The label says what is moving and how far. The number sits beside the
+        bar.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp .ic {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    max-width: 100%;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #808080;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .btn:hover,
+  .sp .btn.is-hover {
+    border-color: #f5f5f5;
+    background: #2c2c2c;
+  }
+  .sp .btn:focus-visible,
+  .sp .btn.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp code {
+    font:
+      0.8125rem 'Geist Mono',
+      ui-monospace,
+      monospace;
+    color: #d4d4d4;
+    overflow-wrap: anywhere;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .btn {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+    }
+  }
+
+  .sp .play {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: fit-content;
+    max-width: 100%;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #808080;
+    border-radius: 10px;
+    background: #141414;
+    cursor: pointer;
+  }
+  .sp .play input {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    accent-color: #7cb7ff;
+    cursor: pointer;
+  }
+  .sp .play input:focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .rm {
+    padding-left: 12px;
+    border-left: 2px solid #4a4a4a;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sp .rm {
+      border-left-color: #7cb7ff;
+      color: #f5f5f5;
+    }
+  }
+
+  .sp progress {
+    appearance: none;
+    -webkit-appearance: none;
+    display: block;
+    width: 100%;
+    height: 14px;
+    border: 1px solid #808080;
+    border-radius: 7px;
+    background: #2e2e2e;
+    overflow: hidden;
+  }
+  .sp progress::-webkit-progress-bar {
+    background: transparent;
+  }
+  .sp progress::-webkit-progress-value {
+    background: #7cb7ff;
+  }
+  .sp progress::-moz-progress-bar {
+    background: #7cb7ff;
+  }
+  .sp progress.good::-webkit-progress-value {
+    background: #5fd08a;
+  }
+  .sp progress.good::-moz-progress-bar {
+    background: #5fd08a;
+  }
+  .sp progress.bad::-webkit-progress-value {
+    background: #ff8a80;
+  }
+  .sp progress.bad::-moz-progress-bar {
+    background: #ff8a80;
+  }
+  .sp progress:indeterminate {
+    background: linear-gradient(
+        135deg,
+        #7cb7ff 25%,
+        #2e2e2e 25% 50%,
+        #7cb7ff 50% 75%,
+        #2e2e2e 75%
+      )
+      0 0 / 20px 20px;
+  }
+  .sp .pct {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .lbl {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .msg {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #ffb4ac;
+  }
+  .sp .msg .ic {
+    margin-top: 1px;
+    color: #ff8a80;
+  }
+  .sp .msg.ok {
+    color: #b6efc9;
+  }
+  .sp .msg.ok .ic {
+    color: #5fd08a;
+  }
+  @keyframes sp-slide {
+    to {
+      background-position: 20px 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp:has(#sp-play:checked) progress:indeterminate {
+      animation: sp-slide 0.6s linear infinite;
+    }
+  }
+</style>

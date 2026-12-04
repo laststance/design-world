@@ -1,0 +1,29 @@
+- main:
+  - heading "Progress bar" [level=1]
+  - paragraph: A bar whose filled part shows how much of a task is done. Each bar is a real progress element with a name, a value and a range.
+  - checkbox "Play the unknown-length bar"
+  - text: Play the unknown-length bar
+  - heading "Determinate" [level=2]
+  - progressbar "Report export": 60%
+  - paragraph: 60%
+  - paragraph: The fill is the real share of work done. It never moves back.
+  - heading "Indeterminate" [level=2]
+  - progressbar "Searching files": Working
+  - paragraph: Unknown length
+  - paragraph: Stripes mean the total is not known yet. Play is off, so they stand still.
+  - paragraph: If your system asks for reduced motion, the stripes never move. The blue bar shows when that is so.
+  - heading "Complete" [level=2]
+  - progressbar "Backup": 100%
+  - paragraph:
+    - strong: "Complete:"
+    - text: Backup finished, 100%.
+  - heading "Error" [level=2]
+  - progressbar "Upload": 40%
+  - paragraph:
+    - strong: "Error:"
+    - text: The upload stopped at 40%. The network dropped.
+  - button "Retry upload"
+  - heading "With label" [level=2]
+  - text: Uploading 3 of 8 files 38%
+  - progressbar "Uploading 3 of 8 files": 3 of 8 files
+  - paragraph: The label says what is moving and how far. The number sits beside the bar.

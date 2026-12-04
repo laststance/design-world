@@ -1,0 +1,310 @@
+<main class="sp" id="sp-top">
+  <h1>Contrast ratio</h1>
+  <p class="lead">
+    Four grey texts on white, each with its measured ratio. A number alone does
+    not tell you the result, so each line says passes or fails.
+  </p>
+  <fieldset class="choice">
+    <legend>Sample text size</legend>
+    <div class="opts">
+      <label class="opt"
+        ><input class="vh" type="radio" name="sz" id="sz-body" checked /><span
+          >Body 16 px</span
+        ></label
+      >
+      <label class="opt"
+        ><input class="vh" type="radio" name="sz" id="sz-large" /><span
+          >Large 28 px bold</span
+        ></label
+      >
+    </div>
+  </fieldset>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Below 3:1</h2>
+      <div class="paper s0" aria-hidden="true"></div>
+      <p class="ratio">2.32:1</p>
+      <p class="val">Text #aaaaaa on #ffffff</p>
+      <p class="note">Too faint for any text.</p>
+      <ul class="list">
+        <li class="no">
+          <span class="mark">&#10005;</span>Large text and icons, 3:1: fails
+        </li>
+        <li class="no">
+          <span class="mark">&#10005;</span>Body text, 4.5:1: fails
+        </li>
+        <li class="no">
+          <span class="mark">&#10005;</span>Enhanced body text, 7:1: fails
+        </li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">3:1</h2>
+      <div class="paper s1" aria-hidden="true"></div>
+      <p class="ratio">3.03:1</p>
+      <p class="val">Text #949494 on #ffffff</p>
+      <p class="note">The floor for large text and for icons.</p>
+      <ul class="list">
+        <li class="ok">
+          <span class="mark">&#10003;</span>Large text and icons, 3:1: passes
+        </li>
+        <li class="no">
+          <span class="mark">&#10005;</span>Body text, 4.5:1: fails
+        </li>
+        <li class="no">
+          <span class="mark">&#10005;</span>Enhanced body text, 7:1: fails
+        </li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">4.5:1</h2>
+      <div class="paper s2" aria-hidden="true"></div>
+      <p class="ratio">4.54:1</p>
+      <p class="val">Text #767676 on #ffffff</p>
+      <p class="note">The floor for body text (AA).</p>
+      <ul class="list">
+        <li class="ok">
+          <span class="mark">&#10003;</span>Large text and icons, 3:1: passes
+        </li>
+        <li class="ok">
+          <span class="mark">&#10003;</span>Body text, 4.5:1: passes
+        </li>
+        <li class="no">
+          <span class="mark">&#10005;</span>Enhanced body text, 7:1: fails
+        </li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">7:1</h2>
+      <div class="paper s3" aria-hidden="true"></div>
+      <p class="ratio">7.46:1</p>
+      <p class="val">Text #555555 on #ffffff</p>
+      <p class="note">The enhanced level (AAA).</p>
+      <ul class="list">
+        <li class="ok">
+          <span class="mark">&#10003;</span>Large text and icons, 3:1: passes
+        </li>
+        <li class="ok">
+          <span class="mark">&#10003;</span>Body text, 4.5:1: passes
+        </li>
+        <li class="ok">
+          <span class="mark">&#10003;</span>Enhanced body text, 7:1: passes
+        </li>
+      </ul>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .val {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #f5f5f5;
+    overflow-wrap: anywhere;
+  }
+  .sp .role {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp .choice {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp .choice legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid #767676;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .opt:hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .opt:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #14243a;
+  }
+  .sp .opt:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  /* The marks are drawn, not typed: the letters ○ ● □ ■ are not in Albert Sans, and a machine's own font would give
+     each a width of its own. The alternative text after the slash keeps the accessible name. */
+  .sp .opt span::before {
+    content: '' / '\25CB ';
+    display: inline-block;
+    box-sizing: border-box;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-right: 0.5rem;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    vertical-align: middle;
+  }
+  .sp .opt input:checked + span::before {
+    content: '' / '\25CF ';
+    background: currentColor;
+  }
+  .sp .opt.chk span::before {
+    content: '' / '\25A1 ';
+    border-radius: 2px;
+  }
+  .sp .opt.chk input:checked + span::before {
+    content: '' / '\25A0 ';
+    background: currentColor;
+  }
+  .sp .list {
+    display: grid;
+    gap: 4px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .sp .mark {
+    display: inline-block;
+    min-width: 1.25em;
+    font-weight: 700;
+  }
+  .sp .ok .mark {
+    color: #4ade80;
+  }
+  .sp .no .mark {
+    color: #f87171;
+  }
+  .sp .paper {
+    display: flex;
+    align-items: center;
+    min-height: 72px;
+    padding: 12px;
+    border-radius: 8px;
+    background: #ffffff;
+    font-size: 1rem;
+  }
+  .sp .ratio {
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .sp:has(#sz-large:checked) .paper {
+    font-size: 1.75rem;
+    font-weight: 700;
+  }
+  .sp .s0::before {
+    content: 'Invoice total due';
+    color: #aaaaaa;
+  }
+  .sp .s1::before {
+    content: 'Invoice total due';
+    color: #949494;
+  }
+  .sp .s2::before {
+    content: 'Invoice total due';
+    color: #767676;
+  }
+  .sp .s3::before {
+    content: 'Invoice total due';
+    color: #555555;
+  }
+</style>

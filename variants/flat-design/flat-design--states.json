@@ -1,0 +1,13 @@
+{
+  "id": "flat-design--states",
+  "entry": "flat-design",
+  "title": "One card, flat",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "One small card and its controls drawn with solid fills, simple icons and no shadow.",
+  "prompt": "Draw the interface with solid colour fills, simple geometric icons and no gradients, bevels, textures or drop shadows. Show hierarchy through colour, size and type weight instead of depth, and make each clickable element look clickable with a colour, an underline or a border, since a flat style removes the usual cues. Give every state (rest, hover, focus, pressed, disabled) a visible change in fill or outline, and keep text contrast at the required level. On a small screen, keep the same flat style and keep each control at least 44 px tall.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "flat-design/states.html"
+}

@@ -1,0 +1,357 @@
+<main class="sp" id="sp-top">
+  <h1>Navigation bar</h1>
+  <p class="lead">
+    A row of links to the main sections of a site. Every bar here is a real
+    labelled nav with real links: hover and Tab to any link to see it live.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Rest</h2>
+      <nav aria-label="Sections at rest">
+        <ul class="bar">
+          <li><a href="#sp-top">Projects</a></li>
+          <li><a href="#sp-top">Invoices</a></li>
+          <li><a href="#sp-top">Tasks</a></li>
+          <li><a href="#sp-top">Files</a></li>
+          <li><a href="#sp-top">Team</a></li>
+        </ul>
+      </nav>
+      <p class="note">
+        No link matches this page, so none is marked. On a phone the row scrolls
+        sideways inside the bar.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Link hover held</h2>
+      <nav aria-label="Sections with hover held">
+        <ul class="bar">
+          <li><a href="#sp-top">Projects</a></li>
+          <li><a href="#sp-top" class="is-hover">Invoices</a></li>
+          <li><a href="#sp-top">Tasks</a></li>
+          <li><a href="#sp-top">Files</a></li>
+          <li><a href="#sp-top">Team</a></li>
+        </ul>
+      </nav>
+      <p class="note">
+        Invoices shows the hover look: a fill and an underline. Held on by a
+        class.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Focus held</h2>
+      <nav aria-label="Sections with focus held">
+        <ul class="bar">
+          <li><a href="#sp-top">Projects</a></li>
+          <li><a href="#sp-top">Invoices</a></li>
+          <li><a href="#sp-top" class="is-focus">Tasks</a></li>
+          <li><a href="#sp-top">Files</a></li>
+          <li><a href="#sp-top">Team</a></li>
+        </ul>
+      </nav>
+      <p class="note">
+        Tasks shows the keyboard focus ring. Held on by a class.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Current page</h2>
+      <nav aria-label="Sections with the current page marked">
+        <ul class="bar">
+          <li><a href="#sp-top">Projects</a></li>
+          <li><a href="#sp-top" aria-current="page">Invoices</a></li>
+          <li><a href="#sp-top">Tasks</a></li>
+          <li><a href="#sp-top">Files</a></li>
+          <li><a href="#sp-top">Team</a></li>
+        </ul>
+      </nav>
+      <p class="note">
+        Invoices is the current page: bold, with a bar under it, and
+        <code>aria-current="page"</code>.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Dropdown open</h2>
+      <nav aria-label="Sections with a dropdown open">
+        <ul class="bar">
+          <li><a href="#sp-top">Projects</a></li>
+          <li><a href="#sp-top">Invoices</a></li>
+          <li>
+            <details open>
+              <summary>
+                More
+                <svg class="ic chev" viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M5 8l5 5 5-5" />
+                </svg>
+              </summary>
+              <ul class="panel">
+                <li><a href="#sp-top">Reports</a></li>
+                <li><a href="#sp-top">Exports</a></li>
+                <li><a href="#sp-top">Settings</a></li>
+              </ul>
+            </details>
+          </li>
+        </ul>
+      </nav>
+      <p class="note">
+        Enter or Space on More opens and closes the panel. Closing with Escape
+        needs script.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Mobile collapsed</h2>
+      <nav aria-label="Sections collapsed for a phone">
+        <details class="menu">
+          <summary>
+            <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M3 6h14M3 10h14M3 14h14" />
+            </svg>
+            Menu
+          </summary>
+          <ul class="panel">
+            <li><a href="#sp-top">Projects</a></li>
+            <li><a href="#sp-top">Invoices</a></li>
+            <li><a href="#sp-top">Tasks</a></li>
+            <li><a href="#sp-top">Files</a></li>
+            <li><a href="#sp-top">Team</a></li>
+          </ul>
+        </details>
+      </nav>
+      <p class="note">
+        On a narrow screen the links fold into one Menu button. Press it to open
+        the panel.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: start;
+  }
+  .sp .cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp nav {
+    min-width: 0;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp .ic {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    max-width: 100%;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #808080;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .btn:hover,
+  .sp .btn.is-hover {
+    border-color: #f5f5f5;
+    background: #2c2c2c;
+  }
+  .sp .btn:focus-visible,
+  .sp .btn.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp code {
+    font:
+      0.8125rem 'Geist Mono',
+      ui-monospace,
+      monospace;
+    color: #d4d4d4;
+    overflow-wrap: anywhere;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .btn {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+    }
+  }
+
+  .sp .bar {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border: 1px solid #808080;
+    border-radius: 12px;
+    background: #0f0f0f;
+  }
+  .sp .bar > li {
+    flex: none;
+  }
+  .sp .bar a,
+  .sp summary {
+    display: flex;
+    white-space: nowrap;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 8px;
+    color: #f5f5f5;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .sp summary {
+    list-style: none;
+  }
+  .sp summary::-webkit-details-marker {
+    display: none;
+  }
+  .sp .bar a:hover,
+  .sp .bar a.is-hover,
+  .sp summary:hover {
+    background: #2a2a2a;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .sp .bar a[aria-current='page'] {
+    background: #1c1c1c;
+    font-weight: 700;
+    box-shadow: inset 0 -4px 0 #7cb7ff;
+  }
+  .sp .bar a:focus-visible,
+  .sp .bar a.is-focus,
+  .sp summary:focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp details[open] .chev {
+    transform: rotate(180deg);
+  }
+  .sp .panel {
+    display: grid;
+    margin-top: 4px;
+    padding: 4px;
+    border: 1px solid #808080;
+    border-radius: 10px;
+    background: #1c1c1c;
+  }
+  .sp .panel a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 8px;
+    color: #f5f5f5;
+    text-decoration: none;
+  }
+  .sp .panel a:hover {
+    background: #2a2a2a;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .sp .panel a:focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: -3px;
+  }
+  .sp .menu {
+    padding: 4px;
+    border: 1px solid #808080;
+    border-radius: 12px;
+    background: #0f0f0f;
+  }
+  .sp .menu summary {
+    font-weight: 600;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .bar a,
+    .sp summary {
+      transition: background-color 0.15s ease;
+    }
+    .sp .chev {
+      transition: transform 0.15s ease;
+    }
+  }
+</style>

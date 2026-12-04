@@ -1,0 +1,387 @@
+<main class="sp" id="sp-top">
+  <h1>Tag kinds</h1>
+  <p class="lead">
+    A small label that names a keyword, a category or a status. Four kinds:
+    plain, removable, linked and coloured.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Rest</h2>
+      <p class="note">
+        Plain text beside its item, so a screen reader reads them together. A
+        long tag ends in an ellipsis; the row wraps.
+      </p>
+      <ul class="items">
+        <li>
+          <span class="item">Invoice 1041</span>
+          <span class="tags"
+            ><span class="tag">Design</span><span class="tag">Q3</span
+            ><span
+              class="tag"
+              title="Quarterly planning workshop notes for the whole team"
+              ><span class="t"
+                >Quarterly planning workshop notes for the whole team</span
+              ></span
+            ></span
+          >
+        </li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">Removable</h2>
+      <p class="note">
+        Press the cross or Space on it to remove only that tag. Restore brings
+        them back.
+      </p>
+      <form class="stack">
+        <div class="tags gap">
+          <span class="tag rm"
+            ><span class="t">Design</span
+            ><label class="x"
+              ><input class="vh" type="checkbox" /><span class="vh"
+                >Remove design</span
+              ><span class="xg" aria-hidden="true"></span></label></span
+          ><span class="tag rm"
+            ><span class="t">Urgent</span
+            ><label class="x"
+              ><input class="vh" type="checkbox" /><span class="vh"
+                >Remove urgent</span
+              ><span class="xg" aria-hidden="true"></span></label></span
+          ><span class="tag rm"
+            ><span class="t">Billing</span
+            ><label class="x"
+              ><input class="vh" type="checkbox" /><span class="vh"
+                >Remove billing</span
+              ><span class="xg" aria-hidden="true"></span></label
+          ></span>
+        </div>
+        <button type="reset" class="btn">Restore tags</button>
+      </form>
+    </section>
+    <section class="cell">
+      <h2 class="state">Linked</h2>
+      <p class="note">
+        A tag that opens the filtered list. Hover adds a fill and an underline;
+        focus adds a ring. Tab to the first row for the real look.
+      </p>
+      <div class="tags">
+        <a class="tl" href="#sp-top"><span class="tag">Design</span></a
+        ><a class="tl" href="#sp-top"><span class="tag">Urgent</span></a
+        ><a class="tl" href="#sp-top"><span class="tag">Billing</span></a>
+      </div>
+      <ul class="held">
+        <li>
+          <a class="tl is-hover" href="#sp-top"
+            ><span class="tag">Design</span></a
+          ><span class="note">Hover, held on</span>
+        </li>
+        <li>
+          <a class="tl is-focus" href="#sp-top"
+            ><span class="tag">Urgent</span></a
+          ><span class="note">Focus, held on</span>
+        </li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">Coloured by meaning</h2>
+      <p class="note">
+        Each colour comes with an icon and a word, never colour alone.
+      </p>
+      <div class="tags">
+        <span class="tag ok"><span aria-hidden="true">✓</span>Paid</span>
+        <span class="tag warn"><span aria-hidden="true">!</span>Due soon</span>
+        <span class="tag bad"><span aria-hidden="true">×</span>Overdue</span>
+        <span class="tag info"><span aria-hidden="true">i</span>Draft</span>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .btn:hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .tags.gap {
+    gap: 16px 8px;
+  }
+  .sp .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 28px;
+    padding: 0 10px;
+    border: 1px solid #6a6a6a;
+    border-radius: 14px;
+    background: #262626;
+    color: #e5e5e5;
+    font-size: 0.8125rem;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .sp .tag .t {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sp .items li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .sp .items .tags {
+    min-width: 0;
+  }
+  .sp .item {
+    font-weight: 600;
+  }
+  .sp .stack {
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+  }
+  .sp .rm {
+    padding-right: 0;
+    gap: 0;
+  }
+  .sp .x {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: -8px -10px -8px -6px;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  .sp .x:hover {
+    background: #3a3a3a;
+  }
+  .sp .x input:focus-visible {
+    outline: none;
+  }
+  .sp .x:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: -3px;
+  }
+  .sp .xg {
+    position: relative;
+    width: 12px;
+    height: 12px;
+  }
+  .sp .xg::before,
+  .sp .xg::after {
+    content: '';
+    position: absolute;
+    top: 5px;
+    left: 0;
+    width: 12px;
+    height: 2px;
+    border-radius: 1px;
+    background: currentColor;
+  }
+  .sp .xg::before {
+    transform: rotate(45deg);
+  }
+  .sp .xg::after {
+    transform: rotate(-45deg);
+  }
+  .sp .rm:has(input:checked) {
+    display: none;
+  }
+  .sp .tl {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    text-decoration: none;
+  }
+  .sp .tl:hover .tag,
+  .sp .tl.is-hover .tag {
+    border-color: #e5e5e5;
+    background: #3a3a3a;
+    text-decoration: underline;
+  }
+  .sp .tl:focus-visible {
+    outline: none;
+  }
+  .sp .tl:focus-visible .tag,
+  .sp .tl.is-focus .tag {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .held {
+    display: grid;
+    gap: 4px;
+  }
+  .sp .held li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+  .sp .ok {
+    border-color: #2f7a52;
+    background: #12301f;
+    color: #7ee2a8;
+  }
+  .sp .warn {
+    border-color: #8a6a1a;
+    background: #3a2a08;
+    color: #ffcf70;
+  }
+  .sp .bad {
+    border-color: #9a3a3a;
+    background: #3d1414;
+    color: #ff9b9b;
+  }
+  .sp .info {
+    border-color: #3a5a8a;
+    background: #1f2a3d;
+    color: #9cc4ff;
+  }
+  /* The status tags stand in two fixed columns, so that no width of a word decides how many rows they take. */
+  .sp .tags:has(> .tag.ok) {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    justify-content: start;
+  }
+</style>

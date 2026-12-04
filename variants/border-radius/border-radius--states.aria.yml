@@ -1,0 +1,40 @@
+- main:
+  - heading "Rounded corners" [level=1]
+  - paragraph: The same card and button with four radius values. A small set of values, chosen by role, keeps a page calm.
+  - heading "0" [level=2]
+  - text: Card
+  - button "Pay now"
+  - paragraph: "border-radius: 0"
+  - paragraph: Sharp corners. Strict and plain.
+  - heading "8 px" [level=2]
+  - text: Card
+  - button "Pay now"
+  - paragraph: "border-radius: 8px"
+  - paragraph: A small curve for controls.
+  - heading "16 px" [level=2]
+  - text: Card
+  - button "Pay now"
+  - paragraph: "border-radius: 16px"
+  - paragraph: A larger curve for cards.
+  - heading "9999 px" [level=2]
+  - text: Card
+  - button "Pay now"
+  - paragraph: "border-radius: 9999px"
+  - paragraph: "Full round ends: a pill. The value is clamped to half the shorter side."
+  - heading "Inner corners" [level=2]
+  - text: "Inner 16 px: pinched Inner 8 px: follows"
+  - paragraph: Outer 16 px, padding 8 px. The inner radius is 16 minus 8 = 8 px.
+  - heading "Try a radius" [level=2]
+  - group "Radius":
+    - text: Radius
+    - radio "○ 0"
+    - text: ○ 0
+    - radio "● 8 px" [checked]
+    - text: ● 8 px
+    - radio "○ 16 px"
+    - text: ○ 16 px
+    - radio "○ 9999 px"
+    - text: ○ 9999 px
+  - paragraph: Invoice 1042
+  - button "Pay now"
+  - paragraph: The image is clipped to the curve of the card.

@@ -1,0 +1,13 @@
+{
+  "id": "radio-button--states",
+  "entry": "radio-button",
+  "title": "Native radio groups",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Real radio groups with legends in every state, including a group with an error message.",
+  "prompt": "Show two to five related options as a group of round controls with a text label beside each and one group label that says what is being chosen. Selecting an option clears the one chosen before, and a safe default is selected when one exists. Group them so a screen reader announces the group name and each option's position, let Tab enter the group once, let the arrow keys move and select inside it, and let a click on the label select too. Show distinct unselected, selected, hover, focus, disabled and error states, and stack the options in one column on a small screen.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "radio-button/states.html"
+}

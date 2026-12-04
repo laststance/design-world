@@ -1,0 +1,542 @@
+<main class="sp" id="sp-top">
+  <h1>Layered surfaces</h1>
+  <p class="lead">
+    Surfaces sit at named heights and cast shadows. One bold colour marks the
+    main action. A press shows a ripple.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Card</h2>
+      <div class="row top">
+        <article class="mcard surf s-rest hov">
+          <h3 class="mband">Team invoices</h3>
+          <div class="mbody">
+            <p>Twelve invoices are open this month.</p>
+            <p>Two are overdue and need a reminder.</p>
+          </div>
+          <div class="mbtns">
+            <button type="button" class="mfill">Send reminders</button>
+            <button type="button" class="mtext">View list</button>
+          </div>
+        </article>
+        <article class="mcard surf s-rest hov is-hover">
+          <h3 class="mband">Hover held: raised</h3>
+          <div class="mbody">
+            <p>The card rises one height on hover.</p>
+            <p>Hover the first card to see it too.</p>
+          </div>
+          <div class="mbtns">
+            <button type="button" class="mfill">Send reminders</button>
+            <button type="button" class="mtext">View list</button>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Heights</h2>
+      <div class="stage">
+        <div class="surf s-rest">
+          <p class="hname">Resting</p>
+          <p class="hval">shadow 0 1px 2px</p>
+        </div>
+        <div class="surf s-raised">
+          <p class="hname">Raised</p>
+          <p class="hval">shadow 0 6px 12px</p>
+        </div>
+        <div class="surf s-lifted">
+          <p class="hname">Lifted</p>
+          <p class="hval">shadow 0 18px 32px</p>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Floating main button</h2>
+      <div class="fabs">
+        <div class="fabi">
+          <button type="button" class="fab" aria-label="Create invoice">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg></button
+          >Rest
+        </div>
+        <div class="fabi">
+          <button
+            type="button"
+            class="fab is-hover"
+            aria-label="Create invoice, hover held"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg></button
+          >Hover held
+        </div>
+        <div class="fabi">
+          <button
+            type="button"
+            class="fab is-active"
+            aria-label="Create invoice, pressed held"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg></button
+          >Pressed held
+        </div>
+        <div class="fabi">
+          <button
+            type="button"
+            class="fab is-focus"
+            aria-label="Create invoice, focus held"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg></button
+          >Focus held
+        </div>
+      </div>
+      <p class="note">One round button for the one main action of a screen.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Bold colour</h2>
+      <div class="swatches">
+        <p class="sw-bold">One bold colour <span>#7cb7ff</span></p>
+        <p class="sw-grey">Grey surfaces <span>#232323 to #4d4d4d</span></p>
+      </div>
+      <p class="note">
+        The bold colour is for the band, the main button and the focus ring
+        only.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Button</h2>
+      <div class="row">
+        <button type="button" class="mfill">Rest</button>
+        <button type="button" class="mfill is-hover">Hover held</button>
+        <button type="button" class="mfill is-active">Pressed held</button>
+        <button type="button" class="mfill is-focus">Focus held</button>
+        <button type="button" class="mfill" disabled>Disabled</button>
+      </div>
+      <p class="note">Pressed shows a dark ripple circle on the fill.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Text field</h2>
+      <div class="mf">
+        <label for="md-f1">Project name</label
+        ><input id="md-f1" type="text" value="Q3 plan" />
+      </div>
+      <div class="mf">
+        <label for="md-f2">Project name (focus held)</label
+        ><input id="md-f2" class="is-focus" type="text" value="Q3 plan" />
+      </div>
+      <div class="mf">
+        <label for="md-f3">Project name (disabled)</label
+        ><input id="md-f3" type="text" value="Q3 plan" disabled />
+      </div>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Toggle</h2>
+      <div class="row">
+        <label class="sw"
+          ><input type="checkbox" checked /><span>Reminders</span
+          ><span class="on">On</span><span class="off">Off</span></label
+        >
+        <label class="sw"
+          ><input type="checkbox" /><span>Weekly digest</span
+          ><span class="on">On</span><span class="off">Off</span></label
+        >
+        <label class="sw is-focus"
+          ><input type="checkbox" checked /><span>Focus held</span
+          ><span class="on">On</span><span class="off">Off</span></label
+        >
+        <label class="sw"
+          ><input type="checkbox" disabled /><span>Disabled</span
+          ><span class="on">On</span><span class="off">Off</span></label
+        >
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: start;
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+  .sp .surf {
+    border-radius: 12px;
+  }
+  .sp .s-rest {
+    background: #2e2e2e;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 1px 2px rgba(0, 0, 0, 0.8),
+      0 1px 3px rgba(0, 0, 0, 0.6);
+  }
+  .sp .s-raised {
+    background: #3c3c3c;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      0 6px 12px rgba(0, 0, 0, 0.8),
+      0 2px 4px rgba(0, 0, 0, 0.6);
+  }
+  .sp .s-lifted {
+    background: #4d4d4d;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.16),
+      0 18px 32px rgba(0, 0, 0, 0.9),
+      0 8px 12px rgba(0, 0, 0, 0.7);
+  }
+  .sp .hov:hover,
+  .sp .hov.is-hover {
+    background: #3c3c3c;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      0 6px 12px rgba(0, 0, 0, 0.8),
+      0 2px 4px rgba(0, 0, 0, 0.6);
+  }
+  .sp .top {
+    align-items: stretch;
+    gap: 16px;
+  }
+  .sp .mcard {
+    flex: 1 1 14rem;
+    min-width: 0;
+    overflow: hidden;
+    display: grid;
+    align-content: start;
+  }
+  .sp .mband {
+    padding: 16px;
+    background: #7cb7ff;
+    color: #0a0a0a;
+    font-size: 1.125rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .sp .mbody {
+    display: grid;
+    gap: 4px;
+    padding: 16px 16px 8px;
+  }
+  .sp .mbody p {
+    font-size: 0.875rem;
+    color: #d4d4d4;
+  }
+  .sp .mbtns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 8px 12px 16px;
+  }
+  .sp .mfill,
+  .sp .fab {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    border: 0;
+    background: #7cb7ff;
+    color: #0a0a0a;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sp .mfill {
+    padding: 0 20px;
+    border-radius: 8px;
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.9),
+      0 1px 3px rgba(0, 0, 0, 0.6);
+  }
+  .sp .fab {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    box-shadow:
+      0 6px 12px rgba(0, 0, 0, 0.9),
+      0 2px 4px rgba(0, 0, 0, 0.6);
+  }
+  .sp .mfill:hover,
+  .sp .mfill.is-hover {
+    background: #a8d0ff;
+    box-shadow:
+      0 4px 8px rgba(0, 0, 0, 0.9),
+      0 2px 4px rgba(0, 0, 0, 0.6);
+  }
+  .sp .fab:hover,
+  .sp .fab.is-hover {
+    background: #a8d0ff;
+    box-shadow:
+      0 10px 20px rgba(0, 0, 0, 0.95),
+      0 4px 8px rgba(0, 0, 0, 0.6);
+  }
+  .sp .mfill:active::after,
+  .sp .mfill.is-active::after,
+  .sp .fab:active::after,
+  .sp .fab.is-active::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      circle at 50% 50%,
+      rgba(10, 10, 10, 0.28) 0 55%,
+      transparent 56%
+    );
+  }
+  .sp .mfill:focus-visible,
+  .sp .mfill.is-focus,
+  .sp .fab:focus-visible,
+  .sp .fab.is-focus,
+  .sp .mtext:focus-visible {
+    outline: 3px solid #f5f5f5;
+    outline-offset: 2px;
+  }
+  .sp .mfill:disabled {
+    background: #3a3a3a;
+    color: #b3b3b3;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+  .sp .mtext {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #7cb7ff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sp .mtext:hover {
+    background: #2b3a4d;
+  }
+  .sp .stage {
+    display: grid;
+    gap: 24px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    padding: 24px 16px 40px;
+    border-radius: 8px;
+    background: #232323;
+  }
+  .sp .stage .surf {
+    padding: 16px;
+  }
+  .sp .hname {
+    font-weight: 600;
+  }
+  .sp .hval {
+    margin-top: 4px;
+    font-size: 0.875rem;
+    color: #d4d4d4;
+  }
+  .sp .fab svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: #0a0a0a;
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  .sp .fabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: start;
+    gap: 4px;
+  }
+  .sp .fabi {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    font-size: 0.875rem;
+    text-align: center;
+  }
+  .sp .swatches {
+    display: grid;
+    gap: 8px;
+  }
+  .sp .swatches p {
+    display: grid;
+    gap: 2px;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .sp .swatches span {
+    font-weight: 400;
+  }
+  .sp .sw-bold {
+    background: #7cb7ff;
+    color: #0a0a0a;
+  }
+  .sp .sw-grey {
+    background: #3c3c3c;
+  }
+  .sp .mf {
+    display: grid;
+    gap: 4px;
+  }
+  .sp .mf label {
+    font-size: 0.875rem;
+    color: #d4d4d4;
+  }
+  .sp .mf input {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0 12px;
+    border: 0;
+    border-bottom: 2px solid #9a9a9a;
+    border-radius: 4px 4px 0 0;
+    background: #2b2b2b;
+    color: #f5f5f5;
+    font: inherit;
+  }
+  .sp .mf input:focus-visible,
+  .sp .mf input.is-focus {
+    border-bottom: 3px solid #7cb7ff;
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .mf input:disabled {
+    background: #1f1f1f;
+    border-bottom-color: #4a4a4a;
+    color: #b3b3b3;
+  }
+  .sp .sw {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding-right: 8px;
+    cursor: pointer;
+  }
+  .sp .sw input {
+    position: relative;
+    flex: none;
+    width: 52px;
+    height: 32px;
+    margin: 0;
+    border: 2px solid #9a9a9a;
+    border-radius: 16px;
+    background: #1f1f1f;
+    appearance: none;
+    cursor: inherit;
+  }
+  .sp .sw input::before {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #f5f5f5;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+  }
+  .sp .sw input:checked {
+    border-color: #7cb7ff;
+    background: #7cb7ff;
+  }
+  .sp .sw input:checked::before {
+    left: 24px;
+    background: #0a0a0a;
+    box-shadow: none;
+  }
+  .sp .sw input:focus-visible,
+  .sp .sw.is-focus input {
+    outline: 3px solid #f5f5f5;
+    outline-offset: 2px;
+  }
+  .sp .sw input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .sp .sw .on,
+  .sp .sw .off {
+    font-weight: 700;
+  }
+  .sp .sw:has(input:checked) .off,
+  .sp .sw:not(:has(input:checked)) .on {
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .surf,
+    .sp .mfill,
+    .sp .fab {
+      transition:
+        box-shadow 0.2s ease,
+        background-color 0.2s ease;
+    }
+  }
+</style>

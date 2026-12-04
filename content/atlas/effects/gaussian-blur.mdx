@@ -1,0 +1,62 @@
+---
+title: 'Blur filter'
+description: 'The blur filter is an effect that softens an element by smearing each point into its surroundings along a Gaussian curve of a set radius.'
+type: term
+mode: wide
+area: effects
+otherNames:
+  - 'Gaussian blur'
+  - 'filter: blur'
+  - 'Blurred background'
+describedAs:
+  - 'a picture made soft and out of focus'
+  - 'a blurred copy of a photo used as a backdrop'
+describedAsJa:
+  - 'やわらかくピントが外れたようになった画像'
+  - 'ぼかした写真を背景に敷いたもの'
+notTheSameAs:
+  - entry: backdrop-blur
+    difference: 'blurs what lies behind an element, not the element itself'
+prompt: 'Soften an image or element with a blur of a chosen radius, so that detail fades smoothly in every direction, and pick the radius by purpose: a few pixels for a gentle softening, more for a backdrop or a loading preview. Enlarge the blurred element slightly or clip it, so that its faded border does not show as a hard edge or a halo. Never blur text that people must read, and keep any important information in sharp form on top of the blurred layer. Animate the radius sparingly and stop the animation when the person asks for reduced motion.'
+checks:
+  - 'A larger radius makes the image visibly softer in every direction.'
+  - 'The edges of the blurred element do not show a hard line or a halo.'
+  - 'Text that people must read is never blurred.'
+  - 'The blur animation stops when reduced motion is turned on.'
+read:
+  - title: 'blur() CSS function'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/filter-function/blur'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the radius value of the blur function and why it cannot be negative'
+  - title: 'Gaussian blur'
+    url: 'https://en.wikipedia.org/wiki/Gaussian_blur'
+    publisher: 'Wikipedia'
+    kind: 'Reference'
+    lookFor: 'the mathematics of the Gaussian function used to blur an image'
+  - title: 'Filters'
+    url: 'https://web.dev/learn/css/filters'
+    publisher: 'web.dev'
+    kind: 'Article'
+    lookFor: 'the filter property and its blur function applied to images and elements'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - gaussian blur
+    - 'filter: blur'
+    - blurred background
+    - picture
+    - made
+    - soft
+    - focus
+    - copy
+    - photo
+    - used
+    - backdrop
+    - やわらかくピントが外れたようになった画像
+    - ぼかした写真を背景に敷いたもの
+---
+
+<EntryPage />

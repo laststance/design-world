@@ -1,0 +1,43 @@
+- main:
+  - heading "RGB color" [level=1]
+  - paragraph: Three lamps of red, green and blue light, each from 0 to 255, make every color on a screen. The bars show the amount of each.
+  - heading "255 0 0" [level=2]
+  - paragraph: rgb(255 0 0)
+  - paragraph: Red at full strength, no green, no blue.
+  - list:
+    - listitem: Red 255
+    - listitem: Green 0
+    - listitem: Blue 0
+  - heading "0 255 0" [level=2]
+  - paragraph: rgb(0 255 0)
+  - paragraph: Green at full strength.
+  - list:
+    - listitem: Red 0
+    - listitem: Green 255
+    - listitem: Blue 0
+  - heading "0 0 255" [level=2]
+  - paragraph: rgb(0 0 255)
+  - paragraph: Blue at full strength.
+  - list:
+    - listitem: Red 0
+    - listitem: Green 0
+    - listitem: Blue 255
+  - heading "51 102 255" [level=2]
+  - paragraph: rgb(51 102 255)
+  - paragraph: "Mixed amounts. In hex this is #3366ff."
+  - list:
+    - listitem: Red 51
+    - listitem: Green 102
+    - listitem: Blue 255
+  - heading "Mix the lights" [level=2]
+  - group "Channels at 255":
+    - text: Channels at 255
+    - checkbox "■ Red" [checked]
+    - text: ■ Red
+    - checkbox "□ Green"
+    - text: □ Green
+    - checkbox "□ Blue"
+    - text: □ Blue
+  - paragraph: rgb(255 0 0)
+  - paragraph: "Result: red"
+  - paragraph: A channel that is off is 0. Red and green make yellow. All three make white.

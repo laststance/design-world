@@ -1,0 +1,27 @@
+- main:
+  - heading "Skeleton placeholders" [level=1]
+  - paragraph: Grey blocks hold the place of content that is still loading. Nothing moves until you tick Play.
+  - checkbox "Play"
+  - text: Play
+  - heading "Loading (still blocks)" [level=2]
+  - paragraph: Grey blocks with the size and round shape of the real content. Nothing moves.
+  - status: Loading project summary
+  - heading "Shimmer" [level=2]
+  - paragraph: A light band sweeps across the blocks while Play is ticked. Blocks are hidden from screen readers; one status says Loading.
+  - status: Loading project summary
+  - heading "Content loaded" [level=2]
+  - paragraph: The same card with real content. Every part keeps the size of its block, so the layout does not jump.
+  - text: Q3 Q3 invoices 12 open, 3 overdue
+  - img "Open invoices by week"
+  - text: Next reminder goes out on Monday.
+  - heading "Reduced motion (still)" [level=2]
+  - paragraph: With reduced motion the sweep never runs, even when Play is ticked. Words say what is loading.
+  - status: Loading project summary
+  - paragraph: Loading project summary…
+  - heading "Load failed" [level=2]
+  - paragraph: A failed load replaces the blocks with a message and a retry action.
+  - status:
+    - paragraph:
+      - strong: Could not load the summary.
+    - paragraph: The connection dropped. Nothing was lost.
+    - button "Try again"

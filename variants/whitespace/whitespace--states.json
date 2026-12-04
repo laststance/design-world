@@ -1,0 +1,13 @@
+{
+  "id": "whitespace--states",
+  "entry": "whitespace",
+  "title": "Three spacings",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "The same block with tight, comfortable and generous gaps, plus a switch that colours the empty space.",
+  "prompt": "Leave empty space around and between elements to group related things and to set unrelated things apart: use a smaller gap inside a group than between groups, and take every gap from the spacing scale. Keep generous room around blocks of text, and keep body text lines near 45 to 75 characters. Do not fill free space just because it is free, and keep touch targets apart from each other by enough room to avoid wrong taps. On a small screen, reduce the spacing by one step but keep the same ratio between inner and outer gaps.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "whitespace/states.html"
+}

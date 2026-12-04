@@ -1,0 +1,13 @@
+{
+  "id": "sidebar-layout--states",
+  "entry": "sidebar-layout",
+  "title": "Sidebar to menu",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Sidebar, rail and menu-button drawings for 1280, 768 and 390 px, plus a live page whose sidebar changes shape with the window width.",
+  "prompt": "Lay out the page as a narrow secondary column beside a wide main column, and let the main column take all the width that is left. Give the side column a fixed or minimum width of about 240 px, and when the main column would shrink below about half of the container, wrap the side column above or below it so the page becomes one column. Keep the source order the same as the reading order, and mark the side column as a labelled landmark so a screen reader can find it and skip it. On a phone, stack the columns, or move the side column behind a button that a keyboard can reach and that tells assistive technology whether the column is open.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "sidebar-layout/states.html"
+}

@@ -1,0 +1,422 @@
+<main class="sp" id="sp-top">
+  <h1>Alert</h1>
+  <p class="lead">
+    A coloured box that tells the reader about a result. Every level has its own
+    icon and its own word, so colour is never the only sign.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Information</h2>
+      <section class="a info">
+        <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="10" cy="10" r="8" />
+          <path d="M10 9v5M10 6v.01" />
+        </svg>
+        <div class="body">
+          <h3 class="t">Information</h3>
+          <p>Invoice 204 is waiting for review.</p>
+        </div>
+      </section>
+    </section>
+    <section class="cell">
+      <h2 class="state">Success</h2>
+      <section class="a ok">
+        <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="10" cy="10" r="8" />
+          <path d="M6.5 10.5l2.5 2.5 4.5-5" />
+        </svg>
+        <div class="body">
+          <h3 class="t">Success</h3>
+          <p>Invoice 204 was sent to the client.</p>
+        </div>
+      </section>
+    </section>
+    <section class="cell">
+      <h2 class="state">Warning</h2>
+      <section class="a warn">
+        <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M10 3l8 14H2z" />
+          <path d="M10 8v4M10 14.5v.01" />
+        </svg>
+        <div class="body">
+          <h3 class="t">Warning</h3>
+          <p>Budget.csv is close to the size limit.</p>
+        </div>
+      </section>
+    </section>
+    <section class="cell">
+      <h2 class="state">Error</h2>
+      <section class="a err">
+        <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="10" cy="10" r="8" />
+          <path d="M7 7l6 6M13 7l-6 6" />
+        </svg>
+        <div class="body">
+          <h3 class="t">Error</h3>
+          <p>Invoice 204 was not sent. The client address is missing.</p>
+          <a class="act" href="#sp-top">Try again</a>
+        </div>
+      </section>
+    </section>
+    <section class="cell">
+      <h2 class="state">Dismissible</h2>
+      <input
+        type="checkbox"
+        id="sp-gone"
+        class="vh"
+        aria-label="Dismiss the alert"
+      />
+      <section class="a ok gone-box">
+        <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="10" cy="10" r="8" />
+          <path d="M6.5 10.5l2.5 2.5 4.5-5" />
+        </svg>
+        <div class="body">
+          <h3 class="t">Success</h3>
+          <p>Backup finished at 09:30.</p>
+        </div>
+        <label class="x" for="sp-gone"
+          ><svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M5 5l10 10M15 5L5 15" /></svg
+          ><span class="vh">Close the alert</span></label
+        >
+      </section>
+      <p class="note gone-msg">
+        Dismissed. The box is gone and the content below moves up.
+      </p>
+      <label class="btn again" for="sp-gone">Show it again</label>
+      <p class="note">
+        Press the close icon, or Tab to it and press Space. With no script, a
+        hidden checkbox stands in for the close button.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Dismissed</h2>
+      <p class="gap">Nothing here: the alert was closed.</p>
+      <p class="after">Invoice list: 4 open, 1 late</p>
+      <p class="note">The gap closes and the next content moves up.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Close button</h2>
+      <div class="row">
+        <div class="held">
+          <button
+            type="button"
+            class="x sq is-hover"
+            aria-label="Close, hover held"
+          >
+            <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M5 5l10 10M15 5L5 15" />
+            </svg></button
+          ><span class="note">Hover held</span>
+        </div>
+        <div class="held">
+          <button
+            type="button"
+            class="x sq is-focus"
+            aria-label="Close, focus held"
+          >
+            <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M5 5l10 10M15 5L5 15" />
+            </svg></button
+          ><span class="note">Focus held</span>
+        </div>
+      </div>
+      <p class="note">
+        Real hover and focus also work on every close icon above.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp .ic {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    max-width: 100%;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #808080;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .btn:hover,
+  .sp .btn.is-hover {
+    border-color: #f5f5f5;
+    background: #2c2c2c;
+  }
+  .sp .btn:focus-visible,
+  .sp .btn.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp code {
+    font:
+      0.8125rem 'Geist Mono',
+      ui-monospace,
+      monospace;
+    color: #d4d4d4;
+    overflow-wrap: anywhere;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .btn {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+    }
+  }
+
+  .sp .info {
+    --c: #7cb7ff;
+    --bg: #10243a;
+  }
+  .sp .ok {
+    --c: #5fd08a;
+    --bg: #0f2a1b;
+  }
+  .sp .warn {
+    --c: #f5c04a;
+    --bg: #2e2410;
+  }
+  .sp .err {
+    --c: #ff8a80;
+    --bg: #331715;
+  }
+  .sp .crit {
+    --c: #ff8a80;
+    --bg: #4a1a17;
+  }
+  .sp .x {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #f5f5f5;
+    cursor: pointer;
+  }
+  .sp .x:hover,
+  .sp .x.is-hover {
+    background: rgba(255, 255, 255, 0.18);
+  }
+  .sp .x:focus-visible,
+  .sp .x.is-focus {
+    outline: 3px solid #f5f5f5;
+    outline-offset: -3px;
+  }
+  .sp .act {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #f5f5f5;
+    border-radius: 999px;
+    color: #f5f5f5;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .sp .act:hover,
+  .sp .act.is-hover {
+    background: #f5f5f5;
+    color: #0a0a0a;
+  }
+  .sp .act:focus-visible,
+  .sp .act.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .again,
+  .sp .gone-msg {
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .x,
+    .sp .act {
+      transition:
+        background-color 0.15s ease,
+        color 0.15s ease;
+    }
+  }
+
+  .sp .a {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    min-width: 0;
+    padding: 12px 16px;
+    border: 1px solid var(--c);
+    border-left-width: 4px;
+    border-radius: 10px;
+    background: var(--bg);
+  }
+  .sp .a > .ic {
+    margin-top: 2px;
+    color: var(--c);
+  }
+  .sp .body {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .sp .t {
+    font-size: 1rem;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  .sp .a p {
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    color: #e5e5e5;
+  }
+  .sp .act {
+    margin-top: 4px;
+    border-color: var(--c);
+    color: var(--c);
+  }
+  .sp .act:hover {
+    color: #0a0a0a;
+    background: var(--c);
+  }
+  .sp .a .x {
+    margin: -8px -12px -8px 0;
+  }
+  .sp .x.sq {
+    border: 1px solid #808080;
+    background: #1f1f1f;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .sp .held {
+    display: grid;
+    gap: 4px;
+    justify-items: start;
+  }
+  .sp .gap {
+    padding: 12px 16px;
+    border: 1px dashed #808080;
+    border-radius: 10px;
+    color: #b3b3b3;
+    font-size: 0.9375rem;
+  }
+  .sp .after {
+    font-weight: 600;
+  }
+  .sp:has(#sp-gone:checked) .gone-box {
+    display: none;
+  }
+  .sp:has(#sp-gone:checked) .gone-msg {
+    display: block;
+  }
+  .sp:has(#sp-gone:checked) .again {
+    display: inline-flex;
+  }
+  .sp #sp-gone:focus-visible ~ .gone-box .x {
+    outline: 3px solid #f5f5f5;
+    outline-offset: -3px;
+  }
+  .sp #sp-gone:focus-visible ~ .again {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+</style>

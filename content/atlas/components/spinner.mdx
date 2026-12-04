@@ -1,0 +1,79 @@
+---
+title: 'Spinner'
+description: 'A spinner is an animated indicator, usually a turning ring, that tells a person something is loading for an unknown time.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Loader'
+  - 'Loading spinner'
+  - 'Throbber'
+  - 'Activity indicator'
+describedAs:
+  - 'small circle that keeps turning while I wait'
+  - 'rotating ring shown during loading'
+describedAsJa:
+  - '待つあいだ回り続ける小さな輪'
+  - '読み込み中に出るくるくる'
+notTheSameAs:
+  - entry: skeleton
+    difference: 'grey blocks in the shape of the coming content, not a ring'
+  - entry: progress-bar
+    difference: 'a bar that fills to show real progress'
+prompt: 'Show a small turning ring or another looping animation where the result will appear, or inside the button that started the work, for waits of unknown length. Give it an accessible name and a polite "Loading" status, and do not move focus. Show it only after a short delay so that quick loads show nothing, keep it long enough that it does not flash, and stop it the moment the work ends or replace it with an error message and a retry action if the work fails. With reduced motion turned on, turn the ring slowly or swap it for a still icon with the word "Loading", and use a progress bar instead when the share done is known.'
+checks:
+  - 'The spinner appears only after a short delay so that very fast loads show none.'
+  - 'A screen reader announces a loading status when the spinner appears.'
+  - 'The spinner disappears when the work ends and an error replaces it when the work fails.'
+  - 'A button that shows a spinner cannot be pressed a second time while the work runs.'
+  - 'With reduced motion turned on the ring turns slowly or becomes a still icon with text.'
+read:
+  - title: 'Spinner'
+    url: 'https://component.gallery/components/spinner/'
+    publisher: 'The Component Gallery'
+    kind: 'Reference'
+    lookFor: 'the spinner definition, other names such as loader, and many examples'
+  - title: 'Skeleton vs. Spinner'
+    url: 'https://namethatui.com/web/skeleton-spinner'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'when a spinner fits and when a skeleton fits better'
+  - title: 'Spinners'
+    url: 'https://getbootstrap.com/docs/5.3/components/spinners/'
+    publisher: 'Bootstrap'
+    kind: 'Documentation'
+    lookFor: 'the border and grow spinners, their sizes and their use inside buttons'
+  - title: 'Spinner'
+    url: 'https://primer.style/product/components/spinner/'
+    publisher: 'GitHub Primer'
+    kind: 'Documentation'
+    lookFor: 'the delay property and the screen-reader text that names the loading state'
+  - title: 'Progress indicators'
+    url: 'https://developer.apple.com/design/human-interface-guidelines/progress-indicators'
+    publisher: 'Apple Human Interface Guidelines'
+    kind: 'Guidelines'
+    lookFor: 'indeterminate and determinate indicators and when to switch between them'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - loader
+    - loading spinner
+    - throbber
+    - activity indicator
+    - small
+    - circle
+    - keeps
+    - turning
+    - i
+    - wait
+    - rotating
+    - ring
+    - shown
+    - during
+    - 待つあいだ回り続ける小さな輪
+    - 読み込み中に出るくるくる
+---
+
+<EntryPage />

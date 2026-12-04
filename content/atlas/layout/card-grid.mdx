@@ -1,0 +1,65 @@
+---
+title: 'Card grid'
+description: 'A card grid is a set of cards of equal width placed in rows and columns that reflow to fewer columns as the space narrows.'
+type: term
+mode: wide
+area: layout
+otherNames:
+  - 'Card layout'
+  - 'Grid cards'
+  - 'Cards grid'
+describedAs:
+  - 'many same-sized boxes in rows, each with a picture and a short text'
+  - 'a shop page with rows of little product boxes'
+describedAsJa:
+  - '同じ大きさの箱が行ごとに並び、それぞれに画像と短い文がある'
+  - '小さな商品の箱が何列も並んだ画面'
+notTheSameAs: []
+prompt: 'Arrange cards of the same width in rows and columns with an even gap, each holding a picture, a title and a short text, and let the grid reflow to fewer columns as the space narrows, down to one column on a phone. Keep the cards in a row the same height and pin their actions to the bottom edge so that the buttons line up. Make each card one target or give it one clear link, keep the reading order the same as the visual order, and show a focus ring on the card that has keyboard focus. Let the number of columns follow the available width and not a list of devices.'
+checks:
+  - 'Cards in the same row have the same height and their action buttons line up.'
+  - 'The grid drops from three columns to two and then to one as the window narrows.'
+  - 'The gap between cards is the same in both directions.'
+  - 'Tab visits each card once in the same order as it appears on screen.'
+  - 'A card shows a visible focus ring when it has keyboard focus.'
+read:
+  - title: 'Cards · Bootstrap v5.3'
+    url: 'https://getbootstrap.com/docs/5.3/components/card/'
+    publisher: 'Bootstrap'
+    kind: 'Documentation'
+    lookFor: 'the grid cards section that lays cards in rows with a column count'
+  - title: 'Cards: UI-Component Definition'
+    url: 'https://www.nngroup.com/articles/cards-component/'
+    publisher: 'Nielsen Norman Group'
+    kind: 'Article'
+    lookFor: 'what a card is and the parts and behaviour of a card component'
+  - title: 'Card'
+    url: 'https://namethatui.com/web/card'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'the named parts of a card and the other names people use'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - card layout
+    - grid cards
+    - cards grid
+    - many
+    - same-sized
+    - boxes
+    - rows
+    - each
+    - picture
+    - short
+    - text
+    - shop
+    - page
+    - little
+    - product
+    - 同じ大きさの箱が行ごとに並び、それぞれに画像と短い文がある
+    - 小さな商品の箱が何列も並んだ画面
+---
+
+<EntryPage />

@@ -1,0 +1,68 @@
+---
+title: 'Flexbox layout'
+description: 'Flexbox layout is a one-dimensional layout system that lines children up along one axis and shares the free space among them.'
+type: term
+mode: wide
+area: layout
+otherNames:
+  - 'Flexbox'
+  - 'Flexible box layout'
+  - 'Flex layout'
+describedAs:
+  - 'items in one row or one column that stretch or shrink to share the space'
+  - 'a row of boxes that wraps onto a new line when it runs out of room'
+describedAsJa:
+  - '1本の列か行に並び、余白を分け合って伸び縮みする要素'
+  - '幅が足りなくなると次の行に折り返す箱の並び'
+notTheSameAs:
+  - entry: css-grid-layout
+    difference: 'places items in rows and columns at once'
+prompt: 'Lay out the children of a container along one axis, a row or a column, and let them grow, shrink or keep a base size to share the free space between them. Set the direction, the gap between items, how they align across the axis and how the free space is spread along it, and allow the row to wrap onto new lines when it runs out of room. Give items a minimum size so that they never shrink to nothing, let long text wrap instead of pushing the layout wider, and keep the source order the same as the visual order. Switch a row to a column on a small screen where the items would be too narrow.'
+checks:
+  - 'Items grow and shrink to share the free space along the main axis.'
+  - 'A row that runs out of room wraps its items onto a new line.'
+  - 'An item with long text wraps the text and does not push the row wider than its container.'
+  - 'Tab order follows the visual order of the items.'
+read:
+  - title: 'CSS flexible box layout'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Flexible_box_layout'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the main and cross axes and the properties that control flex items'
+  - title: 'Flexbox'
+    url: 'https://web.dev/learn/css/flexbox'
+    publisher: 'web.dev'
+    kind: 'Article'
+    lookFor: 'the flex container, direction, wrapping and how items grow and shrink'
+  - title: 'A Complete Guide to CSS Flexbox'
+    url: 'https://css-tricks.com/snippets/css/a-guide-to-flexbox/'
+    publisher: 'CSS-Tricks'
+    kind: 'Article'
+    lookFor: 'a diagram of the flex properties for the container and its items'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - flexbox
+    - flexible box layout
+    - flex layout
+    - items
+    - one
+    - row
+    - column
+    - stretch
+    - shrink
+    - share
+    - space
+    - boxes
+    - wraps
+    - new
+    - line
+    - runs
+    - room
+    - 1本の列か行に並び、余白を分け合って伸び縮みする要素
+    - 幅が足りなくなると次の行に折り返す箱の並び
+---
+
+<EntryPage />

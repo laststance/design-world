@@ -1,0 +1,13 @@
+{
+  "id": "banner--states",
+  "entry": "banner",
+  "title": "Banners over a page",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Each banner sits above a small page so the reader sees it push content down, with a working dismiss and a real action link.",
+  "prompt": "Show a full-width strip at the very top of the page or section with an icon, one or two lines of text and an optional action link. Choose the tone by importance: info, warning or critical, keep it in the page flow so it pushes the content down, and add a close button only when the message can be ignored safely. Announce a critical banner to screen readers as an alert, remember a dismissal so the banner stays closed, and on a small screen let the text wrap and put the action below it.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "banner/states.html"
+}

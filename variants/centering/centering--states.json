@@ -1,0 +1,13 @@
+{
+  "id": "centering--states",
+  "entry": "centering",
+  "title": "Centred box",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Horizontal, vertical and both-axis centring drawn side by side, plus radios that move a real message box and change its text length.",
+  "prompt": "Place the element at the exact middle of its container, across, down or both, with a layout method that keeps working when the content changes size, such as a flex or grid container with centre alignment or automatic margins, and not fixed offsets that depend on known sizes. Centre a short text and its button as one group, and keep long paragraphs aligned to the start inside the centred box, since centred lines of text are harder to read. Give the container a height when you centre vertically, for example the full height of the screen, and test with very short and very long content. On a small screen keep side margins so that the centred box never touches the screen edges.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "centering/states.html"
+}

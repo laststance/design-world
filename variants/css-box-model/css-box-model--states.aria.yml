@@ -1,0 +1,34 @@
+- main:
+  - heading "CSS box model" [level=1]
+  - paragraph:
+    - text: "Every element is a box: content, padding, border and margin. The same rule"
+    - code: "width: 200px"
+    - text: gives two different sizes, depending on
+    - code: box-sizing
+    - text: . Drawings are at 80% scale.
+  - heading "content-box" [level=2]
+  - list:
+    - listitem: width (content) 200 px
+    - listitem: + padding 20 × 2 40 px
+    - listitem: + border 6 × 2 12 px
+    - listitem: = box on screen 252 px
+    - listitem: + margin 16 × 2 32 px
+    - listitem: = room taken 284 px
+  - heading "border-box" [level=2]
+  - list:
+    - listitem: width (border box) 200 px
+    - listitem: − padding 20 × 2 40 px
+    - listitem: − border 6 × 2 12 px
+    - listitem: = content left 148 px
+    - listitem: box on screen 200 px
+    - listitem: + margin 16 × 2 = room taken 232 px
+  - 'heading "Try it: one real box, width 200px, padding 20px, border 6px" [level=2]'
+  - group "box-sizing":
+    - text: box-sizing
+    - radio "content-box" [checked]
+    - text: content-box
+    - radio "border-box"
+    - text: border-box
+  - paragraph: The grey bar is a ruler, 200 px wide.
+  - text: "width: 200px; padding: 20px; border: 6px"
+  - paragraph: "content-box: the box is 252 px wide, wider than the ruler."

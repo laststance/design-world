@@ -1,0 +1,31 @@
+- main:
+  - heading "Empty states" [level=1]
+  - paragraph: A list area with nothing in it says why and offers one main action. The words change with the reason.
+  - heading "First use" [level=2]
+  - heading "No projects yet" [level=3]
+  - paragraph: Projects you create will show up here.
+  - button "Create a project"
+  - heading "No search results" [level=2]
+  - text: Search projects
+  - searchbox "Search projects": roadmap
+  - status:
+    - heading "No results for \"roadmap\"" [level=3]
+    - paragraph: Try a shorter word or check the spelling.
+  - button "Clear the search"
+  - heading "All done" [level=2]
+  - heading "All tasks are done" [level=3]
+  - paragraph: Nothing is left on your list today.
+  - button "Add a task"
+  - heading "Error loading" [level=2]
+  - alert:
+    - heading "Tasks did not load" [level=3]
+    - paragraph: The list could not be reached. Check your connection.
+  - button "Try again"
+  - heading "Still loading" [level=2]
+  - status:
+    - paragraph: Loading projects
+  - paragraph: The empty view waits. It shows only when loading has ended with no items.
+  - heading "Main button held on" [level=2]
+  - button "Create (hover held)"
+  - button "Create (focus held)"
+  - paragraph: Every main button above also shows the real hover and focus ring.

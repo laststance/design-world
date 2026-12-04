@@ -1,0 +1,13 @@
+{
+  "id": "text-alignment--states",
+  "entry": "text-alignment",
+  "title": "Four alignments",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Start, center, end and justify on one sentence with edge guides, a right-to-left case and a switch for a paragraph.",
+  "prompt": "Align long reading text at the start of its line, so that each line begins at the same edge and the other edge stays ragged. Centre only short pieces such as a heading, a caption or one line of a card, and avoid justified text unless hyphenation is on and the column is wide. Use the start and end values, not left and right, so that the layout flips in right-to-left languages. On a small screen, keep paragraphs aligned to the start and never centre a long paragraph.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "text-alignment/states.html"
+}

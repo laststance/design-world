@@ -1,0 +1,38 @@
+- main:
+  - heading "Line height" [level=1]
+  - paragraph: The gap from one line of text to the next. One sentence is set four times; each blue band is one line box.
+  - heading "1.0 tight" [level=2]
+  - paragraph:
+    - code: "line-height: 1.0"
+  - paragraph: Send the March invoice to the design team today and check that each task has an owner.
+  - paragraph: "Lines touch: tall letters meet the line above."
+  - heading "1.4 snug" [level=2]
+  - paragraph:
+    - code: "line-height: 1.4"
+  - paragraph: Send the March invoice to the design team today and check that each task has an owner.
+  - paragraph: "Snug: fine for short text and captions."
+  - heading "1.6 normal" [level=2]
+  - paragraph:
+    - code: "line-height: 1.6"
+  - paragraph: Send the March invoice to the design team today and check that each task has an owner.
+  - paragraph: "Normal: a good start for body text."
+  - heading "2.0 loose" [level=2]
+  - paragraph:
+    - code: "line-height: 2.0"
+  - paragraph: Send the March invoice to the design team today and check that each task has an owner.
+  - paragraph: "Loose: lines drift apart and long reading tires the eye."
+  - 'heading "Try it: pick a line height" [level=2]'
+  - group "Line height of the paragraph":
+    - text: Line height of the paragraph
+    - radio "1.0 tight"
+    - text: 1.0 tight
+    - radio "1.4 snug"
+    - text: 1.4 snug
+    - radio "1.6 normal" [checked]
+    - text: 1.6 normal
+    - radio "2.0 loose"
+    - text: 2.0 loose
+  - paragraph:
+    - text: "Now:"
+    - code: "line-height: 1.6"
+  - paragraph: The team sent the March invoice on Friday. The client paid it three days later, and the file moved to the archive. Each task in the project now shows a clear owner and a due date.

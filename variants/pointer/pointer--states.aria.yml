@@ -1,0 +1,46 @@
+- main:
+  - heading "Pointer" [level=1]
+  - paragraph: The shape that follows the mouse and changes to show what a click will do. Move the pointer over each box to see the real cursor. The small picture shows the same shape on a phone, which has no pointer.
+  - heading "Arrow" [level=2]
+  - code: "cursor: default"
+  - text: Move the pointer here
+  - paragraph: The plain shape over empty space and text that is not editable.
+  - heading "Pointing hand" [level=2]
+  - code: "cursor: pointer"
+  - text: Move the pointer here
+  - paragraph: "Over a link or a button: this can be pressed."
+  - heading "Text beam" [level=2]
+  - code: "cursor: text"
+  - text: Move the pointer here
+  - paragraph: Over text that can be edited or selected.
+  - heading "Crosshair" [level=2]
+  - code: "cursor: crosshair"
+  - text: Move the pointer here
+  - paragraph: For picking an exact point, such as a crop area.
+  - heading "Resize" [level=2]
+  - code: "cursor: ew-resize"
+  - text: Move the pointer here
+  - paragraph: On an edge that can be dragged to change a width.
+  - heading "Busy" [level=2]
+  - code: "cursor: progress"
+  - text: Move the pointer here
+  - paragraph: The app is working but still takes clicks.
+  - heading "Move" [level=2]
+  - code: "cursor: move"
+  - text: Move the pointer here
+  - paragraph: Over an item that can be dragged to a new place.
+  - heading "Not allowed" [level=2]
+  - code: "cursor: not-allowed"
+  - text: Move the pointer here
+  - paragraph: Over something that cannot be used now.
+  - heading "By element" [level=2]
+  - paragraph: The browser picks the shape for real elements.
+  - link "Open the project list":
+    - /url: "#sp-top"
+  - code: "link: pointing hand"
+  - text: Search tasks
+  - textbox "Search tasks": Late invoices
+  - code: "text field: text beam"
+  - button "Delete project" [disabled]
+  - code: "disabled: not allowed"
+  - paragraph: "Never rely on the shape alone: keyboard and touch readers do not see it."

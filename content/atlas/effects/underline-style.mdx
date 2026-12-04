@@ -1,0 +1,70 @@
+---
+title: 'Underline style'
+description: 'An underline style is one look of the line under text, set by its pattern, colour, thickness and distance from the letters.'
+type: term
+mode: wide
+area: effects
+otherNames:
+  - 'text-decoration'
+  - 'Wavy underline'
+  - 'Underline offset'
+describedAs:
+  - 'a line under a link that may be solid, dotted, wavy or set a little lower'
+  - 'red wavy lines under misspelled words'
+describedAsJa:
+  - 'リンクの下の線で、実線・点線・波線があり、少し離して引くこともできる'
+  - 'つづりの間違いの下に出る赤い波線'
+notTheSameAs: []
+prompt: 'Draw a line under text with a chosen style: solid for links, dotted or dashed for hints, and wavy for errors such as a misspelled word, and set its colour, thickness and distance from the text on purpose. Move the line a little lower than the default and make it skip over the descending parts of letters where it would touch them. Keep links recognisable by more than colour, which usually means keeping the underline, and let hover and focus change its thickness or colour. Do not underline text that is not a link, since people will try to click it.'
+checks:
+  - 'Each underline style is clearly different from the others at normal reading size.'
+  - 'The line sits clear of the descending parts of letters.'
+  - 'A link is recognisable without relying on its colour.'
+  - 'Hover and focus change the look of the link underline.'
+  - 'Text that is not a link has no underline.'
+read:
+  - title: 'text-decoration CSS property'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/text-decoration'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the shorthand that sets the line, style, colour and thickness of a decoration'
+  - title: 'text-underline-offset CSS property'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/text-underline-offset'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'how to move an underline away from the text with a length or a percentage'
+  - title: 'text-decoration-style CSS property'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/text-decoration-style'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the solid, double, dotted, dashed and wavy line styles, with a live example'
+  - title: 'A CSS-only, animated, wrapping underline'
+    url: 'https://css-tricks.com/a-css-only-animated-wrapping-underline/'
+    publisher: 'CSS-Tricks'
+    kind: 'Article'
+    lookFor: 'an underline that wraps over several lines and animates on hover'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - text-decoration
+    - wavy underline
+    - underline offset
+    - line
+    - link
+    - may
+    - solid
+    - dotted
+    - set
+    - little
+    - lower
+    - red
+    - lines
+    - misspelled
+    - words
+    - リンクの下の線で、実線・点線・波線があり、少し離して引くこともできる
+    - つづりの間違いの下に出る赤い波線
+---
+
+<EntryPage />

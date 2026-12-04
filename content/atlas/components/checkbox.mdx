@@ -1,0 +1,75 @@
+---
+title: 'Checkbox'
+description: 'A checkbox is a control with a box that is checked, unchecked or mixed, used to choose options that do not depend on each other.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Check box'
+  - 'Tick box'
+describedAs:
+  - 'small square I tick to choose an option'
+  - 'list of boxes where several can be ticked'
+describedAsJa:
+  - '選ぶと印が付く小さな四角'
+  - '複数選べる箱の並び'
+notTheSameAs:
+  - entry: switch
+    difference: 'applies the change at once and reads as on or off'
+  - entry: radio-button
+    difference: 'allows one choice only from a group'
+prompt: 'Show a square box with a visible text label that toggles between checked and unchecked on a click or on Space, and make the label part of the click target. Support a mixed state for a parent box that controls a group where only some children are checked. Show hover, focus, disabled and error styles, keep the target at least 44 pixels on touch screens, and use a native input so screen readers announce the state.'
+checks:
+  - 'Clicking the label toggles the box.'
+  - 'Space toggles the focused checkbox.'
+  - 'A parent checkbox shows the mixed state when only some children are checked.'
+  - 'A screen reader announces the label and whether the box is checked.'
+  - 'A disabled checkbox looks different from an enabled one and ignores clicks.'
+read:
+  - title: 'Checkbox Pattern'
+    url: 'https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/'
+    publisher: 'W3C APG'
+    kind: 'Pattern'
+    lookFor: 'the keyboard interaction and the mixed state markup'
+  - title: 'Checkbox'
+    url: 'https://component.gallery/components/checkbox/'
+    publisher: 'The Component Gallery'
+    kind: 'Reference'
+    lookFor: 'the other names for it and real examples from many design systems'
+  - title: '<input type="checkbox"> HTML attribute value'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/checkbox'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the indeterminate state and giving the checkbox a bigger hit area'
+  - title: 'Switch vs. Checkbox vs. Radio'
+    url: 'https://namethatui.com/web/switch-checkbox-radio'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'how a switch, a checkbox and a radio button differ'
+  - title: 'Checkbox'
+    url: 'https://m3.material.io/components/checkbox/overview'
+    publisher: 'Material Design 3'
+    kind: 'Guidelines'
+    lookFor: 'choosing one or more items from a list or turning one item on and off'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - check box
+    - tick box
+    - small
+    - square
+    - i
+    - choose
+    - option
+    - list
+    - boxes
+    - several
+    - can
+    - ticked
+    - 選ぶと印が付く小さな四角
+    - 複数選べる箱の並び
+---
+
+<EntryPage />

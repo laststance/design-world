@@ -1,0 +1,31 @@
+- main:
+  - heading "Font size" [level=1]
+  - paragraph: One line of text at four sizes. The value is written as px and as rem, so it grows with the reader's own text size.
+  - heading "12px / 0.75rem" [level=2]
+  - paragraph: "font-size: 0.75rem"
+  - paragraph: Due Friday
+  - paragraph: The smallest size allowed, for captions only.
+  - heading "16px / 1rem" [level=2]
+  - paragraph: "font-size: 1rem"
+  - paragraph: Due Friday
+  - paragraph: Body text.
+  - heading "24px / 1.5rem" [level=2]
+  - paragraph: "font-size: 1.5rem"
+  - paragraph: Due Friday
+  - paragraph: Section heading.
+  - heading "48px / 3rem" [level=2]
+  - paragraph: "font-size: 3rem"
+  - paragraph: Due Friday
+  - paragraph: Page title. On a phone it may step down.
+  - heading "Switch the larger sample" [level=2]
+  - group "Size":
+    - text: Size
+    - radio "12px / 0.75rem"
+    - text: 12px / 0.75rem
+    - radio "16px / 1rem" [checked]
+    - text: 16px / 1rem
+    - radio "24px / 1.5rem"
+    - text: 24px / 1.5rem
+    - radio "48px / 3rem"
+    - text: 48px / 3rem
+  - paragraph: Twelve invoices are open this month.

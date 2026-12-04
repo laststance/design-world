@@ -1,0 +1,126 @@
+- main:
+  - heading "Pagination" [level=1]
+  - paragraph: "Numbered links that move through a long list. The current page is filled and marked for screen readers. Every link is real: press one to move to its cell."
+  - heading "First page" [level=2]
+  - navigation "Pages, first page":
+    - list:
+      - listitem:
+        - button "Previous page" [disabled]
+      - listitem:
+        - link "Page 1, current page":
+          - /url: "#sp-first"
+          - text: "1"
+      - listitem:
+        - link "Page 2":
+          - /url: "#sp-middle"
+          - text: "2"
+      - listitem: … pages skipped
+      - listitem:
+        - link "Page 12":
+          - /url: "#sp-last"
+          - text: "12"
+      - listitem:
+        - link "Next page":
+          - /url: "#sp-middle"
+  - paragraph: Page 1 of 12. Previous has nothing before it, so it is off.
+  - heading "Middle page" [level=2]
+  - navigation "Pages, middle page":
+    - list:
+      - listitem:
+        - link "Previous page":
+          - /url: "#sp-first"
+      - listitem:
+        - link "Page 1":
+          - /url: "#sp-first"
+          - text: "1"
+      - listitem: … pages skipped
+      - listitem:
+        - link "Page 6, current page":
+          - /url: "#sp-middle"
+          - text: "6"
+      - listitem: … pages skipped
+      - listitem:
+        - link "Page 12":
+          - /url: "#sp-last"
+          - text: "12"
+      - listitem:
+        - link "Next page":
+          - /url: "#sp-last"
+  - paragraph: Page 6 of 12. Both ends stay one press away.
+  - heading "Last page" [level=2]
+  - navigation "Pages, last page":
+    - list:
+      - listitem:
+        - link "Previous page":
+          - /url: "#sp-middle"
+      - listitem:
+        - link "Page 1":
+          - /url: "#sp-first"
+          - text: "1"
+      - listitem: … pages skipped
+      - listitem:
+        - link "Page 11":
+          - /url: "#sp-middle"
+          - text: "11"
+      - listitem:
+        - link "Page 12, current page":
+          - /url: "#sp-last"
+          - text: "12"
+      - listitem:
+        - button "Next page" [disabled]
+  - paragraph: Page 12 of 12. Next has nothing after it, so it is off.
+  - heading "Ellipsis" [level=2]
+  - navigation "Pages, with ellipsis":
+    - list:
+      - listitem:
+        - link "Previous page":
+          - /url: "#sp-first"
+      - listitem:
+        - link "Page 1":
+          - /url: "#sp-first"
+          - text: "1"
+      - listitem:
+        - link "Page 2, current page":
+          - /url: "#sp-middle"
+          - text: "2"
+      - listitem: … pages skipped
+      - listitem:
+        - link "Page 12":
+          - /url: "#sp-last"
+          - text: "12"
+      - listitem:
+        - link "Next page":
+          - /url: "#sp-middle"
+  - paragraph: The dots are plain text, not a link. They stand where pages 3 to 11 are skipped.
+  - heading "Disabled previous" [level=2]
+  - navigation "Pages, disabled previous only":
+    - list:
+      - listitem:
+        - button "Previous page" [disabled]
+      - listitem:
+        - link "Next page":
+          - /url: "#sp-middle"
+  - paragraph: A disabled button has a dashed edge and dim text, and Tab skips it.
+  - heading "Short row" [level=2]
+  - navigation "Pages, short row":
+    - list:
+      - listitem:
+        - link "Previous page":
+          - /url: "#sp-first"
+      - listitem: Page 6 of 12
+      - listitem:
+        - link "Next page":
+          - /url: "#sp-last"
+  - paragraph: "A compact form: arrows on each side of the page count."
+  - heading "Hover and focus held" [level=2]
+  - navigation "Pages, hover and focus held":
+    - list:
+      - listitem:
+        - link "Page 7, hover held":
+          - /url: "#sp-middle"
+          - text: "7"
+      - listitem:
+        - link "Page 8, focus held":
+          - /url: "#sp-middle"
+          - text: "8"
+  - paragraph: Page 7 shows hover and page 8 shows focus, held on by a class.

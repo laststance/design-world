@@ -1,0 +1,13 @@
+- main:
+  - heading "Container" [level=1]
+  - paragraph: A container caps the width of the page content and centres it. The amber dashed edge is the container. Drawings are at 20% scale.
+  - heading "At 1280 px" [level=2]
+  - paragraph: "max-width: 960px · margin-inline: auto Equal space of 160 px on both sides."
+  - heading "At 768 px" [level=2]
+  - paragraph: "width: 768 px · padding-inline: 16px The cap of 960 px is not reached, so it fills the window."
+  - heading "At 390 px" [level=2]
+  - paragraph: "width: 390 px · padding-inline: 16px The text is 358 px wide and never touches the edge."
+  - 'heading "Live: a full-width band with its content in the container" [level=2]'
+  - paragraph: "Now: the container is capped at 28rem and centred, with equal space on both sides"
+  - text: Invoice summary
+  - paragraph: Three invoices are due this week. The band runs edge to edge, and this text stays inside the container.

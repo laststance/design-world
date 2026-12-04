@@ -1,0 +1,66 @@
+---
+title: 'Centering'
+description: 'Centering is the placing of an element in the middle of its container along one or both axes, which modern layout does with flex, grid or automatic margins.'
+type: term
+mode: wide
+area: layout
+otherNames:
+  - 'Center a div'
+  - 'Super centered'
+  - 'place-items: center'
+describedAs:
+  - 'a box sitting exactly in the middle of its parent, both across and down'
+  - 'text and a button placed in the middle of the screen'
+describedAsJa:
+  - '親の真ん中、縦も横もちょうど中央にある箱'
+  - '画面の中央に置かれた文字とボタン'
+notTheSameAs:
+  - entry: container
+    difference: 'a wrapper that caps the width and may centre it'
+prompt: 'Place the element at the exact middle of its container, across, down or both, with a layout method that keeps working when the content changes size, such as a flex or grid container with centre alignment or automatic margins, and not fixed offsets that depend on known sizes. Centre a short text and its button as one group, and keep long paragraphs aligned to the start inside the centred box, since centred lines of text are harder to read. Give the container a height when you centre vertically, for example the full height of the screen, and test with very short and very long content. On a small screen keep side margins so that the centred box never touches the screen edges.'
+checks:
+  - 'The element stays centred when its content becomes longer or shorter.'
+  - 'Vertical centring works in a container that has a set height.'
+  - 'The centred box never touches the edges of a narrow screen.'
+  - 'Paragraphs of more than a few lines inside the box stay aligned to the start.'
+read:
+  - title: 'Centering in CSS Guide'
+    url: 'https://css-tricks.com/centering-css-complete-guide/'
+    publisher: 'CSS-Tricks'
+    kind: 'Article'
+    lookFor: 'ways to centre horizontally, vertically and both, for text, blocks and images'
+  - title: 'Ten modern layouts in one line of CSS'
+    url: 'https://web.dev/articles/one-line-layouts'
+    publisher: 'web.dev'
+    kind: 'Article'
+    lookFor: 'the super centered layout that centres with a single line of grid'
+  - title: 'place-items CSS property'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/place-items'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the shorthand that aligns items on both axes, with the centre value'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - center a div
+    - super centered
+    - 'place-items: center'
+    - box
+    - sitting
+    - exactly
+    - middle
+    - parent
+    - both
+    - across
+    - down
+    - text
+    - button
+    - placed
+    - screen
+    - 親の真ん中、縦も横もちょうど中央にある箱
+    - 画面の中央に置かれた文字とボタン
+---
+
+<EntryPage />

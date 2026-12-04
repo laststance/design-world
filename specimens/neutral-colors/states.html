@@ -1,0 +1,428 @@
+<main class="sp" id="sp-top">
+  <h1>Neutral colors</h1>
+  <p class="lead">
+    A ramp of quiet greys, tinted a little toward blue. Three steps do most of
+    the work: 50, 500 and 900.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Ramp</h2>
+      <p class="note">
+        Ten steps from light to dark. Each has a number, a value and one job.
+      </p>
+      <ul class="ramp">
+        <li class="sw">
+          <span class="chip n50">50</span
+          ><span class="info"
+            ><span class="val">#f6f7f9</span
+            ><span class="role">Page background</span></span
+          >
+        </li>
+        <li class="sw">
+          <span class="chip n100">100</span
+          ><span class="info"
+            ><span class="val">#eceef2</span
+            ><span class="role">Card ground</span></span
+          >
+        </li>
+        <li class="sw">
+          <span class="chip n200">200</span
+          ><span class="info"
+            ><span class="val">#d9dce3</span
+            ><span class="role">Subtle border</span></span
+          >
+        </li>
+        <li class="sw">
+          <span class="chip n300">300</span
+          ><span class="info"
+            ><span class="val">#bcc1cc</span
+            ><span class="role">Strong border</span></span
+          >
+        </li>
+        <li class="sw">
+          <span class="chip n400">400</span
+          ><span class="info"
+            ><span class="val">#8f96a5</span
+            ><span class="role">Disabled parts</span></span
+          >
+        </li>
+        <li class="sw">
+          <span class="chip n500">500</span
+          ><span class="info"
+            ><span class="val">#646b7a</span
+            ><span class="role">Secondary text</span></span
+          >
+        </li>
+        <li class="sw">
+          <span class="chip n600">600</span
+          ><span class="info"
+            ><span class="val">#4f5666</span
+            ><span class="role">Icons</span></span
+          >
+        </li>
+        <li class="sw">
+          <span class="chip n700">700</span
+          ><span class="info"
+            ><span class="val">#3b4150</span
+            ><span class="role">Heading on light</span></span
+          >
+        </li>
+        <li class="sw">
+          <span class="chip n800">800</span
+          ><span class="info"
+            ><span class="val">#272c38</span
+            ><span class="role">Dark surface</span></span
+          >
+        </li>
+        <li class="sw">
+          <span class="chip n900">900</span
+          ><span class="info"
+            ><span class="val">#151821</span
+            ><span class="role">Body text</span></span
+          >
+        </li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">50</h2>
+      <div class="chip n50 tall">50 &#183; #f6f7f9</div>
+      <p class="note">The lightest step. It is the page background.</p>
+      <p class="val">Text 900 on 50: 16.5:1</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">500</h2>
+      <div class="chip n500 tall">500 &#183; #646b7a</div>
+      <p class="note">
+        The middle step. It carries secondary text on a light ground.
+      </p>
+      <p class="val">Text 500 on 50: 5.0:1</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">900</h2>
+      <div class="chip n900 tall">900 &#183; #151821</div>
+      <p class="note">The darkest step. It carries body text.</p>
+      <p class="val">Text 900 on 50: 16.5:1</p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Try a text step on 50</h2>
+      <fieldset class="choice">
+        <legend>Text step</legend>
+        <div class="opts">
+          <label class="opt"
+            ><input
+              class="vh"
+              type="radio"
+              name="ns"
+              id="ns-900"
+              checked
+            /><span>900</span></label
+          >
+          <label class="opt"
+            ><input class="vh" type="radio" name="ns" id="ns-500" /><span
+              >500</span
+            ></label
+          >
+          <label class="opt"
+            ><input class="vh" type="radio" name="ns" id="ns-400" /><span
+              >400</span
+            ></label
+          >
+        </div>
+      </fieldset>
+      <div class="paper" aria-hidden="true"></div>
+      <ul class="list">
+        <li class="ok v900">
+          <span class="mark">&#10003;</span>900 on 50, 16.5:1: passes
+        </li>
+        <li class="ok v500">
+          <span class="mark">&#10003;</span>500 on 50, 5.0:1: passes
+        </li>
+        <li class="no v400">
+          <span class="mark">&#10005;</span>400 on 50, 2.8:1: fails. Keep 400
+          for disabled parts.
+        </li>
+      </ul>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .val {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #f5f5f5;
+    overflow-wrap: anywhere;
+  }
+  .sp .role {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp .choice {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp .choice legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid #767676;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .opt:hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .opt:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #14243a;
+  }
+  .sp .opt:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  /* The marks are drawn, not typed: the letters ○ ● □ ■ are not in Albert Sans, and a machine's own font would give
+     each a width of its own. The alternative text after the slash keeps the accessible name. */
+  .sp .opt span::before {
+    content: '' / '\25CB ';
+    display: inline-block;
+    box-sizing: border-box;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-right: 0.5rem;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    vertical-align: middle;
+  }
+  .sp .opt input:checked + span::before {
+    content: '' / '\25CF ';
+    background: currentColor;
+  }
+  .sp .opt.chk span::before {
+    content: '' / '\25A1 ';
+    border-radius: 2px;
+  }
+  .sp .opt.chk input:checked + span::before {
+    content: '' / '\25A0 ';
+    background: currentColor;
+  }
+  .sp .list {
+    display: grid;
+    gap: 4px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .sp .mark {
+    display: inline-block;
+    min-width: 1.25em;
+    font-weight: 700;
+  }
+  .sp .ok .mark {
+    color: #4ade80;
+  }
+  .sp .no .mark {
+    color: #f87171;
+  }
+  .sp .ramp {
+    display: grid;
+    gap: 8px;
+    padding: 0;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  }
+  .sp .sw {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .sp .chip {
+    flex: 0 0 4rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    border: 1px solid #767676;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .sp .chip.tall {
+    flex: none;
+    justify-content: flex-start;
+    min-height: 64px;
+    padding: 0 12px;
+  }
+  .sp .info {
+    display: grid;
+    min-width: 0;
+  }
+  .sp .n50 {
+    background: #f6f7f9;
+    color: #0a0a0a;
+  }
+  .sp .n100 {
+    background: #eceef2;
+    color: #0a0a0a;
+  }
+  .sp .n200 {
+    background: #d9dce3;
+    color: #0a0a0a;
+  }
+  .sp .n300 {
+    background: #bcc1cc;
+    color: #0a0a0a;
+  }
+  .sp .n400 {
+    background: #8f96a5;
+    color: #0a0a0a;
+  }
+  .sp .n500 {
+    background: #646b7a;
+    color: #ffffff;
+  }
+  .sp .n600 {
+    background: #4f5666;
+    color: #ffffff;
+  }
+  .sp .n700 {
+    background: #3b4150;
+    color: #ffffff;
+  }
+  .sp .n800 {
+    background: #272c38;
+    color: #ffffff;
+  }
+  .sp .n900 {
+    background: #151821;
+    color: #ffffff;
+  }
+  .sp .paper {
+    display: flex;
+    align-items: center;
+    min-height: 72px;
+    padding: 12px;
+    border-radius: 8px;
+    background: #f6f7f9;
+    font-size: 1.125rem;
+  }
+  .sp .paper::before {
+    content: 'Invoice total due in 14 days';
+    color: #151821;
+  }
+  .sp:has(#ns-500:checked) .paper::before {
+    color: #646b7a;
+  }
+  .sp:has(#ns-400:checked) .paper::before {
+    color: #8f96a5;
+  }
+  .sp .v500,
+  .sp .v400,
+  .sp:has(#ns-500:checked) .v900,
+  .sp:has(#ns-400:checked) .v900 {
+    display: none;
+  }
+  .sp:has(#ns-500:checked) .v500,
+  .sp:has(#ns-400:checked) .v400 {
+    display: block;
+  }
+</style>

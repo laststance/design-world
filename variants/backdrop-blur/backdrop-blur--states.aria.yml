@@ -1,0 +1,31 @@
+- main:
+  - heading "Backdrop blur" [level=1]
+  - paragraph: A see-through panel blurs what lies behind it. The shapes behind are drawn with CSS; the panel text stays sharp.
+  - heading "No blur" [level=2]
+  - paragraph: Quarterly invoices
+  - paragraph: blur(0)
+  - paragraph: The shapes show through the panel as they are.
+  - heading "8 px" [level=2]
+  - paragraph: Quarterly invoices
+  - paragraph: blur(8px)
+  - paragraph: A soft haze. Shapes are still easy to guess.
+  - heading "20 px" [level=2]
+  - paragraph: Quarterly invoices
+  - paragraph: blur(20px)
+  - paragraph: Only broad patches of color stay.
+  - heading "Solid fallback" [level=2]
+  - paragraph: Quarterly invoices
+  - paragraph: "solid #1f1f1f"
+  - paragraph: Used when blur is not supported or reduced transparency is on.
+  - heading "Scroll under the bar" [level=2]
+  - group "Blur of the bar":
+    - text: Blur of the bar
+    - radio "○ None"
+    - text: ○ None
+    - radio "● 8 px" [checked]
+    - text: ● 8 px
+    - radio "○ 20 px"
+    - text: ○ 20 px
+  - region "Scrollable preview":
+    - paragraph: Invoices
+  - paragraph: "At rest the bar sits over three colour stripes: with no blur they show sharp, with 20 px they melt. Scroll the box with a finger, wheel or arrow keys."

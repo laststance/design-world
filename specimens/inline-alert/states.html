@@ -1,0 +1,362 @@
+<main class="sp" id="sp-top">
+  <h1>Inline alert</h1>
+  <p class="lead">
+    A short message set in the page, right under the field it is about. It does
+    not float. Every level has its own icon and its own word.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Information</h2>
+      <div class="fld">
+        <label for="sp-f1">Team name</label>
+        <input
+          id="sp-f1"
+          type="text"
+          value="Studio East"
+          aria-describedby="sp-m1"
+        />
+        <section class="ia info" id="sp-m1">
+          <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="10" cy="10" r="8" />
+            <path d="M10 9v5M10 6v.01" />
+          </svg>
+          <p>
+            <strong>Information</strong> Everyone on the team sees this name.
+          </p>
+        </section>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Success</h2>
+      <div class="fld">
+        <label for="sp-f2">Due date</label>
+        <input
+          id="sp-f2"
+          type="text"
+          value="2026-12-18"
+          aria-describedby="sp-m2"
+        />
+        <section class="ia ok" id="sp-m2">
+          <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="10" cy="10" r="8" />
+            <path d="M6.5 10.5l2.5 2.5 4.5-5" />
+          </svg>
+          <p><strong>Success</strong> The due date was saved.</p>
+        </section>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Warning</h2>
+      <div class="fld">
+        <label for="sp-f3">Upload folder</label>
+        <input
+          id="sp-f3"
+          type="text"
+          value="Client files"
+          aria-describedby="sp-m3"
+        />
+        <section class="ia warn" id="sp-m3">
+          <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M10 3l8 14H2z" />
+            <path d="M10 8v4M10 14.5v.01" />
+          </svg>
+          <p>
+            <strong>Warning</strong> Two files are over the size limit and will
+            not upload until you shrink or remove them.
+          </p>
+        </section>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Error</h2>
+      <div class="fld">
+        <label for="sp-f4">Invoice number</label>
+        <input
+          id="sp-f4"
+          type="text"
+          value="20x4"
+          aria-invalid="true"
+          aria-describedby="sp-m4"
+        />
+        <section class="ia err" id="sp-m4">
+          <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="10" cy="10" r="8" />
+            <path d="M7 7l6 6M13 7l-6 6" />
+          </svg>
+          <p><strong>Error</strong> Use digits only, for example 2041.</p>
+        </section>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Dismissible</h2>
+      <input
+        type="checkbox"
+        id="sp-ia-gone"
+        class="vh"
+        aria-label="Dismiss the message"
+      />
+      <div class="fld">
+        <label for="sp-f5">Storage plan</label>
+        <input
+          id="sp-f5"
+          type="text"
+          value="Team, 50 GB"
+          aria-describedby="sp-m5"
+        />
+        <section class="ia info ia-gone" id="sp-m5">
+          <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="10" cy="10" r="8" />
+            <path d="M10 9v5M10 6v.01" />
+          </svg>
+          <p>
+            <strong>Information</strong> Plans renew on the first of the month.
+          </p>
+          <label class="x" for="sp-ia-gone"
+            ><svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M5 5l10 10M15 5L5 15" /></svg
+            ><span class="vh">Close the message</span></label
+          >
+        </section>
+      </div>
+      <label class="btn again" for="sp-ia-gone">Show it again</label>
+      <p class="note">
+        Press the close icon, or Tab to it and press Space. A hidden checkbox
+        stands in for the close button.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp .ic {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    max-width: 100%;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #808080;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .btn:hover,
+  .sp .btn.is-hover {
+    border-color: #f5f5f5;
+    background: #2c2c2c;
+  }
+  .sp .btn:focus-visible,
+  .sp .btn.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp code {
+    font:
+      0.8125rem 'Geist Mono',
+      ui-monospace,
+      monospace;
+    color: #d4d4d4;
+    overflow-wrap: anywhere;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .btn {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+    }
+  }
+
+  .sp .info {
+    --c: #7cb7ff;
+    --bg: #10243a;
+  }
+  .sp .ok {
+    --c: #5fd08a;
+    --bg: #0f2a1b;
+  }
+  .sp .warn {
+    --c: #f5c04a;
+    --bg: #2e2410;
+  }
+  .sp .err {
+    --c: #ff8a80;
+    --bg: #331715;
+  }
+  .sp .fld {
+    display: grid;
+    gap: 8px;
+  }
+  .sp .fld label:not(.x) {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .fld input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #808080;
+    border-radius: 10px;
+    background: #0a0a0a;
+    color: #f5f5f5;
+    font: inherit;
+  }
+  .sp .fld input:focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .fld input[aria-invalid='true'] {
+    border-color: #ff8a80;
+  }
+  .sp .ia {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    min-width: 0;
+    padding: 8px 12px;
+    border-left: 4px solid var(--c);
+    border-radius: 0 8px 8px 0;
+    background: var(--bg);
+  }
+  .sp .ia > .ic {
+    margin-top: 2px;
+    color: var(--c);
+  }
+  .sp .ia p {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: #f5f5f5;
+    overflow-wrap: anywhere;
+  }
+  .sp .x {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    margin: -10px -12px -10px 0;
+    border-radius: 10px;
+    color: #f5f5f5;
+    cursor: pointer;
+  }
+  .sp .x:hover {
+    background: rgba(255, 255, 255, 0.18);
+  }
+  .sp .again {
+    display: none;
+  }
+  .sp:has(#sp-ia-gone:checked) .ia-gone {
+    display: none;
+  }
+  .sp:has(#sp-ia-gone:checked) .again {
+    display: inline-flex;
+  }
+  .sp #sp-ia-gone:focus-visible ~ .fld .x {
+    outline: 3px solid #f5f5f5;
+    outline-offset: -3px;
+  }
+  .sp #sp-ia-gone:focus-visible ~ .again {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .x {
+      transition: background-color 0.15s ease;
+    }
+  }
+</style>

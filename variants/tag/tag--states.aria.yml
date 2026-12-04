@@ -1,0 +1,37 @@
+- main:
+  - heading "Tag kinds" [level=1]
+  - paragraph: "A small label that names a keyword, a category or a status. Four kinds: plain, removable, linked and coloured."
+  - heading "Rest" [level=2]
+  - paragraph: Plain text beside its item, so a screen reader reads them together. A long tag ends in an ellipsis; the row wraps.
+  - list:
+    - listitem: Invoice 1041 Design Q3 Quarterly planning workshop notes for the whole team
+  - heading "Removable" [level=2]
+  - paragraph: Press the cross or Space on it to remove only that tag. Restore brings them back.
+  - text: Design
+  - checkbox "Remove design"
+  - text: Remove design Urgent
+  - checkbox "Remove urgent"
+  - text: Remove urgent Billing
+  - checkbox "Remove billing"
+  - text: Remove billing
+  - button "Restore tags"
+  - heading "Linked" [level=2]
+  - paragraph: A tag that opens the filtered list. Hover adds a fill and an underline; focus adds a ring. Tab to the first row for the real look.
+  - link "Design":
+    - /url: "#sp-top"
+  - link "Urgent":
+    - /url: "#sp-top"
+  - link "Billing":
+    - /url: "#sp-top"
+  - list:
+    - listitem:
+      - link "Design":
+        - /url: "#sp-top"
+      - text: Hover, held on
+    - listitem:
+      - link "Urgent":
+        - /url: "#sp-top"
+      - text: Focus, held on
+  - heading "Coloured by meaning" [level=2]
+  - paragraph: Each colour comes with an icon and a word, never colour alone.
+  - text: Paid Due soon Overdue Draft

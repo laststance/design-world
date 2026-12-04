@@ -1,0 +1,347 @@
+<main class="sp" id="sp-top">
+  <h1>Hex color code</h1>
+  <p class="lead">
+    A hex code writes a color as a hash sign and hexadecimal digits. Each pair
+    of digits is one channel of light.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">#3366ff</h2>
+      <div class="sw c3366"></div>
+      <p class="note">Six digits: one pair for each channel, from 00 to ff.</p>
+      <ul class="pairs">
+        <li><span class="val">33</span><span class="role">red 51</span></li>
+        <li><span class="val">66</span><span class="role">green 102</span></li>
+        <li><span class="val">ff</span><span class="role">blue 255</span></li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">#fff</h2>
+      <div class="sw cfff"></div>
+      <p class="note">
+        Three digits: each digit is doubled. #fff is the same color as #ffffff.
+      </p>
+      <ul class="pairs">
+        <li>
+          <span class="val">f &#8594; ff</span><span class="role">red 255</span>
+        </li>
+        <li>
+          <span class="val">f &#8594; ff</span
+          ><span class="role">green 255</span>
+        </li>
+        <li>
+          <span class="val">f &#8594; ff</span
+          ><span class="role">blue 255</span>
+        </li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">Letter case</h2>
+      <div class="two">
+        <div class="sw c3366"></div>
+        <div class="sw c3366"></div>
+      </div>
+      <p class="val">#3366FF and #3366ff</p>
+      <p class="note">Upper case and lower case give the same color.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">With transparency</h2>
+      <div class="sw calpha"></div>
+      <p class="val">#3366ff80</p>
+      <p class="note">
+        Eight digits: the last pair is transparency. 80 is about half.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Check a code</h2>
+      <p class="note">
+        Both fields work. Edit a code and the message follows at once.
+      </p>
+      <div class="field">
+        <label for="hx-a">Valid code</label>
+        <input
+          id="hx-a"
+          type="text"
+          value="#3366ff"
+          pattern="#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})"
+          autocomplete="off"
+          spellcheck="false"
+          aria-describedby="hx-a-ok hx-a-no"
+        />
+        <p class="msg m-ok ok" id="hx-a-ok">
+          <span class="mark">&#10003;</span>Valid code
+        </p>
+        <p class="msg m-no no" id="hx-a-no">
+          <span class="mark">&#10005;</span>Not a code. Use # and 3, 4, 6 or 8
+          characters from 0 to 9 and a to f.
+        </p>
+      </div>
+      <div class="field">
+        <label for="hx-b">Wrong character (g)</label>
+        <input
+          id="hx-b"
+          type="text"
+          value="#33gg66"
+          pattern="#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})"
+          autocomplete="off"
+          spellcheck="false"
+          aria-describedby="hx-b-ok hx-b-no"
+        />
+        <p class="msg m-ok ok" id="hx-b-ok">
+          <span class="mark">&#10003;</span>Valid code
+        </p>
+        <p class="msg m-no no" id="hx-b-no">
+          <span class="mark">&#10005;</span>Not a code. Use # and 3, 4, 6 or 8
+          characters from 0 to 9 and a to f.
+        </p>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .val {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #f5f5f5;
+    overflow-wrap: anywhere;
+  }
+  .sp .role {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp .choice {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp .choice legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid #767676;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .opt:hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .opt:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #14243a;
+  }
+  .sp .opt:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  /* The marks are drawn, not typed: the letters ○ ● □ ■ are not in Albert Sans, and a machine's own font would give
+     each a width of its own. The alternative text after the slash keeps the accessible name. */
+  .sp .opt span::before {
+    content: '' / '\25CB ';
+    display: inline-block;
+    box-sizing: border-box;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-right: 0.5rem;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    vertical-align: middle;
+  }
+  .sp .opt input:checked + span::before {
+    content: '' / '\25CF ';
+    background: currentColor;
+  }
+  .sp .opt.chk span::before {
+    content: '' / '\25A1 ';
+    border-radius: 2px;
+  }
+  .sp .opt.chk input:checked + span::before {
+    content: '' / '\25A0 ';
+    background: currentColor;
+  }
+  .sp .list {
+    display: grid;
+    gap: 4px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .sp .mark {
+    display: inline-block;
+    min-width: 1.25em;
+    font-weight: 700;
+  }
+  .sp .ok .mark {
+    color: #4ade80;
+  }
+  .sp .no .mark {
+    color: #f87171;
+  }
+  .sp .sw {
+    min-height: 64px;
+    border: 1px solid #767676;
+    border-radius: 8px;
+  }
+  .sp .c3366 {
+    background: #3366ff;
+  }
+  .sp .cfff {
+    background: #ffffff;
+  }
+  .sp .calpha {
+    background:
+      linear-gradient(#3366ff80, #3366ff80),
+      conic-gradient(#767676 25%, #bdbdbd 0 50%, #767676 0 75%, #bdbdbd 0) 0 0 /
+        16px 16px;
+  }
+  .sp .two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .sp .pairs {
+    display: grid;
+    gap: 4px;
+    padding: 0;
+  }
+  .sp .pairs li {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .sp .pairs .val {
+    min-width: 4.5rem;
+  }
+  .sp .field {
+    display: grid;
+    gap: 6px;
+  }
+  .sp .field label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .field input {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #8a8a8a;
+    border-radius: 10px;
+    background: #0a0a0a;
+    color: #f5f5f5;
+    font: inherit;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+  }
+  .sp .field input:focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .field input:invalid {
+    border-color: #f87171;
+  }
+  .sp .msg {
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .sp .m-no,
+  .sp .field:has(input:invalid) .m-ok {
+    display: none;
+  }
+  .sp .field:has(input:invalid) .m-no {
+    display: block;
+  }
+</style>

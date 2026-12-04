@@ -1,0 +1,62 @@
+---
+title: 'Rounded corners'
+description: 'Rounded corners are the corners of a box that are curved by a radius, from a slight softening up to a full pill or circle.'
+type: term
+mode: wide
+area: effects
+otherNames:
+  - 'border-radius'
+  - 'Corner radius'
+  - 'Pill shape'
+describedAs:
+  - 'boxes and buttons whose sharp corners are softened into curves'
+  - 'a button as round as a capsule'
+describedAsJa:
+  - '鋭い角がなだらかな曲線になった箱やボタン'
+  - 'カプセルのように丸いボタン'
+notTheSameAs: []
+prompt: 'Round the corners of boxes, buttons, inputs and images with a small set of radius values chosen by role, such as one for small controls, one for cards and one for panels, instead of a new number for each element. Use a full pill radius only for capsule shaped buttons and tags, and a circle for avatars. Make the radius of an inner element smaller than that of the box around it by the width of the padding, so that the curves look concentric. Clip images and child content to the same curve so that nothing pokes out of a rounded corner.'
+checks:
+  - 'Every card in a set has the same corner radius.'
+  - 'A pill shaped button has fully round ends at any width.'
+  - 'An image inside a rounded card is clipped to the curve of the card.'
+  - 'The curve of an inner box follows the curve of the box around it.'
+read:
+  - title: 'border-radius CSS property'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/border-radius'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the syntax for rounding corners, with lengths, percentages and elliptical corners'
+  - title: 'Shape'
+    url: 'https://m3.material.io/styles/shape/corner-radius-scale'
+    publisher: 'Material Design 3'
+    kind: 'Guidelines'
+    lookFor: 'the scale of corner radius steps from none to full'
+  - title: 'Box Model'
+    url: 'https://web.dev/learn/css/box-model'
+    publisher: 'web.dev'
+    kind: 'Article'
+    lookFor: 'how the border radius property rounds the outer edge of a box'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - border-radius
+    - corner radius
+    - pill shape
+    - boxes
+    - buttons
+    - whose
+    - sharp
+    - corners
+    - softened
+    - curves
+    - button
+    - round
+    - capsule
+    - 鋭い角がなだらかな曲線になった箱やボタン
+    - カプセルのように丸いボタン
+---
+
+<EntryPage />

@@ -1,0 +1,21 @@
+- main:
+  - heading "Animation duration" [level=1]
+  - paragraph: "One dot, four durations. Check Move: the four dots leave together and arrive one after another."
+  - heading "Move" [level=2]
+  - checkbox "Move all dots"
+  - text: Move all dots
+  - paragraph: Uncheck it and each dot comes back in its own duration.
+  - heading "100 ms" [level=2]
+  - paragraph: "transition: transform 100ms ease-out"
+  - paragraph: Snap. For a press or a toggle.
+  - heading "200 ms" [level=2]
+  - paragraph: "transition: transform 200ms ease-out"
+  - paragraph: Quick. For a menu or a small panel.
+  - heading "300 ms" [level=2]
+  - paragraph: "transition: transform 300ms ease-out"
+  - paragraph: Smooth. For a larger panel.
+  - heading "500 ms" [level=2]
+  - paragraph: "transition: transform 500ms ease-out"
+  - paragraph: Slow. The longest an interface move should take.
+  - heading "Reduced motion" [level=2]
+  - paragraph: If your system asks for reduced motion, every dot jumps to the end at once, whatever its duration. The end state is the same; only the travel is gone.

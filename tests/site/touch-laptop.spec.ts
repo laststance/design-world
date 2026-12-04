@@ -52,7 +52,8 @@ test('on a laptop with a touch screen the label that lets the reader into the sp
           Math.round(specimen.height),
           Math.round(operateBox.y - view.y),
           Math.round(operateBox.height - view.height),
-        ]
+          // A difference a hair under 0 rounds to -0, which toEqual tells from 0: adding 0 makes it 0
+        ].map((px) => px + 0)
       : null,
   ).toEqual([8, 52, 60, 615, 346, 0, 0])
 })

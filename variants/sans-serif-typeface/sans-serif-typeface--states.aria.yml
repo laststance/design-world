@@ -1,0 +1,27 @@
+- main:
+  - heading "Sans-serif typeface" [level=1]
+  - paragraph: Letters whose strokes end plainly, with no small feet. The circles mark the plain ends.
+  - heading "Text sample" [level=2]
+  - paragraph:
+    - code: "font-family: system-ui, sans-serif"
+  - paragraph: Rag
+  - paragraph: Send the March invoice to the design team today and check that each task has an owner.
+  - heading "Plain ends" [level=2]
+  - paragraph: "Blue circle: a plain end. The stroke stops and nothing is added."
+  - heading "Look-alike letters" [level=2]
+  - paragraph: I capital I
+  - paragraph: l lowercase l
+  - paragraph: 1 digit 1
+  - paragraph: O capital O
+  - paragraph: 0 digit 0
+  - paragraph: Pick a face where these pairs can be told apart.
+  - 'heading "Try it: weight" [level=2]'
+  - group "Weight of the paragraph":
+    - text: Weight of the paragraph
+    - radio "Regular 400" [checked]
+    - text: Regular 400
+    - radio "Medium 500"
+    - text: Medium 500
+    - radio "Bold 700"
+    - text: Bold 700
+  - paragraph: The team sent the March invoice on Friday. The client paid it three days later, and the file moved to the archive. Each task in the project now shows a clear owner and a due date.

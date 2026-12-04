@@ -1,0 +1,13 @@
+{
+  "id": "window--states",
+  "entry": "window",
+  "title": "Window states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A window frame with a title bar and three buttons, with a radio group that moves the front window and a resizable window.",
+  "prompt": "Draw a framed rectangle with a title bar that shows the title, the window buttons at the leading edge and a content area below, with rounded corners and a soft shadow. Let people drag it by the title bar, resize it from its edges and corners between a minimum and a maximum size, and bring it to the front on a click, showing the front window in an active look and the others in a quieter inactive look. Support minimize, full screen and close, remember position and size between sessions, and ask before closing a window that holds unsaved work. Give the window an accessible name from its title, move focus into it when it opens, and on a small screen let it fill the whole screen.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "window/states.html"
+}

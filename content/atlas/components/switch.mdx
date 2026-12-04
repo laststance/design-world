@@ -1,0 +1,73 @@
+---
+title: 'Switch'
+description: 'A switch is a control that turns one setting on or off, with the change taking effect at once.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Toggle switch'
+  - 'Toggle'
+  - 'On-off switch'
+describedAs:
+  - 'slider button that flips on and off'
+  - 'button that turns a setting on at once'
+describedAsJa:
+  - 'オンとオフを切り替える横長のつまみ'
+  - 'すぐに設定を入れる切り替え'
+notTheSameAs:
+  - entry: checkbox
+    difference: 'its choice waits for a submit and may show a mixed state'
+  - entry: radio-button
+    difference: 'one choice among several options, not a lone on or off'
+prompt: 'Show a small track with a sliding thumb and a text label that names the setting, so that pressing it flips the setting between on and off and applies the change at once with no save button. Make it one control that works with a click, a press on its label and the Space key, expose it to screen readers as a switch with its label and its on or off state, and show the state by thumb position or text such as "On" as well as by colour. Show distinct off, on, hover, focus, disabled and loading states, and if a slow change fails, put the thumb back and show a message. On a small screen make the whole row at least 44 pixels tall so that the label is part of the target.'
+checks:
+  - 'Pressing the switch or its label flips the setting and applies it at once.'
+  - 'The Space key flips the focused switch.'
+  - 'A screen reader announces the label and whether the switch is on or off.'
+  - 'The on and off states differ by more than colour.'
+  - 'If saving the change fails the switch returns to its previous state and shows a message.'
+read:
+  - title: 'Switch Pattern'
+    url: 'https://www.w3.org/WAI/ARIA/apg/patterns/switch/'
+    publisher: 'W3C APG'
+    kind: 'Pattern'
+    lookFor: 'keyboard interaction and the roles and states a switch needs'
+  - title: 'Toggle'
+    url: 'https://component.gallery/components/toggle/'
+    publisher: 'The Component Gallery'
+    kind: 'Reference'
+    lookFor: 'other names such as switch, lightswitch and toggle button, with many examples'
+  - title: 'Switch vs. Checkbox vs. Radio'
+    url: 'https://namethatui.com/web/switch-checkbox-radio'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'how a switch, a checkbox and a radio differ in when the choice applies'
+  - title: 'Switch'
+    url: 'https://m3.material.io/components/switch/overview'
+    publisher: 'Material Design 3'
+    kind: 'Guidelines'
+    lookFor: 'switches that toggle an item on or off and suit settings best'
+  - title: 'ARIA: switch role'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/switch_role'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the switch role and the states and properties it needs'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - toggle switch
+    - toggle
+    - on-off switch
+    - slider
+    - button
+    - flips
+    - turns
+    - setting
+    - once
+    - オンとオフを切り替える横長のつまみ
+    - すぐに設定を入れる切り替え
+---
+
+<EntryPage />

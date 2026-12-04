@@ -1,0 +1,449 @@
+<main class="sp" id="sp-top">
+  <h1>Insertion caret</h1>
+  <p class="lead">
+    The thin line where the next typed letter goes. Click into a real field to
+    see the browser's own caret. The drawn lines show the same states on a
+    phone.
+  </p>
+  <label class="play"
+    ><input type="checkbox" id="sp-play" /><span
+      >Play the drawn blinking caret</span
+    ></label
+  >
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Blinking</h2>
+      <p class="line">
+        Quarterly plan<span class="caret blink" aria-hidden="true"></span>
+      </p>
+      <p class="note">
+        Idle: the caret blinks slowly. Play is off, so this one stands still.
+      </p>
+      <p class="note rm">
+        If your system asks for reduced motion, the caret never blinks. The blue
+        bar shows when that is so.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Solid while typing</h2>
+      <p class="line">
+        Quarterly plan v<span class="caret" aria-hidden="true"></span>
+      </p>
+      <p class="note">
+        While keys go in or the caret moves, it stays solid. It blinks again
+        when you stop.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hidden</h2>
+      <p class="line off">Quarterly plan</p>
+      <p class="note">
+        The field lost focus, so no caret is drawn. Clicking back in brings it
+        back.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Range selected</h2>
+      <p class="line"><span class="sel">Quarterly</span> plan</p>
+      <p class="note">
+        A highlight takes the place of the caret. Select text in a real field
+        below with Shift and the arrow keys.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Auto</h2>
+      <p class="note">
+        <code>caret-color: auto</code>
+        <span class="sw sw-auto" aria-hidden="true"></span>
+      </p>
+      <label for="sp-c1">Project name</label>
+      <div class="field">
+        <input
+          id="sp-c1"
+          class="in c-auto"
+          type="text"
+          value="Quarterly plan"
+        /><span class="ghost" aria-hidden="true"
+          ><span class="gl"
+            ><span class="gt">Quarterly plan</span
+            ><span class="bar k-auto"></span></span
+        ></span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Accent</h2>
+      <p class="note">
+        <code>caret-color: #7cb7ff</code>
+        <span class="sw sw-acc" aria-hidden="true"></span>
+      </p>
+      <label for="sp-c2">Project name</label>
+      <div class="field">
+        <input
+          id="sp-c2"
+          class="in c-acc"
+          type="text"
+          value="Quarterly plan"
+        /><span class="ghost" aria-hidden="true"
+          ><span class="gl"
+            ><span class="gt">Quarterly plan</span
+            ><span class="bar k-acc"></span></span
+        ></span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Amber</h2>
+      <p class="note">
+        <code>caret-color: #ffb454</code>
+        <span class="sw sw-amb" aria-hidden="true"></span>
+      </p>
+      <label for="sp-c3">Project name</label>
+      <div class="field">
+        <input
+          id="sp-c3"
+          class="in c-amb"
+          type="text"
+          value="Quarterly plan"
+        /><span class="ghost" aria-hidden="true"
+          ><span class="gl"
+            ><span class="gt">Quarterly plan</span
+            ><span class="bar k-amb"></span></span
+        ></span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Transparent</h2>
+      <p class="note">
+        <code>caret-color: transparent</code>
+        <span class="sw sw-none" aria-hidden="true"></span>
+      </p>
+      <label for="sp-c4">Project name</label>
+      <div class="field">
+        <input
+          id="sp-c4"
+          class="in c-none"
+          type="text"
+          value="Quarterly plan"
+        /><span class="ghost" aria-hidden="true"
+          ><span class="gl"
+            ><span class="gt">Quarterly plan</span
+            ><span class="bar k-none"></span></span
+        ></span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Textarea</h2>
+      <p class="note"><code>caret-color: #7cb7ff</code> on several lines.</p>
+      <label for="sp-c5">Notes</label>
+      <div class="field">
+        <textarea id="sp-c5" class="in c-acc" rows="3">
+Call the client on Monday.
+Send invoice 204.</textarea
+        ><span class="ghost" aria-hidden="true"
+          ><span class="gl"
+            ><span class="gt">Call the client on Monday.</span></span
+          ><span class="gl"
+            ><span class="gt">Send invoice 204.</span
+            ><span class="bar k-acc"></span></span
+        ></span>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp .ic {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    max-width: 100%;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #808080;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .btn:hover,
+  .sp .btn.is-hover {
+    border-color: #f5f5f5;
+    background: #2c2c2c;
+  }
+  .sp .btn:focus-visible,
+  .sp .btn.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp code {
+    font:
+      0.8125rem 'Geist Mono',
+      ui-monospace,
+      monospace;
+    color: #d4d4d4;
+    overflow-wrap: anywhere;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .btn {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+    }
+  }
+
+  .sp .play {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: fit-content;
+    max-width: 100%;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #808080;
+    border-radius: 10px;
+    background: #141414;
+    cursor: pointer;
+  }
+  .sp .play input {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    accent-color: #7cb7ff;
+    cursor: pointer;
+  }
+  .sp .play input:focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .rm {
+    padding-left: 12px;
+    border-left: 2px solid #4a4a4a;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sp .rm {
+      border-left-color: #7cb7ff;
+      color: #f5f5f5;
+    }
+  }
+
+  .sp .line {
+    display: block;
+    min-height: 44px;
+    padding: 8px 12px;
+    line-height: 1.6;
+    border: 1px solid #808080;
+    border-radius: 10px;
+    background: #0a0a0a;
+    font-size: 1.0625rem;
+    overflow-wrap: anywhere;
+  }
+  .sp .line.off {
+    border-style: dashed;
+    color: #d4d4d4;
+  }
+  .sp .caret {
+    display: inline-block;
+    width: 2px;
+    height: 1.4em;
+    margin-left: 1px;
+    vertical-align: text-bottom;
+    background: #7cb7ff;
+  }
+  .sp .sel {
+    background: #7cb7ff;
+    color: #0a0a0a;
+  }
+  .sp label[for] {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .in {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid #808080;
+    border-radius: 10px;
+    background: #0a0a0a;
+    color: #f5f5f5;
+    font: inherit;
+    resize: vertical;
+  }
+  .sp .in:focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .in::selection {
+    background: #7cb7ff;
+    color: #0a0a0a;
+  }
+  .sp .c-auto {
+    caret-color: auto;
+  }
+  .sp .c-acc {
+    caret-color: #7cb7ff;
+  }
+  .sp .c-amb {
+    caret-color: #ffb454;
+  }
+  .sp .c-none {
+    caret-color: transparent;
+  }
+  .sp .sw {
+    display: inline-block;
+    width: 3px;
+    height: 20px;
+    margin-left: 8px;
+    vertical-align: text-bottom;
+  }
+  .sp .sw-auto {
+    background: #f5f5f5;
+  }
+  .sp .sw-acc {
+    background: #7cb7ff;
+  }
+  .sp .sw-amb {
+    background: #ffb454;
+  }
+  .sp .sw-none {
+    width: 8px;
+    border: 1px dashed #808080;
+  }
+  .sp .field {
+    position: relative;
+  }
+  .sp .ghost {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    padding: 11px 13px;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .sp .gl {
+    display: flex;
+    align-items: center;
+    min-height: 24px;
+    white-space: pre;
+  }
+  .sp .gt {
+    visibility: hidden;
+  }
+  .sp .bar {
+    flex: none;
+    width: 2px;
+    height: 22px;
+    margin-left: 1px;
+    background: #7cb7ff;
+  }
+  .sp .k-auto {
+    background: #f5f5f5;
+  }
+  .sp .k-amb {
+    background: #ffb454;
+  }
+  .sp .k-none {
+    width: 8px;
+    background: transparent;
+    border: 1px dashed #808080;
+  }
+  .sp .field:focus-within .ghost {
+    display: none;
+  }
+  @keyframes sp-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp:has(#sp-play:checked) .blink {
+      animation: sp-blink 1.06s steps(1) infinite;
+    }
+  }
+</style>

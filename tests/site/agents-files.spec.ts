@@ -25,12 +25,15 @@ const PAGES = [
 ]
 
 /**
- * The entries as their files describe them, by area, in the order of the site's page tree: the build lists every
- * area that holds an entry and every entry, whatever the content holds by now.
+ * The entries as their files describe them, by area, in the order of their files' paths: the build lists every area
+ * that holds an entry and every entry, whatever the content holds by now.
  */
 const ENTRIES_BY_AREA = Map.groupBy(entryStates(), ({ area }) => area)
 
-/** The address of each area's index and of each entry, below the Atlas's own index, in the order of the page tree. */
+/**
+ * The address of each area's index and of each entry, below the Atlas's own index, in the order of the addresses, which
+ * is the order `atlas/llms-full.txt` gives its pages (`twinsOf` of `lib/section-llms.ts` sorts the twins by address).
+ */
 const ATLAS_PAGES_BELOW_THE_INDEX = [...ENTRIES_BY_AREA].flatMap(
   ([area, entries]) => [
     `/atlas/${area}`,
@@ -40,12 +43,16 @@ const ATLAS_PAGES_BELOW_THE_INDEX = [...ENTRIES_BY_AREA].flatMap(
 
 /**
  * The outline of the Atlas below its index as llms.txt writes it: for each area that holds an entry its heading, its
- * index and its entries.
+ * index and its entries. llms.txt walks Blume's page tree, which orders the entries of an area by their titles
+ * (`sortNodes` in `blume/src/core/navigation.ts`: equal `order`, then `label.localeCompare`), as the area's index does:
+ * "12-column grid" comes before "Card grid", and "Typeface" before "Typographic hierarchy", whatever their file names.
  */
 const AREA_OUTLINE = [...ENTRIES_BY_AREA].flatMap(([area, entries]) => [
   `### ${AREA_LABELS[AREA.parse(area)]}`,
   `/atlas/${area}`,
-  ...entries.map(({ address }) => address),
+  ...entries
+    .toSorted((first, second) => first.title.localeCompare(second.title, 'en'))
+    .map(({ address }) => address),
 ])
 
 /** A page's title, as its file writes it. */

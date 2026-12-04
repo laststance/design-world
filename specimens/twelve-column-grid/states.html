@@ -1,0 +1,345 @@
+<main class="sp" id="sp-top">
+  <h1>12-column grid</h1>
+  <p class="lead">
+    Twelve equal columns with one gutter. A block takes any number of them. Pick
+    a gutter and watch every row change together.
+  </p>
+  <section class="cell">
+    <h2 class="state">Columns and spans</h2>
+    <fieldset class="choices">
+      <legend class="note">Gutter between columns</legend>
+      <label class="toggle" for="sp-g4"
+        ><input type="radio" name="sp-gutter" id="sp-g4" checked />4 px</label
+      >
+      <label class="toggle" for="sp-g8"
+        ><input type="radio" name="sp-gutter" id="sp-g8" />8 px</label
+      >
+      <label class="toggle" for="sp-g12"
+        ><input type="radio" name="sp-gutter" id="sp-g12" />12 px</label
+      >
+    </fieldset>
+    <div class="g" aria-hidden="true">
+      <div class="c">1</div>
+      <div class="c">2</div>
+      <div class="c">3</div>
+      <div class="c">4</div>
+      <div class="c">5</div>
+      <div class="c">6</div>
+      <div class="c">7</div>
+      <div class="c">8</div>
+      <div class="c">9</div>
+      <div class="c">10</div>
+      <div class="c">11</div>
+      <div class="c">12</div>
+    </div>
+    <div class="spec">
+      <p class="val">span 12</p>
+      <div class="g"><div class="b s12">span 12</div></div>
+    </div>
+    <div class="spec">
+      <p class="val">span 6 + 6</p>
+      <div class="g">
+        <div class="b s6">span 6</div>
+        <div class="b s6">span 6</div>
+      </div>
+    </div>
+    <div class="spec">
+      <p class="val">span 4 + 4 + 4</p>
+      <div class="g">
+        <div class="b s4">span 4</div>
+        <div class="b s4">span 4</div>
+        <div class="b s4">span 4</div>
+      </div>
+    </div>
+    <div class="spec">
+      <p class="val">span 3 + 9</p>
+      <div class="g">
+        <div class="b s3">span 3</div>
+        <div class="b s9">span 9</div>
+      </div>
+    </div>
+  </section>
+  <div class="grid3">
+    <section class="cell">
+      <h2 class="state">at 1280 px</h2>
+      <div class="spec">
+        <div class="g">
+          <div class="b s3">3</div>
+          <div class="b s3">3</div>
+          <div class="b s3">3</div>
+          <div class="b s3">3</div>
+        </div>
+      </div>
+      <div class="spec">
+        <div class="g">
+          <div class="b s4">4</div>
+          <div class="b s4">4</div>
+          <div class="b s4">4</div>
+        </div>
+      </div>
+      <div class="spec">
+        <div class="g">
+          <div class="b s6">6</div>
+          <div class="b s6">6</div>
+        </div>
+      </div>
+      <p class="note">Spans 3, 4 or 6: each row adds up to 12.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">at 768 px</h2>
+      <div class="spec">
+        <div class="g">
+          <div class="b s6">6</div>
+          <div class="b s6">6</div>
+        </div>
+      </div>
+      <div class="spec">
+        <div class="g">
+          <div class="b s6">6</div>
+          <div class="b s6">6</div>
+        </div>
+      </div>
+      <div class="spec">
+        <div class="g"><div class="b s12">12</div></div>
+      </div>
+      <p class="note">Spans 6 or 12.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">at 390 px</h2>
+      <div class="spec">
+        <div class="g"><div class="b s12">12</div></div>
+      </div>
+      <div class="spec">
+        <div class="g"><div class="b s12">12</div></div>
+      </div>
+      <div class="spec">
+        <div class="g"><div class="b s12">12</div></div>
+      </div>
+      <p class="note">Every block spans all 12 and the blocks stack.</p>
+    </section>
+  </div>
+  <section class="cell live">
+    <h2 class="state">Live in this box</h2>
+    <div class="g">
+      <div class="b">Projects</div>
+      <div class="b">Invoices</div>
+      <div class="b">Tasks</div>
+      <div class="b">Files</div>
+    </div>
+    <p class="note">
+      The span follows the width of this box. Now:
+      <span class="n3">span 3 each (wide box).</span
+      ><span class="n6">span 6 each (medium box).</span
+      ><span class="n12">span 12 each (narrow box).</span>
+    </p>
+  </section>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul,
+  .sp fieldset {
+    margin: 0;
+    padding: 0;
+  }
+  .sp fieldset {
+    min-width: 0;
+    border: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .stack {
+    display: grid;
+    gap: 16px;
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .val {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+
+  .sp .grid3 {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  }
+  .sp .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .choices legend {
+    width: 100%;
+    margin-bottom: 4px;
+  }
+  .sp .toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #8a8a8a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .toggle input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+    cursor: pointer;
+  }
+  .sp .toggle:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .spec {
+    display: grid;
+    gap: 4px;
+  }
+  .sp .g {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .sp:has(#sp-g8:checked) .g {
+    gap: 8px;
+  }
+  .sp:has(#sp-g12:checked) .g {
+    gap: 12px;
+  }
+  .sp .c {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    height: 32px;
+    border: 1px solid #3a5f8f;
+    border-radius: 4px;
+    background: #16263c;
+    color: #cfe5ff;
+    font-size: 0.6875rem;
+    line-height: 1;
+  }
+  .sp .b {
+    display: grid;
+    place-items: center;
+    grid-column: span 3;
+    min-width: 0;
+    min-height: 40px;
+    padding: 4px;
+    border-radius: 4px;
+    background: #2f5fa8;
+    color: #f5f5f5;
+    font-size: 0.75rem;
+    line-height: 1.2;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .sp .b:nth-child(even) {
+    background: #274f8a;
+  }
+  .sp .s3 {
+    grid-column: span 3;
+  }
+  .sp .s4 {
+    grid-column: span 4;
+  }
+  .sp .s6 {
+    grid-column: span 6;
+  }
+  .sp .s9 {
+    grid-column: span 9;
+  }
+  .sp .s12 {
+    grid-column: span 12;
+  }
+  .sp .live {
+    container-type: inline-size;
+  }
+  .sp .live .n6,
+  .sp .live .n12 {
+    display: none;
+  }
+  @container (max-width: 40rem) {
+    .sp .live .b {
+      grid-column: span 6;
+    }
+    .sp .live .n3 {
+      display: none;
+    }
+    .sp .live .n6 {
+      display: inline;
+    }
+  }
+  @container (max-width: 26rem) {
+    .sp .live .b {
+      grid-column: span 12;
+    }
+    .sp .live .n6 {
+      display: none;
+    }
+    .sp .live .n12 {
+      display: inline;
+    }
+  }
+</style>

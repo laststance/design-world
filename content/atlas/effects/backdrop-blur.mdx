@@ -1,0 +1,68 @@
+---
+title: 'Backdrop blur'
+description: 'Backdrop blur is an effect that blurs whatever lies behind a translucent element, so that the element looks like frosted glass.'
+type: term
+mode: wide
+area: effects
+otherNames:
+  - 'Frosted glass'
+  - 'backdrop-filter'
+  - 'Background blur'
+describedAs:
+  - 'a see-through panel that blurs whatever is behind it like a misted window'
+  - 'a top bar where the page scrolls beneath a hazy layer'
+describedAsJa:
+  - '後ろにあるものをすりガラスのようにぼかす半透明のパネル'
+  - 'ページが霞んだ層の下を通って動く上部のバー'
+notTheSameAs:
+  - entry: gaussian-blur
+    difference: 'blurs the element itself, not what lies behind it'
+prompt: 'Give a translucent panel, such as a sticky top bar or a floating menu, a blur that softens whatever lies behind it, so that content scrolls beneath it as a hazy shape. Add a semi-transparent tint and a thin edge so the panel reads as a surface, and keep text on it at a contrast of at least 4.5 to 1 over any content that can pass behind. Offer a solid background where the blur is not supported or when the person asks for reduced transparency. Use a modest blur radius on small areas only, since a large blurred area is costly to draw on weak phones.'
+checks:
+  - 'Content that scrolls behind the panel looks softly blurred through it.'
+  - 'Text on the panel stays readable over both light and dark content passing behind.'
+  - 'A solid background replaces the blur when blurring is unsupported or reduced transparency is requested.'
+  - 'Scrolling stays smooth on a mid-range phone with the blur on.'
+read:
+  - title: 'backdrop-filter CSS property'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/backdrop-filter'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'how the property blurs what is behind an element that is partly transparent'
+  - title: 'Frosted glass'
+    url: 'https://en.wikipedia.org/wiki/Frosted_glass'
+    publisher: 'Wikipedia'
+    kind: 'Reference'
+    lookFor: 'what frosted glass is, the physical material the blur effect imitates'
+  - title: 'Icon Glassmorphism Effect in CSS'
+    url: 'https://css-tricks.com/icon-glassmorphism-effect-in-css/'
+    publisher: 'CSS-Tricks'
+    kind: 'Article'
+    lookFor: 'a worked example of a translucent blurred panel built with the backdrop filter'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - frosted glass
+    - backdrop-filter
+    - background blur
+    - see-through
+    - panel
+    - blurs
+    - whatever
+    - like
+    - misted
+    - window
+    - top
+    - bar
+    - page
+    - scrolls
+    - beneath
+    - hazy
+    - layer
+    - 後ろにあるものをすりガラスのようにぼかす半透明のパネル
+    - ページが霞んだ層の下を通って動く上部のバー
+---
+
+<EntryPage />

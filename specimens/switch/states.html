@@ -1,0 +1,355 @@
+<main class="sp" id="sp-top">
+  <h1>Switch</h1>
+  <p class="lead">
+    A native checkbox with role switch. The state shows by position and by the
+    word On or Off.
+  </p>
+  <label class="opt"><input type="checkbox" id="sp-play" />Play</label>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Off</h2>
+      <p class="note">
+        Position left, and the word Off. Click, press the label or press Space
+        to flip it.
+      </p>
+      <label class="sw"
+        ><input type="checkbox" role="switch" id="sw-off" /><span class="txt"
+          >Weekly digest</span
+        ><span class="word" aria-hidden="true"
+          ><span class="w-off">Off</span><span class="w-on">On</span></span
+        ></label
+      >
+    </section>
+    <section class="cell">
+      <h2 class="state">On</h2>
+      <p class="note">
+        Position right, and the word On. The change applies at once, with no
+        save button.
+      </p>
+      <label class="sw"
+        ><input type="checkbox" role="switch" id="sw-on" checked /><span
+          class="txt"
+          >Weekly digest</span
+        ><span class="word" aria-hidden="true"
+          ><span class="w-off">Off</span><span class="w-on">On</span></span
+        ></label
+      >
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <p class="note">A halo shows on hover. The second switch holds it on.</p>
+      <label class="sw"
+        ><input type="checkbox" role="switch" id="sw-hov1" /><span class="txt"
+          >Team alerts</span
+        ><span class="word" aria-hidden="true"
+          ><span class="w-off">Off</span><span class="w-on">On</span></span
+        ></label
+      >
+      <label class="sw is-hover"
+        ><input type="checkbox" role="switch" id="sw-hov2" /><span class="txt"
+          >Team alerts (hover held on)</span
+        ><span class="word" aria-hidden="true"
+          ><span class="w-off">Off</span><span class="w-on">On</span></span
+        ></label
+      >
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">
+        Tab to the first for the real ring. The second holds the focus on.
+      </p>
+      <label class="sw"
+        ><input type="checkbox" role="switch" id="sw-foc1" /><span class="txt"
+          >File sync</span
+        ><span class="word" aria-hidden="true"
+          ><span class="w-off">Off</span><span class="w-on">On</span></span
+        ></label
+      >
+      <label class="sw"
+        ><input
+          type="checkbox"
+          role="switch"
+          id="sw-foc2"
+          class="is-focus"
+        /><span class="txt">File sync (focus held on)</span
+        ><span class="word" aria-hidden="true"
+          ><span class="w-off">Off</span><span class="w-on">On</span></span
+        ></label
+      >
+    </section>
+    <section class="cell">
+      <h2 class="state">Disabled off</h2>
+      <p class="note">Dimmed, and the word Off. It takes no focus.</p>
+      <label class="sw"
+        ><input type="checkbox" role="switch" id="sw-dis1" disabled /><span
+          class="txt"
+          >Billing alerts</span
+        ><span class="word" aria-hidden="true"
+          ><span class="w-off">Off</span><span class="w-on">On</span></span
+        ></label
+      >
+    </section>
+    <section class="cell">
+      <h2 class="state">Disabled on</h2>
+      <p class="note">Dimmed, and the word On. It takes no focus.</p>
+      <label class="sw"
+        ><input
+          type="checkbox"
+          role="switch"
+          id="sw-dis2"
+          checked
+          disabled
+        /><span class="txt">Billing alerts</span
+        ><span class="word" aria-hidden="true"
+          ><span class="w-off">Off</span><span class="w-on">On</span></span
+        ></label
+      >
+    </section>
+    <section class="cell">
+      <h2 class="state">Loading</h2>
+      <p class="note">
+        The change is being saved. The switch is locked and the word says
+        Saving. It turns only while Play is ticked.
+      </p>
+      <label class="sw"
+        ><input
+          type="checkbox"
+          role="switch"
+          id="sw-load"
+          checked
+          disabled
+          aria-busy="true"
+        /><span class="txt">Team alerts</span
+        ><span class="word" aria-hidden="true"
+          ><span class="ring sm" aria-hidden="true"></span> Saving…</span
+        ></label
+      >
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .btn:hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .sw {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  .sp .sw input {
+    position: relative;
+    flex: none;
+    width: 48px;
+    height: 28px;
+    margin: 0;
+    border: 2px solid #8a8a8a;
+    border-radius: 14px;
+    background: #0a0a0a;
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: pointer;
+  }
+  .sp .sw input::before {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #d4d4d4;
+  }
+  .sp .sw input:checked {
+    border-color: #7cb7ff;
+    background: #7cb7ff;
+  }
+  .sp .sw input:checked::before {
+    background: #0a0a0a;
+    transform: translateX(20px);
+  }
+  .sp .sw:hover input,
+  .sp .sw.is-hover input {
+    box-shadow: 0 0 0 4px rgba(124, 183, 255, 0.4);
+  }
+  .sp .sw input:focus-visible,
+  .sp .sw input.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 4px;
+  }
+  .sp .sw input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .sp .sw:has(input:disabled) {
+    color: #b3b3b3;
+    cursor: not-allowed;
+  }
+  .sp .word {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .w-on {
+    display: none;
+  }
+  .sp .sw input:checked ~ .word .w-on {
+    display: inline;
+  }
+  .sp .sw input:checked ~ .word .w-off {
+    display: none;
+  }
+  .sp .ring {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #4a4a4a;
+    border-top-color: #7cb7ff;
+    border-radius: 50%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes sp-turn {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    .sp .sw input,
+    .sp .sw input::before {
+      transition:
+        transform 0.15s ease,
+        background-color 0.15s ease;
+    }
+    .sp:has(#sp-play:checked) .ring {
+      animation: sp-turn 0.9s linear infinite;
+    }
+  }
+</style>

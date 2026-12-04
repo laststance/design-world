@@ -1,0 +1,13 @@
+{
+  "id": "gutter--states",
+  "entry": "gutter",
+  "title": "Three gutters",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "The same four columns with 16, 24 and 32 px amber gutters, and radios that change the gap of a real three-card grid.",
+  "prompt": "Leave an even empty channel between neighbouring columns, rows and cards in a grid, and take its size from the spacing scale, such as 16 pixels on a phone and 24 or 32 pixels on a wide screen. Set the space between items with a gap on the grid and not with a margin on each item, so that no extra space shows at the outer edges. Keep the outer margin of the page separate from the gutter, and keep the gutter large enough that neighbouring boxes and their focus rings never touch. Widen the gutter as the screen grows and narrow it on a small screen.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "gutter/states.html"
+}

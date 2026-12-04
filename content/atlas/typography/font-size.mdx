@@ -1,0 +1,59 @@
+---
+title: 'Font size'
+description: 'Font size sets the height of the text, usually in px, rem or em in CSS or in points in print.'
+type: term
+mode: wide
+area: typography
+otherNames:
+  - 'Point size'
+  - 'Text size'
+describedAs:
+  - 'how big the letters appear'
+  - 'text that is small print or big headline size'
+describedAsJa:
+  - '文字がどれくらい大きく見えるか'
+  - '小さな注記から大きな見出しまでの文字の大きさ'
+notTheSameAs:
+  - entry: type-scale
+    difference: 'the whole set of sizes, where font size is one value'
+prompt: "Set font sizes in relative units such as rem, taken from a short scale of sizes, and keep body text at 16 px or more. Make each step in the scale clearly different from the next so that headings, body and captions can be told apart, and do not set text below 12 px. Do not block zoom or the reader's own text size setting, and check that the layout still works at 200 percent. On a small screen, let large headings get smaller within a safe minimum, and keep body text unchanged."
+checks:
+  - 'Body text is at least 16 px.'
+  - 'No text in the interface is smaller than 12 px.'
+  - "Raising the browser's text size makes all text larger."
+  - 'At 200 percent zoom no text is cut off and no content is lost.'
+  - 'Font sizes come from the size scale, not from scattered pixel values.'
+read:
+  - title: 'font-size CSS property'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-size'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'the keyword, length and percentage values, and relative units such as rem'
+  - title: 'Point size'
+    url: 'https://fonts.google.com/knowledge/glossary/point_size'
+    publisher: 'Google Fonts Knowledge'
+    kind: 'Glossary'
+    lookFor: 'points and pixels as units, and why the same point size looks different'
+  - title: 'Point size'
+    url: 'https://practicaltypography.com/point-size.html'
+    publisher: "Butterick's Practical Typography"
+    kind: 'Guidelines'
+    lookFor: 'the best point sizes for print and for the web'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - point size
+    - text size
+    - big
+    - letters
+    - appear
+    - small
+    - print
+    - headline
+    - 文字がどれくらい大きく見えるか
+    - 小さな注記から大きな見出しまでの文字の大きさ
+---
+
+<EntryPage />

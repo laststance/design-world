@@ -1,0 +1,31 @@
+- main:
+  - heading "Font weight" [level=1]
+  - paragraph: The same line at four weights. The number is the thickness of the strokes.
+  - heading "300 Light" [level=2]
+  - paragraph: "font-weight: 300"
+  - paragraph: Twelve invoices are open.
+  - paragraph: "Thin strokes: only for large text."
+  - heading "400 Regular" [level=2]
+  - paragraph: "font-weight: 400"
+  - paragraph: Twelve invoices are open.
+  - paragraph: Body text.
+  - heading "500 Medium" [level=2]
+  - paragraph: "font-weight: 500"
+  - paragraph: Twelve invoices are open.
+  - paragraph: Labels.
+  - heading "700 Bold" [level=2]
+  - paragraph: "font-weight: 700"
+  - paragraph: Twelve invoices are open.
+  - paragraph: Headings and strong emphasis.
+  - heading "Switch the larger sample" [level=2]
+  - group "Weight":
+    - text: Weight
+    - radio "300 Light"
+    - text: 300 Light
+    - radio "400 Regular" [checked]
+    - text: 400 Regular
+    - radio "500 Medium"
+    - text: 500 Medium
+    - radio "700 Bold"
+    - text: 700 Bold
+  - paragraph: Send the reminders before Friday so that no invoice becomes overdue.

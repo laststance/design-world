@@ -1,0 +1,27 @@
+- main:
+  - heading "CSS transition" [level=1]
+  - paragraph: A transition plays the change from a start value to an end value over a set time. The same button is shown at start, mid and end.
+  - heading "Start" [level=2]
+  - button "Open project"
+  - paragraph: "background #1f1f1f border #8a8a8a y 0 px"
+  - heading "Mid" [level=2]
+  - button "Open project"
+  - paragraph: "background #273f63 border #83a0c4 y -1 px"
+  - heading "End" [level=2]
+  - button "Open project"
+  - paragraph: "background #2f5fa8 border #7cb7ff y -2 px"
+  - heading "End, focus held on" [level=2]
+  - button "Open project"
+  - paragraph: Same end values, plus a ring. Held on by a class, so a phone sees it too.
+  - heading "Try it" [level=2]
+  - button "Open project"
+  - paragraph: Hover it, press Tab to focus it, or press and hold it. It takes 200 ms to the end and 200 ms back.
+  - heading "Move" [level=2]
+  - checkbox "Move the dot"
+  - text: Move the dot
+  - paragraph: "transition: transform 300ms ease-out"
+  - heading "Which properties" [level=2]
+  - paragraph: "transition: background-color 200ms ease-out, border-color 200ms ease-out, transform 200ms ease-out"
+  - paragraph: "Name each property. Never write transition: all."
+  - heading "Reduced motion" [level=2]
+  - paragraph: If your system asks for reduced motion, the button and the dot reach their end state at once. Nothing is lost.

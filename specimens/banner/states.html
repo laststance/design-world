@@ -1,0 +1,396 @@
+<main class="sp" id="sp-top">
+  <h1>Banner</h1>
+  <p class="lead">
+    A full-width strip at the top of a page or section. It sits in the page
+    flow, so it pushes the content down. Each cell shows a small page under its
+    banner.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Information</h2>
+      <div class="frame">
+        <section class="bn info">
+          <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="10" cy="10" r="8" />
+            <path d="M10 9v5M10 6v.01" />
+          </svg>
+          <p>
+            <strong>Information</strong> Weekly summaries now arrive on Mondays.
+          </p>
+        </section>
+        <div class="pg">
+          <p class="ph">Projects</p>
+          <p class="note">3 open, 1 late</p>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Warning</h2>
+      <div class="frame">
+        <section class="bn warn">
+          <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M10 3l8 14H2z" />
+            <path d="M10 8v4M10 14.5v.01" />
+          </svg>
+          <p>
+            <strong>Warning</strong> Planned work on Sunday, 02:00 to 03:00.
+          </p>
+        </section>
+        <div class="pg">
+          <p class="ph">Projects</p>
+          <p class="note">3 open, 1 late</p>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Critical</h2>
+      <div class="frame">
+        <section class="bn crit">
+          <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M7 2h6l5 5v6l-5 5H7l-5-5V7z" />
+            <path d="M10 6v5M10 14v.01" />
+          </svg>
+          <p>
+            <strong>Critical</strong> Invoices cannot be sent right now. We are
+            fixing it.
+          </p>
+        </section>
+        <div class="pg">
+          <p class="ph">Projects</p>
+          <p class="note">3 open, 1 late</p>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Dismissible</h2>
+      <input
+        type="checkbox"
+        id="sp-bn-gone"
+        class="vh"
+        aria-label="Dismiss the banner"
+      />
+      <div class="frame">
+        <section class="bn info bn-gone">
+          <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="10" cy="10" r="8" />
+            <path d="M10 9v5M10 6v.01" />
+          </svg>
+          <p><strong>Information</strong> Team folders are ready.</p>
+          <label class="x" for="sp-bn-gone"
+            ><svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M5 5l10 10M15 5L5 15" /></svg
+            ><span class="vh">Close the banner</span></label
+          >
+        </section>
+        <div class="pg">
+          <p class="ph">Projects</p>
+          <p class="note">The page moves up when the banner closes.</p>
+        </div>
+      </div>
+      <label class="btn again" for="sp-bn-gone">Show it again</label>
+      <p class="note">
+        Press the close icon, or Tab to it and press Space. A hidden checkbox
+        stands in for the close button.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">With action</h2>
+      <div class="frame">
+        <section class="bn warn">
+          <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M10 3l8 14H2z" />
+            <path d="M10 8v4M10 14.5v.01" />
+          </svg>
+          <p><strong>Warning</strong> Your trial ends in 3 days.</p>
+          <a class="act" href="#sp-top">Choose a plan</a>
+        </section>
+        <div class="pg">
+          <p class="ph">Projects</p>
+          <p class="note">3 open, 1 late</p>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Action hover and focus held</h2>
+      <div class="row">
+        <a class="act is-hover" href="#sp-top">Choose a plan (hover held)</a>
+        <a class="act is-focus" href="#sp-top">Choose a plan (focus held)</a>
+      </div>
+      <p class="note">
+        Held on by a class, so a phone shows both. Real hover and Tab work on
+        every action above.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp .ic {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    max-width: 100%;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #808080;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .btn:hover,
+  .sp .btn.is-hover {
+    border-color: #f5f5f5;
+    background: #2c2c2c;
+  }
+  .sp .btn:focus-visible,
+  .sp .btn.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp code {
+    font:
+      0.8125rem 'Geist Mono',
+      ui-monospace,
+      monospace;
+    color: #d4d4d4;
+    overflow-wrap: anywhere;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .btn {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+    }
+  }
+
+  .sp .info {
+    --c: #7cb7ff;
+    --bg: #10243a;
+  }
+  .sp .ok {
+    --c: #5fd08a;
+    --bg: #0f2a1b;
+  }
+  .sp .warn {
+    --c: #f5c04a;
+    --bg: #2e2410;
+  }
+  .sp .err {
+    --c: #ff8a80;
+    --bg: #331715;
+  }
+  .sp .crit {
+    --c: #ff8a80;
+    --bg: #4a1a17;
+  }
+  .sp .x {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #f5f5f5;
+    cursor: pointer;
+  }
+  .sp .x:hover,
+  .sp .x.is-hover {
+    background: rgba(255, 255, 255, 0.18);
+  }
+  .sp .x:focus-visible,
+  .sp .x.is-focus {
+    outline: 3px solid #f5f5f5;
+    outline-offset: -3px;
+  }
+  .sp .act {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #f5f5f5;
+    border-radius: 999px;
+    color: #f5f5f5;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .sp .act:hover,
+  .sp .act.is-hover {
+    background: #f5f5f5;
+    color: #0a0a0a;
+  }
+  .sp .act:focus-visible,
+  .sp .act.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .again,
+  .sp .gone-msg {
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .x,
+    .sp .act {
+      transition:
+        background-color 0.15s ease,
+        color 0.15s ease;
+    }
+  }
+
+  .sp .frame {
+    overflow: hidden;
+    border: 1px solid #808080;
+    border-radius: 10px;
+    background: #0a0a0a;
+  }
+  .sp .bn {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    padding: 12px 16px;
+    border-bottom: 3px solid var(--c);
+    background: var(--bg);
+  }
+  .sp .bn > .ic {
+    color: var(--c);
+  }
+  .sp .bn p {
+    flex: 1 1 10rem;
+    min-width: 0;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    color: #f5f5f5;
+    overflow-wrap: anywhere;
+  }
+  .sp .crit {
+    border-bottom-width: 5px;
+  }
+  .sp .bn .x {
+    margin: -8px -12px -8px auto;
+  }
+  .sp .bn .act {
+    margin: 0 0 0 32px;
+  }
+  .sp .pg {
+    display: grid;
+    gap: 4px;
+    padding: 16px;
+  }
+  .sp .ph {
+    font-weight: 600;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .sp:has(#sp-bn-gone:checked) .bn-gone {
+    display: none;
+  }
+  .sp:has(#sp-bn-gone:checked) .again {
+    display: inline-flex;
+  }
+  .sp #sp-bn-gone:focus-visible ~ .frame .x {
+    outline: 3px solid #f5f5f5;
+    outline-offset: -3px;
+  }
+  .sp #sp-bn-gone:focus-visible ~ .again {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+</style>

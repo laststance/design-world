@@ -1,0 +1,240 @@
+<main class="sp" id="sp-top">
+  <h1>Keyframe animation</h1>
+  <p class="lead">
+    A keyframe animation sets styles at named points in time, then plays them.
+    Three points are shown, then you can play them.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">0%</h2>
+      <div class="track snap k0"><span class="dot"></span></div>
+      <p class="val">x 0%<br />scale 1<br />opacity 1</p>
+      <p class="note">The first keyframe. Where the dot rests.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">50%</h2>
+      <div class="track snap k5"><span class="dot"></span></div>
+      <p class="val">x 50%<br />scale 1.5<br />opacity 0.6</p>
+      <p class="note">The middle keyframe. Bigger and fainter.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">100%</h2>
+      <div class="track snap k1"><span class="dot"></span></div>
+      <p class="val">x 100%<br />scale 1<br />opacity 1</p>
+      <p class="note">The last keyframe. The end of the run.</p>
+    </section>
+  </div>
+  <div class="stack">
+    <section class="cell">
+      <h2 class="state">Play</h2>
+      <label class="toggle" for="sp-play"
+        ><input type="checkbox" id="sp-play" />Play</label
+      >
+      <div class="track play"><span class="dot"></span></div>
+      <p class="note">
+        Checked: the dot loops, 2 s each way. Unchecked: it stands at the start.
+        Nothing moves until you check it.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">The keyframes</h2>
+      <p class="val">
+        <span class="ln">@keyframes sp-glide {</span>
+        <span class="ln in">0% { x: 0%; scale: 1; opacity: 1 }</span>
+        <span class="ln in">50% { x: 50%; scale: 1.5; opacity: 0.6 }</span>
+        <span class="ln in">100% { x: 100%; scale: 1; opacity: 1 }</span>
+        <span class="ln">}</span>
+        <span class="ln"
+          >animation: sp-glide 2s ease-in-out infinite alternate</span
+        >
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Reduced motion</h2>
+      <p class="note">
+        If your system asks for reduced motion, Play does not loop: the dot goes
+        to its last keyframe and stays there. The end state still shows.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul,
+  .sp fieldset {
+    margin: 0;
+    padding: 0;
+  }
+  .sp fieldset {
+    min-width: 0;
+    border: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .stack {
+    display: grid;
+    gap: 16px;
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .val {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+
+  .sp .toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    justify-self: start;
+    max-width: 100%;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #8a8a8a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .toggle input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+    cursor: pointer;
+  }
+  .sp .toggle:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+
+  .sp .track {
+    container-type: inline-size;
+    position: relative;
+    height: 32px;
+    border: 1px solid #4a4a4a;
+    border-radius: 16px;
+    background: #0a0a0a;
+  }
+  .sp .track::before {
+    content: '';
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    bottom: 7px;
+    width: 2px;
+    border-radius: 1px;
+    background: #8a8a8a;
+  }
+  .sp .dot {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #7cb7ff;
+  }
+  .sp:has(#sp-move:checked) .live .dot {
+    transform: translateX(160px);
+    transform: translateX(calc(100cqw - 30px));
+  }
+
+  .sp .k0 .dot {
+    left: 3px;
+  }
+  .sp .k5 .dot {
+    left: calc(3px + (100cqw - 30px) / 2);
+    transform: scale(1.5);
+    opacity: 0.6;
+  }
+  .sp .k1 .dot {
+    left: calc(100cqw - 27px);
+  }
+  .sp .ln {
+    display: block;
+  }
+  .sp .in {
+    padding-left: 16px;
+  }
+  .sp:has(#sp-play:checked) .play .dot {
+    transform: translateX(calc(100cqw - 30px));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes sp-glide {
+      0% {
+        transform: translateX(0) scale(1);
+        opacity: 1;
+      }
+      50% {
+        transform: translateX(calc((100cqw - 30px) / 2)) scale(1.5);
+        opacity: 0.6;
+      }
+      100% {
+        transform: translateX(calc(100cqw - 30px)) scale(1);
+        opacity: 1;
+      }
+    }
+    .sp:has(#sp-play:checked) .play .dot {
+      animation: sp-glide 2s ease-in-out infinite alternate;
+    }
+  }
+</style>

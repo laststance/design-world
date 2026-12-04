@@ -1,0 +1,21 @@
+- main:
+  - heading "Easing" [level=1]
+  - paragraph: Easing is how the speed changes during a move. The same dot, the same distance, four curves.
+  - heading "Move" [level=2]
+  - checkbox "Move all dots"
+  - text: Move all dots
+  - paragraph: Every dot takes 800 ms. Uncheck it to run each curve back.
+  - heading "linear" [level=2]
+  - paragraph: linear
+  - paragraph: Constant speed. Only for movement that never stops, such as a spinner.
+  - heading "ease-in" [level=2]
+  - paragraph: ease-in = cubic-bezier(0.42, 0, 1, 1)
+  - paragraph: Starts slowly, then rushes. For an element that leaves.
+  - heading "ease-out" [level=2]
+  - paragraph: ease-out = cubic-bezier(0, 0, 0.58, 1)
+  - paragraph: Starts fast, then settles. For an element that enters.
+  - heading "ease-in-out" [level=2]
+  - paragraph: ease-in-out = cubic-bezier(0.42, 0, 0.58, 1)
+  - paragraph: Slow, fast, slow. For a move that begins and ends on screen.
+  - heading "Reduced motion" [level=2]
+  - paragraph: If your system asks for reduced motion, every dot jumps to the end at once. The curve has nothing left to shape.

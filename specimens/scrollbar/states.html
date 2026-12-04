@@ -1,0 +1,547 @@
+<main class="sp" id="sp-top">
+  <h1>Scrollbar styles</h1>
+  <p class="lead">
+    Each box is a real scroll area. Scroll with the wheel, drag a bar, click a
+    track, or press Tab and use the keys. A still picture hides native bars, so
+    a drawn bar under each box shows how its bar looks.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Default bar</h2>
+      <p class="note">
+        The browser draws it. The thumb is as long as the share of rows you can
+        see. Click the track to move one page. It is drawn as a classic bar
+        here, so it shows in a still picture.
+      </p>
+      <div
+        class="area"
+        role="region"
+        tabindex="0"
+        aria-label="Default bar, invoice list"
+      >
+        <ul>
+          <li>Invoice 1041 · Paid</li>
+          <li>Invoice 1042 · Due soon</li>
+          <li>Invoice 1043 · Overdue</li>
+          <li>Invoice 1044 · Draft</li>
+          <li>Invoice 1045 · Paid</li>
+          <li>Invoice 1046 · Sent</li>
+          <li>Invoice 1047 · Paid</li>
+          <li>Invoice 1048 · Draft</li>
+          <li>Invoice 1049 · Due soon</li>
+        </ul>
+      </div>
+      <div class="sk sk-def" aria-hidden="true">
+        <span class="skl">Drawn bar, laid flat</span
+        ><span class="skt"><i></i></span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Thin bar</h2>
+      <p class="note">
+        scrollbar-width: thin takes less room and still drags. Chromium draws it
+        with rules of the same look.
+      </p>
+      <div
+        class="area thin"
+        role="region"
+        tabindex="0"
+        aria-label="Thin bar, invoice list"
+      >
+        <ul>
+          <li>Invoice 1041 · Paid</li>
+          <li>Invoice 1042 · Due soon</li>
+          <li>Invoice 1043 · Overdue</li>
+          <li>Invoice 1044 · Draft</li>
+          <li>Invoice 1045 · Paid</li>
+          <li>Invoice 1046 · Sent</li>
+          <li>Invoice 1047 · Paid</li>
+          <li>Invoice 1048 · Draft</li>
+          <li>Invoice 1049 · Due soon</li>
+        </ul>
+      </div>
+      <div class="sk sk-thin" aria-hidden="true">
+        <span class="skl">Drawn bar, laid flat</span
+        ><span class="skt"><i></i></span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Coloured bar</h2>
+      <p class="note">
+        scrollbar-color sets a blue thumb on a dark track. Chromium draws it
+        with rules of the same look.
+      </p>
+      <div
+        class="area tint"
+        role="region"
+        tabindex="0"
+        aria-label="Coloured bar, invoice list"
+      >
+        <ul>
+          <li>Invoice 1041 · Paid</li>
+          <li>Invoice 1042 · Due soon</li>
+          <li>Invoice 1043 · Overdue</li>
+          <li>Invoice 1044 · Draft</li>
+          <li>Invoice 1045 · Paid</li>
+          <li>Invoice 1046 · Sent</li>
+          <li>Invoice 1047 · Paid</li>
+          <li>Invoice 1048 · Draft</li>
+          <li>Invoice 1049 · Due soon</li>
+        </ul>
+      </div>
+      <div class="sk sk-tint" aria-hidden="true">
+        <span class="skl">Drawn bar, laid flat</span
+        ><span class="skt"><i></i></span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Custom thumb</h2>
+      <p class="note">
+        The thumb turns light on hover and blue while you drag it. A browser
+        that skips ::-webkit-scrollbar shows its default bar.
+      </p>
+      <div
+        class="area custom"
+        role="region"
+        tabindex="0"
+        aria-label="Custom thumb, invoice list"
+      >
+        <ul>
+          <li>Invoice 1041 · Paid</li>
+          <li>Invoice 1042 · Due soon</li>
+          <li>Invoice 1043 · Overdue</li>
+          <li>Invoice 1044 · Draft</li>
+          <li>Invoice 1045 · Paid</li>
+          <li>Invoice 1046 · Sent</li>
+          <li>Invoice 1047 · Paid</li>
+          <li>Invoice 1048 · Draft</li>
+          <li>Invoice 1049 · Due soon</li>
+        </ul>
+      </div>
+      <div class="sk sk-cus" aria-hidden="true">
+        <span class="skl">Drawn bar, laid flat</span
+        ><span class="skt"><i></i></span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hidden bar</h2>
+      <p class="note">
+        scrollbar-width: none. The wheel and keys still scroll, but nothing
+        shows that more rows wait below.
+      </p>
+      <div
+        class="area none"
+        role="region"
+        tabindex="0"
+        aria-label="Hidden bar, invoice list"
+      >
+        <ul>
+          <li>Invoice 1041 · Paid</li>
+          <li>Invoice 1042 · Due soon</li>
+          <li>Invoice 1043 · Overdue</li>
+          <li>Invoice 1044 · Draft</li>
+          <li>Invoice 1045 · Paid</li>
+          <li>Invoice 1046 · Sent</li>
+          <li>Invoice 1047 · Paid</li>
+          <li>Invoice 1048 · Draft</li>
+          <li>Invoice 1049 · Due soon</li>
+        </ul>
+      </div>
+      <div class="sk sk-none" aria-hidden="true">
+        <span class="skl">Drawn: no bar at all</span><span class="skt"></span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus (held on)</h2>
+      <p class="note">
+        A scroll area with tabindex 0 takes Tab focus. Then the arrows, Page Up,
+        Page Down, Home and End scroll it.
+      </p>
+      <div
+        class="area is-focus"
+        role="region"
+        tabindex="0"
+        aria-label="Focused area, invoice list"
+      >
+        <ul>
+          <li>Invoice 1041 · Paid</li>
+          <li>Invoice 1042 · Due soon</li>
+          <li>Invoice 1043 · Overdue</li>
+          <li>Invoice 1044 · Draft</li>
+          <li>Invoice 1045 · Paid</li>
+          <li>Invoice 1046 · Sent</li>
+          <li>Invoice 1047 · Paid</li>
+          <li>Invoice 1048 · Draft</li>
+          <li>Invoice 1049 · Due soon</li>
+        </ul>
+      </div>
+      <div class="sk sk-def" aria-hidden="true">
+        <span class="skl">Drawn bar, laid flat</span
+        ><span class="skt"><i></i></span>
+      </div>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Stable gutter</h2>
+      <p class="note">
+        scrollbar-gutter: stable keeps room for the bar. Tick the box: the blue
+        row edge of Auto moves left, Stable does not move.
+      </p>
+      <label class="opt"
+        ><input type="checkbox" id="sp-more" />Add three more rows</label
+      >
+      <div class="pair">
+        <div class="col">
+          <p class="cap">Auto gutter</p>
+          <div
+            class="area short auto"
+            role="region"
+            tabindex="0"
+            aria-label="Auto gutter, three rows"
+          >
+            <ul>
+              <li>Invoice 1041 · Paid</li>
+              <li>Invoice 1042 · Due soon</li>
+              <li>Invoice 1043 · Overdue</li>
+              <li class="more">Invoice 1044 · Paid</li>
+              <li class="more">Invoice 1045 · Due soon</li>
+              <li class="more">Invoice 1046 · Overdue</li>
+            </ul>
+          </div>
+          <div class="sk sk-auto" aria-hidden="true">
+            <span class="skl">Drawn: no room kept</span
+            ><span class="skt"></span>
+          </div>
+        </div>
+        <div class="col">
+          <p class="cap">Stable gutter</p>
+          <div
+            class="area short stable"
+            role="region"
+            tabindex="0"
+            aria-label="Stable gutter, three rows"
+          >
+            <ul>
+              <li>Invoice 1041 · Paid</li>
+              <li>Invoice 1042 · Due soon</li>
+              <li>Invoice 1043 · Overdue</li>
+              <li class="more">Invoice 1044 · Paid</li>
+              <li class="more">Invoice 1045 · Due soon</li>
+              <li class="more">Invoice 1046 · Overdue</li>
+            </ul>
+          </div>
+          <div class="sk sk-stable" aria-hidden="true">
+            <span class="skl">Drawn: room kept</span><span class="skt"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    align-items: start;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .btn:hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .area {
+    height: 8rem;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 0 12px;
+    border: 1px solid #8a8a8a;
+    border-radius: 8px;
+    background: #0a0a0a;
+  }
+  .sp .area li {
+    padding: 6px 0;
+    border-bottom: 1px solid #2e2e2e;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .sp .area.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .area::-webkit-scrollbar {
+    width: 15px;
+    height: 15px;
+  }
+  .sp .area::-webkit-scrollbar-track {
+    border-left: 1px solid #3a3a3a;
+    background: #262626;
+  }
+  .sp .area::-webkit-scrollbar-thumb {
+    border: 1px solid #262626;
+    background: #9a9a9a;
+  }
+  .sp .thin {
+    scrollbar-width: thin;
+  }
+  .sp .tint {
+    scrollbar-color: #7cb7ff #262626;
+  }
+  @supports selector(::-webkit-scrollbar) {
+    .sp .thin,
+    .sp .tint {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+    }
+    .sp .thin::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .sp .thin::-webkit-scrollbar-track {
+      border: 0;
+      background: transparent;
+    }
+    .sp .thin::-webkit-scrollbar-thumb {
+      border: 0;
+      border-radius: 4px;
+    }
+    .sp .tint::-webkit-scrollbar-thumb {
+      background: #7cb7ff;
+    }
+  }
+  .sp .none {
+    scrollbar-width: none;
+  }
+  .sp .none::-webkit-scrollbar {
+    display: none;
+  }
+  .sp .custom::-webkit-scrollbar {
+    width: 14px;
+    height: 14px;
+  }
+  .sp .custom::-webkit-scrollbar-track {
+    border: 0;
+    background: #262626;
+  }
+  .sp .custom::-webkit-scrollbar-thumb {
+    border: 3px solid #262626;
+    border-radius: 7px;
+    background: #8a8a8a;
+  }
+  .sp .custom::-webkit-scrollbar-thumb:hover {
+    background: #e5e5e5;
+  }
+  .sp .custom::-webkit-scrollbar-thumb:active {
+    background: #7cb7ff;
+  }
+  .sp .pair {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  }
+  .sp .col {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+  }
+  .sp .short {
+    height: 7rem;
+  }
+  .sp .short li {
+    border-right: 4px solid #7cb7ff;
+    background: #1f1f1f;
+  }
+  .sp .auto {
+    scrollbar-gutter: auto;
+  }
+  .sp .stable {
+    scrollbar-gutter: stable;
+  }
+  .sp .sk {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+  }
+  .sp .skl {
+    flex: none;
+  }
+  .sp .skt {
+    flex: 1;
+    display: block;
+    height: 15px;
+    border: 1px solid #3a3a3a;
+    background: #262626;
+  }
+  .sp .skt i {
+    display: block;
+    width: 55%;
+    height: 100%;
+    background: #9a9a9a;
+  }
+  .sp .sk-thin .skt {
+    height: 8px;
+    border: 0;
+    background: transparent;
+  }
+  .sp .sk-thin .skt i {
+    border-radius: 4px;
+  }
+  .sp .sk-tint .skt i {
+    background: #7cb7ff;
+  }
+  .sp .sk-cus .skt {
+    height: 14px;
+    border: 0;
+  }
+  .sp .sk-cus .skt i {
+    border: 3px solid #262626;
+    border-radius: 7px;
+    background: #8a8a8a;
+  }
+  .sp .sk-none .skt {
+    border: 1px dashed #8a8a8a;
+    background: transparent;
+  }
+  .sp .sk-auto .skt,
+  .sp .sk-stable .skt {
+    flex: none;
+    width: 15px;
+  }
+  .sp .sk-auto .skt {
+    border: 1px dashed #8a8a8a;
+    background: transparent;
+  }
+  .sp .sk-stable .skt {
+    background: repeating-linear-gradient(
+      45deg,
+      #7cb7ff 0 4px,
+      #262626 4px 8px
+    );
+  }
+  .sp .more {
+    display: none;
+  }
+  .sp:has(#sp-more:checked) .more {
+    display: list-item;
+  }
+</style>

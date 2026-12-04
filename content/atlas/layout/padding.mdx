@@ -1,0 +1,65 @@
+---
+title: 'Padding'
+description: "Padding is the space between an element's content and its border."
+type: term
+mode: wide
+area: layout
+otherNames:
+  - 'CSS padding'
+  - 'Inner spacing'
+describedAs:
+  - "the empty room between a box's text and its edge"
+  - 'the cushion inside a button around its label'
+describedAsJa:
+  - '箱の文字と縁の間にある余裕'
+  - 'ボタンの中で、ラベルのまわりにある余白'
+notTheSameAs:
+  - entry: margin
+    difference: 'space outside the border, between neighbouring elements, not inside it'
+  - entry: gutter
+    difference: 'the gap between columns or cards, set by the layout'
+prompt: "Add padding inside the element, between its content and its border, and take every value from the spacing scale (for example 8 px, 16 px and 24 px) instead of one-off numbers. Let the element's background and border enclose the padded area, and do not use padding to separate one element from the next; use margin or a gap for that. Give a control such as a button more padding on its sides than at its top and bottom, and keep the whole padded area clickable. On a small screen, reduce the padding by one step, but keep each touch target at least 44 px tall."
+checks:
+  - "The element's background colour fills the padded area."
+  - 'Setting the padding to 0 puts the content flush against the border.'
+  - 'Every padding value in the styles comes from the spacing scale.'
+  - 'A click on the padded edge of a button triggers the button.'
+  - 'A button on a phone is at least 44 px tall including its padding.'
+read:
+  - title: 'padding CSS property'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/padding'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'the one to four value shorthand, percentage values, and why negative values are invalid'
+  - title: 'Spacing'
+    url: 'https://web.dev/learn/css/spacing'
+    publisher: 'web.dev'
+    kind: 'Article'
+    lookFor: 'how padding and margin create space around content, and the logical padding properties'
+  - title: 'CSS box model'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Box_model'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the four areas of a box and where padding sits between content and border'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - css padding
+    - inner spacing
+    - empty
+    - room
+    - box's
+    - text
+    - edge
+    - cushion
+    - inside
+    - button
+    - around
+    - label
+    - 箱の文字と縁の間にある余裕
+    - ボタンの中で、ラベルのまわりにある余白
+---
+
+<EntryPage />

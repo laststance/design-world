@@ -1,0 +1,357 @@
+<main class="sp" id="sp-top">
+  <h1>Semantic colors</h1>
+  <p class="lead">
+    Four colors that each keep one meaning. Each message also has an icon and a
+    word, so color is never the only sign.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Success</h2>
+      <div class="m okl">
+        <svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20">
+          <circle cx="10" cy="10" r="8" />
+          <path d="M6 10.5l3 3 5-6" />
+        </svg>
+        <p><strong>Success.</strong> Invoice 1042 was saved.</p>
+      </div>
+      <p class="val">Light: back #dcfce7, edge #15803d, text #14532d</p>
+      <div class="m okd">
+        <svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20">
+          <circle cx="10" cy="10" r="8" />
+          <path d="M6 10.5l3 3 5-6" />
+        </svg>
+        <p><strong>Success.</strong> Invoice 1042 was saved.</p>
+      </div>
+      <p class="val">Dark: back #0f2e1a, edge #4ade80, text #bbf7d0</p>
+      <details>
+        <summary>Where it is used</summary>
+        <p class="note">Saved, paid, sent, done.</p>
+      </details>
+    </section>
+    <section class="cell">
+      <h2 class="state">Warning</h2>
+      <div class="m warnl">
+        <svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20">
+          <path d="M10 2.5l8 14H2z" />
+          <path d="M10 8v4M10 14.5v.5" />
+        </svg>
+        <p><strong>Warning.</strong> Invoice 1043 is due in 2 days.</p>
+      </div>
+      <p class="val">Light: back #fef3c7, edge #b45309, text #78350f</p>
+      <div class="m warnd">
+        <svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20">
+          <path d="M10 2.5l8 14H2z" />
+          <path d="M10 8v4M10 14.5v.5" />
+        </svg>
+        <p><strong>Warning.</strong> Invoice 1043 is due in 2 days.</p>
+      </div>
+      <p class="val">Dark: back #33260a, edge #fbbf24, text #fde68a</p>
+      <details>
+        <summary>Where it is used</summary>
+        <p class="note">Due soon, near a limit, needs a look.</p>
+      </details>
+    </section>
+    <section class="cell">
+      <h2 class="state">Error</h2>
+      <div class="m errl">
+        <svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20">
+          <circle cx="10" cy="10" r="8" />
+          <path d="M7 7l6 6M13 7l-6 6" />
+        </svg>
+        <p><strong>Error.</strong> Invoice 1044 could not be sent.</p>
+      </div>
+      <p class="val">Light: back #fee2e2, edge #b91c1c, text #7f1d1d</p>
+      <div class="m errd">
+        <svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20">
+          <circle cx="10" cy="10" r="8" />
+          <path d="M7 7l6 6M13 7l-6 6" />
+        </svg>
+        <p><strong>Error.</strong> Invoice 1044 could not be sent.</p>
+      </div>
+      <p class="val">Dark: back #3a1212, edge #f87171, text #fecaca</p>
+      <details>
+        <summary>Where it is used</summary>
+        <p class="note">Failed, blocked, or data lost.</p>
+      </details>
+    </section>
+    <section class="cell">
+      <h2 class="state">Info</h2>
+      <div class="m infol">
+        <svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20">
+          <circle cx="10" cy="10" r="8" />
+          <path d="M10 9v5M10 6v.5" />
+        </svg>
+        <p><strong>Info.</strong> Your team has 3 open tasks.</p>
+      </div>
+      <p class="val">Light: back #dbeafe, edge #1d4ed8, text #1e3a8a</p>
+      <div class="m infod">
+        <svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20">
+          <circle cx="10" cy="10" r="8" />
+          <path d="M10 9v5M10 6v.5" />
+        </svg>
+        <p><strong>Info.</strong> Your team has 3 open tasks.</p>
+      </div>
+      <p class="val">Dark: back #10264a, edge #7cb7ff, text #bfdbfe</p>
+      <details>
+        <summary>Where it is used</summary>
+        <p class="note">Neutral news, tips, status.</p>
+      </details>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .val {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #f5f5f5;
+    overflow-wrap: anywhere;
+  }
+  .sp .role {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp .choice {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp .choice legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid #767676;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .opt:hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .opt:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #14243a;
+  }
+  .sp .opt:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  /* The marks are drawn, not typed: the letters ○ ● □ ■ are not in Albert Sans, and a machine's own font would give
+     each a width of its own. The alternative text after the slash keeps the accessible name. */
+  .sp .opt span::before {
+    content: '' / '\25CB ';
+    display: inline-block;
+    box-sizing: border-box;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-right: 0.5rem;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    vertical-align: middle;
+  }
+  .sp .opt input:checked + span::before {
+    content: '' / '\25CF ';
+    background: currentColor;
+  }
+  .sp .opt.chk span::before {
+    content: '' / '\25A1 ';
+    border-radius: 2px;
+  }
+  .sp .opt.chk input:checked + span::before {
+    content: '' / '\25A0 ';
+    background: currentColor;
+  }
+  .sp .list {
+    display: grid;
+    gap: 4px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .sp .mark {
+    display: inline-block;
+    min-width: 1.25em;
+    font-weight: 700;
+  }
+  .sp .ok .mark {
+    color: #4ade80;
+  }
+  .sp .no .mark {
+    color: #f87171;
+  }
+  .sp .m {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid;
+    border-radius: 10px;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+  .sp .m svg {
+    flex: none;
+    margin-top: 1px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sp .m p {
+    min-width: 0;
+  }
+  .sp details summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    list-style: none;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+    cursor: pointer;
+  }
+  .sp details summary::before {
+    content: '\25B8';
+  }
+  .sp details[open] summary::before {
+    content: '\25BE';
+  }
+  .sp details summary:focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .okl {
+    border-color: #15803d;
+    background: #dcfce7;
+    color: #14532d;
+  }
+  .sp .okd {
+    border-color: #4ade80;
+    background: #0f2e1a;
+    color: #bbf7d0;
+  }
+  .sp .warnl {
+    border-color: #b45309;
+    background: #fef3c7;
+    color: #78350f;
+  }
+  .sp .warnd {
+    border-color: #fbbf24;
+    background: #33260a;
+    color: #fde68a;
+  }
+  .sp .errl {
+    border-color: #b91c1c;
+    background: #fee2e2;
+    color: #7f1d1d;
+  }
+  .sp .errd {
+    border-color: #f87171;
+    background: #3a1212;
+    color: #fecaca;
+  }
+  .sp .infol {
+    border-color: #1d4ed8;
+    background: #dbeafe;
+    color: #1e3a8a;
+  }
+  .sp .infod {
+    border-color: #7cb7ff;
+    background: #10264a;
+    color: #bfdbfe;
+  }
+</style>

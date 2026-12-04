@@ -1,0 +1,35 @@
+- main:
+  - heading "Color palette" [level=1]
+  - paragraph: Seven named colors make one palette. Each name keeps its job in the light theme and in the dark theme.
+  - heading "Light" [level=2]
+  - paragraph: Seven named colors. Each name has a value for the light theme.
+  - list:
+    - listitem: "Brand #2f5fe0 Main actions and links"
+    - listitem: "Ink #171717 Body text"
+    - listitem: "Muted #737373 Quiet text and borders"
+    - listitem: "Surface #f5f5f5 Page and card ground"
+    - listitem: "Success #15803d Done and saved"
+    - listitem: "Warning #b45309 Needs a look"
+    - listitem: "Error #b91c1c A problem"
+  - heading "Dark" [level=2]
+  - paragraph: The same seven names, each with its own dark value.
+  - list:
+    - listitem: "Brand #7c9cff Main actions and links"
+    - listitem: "Ink #f5f5f5 Body text"
+    - listitem: "Muted #a3a3a3 Quiet text and borders"
+    - listitem: "Surface #1a1a1a Page and card ground"
+    - listitem: "Success #4ade80 Done and saved"
+    - listitem: "Warning #fbbf24 Needs a look"
+    - listitem: "Error #f87171 A problem"
+  - heading "Use the names" [level=2]
+  - group "Theme":
+    - text: Theme
+    - radio "● Light" [checked]
+    - text: ● Light
+    - radio "○ Dark"
+    - text: ○ Dark
+  - paragraph: Project Harbor
+  - paragraph: Three invoices wait for review.
+  - button "Review now"
+  - text: ✓ Saved ! Check ✕ Failed
+  - paragraph: Only Brand, Ink, Surface, Success, Warning and Error are used here. Pick a theme and the same names change value.

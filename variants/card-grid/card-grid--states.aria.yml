@@ -1,0 +1,23 @@
+- main:
+  - heading "Card grid" [level=1]
+  - paragraph: Cards of equal width sit in rows and columns. The amber lines are the gap, the same in both directions. The grid drops to fewer columns as the width shrinks.
+  - heading "At 1280 px" [level=2]
+  - paragraph: "3 columns · gap: 16px"
+  - heading "At 768 px" [level=2]
+  - paragraph: "2 columns · gap: 16px"
+  - heading "At 390 px" [level=2]
+  - paragraph: "1 column · gap: 16px"
+  - 'heading "Live: the width of this box sets the columns" [level=2]'
+  - paragraph: Now showing 3 columns. Cards in one row share a height, and each card is one link. Tab visits them in order.
+  - link "Q4 invoices 12 open, 3 late Open":
+    - /url: "#sp-top"
+  - link "Design files 48 files, shared with the team Open":
+    - /url: "#sp-top"
+  - link "Onboarding tasks 7 of 9 done Open":
+    - /url: "#sp-top"
+  - link "Client list 31 clients Open":
+    - /url: "#sp-top"
+  - link "Expense reports 5 waiting for review Open":
+    - /url: "#sp-top"
+  - 'link "Team calendar Next: planning on Monday Open"':
+    - /url: "#sp-top"

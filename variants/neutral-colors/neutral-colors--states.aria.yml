@@ -1,0 +1,39 @@
+- main:
+  - heading "Neutral colors" [level=1]
+  - paragraph: "A ramp of quiet greys, tinted a little toward blue. Three steps do most of the work: 50, 500 and 900."
+  - heading "Ramp" [level=2]
+  - paragraph: Ten steps from light to dark. Each has a number, a value and one job.
+  - list:
+    - listitem: "50 #f6f7f9 Page background"
+    - listitem: "100 #eceef2 Card ground"
+    - listitem: "200 #d9dce3 Subtle border"
+    - listitem: "300 #bcc1cc Strong border"
+    - listitem: "400 #8f96a5 Disabled parts"
+    - listitem: "500 #646b7a Secondary text"
+    - listitem: "600 #4f5666 Icons"
+    - listitem: "700 #3b4150 Heading on light"
+    - listitem: "800 #272c38 Dark surface"
+    - listitem: "900 #151821 Body text"
+  - heading "50" [level=2]
+  - text: "50 · #f6f7f9"
+  - paragraph: The lightest step. It is the page background.
+  - paragraph: "Text 900 on 50: 16.5:1"
+  - heading "500" [level=2]
+  - text: "500 · #646b7a"
+  - paragraph: The middle step. It carries secondary text on a light ground.
+  - paragraph: "Text 500 on 50: 5.0:1"
+  - heading "900" [level=2]
+  - text: "900 · #151821"
+  - paragraph: The darkest step. It carries body text.
+  - paragraph: "Text 900 on 50: 16.5:1"
+  - heading "Try a text step on 50" [level=2]
+  - group "Text step":
+    - text: Text step
+    - radio "● 900" [checked]
+    - text: ● 900
+    - radio "○ 500"
+    - text: ○ 500
+    - radio "○ 400"
+    - text: ○ 400
+  - list:
+    - listitem: "✓ 900 on 50, 16.5:1: passes"

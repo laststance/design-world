@@ -1,0 +1,13 @@
+{
+  "id": "pointer--states",
+  "entry": "pointer",
+  "title": "Named pointer shapes",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Eight hover targets each set a real CSS cursor, with the name, the value and a drawn picture of the shape.",
+  "prompt": "Show a pointer shape that matches what lies under it: an arrow by default, a pointing hand over links and buttons, a text beam over editable text, a resize shape on edges that can be dragged, a grabbing hand during a drag, and a busy shape while the app works. Change the shape on hover only, and never rely on it alone, since keyboard and touch users never see it. Do not hide the pointer or swap it for a custom image unless the image is as clear and follows the mouse without lag. On a touch screen there is no pointer, so give every one of these states a visible focus or pressed style as well.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "pointer/states.html"
+}
