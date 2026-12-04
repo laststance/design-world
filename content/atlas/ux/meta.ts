@@ -1,2 +1,2 @@
-/** Blume's folder label for the UX area: its own word list would write "Ux", the site's name is "UX" (`AREA_LABELS`). */
+/** Blume's folder label for the UX area: its own word list would write "Ux" in llms.txt and the sidebar. */
 export default { title: 'UX' }
