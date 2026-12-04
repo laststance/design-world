@@ -509,10 +509,8 @@ test.describe('for a reader who welcomes motion', () => {
 
   test('a copy that reached the clipboard pulses the control once and draws its tick, which stays drawn', async ({
     page,
-    context,
   }) => {
     // Arrange
-    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await page.setViewportSize({ width: 1280, height: 720 })
     await page.goto('/atlas/components/drawer')
     await expect(page.locator('.stage-view')).toHaveAttribute(

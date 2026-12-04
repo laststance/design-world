@@ -143,10 +143,8 @@ test('a decision page opens on the variant its address names', async ({
 
 test('the copy control of the decision page copies the Prompt of the variant on the stage with the decision’s six checks', async ({
   page,
-  context,
 }) => {
   // Arrange
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto('/decisions/drawer-over-or-beside')
   await expect(page.locator('.stage-view')).toHaveAttribute(
@@ -181,10 +179,8 @@ test('the copy control of the decision page copies the Prompt of the variant on 
 
 test('"Report a problem" on the decision page opens a new GitHub issue that names the page, and "Copy page" copies the page’s Markdown copy', async ({
   page,
-  context,
 }) => {
   // Arrange
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/decisions/drawer-over-or-beside')
   const markdownCopy = await (
     await page.request.get('/decisions/drawer-over-or-beside.md')

@@ -26,10 +26,8 @@ test('the Drawer page shows the stage running the Overlay drawer, styled, inside
 
 test('switching the stage to Push changes the Prompt, the label of the copy control and what it copies', async ({
   page,
-  context,
 }) => {
   // Arrange
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto('/atlas/components/drawer')
   await expect(page.locator('.stage-view')).toHaveAttribute(
@@ -203,10 +201,8 @@ test('a link to an unknown or unpublished variant shows the first variant withou
 
 test('copying the Prompt reads "Copied" and says so in a polite live region', async ({
   page,
-  context,
 }) => {
   // Arrange
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto('/atlas/components/drawer')
   await expect(page.locator('.stage-view')).toHaveAttribute(
@@ -421,10 +417,8 @@ test('the stage of an entry with one variant is named after that variant', async
 
 test('"Copied" goes when the reader switches variant: the clipboard still holds the first Prompt', async ({
   page,
-  context,
 }) => {
   // Arrange
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto('/atlas/components/drawer')
   await expect(page.locator('.stage-view')).toHaveAttribute(
@@ -547,7 +541,8 @@ test("on a phone the label that lets the reader into the specimen stands at the 
           Math.round(specimen.height),
           Math.round(operateBox.y - view.y),
           Math.round(operateBox.height - view.height),
-        ]
+          // A difference a hair under 0 rounds to -0, which toEqual tells from 0: adding 0 makes it 0
+        ].map((px) => px + 0)
       : null,
   ).toEqual([8, 52, 60, 576, 0, 0])
 })
@@ -594,7 +589,8 @@ test("on a phone the label's strip says how to leave the specimen once the reade
           Math.round(stripBox.y + stripBox.height - view.y),
           Math.round(specimen.y - view.y),
           Math.round(specimen.height),
-        ]
+          // A difference a hair under 0 rounds to -0, which toEqual tells from 0: adding 0 makes it 0
+        ].map((px) => px + 0)
       : null,
   ).toEqual([0, 60, 60, 576])
   expect(stripsOnceLeft).toBe(0)
@@ -916,10 +912,8 @@ test.describe('a page read without scripts', () => {
 for (const edge of ['left', 'right'] as const) {
   test(`a press 2px from the ${edge} edge of the stage lets the reader in, and one 2px from the ${edge} edge of the copy control copies`, async ({
     page,
-    context,
   }) => {
     // Arrange
-    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await page.setViewportSize({ width: 1280, height: 720 })
     await page.goto('/atlas/components/drawer')

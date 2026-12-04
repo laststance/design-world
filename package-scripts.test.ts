@@ -33,7 +33,7 @@ test('builds the site the tests and the walker read with addresses of no host, a
   const scripts = packageScripts()
 
   // Act
-  const builds = ['test:e2e', 'walk', 'walk:all'].flatMap((name) =>
+  const builds = ['build:e2e', 'walk', 'walk:all'].flatMap((name) =>
     buildsIn(scripts[name] ?? ''),
   )
 

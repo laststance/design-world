@@ -52,8 +52,8 @@ const { title } = Astro.props
     margin: 0;
     background: #0a0a0a;
     font-family: 'Albert Sans', ui-sans-serif, system-ui, sans-serif;
-    /* Linux rounds each letter's advance to a whole pixel (hinting) and macOS does not, so a box that the text sizes
-       (a `ch` length, a shrink-to-fit item, a line that wraps) came out a pixel apart: this gives both the font's own
+    /* A browser may round each letter's advance to a whole pixel (hinting), so a box that the text sizes (a `ch`
+       length, a shrink-to-fit item, a line that wraps) came out a pixel apart: this gives every browser the font's own
        advances. */
     text-rendering: geometricPrecision;
   }

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 
 /**
  * The look of a specimen in words that are the same on every machine: what each element's styles come to. A still is a
- * picture, and another operating system draws its letters a little differently, so a picture can only be compared
+ * picture, and another machine draws its letters a little differently, so a picture can only be compared
  * with some tolerance, in which a small change (a corner, a border) is lost. The styles are compared exactly beside it.
  */
 
@@ -157,9 +157,11 @@ export function fingerprintOf(look: readonly string[]): string {
 
 /**
  * The flags Chromium takes wherever a still is taken or compared: the recording (`pnpm specimens:record`) and the test
- * of the stills both launch it with them. Linux draws letters with coloured edges for an LCD screen and macOS draws
- * none, so a still taken on one and compared on the other differed at every letter (4.13% of the pixels of a narrow
- * still full of text). Without LCD text both draw letters in grey, and the still that differs most differs by 2.14%.
+ * of the stills both launch it with them. With LCD text on, letters are drawn with coloured edges, and whether it is on
+ * follows the screen settings of the machine, so a still taken with one setting and compared with the other differed at
+ * every letter (4.13% of the pixels of a narrow still full of text). Without LCD text letters are drawn in grey, so a
+ * still does not depend on the screen settings of the machine that takes it, and the still that differs most differs by
+ * 2.14%.
  *
  * @example
  * ```ts

@@ -15,19 +15,19 @@ concurrency:
 
 jobs:
   walk:
-    name: Walk (${{ matrix.shard }}/2)
+    name: Walk (${{ matrix.project }})
     runs-on: ubuntu-24.04
-    # A fast runner installs the browsers in about a minute and walks in about
+    # A fast runner installs the browser in about a minute and walks in about
     # three. One runner spent 28 minutes installing, and the 30 minute limit
     # then cancelled the walk about a minute after it had started. Sixty covers
     # that install and the walk.
     timeout-minutes: 60
     strategy:
-      # Each half reports on its own, also when the other fails
+      # Each engine reports on its own, also when another fails
       fail-fast: false
       matrix:
-        # The walker's tests in two halves at once, so that the walk takes no longer than the other checks
-        shard: [1, 2]
+        # The walker's three engines at once, so that the walk takes no longer than the other checks
+        project: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -36,13 +36,13 @@ jobs:
       - name: Prepare environment
         uses: ./.github/actions/prepare
 
-      # The three engines the walker compares; --with-deps adds the system libraries they need on the runner.
-      - name: Install the browsers for Playwright
-        run: pnpm exec playwright install --with-deps chromium firefox webkit
+      # The engine of the project; --with-deps adds the system libraries it needs on the runner.
+      - name: Install the browser for Playwright
+        run: pnpm exec playwright install --with-deps ${{ matrix.project }}
 
       # Builds the site, serves it on 127.0.0.1 and follows a seeded sample of what a reader can do (the same
       # walks in every run), without motion and with it, comparing the page with the walker's model after every action;
       # takes seeded bursts of the same actions without waiting and judges the page by its address once it has come to
-      # rest; then what else must hold in the three engines (tests/walk/). Playwright gives each half its share.
+      # rest; then what else must hold in the engine (tests/walk/). Each engine walks its own project.
       - name: Walk
-        run: pnpm walk --shard ${{ matrix.shard }}/2
+        run: pnpm walk --project=${{ matrix.project }}

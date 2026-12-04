@@ -16,7 +16,7 @@ import { parse } from 'yaml'
 
 import { runFallow } from './fallow-run.ts'
 import { assertStaticBuild } from './lib/host-headers.ts'
-import playwrightConfig from './playwright.config.ts'
+import playwrightConfig, { CHROMIUM_ONLY_SPECS } from './playwright.config.ts'
 import vitestConfig from './vitest.config.ts'
 
 /** One step of a job, as the workflow file holds it. */
@@ -33,12 +33,19 @@ interface Step {
 interface Job {
   readonly 'continue-on-error'?: boolean
   readonly if?: string
+  readonly needs?: string | readonly string[]
+  readonly strategy?: {
+    readonly 'fail-fast'?: boolean
+    readonly matrix?: Readonly<Record<string, unknown>>
+  }
   readonly env?: Readonly<Record<string, string>>
   readonly steps: readonly Step[]
 }
 
 /** A workflow file: when it runs, and its jobs. */
 interface Workflow {
+  readonly permissions?: Readonly<Record<string, string>>
+  readonly concurrency?: { readonly group?: string }
   readonly on: {
     readonly push?: { readonly branches?: readonly string[] }
     readonly pull_request?: { readonly branches?: readonly string[] }
@@ -329,14 +336,22 @@ test('runs lint, type check, unit tests with V8 coverage and the Playwright test
     typecheck: runCommandsOf(readWorkflow('typecheck.yml').jobs.typecheck),
     unit: runCommandsOf(readWorkflow('test.yml').jobs.unit),
     e2e: runCommandsOf(readWorkflow('e2e.yml').jobs.e2e),
+    build: runCommandsOf(readWorkflow('e2e.yml').jobs.build),
   }
 
   // Assert
   expect(commandsByWorkflow.lint).toEqual(['pnpm lint'])
   expect(commandsByWorkflow.typecheck).toEqual(['pnpm typecheck'])
   expect(commandsByWorkflow.unit).toEqual(['pnpm test:unit'])
-  expect(commandsByWorkflow.e2e).toContain('pnpm test:e2e')
-  expect(scripts['test:e2e']).toMatch(/&& playwright test$/u)
+  expect(commandsByWorkflow.build).toEqual(['pnpm build:e2e'])
+  expect(commandsByWorkflow.e2e).toContain(
+    'pnpm test:e2e:built --project=${{ matrix.project }} --shard=${{ matrix.shard }}/3 --reporter=blob',
+  )
+  expect(scripts['build:e2e']).toBe(
+    'pnpm build:hosted && SITE_URL= VERCEL= pnpm build',
+  )
+  expect(scripts['test:e2e']).toBe('pnpm build:e2e && pnpm test:e2e:built')
+  expect(scripts['test:e2e:built']).toBe('playwright test')
   expect(scripts['test:unit']).toBe('vitest run --coverage')
   // The lens test, which compares each specimen's accessibility tree with its committed one, is in the suite's folder
   expect(playwrightConfig.testDir).toBe('./tests/site')
@@ -360,7 +375,7 @@ test('the lens, the keyboard, the flows, the accessibility check and the widths 
   const places = {
     suiteFolder,
     projects: projects.map((project) => project.name),
-    servers: projects.map((project) => String(project.use?.baseURL)),
+    server: String(playwrightConfig.use?.baseURL),
     specsInTheSuiteFolder: specsOnTheBuild.filter((spec) =>
       existsSync(join(suiteFolder, spec)),
     ),
@@ -369,8 +384,8 @@ test('the lens, the keyboard, the flows, the accessibility check and the widths 
   // Assert
   expect(places).toEqual({
     suiteFolder: './tests/site',
-    projects: ['site'],
-    servers: ['http://127.0.0.1:8821'],
+    projects: ['chromium', 'firefox', 'webkit', 'iphone', 'ipad'],
+    server: 'http://127.0.0.1:8821',
     specsInTheSuiteFolder: [
       'accessibility.spec.ts',
       'decision-page.spec.ts',
@@ -382,13 +397,194 @@ test('the lens, the keyboard, the flows, the accessibility check and the widths 
   })
 })
 
+test('runs the end-to-end matrix over the five projects of the config in three shards each, after the build job, and never stops at the first failure', () => {
+  // Arrange
+  const workflow = readWorkflow('e2e.yml')
+  const e2e = workflow.jobs.e2e
+  const matrix = e2e?.strategy?.matrix
+
+  // Act
+  const projectsOfTheConfig = (playwrightConfig.projects ?? []).map(
+    (project) => project.name,
+  )
+
+  // Assert
+  expect(Object.keys(workflow.jobs)).toEqual(['build', 'e2e', 'report'])
+  expect(e2e?.needs).toBe('build')
+  expect(e2e?.strategy?.['fail-fast']).toBe(false)
+  expect(matrix?.project).toEqual(projectsOfTheConfig)
+  expect(matrix?.project).toEqual([
+    'chromium',
+    'firefox',
+    'webkit',
+    'iphone',
+    'ipad',
+  ])
+  expect(matrix?.shard).toEqual([1, 2, 3])
+  // The iPhone and the iPad run in WebKit, so each job installs the one browser of its project
+  expect(matrix?.include).toEqual([
+    { project: 'chromium', browser: 'chromium' },
+    { project: 'firefox', browser: 'firefox' },
+    { project: 'webkit', browser: 'webkit' },
+    { project: 'iphone', browser: 'webkit' },
+    { project: 'ipad', browser: 'webkit' },
+  ])
+})
+
+test('makes the builds once in a job of their own, hands them to every job of the matrix, and keeps a blob report of every shard also when it failed', () => {
+  // Arrange
+  const workflow = readWorkflow('e2e.yml')
+  const e2e = workflow.jobs.e2e
+  const steps = e2e?.steps ?? []
+
+  // Act
+  const download = steps.find((step) =>
+    step.uses?.startsWith('actions/download-artifact@'),
+  )
+  const buildUpload = workflow.jobs.build?.steps.find((step) =>
+    step.uses?.startsWith('actions/upload-artifact@'),
+  )
+  const blobUpload = steps.find((step) =>
+    String(step.with?.name).startsWith('blob-report-'),
+  )
+
+  // Assert
+  expect(runCommandsOf(workflow.jobs.build)).toEqual(['pnpm build:e2e'])
+  // The suite's server reads dist/, the specs read .hosted-build/dist, and `blume preview` needs .blume
+  expect(buildUpload?.with?.path).toBe('dist\n.hosted-build/dist\n.blume\n')
+  expect(buildUpload?.with?.['include-hidden-files']).toBe(true)
+  expect(download?.with?.name).toBe('site-builds')
+  expect(runCommandsOf(e2e)).toEqual([
+    'pnpm exec playwright install --with-deps ${{ matrix.browser }}',
+    'pnpm test:e2e:built --project=${{ matrix.project }} --shard=${{ matrix.shard }}/3 --reporter=blob',
+  ])
+  expect(blobUpload?.if).toBe('${{ always() }}')
+})
+
+test('merges the blob reports of every shard into one HTML report in a job that always runs, and fails the run when the build or a shard failed', () => {
+  // Arrange
+  const report = readWorkflow('e2e.yml').jobs.report
+  const steps = report?.steps ?? []
+
+  // Act
+  const failStep = steps.find((step) => step.run?.includes('exit 1'))
+
+  // Assert
+  expect(report?.needs).toEqual(['build', 'e2e'])
+  expect(report?.if).toBe('${{ always() }}')
+  expect(runCommandsOf(report)[0]).toBe(
+    'pnpm exec playwright merge-reports --reporter=html ./all-blob-reports',
+  )
+  expect(failStep?.if).toBe(
+    "${{ needs.build.result != 'success' || needs.e2e.result != 'success' }}",
+  )
+})
+
+test('walks the three engines of the walker as a matrix of one job each that never stops at the first failure, and keeps the jobs of the end-to-end matrix and the walker within the 20 a runner pool takes at once', () => {
+  // Arrange
+  const walk = readWorkflow('walk.yml').jobs.walk
+  const e2e = readWorkflow('e2e.yml').jobs.e2e
+  const walkProjects = walk?.strategy?.matrix?.project
+  const e2eProjects = e2e?.strategy?.matrix?.project
+  const e2eShards = e2e?.strategy?.matrix?.shard
+
+  // Act
+  const jobsAtOnce =
+    (Array.isArray(e2eProjects) ? e2eProjects.length : 0) *
+      (Array.isArray(e2eShards) ? e2eShards.length : 0) +
+    (Array.isArray(walkProjects) ? walkProjects.length : 0)
+
+  // Assert
+  expect(walk?.strategy?.['fail-fast']).toBe(false)
+  expect(walkProjects).toEqual(['chromium', 'firefox', 'webkit'])
+  expect(runCommandsOf(walk)).toEqual([
+    'pnpm exec playwright install --with-deps ${{ matrix.project }}',
+    'pnpm walk --project=${{ matrix.project }}',
+  ])
+  expect(jobsAtOnce).toBeLessThanOrEqual(18)
+})
+
+test('pins every action of every workflow to a full commit with its version in a comment, gives the end-to-end and walk workflows read-only permissions and a concurrency group, and never lets a checkout keep the token', () => {
+  // Arrange
+  const files = [
+    ...readdirSync('.github/workflows').map(
+      (file) => `.github/workflows/${file}`,
+    ),
+    '.github/actions/prepare/action.yml',
+  ]
+  const usesLines = files.flatMap((file) =>
+    readFileSync(file, 'utf8')
+      .split('\n')
+      .filter((line) => /\buses:/u.test(line))
+      .map((line) => `${file}: ${line.trim()}`),
+  )
+
+  // Act
+  const unpinned = usesLines.filter(
+    (line) =>
+      !/uses: (\.\/\S+|[\w.-]+\/[\w./-]+@[0-9a-f]{40} # v\d+(\.\d+)*)$/u.test(
+        line,
+      ),
+  )
+  const workflows = ['e2e.yml', 'walk.yml'].map(readWorkflow)
+  const checkouts = workflows.flatMap((workflow) =>
+    Object.values(workflow.jobs).flatMap((job) =>
+      job.steps.filter((step) => step.uses?.startsWith('actions/checkout@')),
+    ),
+  )
+
+  // Assert
+  expect(usesLines.length).toBeGreaterThan(20)
+  expect(unpinned).toEqual([])
+  expect(workflows.map((workflow) => workflow.permissions)).toEqual([
+    { contents: 'read' },
+    { contents: 'read' },
+  ])
+  expect(workflows.map((workflow) => workflow.concurrency?.group)).toEqual([
+    'e2e-${{ github.ref }}',
+    'walk-${{ github.ref }}',
+  ])
+  expect(checkouts.map((step) => step.with?.['persist-credentials'])).toEqual([
+    false,
+    false,
+    false,
+    false,
+  ])
+})
+
+test('leaves out of firefox, webkit, iphone and ipad only the specs that Chromium alone can run, so that no spec is bound away without a change to this list', () => {
+  // Arrange
+  const projects = playwrightConfig.projects ?? []
+
+  // Act
+  const ignoredBy = Object.fromEntries(
+    projects.map((project) => [project.name, project.testIgnore ?? []]),
+  )
+
+  // Assert
+  expect(CHROMIUM_ONLY_SPECS.map(({ spec }) => spec)).toEqual([
+    'stills.spec.ts',
+    'touch-laptop.spec.ts',
+  ])
+  expect(CHROMIUM_ONLY_SPECS.every(({ reason }) => reason.length > 20)).toBe(
+    true,
+  )
+  expect(ignoredBy).toEqual({
+    chromium: [],
+    firefox: ['**/stills.spec.ts', '**/touch-laptop.spec.ts'],
+    webkit: ['**/stills.spec.ts', '**/touch-laptop.spec.ts'],
+    iphone: ['**/stills.spec.ts', '**/touch-laptop.spec.ts'],
+    ipad: ['**/stills.spec.ts', '**/touch-laptop.spec.ts'],
+  })
+})
+
 test('has every pull request run the gates: lint, types, unit tests with coverage, the Playwright tests (the lens and the keyboard among them), the four fallow checks and fallow audit', () => {
   // Arrange
   const gates = [
     { file: 'lint.yml', command: 'pnpm lint' },
     { file: 'typecheck.yml', command: 'pnpm typecheck' },
     { file: 'test.yml', command: 'pnpm test:unit' },
-    { file: 'e2e.yml', command: 'pnpm test:e2e' },
+    { file: 'e2e.yml', command: 'pnpm test:e2e:built' },
     { file: 'fallow.yml', command: 'pnpm dead-code' },
     { file: 'fallow.yml', command: 'pnpm dupes' },
     { file: 'fallow.yml', command: 'pnpm architecture' },

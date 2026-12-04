@@ -161,7 +161,7 @@ A reference site about interface design for developers who build UI with a codin
   (`node-version.test.ts`).
 - There is one build. `pnpm build` is `blume build`, into `dist/`. It holds every page, variant and specimen the content
   has. `pnpm build:hosted` is the same build with a base address, moved to `.hosted-build/dist`: only a build with a
-  base address writes a sitemap and the social cards. `pnpm test:e2e` and `pnpm walk` make the builds they read.
+  base address writes a sitemap and the social cards. `pnpm test:e2e` (`pnpm build:e2e`) and `pnpm walk` make the builds they read.
 - `blume.config.ts` loads the catalog when Blume loads the configuration: a wrong file fails every command at once,
   naming the file and the key, with its code from `ERRORS.md`. It leaves out the index pages that would list nothing
   (`content.exclude`, from `unpublishedIndexPages`).
@@ -198,8 +198,13 @@ A reference site about interface design for developers who build UI with a codin
   `specimens/`) beside the code they test. DOM tests run in happy-dom (`// @vitest-environment happy-dom`). The run
   writes `coverage/coverage-final.json`, which `pnpm health` scores from: a component with branches needs a test, or
   its CRAP score fails `pnpm health`.
-- End-to-end tests: `pnpm test:e2e` makes the hosted build and the build, then runs Playwright in Chromium
-  (`playwright.config.ts`, specs in `tests/site/`). The scripts clear `SITE_URL` and `VERCEL` for every build the tests
+- End-to-end tests: `pnpm test:e2e` makes the hosted build and the build (`pnpm build:e2e`), then runs Playwright
+  (`pnpm test:e2e:built`) in five projects, all of them in parallel (`fullyParallel`): `chromium` (Desktop Chrome),
+  `firefox` (Desktop Firefox), `webkit` (Desktop Safari), `iphone` (iPhone 15) and `ipad` (iPad Pro 11)
+  (`playwright.config.ts`, specs in `tests/site/`). One project: `pnpm test:e2e:built --project=firefox` (after the
+  builds). CI (`.github/workflows/e2e.yml`) makes the builds once in a `build` job, then runs each project in 3 shards
+  as a matrix (`fail-fast: false`, one blob report for each), and a `report` job merges the blobs into one HTML report
+  and fails the run when a shard failed. The scripts clear `SITE_URL` and `VERCEL` for every build the tests
   read, which would otherwise give the files a host's addresses (`package-scripts.test.ts`). The build is served by
   `blume preview` on 127.0.0.1:8821: the suite adds `--host 127.0.0.1 --port 8821` to `pnpm preview`; run by hand, it
   serves at http://localhost:4321, which answers on `localhost` and not on `127.0.0.1`. Nothing else may hold the port
@@ -207,7 +212,7 @@ A reference site about interface design for developers who build UI with a codin
   acting on an island, wait for it to hydrate (the stage's `data-phase`, or an `astro-island` without `ssr`).
 - The walker: `pnpm walk` (`playwright.walk.config.ts`, specs in `tests/walk/`) follows a seeded sample of what a reader
   can do (sixteen actions: tabs, skip links, Back, Forward, links, copies, entering and leaving a specimen) in
-  Chromium, Firefox and WebKit, without motion and with it. After every action it compares the page with a model, once
+  Chromium, Firefox and WebKit, without motion and with it (CI walks each engine in a job of its own: `--project=`). After every action it compares the page with a model, once
   nothing has moved for `SETTLED_MS`. `pnpm walk:all` takes every sequence of three (`WALK_ALL=1`; over an hour).
   `WALK_URL` walks another commit's server; the two scripts clear it.
   - A new action or a new promise of the stage belongs in its model, and whatever the walker waits for is also a rule it

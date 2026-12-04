@@ -148,10 +148,8 @@ test('each small Copy of the Drawer page has a name of its own that starts with 
 
 test("the Copy of a row of the Variants section copies that variant's one Prompt", async ({
   page,
-  context,
 }) => {
   // Arrange
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/atlas/components/drawer')
   const pushRow = page.locator('#drawer--push')
   await expect(pushRow.locator('astro-island')).not.toHaveAttribute(
@@ -172,10 +170,8 @@ test("the Copy of a row of the Variants section copies that variant's one Prompt
 
 test("the Copy beside the Drawer's own Prompt copies that one Prompt", async ({
   page,
-  context,
 }) => {
   // Arrange
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/atlas/components/drawer')
   const promptSection = page.getByRole('region', {
     name: 'Prompt',
@@ -298,10 +294,8 @@ test('the Drawer page offers "Copy page" and a "Report a problem" link that open
 
 test('"Copy page" copies the Markdown copy of the Drawer page', async ({
   page,
-  context,
 }) => {
   // Arrange
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/atlas/components/drawer')
   const markdownCopy = await (
     await page.request.get('/atlas/components/drawer.md')
