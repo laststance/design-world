@@ -1,0 +1,29 @@
+- main:
+  - heading "Gutter" [level=1]
+  - paragraph: A gutter is the empty space between columns, and between rows. Here it is amber. The same four columns, three gutter sizes.
+  - heading "16 px" [level=2]
+  - paragraph:
+    - text: "gutter: 16 px"
+    - code: "gap: 16px"
+    - text: The amber lines are the space between columns.
+  - heading "24 px" [level=2]
+  - paragraph:
+    - text: "gutter: 24 px"
+    - code: "gap: 24px"
+    - text: The amber lines are the space between columns.
+  - heading "32 px" [level=2]
+  - paragraph:
+    - text: "gutter: 32 px"
+    - code: "gap: 32px"
+    - text: The amber lines are the space between columns.
+  - 'heading "Try it: change the gutter of a real grid" [level=2]'
+  - group "Gutter":
+    - text: Gutter
+    - radio "16 px"
+    - text: 16 px
+    - radio "24 px" [checked]
+    - text: 24 px
+    - radio "32 px"
+    - text: 32 px
+  - text: Projects 12 active Invoices 5 unpaid Tasks 31 open
+  - paragraph: "Now: gap: 24px"

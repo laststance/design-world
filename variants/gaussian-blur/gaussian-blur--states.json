@@ -1,0 +1,13 @@
+{
+  "id": "gaussian-blur--states",
+  "entry": "gaussian-blur",
+  "title": "Blur radii",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A drawn picture at 0, 4 and 16 px, edge halo against enlarged edges, and a blur switch with sharp text.",
+  "prompt": "Soften an image or element with a blur of a chosen radius, so that detail fades smoothly in every direction, and pick the radius by purpose: a few pixels for a gentle softening, more for a backdrop or a loading preview. Enlarge the blurred element slightly or clip it, so that its faded border does not show as a hard edge or a halo. Never blur text that people must read, and keep any important information in sharp form on top of the blurred layer. Animate the radius sparingly and stop the animation when the person asks for reduced motion.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "gaussian-blur/states.html"
+}

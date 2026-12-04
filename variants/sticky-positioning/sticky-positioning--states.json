@@ -1,0 +1,13 @@
+{
+  "id": "sticky-positioning--states",
+  "entry": "sticky-positioning",
+  "title": "Sticky and plain headings",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Two real scroll boxes with the same rows: one heading sticks to the top edge, the other scrolls away.",
+  "prompt": "Use position: sticky with an inset such as top: 0 (or the height of the bar above it) so that the element scrolls with the page until it reaches that offset in its scroll container, and then stays there. Check that no ancestor between it and the scroll container sets overflow, and that its parent is tall enough, because the element stays stuck only while its parent is in view. Give it an opaque background and a stacking order so content that scrolls beneath it does not show through. On a small screen, keep the stuck element short so it does not cover most of the viewport, and make sure a focused control that scrolls into view is not hidden behind it.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "sticky-positioning/states.html"
+}

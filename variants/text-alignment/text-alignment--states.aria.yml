@@ -1,0 +1,40 @@
+- main:
+  - heading "Text alignment" [level=1]
+  - paragraph: How lines of text sit in their box. The blue lines mark the left and right edges of each box.
+  - heading "start" [level=2]
+  - paragraph:
+    - code: "text-align: start"
+  - paragraph: Send the March invoice to the design team today and check that each task has an owner.
+  - paragraph: Each line begins at the same edge. Best for reading.
+  - heading "center" [level=2]
+  - paragraph:
+    - code: "text-align: center"
+  - paragraph: Send the March invoice to the design team today and check that each task has an owner.
+  - paragraph: Both edges ragged. For short text only.
+  - heading "end" [level=2]
+  - paragraph:
+    - code: "text-align: end"
+  - paragraph: Send the March invoice to the design team today and check that each task has an owner.
+  - paragraph: The right edge is straight and the left is ragged.
+  - heading "justify" [level=2]
+  - paragraph:
+    - code: "text-align: justify"
+  - paragraph: Send the March invoice to the design team today and check that each task has an owner.
+  - paragraph: Both edges straight; the gaps between words change.
+  - heading "start, right-to-left" [level=2]
+  - paragraph:
+    - code: "text-align: start with dir=\"rtl\""
+  - paragraph: Send the March invoice to the design team today and check that each task has an owner
+  - paragraph: In a right-to-left page, start is the right edge.
+  - 'heading "Try it: pick an alignment" [level=2]'
+  - group "Alignment of the paragraph":
+    - text: Alignment of the paragraph
+    - radio "start" [checked]
+    - text: start
+    - radio "center"
+    - text: center
+    - radio "end"
+    - text: end
+    - radio "justify"
+    - text: justify
+  - paragraph: The team sent the March invoice on Friday. The client paid it three days later, and the file moved to the archive. Each task in the project now shows a clear owner and a due date.

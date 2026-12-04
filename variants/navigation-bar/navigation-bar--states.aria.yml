@@ -1,0 +1,109 @@
+- main:
+  - heading "Navigation bar" [level=1]
+  - paragraph: "A row of links to the main sections of a site. Every bar here is a real labelled nav with real links: hover and Tab to any link to see it live."
+  - heading "Rest" [level=2]
+  - navigation "Sections at rest":
+    - list:
+      - listitem:
+        - link "Projects":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Invoices":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Tasks":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Files":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Team":
+          - /url: "#sp-top"
+  - paragraph: No link matches this page, so none is marked. On a phone the row scrolls sideways inside the bar.
+  - heading "Link hover held" [level=2]
+  - navigation "Sections with hover held":
+    - list:
+      - listitem:
+        - link "Projects":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Invoices":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Tasks":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Files":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Team":
+          - /url: "#sp-top"
+  - paragraph: "Invoices shows the hover look: a fill and an underline. Held on by a class."
+  - heading "Focus held" [level=2]
+  - navigation "Sections with focus held":
+    - list:
+      - listitem:
+        - link "Projects":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Invoices":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Tasks":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Files":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Team":
+          - /url: "#sp-top"
+  - paragraph: Tasks shows the keyboard focus ring. Held on by a class.
+  - heading "Current page" [level=2]
+  - navigation "Sections with the current page marked":
+    - list:
+      - listitem:
+        - link "Projects":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Invoices":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Tasks":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Files":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Team":
+          - /url: "#sp-top"
+  - paragraph:
+    - text: "Invoices is the current page: bold, with a bar under it, and"
+    - code: aria-current="page"
+    - text: .
+  - heading "Dropdown open" [level=2]
+  - navigation "Sections with a dropdown open":
+    - list:
+      - listitem:
+        - link "Projects":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Invoices":
+          - /url: "#sp-top"
+      - listitem:
+        - group:
+          - text: More
+          - list:
+            - listitem:
+              - link "Reports":
+                - /url: "#sp-top"
+            - listitem:
+              - link "Exports":
+                - /url: "#sp-top"
+            - listitem:
+              - link "Settings":
+                - /url: "#sp-top"
+  - paragraph: Enter or Space on More opens and closes the panel. Closing with Escape needs script.
+  - heading "Mobile collapsed" [level=2]
+  - navigation "Sections collapsed for a phone":
+    - group: Menu
+  - paragraph: On a narrow screen the links fold into one Menu button. Press it to open the panel.

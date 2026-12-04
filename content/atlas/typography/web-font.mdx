@@ -1,0 +1,64 @@
+---
+title: 'Web font'
+description: 'A web font is a font file served with a web page and applied with @font-face so that the page can use typefaces the device does not have.'
+type: term
+mode: wide
+area: typography
+otherNames:
+  - 'Webfont'
+  - '@font-face'
+  - 'Custom font'
+describedAs:
+  - 'a custom typeface that the page downloads so it looks the same on every device'
+  - 'brand lettering loaded from a font file'
+describedAsJa:
+  - 'どの端末でも同じ見た目になるよう、ページがダウンロードして使う書体'
+  - 'フォントファイルから読み込んだブランドの文字'
+notTheSameAs: []
+prompt: 'Load custom font files with an @font-face rule, in a compressed format such as WOFF2, from the same site, and load only the weights, styles and character ranges that the page uses. Set a font-display value so that text shows at once in a fallback font and swaps when the file arrives, and choose a fallback with similar metrics so the layout does not jump. Preload the one file that the first screen needs. Keep text as real text with a generic fallback family, so that it stays readable if the file fails.'
+checks:
+  - 'Text shows in a fallback font while the font file loads.'
+  - 'Swapping to the loaded font moves the layout by almost nothing.'
+  - 'The page still reads correctly when the font file fails to load.'
+  - 'Only the weights and styles that the page uses are downloaded.'
+  - 'Font files are served in WOFF2 format.'
+read:
+  - title: 'Web font'
+    url: 'https://fonts.google.com/knowledge/glossary/web_font'
+    publisher: 'Google Fonts Knowledge'
+    kind: 'Glossary'
+    lookFor: 'web fonts as fonts not installed by default, plus WOFF and WOFF2'
+  - title: 'Web typography'
+    url: 'https://en.wikipedia.org/wiki/Web_typography'
+    publisher: 'Wikipedia'
+    kind: 'Reference'
+    lookFor: 'how fonts reach the browser, and the history of web typography'
+  - title: 'Using web fonts'
+    url: 'https://fonts.google.com/knowledge/using_type/using_web_fonts'
+    publisher: 'Google Fonts Knowledge'
+    kind: 'Guidelines'
+    lookFor: 'the three steps of loading, referencing and styling web fonts'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - webfont
+    - '@font-face'
+    - custom font
+    - typeface
+    - page
+    - downloads
+    - looks
+    - same
+    - every
+    - device
+    - brand
+    - lettering
+    - loaded
+    - file
+    - どの端末でも同じ見た目になるよう、ページがダウンロードして使う書体
+    - フォントファイルから読み込んだブランドの文字
+---
+
+<EntryPage />

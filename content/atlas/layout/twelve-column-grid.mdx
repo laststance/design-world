@@ -1,0 +1,70 @@
+---
+title: '12-column grid'
+description: 'A 12-column grid divides the page width into twelve equal columns so that content blocks can span any number of them.'
+type: term
+mode: wide
+area: layout
+otherNames:
+  - 'Twelve column system'
+  - '12 columns'
+  - 'Twelve-column grid'
+describedAs:
+  - 'a page split into twelve invisible strips so content can take 3, 4 or 6 of them'
+  - 'a page layout where widths come in twelfths'
+describedAsJa:
+  - '見えない12本の帯に分け、3本・4本・6本分などで幅を決めるページ'
+  - '幅を12分の何かで決める配置'
+notTheSameAs:
+  - entry: css-grid-layout
+    difference: 'the browser feature behind it, which can make any number of columns'
+prompt: 'Divide the content width into twelve equal columns with one fixed gutter between them, and size each block by the number of columns it spans, so that blocks of 3, 4 and 6 columns add up to full rows. At 1280 px let blocks span 3, 4 or 6 columns, at 768 px let them span 6 or 12, and at 390 px let every block span all 12 so that they stack. Keep the gutter the same on every row, align block edges to column edges, and keep the source order, reading order and focus order the same whatever a block spans. Set a maximum width and side padding on the container so the grid never touches the window edge.'
+checks:
+  - 'Three blocks that each span four columns fill one row exactly.'
+  - 'The gutter between columns has the same width in every row.'
+  - 'At 390 px wide every block spans all twelve columns.'
+  - 'The left and right edges of blocks in different rows line up on column edges.'
+  - 'The Tab key reaches the blocks in the same order as the source.'
+read:
+  - title: 'Grid system · Bootstrap v5.3'
+    url: 'https://getbootstrap.com/docs/5.3/layout/grid/'
+    publisher: 'Bootstrap'
+    kind: 'Documentation'
+    lookFor: 'the twelve-column grid with its column classes, gutters and the breakpoints where columns stack'
+  - title: 'Responsive Web Design Grid'
+    url: 'https://www.w3schools.com/css/css_rwd_grid.asp'
+    publisher: 'W3Schools'
+    kind: 'Documentation'
+    lookFor: 'a 12-column grid view built with percentage widths and a media query'
+  - title: 'Ten modern layouts in one line of CSS'
+    url: 'https://web.dev/articles/one-line-layouts'
+    publisher: 'web.dev'
+    kind: 'Article'
+    lookFor: 'the 12-span grid built with a few lines of grid CSS'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - twelve column system
+    - 12 columns
+    - twelve-column grid
+    - page
+    - split
+    - invisible
+    - strips
+    - content
+    - can
+    - take
+    - '3'
+    - '4'
+    - '6'
+    - them
+    - layout
+    - widths
+    - come
+    - twelfths
+    - 見えない12本の帯に分け、3本・4本・6本分などで幅を決めるページ
+    - 幅を12分の何かで決める配置
+---
+
+<EntryPage />

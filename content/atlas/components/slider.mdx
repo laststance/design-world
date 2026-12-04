@@ -1,0 +1,75 @@
+---
+title: 'Slider'
+description: 'A slider is a control with a thumb on a track that picks a value in a range by dragging or by the arrow keys.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Range input'
+  - 'Slider control'
+  - 'Seek bar'
+describedAs:
+  - 'knob I drag along a line to choose an amount'
+  - 'bar with a handle for volume or brightness'
+describedAsJa:
+  - '線の上でつまみを動かして量を決める部品'
+  - '音量や明るさを変える棒と丸'
+notTheSameAs:
+  - entry: progress-bar
+    difference: 'shows progress and cannot be dragged to set a value'
+prompt: 'Draw a horizontal track with a draggable thumb that picks a value between a minimum and a maximum, fill the track from the minimum up to the thumb, and put the smallest value on the leading side. Let people drag the thumb, click or tap the track to jump, and use the arrow keys for small steps, Page Up and Page Down for large steps, and Home and End for the two ends. Expose it to screen readers as a slider with a name, its current value and its range, show the current value as text beside it, and add tick marks when the values are discrete. Give it hover, focus, dragging and disabled states, make the thumb at least 44 pixels across on a touch screen, and pair it with a text field when exact values matter.'
+checks:
+  - 'Dragging the thumb changes the value and the filled part of the track follows it.'
+  - 'The arrow keys change the value by one step and Home and End jump to the minimum and the maximum.'
+  - 'A screen reader reads the slider with a name, its current value and its range.'
+  - 'The current value is also shown as text near the thumb.'
+  - 'The thumb cannot move past the minimum or the maximum.'
+read:
+  - title: 'Sliders'
+    url: 'https://developer.apple.com/design/human-interface-guidelines/sliders'
+    publisher: 'Apple Human Interface Guidelines'
+    kind: 'Guidelines'
+    lookFor: 'the filled track, thumb, tick marks and live feedback of a slider'
+  - title: 'Slider'
+    url: 'https://component.gallery/components/slider/'
+    publisher: 'The Component Gallery'
+    kind: 'Reference'
+    lookFor: 'the slider definition, the other name range input and many examples'
+  - title: 'Slider'
+    url: 'https://namethatui.com/macos/slider'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'the named parts of a slider, such as the thumb and the track'
+  - title: 'Slider Pattern'
+    url: 'https://www.w3.org/WAI/ARIA/apg/patterns/slider/'
+    publisher: 'W3C APG'
+    kind: 'Pattern'
+    lookFor: 'keyboard interaction and the properties for value, minimum and maximum'
+  - title: 'Sliders'
+    url: 'https://m3.material.io/components/sliders/overview'
+    publisher: 'Material Design 3'
+    kind: 'Guidelines'
+    lookFor: 'continuous, discrete, centered and range-selection sliders'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - range input
+    - slider control
+    - seek bar
+    - knob
+    - i
+    - drag
+    - along
+    - line
+    - choose
+    - amount
+    - handle
+    - volume
+    - brightness
+    - 線の上でつまみを動かして量を決める部品
+    - 音量や明るさを変える棒と丸
+---
+
+<EntryPage />

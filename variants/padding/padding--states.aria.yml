@@ -1,0 +1,30 @@
+- main:
+  - heading "Padding" [level=1]
+  - paragraph: Padding is the space between a box's content and its border. It takes the box's own background. The amber ring is the padding.
+  - heading "0" [level=2]
+  - paragraph:
+    - code: "padding: 0"
+    - text: The text touches the edge.
+  - heading "8 px" [level=2]
+  - paragraph:
+    - code: "padding: 8px"
+    - text: A small ring of room around the text.
+  - heading "24 px" [level=2]
+  - paragraph:
+    - code: "padding: 24px"
+    - text: A roomy ring. The box grows by 48 px in each direction.
+  - 'heading "Try it: change the padding of a real box" [level=2]'
+  - group "Padding":
+    - text: Padding
+    - radio "0"
+    - text: "0"
+    - radio "8 px" [checked]
+    - text: 8 px
+    - radio "24 px"
+    - text: 24 px
+    - radio "8 px 24 px"
+    - text: 8 px 24 px
+  - text: Invoice 1042 Paid on 12 Jan. The amber ring is padding. Its size changes, and the text never moves out of the box.
+  - paragraph:
+    - text: "Now:"
+    - code: "padding: 8px"

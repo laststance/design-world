@@ -1,0 +1,428 @@
+<main class="sp" id="sp-top">
+  <h1>Responsive layout</h1>
+  <p class="lead">
+    One page, three forms. The amber tiles are the parts that reflow when the
+    window changes. Below the drawings, a live page follows the real window
+    width.
+  </p>
+  <div class="trio">
+    <section class="cell">
+      <h2 class="state">At 1280 px</h2>
+      <div class="dv d" aria-hidden="true">
+        <span class="bx hd"><b>Workroom</b><b>Projects Tasks</b></span>
+        <div class="rg r3">
+          <i class="tl"></i><i class="tl"></i><i class="tl"></i
+          ><i class="tl"></i><i class="tl"></i><i class="tl"></i>
+        </div>
+      </div>
+      <p class="note">
+        <span class="val">Desktop</span> · 3 columns<br />Links sit in the
+        header.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">At 768 px</h2>
+      <div class="dv t" aria-hidden="true">
+        <span class="bx hd"><b>Workroom</b><b>≡</b></span>
+        <div class="rg r2">
+          <i class="tl"></i><i class="tl"></i><i class="tl"></i
+          ><i class="tl"></i><i class="tl"></i><i class="tl"></i>
+        </div>
+      </div>
+      <p class="note">
+        <span class="val">Tablet</span> · 2 columns<br />Links move into a menu.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">At 390 px</h2>
+      <div class="dv p" aria-hidden="true">
+        <span class="bx hd"><b>≡</b></span>
+        <div class="rg r1">
+          <i class="tl"></i><i class="tl"></i><i class="tl"></i
+          ><i class="tl"></i><i class="tl"></i><i class="tl"></i>
+        </div>
+      </div>
+      <p class="note">
+        <span class="val">Phone</span> · 1 column<br />Tiles stack.
+      </p>
+    </section>
+  </div>
+  <section class="cell">
+    <h2 class="state">Live: follows the real window width</h2>
+    <p class="note">
+      On screen now:
+      <b class="f-p">phone form (under 640 px): 1 column, a menu button</b
+      ><b class="f-t">tablet form (640 to 1023 px): 2 columns, a menu button</b
+      ><b class="f-d"
+        >desktop form (1024 px and up): 3 columns, links in the header</b
+      >
+    </p>
+    <div class="lv">
+      <div class="lvh">
+        <b>Workroom</b>
+        <details class="menu">
+          <summary>Menu</summary>
+          <ul>
+            <li><a href="#sp-top">Projects</a></li>
+            <li><a href="#sp-top">Invoices</a></li>
+            <li><a href="#sp-top">Tasks</a></li>
+          </ul>
+        </details>
+        <nav class="links" aria-label="Workroom sections">
+          <a href="#sp-top">Projects</a><a href="#sp-top">Invoices</a
+          ><a href="#sp-top">Tasks</a>
+        </nav>
+      </div>
+      <div class="lvg">
+        <div>Project Atlas</div>
+        <div>Project Birch</div>
+        <div>Invoice batch 12</div>
+        <div>Invoice batch 13</div>
+        <div>Task list: launch</div>
+        <div>Task list: audit</div>
+      </div>
+    </div>
+  </section>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp dl,
+  .sp dd {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp code,
+  .sp .val {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+  }
+  .sp .val {
+    color: #f5a524;
+  }
+  .sp .tag {
+    justify-self: start;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: #f5a524;
+    color: #0a0a0a;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .sp .draw {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+    max-width: 20rem;
+    padding: 8px;
+    border: 1px dashed #8a8a8a;
+    border-radius: 8px;
+    background: #0f0f0f;
+  }
+  .sp .bx {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    min-height: 20px;
+    padding: 2px 4px;
+    border: 1px solid #6b6b6b;
+    border-radius: 4px;
+    background: #262626;
+    color: #f5f5f5;
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+  .sp .ac {
+    border-color: #f5a524;
+    background: #f5a524;
+    color: #0a0a0a;
+    font-weight: 600;
+  }
+  .sp .acx {
+    border-color: #f5a524;
+    background: rgba(245, 165, 36, 0.35);
+  }
+  .sp .fs {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp .fs legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid #6b6b6b;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .opt:hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .opt input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: #f5a524;
+  }
+  .sp .opt:has(input:checked) {
+    border-color: #f5a524;
+    background: #2a2008;
+  }
+  .sp .opt:has(input:focus-visible) {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+  }
+  .sp .trio {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  }
+  .sp .dv {
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    padding: 6px;
+    border: 2px solid #8a8a8a;
+    border-radius: 6px;
+    background: #0f0f0f;
+  }
+  .sp .dv.d {
+    max-width: 200px;
+  }
+  .sp .dv.t {
+    max-width: 130px;
+  }
+  .sp .dv.p {
+    max-width: 72px;
+  }
+  .sp .hd {
+    display: flex;
+    justify-content: space-between;
+    min-height: 16px;
+    padding: 1px 4px;
+    font-size: 0.625rem;
+  }
+  .sp .rg {
+    display: grid;
+    gap: 4px;
+  }
+  .sp .r3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .sp .r2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .sp .r1 {
+    grid-template-columns: 1fr;
+  }
+  .sp .tl {
+    display: block;
+    height: 14px;
+    border: 1px solid #f5a524;
+    border-radius: 2px;
+    background: rgba(245, 165, 36, 0.35);
+  }
+  .sp .lv {
+    display: grid;
+    gap: 12px;
+    padding: 12px;
+    border: 1px dashed #8a8a8a;
+    border-radius: 8px;
+    background: #0f0f0f;
+  }
+  .sp .lvh {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+  .sp .lvh b {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .sp .menu {
+    min-width: 0;
+  }
+  .sp .menu summary {
+    display: flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid #6b6b6b;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-size: 0.875rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .sp .menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .sp .menu summary:hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .menu summary:focus-visible,
+  .sp .menu a:focus-visible,
+  .sp .links a:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+  }
+  .sp .menu ul {
+    display: grid;
+    padding: 0;
+    list-style: none;
+  }
+  .sp .menu a,
+  .sp .links a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    color: #f5f5f5;
+    text-decoration: none;
+  }
+  .sp .menu a:hover,
+  .sp .links a:hover {
+    background: #2c2c2c;
+  }
+  .sp .links {
+    display: none;
+    gap: 4px;
+  }
+  .sp .lvg {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp .lvg div {
+    display: flex;
+    align-items: center;
+    min-height: 56px;
+    padding: 8px 12px;
+    border: 1px solid #f5a524;
+    border-radius: 8px;
+    background: rgba(245, 165, 36, 0.35);
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+  }
+  .sp .note b.f-p,
+  .sp .note b.f-t,
+  .sp .note b.f-d {
+    color: #f5a524;
+  }
+  .sp .f-t,
+  .sp .f-d {
+    display: none;
+  }
+  @media (min-width: 640px) {
+    .sp .f-p {
+      display: none;
+    }
+    .sp .f-t {
+      display: inline;
+    }
+    .sp .lvg {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .sp .f-t {
+      display: none;
+    }
+    .sp .f-d {
+      display: inline;
+    }
+    .sp .lvg {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .sp .menu {
+      display: none;
+    }
+    .sp .links {
+      display: flex;
+    }
+  }
+</style>

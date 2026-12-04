@@ -1,0 +1,13 @@
+{
+  "id": "navigation-bar--states",
+  "entry": "navigation-bar",
+  "title": "Labelled link bars",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Real nav landmarks with rest, hover, focus, current page, an open dropdown and a collapsed phone menu.",
+  "prompt": "Build a horizontal row of links near the top of the page, inside the page header, that lists the main sections of the site and wraps them in a labelled navigation landmark. Style the link of the current page so it stands out and expose it to screen readers as the current page, and give every link a hover style and a visible keyboard focus ring. Make each link reachable with Tab in reading order. Below a medium screen width, collapse the row into one menu button that opens the same links in a panel, closes on Escape and returns focus to the button.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "navigation-bar/states.html"
+}

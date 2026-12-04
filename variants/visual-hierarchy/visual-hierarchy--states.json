@@ -1,0 +1,13 @@
+{
+  "id": "visual-hierarchy--states",
+  "entry": "visual-hierarchy",
+  "title": "Flat and clear card",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "The same card with flat and with clear emphasis, plus a blur check that shows what still stands out.",
+  "prompt": "Rank the elements of each screen by importance and show the rank with size, weight, colour, contrast, space and position, so that the eye meets the most important element first and the next one after it. Give the main heading and the one primary action clearly more weight than everything else, show no more than four levels of emphasis, and make secondary information smaller or lighter but still readable. Keep the heading levels in the markup and the tab order in line with the visual ranking, so that a screen reader user meets things in the same order. On a small screen, keep the same ranking in one column and keep the primary action visible without long scrolling.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "visual-hierarchy/states.html"
+}

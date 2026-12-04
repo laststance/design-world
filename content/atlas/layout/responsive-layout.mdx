@@ -1,0 +1,64 @@
+---
+title: 'Responsive layout'
+description: 'A responsive layout is one page design that changes its structure to fit the width of the viewport instead of keeping one fixed size.'
+type: term
+mode: wide
+area: layout
+otherNames:
+  - 'Responsive web design'
+  - 'RWD'
+  - 'Responsive design'
+describedAs:
+  - 'one page that rearranges itself when the window gets narrower or wider'
+  - 'columns that stack into one on a phone'
+describedAsJa:
+  - '画面の幅が変わると並びが組み替わる1つのページ'
+  - 'スマホでは列が1本に積み重なる画面'
+notTheSameAs: []
+prompt: 'Build one page that changes its structure with the width of the viewport: use relative units for the base, and add a breakpoint where the content starts to break, not at the width of a named device. At about 1280 px show the full multi-column layout, at about 768 px reduce it to two columns, and at about 390 px stack everything in one column in reading order. Keep text readable without zoom, never let the page scroll sideways, and keep every control at least 44 px tall for touch. Keep the focus order the same as the visual order at every width, and keep navigation that moves or hides reachable by keyboard and screen reader.'
+checks:
+  - 'At 390 px wide the page has no horizontal scrollbar.'
+  - 'At 390 px wide the columns stack into one in reading order.'
+  - 'At 1280 px wide the content shows in several columns.'
+  - 'Body text is at least 16 px at every width.'
+  - 'The Tab key moves through controls in the same order as they appear on screen at every width.'
+read:
+  - title: 'Responsive web design - Learn web development'
+    url: 'https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'media queries, fluid layouts and flexible images, plus the viewport meta tag'
+  - title: 'Responsive web design'
+    url: 'https://en.wikipedia.org/wiki/Responsive_web_design'
+    publisher: 'Wikipedia'
+    kind: 'Reference'
+    lookFor: 'flexible grids, flexible images and media queries, and where the term came from'
+  - title: 'Responsive Web Design'
+    url: 'https://alistapart.com/article/responsive-web-design/'
+    publisher: 'A List Apart'
+    kind: 'Article'
+    lookFor: 'the essay that coined the term, built on fluid grids, flexible images and media queries'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - responsive web design
+    - rwd
+    - responsive design
+    - one
+    - page
+    - rearranges
+    - itself
+    - window
+    - gets
+    - narrower
+    - wider
+    - columns
+    - stack
+    - phone
+    - 画面の幅が変わると並びが組み替わる1つのページ
+    - スマホでは列が1本に積み重なる画面
+---
+
+<EntryPage />

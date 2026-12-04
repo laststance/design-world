@@ -1,0 +1,68 @@
+---
+title: 'Search Field'
+description: 'A search field is a single-line text field for typing a query, usually with a magnifier icon and a clear button.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Search box'
+  - 'Search bar'
+  - 'Search input'
+describedAs:
+  - 'text box with a magnifying glass for finding things'
+  - 'rounded field with a small x to clear it'
+describedAsJa:
+  - '虫眼鏡が付いた探す入力欄'
+  - '消去の小さな×が出る丸い欄'
+notTheSameAs: []
+prompt: 'Build a single-line field with a magnifier icon, placeholder text that names what can be searched, and a clear button that shows only while the field holds text. Give it a label that a screen reader reads, run the search on Enter and clear the text on Escape. While the person types, show suggestions or live results in a list below that the arrow keys can move through, announce the result count politely, and show recent searches when the empty field has focus. Keep the field at least 44 pixels tall on a small screen, and let it open from an icon button when space is short.'
+checks:
+  - 'The clear button shows only while the field contains text and empties the field when pressed.'
+  - 'Pressing Enter runs the search with the typed text.'
+  - 'Typing shows suggestions that the Up and Down arrow keys can move through.'
+  - 'The field has an accessible name that a screen reader reads out.'
+  - 'An empty field that has focus shows recent searches.'
+read:
+  - title: 'Search fields'
+    url: 'https://developer.apple.com/design/human-interface-guidelines/search-fields'
+    publisher: 'Apple Human Interface Guidelines'
+    kind: 'Guidelines'
+    lookFor: 'placeholder text, instant results, suggestions, scope bars and tokens for search'
+  - title: 'Search input'
+    url: 'https://component.gallery/components/search-input/'
+    publisher: 'The Component Gallery'
+    kind: 'Reference'
+    lookFor: 'what search inputs are for, with global and local search examples'
+  - title: 'Search Field'
+    url: 'https://namethatui.com/macos/search-field'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'the named parts of a search field, from the magnifier to the clear button'
+  - title: '<input type="search"> HTML attribute value'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/search'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'how the search type differs from the text type and how to label it'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - search box
+    - search bar
+    - search input
+    - text
+    - magnifying
+    - glass
+    - finding
+    - things
+    - rounded
+    - field
+    - small
+    - x
+    - clear
+    - 虫眼鏡が付いた探す入力欄
+    - 消去の小さな×が出る丸い欄
+---
+
+<EntryPage />

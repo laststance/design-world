@@ -1,0 +1,548 @@
+<main class="sp" id="sp-top">
+  <h1>Flat design</h1>
+  <p class="lead">
+    Solid colour fills, simple icons and no shadow. Rank comes from colour, size
+    and weight, not from depth.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Card</h2>
+      <article class="fcard">
+        <div class="fhead">
+          <span class="badge-ic">
+            <svg
+              viewBox="0 0 24 24"
+              width="24"
+              height="24"
+              fill="none"
+              stroke="#0a0a0a"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M5 12.5l4.5 4.5L19 7.5" />
+            </svg>
+          </span>
+          <h3>Team invoices</h3>
+        </div>
+        <p>Twelve invoices are open this month.</p>
+        <p>Two are overdue and need a reminder.</p>
+        <div class="row">
+          <button type="button" class="fbtn">Send reminders</button>
+          <button type="button" class="fbtn ghost">View list</button>
+        </div>
+      </article>
+      <p class="note">
+        One small interface, drawn flat: one fill per part, a plain outline on
+        the second button.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Solid colour</h2>
+      <div class="tiles">
+        <p class="tile t-blue">Blue <span>#7cb7ff</span></p>
+        <p class="tile t-navy">Navy <span>#22324a</span></p>
+        <p class="tile t-slate">Slate <span>#34476a</span></p>
+        <p class="tile t-white">White <span>#f5f5f5</span></p>
+      </div>
+      <p class="note">Each fill is one colour. No gradient.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">No shadow</h2>
+      <div class="l l1">
+        <p>Page fill #22324a</p>
+        <div class="l l2">
+          <p>Card fill #34476a</p>
+          <div class="l l3"><p>Top fill #7cb7ff</p></div>
+        </div>
+      </div>
+      <p class="note">box-shadow: none. Layers differ by fill only.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Simple icon</h2>
+      <ul class="icons">
+        <li>
+          <svg
+            viewBox="0 0 24 24"
+            width="32"
+            height="32"
+            fill="none"
+            stroke="#7cb7ff"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          Plus
+        </li>
+        <li>
+          <svg
+            viewBox="0 0 24 24"
+            width="32"
+            height="32"
+            fill="none"
+            stroke="#7cb7ff"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M5 12.5l4.5 4.5L19 7.5" />
+          </svg>
+          Check
+        </li>
+        <li>
+          <svg
+            viewBox="0 0 24 24"
+            width="32"
+            height="32"
+            fill="none"
+            stroke="#7cb7ff"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+          Close
+        </li>
+      </ul>
+      <p class="note">One stroke width, plain geometry.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Button</h2>
+      <div class="row">
+        <button type="button" class="fbtn">Rest</button>
+        <button type="button" class="fbtn is-hover">Hover held</button>
+        <button type="button" class="fbtn is-active">Pressed held</button>
+        <button type="button" class="fbtn is-focus">Focus held</button>
+        <button type="button" class="fbtn" disabled>Disabled</button>
+      </div>
+      <p class="note">Each state changes the fill or the outline.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Text field</h2>
+      <div class="ffield-wrap">
+        <label for="fd-name-1">Project name</label>
+        <input id="fd-name-1" class="ffield" type="text" value="Q3 plan" />
+      </div>
+      <div class="ffield-wrap">
+        <label for="fd-name-2">Project name (focus held)</label>
+        <input
+          id="fd-name-2"
+          class="ffield is-focus"
+          type="text"
+          value="Q3 plan"
+        />
+      </div>
+      <div class="ffield-wrap">
+        <label for="fd-name-3">Project name (disabled)</label>
+        <input
+          id="fd-name-3"
+          class="ffield"
+          type="text"
+          value="Q3 plan"
+          disabled
+        />
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Toggle</h2>
+      <div class="row">
+        <label class="sw"
+          ><input type="checkbox" checked /><span>Reminders</span
+          ><span class="on">On</span><span class="off">Off</span></label
+        >
+        <label class="sw"
+          ><input type="checkbox" /><span>Weekly digest</span
+          ><span class="on">On</span><span class="off">Off</span></label
+        >
+        <label class="sw is-focus"
+          ><input type="checkbox" checked /><span>Focus held</span
+          ><span class="on">On</span><span class="off">Off</span></label
+        >
+        <label class="sw"
+          ><input type="checkbox" disabled /><span>Disabled</span
+          ><span class="on">On</span><span class="off">Off</span></label
+        >
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #6b6b6b;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .btn:hover,
+  .sp .btn.is-hover {
+    border-color: #9a9a9a;
+    background: #2c2c2c;
+  }
+  .sp .btn:active,
+  .sp .btn.is-active {
+    background: #3a3a3a;
+  }
+  .sp .btn:focus-visible,
+  .sp .btn.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .sp .btn-primary {
+    border-color: #7cb7ff;
+    background: #7cb7ff;
+    color: #0a0a0a;
+    font-weight: 600;
+  }
+  .sp .btn-primary:hover,
+  .sp .btn-primary.is-hover {
+    border-color: #a8d0ff;
+    background: #a8d0ff;
+  }
+  .sp .btn-primary:active,
+  .sp .btn-primary.is-active {
+    border-color: #5a9ee8;
+    background: #5a9ee8;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .btn {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+    }
+  }
+
+  .sp .fcard {
+    display: grid;
+    gap: 8px;
+    max-width: 28rem;
+    padding: 24px;
+    border-radius: 8px;
+    background: #22324a;
+  }
+  .sp .fcard p {
+    color: #dbe6f5;
+  }
+  .sp .fcard .row {
+    margin-top: 8px;
+  }
+  .sp .fhead {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 4px;
+  }
+  .sp .fhead h3 {
+    font-size: 1.125rem;
+    line-height: 1.3;
+    font-weight: 700;
+  }
+  .sp .badge-ic {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background: #7cb7ff;
+  }
+  .sp .fbtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 2px solid #7cb7ff;
+    border-radius: 6px;
+    background: #7cb7ff;
+    color: #0a0a0a;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .sp .fbtn.ghost {
+    background: transparent;
+    color: #7cb7ff;
+  }
+  .sp .fbtn:hover,
+  .sp .fbtn.is-hover {
+    border-color: #a8d0ff;
+    background: #a8d0ff;
+  }
+  .sp .fbtn.ghost:hover {
+    border-color: #7cb7ff;
+    background: #34476a;
+    color: #f5f5f5;
+  }
+  .sp .fbtn:active,
+  .sp .fbtn.is-active {
+    border-color: #5a9ee8;
+    background: #5a9ee8;
+  }
+  .sp .fbtn.ghost:active {
+    background: #2b3d5c;
+    color: #f5f5f5;
+  }
+  .sp .fbtn:focus-visible,
+  .sp .fbtn.is-focus {
+    outline: 3px solid #f5f5f5;
+    outline-offset: 2px;
+  }
+  .sp .fbtn:disabled {
+    border-color: #3a3a3a;
+    background: #3a3a3a;
+    color: #b3b3b3;
+    cursor: not-allowed;
+  }
+  .sp .tiles {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sp .tile {
+    display: grid;
+    gap: 2px;
+    padding: 12px;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .sp .tile span {
+    font-weight: 400;
+  }
+  .sp .t-blue {
+    background: #7cb7ff;
+    color: #0a0a0a;
+  }
+  .sp .t-navy {
+    background: #22324a;
+  }
+  .sp .t-slate {
+    background: #34476a;
+  }
+  .sp .t-white {
+    background: #f5f5f5;
+    color: #0a0a0a;
+  }
+  .sp .l {
+    padding: 12px;
+    border-radius: 8px;
+  }
+  .sp .l p {
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+  .sp .l1 {
+    background: #22324a;
+  }
+  .sp .l2 {
+    background: #34476a;
+    border-radius: 6px;
+  }
+  .sp .l3 {
+    background: #7cb7ff;
+    color: #0a0a0a;
+    font-weight: 700;
+    border-radius: 4px;
+  }
+  .sp .l3 p {
+    margin-bottom: 0;
+  }
+  .sp .icons {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+  }
+  .sp .icons li {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    padding: 12px 4px;
+    border-radius: 8px;
+    background: #22324a;
+    font-size: 0.875rem;
+  }
+  .sp .ffield-wrap {
+    display: grid;
+    gap: 4px;
+  }
+  .sp .ffield-wrap label {
+    font-size: 0.875rem;
+    color: #d4d4d4;
+  }
+  .sp .ffield {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 2px solid #7f95b5;
+    border-radius: 6px;
+    background: #22324a;
+    color: #f5f5f5;
+    font: inherit;
+  }
+  .sp .ffield:focus-visible,
+  .sp .ffield.is-focus {
+    border-color: #7cb7ff;
+    outline: 3px solid #f5f5f5;
+    outline-offset: 2px;
+  }
+  .sp .ffield:disabled {
+    border-color: #3a3a3a;
+    background: #2a2a2a;
+    color: #b3b3b3;
+  }
+  .sp .sw {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding-right: 4px;
+    cursor: pointer;
+  }
+  .sp .sw input {
+    position: relative;
+    flex: none;
+    width: 48px;
+    height: 28px;
+    margin: 0;
+    border: 2px solid #9ab6dc;
+    border-radius: 14px;
+    background: #22324a;
+    appearance: none;
+    cursor: inherit;
+  }
+  .sp .sw input::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #f5f5f5;
+  }
+  .sp .sw input:checked {
+    border-color: #7cb7ff;
+    background: #7cb7ff;
+  }
+  .sp .sw input:checked::before {
+    left: 22px;
+    background: #0a0a0a;
+  }
+  .sp .sw input:focus-visible,
+  .sp .sw.is-focus input {
+    outline: 3px solid #f5f5f5;
+    outline-offset: 2px;
+  }
+  .sp .sw input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .sp .sw .on,
+  .sp .sw .off {
+    font-weight: 700;
+  }
+  .sp .sw:has(input:checked) .off,
+  .sp .sw:not(:has(input:checked)) .on {
+    display: none;
+  }
+</style>

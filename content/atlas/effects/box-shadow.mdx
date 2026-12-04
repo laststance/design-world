@@ -1,0 +1,71 @@
+---
+title: 'Box shadow'
+description: "A box shadow is a shadow drawn behind an element's box, shaped by its offset, blur, spread and colour."
+type: term
+mode: wide
+area: effects
+otherNames:
+  - 'Drop shadow'
+  - 'CSS shadow'
+  - 'Card shadow'
+describedAs:
+  - 'a soft dark edge under a card that makes it look lifted off the page'
+  - 'a faint glow around a panel that gives it depth'
+describedAsJa:
+  - 'カードの下にできる柔らかい暗い縁で、ページから浮いて見える'
+  - 'パネルのまわりのかすかな影で奥行きが出る'
+notTheSameAs: []
+prompt: 'Add a soft shadow under raised surfaces such as cards, menus and dialogs, using a small scale of two to four levels in which a higher level has a larger offset and blur. Keep the light direction the same on every shadow, usually from above, and use a dark translucent colour instead of pure black. Show a stronger shadow while an element is lifted by hover or drag and move it back at rest. Do not let the shadow be the only edge of a surface in a high contrast mode, and keep shadows light on small screens to save paint cost.'
+checks:
+  - 'Surfaces at a higher level cast a larger and softer shadow than surfaces at a lower level.'
+  - 'All shadows on the page fall in the same direction.'
+  - 'A card shadow grows while the card is hovered and returns when the pointer leaves.'
+  - 'The shadow colour is a translucent dark tone and not pure black.'
+  - 'In forced colours mode a border still marks the edge of the surface.'
+read:
+  - title: 'box-shadow CSS property'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/box-shadow'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the offset, blur, spread and colour values, plus inset and several shadows'
+  - title: 'Shadows'
+    url: 'https://web.dev/learn/css/shadows'
+    publisher: 'web.dev'
+    kind: 'Article'
+    lookFor: 'how box shadow differs from text shadow and drop shadow, with examples'
+  - title: 'Drop shadow'
+    url: 'https://en.wikipedia.org/wiki/Drop_shadow'
+    publisher: 'Wikipedia'
+    kind: 'Reference'
+    lookFor: 'the purpose of drop shadows as a depth cue in interfaces'
+  - title: 'Breaking down CSS Box Shadow vs. Drop Shadow'
+    url: 'https://css-tricks.com/breaking-css-box-shadow-vs-drop-shadow/'
+    publisher: 'CSS-Tricks'
+    kind: 'Article'
+    lookFor: 'when to use the box shadow property and when the drop shadow filter'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - drop shadow
+    - css shadow
+    - card shadow
+    - soft
+    - dark
+    - edge
+    - makes
+    - look
+    - lifted
+    - page
+    - faint
+    - glow
+    - around
+    - panel
+    - gives
+    - depth
+    - カードの下にできる柔らかい暗い縁で、ページから浮いて見える
+    - パネルのまわりのかすかな影で奥行きが出る
+---
+
+<EntryPage />

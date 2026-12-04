@@ -1,0 +1,363 @@
+<main class="sp" id="sp-top">
+  <h1>Skeleton placeholders</h1>
+  <p class="lead">
+    Grey blocks hold the place of content that is still loading. Nothing moves
+    until you tick Play.
+  </p>
+  <label class="opt"><input type="checkbox" id="sp-play" />Play</label>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Loading (still blocks)</h2>
+      <p class="note">
+        Grey blocks with the size and round shape of the real content. Nothing
+        moves.
+      </p>
+      <div class="card" role="status">
+        <span class="vh">Loading project summary</span>
+        <div class="shape" aria-hidden="true">
+          <div class="row">
+            <span class="b avatar"></span
+            ><span class="lines"
+              ><span class="b l1"></span><span class="b l2"></span
+            ></span>
+          </div>
+          <span class="b media"></span>
+          <span class="b l3"></span>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Shimmer</h2>
+      <p class="note">
+        A light band sweeps across the blocks while Play is ticked. Blocks are
+        hidden from screen readers; one status says Loading.
+      </p>
+      <div class="card shimmer" role="status">
+        <span class="vh">Loading project summary</span>
+        <div class="shape" aria-hidden="true">
+          <div class="row">
+            <span class="b avatar"></span
+            ><span class="lines"
+              ><span class="b l1"></span><span class="b l2"></span
+            ></span>
+          </div>
+          <span class="b media"></span>
+          <span class="b l3"></span>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Content loaded</h2>
+      <p class="note">
+        The same card with real content. Every part keeps the size of its block,
+        so the layout does not jump.
+      </p>
+      <div class="card">
+        <div class="row">
+          <span class="avatar real">Q3</span
+          ><span class="lines"
+            ><span class="t1">Q3 invoices</span
+            ><span class="t2">12 open, 3 overdue</span></span
+          >
+        </div>
+        <span class="chart" aria-label="Open invoices by week" role="img"
+          ><i class="c1"></i><i class="c2"></i><i class="c3"></i
+          ><i class="c4"></i><i class="c5"></i
+        ></span>
+        <span class="t3">Next reminder goes out on Monday.</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Reduced motion (still)</h2>
+      <p class="note">
+        With reduced motion the sweep never runs, even when Play is ticked.
+        Words say what is loading.
+      </p>
+      <div class="card" role="status">
+        <span class="vh">Loading project summary</span>
+        <div class="shape" aria-hidden="true">
+          <div class="row">
+            <span class="b avatar"></span
+            ><span class="lines"
+              ><span class="b l1"></span><span class="b l2"></span
+            ></span>
+          </div>
+          <span class="b media"></span>
+          <span class="b l3"></span>
+        </div>
+      </div>
+      <p class="note">Loading project summary…</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Load failed</h2>
+      <p class="note">
+        A failed load replaces the blocks with a message and a retry action.
+      </p>
+      <div class="card fail" role="status">
+        <p><strong>Could not load the summary.</strong></p>
+        <p class="note">The connection dropped. Nothing was lost.</p>
+        <button type="button" class="btn">Try again</button>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .btn:hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .sp .card {
+    display: grid;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid #4a4a4a;
+    border-radius: 10px;
+    background: #0a0a0a;
+  }
+  .sp .shape {
+    display: grid;
+    gap: 12px;
+  }
+  .sp .b {
+    display: block;
+    border-radius: 6px;
+    background: #3a3a3a;
+  }
+  .sp .avatar {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+  }
+  .sp .lines {
+    display: grid;
+    flex: 1;
+    gap: 6px;
+    min-width: 0;
+  }
+  .sp .l1 {
+    width: 60%;
+    height: 20px;
+  }
+  .sp .l2 {
+    width: 40%;
+    height: 16px;
+  }
+  .sp .l3 {
+    width: 80%;
+    height: 20px;
+  }
+  .sp .media {
+    height: 72px;
+    border-radius: 8px;
+  }
+  .sp .t1 {
+    display: block;
+    height: 20px;
+    font-weight: 600;
+    line-height: 20px;
+  }
+  .sp .t2 {
+    display: block;
+    height: 16px;
+    font-size: 0.8125rem;
+    line-height: 16px;
+    color: #b3b3b3;
+  }
+  .sp .t3 {
+    display: block;
+    height: 20px;
+    font-size: 0.875rem;
+    line-height: 20px;
+  }
+  .sp .avatar.real {
+    display: grid;
+    place-items: center;
+    border: 2px solid #7cb7ff;
+    background: #0a0a0a;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .sp .chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    height: 72px;
+    padding: 8px;
+    border-radius: 8px;
+    background: #1f1f1f;
+  }
+  .sp .chart i {
+    flex: 1;
+    border-radius: 3px 3px 0 0;
+    background: #7cb7ff;
+  }
+  .sp .c1 {
+    height: 30%;
+  }
+  .sp .c2 {
+    height: 55%;
+  }
+  .sp .c3 {
+    height: 80%;
+  }
+  .sp .c4 {
+    height: 45%;
+  }
+  .sp .c5 {
+    height: 65%;
+  }
+  .sp .shimmer .b {
+    background: linear-gradient(
+      90deg,
+      #3a3a3a 0,
+      #3a3a3a 35%,
+      #6a6a6a 50%,
+      #3a3a3a 65%,
+      #3a3a3a 100%
+    );
+    background-size: 300% 100%;
+    background-position: 50% 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes sp-sweep {
+      from {
+        background-position: 100% 0;
+      }
+      to {
+        background-position: 0 0;
+      }
+    }
+    .sp:has(#sp-play:checked) .shimmer .b {
+      animation: sp-sweep 1.4s linear infinite;
+    }
+  }
+</style>

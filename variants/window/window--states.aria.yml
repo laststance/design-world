@@ -1,0 +1,58 @@
+- main:
+  - heading "Window" [level=1]
+  - paragraph: A frame with a title bar, three window buttons and content, shown in five states.
+  - heading "Active and inactive" [level=2]
+  - paragraph: The front window has coloured dots and the word Active. The one behind is quieter. Pick which is in front.
+  - group "Window in front":
+    - text: Window in front
+    - radio "Invoices" [checked]
+    - text: Invoices
+    - radio "Tasks"
+    - text: Tasks
+  - region "Invoices":
+    - group "Window controls":
+      - button "Close window"
+      - button "Minimise window"
+      - button "Zoom window"
+    - text: Invoices Active
+    - list:
+      - listitem: Invoice 1041 Paid
+      - listitem: Invoice 1042 Due soon
+  - region "Tasks":
+    - group "Window controls":
+      - button "Close window"
+      - button "Minimise window"
+      - button "Zoom window"
+    - text: Tasks Inactive
+    - list:
+      - listitem: Invoice 1041 Paid
+      - listitem: Invoice 1042 Due soon
+  - heading "Minimised" [level=2]
+  - paragraph: The window waits in the tray as a chip. Tick the box to restore it.
+  - checkbox "Restore the window"
+  - text: Restore the window
+  - paragraph: Reports · minimised, waiting in the tray
+  - heading "Full screen" [level=2]
+  - paragraph: No frame, no shadow, no rounded corners. The dots appear at the top edge.
+  - checkbox "Pointer at the top edge"
+  - text: Pointer at the top edge
+  - region "Files":
+    - group "Window controls":
+      - button "Close window"
+      - button "Minimise window"
+      - button "Zoom window"
+    - text: Files Full screen
+    - list:
+      - listitem: Invoice 1041 Paid
+      - listitem: Invoice 1042 Due soon
+  - heading "Resizing" [level=2]
+  - paragraph: Drag the grip at the lower right corner. The dashed edge is the resizing look, held on.
+  - region "Projects":
+    - group "Window controls":
+      - button "Close window"
+      - button "Minimise window"
+      - button "Zoom window"
+    - text: Projects Resizing
+    - list:
+      - listitem: Invoice 1041 Paid
+      - listitem: Invoice 1042 Due soon

@@ -1,0 +1,60 @@
+- main:
+  - heading "Layered surfaces" [level=1]
+  - paragraph: Surfaces sit at named heights and cast shadows. One bold colour marks the main action. A press shows a ripple.
+  - heading "Card" [level=2]
+  - article:
+    - heading "Team invoices" [level=3]
+    - paragraph: Twelve invoices are open this month.
+    - paragraph: Two are overdue and need a reminder.
+    - button "Send reminders"
+    - button "View list"
+  - article:
+    - 'heading "Hover held: raised" [level=3]'
+    - paragraph: The card rises one height on hover.
+    - paragraph: Hover the first card to see it too.
+    - button "Send reminders"
+    - button "View list"
+  - heading "Heights" [level=2]
+  - paragraph: Resting
+  - paragraph: shadow 0 1px 2px
+  - paragraph: Raised
+  - paragraph: shadow 0 6px 12px
+  - paragraph: Lifted
+  - paragraph: shadow 0 18px 32px
+  - heading "Floating main button" [level=2]
+  - button "Create invoice"
+  - text: Rest
+  - button "Create invoice, hover held"
+  - text: Hover held
+  - button "Create invoice, pressed held"
+  - text: Pressed held
+  - button "Create invoice, focus held"
+  - text: Focus held
+  - paragraph: One round button for the one main action of a screen.
+  - heading "Bold colour" [level=2]
+  - paragraph: "One bold colour #7cb7ff"
+  - paragraph: "Grey surfaces #232323 to #4d4d4d"
+  - paragraph: The bold colour is for the band, the main button and the focus ring only.
+  - heading "Button" [level=2]
+  - button "Rest"
+  - button "Hover held"
+  - button "Pressed held"
+  - button "Focus held"
+  - button "Disabled" [disabled]
+  - paragraph: Pressed shows a dark ripple circle on the fill.
+  - heading "Text field" [level=2]
+  - text: Project name
+  - textbox "Project name": Q3 plan
+  - text: Project name (focus held)
+  - textbox "Project name (focus held)": Q3 plan
+  - text: Project name (disabled)
+  - textbox "Project name (disabled)" [disabled]: Q3 plan
+  - heading "Toggle" [level=2]
+  - checkbox "Reminders On" [checked]
+  - text: Reminders On
+  - checkbox "Weekly digest Off"
+  - text: Weekly digest Off
+  - checkbox "Focus held On" [checked]
+  - text: Focus held On
+  - checkbox "Disabled Off" [disabled]
+  - text: Disabled Off

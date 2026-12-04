@@ -1,0 +1,13 @@
+{
+  "id": "skeleton--states",
+  "entry": "skeleton",
+  "title": "Loading placeholders",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Placeholder blocks next to the loaded card of the same size, with a shimmer that runs only while Play is ticked.",
+  "prompt": "While content loads, show grey blocks with the same size, position and rounded shape as the text, images and cards that will replace them, so that the layout does not jump when the real content arrives. Add a slow shimmer that sweeps across the blocks, and make the blocks still when the person has asked for reduced motion. Hide the blocks from screen readers, give the loading region a polite status such as \"Loading\", and swap in the real content without moving focus. Use it where the layout of the result is known, replace it with an error message and a retry action if the load fails, and use a spinner when the shape of the result is unknown.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "skeleton/states.html"
+}

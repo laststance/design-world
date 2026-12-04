@@ -1,0 +1,35 @@
+- main:
+  - heading "Letter spacing" [level=1]
+  - paragraph: The even gap between all letters. Each cell shows lowercase text and a small capital label at one value.
+  - heading "-0.02em" [level=2]
+  - paragraph: "letter-spacing: -0.02em"
+  - paragraph: Open invoices
+  - paragraph: OPEN INVOICES
+  - paragraph: "Tight: only for very large display text."
+  - heading "0" [level=2]
+  - paragraph: "letter-spacing: 0"
+  - paragraph: Open invoices
+  - paragraph: OPEN INVOICES
+  - paragraph: "Default: body text."
+  - heading "0.05em" [level=2]
+  - paragraph: "letter-spacing: 0.05em"
+  - paragraph: Open invoices
+  - paragraph: OPEN INVOICES
+  - paragraph: Light tracking for small capitals.
+  - heading "0.15em" [level=2]
+  - paragraph: "letter-spacing: 0.15em"
+  - paragraph: Open invoices
+  - paragraph: OPEN INVOICES
+  - paragraph: "Wide: capital labels only, never lowercase text."
+  - heading "Switch the larger sample" [level=2]
+  - group "Letter spacing":
+    - text: Letter spacing
+    - radio "-0.02em"
+    - text: "-0.02em"
+    - radio "0" [checked]
+    - text: "0"
+    - radio "0.05em"
+    - text: 0.05em
+    - radio "0.15em"
+    - text: 0.15em
+  - paragraph: Team invoices, open this month

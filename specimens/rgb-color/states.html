@@ -1,0 +1,461 @@
+<main class="sp" id="sp-top">
+  <h1>RGB color</h1>
+  <p class="lead">
+    Three lamps of red, green and blue light, each from 0 to 255, make every
+    color on a screen. The bars show the amount of each.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">255 0 0</h2>
+      <div class="sw sr"></div>
+      <p class="val">rgb(255 0 0)</p>
+      <p class="note">Red at full strength, no green, no blue.</p>
+      <ul class="bars">
+        <li>
+          <span class="ch">Red</span
+          ><span class="track"><span class="fill fr w100"></span></span
+          ><span class="val">255</span>
+        </li>
+        <li>
+          <span class="ch">Green</span
+          ><span class="track"><span class="fill fg w0"></span></span
+          ><span class="val">0</span>
+        </li>
+        <li>
+          <span class="ch">Blue</span
+          ><span class="track"><span class="fill fb w0"></span></span
+          ><span class="val">0</span>
+        </li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">0 255 0</h2>
+      <div class="sw sg"></div>
+      <p class="val">rgb(0 255 0)</p>
+      <p class="note">Green at full strength.</p>
+      <ul class="bars">
+        <li>
+          <span class="ch">Red</span
+          ><span class="track"><span class="fill fr w0"></span></span
+          ><span class="val">0</span>
+        </li>
+        <li>
+          <span class="ch">Green</span
+          ><span class="track"><span class="fill fg w100"></span></span
+          ><span class="val">255</span>
+        </li>
+        <li>
+          <span class="ch">Blue</span
+          ><span class="track"><span class="fill fb w0"></span></span
+          ><span class="val">0</span>
+        </li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">0 0 255</h2>
+      <div class="sw sb"></div>
+      <p class="val">rgb(0 0 255)</p>
+      <p class="note">Blue at full strength.</p>
+      <ul class="bars">
+        <li>
+          <span class="ch">Red</span
+          ><span class="track"><span class="fill fr w0"></span></span
+          ><span class="val">0</span>
+        </li>
+        <li>
+          <span class="ch">Green</span
+          ><span class="track"><span class="fill fg w0"></span></span
+          ><span class="val">0</span>
+        </li>
+        <li>
+          <span class="ch">Blue</span
+          ><span class="track"><span class="fill fb w100"></span></span
+          ><span class="val">255</span>
+        </li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">51 102 255</h2>
+      <div class="sw sm"></div>
+      <p class="val">rgb(51 102 255)</p>
+      <p class="note">Mixed amounts. In hex this is #3366ff.</p>
+      <ul class="bars">
+        <li>
+          <span class="ch">Red</span
+          ><span class="track"><span class="fill fr w20"></span></span
+          ><span class="val">51</span>
+        </li>
+        <li>
+          <span class="ch">Green</span
+          ><span class="track"><span class="fill fg w40"></span></span
+          ><span class="val">102</span>
+        </li>
+        <li>
+          <span class="ch">Blue</span
+          ><span class="track"><span class="fill fb w100"></span></span
+          ><span class="val">255</span>
+        </li>
+      </ul>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Mix the lights</h2>
+      <fieldset class="choice">
+        <legend>Channels at 255</legend>
+        <div class="opts">
+          <label class="opt chk"
+            ><input class="vh" type="checkbox" id="rc-r" checked /><span
+              >Red</span
+            ></label
+          >
+          <label class="opt chk"
+            ><input class="vh" type="checkbox" id="rc-g" /><span
+              >Green</span
+            ></label
+          >
+          <label class="opt chk"
+            ><input class="vh" type="checkbox" id="rc-b" /><span
+              >Blue</span
+            ></label
+          >
+        </div>
+      </fieldset>
+      <div class="mix"></div>
+      <p class="val">
+        rgb(<span class="on-r">255</span><span class="off-r">0</span>
+        <span class="on-g">255</span><span class="off-g">0</span>
+        <span class="on-b">255</span><span class="off-b">0</span>)
+      </p>
+      <p class="role">Result: <span class="mix-name"></span></p>
+      <p class="note">
+        A channel that is off is 0. Red and green make yellow. All three make
+        white.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .val {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #f5f5f5;
+    overflow-wrap: anywhere;
+  }
+  .sp .role {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp .choice {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp .choice legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid #767676;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .opt:hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .opt:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #14243a;
+  }
+  .sp .opt:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  /* The marks are drawn, not typed: the letters ○ ● □ ■ are not in Albert Sans, and a machine's own font would give
+     each a width of its own. The alternative text after the slash keeps the accessible name. */
+  .sp .opt span::before {
+    content: '' / '\25CB ';
+    display: inline-block;
+    box-sizing: border-box;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-right: 0.5rem;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    vertical-align: middle;
+  }
+  .sp .opt input:checked + span::before {
+    content: '' / '\25CF ';
+    background: currentColor;
+  }
+  .sp .opt.chk span::before {
+    content: '' / '\25A1 ';
+    border-radius: 2px;
+  }
+  .sp .opt.chk input:checked + span::before {
+    content: '' / '\25A0 ';
+    background: currentColor;
+  }
+  .sp .list {
+    display: grid;
+    gap: 4px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .sp .mark {
+    display: inline-block;
+    min-width: 1.25em;
+    font-weight: 700;
+  }
+  .sp .ok .mark {
+    color: #4ade80;
+  }
+  .sp .no .mark {
+    color: #f87171;
+  }
+  .sp .sw,
+  .sp .mix {
+    min-height: 64px;
+    border: 1px solid #767676;
+    border-radius: 8px;
+  }
+  .sp .sr {
+    background: #ff0000;
+  }
+  .sp .sg {
+    background: #00ff00;
+  }
+  .sp .sb {
+    background: #0000ff;
+  }
+  .sp .sm {
+    background: #3366ff;
+  }
+  .sp .bars {
+    display: grid;
+    gap: 8px;
+    padding: 0;
+  }
+  .sp .bars li {
+    display: grid;
+    grid-template-columns: 3.5rem 1fr 2rem;
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .ch {
+    font-size: 0.875rem;
+    color: #d4d4d4;
+  }
+  .sp .track {
+    display: block;
+    height: 12px;
+    border-radius: 6px;
+    background: #2e2e2e;
+    overflow: hidden;
+  }
+  .sp .fill {
+    display: block;
+    height: 100%;
+  }
+  .sp .fr {
+    background: #ff5c5c;
+  }
+  .sp .fg {
+    background: #3ddc6e;
+  }
+  .sp .fb {
+    background: #6c8cff;
+  }
+  .sp .w0 {
+    width: 0;
+  }
+  .sp .w20 {
+    width: 20%;
+  }
+  .sp .w40 {
+    width: 40%;
+  }
+  .sp .w100 {
+    width: 100%;
+  }
+  .sp .on-r,
+  .sp:has(#rc-r:checked) .off-r {
+    display: none;
+  }
+  .sp:has(#rc-r:checked) .on-r {
+    display: inline;
+  }
+  .sp .on-g,
+  .sp:has(#rc-g:checked) .off-g {
+    display: none;
+  }
+  .sp:has(#rc-g:checked) .on-g {
+    display: inline;
+  }
+  .sp .on-b,
+  .sp:has(#rc-b:checked) .off-b {
+    display: none;
+  }
+  .sp:has(#rc-b:checked) .on-b {
+    display: inline;
+  }
+  .sp:has(#rc-r:checked):not(:has(#rc-g:checked)):not(:has(#rc-b:checked))
+    .mix {
+    background: #ff0000;
+  }
+  .sp:has(#rc-r:checked):not(:has(#rc-g:checked)):not(:has(#rc-b:checked))
+    .mix-name::after {
+    content: 'red';
+  }
+  .sp:not(:has(#rc-r:checked)):has(#rc-g:checked):not(:has(#rc-b:checked))
+    .mix {
+    background: #00ff00;
+  }
+  .sp:not(:has(#rc-r:checked)):has(#rc-g:checked):not(:has(#rc-b:checked))
+    .mix-name::after {
+    content: 'green';
+  }
+  .sp:not(:has(#rc-r:checked)):not(:has(#rc-g:checked)):has(#rc-b:checked)
+    .mix {
+    background: #0000ff;
+  }
+  .sp:not(:has(#rc-r:checked)):not(:has(#rc-g:checked)):has(#rc-b:checked)
+    .mix-name::after {
+    content: 'blue';
+  }
+  .sp:has(#rc-r:checked):has(#rc-g:checked):not(:has(#rc-b:checked)) .mix {
+    background: #ffff00;
+  }
+  .sp:has(#rc-r:checked):has(#rc-g:checked):not(:has(#rc-b:checked))
+    .mix-name::after {
+    content: 'yellow';
+  }
+  .sp:not(:has(#rc-r:checked)):has(#rc-g:checked):has(#rc-b:checked) .mix {
+    background: #00ffff;
+  }
+  .sp:not(:has(#rc-r:checked)):has(#rc-g:checked):has(#rc-b:checked)
+    .mix-name::after {
+    content: 'cyan';
+  }
+  .sp:has(#rc-r:checked):not(:has(#rc-g:checked)):has(#rc-b:checked) .mix {
+    background: #ff00ff;
+  }
+  .sp:has(#rc-r:checked):not(:has(#rc-g:checked)):has(#rc-b:checked)
+    .mix-name::after {
+    content: 'magenta';
+  }
+  .sp:has(#rc-r:checked):has(#rc-g:checked):has(#rc-b:checked) .mix {
+    background: #ffffff;
+  }
+  .sp:has(#rc-r:checked):has(#rc-g:checked):has(#rc-b:checked)
+    .mix-name::after {
+    content: 'white';
+  }
+  .sp:not(:has(#rc-r:checked)):not(:has(#rc-g:checked)):not(:has(#rc-b:checked))
+    .mix {
+    background: #000000;
+  }
+  .sp:not(:has(#rc-r:checked)):not(:has(#rc-g:checked)):not(:has(#rc-b:checked))
+    .mix-name::after {
+    content: 'black';
+  }
+</style>

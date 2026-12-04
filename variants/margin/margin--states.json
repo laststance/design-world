@@ -1,0 +1,13 @@
+{
+  "id": "margin--states",
+  "entry": "margin",
+  "title": "Margin as amber space",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A real box with margin 0, 16 px and auto, whose margin shows as an amber area, plus radios that change the margin of a live box.",
+  "prompt": "Use margin to put space outside an element's border so that it keeps neighbours at a distance, and take the lengths from the spacing scale instead of one-off numbers. Prefer a margin on one side only, usually the bottom or the start of a block, so that the spacing rule is easy to follow, and remember that vertical margins of neighbouring blocks can merge into one. Use automatic side margins to centre a block of fixed width, and use logical sides so that the layout also works for right-to-left text. Keep the outer margins of the page smaller on a phone than on a wide screen.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "margin/states.html"
+}

@@ -1,0 +1,44 @@
+- main:
+  - heading "Banner" [level=1]
+  - paragraph: A full-width strip at the top of a page or section. It sits in the page flow, so it pushes the content down. Each cell shows a small page under its banner.
+  - heading "Information" [level=2]
+  - paragraph:
+    - strong: Information
+    - text: Weekly summaries now arrive on Mondays.
+  - paragraph: Projects
+  - paragraph: 3 open, 1 late
+  - heading "Warning" [level=2]
+  - paragraph:
+    - strong: Warning
+    - text: Planned work on Sunday, 02:00 to 03:00.
+  - paragraph: Projects
+  - paragraph: 3 open, 1 late
+  - heading "Critical" [level=2]
+  - paragraph:
+    - strong: Critical
+    - text: Invoices cannot be sent right now. We are fixing it.
+  - paragraph: Projects
+  - paragraph: 3 open, 1 late
+  - heading "Dismissible" [level=2]
+  - checkbox "Dismiss the banner"
+  - paragraph:
+    - strong: Information
+    - text: Team folders are ready.
+  - text: Close the banner
+  - paragraph: Projects
+  - paragraph: The page moves up when the banner closes.
+  - paragraph: Press the close icon, or Tab to it and press Space. A hidden checkbox stands in for the close button.
+  - heading "With action" [level=2]
+  - paragraph:
+    - strong: Warning
+    - text: Your trial ends in 3 days.
+  - link "Choose a plan":
+    - /url: "#sp-top"
+  - paragraph: Projects
+  - paragraph: 3 open, 1 late
+  - heading "Action hover and focus held" [level=2]
+  - link "Choose a plan (hover held)":
+    - /url: "#sp-top"
+  - link "Choose a plan (focus held)":
+    - /url: "#sp-top"
+  - paragraph: Held on by a class, so a phone shows both. Real hover and Tab work on every action above.

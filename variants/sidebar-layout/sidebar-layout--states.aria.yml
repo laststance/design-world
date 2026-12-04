@@ -1,0 +1,22 @@
+- main:
+  - heading "Sidebar layout" [level=1]
+  - paragraph: A narrow column of navigation beside the main content. The amber part is the sidebar. On a small window it turns into a menu. Below the drawings, a live page follows the real window width.
+  - heading "At 1280 px" [level=2]
+  - paragraph: 12rem sidebar Full names beside the content.
+  - heading "At 768 px" [level=2]
+  - paragraph: 4rem rail Short marks, the content gets the room.
+  - heading "At 390 px" [level=2]
+  - paragraph: Menu button The sidebar becomes a drawer.
+  - 'heading "Live: follows the real window width" [level=2]'
+  - paragraph: "On screen now: desktop form (1024 px and up): a 12rem sidebar beside the content"
+  - navigation "Workroom sections":
+    - link "Projects":
+      - /url: "#sp-top"
+    - link "Invoices":
+      - /url: "#sp-top"
+    - link "Tasks":
+      - /url: "#sp-top"
+    - link "Files":
+      - /url: "#sp-top"
+  - text: Projects
+  - paragraph: Three projects are active. The content keeps its width and the sidebar changes shape.

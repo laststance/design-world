@@ -1,0 +1,308 @@
+<main class="sp" id="sp-top">
+  <h1>Line height</h1>
+  <p class="lead">
+    The gap from one line of text to the next. One sentence is set four times;
+    each blue band is one line box.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">1.0 tight</h2>
+      <p class="val"><code>line-height: 1.0</code></p>
+      <p class="sample lh10">
+        Send the March invoice to the design team today and check that each task
+        has an owner.
+      </p>
+      <p class="note">Lines touch: tall letters meet the line above.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">1.4 snug</h2>
+      <p class="val"><code>line-height: 1.4</code></p>
+      <p class="sample lh14">
+        Send the March invoice to the design team today and check that each task
+        has an owner.
+      </p>
+      <p class="note">Snug: fine for short text and captions.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">1.6 normal</h2>
+      <p class="val"><code>line-height: 1.6</code></p>
+      <p class="sample lh16">
+        Send the March invoice to the design team today and check that each task
+        has an owner.
+      </p>
+      <p class="note">Normal: a good start for body text.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">2.0 loose</h2>
+      <p class="val"><code>line-height: 2.0</code></p>
+      <p class="sample lh20">
+        Send the March invoice to the design team today and check that each task
+        has an owner.
+      </p>
+      <p class="note">
+        Loose: lines drift apart and long reading tires the eye.
+      </p>
+    </section>
+  </div>
+  <section class="cell">
+    <h2 class="state">Try it: pick a line height</h2>
+    <fieldset>
+      <legend class="note">Line height of the paragraph</legend>
+      <div class="opts">
+        <label class="opt"
+          ><input type="radio" name="lh" id="lh-10" /><span
+            >1.0 tight</span
+          ></label
+        >
+        <label class="opt"
+          ><input type="radio" name="lh" id="lh-14" /><span
+            >1.4 snug</span
+          ></label
+        >
+        <label class="opt"
+          ><input type="radio" name="lh" id="lh-16" checked /><span
+            >1.6 normal</span
+          ></label
+        >
+        <label class="opt"
+          ><input type="radio" name="lh" id="lh-20" /><span
+            >2.0 loose</span
+          ></label
+        >
+      </div>
+    </fieldset>
+    <p class="val">
+      Now: <code class="cur c10">line-height: 1.0</code
+      ><code class="cur c14">line-height: 1.4</code
+      ><code class="cur c16">line-height: 1.6</code
+      ><code class="cur c20">line-height: 2.0</code>
+    </p>
+    <p class="big">
+      The team sent the March invoice on Friday. The client paid it three days
+      later, and the file moved to the archive. Each task in the project now
+      shows a clear owner and a due date.
+    </p>
+  </section>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .sp h2 {
+    margin: 0;
+  }
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .cell > * {
+    min-width: 0;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .val {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+    overflow-wrap: anywhere;
+  }
+  .sp .big {
+    max-width: 37.75rem;
+    overflow-wrap: anywhere;
+  }
+  .sp fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .sp legend {
+    padding: 0;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #6b6b6b;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .opt:hover {
+    border-color: #a0a0a0;
+    background: #2c2c2c;
+  }
+  .sp .opt:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #16263a;
+  }
+  .sp .opt:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .tile {
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #0f0f0f;
+  }
+  .sp .tag {
+    display: inline-block;
+    justify-self: start;
+    padding: 2px 10px;
+    border: 1px solid #6b6b6b;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+    overflow-wrap: anywhere;
+  }
+  .sp .sample {
+    padding: 0 8px;
+    overflow-wrap: anywhere;
+  }
+  .sp .lh10 {
+    line-height: 1;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      #1c2a3d 0,
+      #1c2a3d 1em,
+      #141414 1em,
+      #141414 2em
+    );
+  }
+  .sp .lh14 {
+    line-height: 1.4;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      #1c2a3d 0,
+      #1c2a3d 1.4em,
+      #141414 1.4em,
+      #141414 2.8em
+    );
+  }
+  .sp .lh16 {
+    line-height: 1.6;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      #1c2a3d 0,
+      #1c2a3d 1.6em,
+      #141414 1.6em,
+      #141414 3.2em
+    );
+  }
+  .sp .lh20 {
+    line-height: 2;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      #1c2a3d 0,
+      #1c2a3d 2em,
+      #141414 2em,
+      #141414 4em
+    );
+  }
+  .sp .cur {
+    display: none;
+  }
+  .sp .big {
+    line-height: 1.6;
+  }
+  .sp:has(#lh-10:checked) .c10,
+  .sp:has(#lh-14:checked) .c14,
+  .sp:has(#lh-16:checked) .c16,
+  .sp:has(#lh-20:checked) .c20 {
+    display: inline;
+  }
+  .sp:has(#lh-10:checked) .big {
+    line-height: 1;
+  }
+  .sp:has(#lh-14:checked) .big {
+    line-height: 1.4;
+  }
+  .sp:has(#lh-16:checked) .big {
+    line-height: 1.6;
+  }
+  .sp:has(#lh-20:checked) .big {
+    line-height: 2;
+  }
+</style>

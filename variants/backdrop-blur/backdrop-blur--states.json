@@ -1,0 +1,13 @@
+{
+  "id": "backdrop-blur--states",
+  "entry": "backdrop-blur",
+  "title": "Frosted panel",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A panel over drawn shapes at no blur, 8 px and 20 px, a solid fallback, and a scroll box with a blur switch.",
+  "prompt": "Give a translucent panel, such as a sticky top bar or a floating menu, a blur that softens whatever lies behind it, so that content scrolls beneath it as a hazy shape. Add a semi-transparent tint and a thin edge so the panel reads as a surface, and keep text on it at a contrast of at least 4.5 to 1 over any content that can pass behind. Offer a solid background where the blur is not supported or when the person asks for reduced transparency. Use a modest blur radius on small areas only, since a large blurred area is costly to draw on weak phones.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "backdrop-blur/states.html"
+}

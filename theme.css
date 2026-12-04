@@ -567,3 +567,9 @@ body > a[href='#blume-content']:focus {
     scroll-behavior: auto !important;
   }
 }
+
+/* A row that Tab scrolls into the page tree stops short of the panel's edge: the panel cuts what overflows it, and a
+   row at its very edge would lose a part of its focus ring (2 px off the row and 2 px wide) */
+[data-blume-nav-drawer] {
+  scroll-padding-block: var(--space-8);
+}

@@ -1,0 +1,13 @@
+{
+  "id": "ease-out--states",
+  "entry": "ease-out",
+  "title": "Ease-out curves",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Ease-out beside a sharper curve and a constant speed, each with its drawn curve, and its position at t 0, 0.5 and 1.",
+  "prompt": "Use a decelerating curve, fast at the start and slow at the end, for elements that enter the screen or answer a press: the ease-out keyword, or a curve such as cubic-bezier(0.05, 0.7, 0.1, 1), over 200 to 300 ms. Do not use it for an element that leaves the screen; use an accelerating curve for exits, and a curve that eases at both ends for moves that begin and end on screen. Keep the curve in one named token so that every entrance uses the same one. With reduced motion on, show the end state without the movement.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "ease-out/states.html"
+}

@@ -1,0 +1,445 @@
+<main class="sp" id="sp-top">
+  <h1>Backdrop blur</h1>
+  <p class="lead">
+    A see-through panel blurs what lies behind it. The shapes behind are drawn
+    with CSS; the panel text stays sharp.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">No blur</h2>
+      <div class="scene">
+        <div class="art" aria-hidden="true">
+          <i class="a1"></i><i class="a2"></i><i class="a3"></i>
+        </div>
+        <div class="glass b0">
+          <p class="gt">Quarterly invoices</p>
+          <p class="val">blur(0)</p>
+        </div>
+      </div>
+      <p class="note">The shapes show through the panel as they are.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">8 px</h2>
+      <div class="scene">
+        <div class="art" aria-hidden="true">
+          <i class="a1"></i><i class="a2"></i><i class="a3"></i>
+        </div>
+        <div class="glass b8">
+          <p class="gt">Quarterly invoices</p>
+          <p class="val">blur(8px)</p>
+        </div>
+      </div>
+      <p class="note">A soft haze. Shapes are still easy to guess.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">20 px</h2>
+      <div class="scene">
+        <div class="art" aria-hidden="true">
+          <i class="a1"></i><i class="a2"></i><i class="a3"></i>
+        </div>
+        <div class="glass b20">
+          <p class="gt">Quarterly invoices</p>
+          <p class="val">blur(20px)</p>
+        </div>
+      </div>
+      <p class="note">Only broad patches of color stay.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Solid fallback</h2>
+      <div class="scene">
+        <div class="art" aria-hidden="true">
+          <i class="a1"></i><i class="a2"></i><i class="a3"></i>
+        </div>
+        <div class="glass solid">
+          <p class="gt">Quarterly invoices</p>
+          <p class="val">solid #1f1f1f</p>
+        </div>
+      </div>
+      <p class="note">
+        Used when blur is not supported or reduced transparency is on.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Scroll under the bar</h2>
+      <fieldset class="choice">
+        <legend>Blur of the bar</legend>
+        <div class="opts">
+          <label class="opt"
+            ><input class="vh" type="radio" name="bb" id="bb-0" /><span
+              >None</span
+            ></label
+          >
+          <label class="opt"
+            ><input class="vh" type="radio" name="bb" id="bb-8" checked /><span
+              >8 px</span
+            ></label
+          >
+          <label class="opt"
+            ><input class="vh" type="radio" name="bb" id="bb-20" /><span
+              >20 px</span
+            ></label
+          >
+        </div>
+      </fieldset>
+      <div
+        class="scroll"
+        tabindex="0"
+        role="region"
+        aria-label="Scrollable preview"
+      >
+        <p class="glass-live">Invoices</p>
+        <i class="blk k0"></i>
+        <i class="blk k1"></i>
+        <i class="blk k2"></i>
+        <i class="blk k3"></i>
+        <i class="blk k4"></i>
+        <i class="blk k5"></i>
+      </div>
+      <p class="note">
+        At rest the bar sits over three colour stripes: with no blur they show
+        sharp, with 20 px they melt. Scroll the box with a finger, wheel or
+        arrow keys.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    align-items: start;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .val {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #f5f5f5;
+    overflow-wrap: anywhere;
+  }
+  .sp .role {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp .choice {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp .choice legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid #767676;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .opt:hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .opt:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #14243a;
+  }
+  .sp .opt:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  /* The marks are drawn, not typed: the letters ○ ● □ ■ are not in Albert Sans, and a machine's own font would give
+     each a width of its own. The alternative text after the slash keeps the accessible name. */
+  .sp .opt span::before {
+    content: '' / '\25CB ';
+    display: inline-block;
+    box-sizing: border-box;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-right: 0.5rem;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    vertical-align: middle;
+  }
+  .sp .opt input:checked + span::before {
+    content: '' / '\25CF ';
+    background: currentColor;
+  }
+  .sp .opt.chk span::before {
+    content: '' / '\25A1 ';
+    border-radius: 2px;
+  }
+  .sp .opt.chk input:checked + span::before {
+    content: '' / '\25A0 ';
+    background: currentColor;
+  }
+  .sp .list {
+    display: grid;
+    gap: 4px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .sp .mark {
+    display: inline-block;
+    min-width: 1.25em;
+    font-weight: 700;
+  }
+  .sp .ok .mark {
+    color: #4ade80;
+  }
+  .sp .no .mark {
+    color: #f87171;
+  }
+  .sp .scene {
+    position: relative;
+    height: 150px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #1d3557;
+  }
+  .sp .art {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      90deg,
+      #ffd54a 0 10px,
+      #1d3557 10px 20px
+    );
+  }
+  .sp .art i {
+    position: absolute;
+    display: block;
+  }
+  .sp .a1 {
+    left: 8%;
+    top: 8%;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: #ff6b4a;
+  }
+  .sp .a2 {
+    right: 8%;
+    bottom: 6%;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: #4cc9f0;
+  }
+  .sp .a3 {
+    left: 46%;
+    top: 0;
+    bottom: 0;
+    width: 14px;
+    background: #ffffff;
+  }
+  .sp .glass {
+    position: absolute;
+    top: 40px;
+    left: 12px;
+    right: 12px;
+    padding: 10px 12px;
+    border: 1px solid rgba(245, 245, 245, 0.45);
+    border-radius: 10px;
+    background: rgba(10, 10, 10, 0.8);
+    color: #f5f5f5;
+  }
+  .sp .gt {
+    font-weight: 600;
+  }
+  .sp .glass .val {
+    color: #fff;
+  }
+  .sp .b0 {
+    backdrop-filter: none;
+  }
+  .sp .b8 {
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+  .sp .b20 {
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+  }
+  .sp .solid {
+    background: #1f1f1f;
+    border-color: #767676;
+  }
+  .sp .scroll {
+    height: 200px;
+    overflow: auto;
+    border: 1px solid #767676;
+    border-radius: 10px;
+    background: #1d3557;
+  }
+  .sp .scroll:focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .glass-live {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    height: 48px;
+    margin-bottom: -48px;
+    padding: 12px 16px;
+    background: rgba(15, 23, 34, 0.6);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    font-weight: 600;
+  }
+  .sp:has(#bb-0:checked) .glass-live {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .sp:has(#bb-20:checked) .glass-live {
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+  }
+  .sp .blk {
+    display: block;
+    height: 72px;
+  }
+  .sp .k0,
+  .sp .k1,
+  .sp .k2 {
+    height: 16px;
+  }
+  .sp .scroll::-webkit-scrollbar {
+    width: 12px;
+  }
+  .sp .scroll::-webkit-scrollbar-track {
+    background: #14202f;
+  }
+  .sp .scroll::-webkit-scrollbar-thumb {
+    border-radius: 6px;
+    background: #b3b3b3;
+  }
+  .sp .k0 {
+    background: #ff6b4a;
+  }
+  .sp .k1 {
+    background: #ffd54a;
+  }
+  .sp .k2 {
+    background: #4cc9f0;
+  }
+  .sp .k3 {
+    background: #ffffff;
+  }
+  .sp .k4 {
+    background: #9b5de5;
+  }
+  .sp .k5 {
+    background: #06d6a0;
+  }
+  @supports not (
+    (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+  ) {
+    .sp .glass,
+    .sp .glass-live {
+      background: #1f1f1f;
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .sp .glass,
+    .sp .glass-live {
+      background: #1f1f1f;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+</style>

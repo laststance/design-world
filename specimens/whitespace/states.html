@@ -1,0 +1,264 @@
+<main class="sp" id="sp-top">
+  <h1>Whitespace</h1>
+  <p class="lead">
+    The same block with three amounts of empty space. Only the gaps change.
+    Check Show space to colour the empty area.
+  </p>
+  <section class="cell">
+    <h2 class="state">Show space</h2>
+    <label class="toggle" for="sp-show"
+      ><input type="checkbox" id="sp-show" />Show space</label
+    >
+    <p class="note">
+      Blue is empty space. Dark is content. The gap between groups should be
+      bigger than the gap inside one.
+    </p>
+  </section>
+  <div class="stack">
+    <section class="cell">
+      <h2 class="state">Tight spacing</h2>
+      <p class="val">
+        padding 8 px &middot; between groups 4 px<br />inside a group 0 px
+        &middot; between buttons 4 px
+      </p>
+      <div class="blk tight">
+        <div class="grp">
+          <p class="t">Invoice 1041</p>
+          <p class="d">Studio rent, due 12 Dec</p>
+        </div>
+        <div class="grp">
+          <p class="t">Invoice 1042</p>
+          <p class="d">Design tools, due 14 Dec</p>
+        </div>
+        <div class="acts">
+          <button type="button" class="btn">Pay both</button>
+          <button type="button" class="btn">Later</button>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Comfortable spacing</h2>
+      <p class="val">
+        padding 16 px &middot; between groups 16 px<br />inside a group 4 px
+        &middot; between buttons 8 px
+      </p>
+      <div class="blk comfy">
+        <div class="grp">
+          <p class="t">Invoice 1041</p>
+          <p class="d">Studio rent, due 12 Dec</p>
+        </div>
+        <div class="grp">
+          <p class="t">Invoice 1042</p>
+          <p class="d">Design tools, due 14 Dec</p>
+        </div>
+        <div class="acts">
+          <button type="button" class="btn">Pay both</button>
+          <button type="button" class="btn">Later</button>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Generous spacing</h2>
+      <p class="val">
+        padding 32 px &middot; between groups 32 px<br />inside a group 8 px
+        &middot; between buttons 16 px
+      </p>
+      <div class="blk roomy">
+        <div class="grp">
+          <p class="t">Invoice 1041</p>
+          <p class="d">Studio rent, due 12 Dec</p>
+        </div>
+        <div class="grp">
+          <p class="t">Invoice 1042</p>
+          <p class="d">Design tools, due 14 Dec</p>
+        </div>
+        <div class="acts">
+          <button type="button" class="btn">Pay both</button>
+          <button type="button" class="btn">Later</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul,
+  .sp fieldset {
+    margin: 0;
+    padding: 0;
+  }
+  .sp fieldset {
+    min-width: 0;
+    border: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .stack {
+    display: grid;
+    gap: 16px;
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .val {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+
+  .sp .toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    justify-self: start;
+    max-width: 100%;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #8a8a8a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .toggle input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+    cursor: pointer;
+  }
+  .sp .toggle:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+
+  .sp .blk {
+    display: grid;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #0a0a0a;
+  }
+  .sp .grp {
+    display: grid;
+    background: #0a0a0a;
+  }
+  .sp .acts {
+    display: flex;
+    flex-wrap: wrap;
+    background: #0a0a0a;
+  }
+  .sp .t {
+    font-weight: 600;
+  }
+  .sp .d {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .tight {
+    gap: 4px;
+    padding: 8px;
+  }
+  .sp .tight .acts {
+    gap: 4px;
+  }
+  .sp .comfy {
+    gap: 16px;
+    padding: 16px;
+  }
+  .sp .comfy .grp {
+    gap: 4px;
+  }
+  .sp .comfy .acts {
+    gap: 8px;
+  }
+  .sp .roomy {
+    gap: 32px;
+    padding: 32px;
+  }
+  .sp .roomy .grp {
+    gap: 8px;
+  }
+  .sp .roomy .acts {
+    gap: 16px;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #8a8a8a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .btn:focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp:has(#sp-show:checked) .blk {
+    border-color: #7cb7ff;
+    background: #1d3550;
+  }
+</style>

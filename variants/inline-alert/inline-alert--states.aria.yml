@@ -1,0 +1,36 @@
+- main:
+  - heading "Inline alert" [level=1]
+  - paragraph: A short message set in the page, right under the field it is about. It does not float. Every level has its own icon and its own word.
+  - heading "Information" [level=2]
+  - text: Team name
+  - textbox "Team name": Studio East
+  - paragraph:
+    - strong: Information
+    - text: Everyone on the team sees this name.
+  - heading "Success" [level=2]
+  - text: Due date
+  - textbox "Due date": 2026-12-18
+  - paragraph:
+    - strong: Success
+    - text: The due date was saved.
+  - heading "Warning" [level=2]
+  - text: Upload folder
+  - textbox "Upload folder": Client files
+  - paragraph:
+    - strong: Warning
+    - text: Two files are over the size limit and will not upload until you shrink or remove them.
+  - heading "Error" [level=2]
+  - text: Invoice number
+  - textbox "Invoice number" [invalid]: 20x4
+  - paragraph:
+    - strong: Error
+    - text: Use digits only, for example 2041.
+  - heading "Dismissible" [level=2]
+  - checkbox "Dismiss the message"
+  - text: Storage plan
+  - textbox "Storage plan": Team, 50 GB
+  - paragraph:
+    - strong: Information
+    - text: Plans renew on the first of the month.
+  - text: Close the message
+  - paragraph: Press the close icon, or Tab to it and press Space. A hidden checkbox stands in for the close button.

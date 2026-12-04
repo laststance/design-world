@@ -1,0 +1,327 @@
+<main class="sp" id="sp-top">
+  <h1>Monospaced font</h1>
+  <p class="lead">
+    Every character takes the same width, so columns of text line up. A row of
+    "iiii" ends where a row of "mmmm" ends.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Monospace</h2>
+      <p class="val"><code>font-family: ui-monospace, monospace</code></p>
+      <p class="rowline"><span class="run mono">iiii</span></p>
+      <p class="rowline"><span class="run mono">mmmm</span></p>
+      <p class="note">
+        Both rows end at the same blue edge. Each thin line marks one character
+        column.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Proportional, for contrast</h2>
+      <p class="val"><code>font-family: system-ui, sans-serif</code></p>
+      <p class="rowline"><span class="run prop">iiii</span></p>
+      <p class="rowline"><span class="run prop">mmmm</span></p>
+      <p class="note">
+        Here "iiii" is much narrower than "mmmm", so the edges do not meet.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Code sample</h2>
+      <pre
+        class="code"
+        tabindex="0"
+        aria-label="Code sample, scrolls sideways"
+      ><code>id   status   total
+101  paid      120.00
+102  open       98.50
+103  late    1,204.50
+// A long line scrolls inside its own box. It never widens the page.</code></pre>
+      <p class="note">
+        Characters of each line sit in the same columns. The text can be
+        selected and copied.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Columns of figures</h2>
+      <fieldset>
+        <legend class="note">Font for the totals</legend>
+        <div class="opts">
+          <label class="opt"
+            ><input type="radio" name="mf" id="mf-mono" checked /><span
+              >monospace</span
+            ></label
+          >
+          <label class="opt"
+            ><input type="radio" name="mf" id="mf-sans" /><span
+              >sans-serif</span
+            ></label
+          >
+        </div>
+      </fieldset>
+      <table class="fig">
+        <caption class="note">
+          Invoice totals
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Invoice</th>
+            <th scope="col">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>101</td>
+            <td>1,111.11</td>
+          </tr>
+          <tr>
+            <td>102</td>
+            <td>8,888.88</td>
+          </tr>
+          <tr>
+            <td>103</td>
+            <td>7,070.70</td>
+          </tr>
+          <tr>
+            <td>104</td>
+            <td>1,010.10</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="note">
+        With monospace the commas and decimal points stand in straight columns.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .sp h2 {
+    margin: 0;
+  }
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .cell > * {
+    min-width: 0;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .val {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+    overflow-wrap: anywhere;
+  }
+  .sp .big {
+    max-width: 37.75rem;
+    overflow-wrap: anywhere;
+  }
+  .sp fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .sp legend {
+    padding: 0;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #6b6b6b;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .opt:hover {
+    border-color: #a0a0a0;
+    background: #2c2c2c;
+  }
+  .sp .opt:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #16263a;
+  }
+  .sp .opt:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .tile {
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #0f0f0f;
+  }
+  .sp .tag {
+    display: inline-block;
+    justify-self: start;
+    padding: 2px 10px;
+    border: 1px solid #6b6b6b;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+    overflow-wrap: anywhere;
+  }
+  .sp .rowline {
+    line-height: 1;
+  }
+  .sp .run {
+    display: inline-block;
+    font-size: 2.5rem;
+    line-height: 1.2;
+    border-right: 3px solid #7cb7ff;
+  }
+  .sp .run.mono {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    background-image: repeating-linear-gradient(
+      to right,
+      #3b5f8f 0,
+      #3b5f8f 1px,
+      transparent 1px,
+      transparent 0.75rem
+    );
+  }
+  .sp .run.prop {
+    font-family: system-ui, sans-serif;
+  }
+  .sp .code {
+    margin: 0;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    padding: 12px;
+    border: 1px solid #4a4a4a;
+    border-radius: 8px;
+    background: #0a0a0a;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    white-space: pre;
+  }
+  .sp .code code {
+    font-size: inherit;
+    color: #f5f5f5;
+    overflow-wrap: normal;
+  }
+  .sp .code:focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .fig {
+    width: 100%;
+    max-width: 20rem;
+    border-collapse: collapse;
+    font-size: 1.125rem;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+  }
+  .sp .fig caption {
+    text-align: left;
+    padding-bottom: 8px;
+    font-family: system-ui, sans-serif;
+  }
+  .sp .fig th {
+    padding: 4px 0;
+    font-family: system-ui, sans-serif;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #b3b3b3;
+    text-align: right;
+    border-bottom: 1px solid #4a4a4a;
+  }
+  .sp .fig th:first-child,
+  .sp .fig td:first-child {
+    text-align: left;
+  }
+  .sp .fig td {
+    padding: 4px 0;
+    text-align: right;
+    border-bottom: 1px solid #2e2e2e;
+  }
+  .sp:has(#mf-sans:checked) .fig td,
+  .sp:has(#mf-sans:checked) .fig {
+    font-family: system-ui, sans-serif;
+  }
+</style>

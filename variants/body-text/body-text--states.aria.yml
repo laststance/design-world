@@ -1,0 +1,35 @@
+- main:
+  - heading "Body text" [level=1]
+  - paragraph: The main reading text of a page. Size, line height and line length decide how easy it is to read.
+  - heading "16px / 1.5" [level=2]
+  - paragraph: "font-size: 1rem; line-height: 1.5"
+  - paragraph: Open invoices are listed by due date. Overdue rows move to the top, so the team can send a reminder early.
+  - heading "18px / 1.6" [level=2]
+  - paragraph: "font-size: 1.125rem; line-height: 1.6"
+  - paragraph: Open invoices are listed by due date. Overdue rows move to the top, so the team can send a reminder early.
+  - 'heading "Too short: about 24 characters a line" [level=2]'
+  - paragraph: "measure: 24 characters"
+  - region "Too short sample, scrolls sideways":
+    - paragraph: Open invoices are listed by due date. Each row shows the client, the amount and the days left. Overdue rows move to the top, so the team can send a reminder before the end of the week.
+  - paragraph: "Many short lines: the eye jumps back too often."
+  - 'heading "Comfortable: about 66 characters a line" [level=2]'
+  - paragraph: "measure: 66 characters"
+  - region "Comfortable sample, scrolls sideways":
+    - paragraph: Open invoices are listed by due date. Each row shows the client, the amount and the days left. Overdue rows move to the top, so the team can send a reminder before the end of the week.
+  - paragraph: Three even lines. This is the measure to aim for.
+  - 'heading "Too long: about 90 characters a line" [level=2]'
+  - paragraph: "measure: 90 characters"
+  - region "Too long sample, scrolls sideways":
+    - paragraph: Open invoices are listed by due date. Each row shows the client, the amount and the days left. Overdue rows move to the top, so the team can send a reminder before the end of the week.
+  - paragraph: The eye loses its place when it returns to the next line. The three samples use the same text, drawn small so the lengths can be compared; on a phone a wide one scrolls sideways inside its box.
+  - heading "Switch the larger sample" [level=2]
+  - group "Size and line height":
+    - text: Size and line height
+    - radio "16px / 1.5" [checked]
+    - text: 16px / 1.5
+    - radio "18px / 1.6"
+    - text: 18px / 1.6
+    - radio "14px / 1.2 (too small and tight)"
+    - text: 14px / 1.2 (too small and tight)
+  - paragraph: "font-size: 1rem; line-height: 1.5"
+  - paragraph: A task list is easier to read when each line has room. Short words, clear gaps between paragraphs and a calm column let the team find the next task at a glance, even at the end of a long day.

@@ -1,0 +1,35 @@
+- main:
+  - heading "Typographic hierarchy" [level=1]
+  - paragraph: Size, weight and colour rank text by importance. Four levels, each clearly different from the next.
+  - heading "Display" [level=2]
+  - paragraph:
+    - code: size 2.5rem, weight 700, bright text
+  - paragraph: March invoices
+  - paragraph: "Level 1: read first"
+  - heading "Headline" [level=2]
+  - paragraph:
+    - code: size 1.5rem, weight 600, bright text
+  - paragraph: Four are still open
+  - paragraph: "Level 2: read second"
+  - heading "Body" [level=2]
+  - paragraph:
+    - code: size 1rem, weight 400, soft text
+  - paragraph: Send the reminder to the design team today. Each task has an owner.
+  - paragraph: "Level 3: read when needed"
+  - heading "Caption" [level=2]
+  - paragraph:
+    - code: size 0.8125rem, weight 400, quiet text
+  - paragraph: Updated 3 minutes ago
+  - paragraph: "Level 4: read last"
+  - 'heading "Try it: ranked or flat" [level=2]'
+  - group "Look of the card":
+    - text: Look of the card
+    - 'radio "Ranked: four levels" [checked]'
+    - text: "Ranked: four levels"
+    - 'radio "Flat: one size"'
+    - text: "Flat: one size"
+  - paragraph: March invoices
+  - paragraph: Four are still open
+  - paragraph: Send the reminder to the design team today. Each task has an owner.
+  - paragraph: Updated 3 minutes ago
+  - paragraph: Flat text has no first thing to read. Ranked text does.

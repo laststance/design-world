@@ -1,0 +1,13 @@
+{
+  "id": "monospaced-font--states",
+  "entry": "monospaced-font",
+  "title": "Equal width letters",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A row of iiii above mmmm with column marks, a code box that scrolls, and a switch that lines up a column of figures.",
+  "prompt": "Set code, terminal output and aligned data in a font in which every character has the same width, and end the font stack with the generic monospace family. Use it for code blocks, inline code and tables of figures that must line up, and not for body text. Keep code as real text so that it can be selected, copied and read by a screen reader. On a small screen, let a code block scroll sideways inside its own box instead of widening the page.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "monospaced-font/states.html"
+}

@@ -1,0 +1,81 @@
+---
+title: 'Empty State'
+description: 'An empty state is a view that replaces the content when there is nothing to show, and says why and what to do next.'
+type: term
+mode: wide
+area: patterns
+otherNames:
+  - 'Blank state'
+  - 'Zero state'
+  - 'First-use state'
+  - 'No-results state'
+  - 'Blankslate'
+describedAs:
+  - 'screen that says there is nothing here yet with a button to start'
+  - 'picture and message where a list would be'
+describedAsJa:
+  - 'まだ何もないと伝え始めるボタンを出す画面'
+  - '一覧の代わりに絵と文が出る場面'
+notTheSameAs:
+  - entry: skeleton
+    difference: 'placeholder shapes shown while content is still loading'
+prompt: 'Replace the empty view with a short explanation of why nothing is shown, and one primary action that fixes it, such as creating the first item or clearing a filter. Use different wording for first use, no search results, a cleared list and an error, and do not show the message while data is still loading. Put the explanation in a heading and text that a screen reader reads, mark any picture as decorative, and announce a no-results message without moving focus. On a small screen, centre the content in one column and keep the action at least 44 px tall.'
+checks:
+  - 'The empty view says why nothing is shown in one short sentence.'
+  - 'The empty view offers one primary action that resolves the situation.'
+  - 'The empty view does not appear while data is still loading.'
+  - 'A no-results message is announced by a screen reader without moving focus.'
+  - 'A decorative picture in the empty view is hidden from assistive technology.'
+read:
+  - title: 'Empty state'
+    url: 'https://component.gallery/components/empty-state/'
+    publisher: 'The Component Gallery'
+    kind: 'Reference'
+    lookFor: 'a short definition and a list of how design systems build it'
+  - title: 'Empty State'
+    url: 'https://namethatui.com/web/empty-state'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'the parts of an empty state and how it differs from an error'
+  - title: 'Blankslate'
+    url: 'https://primer.style/product/components/blankslate/'
+    publisher: 'GitHub Primer'
+    kind: 'Documentation'
+    lookFor: 'a placeholder with a visual, a heading, a description and an action'
+  - title: 'Empty State'
+    url: 'https://atlassian.design/components/empty-state/examples'
+    publisher: 'Atlassian Design System'
+    kind: 'Documentation'
+    lookFor: 'examples of a header, a description and an action, and the heading level'
+  - title: 'Designing Empty States in Complex Applications: 3 Guidelines'
+    url: 'https://www.nngroup.com/articles/empty-state-interface-design/'
+    publisher: 'Nielsen Norman Group'
+    kind: 'Article'
+    lookFor: 'three guidelines for what to show in a container that has no content'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - blank state
+    - zero state
+    - first-use state
+    - no-results state
+    - blankslate
+    - screen
+    - says
+    - there
+    - nothing
+    - here
+    - yet
+    - button
+    - start
+    - picture
+    - message
+    - list
+    - would
+    - まだ何もないと伝え始めるボタンを出す画面
+    - 一覧の代わりに絵と文が出る場面
+---
+
+<EntryPage />

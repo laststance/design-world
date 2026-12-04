@@ -1,0 +1,508 @@
+<main class="sp" id="sp-top">
+  <h1>Site header</h1>
+  <p class="lead">
+    One strip across the top of a page, drawn in a wide form and a narrow form.
+    It is a bar with a labelled navigation, not a second page banner.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Rest (wide)</h2>
+      <p class="note">
+        Logo, labelled navigation, search and sign-in. The current page is
+        marked. At a phone's width the strip scrolls sideways. Press Tab: the
+        first stop is the skip link.
+      </p>
+      <div class="bar">
+        <a class="skip" href="#sp-top">Skip to content</a>
+        <a class="logo" href="#sp-top">Tallybox</a>
+        <nav aria-label="Main, rest">
+          <ul>
+            <li><a href="#sp-top">Projects</a></li>
+            <li><a href="#sp-top" aria-current="page">Invoices</a></li>
+            <li><a href="#sp-top">Tasks</a></li>
+            <li><a href="#sp-top">Team</a></li>
+            <li class="end"><a href="#sp-top">Search</a></li>
+            <li><a href="#sp-top">Sign in</a></li>
+          </ul>
+        </nav>
+      </div>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Skip link (focus held on)</h2>
+      <p class="note">
+        The first Tab stop shows in a row of its own above the logo and moves
+        focus to the main content.
+      </p>
+      <div class="bar">
+        <a class="skip is-focus" href="#sp-top">Skip to content</a>
+        <a class="logo" href="#sp-top">Tallybox</a>
+        <nav aria-label="Main, skip link">
+          <ul>
+            <li><a href="#sp-top">Projects</a></li>
+            <li><a href="#sp-top" aria-current="page">Invoices</a></li>
+            <li><a href="#sp-top">Tasks</a></li>
+            <li><a href="#sp-top">Team</a></li>
+            <li class="end"><a href="#sp-top">Search</a></li>
+            <li><a href="#sp-top">Sign in</a></li>
+          </ul>
+        </nav>
+      </div>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Link hover and focus (held on)</h2>
+      <p class="note">
+        Invoices is hovered, Tasks has focus. Hover adds a fill and an
+        underline; focus adds a ring.
+      </p>
+      <div class="bar">
+        <a class="logo" href="#sp-top">Tallybox</a>
+        <nav aria-label="Main, held on">
+          <ul>
+            <li><a href="#sp-top">Projects</a></li>
+            <li>
+              <a href="#sp-top" aria-current="page" class="is-hover"
+                >Invoices</a
+              >
+            </li>
+            <li><a href="#sp-top" class="is-focus">Tasks</a></li>
+            <li><a href="#sp-top">Team</a></li>
+            <li class="end"><a href="#sp-top">Search</a></li>
+            <li><a href="#sp-top">Sign in</a></li>
+          </ul>
+        </nav>
+      </div>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Scrolled shadow</h2>
+      <p class="note">
+        Once the page has scrolled, a shadow and a brighter edge show that
+        content passes under the strip.
+      </p>
+      <div class="bar is-scrolled">
+        <a class="logo" href="#sp-top">Tallybox</a>
+        <nav aria-label="Main, scrolled">
+          <ul>
+            <li><a href="#sp-top">Projects</a></li>
+            <li><a href="#sp-top" aria-current="page">Invoices</a></li>
+            <li><a href="#sp-top">Tasks</a></li>
+            <li><a href="#sp-top">Team</a></li>
+            <li class="end"><a href="#sp-top">Search</a></li>
+            <li><a href="#sp-top">Sign in</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="under">
+        <p class="note">Invoice 1041 · Paid</p>
+        <p class="note">Invoice 1042 · Due soon</p>
+      </div>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Sticky</h2>
+      <p class="note">
+        Scroll this preview: the strip stays at the top. Its scroll padding
+        keeps a focused row clear of it.
+      </p>
+      <div
+        class="page"
+        role="region"
+        tabindex="0"
+        aria-label="Page preview, scroll to test the sticky bar"
+      >
+        <div class="bar stick">
+          <a class="logo" href="#sp-top">Tallybox</a>
+          <nav aria-label="Main, sticky">
+            <ul>
+              <li><a href="#sp-top">Projects</a></li>
+              <li><a href="#sp-top" aria-current="page">Invoices</a></li>
+              <li><a href="#sp-top">Tasks</a></li>
+            </ul>
+          </nav>
+        </div>
+        <p>Invoice 1041 · Paid · due 10 Jan</p>
+        <p>Invoice 1042 · Due soon · due 11 Jan</p>
+        <p>Invoice 1043 · Overdue · due 12 Jan</p>
+        <p>Invoice 1044 · Draft · due 13 Jan</p>
+        <p>Invoice 1045 · Paid · due 14 Jan</p>
+        <p>Invoice 1046 · Sent · due 15 Jan</p>
+        <p>Invoice 1047 · Paid · due 16 Jan</p>
+        <p>Invoice 1048 · Draft · due 17 Jan</p>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Mobile collapsed</h2>
+      <p class="note">
+        The logo stays. The links wait behind one Menu control.
+      </p>
+      <div class="bar narrow">
+        <a class="logo" href="#sp-top">Tallybox</a>
+        <details class="menu">
+          <summary>Menu</summary>
+          <nav aria-label="Main, collapsed">
+            <ul>
+              <li><a href="#sp-top">Projects</a></li>
+              <li><a href="#sp-top" aria-current="page">Invoices</a></li>
+              <li><a href="#sp-top">Tasks</a></li>
+              <li><a href="#sp-top">Team</a></li>
+              <li class="end"><a href="#sp-top">Sign in</a></li>
+            </ul>
+          </nav>
+        </details>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Mobile open</h2>
+      <p class="note">
+        The Menu control opens the links below it. Enter or Space toggles it.
+      </p>
+      <div class="bar narrow">
+        <a class="logo" href="#sp-top">Tallybox</a>
+        <details class="menu" open>
+          <summary>Menu</summary>
+          <nav aria-label="Main, open">
+            <ul>
+              <li><a href="#sp-top">Projects</a></li>
+              <li><a href="#sp-top" aria-current="page">Invoices</a></li>
+              <li><a href="#sp-top">Tasks</a></li>
+              <li><a href="#sp-top">Team</a></li>
+              <li class="end"><a href="#sp-top">Sign in</a></li>
+            </ul>
+          </nav>
+        </details>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    align-items: start;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .btn:hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .bar {
+    position: relative;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    column-gap: 8px;
+    min-height: 56px;
+    padding: 0 8px;
+    border: 1px solid #4a4a4a;
+    border-radius: 10px;
+    background: #1a1a1a;
+    overflow: auto hidden;
+  }
+  .sp .bar a {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 8px;
+    color: #d4d4d4;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  .sp .bar a:hover,
+  .sp .bar a.is-hover {
+    background: #2c2c2c;
+    color: #fff;
+    text-decoration: underline;
+  }
+  .sp .bar a[aria-current] {
+    color: #fff;
+    font-weight: 600;
+    box-shadow: inset 0 -3px #7cb7ff;
+  }
+  .sp .bar a.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: -3px;
+  }
+  .sp .bar :focus-visible {
+    outline-offset: -3px;
+  }
+  .sp .bar .logo {
+    flex: 0 0 auto;
+    padding: 0 8px;
+    color: #f5f5f5;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .sp .bar .logo::before {
+    content: '';
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-right: 8px;
+    border-radius: 4px;
+    background: #7cb7ff;
+  }
+  .sp .bar nav {
+    flex: 1 0 auto;
+  }
+  .sp .bar ul {
+    display: flex;
+    flex: none;
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+  .sp .bar li {
+    flex: none;
+  }
+  .sp .bar .end {
+    margin-left: auto;
+  }
+  .sp .bar .skip {
+    position: absolute;
+    top: 4px;
+    left: 8px;
+    z-index: 2;
+    background: #f5f5f5;
+    color: #0a0a0a;
+    font-weight: 600;
+    transform: translateY(-130%);
+  }
+  .sp .bar .skip:hover {
+    background: #fff;
+    color: #0a0a0a;
+  }
+  .sp .bar .skip:focus-visible,
+  .sp .bar .skip.is-focus {
+    transform: none;
+  }
+  .sp .bar::-webkit-scrollbar,
+  .sp .page::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  .sp .bar::-webkit-scrollbar-track,
+  .sp .page::-webkit-scrollbar-track {
+    background: #1a1a1a;
+  }
+  .sp .bar::-webkit-scrollbar-thumb,
+  .sp .page::-webkit-scrollbar-thumb {
+    border-radius: 5px;
+    background: #8a8a8a;
+  }
+  .sp .bar:has(.skip:focus-visible),
+  .sp .bar:has(.skip.is-focus) {
+    padding-top: 52px;
+  }
+  .sp .stick a {
+    padding: 0 8px;
+    font-size: 0.875rem;
+  }
+  .sp .is-scrolled {
+    z-index: 1;
+    border-color: #8a8a8a;
+    box-shadow: 0 10px 18px -4px rgba(0, 0, 0, 0.9);
+  }
+  .sp .under {
+    display: grid;
+    gap: 4px;
+    margin-top: -12px;
+    padding: 20px 12px 12px;
+    border-radius: 0 0 10px 10px;
+    background: #262626;
+  }
+  .sp .page {
+    height: 12rem;
+    overflow: auto;
+    scroll-padding-top: 60px;
+    border: 1px solid #8a8a8a;
+    border-radius: 10px;
+    background: #0a0a0a;
+  }
+  .sp .page p {
+    padding: 8px 12px;
+    border-bottom: 1px solid #2e2e2e;
+    font-size: 0.875rem;
+    color: #b3b3b3;
+  }
+  .sp .stick {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    border-width: 0 0 1px;
+    border-radius: 0;
+    box-shadow: 0 10px 16px -6px rgba(0, 0, 0, 0.9);
+  }
+  .sp .narrow {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .sp .narrow .logo {
+    flex: 1 1 auto;
+    min-height: 54px;
+  }
+  .sp .menu {
+    flex: 0 0 100%;
+    min-width: 0;
+  }
+  .sp .menu summary {
+    position: absolute;
+    top: 5px;
+    right: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: max-content;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 8px;
+    list-style: none;
+    cursor: pointer;
+  }
+  .sp .menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .sp .menu summary::before {
+    content: '';
+    width: 16px;
+    height: 2px;
+    background: currentColor;
+    box-shadow:
+      0 5px currentColor,
+      0 -5px currentColor;
+  }
+  .sp .menu summary:hover,
+  .sp .menu[open] summary {
+    background: #2c2c2c;
+  }
+  .sp .menu nav {
+    margin-top: 4px;
+    padding-bottom: 8px;
+  }
+  .sp .menu ul {
+    display: grid;
+  }
+  .sp .menu .end {
+    margin-left: 0;
+  }
+  .sp .menu a {
+    width: 100%;
+  }
+</style>

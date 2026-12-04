@@ -1,0 +1,441 @@
+<main class="sp" id="sp-top">
+  <h1>Window buttons</h1>
+  <p class="lead">
+    Three round buttons at the start of a title bar: close, minimise and zoom.
+    Each dot is a 44 px button with a name.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Active</h2>
+      <p class="note">
+        The window is in front: red, amber and green dots. Tab to each button;
+        its symbol shows.
+      </p>
+      <div class="tb">
+        <div class="lights" role="group" aria-label="Window controls">
+          <button type="button" class="dot close" aria-label="Close window">
+            <span class="disc"></span>
+          </button>
+          <button type="button" class="dot mini" aria-label="Minimise window">
+            <span class="disc"></span>
+          </button>
+          <button type="button" class="dot zoom" aria-label="Zoom window">
+            <span class="disc"></span>
+          </button>
+        </div>
+        <span class="title">Invoices</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <p class="note">Move over the group: all three symbols show.</p>
+      <p class="cap">Real hover</p>
+      <div class="tb">
+        <div class="lights" role="group" aria-label="Window controls">
+          <button type="button" class="dot close" aria-label="Close window">
+            <span class="disc"></span>
+          </button>
+          <button type="button" class="dot mini" aria-label="Minimise window">
+            <span class="disc"></span>
+          </button>
+          <button type="button" class="dot zoom" aria-label="Zoom window">
+            <span class="disc"></span>
+          </button>
+        </div>
+        <span class="title">Invoices</span>
+      </div>
+      <p class="cap">Held on</p>
+      <div class="tb">
+        <div class="lights is-hover" role="group" aria-label="Window controls">
+          <button type="button" class="dot close" aria-label="Close window">
+            <span class="disc"></span>
+          </button>
+          <button type="button" class="dot mini" aria-label="Minimise window">
+            <span class="disc"></span>
+          </button>
+          <button type="button" class="dot zoom" aria-label="Zoom window">
+            <span class="disc"></span>
+          </button>
+        </div>
+        <span class="title">Invoices</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">
+        Press Tab. The focused dot gets a ring and the symbols show.
+      </p>
+      <p class="cap">Real focus</p>
+      <div class="tb">
+        <div class="lights" role="group" aria-label="Window controls">
+          <button type="button" class="dot close" aria-label="Close window">
+            <span class="disc"></span>
+          </button>
+          <button type="button" class="dot mini" aria-label="Minimise window">
+            <span class="disc"></span>
+          </button>
+          <button type="button" class="dot zoom" aria-label="Zoom window">
+            <span class="disc"></span>
+          </button>
+        </div>
+        <span class="title">Invoices</span>
+      </div>
+      <p class="cap">Held on</p>
+      <div class="tb">
+        <div class="lights is-focus" role="group" aria-label="Window controls">
+          <button type="button" class="dot close" aria-label="Close window">
+            <span class="disc"></span>
+          </button>
+          <button type="button" class="dot mini" aria-label="Minimise window">
+            <span class="disc"></span>
+          </button>
+          <button type="button" class="dot zoom" aria-label="Zoom window">
+            <span class="disc"></span>
+          </button>
+        </div>
+        <span class="title">Invoices</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Pressed</h2>
+      <p class="note">The dot darkens while it is held down.</p>
+      <p class="cap">Real press</p>
+      <div class="tb">
+        <div class="lights" role="group" aria-label="Window controls">
+          <button type="button" class="dot close" aria-label="Close window">
+            <span class="disc"></span>
+          </button>
+          <button type="button" class="dot mini" aria-label="Minimise window">
+            <span class="disc"></span>
+          </button>
+          <button type="button" class="dot zoom" aria-label="Zoom window">
+            <span class="disc"></span>
+          </button>
+        </div>
+        <span class="title">Invoices</span>
+      </div>
+      <p class="cap">Held on (minimise)</p>
+      <div class="tb">
+        <div
+          class="lights is-pressed"
+          role="group"
+          aria-label="Window controls"
+        >
+          <button type="button" class="dot close" aria-label="Close window">
+            <span class="disc"></span>
+          </button>
+          <button type="button" class="dot mini" aria-label="Minimise window">
+            <span class="disc"></span>
+          </button>
+          <button type="button" class="dot zoom" aria-label="Zoom window">
+            <span class="disc"></span>
+          </button>
+        </div>
+        <span class="title">Invoices</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Window inactive (grey)</h2>
+      <p class="note">
+        The window is behind another: all three dots turn grey. They still work.
+      </p>
+      <div class="tb is-inactive">
+        <div class="lights" role="group" aria-label="Window controls">
+          <button type="button" class="dot close" aria-label="Close window">
+            <span class="disc"></span>
+          </button>
+          <button type="button" class="dot mini" aria-label="Minimise window">
+            <span class="disc"></span>
+          </button>
+          <button type="button" class="dot zoom" aria-label="Zoom window">
+            <span class="disc"></span>
+          </button>
+        </div>
+        <span class="title">Invoices (inactive)</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Full screen</h2>
+      <p class="note">
+        The dots wait out of sight. Move the pointer onto the bar, or tick the
+        box.
+      </p>
+      <label class="opt"
+        ><input type="checkbox" id="sp-edge" />Pointer at the top edge</label
+      >
+      <div class="tb full">
+        <div class="lights" role="group" aria-label="Window controls">
+          <button type="button" class="dot close" aria-label="Close window">
+            <span class="disc"></span>
+          </button>
+          <button type="button" class="dot mini" aria-label="Minimise window">
+            <span class="disc"></span>
+          </button>
+          <button type="button" class="dot zoom" aria-label="Zoom window">
+            <span class="disc"></span>
+          </button>
+        </div>
+        <span class="title">Invoices, full screen</span>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .btn:hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .lights {
+    display: flex;
+  }
+  .sp .dot {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+  }
+  .sp .dot:focus-visible {
+    outline: none;
+  }
+  .sp .disc {
+    position: relative;
+    display: block;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+  }
+  .sp .close .disc {
+    background: var(--a);
+  }
+  .sp .mini .disc {
+    background: var(--b);
+  }
+  .sp .zoom .disc {
+    background: var(--c);
+  }
+  .sp .disc::before,
+  .sp .disc::after {
+    content: '';
+    position: absolute;
+    top: 7px;
+    left: 4px;
+    width: 8px;
+    height: 2px;
+    border-radius: 1px;
+    background: #1f1f1f;
+    opacity: 0;
+  }
+  .sp .close .disc::before {
+    transform: rotate(45deg);
+  }
+  .sp .close .disc::after {
+    transform: rotate(-45deg);
+  }
+  .sp .mini .disc::after {
+    display: none;
+  }
+  .sp .zoom .disc::after {
+    transform: rotate(90deg);
+  }
+  .sp .lights:hover .disc::before,
+  .sp .lights:hover .disc::after,
+  .sp .lights:focus-within .disc::before,
+  .sp .lights:focus-within .disc::after,
+  .sp .lights.is-hover .disc::before,
+  .sp .lights.is-hover .disc::after,
+  .sp .lights.is-focus .disc::before,
+  .sp .lights.is-focus .disc::after,
+  .sp .lights.is-pressed .disc::before,
+  .sp .lights.is-pressed .disc::after {
+    opacity: 1;
+  }
+  .sp .dot:focus-visible .disc,
+  .sp .lights.is-focus .close .disc {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 3px;
+  }
+  .sp .dot:active .disc,
+  .sp .lights.is-pressed .mini .disc {
+    filter: brightness(0.65);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .disc::before,
+    .sp .disc::after {
+      transition: opacity 0.12s ease;
+    }
+  }
+  .sp .tb {
+    --a: #ff5f57;
+    --b: #febc2e;
+    --c: #28c840;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 52px;
+    padding: 0 8px;
+    border: 1px solid #4a4a4a;
+    border-radius: 10px;
+    background: #262626;
+  }
+  .sp .tb.is-inactive {
+    --a: #7a7a7a;
+    --b: #7a7a7a;
+    --c: #7a7a7a;
+    background: #1c1c1c;
+  }
+  .sp .title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #f5f5f5;
+  }
+  .sp .is-inactive .title {
+    color: #a8a8a8;
+  }
+  .sp .full .lights {
+    opacity: 0;
+  }
+  .sp .full:hover .lights,
+  .sp .full:focus-within .lights,
+  .sp:has(#sp-edge:checked) .full .lights {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .full .lights {
+      transition: opacity 0.2s ease;
+    }
+  }
+</style>

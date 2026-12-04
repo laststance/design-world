@@ -1,0 +1,13 @@
+{
+  "id": "web-font--states",
+  "entry": "web-font",
+  "title": "Font loading states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "The inherited web font beside the system fallback, and drawings of fallback first, swap and invisible text.",
+  "prompt": "Load custom font files with an @font-face rule, in a compressed format such as WOFF2, from the same site, and load only the weights, styles and character ranges that the page uses. Set a font-display value so that text shows at once in a fallback font and swaps when the file arrives, and choose a fallback with similar metrics so the layout does not jump. Preload the one file that the first screen needs. Keep text as real text with a generic fallback family, so that it stays readable if the file fails.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "web-font/states.html"
+}

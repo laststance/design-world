@@ -1,0 +1,66 @@
+---
+title: 'Progress Bar'
+description: 'A progress bar is a horizontal bar whose filled part shows how much of a task has been done.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Progress meter'
+describedAs:
+  - 'bar that fills from left to right as a job moves on'
+  - 'strip showing percent done'
+describedAsJa:
+  - '仕事が進むと左から埋まる棒'
+  - '何割できたかを見せる帯'
+notTheSameAs:
+  - entry: spinner
+    difference: 'turns with no sign of how much is done'
+prompt: 'Draw a track with a fill that grows from left to right in step with the real share of work done, and show the percentage or a short label such as "Uploading 3 of 8" beside it. Use a moving indeterminate bar only while the total is unknown, and switch to the filled bar as soon as the total is known. Expose it to screen readers as a progress bar with an accessible name and its current, minimum and maximum value, and announce completion once instead of on every update. Show a distinct complete state and an error state with a message and a retry action, and let the bar span the full width on a small screen.'
+checks:
+  - 'The fill width matches the real share of work done and never moves backwards.'
+  - 'A screen reader reads the bar with a name, its current value and its range.'
+  - 'When the total is unknown the bar shows an indeterminate motion instead of a fixed fill.'
+  - 'A failed task turns the bar into an error state with a message and a retry action.'
+  - 'With reduced motion turned on the indeterminate animation is replaced by a still or very slow one.'
+read:
+  - title: 'Progress bar'
+    url: 'https://component.gallery/components/progress-bar/'
+    publisher: 'The Component Gallery'
+    kind: 'Reference'
+    lookFor: 'the definition of a progress bar and examples from many design systems'
+  - title: 'Progress Ring vs. Spinner vs. Progress Bar'
+    url: 'https://namethatui.com/web/progress-indicators'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'how a spinner, a progress ring and a progress bar differ and when each fits'
+  - title: '<progress> HTML progress indicator element'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/progress'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the value and max attributes and how to label the progress element'
+  - title: 'Progress'
+    url: 'https://getbootstrap.com/docs/5.3/components/progress/'
+    publisher: 'Bootstrap'
+    kind: 'Documentation'
+    lookFor: 'bar sizing, labels, multiple bars and the striped or animated styles'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - progress meter
+    - bar
+    - fills
+    - left
+    - right
+    - job
+    - moves
+    - strip
+    - showing
+    - percent
+    - done
+    - 仕事が進むと左から埋まる棒
+    - 何割できたかを見せる帯
+---
+
+<EntryPage />

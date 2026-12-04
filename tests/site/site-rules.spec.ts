@@ -13,6 +13,12 @@ test.use({ viewport: { width: 1280, height: 720 } })
 /** The time a test that opens every page of the build allows for each page: its load, its islands and its checks. */
 const MS_PER_PAGE = 5_000
 
+/** The most Tab stops a page of the site has: the page tree lists every entry, and the largest index adds its own rows. */
+const TAB_STOPS_PER_PAGE = 250
+
+/** The time one Tab stop of the focus test allows: the key, the browser's round trip and the read of the ring. */
+const MS_PER_TAB_STOP = 40
+
 /** The specimens' pages: bare documents of a fake application, without the site's top bar, type and focus mark. */
 const SPECIMEN_PAGE = /^\/specimens\//u
 
@@ -115,6 +121,8 @@ test('no page and no Markdown copy bears the label or the heading "Say", and no 
 }) => {
   // Arrange
   const pages = builtAddresses('.html')
+  // The test opens every page once and asks for every copy and variant file, so the time it has grows with the build
+  test.setTimeout(MS_PER_PAGE * pages.length)
   const copies = builtAddresses('.md')
   const variantFiles = builtAddresses('.json').filter((address) =>
     address.startsWith('/variants/'),
@@ -165,6 +173,8 @@ test('no page and no Markdown copy uses "For your agent" as a label', async ({
 }) => {
   // Arrange
   const pages = builtAddresses('.html')
+  // The test opens every page once and asks for every copy, so the time it has grows with the build
+  test.setTimeout(MS_PER_PAGE * pages.length)
   const copies = builtAddresses('.md')
   const found: string[] = []
 
@@ -197,6 +207,8 @@ test('no page has an "Ask the atlas" control: the search field of the top bar is
 }) => {
   // Arrange
   const pages = builtAddresses('.html')
+  // The test opens every page once, so the time it has grows with the build
+  test.setTimeout(MS_PER_PAGE * pages.length)
   const found: string[] = []
   const pagesWithoutSearch: string[] = []
 
@@ -291,6 +303,8 @@ test('no page offers "Suggest a source": an entry page offers "Report a problem"
 }) => {
   // Arrange
   const pages = builtAddresses('.html')
+  // The test opens every page once, so the time it has grows with the build
+  test.setTimeout(MS_PER_PAGE * pages.length)
   const found: string[] = []
   const entryPages: string[] = []
   const entryPagesWithoutReport: string[] = []
@@ -609,6 +623,11 @@ test('the focus mark is the double ring at every Tab stop of every page of the s
   // Arrange
   const sitePages = builtAddresses('.html').filter(
     (address) => !SPECIMEN_PAGE.test(address),
+  )
+  // The test opens every page of the site and presses Tab at each of its stops, so the time it has grows with the build
+  // and with the stops of a page (the page tree lists every entry)
+  test.setTimeout(
+    sitePages.length * (MS_PER_PAGE + TAB_STOPS_PER_PAGE * MS_PER_TAB_STOP),
   )
   // The ring is read as it stands: for this reader no colour eases in over a moment
   await page.emulateMedia({ reducedMotion: 'reduce' })

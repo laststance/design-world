@@ -1,0 +1,13 @@
+{
+  "id": "border-radius--states",
+  "entry": "border-radius",
+  "title": "Four corner radii",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A card and a button at 0, 8, 16 and 9999 px, nested corners, and a radius switch.",
+  "prompt": "Round the corners of boxes, buttons, inputs and images with a small set of radius values chosen by role, such as one for small controls, one for cards and one for panels, instead of a new number for each element. Use a full pill radius only for capsule shaped buttons and tags, and a circle for avatars. Make the radius of an inner element smaller than that of the box around it by the width of the padding, so that the curves look concentric. Clip images and child content to the same curve so that nothing pokes out of a rounded corner.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "border-radius/states.html"
+}

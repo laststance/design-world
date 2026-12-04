@@ -1,0 +1,45 @@
+- main:
+  - heading "Monospaced font" [level=1]
+  - paragraph: Every character takes the same width, so columns of text line up. A row of "iiii" ends where a row of "mmmm" ends.
+  - heading "Monospace" [level=2]
+  - paragraph:
+    - code: "font-family: ui-monospace, monospace"
+  - paragraph: iiii
+  - paragraph: mmmm
+  - paragraph: Both rows end at the same blue edge. Each thin line marks one character column.
+  - heading "Proportional, for contrast" [level=2]
+  - paragraph:
+    - code: "font-family: system-ui, sans-serif"
+  - paragraph: iiii
+  - paragraph: mmmm
+  - paragraph: Here "iiii" is much narrower than "mmmm", so the edges do not meet.
+  - heading "Code sample" [level=2]
+  - code: id status total 101 paid 120.00 102 open 98.50 103 late 1,204.50 // A long line scrolls inside its own box. It never widens the page.
+  - paragraph: Characters of each line sit in the same columns. The text can be selected and copied.
+  - heading "Columns of figures" [level=2]
+  - group "Font for the totals":
+    - text: Font for the totals
+    - radio "monospace" [checked]
+    - text: monospace
+    - radio "sans-serif"
+    - text: sans-serif
+  - table "Invoice totals":
+    - caption: Invoice totals
+    - rowgroup:
+      - row "Invoice Total":
+        - columnheader "Invoice"
+        - columnheader "Total"
+    - rowgroup:
+      - row "101 1,111.11":
+        - cell "101"
+        - cell "1,111.11"
+      - row "102 8,888.88":
+        - cell "102"
+        - cell "8,888.88"
+      - row "103 7,070.70":
+        - cell "103"
+        - cell "7,070.70"
+      - row "104 1,010.10":
+        - cell "104"
+        - cell "1,010.10"
+  - paragraph: With monospace the commas and decimal points stand in straight columns.

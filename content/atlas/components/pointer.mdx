@@ -1,0 +1,74 @@
+---
+title: 'Pointer'
+description: 'A pointer is the on-screen shape that follows the mouse or trackpad and changes to show what a click or a drag will do.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Cursor'
+  - 'Mouse pointer'
+  - 'Mouse cursor'
+describedAs:
+  - 'little arrow that follows my mouse'
+  - 'shape of the mouse that changes over text or links'
+  - 'hand shape that shows up over a link'
+describedAsJa:
+  - 'マウスに付いて動く小さな矢印'
+  - '文字やリンクの上で形が変わる印'
+  - 'リンクの上に出る手の形'
+notTheSameAs:
+  - entry: insertion-caret
+    difference: 'the blinking line inside text, not the shape that follows the mouse'
+prompt: 'Show a pointer shape that matches what lies under it: an arrow by default, a pointing hand over links and buttons, a text beam over editable text, a resize shape on edges that can be dragged, a grabbing hand during a drag, and a busy shape while the app works. Change the shape on hover only, and never rely on it alone, since keyboard and touch users never see it. Do not hide the pointer or swap it for a custom image unless the image is as clear and follows the mouse without lag. On a touch screen there is no pointer, so give every one of these states a visible focus or pressed style as well.'
+checks:
+  - 'Over a link the pointer becomes a pointing hand.'
+  - 'Over editable text the pointer becomes a text beam.'
+  - 'A disabled control does not show the pointing hand.'
+  - 'While the app is busy the pointer shows a busy shape and goes back to the arrow when the work ends.'
+  - 'Every action that depends on the pointer shape also has a visible focus style for keyboard users.'
+read:
+  - title: 'Pointer (Cursor)'
+    url: 'https://namethatui.com/macos/pointer'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'the names of the standard pointer shapes and the phrases people use for them'
+  - title: 'cursor CSS property'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/cursor'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the list of cursor values and a live example that sets each shape'
+  - title: 'Cursor (user interface)'
+    url: 'https://en.wikipedia.org/wiki/Cursor_(user_interface)'
+    publisher: 'Wikipedia'
+    kind: 'Reference'
+    lookFor: 'the pointer section on its appearance and the I-beam shape'
+  - title: 'Pointing devices'
+    url: 'https://developer.apple.com/design/human-interface-guidelines/pointing-devices'
+    publisher: 'Apple Human Interface Guidelines'
+    kind: 'Guidelines'
+    lookFor: 'advice on mouse and trackpad gestures and revealing controls with the pointer'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - cursor
+    - mouse pointer
+    - mouse cursor
+    - little
+    - arrow
+    - follows
+    - my
+    - shape
+    - changes
+    - text
+    - links
+    - hand
+    - shows
+    - link
+    - マウスに付いて動く小さな矢印
+    - 文字やリンクの上で形が変わる印
+    - リンクの上に出る手の形
+---
+
+<EntryPage />

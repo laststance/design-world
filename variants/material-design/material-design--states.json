@@ -1,0 +1,13 @@
+{
+  "id": "material-design--states",
+  "entry": "material-design",
+  "title": "Layered surfaces",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Surfaces at named heights with shadows, one bold colour, a round floating button and a pressed ripple.",
+  "prompt": "Build the interface from surfaces that sit at defined heights, with elevation shown by a soft shadow or a tint, and take bold colour from named colour roles instead of fixed values. Use a round floating action button for the one main action of a screen, cards and sheets for grouped content, and motion that explains where things come from and go to. Show a ripple or state layer on press, hover and focus, and keep text and controls above the required contrast in light and dark themes. On a small screen, use one column, a bottom navigation bar and touch targets of at least 48 px.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "material-design/states.html"
+}

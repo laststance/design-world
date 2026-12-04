@@ -1,0 +1,31 @@
+- main:
+  - heading "Italic" [level=1]
+  - paragraph: Three slants of one serif line. Italic has its own letter shapes; oblique only leans the upright ones.
+  - heading "Upright" [level=2]
+  - paragraph: "font-style: normal"
+  - paragraph: Send the final draft today.
+  - heading "Italic" [level=2]
+  - paragraph: "font-style: italic"
+  - paragraph: Send the final draft today.
+  - paragraph: "Look at the a and the f: the shapes are redrawn."
+  - heading "Oblique" [level=2]
+  - paragraph: "font-style: oblique 12deg"
+  - paragraph: Send the final draft today.
+  - paragraph: The upright letters, leaning. The shapes stay the same.
+  - heading "Short emphasis" [level=2]
+  - paragraph: The em element
+  - paragraph:
+    - text: Send the
+    - emphasis: signed
+    - text: copy of Team Handbook.
+  - paragraph: Use italic for a few words, never a whole paragraph.
+  - heading "Switch the larger sample" [level=2]
+  - group "Slant":
+    - text: Slant
+    - radio "Upright" [checked]
+    - text: Upright
+    - radio "Italic"
+    - text: Italic
+    - radio "Oblique"
+    - text: Oblique
+  - paragraph: Every invoice that is not paid by the end of the month gets a friendly reminder from the team.

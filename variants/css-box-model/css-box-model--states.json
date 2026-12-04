@@ -1,0 +1,13 @@
+{
+  "id": "css-box-model--states",
+  "entry": "css-box-model",
+  "title": "Four nested boxes",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Margin, border, padding and content drawn nested, with content-box and border-box widths as numbers, and a real box that switches box-sizing.",
+  "prompt": "Treat every element as a box made of content, padding, border and margin, from the inside out, and use border-box sizing everywhere so that a set width includes the padding and the border. Use padding for space inside the box that shows its background, and margin for space outside it that keeps neighbours apart, and remember that vertical margins of neighbouring blocks can merge into one. Inspect the box in the browser tools when a size looks wrong instead of guessing numbers. Let widths follow the container and not fixed pixel widths, so that boxes fit narrow screens.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "css-box-model/states.html"
+}

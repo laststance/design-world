@@ -1,0 +1,28 @@
+- main:
+  - heading "Dark mode" [level=1]
+  - paragraph: One small panel on a light ground and on a dark ground. The third panel follows the switch.
+  - heading "Light" [level=2]
+  - paragraph: Invoice 1042
+  - paragraph: "Ground #f5f5f5, text #171717"
+  - paragraph: $1,280.00
+  - paragraph: ✓ Paid
+  - button "Send receipt"
+  - heading "Dark" [level=2]
+  - paragraph: Invoice 1042
+  - paragraph: "Ground #262626, text #f5f5f5"
+  - paragraph: $1,280.00
+  - paragraph: ✓ Paid
+  - button "Send receipt"
+  - heading "Switch" [level=2]
+  - group "Color scheme":
+    - text: Color scheme
+    - radio "● Light" [checked]
+    - text: ● Light
+    - radio "○ Dark"
+    - text: ○ Dark
+  - paragraph: Invoice 1042
+  - paragraph: Same panel, same words, new colors
+  - paragraph: $1,280.00
+  - paragraph: ✓ Paid
+  - button "Send receipt"
+  - paragraph: The ground is dark grey, not black. A page also reads the system setting first and remembers the choice.

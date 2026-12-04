@@ -1,0 +1,38 @@
+- main:
+  - heading "Checkbox" [level=1]
+  - paragraph: A square box that is checked, unchecked or mixed. Click a label or press Space to toggle a real box. Hover and Tab to any real box to see its live states.
+  - heading "Unchecked" [level=2]
+  - checkbox "Email me weekly summaries"
+  - text: Email me weekly summaries
+  - heading "Checked" [level=2]
+  - checkbox "Remind me before a task is due" [checked]
+  - text: Remind me before a task is due
+  - heading "Indeterminate" [level=2]
+  - paragraph: Script sets the mixed state on a real box. Here a drawn box shows the look and follows the three real boxes below.
+  - paragraph: "Mixed: some chosen"
+  - checkbox "Plan.pdf" [checked]
+  - text: Plan.pdf
+  - checkbox "Budget.csv" [checked]
+  - text: Budget.csv
+  - checkbox "Notes.md"
+  - text: Notes.md
+  - heading "Hover held" [level=2]
+  - checkbox "Share with the team"
+  - text: Share with the team
+  - paragraph: Held on by a class, so a phone shows it.
+  - heading "Focus held" [level=2]
+  - checkbox "Share with the team"
+  - text: Share with the team
+  - paragraph: Held on by a class, so a phone shows it.
+  - heading "Disabled" [level=2]
+  - checkbox "Archive old files (unavailable)" [disabled]
+  - text: Archive old files (unavailable)
+  - checkbox "Keep a backup (locked on)" [checked] [disabled]
+  - text: Keep a backup (locked on)
+  - paragraph: Dimmed, skipped by Tab, and it ignores clicks.
+  - heading "Error" [level=2]
+  - checkbox "I accept the team rules" [invalid]
+  - text: I accept the team rules
+  - paragraph:
+    - strong: "Error:"
+    - text: Accept the team rules to continue.

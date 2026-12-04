@@ -1,0 +1,27 @@
+- main:
+  - heading "Box shadow" [level=1]
+  - paragraph: Four shadow levels on one card, drawn on a light stage so each one shows. All of them fall from above.
+  - heading "None" [level=2]
+  - text: Invoice 1042 $1,280.00
+  - paragraph: "box-shadow: none"
+  - paragraph: Flat. A border alone marks the edge.
+  - heading "Small" [level=2]
+  - text: Invoice 1042 $1,280.00
+  - paragraph: "box-shadow: 0 1px 3px rgba(15, 23, 42, 0.28)"
+  - paragraph: Cards at rest.
+  - heading "Medium" [level=2]
+  - text: Invoice 1042 $1,280.00
+  - paragraph: "box-shadow: 0 6px 16px rgba(15, 23, 42, 0.24)"
+  - paragraph: Menus and popovers.
+  - heading "Large" [level=2]
+  - text: Invoice 1042 $1,280.00
+  - paragraph: "box-shadow: 0 20px 40px rgba(15, 23, 42, 0.32)"
+  - paragraph: Dialogs.
+  - heading "Hover" [level=2]
+  - button "Open"
+  - button "Open"
+  - paragraph: "Left: point at it. Right: hover held on. The shadow grows and the card rises."
+  - heading "Focus" [level=2]
+  - button "Open"
+  - button "Open"
+  - paragraph: "Left: press Tab. Right: focus held on. A ring is drawn, not only a shadow."

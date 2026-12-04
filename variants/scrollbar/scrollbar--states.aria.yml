@@ -1,0 +1,97 @@
+- main:
+  - heading "Scrollbar styles" [level=1]
+  - paragraph: Each box is a real scroll area. Scroll with the wheel, drag a bar, click a track, or press Tab and use the keys. A still picture hides native bars, so a drawn bar under each box shows how its bar looks.
+  - heading "Default bar" [level=2]
+  - paragraph: The browser draws it. The thumb is as long as the share of rows you can see. Click the track to move one page. It is drawn as a classic bar here, so it shows in a still picture.
+  - region "Default bar, invoice list":
+    - list:
+      - listitem: Invoice 1041 · Paid
+      - listitem: Invoice 1042 · Due soon
+      - listitem: Invoice 1043 · Overdue
+      - listitem: Invoice 1044 · Draft
+      - listitem: Invoice 1045 · Paid
+      - listitem: Invoice 1046 · Sent
+      - listitem: Invoice 1047 · Paid
+      - listitem: Invoice 1048 · Draft
+      - listitem: Invoice 1049 · Due soon
+  - heading "Thin bar" [level=2]
+  - paragraph: "scrollbar-width: thin takes less room and still drags. Chromium draws it with rules of the same look."
+  - region "Thin bar, invoice list":
+    - list:
+      - listitem: Invoice 1041 · Paid
+      - listitem: Invoice 1042 · Due soon
+      - listitem: Invoice 1043 · Overdue
+      - listitem: Invoice 1044 · Draft
+      - listitem: Invoice 1045 · Paid
+      - listitem: Invoice 1046 · Sent
+      - listitem: Invoice 1047 · Paid
+      - listitem: Invoice 1048 · Draft
+      - listitem: Invoice 1049 · Due soon
+  - heading "Coloured bar" [level=2]
+  - paragraph: scrollbar-color sets a blue thumb on a dark track. Chromium draws it with rules of the same look.
+  - region "Coloured bar, invoice list":
+    - list:
+      - listitem: Invoice 1041 · Paid
+      - listitem: Invoice 1042 · Due soon
+      - listitem: Invoice 1043 · Overdue
+      - listitem: Invoice 1044 · Draft
+      - listitem: Invoice 1045 · Paid
+      - listitem: Invoice 1046 · Sent
+      - listitem: Invoice 1047 · Paid
+      - listitem: Invoice 1048 · Draft
+      - listitem: Invoice 1049 · Due soon
+  - heading "Custom thumb" [level=2]
+  - paragraph: The thumb turns light on hover and blue while you drag it. A browser that skips ::-webkit-scrollbar shows its default bar.
+  - region "Custom thumb, invoice list":
+    - list:
+      - listitem: Invoice 1041 · Paid
+      - listitem: Invoice 1042 · Due soon
+      - listitem: Invoice 1043 · Overdue
+      - listitem: Invoice 1044 · Draft
+      - listitem: Invoice 1045 · Paid
+      - listitem: Invoice 1046 · Sent
+      - listitem: Invoice 1047 · Paid
+      - listitem: Invoice 1048 · Draft
+      - listitem: Invoice 1049 · Due soon
+  - heading "Hidden bar" [level=2]
+  - paragraph: "scrollbar-width: none. The wheel and keys still scroll, but nothing shows that more rows wait below."
+  - region "Hidden bar, invoice list":
+    - list:
+      - listitem: Invoice 1041 · Paid
+      - listitem: Invoice 1042 · Due soon
+      - listitem: Invoice 1043 · Overdue
+      - listitem: Invoice 1044 · Draft
+      - listitem: Invoice 1045 · Paid
+      - listitem: Invoice 1046 · Sent
+      - listitem: Invoice 1047 · Paid
+      - listitem: Invoice 1048 · Draft
+      - listitem: Invoice 1049 · Due soon
+  - heading "Focus (held on)" [level=2]
+  - paragraph: A scroll area with tabindex 0 takes Tab focus. Then the arrows, Page Up, Page Down, Home and End scroll it.
+  - region "Focused area, invoice list":
+    - list:
+      - listitem: Invoice 1041 · Paid
+      - listitem: Invoice 1042 · Due soon
+      - listitem: Invoice 1043 · Overdue
+      - listitem: Invoice 1044 · Draft
+      - listitem: Invoice 1045 · Paid
+      - listitem: Invoice 1046 · Sent
+      - listitem: Invoice 1047 · Paid
+      - listitem: Invoice 1048 · Draft
+      - listitem: Invoice 1049 · Due soon
+  - heading "Stable gutter" [level=2]
+  - paragraph: "scrollbar-gutter: stable keeps room for the bar. Tick the box: the blue row edge of Auto moves left, Stable does not move."
+  - checkbox "Add three more rows"
+  - text: Add three more rows
+  - paragraph: Auto gutter
+  - region "Auto gutter, three rows":
+    - list:
+      - listitem: Invoice 1041 · Paid
+      - listitem: Invoice 1042 · Due soon
+      - listitem: Invoice 1043 · Overdue
+  - paragraph: Stable gutter
+  - region "Stable gutter, three rows":
+    - list:
+      - listitem: Invoice 1041 · Paid
+      - listitem: Invoice 1042 · Due soon
+      - listitem: Invoice 1043 · Overdue

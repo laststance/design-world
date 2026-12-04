@@ -1,0 +1,360 @@
+<main class="sp" id="sp-top">
+  <h1>Range slider</h1>
+  <p class="lead">
+    A native range input on a track. Drag the thumb, click the track, or use the
+    arrow keys, Page Up, Page Down, Home and End.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Rest</h2>
+      <p class="note">
+        Starts at 40 of 100. The filled part runs from the minimum to the thumb.
+      </p>
+      <div class="rng">
+        <label for="rg-rest">Alert level (%)</label>
+        <input
+          id="rg-rest"
+          type="range"
+          min="0"
+          max="100"
+          step="1"
+          value="40"
+        />
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <p class="note">
+        Real hover on the first row. The second row holds the hover on.
+      </p>
+      <div class="rng">
+        <label for="rg-hov1">Alert level (%)</label>
+        <input
+          id="rg-hov1"
+          type="range"
+          min="0"
+          max="100"
+          step="1"
+          value="40"
+        />
+        <span class="note">Real hover: move the pointer over this row.</span>
+      </div>
+      <div class="rng is-hover">
+        <label for="rg-hov2">Alert level (%), hover held on</label>
+        <input
+          id="rg-hov2"
+          type="range"
+          min="0"
+          max="100"
+          step="1"
+          value="40"
+        />
+        <span class="note">Held on.</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">
+        Tab to the first slider for the real ring. The second holds the focus
+        on. Arrows move one step.
+      </p>
+      <div class="rng">
+        <label for="rg-foc1">Alert level (%)</label>
+        <input
+          id="rg-foc1"
+          type="range"
+          min="0"
+          max="100"
+          step="1"
+          value="40"
+        />
+        <span class="note">Real focus: press Tab.</span>
+      </div>
+      <div class="rng">
+        <label for="rg-foc2">Alert level (%), focus held on</label>
+        <input
+          id="rg-foc2"
+          type="range"
+          min="0"
+          max="100"
+          step="1"
+          value="40"
+          class="is-focus"
+        />
+        <span class="note">Held on.</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">At minimum</h2>
+      <p class="note">
+        Value 0, the minimum. The fill is empty and the thumb sits at the left
+        end.
+      </p>
+      <div class="rng">
+        <label for="rg-min">Alert level (%)</label>
+        <input id="rg-min" type="range" min="0" max="100" step="1" value="0" />
+        <span class="note">Press Home to jump here.</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">At maximum</h2>
+      <p class="note">
+        Value 100, the maximum. The fill is full and the thumb sits at the right
+        end.
+      </p>
+      <div class="rng">
+        <label for="rg-max">Alert level (%)</label>
+        <input
+          id="rg-max"
+          type="range"
+          min="0"
+          max="100"
+          step="1"
+          value="100"
+        />
+        <span class="note">Press End to jump here.</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Steps with tick labels</h2>
+      <p class="note">
+        Steps of 25. The thumb snaps to a tick; the labels name the stops.
+        Starts at 50.
+      </p>
+      <div class="rng">
+        <label for="rg-step">Archive after (days)</label>
+        <input
+          id="rg-step"
+          type="range"
+          min="0"
+          max="100"
+          step="25"
+          value="50"
+          list="sp-ticks"
+        />
+        <datalist id="sp-ticks">
+          <option value="0"></option>
+          <option value="25"></option>
+          <option value="50"></option>
+          <option value="75"></option>
+          <option value="100"></option>
+        </datalist>
+        <div class="ticks" aria-hidden="true">
+          <span class="t0">0</span><span class="t1">25</span
+          ><span class="t2">50</span><span class="t3">75</span
+          ><span class="t4">100</span>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Disabled</h2>
+      <p class="note">
+        Locked by an admin. The thumb cannot move and takes no focus.
+      </p>
+      <div class="rng">
+        <label for="rg-dis">Alert level (%), locked</label>
+        <input
+          id="rg-dis"
+          type="range"
+          min="0"
+          max="100"
+          step="1"
+          value="40"
+          disabled
+        />
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .btn:hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .rng {
+    display: grid;
+    gap: 4px;
+    padding: 8px 12px;
+    border-radius: 8px;
+  }
+  .sp .rng label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .rng input {
+    display: block;
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    accent-color: #7cb7ff;
+    cursor: pointer;
+  }
+  .sp .rng input:disabled {
+    cursor: not-allowed;
+  }
+  .sp .rng:hover,
+  .sp .rng.is-hover {
+    background: #262626;
+    box-shadow: 0 0 0 1px #8a8a8a;
+  }
+  .sp .rng input.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .rng:has(input:disabled) label {
+    color: #b3b3b3;
+  }
+  .sp .ticks {
+    position: relative;
+    height: 20px;
+    margin-top: -4px;
+  }
+  .sp .ticks span {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    white-space: nowrap;
+    color: #b3b3b3;
+  }
+  .sp .t0 {
+    left: 8px;
+  }
+  .sp .t1 {
+    left: calc(8px + (100% - 16px) * 0.25);
+  }
+  .sp .t2 {
+    left: calc(8px + (100% - 16px) * 0.5);
+  }
+  .sp .t3 {
+    left: calc(8px + (100% - 16px) * 0.75);
+  }
+  .sp .t4 {
+    left: calc(100% - 8px);
+  }
+</style>

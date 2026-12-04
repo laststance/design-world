@@ -1,0 +1,65 @@
+---
+title: 'CSS box model'
+description: 'The CSS box model is the rule that treats every element as a rectangle of content, padding, border and margin, which together decide the room it takes.'
+type: term
+mode: wide
+area: layout
+otherNames:
+  - 'Box model'
+describedAs:
+  - 'every element is a rectangle with its text inside, then space, then an edge, then outer space'
+  - 'a diagram of nested rectangles that shows how big a block really is'
+describedAsJa:
+  - 'どの要素も中身、内側の余白、枠線、外側の余白の順に入った四角になっている'
+  - '入れ子の四角で、要素の本当の大きさを示す図'
+notTheSameAs:
+  - entry: gutter
+    difference: 'the space between columns, set on the parent grid'
+prompt: 'Treat every element as a box made of content, padding, border and margin, from the inside out, and use border-box sizing everywhere so that a set width includes the padding and the border. Use padding for space inside the box that shows its background, and margin for space outside it that keeps neighbours apart, and remember that vertical margins of neighbouring blocks can merge into one. Inspect the box in the browser tools when a size looks wrong instead of guessing numbers. Let widths follow the container and not fixed pixel widths, so that boxes fit narrow screens.'
+checks:
+  - 'An element given a width of 200 pixels with padding and border is still 200 pixels wide in total.'
+  - 'Padding shows the background of the element and margin does not.'
+  - 'Two stacked blocks with vertical margins are separated by the larger margin and not by their sum.'
+  - 'A box never overflows its container on a narrow screen.'
+read:
+  - title: 'CSS box model'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Box_model'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the four areas of a box, from content to margin, with a diagram'
+  - title: 'Box Model'
+    url: 'https://web.dev/learn/css/box-model'
+    publisher: 'web.dev'
+    kind: 'Article'
+    lookFor: 'the box model with content, padding, border and margin, and border-box sizing'
+  - title: 'CSS box model'
+    url: 'https://en.wikipedia.org/wiki/CSS_box_model'
+    publisher: 'Wikipedia'
+    kind: 'Reference'
+    lookFor: 'the layers of the box and the standard and alternative models'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - box model
+    - every
+    - element
+    - rectangle
+    - text
+    - inside
+    - space
+    - edge
+    - outer
+    - diagram
+    - nested
+    - rectangles
+    - shows
+    - big
+    - block
+    - really
+    - どの要素も中身、内側の余白、枠線、外側の余白の順に入った四角になっている
+    - 入れ子の四角で、要素の本当の大きさを示す図
+---
+
+<EntryPage />

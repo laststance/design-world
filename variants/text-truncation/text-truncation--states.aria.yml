@@ -1,0 +1,40 @@
+- main:
+  - heading "Text truncation" [level=1]
+  - paragraph: Text that does not fit is cut and the cut is marked with an ellipsis. The whole text stays one press away.
+  - heading "Box width" [level=2]
+  - group "Width of the three boxes below":
+    - text: Width of the three boxes below
+    - radio "Narrow 11rem"
+    - text: Narrow 11rem
+    - radio "Medium 16rem"
+    - text: Medium 16rem
+    - radio "Full width" [checked]
+    - text: Full width
+  - heading "Fits" [level=2]
+  - paragraph:
+    - code: no cut needed
+  - paragraph: March invoice.pdf
+  - paragraph: The text is shorter than its box, so nothing is cut.
+  - 'heading "Truncated: one line" [level=2]'
+  - paragraph:
+    - code: "text-overflow: ellipsis"
+  - group: Show more
+  - 'heading "Truncated: two lines" [level=2]'
+  - paragraph:
+    - code: "line-clamp: 2"
+  - group: Show more
+  - 'heading "Truncated: middle" [level=2]'
+  - paragraph:
+    - code: cut in the middle, end kept
+  - group: Show more
+  - paragraph: The file ending stays visible, so files can be told apart.
+  - heading "Expanded on hover" [level=2]
+  - paragraph:
+    - code: :hover and :focus
+  - button "Invoice 214 for the design team covers three projects, nine tasks and two late files from March."
+  - paragraph: Move the pointer over it, or focus it, to read all the text.
+  - heading "Expanded, held on" [level=2]
+  - paragraph:
+    - code: .is-hover and .is-focus
+  - button "Invoice 214 for the design team covers three projects, nine tasks and two late files from March."
+  - paragraph: Hover and focus held on, so a phone shows the result.

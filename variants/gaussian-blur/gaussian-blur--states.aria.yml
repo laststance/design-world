@@ -1,0 +1,26 @@
+- main:
+  - heading "Blur filter" [level=1]
+  - paragraph: One drawn picture at three blur radii. The caption sits outside the filter, so it stays sharp.
+  - heading "0 px" [level=2]
+  - paragraph: "filter: blur(0)"
+  - paragraph: Sharp. Every edge is clear.
+  - heading "4 px" [level=2]
+  - paragraph: "filter: blur(4px)"
+  - paragraph: A gentle softening. Shapes are still easy to see.
+  - heading "16 px" [level=2]
+  - paragraph: "filter: blur(16px)"
+  - paragraph: Only broad patches of color stay. Good for a loading preview.
+  - heading "Edges" [level=2]
+  - paragraph: "scale: none"
+  - paragraph: "scale: 1.2"
+  - paragraph: "Left: not enlarged, so the border fades into the light frame. Right: enlarged by 1.2, so the border stays full."
+  - heading "Try a radius" [level=2]
+  - group "Blur of the picture":
+    - text: Blur of the picture
+    - radio "● 0 px" [checked]
+    - text: ● 0 px
+    - radio "○ 4 px"
+    - text: ○ 4 px
+    - radio "○ 16 px"
+    - text: ○ 16 px
+  - paragraph: Harbour at dusk. This text is never blurred.

@@ -1,0 +1,65 @@
+---
+title: 'Keyframe animation'
+description: 'A keyframe animation defines a sequence of styles at named points in time and plays them without needing a trigger change.'
+type: term
+mode: wide
+area: motion
+otherNames:
+  - 'CSS animation'
+  - '@keyframes'
+describedAs:
+  - 'an element that moves or changes through several set steps on its own'
+  - 'a logo that bounces by itself when the page loads'
+describedAsJa:
+  - '自分で決まった段階を順にたどって動いたり変わったりする要素'
+  - 'ページを開くと勝手に弾むロゴ'
+notTheSameAs:
+  - entry: css-transition
+    difference: 'needs a state change to run and has only two steps'
+prompt: 'Define the animation with @keyframes, naming the styles at each step (for example 0%, 50% and 100%), and attach it to the element with an animation name, a duration and an easing curve. Animate transform and opacity where you can, and set the iteration count and the fill mode on purpose so that the element ends in the state you want. Let the user pause any animation that starts by itself and runs for more than five seconds, and do not flash more than three times in one second. With reduced motion on, replace the movement with a still state or a short fade.'
+checks:
+  - 'The element passes through the styles set at 0%, 50% and 100%.'
+  - 'The animation starts without a hover, a click or any other trigger.'
+  - 'The element ends in the intended state after the last step.'
+  - 'An animation that starts by itself and runs for more than five seconds can be paused.'
+  - 'With reduced motion on, the animation does not move the element.'
+read:
+  - title: 'Using CSS animations'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Animations/Using'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'keyframe steps combined with duration, delay, iteration count and fill mode'
+  - title: 'Animations'
+    url: 'https://web.dev/learn/css/animations'
+    publisher: 'web.dev'
+    kind: 'Article'
+    lookFor: 'defining keyframes, then attaching them to an element with animation properties'
+  - title: '@keyframes CSS at-rule'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@keyframes'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'keyframe selectors written as from, to or percentages, and the rule for duplicates'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - css animation
+    - '@keyframes'
+    - element
+    - moves
+    - changes
+    - several
+    - set
+    - steps
+    - own
+    - logo
+    - bounces
+    - itself
+    - page
+    - loads
+    - 自分で決まった段階を順にたどって動いたり変わったりする要素
+    - ページを開くと勝手に弾むロゴ
+---
+
+<EntryPage />

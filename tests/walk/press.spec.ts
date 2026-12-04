@@ -25,6 +25,9 @@ const WATCH_MS = 900
  * watch began that has lost its box since (gone from the page, hidden, or of no size) with no control of the same
  * words drawn in its stead, which no press can reach at all.
  *
+ * A control that a panel which scrolls has scrolled past its own edge is not shown: the page tree of a site with many
+ * entries scrolls, and a row it has scrolled above its top edge lies under the top bar, where no press reaches it.
+ *
  * A look made while the browser takes its picture for a view transition does not count: from the moment a transition
  * is asked for until it is ready to move, the browser holds the rendering and gives every press to the root of the
  * document, whatever the page holds. How long that takes is the machine's doing (a runner with a slow processor needs
@@ -62,6 +65,31 @@ async function watchPresses(
       }
       const isBetween = (value: number, limit: number): boolean =>
         value > 0 && value < limit
+      // Whether a panel that scrolls hides the point: a row scrolled past the page tree's own edge is no row the window
+      // shows, though its middle lies inside the window (under the top bar)
+      const isScrolledOut = (
+        control: Element,
+        x: number,
+        y: number,
+      ): boolean => {
+        // Each ancestor, up to the document, is a frame that may hide the control
+        for (
+          let frame = control.parentElement;
+          frame !== null && frame !== document.documentElement;
+          frame = frame.parentElement
+        ) {
+          const { overflowX, overflowY } = getComputedStyle(frame)
+          const { left, right, top, bottom } = frame.getBoundingClientRect()
+          // Only a frame that scrolls hides what lies beyond its edge
+          if (
+            /auto|scroll/u.test(`${overflowX} ${overflowY}`) &&
+            (x < left || x > right || y < top || y > bottom)
+          ) {
+            return true
+          }
+        }
+        return false
+      }
       // Whether the window shows the middle of a control, and what a press there would reach instead of it, if it
       // would not reach it
       const pressOn = (
@@ -72,7 +100,8 @@ async function watchPresses(
         const isShown =
           control.checkVisibility() &&
           isBetween(x, innerWidth) &&
-          isBetween(y, innerHeight)
+          isBetween(y, innerHeight) &&
+          !isScrolledOut(control, x, y)
         const hit = document.elementFromPoint(x, y)
         // In a row of an index only its link takes a press, wherever the row is pressed
         const link = control.matches('.link-rows li')

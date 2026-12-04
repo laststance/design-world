@@ -1,0 +1,13 @@
+{
+  "id": "rgb-color--states",
+  "entry": "rgb-color",
+  "title": "Three lights",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Pure red, green, blue and a mix as channel bars, plus checkboxes that mix the three lights.",
+  "prompt": "Describe each color as three channel values for red, green and blue, each from 0 to 255, and let the person edit every channel with a number field and a slider. Show a swatch that updates as the values change, next to a matching hexadecimal field for the same color. Clamp each value to the allowed range, label every channel in text, and announce the resulting color to screen readers when it changes.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "rgb-color/states.html"
+}

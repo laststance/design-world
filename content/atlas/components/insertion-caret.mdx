@@ -1,0 +1,67 @@
+---
+title: 'Insertion Caret'
+description: 'An insertion caret is the thin line that blinks in editable text to show where the next typed character will go.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Insertion point'
+  - 'Text cursor'
+  - 'Caret'
+describedAs:
+  - 'blinking line where my typing goes'
+  - 'thin bar flashing inside a text box'
+describedAsJa:
+  - '文字を打つ位置で点滅する縦線'
+  - '入力欄の中で光る細い棒'
+notTheSameAs:
+  - entry: focus-ring
+    difference: 'marks which control has focus and not the place in the text'
+  - entry: pointer
+    difference: 'the mouse arrow, which can move without the caret'
+prompt: 'Show a thin vertical line that blinks inside an editable text area at the spot where the next typed character will appear. Keep it solid while the person types or moves it, blink it slowly when idle, hide it when the field loses focus and replace it by a highlight when a range of text is selected. Set its color with the same value as the text or the accent color so it stays visible on every background, and stop the blink when reduced motion is requested.'
+checks:
+  - 'The caret shows at the position where the next character will appear.'
+  - 'The caret stays solid while typing and blinks when idle.'
+  - 'The caret hides when the field loses focus.'
+  - 'A range of selected text shows a highlight in place of the caret.'
+  - 'The caret color stands out from the field background.'
+read:
+  - title: 'Insertion Caret (Insertion Point)'
+    url: 'https://namethatui.com/macos/insertion-caret'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'the insertion caret, its other names and the exact words people use for it'
+  - title: 'caret-color CSS property'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/caret-color'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the difference between the caret and the cursor and the caret color examples'
+  - title: 'NSTextInsertionIndicator'
+    url: 'https://developer.apple.com/documentation/appkit/nstextinsertionindicator'
+    publisher: 'Apple Developer Documentation'
+    kind: 'Documentation'
+    lookFor: 'a view that shows the insertion indicator in text and its display modes'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - insertion point
+    - text cursor
+    - caret
+    - blinking
+    - line
+    - my
+    - typing
+    - goes
+    - thin
+    - bar
+    - flashing
+    - inside
+    - box
+    - 文字を打つ位置で点滅する縦線
+    - 入力欄の中で光る細い棒
+---
+
+<EntryPage />

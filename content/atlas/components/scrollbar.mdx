@@ -1,0 +1,62 @@
+---
+title: 'Scrollbar'
+description: 'A scrollbar is a control at the edge of a scrollable area that shows how far the view has moved and can be dragged to move it.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Scroll bar'
+  - 'Scroller'
+describedAs:
+  - 'thin bar at the edge with a thumb I drag'
+  - 'slider on the side of a long page'
+describedAsJa:
+  - '端にある細い棒でつまみを動かすもの'
+  - '長い画面の横にある動く棒'
+notTheSameAs:
+  - entry: slider
+    difference: 'picks a value in a range and does not move a view'
+prompt: 'Show a scrollbar along the edge of any area whose content is longer than its box, with a track and a thumb whose length matches the visible share of the content. Let people drag the thumb, click the track to move by a page, use the wheel or trackpad, and use the keyboard (arrow keys, Page Up, Page Down, Home and End), and keep the scroll position when the content updates. If the bar is styled, keep it wide enough to grab with clear contrast against its track, and never hide it for good, since people read it to see where they are. An overlay bar may fade out when idle and return on scroll or hover, and on a touch screen use the system bar.'
+checks:
+  - 'The thumb length matches the visible share of the content.'
+  - 'Dragging the thumb scrolls the content by the matching amount.'
+  - 'Clicking the track outside the thumb scrolls the content by one page.'
+  - 'The arrow keys, Page Up, Page Down, Home and End scroll the focused area.'
+  - 'An overlay bar fades out when idle and returns when the area is scrolled.'
+read:
+  - title: 'Scroll View (Scroller)'
+    url: 'https://namethatui.com/macos/scroll-view'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'the parts of a scroller and the difference between overlay and legacy styles'
+  - title: 'CSS scrollbars styling'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scrollbars_styling'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the properties that set the colour and width of the thumb and track'
+  - title: 'Scrollbar'
+    url: 'https://en.wikipedia.org/wiki/Scrollbar'
+    publisher: 'Wikipedia'
+    kind: 'Reference'
+    lookFor: 'ways to use a scrollbar: thumb dragging, the trough, arrow keys and the wheel'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - scroll bar
+    - scroller
+    - thin
+    - edge
+    - thumb
+    - i
+    - drag
+    - slider
+    - side
+    - long
+    - page
+    - 端にある細い棒でつまみを動かすもの
+    - 長い画面の横にある動く棒
+---
+
+<EntryPage />

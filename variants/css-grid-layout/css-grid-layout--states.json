@@ -1,0 +1,13 @@
+{
+  "id": "css-grid-layout--states",
+  "entry": "css-grid-layout",
+  "title": "Grid areas",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Five named areas take 3, 2 and 1 column forms with an amber gap, and a live grid picks its form from its width and a gap radio.",
+  "prompt": "Divide a container into rows and columns with a grid, set the track sizes and the gap between them, and place the children in the resulting cells, letting an item span several rows or columns where the design needs it. Use flexible track sizes and a minimum width so that the columns reflow as the container narrows, and name areas for a page layout so that the template reads like a picture of the page. Keep the source order the same as the reading order, since moving items visually does not change the order of Tab or of a screen reader. Collapse to a single column on a small screen.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "css-grid-layout/states.html"
+}

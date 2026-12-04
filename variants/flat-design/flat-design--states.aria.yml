@@ -1,0 +1,51 @@
+- main:
+  - heading "Flat design" [level=1]
+  - paragraph: Solid colour fills, simple icons and no shadow. Rank comes from colour, size and weight, not from depth.
+  - heading "Card" [level=2]
+  - article:
+    - heading "Team invoices" [level=3]
+    - paragraph: Twelve invoices are open this month.
+    - paragraph: Two are overdue and need a reminder.
+    - button "Send reminders"
+    - button "View list"
+  - paragraph: "One small interface, drawn flat: one fill per part, a plain outline on the second button."
+  - heading "Solid colour" [level=2]
+  - paragraph: "Blue #7cb7ff"
+  - paragraph: "Navy #22324a"
+  - paragraph: "Slate #34476a"
+  - paragraph: "White #f5f5f5"
+  - paragraph: Each fill is one colour. No gradient.
+  - heading "No shadow" [level=2]
+  - paragraph: "Page fill #22324a"
+  - paragraph: "Card fill #34476a"
+  - paragraph: "Top fill #7cb7ff"
+  - paragraph: "box-shadow: none. Layers differ by fill only."
+  - heading "Simple icon" [level=2]
+  - list:
+    - listitem: Plus
+    - listitem: Check
+    - listitem: Close
+  - paragraph: One stroke width, plain geometry.
+  - heading "Button" [level=2]
+  - button "Rest"
+  - button "Hover held"
+  - button "Pressed held"
+  - button "Focus held"
+  - button "Disabled" [disabled]
+  - paragraph: Each state changes the fill or the outline.
+  - heading "Text field" [level=2]
+  - text: Project name
+  - textbox "Project name": Q3 plan
+  - text: Project name (focus held)
+  - textbox "Project name (focus held)": Q3 plan
+  - text: Project name (disabled)
+  - textbox "Project name (disabled)" [disabled]: Q3 plan
+  - heading "Toggle" [level=2]
+  - checkbox "Reminders On" [checked]
+  - text: Reminders On
+  - checkbox "Weekly digest Off"
+  - text: Weekly digest Off
+  - checkbox "Focus held On" [checked]
+  - text: Focus held On
+  - checkbox "Disabled Off" [disabled]
+  - text: Disabled Off

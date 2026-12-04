@@ -1,0 +1,66 @@
+---
+title: 'Margin'
+description: "Margin is the space outside an element's border that keeps it apart from other elements."
+type: term
+mode: wide
+area: layout
+otherNames:
+  - 'CSS margin'
+  - 'Outer spacing'
+describedAs:
+  - 'the empty space outside the edge of a box that pushes neighbours away'
+  - 'the gap around an element, outside its border'
+describedAsJa:
+  - '箱の外側にあって、隣のものを押しのける空き'
+  - '枠線の外にある、要素のまわりの間'
+notTheSameAs:
+  - entry: padding
+    difference: 'space inside the border, between the border and the content'
+  - entry: gutter
+    difference: 'space between the columns of a grid'
+prompt: "Use margin to put space outside an element's border so that it keeps neighbours at a distance, and take the lengths from the spacing scale instead of one-off numbers. Prefer a margin on one side only, usually the bottom or the start of a block, so that the spacing rule is easy to follow, and remember that vertical margins of neighbouring blocks can merge into one. Use automatic side margins to centre a block of fixed width, and use logical sides so that the layout also works for right-to-left text. Keep the outer margins of the page smaller on a phone than on a wide screen."
+checks:
+  - 'A block with automatic side margins sits in the middle of its container.'
+  - 'Two stacked blocks are separated by their larger margin and not by the sum.'
+  - 'Margins take values from the spacing scale and not from one-off numbers.'
+  - 'In a right-to-left page the start side margin appears on the right.'
+read:
+  - title: 'margin CSS property'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/margin'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the one to four value syntax, auto margins and negative margins'
+  - title: 'Spacing'
+    url: 'https://web.dev/learn/css/spacing'
+    publisher: 'web.dev'
+    kind: 'Article'
+    lookFor: 'how margin and padding differ and how margins collapse'
+  - title: 'CSS box model'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Box_model'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'where the margin area sits around the border in the box model'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - css margin
+    - outer spacing
+    - empty
+    - space
+    - outside
+    - edge
+    - box
+    - pushes
+    - neighbours
+    - away
+    - gap
+    - around
+    - element
+    - border
+    - 箱の外側にあって、隣のものを押しのける空き
+    - 枠線の外にある、要素のまわりの間
+---
+
+<EntryPage />

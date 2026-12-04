@@ -1,0 +1,37 @@
+- main:
+  - heading "Switch" [level=1]
+  - paragraph: A native checkbox with role switch. The state shows by position and by the word On or Off.
+  - checkbox "Play"
+  - text: Play
+  - heading "Off" [level=2]
+  - paragraph: Position left, and the word Off. Click, press the label or press Space to flip it.
+  - switch "Weekly digest"
+  - text: Weekly digest
+  - heading "On" [level=2]
+  - paragraph: Position right, and the word On. The change applies at once, with no save button.
+  - switch "Weekly digest" [checked]
+  - text: Weekly digest
+  - heading "Hover" [level=2]
+  - paragraph: A halo shows on hover. The second switch holds it on.
+  - switch "Team alerts"
+  - text: Team alerts
+  - switch "Team alerts (hover held on)"
+  - text: Team alerts (hover held on)
+  - heading "Focus" [level=2]
+  - paragraph: Tab to the first for the real ring. The second holds the focus on.
+  - switch "File sync"
+  - text: File sync
+  - switch "File sync (focus held on)"
+  - text: File sync (focus held on)
+  - heading "Disabled off" [level=2]
+  - paragraph: Dimmed, and the word Off. It takes no focus.
+  - switch "Billing alerts" [disabled]
+  - text: Billing alerts
+  - heading "Disabled on" [level=2]
+  - paragraph: Dimmed, and the word On. It takes no focus.
+  - switch "Billing alerts" [checked] [disabled]
+  - text: Billing alerts
+  - heading "Loading" [level=2]
+  - paragraph: The change is being saved. The switch is locked and the word says Saving. It turns only while Play is ticked.
+  - switch "Team alerts" [checked] [disabled]
+  - text: Team alerts

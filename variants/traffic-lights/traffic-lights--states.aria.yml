@@ -1,0 +1,68 @@
+- main:
+  - heading "Window buttons" [level=1]
+  - paragraph: "Three round buttons at the start of a title bar: close, minimise and zoom. Each dot is a 44 px button with a name."
+  - heading "Active" [level=2]
+  - paragraph: "The window is in front: red, amber and green dots. Tab to each button; its symbol shows."
+  - group "Window controls":
+    - button "Close window"
+    - button "Minimise window"
+    - button "Zoom window"
+  - text: Invoices
+  - heading "Hover" [level=2]
+  - paragraph: "Move over the group: all three symbols show."
+  - paragraph: Real hover
+  - group "Window controls":
+    - button "Close window"
+    - button "Minimise window"
+    - button "Zoom window"
+  - text: Invoices
+  - paragraph: Held on
+  - group "Window controls":
+    - button "Close window"
+    - button "Minimise window"
+    - button "Zoom window"
+  - text: Invoices
+  - heading "Focus" [level=2]
+  - paragraph: Press Tab. The focused dot gets a ring and the symbols show.
+  - paragraph: Real focus
+  - group "Window controls":
+    - button "Close window"
+    - button "Minimise window"
+    - button "Zoom window"
+  - text: Invoices
+  - paragraph: Held on
+  - group "Window controls":
+    - button "Close window"
+    - button "Minimise window"
+    - button "Zoom window"
+  - text: Invoices
+  - heading "Pressed" [level=2]
+  - paragraph: The dot darkens while it is held down.
+  - paragraph: Real press
+  - group "Window controls":
+    - button "Close window"
+    - button "Minimise window"
+    - button "Zoom window"
+  - text: Invoices
+  - paragraph: Held on (minimise)
+  - group "Window controls":
+    - button "Close window"
+    - button "Minimise window"
+    - button "Zoom window"
+  - text: Invoices
+  - heading "Window inactive (grey)" [level=2]
+  - paragraph: "The window is behind another: all three dots turn grey. They still work."
+  - group "Window controls":
+    - button "Close window"
+    - button "Minimise window"
+    - button "Zoom window"
+  - text: Invoices (inactive)
+  - heading "Full screen" [level=2]
+  - paragraph: The dots wait out of sight. Move the pointer onto the bar, or tick the box.
+  - checkbox "Pointer at the top edge"
+  - text: Pointer at the top edge
+  - group "Window controls":
+    - button "Close window"
+    - button "Minimise window"
+    - button "Zoom window"
+  - text: Invoices, full screen

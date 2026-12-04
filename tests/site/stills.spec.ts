@@ -7,14 +7,16 @@ import {
   fingerprintOf,
   LOOK_PROPERTIES,
   readLook,
+  STILL_BROWSER_ARGS,
 } from '../../lib/still-styles.ts'
 
 import { recordedVariants, stillRecordings } from './recorded-variants.ts'
 
 /**
  * The share of a still's pixels that may differ from the specimen: the edges of letters, which another operating
- * system draws a little differently (the stills are taken on macOS, CI runs on Linux, where the still with the most
- * text to its size, Inline's narrow one, differs by 3.04%). What such a tolerance hides shows in the look, compared
+ * system draws a little differently (the stills are taken on macOS, CI runs on Linux, both without LCD text, as
+ * {@link STILL_BROWSER_ARGS} says; the still that differs most, the narrow one of sans-serif-typeface, differs by
+ * 2.14%). What such a tolerance hides shows in the look, compared
  * exactly, where it is a computed style, size or place the look reads from an element (a corner, a border, an icon's
  * fill, a panel's size or place), never from a pseudo-element; a difference outside those is not seen.
  */
@@ -28,7 +30,11 @@ const LOOKS: unknown = JSON.parse(
 /** Every still of every variant that has a file. */
 const STILLS = recordedVariants().flatMap(stillRecordings)
 
-test.use({ reducedMotion: 'reduce' })
+// Letters without LCD edges, as the recording takes them: Linux would colour them and macOS would not
+test.use({
+  reducedMotion: 'reduce',
+  launchOptions: { args: [...STILL_BROWSER_ARGS] },
+})
 
 test('there are stills to compare', () => {
   // Arrange

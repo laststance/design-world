@@ -1,0 +1,13 @@
+{
+  "id": "checkbox--states",
+  "entry": "checkbox",
+  "title": "Native checkboxes",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Real checkboxes in every state, and a drawn mixed box that follows three real boxes.",
+  "prompt": "Show a square box with a visible text label that toggles between checked and unchecked on a click or on Space, and make the label part of the click target. Support a mixed state for a parent box that controls a group where only some children are checked. Show hover, focus, disabled and error styles, keep the target at least 44 pixels on touch screens, and use a native input so screen readers announce the state.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "checkbox/states.html"
+}

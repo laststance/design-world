@@ -23,6 +23,7 @@ import {
   fingerprintOf,
   LOOK_PROPERTIES,
   readLook,
+  STILL_BROWSER_ARGS,
 } from '../lib/still-styles.ts'
 
 import { ownBuildServer } from './own-build-server.ts'
@@ -93,7 +94,10 @@ async function recordSpecimens(): Promise<void> {
   const jobs = recordingJobs(loadCatalog({ projectRoot }))
   const server = await ownBuildServer({ projectRoot, port: PORT })
   try {
-    const browser = await chromium.launch()
+    // Letters without LCD edges, the same on every machine
+    const browser = await chromium.launch({
+      args: [...STILL_BROWSER_ARGS],
+    })
     try {
       const files = await recordJobs(jobs, async (job) =>
         take(browser, server.origin, job),

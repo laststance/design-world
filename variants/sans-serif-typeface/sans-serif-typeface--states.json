@@ -1,0 +1,13 @@
+{
+  "id": "sans-serif-typeface--states",
+  "entry": "sans-serif-typeface",
+  "title": "Plain letter ends",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Large sans-serif letters with the plain stroke ends circled, look-alike letters labelled, and a weight switch.",
+  "prompt": "Use a typeface without serifs for interface text such as labels, buttons, navigation and body copy, and end the font stack with the generic sans-serif family. Pick one with open, clear shapes for letters that look alike, such as capital I, lowercase l and the digit 1. Use a limited set of weights and sizes for contrast, and keep line length and line height comfortable for body text. On a small screen, keep the same typeface and let size and spacing do the adapting.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "sans-serif-typeface/states.html"
+}

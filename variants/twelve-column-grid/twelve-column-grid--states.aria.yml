@@ -1,0 +1,32 @@
+- main:
+  - heading "12-column grid" [level=1]
+  - paragraph: Twelve equal columns with one gutter. A block takes any number of them. Pick a gutter and watch every row change together.
+  - heading "Columns and spans" [level=2]
+  - group "Gutter between columns":
+    - text: Gutter between columns
+    - radio "4 px" [checked]
+    - text: 4 px
+    - radio "8 px"
+    - text: 8 px
+    - radio "12 px"
+    - text: 12 px
+  - paragraph: span 12
+  - text: span 12
+  - paragraph: span 6 + 6
+  - text: span 6 span 6
+  - paragraph: span 4 + 4 + 4
+  - text: span 4 span 4 span 4
+  - paragraph: span 3 + 9
+  - text: span 3 span 9
+  - heading "at 1280 px" [level=2]
+  - text: 3 3 3 3 4 4 4 6 6
+  - paragraph: "Spans 3, 4 or 6: each row adds up to 12."
+  - heading "at 768 px" [level=2]
+  - text: 6 6 6 6 12
+  - paragraph: Spans 6 or 12.
+  - heading "at 390 px" [level=2]
+  - text: 12 12 12
+  - paragraph: Every block spans all 12 and the blocks stack.
+  - heading "Live in this box" [level=2]
+  - text: Projects Invoices Tasks Files
+  - paragraph: "The span follows the width of this box. Now: span 3 each (wide box)."

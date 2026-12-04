@@ -1,0 +1,80 @@
+---
+title: 'Skeleton'
+description: 'A skeleton is a grey placeholder shaped like the content that is still loading, shown in its place to keep the layout stable.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Skeleton screen'
+  - 'Skeleton loader'
+  - 'Placeholder loader'
+  - 'Ghost loading'
+describedAs:
+  - 'grey blocks shaped like the page that shows before it loads'
+  - 'shimmering placeholder boxes'
+describedAsJa:
+  - '読み込み前に出るページの形をした灰色の箱'
+  - 'きらきら光る仮の四角'
+notTheSameAs:
+  - entry: spinner
+    difference: 'turns in place with no hint of the shape of the content'
+  - entry: progress-bar
+    difference: 'shows measured progress, not the shape of coming content'
+  - entry: empty-state
+    difference: 'shows when there is nothing to show, not while loading'
+prompt: 'While content loads, show grey blocks with the same size, position and rounded shape as the text, images and cards that will replace them, so that the layout does not jump when the real content arrives. Add a slow shimmer that sweeps across the blocks, and make the blocks still when the person has asked for reduced motion. Hide the blocks from screen readers, give the loading region a polite status such as "Loading", and swap in the real content without moving focus. Use it where the layout of the result is known, replace it with an error message and a retry action if the load fails, and use a spinner when the shape of the result is unknown.'
+checks:
+  - 'The placeholder blocks have the same size and position as the content that replaces them.'
+  - 'The page layout does not shift when the real content arrives.'
+  - 'The shimmer stops and the blocks stay still when reduced motion is turned on.'
+  - 'A screen reader hears a loading status and does not read the placeholder blocks one by one.'
+  - 'A failed load replaces the placeholders with an error message and a retry action.'
+read:
+  - title: 'Skeleton'
+    url: 'https://component.gallery/components/skeleton/'
+    publisher: 'The Component Gallery'
+    kind: 'Reference'
+    lookFor: 'the definition of a skeleton and how many design systems build it'
+  - title: 'Skeleton vs. Spinner'
+    url: 'https://namethatui.com/web/skeleton-spinner'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'when a skeleton fits and when a spinner fits better'
+  - title: 'Skeleton'
+    url: 'https://atlassian.design/components/skeleton/examples'
+    publisher: 'Atlassian Design System'
+    kind: 'Documentation'
+    lookFor: 'the shimmering option and how to set the width, height, shape and colour'
+  - title: 'React Skeleton component'
+    url: 'https://mui.com/material-ui/react-skeleton/'
+    publisher: 'MUI'
+    kind: 'Documentation'
+    lookFor: 'text, circular and rectangular variants, the two animations and the accessibility notes'
+  - title: 'Placeholders'
+    url: 'https://getbootstrap.com/docs/5.3/components/placeholders/'
+    publisher: 'Bootstrap'
+    kind: 'Documentation'
+    lookFor: 'placeholder markup with width, colour, sizing and animation options'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - skeleton screen
+    - skeleton loader
+    - placeholder loader
+    - ghost loading
+    - grey
+    - blocks
+    - shaped
+    - like
+    - page
+    - shows
+    - loads
+    - shimmering
+    - boxes
+    - 読み込み前に出るページの形をした灰色の箱
+    - きらきら光る仮の四角
+---
+
+<EntryPage />

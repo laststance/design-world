@@ -1,0 +1,70 @@
+---
+title: 'Type scale'
+description: 'A type scale is a set of font sizes, with matching weights and line heights, that a design uses for all its text.'
+type: term
+mode: wide
+area: typography
+otherNames:
+  - 'Typographic scale'
+  - 'Type ramp'
+  - 'Text styles'
+describedAs:
+  - 'a short fixed list of text sizes, like headline, title, body and label'
+  - 'named sizes used again and again across a whole app'
+describedAsJa:
+  - '見出し・題・本文・ラベルのように、決まった少数の文字サイズの一覧'
+  - '1つのアプリ全体で何度も使われる、名前の付いた大きさ'
+notTheSameAs:
+  - entry: type-hierarchy
+    difference: 'how the levels rank, not the sizes themselves'
+prompt: "Define a short, fixed set of named text styles, such as display, headline, title, body and label, each with its own size, weight, line height and letter spacing. Store them as tokens and use only those styles for text, never a one-off size. Keep the steps far enough apart that people can tell them apart, and let the large steps get smaller on a small screen while body text stays at 16 px or more. Set sizes in relative units so that the scale grows with the reader's text size setting."
+checks:
+  - 'Every text style in the styles comes from a named token.'
+  - 'Each named style sets size, weight, line height and letter spacing.'
+  - 'No one-off font size appears outside the scale.'
+  - 'Body text on a phone is at least 16 px.'
+  - "Raising the browser's text size scales every step of the scale."
+read:
+  - title: 'Typography'
+    url: 'https://m3.material.io/styles/typography/type-scale-tokens'
+    publisher: 'Material Design 3'
+    kind: 'Guidelines'
+    lookFor: 'a type scale of named styles from display to label, with tokens'
+  - title: 'Fluid type scale calculator'
+    url: 'https://utopia.fyi/type/calculator/'
+    publisher: 'Utopia'
+    kind: 'Reference'
+    lookFor: 'a calculator that builds a fluid scale of sizes between two screen widths'
+  - title: 'Typographic Hierarchies'
+    url: 'https://www.smashingmagazine.com/2022/10/typographic-hierarchies/'
+    publisher: 'Smashing Magazine'
+    kind: 'Article'
+    lookFor: 'how a set of type styles builds a ranking on a page'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - typographic scale
+    - type ramp
+    - text styles
+    - short
+    - fixed
+    - list
+    - sizes
+    - like
+    - headline
+    - title
+    - body
+    - label
+    - named
+    - used
+    - again
+    - across
+    - whole
+    - app
+    - 見出し・題・本文・ラベルのように、決まった少数の文字サイズの一覧
+    - 1つのアプリ全体で何度も使われる、名前の付いた大きさ
+---
+
+<EntryPage />

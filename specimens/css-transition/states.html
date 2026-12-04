@@ -1,0 +1,261 @@
+<main class="sp" id="sp-top">
+  <h1>CSS transition</h1>
+  <p class="lead">
+    A transition plays the change from a start value to an end value over a set
+    time. The same button is shown at start, mid and end.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Start</h2>
+      <button type="button" class="btn">Open project</button>
+      <p class="val">background #1f1f1f<br />border #8a8a8a<br />y 0 px</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Mid</h2>
+      <button type="button" class="btn s-mid">Open project</button>
+      <p class="val">background #273f63<br />border #83a0c4<br />y -1 px</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">End</h2>
+      <button type="button" class="btn is-hover">Open project</button>
+      <p class="val">background #2f5fa8<br />border #7cb7ff<br />y -2 px</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">End, focus held on</h2>
+      <button type="button" class="btn is-focus">Open project</button>
+      <p class="note">
+        Same end values, plus a ring. Held on by a class, so a phone sees it
+        too.
+      </p>
+    </section>
+  </div>
+  <div class="stack">
+    <section class="cell">
+      <h2 class="state">Try it</h2>
+      <button type="button" class="btn try">Open project</button>
+      <p class="note">
+        Hover it, press Tab to focus it, or press and hold it. It takes 200 ms
+        to the end and 200 ms back.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Move</h2>
+      <label class="toggle" for="sp-move"
+        ><input type="checkbox" id="sp-move" />Move the dot</label
+      >
+      <p class="val">transition: transform 300ms ease-out</p>
+      <div class="track live"><span class="dot"></span></div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Which properties</h2>
+      <p class="val">
+        transition: background-color 200ms ease-out, border-color 200ms
+        ease-out, transform 200ms ease-out
+      </p>
+      <p class="note">Name each property. Never write transition: all.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Reduced motion</h2>
+      <p class="note">
+        If your system asks for reduced motion, the button and the dot reach
+        their end state at once. Nothing is lost.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul,
+  .sp fieldset {
+    margin: 0;
+    padding: 0;
+  }
+  .sp fieldset {
+    min-width: 0;
+    border: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .stack {
+    display: grid;
+    gap: 16px;
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .val {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+
+  .sp .toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    justify-self: start;
+    max-width: 100%;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #8a8a8a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .toggle input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+    cursor: pointer;
+  }
+  .sp .toggle:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+
+  .sp .track {
+    container-type: inline-size;
+    position: relative;
+    height: 32px;
+    border: 1px solid #4a4a4a;
+    border-radius: 16px;
+    background: #0a0a0a;
+  }
+  .sp .track::before {
+    content: '';
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    bottom: 7px;
+    width: 2px;
+    border-radius: 1px;
+    background: #8a8a8a;
+  }
+  .sp .dot {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #7cb7ff;
+  }
+  .sp:has(#sp-move:checked) .live .dot {
+    transform: translateX(160px);
+    transform: translateX(calc(100cqw - 30px));
+  }
+
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    justify-self: start;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #8a8a8a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .btn.s-mid {
+    background: #273f63;
+    border-color: #83a0c4;
+    transform: translateY(-1px);
+  }
+  .sp .btn.is-hover,
+  .sp .btn.is-focus,
+  .sp .try:focus-visible {
+    background: #2f5fa8;
+    border-color: #7cb7ff;
+    transform: translateY(-2px);
+  }
+  .sp .btn.is-focus,
+  .sp .try:focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 3px;
+  }
+  @media (hover: hover) {
+    .sp .try:hover {
+      background: #2f5fa8;
+      border-color: #7cb7ff;
+      transform: translateY(-2px);
+    }
+  }
+  .sp .try:active {
+    background: #274f8a;
+    transform: translateY(0);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .btn {
+      transition:
+        background-color 200ms ease-out,
+        border-color 200ms ease-out,
+        transform 200ms ease-out;
+    }
+    .sp .live .dot {
+      transition: transform 300ms ease-out;
+    }
+  }
+</style>

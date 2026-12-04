@@ -1,0 +1,63 @@
+---
+title: 'Text truncation'
+description: 'Text truncation cuts text that does not fit its box and marks the cut, usually with an ellipsis.'
+type: term
+mode: wide
+area: typography
+otherNames:
+  - 'Ellipsis'
+  - 'text-overflow: ellipsis'
+  - 'Truncated text'
+describedAs:
+  - 'a long line cut off with three dots at the end'
+  - 'a title that does not wrap but shows ... where it is cut'
+describedAsJa:
+  - '長い行が途中で切れて、最後に「…」が付いたもの'
+  - '折り返さず、切れた所に「…」が出る題名'
+notTheSameAs: []
+prompt: 'Cut text that does not fit its box at one line or a fixed number of lines, and mark the cut with an ellipsis. Make the full text available through a tooltip, a link, an expand control or a detail view, because text with an ellipsis and no way to read the rest is not accessible. Keep the whole text in the markup so that a screen reader reads all of it, and never truncate key information such as a price or a status. On a small screen, allow more lines or wrap the text, and keep the way to read the rest reachable by touch and by keyboard.'
+checks:
+  - 'A line that is too long ends with an ellipsis.'
+  - 'The full text can be read through a tooltip, a link or an expand control.'
+  - 'A screen reader reads the full text of a truncated item.'
+  - 'The expand control or link can be reached with the keyboard.'
+  - 'A price or a status is never truncated.'
+read:
+  - title: 'Truncation (Ellipsis & Line Clamp)'
+    url: 'https://namethatui.com/web/truncation'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'ellipsis against line clamp, and the CSS properties behind each'
+  - title: 'text-overflow CSS property'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/text-overflow'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'the clip and ellipsis values, and what overflow must be set'
+  - title: 'Accessibility writing & text'
+    url: 'https://m3.material.io/foundations/writing/text-truncation'
+    publisher: 'Material Design 3'
+    kind: 'Guidelines'
+    lookFor: "why truncated text needs a way to read the rest, with do and don't examples"
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - ellipsis
+    - 'text-overflow: ellipsis'
+    - truncated text
+    - long
+    - line
+    - cut
+    - three
+    - dots
+    - end
+    - title
+    - does
+    - wrap
+    - shows
+    - 長い行が途中で切れて、最後に「…」が付いたもの
+    - 折り返さず、切れた所に「…」が出る題名
+---
+
+<EntryPage />

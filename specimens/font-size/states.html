@@ -1,0 +1,283 @@
+<main class="sp" id="sp-top">
+  <h1>Font size</h1>
+  <p class="lead">
+    One line of text at four sizes. The value is written as px and as rem, so it
+    grows with the reader's own text size.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">12px / 0.75rem</h2>
+      <p class="val">font-size: 0.75rem</p>
+      <p class="fs12">Due Friday</p>
+      <p class="note">The smallest size allowed, for captions only.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">16px / 1rem</h2>
+      <p class="val">font-size: 1rem</p>
+      <p class="fs16">Due Friday</p>
+      <p class="note">Body text.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">24px / 1.5rem</h2>
+      <p class="val">font-size: 1.5rem</p>
+      <p class="fs24">Due Friday</p>
+      <p class="note">Section heading.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">48px / 3rem</h2>
+      <p class="val">font-size: 3rem</p>
+      <p class="fs48">Due Friday</p>
+      <p class="note">Page title. On a phone it may step down.</p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Switch the larger sample</h2>
+      <fieldset class="choices">
+        <legend>Size</legend>
+        <label class="choice"
+          ><input type="radio" name="fs-size" id="fs-12" />12px / 0.75rem</label
+        >
+        <label class="choice"
+          ><input type="radio" name="fs-size" id="fs-16" checked />16px /
+          1rem</label
+        >
+        <label class="choice"
+          ><input type="radio" name="fs-size" id="fs-24" />24px / 1.5rem</label
+        >
+        <label class="choice"
+          ><input type="radio" name="fs-size" id="fs-48" />48px / 3rem</label
+        >
+      </fieldset>
+      <div class="bigbox">
+        <p class="big">Twelve invoices are open this month.</p>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #6b6b6b;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .btn:hover,
+  .sp .btn.is-hover {
+    border-color: #9a9a9a;
+    background: #2c2c2c;
+  }
+  .sp .btn:active,
+  .sp .btn.is-active {
+    background: #3a3a3a;
+  }
+  .sp .btn:focus-visible,
+  .sp .btn.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .sp .btn-primary {
+    border-color: #7cb7ff;
+    background: #7cb7ff;
+    color: #0a0a0a;
+    font-weight: 600;
+  }
+  .sp .btn-primary:hover,
+  .sp .btn-primary.is-hover {
+    border-color: #a8d0ff;
+    background: #a8d0ff;
+  }
+  .sp .btn-primary:active,
+  .sp .btn-primary.is-active {
+    border-color: #5a9ee8;
+    background: #5a9ee8;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .btn {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+    }
+  }
+
+  .sp .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp .choices legend {
+    margin-bottom: 8px;
+    padding: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #6b6b6b;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .choice input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .choice:hover {
+    border-color: #9a9a9a;
+    background: #2c2c2c;
+  }
+  .sp .choice:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #1c2a3d;
+  }
+  .sp .choice:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .bigbox {
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #0a0a0a;
+  }
+
+  .sp .val {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .big {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp .v {
+    display: none;
+  }
+  .sp .samp {
+    font-size: 1.25rem;
+    line-height: 1.3;
+  }
+  .sp .fs12 {
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+  .sp .fs16 {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp .fs24 {
+    font-size: 1.5rem;
+    line-height: 1.3;
+  }
+  .sp .fs48 {
+    font-size: 3rem;
+    line-height: 1.1;
+  }
+  .sp:has(#fs-12:checked) .big {
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+  .sp:has(#fs-24:checked) .big {
+    font-size: 1.5rem;
+    line-height: 1.3;
+  }
+  .sp:has(#fs-48:checked) .big {
+    font-size: 3rem;
+    line-height: 1.1;
+  }
+</style>

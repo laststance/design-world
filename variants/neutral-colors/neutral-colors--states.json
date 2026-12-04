@@ -1,0 +1,13 @@
+{
+  "id": "neutral-colors--states",
+  "entry": "neutral-colors",
+  "title": "Ten grey steps",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A ten step tinted grey ramp with jobs, the 50, 500 and 900 steps, and a switch that tests a text step on 50.",
+  "prompt": "Build a ramp of about ten named neutral steps from near white to near black, and use it for page backgrounds, surfaces, borders, dividers and text. Tint the ramp very slightly toward the brand hue so it feels part of the design, and keep every step low in saturation. Assign steps by job, such as body text, secondary text and subtle border, and pair each text step with a background that meets the contrast minimum.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "neutral-colors/states.html"
+}

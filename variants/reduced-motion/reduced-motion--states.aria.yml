@@ -1,0 +1,19 @@
+- main:
+  - heading "Reduced motion" [level=1]
+  - paragraph: Some people ask their system for less movement. A page reads that and shows the end state at once. Both versions are drawn here, side by side.
+  - heading "Your setting" [level=2]
+  - paragraph: If your system allows motion, the first dot below slides.
+  - paragraph: If your system asks for reduced motion, the first dot below jumps.
+  - paragraph: The blue bar marks the line that matches your system.
+  - checkbox "Move"
+  - text: Move
+  - heading "Motion on" [level=2]
+  - paragraph: "transition: transform 500ms ease-out"
+  - paragraph: The dot slides to the end.
+  - heading "Motion reduced" [level=2]
+  - paragraph: "transition: none"
+  - paragraph: The dot is at the end at once. No travel.
+  - heading "Meaning kept" [level=2]
+  - paragraph: Not saved
+  - paragraph: ✓ Saved
+  - paragraph: "Both outcomes are drawn. Check Move: the filled one changes from Not saved to Saved. The words and the tick carry the news. A short colour fade may help, a slide is not needed."

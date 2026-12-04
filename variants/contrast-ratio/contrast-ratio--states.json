@@ -1,0 +1,13 @@
+{
+  "id": "contrast-ratio--states",
+  "entry": "contrast-ratio",
+  "title": "Four grey pairs",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Four grey texts on white with measured ratios and passes or fails words, and a switch between body and large text.",
+  "prompt": "Check every pair of text color and background color against the AA minimum: 4.5:1 for normal text, and 3:1 for large text and for the borders and icons of controls. Choose the colors of the light and dark themes separately and re-test each theme. Never use a lighter grey for placeholder, disabled or secondary text without measuring it first.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "contrast-ratio/states.html"
+}

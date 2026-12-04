@@ -1,0 +1,157 @@
+- main:
+  - heading "Site header" [level=1]
+  - paragraph: One strip across the top of a page, drawn in a wide form and a narrow form. It is a bar with a labelled navigation, not a second page banner.
+  - heading "Rest (wide)" [level=2]
+  - paragraph: "Logo, labelled navigation, search and sign-in. The current page is marked. At a phone's width the strip scrolls sideways. Press Tab: the first stop is the skip link."
+  - link "Skip to content":
+    - /url: "#sp-top"
+  - link "Tallybox":
+    - /url: "#sp-top"
+  - navigation "Main, rest":
+    - list:
+      - listitem:
+        - link "Projects":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Invoices":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Tasks":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Team":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Search":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Sign in":
+          - /url: "#sp-top"
+  - heading "Skip link (focus held on)" [level=2]
+  - paragraph: The first Tab stop shows in a row of its own above the logo and moves focus to the main content.
+  - link "Skip to content":
+    - /url: "#sp-top"
+  - link "Tallybox":
+    - /url: "#sp-top"
+  - navigation "Main, skip link":
+    - list:
+      - listitem:
+        - link "Projects":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Invoices":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Tasks":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Team":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Search":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Sign in":
+          - /url: "#sp-top"
+  - heading "Link hover and focus (held on)" [level=2]
+  - paragraph: Invoices is hovered, Tasks has focus. Hover adds a fill and an underline; focus adds a ring.
+  - link "Tallybox":
+    - /url: "#sp-top"
+  - navigation "Main, held on":
+    - list:
+      - listitem:
+        - link "Projects":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Invoices":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Tasks":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Team":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Search":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Sign in":
+          - /url: "#sp-top"
+  - heading "Scrolled shadow" [level=2]
+  - paragraph: Once the page has scrolled, a shadow and a brighter edge show that content passes under the strip.
+  - link "Tallybox":
+    - /url: "#sp-top"
+  - navigation "Main, scrolled":
+    - list:
+      - listitem:
+        - link "Projects":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Invoices":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Tasks":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Team":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Search":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Sign in":
+          - /url: "#sp-top"
+  - paragraph: Invoice 1041 · Paid
+  - paragraph: Invoice 1042 · Due soon
+  - heading "Sticky" [level=2]
+  - paragraph: "Scroll this preview: the strip stays at the top. Its scroll padding keeps a focused row clear of it."
+  - region "Page preview, scroll to test the sticky bar":
+    - link "Tallybox":
+      - /url: "#sp-top"
+    - navigation "Main, sticky":
+      - list:
+        - listitem:
+          - link "Projects":
+            - /url: "#sp-top"
+        - listitem:
+          - link "Invoices":
+            - /url: "#sp-top"
+        - listitem:
+          - link "Tasks":
+            - /url: "#sp-top"
+    - paragraph: Invoice 1041 · Paid · due 10 Jan
+    - paragraph: Invoice 1042 · Due soon · due 11 Jan
+    - paragraph: Invoice 1043 · Overdue · due 12 Jan
+    - paragraph: Invoice 1044 · Draft · due 13 Jan
+    - paragraph: Invoice 1045 · Paid · due 14 Jan
+    - paragraph: Invoice 1046 · Sent · due 15 Jan
+    - paragraph: Invoice 1047 · Paid · due 16 Jan
+    - paragraph: Invoice 1048 · Draft · due 17 Jan
+  - heading "Mobile collapsed" [level=2]
+  - paragraph: The logo stays. The links wait behind one Menu control.
+  - link "Tallybox":
+    - /url: "#sp-top"
+  - group: Menu
+  - heading "Mobile open" [level=2]
+  - paragraph: The Menu control opens the links below it. Enter or Space toggles it.
+  - link "Tallybox":
+    - /url: "#sp-top"
+  - group:
+    - text: Menu
+    - navigation "Main, open":
+      - list:
+        - listitem:
+          - link "Projects":
+            - /url: "#sp-top"
+        - listitem:
+          - link "Invoices":
+            - /url: "#sp-top"
+        - listitem:
+          - link "Tasks":
+            - /url: "#sp-top"
+        - listitem:
+          - link "Team":
+            - /url: "#sp-top"
+        - listitem:
+          - link "Sign in":
+            - /url: "#sp-top"

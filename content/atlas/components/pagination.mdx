@@ -1,0 +1,62 @@
+---
+title: 'Pagination'
+description: 'Pagination is a set of controls that splits a long list into numbered pages and lets a person move between them.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Pager'
+  - 'Paging controls'
+  - 'Page numbers'
+describedAs:
+  - 'numbered buttons under a list to move between pages'
+  - 'Previous and Next links with a row of numbers'
+describedAsJa:
+  - '一覧の下にある番号付きのページ送り'
+  - '前へ次へと番号が並ぶ部分'
+notTheSameAs: []
+prompt: 'Show a row of controls under a long list, with Previous and Next buttons around numbered page links, the current page highlighted and an ellipsis where numbers are skipped, while the first and last page stay reachable. Make each page a real link or button with a text label, mark the current one as the current page for screen readers, and disable Previous on the first page and Next on the last. Wrap the controls in a labelled navigation landmark and keep the address in step with the page so that reload and Back return to it. On a small screen show only Previous, Next and the current page number, each at least 44 pixels wide.'
+checks:
+  - 'The current page is highlighted and a screen reader announces it as the current page.'
+  - 'Previous is disabled on the first page and Next is disabled on the last page.'
+  - 'An ellipsis stands where page numbers are skipped and the first and last pages stay reachable.'
+  - 'Choosing a page changes the address so that Back and reload return to the same page.'
+  - 'On a narrow screen the row shrinks to Previous, Next and the current page number with large targets.'
+read:
+  - title: 'Pagination'
+    url: 'https://component.gallery/components/pagination/'
+    publisher: 'The Component Gallery'
+    kind: 'Reference'
+    lookFor: 'the definition of pagination and many design-system examples of it'
+  - title: 'Pagination'
+    url: 'https://getbootstrap.com/docs/5.3/components/pagination/'
+    publisher: 'Bootstrap'
+    kind: 'Documentation'
+    lookFor: 'the active and disabled states, icon arrows, sizing and alignment of page links'
+  - title: 'Pagination'
+    url: 'https://namethatui.com/web/pagination'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'the named parts of a page row and the dots variant called a page control'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - pager
+    - paging controls
+    - page numbers
+    - numbered
+    - buttons
+    - list
+    - move
+    - pages
+    - previous
+    - next
+    - links
+    - row
+    - 一覧の下にある番号付きのページ送り
+    - 前へ次へと番号が並ぶ部分
+---
+
+<EntryPage />

@@ -154,3 +154,16 @@ export function fingerprintOf(look: readonly string[]): string {
     .digest('hex')
     .slice(0, FINGERPRINT_LENGTH)
 }
+
+/**
+ * The flags Chromium takes wherever a still is taken or compared: the recording (`pnpm specimens:record`) and the test
+ * of the stills both launch it with them. Linux draws letters with coloured edges for an LCD screen and macOS draws
+ * none, so a still taken on one and compared on the other differed at every letter (4.13% of the pixels of a narrow
+ * still full of text). Without LCD text both draw letters in grey, and the still that differs most differs by 2.14%.
+ *
+ * @example
+ * ```ts
+ * const browser = await chromium.launch({ args: [...STILL_BROWSER_ARGS] })
+ * ```
+ */
+export const STILL_BROWSER_ARGS: readonly string[] = ['--disable-lcd-text']

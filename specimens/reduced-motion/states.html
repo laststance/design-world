@@ -1,0 +1,255 @@
+<main class="sp" id="sp-top">
+  <h1>Reduced motion</h1>
+  <p class="lead">
+    Some people ask their system for less movement. A page reads that and shows
+    the end state at once. Both versions are drawn here, side by side.
+  </p>
+  <section class="cell">
+    <h2 class="state">Your setting</h2>
+    <p class="note rm-off">
+      If your system allows motion, the first dot below slides.
+    </p>
+    <p class="note rm-on">
+      If your system asks for reduced motion, the first dot below jumps.
+    </p>
+    <p class="note">The blue bar marks the line that matches your system.</p>
+    <label class="toggle" for="sp-move"
+      ><input type="checkbox" id="sp-move" />Move</label
+    >
+  </section>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Motion on</h2>
+      <p class="val">transition: transform 500ms ease-out</p>
+      <div class="track live m-on"><span class="dot"></span></div>
+      <p class="note">The dot slides to the end.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Motion reduced</h2>
+      <p class="val">transition: none</p>
+      <div class="track live m-red"><span class="dot"></span></div>
+      <p class="note">The dot is at the end at once. No travel.</p>
+    </section>
+  </div>
+  <section class="cell">
+    <h2 class="state">Meaning kept</h2>
+    <div class="outcomes">
+      <p class="chip no">Not saved</p>
+      <p class="chip yes">&#10003; Saved</p>
+    </div>
+    <p class="note">
+      Both outcomes are drawn. Check Move: the filled one changes from Not saved
+      to Saved. The words and the tick carry the news. A short colour fade may
+      help, a slide is not needed.
+    </p>
+  </section>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul,
+  .sp fieldset {
+    margin: 0;
+    padding: 0;
+  }
+  .sp fieldset {
+    min-width: 0;
+    border: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .stack {
+    display: grid;
+    gap: 16px;
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .val {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+
+  .sp .toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    justify-self: start;
+    max-width: 100%;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #8a8a8a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .toggle input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+    cursor: pointer;
+  }
+  .sp .toggle:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+
+  .sp .track {
+    container-type: inline-size;
+    position: relative;
+    height: 32px;
+    border: 1px solid #4a4a4a;
+    border-radius: 16px;
+    background: #0a0a0a;
+  }
+  .sp .track::before {
+    content: '';
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    bottom: 7px;
+    width: 2px;
+    border-radius: 1px;
+    background: #8a8a8a;
+  }
+  .sp .dot {
+    position: absolute;
+    z-index: 1;
+    top: 3px;
+    left: 3px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #7cb7ff;
+  }
+  .sp:has(#sp-move:checked) .live .dot,
+  .sp .m-red .dot {
+    transform: translateX(160px);
+    transform: translateX(calc(100cqw - 30px));
+  }
+  .sp .m-on::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 24px;
+    height: 24px;
+    border: 2px dashed #5b86b3;
+    border-radius: 50%;
+    background: rgba(124, 183, 255, 0.18);
+  }
+
+  .sp .rm-on,
+  .sp .rm-off {
+    padding-left: 12px;
+    border-left: 2px solid #4a4a4a;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sp .rm-on {
+      border-left-color: #7cb7ff;
+      color: #f5f5f5;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .rm-off {
+      border-left-color: #7cb7ff;
+      color: #f5f5f5;
+    }
+  }
+  .sp .outcomes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .sp .chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0 12px;
+    border: 1px dashed #8a8a8a;
+    border-radius: 16px;
+    background: #0a0a0a;
+    color: #b3b3b3;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .sp .chip.no,
+  .sp:has(#sp-move:checked) .chip.yes {
+    border-style: solid;
+    border-color: #7cb7ff;
+    background: #7cb7ff;
+    color: #0a0a0a;
+  }
+  .sp:has(#sp-move:checked) .chip.no {
+    border-style: dashed;
+    border-color: #8a8a8a;
+    background: #0a0a0a;
+    color: #b3b3b3;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .m-on .dot {
+      transition: transform 500ms ease-out;
+    }
+    .sp .chip {
+      transition: background-color 150ms ease-out;
+    }
+  }
+</style>

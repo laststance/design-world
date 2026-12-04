@@ -1,0 +1,77 @@
+---
+title: 'Radio Button'
+description: 'A radio button is one of a group of round controls from which exactly one can be chosen at a time.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Radio'
+  - 'Option button'
+  - 'Radio group'
+describedAs:
+  - 'round dots where picking one clears the others'
+  - 'single choice from a short list'
+describedAsJa:
+  - '一つ選ぶと他が外れる丸い印'
+  - '短い一覧から一つだけ選ぶ部品'
+notTheSameAs:
+  - entry: checkbox
+    difference: 'lets several options be on, each one independent of the rest'
+  - entry: switch
+    difference: 'turns one setting on or off and applies it at once'
+prompt: "Show two to five related options as a group of round controls with a text label beside each and one group label that says what is being chosen. Selecting an option clears the one chosen before, and a safe default is selected when one exists. Group them so a screen reader announces the group name and each option's position, let Tab enter the group once, let the arrow keys move and select inside it, and let a click on the label select too. Show distinct unselected, selected, hover, focus, disabled and error states, and stack the options in one column on a small screen."
+checks:
+  - 'Choosing one option clears the option that was chosen before.'
+  - 'Tab moves into the group once and the arrow keys move the choice inside it.'
+  - 'A click on the text label selects the option.'
+  - 'A screen reader announces the group name and which option is selected.'
+  - 'A group with no valid choice shows an error message that names the group.'
+read:
+  - title: 'Radio Group Pattern'
+    url: 'https://www.w3.org/WAI/ARIA/apg/patterns/radio/'
+    publisher: 'W3C APG'
+    kind: 'Pattern'
+    lookFor: 'keyboard interaction for radio groups and the roles and states a group needs'
+  - title: 'Radio button'
+    url: 'https://component.gallery/components/radio-button/'
+    publisher: 'The Component Gallery'
+    kind: 'Reference'
+    lookFor: 'other names for radio buttons and many design-system examples'
+  - title: '<input type="radio"> HTML attribute value'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/radio'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'how inputs with the same name form a group, with default choice and styling'
+  - title: 'Switch vs. Checkbox vs. Radio'
+    url: 'https://namethatui.com/web/switch-checkbox-radio'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'how a switch, a checkbox and a radio differ in when the choice applies'
+  - title: 'Radio button'
+    url: 'https://m3.material.io/components/radio-button/overview'
+    publisher: 'Material Design 3'
+    kind: 'Guidelines'
+    lookFor: 'the advice to use radio buttons, not switches, for one choice from a list'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - radio
+    - option button
+    - radio group
+    - round
+    - dots
+    - picking
+    - one
+    - clears
+    - others
+    - single
+    - choice
+    - short
+    - list
+    - 一つ選ぶと他が外れる丸い印
+    - 短い一覧から一つだけ選ぶ部品
+---
+
+<EntryPage />

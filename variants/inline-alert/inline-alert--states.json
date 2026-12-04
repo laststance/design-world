@@ -1,0 +1,13 @@
+{
+  "id": "inline-alert--states",
+  "entry": "inline-alert",
+  "title": "Messages under fields",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Each message sits right under the field it is about, with its own icon and word, and one can be closed.",
+  "prompt": "Place a short colored message directly above or below the content it concerns, with an icon, a title and one line of text. Choose the tone by meaning: info, success, warning or error, and add a close button only when the message can be ignored safely. Announce a new message politely to screen readers, never move focus to it, and keep the text next to the field or section it is about so people see the link at once. On a small screen let the text wrap and keep the icon at the top left.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "inline-alert/states.html"
+}

@@ -1,0 +1,23 @@
+- main:
+  - heading "Hover effect" [level=1]
+  - paragraph: A change while the pointer rests on something you can press. Each state is held on by a class, then you can try the real thing.
+  - heading "Rest" [level=2]
+  - button "Open project"
+  - paragraph: "background #1f1f1f border #8a8a8a y 0 px"
+  - heading "Hover" [level=2]
+  - button "Open project"
+  - paragraph: "background #2c2c2c border #7cb7ff y -2 px, shadow"
+  - heading "Active" [level=2]
+  - button "Open project"
+  - paragraph: "background #3a3a3a border #7cb7ff y 0 px, no shadow"
+  - heading "Disabled" [level=2]
+  - button "Open project" [disabled]
+  - paragraph: A disabled button has no hover effect.
+  - heading "Try it" [level=2]
+  - paragraph: Hover, press Tab, or press and hold. Keyboard focus shows the hover change plus a ring.
+  - button "Open project"
+  - link "Q4 budget 12 files, updated today":
+    - /url: "#sp-top"
+  - paragraph: Hover needs a pointer that can hover. A touch screen never sticks in hover, and no action here depends on it.
+  - heading "Reduced motion" [level=2]
+  - paragraph: If your system asks for reduced motion, the colour and border change at once. The lift is dropped; the change is still seen.

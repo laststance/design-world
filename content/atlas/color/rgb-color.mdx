@@ -1,0 +1,68 @@
+---
+title: 'RGB'
+description: 'RGB is a way to describe a color as amounts of red, green and blue light, which is how screens produce color.'
+type: term
+mode: wide
+area: color
+otherNames:
+  - 'rgb()'
+  - 'RGB color model'
+  - 'Red, green, blue'
+describedAs:
+  - 'a colour made by mixing red, green and blue light in set amounts'
+  - 'how every screen builds a colour out of three lamps'
+describedAsJa:
+  - '赤・緑・青の光を決まった量で混ぜて作る色'
+  - 'どの画面も3色の光から色を作る仕組み'
+notTheSameAs:
+  - entry: hex-color-code
+    difference: 'writes the same three channels as hexadecimal digits'
+prompt: 'Describe each color as three channel values for red, green and blue, each from 0 to 255, and let the person edit every channel with a number field and a slider. Show a swatch that updates as the values change, next to a matching hexadecimal field for the same color. Clamp each value to the allowed range, label every channel in text, and announce the resulting color to screen readers when it changes.'
+checks:
+  - 'Setting red to 255 and green and blue to 0 shows pure red.'
+  - 'Each channel accepts whole numbers from 0 to 255 and clamps anything outside that range.'
+  - 'The swatch updates while a slider moves.'
+  - 'Each channel input has a visible text label.'
+  - 'The channel values and the hexadecimal field show the same color.'
+read:
+  - title: 'rgb() CSS function'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/color_value/rgb'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the syntax with numbers and percentages, and relative colors built from rgb()'
+  - title: 'RGB color model'
+    url: 'https://en.wikipedia.org/wiki/RGB_color_model'
+    publisher: 'Wikipedia'
+    kind: 'Reference'
+    lookFor: 'additive colors, how displays use RGB, and the numeric representations'
+  - title: 'Web colors'
+    url: 'https://en.wikipedia.org/wiki/Web_colors'
+    publisher: 'Wikipedia'
+    kind: 'Reference'
+    lookFor: 'how RGB values convert to the hexadecimal triplets used on the web'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - rgb()
+    - rgb color model
+    - red, green, blue
+    - colour
+    - made
+    - mixing
+    - red
+    - green
+    - light
+    - set
+    - amounts
+    - every
+    - screen
+    - builds
+    - three
+    - lamps
+    - 赤・緑・青の光を決まった量で混ぜて作る色
+    - どの画面も3色の光から色を作る仕組み
+---
+
+<EntryPage />

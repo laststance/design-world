@@ -1,0 +1,33 @@
+- main:
+  - heading "Alert" [level=1]
+  - paragraph: A coloured box that tells the reader about a result. Every level has its own icon and its own word, so colour is never the only sign.
+  - heading "Information" [level=2]
+  - heading "Information" [level=3]
+  - paragraph: Invoice 204 is waiting for review.
+  - heading "Success" [level=2]
+  - heading "Success" [level=3]
+  - paragraph: Invoice 204 was sent to the client.
+  - heading "Warning" [level=2]
+  - heading "Warning" [level=3]
+  - paragraph: Budget.csv is close to the size limit.
+  - heading "Error" [level=2]
+  - heading "Error" [level=3]
+  - paragraph: Invoice 204 was not sent. The client address is missing.
+  - link "Try again":
+    - /url: "#sp-top"
+  - heading "Dismissible" [level=2]
+  - checkbox "Dismiss the alert"
+  - heading "Success" [level=3]
+  - paragraph: Backup finished at 09:30.
+  - text: Close the alert
+  - paragraph: Press the close icon, or Tab to it and press Space. With no script, a hidden checkbox stands in for the close button.
+  - heading "Dismissed" [level=2]
+  - paragraph: "Nothing here: the alert was closed."
+  - paragraph: "Invoice list: 4 open, 1 late"
+  - paragraph: The gap closes and the next content moves up.
+  - heading "Close button" [level=2]
+  - button "Close, hover held"
+  - text: Hover held
+  - button "Close, focus held"
+  - text: Focus held
+  - paragraph: Real hover and focus also work on every close icon above.

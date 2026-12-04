@@ -1,0 +1,38 @@
+- main:
+  - heading "Centering" [level=1]
+  - paragraph: Place a box in the middle of its container across, down or both. The amber box is the one that is centred.
+  - heading "Horizontal" [level=2]
+  - paragraph:
+    - code: "margin-inline: auto"
+    - text: Across only. The box stays at the top.
+  - heading "Vertical" [level=2]
+  - paragraph:
+    - code: "display: flex; align-items: center"
+    - text: Down only. The box stays at the start.
+  - heading "Both" [level=2]
+  - paragraph:
+    - code: "display: grid; place-items: center"
+    - text: Across and down.
+  - 'heading "Try it: centre a message and its button" [level=2]'
+  - group "Axis":
+    - text: Axis
+    - radio "None"
+    - text: None
+    - radio "Horizontal"
+    - text: Horizontal
+    - radio "Vertical"
+    - text: Vertical
+    - radio "Both" [checked]
+    - text: Both
+  - group "Text length":
+    - text: Text length
+    - radio "Short" [checked]
+    - text: Short
+    - radio "Long"
+    - text: Long
+  - text: Invoice sent
+  - paragraph: It went to the client today.
+  - button "View invoice"
+  - paragraph:
+    - text: "Rule on the box:"
+    - code: "place-self: center"

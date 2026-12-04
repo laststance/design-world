@@ -1,0 +1,39 @@
+- main:
+  - heading "Range slider" [level=1]
+  - paragraph: A native range input on a track. Drag the thumb, click the track, or use the arrow keys, Page Up, Page Down, Home and End.
+  - heading "Rest" [level=2]
+  - paragraph: Starts at 40 of 100. The filled part runs from the minimum to the thumb.
+  - text: Alert level (%)
+  - slider "Alert level (%)": "40"
+  - heading "Hover" [level=2]
+  - paragraph: Real hover on the first row. The second row holds the hover on.
+  - text: Alert level (%)
+  - slider "Alert level (%)": "40"
+  - text: "Real hover: move the pointer over this row. Alert level (%), hover held on"
+  - slider "Alert level (%), hover held on": "40"
+  - text: Held on.
+  - heading "Focus" [level=2]
+  - paragraph: Tab to the first slider for the real ring. The second holds the focus on. Arrows move one step.
+  - text: Alert level (%)
+  - slider "Alert level (%)": "40"
+  - text: "Real focus: press Tab. Alert level (%), focus held on"
+  - slider "Alert level (%), focus held on": "40"
+  - text: Held on.
+  - heading "At minimum" [level=2]
+  - paragraph: Value 0, the minimum. The fill is empty and the thumb sits at the left end.
+  - text: Alert level (%)
+  - slider "Alert level (%)": "0"
+  - text: Press Home to jump here.
+  - heading "At maximum" [level=2]
+  - paragraph: Value 100, the maximum. The fill is full and the thumb sits at the right end.
+  - text: Alert level (%)
+  - slider "Alert level (%)": "100"
+  - text: Press End to jump here.
+  - heading "Steps with tick labels" [level=2]
+  - paragraph: Steps of 25. The thumb snaps to a tick; the labels name the stops. Starts at 50.
+  - text: Archive after (days)
+  - slider "Archive after (days)": "50"
+  - heading "Disabled" [level=2]
+  - paragraph: Locked by an admin. The thumb cannot move and takes no focus.
+  - text: Alert level (%), locked
+  - slider "Alert level (%), locked" [disabled]: "40"
