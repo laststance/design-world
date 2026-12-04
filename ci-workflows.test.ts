@@ -451,10 +451,14 @@ test('makes the builds once in a job of their own, hands them to every job of th
   // Assert
   expect(runCommandsOf(workflow.jobs.build)).toEqual(['pnpm build:e2e'])
   // The suite's server reads dist/, the specs read .hosted-build/dist, and `blume preview` needs .blume
-  expect(buildUpload?.with?.path).toBe('dist\n.hosted-build/dist\n.blume\n')
+  // without its node_modules: a link into pnpm's store, which each job of the matrix makes anew
+  expect(buildUpload?.with?.path).toBe(
+    'dist\n.hosted-build/dist\n.blume\n!.blume/node_modules\n',
+  )
   expect(buildUpload?.with?.['include-hidden-files']).toBe(true)
   expect(download?.with?.name).toBe('site-builds')
   expect(runCommandsOf(e2e)).toEqual([
+    'ln -s "$(dirname "$(realpath node_modules/blume)")" .blume/node_modules',
     'pnpm exec playwright install --with-deps ${{ matrix.browser }}',
     'pnpm test:e2e:built --project=${{ matrix.project }} --shard=${{ matrix.shard }}/3 --reporter=blob',
   ])
