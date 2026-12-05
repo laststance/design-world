@@ -57,7 +57,7 @@ const MODE_CHOICES: readonly {
  * Loaded through the specimen registry by the specimen host, on the specimen page of `calendar--booking-month`. The
  * state a specimen starts in makes no difference here, so it takes no props.
  *
- * @returns The page with the month, its settings, the events of the focused day, the status line and the key of states.
+ * @returns The page with the month, its settings, the events of the day last stood on, the status line and the key of states.
  *
  * @example
  * ```tsx
@@ -71,7 +71,7 @@ export default function BookingCalendar(): ReactElement {
     initialCalendarState,
   )
   const headingId = useId()
-  const events = eventsOn(state.focusDate)
+  const events = eventsOn(state.detailDate)
 
   return (
     <AppScreen>
@@ -143,9 +143,9 @@ export default function BookingCalendar(): ReactElement {
               }}
               value={state.mode}
             />
-            <section aria-label="Events of the focused day">
+            <section aria-label="Events of the day">
               <h3 className="mb-2 text-sm font-semibold text-neutral-50">
-                {dayName(state.focusDate)}
+                {dayName(state.detailDate)}
               </h3>
               {events.length === 0 ? (
                 <p className={NO_EVENT_CLASS}>No events on this day.</p>

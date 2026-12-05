@@ -20,12 +20,14 @@ export const HOME_PANEL_CLASS =
   'rounded-3xl border border-white/10 bg-linear-to-b from-neutral-800 to-neutral-950 p-3 sm:p-4'
 
 /**
- * The grid of icons: three to a row on a phone, six in one row from 640 px. While a quick-action menu is open (its icon's
+ * The grid of icons: three to a row on a phone, six in one row from 640 px, and three again from 768 px, where the panel shares
+ * the row with the card and is only about 230 px wide (six icons would touch and their names would overlap), until 1024 px.
+ * While a quick-action menu is open (its icon's
  * wrapper carries `data-popup-open`) no icon takes a press: the menu's backdrop has the page, so a press lands on it and
  * closes the menu, and a test of touch targets does not count what the backdrop covers.
  */
 export const ICON_GRID_CLASS =
-  'grid grid-cols-3 gap-x-1 gap-y-3 sm:grid-cols-6 has-data-popup-open:[&_button]:pointer-events-none'
+  'grid grid-cols-3 gap-x-1 gap-y-3 sm:grid-cols-6 md:grid-cols-3 lg:grid-cols-6 has-data-popup-open:[&_button]:pointer-events-none'
 
 /** The element that wraps an icon for the context menu: it carries `data-popup-open` while the menu is open. */
 export const ICON_TRIGGER_CLASS = 'group block'
