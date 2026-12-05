@@ -62,6 +62,11 @@ interface StopPlace {
     readonly right: number
     readonly bottom: number
   }
+  /**
+   * The control's own box, which the browser scrolls to: a hidden check box that fills its container (`.sp input.vh`)
+   * is scrolled to by its own box, and not by the label's that draws it.
+   */
+  readonly ownBox: { readonly top: number; readonly bottom: number }
   /** The viewport the box is read in. */
   readonly viewport: { readonly width: number; readonly height: number }
   /** Whether the control, or what draws it, shows at the centre of one of its lines (a wrapped link has a box for each line). */
@@ -194,6 +199,7 @@ function readPlace(control: Element, label: Element | null): StopPlace {
   return {
     isHidden,
     box: { left, top, right, bottom },
+    ownBox: { top: own.top, bottom: own.bottom },
     viewport: { width: innerWidth, height: innerHeight },
     // The control, or what draws it, must show at one of its own points
     isReached: hits.some(
@@ -343,12 +349,12 @@ function scrollProblemOf(
     return null
   }
   // The stop's place before the page moved: the page moved up by `delta`, so the stop was `delta` lower
-  const topBefore = place.box.top + delta
-  const bottomBefore = place.box.bottom + delta
+  const topBefore = place.ownBox.top + delta
+  const bottomBefore = place.ownBox.bottom + delta
   const wasInView =
     topBefore >= padding &&
     bottomBefore <= place.viewport.height - padding &&
-    place.box.bottom - place.box.top > 0
+    place.ownBox.bottom - place.ownBox.top > 0
   return wasInView
     ? `the page scrolled ${delta.toFixed(0)}px on the Tab, though the stop (at ${topBefore.toFixed(0)} to ${bottomBefore.toFixed(0)}px) was in view already`
     : null
