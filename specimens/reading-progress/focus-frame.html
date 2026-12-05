@@ -22,7 +22,7 @@
             Knowing what each one looks at tells you where to search when a book
             goes missing.
           </p>
-          <label class="advance" aria-hidden="true" for="fr2">Read ▼</label>
+          <span class="advance" aria-hidden="true">Read ▼</span>
         </div>
       </li>
       <li class="b b2 w10 fig">
@@ -44,7 +44,7 @@
             ><i aria-hidden="true">→</i><span>Cart</span
             ><i aria-hidden="true">→</i><span>Shelf</span>
           </div>
-          <label class="advance" aria-hidden="true" for="fr3">Read ▼</label>
+          <span class="advance" aria-hidden="true">Read ▼</span>
         </div>
       </li>
       <li class="b b3 w15 list">
@@ -64,7 +64,7 @@
               <strong>Shelf</strong> puts each book where its call number says.
             </li>
           </ol>
-          <label class="advance" aria-hidden="true" for="fr4">Read ▼</label>
+          <span class="advance" aria-hidden="true">Read ▼</span>
         </div>
       </li>
       <li class="b b4 w15 tbl">
@@ -110,7 +110,7 @@
               </tr>
             </tbody>
           </table>
-          <label class="advance" aria-hidden="true" for="fr5">Read ▼</label>
+          <span class="advance" aria-hidden="true">Read ▼</span>
         </div>
       </li>
       <li class="b b5 w10 p">
@@ -126,7 +126,7 @@
             Read the stations in order. A book that stopped early is found by
             the station before the one that never saw it.
           </p>
-          <label class="advance" aria-hidden="true" for="fr6">Finish ▼</label>
+          <span class="advance" aria-hidden="true">Finish ▼</span>
         </div>
       </li>
     </ol>
@@ -481,7 +481,7 @@
     font-size: 0.625rem;
   }
   .sp:has(#dim:checked) .b:has(input:checked) ~ .b {
-    opacity: 0.45;
+    opacity: 0.72;
   }
   .sp .advance {
     position: absolute;
@@ -497,10 +497,7 @@
     background: #0e3a4a;
     color: #e6f8ff;
     font-weight: 600;
-    cursor: pointer;
-  }
-  .sp .advance:hover {
-    background: #14566e;
+    pointer-events: none;
   }
   .sp .b:has(input:checked) .advance {
     display: inline-flex;
@@ -508,8 +505,29 @@
   .sp .b:has(input:checked) {
     margin-bottom: 20px;
   }
+  .sp .b:has(input:checked) + .b .mark::before {
+    content: '';
+    position: absolute;
+    top: -42px;
+    right: 8px;
+    z-index: 2;
+    width: 7rem;
+    height: 44px;
+    cursor: pointer;
+  }
+  .sp .grp:has(.b5 input:checked) .pick::before {
+    content: '';
+    position: absolute;
+    top: -42px;
+    right: 8px;
+    z-index: 2;
+    width: 7rem;
+    height: 44px;
+    cursor: pointer;
+  }
   .sp .finish {
-    order: 2;
+    display: flex;
+    justify-content: flex-end;
   }
   .sp .finish .pick {
     position: relative;

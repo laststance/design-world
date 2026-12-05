@@ -9,7 +9,7 @@ export const ROUND_BUTTON_CLASS =
 
 /** The stop control drawn as a red disc. */
 export const STOP_DISC_CLASS =
-  'relative inline-grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-red-500 text-white hover:bg-red-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'relative inline-grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-red-600 text-white hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** A pill-shaped control of the bar, 44 px high. */
 export const PILL_BUTTON_CLASS =

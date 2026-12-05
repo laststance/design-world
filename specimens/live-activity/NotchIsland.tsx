@@ -89,7 +89,7 @@ function Island({ bar }: { readonly bar: BarControls }): ReactElement {
             ) : null}
             {isStoppable(bar.phase) ? (
               <button
-                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-red-500 px-4 text-sm font-semibold text-white hover:bg-red-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-red-600 px-4 text-sm font-semibold text-white hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 onClick={bar.onStop}
                 type="button"
               >

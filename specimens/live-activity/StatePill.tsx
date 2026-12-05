@@ -38,7 +38,7 @@ export function StatePill({
     return (
       <button
         aria-label="Playing. Stop the macro"
-        className={`${PILL_BUTTON_CLASS} group bg-red-500 text-white hover:bg-red-400`}
+        className={`${PILL_BUTTON_CLASS} group bg-red-600 text-white hover:bg-red-700`}
         onClick={bar.onStop}
         type="button"
       >
