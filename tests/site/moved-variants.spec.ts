@@ -34,6 +34,7 @@ test('the Menu bar extra page shows the five macro-player variants as tabs and o
     'aria-selected',
     'true',
   )
+  // Each of the other four layouts has its tab
   for (const name of [
     'Icon ring',
     'Leading chip',
