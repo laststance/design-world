@@ -1,0 +1,14 @@
+{
+  "id": "three-d-tilt--ferry-pass",
+  "entry": "three-d-tilt",
+  "title": "Ferry pass card",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "A card that turns toward a hovering mouse, a dragging finger or an arrow key, limited to 12 degrees, with the angles and the CSS written out, two pose diagrams, and a flat card with a pose picture under reduced motion.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "three-d-tilt/ThreeDTilt.tsx",
+  "position": 1
+}

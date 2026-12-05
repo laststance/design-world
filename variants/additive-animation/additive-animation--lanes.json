@@ -1,0 +1,14 @@
+{
+  "id": "additive-animation--lanes",
+  "entry": "additive-animation",
+  "title": "Replace and Add lanes",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "Two lanes whose boxes really move by the Web Animations API when a direction is pressed again mid-move: composite replace jumps, composite add carries on, with both roads drawn and the same ending read out.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "additive-animation/AdditiveAnimation.tsx",
+  "position": 1
+}

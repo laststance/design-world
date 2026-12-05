@@ -1,0 +1,14 @@
+{
+  "id": "crossfade--panels",
+  "entry": "crossfade",
+  "title": "Week and Month panels",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "Two chart panels in one spot, changed by a radio as a crossfade, a cut and a fade out then in side by side, with held frames of the first and the last.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "crossfade/states.html",
+  "position": 1
+}
