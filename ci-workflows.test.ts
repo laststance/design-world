@@ -1336,6 +1336,11 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
   })
   expect(taggedIn).toEqual({
     'advanced-search.spec.ts': ['@desktop', '@desktop'],
+    'access-key.spec.ts': Array.from({ length: 8 }, () => '@desktop'),
+    'activity-feed.spec.ts': Array.from({ length: 6 }, () => '@desktop'),
+    'aesthetic-usability.spec.ts': Array.from({ length: 3 }, () => '@desktop'),
+    'anticipation.spec.ts': ['@desktop'],
+    'app-icons.spec.ts': Array.from({ length: 5 }, () => '@desktop'),
     'data-grid.spec.ts': ['@desktop', '@chromium'],
     'data-table.spec.ts': ['@desktop'],
     'entry-decisions.spec.ts': ['@desktop'],
@@ -1353,6 +1358,10 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'infinite-canvas.spec.ts': [
       '@desktop',
       ...Array.from({ length: 5 }, () => '@chromium'),
+    ],
+    'keyframe-timeline.spec.ts': [
+      ...Array.from({ length: 13 }, () => '@desktop'),
+      '@chromium',
     ],
     'kanban-board.spec.ts': ['@desktop', '@chromium', '@chromium', '@chromium'],
     'menus-specimens.spec.ts': Array.from({ length: 5 }, () => '@chromium'),
@@ -1373,6 +1382,11 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'stage-keyboard.spec.ts': ['@desktop'],
     'stage.spec.ts': ['@desktop', '@desktop'],
     'systems.spec.ts': ['@desktop'],
+    'ten-foot-ui.spec.ts': [
+      '@desktop',
+      '@chromium',
+      ...Array.from({ length: 6 }, () => '@desktop'),
+    ],
     'text-scramble.spec.ts': ['@desktop'],
     'the-three-dots.spec.ts': ['@chromium'],
     'time-field.spec.ts': ['@desktop'],

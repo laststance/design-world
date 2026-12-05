@@ -187,25 +187,29 @@ const NAMED_STATES: readonly NamedState[] = [
   },
 ]
 
+/** What {@link StateKey} draws. */
+interface StateKeyProps {
+  /** The sentence above the list, which says how to see each state: it names Play only when Play is on. */
+  readonly intro: string
+}
+
 /**
  * The key of the keyframe specimen's states: a list with a held picture of each state beside its name and a sentence. The
  * timeline above it is the real thing; this is the page naming what each look is.
  *
- * It has no props and nothing in it changes, so it is memoised: a move of the playhead re-renders the page on its own and
- * leaves the key alone. The specimen draws it under the code.
+ * Only its introduction changes (with the reader's motion setting), so it is memoised: a move of the playhead re-renders the
+ * page on its own and leaves the key alone. The specimen draws it under the code.
  *
+ * @param props - The sentence above the list.
  * @returns The key.
  *
  * @example
  * ```tsx
- * <StateKey />
+ * <StateKey intro="Every state of the animation, held still and named." />
  * ```
  */
-export const StateKey = memo(function StateKey(): ReactElement {
-  return (
-    <StateKeyList
-      intro="Every state of the animation, held still and named. Drag the playhead or a diamond above, or press Play, to see each one as it happens."
-      states={NAMED_STATES}
-    />
-  )
+export const StateKey = memo(function StateKey({
+  intro,
+}: StateKeyProps): ReactElement {
+  return <StateKeyList intro={intro} states={NAMED_STATES} />
 })
