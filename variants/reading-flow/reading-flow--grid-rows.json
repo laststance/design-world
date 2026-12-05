@@ -1,0 +1,14 @@
+{
+  "id": "reading-flow--grid-rows",
+  "entry": "reading-flow",
+  "title": "A reordered grid with and without reading-flow",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "The same reordered grid drawn twice with numbered Tab stops, in source order and with reading-flow: grid-rows, plus a real grid with a check box that applies the property in a browser that supports it and says in words whether this one does.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "reading-flow/states.html",
+  "position": 1
+}
