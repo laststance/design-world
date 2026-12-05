@@ -18,6 +18,7 @@ async function openWebFont(page: Page, width: number): Promise<void> {
 
 // One test for each width the specimen has to hold at, and each face the paragraph can be set in
 for (const width of [390, 768, 1280]) {
+  // Each face the paragraph can be set in
   for (const face of [
     'web font (serif stands in)',
     'fallback (sans stands in)',

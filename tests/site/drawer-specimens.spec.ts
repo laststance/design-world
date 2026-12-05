@@ -86,6 +86,7 @@ async function boxOf(
   target: Locator,
 ): Promise<{ x: number; y: number; width: number; height: number }> {
   const box = await target.boundingBox()
+  // An element that is not drawn has no box to press
   if (box === null) {
     throw new Error('the element has no box')
   }
@@ -172,6 +173,7 @@ async function recordLeaving(
     (parts) => {
       const seen: LeavingRecord = {}
       new MutationObserver(() => {
+        // Each part of the drawer, once its element stands in the page
         for (const [name, selector] of Object.entries(parts)) {
           const element = document.querySelector(selector)
           // A part is recorded once, at the frame it starts to leave
@@ -232,6 +234,7 @@ for (const { id, states } of DRAWERS) {
     await expect(key.locator(':focus')).toHaveCount(0)
   })
 
+  // One test for each window the drawers are shown in
   for (const { width, height } of [
     { width: 390, height: 844 },
     { width: 1024, height: 576 },
@@ -358,6 +361,7 @@ test.describe(
   'the feedback of the drawers rows and of the quiet Close button',
   { tag: '@desktop' },
   () => {
+    // One test for each drawer
     for (const { id } of DRAWERS) {
       test(`a row of ${id} shows a hand, a lighter shade under the pointer and a stronger one under a press, across its whole width`, async ({
         page,

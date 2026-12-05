@@ -65,6 +65,7 @@ function utilitiesThatDraw(): string[] {
               .map((selector) => selector.trim())
               .filter((selector) => /^\.(?:[\w-]|\\.)+$/u.test(selector))
           : []
+      // A rule with no utility in its selector, or one that no element carries, draws nothing of the specimen
       if (!(rule instanceof CSSStyleRule) || utilities.length === 0) {
         continue
       }
@@ -91,7 +92,9 @@ function utilitiesThatDraw(): string[] {
       rule.style.cssText = written
       // Each element and property whose value the rule changes is a collision
       for (const [index, element] of carriers.entries()) {
+        // Each property of the rule is compared on its own
         for (const [at, name] of properties.entries()) {
+          // A value that changes is a collision
           if (withRule[index]?.[at] !== without[index]?.[at]) {
             found.push(
               `${utilities.join(', ')} sets ${name} on ${element.localName}.${[...element.classList].join('.')}: ${without[index]?.[at] ?? ''} without it, ${withRule[index]?.[at] ?? ''} with it`,
@@ -103,6 +106,7 @@ function utilitiesThatDraw(): string[] {
   }
   // Every style sheet but the specimen's own, which stands inside its root
   for (const sheet of document.styleSheets) {
+    // A sheet of the page itself, which the specimen does not own
     if (sheet.ownerNode !== null && root.contains(sheet.ownerNode)) {
       continue
     }

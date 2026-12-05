@@ -600,6 +600,9 @@ test('only a card dragged by a pointer has a drop target, and only once the poin
 })
 
 test('the longest sentence the status panel keeps room for is the pick up of the longest title, in the last place of the column with the longest name', () => {
+  // Arrange
+  // Nothing to set up: the sentence comes from the board's own cards and columns
+
   // Act
   const sentence = longestMessage()
 
@@ -636,12 +639,14 @@ test('no sentence the board says is longer than the one the status panel keeps r
     'review',
   ]) {
     let state = initialBoardState()
+    // Each key of the card walked to every edge, space first (the card in hand)
     for (const key of [' ', ...keys]) {
       state = boardReducer(state, { type: 'key', key, cardId })
       said.push(state.message)
     }
     state = boardReducer(initialBoardState(), { type: 'grab', cardId })
     said.push(state.message)
+    // A pointer drag that ends at no column and at a column
     for (const target of [null, { columnId: 'doing', index: 1 }]) {
       state = boardReducer(state, { type: 'aim', target })
       said.push(state.message)

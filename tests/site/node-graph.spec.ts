@@ -1252,6 +1252,7 @@ test('Tab to a node that is half outside the sideways scroller at 390 px slides 
     const isMix = await titleOf(page, 'mix-1').evaluate(
       (element) => element === document.activeElement,
     )
+    // The walk ends at the node that holds the focus
     if (isMix) {
       break
     }

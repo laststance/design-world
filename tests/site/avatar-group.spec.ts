@@ -30,7 +30,9 @@ for (const width of [390, 768, 1280]) {
         // The glyph box of the visible words "+3", whether they stand in a span of their own or bare in the chip
         const walker = document.createTreeWalker(summary, NodeFilter.SHOW_TEXT)
         const words = document.createRange()
+        // Each text node of the chip, until the one that says how many are hidden
         for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          // The words of the count are the ones whose box is read
           if (node.textContent?.trim() === '+3') {
             words.selectNodeContents(node)
           }
@@ -50,6 +52,7 @@ for (const width of [390, 768, 1280]) {
 
     // Assert
     expect(chips).toHaveLength(6)
+    // Every chip of the page, in every state it is drawn in
     for (const chip of chips) {
       expect(chip.offsetX).toBeLessThan(1)
       expect(chip.offsetY).toBeLessThan(1)
