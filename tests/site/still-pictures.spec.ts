@@ -142,34 +142,44 @@ for (const width of WIDTHS_PX) {
           const [red = 0, green = 0, blue = 0, alpha = 0] = colourAsRgba(
             outline.outlineColor,
           )
-          const boxStyle = outline
           const imageStyle = getComputedStyle(image)
-          return [
-            ...(outline.outlineWidth === '1px'
-              ? []
-              : [`outline is ${outline.outlineWidth} wide`]),
-            ...(outline.outlineStyle === 'solid'
-              ? []
-              : [`outline is ${outline.outlineStyle}`]),
-            ...(outline.outlineOffset === '-1px'
-              ? []
-              : [`outline is offset ${outline.outlineOffset}`]),
+          // Each thing the outline needs, with what the page says when it fails
+          const checks: [boolean, string][] = [
+            [
+              outline.outlineWidth === '1px',
+              `outline is ${outline.outlineWidth} wide`,
+            ],
+            [
+              outline.outlineStyle === 'solid',
+              `outline is ${outline.outlineStyle}`,
+            ],
+            [
+              outline.outlineOffset === '-1px',
+              `outline is offset ${outline.outlineOffset}`,
+            ],
             // White at 10%: a canvas rounds the channels of so faint a colour (245 to 255) and its alpha (25 or 26)
-            ...([red, green, blue].every((channel) => channel >= 240) &&
-            Math.round((alpha / 255) * 10) === 1
-              ? []
-              : [`outline colour is ${[red, green, blue, alpha].join(',')}`]),
-            ...(boxStyle.overflow === 'hidden'
-              ? []
-              : [`box overflow is ${boxStyle.overflow}`]),
-            ...(boxStyle.borderTopLeftRadius === '8px'
-              ? []
-              : [`box corner is ${boxStyle.borderTopLeftRadius}`]),
+            [
+              [red, green, blue].every((channel) => channel >= 240) &&
+                Math.round((alpha / 255) * 10) === 1,
+              `outline colour is ${[red, green, blue, alpha].join(',')}`,
+            ],
+            [
+              outline.overflow === 'hidden',
+              `box overflow is ${outline.overflow}`,
+            ],
+            [
+              outline.borderTopLeftRadius === '8px',
+              `box corner is ${outline.borderTopLeftRadius}`,
+            ],
             // A scaled or moved picture is a layer of its own, which paints over the box's outline
-            ...(imageStyle.scale === 'none' && imageStyle.transform === 'none'
-              ? []
-              : ['the picture is transformed, so it paints over the outline']),
-          ].map((problem) => `${image.getAttribute('src')}: ${problem}`)
+            [
+              imageStyle.scale === 'none' && imageStyle.transform === 'none',
+              'the picture is transformed, so it paints over the outline',
+            ],
+          ]
+          return checks
+            .filter(([isRight]) => !isRight)
+            .map(([, message]) => `${image.getAttribute('src')}: ${message}`)
         })
       })
       picturesByPage[address] = pictures.length
