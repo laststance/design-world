@@ -1,0 +1,62 @@
+- main:
+  - heading "Opacity" [level=1]
+  - paragraph: One number says how much of the backdrop shows through an element, and the browser applies it to the element together with all of its contents. Every sample is drawn on a checkerboard so that the see-through shows.
+  - heading "Opacity on the whole card" [level=2]
+  - img "A card with a title, a line of text and a badge, all faded together so that the checkerboard shows through every part of it":
+    - paragraph: Field notes
+    - paragraph: Three entries filed today.
+    - text: New
+  - paragraph:
+    - code: "opacity: 0.6"
+  - paragraph: The browser first draws the card complete, then lays that picture over the backdrop at 60 percent. Title, text, badge and border therefore thin out together, and no part of the card can stay solid.
+  - heading "Alpha on the fill only" [level=2]
+  - 'img "The same card with only its background see-through: the checkerboard shows through the fill while the title, text, badge and border stay solid"':
+    - paragraph: Field notes
+    - paragraph: Three entries filed today.
+    - text: New
+  - paragraph:
+    - code: "background: rgb(30 47 85 / 0.6)"
+  - paragraph: The same card with the alpha written inside the fill colour. Only that one paint is see-through and the text on it stays solid. This is how an alpha channel differs from opacity.
+  - heading "Steps from 100 to 0 percent" [level=2]
+  - img "Five identical blue blocks over a checkerboard at 100, 75, 50, 25 and 0 percent opacity; the last one cannot be seen"
+  - list:
+    - listitem:
+      - code: "1"
+    - listitem:
+      - code: "0.75"
+    - listitem:
+      - code: "0.5"
+    - listitem:
+      - code: "0.25"
+    - listitem:
+      - code: "0"
+  - paragraph:
+    - text: One block at five values. At 0 nothing is drawn, yet the element still takes its space in the layout and still receives clicks, so it is not the same as
+    - code: "display: none"
+    - text: .
+  - heading "Faded text has no fixed contrast" [level=2]
+  - list:
+    - listitem:
+      - code: "opacity: 1"
+      - text: 16.90 to 1, passes AA (4.5 to 1)
+    - listitem:
+      - code: "opacity: 0.75"
+      - text: 9.78 to 1, passes AA
+    - listitem:
+      - code: "opacity: 0.5"
+      - text: 4.96 to 1, passes AA by a hair
+    - listitem:
+      - code: "opacity: 0.25"
+      - text: 2.15 to 1, fails AA
+  - paragraph:
+    - text: Light grey text (
+    - code: "#f5f5f5"
+    - text: ) over this cell (
+    - code: "#141414"
+    - text: ), with each ratio computed from the WCAG formula on the composited colour. Over another backdrop the same four values give four other ratios, because the faded colour depends on what is behind it.
+  - 'heading "Opacity 1: the child stays on top" [level=2]'
+  - img "A holder with opacity 1 contains a light child with z-index 100. A rival box with z-index 1 sits beside it. The child is drawn over the rival.": child, z-index 100 rival, z-index 1
+  - paragraph: The holder is positioned but makes no stacking context, so its child takes part in the stack of the whole stage and its 100 beats the rival's 1.
+  - 'heading "Opacity 0.99: the holder becomes one layer" [level=2]'
+  - img "The same holder at opacity 0.99. The rival box with z-index 1 is now drawn over the child, which is partly hidden.": child, z-index 100 rival, z-index 1
+  - paragraph: A value below 1 makes the element a stacking context. 0.99 looks like 1, yet the holder and its child are now one flattened layer, and the child's 100 only counts inside it.

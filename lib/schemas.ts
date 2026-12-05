@@ -352,10 +352,25 @@ export const TERM_PAGE = z.looseObject({
 })
 
 /** Where a variant came from: found in the wild, kept from a trial, or made for this site. */
-const ORIGINS = ['found', 'trial', 'original'] as const
+export const ORIGINS = ['found', 'trial', 'original'] as const
 
 /** What a variant runs on. */
-const PLATFORMS = ['web', 'desktop', 'mobile', 'terminal'] as const
+export const PLATFORMS = ['web', 'desktop', 'mobile', 'terminal'] as const
+
+/** The characters of a day in `YYYY-MM-DD` form, the start of a date's ISO text. */
+const ISO_DAY_LENGTH = 10
+
+/**
+ * A calendar day as a page or a variant file writes it, `2026-12-05`, and as the site keeps it: that text. YAML reads
+ * an unquoted day as a date (a decision's `date`), which is taken too and turned back into the same text.
+ */
+const DAY = z.union(
+  [
+    z.iso.date(),
+    z.date().transform((day) => day.toISOString().slice(0, ISO_DAY_LENGTH)),
+  ],
+  { error: 'Write the day as YYYY-MM-DD, such as 2026-12-05.' },
+)
 
 /**
  * A variant's specimen: the path of its file under `specimens/`, a folder or more and a file name. A React component
@@ -379,6 +394,11 @@ export const VARIANT = z
     title: TEXT,
     origin: z.enum(ORIGINS),
     credit: TEXT,
+    /**
+     * The day the variant was added. The Variants page lists the newest first; a variant that names no day was added
+     * after the days were written down, so it comes before every one that names one.
+     */
+    added: DAY.optional(),
     keptBecause: ONE_LINE,
     platform: z.enum(PLATFORMS),
     movesByItself: z.boolean(),
@@ -490,5 +510,307 @@ export const DECISION_KEYS = {
 export const DECISION_PAGE = z.looseObject({
   title: TEXT,
   description: TEXT,
+  /**
+   * The day the decision was published: Blume's own `date` key, which is why it is no part of {@link DECISION_KEYS}.
+   * The Decisions page lists the newest first; a decision that names no day comes before every one that names one.
+   */
+  date: DAY.optional(),
   ...DECISION_KEYS,
+})
+
+/**
+ * A gallery's id: lowercase words and digits joined by single hyphens (`mobbin`, `21st-dev`). Unlike an entry's id it
+ * may start with a digit, since no file is named after it: a gallery is one line of the Galleries page.
+ */
+const GALLERY_ID = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/u, {
+  error: 'A gallery id is lowercase words and digits joined by single hyphens.',
+})
+
+/**
+ * One gallery: a place on the web that holds examples of interfaces. The site holds a link to it and its own words
+ * about it, never a screenshot, a logo or a sentence of the gallery's.
+ */
+const GALLERY = z.strictObject({
+  id: GALLERY_ID,
+  /** The gallery's name as it names itself. */
+  name: TEXT,
+  /** The gallery's own address: where "open it" leads. */
+  url: WEB_ADDRESS,
+  /** What the gallery holds, in a few words, on one line. */
+  kind: ONE_LINE,
+  /** What the gallery is good for, in the site's own words. */
+  goodFor: TEXT,
+  /** When to open it, in the site's own words. */
+  openWhen: TEXT,
+})
+
+/** One gallery after {@link GALLERY} has parsed it. */
+export type GalleryData = z.infer<typeof GALLERY>
+
+/**
+ * The keys of the Galleries page (`content/galleries/index.mdx`, `type: galleries`) beyond Blume's own: the galleries,
+ * in the order the page lists them.
+ *
+ * `blume.config.ts` gives them to Blume for the page type `galleries`, which checks them on every such page; the
+ * catalog parses them again through {@link GALLERIES_PAGE}.
+ */
+export const GALLERIES_KEYS = {
+  /** The galleries the site points to; at least one, or the page would list nothing. */
+  galleries: z.array(GALLERY).min(1),
+}
+
+/** The Galleries page's whole frontmatter as the catalog reads it: {@link GALLERIES_KEYS} plus Blume's title and description. */
+export const GALLERIES_PAGE = z.looseObject({
+  title: TEXT,
+  description: TEXT,
+  ...GALLERIES_KEYS,
+})
+
+/** The fewest and the most things a pick says to look for. */
+const PICK_LOOK_FOR_MIN = 3
+const PICK_LOOK_FOR_MAX = 6
+
+/** The fewest places a pick sends the reader to. */
+const PICK_FIND_IN_MIN = 2
+
+/** The fewest part names a pick gives. */
+const PICK_PARTS_MIN = 2
+
+/** One thing to look for in a kind of screen: a few words that name it, and a sentence or two on what to see. */
+const PICK_LOOK_FOR = z.strictObject({
+  title: ONE_LINE,
+  text: TEXT,
+})
+
+/**
+ * One place a reader finds examples of a pick: a gallery by its id, the address of the gallery or of one of its
+ * category pages, what the address is called, and what to look at there.
+ */
+const PICK_FIND_IN = z.strictObject({
+  /** The id of the gallery on the Galleries page; the address has to be on that gallery's site. */
+  gallery: GALLERY_ID,
+  /** What the address is: the gallery's page for this kind of screen, in a few words. */
+  title: ONE_LINE,
+  url: WEB_ADDRESS,
+  /** What to look at on that page, in the site's own words. */
+  lookFor: TEXT,
+})
+
+/** One place a pick sends the reader to, after {@link PICK_FIND_IN} has parsed it. */
+export type PickFindInData = z.infer<typeof PICK_FIND_IN>
+
+/**
+ * The keys of a pick (`content/galleries/picks/<slug>.mdx`, `type: pick`) beyond Blume's own: what to look for in that
+ * kind of screen, where to find examples, and the names of its parts, which the catalog turns into the entries of
+ * the Atlas that carry them.
+ *
+ * `blume.config.ts` gives them to Blume for the page type `pick`, which checks them on every such page; the catalog
+ * parses them again through {@link PICK_PAGE}.
+ */
+export const PICK_KEYS = {
+  /** What to look for in that kind of screen, three to six things, each named. */
+  lookFor: z.array(PICK_LOOK_FOR).min(PICK_LOOK_FOR_MIN).max(PICK_LOOK_FOR_MAX),
+  /** Where a reader finds examples: the galleries, each with the address of its page for this kind of screen. */
+  findIn: z.array(PICK_FIND_IN).min(PICK_FIND_IN_MIN),
+  /**
+   * The names of the parts the screen is made of, as an entry of the Atlas is titled or also called. The page lists
+   * the entries that carry them: a name no entry carries yet shows nothing, and a new entry that carries one shows at
+   * the next build.
+   */
+  parts: z.array(TEXT).min(PICK_PARTS_MIN),
+}
+
+/** A pick's whole frontmatter as the catalog reads it: {@link PICK_KEYS} plus Blume's title and description. */
+export const PICK_PAGE = z.looseObject({
+  title: TEXT,
+  description: TEXT,
+  ...PICK_KEYS,
+})
+
+/** The fewest sources an exhibition names (the rules it keeps and the names it uses each come from one). */
+const EXHIBITION_SOURCES_MIN = 3
+
+/** The kinds an exhibition is of, in the order a list of them reads. */
+const EXHIBITION_KIND_IDS = [
+  'materials',
+  'motion',
+  'type',
+  'layout',
+  'colour',
+  'accessibility',
+  'components',
+] as const
+
+/** The id of one kind of exhibition. */
+export type ExhibitionKindId = (typeof EXHIBITION_KIND_IDS)[number]
+
+/** The name of each kind of exhibition, as a tile's meta line reads it. */
+export const EXHIBITION_KIND_LABELS: Readonly<
+  Record<ExhibitionKindId, string>
+> = {
+  materials: 'Materials',
+  motion: 'Motion',
+  type: 'Type',
+  layout: 'Layout',
+  colour: 'Colour',
+  accessibility: 'Accessibility',
+  components: 'Components',
+}
+
+/** The drawings a tile's key art can be: each is a schematic of its exhibition's subject, made for the site. */
+const EXHIBITION_ART_IDS = ['glass', 'curves', 'waiting'] as const
+
+/** The id of one key art drawing. */
+export type ExhibitionArtId = (typeof EXHIBITION_ART_IDS)[number]
+
+/**
+ * A piece's id: its exhibition's slug, two hyphens and a slug of its own (`five-ways-to-wait--five`). The page
+ * addresses a piece by it, and the exhibition's body places it with `<ExhibitionPiece id="…" />`.
+ */
+const PIECE_ID = z
+  .string()
+  .regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*--[a-z0-9]+(?:-[a-z0-9]+)*$/u, {
+    error:
+      'A piece id is the exhibition slug, two hyphens and a slug of lowercase words joined by single hyphens.',
+  })
+
+/**
+ * A piece's specimen: the path of its React file under `specimens/`, in the `exhibitions/` folder, in a folder of the
+ * exhibition's own and named in capitals (`exhibitions/easing/Curves.tsx`).
+ */
+const PIECE_SPECIMEN_PATH = z
+  .string()
+  .regex(/^exhibitions\/[a-z0-9][a-z0-9-]*\/[A-Z][A-Za-z0-9]*\.tsx$/u, {
+    error:
+      'Write the path of the piece\'s React file under specimens/, such as "exhibitions/easing/Curves.tsx": the exhibitions folder, a folder of the exhibition\'s own, then a .tsx file named in capitals.',
+  })
+
+/**
+ * One piece of an exhibition: a live demonstration that stands in the article, run by a specimen of its own. The
+ * body of the exhibition places it with `<ExhibitionPiece id="…" />`.
+ */
+const EXHIBITION_PIECE = z.strictObject({
+  id: PIECE_ID,
+  title: TEXT,
+  /** The React file under `specimens/` that runs the piece on the page. */
+  specimen: PIECE_SPECIMEN_PATH,
+  /** What the piece shows, in a sentence: the words for a reader without scripts and for the Markdown copy. */
+  summary: TEXT,
+  /** What to do with the piece, in a sentence that begins with a verb. */
+  tryThis: TEXT,
+})
+
+/** One piece as an exhibition writes it and as the catalog hands it out. */
+export type ExhibitionPieceData = z.infer<typeof EXHIBITION_PIECE>
+
+/**
+ * The keys of an exhibition's frontmatter beyond Blume's own (`content/exhibitions/<slug>.mdx`,
+ * `type: exhibition`): its kind, the day it was published, the drawing for its tile, the pieces that run in its
+ * article, the entries of the Atlas it touches and the sources of its rules and names.
+ *
+ * `blume.config.ts` gives them to Blume for the page type `exhibition`, which checks them on every such page; the
+ * catalog parses them again through {@link EXHIBITION_PAGE}.
+ */
+export const EXHIBITION_KEYS = {
+  /** What the exhibition is about, as a tile's meta line names it. */
+  kind: z.enum(EXHIBITION_KIND_IDS),
+  /** The day it was published, as `YYYY-MM-DD` in quotes (an unquoted date is read as a date, not as text). */
+  published: z.iso.date(),
+  /** The drawing of its tile on the exhibitions' index. */
+  art: z.enum(EXHIBITION_ART_IDS),
+  /** The live demonstrations in the article, in the order the article places them. */
+  pieces: z.array(EXHIBITION_PIECE).min(1),
+  /** The entries of the Atlas the exhibition touches, by id; the page links each through the catalog. */
+  entries: z.array(ENTRY_ID).min(1),
+  /** Sources of the rules and the names the exhibition uses, each written whole. */
+  read: z.array(SOURCE).min(EXHIBITION_SOURCES_MIN),
+}
+
+/**
+ * An exhibition's whole frontmatter as the catalog reads it: {@link EXHIBITION_KEYS} plus the Blume keys the catalog
+ * uses. The title and the description (the exhibition in one sentence) are Blume's, and both are required.
+ */
+export const EXHIBITION_PAGE = z.looseObject({
+  title: TEXT,
+  description: TEXT,
+  ...EXHIBITION_KEYS,
+})
+
+/** The fewest principles a system's page names. */
+const SYSTEM_PRINCIPLES_MIN = 3
+
+/** The fewest token families a system's page names. */
+const SYSTEM_TOKENS_MIN = 3
+
+/** The fewest sources a system's page names, each an official page that a link check can open. */
+const SYSTEM_SOURCES_MIN = 2
+
+/**
+ * A word a source holds and what it means in the site's own words: one principle or one token family of a system.
+ * The name is written as the system's documents write it, never renamed or made up; `says` is never a sentence of
+ * theirs.
+ */
+const NAMED_IDEA = z.strictObject({
+  name: TEXT,
+  says: TEXT,
+})
+
+/** A name a system's documents give one of their own parts, with the address of the page that holds it. */
+const PAGE_NAME = z.strictObject({
+  name: TEXT,
+  url: WEB_ADDRESS,
+})
+
+/**
+ * The keys of a system's frontmatter beyond Blume's own (`content/systems/<slug>.mdx`, `type: system`): who makes it,
+ * what it is and whom it serves in the site's own words, its principles and its tokens, the names it has for parts of
+ * an interface, and the official pages to read.
+ *
+ * `blume.config.ts` gives them to Blume for the page type `system`, which checks them on every such page; the catalog
+ * parses them again through {@link SYSTEM_PAGE}.
+ */
+export const SYSTEM_KEYS = {
+  /** Who publishes the system, as its own documents say. */
+  maker: TEXT,
+  /** What the system is and covers, in the site's own words. */
+  whatItIs: TEXT,
+  /** Whom the system serves, in the site's own words. */
+  servesWhom: TEXT,
+  /** The main principles, each named as the system's documents name it. */
+  principles: z.array(NAMED_IDEA).min(SYSTEM_PRINCIPLES_MIN),
+  /** The main token families (or what plays that role), each named as the system's documents name it. */
+  tokens: z.array(NAMED_IDEA).min(SYSTEM_TOKENS_MIN),
+  /**
+   * The id of the source in `lib/inventory.json` that lists this system's own names for the parts of an interface;
+   * left out for a system the inventory has no source of.
+   */
+  inventorySource: z
+    .string()
+    .regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u, {
+      error:
+        'An inventory source id is lowercase words joined by single hyphens.',
+    })
+    .optional(),
+  /**
+   * Names the system gives its own parts, each with the page that holds it, for a system the inventory has no source
+   * of. The page finds the Atlas entries that go by these names; it stores none.
+   */
+  names: z.array(PAGE_NAME).default([]),
+  /**
+   * What the page could not source, said plainly: a part of the system that no page opened for it covers, or a page
+   * that did not answer. Left out when every part is sourced.
+   */
+  limits: TEXT.optional(),
+  /** Official pages to read, each written whole. */
+  read: z.array(SOURCE).min(SYSTEM_SOURCES_MIN),
+}
+
+/**
+ * A system's whole frontmatter as the catalog reads it: {@link SYSTEM_KEYS} plus the Blume keys the catalog uses. The
+ * title is the system's name and the description what it is in one sentence; both are required, as on an entry.
+ */
+export const SYSTEM_PAGE = z.looseObject({
+  title: TEXT,
+  description: TEXT,
+  ...SYSTEM_KEYS,
 })

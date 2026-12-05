@@ -1,0 +1,44 @@
+- main:
+  - heading "Text shimmer" [level=1]
+  - paragraph: A band of light that sweeps across a line of grey text while something is on its way. The words stay real text; only the paint moves.
+  - checkbox "Play"
+  - text: Play
+  - checkbox "Pause"
+  - text: Pause
+  - radiogroup "Speed":
+    - radio "Slow"
+    - text: Slow
+    - radio "Normal" [checked]
+    - text: Normal
+    - radio "Fast"
+    - text: Fast
+  - heading "Still" [level=2]
+  - paragraph: The band waits off the text, so every letter shows in the base grey. This is the resting look, and the one reduced motion keeps.
+  - paragraph: Sorting the seed list
+  - text: Shimmer text at rest
+  - paragraph: Sorting the seed list
+  - text: Plain text, for comparison
+  - heading "Running" [level=2]
+  - paragraph: Tick Play and the band crosses the line from left to right, then rests a moment before the next pass. Speed sets how long a pass takes.
+  - paragraph: Sorting the seed list
+  - text: Plays while Play is ticked
+  - heading "Paused" [level=2]
+  - paragraph: Tick Pause while Play runs and the band stops where it is. This one is held mid-sweep.
+  - text: Paused, held on
+  - paragraph: Sorting the seed list
+  - text: "Live: stops with the Pause box"
+  - heading "Reduced motion" [level=2]
+  - paragraph: "With reduced motion on, Play does nothing: the line keeps its base grey and stays readable. Words say what is happening."
+  - paragraph: Sorting the seed list
+  - text: Still, even with Play ticked
+  - paragraph: Your device asks for reduced motion, so the shimmer will not play.
+  - heading "On a loading label" [level=2]
+  - paragraph: "The classic use: a short status while a reply is being made. One status line is announced; the sweep adds nothing for a screen reader."
+  - paragraph: Plan a seed swap for Saturday
+  - status: Thinking…
+  - paragraph: Plan a seed swap for Saturday
+  - paragraph: Three tables, one for each kind of seed, and a sign-in sheet by the door.
+  - paragraph: "Left: while waiting. Right: once the reply arrives the shimmer is gone."
+  - heading "On a heading" [level=2]
+  - paragraph: At display size the band reads as a gleam on the title. It runs once for a moment, never beside text people are reading.
+  - heading "Plant something this spring" [level=3]

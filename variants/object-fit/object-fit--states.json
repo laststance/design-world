@@ -1,0 +1,13 @@
+{
+  "id": "object-fit--states",
+  "entry": "object-fit",
+  "title": "Fill, contain, cover, none and scale-down",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "One drawn landscape in a square box under each value, a focus point that saves the subject, and a diagram that cover cuts.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "object-fit/states.html"
+}

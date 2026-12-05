@@ -4,6 +4,7 @@
   "title": "Typing versus picking",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A command line that needs remembered words against a menu of recent files, plus menu item states.",
   "platform": "web",
   "movesByItself": false,

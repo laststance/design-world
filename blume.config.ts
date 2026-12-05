@@ -6,9 +6,22 @@ import { defineConfig } from 'blume'
 import type { BlumeConfig } from 'blume'
 import type { LocalFontConfig } from 'blume/theme/fonts.ts'
 
+import { searchPopularLinks } from './components/search-dialog.ts'
+import { agentAddressesTag } from './features/agents/agent-addresses.ts'
+import { changelogMarkdown } from './features/changelog/changelog-markdown.ts'
 import { decisionPageMarkdown } from './features/decision/decision-markdown.ts'
 import { entryPageMarkdown } from './features/entry/entry-markdown.ts'
 import { VARIANT_ADDRESS_LINE } from './features/entry/variant-address-line.ts'
+import {
+  exhibitionPageMarkdown,
+  exhibitionPieceMarkdown,
+  exhibitionsIndexMarkdown,
+} from './features/exhibition/exhibition-markdown.ts'
+import {
+  galleryRowsMarkdown,
+  pickPageMarkdown,
+  pickRowsMarkdown,
+} from './features/galleries/gallery-markdown.ts'
 import {
   areaEntriesMarkdown,
   atlasAreasMarkdown,
@@ -17,11 +30,17 @@ import {
 } from './features/indexes/index-markdown.ts'
 import { licenceLinksMarkdown } from './features/licence/licence-links.ts'
 import {
+  systemPageMarkdown,
+  systemsIndexMarkdown,
+} from './features/system/system-markdown.ts'
+import {
   CONTENT_FOLDER,
+  isLive,
   loadCatalog,
   shownVariants,
   unpublishedIndexPages,
 } from './lib/catalog.ts'
+import { readChangelog } from './lib/changelog.ts'
 import { readCustomProperty } from './lib/custom-property.ts'
 import {
   addSpecimenFrameRule,
@@ -30,21 +49,30 @@ import {
   assertStaticBuild,
 } from './lib/host-headers.ts'
 import { PAGE_MOVES_LINE } from './lib/page-moves-line.ts'
-import { DECISION_KEYS, TERM_KEYS } from './lib/schemas.ts'
+import {
+  DECISION_KEYS,
+  EXHIBITION_KEYS,
+  GALLERIES_KEYS,
+  PICK_KEYS,
+  SYSTEM_KEYS,
+  TERM_KEYS,
+} from './lib/schemas.ts'
 import {
   sectionLlmsDetails,
   sectionsWithPages,
   writeSectionLlmsFiles,
 } from './lib/section-llms.ts'
 import {
+  footerLinks,
   LICENCE_LINE,
-  LICENCE_PAGE,
   SECTIONS,
   SITE_DESCRIPTION,
   SITE_NAME,
   siteUrlFrom,
 } from './lib/site.ts'
 import {
+  PIECE_REGISTRY_MODULE,
+  pieceRegistrySource,
   SPECIMEN_REGISTRY_MODULE,
   specimenRegistrySource,
 } from './specimens/registry-module.ts'
@@ -62,6 +90,9 @@ const PROJECT_ROOT = fileURLToPath(new URL('.', import.meta.url))
 // entry, a near entry or a variant's entry that does not exist, keywords out of step, a specimen file that is not
 // there) fails every command at once, naming the file and the key. What is written is published: no page is a draft.
 const catalog = loadCatalog({ projectRoot: PROJECT_ROOT })
+
+// CHANGELOG.md is read the same way: a wrong line fails every command at once, with its line and its code.
+readChangelog(PROJECT_ROOT)
 
 /** Astro's root, Blume's runtime folder for this build; known once Astro sets up. */
 let runtimeFolder: string | undefined
@@ -82,12 +113,11 @@ const TEXT = readCustomProperty(themeStylesheet, '--fg')
 const SECONDARY_TEXT = readCustomProperty(themeStylesheet, '--fg-2')
 const LINE = readCustomProperty(themeStylesheet, '--line')
 
-// The fonts are the woff2 files of the installed Fontsource packages, found through each package by name: the site
-// serves them itself, the build fetches nothing, and package.json pins their versions.
-const ALBERT_SANS_FILES = new URL(
-  'files/',
-  import.meta.resolve('@fontsource/albert-sans/package.json'),
-)
+// The fonts are woff2 files the site serves itself, and the build fetches nothing. Geist Mono's are the installed
+// Fontsource package's, found through the package by name, and package.json pins its version. Albert Sans has no
+// tabular figures, so the site's own build of Fontsource's four faces stands in `fonts/albert-sans/`, made from the
+// package's files by `make-tabular-figures.py` (the package stays, for the specimens' documents).
+const ALBERT_SANS_FOLDER = 'fonts/albert-sans/'
 const GEIST_MONO_FILES = new URL(
   'files/',
   import.meta.resolve('@fontsource/geist-mono/package.json'),
@@ -103,22 +133,22 @@ const ALBERT_SANS: LocalFontConfig = {
   name: 'Albert Sans',
   variants: [
     {
-      src: fontFile(ALBERT_SANS_FILES, 'albert-sans-latin-400-normal.woff2'),
+      src: `${ALBERT_SANS_FOLDER}albert-sans-latin-400-normal.woff2`,
       weight: 400,
       style: 'normal',
     },
     {
-      src: fontFile(ALBERT_SANS_FILES, 'albert-sans-latin-400-italic.woff2'),
+      src: `${ALBERT_SANS_FOLDER}albert-sans-latin-400-italic.woff2`,
       weight: 400,
       style: 'italic',
     },
     {
-      src: fontFile(ALBERT_SANS_FILES, 'albert-sans-latin-500-normal.woff2'),
+      src: `${ALBERT_SANS_FOLDER}albert-sans-latin-500-normal.woff2`,
       weight: 500,
       style: 'normal',
     },
     {
-      src: fontFile(ALBERT_SANS_FILES, 'albert-sans-latin-600-normal.woff2'),
+      src: `${ALBERT_SANS_FOLDER}albert-sans-latin-600-normal.woff2`,
       weight: 600,
       style: 'normal',
     },
@@ -157,12 +187,21 @@ const projectFile = (path: string): string =>
 /** The id Vite knows the specimen registry by once it is resolved; the NUL keeps other plugins from reading a file. */
 const RESOLVED_SPECIMEN_REGISTRY = `\0${SPECIMEN_REGISTRY_MODULE}`
 
+/** The id Vite knows the exhibition piece registry by once it is resolved. */
+const RESOLVED_PIECE_REGISTRY = `\0${PIECE_REGISTRY_MODULE}`
+
 // Every variant: each has a specimen page, and the specimen host loads each one's specimen as a chunk of its own.
 const variants = shownVariants(catalog).map(({ variant }) => variant)
 
 // The text of the specimen host's registry: a lazy import of each variant's specimen, from the file the variant names.
 const specimenRegistry = specimenRegistrySource(
   variants,
+  PROJECT_ROOT.replace(/\/$/u, ''),
+)
+
+// The text of the exhibition piece host's registry: a lazy import of each piece, from the file the piece names.
+const pieceRegistry = pieceRegistrySource(
+  catalog.exhibitions.flatMap((exhibition) => exhibition.pieces),
   PROJECT_ROOT.replace(/\/$/u, ''),
 )
 
@@ -238,14 +277,24 @@ const buildSteps: AstroIntegration = {
           plugins: [
             {
               name: 'design-world-specimen-registry',
-              resolveId: (id) =>
-                id === SPECIMEN_REGISTRY_MODULE
-                  ? RESOLVED_SPECIMEN_REGISTRY
-                  : undefined,
-              load: (id) =>
-                id === RESOLVED_SPECIMEN_REGISTRY
-                  ? specimenRegistry
-                  : undefined,
+              resolveId: (id) => {
+                // The specimen host's registry
+                if (id === SPECIMEN_REGISTRY_MODULE) {
+                  return RESOLVED_SPECIMEN_REGISTRY
+                }
+                return id === PIECE_REGISTRY_MODULE
+                  ? RESOLVED_PIECE_REGISTRY
+                  : undefined
+              },
+              load: (id) => {
+                // The specimen host's registry, once Vite has resolved it
+                if (id === RESOLVED_SPECIMEN_REGISTRY) {
+                  return specimenRegistry
+                }
+                return id === RESOLVED_PIECE_REGISTRY
+                  ? pieceRegistry
+                  : undefined
+              },
             },
             {
               name: 'design-world-specimen-styles',
@@ -280,6 +329,18 @@ export default defineConfig({
       // A decision: Blume checks these keys on every page with `type: decision`, and the catalog parses them again
       // with the same schemas.
       decision: { frontmatter: DECISION_KEYS },
+      // The Galleries page: Blume checks these keys on the page with `type: galleries`, and the catalog parses them again
+      // with the same schemas.
+      galleries: { frontmatter: GALLERIES_KEYS },
+      // A pick: Blume checks these keys on every page with `type: pick`, and the catalog parses them again with the same
+      // schemas.
+      pick: { frontmatter: PICK_KEYS },
+      // An exhibition: Blume checks these keys on every page with `type: exhibition`, and the catalog parses them
+      // again with the same schemas.
+      exhibition: { frontmatter: EXHIBITION_KEYS },
+      // A system: Blume checks these keys on every page with `type: system`, and the catalog parses them again with
+      // the same schemas.
+      system: { frontmatter: SYSTEM_KEYS },
     },
   },
   // A static build; the base address is configuration (SITE_URL) and stays unset until a domain is chosen.
@@ -301,15 +362,18 @@ export default defineConfig({
       mono: GEIST_MONO,
     },
   },
+  // What the search dialog lists before a word is typed: the areas that have an entry, not the first pages of the tree
+  search: { popular: searchPopularLinks(catalog) },
   // No "Was this page helpful?" rating: without an analytics adapter the answers would go nowhere.
   feedback: false,
   // No "Open in chat": it hands the page's public address to other products, and a page copies one way only: its
   // own "Copy page".
   ai: { openInChat: false },
-  // The foot of every page: which licence covers what, in one line, and the page that says it in full.
+  // The foot of every page: which licence covers what, in one line, and the pages of About and the licence as links,
+  // each only while it is live.
   footer: {
     copyright: LICENCE_LINE,
-    links: [{ label: LICENCE_PAGE.label, href: LICENCE_PAGE.path }],
+    links: footerLinks((path) => isLive(catalog, path)),
   },
   agents: {
     // llms.txt names the full file of each section that has a page (`<section>/llms-full.txt`)
@@ -317,9 +381,13 @@ export default defineConfig({
       details: sectionLlmsDetails(
         sectionsWithPages(
           SECTIONS,
-          [...catalog.entries, ...catalog.decisions].map(
-            (page) => page.address,
-          ),
+          [
+            ...catalog.entries,
+            ...catalog.decisions,
+            ...catalog.picks,
+            ...catalog.exhibitions,
+            ...catalog.systems,
+          ].map((page) => page.address),
         ),
       ),
     },
@@ -333,6 +401,16 @@ export default defineConfig({
       AtlasAreas: atlasAreasMarkdown,
       AreaEntries: areaEntriesMarkdown,
       LicenceLinks: licenceLinksMarkdown,
+      GalleryRows: galleryRowsMarkdown,
+      PickRows: pickRowsMarkdown,
+      PickPage: pickPageMarkdown,
+      AgentAddresses: agentAddressesTag,
+      Changelog: changelogMarkdown,
+      ExhibitionPage: exhibitionPageMarkdown,
+      ExhibitionPiece: exhibitionPieceMarkdown,
+      ExhibitionsIndex: exhibitionsIndexMarkdown,
+      SystemPage: systemPageMarkdown,
+      SystemsIndex: systemsIndexMarkdown,
     },
   },
   seo: {

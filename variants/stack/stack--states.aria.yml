@@ -1,0 +1,24 @@
+- main:
+  - heading "Stack" [level=1]
+  - paragraph: One run of items with one gap between each pair. The gap belongs to the parent that holds the items, not to the items, so a stack never leaves a stray space under its last item.
+  - heading "Margin on every item" [level=2]
+  - group "Items that each bring a bottom margin": Title Text Button
+  - paragraph: "Each item brings its own bottom margin. The last one pushes the box open: the frame has a gap under Button that nobody asked for."
+  - 'heading "Stack: the parent owns the gap" [level=2]'
+  - group "The same items in a stack": Title Text Button
+  - paragraph: The same three items with the gap set once on the parent. Nothing is left under Button, and an item can move to another stack unchanged.
+  - heading "Gap taken from a scale" [level=2]
+  - text: 8 px 16 px 32 px
+  - paragraph: "One axis, one value from a spacing scale: small, medium and large stacks of the same two items."
+  - heading "Owl selector" [level=2]
+  - group "A stack written with the owl selector": Title Text Button
+  - paragraph:
+    - text: "The older way to write it: a top margin on every child that follows another child ("
+    - code: "* + *"
+    - text: ). It reads the same and works in normal flow.
+  - heading "Stack of stacks" [level=2]
+  - group "A stack that holds two smaller stacks": Heading Tagline Field Field Field Submit
+  - paragraph: "Tight gaps inside each group and a wide gap between groups: the rhythm reaches the nested items without a rule for each level."
+  - heading "Horizontal stack" [level=2]
+  - group "A stack laid along the row": Back Save Share
+  - paragraph: "The same primitive turned along the row (HStack). It is not a grid: each item keeps its own size and nothing lines up on a second axis."

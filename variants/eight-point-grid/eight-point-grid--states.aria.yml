@@ -1,0 +1,79 @@
+- main:
+  - heading "8 point grid" [level=1]
+  - paragraph: A spacing convention in which every size and gap is a multiple of eight, with four as the half step. A faint 8 px lattice is drawn over each layout here, so that every edge can be checked against it.
+  - 'heading "Off the grid: 13, 29 and 45 px" [level=2]'
+  - 'img "A card laid out with sizes of 13, 29 and 45 pixels over an 8 pixel lattice: its edges miss the lines"'
+  - paragraph: Padding of 11 and 13, a thumbnail of 45, a button of 29 by 91. Every edge lands between lines of the lattice, and nobody can say whether the next value should be 14 or 12.
+  - heading "On the 8 point grid" [level=2]
+  - 'img "The same card with sizes of 8, 16, 32 and 48 pixels: every edge sits on a line of the lattice"'
+  - paragraph: "The same card: padding of 8 and 16, a thumbnail of 48, a button of 32 by 96. Every edge sits on a line, and a wrong value can be seen without anyone's taste."
+  - 'heading "The half step: 4 px" [level=2]'
+  - img "Two chips and a row of three squares on a lattice with a line every 4 pixels and a stronger line every 8"
+  - paragraph: "Eight halves once more. A 4 px gap between an icon and its label, 4 px of padding above and below it, and a chip 24 px high: small parts stay on the grid without a size that is too big."
+  - heading "Boxes snap, type does not" [level=2]
+  - 'group "A heading and a button on the lattice: the boxes are on the lines but the letters are not multiples of eight"':
+    - heading "Field notes" [level=3]
+  - paragraph: The heading box is 32 px high and the button 40 px, both on the lattice. The letters, 22 and 15 px, come from a type scale and are not made to fit the grid.
+  - heading "Whole pixels at every density" [level=2]
+  - table "Physical pixels for a length at each screen density":
+    - caption: Physical pixels for a length at each screen density
+    - rowgroup:
+      - row "Length 1x 1.5x 2x 3x":
+        - columnheader "Length"
+        - columnheader "1x"
+        - columnheader "1.5x"
+        - columnheader "2x"
+        - columnheader "3x"
+    - rowgroup:
+      - row "8 8 12 16 24":
+        - rowheader "8"
+        - cell "8"
+        - cell "12"
+        - cell "16"
+        - cell "24"
+      - row "16 16 24 32 48":
+        - rowheader "16"
+        - cell "16"
+        - cell "24"
+        - cell "32"
+        - cell "48"
+      - row "5 5 7.5 10 15":
+        - rowheader "5"
+        - cell "5"
+        - cell "7.5"
+        - cell "10"
+        - cell "15"
+      - row "13 13 19.5 26 39":
+        - rowheader "13"
+        - cell "13"
+        - cell "19.5"
+        - cell "26"
+        - cell "39"
+  - paragraph: A length of eight stays whole at every common density. Five and thirteen land on a half pixel at 1.5x (the amber values), which the renderer has to guess at.
+  - heading "A grid is not a spacing scale" [level=2]
+  - list:
+    - listitem:
+      - code: "8"
+      - text: in the scale
+    - listitem:
+      - code: "16"
+      - text: in the scale
+    - listitem:
+      - code: "24"
+      - text: in the scale
+    - listitem:
+      - code: "32"
+      - text: in the scale
+    - listitem:
+      - code: "40"
+      - text: on the grid only
+    - listitem:
+      - code: "48"
+      - text: in the scale
+    - listitem:
+      - code: "56"
+      - text: on the grid only
+    - listitem:
+      - code: "64"
+      - text: in the scale
+  - paragraph: The grid says what every value is a multiple of. A scale says which of those multiples the team may spend. With no shortlist, 40 and 56 stay open for the same job and the layout looks uneven anyway.

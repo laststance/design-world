@@ -1,0 +1,73 @@
+- main:
+  - heading "Anchor positioning" [level=1]
+  - paragraph: A CSS mechanism that ties one element to another by name. The browser places the tethered element against its anchor, keeps the two together when the anchor moves, and tries other places when the first one would overflow.
+  - paragraph: "This browser runs anchor positioning: every tooltip below is placed by the browser from its anchor."
+  - 'heading "By hand: the tooltip stays behind" [level=2]'
+  - figure "before":
+    - group "A tooltip placed by fixed numbers sits under its anchor": Save Saved
+    - text: before
+  - figure "the anchor moved":
+    - group "The anchor has moved right and the tooltip placed by fixed numbers stayed where it was, pointing at nothing": Save Saved
+    - text: the anchor moved
+  - code: "left: 24px; top: 46px"
+  - paragraph: The tooltip is placed with numbers that someone measured. When the layout moves the anchor, the tooltip does not come along and points at nothing. A script used to redo the sums on every scroll and resize.
+  - 'heading "Anchored by name: the tooltip follows" [level=2]'
+  - figure "before":
+    - group "A tooltip anchored by name sits centred under its anchor": Save Saved
+    - text: before
+  - figure "the anchor moved":
+    - group "The anchor has moved right and the anchored tooltip moved with it": Save Saved
+    - text: the anchor moved
+  - code: "anchor-name: --save"
+  - code: "position-anchor: --save; position-area: block-end"
+  - paragraph: The anchor declares a name and the tooltip claims it. From then on the browser keeps the two in register, so the tooltip follows when the anchor moves.
+  - 'heading "position-area: the tiles around the anchor" [level=2]'
+  - figure "block-start":
+    - group "The tooltip sits in the tile above the anchor": Save Tip
+    - code: block-start
+  - figure "inline-end":
+    - group "The tooltip sits in the tile beside the anchor, at its inline end": Save Tip
+    - code: inline-end
+  - figure "block-end":
+    - group "The tooltip sits in the tile below the anchor": Save Tip
+    - code: block-end
+  - figure "block-start inline-end":
+    - group "The tooltip sits in the corner tile above and beside the anchor": Save Tip
+    - code: block-start inline-end
+  - paragraph: "The dashed lines extend the edges of the anchor and cut the space around it into a three by three grid. The anchor is the middle tile and the tooltip takes one tile of it: above, beside, below or a corner."
+  - heading "Logical terms follow the writing direction" [level=2]
+  - figure "left to right":
+    - group "In a left to right layout the tooltip at inline-end sits on the right of the anchor": Save Tip
+    - text: left to right
+  - figure "right to left":
+    - group "In a right to left layout the same tooltip at inline-end sits on the left of the anchor": Save Tip
+    - text: right to left
+  - code: "position-area: inline-end"
+  - paragraph: The terms are logical, not physical. In a right to left layout the same inline-end puts the tooltip on the other side, and no second rule is written.
+  - 'heading "Fallback: flip when there is no room" [level=2]'
+  - figure "no fallback":
+    - group "The anchor is near the bottom edge and the tooltip below it overflows and is cut off": Save Tip
+    - text: no fallback
+  - figure "with a fallback":
+    - 'group "The same anchor with a fallback: the tooltip flipped above it and fits"': Save Tip
+    - text: with a fallback
+  - code: "position-try-fallbacks: flip-block"
+  - paragraph: "The first choice stays the intention: below the anchor, from its bottom-left corner. With no room there, the tooltip on the left overflows and is cut off. The one on the right lists a fallback and moves above, the first place that fits."
+  - 'heading "anchor() and anchor-size(): as wide as the field" [level=2]'
+  - figure "narrow field":
+    - group "A list hangs from a narrow field and is as wide as the field": Pier Harbour Pier Quay
+    - text: narrow field
+  - figure "wide field":
+    - group "A list hangs from a wide field and is as wide as the field": Pier Harbour Pier Quay
+    - text: wide field
+  - code: "width: anchor-size(width)"
+  - paragraph: anchor() reads one edge of the anchor and anchor-size() one of its sizes. The list hangs from the bottom-left corner of the field and is exactly as wide as the field, whatever the width of the field.
+  - heading "A name that matches nothing" [level=2]
+  - figure "the name exists":
+    - group "The tooltip names an anchor that exists and sits under it": Save Tip
+    - text: the name exists
+  - figure "a misspelt name":
+    - group "The tooltip names an anchor that does not exist, so it is not tethered and sits in the top corner": Save Tip
+    - text: a misspelt name
+  - code: "position-anchor: --c7typo"
+  - paragraph: A name that no anchor holds resolves to nothing, whether it is misspelt or declared in a part of the tree that the tooltip cannot see. The browser says nothing and the tooltip on the right is simply not tethered.

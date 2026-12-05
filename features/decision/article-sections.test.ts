@@ -66,6 +66,5 @@ test('the contents of a decision page list the article’s sections, then Read, 
     { id: 'over-the-page', titleHtml: 'Over the page' },
     { id: 'read', titleHtml: 'Read' },
     { id: 'used-for', titleHtml: 'Used for' },
-    { id: 'check', titleHtml: 'Check' },
   ])
 })

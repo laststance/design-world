@@ -21,7 +21,9 @@ test("Blume's search tokenizer for a site with no locale drops the little words 
   const marks = {
     dropsLittleWords: body.includes('STOP_WORDS.has(piece)'),
     foldsPlurals: body.includes('foldPlural(piece)'),
-    marksWholeWords: body.includes('`${word}${WORD_END}`'),
+    marksWholeWords: code.includes(
+      'tokens.add(isTyped ? word : `${word}${WORD_END}`);',
+    ),
     leavesTheTypedWordOpen: body.includes(
       'property === undefined && position === pieces.length - 1',
     ),
@@ -116,4 +118,214 @@ test("Blume's search lets the length of a field count at 0.25 against a page, wh
 
   // Assert
   expect(marks).toEqual({ setsTheLength: true, handsItToOrama: true })
+})
+
+/** Where the installed Blume's dialog finds a query in a result's words, to mark them. */
+const BLUME_SEARCH_MARKS = new URL(
+  '../node_modules/blume/src/components/layout/search/types.ts',
+  import.meta.url,
+)
+
+/** The words the index and the dialog's marks both read: the little words, the separator, the plural's fold. */
+const BLUME_SEARCH_WORDS = new URL(
+  '../node_modules/blume/src/search/words.ts',
+  import.meta.url,
+)
+
+test("Blume's search dialog marks a word the way the index matches it: the index and the marks read one list of little words, one separator and one fold of plurals, from a file that imports nothing", () => {
+  // Arrange
+  const index = readFileSync(BLUME_SEARCH_INDEX, 'utf8')
+  const marks = readFileSync(BLUME_SEARCH_MARKS, 'utf8')
+  const words = readFileSync(BLUME_SEARCH_WORDS, 'utf8')
+
+  // Act
+  const reading = {
+    wordsExportTheList: words.includes('export const STOP_WORDS'),
+    wordsExportTheSeparator: words.includes('export const LATIN_SEPARATOR'),
+    wordsExportTheFold: words.includes('export const foldPlural'),
+    wordsImportNothing: !/^import /mu.test(words),
+    indexReadsThemFromThere:
+      index.includes('} from "./words.ts";') &&
+      !index.includes('const STOP_WORDS'),
+    marksReadThemFromThere: marks.includes(
+      '} from "../../../search/words.ts";',
+    ),
+    marksDropTheLittleWords: marks.includes('STOP_WORDS.has(piece)'),
+    marksLeaveTheTypedWordOpen: marks.includes(
+      'isTyped: position === pieces.length - 1',
+    ),
+    marksFoldPlurals: marks.includes('foldPlural(foldLatin('),
+    marksNoLongerSplitOnSpaces: !marks.includes('const queryTokens'),
+    windowsEndAtWholeWords:
+      marks.includes('while (start < keep && cutsAWord(text, start))') &&
+      marks.includes('while (end > keep && cutsAWord(text, end))'),
+  }
+
+  // Assert
+  expect(reading).toEqual({
+    wordsExportTheList: true,
+    wordsExportTheSeparator: true,
+    wordsExportTheFold: true,
+    wordsImportNothing: true,
+    indexReadsThemFromThere: true,
+    marksReadThemFromThere: true,
+    marksDropTheLittleWords: true,
+    marksLeaveTheTypedWordOpen: true,
+    marksFoldPlurals: true,
+    marksNoLongerSplitOnSpaces: true,
+    windowsEndAtWholeWords: true,
+  })
+})
+
+/** The installed Blume's search dialog, which the site gives two slots and a mark to. */
+const BLUME_SEARCH_DIALOG = new URL(
+  '../node_modules/blume/src/components/layout/Search.astro',
+  import.meta.url,
+)
+
+test("Blume's search dialog gives a site a slot for a close control, a slot for what it says when a search finds nothing (written the query, in place of the results) and a mark on its key hints", () => {
+  // Arrange
+  const dialog = readFileSync(BLUME_SEARCH_DIALOG, 'utf8')
+
+  // Act
+  const marks = {
+    closeSlot: dialog.includes('<slot name="close" />'),
+    missSlot: dialog.includes('<slot name="miss" />'),
+    missBox: dialog.includes('data-blume-search-miss\n      hidden\n'),
+    missBoxIsAStatus: dialog.includes('role="status"'),
+    echoesTheQuery: dialog.includes('"[data-blume-search-miss-query]"'),
+    hidesTheResultsOnAMiss: dialog.includes('this.grid.hidden = true;'),
+    showsTheMissOnNoHit: dialog.includes('this.showMiss(query);'),
+    clearsTheMissOnEachRender: dialog.includes('this.hideMiss();'),
+    keepsBlumesLineWithNoSlot: dialog.includes(
+      'if (this.miss.childElementCount === 0) {\n          this.setMessage(this.noResultsMsg);',
+    ),
+    keyHintsMark: dialog.includes('data-blume-search-hints'),
+  }
+
+  // Assert
+  expect(marks).toEqual({
+    closeSlot: true,
+    missSlot: true,
+    missBox: true,
+    missBoxIsAStatus: true,
+    echoesTheQuery: true,
+    hidesTheResultsOnAMiss: true,
+    showsTheMissOnNoHit: true,
+    clearsTheMissOnEachRender: true,
+    keepsBlumesLineWithNoSlot: true,
+    keyHintsMark: true,
+  })
+})
+
+/** The installed Blume's bundle that reduces a page to the plain text of the search index. */
+const BLUME_PLAIN_TEXT = new URL(
+  '../node_modules/blume/dist/cli/chunk-mpx8er7q.js',
+  import.meta.url,
+)
+
+test("Blume's plain text of a page, which the search index and its preview pane hold, ends each block (a heading, a paragraph, a list item) with a line break and keeps a break inside a paragraph as a space", () => {
+  // Arrange
+  const code = readFileSync(BLUME_PLAIN_TEXT, 'utf8')
+
+  // Act
+  const marks = {
+    namesTheBlockEnd: code.includes('var BLOCK_END = "\\u2029";'),
+    endsAnyBlock: code.includes('out.push(BLOCK_END);'),
+    endsAHeading: code.includes(
+      'out.push(inner.join("").trimEnd(), BLOCK_END);',
+    ),
+    keepsTheBreakOfABlock: code.includes(
+      'replaceAll(WHITESPACE, (run) => run.includes(BLOCK_END) ? "\\n" : " ")',
+    ),
+  }
+
+  // Assert
+  expect(marks).toEqual({
+    namesTheBlockEnd: true,
+    endsAnyBlock: true,
+    endsAHeading: true,
+    keepsTheBreakOfABlock: true,
+  })
+})
+
+test("Blume's search indexes a word also as the name of each group of words that stand for it, and asks a question typed in Japanese in English as well, from the lists of the file that imports nothing", () => {
+  // Arrange
+  const index = readFileSync(BLUME_SEARCH_INDEX, 'utf8')
+  const words = readFileSync(BLUME_SEARCH_WORDS, 'utf8')
+
+  // Act
+  const reading = {
+    wordsExportTheGroups: words.includes('export const SYNONYM_GROUPS'),
+    wordsExportTheLookup: words.includes('export const synonymGroupsOf'),
+    wordsExportTheVocabulary: words.includes(
+      'export const JAPANESE_VOCABULARY',
+    ),
+    wordsExportTheTranslation: words.includes(
+      'export const englishWordsOfJapanese',
+    ),
+    indexAddsTheGroupNames:
+      index.includes('for (const group of synonymGroupsOf(word))') &&
+      index.includes('`${SYNONYM_MARK}${group}${WORD_END}`'),
+    indexKeepsTheWordItself: index.includes(
+      'tokens.add(isTyped ? word : `${word}${WORD_END}`);',
+    ),
+    indexTranslatesOnlyAQuery:
+      index.includes('if (property === undefined) {') &&
+      index.includes('englishWordsOfJapanese(text)'),
+  }
+
+  // Assert
+  expect(reading).toEqual({
+    wordsExportTheGroups: true,
+    wordsExportTheLookup: true,
+    wordsExportTheVocabulary: true,
+    wordsExportTheTranslation: true,
+    indexAddsTheGroupNames: true,
+    indexKeepsTheWordItself: true,
+    indexTranslatesOnlyAQuery: true,
+  })
+})
+
+test("Blume's search keeps each word of a synonym group in the form the index folds it to and no little word, so that a group never misses the word it names, and keeps the Japanese vocabulary free of one-character keywords except a few that stand for one thing", async () => {
+  // Arrange
+  const words: {
+    SYNONYM_GROUPS: readonly (readonly string[])[]
+    STOP_WORDS: ReadonlySet<string>
+    foldPlural: (word: string) => string
+    JAPANESE_VOCABULARY: readonly (readonly [string, string])[]
+  } = await import(BLUME_SEARCH_WORDS.href)
+
+  // Act
+  const wordsThatFoldAway = words.SYNONYM_GROUPS.flat().filter(
+    (word) => words.foldPlural(word) !== word,
+  )
+  const littleWords = words.SYNONYM_GROUPS.flat().filter((word) =>
+    words.STOP_WORDS.has(word),
+  )
+  const groupsWithOneWord = words.SYNONYM_GROUPS.filter(
+    (group) => group.length < 2,
+  )
+  const keywords = words.JAPANESE_VOCABULARY.map(([keyword]) => keyword)
+  const oneCharacterKeywords = keywords
+    .filter((keyword) => [...keyword].length === 1)
+    .toSorted()
+  const repeatedKeywords = keywords.filter(
+    (keyword, position) => keywords.indexOf(keyword) !== position,
+  )
+
+  // Assert
+  expect({
+    wordsThatFoldAway,
+    littleWords,
+    groupsWithOneWord,
+    oneCharacterKeywords,
+    repeatedKeywords,
+  }).toEqual({
+    wordsThatFoldAway: [],
+    littleWords: [],
+    groupsWithOneWord: [],
+    oneCharacterKeywords: [...'丸枠影絵縁'].toSorted(),
+    repeatedKeywords: [],
+  })
 })

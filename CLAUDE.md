@@ -3,6 +3,7 @@
 A reference site about interface design for developers who build UI with a coding agent, on Blume 2.2.7 (Astro 7).
 `README.md` lists the commands, the one build and the content model. `DESIGN.md` holds the design values and rules.
 `ERRORS.md` explains each content problem code. `PRODUCT_GOAL.md` is the goal the owner set on 2026-12-04.
+`PR_CYCLE.md` is the procedure every pull request follows.
 
 ## Never
 
@@ -34,9 +35,24 @@ A reference site about interface design for developers who build UI with a codin
   the keywords as one string each, matches a finished word as that word (a plural folds to its singular) and the word
   still being typed by its first letters, counts the length of a field at 0.25 (`LENGTH_NORMALIZATION`; Orama's
   default of 0.75 let an entry with few keywords outrank the entry a question was about), and ranks again by the
-  share of the question's weight a page holds, a term weighing what its rarity in the index gives it. An upgrade of
-  Blume needs it made anew; `lib/blume-search.test.ts`, `scripts/blume-search-patch.test.ts` and the search proof
-  (`lib/search-results.json`) fail without it.
+  share of the question's weight a page holds, a term weighing what its rarity in the index gives it. It also indexes
+  each English word as the name of the group of words that stand for it (`SYNONYM_GROUPS` in `src/search/words.ts`:
+  "photo" and "picture"), and asks a question typed in Japanese in English as well, through `JAPANESE_VOCABULARY` (the
+  text of a page is English, and its Japanese phrases are five short lines). A group never holds two parts a reader
+  tells apart (tag, badge, chip); a new keyword of the vocabulary is written as the question holds it. The dialog's
+  marks stay on the query's own words. An upgrade of Blume needs it made anew; `lib/blume-search.test.ts`,
+  `scripts/blume-search-patch.test.ts` and the search proof (`lib/search-results.json`) fail without it.
+- The same patch also changes what a reader sees of a search, and none of how it ranks (the little words, the plural
+  fold and the separator moved from `orama-index.ts` to `src/search/words.ts`, which the dialog's marks read too):
+  the dialog's `highlight` marks whole words the way the index matches them, and its windows of text begin and end
+  between words (`components/layout/search/types.ts`); `Search.astro` gets a `close` slot, a `miss` slot (shown in
+  place of the results, the query written into `data-blume-search-miss-query`) and `data-blume-search-hints` on the
+  key hints; the plain text of a page (`dist/cli/chunk-mpx8er7q.js`) ends each block with a line break, which the
+  preview shows. The site fills the slots in `components/SiteHeader.astro` (`SearchClose.astro`,
+  `SearchMissPanel.astro`) and draws the dialog in `components/search-dialog.css` (`DESIGN.md`, "Search"). An upgrade
+  of Blume needs the additions made anew; `scripts/blume-search-patch.test.ts`, `lib/blume-search.test.ts`,
+  `blume-internals.test.ts` and `tests/site/search-dialog.spec.ts` fail without them. A new list of links in the dialog
+  asks `isLive`, as every list does.
 - The home page, the Atlas index and every area index carry `search: boost: 0.5` in their frontmatter, so that a
   question lands on an entry and not on a list of entries (`list-pages-search.test.ts` fails on one without it). A
   new area's index page takes the same two lines.
@@ -46,14 +62,42 @@ A reference site about interface design for developers who build UI with a codin
   React reports a root that a page swap unmounts while it still hydrates as error #424, and the patch has nothing
   reported for such a root. An upgrade of `@astrojs/react` needs that patch made anew;
   `scripts/react-renderer-patch.test.ts` and `tests/walk/moves.spec.ts` fail without it.
+- A fourth patch names Base UI's focus guards, the buttons that VoiceOver's cursor lands on, so that axe finds no
+  nameless button on Safari, iPhone and iPad (`aria-command-name`). An upgrade of `@base-ui/react` needs that patch made
+  anew, or dropped once Base UI names the guard itself; `scripts/base-ui-focus-guard-patch.test.ts` fails without it.
 - The licences are the owner's choice (2026-12-02): code under MIT (`LICENSE`), content under CC BY 4.0
   (`LICENSE-CONTENT`). `content/licence.mdx` (`/licence`), the footer's line (`LICENCE_LINE` in `lib/site.ts`),
   `package.json` and the README say the same, and `licence.test.ts` fails when one of them does not. Never change a
   licence.
 
+## The PR cycle
+
+- Every pull request follows `PR_CYCLE.md`. It starts with three skills, in this order: `/spec` files the GitHub issue,
+  `/pstack:poteto-mode` implements it (the Skill tool does not run it: read its `SKILL.md` in the `pstack` plugin and
+  follow it) and `/gstack-ship` opens the pull request, which closes the issue (`Closes #n`). Then: merge, the
+  production QA (CI's mechanical half and the four reviews of the deployed pages), the record, the closing of every
+  finding, and a version's gate. A fix for a review finding follows the same steps, and its issue names the finding's id.
+  The procedure lives there, not here.
+- Production is this project's staging: a merge to `main` is the production deploy, and the production QA is the
+  judgement. CI is a rough cutoff ahead of it, never a gate that lengthens the cycle. A pull request merges when its
+  quick checks (Build, TypeCheck, Lint, Format, Test and Fallow) are green and its diff is read. E2E and Walk run on
+  every pull request and on `main`, and are no merge gate: what they find is fixed in a later pull request. No check is
+  removed or weakened, and `main` must be all green when a version is tagged (`pnpm qa:release`).
+- Nobody answers a question in any of the three skills: take the recommended option, write the choice down, and never
+  take a destructive or irreversible option on your own.
+- The ship step leaves the version and the changelog alone (there is no `VERSION`, and a version's row in `CHANGELOG.md`
+  is written once, at its release), and never makes a `TODOS.md`: follow-up work and deferred findings go into GitHub
+  issues. A new root file or top-level folder is added to `.gstack/pregate.json` in the same pull request.
+- A review finding that is a class of fault changes `DESIGN.md` in the pull request that fixes it: a token, a rule or a
+  pattern, and a test where it can be measured (`PR_CYCLE.md`, step 7; `DESIGN.md`, "Rules"). What `DESIGN.md` lacks
+  comes back in the next pull request.
+
 ## Layout
 
-- `content/`: Blume's content root. `index.mdx` is the home page and `licence.mdx` the licence page. `atlas/index.mdx`
+- `content/`: Blume's content root. `index.mdx` is the home page and `licence.mdx` the licence page. `about.mdx`
+  (Principles, `/about`), `agents.mdx` (For agents, `/agents`) and `changelog.mdx` (`/changelog`) are the pages of the
+  About section, written by hand and live in every build (`ABOUT_PAGES` in `lib/site.ts`). `CHANGELOG.md` at the root
+  holds the versions of the site (format in its opening lines, codes DW2201 to DW2206). `atlas/index.mdx`
   is the Atlas index. `atlas/<area>/index.mdx` is the index of one of the 14 areas (`AREA_IDS` in `lib/schemas.ts`):
   body `<AreaEntries area="<area>" />`. `atlas/<area>/<entry-id>.mdx` is an entry (`type: term`, body
   `<EntryPage />`). `decisions/<slug>.mdx` is a decision (`type: decision`, body the article inside `<DecisionPage>`).
@@ -61,23 +105,46 @@ A reference site about interface design for developers who build UI with a codin
 - `variants/<entry-id>/<variant-id>.json`: one file per variant. Beside it stand its still (`<variant-id>.png`), the
   still for a phone's stage (`<variant-id>.narrow.png`) and its accessibility tree (`<variant-id>.aria.yml`), all
   written by `pnpm specimens:record`. The `specimen` key of the file names the variant's specimen under `specimens/`.
+- `content/galleries/`: the Galleries page and the picks. `index.mdx` (`type: galleries`) holds the twelve galleries in its
+  frontmatter, with the body `<GalleryRows />` and `<PickRows />`. `picks/<slug>.mdx` is a pick (`type: pick`,
+  `mode: center`, body `<PickPage />`). The site holds a link and its own words for each gallery, never another site's
+  picture, logo or sentence. A pick names the parts of its screen, and the page lists the entries that carry the names,
+  found through the catalog (`partsOf`).
 - `components.ts`: Blume's component registry. `layout` replaces Blume's `Header` and `MobileNav`. `mdx` adds the tags
   the content uses (`EntryPage`, `DecisionPage`, `EntryPageDirections`, `LiveContents`, `AtlasAreas`, `AreaEntries`,
-  `LicenceLinks`). A file under `specimens/` never goes in it (`component-registry.test.ts` fails if one does).
+  `LicenceLinks`, `GalleryRows`, `PickRows`, `PickPage`). A file under `specimens/` never goes in it (`component-registry.test.ts` fails if one does).
 - `components/`: the site's chrome. `SiteHeader.astro` is the top bar. `MobileNav.astro` is the full-screen menu below
   64rem, the width at which Blume's drawer becomes the sidebar: use that width, never 1024px, for what goes with it.
   `SiteLayout.astro` is the shell of a page under `pages/`: Blume's `RootLayout` with the site's `Header` and
   `MobileNav`. Every page has this one top bar and no other (`tests/site/shell.spec.ts`), so a new page under `pages/`
   stands in `SiteLayout`. It has two frames (`site-frame.ts`): `beside-the-page-tree` and `whole-width`. A page of
-  the second frame writes its own first heading and has no second `<header>`.
+  the second frame writes its own first heading and has no second `<header>`. The search dialog is Blume's, in the
+  top bar: `search-dialog.ts` words it and lists its live areas (`liveAreas`, so `isLive`), `search-dialog.css` draws
+  it, `SearchMissPanel.astro` and `SearchClose.astro` fill the two slots the patch gives it.
 - `features/<feature>/`: a feature's own components, logic and tests.
   - `entry/`: the entry page. `stage/` holds the first screen's island (`EntryStage.tsx`) and its logic.
     `variant-address-line.ts` holds the inline head line.
+  - `exhibition/`: the exhibitions' index and pages (`ExhibitionsIndex.astro`, `ExhibitionPage.astro`,
+    `ExhibitionPiece.astro`, `exhibition-view.ts`, `exhibition-pages.ts`, `exhibition-markdown.ts`,
+    `exhibition-contents.ts`, `exhibition-page.css`). `content/exhibitions/<slug>.mdx` (`type: exhibition`) is an
+    exhibition: its `pieces` are live demonstrations that run in the article, `entries` the Atlas entries it touches
+    (linked through the catalog) and `read` its sources. `pages/exhibitions/` holds the two routes and
+    `_PieceWithHost.astro`, which puts the island of a piece in its figure (only `pages/` may import the specimens' public
+    files). The Exhibitions section is live while the catalog holds an exhibition (`isLive`).
   - `decision/`: the decision page (`DecisionPage.astro`, `decision-view.ts`, `decision-markdown.ts`,
     `decision-pages.ts`, `article-sections.ts`).
-  - `indexes/`: the derived lists of the home page and the indexes, and their Markdown copies.
+  - `indexes/`: the derived lists of the home page and the indexes, and their Markdown copies; also the Decisions index
+    (`DecisionsIndex.astro`, `decisions-index.ts`) and the A to Z index (`AToZ.astro`, `a-to-z.ts`), whose opening
+    (`index-page.css`) every index page of the whole width shares.
+  - `variants-index/`: the Variants index. The tiles are the page's own HTML (`VariantsIndex.astro`); the one island is
+    `VariantFilters.tsx`, which keeps the filters in the address (`variants-filters.ts`, `variants-address.ts`) and hides
+    the tiles that do not match (`variants-tiles.ts`). React runs in this folder as in the other islands'.
   - `variant-files/`: the JSON file and the still of each variant (two prerendered routes).
+  - `galleries/`: the Galleries page's two lists and the pick page (`gallery-lists.ts`, `pick-view.ts`,
+    `gallery-markdown.ts`, `GalleryRows.astro`, `PickRows.astro`, `PickPage.astro`).
   - `licence/`: the licence page's links. `page-actions/`: "Copy page" and "Report a problem".
+  - `agents/`: the list of addresses of "For agents" (`agent-addresses.ts`, written from the catalog). `changelog/`:
+    the changelog page's rows and filter (`changelog-view.ts`, `changelog-filter.ts`, `changelog-markdown.ts`).
   - A link inside a sentence is no 44px target on a touch screen (`tests/site/touch.spec.ts` fails on one), so a page's
     links stand as rows or controls.
 - `specimens/`: the running variants (React, Base UI, Tailwind). `specimens/<entry-id>/` holds an entry's specimens,
@@ -90,6 +157,13 @@ A reference site about interface design for developers who build UI with a codin
   protocol (same origin, no security boundary: only a specimen goes in the frame). `escape-key.ts` says what an Escape is.
   A drawer that stands in the layout (Push, Inline) is a plain panel (`drawer/PanelParts.tsx`, `row-panel.ts`): Base
   UI's portal would keep Tab going round it.
+- `specimens/exhibitions/<slug>/` holds the pieces of an exhibition, which run in the article itself and not through
+  `SpecimenHost.tsx`: a variant is framed in a document of its own on its entry's stage, and a piece shares the page's
+  scrolling and Tab order. `ExhibitionPieceHost.tsx` (a public file of the zone) runs one by its id from the registry
+  `virtual:design-world/piece-registry`, which `registry-module.ts` builds from the exhibitions' files, each piece a
+  chunk of its own. A piece's `.tsx` file is named in `dynamicallyLoaded` like a specimen. A piece takes the site's own
+  tokens (the `pill`, the focus mark, 16px sentences, 44px targets) and moves only under `prefers-reduced-motion:
+no-preference`.
 - `specimens/` and fallow: only `pages/` imports from `specimens/`, and only its public files (`SpecimenHost.tsx`,
   `SpecimenDocument.astro`, `specimen-pages.ts`). `registry-module.ts` and `specimen-styles.ts` are a zone of their own,
   which `blume.config.ts` reads too. Nothing imports a React specimen but the generated module, so `.fallowrc.json`
@@ -97,8 +171,18 @@ A reference site about interface design for developers who build UI with a codin
 - `specimens/specimen-styles.ts` lists what Tailwind must not read for classes (the tests, the scripts, the test files
   and the documents at the root: `ROOT_DOCUMENTS`) and gives Blume's two generated style sheets an `@source not` for each.
   A new document at the root goes in `ROOT_DOCUMENTS`. Every specimen is part of every build, so no specimen is left out.
-- `pages/`: `404.astro` (the "Page not found" page, in `SiteLayout`), `decisions/[slug].astro` (the decision route, one
-  page for each decision) and `_specimens/[id].astro` (the specimen page of each variant, mounted by the integration in
+- `fonts/albert-sans/`: the site's own build of the four faces of Albert Sans that `blume.config.ts` serves, with
+  `OFL.txt` (the licence a copy keeps). Albert Sans has no `tnum` feature, so a `1` was half as wide as a `0` in a
+  table and `font-variant-numeric: tabular-nums` did nothing. `make-tabular-figures.py` (fonttools and brotli in a
+  virtual environment outside the project; its docstring says how) copies Fontsource's four faces from `node_modules`,
+  adds ten tabular digits and a `tnum` feature to each, and writes them again, the same bytes on every run.
+  `lib/tabular-figures.test.ts` fails when a face loses `tnum` (its reader is `lib/woff2-font.ts`), and
+  `tests/site/numerals.spec.ts` measures the digits in a browser. The `@fontsource/albert-sans` package stays: the
+  specimens' documents import its CSS, and the script reads it. A new face goes through the script, never in as
+  Fontsource has it (`site-assets.test.ts` names the four files).
+- `pages/`: `404.astro` (the "Page not found" page, in `SiteLayout`), `decisions/index.astro` (the Decisions index),
+  `variants/index.astro` (the Variants index), `atlas/a-z.astro` (the A to Z index), `decisions/[slug].astro` (the
+  decision route, one page for each decision) and `_specimens/[id].astro` (the specimen page of each variant, mounted by the integration in
   `blume.config.ts` at `/specimens/<variant-id>`; `SPECIMEN_ROUTE` in `specimens/specimen-styles.ts` is its path). The
   `_` keeps Blume from mounting it on its own. `.fallowrc.json` has `pages/**/*.astro` as an entry point.
 - `scripts/`: `record-specimens.ts` (`pnpm specimens:record`) builds, serves the build on port 8823 with
@@ -106,12 +190,24 @@ A reference site about interface design for developers who build UI with a codin
   (`specimen-recording.ts`); it never removes a file, and every file it writes can be made again from the code.
   `check-content.ts` (`pnpm check`) runs Blume's check and fails on any diagnostic and any warning.
   `fix-keywords.ts` with `entry-keywords.ts` (`pnpm keywords:fix`) writes the derived search keywords into the entries.
+  `changelog-draft.ts` (`pnpm changelog:draft`, git through `changelog-git.ts`) prints the next version's section of
+  `CHANGELOG.md`: the counts of the catalog and the names added since the last tag.
   `search-dev-set.ts` (`pnpm search:dev`, after `pnpm build`) ranks the development questions of
   `lib/search-dev-questions.json` with the search box's own engine and prints the top-3 rate and the misses. The set is
   read while tuning the ranking: never add a question's words to an entry, and never let a rule name one entry.
   `check-live-site.ts` (`pnpm live production` or `pnpm live preview <branch>`; its rules in `live-site.ts`) asks the
   deployed site what it answers. `daily-rebuild.ts` (`pnpm rebuild:daily`) asks Vercel for a new production build.
   `.fallowrc.json` names each script as an entry point, one by one.
+  - The PR cycle's scripts. `qa-production.ts` (`pnpm qa:production`; its rules in `production-qa.ts`) opens every
+    address of the deployed sitemap and every specimen page in three engines at three widths; on a deploy the workflow
+    gives it the plan of `qa-plan.ts` (the pages the merge changed and a fixed sample; rules in `production-plan.ts`),
+    and the whole sitemap on a schedule. `qa-report.ts`
+    (`pnpm qa:report`, run by the Production QA workflow) comments on the merged pull request and labels it
+    `qa: visual pending` (its rules in `pull-request-qa.ts`: which merges change what a page shows, and
+    `pageRenderingLibFiles`, which finds the files of `lib/` a page is rendered from by their imports). `qa-record.ts`
+    (`pnpm qa:record`) records a visual review as the one comment of a merged pull request and takes the label off.
+    `qa-release.ts` (`pnpm qa:release`, its rules in `release-gate.ts`) fails while a merged pull request carries the
+    label and while a workflow of `main` is not green. Each GitHub call goes through `github-cli.ts` as a function the tests replace.
 - `lib/`: pure TypeScript shared across features.
   - `catalog.ts` is the one reader of content and the one builder of addresses. No other module reads content or builds
     a site address. `catalog-boundary.test.ts` lists the few modules that do, each with its reason: add one there only
@@ -120,9 +216,11 @@ A reference site about interface design for developers who build UI with a codin
     the codes of the content problems: a code never changes and never gets a second meaning. A new kind of problem
     gets a new number that neither `CONTENT_PROBLEMS` nor `RETIRED_CONTENT_PROBLEMS` holds, and a heading that is the
     code alone in `ERRORS.md` (`errors-document.test.ts`). A schema rule names its code with `problemOf`.
-  - `site.ts` holds the site name, the repository, `SITE_URL` and the sections. Whether a section or an area is
-    live is one question, `isLive(catalog, address)` of the catalog. Every list asks it, and so does a new navigation
-    list, chip or list of links, never the entries themselves.
+  - `site.ts` holds the site name, the repository, `SITE_URL` and the sections. Whether a section, a page of one or an
+    area is live is one question, `isLive(catalog, address)` of the catalog (`PLACE_HOLDS_SOMETHING` has one line for
+    each section and page that is no area). Every list asks it, and so does a new navigation list, chip or list of
+    links, never the entries themselves. `variantsNewestFirst` and `decisionsNewestFirst` order the two indexes by the
+    `added` day of a variant and the `date` of a decision; one with no day comes first.
   - `blume-data.ts` is the one file that imports `blume:data`. Each internal of Blume the site uses is imported by one
     file, and `blume-internals.test.ts` holds the list. A new import of `blume/…` or `blume:…` goes behind one file and
     into that list.
@@ -136,6 +234,9 @@ A reference site about interface design for developers who build UI with a codin
     names). Those names list the ways the hosts' documentation names today, and a new way needs its name added.
   - `section-llms.ts` writes `<section>/llms-full.txt` for each live section and gives llms.txt the sentence that names
     them.
+  - `changelog.ts` reads `CHANGELOG.md` (one reader, with its own codes DW2201 to DW2206; `blume.config.ts` reads it
+    at load, so a wrong line fails every command), and `changelog-draft.ts` makes the next version's section from the
+    catalog.
   - `inventory.ts` is the one reader of `inventory.json`, the list of the world's interface names in the order of how
     many sources hold them (`PRODUCT_GOAL.md`, "載せるもの 3"). A row has a name, its other spellings, one of the goal's
     thirteen categories and the pages of the sources that hold it: names and addresses only, never a definition or a
@@ -145,6 +246,13 @@ A reference site about interface design for developers who build UI with a codin
     name that is no row. The file stands among the paths Tailwind leaves out (`sourcesLeftOutOfStyles`): its names
     (`container`, `table`) would write rules. A new row is a new line of the file made from the sources, never a name
     thought up.
+  - `review-record.ts` is the one reader of `reviews/v<N>.json`, the file a version gets at its release: the round's
+    date and commit, the four reviews' counts, and every finding with its status (`open`, `fixed`, `fixed-with-rule`,
+    `declined`) and its closing fields. It holds the Zod schemas of that file and of the visual-review comment
+    (`pnpm qa:record`), and fails on a wrong shape, an id used twice, a `fixed-with-rule` whose `DESIGN.md` heading or
+    test file is missing, a `declined` with no reason, and an `open` finding in a version `CHANGELOG.md` lists
+    (`review-record.test.ts`). The folder stands among the paths Tailwind leaves out, as the inventory does. No file is
+    written for a version that has not been released.
 - Root: `blume.config.ts` (with the integration that injects the variant files' routes, the specimen route and the two
   head lines, serves the specimen host its registry, and hands Tailwind the paths to leave out), `components.ts`,
   `theme.css`, `astro-components.d.ts`, `vercel.json` (the specimen pages' `frame-ancestors 'self'` beside the header
@@ -152,7 +260,10 @@ A reference site about interface design for developers who build UI with a codin
   lacks a rule the build writes), `DESIGN.md` with `design-document.test.ts`, `style-sheets.ts` with
   `style-tokens.test.ts`, and the root guard tests (`package-scripts.test.ts`, `build-dependencies.test.ts`,
   `blume-config.test.ts`, `content-errors.test.ts`, `ci-workflows.test.ts`, `fallow-config.test.ts`, and the others
-  beside them).
+  beside them), `PR_CYCLE.md` with `pr-cycle-document.test.ts` (a new root document goes in `ROOT_DOCUMENTS`),
+  `.github/pull_request_template.md` (the cycle's checklist) and `.github/workflows/production-qa.yml` (the Production
+  QA workflow: after each production deploy it runs `pnpm qa:production` in three engines, split in shares, and the last
+  job reports to the pull request).
 - Every source file must be in a zone of `.fallowrc.json` (`coverage.requireAllFiles` fails on any file outside one): a
   new folder needs a zone and a rule before fallow passes.
 
@@ -161,7 +272,10 @@ A reference site about interface design for developers who build UI with a codin
 - `theme.css` holds the tokens, and `DESIGN.md` lists each with its value (`design-document.test.ts` fails when the
   two differ): the palette, the radii by role (`--r-media`, `--r-card`, `--r-panel`, `--r-pill`), `--header-height`
   (the top bar, what sticks under it and where a heading stops all follow it), the sizes of type (`--type-*`), the
-  spacing scale (`--space-*`), the durations and delays (`--dur-*`, `--delay-*`).
+  spacing scale (`--space-*`), the durations and delays (`--dur-*`, `--delay-*`), and the measure (`--measure`).
+- Running text stops at `--measure` (at most 75 characters to a line); rules, rows and blocks go to the column's right
+  edge. Text to read on an entry page is 17px only (16px is Geist Mono's): `tests/site/entry-layout.spec.ts` counts the
+  characters of each line and lists the sizes of type.
 - In the site's own style sheets a margin, a padding or a gap takes its lengths from the spacing scale, a font size
   is a step of the type scale, and a time of a transition or an animation is a duration or a delay of the theme: none
   is written out (`style-tokens.test.ts`). A heading set at a step of the type scale takes that step's line height
@@ -187,7 +301,7 @@ A reference site about interface design for developers who build UI with a codin
   (`node-version.test.ts`).
 - There is one build. `pnpm build` is `blume build`, into `dist/`. It holds every page, variant and specimen the content
   has. `pnpm build:hosted` is the same build with a base address, moved to `.hosted-build/dist`: only a build with a
-  base address writes a sitemap and the social cards. `pnpm test:e2e` and `pnpm walk` make the builds they read.
+  base address writes a sitemap and the social cards. `pnpm test:e2e` (`pnpm build:e2e`) and `pnpm walk` make the builds they read.
 - `blume.config.ts` loads the catalog when Blume loads the configuration: a wrong file fails every command at once,
   naming the file and the key, with its code from `ERRORS.md`. It leaves out the index pages that would list nothing
   (`content.exclude`, from `unpublishedIndexPages`).
@@ -209,7 +323,15 @@ A reference site about interface design for developers who build UI with a codin
   judged by its class), lie inside the viewport, and show at its own centre. So a bad example, such as a button with no
   ring, is a picture (`aria-hidden`, nothing focusable), never a Tab stop. A check box hidden with `.vh` fills its
   container (`.sp input.vh`), because a browser scrolls to the box and not to what draws it, and `SpecimenDocument.astro`
-  gives every scroller a `scroll-padding` so that a browser reveals a focused control whole.
+  gives every scroller a `scroll-padding` so that a browser reveals a focused control whole. The document's own block
+  padding is `min(240px, 35vh)`: Firefox reveals a control only when none of it lies inside the padded scroller, so the
+  padding must clear the tallest stop (a 224 px scroll area). `AppScreen`'s `main` draws a focus ring, because Firefox
+  makes a scrolling `main` a Tab stop of its own.
+- The entry's first screen holds the stage, Used for and all of the checks (the one place a page says them: there is no
+  Check section and no caption under the stage). The stage and the side column stand beside each other only where the
+  frame (`.first-screen-frame`, a container) is 1156px wide, and the stage is never drawn under 0.85 of its window
+  (`MIN_FRAME_SCALE`). The facts (other names, near entries) and the page's actions stand under the first screen, so
+  that the stage starts at 560px or above on a 390 by 844 phone for every entry (`entry-layout.spec.ts`).
 - The entry's first screen is rendered on the server for every variant at once. CSS shows the one that the `<html>`
   attribute `data-entry-variant` names. An inline head line sets it from `?variant=` before the first paint
   (`markVariantFromAddress`), and the stage's own store reads it. The other head line (`markPageMoves`) marks `<html>`
@@ -230,8 +352,16 @@ A reference site about interface design for developers who build UI with a codin
   `specimens/`) beside the code they test. DOM tests run in happy-dom (`// @vitest-environment happy-dom`). The run
   writes `coverage/coverage-final.json`, which `pnpm health` scores from: a component with branches needs a test, or
   its CRAP score fails `pnpm health`.
-- End-to-end tests: `pnpm test:e2e` makes the hosted build and the build, then runs Playwright in Chromium
-  (`playwright.config.ts`, specs in `tests/site/`). The scripts clear `SITE_URL` and `VERCEL` for every build the tests
+- End-to-end tests: `pnpm test:e2e` makes the hosted build and the build (`pnpm build:e2e`), then runs Playwright
+  (`pnpm test:e2e:built`) in five projects, all of them in parallel (`fullyParallel`): `chromium` (Desktop Chrome),
+  `firefox` (Desktop Firefox), `webkit` (Desktop Safari), `iphone` (iPhone 15) and `ipad` (iPad Pro 11)
+  (`playwright.config.ts`, specs in `tests/site/`). One project: `pnpm test:e2e:built --project=firefox` (after the
+  builds). CI (`.github/workflows/e2e.yml`: Chromium alone on every push to `main`, all five projects on a daily schedule and on
+  demand, no project on a pull request) makes the builds once in a `build`
+  job, then runs each project as a matrix of jobs of about ten minutes (`fail-fast: false`, one blob report for each):
+  the shard reporter (`tests/site/shard-reporter.ts`) deals the project's tests out to its jobs one by one
+  (`E2E_SHARD=3/13`), and a slower build asks for more jobs of a project (raise its `total`, add its jobs), never for
+  a longer limit. A `report` job merges the blobs into one HTML report and fails the run when a job failed. The scripts clear `SITE_URL` and `VERCEL` for every build the tests
   read, which would otherwise give the files a host's addresses (`package-scripts.test.ts`). The build is served by
   `blume preview` on 127.0.0.1:8821: the suite adds `--host 127.0.0.1 --port 8821` to `pnpm preview`; run by hand, it
   serves at http://localhost:4321, which answers on `localhost` and not on `127.0.0.1`. Nothing else may hold the port
@@ -254,6 +384,14 @@ A reference site about interface design for developers who build UI with a codin
 - The walker names an element by its tag and its whole class list (`button.stage-tab.pill`), and
   `tests/site/stage.spec.ts` reads the class list of what has the focus: a class added to a control, or taken from
   one, changes the names those tests expect (`tests/walk/rules.spec.ts`, `tests/walk/stillness.spec.ts`).
+- Every axe run in `tests/site/` goes through `axeResultsOf` (`tests/site/axe-results.ts`), in every browser alike: never
+  `AxeBuilder`. Playwright 1.65's Firefox build (Firefox 159) crashes the page ("Page crashed") when one element's
+  reflected ARIA property (`ariaLabelledByElements`) is read from two JS worlds: Mozilla bug 2090055, fixed in Firefox
+  163 and in Playwright's Firefox from r1575 (Playwright 1.66). axe reads it in the page's world, and Playwright reads it
+  in its own once a test has resolved a locator. The helper makes these properties read as `null` in the page's world,
+  so axe takes the references from the attributes (the site never reads or sets such a property: a test scans the build
+  for them). `tests/site/axe-results.spec.ts` holds what the helper must find, frames included. Drop the hiding when
+  Playwright is on a Firefox with the fix.
 - Touch targets: `tests/site/touch.spec.ts` asks the browser where a finger lands (`tests/site/hit-area.ts`, with
   `document.elementFromPoint` over a lattice) for every link and control of every built page, the specimens' pages too,
   on a phone (390 px) and on a tablet (768 and 1024 px), and wants 44 by 44 px. A stretched `::after` counts, an element

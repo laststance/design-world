@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-test('the top bar links only the live sections: Atlas, marked as the section of an entry page', async ({
+test('the top bar links the sections that have something published, in the order of the sections, About among them, and marks Atlas as the section of an entry page', async ({
   page,
 }) => {
   // Arrange
@@ -12,11 +12,66 @@ test('the top bar links only the live sections: Atlas, marked as the section of 
     .locator('[data-blume-header]')
     .getByRole('navigation', { name: 'Sections' })
     .getByRole('link')
+  const published = [
+    'Decisions',
+    'Atlas',
+    'Variants',
+    'Systems',
+    'Galleries',
+    'Exhibitions',
+    'About',
+  ]
+  const labels = (await sectionLinks.allInnerTexts()).filter((label) =>
+    published.includes(label),
+  )
 
   // Assert
-  await expect(sectionLinks).toHaveText(['Atlas'])
-  await expect(sectionLinks).toHaveAttribute('href', '/atlas')
-  await expect(sectionLinks).toHaveAttribute('aria-current', 'true')
+  expect(labels).toEqual([
+    'Decisions',
+    'Atlas',
+    'Variants',
+    'Systems',
+    'Galleries',
+    'Exhibitions',
+    'About',
+  ])
+  await expect(sectionLinks.getByText('Decisions')).toHaveAttribute(
+    'href',
+    '/decisions',
+  )
+  await expect(sectionLinks.getByText('Variants')).toHaveAttribute(
+    'href',
+    '/variants',
+  )
+  await expect(sectionLinks.getByText('Galleries')).toHaveAttribute(
+    'href',
+    '/galleries',
+  )
+  await expect(sectionLinks.getByText('Systems')).toHaveAttribute(
+    'href',
+    '/systems',
+  )
+  await expect(sectionLinks.getByText('Atlas')).toHaveAttribute(
+    'href',
+    '/atlas',
+  )
+  await expect(sectionLinks.getByText('Atlas')).toHaveAttribute(
+    'aria-current',
+    'true',
+  )
+  await expect(sectionLinks.getByText('Decisions')).not.toHaveAttribute(
+    'aria-current',
+  )
+  await expect(sectionLinks.getByText('Galleries')).not.toHaveAttribute(
+    'aria-current',
+  )
+  await expect(sectionLinks.getByText('About')).toHaveAttribute(
+    'href',
+    '/about',
+  )
+  await expect(sectionLinks.getByText('About')).not.toHaveAttribute(
+    'aria-current',
+  )
 })
 
 test('the top bar has the site name, the search field and a GitHub link, and no theme toggle', async ({
@@ -184,7 +239,8 @@ test('at 360 px every part of the top bar fits: the Menu pill holds its word and
 
   // Assert
   await expect(header.getByRole('link', { name: 'GitHub' })).toBeVisible()
-  expect([menuWordOverflowPx, githubRightEdgePx]).toEqual([0, 348])
+  // The pill ends 16px from the window's edge: the page's side under 375px (DESIGN.md, "The page's sides")
+  expect([menuWordOverflowPx, githubRightEdgePx]).toEqual([0, 344])
 })
 
 test('at 320 px the top bar keeps the name, Menu and search, and "GitHub" is the last row of the menu', async ({
@@ -218,35 +274,37 @@ for (const { defaultFontPx, windowWidthPx } of [
   { defaultFontPx: 20, windowWidthPx: 1279 },
   { defaultFontPx: 24, windowWidthPx: 1440 },
 ]) {
-  test(`with letters of ${defaultFontPx}px as the browser's default, a ${windowWidthPx}px window has the Menu pill, which opens the sections and the page tree`, async ({
-    page,
-  }) => {
-    // Arrange
-    await page.setViewportSize({ width: windowWidthPx, height: 800 })
-    const browserSession = await page.context().newCDPSession(page)
-    await browserSession.send('Page.enable')
-    await browserSession.send('Page.setFontSizes', {
-      fontSizes: { standard: defaultFontPx },
-    })
-    await page.goto('/atlas/components/drawer')
-    const drawer = page.locator('#blume-nav-drawer')
+  test(
+    `with letters of ${defaultFontPx}px as the browser's default, a ${windowWidthPx}px window has the Menu pill, which opens the sections and the page tree`,
+    { tag: '@chromium' },
+    async ({ page }) => {
+      // Arrange
+      await page.setViewportSize({ width: windowWidthPx, height: 800 })
+      const browserSession = await page.context().newCDPSession(page)
+      await browserSession.send('Page.enable')
+      await browserSession.send('Page.setFontSizes', {
+        fontSizes: { standard: defaultFontPx },
+      })
+      await page.goto('/atlas/components/drawer')
+      const drawer = page.locator('#blume-nav-drawer')
 
-    // Act
-    await page.getByRole('button', { name: 'Menu' }).click()
+      // Act
+      await page.getByRole('button', { name: 'Menu' }).click()
 
-    // Assert
-    await expect(
-      drawer
-        .getByRole('navigation', { name: 'Sections' })
-        .getByRole('link', { name: 'Atlas' }),
-    ).toBeVisible()
-    await expect(drawer.getByRole('link', { name: 'Modal' })).toBeVisible()
-    await expect(
-      page
-        .locator('[data-blume-header]')
-        .getByRole('navigation', { name: 'Sections' }),
-    ).toBeHidden()
-  })
+      // Assert
+      await expect(
+        drawer
+          .getByRole('navigation', { name: 'Sections' })
+          .getByRole('link', { name: 'Atlas' }),
+      ).toBeVisible()
+      await expect(drawer.getByRole('link', { name: 'Modal' })).toBeVisible()
+      await expect(
+        page
+          .locator('[data-blume-header]')
+          .getByRole('navigation', { name: 'Sections' }),
+      ).toBeHidden()
+    },
+  )
 }
 
 test.describe('without scripts', () => {

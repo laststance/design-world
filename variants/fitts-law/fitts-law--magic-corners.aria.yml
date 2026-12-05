@@ -1,0 +1,14 @@
+- main:
+  - heading "Magic corners" [level=1]
+  - paragraph: A mouse pointer stops at the edge of the screen. A target that stands on an edge, or in a corner, cannot be overshot, so it acts as if it were far larger. Move the target and read what changes.
+  - group "Where the target stands":
+    - text: Where the target stands
+    - radio "Middle of the screen" [checked]
+    - text: Middle of the screen
+    - radio "On the right edge"
+    - text: On the right edge
+    - radio "In the top right corner"
+    - text: In the top right corner
+  - heading "The pointer's path" [level=2]
+  - paragraph: In the middle the pointer can stop short or run past the target, so you slow down to stop on it. The room to stop in is the target's own width.
+  - paragraph: On a touch screen there is no pointer to stop at the edge, so this help does not carry over. Nielsen Norman Group reports that edge targets took longer to hit with a finger, possibly because fingers overshoot past the edge.

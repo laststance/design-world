@@ -1,0 +1,36 @@
+- main:
+  - heading "Statistics that count up" [level=1]
+  - paragraph: The figures count from zero to their totals once, when the group first scrolls into view. Replay count runs it again.
+  - region "The garden this year":
+    - heading "The garden this year" [level=2]
+    - button "Replay count"
+    - list:
+      - listitem: Seedlings planted 1,248
+      - listitem: Volunteers 38
+      - listitem: Average rating 4.8
+      - listitem: Seeds shared 1,284,903
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the count, held still and named. Use the statistics above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Before it starts" [level=3]
+        - paragraph: The figures wait at zero while less than 40% of the group is on the screen. Their cards already have the width of the totals.
+      - listitem:
+        - heading "Counting" [level=3]
+        - paragraph: The figures climb fast and slow down as they near the total, over two seconds. Scrolling away and back does not restart it.
+      - listitem:
+        - heading "Finished" [level=3]
+        - paragraph: Every figure shows its total. A screen reader found the same total before, during and after the count.
+      - listitem:
+        - heading "Replaying" [level=3]
+        - paragraph: Replay count sends every figure back to zero and counts again, even while a count is on its way.
+      - listitem:
+        - heading "Reduced motion" [level=3]
+        - paragraph: For a reader who asked their system for less motion, the totals are there from the start and Replay count changes nothing.
+      - listitem:
+        - heading "Long number" [level=3]
+        - paragraph: Thousands are grouped by commas and every digit has one width, so that 1,284,903 stays inside its card at 390 px.
+      - listitem:
+        - heading "Decimals" [level=3]
+        - paragraph: A figure with a decimal shows one decimal at every step, 3.9 on the way to 4.8, so that its width and its shape never change.

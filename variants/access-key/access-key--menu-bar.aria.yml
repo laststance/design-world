@@ -1,0 +1,64 @@
+- main:
+  - paragraph: Keyboard mnemonics
+  - heading "Access key" [level=1]
+  - paragraph: Each menu and item shows one underlined letter. Hold Alt (Option on a Mac) and press the letter of a menu. With a menu open, press the letter of an item on its own.
+  - group "Menu bar":
+    - button "File"
+    - button "Edit" [expanded]
+    - button "View"
+    - button "Help"
+  - list "Edit menu":
+    - listitem:
+      - button "Undo Disabled" [disabled]
+    - listitem:
+      - button "Cut"
+    - listitem:
+      - button "Copy"
+    - listitem:
+      - button "Clear"
+    - listitem:
+      - button "Paste"
+  - paragraph: "C is on Copy and Clear: the key moves the highlight from one to the next."
+  - paragraph: notes.txt
+  - paragraph: "Last command: none yet"
+  - region "Key and control reached":
+    - paragraph: Key seen
+    - text: none yet
+    - paragraph: Control reached
+    - paragraph: nothing
+    - paragraph: State
+    - paragraph: Menu open
+    - status: "The Edit menu is open. Press C: two items share it."
+  - region "On-screen keys":
+    - heading "On-screen keys" [level=2]
+    - button "Alt"
+    - button "Key U": U
+    - button "Key T": T
+    - button "Key C": C
+    - button "Key P": P
+    - button "Key Q": Q
+    - button "Esc"
+    - button "Reset"
+  - paragraph: "These letters are this demonstration's own. A page's accesskey attribute is different: the browser and the platform pick its chord, and MDN lists Alt, Alt+Shift, Control+Option, Control+Alt and Control+Option+Shift as the ones in use."
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: The six states of the editor, held still and named. The window above is the live one.
+    - list:
+      - listitem:
+        - heading "Idle" [level=3]
+        - paragraph: No menu is open. Every menu name shows its letter underlined, and a letter on its own does nothing.
+      - listitem:
+        - heading "Menu open" [level=3]
+        - paragraph: Alt and the menu letter opened a menu. Now a letter alone reaches an item of it.
+      - listitem:
+        - heading "Key pressed" [level=3]
+        - paragraph: A letter with one match ran its item at once, the menu closed and the document shows the command.
+      - listitem:
+        - heading "Conflict cycling" [level=3]
+        - paragraph: "Two items share the letter. It does not run either: it moves the highlight to the next, and Enter runs the one that holds it."
+      - listitem:
+        - heading "No match" [level=3]
+        - paragraph: The letter belongs to nothing here. The strip says so in words, and nothing moves.
+      - listitem:
+        - heading "Disabled item" [level=3]
+        - paragraph: The letter reaches an item that is switched off. It is found, it is dashed and dim, and nothing runs.

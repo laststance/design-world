@@ -1,0 +1,57 @@
+- main:
+  - heading "Baseline grid" [level=1]
+  - paragraph: A ruled field of evenly spaced horizontal lines that every line of text rests on, so that type in neighbouring columns lines up across the page. The lines here are drawn behind the text, 24 px apart, and the body text has a line height of 24 px.
+  - 'heading "Without a grid: the second column drifts off the lines" [level=2]'
+  - group "Two columns of text over a ruler; the lines of the second column sit between the lines of the ruler":
+    - paragraph: The ferry crosses the bay twice an hour. On the upper deck a woman sorts postcards into small piles, one for each island, while a boy counts the gulls that follow the wake.
+    - heading "Harbour notes" [level=3]
+    - paragraph: By the time the lights come on, the postcards are addressed and the gulls have lost interest. Nobody on board says much, and the water does most of the talking.
+  - paragraph: The ruler is drawn, but the heading of the second column has a line height and a margin of its own, 22 and 9 px. Every line after it sits 7 px below a line of the first column, so the two columns read as stacks that merely stand side by side.
+  - 'heading "On the baseline grid: every line rests on a line" [level=2]'
+  - group "Two columns of text over a ruler; every line of both columns rests on a line of the ruler":
+    - paragraph: The ferry crosses the bay twice an hour. On the upper deck a woman sorts postcards into small piles, one for each island, while a boy counts the gulls that follow the wake.
+    - heading "Harbour notes" [level=3]
+    - paragraph: By the time the lights come on, the postcards are addressed and the gulls have lost interest. Nobody on board says much, and the water does most of the talking.
+  - paragraph: The heading takes exactly one unit, 24 px, and no margin, so both columns come back to the same lines. The eye crossing the gutter lands on a line and not between two.
+  - heading "Headings take multiples of the unit" [level=2]
+  - group "A large heading set on two lines of the grid, with the body text under it still on the lines":
+    - heading "Harbour notes" [level=3]
+    - paragraph: By the time the lights come on, the postcards are addressed and the gulls have lost interest.
+  - paragraph: A 28 px heading gets a line height of 48 px, two units, and not 1.2 of itself. Its baseline is nudged onto the second line, and the text under it is back on the lines.
+  - 'heading "Borders leak: one pixel at a time" [level=2]'
+  - figure "border + 24 px":
+    - 'group "Three rules of one pixel with 24 pixels of space after each: the text drifts three pixels off the lines"':
+      - paragraph: Tide tables.
+      - paragraph: Ferry times.
+      - paragraph: Harbour fees.
+      - paragraph: Lost and found.
+    - text: border + 24 px
+  - figure "border + 23 px":
+    - 'group "Three rules of one pixel with 23 pixels of space after each: the text stays on the lines"':
+      - paragraph: Tide tables.
+      - paragraph: Ferry times.
+      - paragraph: Harbour fees.
+      - paragraph: Lost and found.
+    - text: border + 23 px
+  - paragraph: A 1 px rule pushes everything under it down by one pixel, and three rules make three. Taking the pixel back from the padding beside it keeps the run on the lines.
+  - heading "Line box, not baseline" [level=2]
+  - text: Quarterly summary
+  - code: 14 px
+  - text: Quarterly summary
+  - code: 18 px
+  - text: Quarterly summary
+  - code: 20 px
+  - code: "text-box: trim-both cap alphabetic"
+  - paragraph: "On the web the lines align line boxes. The leading is split half above and half below the text, so the baseline lands where the font puts it: the 14 px text rests on the red line and the larger sizes sit lower in the same 24 px box. The newer property above trims the half-leading away."
+  - heading "A box of unknown height breaks the run" [level=2]
+  - figure "not four units":
+    - 'group "A figure of 100 pixels: the text under it is four pixels off the lines"':
+      - code: 100 px
+      - paragraph: Quiet pier at low tide.
+    - text: not four units
+  - figure "four units":
+    - 'group "A figure of 96 pixels: the text under it stays on the lines"':
+      - code: 96 px
+      - paragraph: Quiet pier at low tide.
+    - text: four units
+  - paragraph: A picture or an embed whose height is not a whole number of units shifts every line after it. Sizing it in units, 96 here, gives the run back.

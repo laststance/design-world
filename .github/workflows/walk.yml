@@ -1,10 +1,13 @@
 name: Walk
 
+# The walker run on every push to main and on demand, and on no pull request: on every pull request they held the
+# account's runners while the quick checks of every other pull request waited in the queue. A pull request merges on
+# the quick checks, production is this project's staging, and what the slow suites find is fixed in a later pull
+# request. `main` is green in all of them when a version is tagged
 on:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -36,13 +39,18 @@ jobs:
       - name: Prepare environment
         uses: ./.github/actions/prepare
 
-      # The three engines the walker compares; --with-deps adds the system libraries they need on the runner.
-      - name: Install the browsers for Playwright
-        run: pnpm exec playwright install --with-deps chromium firefox webkit
+      # The browser download (network and apt) and the build (CPU) do not wait for each other.
+      - parallel:
+          # The three engines the walker compares; --with-deps adds the system libraries they need on the runner.
+          - name: Install the browsers for Playwright
+            run: pnpm exec playwright install --with-deps chromium firefox webkit
 
-      # Builds the site, serves it on 127.0.0.1 and follows a seeded sample of what a reader can do (the same
-      # walks in every run), without motion and with it, comparing the page with the walker's model after every action;
-      # takes seeded bursts of the same actions without waiting and judges the page by its address once it has come to
-      # rest; then what else must hold in the three engines (tests/walk/). Playwright gives each half its share.
+          - name: Build the site
+            run: pnpm build:walk
+
+      # Serves the build on 127.0.0.1 and follows a seeded sample of what a reader can do (the same walks in every
+      # run), without motion and with it, comparing the page with the walker's model after every action; takes seeded
+      # bursts of the same actions without waiting and judges the page by its address once it has come to rest; then
+      # what else must hold in the three engines (tests/walk/). Playwright gives each half its share.
       - name: Walk
-        run: pnpm walk --shard ${{ matrix.shard }}/2
+        run: WALK_URL= pnpm exec playwright test --config playwright.walk.config.ts --shard ${{ matrix.shard }}/2

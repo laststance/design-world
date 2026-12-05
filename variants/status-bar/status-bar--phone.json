@@ -1,0 +1,13 @@
+{
+  "id": "status-bar--phone",
+  "entry": "status-bar",
+  "title": "Phone system strip",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "The strip the system draws at the top of a phone, with its battery, signal and hidden states, and the room the app leaves below it.",
+  "platform": "mobile",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "status-bar/phone.html",
+  "position": 2
+}

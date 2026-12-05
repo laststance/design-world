@@ -1,0 +1,55 @@
+- main:
+  - heading "Anti-design" [level=1]
+  - paragraph: "Polish broken on purpose: clashing type, fully saturated blocks, tilted and overlapping parts, the browser's own controls left as they come. A made-up tape label page wears the style, and a list below says how it stays usable."
+  - heading "The page" [level=2]
+  - paragraph: The mess is on the surface. The source order, the contrast, the target sizes and the focus rings are kept. Try Tab, the select and the big button.
+  - navigation "Label pages":
+    - link "Tapes":
+      - /url: "#sp-top"
+    - link "Buy":
+      - /url: "#ad-buy"
+    - link "Rules":
+      - /url: "#ad-keep"
+  - heading "GARBAGE garden Tapes" [level=3]
+  - paragraph: NEW TAPE OUT NOW
+  - paragraph: six songs, one rainy week, recorded on a borrowed machine
+  - paragraph: Hiss included
+  - paragraph: No refunds on hiss
+  - region "Buy the tape":
+    - heading "Buy the tape" [level=3]
+    - text: Format
+    - combobox "Format":
+      - option "Cassette" [selected]
+      - option "Cassette with the zine"
+      - option "Download only"
+    - text: Your name
+    - textbox "Your name"
+    - checkbox "Send me a sticker too"
+    - text: Send me a sticker too
+    - button "BUY THE TAPE"
+    - 'button "Lathe cut: gone" [disabled]'
+  - list:
+    - listitem: 01 Wet Cement
+    - listitem: 02 The Long Bus
+    - listitem: 03 Mild Panic
+    - listitem: 04 Jam Jar Choir
+  - heading "Rest" [level=2]
+  - paragraph: The browser's own button, field and select, with only a minimum size added.
+  - button "Buy"
+  - textbox "Sample field at rest": Maya
+  - heading "Hover (held on)" [level=2]
+  - paragraph: Browsers lighten or darken their grey button a little. This picture stands in for it.
+  - heading "Focus (held on)" [level=2]
+  - paragraph: Each browser draws its own ring and the page keeps it. This picture is a two-tone ring, dark inside and light outside. Tab for the real one.
+  - heading "Pressed (held on)" [level=2]
+  - paragraph: The grey goes darker and the edge looks pushed in.
+  - heading "Disabled" [level=2]
+  - paragraph: The browser greys the label and the button leaves the Tab order.
+  - 'button "Lathe cut: gone" [disabled]'
+  - heading "How the page stays usable" [level=2]
+  - list:
+    - listitem: Order The tilts and overlaps are paint only. The source order is the reading order, and Tab walks it top to bottom.
+    - listitem: Contrast Text is black on magenta (6.7 to 1), lime (15.3), yellow (19.6) or cyan (16.8), and white on blue (8.6) or black (21). The clash is between blocks, never inside a text.
+    - listitem: Targets and focus Every control is at least 44 px high and wide, and keeps the browser's own focus ring.
+    - listitem: Hierarchy The Buy the tape button is the largest control on the page, so the one thing to do stays findable.
+    - listitem: Room Nothing sticks out sideways, so there is no horizontal scroll at any width. Nothing moves.

@@ -1,0 +1,13 @@
+{
+  "id": "columns--states",
+  "entry": "columns",
+  "title": "Layout columns beside text columns",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "One wide block of text against text columns, a count that follows the width, a spanning heading, twelve layout tracks that wrap, and the two reading orders.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "columns/states.html"
+}

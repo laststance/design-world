@@ -1,0 +1,56 @@
+- main:
+  - heading "Picture in picture" [level=1]
+  - paragraph: A small window that stays on top in a corner and keeps a video visible while the reader works somewhere else. The drawings here use a gradient and a play glyph in place of a real video.
+  - 'heading "Without it: the video scrolls away" [level=2]'
+  - group "An article scrolled past its video"
+  - paragraph: The reader scrolled down to the text. Only the bottom edge of the video is left on screen, and the picture is lost.
+  - heading "Docked in a corner" [level=2]
+  - group "The same article with the video docked in the bottom right corner"
+  - paragraph: The same text, scrolled the same way, and the video has shrunk into the corner with a close control on it. It sits clear of the text column.
+  - heading "Corner placements" [level=2]
+  - figure "Top left":
+    - img "Mini player in the top left corner"
+    - text: Top left
+  - figure "Top right":
+    - img "Mini player in the top right corner"
+    - text: Top right
+  - figure "Bottom left":
+    - img "Mini player in the bottom left corner"
+    - text: Bottom left
+  - figure "Bottom right":
+    - img "Mini player in the bottom right corner"
+    - text: Bottom right
+  - paragraph: Any corner works, and the reader can drag the window to another. A corner and a modest size are what keep it from covering the content.
+  - 'heading "Too big: it covers what is read" [level=2]'
+  - group "A mini player grown large and covering the text"
+  - paragraph: The window has outgrown its corner and sits over the lines being read. A floating player that hides the content is worse than none.
+  - heading "The controls come along" [level=2]
+  - figure "With controls":
+    - img "A mini player with play, a progress bar and volume"
+    - text: With controls
+  - figure "Picture only":
+    - img "A mini player with the picture only"
+    - text: Picture only
+  - paragraph: A player with no scrubber or volume is a video that can only be watched, which is wrong for anything the reader may want to skip back in.
+  - heading "Where the video fills the page" [level=2]
+  - group "A page where the video is the content, with no mini player"
+  - paragraph: Here the video is the content and the reader controls it, so nothing needs to float. That is a plain video player, not a picture in picture.
+  - heading "The slot the player leaves behind" [level=2]
+  - 'figure "No slot: the text jumps up"':
+    - 'img "An article without a slot: the lines have moved up"'
+    - text: "No slot: the text jumps up"
+  - 'figure "Slot kept: the text stays"':
+    - img "An article with a reserved slot where the player was"
+    - text: "Slot kept: the text stays"
+  - paragraph: When the player floats off, a dashed slot of the same height stays where it was. The page does not jump, and coming back to this place finds no hole.
+  - heading "Three things with this name on the web" [level=2]
+  - term: The browser's window
+  - definition:
+    - code: video.requestPictureInPicture()
+    - text: asks for a floating window of the system with one video in it; the browser draws its chrome.
+  - term: A window of your own
+  - definition:
+    - code: documentPictureInPicture.requestWindow()
+    - text: gives an always-on-top window that can hold any markup, such as custom controls.
+  - term: A mini player in the page
+  - definition: "No API: a video element that shrinks into a corner of its own page. It cannot outlive the tab."

@@ -1,0 +1,106 @@
+---
+title: 'Visual Effect Material'
+description: 'A visual effect material is the adaptive see-through layer behind a macOS sidebar, title bar, menu or panel, which blurs what lies behind it.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Vibrancy'
+  - 'Translucent material'
+  - 'Blur material'
+describedAs:
+  - 'the frosted glass look behind a Mac sidebar'
+  - 'a blurry see-through panel that lets my wallpaper colours show through'
+  - 'the hazy dark box that floats near the corner when I change the volume'
+  - 'a window background that goes flat and grey when I click on another app'
+  - 'menus and popups that look like tinted glass over whatever sits under them'
+describedAsJa:
+  - 'Macのサイドバーの後ろにある、曇りガラスのような背景'
+  - '壁紙の色がぼんやり透けて見える、ぼかしのかかった半透明のパネル'
+  - '音量を変えたとき画面の隅に浮かぶ、かすんだ暗い四角'
+  - '別のアプリを押すと灰色でのっぺりした見た目に変わるウィンドウの背景'
+  - '下にあるものの色をにじませる、色付きガラスのようなメニューやポップアップ'
+notTheSameAs:
+  - entry: backdrop-blur
+    difference: 'is the web property that only blurs what lies behind, where a material is chosen by purpose and also tints the labels on it'
+usedFor: 'Mac apps put a material behind sidebars, title bars, popovers and small floating panels so that these layers stay legible while still showing a hint of what lies behind them. The layer tells chrome apart from content, and it follows the window: it blurs while the window is in front and goes flat when it is not. People who turn on Reduce transparency get solid colours in its place.'
+checks:
+  - 'The sidebar, title bar, popover and heads-up panel each blur by their own amount.'
+  - 'A window that is not in front shows flat colours with no blur.'
+  - 'Turning on Reduce transparency replaces every material with a solid colour.'
+  - 'Labels on the material stay readable over both a light and a dark wallpaper.'
+  - 'The focused sidebar row shows a ring that can be seen against the material.'
+read:
+  - title: 'Visual Effect Material (Vibrancy)'
+    url: 'https://namethatui.com/macos/vibrancy'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'the material layer and the vibrant foreground named as two separate parts'
+  - title: 'NSVisualEffectView'
+    url: 'https://developer.apple.com/documentation/appkit/nsvisualeffectview'
+    publisher: 'Apple Developer Documentation'
+    kind: 'Documentation'
+    lookFor: 'the list of materials by purpose, the two blending modes and the active and inactive states'
+  - title: 'Materials'
+    url: 'https://developer.apple.com/design/human-interface-guidelines/materials'
+    publisher: 'Apple Human Interface Guidelines'
+    kind: 'Guidelines'
+    lookFor: 'thicker and thinner standard materials, and the levels of vibrancy for labels'
+  - title: 'Vibrancy (vibrant material)'
+    url: 'https://vocab.design/vibrancy'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'vibrancy as the foreground half of the effect, and the fall-back to solid colour under Reduce Transparency'
+see: []
+platform: desktop
+tier: 2
+search:
+  keywords:
+    - vibrancy
+    - translucent material
+    - blur material
+    - frosted
+    - glass
+    - look
+    - mac
+    - sidebar
+    - blurry
+    - see-through
+    - panel
+    - lets
+    - my
+    - wallpaper
+    - colours
+    - show
+    - hazy
+    - dark
+    - box
+    - floats
+    - near
+    - corner
+    - i
+    - change
+    - volume
+    - window
+    - background
+    - goes
+    - flat
+    - grey
+    - click
+    - another
+    - app
+    - menus
+    - popups
+    - like
+    - tinted
+    - whatever
+    - sits
+    - them
+    - Macのサイドバーの後ろにある、曇りガラスのような背景
+    - 壁紙の色がぼんやり透けて見える、ぼかしのかかった半透明のパネル
+    - 音量を変えたとき画面の隅に浮かぶ、かすんだ暗い四角
+    - 別のアプリを押すと灰色でのっぺりした見た目に変わるウィンドウの背景
+    - 下にあるものの色をにじませる、色付きガラスのようなメニューやポップアップ
+---
+
+<EntryPage />

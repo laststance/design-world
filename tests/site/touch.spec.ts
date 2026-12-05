@@ -1,23 +1,16 @@
-import { expect, test } from '@playwright/test'
+import { expect } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 import { builtAddresses, pagesInParts } from './built-pages.ts'
 import { hitAreaOf, measureHitAreas } from './hit-area.ts'
+import { touchScreenTest as test } from './touch-screen.ts'
 
-/** The Blink settings that make a browser's one pointer a touch screen: `(any-pointer: coarse)` and no hover. */
-const TOUCH_SCREEN = {
-  args: [
-    '--blink-settings=primaryPointerType=2,availablePointerTypes=2,primaryHoverType=1,availableHoverTypes=1',
-  ],
-}
-
-// A browser is launched once for the file with a touch screen as its one pointer, as a tablet's is; a phone is a
-// mobile browser on top of that. A describe group cannot launch its own browser.
+// A browser is launched once for the file with a touch screen as its one pointer, as a tablet's is (`touch-screen.ts`); a
+// phone is a mobile browser on top of that. A describe group cannot launch its own browser.
 test.use({
   viewport: { width: 390, height: 844 },
   hasTouch: true,
   isMobile: true,
-  launchOptions: TOUCH_SCREEN,
 })
 
 /** The time a test that opens a part of the build's pages allows for each page: its load, its islands and its scan. */
@@ -46,6 +39,10 @@ const SCREENS = [
 async function openWhole(page: Page, address: string): Promise<void> {
   await page.goto(address)
   await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+  // An exhibition's pieces load once their islands have hydrated: a piece that is not there yet is no piece to scan
+  await expect(
+    page.locator('[data-exhibition-piece]:not(:has([data-piece]))'),
+  ).toHaveCount(0)
   // A specimen's page says when its specimen runs
   if (SPECIMEN_PAGE.test(address)) {
     await expect(page.locator('html')).toHaveAttribute(
@@ -115,7 +112,10 @@ for (const screen of SCREENS) {
         // a target taken away
         for (const address of part.addresses) {
           await openWhole(page, address)
-          const areas = await measureHitAreas(page.locator('html'))
+          // The sweep asks only whether each target is enough, so a stretched row is not asked about cell by cell
+          const areas = await measureHitAreas(page.locator('html'), {
+            stopWhenEnough: true,
+          })
           smallTargets.push(
             ...areas
               .filter((area) => !area.isEnough)
@@ -161,6 +161,9 @@ test('on a phone a reader who leaves the specimen by its strip keeps their place
 }) => {
   // Arrange
   await page.emulateMedia({ reducedMotion: 'reduce' })
+  // The specimen starts at 420 px on a phone, high on the page: a window of 520 px is where its strip is low on the
+  // screen and most of the stage lies below the edge
+  await page.setViewportSize({ width: 390, height: 520 })
   await page.goto('/atlas/components/drawer')
   const view = page.locator('.stage-view')
   await expect(view).toHaveAttribute('data-phase', 'ready')
@@ -170,7 +173,8 @@ test('on a phone a reader who leaves the specimen by its strip keeps their place
   // The strip, at the view's top, low on the screen, and most of the stage
   // below the screen's edge, as a reader who scrolled the page up to the specimen's top sees it
   const before = await view.evaluate((element) => {
-    scrollTo(0, element.getBoundingClientRect().top + scrollY - 560)
+    // A whole pixel: WebKit scrolls to whole pixels only, and Chromium to a part of one
+    scrollTo(0, Math.round(element.getBoundingClientRect().top + scrollY - 420))
     const box = element.getBoundingClientRect()
     return {
       scrollY,
@@ -190,7 +194,7 @@ test('on a phone a reader who leaves the specimen by its strip keeps their place
     before.stripTop,
     before.isMostBelowTheEdge,
     scrollAfter - before.scrollY,
-  ]).toEqual([560, true, 0])
+  ]).toEqual([420, true, 0])
   await expect(view).not.toHaveAttribute('data-entered')
 })
 
@@ -324,6 +328,77 @@ test('on a phone the scan passes a row link whose box is 20 px high when its str
   ).toEqual([[20, 340, 80, true]])
 })
 
+test('on a phone the sweep that asks each target about one window first gives the verdicts of the whole spreading, with fewer questions to the browser: links 30 px high and covered over their lower part are not enough, a 44 px link, a 48 px button and a stretched row are', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setContent(`
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+      body { margin: 0; }
+      .gap { margin-top: 20px; }
+      li { position: relative; box-sizing: border-box; width: 340px; height: 80px; padding: 20px 12px; list-style: none; }
+      li a { display: block; height: 20px; }
+      li a::after { position: absolute; inset: 0; content: ''; }
+      .covered { position: relative; width: 200px; height: 44px; }
+      .covered a { display: block; height: 44px; }
+      .cover { position: absolute; right: 0; bottom: 0; left: 0; height: 14px; background: #444; }
+    </style>
+    <body>
+      <a class="gap" href="#a" style="display: block; width: 200px; height: 30px">Thirty</a>
+      <a class="gap" href="#b" style="display: block; width: 32px; height: 44px">Atlas</a>
+      <a class="gap" href="#c" style="display: block; width: 200px; height: 44px">Enough</a>
+      <button class="gap" style="width: 48px; height: 48px">Go</button>
+      <ul class="gap" style="margin-bottom: 0; padding: 0"><li><a href="#d">Row</a></li></ul>
+      <div class="gap covered"><a href="#e">Covered</a><div class="cover"></div></div>
+    </body>`)
+  await page.evaluate(() => {
+    let calls = 0
+    const original = document.elementFromPoint.bind(document)
+    document.elementFromPoint = (x, y) => {
+      calls += 1
+      return original(x, y)
+    }
+    Reflect.set(window, 'takeCalls', () => {
+      const taken = calls
+      calls = 0
+      return taken
+    })
+  })
+  const takeCalls = async (): Promise<number> =>
+    page.evaluate(() => {
+      const take: unknown = Reflect.get(window, 'takeCalls')
+      return typeof take === 'function' ? Number(take()) : -1
+    })
+
+  // Act
+  const spreadThrough = await measureHitAreas(page.locator('html'))
+  const callsOfSpreading = await takeCalls()
+  const asked = await measureHitAreas(page.locator('html'), {
+    stopWhenEnough: true,
+  })
+  const callsOfWindows = await takeCalls()
+
+  // Assert
+  expect(spreadThrough.map((area) => area.isEnough)).toEqual([
+    false,
+    false,
+    true,
+    true,
+    true,
+    false,
+  ])
+  expect(asked.map((area) => area.isEnough)).toEqual([
+    false,
+    false,
+    true,
+    true,
+    true,
+    false,
+  ])
+  expect(callsOfWindows).toBeLessThan(callsOfSpreading)
+})
+
 test('on a phone the scan passes a round button of 44 by 44 px: the corners of its box are its press', async ({
   page,
 }) => {
@@ -341,6 +416,29 @@ test('on a phone the scan passes a round button of 44 by 44 px: the corners of i
   expect(
     areas.map((area) => [area.hit.width, area.hit.height, area.isEnough]),
   ).toEqual([[44, 44, true]])
+})
+
+test('on a phone the scan names a round button of 42 by 44 px and one of 44 by 42 px: the corners of a round box are a press, a box short of 44 px is not made 44', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setContent(`
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <body style="margin: 0">
+      <button style="display: block; width: 42px; height: 44px; padding: 0; border: 0; border-radius: 50%">Go</button>
+      <button style="display: block; width: 44px; height: 42px; padding: 0; border: 0; border-radius: 12px">Go</button>
+    </body>`)
+
+  // Act
+  const areas = await measureHitAreas(page.locator('html'))
+
+  // Assert
+  expect(
+    areas.map((area) => [area.hit.width, area.hit.height, area.isEnough]),
+  ).toEqual([
+    [42, 44, false],
+    [44, 42, false],
+  ])
 })
 
 test('on a phone the scan measures a hidden checkbox by its label: a label 20 px high fails and one 44 px high passes', async ({

@@ -1,0 +1,451 @@
+<main class="sp" id="sp-top">
+  <h1>Text shimmer</h1>
+  <p class="lead">
+    A band of light that sweeps across a line of grey text while something is on
+    its way. The words stay real text; only the paint moves.
+  </p>
+  <div class="ctl">
+    <label class="opt"
+      ><input class="vh" type="checkbox" id="sp-play" /><span
+        class="bx"
+        aria-hidden="true"
+      ></span
+      >Play</label
+    >
+    <label class="opt"
+      ><input class="vh" type="checkbox" id="sp-pause" /><span
+        class="bx"
+        aria-hidden="true"
+      ></span
+      >Pause</label
+    >
+    <div class="seg" role="radiogroup" aria-label="Speed">
+      <label class="sg"
+        ><input
+          class="vh"
+          type="radio"
+          name="sp-speed"
+          id="sp-slow"
+        />Slow</label
+      >
+      <label class="sg"
+        ><input
+          class="vh"
+          type="radio"
+          name="sp-speed"
+          id="sp-normal"
+          checked
+        />Normal</label
+      >
+      <label class="sg"
+        ><input
+          class="vh"
+          type="radio"
+          name="sp-speed"
+          id="sp-fast"
+        />Fast</label
+      >
+    </div>
+  </div>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Still</h2>
+      <p class="note">
+        The band waits off the text, so every letter shows in the base grey.
+        This is the resting look, and the one reduced motion keeps.
+      </p>
+      <div class="it">
+        <p class="big shim">Sorting the seed list</p>
+        <span class="cn">Shimmer text at rest</span>
+      </div>
+      <div class="it">
+        <p class="big plain">Sorting the seed list</p>
+        <span class="cn">Plain text, for comparison</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Running</h2>
+      <p class="note">
+        Tick Play and the band crosses the line from left to right, then rests a
+        moment before the next pass. Speed sets how long a pass takes.
+      </p>
+      <div class="it">
+        <p class="big shim run">Sorting the seed list</p>
+        <span class="cn">Plays while Play is ticked</span>
+      </div>
+      <p class="note only-motion">
+        Your device allows motion. Tick Play to see the sweep.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Paused</h2>
+      <p class="note">
+        Tick Pause while Play runs and the band stops where it is. This one is
+        held mid-sweep.
+      </p>
+      <div class="it">
+        <p class="big shim frozen" aria-hidden="true">Sorting the seed list</p>
+        <span class="cn">Paused, held on</span>
+      </div>
+      <div class="it">
+        <p class="big shim run">Sorting the seed list</p>
+        <span class="cn">Live: stops with the Pause box</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Reduced motion</h2>
+      <p class="note">
+        With reduced motion on, Play does nothing: the line keeps its base grey
+        and stays readable. Words say what is happening.
+      </p>
+      <div class="it">
+        <p class="big shim">Sorting the seed list</p>
+        <span class="cn">Still, even with Play ticked</span>
+      </div>
+      <p class="note only-reduce">
+        Your device asks for reduced motion, so the shimmer will not play.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">On a loading label</h2>
+      <p class="note">
+        The classic use: a short status while a reply is being made. One status
+        line is announced; the sweep adds nothing for a screen reader.
+      </p>
+      <div class="duo">
+        <div class="chat">
+          <p class="you">Plan a seed swap for Saturday</p>
+          <p class="status shim run" role="status">Thinking…</p>
+        </div>
+        <div class="chat">
+          <p class="you">Plan a seed swap for Saturday</p>
+          <p class="reply">
+            Three tables, one for each kind of seed, and a sign-in sheet by the
+            door.
+          </p>
+        </div>
+      </div>
+      <p class="note">
+        Left: while waiting. Right: once the reply arrives the shimmer is gone.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">On a heading</h2>
+      <p class="note">
+        At display size the band reads as a gleam on the title. It runs once for
+        a moment, never beside text people are reading.
+      </p>
+      <h3 class="hd shim run tint">Plant something this spring</h3>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    --dur: 2s;
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cn {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+  }
+  .sp .it {
+    display: grid;
+    gap: 4px;
+    justify-items: start;
+    min-width: 0;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: -1px;
+    left: -1px;
+    width: calc(100% + 2px);
+    height: calc(100% + 2px);
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible,
+  .sp :has(> input.vh:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp input.vh:focus-visible {
+    outline: none;
+  }
+
+  /* Controls */
+  .sp .ctl {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+  }
+  .sp .opt:hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .bx {
+    position: relative;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    border: 2px solid #9a9a9a;
+    border-radius: 5px;
+    background: #0a0a0a;
+  }
+  .sp .opt:has(input:checked) .bx {
+    border-color: #7cb7ff;
+    background: #7cb7ff;
+  }
+  .sp .opt:has(input:checked) .bx::after {
+    content: '';
+    position: absolute;
+    top: 1px;
+    left: 5px;
+    width: 5px;
+    height: 10px;
+    border-right: 2px solid #0a0a0a;
+    border-bottom: 2px solid #0a0a0a;
+    transform: rotate(45deg);
+  }
+  .sp .seg {
+    display: inline-flex;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    overflow: hidden;
+  }
+  .sp .sg {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    cursor: pointer;
+  }
+  .sp .sg + .sg {
+    border-left: 1px solid #4a4a4a;
+  }
+  .sp .sg:hover {
+    background: #2c2c2c;
+  }
+  .sp .sg:has(input:checked) {
+    background: #f5f5f5;
+    color: #0a0a0a;
+  }
+  .sp .sg:has(> input.vh:focus-visible) {
+    outline-offset: -3px;
+  }
+  .sp:has(#sp-slow:checked) {
+    --dur: 3.4s;
+  }
+  .sp:has(#sp-fast:checked) {
+    --dur: 1.1s;
+  }
+
+  /* The shimmer: a bright band in a gradient clipped to the letters, parked off the text until it runs */
+  .sp .shim {
+    --base: #8f8f98;
+    --band: #ffffff;
+    display: inline-block;
+    max-width: 100%;
+    color: var(--base);
+  }
+  @supports (background-clip: text) or (-webkit-background-clip: text) {
+    .sp .shim {
+      background-image: linear-gradient(
+        90deg,
+        var(--base) 0,
+        var(--base) 40%,
+        var(--band) 50%,
+        var(--base) 60%,
+        var(--base) 100%
+      );
+      background-repeat: no-repeat;
+      background-size: 300% 100%;
+      background-position: 100% 0;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+  }
+  .sp .shim.frozen {
+    background-position: 50% 0;
+  }
+  .sp .shim.tint {
+    --base: #6f9cf0;
+  }
+  .sp .big {
+    font-size: 1.25rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .sp .plain {
+    color: #f5f5f5;
+  }
+  .sp .hd {
+    font-size: 2rem;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .sp .duo {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  }
+  .sp .chat {
+    display: grid;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid #3a3a3a;
+    border-radius: 10px;
+    background: #0a0a0a;
+  }
+  .sp .you {
+    justify-self: end;
+    max-width: 90%;
+    padding: 8px 12px;
+    border-radius: 14px 14px 4px 14px;
+    background: #2a2a2a;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+  .sp .status {
+    justify-self: start;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+  .sp .reply {
+    max-width: 92%;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+  .sp .only-motion,
+  .sp .only-reduce {
+    display: none;
+  }
+  @media (min-width: 40rem) {
+    .sp .hd {
+      font-size: 2.75rem;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .only-motion {
+      display: block;
+    }
+    @keyframes sp-sheen {
+      0% {
+        background-position: 100% 0;
+      }
+      70%,
+      100% {
+        background-position: 0 0;
+      }
+    }
+    .sp:has(#sp-play:checked) .shim.run {
+      animation: sp-sheen var(--dur) linear infinite;
+    }
+    .sp:has(#sp-pause:checked) .shim.run {
+      animation-play-state: paused;
+    }
+    .sp .opt,
+    .sp .sg {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sp .only-reduce {
+      display: block;
+    }
+  }
+</style>

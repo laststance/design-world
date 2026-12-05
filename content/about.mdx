@@ -1,0 +1,43 @@
+---
+title: Principles
+description: 'What Design World is for, how an entry is made, and what never goes into it.'
+---
+
+## What the site is for
+
+Design World is a reference for developers who build interfaces with a coding agent. You ask an agent for the thing you see, and it helps to know what that thing is called. Each entry gives the thing a name, says what it is used for, lists the checks that make a result right, and runs the variants it has.
+
+An entry also holds the phrases a person uses before they know the name, in English and in Japanese, so that you can find it from a description.
+
+## How an entry is made
+
+The name is a word that a source holds. We do not coin names and we do not coin definitions. Each entry links its sources and says what to look for in each.
+
+The words are ours. The definition is one sentence, and what the thing is used for is two to four sentences, written for this site and not copied from a source.
+
+The specimens are ours too. Each variant runs on its own page, built for this site with React, Base UI and Tailwind, with sample content made up for it. A specimen is made to work with a mouse, a keyboard and a touch screen, and the tests press its controls and measure its touch targets.
+
+A decision compares two or three variants on one question and says when to choose each.
+
+## What is published, and when
+
+What is written is published at once. The site has no drafts and no step that waits for approval. A page that breaks a rule of the content fails the build, with a code that `ERRORS.md` in the repository explains.
+
+Every page is held to the same rules: no violation that axe finds, every action by keyboard, a visible focus mark, touch targets of 44 by 44 px, and motion only for readers who have not asked for less.
+
+## What never goes in
+
+- Other people's material: no screenshot of another product, none of its text, and no personal data. A product or a design system is named only to say where a name or an idea comes from.
+- Names or definitions that nobody wrote: an entry's name is always a word that a source holds.
+- Private files: captures and trial sessions kept for study stay out of the repository and the build. A variant made from one names it by a hash of the file, and the file never goes in.
+- Code a page does not use: each page loads the code of its own specimen only.
+
+The text is free to copy and adapt with credit, and the code is free to use. The licence page says which licence covers what.
+
+## Written for people and for agents
+
+Each page of the Atlas, each decision and each of these pages also exists as plain Markdown at its own address with `.md` added, and the site is listed in `llms.txt`. An agent reads the same words you do. The page For agents lists every address.
+
+## When something is wrong
+
+Every entry page has "Report a problem", which opens a new issue with the page's address filled in. The changelog records, for each version, how many entries the site holds, the names it added and how many findings each of its four reviews raised.

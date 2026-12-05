@@ -1,0 +1,1204 @@
+<main class="sp" id="sp-top">
+  <h1>Floating toolbar</h1>
+  <p class="lead">
+    A pill of icon actions that floats near the bottom of a document and folds
+    into one round button. Try the buttons, fold it, and Tab through it.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Live toolbar over a note</h2>
+      <p class="note">
+        Bold, Italic and List change the sample text. Link is a plain action,
+        Undo is disabled until there is something to undo, and the last button
+        folds the pill away and brings it back. Scroll the note: the pill stays
+        near the bottom.
+      </p>
+      <div
+        class="stage"
+        tabindex="0"
+        role="region"
+        aria-label="Sample note, scrollable"
+      >
+        <article class="docpage">
+          <p class="doc-title">Seed swap, first Saturday</p>
+          <p class="doc-meta">Notes for the table volunteers</p>
+          <ul class="sample">
+            <li>Bring jars, labels and a pencil.</li>
+            <li>Sort seeds by what they grow into, not by name.</li>
+            <li>Leave the last tray of beans for the school garden.</li>
+          </ul>
+          <p class="para">
+            The hall opens at nine and the first hour is for people who bring
+            seeds. After ten the tables are open to everyone, and anything left
+            over goes into the paper envelopes by the door.
+          </p>
+          <p class="para">
+            Please write the year on every envelope. Seeds older than three
+            years go on the small table at the back, marked with a green dot.
+          </p>
+          <p class="para">
+            Tea and cups are on the window ledge. The kettle is the one with the
+            blue handle; the other one is for the plant sale.
+          </p>
+          <p class="para">
+            When the tables are cleared, wipe them down and stack the chairs by
+            the stage. Whoever locks up keeps the key until the next swap.
+          </p>
+        </article>
+        <div class="dock">
+          <div class="ft" role="toolbar" aria-label="Text formatting">
+            <div class="acts">
+              <div class="acts-in">
+                <label class="tool"
+                  ><input class="vh" type="checkbox" id="ft-bold" /><svg
+                    viewBox="0 0 24 24"
+                    width="20"
+                    height="20"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path
+                      d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7.5a3.5 3.5 0 0 1 0 7H7z"
+                    /></svg
+                  ><span class="vh">Bold</span
+                  ><span class="tip first" aria-hidden="true">Bold</span></label
+                ><label class="tool"
+                  ><input class="vh" type="checkbox" id="ft-italic" /><svg
+                    viewBox="0 0 24 24"
+                    width="20"
+                    height="20"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path d="M10 5h8M6 19h8M14.5 5l-5 14" /></svg
+                  ><span class="vh">Italic</span
+                  ><span class="tip" aria-hidden="true">Italic</span></label
+                ><label class="tool"
+                  ><input class="vh" type="checkbox" id="ft-list" /><svg
+                    viewBox="0 0 24 24"
+                    width="20"
+                    height="20"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path
+                      d="M9.5 6H20M9.5 12H20M9.5 18H20M4.5 6h.01M4.5 12h.01M4.5 18h.01"
+                    /></svg
+                  ><span class="vh">Bulleted list</span
+                  ><span class="tip" aria-hidden="true">List</span></label
+                ><button type="button" class="tool">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="20"
+                    height="20"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path
+                      d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"
+                    /></svg
+                  ><span class="vh">Link</span
+                  ><span class="tip" aria-hidden="true">Link</span></button
+                ><span class="sep"></span
+                ><button type="button" class="tool" disabled>
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="20"
+                    height="20"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path
+                      d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"
+                    /></svg
+                  ><span class="vh">Undo</span>
+                </button>
+              </div>
+            </div>
+            <label class="tool fold"
+              ><input class="vh" type="checkbox" checked /><svg
+                class="ic-hide"
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="m6 9 6 6 6-6" /></svg
+              ><svg
+                class="ic-show"
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="m4 20 1-4L16 5a2.1 2.1 0 0 1 3 3L8 19z" /></svg
+              ><span class="vh">Show formatting tools</span
+              ><span class="tip last tip-hide" aria-hidden="true">Fold</span
+              ><span class="tip last tip-show" aria-hidden="true"
+                >Unfold</span
+              ></label
+            >
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Expanded</h2>
+      <p class="note">
+        The whole pill: formatting tools, a divider, Undo, and the fold button
+        at the end. Surface and edge stand clear of the text under it.
+      </p>
+      <div class="pic" aria-hidden="true">
+        <div class="ft">
+          <div class="row">
+            <span class="tool"
+              ><svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7.5a3.5 3.5 0 0 1 0 7H7z"
+                /></svg
+              ><span class="tip first" aria-hidden="true">Bold</span></span
+            ><span class="tool"
+              ><svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M10 5h8M6 19h8M14.5 5l-5 14" /></svg
+              ><span class="tip" aria-hidden="true">Italic</span></span
+            ><span class="tool"
+              ><svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"
+                /></svg
+              ><span class="tip" aria-hidden="true">Link</span></span
+            ><span class="sep"></span
+            ><span class="tool"
+              ><svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></svg
+              ><span class="tip" aria-hidden="true">Undo</span></span
+            >
+          </div>
+          <span class="tool fold"
+            ><svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="m6 9 6 6 6-6" /></svg
+          ></span>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Collapsed</h2>
+      <p class="note">
+        Folded to one round button with a pen on it. The tools are out of the
+        Tab order until it is opened again.
+      </p>
+      <div class="pic" aria-hidden="true">
+        <div class="ft is-folded">
+          <span class="tool fold"
+            ><svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="m4 20 1-4L16 5a2.1 2.1 0 0 1 3 3L8 19z" /></svg
+          ></span>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover (held on)</h2>
+      <p class="note">
+        A lighter round fill and a small label that names the icon. Point at a
+        tool in the live pill for the real thing.
+      </p>
+      <div class="pic" aria-hidden="true">
+        <div class="ft">
+          <div class="row">
+            <span class="tool"
+              ><svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7.5a3.5 3.5 0 0 1 0 7H7z"
+                /></svg
+              ><span class="tip first" aria-hidden="true">Bold</span></span
+            ><span class="tool is-hover"
+              ><svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M10 5h8M6 19h8M14.5 5l-5 14" /></svg
+              ><span class="tip" aria-hidden="true">Italic</span></span
+            ><span class="tool"
+              ><svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"
+                /></svg
+              ><span class="tip" aria-hidden="true">Link</span></span
+            ><span class="sep"></span
+            ><span class="tool"
+              ><svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></svg
+              ><span class="tip" aria-hidden="true">Undo</span></span
+            >
+          </div>
+          <span class="tool fold"
+            ><svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="m6 9 6 6 6-6" /></svg
+          ></span>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus (held on)</h2>
+      <p class="note">
+        A 3 px blue ring inside the round button, with the same label. Tab into
+        the live pill for the real ring.
+      </p>
+      <div class="pic" aria-hidden="true">
+        <div class="ft">
+          <div class="row">
+            <span class="tool"
+              ><svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7.5a3.5 3.5 0 0 1 0 7H7z"
+                /></svg
+              ><span class="tip first" aria-hidden="true">Bold</span></span
+            ><span class="tool"
+              ><svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M10 5h8M6 19h8M14.5 5l-5 14" /></svg
+              ><span class="tip" aria-hidden="true">Italic</span></span
+            ><span class="tool is-focus"
+              ><svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"
+                /></svg
+              ><span class="tip" aria-hidden="true">Link</span></span
+            ><span class="sep"></span
+            ><span class="tool"
+              ><svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></svg
+              ><span class="tip" aria-hidden="true">Undo</span></span
+            >
+          </div>
+          <span class="tool fold"
+            ><svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="m6 9 6 6 6-6" /></svg
+          ></span>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Collapsed, focus (held on)</h2>
+      <p class="note">
+        The round button is the one Tab stop of a folded pill. It keeps the same
+        blue ring, and Space or Enter unfolds the pill.
+      </p>
+      <div class="pic" aria-hidden="true">
+        <div class="ft is-folded">
+          <span class="tool fold is-focus"
+            ><svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="m4 20 1-4L16 5a2.1 2.1 0 0 1 3 3L8 19z" /></svg
+          ></span>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Pressed (held on)</h2>
+      <p class="note">
+        The fill goes brighter and the button sinks while the press is down.
+      </p>
+      <div class="pic" aria-hidden="true">
+        <div class="ft">
+          <div class="row">
+            <span class="tool"
+              ><svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7.5a3.5 3.5 0 0 1 0 7H7z"
+                /></svg
+              ><span class="tip first" aria-hidden="true">Bold</span></span
+            ><span class="tool"
+              ><svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M10 5h8M6 19h8M14.5 5l-5 14" /></svg
+              ><span class="tip" aria-hidden="true">Italic</span></span
+            ><span class="tool is-pressed"
+              ><svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"
+                /></svg
+              ><span class="tip" aria-hidden="true">Link</span></span
+            ><span class="sep"></span
+            ><span class="tool"
+              ><svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></svg
+              ><span class="tip" aria-hidden="true">Undo</span></span
+            >
+          </div>
+          <span class="tool fold"
+            ><svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="m6 9 6 6 6-6" /></svg
+          ></span>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Disabled action</h2>
+      <p class="note">
+        Undo is dimmed and takes no press and no focus, because nothing has
+        changed yet.
+      </p>
+      <div class="pic" aria-hidden="true">
+        <div class="ft">
+          <div class="row">
+            <span class="tool"
+              ><svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7.5a3.5 3.5 0 0 1 0 7H7z"
+                /></svg
+              ><span class="tip first" aria-hidden="true">Bold</span></span
+            ><span class="tool"
+              ><svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M10 5h8M6 19h8M14.5 5l-5 14" /></svg
+              ><span class="tip" aria-hidden="true">Italic</span></span
+            ><span class="tool"
+              ><svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"
+                /></svg
+              ><span class="tip" aria-hidden="true">Link</span></span
+            ><span class="sep"></span
+            ><span class="tool is-disabled"
+              ><svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></svg
+              ><span class="tip" aria-hidden="true">Undo</span></span
+            >
+          </div>
+          <span class="tool fold"
+            ><svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="m6 9 6 6 6-6" /></svg
+          ></span>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Selected (toggle on)</h2>
+      <p class="note">
+        A tool that is switched on keeps a blue tint and a ring of the same
+        blue. In the live pill, Bold, Italic and List behave like this.
+      </p>
+      <div class="pic" aria-hidden="true">
+        <div class="ft">
+          <div class="row">
+            <span class="tool is-on"
+              ><svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7.5a3.5 3.5 0 0 1 0 7H7z"
+                /></svg
+              ><span class="tip first" aria-hidden="true">Bold</span></span
+            ><span class="tool"
+              ><svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M10 5h8M6 19h8M14.5 5l-5 14" /></svg
+              ><span class="tip" aria-hidden="true">Italic</span></span
+            ><span class="tool"
+              ><svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"
+                /></svg
+              ><span class="tip" aria-hidden="true">Link</span></span
+            ><span class="sep"></span
+            ><span class="tool"
+              ><svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></svg
+              ><span class="tip" aria-hidden="true">Undo</span></span
+            >
+          </div>
+          <span class="tool fold"
+            ><svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="m6 9 6 6 6-6" /></svg
+          ></span>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp table,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cn {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+  }
+  .sp .it {
+    display: grid;
+    gap: 4px;
+    justify-items: start;
+    min-width: 0;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible,
+  .sp .is-focus,
+  .sp :has(> input.vh:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp input.vh:focus-visible {
+    outline: none;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .btn:hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .btn:active {
+    background: #3a3a3a;
+  }
+
+  /* The note: a scroller that the pill floats over */
+  .sp .stage {
+    position: relative;
+    height: 24rem;
+    overflow: auto;
+    border: 1px solid #2e2e2e;
+    border-radius: 16px;
+    background: #101010;
+  }
+  .sp .docpage {
+    display: grid;
+    gap: 12px;
+    padding: 24px 20px 24px;
+  }
+  .sp .doc-title {
+    font-size: 1.25rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp .doc-meta {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #a3a3a3;
+  }
+  .sp .para {
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: #cfcfcf;
+  }
+  .sp .sample {
+    display: grid;
+    gap: 6px;
+    margin: 4px 0;
+    padding: 14px 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 10px;
+    background: #181818;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp .stage:has(#ft-bold:checked) .sample {
+    font-weight: 600;
+  }
+  .sp .stage:has(#ft-italic:checked) .sample {
+    font-style: italic;
+  }
+  .sp .stage:has(#ft-list:checked) .sample li {
+    display: list-item;
+    margin-left: 1.25rem;
+    list-style: disc;
+  }
+
+  /* The pill: solid, with its tools in a row that can fold away */
+  .sp .dock {
+    position: sticky;
+    bottom: 14px;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    padding: 0 12px;
+    pointer-events: none;
+  }
+  .sp .ft {
+    display: flex;
+    align-items: center;
+    max-width: 100%;
+    padding: 4px;
+    border: 1px solid #4a4a4a;
+    border-radius: 999px;
+    background: #262626;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    pointer-events: auto;
+  }
+  .sp .ft:has(.fold input:not(:checked)),
+  .sp .ft.is-folded {
+    border-color: #f5f5f5;
+    background: #f5f5f5;
+  }
+  .sp .acts {
+    display: grid;
+    grid-template-columns: 1fr;
+    min-width: 0;
+  }
+  .sp .acts-in,
+  .sp .row {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+  .sp .acts-in {
+    clip-path: inset(-44px 0 0 0);
+  }
+  .sp .ft:has(.fold input:not(:checked)) .acts {
+    grid-template-columns: 0fr;
+    visibility: hidden;
+  }
+  .sp .sep {
+    flex: none;
+    width: 1px;
+    height: 24px;
+    margin: 0 6px;
+    background: #4a4a4a;
+  }
+  .sp .tool {
+    position: relative;
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #e8e8e8;
+    font: inherit;
+    cursor: pointer;
+  }
+  .sp .tool svg {
+    display: block;
+  }
+  .sp .tool:hover:not(:disabled),
+  .sp .tool.is-hover {
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+  }
+  .sp .tool:active:not(:disabled),
+  .sp .tool.is-pressed {
+    background: rgba(255, 255, 255, 0.28);
+    color: #ffffff;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
+  }
+  .sp .tool:not(.fold):has(> input:checked),
+  .sp .tool.is-on {
+    background: rgba(124, 183, 255, 0.24);
+    color: #d6e9ff;
+    box-shadow: inset 0 0 0 1px rgba(124, 183, 255, 0.65);
+  }
+  .sp .tool:disabled,
+  .sp .tool.is-disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .sp .ft .tool:focus-visible,
+  .sp .ft .tool:has(> input.vh:focus-visible),
+  .sp .ft .tool.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: -3px;
+  }
+  .sp .ft:has(.fold input:not(:checked)) .fold,
+  .sp .ft.is-folded .fold {
+    color: #0a0a0a;
+  }
+  .sp .ft:has(.fold input:not(:checked)) .fold:hover {
+    background: rgba(0, 0, 0, 0.1);
+  }
+  .sp .ft:has(.fold input:checked) .ic-show,
+  .sp .ft:has(.fold input:not(:checked)) .ic-hide,
+  .sp .ft:has(.fold input:checked) .tip-show,
+  .sp .ft:has(.fold input:not(:checked)) .tip-hide {
+    display: none;
+  }
+
+  /* The label that names an icon, shown over a tool that is pointed at or has the focus */
+  .sp .tip {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    z-index: 5;
+    padding: 3px 8px;
+    border-radius: 8px;
+    background: #f5f5f5;
+    color: #0a0a0a;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.4;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-50%);
+  }
+  .sp .tip.first {
+    left: 0;
+    transform: none;
+  }
+  .sp .tip.last {
+    right: 0;
+    left: auto;
+    transform: none;
+  }
+  .sp .tool:hover .tip,
+  .sp .tool:focus-visible .tip,
+  .sp .tool:has(> input:focus-visible) .tip,
+  .sp .tool.is-hover .tip,
+  .sp .tool.is-focus .tip {
+    opacity: 1;
+  }
+
+  /* Pictures of one state: the pill on a made-up page of text lines */
+  .sp .pic {
+    display: grid;
+    align-content: end;
+    justify-items: center;
+    min-height: 150px;
+    padding: 16px 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background:
+      repeating-linear-gradient(180deg, #262626 0 7px, transparent 7px 19px),
+      #151515;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .ft {
+      transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease;
+    }
+    .sp .acts {
+      transition:
+        grid-template-columns 0.25s ease,
+        visibility 0s linear 0s;
+    }
+    .sp .ft:has(.fold input:not(:checked)) .acts {
+      transition:
+        grid-template-columns 0.25s ease,
+        visibility 0s linear 0.25s;
+    }
+    .sp .tool {
+      transition:
+        background-color 0.15s ease,
+        color 0.15s ease,
+        transform 0.12s ease;
+    }
+    .sp .tool:active:not(:disabled),
+    .sp .tool.is-pressed {
+      transform: scale(0.92);
+    }
+    .sp .tip {
+      transition: opacity 0.12s ease;
+    }
+  }
+</style>

@@ -1,0 +1,13 @@
+{
+  "id": "pie-chart--survey-answers",
+  "entry": "pie-chart",
+  "title": "Survey pie with a legend table",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A pie of survey answers whose slices and table rows pick each other, with the values also given as text and every state named.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "pie-chart/survey-answers.html",
+  "position": 1
+}

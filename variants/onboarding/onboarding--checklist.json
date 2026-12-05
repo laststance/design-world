@@ -1,0 +1,15 @@
+{
+  "id": "onboarding--checklist",
+  "entry": "onboarding",
+  "title": "Setup checklist",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "A checklist that fills as the reader does four real things in the app beside it, with Show me buttons, a Dismiss that always works, a count that keeps growing while it is set aside, and an all-set state.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "onboarding/Checklist.tsx",
+  "position": 2,
+  "siteKinds": ["product-app"]
+}

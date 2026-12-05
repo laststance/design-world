@@ -6,6 +6,11 @@ import { compareAccessibilityTree } from '../../lib/accessibility-tree.ts'
 
 import { recordedVariants, recordingAtOwnWindow } from './recorded-variants.ts'
 
+// The trees are recorded with reduced motion (`pnpm specimens:record` opens each page that way, so that nothing is
+// caught mid-animation), so the running specimen is read the same way: a thing that moves by itself (a typed line, a
+// word that rotates) names a different phase at every moment, and with the setting on it holds one still
+test.use({ reducedMotion: 'reduce' })
+
 /** Every variant that has a file, as its tree was recorded. */
 const RECORDINGS = recordedVariants().map(recordingAtOwnWindow)
 

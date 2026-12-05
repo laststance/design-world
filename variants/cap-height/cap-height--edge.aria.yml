@@ -1,0 +1,34 @@
+- main:
+  - heading "Cap height" [level=1]
+  - paragraph: The height of a capital letter above the baseline, and the edge that designers mean when they ask for text to line up flush. It is shorter than the box that CSS draws around a line, which is why boxes that look aligned are not.
+  - heading "Measured on a flat capital" [level=2]
+  - img "The capitals H and E drawn large, with ruler lines at the cap height and at the baseline": HE cap height baseline
+  - paragraph: "The measurement is taken from flat capitals such as H and E: from the baseline to their top edge, 0.7 em in this face. Round capitals like O are drawn a few units taller so that they do not look short, so they are not the ones measured."
+  - heading "Icon set to 1em" [level=2]
+  - 'img "A flag icon one em tall beside the word Flagged: the icon stands higher than the capital F and the other letters, between a cap height line and a baseline"': Flagged
+  - paragraph: An icon sized to the em is drawn against the em box. It sits on the baseline and towers 0.3 em over the capital F next to it, so it reads as a thing beside the line, not part of it.
+  - heading "Icon set to 1cap" [level=2]
+  - 'img "The same flag icon set to one cap height beside the word Flagged: its top edge meets the top of the capital F and its foot sits on the baseline"': Flagged
+  - paragraph:
+    - code: "height: 1cap"
+    - text: stops where the capitals stop. The icon meets the cap line and the baseline, and a change of typeface changes the icon with it, which a fixed pixel size would not.
+  - heading "Tops lined up by box or by cap height" [level=2]
+  - group "A large number and a small caption aligned by the tops of their boxes": 24 Open items this week
+  - paragraph: Both boxes start at the top, yet the caption's capitals stand about 10 px above the numeral's.
+  - group "The same number and caption with each box pulled up so that the tops of their capitals meet one line": 24 Open items this week
+  - paragraph:
+    - text: Each box is pulled up by the space above its capitals, so both meet the blue line. In CSS this is
+    - code: "text-box-trim: trim-start"
+    - text: with
+    - code: "text-box-edge: cap alphabetic"
+    - text: ; here it is drawn with margins, which works in every browser.
+  - heading "The same metric as a CSS length" [level=2]
+  - 'group "Three bars next to letters: a bar one cap height tall beside H, a bar one ex tall beside x, and a bar one em tall beside M"': H x M
+  - paragraph:
+    - text: "Left to right:"
+    - code: 1cap
+    - text: is as tall as the H,
+    - code: 1ex
+    - text: is as tall as the x, and
+    - code: 1em
+    - text: is taller than both because it is the size of the font and not the size of a letter. The first two follow the typeface; a pixel value does not.

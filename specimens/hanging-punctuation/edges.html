@@ -1,0 +1,321 @@
+<main class="sp" id="sp-top">
+  <h1>Hanging punctuation</h1>
+  <p class="lead">
+    Quotes, hyphens and other light marks sit outside the text column so that
+    the edge of the text reads as straight. The orange line marks the edge of
+    the column in each sample.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Not hung: the quote dents the edge</h2>
+      <div class="col">
+        <p class="q">
+          “Nobody told us the lamp was broken until the evening, and by then the
+          whole house had learned to read by the window,” she wrote in the
+          margin of the ledger.
+        </p>
+      </div>
+      <p class="note">
+        The mark takes the first spot in the line, so the first letter starts a
+        few points to the right of every other first letter.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hung with a negative text-indent</h2>
+      <div class="col">
+        <p class="q hung">
+          “Nobody told us the lamp was broken until the evening, and by then the
+          whole house had learned to read by the window,” she wrote in the
+          margin of the ledger.
+        </p>
+      </div>
+      <p class="note">
+        <code>text-indent: -0.4em</code> on the paragraph that starts with the
+        mark pushes it into the margin. The first letter lands on the edge, and
+        it works in every browser.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">The property, with the same result everywhere</h2>
+      <div class="col">
+        <p class="q native">
+          “Nobody told us the lamp was broken until the evening, and by then the
+          whole house had learned to read by the window,” she wrote in the
+          margin of the ledger.
+        </p>
+      </div>
+      <code class="markup"
+        >hanging-punctuation: first; @supports not (hanging-punctuation: first)
+        { text-indent: -0.4em; }</code
+      >
+      <p class="note">
+        The property is only in Safari today. Where it is missing, the negative
+        indent draws the same hang, so this cell looks the same in every
+        browser.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Bullets hang the same way</h2>
+      <div class="pair">
+        <div>
+          <p class="val">Marker inside the text</p>
+          <div class="col">
+            <ul class="bul in">
+              <li>Bring the ledger and the spare key to the front desk.</li>
+              <li>Leave the lamp on the sill, switched off.</li>
+            </ul>
+          </div>
+        </div>
+        <div>
+          <p class="val">Marker outside the text</p>
+          <div class="col">
+            <ul class="bul out">
+              <li>Bring the ledger and the spare key to the front desk.</li>
+              <li>Leave the lamp on the sill, switched off.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <p class="note">
+        A marker inside the box pulls the first line in and wraps the second
+        line under it. An outside marker hangs in the margin and the text keeps
+        one edge.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">The right edge: hyphens, commas and full stops</h2>
+      <div class="pair">
+        <div>
+          <p class="val">Marks inside the line</p>
+          <div class="col both">
+            <p class="lines">
+              <span class="ln">The workshop opened early in the morn-</span>
+              <span class="ln">ing, and the first visitors found the</span>
+              <span class="ln">benches already set out, the tools,</span>
+              <span class="ln">hung on the wall in neat rows, and a</span>
+              <span class="ln">pot of tea waiting beside the door.</span>
+            </p>
+          </div>
+        </div>
+        <div>
+          <p class="val">Marks hung past the edge</p>
+          <div class="col both">
+            <p class="lines">
+              <span class="ln"
+                >The workshop opened early in the morn<span class="hz"
+                  >-</span
+                ></span
+              >
+              <span class="ln">ing, and the first visitors found the</span>
+              <span class="ln"
+                >benches already set out, the tools<span class="hc"
+                  >,</span
+                ></span
+              >
+              <span class="ln">hung on the wall in neat rows, and a</span>
+              <span class="ln"
+                >pot of tea waiting beside the door<span class="hp"
+                  >.</span
+                ></span
+              >
+            </p>
+          </div>
+        </div>
+      </div>
+      <p class="note">
+        In justified lines both edges are meant to be flush. A hyphen or a comma
+        inside the line is mostly white space, so the right edge looks eaten
+        away; hung, the letters line up and the marks stand in the margin. The
+        lines are broken by hand here so that the picture is the same
+        everywhere.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .cell.wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .val {
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+    overflow-wrap: anywhere;
+  }
+  .sp .markup {
+    display: block;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #0a0a0a;
+    white-space: pre-wrap;
+    line-height: 1.5;
+  }
+
+  /* The column: the orange rule is the edge of the text that the eye should find. */
+  .sp .col {
+    position: relative;
+    isolation: isolate;
+    margin: 4px 0 4px 14px;
+  }
+  .sp .col::before {
+    content: '';
+    position: absolute;
+    top: -4px;
+    bottom: -4px;
+    left: -1px;
+    width: 2px;
+    z-index: -1;
+    background: #ffb454;
+  }
+  .sp .col.both {
+    margin: 4px 14px 4px 14px;
+    width: 16rem;
+    max-width: calc(100% - 28px);
+  }
+  .sp .col.both::after {
+    content: '';
+    position: absolute;
+    top: -4px;
+    bottom: -4px;
+    right: -1px;
+    width: 2px;
+    z-index: -1;
+    background: #ffb454;
+  }
+  .sp .q {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+  }
+
+  /* An opening quote in Albert Sans is 0.403em wide at weight 400: the indent hangs it exactly. */
+  .sp .q.hung {
+    text-indent: -0.403em;
+  }
+  .sp .q.native {
+    hanging-punctuation: first;
+  }
+  @supports not (hanging-punctuation: first) {
+    .sp .q.native {
+      text-indent: -0.403em;
+    }
+  }
+
+  /* Bullets: the marker inside the box against the marker outside it. */
+  .sp .bul {
+    margin: 0;
+    padding: 0;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .sp .bul li {
+    overflow-wrap: anywhere;
+  }
+  .sp .bul li + li {
+    margin-top: 6px;
+  }
+  .sp .bul.in {
+    list-style: disc inside;
+  }
+  .sp .bul.out {
+    list-style: disc outside;
+  }
+
+  /* Justified lines broken by hand, so the demonstration does not depend on a browser's line breaking. */
+  .sp .lines {
+    font-size: 0.8125rem;
+    line-height: 1.6;
+  }
+  .sp .ln {
+    display: block;
+    white-space: nowrap;
+    text-align: justify;
+    text-align-last: justify;
+  }
+  /* A hung mark is a zero-width box: the line is measured without it, so it stays outside the edge. */
+  .sp .hz,
+  .sp .hc,
+  .sp .hp {
+    display: inline-block;
+    width: 0;
+    white-space: nowrap;
+  }
+  .sp .pair {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  }
+  .sp .pair > div {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+  }
+</style>

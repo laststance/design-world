@@ -1,0 +1,365 @@
+<main class="sp" id="sp-top">
+  <h1>Blend mode</h1>
+  <p class="lead">
+    Where one layer sits on another, the browser can cover the lower one or run
+    arithmetic on the two colours. Every sample below uses the same orange
+    circle and the same blue circle on one slate surface; only the blue circle's
+    mode changes.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Normal</h2>
+      <div
+        class="stage m-normal"
+        role="img"
+        aria-label="An orange circle with a blue circle laid over it: the blue circle covers the orange one where they meet"
+      >
+        <div class="duo"><span class="a"></span><span class="b"></span></div>
+      </div>
+      <p class="code-line"><code>mix-blend-mode: normal</code></p>
+      <p class="note">
+        The default. The top circle simply covers what is under it. The only way
+        to let the backdrop through is to lower the opacity.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Multiply</h2>
+      <div
+        class="stage m-multiply"
+        role="img"
+        aria-label="The same circles with the blue one multiplied: it turns dark navy and the place where the circles meet is a dark olive"
+      >
+        <div class="duo"><span class="a"></span><span class="b"></span></div>
+      </div>
+      <p class="code-line"><code>mix-blend-mode: multiply</code></p>
+      <p class="note">
+        Each channel is multiplied by the one behind it, so the result is never
+        lighter than either layer, and a white layer changes nothing. Where the
+        circles meet it is darkest.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Screen</h2>
+      <div
+        class="stage m-screen"
+        role="img"
+        aria-label="The same circles with the blue one screened: it turns a light blue and the place where the circles meet is a pale pink"
+      >
+        <div class="duo"><span class="a"></span><span class="b"></span></div>
+      </div>
+      <p class="code-line"><code>mix-blend-mode: screen</code></p>
+      <p class="note">
+        Both layers are inverted, multiplied and inverted again, so the result
+        is never darker than either layer, and a black layer changes nothing.
+        Where the circles meet it is lightest.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Overlay</h2>
+      <div
+        class="stage m-overlay"
+        role="img"
+        aria-label="The same circles with the blue one in overlay: it becomes a deeper blue and the place where the circles meet is a coral"
+      >
+        <div class="duo"><span class="a"></span><span class="b"></span></div>
+      </div>
+      <p class="code-line"><code>mix-blend-mode: overlay</code></p>
+      <p class="note">
+        Dark parts of the backdrop get darker and light parts get lighter, which
+        steepens contrast. Grain and texture layers are often laid on in this
+        mode.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Difference</h2>
+      <div
+        class="stage m-difference"
+        role="img"
+        aria-label="The same circles with the blue one in difference: it turns a dark blue and the place where the circles meet is a vivid magenta"
+      >
+        <div class="duo"><span class="a"></span><span class="b"></span></div>
+      </div>
+      <p class="code-line"><code>mix-blend-mode: difference</code></p>
+      <p class="note">
+        Each channel becomes the gap between the two layers' values, so equal
+        colours give black. The result is computed, not chosen, and can land on
+        any colour.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Luminosity</h2>
+      <div
+        class="stage m-luminosity"
+        role="img"
+        aria-label="The same circles with the blue one in luminosity: it turns a grey on the slate surface and a dark orange where it meets the orange circle"
+      >
+        <div class="duo"><span class="a"></span><span class="b"></span></div>
+      </div>
+      <p class="code-line"><code>mix-blend-mode: luminosity</code></p>
+      <p class="note">
+        A mode that works on the whole colour rather than channel by channel:
+        the brightness comes from the top layer, and the hue and saturation from
+        what is behind it.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Isolation keeps a blend inside its card</h2>
+      <div class="twins">
+        <figure class="twin">
+          <div
+            class="leak"
+            role="img"
+            aria-label="An orange shape inside a card on a striped page, multiplied with no isolation: the stripes of the page show through the shape"
+          >
+            <div class="card">
+              <span class="shape"></span>
+            </div>
+          </div>
+          <figcaption>
+            <span class="count">Without isolation</span>
+            <code>mix-blend-mode: multiply</code>
+          </figcaption>
+        </figure>
+        <figure class="twin">
+          <div
+            class="leak"
+            role="img"
+            aria-label="The same orange shape in a card with isolation: the shape stays one flat orange"
+          >
+            <div class="card iso">
+              <span class="shape"></span>
+            </div>
+          </div>
+          <figcaption>
+            <span class="count">With isolation</span>
+            <code>isolation: isolate</code>
+          </figcaption>
+        </figure>
+      </div>
+      <p class="note">
+        A blend reaches back as far as the nearest stacking context. The card on
+        the left makes none, so its shape multiplies with the striped page
+        behind the card. <code>isolation: isolate</code> makes the card the
+        floor on purpose, and the shape blends only with what is inside it.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">background-blend-mode stays on one element</h2>
+      <div class="twins">
+        <figure class="twin">
+          <div
+            class="own bg-normal"
+            role="img"
+            aria-label="A box with an orange background colour and a black to white gradient over it, normal: the gradient covers the colour and shows as a grey ramp"
+          ></div>
+          <figcaption>
+            <span class="count">Normal</span>
+            <code>background-blend-mode: normal</code>
+          </figcaption>
+        </figure>
+        <figure class="twin">
+          <div
+            class="own bg-multiply"
+            role="img"
+            aria-label="The same box with the gradient multiplied into the orange: the ramp runs from black to orange"
+          ></div>
+          <figcaption>
+            <span class="count">Multiply</span>
+            <code>background-blend-mode: multiply</code>
+          </figcaption>
+        </figure>
+      </div>
+      <p class="note">
+        This property blends only the layers of one element's own background
+        with each other, and never touches the page behind. Here a gradient
+        image blends with the orange background colour of the same box.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp figure {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .cell.wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+    overflow-wrap: anywhere;
+  }
+  .sp .code-line {
+    overflow-wrap: anywhere;
+  }
+
+  /* The stage is its own stacking context, so a blend reaches its slate surface and no further. */
+  .sp .stage {
+    position: relative;
+    isolation: isolate;
+    height: 8rem;
+    border-radius: 8px;
+    background: #4a4f5c;
+    overflow: hidden;
+  }
+  .sp .duo {
+    position: absolute;
+    inset: 0;
+    width: 9rem;
+    height: 5.5rem;
+    margin: auto;
+  }
+  .sp .duo .a,
+  .sp .duo .b {
+    position: absolute;
+    top: 0;
+    width: 5.5rem;
+    height: 5.5rem;
+    border-radius: 50%;
+  }
+  .sp .duo .a {
+    left: 0;
+    background: #ff7a2f;
+  }
+  .sp .duo .b {
+    left: 3.5rem;
+    background: #2f7bff;
+  }
+  .sp .m-normal .b {
+    mix-blend-mode: normal;
+  }
+  .sp .m-multiply .b {
+    mix-blend-mode: multiply;
+  }
+  .sp .m-screen .b {
+    mix-blend-mode: screen;
+  }
+  .sp .m-overlay .b {
+    mix-blend-mode: overlay;
+  }
+  .sp .m-difference .b {
+    mix-blend-mode: difference;
+  }
+  .sp .m-luminosity .b {
+    mix-blend-mode: luminosity;
+  }
+
+  /* Isolation: the same shape in two cards on a striped page. */
+  .sp .twins {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  }
+  .sp .twin {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+  .sp figcaption {
+    display: grid;
+    gap: 2px;
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+  .sp .count {
+    color: #d4d4d4;
+    font-weight: 500;
+  }
+  .sp .leak {
+    padding: 16px;
+    border-radius: 8px;
+    background: repeating-linear-gradient(
+      90deg,
+      #e8e8e8 0 1rem,
+      #4a4f5c 0 2rem
+    );
+  }
+  .sp .card {
+    position: relative;
+    height: 5.5rem;
+    border: 2px dashed #111111;
+    border-radius: 8px;
+  }
+  .sp .card.iso {
+    isolation: isolate;
+  }
+  .sp .shape {
+    position: absolute;
+    inset: 10px;
+    border-radius: 6px;
+    background: #ff7a2f;
+    mix-blend-mode: multiply;
+  }
+
+  /* background-blend-mode: a gradient image blended with the colour of the same box. */
+  .sp .own {
+    height: 5.5rem;
+    border-radius: 8px;
+    background-color: #ff7a2f;
+    background-image: linear-gradient(90deg, #000000, #ffffff);
+  }
+  .sp .own.bg-normal {
+    background-blend-mode: normal;
+  }
+  .sp .own.bg-multiply {
+    background-blend-mode: multiply;
+  }
+</style>

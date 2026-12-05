@@ -4,6 +4,7 @@
   "title": "Sticky and plain headings",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "Two real scroll boxes with the same rows: one heading sticks to the top edge, the other scrolls away.",
   "platform": "web",
   "movesByItself": false,

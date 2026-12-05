@@ -1,0 +1,106 @@
+---
+title: 'Bidirectional text'
+description: 'Bidirectional text is text that mixes right-to-left script with left-to-right runs such as numbers and Latin words, where each run keeps its own direction and the browser works out the order of the runs on screen.'
+type: term
+mode: wide
+area: typography
+otherNames:
+  - 'right-to-left text'
+  - 'RTL'
+describedAs:
+  - 'a sentence in Hebrew or Arabic that has a number or an English word in the middle'
+  - 'text that is read from the right but contains pieces that are read from the left'
+  - 'the reason a trailing question mark or a year jumps to the wrong end of a line'
+  - 'a user name from another script that scrambles the order of the English sentence around it'
+  - 'two directions of reading living inside one line, each piece keeping its own order'
+describedAsJa:
+  - 'ヘブライ語やアラビア語の文の途中に、数字や英単語が混ざっているもの'
+  - '右から読む文の中に、左から読む部分が入っているもの'
+  - '行末の疑問符や西暦の数字が、なぜか行の反対側に飛んでしまう原因'
+  - '別の文字体系のユーザー名が、まわりの英文の語順をばらばらにしてしまう現象'
+  - '一行の中に二つの読む向きが同居し、それぞれのまとまりが自分の順序を保っていること'
+notTheSameAs:
+  - entry: text-alignment
+    difference: 'places the lines of a block at the start, the end, the left, the right or the centre; bidirectional handling decides the order of runs inside a line, though start and end follow the direction it declares'
+usedFor: 'Any interface that shows user-written or translated text meets mixed directions: comment lists, chat messages, file names and order numbers inside a sentence. A declared base direction, a direction chosen per item for user content and an isolated run for each inserted name keep numbers and punctuation where the reader expects them. Without them the text is right in memory and wrong on screen.'
+checks:
+  - 'Each element that holds right-to-left script has its direction declared with dir, or with dir set to auto for user-written text.'
+  - 'A number or a Latin word inside a right-to-left sentence keeps its own left-to-right order.'
+  - 'A trailing question mark or full stop appears at the end of the sentence as the reader reads it, not at the far side.'
+  - 'A user name or file name inserted into a sentence is isolated with bdi or unicode-bidi isolate and does not reorder the words around it.'
+  - 'The language of the right-to-left parts is marked with lang.'
+read:
+  - title: 'Bidirectional text'
+    url: 'https://vocab.design/bidirectional-text'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the ordering algorithm in plain words, the base direction as a declaration, and how this differs from mirroring a layout'
+  - title: 'Inline markup and bidirectional text in HTML'
+    url: 'https://www.w3.org/International/articles/inline-bidi-markup/'
+    publisher: 'W3C'
+    kind: 'Article'
+    lookFor: 'how to write HTML where several writing directions mix inside one paragraph, with the dir attribute and the bdi element'
+  - title: 'bdi: the bidirectional isolate element'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/bdi'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'how the element isolates text inserted by a site from its surroundings when the direction is not known'
+  - title: 'unicode-bidi'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/unicode-bidi'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'the CSS property that, together with direction, controls how mixed-direction text is handled, including the isolate values'
+see: []
+platform: any
+tier: 2
+search:
+  keywords:
+    - right-to-left text
+    - rtl
+    - sentence
+    - hebrew
+    - arabic
+    - has
+    - number
+    - english
+    - word
+    - middle
+    - read
+    - right
+    - contains
+    - pieces
+    - left
+    - reason
+    - trailing
+    - question
+    - mark
+    - year
+    - jumps
+    - wrong
+    - end
+    - line
+    - user
+    - name
+    - another
+    - script
+    - scrambles
+    - order
+    - around
+    - two
+    - directions
+    - reading
+    - living
+    - inside
+    - one
+    - each
+    - piece
+    - keeping
+    - own
+    - ヘブライ語やアラビア語の文の途中に、数字や英単語が混ざっているもの
+    - 右から読む文の中に、左から読む部分が入っているもの
+    - 行末の疑問符や西暦の数字が、なぜか行の反対側に飛んでしまう原因
+    - 別の文字体系のユーザー名が、まわりの英文の語順をばらばらにしてしまう現象
+    - 一行の中に二つの読む向きが同居し、それぞれのまとまりが自分の順序を保っていること
+---
+
+<EntryPage />

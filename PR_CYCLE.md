@@ -1,0 +1,373 @@
+# The PR cycle
+
+Every pull request of Design World follows this one procedure. It is kept in the repository, so that the cycle does not
+depend on a prompt. CI runs the parts it can; whoever opens the pull request does the rest. Nothing in it waits for the
+owner (`PRODUCT_GOAL.md`).
+
+| Step | What                                              | Who                                         |
+| ---- | ------------------------------------------------- | ------------------------------------------- |
+| 1    | Spec: `/spec` files the issue                     | The author                                  |
+| 2    | Implement: `/pstack:poteto-mode` builds the issue | The author                                  |
+| 3    | Open the pull request: `/gstack-ship`             | The author; CI runs the checks              |
+| 4    | Merge                                             | The author, once the quick checks are green |
+| 5    | Production QA, after the deploy                   | CI (mechanical), the author (visual)        |
+| 6    | Record the visual review                          | The author, with `pnpm qa:record`           |
+| 7    | Close every finding                               | The author, in a pull request               |
+| 8    | Version: the round over the whole site, then tag  | The author, with `pnpm qa:release`          |
+
+Production is this project's staging. A merge to `main` is the production deploy, and the production QA (step 5) is the
+judgement: it looks at the real site. CI is a rough cutoff ahead of it, and never a gate that makes the cycle longer. A
+pull request merges when its quick checks pass and its diff is read (step 4); the slow suites run and are no gate.
+
+Steps 1 to 3 are three skills, in this order, for every pull request. A fix for a review finding follows them too: its
+issue names the finding's id (`pr73-dr-1`) and says how the finding is closed (step 7). A pull request that is open
+already and needs more work does not file a second issue: it goes on in step 2 and pushes through step 3.
+
+## Nobody answers a question
+
+The owner is away, and every one of the three skills asks questions. Nobody answers them, in any of the three. At every
+question:
+
+1. Take the option marked recommended, and go on. Never stop to wait.
+2. Write the choice down where the next reader finds it: in the issue (step 1) or in the pull request's body (steps 2
+   and 3), one line for each: the question, the option taken, why.
+3. Never take a destructive or irreversible option on your own. Take the conservative one, and say so in the same line.
+4. A question with no recommended option is decided with your own judgment, and written down the same way.
+
+## 1. Spec: `/spec` files the issue
+
+The skill is `~/.claude/skills/spec/SKILL.md`. It turns the intent into a precise spec and files it as a GitHub issue.
+Read the file and follow it.
+
+1. Start it with the intent: what is wanted and why, in your own words. Run it with `--no-execute`: step 2 builds the
+   issue, so `/spec` must not spawn an agent for it.
+2. It interrogates in phases (why, scope, the code, a draft). Answer every question as "Nobody answers a question" says:
+   the recommended option. The draft's "does this capture what you want?" is a question too: take the recommended
+   answer and let it file.
+3. Every choice it makes goes into the issue, in a section "Decisions taken without the owner".
+4. The issue holds what the skill's template holds (context, current state, change, numbered pass/fail acceptance
+   criteria, testing plan, out of scope) and, for this repo, the pages and widths to look at (390, 768 and 1280 px).
+5. A fix for a review finding names the finding's id in the issue's title or first line, copies its sentence and
+   evidence, and says whether it closes as `fixed` or as `fixed-with-rule`, with the `DESIGN.md` heading and the test it
+   will add (step 7).
+6. Work that is not this pull request's own goes into issues of its own, now.
+
+## 2. Implement: `/pstack:poteto-mode` builds the issue
+
+The skill is the `poteto-mode` skill of the `pstack` plugin: `skills/poteto-mode/SKILL.md` in the plugin's folder under
+`~/.claude/plugins/cache/cursor-plugins/pstack/` (whichever version is installed there), with its Claude Code adapter,
+`docs/harness/claude-code.md` of the same plugin. The Skill tool does not run it. Read both files and follow them. Its
+delegates are `pstack:poteto-agent` subagents.
+
+1. Work in your own worktree under `.claude/worktrees/<name>`. Branch from `origin/main`, then `pnpm install`.
+2. Read `CLAUDE.md`, `DESIGN.md` and `PRODUCT_GOAL.md`. Every rule in them binds you.
+3. `DESIGN.md` is what you build from: its tokens, its rules and its patterns. A value that the tokens already hold is
+   never written out. A pattern that `DESIGN.md` names is used, not made again.
+4. Build what the issue's acceptance criteria say, no more. Its questions are answered as "Nobody answers a question"
+   says.
+5. Stop at a committed branch that is green (below). Step 3 opens the pull request, not the playbook "Opening a PR" of
+   poteto-mode.
+6. Where the skill and this repo disagree, the repo wins. This repo requires a docstring on every exported function and a
+   comment before every branch and loop (`code-rules.test.ts`): skip any pass of the skill that strips comments
+   (`/no-comments`, and the comment part of `/deslop`). The repo's own rules below hold whatever the skill's style says.
+
+### Rules that hold in every pull request
+
+- Never weaken a check: no fallow baseline, no suppression or disabling comment, no skipped test, no lowered threshold,
+  no raised timeout. Fix the code.
+- Never touch `reference/` or `.gstack/`, and never run a command that walks `reference/`. The one exception is the
+  tracked file `.gstack/pregate.json` (step 3).
+- Names and definitions are never invented. An entry's name is a word that a source holds. Open the source before you
+  cite it. Every source must pass the link check.
+- Other people's material stays out: no real product name, text, logo, picture or personal data in a specimen or a page.
+  Every specimen, picture and sample text is made for this site. Never copy a sentence of a source.
+- The owner's source folders (the captures, the trials and the inspiration folders `PRODUCT_GOAL.md` names) are off
+  limits: do not read them, and put nothing of them in the repository, a pull request or a build.
+- No purchase and no paid plan. Never change a licence.
+- Never run `vercel deploy`. Never commit `.vercel/` or `.env.local`.
+- Never print a secret, a token or a whole environment.
+- In a checkout that has uncommitted work, never run `git stash`, `git reset --hard`, `git checkout .` or `git clean`.
+- Work only in your own worktree. Never edit, clean or delete another worktree or branch.
+- No OS-specific test code and no local Linux container runs.
+
+### What every entry holds
+
+- `title`: a name a source holds. `otherNames` where sources give them.
+- 5 `describedAs` and 5 `describedAsJa`: vague descriptions in your own words, the way someone who does not know the
+  name would say it. Then run `pnpm keywords:fix`.
+- A one-sentence definition, and `usedFor`: 2 to 4 sentences in your own words on where it is commonly used and what it
+  does there. Never the word "prompt".
+- 3 checks, and 2 or more sources that pass the link check.
+- 1 or more specimens that run on the page. A specimen works with mouse, keyboard and touch, shows every state the thing
+  has (hover, focus, press, disabled, loading, empty, error, dragging, drop target, after paste) and names each state. It
+  holds at 390, 768 and 1280 px. A thing whose form changes by device gets a variant per device.
+- A static specimen (`.html`, markup and style, no script) fits a thing that is only looked at. A thing whose defining
+  behaviour needs script gets a React specimen (`.tsx`).
+- Every page: axe 0, every action by keyboard, a visible focus, 44 by 44 px touch targets, no link inside a sentence,
+  motion only under `prefers-reduced-motion: no-preference`, no horizontal overflow at 390, 768 and 1280.
+- `lib/inventory.json` holds a row that names the entry (`lib/inventory.test.ts`). If none does, add a row made from
+  sources: the name, its spellings and the source addresses only. Update the counts in `lib/inventory.test.ts`.
+- After adding or changing a specimen: `pnpm specimens:record`, look at the stills, commit what it writes.
+
+### Before you push
+
+Run these. All of them are green before the push:
+
+```sh
+pnpm exec vitest run
+pnpm check
+pnpm lint
+pnpm exec fallow
+pnpm format:check
+```
+
+Also run the end-to-end specs you touched, in Chromium, and once in Firefox and WebKit for a new operable specimen. Run
+them on a port of your own: copy `playwright.config.ts` to an untracked `playwright.local-<port>.config.ts`, and never
+commit that file. The full matrix runs in CI, not on your machine.
+
+Several agents often share one machine. A local Playwright run therefore takes a small fixed number of workers
+(`--workers=2`), never every core. A local timeout under load is no proof of a fault: run that test once more with
+`--workers=1` before you change any code. CI is not affected, and no check changes.
+
+## 3. Open the pull request: `/gstack-ship`
+
+The skill is `~/.claude/skills/gstack-ship/SKILL.md`. It merges the base, runs the tests, reviews the diff, pushes the
+branch and opens the pull request. Read the file and follow it, and read each section it tells you to read.
+
+1. The pull request closes the issue of step 1: its body holds `Closes #<n>`. The skill adds the line only when it finds
+   the spec of that issue and every criterion is met. Look at the body when it is open, and add the line (`gh pr edit`)
+   if it is missing.
+2. The body is `.github/pull_request_template.md`: fill every line of it, and list the choices taken without an answer
+   ("Nobody answers a question").
+3. Attach screenshots of each changed screen at 390, 768 and 1280 px (`--attach`). Attach a video for anything that
+   moves: motion is judged on frames, never on one still.
+4. Wait for the quick checks (`gh pr checks <number>`; step 4 names them), and no longer. Fix every failure of a quick
+   check. A quick check that fails for a reason outside your change: prove it (the same failure on `main`) and say so in
+   the pull request. The slow suites are no gate: do not wait for them.
+5. A conflict with `main` is solved with `git merge origin/main`, never a rebase of a pushed branch. In
+   `lib/inventory.test.ts`, count again from the merged `lib/inventory.json`. In `tests/site/still-looks.json` and
+   `.fallowrc.json`, keep both sides. Then run the checks again.
+
+### What is particular to this repo
+
+- **Version and changelog.** The skill wants to bump `VERSION` and write a `CHANGELOG.md` entry. This repo has no `VERSION`
+  file, and its `package.json` has no `version`, so the skill finds no version source and skips its version step and its
+  changelog step (it prints `Version bump: skipped`). Leave both alone: never create `VERSION`, and never add a row, a
+  section or an `## [Unreleased]` heading to `CHANGELOG.md`. The row of a version in `CHANGELOG.md` is written once, at
+  release (step 8), from the counts of that version's reviews, never in a pull request. If the skill offers a bump or an
+  entry, take the option that keeps the version and writes nothing. The title of the pull request has no version prefix.
+- **`TODOS.md`.** Never create it. When the skill asks whether to create one, take "skip". Follow-up work and deferred
+  findings go into GitHub issues, one for each, never into the pull request's body or a file: the owner's rule overrides
+  the skill. The body links the issues.
+- **The pre-gate.** The skill's pre-gate reads `.gstack/pregate.json`, the one tracked file of `.gstack/`, which lists the
+  root files and folders it expects (`strays.allow`). A pull request that adds a file at the root, or a folder at the top
+  level, adds its name there in the same pull request, and changes nothing else under `.gstack/`.
+- **Documents.** The skill runs a documentation audit before the push, and it may edit documents. Its edits follow
+  `CLAUDE.md` and add no `CHANGELOG.md` row.
+
+## 4. Merge
+
+1. The quick checks are green, and you have read the whole diff. The quick checks are the workflows that end in a few
+   minutes, from `.github/workflows/`: Build (`build.yml`), TypeCheck (`typecheck.yml`), Lint (`lint.yml`), Format
+   (`format.yml`), Test (`test.yml`, the unit tests) and Fallow (`fallow.yml`).
+2. The slow suites are no merge gate: E2E (`e2e.yml`, in shards) and Walk (`walk.yml`). They run on every pull request
+   and on every push to `main`, and nobody waits for them to merge. What they find is fixed in a later pull request.
+3. No check is removed or weakened: only the waiting changes. `main` must be all green when a version is tagged
+   (`PRODUCT_GOAL.md`, Proof), so step 8 checks every workflow of `main`.
+4. A pull request that fixes a class of fault changes `DESIGN.md` in the same pull request (step 7).
+5. Merge it. A merge to `main` is the production deploy. Delete the branch and the worktree.
+
+## 5. Production QA, after the deploy
+
+The production QA has two halves. Both look at the deployed site, never at a local build.
+
+### Mechanical
+
+`pnpm qa:production` opens every address of the deployed sitemap and every specimen page (`/specimens/<variant-id>`) in
+Chromium, Firefox and WebKit at 390, 768 and 1280 px. It fails on any of:
+
+- an answer that is not 200;
+- an axe violation;
+- horizontal overflow of the page;
+- a console error or a page error.
+
+A page with a problem is opened a second time. A fault that is there again fails the run. One that is gone (a
+deployment swapped the page's files while it loaded) is listed as flaky, and fails nothing.
+
+It also fails when it opened fewer pages than there are, and when the deployed site lacks a page of the commit (a
+deployment older than the commit). It writes its result as JSON (`.qa-production/result.json`). Options: `--engine`,
+`--shard n/m`, `--origin`, `--out`, `--wait-minutes`, `--commit`, `--plan` (a plan file, below), and `--concurrency`
+(2 pages at once for each engine; the workflow takes 4 on a runner of its own).
+
+**CI runs it after the merge, and no pull request waits for it.** The workflow `.github/workflows/production-qa.yml`
+reads the status that Vercel gives the commit, as the Live workflow does. It must not lengthen the cycle, so on each
+production deploy it opens the pages that the merge changed and a fixed sample, and the whole sitemap on a schedule:
+
+- **On a deploy:** a plan job (`pnpm qa:plan`) names the pages of the merged pull request (the page of each file of
+  `content/`, and the specimen and entry pages of each variant or specimen folder it changed) and a fixed sample: each
+  page of the sitemap that is no entry, and for each area its first and its last entry with their specimen pages. The
+  sample stays the same size as the entries grow, and holds one page of every type, so a change of the theme or of a
+  shared component is seen on each of them. 71 addresses today, of 377 in all.
+- **Once a day** (after the daily rebuild), **and when the workflow is started by hand:** the whole sitemap and every
+  specimen page. So does `pnpm qa:production` on a machine, and it is run before a version (step 8).
+- The jobs check out the commit the status is of, then one job for each engine and share (4 shares) opens its part of
+  the plan. The last job finds the pull request that was merged with the commit and:
+  - posts the mechanical result as a comment under the heading `## Production QA (mechanical)` (a rerun writes over
+    it);
+  - puts the label `qa: visual pending` on the pull request when the merge changed what a page shows: `theme.css`,
+    `components.ts`, `blume.config.ts`, a file of `components/`, `features/`, `specimens/`, `pages/`, `content/` or
+    `variants/`, or a file of `lib/` that a page is rendered from (`changesWhatAPageShows`, in
+    `scripts/pull-request-qa.ts`). A unit test shows nothing.
+
+**Why this scope: the times measured** (2026-12-05, from a machine under a load of 50 to 70 on 16 cores, 4 pages at a
+time for each engine, so a runner of CI should do no worse):
+
+| What                                            | Chromium | WebKit | Firefox |
+| ----------------------------------------------- | -------- | ------ | ------- |
+| One share of the whole sitemap (330 page loads) | 113 s    | 126 s  | 307 s   |
+| One share of a deploy's plan (54 page loads)    | 24 s     | 31 s   | 97 s    |
+
+The whole sitemap in one process took 2261 s (3393 page loads). With the set-up of each job (checkout, install, the
+browser: about 3 minutes) and the plan and report jobs, the whole sitemap in 4 shares ends in about 10 to 12 minutes
+today and grows with every entry: at 3000 entries it would take hours. A deploy's plan ends in about 6 to 8 minutes
+and stays so.
+
+A failing run is a fault of the live site. Fix it in a pull request of its own, now.
+
+### Visual
+
+Four reviews, each by a reviewer of its own, who has not seen the others':
+
+1. `/design-review`
+2. `/visual-lint`
+3. the `web-designer` agent
+4. `/make-interfaces-feel-better`
+
+**What a reviewer opens.** The deployed site, as a reader sees it. The pages the merge changed, at 390, 768 and 1280 px,
+with Playwright in Chromium; anything doubtful also in WebKit and Firefox. For a change of `theme.css`, of `components/`
+or of a feature shared by many pages, one page of every type: the home page, an index, an entry page with its stage and
+its variants, a specimen page, the 404 page, the search dialog (a word that finds something and a word that finds
+nothing), and the menu below 64rem. Look at every screenshot you take: a finding needs something you saw. Judge motion
+from a recorded video or a series of frames, never from one still, and check it again with `reducedMotion: 'reduce'`.
+
+**What it judges against.**
+
+- `DESIGN.md`: the tokens, the type table, the rules and the patterns.
+- The mockups named in `PRODUCT_GOAL.md`, read only. The site follows the look of openai.com and the structure of
+  nextra.site. Sample copy and counts may differ.
+- The goal's bar for every entry: the specimen works by mouse, keyboard and touch, shows and names its states, and holds
+  at 390, 768 and 1280 px.
+- The review's own method.
+
+**Limits.** Find only: do not edit the repository, commit, or open a pull request or an issue. The run is unattended:
+never ask a question. Never touch `reference/` or `.gstack/`, never read the owner's source folders, never print a
+secret, and send nothing about the project to an outside service.
+
+**What a finding holds.**
+
+- An id: `pr<number>-<review>-<n>`, with `dr`, `vl`, `wd` or `mi` for the review (a round over a whole version uses
+  `v<version>-<review>-<n>`).
+- A severity: `high` (broken or unusable), `medium` (clearly wrong against `DESIGN.md`, the mockup or the method) or
+  `polish` (small).
+- The page and the width (390, 768 or 1280).
+- One sentence that says what is wrong.
+- Evidence: the measured value, or what was seen and where. A finding with no evidence is not a finding.
+- Where it likely lives in the code (`theme.css`, a component, a specimen), when you can tell.
+
+One finding for each cause: a fault of a shared template is one finding, and its sentence lists the pages it shows on.
+
+**What a reviewer returns.** First line `PASS` (no finding), `ISSUES` or `BLOCKED`; the commit the site was at, the pages
+and widths opened and how many screenshots were looked at; the table of findings; the count by severity; what could not
+be checked, and why.
+
+## 6. Record
+
+The visual review of a merged pull request is recorded as one comment on that pull request. Write the review as a JSON
+file and run:
+
+```sh
+pnpm qa:record <pull request> <review.json>
+```
+
+It checks the file against its schema (`lib/review-record.ts`), posts it under the fixed heading
+`## Visual review of the deployed pages` (a second record writes over the first), and takes the label
+`qa: visual pending` off the pull request. It refuses a pull request that is not merged.
+
+```json
+{
+  "commit": "<the 40 digits of the commit the site was at>",
+  "pages": ["/atlas/components/drawer", "/specimens/drawer--push"],
+  "reviews": {
+    "design-review": {
+      "count": 1,
+      "findings": [
+        {
+          "id": "pr73-dr-1",
+          "severity": "medium",
+          "page": "/atlas/components/drawer",
+          "width": 390,
+          "sentence": "The close control sits under the top bar.",
+          "evidence": "The control starts at y=40 and the bar ends at y=64."
+        }
+      ]
+    },
+    "visual-lint": { "count": 0, "findings": [] },
+    "web-designer": { "count": 0, "findings": [] },
+    "make-interfaces-feel-better": { "count": 0, "findings": [] }
+  }
+}
+```
+
+Each `count` is the number of findings listed under it. A review that found nothing says `0`: all four are always
+there.
+
+## 7. Close every finding
+
+Every finding is closed in one of three ways. None stays open.
+
+- `fixed`: a one-off fault. A pull request fixes it.
+- `fixed-with-rule`: a class of fault. The pull request that fixes it also changes `DESIGN.md`: a token in its table, a
+  rule under the section it belongs to, or a pattern under "Patterns". Where the rule can be measured, it adds a test.
+  The record names the `DESIGN.md` heading and the test.
+- `declined`: with the reason.
+
+A finding that is a class of fault and is fixed without a rule will come back: the next implementer builds from
+`DESIGN.md`, and only what is written there reaches them.
+
+## 8. Version
+
+Before a version's tag:
+
+1. One round of the four reviews over the whole deployed site (the pages of step 5, for every area), and one run of
+   `pnpm qa:production` over the whole sitemap.
+2. No merged pull request still carries `qa: visual pending`.
+3. No finding is open.
+4. Every workflow of `main` is green: the slow suites (E2E, Walk) were no merge gate, so a version is where they are
+   looked at. A red one is fixed first. No check is removed or weakened to make it green.
+5. The version's file is written: `reviews/v<N>.json`. It holds the round's date and commit, the four counts, and every
+   finding of the version, each with its status (`open`, `fixed`, `fixed-with-rule` or `declined`) and its closing
+   fields: `fixedBy` (the pull request that fixed it), `rule` (`heading` of `DESIGN.md`, and `test`, the test file, or
+   `null` with `untested` saying why the rule cannot be measured) or `reason`. `lib/review-record.test.ts` holds the
+   shape. The `CHANGELOG.md` row of the version takes its four counts from this file.
+6. Run `pnpm qa:release <N>`. It asks GitHub (`gh`) for merged pull requests that still carry the label, and for the
+   workflows of `main` whose newest run is not a success, names each, and fails when there is one. It also fails when
+   `reviews/v<N>.json` is missing or has an open finding.
+
+The tests keep the files honest. They fail on a wrong shape, an id used twice, a count that is not the number of
+findings, a `fixed-with-rule` whose heading `DESIGN.md` does not have or whose test file does not exist, a `declined`
+with no reason, and an `open` finding in a version that `CHANGELOG.md` lists.
+
+## Where the parts live
+
+| Part                                      | File                                                   |
+| ----------------------------------------- | ------------------------------------------------------ |
+| The mechanical QA, and its rules          | `scripts/qa-production.ts`, `scripts/production-qa.ts` |
+| The plan of a run, and its rules          | `scripts/qa-plan.ts`, `scripts/production-plan.ts`     |
+| The workflow after each production deploy | `.github/workflows/production-qa.yml`                  |
+| The comment, the label and their rules    | `scripts/qa-report.ts`, `scripts/pull-request-qa.ts`   |
+| Recording a visual review                 | `scripts/qa-record.ts`, `lib/review-record.ts`         |
+| The release gate                          | `scripts/qa-release.ts`, `scripts/release-gate.ts`     |
+| The version files                         | `reviews/v<N>.json`, read by `lib/review-record.ts`    |
+| The checklist of a pull request           | `.github/pull_request_template.md`                     |
+| The pre-gate's list of root files         | `.gstack/pregate.json`                                 |
+| What a finding becomes                    | `DESIGN.md`, "Rules" and "Patterns"                    |

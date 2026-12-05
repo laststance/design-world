@@ -1,0 +1,375 @@
+---
+/**
+ * The changelog page's list: a row for each version of the site, newest first, with its date, how many entries it
+ * holds, its variants and areas, the findings of the four reviews, the entries of each area and the names it added
+ * (each linked to its entry), and a link to its commit. Above the rows a filter: by area, and by the words of a name.
+ *
+ * The filter's controls are in the page hidden, and `changelog-filter.ts` shows them once its script runs, so that a
+ * reader whose script did not come sees the whole list and no control that does nothing. The list is rows and not
+ * links inside sentences, so that each link is a 44px target on a touch screen.
+ *
+ * Registered as an MDX component in components.ts and used in content/changelog.mdx; Blume renders it at build time,
+ * from `CHANGELOG.md`. The page's Markdown copy comes from its serializer, {@link changelogMarkdown}.
+ *
+ * @example
+ * ```mdx
+ * <Changelog />
+ * ```
+ */
+import { loadCatalog } from '../../lib/catalog.ts'
+import { readChangelog } from '../../lib/changelog.ts'
+import { changelogView } from './changelog-view.ts'
+
+const view = changelogView(readChangelog(), loadCatalog())
+---
+
+<div class="changelog not-prose" data-changelog>
+  <div
+    class="filters"
+    role="group"
+    aria-label="Filter the versions"
+    data-changelog-filters
+    hidden
+  >
+    <div
+      class="filter-group"
+      role="group"
+      aria-labelledby="changelog-area-label"
+    >
+      <span class="filter-label" id="changelog-area-label">
+        Area
+      </span>
+      <button
+        class="pill"
+        aria-pressed="true"
+        data-changelog-area=""
+        type="button"
+      >
+        All areas
+      </button>
+      {view.areaFilters.map((area) => (
+        <button
+          class="pill"
+          aria-pressed="false"
+          data-changelog-area={area.id}
+          type="button"
+        >
+          {area.label}
+        </button>
+      ))}
+    </div>
+    <label class="filter-field">
+      <span class="filter-label">Name</span>
+      <input class="field" data-changelog-query type="search" />
+    </label>
+    <button class="pill" data-changelog-clear hidden type="button">
+      Clear filters
+    </button>
+    <p class="status" role="status" data-changelog-status></p>
+  </div>
+  {view.rows.length > 0 ? (
+    <>
+      <ol class="versions">
+        {view.rows.map((row) => (
+          <li class="version" data-changelog-version data-version={row.id}>
+            <div class="version-meta">
+              <time datetime={row.date}>{row.dateLabel}</time>
+            </div>
+            <div class="version-body">
+              <h2 class="version-title">{row.title}</h2>
+              <p class="version-text">{row.summary}</p>
+              <dl class="findings">
+                {row.findings.map((review) => (
+                  <div>
+                    <dt>{review.label}</dt>
+                    <dd>{review.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <details class="names">
+                <summary>Entries and names added</summary>
+                <h3 class="part">Entries by area</h3>
+                <ul class="counts">
+                  {row.entriesByArea.map((area) => (
+                    <li>
+                      {area.label}: {area.count}
+                    </li>
+                  ))}
+                </ul>
+                <h3 class="part">Names added</h3>
+                {row.added.map((area) => (
+                  <section data-changelog-area-group>
+                    <h4 class="part">{area.label}</h4>
+                    <ul class="names-list">
+                      {area.names.map((name) => (
+                        <li
+                          data-changelog-name
+                          data-area={area.area}
+                          data-name={name.name.toLowerCase()}
+                        >
+                          {name.address ? (
+                            <a href={name.address}>{name.name}</a>
+                          ) : (
+                            <span>{name.name}</span>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                ))}
+              </details>
+            </div>
+            <div class="version-actions">
+              <a href={row.commitAddress}>{row.commitLabel}</a>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p class="none" data-changelog-none hidden>
+        No version added a name that matches.
+      </p>
+    </>
+  ) : (
+    <p class="none">No version has been made yet.</p>
+  )}
+</div>
+
+<script>
+  import { installChangelogFilter } from './changelog-filter.ts'
+
+  installChangelogFilter(window)
+</script>
+
+<style>
+  .changelog {
+    margin-top: var(--space-24);
+  }
+
+  /* The filter: the areas as pills (the one pressed has a ring, not a colour alone), then the field for a name. */
+  .changelog .filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-12) var(--space-24);
+  }
+
+  .changelog .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-8);
+  }
+
+  .changelog .filter-field {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+  }
+
+  .changelog .filter-label {
+    color: var(--fg-2);
+    font-size: var(--type-ui);
+    line-height: 1.5;
+  }
+
+  .changelog .pill[aria-pressed='true'] {
+    box-shadow: inset 0 0 0 1px var(--fg-3);
+  }
+
+  /* A part with a shadow of its own keeps the focus mark's black ring (theme.css draws that ring as a shadow). */
+  .changelog .pill[aria-pressed='true']:focus-visible {
+    box-shadow:
+      0 0 0 2px var(--bg),
+      inset 0 0 0 1px var(--fg-3);
+  }
+
+  .changelog .field {
+    min-width: 14rem;
+    min-height: 44px;
+    padding: 0 var(--space-16);
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-card);
+    background: var(--s3);
+    color: var(--fg);
+    font-family: inherit;
+    font-size: var(--type-compact);
+    line-height: 1.45;
+  }
+
+  /* A sentence, so at the reading size: no sentence of the site is set under 16px. */
+  .changelog .status {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--fg-2);
+    font-size: var(--type-compact);
+    line-height: 1.45;
+  }
+
+  /* The rows: the day at the left, the version's words in the middle, its commit at the right; stacked on a phone. */
+  .changelog .versions {
+    margin: var(--space-32) 0 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+    list-style: none;
+  }
+
+  .changelog .version {
+    display: grid;
+    gap: var(--space-8) var(--space-24);
+    margin: 0;
+    padding: var(--space-24) 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  @media (min-width: 48rem) {
+    .changelog .version {
+      grid-template-columns: 9rem minmax(0, 1fr) auto;
+    }
+  }
+
+  .changelog .version-meta {
+    color: var(--fg-2);
+    font-size: var(--type-ui);
+    line-height: 1.5;
+  }
+
+  .changelog .version-title {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: var(--type-lead);
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .changelog .version-text {
+    margin: var(--space-6) 0 0;
+    color: var(--fg-2);
+    font-size: var(--type-lead);
+    line-height: 1.65;
+  }
+
+  .changelog .findings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-24);
+    margin: var(--space-12) 0 0;
+    padding: 0;
+    font-size: var(--type-ui);
+    line-height: 1.5;
+  }
+
+  .changelog .findings div {
+    display: flex;
+    gap: var(--space-8);
+  }
+
+  .changelog .findings dt {
+    color: var(--fg-2);
+  }
+
+  .changelog .findings dd {
+    margin: 0;
+    color: var(--fg);
+  }
+
+  .changelog .names {
+    margin-top: var(--space-8);
+  }
+
+  .changelog summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    min-height: 44px;
+    color: var(--fg);
+    font-size: var(--type-ui);
+    font-weight: 500;
+    line-height: 1.4;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  /* The mark of an opening: a triangle that points down while the names are open (a flex box has no marker of its own). */
+  .changelog summary::before {
+    color: var(--fg-2);
+    content: '▸';
+  }
+
+  .changelog details[open] > summary::before {
+    content: '▾';
+  }
+
+  .changelog .part {
+    margin: var(--space-16) 0 0;
+    padding: 0;
+    border: 0;
+    color: var(--fg-2);
+    font-size: var(--type-ui);
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  .changelog .counts,
+  .changelog .names-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: 0 var(--space-16);
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .changelog .counts li,
+  .changelog .names-list li {
+    margin: 0;
+    padding: 0;
+    color: var(--fg);
+    font-size: var(--type-compact);
+    line-height: 1.45;
+  }
+
+  .changelog .counts li {
+    padding: var(--space-4) 0;
+  }
+
+  /* A name that is an entry is a link, and a row of 44px so that a finger lands on it. */
+  .changelog .names-list a,
+  .changelog .names-list span {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .changelog a {
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-color: var(--fg-3);
+    text-underline-offset: 3px;
+  }
+
+  @media (hover: hover) {
+    .changelog a:hover {
+      text-decoration-color: var(--fg);
+    }
+  }
+
+  .changelog .version-actions a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: var(--type-ui);
+  }
+
+  .changelog .none {
+    margin: var(--space-24) 0 0;
+    color: var(--fg);
+    font-size: var(--type-lead);
+    line-height: 1.65;
+  }
+
+  /* What the filter hides stays out of the layout and out of reach, whatever display a part has otherwise. */
+  .changelog [hidden] {
+    display: none;
+  }
+</style>

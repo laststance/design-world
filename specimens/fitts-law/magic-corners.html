@@ -1,0 +1,252 @@
+<main class="sp" id="sp-top">
+  <h1>Magic corners</h1>
+  <p class="lead">
+    A mouse pointer stops at the edge of the screen. A target that stands on an
+    edge, or in a corner, cannot be overshot, so it acts as if it were far
+    larger. Move the target and read what changes.
+  </p>
+  <fieldset class="pick">
+    <legend>Where the target stands</legend>
+    <div class="opts">
+      <label class="opt" for="sp-mid"
+        ><input type="radio" name="sp-place" id="sp-mid" checked /><span
+          >Middle of the screen</span
+        ></label
+      ><label class="opt" for="sp-edge"
+        ><input type="radio" name="sp-place" id="sp-edge" /><span
+          >On the right edge</span
+        ></label
+      ><label class="opt" for="sp-corner"
+        ><input type="radio" name="sp-place" id="sp-corner" /><span
+          >In the top right corner</span
+        ></label
+      >
+    </div>
+  </fieldset>
+  <section class="cell">
+    <h2 class="state">The pointer's path</h2>
+    <svg
+      class="pic mid"
+      viewBox="0 0 160 100"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <rect x="1" y="1" width="158" height="98" rx="4" class="scr" />
+      <rect x="88" y="30" width="26" height="22" rx="3" class="tgt" />
+      <circle cx="24" cy="78" r="3.5" class="dot" />
+      <line x1="24" y1="78" x2="96" y2="44" class="way" />
+      <line x1="96" y1="44" x2="142" y2="22" class="over" />
+      <text x="116" y="17" class="bad">runs past it</text>
+    </svg>
+    <svg
+      class="pic edge"
+      viewBox="0 0 160 100"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <rect x="1" y="1" width="158" height="98" rx="4" class="scr" />
+      <rect x="134" y="30" width="25" height="22" rx="3" class="tgt" />
+      <line x1="159" y1="1" x2="159" y2="99" class="wall" />
+      <circle cx="24" cy="78" r="3.5" class="dot" />
+      <line x1="24" y1="78" x2="150" y2="41" class="way" />
+      <text x="78" y="17" class="good">the edge stops the pointer</text>
+    </svg>
+    <svg
+      class="pic corner"
+      viewBox="0 0 160 100"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <rect x="1" y="1" width="158" height="98" rx="4" class="scr" />
+      <rect x="134" y="1" width="25" height="22" rx="3" class="tgt" />
+      <line x1="159" y1="1" x2="159" y2="99" class="wall" />
+      <line x1="1" y1="1" x2="159" y2="1" class="wall" />
+      <circle cx="24" cy="78" r="3.5" class="dot" />
+      <line x1="24" y1="78" x2="150" y2="11" class="way" />
+      <text x="46" y="17" class="good">two edges stop the pointer</text>
+    </svg>
+    <p class="note read">
+      <span class="m"
+        >In the middle the pointer can stop short or run past the target, so you
+        slow down to stop on it. The room to stop in is the target's own
+        width.</span
+      ><span class="e"
+        >On an edge the pointer stops where the screen stops. You push straight
+        into the target without slowing down, so along that line the target is
+        as deep as you can move.</span
+      ><span class="c"
+        >In a corner two edges stop the pointer, in both directions. The target
+        cannot be overshot at all: that is a magic corner.</span
+      >
+    </p>
+  </section>
+  <p class="note caution">
+    On a touch screen there is no pointer to stop at the edge, so this help does
+    not carry over. Nielsen Norman Group reports that edge targets took longer
+    to hit with a finger, possibly because fingers overshoot past the edge.
+  </p>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1a1a1a;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    flex: none;
+    accent-color: #7cb7ff;
+  }
+  .sp .opt:hover {
+    border-color: #bdbdbd;
+  }
+  .sp .opt:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #17202e;
+  }
+  .sp .opt:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .pick {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp .pick legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .pic {
+    display: none;
+    width: 100%;
+    max-width: 36rem;
+    height: auto;
+  }
+  .sp .scr {
+    fill: #0f0f0f;
+    stroke: #6a6a6a;
+    stroke-width: 1;
+  }
+  .sp .tgt {
+    fill: #7cb7ff;
+  }
+  .sp .dot {
+    fill: #f5f5f5;
+  }
+  .sp .way {
+    stroke: #d4d4d4;
+    stroke-width: 1.2;
+    stroke-dasharray: 3 2;
+  }
+  .sp .over {
+    stroke: #ff6b61;
+    stroke-width: 1.2;
+    stroke-dasharray: 3 2;
+  }
+  .sp .wall {
+    stroke: #ffd166;
+    stroke-width: 2.4;
+  }
+  .sp .pic text {
+    font-size: 6px;
+    font-weight: 600;
+  }
+  .sp .pic .bad {
+    fill: #ff6b61;
+  }
+  .sp .pic .good {
+    fill: #ffd166;
+  }
+  .sp:has(#sp-mid:checked) .pic.mid,
+  .sp:has(#sp-edge:checked) .pic.edge,
+  .sp:has(#sp-corner:checked) .pic.corner {
+    display: block;
+  }
+  .sp .read span {
+    display: none;
+  }
+  .sp:has(#sp-mid:checked) .read .m,
+  .sp:has(#sp-edge:checked) .read .e,
+  .sp:has(#sp-corner:checked) .read .c {
+    display: inline;
+  }
+  .sp .caution {
+    padding: 12px 16px;
+    border-left: 3px solid #ffd166;
+    background: #141414;
+    color: #d4d4d4;
+  }
+</style>

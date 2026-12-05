@@ -1,0 +1,13 @@
+{
+  "id": "blend-mode--states",
+  "entry": "blend-mode",
+  "title": "Five blend modes on two shapes, isolation and background blending",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "Normal, multiply, screen, overlay and difference on two overlapping shapes, a blend that leaks out of its card beside isolation, and the blending of one element's own backgrounds.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "blend-mode/states.html"
+}

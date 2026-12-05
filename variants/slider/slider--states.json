@@ -4,6 +4,7 @@
   "title": "Native range slider",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A native range input with a visible label, shown at rest, hover, focus, minimum, maximum, with steps and tick labels, and disabled.",
   "platform": "web",
   "movesByItself": false,

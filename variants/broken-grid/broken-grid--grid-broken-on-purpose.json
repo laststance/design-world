@@ -1,0 +1,13 @@
+{
+  "id": "broken-grid--grid-broken-on-purpose",
+  "entry": "broken-grid",
+  "title": "A grid, deliberately broken",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "A plain grid beside the same grid broken by overlap and by offset, a slip that reads as a mistake, uneven columns that break nothing, a page with no grid left, stacking order and reading order.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "broken-grid/grid-broken-on-purpose.html"
+}

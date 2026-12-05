@@ -336,8 +336,7 @@ export async function arrival(page: Page, state: WalkState): Promise<void> {
  * its checks), and each control a reader can operate on its own, whatever holds it: "Skip the specimen", a tab, the
  * bar's tools ("Accessibility tree", "Open in a new tab"), "Operate the specimen", the view's other buttons and links
  * ("Play", "Try again", the notice's "Open in a new tab"), the strip that says how to leave the specimen, its "Leave the
- * specimen" and its words (whose own style sheet hides them only on an entry page), the accessibility tree, and the link
- * to the rest of the checks.
+ * specimen" and its words (whose own style sheet hides them only on an entry page), and the accessibility tree.
  */
 const STAGE_PARTS: readonly (readonly [string, string])[] = [
   ['a stage', '.stage'],
@@ -355,7 +354,6 @@ const STAGE_PARTS: readonly (readonly [string, string])[] = [
   ['an accessibility tree of a variant', '.stage-tree'],
   ['a stage frame', '.stage-frame'],
   ['a side column beside a stage', '.first-screen-side'],
-  ['a link to the rest of the checks', '.first-screen-more'],
 ]
 
 /** The places focus can be that the model knows, and the element each is. */

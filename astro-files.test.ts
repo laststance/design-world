@@ -6,10 +6,14 @@ import { expect, test } from 'vitest'
 
 import { projectFiles } from './git-files.ts'
 
-/** The folders that hold the site's islands: the stage and the copy control of the entry page, and the specimens. */
+/**
+ * The folders that hold the site's islands: the stage and the copy control of the entry page, the filters of the
+ * Variants index, and the specimens.
+ */
 const ISLAND_FOLDERS = [
   'features/entry/stage/',
   'features/entry/copy/',
+  'features/variants-index/',
   'specimens/',
 ]
 
@@ -38,12 +42,7 @@ const LOGICAL_OPERATORS = new Set<ts.SyntaxKind>([
 ])
 
 /** The test tools the project has: the unit-test runner, its coverage and the browser tests with their checker. */
-const TEST_TOOLS = [
-  '@axe-core/playwright',
-  '@playwright/test',
-  '@vitest/coverage-v8',
-  'vitest',
-]
+const TEST_TOOLS = ['@playwright/test', '@vitest/coverage-v8', 'vitest']
 
 /** A package that is a test framework or a tool of one. */
 const TEST_PACKAGE =
@@ -330,7 +329,7 @@ test('keeps every .astro file a template: its frontmatter and scripts import, de
   expect(otherTestFrameworks).toEqual([])
 })
 
-test('runs React only in islands: every .tsx file and every file that imports React, react-dom or Base UI is in features/entry/stage/, features/entry/copy/ or specimens/, and each React component an .astro file renders carries a client: directive', () => {
+test('runs React only in islands: every .tsx file and every file that imports React, react-dom or Base UI is in features/entry/stage/, features/entry/copy/, features/variants-index/ or specimens/, and each React component an .astro file renders carries a client: directive', () => {
   // Arrange
   const sourceFiles = projectFiles().filter(
     (file) =>

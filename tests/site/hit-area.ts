@@ -91,6 +91,12 @@ type IsOn = (x: number, y: number) => boolean
  * to the pixel. The corners that a round border cuts from the target's own box count as its press: a round button is
  * pressed over its whole box.
  *
+ * With `stopWhenEnough`, a target is first asked about one window of cells, as wide as the minimum each way, round the
+ * middle of its box: when every cell of the window answers and the window's edges at the pixel are the minimum apart
+ * each way, that is the hit area and the spreading is skipped. The verdict `isEnough` is the one the spreading gives,
+ * and the work no longer grows with the area that a stretched `::after` covers. A target that the window does not show
+ * to be enough is spread through whole, as without the option.
+ *
  * A target that no finger can press is left out: a disabled or inert one, one the page does not draw, one that takes
  * no pointer event, one wholly off the screen (a skip link kept out of it until it takes the focus), and one whose box
  * is a pixel (an input that a label stands in for: its label is measured in its place).
@@ -100,17 +106,22 @@ type IsOn = (x: number, y: number) => boolean
  *
  * @param root - The element whose targets are measured, or the one target when `selector` is `null`.
  * @param options - `selector`: which elements under (and including) `root` are targets, or `null` for `root` alone.
- * `minimum`: the size each way that makes a target enough.
+ * `minimum`: the size each way that makes a target enough. `stopWhenEnough`: whether to ask the window first, which
+ * makes the `hit` of a target that it shows to be enough the window's edges and not the whole area the target covers.
  * @returns One measurement for each target a finger can press, in document order.
  *
  * @example
  * ```ts
- * measureInPage(document.body, { selector: 'a[href]', minimum: 44 }) // => [{ target: 'a "Color"', box: {…}, hit: {…}, isEnough: false }]
+ * measureInPage(document.body, { selector: 'a[href]', minimum: 44, stopWhenEnough: false }) // => [{ target: 'a "Color"', box: {…}, hit: {…}, isEnough: false }]
  * ```
  */
 function measureInPage(
   root: Element,
-  { selector, minimum }: { selector: string | null; minimum: number },
+  {
+    selector,
+    minimum,
+    stopWhenEnough,
+  }: { selector: string | null; minimum: number; stopWhenEnough: boolean },
 ): HitArea[] {
   /** The side of a cell of the lattice, in CSS px: even, so that a cell's centre is a whole pixel. */
   const CELL = 4
@@ -190,12 +201,22 @@ function measureInPage(
       .filter((corner) => corner.radiusX > 0 && corner.radiusY > 0)
   }
 
+  /**
+   * How far inside a corner's curve a point still counts as cut away, in CSS px. Gecko hit-tests a round border with a
+   * coarser curve than the one it draws, and a box laid out between whole pixels (at 416.4) shifts that curve by up to a
+   * pixel: the last rows of a 44 px button with a 12 px radius answered with the element behind it at their corners,
+   * inside the drawn shape (it measured 42.6 px high in Firefox; Chromium and WebKit hit the whole shape). The band is the
+   * corner's, whose press the rule gives to the target anyway, so that what an engine rounds off a pixel or two inside the
+   * curve is not held against the target.
+   */
+  const CURVE_SLACK = 2
+
   /** Whether a point lies in the part of a corner's square that its curve cuts away: inside the box, outside its shape. */
   const isCutAway = (corner: Corner, x: number, y: number): boolean =>
     (x - corner.centreX) * corner.directionX > 0 &&
     (y - corner.centreY) * corner.directionY > 0 &&
-    ((x - corner.centreX) / corner.radiusX) ** 2 +
-      ((y - corner.centreY) / corner.radiusY) ** 2 >
+    ((x - corner.centreX) / Math.max(corner.radiusX - CURVE_SLACK, 1)) ** 2 +
+      ((y - corner.centreY) / Math.max(corner.radiusY - CURVE_SLACK, 1)) ** 2 >
       1
 
   /** The labels of a field, which take its press: a press on one acts on the field. */
@@ -235,6 +256,18 @@ function measureInPage(
       if (target.contains(top) || labels.some((label) => label.contains(top))) {
         return true
       }
+      // A finger's press covers the whole pixel, not its corner alone: Gecko hit-tests a box that lies between whole
+      // pixels (a pill at 406.5) a pixel or two short of its edge, and answers at the corner of a pixel there where it
+      // answers with the target at the pixel's centre. The pixel counts if the centre lands too.
+      const middle = document.elementFromPoint(x + 0.5, y + 0.5)
+      // The centre of the pixel lands on the target or its label
+      if (
+        middle !== null &&
+        (target.contains(middle) ||
+          labels.some((label) => label.contains(middle)))
+      ) {
+        return true
+      }
       // The centre of the pixel is the point that a corner's curve is judged at
       return shapes.some(
         ({ rect, corners }) =>
@@ -265,6 +298,51 @@ function measureInPage(
       }
     }
     return cells
+  }
+
+  /**
+   * Asks about the one window of cells that a target of the minimum size has: as many cells each way as the minimum
+   * needs (their centres lie 40 px apart for 44 px, and the edges at the pixel make the rest), round the middle of
+   * one of the target's boxes and kept on the screen. It is the cheap way to tell a target that is enough: a stretched
+   * `::after` over a whole row would otherwise be asked about cell by cell.
+   *
+   * @returns The window when every cell of it answers, or `null` when a cell goes elsewhere (the target may still be
+   * enough, which only the spreading can tell).
+   */
+  const middleWindowOf = (isOn: IsOn, ownRects: DOMRect[]): Block | null => {
+    const side = Math.ceil(minimum / CELL)
+    const keepOn = (cell: number, cells: number): number =>
+      Math.max(0, Math.min(cell, cells - side))
+    // Each box of the target that is on the screen
+    for (const rect of ownRects.filter(isOnScreen)) {
+      const left = keepOn(
+        Math.floor((rect.left + rect.width / 2) / CELL) - Math.floor(side / 2),
+        columns,
+      )
+      const top = keepOn(
+        Math.floor((rect.top + rect.height / 2) / CELL) - Math.floor(side / 2),
+        rows,
+      )
+      let isWhole = true
+      // Each cell of the window: the first that goes elsewhere ends the asking
+      for (let row = top; isWhole && row < top + side; row += 1) {
+        // Each cell of the row
+        for (let column = left; column < left + side; column += 1) {
+          // A cell where the press goes elsewhere
+          if (
+            !isOn(centreOf(column, screenWidth), centreOf(row, screenHeight))
+          ) {
+            isWhole = false
+            break
+          }
+        }
+      }
+      // Every cell of the window answered
+      if (isWhole) {
+        return { top, bottom: top + side - 1, left, right: left + side - 1 }
+      }
+    }
+    return null
   }
 
   /**
@@ -514,8 +592,23 @@ function measureInPage(
       return null
     }
     const isOn = pressOn(target, labels, shapes)
-    const { cells, found } = spreadFrom(isOn, ownRects)
     const box = rounded(target.getBoundingClientRect())
+    const middleWindow = stopWhenEnough ? middleWindowOf(isOn, ownRects) : null
+    // The window shows the target to be enough: its edges are the hit area, and the spreading is skipped
+    if (middleWindow !== null) {
+      const edges = edgesOf(middleWindow, isOn, ownRects)
+      const hit = rounded({
+        x: edges.left,
+        y: edges.top,
+        width: edges.right - edges.left,
+        height: edges.bottom - edges.top,
+      })
+      // The edges at the pixel are the minimum apart each way: the target is enough, and nothing more is asked
+      if (hit.width >= minimum && hit.height >= minimum) {
+        return { target: describe(target), box, hit, isEnough: true }
+      }
+    }
+    const { cells, found } = spreadFrom(isOn, ownRects)
     // No press lands on the target: all of it is covered
     if (found.length === 0) {
       return {
@@ -560,6 +653,10 @@ function measureInPage(
  * Called by the spec of the touch targets (`touch.spec.ts`) for each page and width it walks.
  *
  * @param root - A locator for the element whose targets are measured: the page's `html` or one panel.
+ * @param options - `stopWhenEnough`: ask each target about one window round the middle of its box first, so that the
+ * work does not grow with the area a stretched link covers. The verdict `isEnough` is the same; the `hit` of a target
+ * that the window shows to be enough is the window's edges and not the whole area. The sweep of every page asks for
+ * it; a test of exact `hit` numbers does not.
  * @returns One measurement for each target a finger can press, in document order.
  *
  * @example
@@ -568,10 +665,14 @@ function measureInPage(
  * expect(areas.filter(({ isEnough }) => !isEnough)).toEqual([])
  * ```
  */
-export async function measureHitAreas(root: Locator): Promise<HitArea[]> {
+export async function measureHitAreas(
+  root: Locator,
+  { stopWhenEnough = false }: { stopWhenEnough?: boolean } = {},
+): Promise<HitArea[]> {
   return root.evaluate(measureInPage, {
     selector: TARGET_SELECTOR,
     minimum: MINIMUM_TARGET,
+    stopWhenEnough,
   })
 }
 
@@ -591,6 +692,7 @@ export async function hitAreaOf(target: Locator): Promise<HitArea | null> {
   const [area = null] = await target.evaluate(measureInPage, {
     selector: null,
     minimum: MINIMUM_TARGET,
+    stopWhenEnough: false,
   })
   return area
 }

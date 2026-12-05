@@ -1,0 +1,66 @@
+- main:
+  - heading "Progress indicator" [level=1]
+  - paragraph: It says that work is under way, and, when the total is known, how much is done. Each indicator here is a native progress element with a name, and its value is also written as text.
+  - checkbox "Play the unknown-length loops"
+  - text: Play the unknown-length loops
+  - heading "Which kind for which task" [level=2]
+  - paragraph: "Two questions choose it: is the total known, and how much room is there. A known total fills; an unknown one only shows that the work is alive."
+  - list:
+    - listitem:
+      - strong: Known total, room for a bar
+      - text: Linear, determinate. A file upload.
+      - progressbar "Upload, known total": 60%
+      - text: 60%
+    - listitem:
+      - strong: Known total, a small slot
+      - text: Circular, determinate. A file row or a button.
+      - progressbar "Download, known total": 60%
+    - listitem:
+      - strong: Unknown total, room for a bar
+      - text: Linear, indeterminate. Searching a server.
+      - progressbar "Search, unknown total": Working
+      - text: Working…
+    - listitem:
+      - strong: Unknown total, a small slot
+      - text: Circular, indeterminate. Signing in.
+      - progressbar "Sign-in, unknown total": Working
+      - text: Working…
+    - listitem:
+      - strong: Under about a second
+      - text: None. A flash of a bar is noise. Nothing is drawn
+  - heading "States of one task" [level=2]
+  - paragraph: One export, five moments. Each has a word and an icon as well as a colour. The indicator takes no focus or press; the buttons beside it do.
+  - list:
+    - listitem:
+      - text: Photo export Queued
+      - progressbar "Photo export, queued": 0%
+      - text: Waits for two other exports
+    - listitem:
+      - text: Photo export Running
+      - progressbar "Photo export, running": 45%
+      - text: 45%, 9 of 20 photos
+      - button "Pause"
+    - listitem:
+      - text: Photo export Paused
+      - progressbar "Photo export, paused": 45%
+      - text: Paused at 45%
+      - button "Resume"
+    - listitem:
+      - text: Photo export Failed
+      - progressbar "Photo export, failed": 45%
+      - text: "Stopped at 45%: the disk is full"
+      - button "Try again"
+    - listitem:
+      - text: Photo export Complete
+      - progressbar "Photo export, complete": 100%
+      - text: 100%, 20 photos exported
+  - heading "Name and value in text" [level=2]
+  - paragraph: The shape is never the only place the value is. The name sits above, the number beside it, and the element carries both for a screen reader.
+  - text: Importing contacts 45%
+  - progressbar "Importing contacts": 45%
+  - heading "Reduced motion" [level=2]
+  - paragraph: For a reader who asks for less motion the stripe and the arc stand still and the word Working stays. These two are held still.
+  - progressbar "Search, held still": Working
+  - text: Working…
+  - progressbar "Sign-in, held still": Working
+  - text: Working…

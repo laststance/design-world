@@ -1,0 +1,55 @@
+- main:
+  - heading "Color interpolation" [level=1]
+  - paragraph:
+    - text: Between two colours there is a route, and where it goes depends on the colour space it is walked in. Every bar below joins the same two colours, pure blue and pure yellow. Only the method after
+    - code: in
+    - text: changes.
+  - 'heading "in srgb: through the grey dead zone" [level=2]'
+  - img "A bar from blue to yellow that passes through a flat mid grey in the middle"
+  - paragraph:
+    - code: color-mix(in srgb, blue, yellow)
+  - paragraph:
+    - code: linear-gradient(to right in srgb, blue, yellow)
+  - paragraph:
+    - text: In srgb the two colours are points in a box whose edges are red, green and blue, and the blend runs straight from one point to the other. Its middle is
+    - code: rgb(128 128 128)
+    - text: ": two vivid ends with a dull patch between them, the dead zone."
+  - 'heading "in oklab: a perceptual space" [level=2]'
+  - img "A bar from blue to yellow that passes through a muted steel blue in the middle"
+  - paragraph:
+    - code: color-mix(in oklab, blue, yellow)
+  - paragraph:
+    - code: linear-gradient(to right in oklab, blue, yellow)
+  - paragraph: "Lightness gets its own axis, so the ramp climbs evenly from dark to light. The middle is a muted steel blue: livelier than the srgb grey, but still toned down, since these two ends sit on opposite sides of the space."
+  - 'heading "in oklch: the shorter hue" [level=2]'
+  - img "A bar from blue to yellow that turns through cyan and green, keeping its colour all the way"
+  - paragraph:
+    - code: color-mix(in oklch, blue, yellow)
+  - paragraph:
+    - code: linear-gradient(to right in oklch, blue, yellow)
+  - paragraph: Hue is an angle, so the walk turns instead of cutting across. The shorter arc is the default, and here it passes through cyan and green with colour in the middle.
+  - 'heading "in oklch longer hue: the other way round" [level=2]'
+  - img "A bar from blue to yellow that turns the long way, through magenta, red and orange"
+  - paragraph:
+    - code: color-mix(in oklch longer hue, blue, yellow)
+  - paragraph:
+    - code: linear-gradient(to right in oklch longer hue, blue, yellow)
+  - paragraph: "The same ends, the other arc: through magenta, red and orange. Use it when the route itself is the point. Between two brand colours it sweeps most of the wheel."
+  - heading "Two arcs between two hues" [level=2]
+  - img "The hue scale from 0 to 360 degrees with yellow marked at 110 and blue marked at 264. The shorter arc from yellow to blue is 154 degrees and the longer arc, which wraps round the end of the scale, is 206 degrees."
+  - list:
+    - listitem: "Shorter hue: 154 degrees, from yellow at 110 through green and cyan to blue at 264."
+    - listitem: "Longer hue: 206 degrees, from yellow back past orange, red and magenta, wrapping at 360 to blue."
+  - paragraph:
+    - text: "The scale is a circle laid flat, so its right end meets its left end. Two keywords pin the direction outright instead:"
+    - code: increasing hue
+    - text: and
+    - code: decreasing hue
+    - text: .
+  - heading "The same rule in color-mix()" [level=2]
+  - code: color-mix(in oklab, blue 25%, yellow)
+  - code: color-mix(in oklab, blue, yellow)
+  - code: color-mix(in oklab, blue 75%, yellow)
+  - paragraph:
+    - code: color-mix()
+    - text: names the method before the colours, and each colour may carry a share. That picks a single point on the route without drawing the whole gradient.

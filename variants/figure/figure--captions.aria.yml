@@ -1,0 +1,68 @@
+- main:
+  - heading "Figure" [level=1]
+  - paragraph: "A picture, chart, table or listing bound to its caption, so the two move together and the text can point at them. A figure is content, not a control: it has no hover, press or disabled state of its own. Its states are where the caption stands, what the content is, and what is left when the picture does not come."
+  - heading "Caption below" [level=2]
+  - figure "Figure 1. Gannet Point lighthouse from the south jetty, taken at low tide on the evening the survey began.":
+    - img "A white lighthouse with a red band on a rock, under an orange evening sky"
+    - text: Figure 1. Gannet Point lighthouse from the south jetty, taken at low tide on the evening the survey began.
+  - paragraph: The alt text names what is in the picture. The caption says what the picture is here for. The caption also gives the figure its name.
+  - heading "Caption above" [level=2]
+  - figure "Table 1. Ferry crossings by route, week 49.":
+    - text: Table 1. Ferry crossings by route, week 49.
+    - table:
+      - rowgroup:
+        - row "Route Crossings":
+          - columnheader "Route"
+          - columnheader "Crossings"
+      - rowgroup:
+        - row "North quay 38":
+          - rowheader "North quay"
+          - cell "38"
+        - row "Gannet Point 21":
+          - rowheader "Gannet Point"
+          - cell "21"
+        - row "Old mill 12":
+          - rowheader "Old mill"
+          - cell "12"
+  - paragraph: A table or a listing often takes its caption first, as a title. The figcaption is the first child instead of the last.
+  - heading "Caption aligned three ways" [level=2]
+  - figure "Start":
+    - img "The lighthouse again, small"
+    - text: Start
+  - figure "Centre":
+    - img "The lighthouse again, small"
+    - text: Centre
+  - figure "End":
+    - img "The lighthouse again, small"
+    - text: End
+  - paragraph: The caption lines up with the start, the centre or the end of the picture. One page keeps one choice.
+  - heading "A chart" [level=2]
+  - figure "Figure 2. Ferry crossings per day in week 49 (made-up numbers).":
+    - 'img "Bar chart of ferry crossings per day, Monday to Friday: 14, 18, 17, 22 and 9"': Mon Tue Wed Thu Fri 0 15 30
+    - text: Figure 2. Ferry crossings per day in week 49 (made-up numbers).
+  - paragraph: The figure points at its caption with aria-labelledby. The chart has its own text alternative that lists the values.
+  - heading "A code listing, with focus" [level=2]
+  - figure "Listing 1. Counting the busiest route (made-up code).":
+    - region "Listing 1. Counting the busiest route (made-up code).":
+      - code: "const crossings = routes.map((route) => route.trips.length) const busiest = Math.max(...crossings, 0) console.log(`Busiest route had ${busiest} crossings this week.`)"
+    - text: Listing 1. Counting the busiest route (made-up code).
+  - paragraph: "Real focus: press Tab to reach the listing, then use the arrow keys to scroll it. A listing wider than its box scrolls inside the figure."
+  - figure "Focus held on, short listing.":
+    - code: const total = crossings.length
+    - text: Focus held on, short listing.
+  - heading "A long caption" [level=2]
+  - figure "Figure 3. The lamp room at Gannet Point was rebuilt after the storm of the previous winter, and the red band was repainted by volunteers from the harbour society over three weekends, working from a platform that the ferry crew lent them. The picture shows the finished result, with the old rock steps still visible at the left edge.":
+    - img "A white lighthouse with a red band on a rock, under an orange evening sky"
+    - text: Figure 3. The lamp room at Gannet Point was rebuilt after the storm of the previous winter, and the red band was repainted by volunteers from the harbour society over three weekends, working from a platform that the ferry crew lent them. The picture shows the finished result, with the old rock steps still visible at the left edge.
+  - paragraph: A long caption wraps inside the width of the picture and keeps a readable line.
+  - heading "Picture missing" [level=2]
+  - figure "Figure 4. Gannet Point lighthouse from the south jetty.": "Picture did not load Alt text shows instead: A white lighthouse with a red band on a rock, under an orange evening sky Figure 4. Gannet Point lighthouse from the south jetty."
+  - paragraph: The alt text takes the place of the picture and the caption stays, so the figure keeps its meaning.
+  - 'heading "Decoration: no figure" [level=2]'
+  - paragraph: A picture that only decorates has empty alt text and no caption. It needs no figure, because nothing in the text points at it.
+  - 'heading "Moved aside: the caption goes along" [level=2]'
+  - paragraph: The staff gauge in Figure 5 was read at low water on the day the survey began. If the picture moves to the top of the page or into a side column, this sentence still reads, because it names the figure by its number and not by its place.
+  - figure "Figure 5. Gannet Point at low water.":
+    - img "The lighthouse seen from the water"
+    - text: Figure 5. Gannet Point at low water.
+  - paragraph: "Wide window: the figure sits beside the text. Narrow window: it falls below the paragraph. Its caption goes with it both times."

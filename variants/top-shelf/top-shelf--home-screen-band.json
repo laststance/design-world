@@ -1,0 +1,13 @@
+{
+  "id": "top-shelf--home-screen-band",
+  "entry": "top-shelf",
+  "title": "The band of a television home screen",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "The band changing with the focused app, an app that fills nothing, the inset banner and sectioned content styles, text held inside the safe area and the band beside a content shelf.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "top-shelf/home-screen-band.html"
+}

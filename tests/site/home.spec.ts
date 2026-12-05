@@ -101,7 +101,10 @@ test('the production home page heads its list with a name that invites the reade
   await expect(
     page.locator('#blume-content article').getByRole('heading', { level: 2 }),
   ).toHaveText(['Pattern library'])
-  await expect(page.getByText(/\bbrowse\b/iu)).toHaveCount(0)
+  // The page's content, not the search dialog every page carries, whose own words are "browse instead" and "Browse by area"
+  await expect(
+    page.locator('#blume-content').getByText(/\bbrowse\b/iu),
+  ).toHaveCount(0)
   expect([
     markdown.includes('\n## Pattern library\n'),
     /\bbrowse\b/iu.test(markdown),

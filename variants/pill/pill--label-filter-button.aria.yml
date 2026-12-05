@@ -1,0 +1,54 @@
+- main:
+  - heading "Pills" [level=1]
+  - paragraph: "A label or control with fully rounded ends, like a capsule. The shape is only the name: what a pill does depends on whether it is plain text, a choice, a removable item or a button."
+  - heading "Status label" [level=2]
+  - paragraph: Plain text in a capsule. It reports a state and does nothing when pressed, so it takes no focus and stays 28 px tall. The word, not only the colour, says which state.
+  - text: Active Paused Failed Draft
+  - heading "Pill button" [level=2]
+  - paragraph: A capsule that runs an action. Hover lightens it, Tab puts a ring on it, and the press sinks it. The second is the main action of its row.
+  - button "Add filter"
+  - button "Share"
+  - button "Archive" [disabled]
+  - paragraph: "The last one is disabled: dashed edge, no focus, no press."
+  - heading "Selectable filter" [level=2]
+  - paragraph: "Each pill is a check box. Press it, or Tab to it and press Space: it fills with blue and gains a check mark. Counts sit inside the pill."
+  - group "Plants":
+    - text: Plants
+    - checkbox "Vegetables" [checked]
+    - text: Vegetables
+    - checkbox "Herbs"
+    - text: Herbs
+    - checkbox "Flowers"
+    - text: Flowers
+  - group "Requests, with counts":
+    - text: Requests, with counts
+    - checkbox "Open 12"
+    - text: Open 12
+    - checkbox "Closed 48"
+    - text: Closed 48
+  - heading "Removable" [level=2]
+  - paragraph: The text is plain, and the cross is a 44 px button named for its pill. The third pill is too long, so its text ends in an ellipsis.
+  - text: Zone 7
+  - checkbox "Remove Zone 7"
+  - text: Remove Zone 7 Shade
+  - checkbox "Remove Shade"
+  - text: Remove Shade Quarterly seed order for the school garden
+  - checkbox "Remove Quarterly seed order for the school garden"
+  - text: Remove Quarterly seed order for the school garden
+  - button "Restore pills"
+  - heading "Rest" [level=2]
+  - paragraph: A thin grey edge, a dark fill and light text. Nothing marks it as chosen or as pointed at.
+  - heading "Hover (held on)" [level=2]
+  - paragraph: The fill lightens and the edge brightens. Point at a live pill for the real thing.
+  - heading "Focus (held on)" [level=2]
+  - paragraph: A blue ring, 3 px wide, 2 px clear of the edge. Tab into the live pills for the real ring.
+  - heading "Selected" [level=2]
+  - paragraph: Blue fill, dark text and a check mark. The check means the state is not carried by colour alone.
+  - heading "Pressed (held on)" [level=2]
+  - paragraph: The fill goes brighter still, an inset shadow shows, and the pill sinks a little while the press is down.
+  - heading "Disabled" [level=2]
+  - paragraph: The edge turns dashed and the fill drops out. A disabled pill takes no press and no focus.
+  - heading "Long text truncated" [level=2]
+  - paragraph: A pill never wraps its text. Past its widest size the text ends in an ellipsis, and the whole text stays in the page for a screen reader.
+  - heading "With count" [level=2]
+  - paragraph: A small round count sits at the end of the label. A count above 99 reads 99+, so the pill keeps its width.

@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url'
 import { expect, onTestFinished, test } from 'vitest'
 
 import {
+  A_TO_Z_ADDRESS,
   absoluteAddress,
   accessibilityTreeFile,
   areaAddress,
@@ -20,8 +21,10 @@ import {
   comparedEntriesOf,
   comparedVariantsOf,
   decisionAtAddress,
+  decisionsNewestFirst,
   decisionTitled,
   CatalogError,
+  DECISIONS_ADDRESS,
   decisionAddress,
   entriesNamed,
   entryAddress,
@@ -49,6 +52,8 @@ import {
   stillFile,
   unpublishedIndexPages,
   variantDataAddress,
+  VARIANTS_ADDRESS,
+  variantsNewestFirst,
 } from './catalog.ts'
 import type { Catalog, ContentFile, VariantFile } from './catalog.ts'
 import type { Source } from './schemas.ts'
@@ -296,7 +301,7 @@ test('counts an area live with its entries', () => {
   ])
 })
 
-test('says every area and the Atlas live once each of the fourteen areas has an entry, and no other section', () => {
+test('says every area and the Atlas live once each of the fourteen areas has an entry, and the three pages of the About section live in every build, and no other section', () => {
   // Arrange
   const areaIds = [
     'components',
@@ -345,6 +350,8 @@ test('says every area and the Atlas live once each of the fourteen areas has an 
     '/galleries',
     '/exhibitions',
     '/about',
+    '/agents',
+    '/changelog',
     '/atlas/components',
     '/atlas/patterns',
     '/atlas/interactions',
@@ -369,6 +376,9 @@ test('says every area and the Atlas live once each of the fourteen areas has an 
   // Assert
   expect(liveAddresses).toEqual([
     '/atlas',
+    '/about',
+    '/agents',
+    '/changelog',
     '/atlas/components',
     '/atlas/patterns',
     '/atlas/interactions',
@@ -439,6 +449,8 @@ test('leaves out the Atlas index and every area index while the site has no entr
     'atlas/accessibility/index.{md,mdx}',
     'atlas/devices/index.{md,mdx}',
     'atlas/systems/index.{md,mdx}',
+    'exhibitions/index.{md,mdx}',
+    'systems/index.{md,mdx}',
   ])
 })
 
@@ -467,6 +479,8 @@ test('keeps the Atlas index and the index of every live area', () => {
     'atlas/accessibility/index.{md,mdx}',
     'atlas/devices/index.{md,mdx}',
     'atlas/systems/index.{md,mdx}',
+    'exhibitions/index.{md,mdx}',
+    'systems/index.{md,mdx}',
   ])
 })
 
@@ -1147,7 +1161,11 @@ test('reads no files from a folder without content or variants, rather than fail
   const files = readCatalogFiles(folderWithoutContent)
 
   // Assert
-  expect(files).toEqual({ contentFiles: [], variantFiles: [] })
+  expect(files).toEqual({
+    contentFiles: [],
+    variantFiles: [],
+    exhibitionSpecimens: [],
+  })
 })
 
 /** The JSON of the variant of Drawer that pushes the list. */
@@ -2386,4 +2404,151 @@ test('fails on two decisions with one title, naming the second file and the firs
       'ERRORS.md explains each code under a heading of its own: ERRORS.md#dw1606',
     ].join('\n'),
   )
+})
+
+test('makes the Decisions index live while a decision is written, and not before', () => {
+  // Arrange
+  const withDecision = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE, DECISION_FILE],
+    variantFiles: [OVERLAY_FILE, PUSH_FILE],
+  })
+  const withoutDecision = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    variantFiles: [OVERLAY_FILE, PUSH_FILE],
+  })
+
+  // Act
+  const liveness = [withDecision, withoutDecision].map((catalog) =>
+    isLive(catalog, DECISIONS_ADDRESS),
+  )
+
+  // Assert
+  expect([DECISIONS_ADDRESS, liveness]).toEqual(['/decisions', [true, false]])
+})
+
+test('makes the Variants index live while a variant is written, and not before', () => {
+  // Arrange
+  const withVariant = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    variantFiles: [OVERLAY_FILE],
+  })
+  const withoutVariant = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    variantFiles: [],
+  })
+
+  // Act
+  const liveness = [withVariant, withoutVariant].map((catalog) =>
+    isLive(catalog, VARIANTS_ADDRESS),
+  )
+
+  // Assert
+  expect([VARIANTS_ADDRESS, liveness]).toEqual(['/variants', [true, false]])
+})
+
+test('makes the A to Z index live while an entry is written, under the Atlas, and not before', () => {
+  // Arrange
+  const withEntries = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    variantFiles: [],
+  })
+  const withoutEntries = buildCatalog({
+    contentFiles: [HOME_FILE],
+    variantFiles: [],
+  })
+
+  // Act
+  const liveness = [withEntries, withoutEntries].map((catalog) =>
+    isLive(catalog, A_TO_Z_ADDRESS),
+  )
+
+  // Assert
+  expect([A_TO_Z_ADDRESS, liveness]).toEqual(['/atlas/a-z', [true, false]])
+})
+
+test('lists the variants newest first by the day each was added, and keeps the order of a day by entry and position', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    variantFiles: [
+      { ...OVERLAY_FILE, data: { ...OVERLAY_DATA, added: '2026-12-02' } },
+      { ...PUSH_FILE, data: { ...PUSH_DATA, added: '2026-12-05' } },
+      { ...CONFIRM_FILE, data: { ...CONFIRM_DATA, added: '2026-12-05' } },
+      { ...INLINE_FILE, data: { ...INLINE_DATA, added: '2026-12-04' } },
+    ],
+  })
+
+  // Act
+  const ids = variantsNewestFirst(catalog).map(({ variant }) => variant.id)
+
+  // Assert
+  expect(ids).toEqual([
+    'drawer--push',
+    'modal--confirm',
+    'drawer--inline',
+    'drawer--overlay',
+  ])
+})
+
+test('lists a variant that names no day before every variant that does: it was added after the days were written down', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    variantFiles: [
+      { ...OVERLAY_FILE, data: { ...OVERLAY_DATA, added: '2026-12-05' } },
+      PUSH_FILE,
+    ],
+  })
+
+  // Act
+  const ids = variantsNewestFirst(catalog).map(({ variant }) => variant.id)
+
+  // Assert
+  expect(ids).toEqual(['drawer--push', 'drawer--overlay'])
+})
+
+test('lists the decisions newest first, an undated one before the dated, and a decision of one day by title', () => {
+  // Arrange
+  const undatedFile: ContentFile = {
+    ...DECISION_FILE,
+    path: 'content/decisions/drawer-covering-or-pushing.mdx',
+    frontmatter: {
+      ...DECISION_FILE.frontmatter,
+      title: 'Cover the page or push it?',
+    },
+  }
+  const olderFile: ContentFile = {
+    ...DECISION_FILE,
+    path: 'content/decisions/drawer-older.mdx',
+    frontmatter: {
+      ...DECISION_FILE.frontmatter,
+      title: 'An older drawer decision?',
+      date: '2026-11-20',
+    },
+  }
+  const newerFile: ContentFile = {
+    ...DECISION_FILE,
+    frontmatter: { ...DECISION_FILE.frontmatter, date: '2026-12-03' },
+  }
+  const catalog = buildCatalog({
+    contentFiles: [
+      ...INDEX_FILES,
+      DRAWER_FILE,
+      MODAL_FILE,
+      olderFile,
+      newerFile,
+      undatedFile,
+    ],
+    variantFiles: [OVERLAY_FILE, PUSH_FILE],
+  })
+
+  // Act
+  const ids = decisionsNewestFirst(catalog).map((decision) => decision.id)
+
+  // Assert
+  expect(ids).toEqual([
+    'drawer-covering-or-pushing',
+    'drawer-over-or-beside',
+    'drawer-older',
+  ])
 })

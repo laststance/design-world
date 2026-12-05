@@ -18,7 +18,7 @@ function boostOf(path: string): number | undefined {
   return parse(frontmatter ?? '')?.search?.boost
 }
 
-test('the home page, the Atlas index and every area index rank at half the relevance of the entries they list, so that a question lands on an entry and not on a list of entries', () => {
+test('the home page, the Atlas index, the exhibitions index, every area index and the systems’ index rank at half the relevance of the entries they list, so that a question lands on an entry and not on a list of entries', () => {
   // Arrange
   const areas = readdirSync(new URL('atlas/', CONTENT), { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
@@ -26,6 +26,8 @@ test('the home page, the Atlas index and every area index rank at half the relev
   const listPages = [
     'index.mdx',
     'atlas/index.mdx',
+    'exhibitions/index.mdx',
+    'systems/index.mdx',
     ...areas.map((area) => `atlas/${area}/index.mdx`),
   ]
 

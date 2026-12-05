@@ -1,0 +1,108 @@
+---
+title: 'Action list'
+description: 'An action list is a vertical list of commands or choices, each with a label and often a picture, a line of description and some words at its end, set into groups by headings and lines.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Command list'
+  - 'Menu list'
+describedAs:
+  - 'a column of rows, each with a small icon, a name and a grey line of explanation underneath'
+  - 'the list inside a menu or a side panel where every row is a command, with a red one at the bottom'
+  - 'rows with an icon on the left and a shortcut or a count on the right, split into sections by thin lines'
+  - 'a stack of options in a panel where one row is dimmed, one shows a spinner and one is ticked'
+  - 'the body of a three-dot menu, but placed on the page by itself without any popup'
+describedAsJa:
+  - '小さなアイコンと名前、その下に灰色の説明の一行が付いた行が縦に並んだもの'
+  - 'メニューやサイドパネルの中身で、どの行も操作になっていて、いちばん下に赤い項目があるもの'
+  - '左にアイコン、右にショートカットや件数が付き、細い線でいくつかに分けられた行の並び'
+  - 'パネルの中の選択肢で、薄くなった行、くるくる回る行、チェックの付いた行が混ざっているもの'
+  - '三点メニューの中身だけを、ポップアップなしでそのままページに置いたもの'
+notTheSameAs:
+  - entry: menu
+    difference: 'is the surface that opens, closes and takes the focus, where an action list is only the list body, which can stand in a popup, a panel or the page itself'
+  - entry: listbox
+    difference: 'is a plain list of options to choose from, where an action list runs commands and gives each row a picture, a description and words at its end'
+  - entry: list
+    difference: 'only shows items one under another, where each row of an action list can be pressed'
+usedFor: 'Menus, side sheets, settings panels and inline pickers use an action list for the same body: one row for each command, with a picture, a name, a line that says what it does, and a shortcut or a count at the end. Groups and lines set the rows that change something apart from the rows that only look, and a destructive command goes last. The surface around it may be a popup, a panel or the page.'
+checks:
+  - 'Every item names its job in a label, and a description, a shortcut or a count never takes the label’s place.'
+  - 'A command is a button that runs on Enter and Space; in a list of choices the list is a listbox whose chosen items say aria-selected true.'
+  - 'An item that is off shows why, says aria-disabled, and a press on it explains instead of doing nothing.'
+  - 'An item at work shows a spinner and a word such as Syncing, says aria-busy, and takes no second press until it is done.'
+  - 'Groups have headings and a line between them, and the item that destroys is written apart and last, in a colour and in words that say it cannot be undone.'
+read:
+  - title: 'Action list (action menu)'
+    url: 'https://vocab.design/action-list'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Action list" and the line "also called action menu (primer), command list (community), menu list (community)"'
+  - title: 'ActionList'
+    url: 'https://primer.style/product/components/action-list/'
+    publisher: 'Primer'
+    kind: 'Documentation'
+    lookFor: 'the line "ActionList is a vertical list of interactive actions or options" and the list of its features: descriptions, dividers, groups, single and multiple selection, a danger variant, inactive and loading items'
+  - title: 'ActionMenu'
+    url: 'https://primer.style/product/components/action-menu/'
+    publisher: 'Primer'
+    kind: 'Documentation'
+    lookFor: 'the line that ActionMenu is composed of ActionList and Overlay, which shows the list and its surface are two parts'
+see: []
+platform: web
+tier: 2
+siteKinds:
+  - product-app
+search:
+  keywords:
+    - command list
+    - menu list
+    - column
+    - rows
+    - each
+    - small
+    - icon
+    - name
+    - grey
+    - line
+    - explanation
+    - underneath
+    - inside
+    - side
+    - panel
+    - every
+    - row
+    - red
+    - one
+    - bottom
+    - left
+    - shortcut
+    - count
+    - right
+    - split
+    - sections
+    - thin
+    - lines
+    - stack
+    - options
+    - dimmed
+    - shows
+    - spinner
+    - ticked
+    - body
+    - three-dot
+    - placed
+    - page
+    - itself
+    - without
+    - any
+    - popup
+    - 小さなアイコンと名前、その下に灰色の説明の一行が付いた行が縦に並んだもの
+    - メニューやサイドパネルの中身で、どの行も操作になっていて、いちばん下に赤い項目があるもの
+    - 左にアイコン、右にショートカットや件数が付き、細い線でいくつかに分けられた行の並び
+    - パネルの中の選択肢で、薄くなった行、くるくる回る行、チェックの付いた行が混ざっているもの
+    - 三点メニューの中身だけを、ポップアップなしでそのままページに置いたもの
+---
+
+<EntryPage />

@@ -1,0 +1,51 @@
+- main:
+  - heading "Active descendant" [level=1]
+  - paragraph: The field keeps the focus and an attribute names the option the arrow keys have highlighted. Type, press Down Arrow, then Enter.
+  - text: Where the focus lives
+  - radiogroup "Where the focus lives":
+    - radio "Virtual focus" [checked]
+    - radio "Move real focus"
+  - paragraph:
+    - text: "State:"
+    - strong: Closed
+    - text: "· Virtual focus: the field keeps the focus"
+  - paragraph: Click the field or press Down Arrow to open the list.
+  - text: Find a trail
+  - combobox "Find a trail"
+  - status
+  - paragraph: The list is closed. Click the field or press Down Arrow.
+  - region "What the page holds":
+    - heading "What the page holds" [level=2]
+    - term: aria-expanded
+    - definition: "false"
+    - term: aria-activedescendant
+    - definition: (not set)
+    - term: DOM focus is on
+    - definition: the field
+    - term: A typed letter goes to
+    - definition: the field
+    - heading "What a screen reader says (written out)" [level=3]
+    - paragraph: Find a trail. Combo box. Collapsed.
+    - paragraph: The words differ from one screen reader to another; the shape is the same.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the list, held still and named. Use the field above to put the live list in each of them.
+    - list:
+      - listitem:
+        - heading "Closed" [level=3]
+        - paragraph: The field is empty and the list is hidden. The field says it is collapsed.
+      - listitem:
+        - heading "Open" [level=3]
+        - paragraph: The list shows its options, but none is highlighted, so the field holds no id yet.
+      - listitem:
+        - heading "Option active" [level=3]
+        - paragraph: One option is highlighted and the field names it by id. The DOM focus has not left the field.
+      - listitem:
+        - heading "Option chosen" [level=3]
+        - paragraph: Enter put the option in the field and closed the list. A check marks the choice.
+      - listitem:
+        - heading "No results" [level=3]
+        - paragraph: The typed words match no option. The page says so in words and the list stays hidden.
+      - listitem:
+        - heading "Disabled option" [level=3]
+        - paragraph: A closed trail can be highlighted and is named as unavailable, but Enter does not choose it.

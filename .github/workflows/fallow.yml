@@ -13,29 +13,10 @@ concurrency:
   group: fallow-${{ github.ref }}
   cancel-in-progress: true
 
-# The four gates run at fallow's default thresholds with no baseline file, as `pnpm dead-code`, `dupes`,
-# `architecture` and `health` do locally.
+# The gates run at fallow's default thresholds with no baseline file, as `pnpm dead-code`, `dupes`, `architecture` and
+# `health` do locally. The fourth, `health`, scores from the coverage the unit tests measure, so it runs in test.yml
+# after the merge of the shards' coverage (jobs of different workflows cannot need each other).
 jobs:
-  health:
-    # Measures the unit tests' coverage on this revision, then scores health from that file. fallow stops with an
-    # error when the coverage file is missing, so the job cannot pass on a static estimate.
-    name: Fallow health
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Prepare environment
-        uses: ./.github/actions/prepare
-
-      - name: Measure unit test coverage
-        run: pnpm test:unit
-
-      - name: Run fallow health
-        run: pnpm health
-
   dupes:
     # Reads the source only (no build).
     name: Fallow dupes
@@ -125,10 +106,25 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # The vectors that the similar-code analysis made for the functions of an earlier run, which fallow keys by each
+      # function's source: a cold run embeds every function of the project and takes about 5 minutes (of the job's 5),
+      # a run that finds the vectors embeds only the functions that changed and takes seconds. The model (323 MB) is not
+      # kept: downloading it takes 2 seconds. The latest cache of the branch, or of main, is the one that is restored.
+      - name: Restore the similar-code vectors
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/fallow-similar-code/vectors
+          key: fallow-similar-code-${{ runner.os }}-${{ github.sha }}
+          restore-keys: |
+            fallow-similar-code-${{ runner.os }}-
+
       # Functions that may do the same thing in different words: candidates a pinned local model finds (Apache-2.0,
       # downloaded on the runner with explicit consent, run offline). The companion package is a devDependency at
       # fallow's own release; its own status says which model the candidates come from.
       - name: Report fallow similar code
+        env:
+          # Where fallow keeps the model (models/) and the vectors (vectors/), as one folder that the cache step names
+          FALLOW_SIMILAR_CODE_CACHE_DIR: ${{ runner.temp }}/fallow-similar-code
         run: |
           {
             echo '## Fallow similar code (candidates)'

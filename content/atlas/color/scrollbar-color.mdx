@@ -1,0 +1,109 @@
+---
+title: 'Scrollbar color'
+description: 'Scrollbar color is the pair of colours for the thumb and the track of a scrollbar, which a page can set itself or leave to its declared colour scheme so that the browser draws a matching bar.'
+type: term
+mode: wide
+area: color
+otherNames:
+  - 'Scrollbar thumb'
+  - 'Custom scrollbar'
+describedAs:
+  - 'the two colours of the strip at the side of a scrolling box: the little handle you drag and the lane it slides in'
+  - 'a way to stop a bright grey strip from clashing with a dark side panel'
+  - 'the setting that makes the slider on a long list match the rest of the page'
+  - 'why a pale handle on a pale lane looks like decoration and not something you can grab'
+  - 'a pair of colour values written handle first, lane second, on a box that scrolls'
+describedAsJa:
+  - 'スクロールする箱の横に出る帯の、つまみと溝の二つの色'
+  - '暗い側面パネルの中で、明るいグレーの帯だけが浮いてしまうのを防ぐ設定'
+  - '長い一覧の横に出る細長い部品を、ページ全体の色づかいに合わせるもの'
+  - '淡い色のつまみが淡い溝に溶けて、つかめるものに見えなくなる問題の原因'
+  - 'スクロールする領域に、つまみの色、溝の色の順で書く二つの色の指定'
+notTheSameAs:
+  - entry: dark-mode
+    difference: 'a whole theme with light text on a dark ground; the colour of a scrolling bar is one small part that such a theme has to adapt'
+usedFor: 'Dark sidebars, code panels, chat logs and media lists scroll inside pages whose own colours differ from the panel, and the default browser bar can clash with them. A page can give the bar a thumb and track pair, make it thinner, or declare a colour scheme and let the browser draw a matching one. The bar tells a reader that a region scrolls and where they are in it, so it has to stay visible.'
+checks:
+  - 'The thumb reaches 3:1 against the track in every region whose bar colours are set.'
+  - 'A region on the same colours as the page leaves the bar to the colour scheme, and explicit bar colours are used only where the surface behind the bar differs from the page.'
+  - 'The colours are given thumb first and track second.'
+  - 'A region that scrolls can be reached with Tab, has a name and a visible focus ring, and keeps its bar instead of hiding it.'
+  - 'Where the bar is hidden until use, the region still shows that it scrolls, for example by a row cut off at its edge.'
+read:
+  - title: 'Scrollbar color (scrollbar thumb)'
+    url: 'https://vocab.design/scrollbar-color'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the thumb then track order, when a declared colour scheme can replace explicit colours, and the failure of a brand tint with too little contrast'
+  - title: 'scrollbar-color'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/scrollbar-color'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the two-colour syntax, the auto keyword, the advice on contrast between the two colours and the note that forced colours reset it'
+  - title: 'scrollbar-width'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/scrollbar-width'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the auto, thin and none values and the accessibility warning against hiding the bar'
+  - title: 'color-scheme'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/color-scheme'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'how declaring a colour scheme changes the default colours of the scrollbars the browser draws'
+see: []
+platform: web
+tier: 3
+search:
+  keywords:
+    - scrollbar thumb
+    - custom scrollbar
+    - two
+    - colours
+    - strip
+    - side
+    - scrolling
+    - box
+    - little
+    - handle
+    - you
+    - drag
+    - lane
+    - slides
+    - way
+    - stop
+    - bright
+    - grey
+    - clashing
+    - dark
+    - panel
+    - setting
+    - makes
+    - slider
+    - long
+    - list
+    - match
+    - rest
+    - page
+    - why
+    - pale
+    - looks
+    - like
+    - decoration
+    - something
+    - can
+    - grab
+    - pair
+    - colour
+    - values
+    - written
+    - first
+    - second
+    - scrolls
+    - スクロールする箱の横に出る帯の、つまみと溝の二つの色
+    - 暗い側面パネルの中で、明るいグレーの帯だけが浮いてしまうのを防ぐ設定
+    - 長い一覧の横に出る細長い部品を、ページ全体の色づかいに合わせるもの
+    - 淡い色のつまみが淡い溝に溶けて、つかめるものに見えなくなる問題の原因
+    - スクロールする領域に、つまみの色、溝の色の順で書く二つの色の指定
+---
+
+<EntryPage />

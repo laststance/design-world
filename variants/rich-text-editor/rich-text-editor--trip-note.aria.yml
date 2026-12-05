@@ -1,0 +1,70 @@
+- main:
+  - heading "Trip note" [level=1]
+  - paragraph: Write and format a note. Select text and press a toolbar button, or use Ctrl or Cmd with B, I and U. The buttons follow the caret, and a paste comes in as plain text. Nothing is saved.
+  - region "Try it":
+    - toolbar "Text formatting":
+      - button "Bold"
+      - button "Italic"
+      - button "Underline"
+      - separator
+      - button "Bulleted list"
+      - button "Numbered list"
+    - textbox "Trip note":
+      - paragraph:
+        - strong: Packing list
+        - text: for the lake weekend. Bring
+        - emphasis: warm layers
+        - text: and a paper map.
+      - list:
+        - listitem: Tent and stakes
+        - listitem: Water filter
+        - listitem: Card games
+      - paragraph: Leave by nine on Saturday.
+    - paragraph: "Shortcuts: Ctrl or Cmd with B , I or U . A paste keeps the words only."
+    - button "Read only"
+    - button "Clear note"
+    - button "Load sample"
+    - region "What the editor keeps":
+      - heading "What the editor keeps" [level=2]
+      - text: <p><strong>Packing list</strong> for the lake weekend. Bring <em>warm layers</em> and a <u>paper map</u>.</p> <ul> <li>Tent and stakes</li> <li>Water filter</li> <li>Card games</li> </ul> <p>Leave by nine on Saturday.</p>
+    - status: "Last action: Nothing formatted yet."
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the editor, held still and named. Use the editor above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Empty with placeholder" [level=3]
+        - paragraph: With no text and no list the region says what to write, in quiet text that is no label and goes away on the first letter. Clear note shows it.
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: The region takes the keyboard like any text box, and a white ring is drawn inside its edge. Tab leaves it, and the toolbar is one tab stop of its own.
+      - listitem:
+        - heading "Formatted" [level=3]
+        - paragraph: Bold, italic and underlined text and lists are drawn as they will be read. The text under the editor shows the document the region keeps.
+      - listitem:
+        - heading "Button at rest" [level=3]
+        - paragraph: A toolbar button is a small square with a letter or a list drawn on it. The five buttons are one tab stop, and the arrow keys move between them.
+      - listitem:
+        - heading "Button hover" [level=3]
+        - paragraph: "The pointer is over a button: its surface gets lighter. A press does not take the selection out of the text."
+      - listitem:
+        - heading "Button focus" [level=3]
+        - paragraph: A button that has the keyboard shows a white outline off its edge. Enter or Space switches the format.
+      - listitem:
+        - heading "On at the caret" [level=3]
+        - paragraph: "The caret in bold text lights Bold: the button fills light with a bar under its glyph and says aria-pressed. Moving the caret out of the bold text turns it off again."
+      - listitem:
+        - heading "Shortcuts" [level=3]
+        - paragraph: Ctrl or Cmd with B, I and U format the text the same way in all three browsers. With nothing selected they set the style of the next letters typed.
+      - listitem:
+        - heading "Pasted as plain text" [level=3]
+        - paragraph: A paste keeps the words and drops the formatting, the links and the colours it came with, and the line below says how many characters came in.
+      - listitem:
+        - heading "Read only" [level=3]
+        - paragraph: The text can be read, selected and copied, and cannot be changed. The region says aria-readonly, and the toolbar buttons are dimmed and do nothing.
+      - listitem:
+        - heading "Clear note is off" [level=3]
+        - paragraph: Buttons that cannot do anything now are dimmed with a dashed edge and take no focus, as Clear note is while the region is read only.
+      - listitem:
+        - heading "Touch" [level=3]
+        - paragraph: On a touch screen every toolbar button is 44 px square, and a tap on one keeps the caret in the text. A touch screen has no hover and no keyboard shortcuts unless a keyboard is attached.

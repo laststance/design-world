@@ -1,0 +1,44 @@
+- main:
+  - heading "Top shelf" [level=1]
+  - paragraph: The band across the top of a television home screen. Whichever app has the focus fills it with its own content, so an app speaks before anyone opens it. Every name and picture here is invented.
+  - heading "The focused app fills the band" [level=2]
+  - figure "Focus on Films":
+    - group "Home screen with the Films app in focus": New this week Play Films Music Cook Sport Kids
+    - text: Focus on Films
+  - 'figure "One tile to the right: the whole band changes"':
+    - group "Home screen with the Music app in focus": Fresh mixes Listen Films Music Cook Sport Kids
+    - text: "One tile to the right: the whole band changes"
+  - paragraph: The row of apps stays where it is. Only the band above it is handed to the app that holds the focus, and it is the app that fills it.
+  - heading "An app that fills nothing" [level=2]
+  - group "Home screen where the focused app supplies no band content": No content supplied Films Music Cook Sport Kids
+  - paragraph: The band is the one place an app can speak while it is closed, and here it says nothing. A static picture is the least an app can leave in it.
+  - heading "Inset banner" [level=2]
+  - group "Band filled with one inset banner": Season two Films Music Cook Sport Kids
+  - paragraph: "One wide picture, often several in turn. It says what the app is about and nothing else: a poster, with its words inside the picture."
+  - heading "Sectioned content" [level=2]
+  - group "Band filled with a labelled row of items": Continue Part 1 Part 2 Part 3 Films Music Cook Sport Kids
+  - paragraph: Rows of single items with titles. The highlight can move up into them, so one episode opens without the app being entered.
+  - heading "Read from across a room" [level=2]
+  - figure "Too much, too small":
+    - group "Band with a long line of small text": New episodes every week this spring, with a recap of the whole first season and a note from the writers.
+    - text: Too much, too small
+  - figure "One short line, large":
+    - group "Band with one short line of large text": New this week
+    - text: One short line, large
+  - paragraph: The band is seen from a sofa and glanced at, not examined.
+  - heading "Held inside the safe area" [level=2]
+  - 'figure "Hugging the edge: it can be cropped"':
+    - group "Band text pushed against the screen edge": New this week Films Music Cook Sport Kids
+    - text: "Hugging the edge: it can be cropped"
+  - 'figure "Inside the dashed line: it stays whole"':
+    - group "Band text kept inside the dashed safe area": New this week Films Music Cook Sport Kids
+    - text: "Inside the dashed line: it stays whole"
+  - paragraph: The band is cropped by the same overscan rules as the rest of the screen, so nothing that matters goes near an edge. The dashed line marks the safe area.
+  - heading "Not a content shelf" [level=2]
+  - 'figure "Top shelf: one band, one for each app"':
+    - group "One band on one home screen": Top shelf Films Music Cook Sport Kids
+    - text: "Top shelf: one band, one for each app"
+  - 'figure "Content shelves: a row of cards for each category"':
+    - group "A page with three rows of cards": Recent Popular Saved
+    - text: "Content shelves: a row of cards for each category"
+  - paragraph: A content shelf is a scrolling row of cards, repeated down a page, and any platform can have dozens. The top shelf is one named place on one home screen, and it can hold a row or two.

@@ -1,0 +1,438 @@
+<main class="sp" id="sp-top">
+  <h1>Aspect ratio box</h1>
+  <p class="lead">
+    A container that keeps one width to height proportion at every size, so the
+    space for a picture or a video is reserved before the media arrives and
+    nothing below it has to jump.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Without a ratio: the text jumps</h2>
+      <div class="twin none-twin">
+        <i class="ruler" aria-hidden="true"></i>
+        <figure class="mini">
+          <div
+            class="sheet"
+            role="group"
+            aria-label="Before the picture arrives: the slot has no height and the caption sits at the top"
+          >
+            <div class="slot"></div>
+            <p class="cap">Caption text</p>
+          </div>
+          <figcaption>before</figcaption>
+        </figure>
+        <figure class="mini">
+          <div
+            class="sheet"
+            role="group"
+            aria-label="After the picture arrives: the caption has been pushed down"
+          >
+            <div class="slot"><div class="pic fixed"></div></div>
+            <p class="cap">Caption text</p>
+          </div>
+          <figcaption>after</figcaption>
+        </figure>
+      </div>
+      <p class="note">
+        The slot has no height of its own, so it collapses and the caption sits
+        right under it. When the picture arrives the caption is pushed down. The
+        dashed line marks where the text started.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">With aspect-ratio: the hole is reserved</h2>
+      <div class="twin ratio-twin">
+        <i class="ruler" aria-hidden="true"></i>
+        <figure class="mini">
+          <div
+            class="sheet"
+            role="group"
+            aria-label="Before the picture arrives: an empty 16 to 9 hole is already there and the caption is below it"
+          >
+            <div class="slot ratio empty"></div>
+            <p class="cap">Caption text</p>
+          </div>
+          <figcaption>before</figcaption>
+        </figure>
+        <figure class="mini">
+          <div
+            class="sheet"
+            role="group"
+            aria-label="After the picture arrives: it fills the hole and the caption has not moved"
+          >
+            <div class="slot ratio"><div class="pic"></div></div>
+            <p class="cap">Caption text</p>
+          </div>
+          <figcaption>after</figcaption>
+        </figure>
+      </div>
+      <code class="decl">aspect-ratio: 16 / 9</code>
+      <p class="note">
+        The slot is 16 : 9 from the first frame, empty or full. The caption
+        never moves, which is what keeps a page from shifting while its pictures
+        load.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Ratios: one width, different shapes</h2>
+      <div class="ratios">
+        <div class="box pic" style="aspect-ratio: 1 / 1">
+          <span class="chip">1 / 1</span>
+        </div>
+        <div class="box pic" style="aspect-ratio: 4 / 3">
+          <span class="chip">4 / 3</span>
+        </div>
+        <div class="box pic" style="aspect-ratio: 16 / 9">
+          <span class="chip">16 / 9</span>
+        </div>
+        <div class="box pic" style="aspect-ratio: 21 / 9">
+          <span class="chip">21 / 9</span>
+        </div>
+        <div class="box pic" style="aspect-ratio: 3 / 4">
+          <span class="chip">3 / 4</span>
+        </div>
+      </div>
+      <p class="note">
+        Every box has the same width. Only the ratio, written as two numbers,
+        sets how tall each one is, from a square to a wide strip to a portrait.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Height first, width follows</h2>
+      <div class="heights">
+        <figure class="solo">
+          <div class="box pic" style="height: 5rem; aspect-ratio: 2 / 1">
+            <span class="chip">2 / 1</span>
+          </div>
+          <figcaption><code>height: 5rem</code></figcaption>
+        </figure>
+        <figure class="solo">
+          <div class="box pic" style="height: 3rem; aspect-ratio: 2 / 1">
+            <span class="chip">2 / 1</span>
+          </div>
+          <figcaption><code>height: 3rem</code></figcaption>
+        </figure>
+      </div>
+      <p class="note">
+        The ratio works from either side. With a height given and the width left
+        open, the width follows: twice the height here.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">The old way: padding-top</h2>
+      <div class="twin">
+        <figure class="mini">
+          <div class="hack"><div class="pic fill"></div></div>
+          <figcaption><code>padding-top: 56.25%</code></figcaption>
+        </figure>
+        <figure class="mini">
+          <div class="modern"><div class="pic fill"></div></div>
+          <figcaption><code>aspect-ratio: 16 / 9</code></figcaption>
+        </figure>
+      </div>
+      <p class="note">
+        Percentage padding is measured against the width, so 56.25% gives a
+        height of nine sixteenths of it, and the picture has to be placed on top
+        with absolute positioning. Both boxes look the same. The property does
+        it in one line.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">A preference, not a law</h2>
+      <div class="twin">
+        <figure class="mini">
+          <div class="holder">
+            <div class="ratio-text">
+              Quarterly summary: sales rose in the north and fell in the south,
+              and the team plans to rebalance stock before spring.
+            </div>
+            <i class="ghost" aria-hidden="true"></i>
+          </div>
+          <figcaption>text inside</figcaption>
+        </figure>
+        <figure class="mini">
+          <div class="holder">
+            <div class="ratio-media">
+              <img
+                src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='200' viewBox='0 0 300 200'><rect width='300' height='200' fill='%23496a9b'/><circle cx='222' cy='62' r='26' fill='%23ffd166'/><path d='M0 200V132Q70 82 130 128T300 118V200Z' fill='%23356f55'/><path d='M0 200V166Q90 126 170 164T300 152V200Z' fill='%23244d3b'/></svg>"
+                alt="A drawn landscape with a sun and two hills, cropped to fill a wide box"
+              />
+            </div>
+            <i class="ghost" aria-hidden="true"></i>
+          </div>
+          <figcaption>picture inside</figcaption>
+        </figure>
+      </div>
+      <p class="note">
+        Content that cannot shrink wins over the ratio: the text pushes its box
+        taller than the dashed 16 : 9 outline. The picture, cropped to fit with
+        object-fit, keeps the exact shape. Use a ratio box for media and embeds,
+        not for words.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp figure {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+  }
+  .sp .decl {
+    justify-self: start;
+    max-width: 100%;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: #2b3a55;
+    color: #e6eeff;
+    overflow-wrap: anywhere;
+  }
+  .sp figcaption {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+  }
+
+  /* A drawn picture made of gradients: a sky, a sun and two hills, in any shape of box. */
+  .sp .pic {
+    background:
+      radial-gradient(circle at 76% 32%, #ffd166 0 9%, transparent 10%),
+      radial-gradient(
+        ellipse 80% 55% at 25% 105%,
+        #356f55 0 97%,
+        transparent 100%
+      ),
+      radial-gradient(
+        ellipse 70% 45% at 95% 110%,
+        #244d3b 0 97%,
+        transparent 100%
+      ),
+      linear-gradient(#496a9b, #6f94c4);
+  }
+  .sp .pic.fill {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Two small pages side by side: the slot for a picture, then a caption under it. */
+  .sp .twin {
+    position: relative;
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sp .mini {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+    min-width: 0;
+  }
+  .sp .sheet {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    width: 100%;
+    max-width: 130px;
+    padding: 8px;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #0f0f0f;
+  }
+  .sp .cap {
+    font-size: 0.75rem;
+    line-height: 1.2;
+    color: #d4d4d4;
+  }
+
+  /* No ratio: the slot has no height of its own, and a picture brings its own. */
+  .sp .slot .pic.fixed {
+    height: 63px;
+  }
+
+  /* With a ratio: the slot is 16 : 9 whether it is empty or full. */
+  .sp .slot.ratio {
+    aspect-ratio: 16 / 9;
+  }
+  .sp .slot.ratio .pic {
+    width: 100%;
+    height: 100%;
+  }
+  .sp .slot.empty {
+    background: repeating-linear-gradient(
+      45deg,
+      #1d1d1d 0 6px,
+      #2a2a2a 6px 12px
+    );
+    outline: 1px dashed #8a8a8a;
+  }
+
+  /* The dashed line stands where the caption started: 1 px border, 8 px padding, the slot, 8 px gap. */
+  .sp .ruler {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 0;
+    border-top: 1px dashed #ff9d9d;
+    pointer-events: none;
+  }
+  .sp .none-twin .ruler {
+    top: 16px;
+  }
+  .sp .ratio-twin .ruler {
+    top: 79px;
+  }
+
+  /* Ratios of one width. */
+  .sp .ratios {
+    display: grid;
+    gap: 8px;
+    align-items: start;
+    grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  }
+  .sp .box {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .sp .chip {
+    position: absolute;
+    left: 6px;
+    bottom: 6px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: #0a0a0a;
+    color: #f5f5f5;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.75rem;
+    line-height: 1.3;
+  }
+  .sp .heights {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .sp .solo {
+    display: grid;
+    gap: 6px;
+    justify-items: start;
+  }
+
+  /* The old way: percentage padding makes the height, absolute positioning puts the picture on it. */
+  .sp .hack {
+    position: relative;
+    height: 0;
+    padding-top: 56.25%;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .sp .hack .pic {
+    position: absolute;
+    inset: 0;
+  }
+  .sp .modern {
+    aspect-ratio: 16 / 9;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  /* A preference: the text is too long for its 16 : 9 box and pushes it open. */
+  .sp .holder {
+    position: relative;
+    width: 100%;
+    max-width: 9rem;
+  }
+  .sp .ratio-text {
+    aspect-ratio: 16 / 9;
+    padding: 8px;
+    border-radius: 6px;
+    background: #2b3a55;
+    color: #e6eeff;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+  .sp .ratio-media {
+    aspect-ratio: 16 / 9;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .sp .ratio-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .sp .ghost {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 1px dashed #ff9d9d;
+    border-radius: 6px;
+    pointer-events: none;
+  }
+</style>

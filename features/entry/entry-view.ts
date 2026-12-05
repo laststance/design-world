@@ -20,10 +20,10 @@ import {
 } from './stage/first-screen-view.ts'
 import type { FirstScreenView } from './stage/first-screen-view.ts'
 
-/** Read or See: its heading, the id its heading anchors, the count beside it, and its rows. */
+/** Read, See or a pick's Where to look: its heading, the id its heading anchors, the count beside it, and its rows. */
 export interface SourceSection {
-  readonly heading: 'Read' | 'See'
-  readonly id: 'read' | 'see'
+  readonly heading: 'Read' | 'See' | 'Where to look'
+  readonly id: 'read' | 'see' | 'where-to-look'
   /** "3 sources" or "2 places". */
   readonly count: string
   readonly rows: readonly Source[]
@@ -42,10 +42,10 @@ export interface VariantRow {
 /** Everything an entry page shows, worked out before the template renders it. */
 interface EntryPageView {
   readonly entry: Entry
-  /** The other names, as plain text joined by commas; empty when the entry has none. */
-  readonly otherNames: string
+  /** The other names, each shown as plain text and never broken inside itself; empty when the entry has none. */
+  readonly otherNames: readonly string[]
   readonly nearEntries: readonly NearEntry[]
-  /** The first screen: the stage, and beside it what the entry is used for and its checks. */
+  /** The first screen: the stage, and with it what the entry is used for and all of its checks. */
   readonly firstScreen: FirstScreenView
   /** The rules that show the variant the address names on the first screen; empty without variants. */
   readonly firstScreenStyles: string
@@ -57,8 +57,6 @@ interface EntryPageView {
   readonly variantCount: string
   /** Read and See, each left out when it has no source. */
   readonly sourceSections: readonly SourceSection[]
-  /** "4 checks". */
-  readonly checkCount: string
   /** The address of a new GitHub issue about this page. */
   readonly reportProblemAddress: string
 }
@@ -78,7 +76,7 @@ interface EntryPageView {
  * @example
  * ```ts
  * entryPageView(catalog, '/atlas/components/drawer', null).otherNames
- * // => 'side panel, slide-over, side sheet'
+ * // => ['side panel', 'slide-over', 'side sheet']
  * ```
  */
 export function entryPageView(
@@ -115,7 +113,7 @@ export function entryPageView(
   )
   return {
     entry,
-    otherNames: entry.otherNames.join(', '),
+    otherNames: entry.otherNames,
     nearEntries: nearEntries(catalog, entry),
     firstScreen,
     firstScreenStyles: firstScreenStyles(firstScreen),
@@ -129,7 +127,6 @@ export function entryPageView(
     })),
     variantCount: countWords(variants.length, 'variant', 'variants'),
     sourceSections,
-    checkCount: countWords(entry.checks.length, 'check', 'checks'),
     reportProblemAddress: reportProblemAddress({
       title: entry.title,
       address: absoluteAddress(entry.address, siteUrl),

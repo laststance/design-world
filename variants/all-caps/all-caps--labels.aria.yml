@@ -1,0 +1,31 @@
+- main:
+  - heading "All caps" [level=1]
+  - paragraph: Text set entirely in capitals. It reads slower than mixed case because the outline of each word flattens into a rectangle, so it suits a short label and fails a sentence.
+  - heading "A sentence, two ways" [level=2]
+  - text: Mixed case
+  - paragraph: Your quarterly summary is ready. Read it before Friday and send your notes to the whole team.
+  - text: All caps
+  - paragraph: Your quarterly summary is ready. Read it before Friday and send your notes to the whole team.
+  - paragraph: The words are the same. In capitals every letter is one height, so the eye cannot match a word by its shape and reads it letter by letter. On a paragraph that costs time, and on the web it also sounds like shouting.
+  - heading "The squint test" [level=2]
+  - paragraph: The same words blurred, mixed case first. Ascenders and descenders give the first line a ragged outline that the eye can recognise. The second line is a flat bar.
+  - 'heading "A short label: open the spacing" [level=2]'
+  - 'group "Two label and title pairs: the label in capitals at normal spacing, and the same label with letter spacing opened"': Shipping address Where should it go? Shipping address Where should it go?
+  - paragraph:
+    - text: Capitals are wider and flat-sided, so at normal spacing they look cramped (first card). Opening the tracking by about
+    - code: 0.08em
+    - text: (second card) is the usual fix, and small sizes need more of it. Two or three words is a label; a reader recognises it at a glance.
+  - heading "The source text stays mixed case" [level=2]
+  - 'group "Two capital labels: one made with text-transform, whose page text stays Shipping address, and one typed in capitals"':
+    - text: With
+    - code: "text-transform: uppercase"
+    - text: "Shipping address Page text, copy and search hold:"
+    - code: Shipping address
+    - text: Typed in capitals SHIPPING ADDRESS Page text holds capitals, and some screen readers spell them out letter by letter
+  - paragraph: Both lines look alike. The CSS keeps the original string, so search, copy and translation still see mixed case. Typing the capitals in the content hard-codes a visual choice into the words.
+  - heading "Case carries meaning" [level=2]
+  - text: Mixed case
+  - paragraph: Send the QPR to Tavi before the review.
+  - text: All caps
+  - paragraph: Send the QPR to Tavi before the review.
+  - paragraph: "In mixed case the invented acronym QPR and the name Tavi stand out. In capitals they sink into the line: case was information, and the transform threw it away."

@@ -1,0 +1,220 @@
+/* The system page (`SystemPage.astro`), in the frame of the whole width: an opening set in the middle, the floating
+   navigation of the page's sections, then the sections. The page's actions, the section headings and the source rows
+   are the entry page's (`entry-page.css`): each stands in a block that carries the entry page's root. These rules are
+   the system page's own, and carry its root to outrank Blume's article styles, which ignore `not-prose`. */
+
+/* The reset comes first; each class rule below has the same weight and so wins by coming later. */
+.system-page[data-system-page] :where(.system-nav ul) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The opening's headline, sentence and facts are the shared opening's (`page-opening.css`), which also resets the
+   lists in it; the rules here are the system's own, under them. */
+/* The first official pages, as pills: a title longer than the window is wide breaks into lines inside its pill. */
+[data-system-page] .system-opening-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-8);
+  margin-top: var(--space-24);
+}
+
+.system-page[data-system-page] .system-opening-links a.pill {
+  height: auto;
+  min-height: 36px;
+  max-width: 100%;
+  padding-block: var(--space-10);
+  line-height: 1.3;
+  text-align: center;
+  white-space: normal;
+}
+
+[data-system-page] .system-opening .entry-page {
+  margin-top: var(--space-24);
+}
+
+[data-system-page] .system-opening .entry-actions {
+  justify-content: center;
+}
+
+/* The floating navigation: a track of pills that stays in view under the top bar while the page scrolls. On a window
+   too narrow for all its pills the track scrolls inside itself; a pill takes the keyboard and scrolls into view. */
+[data-system-page] .system-nav {
+  position: sticky;
+  top: calc(var(--header-height) + var(--space-8));
+  z-index: 5;
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-40);
+  /* The bar is as wide as the page and takes no press where the track is not */
+  pointer-events: none;
+}
+
+[data-system-page] .system-nav ul {
+  display: flex;
+  gap: var(--space-2);
+  max-width: 100%;
+  padding: var(--space-6);
+  overflow-x: auto;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-panel);
+  background: var(--s3);
+  scrollbar-width: none;
+  pointer-events: auto;
+}
+
+/* A pill of the track has no ground of its own until the pointer is on it, as a tab of the stage has none. */
+.system-page[data-system-page] .system-nav a.pill {
+  background: transparent;
+  color: var(--fg-2);
+}
+
+@media (hover: hover) {
+  .system-page[data-system-page] .system-nav a.pill:hover {
+    background: var(--s4);
+    color: var(--fg);
+  }
+}
+
+/* The body: sections up to the width of the page's frame, whatever the 760px an entry page's sections keep. */
+[data-system-page] .system-body {
+  max-width: 1180px;
+  margin-inline: auto;
+}
+
+.system-page[data-system-page] .system-body .entry-section {
+  max-width: none;
+}
+
+[data-system-page] .system-body .entry-section-head h2 {
+  scroll-margin-top: 140px;
+}
+
+/* Overview: what the system is, and whom it serves. */
+[data-system-page] .system-overview {
+  display: grid;
+  gap: var(--space-24);
+  margin-top: var(--space-24);
+}
+
+@media (min-width: 48rem) {
+  [data-system-page] .system-overview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-48);
+  }
+}
+
+[data-system-page] .system-overview h3 {
+  color: var(--fg-2);
+  font-size: var(--type-ui);
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+[data-system-page] .system-overview p {
+  max-width: 560px;
+  margin-top: var(--space-6);
+  color: var(--fg);
+  font-size: var(--type-lead);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+/* What the page could not source: a plain note under the two columns, in the quieter ink and the page's own measure. */
+[data-system-page] .system-limits {
+  max-width: 760px;
+  margin-top: var(--space-24);
+  color: var(--fg-2);
+  font-size: var(--type-compact);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+/* Principles and tokens: each a card with its name and what it means. */
+[data-system-page] .system-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-12);
+  margin-top: var(--space-20);
+}
+
+[data-system-page] .system-cards li {
+  padding: var(--space-20);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--s1);
+}
+
+[data-system-page] .system-cards h3 {
+  color: var(--fg);
+  font-size: var(--type-lead);
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* A token's name is code: the mono face at the heading's own size, with none of Blume's ground or quotes around it. */
+[data-system-page] .system-cards h3 code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+  font-weight: 500;
+}
+
+[data-system-page] .system-cards h3 code::before,
+[data-system-page] .system-cards h3 code::after {
+  content: none;
+}
+
+[data-system-page] .system-cards p {
+  margin-top: var(--space-8);
+  color: var(--fg-2);
+  font-size: var(--type-compact);
+  line-height: 1.55;
+}
+
+/* The Atlas entries the system has a name for: one row each, as a list of links to entries stands elsewhere. */
+[data-system-page] .system-atlas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-4) var(--space-24);
+  margin-top: var(--space-12);
+}
+
+[data-system-page] .system-atlas li {
+  position: relative;
+  padding: var(--space-14) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.system-page[data-system-page] .system-atlas a {
+  font-size: var(--type-lead);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* The whole row is the link's target. */
+.system-page[data-system-page] .system-atlas a::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+[data-system-page] .system-atlas p {
+  margin-top: var(--space-4);
+  color: var(--fg-2);
+  font-size: var(--type-compact);
+  line-height: 1.5;
+}
+
+/* On a touch screen a pill of the opening is a 44px target, as every pill is (theme.css); the rule above gives it a
+   height of its own, which this one puts right again. */
+@media (any-pointer: coarse) {
+  .system-page[data-system-page] .system-opening-links a.pill {
+    min-height: 44px;
+  }
+}

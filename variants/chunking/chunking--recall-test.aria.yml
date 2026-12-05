@@ -1,0 +1,50 @@
+- main:
+  - heading "Chunking" [level=1]
+  - paragraph: Study each made-up code for 6 seconds, then type it from memory. The page marks every digit that is right in place.
+  - paragraph: The forms come in the order run, groups, groups, run, so that practice evens out between them.
+  - paragraph:
+    - text: "State:"
+    - strong: Ready
+    - text: · Trial 1 of 4
+  - status: Trial 1 of 4, shown as one run of 12 digits. Press Show the code.
+  - region "Trial":
+    - text: Not shown yet
+    - button "Show the code"
+  - region "Summary":
+    - heading "Summary" [level=2]
+    - paragraph: Nothing scored yet.
+  - button "Reset"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the specimen, held still and named. Press Show the code above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Ready" [level=3]
+        - paragraph: The code is not on screen. The page says which trial is next and how it is shown, and Show the code is white.
+      - listitem:
+        - heading "Studying" [level=3]
+        - paragraph: The code is on screen for 6 seconds, as one run or in groups of four. A text countdown counts down and Hide now ends it early.
+      - listitem:
+        - heading "Recalling" [level=3]
+        - paragraph: The code is gone and a dashed box stands where it was. The field takes the focus, and Check is dashed and dim until a digit is typed.
+      - listitem:
+        - heading "Marked" [level=3]
+        - paragraph: Each digit you typed sits under the code with a check for right in place or a cross for wrong or missing. The page counts the checks.
+      - listitem:
+        - heading "Finished" [level=3]
+        - paragraph: All four trials are scored. The summary compares the two forms by what you got right, and says nothing about anyone else.
+      - listitem:
+        - heading "Reset" [level=3]
+        - paragraph: Reset clears every try and draws new codes. The summary says Nothing scored yet until Show the code is pressed.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over a button: it turns brighter. A touch screen has no hover."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is on a button, on the field or on the summary: a white outline stands off its edge."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: "A mouse button or a finger is down on a button: it turns darker for as long as it is held."
+      - listitem:
+        - heading "Disabled" [level=3]
+        - paragraph: While the field holds no digit, Check turns dashed and dim. It keeps its place in the tab order, and pressing it does nothing.

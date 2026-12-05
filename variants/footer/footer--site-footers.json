@@ -1,0 +1,13 @@
+{
+  "id": "footer--site-footers",
+  "entry": "footer",
+  "title": "Site footers, full and minimal",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A full footer with headed link columns, a legal line and language and theme selects, a minimal one, a phone footer that folds its columns, and a footer on a short page.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "footer/site-footers.html",
+  "position": 1
+}

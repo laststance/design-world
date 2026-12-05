@@ -52,8 +52,8 @@ const { title } = Astro.props
     margin: 0;
     background: #0a0a0a;
     font-family: 'Albert Sans', ui-sans-serif, system-ui, sans-serif;
-    /* Linux rounds each letter's advance to a whole pixel (hinting) and macOS does not, so a box that the text sizes
-       (a `ch` length, a shrink-to-fit item, a line that wraps) came out a pixel apart: this gives both the font's own
+    /* A browser may round each letter's advance to a whole pixel (hinting), so a box that the text sizes (a `ch`
+       length, a shrink-to-fit item, a line that wraps) came out a pixel apart: this gives every browser the font's own
        advances. */
     text-rendering: geometricPrecision;
   }
@@ -65,6 +65,14 @@ const { title } = Astro.props
      the edge. A specimen that sets its own scroll padding (a sticky bar) keeps it: this rule has no specificity. */
   :where(*) {
     scroll-padding: 64px;
+  }
+
+  /* Firefox is looser still: it scrolls a focused control into view only when none of it lies inside the padded
+     scroller, so the page's own padding must clear the tallest control that a Tab stop can be (a scroll area of 224 px)
+     for the control to come in whole. A short window (a stage frame, a phone on its side) takes a share of its height
+     instead, so that the padding never eats the scroller. */
+  :where(:root) {
+    scroll-padding-block: min(240px, 35vh);
   }
 
   /* A static specimen: a fragment of markup in the middle of its window, unless its own style block says otherwise. */

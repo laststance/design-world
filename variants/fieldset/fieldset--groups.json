@@ -1,0 +1,14 @@
+{
+  "id": "fieldset--groups",
+  "entry": "fieldset",
+  "title": "Radio, checkbox and address groups",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Native fieldsets with legends: a radio group, a checkbox group with a hint, hover, focus, an error group, a disabled group and two address groups with the same field names.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "fieldset/groups.html",
+  "position": 1,
+  "siteKinds": ["product-app", "shop"]
+}

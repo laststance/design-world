@@ -1,0 +1,106 @@
+/* The A to Z index (`AToZ.astro`): the letters that have a name as a row of links, then each letter's names in
+   columns, one link to a row. An entry's name stands in white with its area at the end of the row; another name
+   stands in grey and ends in the entry it points to. The opening is the index pages' own (`index-page.css`). The rules
+   carry the page's root to outrank Blume's article styles. */
+
+/* The resets come first; each class rule below has the same weight and so wins by coming later. */
+.a-to-z-page[data-a-to-z-page]
+  :where(.a-to-z-letters, .a-to-z-groups)
+  :where(ul, li, h2, p) {
+  margin: 0;
+}
+
+.a-to-z-page[data-a-to-z-page] :where(.a-to-z-letters, .a-to-z-groups) ul {
+  padding: 0;
+  list-style: none;
+}
+
+[data-a-to-z-page] .a-to-z-letters ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin-top: var(--space-32);
+}
+
+/* A letter is a pill of one character: it keeps the 44px width a finger needs. */
+[data-a-to-z-page] .a-to-z-letter {
+  min-width: 44px;
+  padding: 0 var(--space-8);
+}
+
+[data-a-to-z-page] .a-to-z-group {
+  margin-top: var(--space-48);
+}
+
+[data-a-to-z-page] .a-to-z-group h2 {
+  padding-bottom: var(--space-10);
+  border-bottom: 1px solid var(--line);
+  color: var(--fg);
+  font-size: var(--type-heading-3);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+/* The names stand in columns as wide as a phone's column from 40rem on, one row after the other. They are a grid and not
+   CSS columns: WebKit's `scrollIntoView` and focus scroll ignore where a column breaks, so a link in the second column
+   was scrolled to a place far from where it stands (under the top bar) and a finger or a key could not bring it in. */
+@media (min-width: 40rem) {
+  [data-a-to-z-page] .a-to-z-group ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    column-gap: var(--space-32);
+  }
+}
+
+[data-a-to-z-page] .a-to-z-link {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-12);
+  align-items: baseline;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: var(--space-10) 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--fg);
+  font-size: var(--type-lead);
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+/* A row under the press darkens as a button does (theme.css). */
+[data-a-to-z-page] .a-to-z-link:active {
+  filter: brightness(var(--press-brightness));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-a-to-z-page] .a-to-z-link {
+    transition: filter var(--dur-hint) ease-out;
+  }
+}
+
+@media (hover: hover) {
+  [data-a-to-z-page] .a-to-z-link:hover .a-to-z-name {
+    text-decoration: underline;
+    text-decoration-color: var(--fg-3);
+  }
+}
+
+/* Another name is grey, as a pointer is: it is a way to an entry and no entry itself. */
+[data-a-to-z-page] .a-to-z-row[data-kind='pointer'] .a-to-z-name {
+  color: var(--fg-2);
+}
+
+[data-a-to-z-page] .a-to-z-row[data-kind='entry'] .a-to-z-name {
+  font-weight: 500;
+}
+
+[data-a-to-z-page] .a-to-z-note {
+  color: var(--fg-3);
+  font-size: var(--type-ui);
+  line-height: 1.5;
+}
+
+[data-a-to-z-page] .a-to-z-row[data-kind='pointer'] .a-to-z-note {
+  color: var(--fg);
+}

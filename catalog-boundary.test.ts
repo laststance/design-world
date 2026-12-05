@@ -263,18 +263,30 @@ test('the content comes from its files through the catalog alone: of the modules
     'lib/blume-search.ts',
     // The content: every page, source and variant file, and whether a variant has its stills and its tree
     'lib/catalog.ts',
+    // CHANGELOG.md, the versions of the site, which is no content of the pages: it checks the file with its own format
+    'lib/changelog.ts',
     // The host files of a build and of the checkout (vercel.json, _headers, _redirects)
     'lib/host-headers.ts',
     // The inventory of the world's interface names (lib/inventory.json), which is no content of the site: it checks the file with its schema
     'lib/inventory.ts',
     // The search proof's own data, no content of the site: the questions and the results it keeps in lib/
     'lib/search-proof.ts',
+    // The version files of the reviews (reviews/v<N>.json), DESIGN.md and CHANGELOG.md, which are no content of the site: it checks the files with their schemas
+    'lib/review-record.ts',
     // The Markdown twins a build has written, and the full file of each section it writes from them
     'lib/section-llms.ts',
     // The entries' files, whose search keywords it writes anew (pnpm keywords:fix)
     'scripts/fix-keywords.ts',
     // The proof file by which a script knows the server of the build it started
     'scripts/own-build-server.ts',
+    // The result files of the production QA that its page jobs wrote, the merged result and the summary it writes, and the code of the folders a page is made from, to find the files of lib/ it is rendered from
+    'scripts/pull-request-qa.ts',
+    // The plan file of a run of the production QA (the pages it opens)
+    'scripts/qa-plan.ts',
+    // The result file of a run of the production QA, the plan file it follows, and axe's script from its package
+    'scripts/qa-production.ts',
+    // The file that holds a visual review to record
+    'scripts/qa-record.ts',
     // The search index a build writes (dist/blume-search.json) and the development questions (lib/search-dev-questions.json), neither of them content
     'scripts/search-dev-set.ts',
     // The search proof's results, which it writes (pnpm search:proof)
@@ -314,7 +326,7 @@ test('no module takes the content in past the catalog: none loads Astro’s cont
   expect(waysPastTheCatalog).toEqual({ 'lib/blume-data.ts': ['blume:data'] })
 })
 
-test('a page’s frontmatter as Blume hands it over is taken for one thing: the Markdown copy of an entry and that of a decision take the title from it, by which the catalog finds theirs', () => {
+test('a page’s frontmatter as Blume hands it over is taken for one thing: the Markdown copy of an entry, of a decision, of a pick, of an exhibition and of a system take the title from it, by which the catalog finds theirs', () => {
   // Arrange
   const modules = projectFiles()
     .filter(isModuleOutsideTheTests)
@@ -342,6 +354,16 @@ test('a page’s frontmatter as Blume hands it over is taken for one thing: the 
     'features/entry/entry-markdown.ts': [
       'const { title } = context.frontmatter',
     ],
+    'features/galleries/gallery-markdown.ts': [
+      'const { title } = context.frontmatter',
+    ],
+    'features/exhibition/exhibition-markdown.ts': [
+      'const { title } = context.frontmatter',
+      'const { title } = context.frontmatter',
+    ],
+    'features/system/system-markdown.ts': [
+      'const { title } = context.frontmatter',
+    ],
   })
 })
 
@@ -353,12 +375,19 @@ test('the reader of a page’s file beside the catalog, scripts/entry-keywords.t
   )
 
   // Act
-  const filesThatLoadIt = codeFiles.filter((file) =>
-    modulesNamedIn(file).some(
-      (module) =>
-        new URL(module, new URL(file, PROJECT_ROOT)).href === pageFileReader,
-    ),
-  )
+  // A file that never writes the reader's name cannot name its module, so only the ones that do are parsed
+  const filesThatLoadIt = codeFiles
+    .filter((file) =>
+      readFileSync(new URL(file, PROJECT_ROOT), 'utf8').includes(
+        'entry-keywords',
+      ),
+    )
+    .filter((file) =>
+      modulesNamedIn(file).some(
+        (module) =>
+          new URL(module, new URL(file, PROJECT_ROOT)).href === pageFileReader,
+      ),
+    )
 
   // Assert
   expect(filesThatLoadIt).toEqual([

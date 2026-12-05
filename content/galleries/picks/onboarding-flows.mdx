@@ -1,0 +1,41 @@
+---
+title: Onboarding flows
+description: The first minutes of a product, when it asks for something, shows something and leaves the rest for later.
+type: pick
+mode: center
+lookFor:
+  - title: What the first screen asks for
+    text: 'Is it one question, or a whole form? Check that the first thing asked for is something the product needs right now.'
+  - title: When something comes back
+    text: 'Count the steps before the person gets a result: a first success, a filled-in example, a real answer. The fewer steps before that, the lighter the start feels.'
+  - title: What is postponed
+    text: 'Optional fields and settings move to later. Check that each one has a visible place where it can be done afterwards.'
+  - title: How progress shows
+    text: 'A count, a bar or nothing at all. Look for whether the person can tell how much is left and can go back one step.'
+  - title: The way out
+    text: 'A skip control, and where it leads. A person who skips should still arrive somewhere that works.'
+findIn:
+  - gallery: page-flows
+    title: Onboarding flows on the web
+    url: https://pageflows.com/web/flows/onboarding/
+    lookFor: 'Pick a flow and follow it from the first screen to the first result, counting the screens in between.'
+  - gallery: mobbin
+    title: Onboarding flows on the web
+    url: https://mobbin.com/explore/web/flows/onboarding
+    lookFor: 'The screens of each flow side by side: compare what the first one asks for.'
+  - gallery: refero
+    title: Signing up and onboarding flows
+    url: https://refero.design/search/flows?flow_types%5Bid%5D%5B%5D=1&order=trending
+    lookFor: 'Flows that start at sign-up: note where the account is asked for, and where it is left until later.'
+  - gallery: 21st-dev
+    title: Onboarding components
+    url: https://21st.dev/community/components/s/onboarding
+    lookFor: 'How a first-run step is built in code: the progress mark, the single question and the skip.'
+parts:
+  - Progress Bar
+  - Form Field
+  - Text Input
+  - Button
+---
+
+<PickPage />

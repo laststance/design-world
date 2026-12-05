@@ -1,8 +1,10 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
+import { axeResultsOf } from './axe-results.ts'
 import { builtAddresses, pagesInParts } from './built-pages.ts'
+import { PAGE_TREE_SELECTOR, walksPageTree } from './page-tree.ts'
+import { waitForScrollToSettle } from './scroll-settled.ts'
 import { pressTab } from './tab-key.ts'
 
 /**
@@ -13,6 +15,9 @@ test.use({ viewport: { width: 1280, height: 720 } })
 
 /** The time a test that opens a part of the build's pages allows for each page: its load, its islands and its checks. */
 const MS_PER_PAGE = 5_000
+
+/** How long the axe rule waits for the animations of a page to end before it names the ones that have not. */
+const ANIMATION_END_MS = 2_000
 
 /** The most Tab stops a page of the site has: the page tree lists every entry, and the largest index adds its own rows. */
 const TAB_STOPS_PER_PAGE = 250
@@ -42,6 +47,10 @@ const MS_PER_FILE = 1_000
 async function openWhole(page: Page, address: string): Promise<void> {
   await page.goto(address)
   await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+  // An exhibition's pieces load once their islands have hydrated: a piece that is not there yet is no piece to scan
+  await expect(
+    page.locator('[data-exhibition-piece]:not(:has([data-piece]))'),
+  ).toHaveCount(0)
   // A specimen's page says when its specimen runs
   if (SPECIMEN_PAGE.test(address)) {
     await expect(page.locator('html')).toHaveAttribute(
@@ -87,7 +96,9 @@ async function labelsOn(page: Page, words: string): Promise<string[]> {
 
 /**
  * Lists the lines of a Markdown copy that are a label of the words asked for: a line that is those words alone, as
- * a heading, in bold or in a list too, or that begins with them and a colon.
+ * a heading, in bold or in a list too, or that begins with them and a colon. A list item of the copy's front matter is
+ * left out: the entry's other names and search keywords are listed there, and a keyword is a word of a description
+ * (a description may say "say"), no label.
  *
  * @param markdown - The copy's text.
  * @param words - The label's words, as a regular expression's source, matched whatever the case of their letters.
@@ -98,7 +109,58 @@ function labelLinesOf(markdown: string, words: string): string[] {
     String.raw`^\s*(?:(?:[-*+]|\d+\.|>)\s+)*(?:#{1,6}\s+)?(?:\*\*|__)?(?:${words})(?:\*\*|__)?\s*(?::|$)`,
     'iu',
   )
-  return markdown.split('\n').filter((line) => label.test(line))
+  const lines = markdown.split('\n')
+  // The front matter ends at its second rule; a copy that has none starts with its body
+  const frontMatterEnd = lines[0] === '---' ? lines.indexOf('---', 1) : -1
+  return lines.filter((line, index) => {
+    // A list item of the front matter is a name or a search keyword (a word of a description), never a label
+    if (index <= frontMatterEnd && /^\s*-\s/u.test(line)) {
+      return false
+    }
+    return label.test(line)
+  })
+}
+
+/**
+ * Takes the focus from the stop it is on in the page tree to the last stop of the tree, so that the next Tab is the first
+ * stop after the tree: a rule that goes through every Tab stop of a page uses it on the pages where it does not walk
+ * the tree (the page tree is the same list on every page, and the first page of each part walks it).
+ *
+ * Called by the focus mark rule after each stop, with the answer of its look at the stop.
+ *
+ * @param page - The page, with the focus on one of its Tab stops.
+ * @param isInPageTree - Whether that stop lies in the page tree.
+ * @param isTreeWalked - Whether the rule walks the tree on this page, stop by stop.
+ * @returns How many stops of the tree the focus passed over: none when the stop is outside the tree or the tree is walked.
+ */
+async function skipPageTree(
+  page: Page,
+  isInPageTree: boolean,
+  isTreeWalked: boolean,
+): Promise<number> {
+  // A stop outside the tree, or a tree that is walked, has nothing to pass over
+  if (!isInPageTree || isTreeWalked) {
+    return 0
+  }
+  return page.evaluate((treeSelector) => {
+    const tree = document.querySelector(treeSelector)
+    const treeStops = [
+      ...(tree?.querySelectorAll(
+        'a[href], button, input, select, textarea, summary, [tabindex]',
+      ) ?? []),
+    ].filter(
+      (element): element is HTMLElement =>
+        element instanceof HTMLElement &&
+        element.tabIndex >= 0 &&
+        element.checkVisibility(),
+    )
+    // The stops that lie after the one the focus is on
+    const stopsAfter = treeStops.slice(
+      treeStops.findIndex((element) => element === document.activeElement) + 1,
+    )
+    stopsAfter.at(-1)?.focus()
+    return stopsAfter.length
+  }, PAGE_TREE_SELECTOR)
 }
 
 /**
@@ -766,6 +828,41 @@ for (const part of pagesInParts(SITE_PAGES)) {
 
 // One test for each part of the build's pages, so that the parts run side by side
 for (const part of pagesInParts(SITE_PAGES)) {
+  test(`every page of the site lists the same page tree as the home page: the same links in the same order, which is what lets the rules that walk the tree's controls walk it on one page of each part (${part.name})`, async ({
+    page,
+  }) => {
+    // Arrange
+    // The test opens the home page for the list to hold each page to, and then each page of its part
+    test.setTimeout(MS_PER_PAGE * (part.addresses.length + 1))
+    await openWhole(page, '/')
+    const treeLinksOf = async (): Promise<string[]> =>
+      page
+        .locator(`${PAGE_TREE_SELECTOR} a[href]`)
+        .evaluateAll((links) =>
+          links.map((link) => link.getAttribute('href') ?? ''),
+        )
+    const homeTree = await treeLinksOf()
+    const pagesWithAnotherTree: string[] = []
+
+    // Act
+    for (const address of part.addresses) {
+      await openWhole(page, address)
+      const tree = await treeLinksOf()
+      // The links of a page's tree, in order, are the home page's
+      if (tree.join(' ') !== homeTree.join(' ')) {
+        pagesWithAnotherTree.push(address)
+      }
+    }
+
+    // Assert
+    expect(homeTree).toContain('/atlas/components/drawer')
+    expect(homeTree).toContain('/licence')
+    expect(pagesWithAnotherTree).toEqual([])
+  })
+}
+
+// One test for each part of the build's pages, so that the parts run side by side
+for (const part of pagesInParts(SITE_PAGES)) {
   test(`the focus mark is the double ring at every Tab stop of every page of the site, 2 px of black against the control and then 2 px of white, and nothing clips it (${part.name})`, async ({
     page,
   }) => {
@@ -788,92 +885,105 @@ for (const part of pagesInParts(SITE_PAGES)) {
       // Tab by Tab through the page, until the focus leaves it
       for (;;) {
         await pressTab(page)
-        const stop = await page.evaluate(() => {
-          const control = document.activeElement
-          // The focus has left the page
-          if (control === null || control === document.body) {
-            return null
-          }
-          const style = getComputedStyle(control)
-          // Round the control, or inside it where the control fills its frame (the stage's own button)
-          const isInside = style.outlineOffset === '-4px'
-          const box = control.getBoundingClientRect()
-          // A frame on the way up that cuts what reaches out of it must hold the whole ring
-          const reachPx = isInside ? 0 : 4
-          const ringProblems = (): string[] => {
-            const whiteRing = `${style.outlineWidth} ${style.outlineStyle} ${style.outlineColor}`
-            const blackRing = isInside
-              ? 'rgb(0, 0, 0) 0px 0px 0px 2px inset'
-              : 'rgb(0, 0, 0) 0px 0px 0px 2px'
-            const firstShadow = style.boxShadow.split(/,(?![^(]*\))/u)[0] ?? ''
-            return [
-              // The outer ring is the outline: 2 px of solid white
-              ...(whiteRing === '2px solid rgb(255, 255, 255)'
-                ? []
-                : [`the outer ring is ${whiteRing}`]),
-              // The outer ring stands 2 px off the control, except inside a control that fills its frame
-              ...(isInside || style.outlineOffset === '2px'
-                ? []
-                : [`the outer ring stands ${style.outlineOffset} off`]),
-              // The inner ring is the first box shadow: 2 px of black against the control, inset where the ring is inside
-              ...(firstShadow.includes(blackRing)
-                ? []
-                : [`the inner ring is ${style.boxShadow}`]),
-            ]
-          }
-          // A frame cuts the ring along one axis when it cuts what overflows it there and the ring reaches past an edge
-          const cutsAlong = (
-            overflow: string,
-            ringStart: number,
-            ringEnd: number,
-            frameStart: number,
-            frameEnd: number,
-          ): boolean =>
-            overflow !== 'visible' &&
-            (ringStart - reachPx < frameStart - 0.5 ||
-              ringEnd + reachPx > frameEnd + 0.5)
-          const clipsRing = (frame: Element): boolean => {
-            const frameStyle = getComputedStyle(frame)
-            const frameBox = frame.getBoundingClientRect()
-            return (
-              cutsAlong(
-                frameStyle.overflowX,
-                box.left,
-                box.right,
-                frameBox.left,
-                frameBox.right,
-              ) ||
-              cutsAlong(
-                frameStyle.overflowY,
-                box.top,
-                box.bottom,
-                frameBox.top,
-                frameBox.bottom,
+        const lookAtTheStop = async () =>
+          page.evaluate((treeSelector) => {
+            const control = document.activeElement
+            // The focus has left the page
+            if (control === null || control === document.body) {
+              return null
+            }
+            const style = getComputedStyle(control)
+            // Round the control, or inside it where the control fills its frame (the stage's own button)
+            const isInside = style.outlineOffset === '-4px'
+            const box = control.getBoundingClientRect()
+            // A frame on the way up that cuts what reaches out of it must hold the whole ring
+            const reachPx = isInside ? 0 : 4
+            const ringProblems = (): string[] => {
+              const whiteRing = `${style.outlineWidth} ${style.outlineStyle} ${style.outlineColor}`
+              const blackRing = isInside
+                ? 'rgb(0, 0, 0) 0px 0px 0px 2px inset'
+                : 'rgb(0, 0, 0) 0px 0px 0px 2px'
+              const firstShadow =
+                style.boxShadow.split(/,(?![^(]*\))/u)[0] ?? ''
+              return [
+                // The outer ring is the outline: 2 px of solid white
+                ...(whiteRing === '2px solid rgb(255, 255, 255)'
+                  ? []
+                  : [`the outer ring is ${whiteRing}`]),
+                // The outer ring stands 2 px off the control, except inside a control that fills its frame
+                ...(isInside || style.outlineOffset === '2px'
+                  ? []
+                  : [`the outer ring stands ${style.outlineOffset} off`]),
+                // The inner ring is the first box shadow: 2 px of black against the control, inset where the ring is inside
+                ...(firstShadow.includes(blackRing)
+                  ? []
+                  : [`the inner ring is ${style.boxShadow}`]),
+              ]
+            }
+            // A frame cuts the ring along one axis when it cuts what overflows it there and the ring reaches past an edge
+            const cutsAlong = (
+              overflow: string,
+              ringStart: number,
+              ringEnd: number,
+              frameStart: number,
+              frameEnd: number,
+            ): boolean =>
+              overflow !== 'visible' &&
+              (ringStart - reachPx < frameStart - 0.5 ||
+                ringEnd + reachPx > frameEnd + 0.5)
+            const clipsRing = (frame: Element): boolean => {
+              const frameStyle = getComputedStyle(frame)
+              const frameBox = frame.getBoundingClientRect()
+              return (
+                cutsAlong(
+                  frameStyle.overflowX,
+                  box.left,
+                  box.right,
+                  frameBox.left,
+                  frameBox.right,
+                ) ||
+                cutsAlong(
+                  frameStyle.overflowY,
+                  box.top,
+                  box.bottom,
+                  frameBox.top,
+                  frameBox.bottom,
+                )
               )
-            )
-          }
-          const frames: Element[] = []
-          // Each ancestor is a frame that may cut the ring where it reaches past the control
-          for (
-            let frame = control.parentElement;
-            frame !== null;
-            frame = frame.parentElement
-          ) {
-            frames.push(frame)
-          }
-          return {
-            name: `<${control.localName}> ${control.textContent.trim() || control.getAttribute('aria-label')}`,
-            problems: [
-              ...ringProblems(),
-              ...frames
-                .filter(clipsRing)
-                .map(
-                  (frame) =>
-                    `<${frame.localName} class="${frame.className}"> clips the ring`,
-                ),
-            ],
-          }
-        })
+            }
+            const frames: Element[] = []
+            // Each ancestor is a frame that may cut the ring where it reaches past the control
+            for (
+              let frame = control.parentElement;
+              frame !== null;
+              frame = frame.parentElement
+            ) {
+              frames.push(frame)
+            }
+            return {
+              name: `<${control.localName}> ${control.textContent.trim() || control.getAttribute('aria-label')}`,
+              isInPageTree: control.closest(treeSelector) !== null,
+              problems: [
+                ...ringProblems(),
+                ...frames
+                  .filter(clipsRing)
+                  .map(
+                    (frame) =>
+                      `<${frame.localName} class="${frame.className}"> clips the ring`,
+                  ),
+              ],
+            }
+          }, PAGE_TREE_SELECTOR)
+        const firstLook = await lookAtTheStop()
+        const isProblemSeen =
+          firstLook !== null && firstLook.problems.length > 0
+        // WebKit on Linux eases the scroll to a focused control, which a loaded machine shows in the middle, with the
+        // control against the edge of a scrolling area: a problem is judged again once the scroll has come to rest, and
+        // only one that stays is a problem of the page
+        if (isProblemSeen) {
+          await waitForScrollToSettle(page)
+        }
+        const stop = isProblemSeen ? await lookAtTheStop() : firstLook
         // Focus that has left the page for the browser ends the walk through the page's Tab stops
         if (stop === null) {
           break
@@ -883,6 +993,13 @@ for (const part of pagesInParts(SITE_PAGES)) {
           ...stop.problems.map(
             (problem) => `${address}, ${stop.name}: ${problem}`,
           ),
+        )
+        // The page tree is the same list of links on every page (the rule of the same page tree holds each page to
+        // that), so only the first page of the part is walked through it
+        stops += await skipPageTree(
+          page,
+          stop.isInPageTree,
+          walksPageTree(part.addresses, address),
         )
       }
       stopsOfPages.push(stops)
@@ -1041,24 +1158,45 @@ for (const part of pagesInParts(PAGES)) {
     for (const address of part.addresses) {
       await openWhole(page, address)
       // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
-      await page.evaluate(async () => {
-        await Promise.allSettled(
-          document
-            .getAnimations()
-            // Only what is drawn is waited for: on an iPhone, WebKit never settles `finished` of a
-            // transition on an element that is not shown, and the test ran out of time
-            // A scroll-driven animation (a specimen's highlight that follows the scroll) finishes when the reader scrolls
-            // to the end, so waiting for it would never end
-            .filter(
-              (animation) =>
-                animation.effect instanceof KeyframeEffect &&
-                animation.effect.target?.checkVisibility() === true &&
-                !(animation.timeline && 'source' in animation.timeline),
-            )
-            .map(async (animation) => animation.finished),
-        )
-      })
-      const results = await new AxeBuilder({ page }).analyze()
+      const unsettled = await page.evaluate(async (waitMs) => {
+        const waited = document
+          .getAnimations()
+          // Only what is drawn is waited for: on an iPhone, WebKit never settles `finished` of a
+          // transition on an element that is not shown, and the test ran out of time
+          // A scroll-driven animation (a specimen's highlight that follows the scroll) finishes when the reader
+          // scrolls to the end, so waiting for it would never end
+          // nor does one that repeats for ever (the pulse of a loading state), which the page shows at every moment of its cycle
+          .filter(
+            (animation) =>
+              animation.effect instanceof KeyframeEffect &&
+              animation.effect.target?.checkVisibility() === true &&
+              Number.isFinite(
+                animation.effect.getComputedTiming().iterations,
+              ) &&
+              !(animation.timeline && 'source' in animation.timeline),
+          )
+        // An animation that has not ended after the wait would hold the test until its time ran out: it is named instead
+        await Promise.race([
+          Promise.allSettled(
+            waited.map(async (animation) => animation.finished),
+          ),
+          new Promise((resolve) => {
+            setTimeout(resolve, waitMs)
+          }),
+        ])
+        return waited
+          .filter((animation) => animation.playState !== 'finished')
+          .map((animation) => {
+            const timing = animation.effect?.getComputedTiming()
+            return `${animation.playState} on <${animation.effect instanceof KeyframeEffect ? animation.effect.target?.localName : '?'} class="${animation.effect instanceof KeyframeEffect ? animation.effect.target?.className : ''}">, ${String(timing?.duration)} ms for ${String(timing?.iterations)} turns after ${String(timing?.delay)} ms`
+          })
+      }, ANIMATION_END_MS)
+      found.push(
+        ...unsettled.map(
+          (animation) => `${address}: an animation does not end: ${animation}`,
+        ),
+      )
+      const results = await axeResultsOf(page)
       found.push(
         ...results.violations.map(
           (violation) =>

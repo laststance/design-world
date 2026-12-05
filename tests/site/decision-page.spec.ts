@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { pressTab } from './tab-key.ts'
+
 test('the decision page reads from the top: its title, the question, each variant with when to choose it, the stage with its switch, then its checks', async ({
   page,
 }) => {
@@ -132,7 +134,7 @@ test('a decision page opens on the variant its address names', async ({
   )
 })
 
-test('the first screen of the decision page has no Used for of its own, and no control that copies: its side column lists the six checks', async ({
+test('the first screen of the decision page has no Used for of its own, and no control that copies: its side column lists the six checks, all of them', async ({
   page,
 }) => {
   // Arrange
@@ -144,20 +146,15 @@ test('the first screen of the decision page has no Used for of its own, and no c
 
   // Assert
   await expect(side.getByText('Used for')).toHaveCount(0)
-  await expect(side.locator('.first-screen-checks li')).toHaveCount(5)
-  await expect(side.getByRole('link', { name: '1 more' })).toHaveAttribute(
-    'href',
-    '#check',
-  )
+  await expect(side.locator('.first-screen-checks li')).toHaveCount(6)
+  await expect(side.getByRole('link')).toHaveCount(0)
   await expect(page.getByRole('button', { name: /^Copy/u })).toHaveCount(1)
 })
 
 test('"Report a problem" on the decision page opens a new GitHub issue that names the page, and "Copy page" copies the page’s Markdown copy', async ({
   page,
-  context,
 }) => {
   // Arrange
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/decisions/drawer-over-or-beside')
   const markdownCopy = await (
     await page.request.get('/decisions/drawer-over-or-beside.md')
@@ -181,7 +178,7 @@ test('"Report a problem" on the decision page opens a new GitHub issue that name
   expect(copied.trimEnd()).toBe(markdownCopy.trimEnd())
 })
 
-test('the contents of the decision page list the article’s sections and then Read, Used for and Check, each link leads to a heading of the page, and from 64rem they stay in view while the page scrolls', async ({
+test('the contents of the decision page list the article’s sections and then Read and Used for, each link leads to a heading of the page, and from 64rem they stay in view while the page scrolls', async ({
   page,
 }) => {
   // Arrange
@@ -190,36 +187,61 @@ test('the contents of the decision page list the article’s sections and then R
   const contents = page.getByRole('navigation', { name: 'On this page' })
 
   // Act
-  const links = await contents
-    .getByRole('link')
-    .evaluateAll((anchors) =>
-      anchors.map((anchor) => [
+  await page.locator('#what-does-not-differ').scrollIntoViewIfNeeded()
+  // The page scrolls by its own call: an iPhone and an iPad have no mouse wheel (mobile WebKit takes none)
+  await page.evaluate(() => {
+    scrollBy(0, 300)
+  })
+  // One resolve of the nav reads everything. Playwright 1.65's Firefox (Firefox 159) crashes the page ("Page crashed")
+  // when an element's reflected ARIA property (`ariaLabelledByElements`) is read from two JS worlds: Mozilla bug 2090055,
+  // Playwright issue 43967, fixed in Playwright 1.66. A role+name locator that the nav's `aria-labelledby` names reads it
+  // in Playwright's world each time it resolves, and a second resolve after a child locator ran crashed the page.
+  const read = await contents.evaluate(async (nav) => {
+    // Wait for the sticky contents to settle at their place, as long as `expect.poll` waits (five seconds)
+    const deadline = Date.now() + 5000
+    // One frame at a time, until the contents stand at their place or the time is out
+    while (
+      Math.round(nav.getBoundingClientRect().top) !== 88 &&
+      Date.now() < deadline
+    ) {
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+    }
+    // The ratio of the contents that shows in the viewport, as `toBeInViewport` reads it: an IntersectionObserver
+    // counts what an ancestor clips, which a bounding box does not
+    const ratio = await new Promise<number>((resolve) => {
+      const observer = new IntersectionObserver((entries) => {
+        resolve(entries[0]?.intersectionRatio ?? 0)
+        observer.disconnect()
+      })
+      observer.observe(nav)
+      // Firefox calls the observer back only when a frame is drawn
+      requestAnimationFrame(() => undefined)
+    })
+    return {
+      // Every link of the contents: an anchor, or what an author gave the role of one, as `getByRole('link')` found them
+      links: [...nav.querySelectorAll('a, [role="link"]')].map((anchor) => [
         anchor.textContent.trim(),
         anchor.getAttribute('href'),
         document
           .querySelector(anchor.getAttribute('href') ?? ':not(*)')
           ?.tagName.toLowerCase() ?? null,
       ]),
-    )
-  await page.locator('#what-does-not-differ').scrollIntoViewIfNeeded()
-  await page.mouse.wheel(0, 300)
-  await expect
-    .poll(async () =>
-      contents.evaluate((nav) => Math.round(nav.getBoundingClientRect().top)),
-    )
-    .toBe(88)
+      top: Math.round(nav.getBoundingClientRect().top),
+      ratio,
+    }
+  })
 
   // Assert
-  expect(links).toEqual([
+  expect(read.links).toEqual([
     ['Over the page', '#over-the-page', 'h2'],
     ['Beside the page', '#beside-the-page', 'h2'],
     ['Side by side', '#side-by-side', 'h2'],
     ['What does not differ', '#what-does-not-differ', 'h2'],
     ['Read', '#read', 'h2'],
     ['Used for', '#used-for', 'h2'],
-    ['Check', '#check', 'h2'],
   ])
-  await expect(contents).toBeInViewport()
+  expect(read.top).toBe(88)
+  expect(read.ratio).toBeGreaterThan(0)
 })
 
 test('the decision page compares its variants in two tables: when to choose each, above the stage, and aspect by aspect in the article', async ({
@@ -258,7 +280,7 @@ test('the decision page compares its variants in two tables: when to choose each
   ])
 })
 
-test('the decision page lists its five sources as rows with what to look for, a Used for block for each entry the variants belong to, and a card for each of its six checks', async ({
+test('the decision page lists its five sources as rows with what to look for, and a Used for block for each entry the variants belong to; its six checks stand once, on the first screen', async ({
   page,
 }) => {
   // Arrange
@@ -284,7 +306,7 @@ test('the decision page lists its five sources as rows with what to look for, a 
         block.querySelector('.entry-used-for')?.textContent,
       ]),
     )
-  const checkCards = page.locator('.decision-checks li')
+  const checks = page.locator('.first-screen-checks li')
 
   // Assert
   expect(sources).toEqual([
@@ -315,7 +337,8 @@ test('the decision page lists its five sources as rows with what to look for, a 
       'A list of orders, a set of filters or the menu of a small screen opens a panel from the screen edge, and the page stays in sight behind it. The person reads or edits one row in context, without losing their place in the list. Because the page remains usable, a drawer fits a quick look better than a decision that must be answered first.',
     ],
   ])
-  await expect(checkCards).toHaveText([
+  await expect(page.locator('.decision-checks')).toHaveCount(0)
+  await expect(checks).toHaveText([
     'While the drawer is open, a row of the list takes a press if, and only if, the list is not dimmed.',
     'Tab reaches every control that looks usable while the drawer is open, and no control of a dimmed page.',
     'Escape closes the drawer, and focus returns to the row that opened it.',
@@ -369,7 +392,7 @@ for (const variant of [
       .focus()
 
     // Act
-    await page.keyboard.press('Tab')
+    await pressTab(page)
     const operate = page.getByRole('button', { name: 'Operate the specimen' })
     await expect(operate).toBeFocused()
     await page.keyboard.press('Enter')

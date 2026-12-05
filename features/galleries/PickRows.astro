@@ -1,0 +1,25 @@
+---
+/**
+ * The Galleries page's list of picks: each kind of screen as a row that opens its pick page, with the pick in one
+ * sentence under the title.
+ *
+ * Registered as an MDX component in components.ts and used in content/galleries/index.mdx; Blume renders it at build
+ * time. The page's Markdown copy comes from its serializer, {@link pickRowsMarkdown}.
+ *
+ * @example
+ * ```mdx
+ * <PickRows />
+ * ```
+ */
+import { loadCatalog } from '../../lib/catalog.ts'
+import LinkRows from '../indexes/LinkRows.astro'
+import { CHOOSE_A_PICK, pickListRows } from './gallery-lists.ts'
+
+const rows = pickListRows(loadCatalog())
+---
+
+<LinkRows rows={rows}>
+  <p class="list-lead" slot="lead">
+    {CHOOSE_A_PICK}
+  </p>
+</LinkRows>

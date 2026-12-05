@@ -1,0 +1,821 @@
+<main class="sp" id="sp-top">
+  <h1>Design tokens</h1>
+  <p class="lead">
+    A made-up pantry app, Larder, is styled only by named values. Switch the
+    token set, or change one brand value, and every use of it restyles. The
+    table lists the names and what each points to.
+  </p>
+
+  <section class="cell wide">
+    <h2 class="state">Try it: a token set and one brand value</h2>
+    <div class="ctl-row">
+      <fieldset class="seg">
+        <legend>Token set</legend>
+        <div class="row">
+          <label class="pick"
+            ><input
+              type="radio"
+              name="set"
+              id="set-light"
+              checked
+            />Light</label
+          >
+          <label class="pick"
+            ><input type="radio" name="set" id="set-dark" />Dark</label
+          >
+          <label class="pick"
+            ><input type="radio" name="set" id="set-dense" />Dense</label
+          >
+        </div>
+      </fieldset>
+      <fieldset class="seg">
+        <legend>Brand reference value</legend>
+        <div class="row">
+          <label class="pick"
+            ><input
+              type="radio"
+              name="brand"
+              id="brand-green"
+              checked
+            />Green</label
+          >
+          <label class="pick"
+            ><input type="radio" name="brand" id="brand-plum" />Plum</label
+          >
+          <label class="pick"
+            ><input type="radio" name="brand" id="brand-amber" />Amber</label
+          >
+        </div>
+      </fieldset>
+    </div>
+    <p class="note says">
+      <span class="v-l"
+        >Light set: the system tokens point at the pale and deep neutrals, and
+        the primary colour at the brand's deep tone.</span
+      ><span class="v-d"
+        >Dark set: the same system token names now point at other reference
+        values. No component rule changed.</span
+      ><span class="v-n"
+        >Dense set: the colours stay light, and the size and space tokens point
+        at smaller values.</span
+      >
+    </p>
+
+    <div class="app">
+      <p class="app-bar">Larder</p>
+      <article class="card" aria-labelledby="tk-card">
+        <div class="card-top">
+          <h3 id="tk-card">Brown rice</h3>
+          <span class="badge">Low stock</span>
+        </div>
+        <p class="muted">2 bags left. Order more when only 1 is left.</p>
+        <div class="field">
+          <label for="tk-qty">Bags to add</label>
+          <input id="tk-qty" type="number" value="2" min="0" />
+        </div>
+        <div class="acts">
+          <button type="button" class="btn primary">Add to list</button>
+          <button type="button" class="btn quiet">Skip</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="cell wide">
+    <h2 class="state">The token table</h2>
+    <p class="note">
+      Three tiers. A reference token holds a value. A system token says what a
+      value is for, and points at a reference token. A component token names a
+      part of a component, and points at a system token. Switch the token set to
+      watch the system rows change what they point at.
+    </p>
+    <h3 class="tier">Reference tokens: the values on offer</h3>
+    <ul class="tokens">
+      <li>
+        <span class="sw sw-b40" aria-hidden="true"></span>
+        <code class="tn">lw.ref.brand-40</code>
+        <span class="ptr"
+          ><span class="b-g">#2b7a4b</span><span class="b-p">#8a3a7a</span
+          ><span class="b-a">#8f5a00</span></span
+        >
+        <span class="role">The brand colour at a deep tone.</span>
+      </li>
+      <li>
+        <span class="sw sw-b80" aria-hidden="true"></span>
+        <code class="tn">lw.ref.brand-80</code>
+        <span class="ptr"
+          ><span class="b-g">#9ad7a9</span><span class="b-p">#e6b0dc</span
+          ><span class="b-a">#ffc860</span></span
+        >
+        <span class="role">The same brand colour at a pale tone.</span>
+      </li>
+      <li>
+        <span class="sw sw-n98" aria-hidden="true"></span>
+        <code class="tn">lw.ref.neutral-98</code>
+        <span class="ptr">#f7f6f1</span>
+        <span class="role">A near-white warm grey.</span>
+      </li>
+      <li>
+        <span class="sw sw-n10" aria-hidden="true"></span>
+        <code class="tn">lw.ref.neutral-10</code>
+        <span class="ptr">#1b1c19</span>
+        <span class="role">A near-black warm grey.</span>
+      </li>
+    </ul>
+    <h3 class="tier">System tokens: what a value is for</h3>
+    <ul class="tokens">
+      <li>
+        <span class="sw sw-primary" aria-hidden="true"></span>
+        <code class="tn">lw.sys.color.primary</code>
+        <span class="ptr"
+          ><span class="v-l">lw.ref.brand-40</span
+          ><span class="v-d">lw.ref.brand-80</span
+          ><span class="v-n">lw.ref.brand-40</span></span
+        >
+        <span class="role">The colour of the main action.</span>
+      </li>
+      <li>
+        <span class="sw sw-surface" aria-hidden="true"></span>
+        <code class="tn">lw.sys.color.surface</code>
+        <span class="ptr"
+          ><span class="v-l">lw.ref.neutral-98</span
+          ><span class="v-d">lw.ref.neutral-10</span
+          ><span class="v-n">lw.ref.neutral-98</span></span
+        >
+        <span class="role">The face of a card.</span>
+      </li>
+      <li>
+        <span class="sw sw-ons" aria-hidden="true"></span>
+        <code class="tn">lw.sys.color.on-surface</code>
+        <span class="ptr"
+          ><span class="v-l">lw.ref.neutral-10</span
+          ><span class="v-d">lw.ref.neutral-90</span
+          ><span class="v-n">lw.ref.neutral-10</span></span
+        >
+        <span class="role">Text and icons that sit on a surface.</span>
+      </li>
+      <li>
+        <code class="tn">lw.sys.size.control</code>
+        <span class="ptr"
+          ><span class="v-l">52 px</span><span class="v-d">52 px</span
+          ><span class="v-n">44 px</span></span
+        >
+        <span class="role">The height of a button or a field.</span>
+      </li>
+      <li>
+        <code class="tn">lw.sys.space.gap</code>
+        <span class="ptr"
+          ><span class="v-l">16 px</span><span class="v-d">16 px</span
+          ><span class="v-n">8 px</span></span
+        >
+        <span class="role">The space between parts of a card.</span>
+      </li>
+    </ul>
+    <h3 class="tier">Component tokens: the parts of a component</h3>
+    <ul class="tokens">
+      <li>
+        <span class="sw sw-primary" aria-hidden="true"></span>
+        <code class="tn">lw.comp.button.container</code>
+        <span class="ptr">lw.sys.color.primary</span>
+        <span class="role">The fill of the Add to list button.</span>
+      </li>
+      <li>
+        <code class="tn">lw.comp.button.height</code>
+        <span class="ptr">lw.sys.size.control</span>
+        <span class="role">The height of the same button.</span>
+      </li>
+      <li>
+        <span class="sw sw-surface" aria-hidden="true"></span>
+        <code class="tn">lw.comp.card.container</code>
+        <span class="ptr">lw.sys.color.surface</span>
+        <span class="role">The fill of the card.</span>
+      </li>
+      <li>
+        <span class="sw sw-outline" aria-hidden="true"></span>
+        <code class="tn">lw.comp.field.border</code>
+        <span class="ptr">lw.sys.color.outline</span>
+        <span class="role">The edge of the Bags to add field.</span>
+      </li>
+    </ul>
+  </section>
+
+  <section class="cell wide">
+    <h2 class="state">Parts of a token name</h2>
+    <div class="parts" aria-hidden="true">
+      <span class="part"
+        ><code>lw</code><span class="cap">which system</span></span
+      >
+      <span class="dotsep">.</span>
+      <span class="part"
+        ><code>sys</code
+        ><span class="cap">which tier: ref, sys or comp</span></span
+      >
+      <span class="dotsep">.</span>
+      <span class="part"
+        ><code>color.primary</code><span class="cap">what it is for</span></span
+      >
+    </div>
+    <p class="note">
+      The name goes from the most general part to the most specific. A value can
+      change without the name changing, so a design file and the code can keep
+      using the same name.
+    </p>
+  </section>
+
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Default</h2>
+      <p class="note">
+        Button, field and badge at rest. Every colour is a token.
+      </p>
+      <div class="app mini" aria-hidden="true">
+        <span class="btn primary">Add to list</span>
+        <span class="inp">2</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover (held on)</h2>
+      <p class="note">
+        The button container mixes in a little of the on-surface colour:
+        <code>lw.comp.button.container-hover</code>.
+      </p>
+      <div class="app mini" aria-hidden="true">
+        <span class="btn primary is-hover">Add to list</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus (held on)</h2>
+      <p class="note">
+        A ring in the primary colour, off the edge:
+        <code>lw.comp.field.focus-ring</code>.
+      </p>
+      <div class="app mini" aria-hidden="true">
+        <span class="btn primary is-focus">Add to list</span>
+        <span class="inp is-focus">2</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Pressed (held on)</h2>
+      <p class="note">
+        A deeper mix than hover: <code>lw.comp.button.container-pressed</code>.
+      </p>
+      <div class="app mini" aria-hidden="true">
+        <span class="btn primary is-pressed">Add to list</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Disabled</h2>
+      <p class="note">
+        Dashed edge, faint fill. Name the state in the token, not in the
+        component.
+      </p>
+      <div class="app mini">
+        <button type="button" class="btn primary" disabled>Add to list</button>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Error (held on)</h2>
+      <p class="note">
+        The field edge and the message take <code>lw.sys.color.error</code>.
+      </p>
+      <div class="app mini" aria-hidden="true">
+        <span class="inp is-bad">-1</span>
+        <span class="errtext">Enter 0 or more.</span>
+      </div>
+    </section>
+  </div>
+
+  <section class="cell wide">
+    <h2 class="state">What the sources say</h2>
+    <ul class="facts">
+      <li>
+        <span class="cap">Material Design 3</span>Three classes of token:
+        reference, system and component. Theming happens at the system class,
+        which can point to different reference tokens in a dark or a dense
+        context.
+      </li>
+      <li>
+        <span class="cap">Atlassian Design System</span>Tokens are the single
+        source of truth for naming and storing design decisions.
+      </li>
+      <li>
+        <span class="cap">Design Tokens Community Group format</span>A token is
+        a name with at least a value, and a value can be the name of another
+        token, which makes it an alias.
+      </li>
+    </ul>
+  </section>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+
+    /* Reference tokens: the values on offer */
+    --lw-ref-brand-40: #2b7a4b;
+    --lw-ref-brand-80: #9ad7a9;
+    --lw-ref-neutral-6: #101210;
+    --lw-ref-neutral-10: #1b1c19;
+    --lw-ref-neutral-30: #44483e;
+    --lw-ref-neutral-50: #6f7266;
+    --lw-ref-neutral-80: #c7c9bd;
+    --lw-ref-neutral-90: #e4e5d9;
+    --lw-ref-neutral-95: #eeeee6;
+    --lw-ref-neutral-98: #f7f6f1;
+    --lw-ref-neutral-100: #ffffff;
+    --lw-ref-red-40: #ba1a1a;
+    --lw-ref-red-80: #ffb4ab;
+
+    /* System tokens: what a value is for (light set) */
+    --lw-sys-color-primary: var(--lw-ref-brand-40);
+    --lw-sys-color-on-primary: var(--lw-ref-neutral-100);
+    --lw-sys-color-background: var(--lw-ref-neutral-95);
+    --lw-sys-color-surface: var(--lw-ref-neutral-98);
+    --lw-sys-color-on-surface: var(--lw-ref-neutral-10);
+    --lw-sys-color-on-surface-variant: var(--lw-ref-neutral-30);
+    --lw-sys-color-outline: var(--lw-ref-neutral-50);
+    --lw-sys-color-error: var(--lw-ref-red-40);
+    --lw-sys-size-control: 52px;
+    --lw-sys-space-gap: 16px;
+    --lw-sys-space-pad: 20px;
+    --lw-sys-shape-medium: 12px;
+
+    /* Component tokens: the parts of a component, pointing at system tokens */
+    --lw-comp-card-container: var(--lw-sys-color-surface);
+    --lw-comp-card-radius: var(--lw-sys-shape-medium);
+    --lw-comp-button-container: var(--lw-sys-color-primary);
+    --lw-comp-button-label: var(--lw-sys-color-on-primary);
+    --lw-comp-button-height: var(--lw-sys-size-control);
+    --lw-comp-button-container-hover: color-mix(
+      in srgb,
+      var(--lw-sys-color-on-surface) 12%,
+      var(--lw-comp-button-container)
+    );
+    --lw-comp-button-container-pressed: color-mix(
+      in srgb,
+      var(--lw-sys-color-on-surface) 22%,
+      var(--lw-comp-button-container)
+    );
+    --lw-comp-field-border: var(--lw-sys-color-outline);
+    --lw-comp-field-height: var(--lw-sys-size-control);
+    --lw-comp-field-focus-ring: var(--lw-sys-color-primary);
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .tier {
+    margin-top: 4px;
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #f5f5f5;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .pick input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .pick:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #1d2b3d;
+  }
+  .sp .seg {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp .seg legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .ctl-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 32px;
+  }
+
+  /* The token sets: a set points the same system names at other values. The sample's rules never change. */
+  .sp:has(#set-dark:checked) {
+    --lw-sys-color-primary: var(--lw-ref-brand-80);
+    --lw-sys-color-on-primary: var(--lw-ref-neutral-10);
+    --lw-sys-color-background: var(--lw-ref-neutral-6);
+    --lw-sys-color-surface: var(--lw-ref-neutral-10);
+    --lw-sys-color-on-surface: var(--lw-ref-neutral-90);
+    --lw-sys-color-on-surface-variant: var(--lw-ref-neutral-80);
+    --lw-sys-color-error: var(--lw-ref-red-80);
+  }
+  .sp:has(#set-dense:checked) {
+    --lw-sys-size-control: 44px;
+    --lw-sys-space-gap: 8px;
+    --lw-sys-space-pad: 12px;
+  }
+  /* One reference value changed: every token that points at it follows */
+  .sp:has(#brand-plum:checked) {
+    --lw-ref-brand-40: #8a3a7a;
+    --lw-ref-brand-80: #e6b0dc;
+  }
+  .sp:has(#brand-amber:checked) {
+    --lw-ref-brand-40: #8f5a00;
+    --lw-ref-brand-80: #ffc860;
+  }
+
+  /* Values that depend on the set or on the brand: all three are in the page, one shows */
+  .sp .v-d,
+  .sp .v-n,
+  .sp .b-p,
+  .sp .b-a {
+    display: none;
+  }
+  .sp:has(#set-dark:checked) .v-l,
+  .sp:has(#set-dark:checked) .v-n,
+  .sp:has(#set-dense:checked) .v-l,
+  .sp:has(#set-dense:checked) .v-d,
+  .sp:has(#brand-plum:checked) .b-g,
+  .sp:has(#brand-plum:checked) .b-a,
+  .sp:has(#brand-amber:checked) .b-g,
+  .sp:has(#brand-amber:checked) .b-p {
+    display: none;
+  }
+  .sp:has(#set-dark:checked) .v-d,
+  .sp:has(#set-dense:checked) .v-n,
+  .sp:has(#brand-plum:checked) .b-p,
+  .sp:has(#brand-amber:checked) .b-a {
+    display: inline;
+  }
+  .sp .says span {
+    display: block;
+  }
+  .sp .says .v-d,
+  .sp .says .v-n {
+    display: none;
+  }
+  .sp:has(#set-dark:checked) .says .v-d,
+  .sp:has(#set-dense:checked) .says .v-n {
+    display: block;
+  }
+
+  /* The sample app, styled only by component and system tokens */
+  .sp .app {
+    display: grid;
+    gap: var(--lw-sys-space-gap);
+    padding: var(--lw-sys-space-pad);
+    border-radius: 10px;
+    background: var(--lw-sys-color-background);
+    color: var(--lw-sys-color-on-surface);
+  }
+  .sp .app.mini {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .sp .app-bar {
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--lw-sys-color-primary);
+  }
+  .sp .card {
+    display: grid;
+    gap: var(--lw-sys-space-gap);
+    padding: var(--lw-sys-space-pad);
+    border: 1px solid var(--lw-comp-field-border);
+    border-radius: var(--lw-comp-card-radius);
+    background: var(--lw-comp-card-container);
+  }
+  .sp .card-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .sp .card h3 {
+    font-size: 1.125rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .sp .badge {
+    padding: 2px 10px;
+    border: 1px solid var(--lw-sys-color-error);
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--lw-sys-color-error);
+  }
+  .sp .muted {
+    color: var(--lw-sys-color-on-surface-variant);
+  }
+  .sp .field {
+    display: grid;
+    gap: 6px;
+    max-width: 14rem;
+  }
+  .sp .field label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--lw-sys-color-on-surface-variant);
+  }
+  .sp .field input,
+  .sp .inp {
+    display: inline-flex;
+    align-items: center;
+    width: 100%;
+    min-width: 5rem;
+    height: var(--lw-comp-field-height);
+    padding: 0 12px;
+    border: 2px solid var(--lw-comp-field-border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--lw-sys-color-on-surface);
+    font: inherit;
+  }
+  .sp .inp {
+    width: auto;
+  }
+  .sp .field input:focus-visible,
+  .sp .inp.is-focus {
+    outline: 3px solid var(--lw-comp-field-focus-ring);
+    outline-offset: 2px;
+  }
+  .sp .inp.is-bad {
+    border-color: var(--lw-sys-color-error);
+  }
+  .sp .errtext {
+    align-self: center;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--lw-sys-color-error);
+  }
+  .sp .acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lw-sys-space-gap);
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    height: var(--lw-comp-button-height);
+    padding: 0 20px;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sp .btn.primary {
+    background: var(--lw-comp-button-container);
+    color: var(--lw-comp-button-label);
+  }
+  .sp .btn.primary:hover,
+  .sp .btn.primary.is-hover {
+    background: var(--lw-comp-button-container-hover);
+  }
+  .sp .btn.primary:active,
+  .sp .btn.primary.is-pressed {
+    background: var(--lw-comp-button-container-pressed);
+  }
+  .sp .btn.primary:disabled {
+    border: 2px dashed var(--lw-sys-color-outline);
+    background: transparent;
+    color: var(--lw-sys-color-on-surface-variant);
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+  .sp .btn.quiet {
+    background: transparent;
+    color: var(--lw-sys-color-primary);
+  }
+  .sp .btn.quiet:hover {
+    background: color-mix(
+      in srgb,
+      var(--lw-sys-color-primary) 10%,
+      transparent
+    );
+  }
+  .sp .app :focus-visible,
+  .sp .app .is-focus {
+    outline: 3px solid var(--lw-comp-field-focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* The table of tokens */
+  .sp .tokens {
+    display: grid;
+    gap: 8px;
+  }
+  .sp .tokens li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 12px;
+    align-items: center;
+    padding: 12px;
+    border: 1px solid #3a3a3a;
+    border-radius: 8px;
+  }
+  .sp .tokens li > :not(.sw) {
+    grid-column: 2;
+  }
+  /* A row with no swatch uses the whole width */
+  .sp .tokens li:not(:has(.sw)) > * {
+    grid-column: 1 / -1;
+  }
+  .sp .tn {
+    color: #f5f5f5;
+    font-weight: 600;
+  }
+  .sp .ptr {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #cfd8e3;
+  }
+  .sp .ptr::before {
+    content: '→ ';
+    color: #8fb4de;
+  }
+  .sp .role {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .sw {
+    grid-row: 1 / span 3;
+    width: 32px;
+    height: 32px;
+    border: 1px solid #8a8a8a;
+    border-radius: 6px;
+  }
+  .sp .sw-b40 {
+    background: var(--lw-ref-brand-40);
+  }
+  .sp .sw-b80 {
+    background: var(--lw-ref-brand-80);
+  }
+  .sp .sw-n98 {
+    background: var(--lw-ref-neutral-98);
+  }
+  .sp .sw-n10 {
+    background: var(--lw-ref-neutral-10);
+  }
+  .sp .sw-primary {
+    background: var(--lw-sys-color-primary);
+  }
+  .sp .sw-surface {
+    background: var(--lw-sys-color-surface);
+  }
+  .sp .sw-ons {
+    background: var(--lw-sys-color-on-surface);
+  }
+  .sp .sw-outline {
+    background: var(--lw-sys-color-outline);
+  }
+  .sp .parts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .sp .part {
+    display: grid;
+    gap: 4px;
+    padding: 10px 12px;
+    border: 1px solid #4a4a4a;
+    border-radius: 8px;
+  }
+  .sp .dotsep {
+    align-self: center;
+    font-weight: 700;
+    color: #8fb4de;
+  }
+  .sp .facts {
+    display: grid;
+    gap: 8px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+  }
+  .sp .facts li {
+    display: grid;
+    gap: 4px;
+    padding: 12px;
+    border: 1px solid #4a4a4a;
+    border-radius: 8px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .app,
+    .sp .card,
+    .sp .btn,
+    .sp .field input {
+      transition:
+        background-color 0.15s ease,
+        color 0.15s ease,
+        border-color 0.15s ease;
+    }
+  }
+</style>

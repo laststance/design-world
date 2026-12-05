@@ -1,0 +1,84 @@
+---
+title: 'Fixed Positioning'
+description: 'Fixed positioning takes an element out of the normal flow and anchors it to the viewport, so that it stays at the same place on the screen while the page scrolls.'
+type: term
+mode: wide
+area: layout
+otherNames:
+  - 'position: fixed'
+describedAs:
+  - 'a bar stuck to the top of the screen that does not move when I scroll'
+  - 'a floating button that stays in the corner of the window'
+  - 'something that stays put while the rest of the page slides underneath'
+  - 'a strip glued to the bottom of the browser window'
+  - 'an element that leaves its place in the layout and hovers over the content'
+describedAsJa:
+  - 'スクロールしても動かず、画面の上に貼りついたままの帯'
+  - 'ウィンドウの隅に残り続ける浮いたボタン'
+  - 'ページを下へ動かしても、画面の決まった位置に張り付いたまま動かない部品'
+  - 'ブラウザの窓の下端に貼られた細い帯'
+  - '元の場所を離れて、内容の上に浮かんでいる要素'
+notTheSameAs:
+  - entry: sticky-positioning
+    difference: 'scrolls with its container until it reaches an offset and then holds inside that container; fixed is anchored to the viewport from the start and keeps no room in the flow'
+usedFor: 'Headers, cookie notices, chat buttons and bottom action bars are fixed so that they can be reached at any scroll position. A fixed element reserves no room, so the content below it needs a matching space or goes underneath it. An ancestor with a transform, a filter or a perspective changes what the element is fixed to, which is the usual reason a bar scrolls away.'
+checks:
+  - 'The element stays at the same place in the viewport while the page scrolls, and the content under it has a matching space, so that nothing jumps when the element becomes fixed.'
+  - 'A control that takes keyboard focus is never hidden under the fixed element: the page keeps a scroll padding as tall as the element.'
+  - 'No ancestor of the element has a transform, a filter or a perspective, unless the element is meant to be fixed to that ancestor.'
+  - 'On a phone the fixed element leaves room to read, and it never covers the only way to a page main action.'
+  - 'At a zoom of 200 percent every control of the fixed element can still be reached.'
+read:
+  - title: 'Sticky vs. Fixed Positioning'
+    url: 'https://namethatui.com/web/sticky-fixed'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'fixed beside sticky, the jump of the content below, and the transformed ancestor that changes what fixed is fixed to'
+  - title: 'position'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/position'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'fixed taking no room in the layout, the viewport as its containing block, and what a transformed ancestor does to it'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - 'position: fixed'
+    - bar
+    - stuck
+    - top
+    - screen
+    - does
+    - move
+    - i
+    - scroll
+    - floating
+    - button
+    - stays
+    - corner
+    - window
+    - something
+    - put
+    - rest
+    - page
+    - slides
+    - underneath
+    - strip
+    - glued
+    - bottom
+    - browser
+    - element
+    - leaves
+    - place
+    - layout
+    - hovers
+    - content
+    - スクロールしても動かず、画面の上に貼りついたままの帯
+    - ウィンドウの隅に残り続ける浮いたボタン
+    - ページを下へ動かしても、画面の決まった位置に張り付いたまま動かない部品
+    - ブラウザの窓の下端に貼られた細い帯
+    - 元の場所を離れて、内容の上に浮かんでいる要素
+---
+
+<EntryPage />

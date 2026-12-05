@@ -1,0 +1,48 @@
+- main:
+  - heading "Cognitive load" [level=1]
+  - paragraph: "Do one made-up delivery order twice: once on a crowded form, once on a staged flow. The page counts what is on each screen and measures your own run. It makes up no score."
+  - paragraph:
+    - text: "State:"
+    - strong: Choosing
+  - status: Pick a version to try. The task is the same in both.
+  - button "Try the crowded form"
+  - button "Try the staged flow"
+  - button "Reset"
+  - paragraph: "The second run benefits from practice: try the versions again in the other order, and each keeps its latest result."
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the specimen, held still and named. Try a version above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Choosing" [level=3]
+        - paragraph: No run is on. Two buttons offer the crowded form and the staged flow, and the order is yours.
+      - listitem:
+        - heading "Working" [level=3]
+        - paragraph: You are doing the task. The clock runs, but it is not shown. A panel counts what is on the screen you look at.
+      - listitem:
+        - heading "Submitted" [level=3]
+        - paragraph: You pressed Place order. The card gives your time, how often you looked at the task again, and what you missed, in words.
+      - listitem:
+        - heading "Compared" [level=3]
+        - paragraph: Both versions have a result. A table sets them in two columns, and a few sentences made of those numbers say what differs.
+      - listitem:
+        - heading "Reset" [level=3]
+        - paragraph: Reset clears both results, and a run that was on is dropped. Nothing is measured until you try a version.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over a main button (Next, Place order): it turns brighter. A touch screen has no hover."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is on a button or a field: a white outline stands off its edge, or round the whole row of a choice."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: "A mouse button or a finger is down on a main button: it turns darker for as long as it is held."
+      - listitem:
+        - heading "Disabled" [level=3]
+        - paragraph: A button with nothing to do (Back on the first step) turns dashed and dim and keeps its place in the tab order.
+      - listitem:
+        - heading "Task card open" [level=3]
+        - paragraph: The task is on the page. It is open when a run starts, and that first reading does not count against you.
+      - listitem:
+        - heading "Task card closed" [level=3]
+        - paragraph: The task is out of sight. Each time you open it again is one look back at the task.

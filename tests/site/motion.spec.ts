@@ -54,7 +54,16 @@ async function recordedAnimations(page: Page): Promise<string[]> {
 async function animationsEnded(page: Page): Promise<void> {
   await page.evaluate(async () => {
     await Promise.allSettled(
-      document.getAnimations().map(async (animation) => animation.finished),
+      document
+        .getAnimations()
+        // Only what is drawn is waited for: on an iPhone, WebKit never settles `finished` of a
+        // transition on an element that is not shown, and the test ran out of time
+        .filter(
+          (animation) =>
+            animation.effect instanceof KeyframeEffect &&
+            animation.effect.target?.checkVisibility() === true,
+        )
+        .map(async (animation) => animation.finished),
     )
     await new Promise<void>((resolve) => {
       requestAnimationFrame(() => {
@@ -63,6 +72,53 @@ async function animationsEnded(page: Page): Promise<void> {
         })
       })
     })
+  })
+}
+
+/**
+ * The slowdown that the claim of the page-change test is made at: a machine six times slower than the one the budget of
+ * a second was set on.
+ */
+const SLOWDOWN_FROM_REFERENCE = 6
+
+/**
+ * How long {@link timeWorkOfAPageChange} takes on the machine the budget was set on, in ms: an Apple-silicon laptop,
+ * 7.0 to 8.0 ms over eight runs on the entry page of Drawer. The page change took 254 to 283 ms there at a throttle of
+ * six, and 1099 ms on a runner of CI. A runner is a slower machine, so a throttle of six on it is more than six times
+ * slower than the laptop: the claim of the test depended on the machine it ran on.
+ */
+const REFERENCE_WORK_MS = 7
+
+/**
+ * Times the work that a page change does on the page's main thread: reading the page's markup again, building a copy
+ * of its content, and laying it out. A change of page is that work (Astro fetches the next page's markup, parses it,
+ * swaps its content in and lays it out), so how long this takes is how fast the machine does the work of a change.
+ *
+ * Called by the page-change test before it throttles the CPU, to throttle by what the machine needs and not by a fixed
+ * number. The page is left as it was.
+ *
+ * @param page - The page, with its content in place.
+ * @returns The smallest of seven runs, in ms: the least disturbed by the other jobs of a shared machine.
+ */
+async function timeWorkOfAPageChange(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const runs: number[] = []
+    // Seven runs: the first warms the parser, and the smallest is the one the machine itself set
+    for (let run = 0; run < 7; run += 1) {
+      const start = performance.now()
+      const parsed = new DOMParser().parseFromString(
+        document.documentElement.outerHTML,
+        'text/html',
+      )
+      const copy = document.importNode(parsed.body, true)
+      copy.style.position = 'absolute'
+      copy.style.visibility = 'hidden'
+      document.documentElement.append(copy)
+      copy.getBoundingClientRect()
+      copy.remove()
+      runs.push(performance.now() - start)
+    }
+    return Math.min(...runs)
   })
 }
 
@@ -127,7 +183,7 @@ test.describe('for a reader who asked for reduced motion', () => {
     ).toEqual([])
   })
 
-  test('a button stays as it is under the press: its face keeps its light and what is on it its size', async ({
+  test('a button still darkens under the press, which is a state and no movement, but what is on it keeps its size', async ({
     page,
   }) => {
     // Arrange
@@ -151,7 +207,7 @@ test.describe('for a reader who asked for reduced motion', () => {
     await page.mouse.up()
 
     // Assert
-    expect(underPress).toEqual({ face: 'none', content: 'none' })
+    expect(underPress).toEqual({ face: 'brightness(0.82)', content: 'none' })
   })
 })
 
@@ -191,102 +247,115 @@ test.describe('for a reader who welcomes motion', () => {
     ).toBe(false)
   })
 
-  test('on a machine six times slower a page change keeps no press waiting for its pictures: the next page takes a press from the first frame it is there, while the transition still runs, within a second of the press on the link', async ({
-    page,
-    context,
-  }) => {
-    // Arrange
-    await page.setViewportSize({ width: 1280, height: 720 })
-    await page.goto('/atlas/components/drawer')
-    await expect(page.locator('.stage-view')).toHaveAttribute(
-      'data-phase',
-      'ready',
-    )
-    await animationsEnded(page)
-    const devtools = await context.newCDPSession(page)
-    await devtools.send('Emulation.setCPUThrottlingRate', { rate: 6 })
-    await page.evaluate(() => {
-      const frames: string[] = []
-      Reflect.set(window, 'framesSinceThePress', frames)
-      let pressedAt = 0
-      document.addEventListener(
-        'click',
-        () => {
-          pressedAt = performance.now()
-        },
-        { capture: true, once: true },
+  test(
+    'on a machine six times slower a page change keeps no press waiting for its pictures: the next page takes a press from the first frame it is there, while the transition still runs, within a second of the press on the link',
+    { tag: '@chromium' },
+    async ({ page, context }) => {
+      // Arrange
+      await page.setViewportSize({ width: 1280, height: 720 })
+      await page.goto('/atlas/components/drawer')
+      await expect(page.locator('.stage-view')).toHaveAttribute(
+        'data-phase',
+        'ready',
       )
-      const look = (): void => {
-        // From the press on, each frame notes the page it shows, whether a control of its content would take a
-        // press, and whether a picture of the transition is still on its way
-        if (pressedAt > 0) {
-          const control = document.querySelector('#blume-content .entry-near a')
-          const box = control?.getBoundingClientRect()
-          const hit =
-            box === undefined
-              ? null
-              : document.elementFromPoint(
-                  box.x + box.width / 2,
-                  box.y + box.height / 2,
-                )
-          const isPictureOnItsWay = document
-            .getAnimations()
-            .some(
-              (animation) =>
-                animation.effect instanceof KeyframeEffect &&
-                (animation.effect.pseudoElement ?? '').startsWith(
-                  '::view-transition',
-                ),
+      await animationsEnded(page)
+      // The throttle makes this machine six times slower than the reference, whatever it is: a runner that is four times
+      // slower than the reference is throttled by one and a half, so that the claim does not depend on the runner's speed
+      const workMs = await timeWorkOfAPageChange(page)
+      const rate = Math.min(
+        24,
+        Math.max(1, (SLOWDOWN_FROM_REFERENCE * REFERENCE_WORK_MS) / workMs),
+      )
+      const devtools = await context.newCDPSession(page)
+      await devtools.send('Emulation.setCPUThrottlingRate', { rate })
+      await page.evaluate(() => {
+        const frames: string[] = []
+        Reflect.set(window, 'framesSinceThePress', frames)
+        let pressedAt = 0
+        document.addEventListener(
+          'click',
+          () => {
+            pressedAt = performance.now()
+          },
+          { capture: true, once: true },
+        )
+        const look = (): void => {
+          // From the press on, each frame notes the page it shows, whether a control of its content would take a
+          // press, and whether a picture of the transition is still on its way
+          if (pressedAt > 0) {
+            const control = document.querySelector(
+              '#blume-content .stage-bar .stage-tool',
             )
-          frames.push(
-            [
-              Math.round(performance.now() - pressedAt),
-              location.pathname,
-              control?.contains(hit) === true ? 'takes a press' : 'no press',
-              isPictureOnItsWay ? 'pictures' : 'no picture',
-            ].join(' | '),
-          )
+            const box = control?.getBoundingClientRect()
+            const hit =
+              box === undefined
+                ? null
+                : document.elementFromPoint(
+                    box.x + box.width / 2,
+                    box.y + box.height / 2,
+                  )
+            const isPictureOnItsWay = document
+              .getAnimations()
+              .some(
+                (animation) =>
+                  animation.effect instanceof KeyframeEffect &&
+                  (animation.effect.pseudoElement ?? '').startsWith(
+                    '::view-transition',
+                  ),
+              )
+            frames.push(
+              [
+                Math.round(performance.now() - pressedAt),
+                location.pathname,
+                control?.contains(hit) === true ? 'takes a press' : 'no press',
+                isPictureOnItsWay ? 'pictures' : 'no picture',
+              ].join(' | '),
+            )
+          }
+          requestAnimationFrame(look)
         }
         requestAnimationFrame(look)
-      }
-      requestAnimationFrame(look)
-    })
+      })
 
-    // Act
-    await page
-      .locator('.entry-near')
-      .getByRole('link', { name: 'Modal' })
-      .click()
-    await expect(page).toHaveURL('/atlas/components/modal')
-    await animationsEnded(page)
-    const frames = await page.evaluate(() => {
-      const noted: unknown = Reflect.get(window, 'framesSinceThePress')
-      return Array.isArray(noted) ? noted.map(String) : []
-    })
-    const framesOfTheNextPage = frames.filter((frame) =>
-      frame.includes(' | /atlas/components/modal | '),
-    )
-    const framesWithoutAPress = framesOfTheNextPage.filter((frame) =>
-      frame.includes(' | no press | '),
-    )
-    const framesWithPictures = framesOfTheNextPage.filter((frame) =>
-      frame.endsWith(' | pictures'),
-    )
-    const [firstFrameOfTheNextPage = ''] = framesOfTheNextPage
-    const msFromThePressToTheNextPage = Number.parseInt(
-      firstFrameOfTheNextPage,
-      10,
-    )
-    test.info().annotations.push({
-      type: 'cost of a page change at a sixth of the speed',
-      description: `the next page took a press ${msFromThePressToTheNextPage} ms after the press on the link; its pictures ran for ${framesWithPictures.length} frames more`,
-    })
+      // Act
+      await page
+        .locator('.entry-near')
+        .getByRole('link', { name: 'Modal' })
+        .click()
+      await expect(page).toHaveURL('/atlas/components/modal')
+      await animationsEnded(page)
+      const frames = await page.evaluate(() => {
+        const noted: unknown = Reflect.get(window, 'framesSinceThePress')
+        return Array.isArray(noted) ? noted.map(String) : []
+      })
+      const framesOfTheNextPage = frames.filter((frame) =>
+        frame.includes(' | /atlas/components/modal | '),
+      )
+      const framesWithoutAPress = framesOfTheNextPage.filter((frame) =>
+        frame.includes(' | no press | '),
+      )
+      const framesWithPictures = framesOfTheNextPage.filter((frame) =>
+        frame.endsWith(' | pictures'),
+      )
+      const [firstFrameOfTheNextPage = ''] = framesOfTheNextPage
+      const msFromThePressToTheNextPage = Number.parseInt(
+        firstFrameOfTheNextPage,
+        10,
+      )
+      const cost = `the machine did the work of a page change in ${workMs.toFixed(1)} ms (the reference: ${REFERENCE_WORK_MS} ms), so the CPU was throttled by ${rate.toFixed(2)}; the next page took a press ${msFromThePressToTheNextPage} ms after the press on the link; its pictures ran for ${framesWithPictures.length} frames more`
+      test.info().annotations.push({
+        type: 'cost of a page change at a sixth of the speed',
+        description: cost,
+      })
+      // The line goes to the log of CI too, where the report is kept only when a test fails
+      console.info(cost)
 
-    // Assert
-    expect(framesWithPictures.length).toBeGreaterThan(0)
-    expect(framesWithoutAPress).toEqual([])
-    expect(msFromThePressToTheNextPage).toBeLessThan(1000)
-  })
+      // Assert
+      expect(framesWithPictures.length).toBeGreaterThan(0)
+      expect(framesWithoutAPress).toEqual([])
+      expect(msFromThePressToTheNextPage).toBeLessThan(1000)
+    },
+  )
 
   test('on a direct visit each block of the Components index rises 28 px into place over 620 ms, the next one 45 ms after the one before it', async ({
     page,
@@ -482,27 +551,27 @@ test.describe('for a reader who welcomes motion', () => {
     await page.getByRole('tab', { name: 'Push' }).click()
     await expect
       .poll(async () => recordedAnimations(page))
-      .toContain('entry-stage-in:440')
+      .toContain('entry-stage-in:240')
     await animationsEnded(page)
     const forward = await recordedAnimations(page)
     await page.getByRole('tab', { name: 'Overlay' }).click()
     await expect
       .poll(async () => recordedAnimations(page))
-      .toContain('entry-stage-in-back:440')
+      .toContain('entry-stage-in-back:240')
     await animationsEnded(page)
     const both = await recordedAnimations(page)
 
     // Assert
     expect(forward).toEqual(
-      expect.arrayContaining(['entry-stage-out:440', 'entry-stage-in:440']),
+      expect.arrayContaining(['entry-stage-out:240', 'entry-stage-in:240']),
     )
     expect(
       forward.some((animation) => animation.includes('entry-stage-out-back')),
     ).toBe(false)
     expect(both).toEqual(
       expect.arrayContaining([
-        'entry-stage-out-back:440',
-        'entry-stage-in-back:440',
+        'entry-stage-out-back:240',
+        'entry-stage-in-back:240',
       ]),
     )
   })
@@ -524,12 +593,12 @@ test.describe('for a reader who welcomes motion', () => {
     await page.getByRole('tab', { name: 'Push' }).click()
     await expect
       .poll(async () => recordedAnimations(page))
-      .toContain('entry-stage-in:440')
+      .toContain('entry-stage-in:240')
     await animationsEnded(page)
     const animations = await recordedAnimations(page)
 
     // Assert
-    expect(animations).toEqual(expect.arrayContaining(['entry-stage-tab:360']))
+    expect(animations).toEqual(expect.arrayContaining(['entry-stage-tab:240']))
     expect(
       animations.filter((animation) =>
         /^entry-stage-(?:copy|prompt)/u.test(animation),
@@ -569,6 +638,73 @@ test.describe('for a reader who welcomes motion', () => {
       )
   })
 
+  test('a page that a shared title travels to starts its blocks 160ms later, so that none rises under the title, and a page that no title travels to does not wait', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
+    /** Notes, on every frame, the delay of the definition's arrival, which the page that comes in runs. */
+    const startNotingDefinitionDelay = async (): Promise<void> => {
+      await page.evaluate(() => {
+        const delays = new Set<number>()
+        Reflect.set(window, 'definitionDelays', delays)
+        const note = (): void => {
+          // Whatever runs on this frame, once for each frame it lasts
+          for (const animation of document.getAnimations()) {
+            const target =
+              animation.effect instanceof KeyframeEffect
+                ? animation.effect.target
+                : null
+            // Only the arrival of the definition under an entry's title
+            if (
+              animation instanceof CSSAnimation &&
+              animation.animationName === 'site-arrive' &&
+              target?.matches('#blume-content article > p.text-lg')
+            ) {
+              delays.add(
+                Math.round(Number(animation.effect?.getTiming().delay)),
+              )
+            }
+          }
+          requestAnimationFrame(note)
+        }
+        requestAnimationFrame(note)
+      })
+    }
+    const delaysNoted = async (): Promise<number[]> =>
+      page.evaluate(() => {
+        const delays: unknown = Reflect.get(window, 'definitionDelays')
+        return delays instanceof Set ? [...delays].map(Number) : []
+      })
+
+    // Act
+    // From an index, on whose row the entry's title stands: the title travels to the entry's page
+    await page.goto('/atlas/components')
+    await animationsEnded(page)
+    await startNotingDefinitionDelay()
+    await page.locator('.link-rows a', { hasText: 'Drawer' }).click()
+    await expect(page).toHaveURL('/atlas/components/drawer')
+    await expect.poll(delaysNoted).not.toEqual([])
+    const delaysAfterATitleTravelled = await delaysNoted()
+    // From an entry to its neighbour, whose title is on no row of this page: no title travels
+    await animationsEnded(page)
+    await startNotingDefinitionDelay()
+    await page
+      .locator('.entry-near')
+      .getByRole('link', { name: 'Modal' })
+      .click()
+    await expect(page).toHaveURL('/atlas/components/modal')
+    await expect.poll(delaysNoted).not.toEqual([])
+    const delaysAfterNoTitleTravelled = await delaysNoted()
+
+    // Assert
+    // The definition is the first step of the arrival: 40ms, one step of 45ms, and the wait of the title's 160ms
+    expect([delaysAfterATitleTravelled, delaysAfterNoTitleTravelled]).toEqual([
+      [245],
+      [85],
+    ])
+  })
+
   test('a button gives under the press: its face darkens and what is on it shrinks a little', async ({
     page,
   }) => {
@@ -583,17 +719,25 @@ test.describe('for a reader who welcomes motion', () => {
     // Act
     await search.hover()
     await page.mouse.down()
-    const underPress = await search.evaluate((button) => ({
-      face: getComputedStyle(button).filter,
-      content: button.firstElementChild
-        ? getComputedStyle(button.firstElementChild).scale
-        : 'nothing on it',
-    }))
+    // Once the shade and the give have eased in, over the 150ms of a hint
+    const underPress = await search.evaluate(async (button) => {
+      await Promise.allSettled(
+        button
+          .getAnimations({ subtree: true })
+          .map(async (movement) => movement.finished),
+      )
+      return {
+        face: getComputedStyle(button).filter,
+        content: button.firstElementChild
+          ? getComputedStyle(button.firstElementChild).scale
+          : 'nothing on it',
+      }
+    })
     // The press is called off: the pointer leaves the button before it lets go
     await page.mouse.move(0, 400)
     await page.mouse.up()
 
     // Assert
-    expect(underPress).toEqual({ face: 'brightness(0.82)', content: '0.97' })
+    expect(underPress).toEqual({ face: 'brightness(0.82)', content: '0.96' })
   })
 })

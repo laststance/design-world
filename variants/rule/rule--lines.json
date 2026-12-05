@@ -1,0 +1,12 @@
+{
+  "id": "rule--lines",
+  "entry": "rule",
+  "title": "Rules in an article",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A real hr beside the plain, ornamental and labelled rules, and a decorative border that is not a rule.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "rule/lines.html"
+}

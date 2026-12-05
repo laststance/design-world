@@ -1,0 +1,103 @@
+---
+title: 'Elevation'
+description: 'Elevation is how high a surface sits above the one behind it, shown with a shadow, a lighter tint or both, and held to a few named steps so that each step means a height.'
+type: term
+mode: wide
+area: effects
+otherNames:
+  - 'Depth'
+  - 'Shadow level'
+  - 'Z-height'
+describedAs:
+  - 'how far in front of the page a card seems to float, shown by a soft shadow underneath'
+  - 'a short list of heights that every box, menu and dialog in an app takes one of'
+  - 'the reason a dialog looks higher than a card, which looks higher than the page behind it'
+  - 'on a dark screen, the way a higher panel is a little lighter than the one under it because a shadow would not show'
+  - 'a rule that stops every component from inventing its own drop shadow'
+describedAsJa:
+  - 'カードがページの手前にどれくらい浮いて見えるかを、下の柔らかい影で表したもの'
+  - 'アプリ内のすべての箱やメニューやダイアログが、決まった少数の高さのどれか一つを持つ仕組み'
+  - 'ダイアログがカードより高く、カードが背景のページより高く見える理由'
+  - '暗い画面では影が見えないので、高いパネルほど下のパネルより少し明るくして高さを伝える方法'
+  - '部品ごとに勝手な影を付けるのをやめさせるための取り決め'
+notTheSameAs:
+  - entry: box-shadow
+    difference: 'the CSS property that draws one shadow; elevation is the named scale that decides which shadow a surface gets, and it can be shown with a tint instead'
+  - entry: z-index
+    difference: 'decides which element paints on top, a rendering fact; elevation is the height the design says a surface has, and the two can disagree on one screen'
+usedFor: 'Cards, menus, sheets, floating buttons and dialogs use elevation to show which surface is in front, what can be pressed and what deserves attention first. Design systems keep a few named levels and give every component one of them, so a new component takes a step instead of inventing a shadow. Light themes show a level with a shadow and dark themes mostly with a lighter surface.'
+checks:
+  - 'Every surface has exactly one level from a short list of named steps, and the list holds no more than about six.'
+  - 'Two surfaces at the same level do not overlap.'
+  - 'On a light surface the shadow offset and blur grow with the level.'
+  - 'On a dark surface each higher level is lighter than the one below it, so the steps can still be told apart.'
+  - 'A component that has to look higher moves up a level instead of getting a shadow of its own.'
+read:
+  - title: 'Elevation'
+    url: 'https://vocab.design/elevation'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'elevation as a closed scale of named steps, why surfaces at one step must not overlap, and how dark themes use an overlay or a tint in place of a shadow'
+  - title: 'Elevation: Overview'
+    url: 'https://m3.material.io/styles/elevation/overview'
+    publisher: 'Material Design 3'
+    kind: 'Guidelines'
+    lookFor: 'elevation as distance on the z-axis, tokens that carry no shadow or colour of their own, and the advice to keep the number of levels small'
+  - title: 'Elevation: Applying elevation'
+    url: 'https://m3.material.io/styles/elevation/applying-elevation'
+    publisher: 'Material Design 3'
+    kind: 'Guidelines'
+    lookFor: 'the six levels numbered 0 to +5, how the size and softness of a shadow express distance, and tonal difference or a scrim as other ways to show it'
+see: []
+platform: any
+tier: 2
+search:
+  keywords:
+    - depth
+    - shadow level
+    - z-height
+    - far
+    - front
+    - page
+    - card
+    - seems
+    - float
+    - shown
+    - soft
+    - underneath
+    - short
+    - list
+    - heights
+    - every
+    - box
+    - menu
+    - dialog
+    - app
+    - takes
+    - one
+    - reason
+    - looks
+    - higher
+    - dark
+    - screen
+    - way
+    - panel
+    - little
+    - lighter
+    - because
+    - would
+    - show
+    - rule
+    - stops
+    - component
+    - inventing
+    - own
+    - drop
+    - カードがページの手前にどれくらい浮いて見えるかを、下の柔らかい影で表したもの
+    - アプリ内のすべての箱やメニューやダイアログが、決まった少数の高さのどれか一つを持つ仕組み
+    - ダイアログがカードより高く、カードが背景のページより高く見える理由
+    - 暗い画面では影が見えないので、高いパネルほど下のパネルより少し明るくして高さを伝える方法
+    - 部品ごとに勝手な影を付けるのをやめさせるための取り決め
+---
+
+<EntryPage />

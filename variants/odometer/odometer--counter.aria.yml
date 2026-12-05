@@ -1,0 +1,55 @@
+- main:
+  - heading "Odometer" [level=1]
+  - paragraph: Change the value and each digit that changes rolls to its new digit. Use the buttons, or type in the field and use its arrow keys.
+  - paragraph:
+    - text: "State:"
+    - strong: Idle
+    - text: · Digits change at once
+  - paragraph: Showing 1,248. Press a button or set a value.
+  - region "Parcels shipped this week":
+    - paragraph: Parcels shipped this week
+    - status: "Parcels shipped this week: 1,248"
+  - button "−1"
+  - button "+1"
+  - button "+10"
+  - button "Random"
+  - button "Reset to 0"
+  - text: Set the value
+  - textbox "Set the value": 1,248
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the odometer, held still and named. Use the buttons above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Idle" [level=3]
+        - paragraph: The reels are at rest and show the value. Every digit has the same width, so the number does not shift when it changes.
+      - listitem:
+        - heading "Rolling up" [level=3]
+        - paragraph: "The value rose: each digit that changes rolls up to the next one, the ones first, and the digits turn green while they do."
+      - listitem:
+        - heading "Rolling down" [level=3]
+        - paragraph: "The value fell: each digit that changes rolls down, so the new digit comes in from above, and the digits turn rose while they do."
+      - listitem:
+        - heading "Digit added" [level=3]
+        - paragraph: "The number grew a place, as 999 does at 1,000: a new reel opens at the left, rolling in from a blank cell, and the others roll with it."
+      - listitem:
+        - heading "Digit removed" [level=3]
+        - paragraph: "The number shrank a place: the leftmost reel rolls out to a blank cell and closes, and the number gets narrower."
+      - listitem:
+        - heading "At zero" [level=3]
+        - paragraph: "The lowest value is 0. Minus one has nothing to do: it turns dashed and dim and keeps its place in the tab order."
+      - listitem:
+        - heading "At the maximum" [level=3]
+        - paragraph: The highest value is 9,999,999, seven digits. Plus one and plus ten turn dashed and dim, and a field that asks for more stops here.
+      - listitem:
+        - heading "Reduced motion" [level=3]
+        - paragraph: With less motion asked for, the digits change at once, from one value to the next, and nothing rolls.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over a button: its border and its surface get lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is on a button or on the field: a white outline stands off its edge."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: "A mouse button or a finger is down on a button: it turns darker and its border brighter."

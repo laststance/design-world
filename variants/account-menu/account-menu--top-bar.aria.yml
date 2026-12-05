@@ -1,0 +1,36 @@
+- main:
+  - heading "App with an account menu" [level=1]
+  - paragraph: Click the avatar, or Tab to it and press Enter. The person is made up and nothing is sent.
+  - region "Try it":
+    - text: Sample app
+    - button "Riley Example, account menu"
+    - paragraph: The page of the app stands here.
+    - status: "Last choice: Nothing chosen yet."
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the account menu, held still and named. Use the sample app above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Rest" [level=3]
+        - paragraph: A round button with the initials of the signed-in person at the end of the top bar. Its name says whose account it is.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over the avatar: its edge gets brighter, and nothing opens. The menu opens on a click, because a finger has no hover."
+      - listitem:
+        - heading "Keyboard focus" [level=3]
+        - paragraph: "Tab onto the avatar: a white outline stands off its edge. Enter, Space or the Down arrow opens the menu."
+      - listitem:
+        - heading "Open" [level=3]
+        - paragraph: A white ring with a gap rings the avatar while its menu hangs from it, lined up with the avatar’s right edge.
+      - listitem:
+        - heading "Header" [level=3]
+        - paragraph: "The first thing in the panel says who is signed in: a name and an address as plain text. It is not an item, so no key stops on it."
+      - listitem:
+        - heading "Item highlighted" [level=3]
+        - paragraph: "The arrow keys, a typed letter or the pointer move the highlight down the items: Profile, Settings, Help centre, and last Sign out."
+      - listitem:
+        - heading "Signed out" [level=3]
+        - paragraph: After Sign out the avatar is gone and a Sign in button stands where it was. Pressing it brings the avatar back.
+      - listitem:
+        - heading "Touch" [level=3]
+        - paragraph: On a touch screen the avatar and every item are at least 44 px, and a tap outside the panel closes it.

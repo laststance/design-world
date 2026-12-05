@@ -1,0 +1,53 @@
+- main:
+  - heading "Accessibility overlay" [level=1]
+  - paragraph: "An overlay is a script that a site adds to its pages to show a widget. Try the made-up widget, then read the accessibility tree of the page under it: the widget changes how the page looks, not what the tree holds."
+  - heading "Widget panel (made up)" [level=2]
+  - group "Text size":
+    - text: Text size
+    - radio "● Normal" [checked]
+    - text: ● Normal
+    - radio "○ Larger"
+    - text: ○ Larger
+  - group "Contrast":
+    - text: Contrast
+    - radio "● Normal" [checked]
+    - text: ● Normal
+    - radio "○ High"
+    - text: ○ High
+  - group "Spacing":
+    - text: Spacing
+    - radio "● Normal" [checked]
+    - text: ● Normal
+    - radio "○ Wide"
+    - text: ○ Wide
+  - paragraph: These three settings change the page beside this panel. Nothing else happens.
+  - heading "The page under the widget (made up)" [level=2]
+  - heading "The page's accessibility tree, whatever the settings" [level=2]
+  - list:
+    - listitem:
+      - text: banner
+      - list:
+        - listitem: link "Marrow & Pine"
+        - listitem: button no name the search icon
+    - listitem:
+      - text: main
+      - list:
+        - listitem: heading "Spring sale" level 1
+        - listitem: image no name the sale picture
+        - listitem: text "Email"
+        - listitem: textbox no name the label is not linked
+        - listitem: text "Subscribe" not a button
+  - paragraph: "Still four problems: three nodes with no name and a div that acts as a button"
+  - heading "What a widget can change" [level=2]
+  - list:
+    - listitem: Text size on screen
+    - listitem: Colours and contrast on screen
+    - listitem: Spacing between letters, words and lines
+  - paragraph: A browser or an operating system already offers zoom, contrast and spacing for every site, so most people who need them have set them once.
+  - heading "What it cannot fix on its own" [level=2]
+  - list:
+    - listitem: Names for icon buttons
+    - listitem: Labels linked to fields
+    - listitem: Text alternatives for pictures
+    - listitem: Keyboard access to a div that acts as a button
+  - paragraph: A script that guesses at these after the page loads is not a reliable repair. The fix is in the page's own markup.

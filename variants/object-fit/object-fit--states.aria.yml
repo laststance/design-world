@@ -1,0 +1,55 @@
+- main:
+  - heading "Object fit" [level=1]
+  - paragraph: "What a picture does inside a box whose shape it does not match: stretch, show whole with empty bands, or fill the box and lose its edges. Most drawings here are a 3 : 2 landscape put into a square box, so each choice can be seen."
+  - 'heading "Without it: fill, the default" [level=2]'
+  - img "A drawn landscape with a sun, two hills, a hut on the left edge and a flag on the right edge"
+  - img "The picture itself, drawn in its own 3 to 2 shape"
+  - text: "the picture, 3 : 2"
+  - code: "object-fit: fill"
+  - paragraph: The picture is stretched to the box on both axes. The sun becomes an oval and the scene is squeezed, which is almost never what anyone wants.
+  - 'heading "contain: the whole picture, with bands" [level=2]'
+  - img "A drawn landscape with a sun, two hills, a hut on the left edge and a flag on the right edge"
+  - code: "object-fit: contain"
+  - paragraph: "Nothing is cut. The picture is scaled to fit inside the box and the spare room shows as hatched bands on two sides: letterboxing."
+  - 'heading "cover: the box is full, the edges are cut" [level=2]'
+  - img "A drawn landscape with a sun, two hills, a hut on the left edge and a flag on the right edge"
+  - code: "object-fit: cover"
+  - paragraph: The picture is scaled until it fills the box and what overflows is cropped. The hut on the left and the flag on the right are gone.
+  - 'heading "none: natural size, clipped by the box" [level=2]'
+  - img "A drawn landscape with a sun, two hills, a hut on the left edge and a flag on the right edge"
+  - code: "object-fit: none"
+  - paragraph: No scaling at all. The picture is drawn at its own size, 300 by 200, and the 160 by 160 box shows only the middle of it.
+  - 'heading "scale-down: never bigger than it is" [level=2]'
+  - figure "scale-down, large picture":
+    - img "A drawn landscape with a sun, two hills, a hut on the left edge and a flag on the right edge"
+    - code: scale-down
+    - text: ", large picture"
+  - figure "scale-down, small picture":
+    - img "The same drawn landscape at a small size"
+    - code: scale-down
+    - text: ", small picture"
+  - figure "contain, small picture":
+    - img "The same drawn landscape at a small size"
+    - code: contain
+    - text: ", small picture"
+  - paragraph: It takes the smaller result of none and contain. The large picture is shrunk to fit, as with contain. The small one stays at its own 60 by 40 size, where contain enlarges it to the width of the box and makes it soft.
+  - 'heading "cover with object-position: choose what survives" [level=2]'
+  - figure "50% 50%, the default":
+    - 'img "A drawn tall picture: a kite in the sky, a hill and a post"'
+    - code: 50% 50%
+    - text: ", the default"
+  - figure "50% 0%":
+    - 'img "A drawn tall picture: a kite in the sky, a hill and a post"'
+    - code: 50% 0%
+  - figure "50% 100%":
+    - 'img "A drawn tall picture: a kite in the sky, a hill and a post"'
+    - code: 50% 100%
+  - paragraph: The tall picture is cropped to a wide strip. The centre, which is the default, loses the kite that the picture is about. Moving the focus to the top keeps it.
+  - heading "cover cuts the subject, contain keeps it" [level=2]
+  - figure "cover":
+    - img "A drawn diagram of five bars with a red marker above the last one"
+    - code: cover
+  - figure "contain":
+    - img "A drawn diagram of five bars with a red marker above the last one"
+    - code: contain
+  - paragraph: A diagram of five bars and a marker. Cover leaves a sliver of the first and last bars and drops the marker, which is what the picture was for. A texture or a hero background can lose its edges, a diagram or a product shot cannot.

@@ -50,7 +50,7 @@ test('"Not the same as" on the Drawer page names Modal with the difference, and 
 
   // Act
   await expect(nearEntries).toHaveText(
-    'Modal: always blocks the page; a drawer need not',
+    'Modal always blocks the page; a drawer need not',
   )
   await nearEntries.getByRole('link', { name: 'Modal' }).click()
 
@@ -184,14 +184,17 @@ test('the Drawer page has no copy control of its own: its one control that copie
   ).toHaveCount(0)
 })
 
-test('the Drawer page lists its four checks', async ({ page }) => {
+test('the Drawer page lists its four checks on the first screen, once, with no Check section below', async ({
+  page,
+}) => {
   // Arrange
   const drawerPath = '/atlas/components/drawer'
 
   // Act
   await page.goto(drawerPath)
   const checks = page
-    .getByRole('region', { name: 'Check', exact: true })
+    .locator('.first-screen-side')
+    .getByRole('list')
     .getByRole('listitem')
 
   // Assert
@@ -201,6 +204,9 @@ test('the Drawer page lists its four checks', async ({ page }) => {
     'The drawer has a visible close button with an accessible name.',
     'Everything in the drawer can be reached and left with the keyboard alone.',
   ])
+  await expect(
+    page.getByRole('region', { name: 'Check', exact: true }),
+  ).toHaveCount(0)
 })
 
 test('the Drawer page offers "Copy page" and a "Report a problem" link that opens a GitHub issue about it', async ({
@@ -224,10 +230,8 @@ test('the Drawer page offers "Copy page" and a "Report a problem" link that open
 
 test('"Copy page" copies the Markdown copy of the Drawer page', async ({
   page,
-  context,
 }) => {
   // Arrange
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/atlas/components/drawer')
   const markdownCopy = await (
     await page.request.get('/atlas/components/drawer.md')

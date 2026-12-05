@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { searchRoutes } from './blume-search.ts'
+import { markedWords, searchRoutes, snippetOf } from './blume-search.ts'
 
 /** A page of a made-up index, as `blume-search.json` writes one. */
 function pageOf(
@@ -310,4 +310,230 @@ test('ranks a page that asks for a lower rank (search.boost below 1) below a pag
 
   // Assert
   expect(routes).toEqual(['/things/lamp', '/things'])
+})
+
+test('marks the words of a result that a long question matches, and none of its little words', () => {
+  // Arrange
+  const text = 'The dot on the icon shows a number in a corner.'
+
+  // Act
+  const marked = markedWords(text, 'little dot on an icon showing a number')
+
+  // Assert
+  expect(marked).toEqual(['dot', 'on', 'icon', 'number'])
+})
+
+test('marks nothing for a question made only of little words', () => {
+  // Arrange
+  const text = 'The cat sat in a box, as a cat does.'
+
+  // Act
+  const marked = markedWords(text, 'the a of an in as')
+
+  // Assert
+  expect(marked).toEqual([])
+})
+
+test('marks a finished word of the question whole and never as the letters that begin a longer word', () => {
+  // Arrange
+  const text = 'A dotted line and a dot.'
+
+  // Act
+  const marked = markedWords(text, 'dot line')
+
+  // Assert
+  expect(marked).toEqual(['line', 'dot'])
+})
+
+test('marks the whole word that the last word of the question, still being typed, begins', () => {
+  // Arrange
+  const text = 'A drawer slides over the page.'
+
+  // Act
+  const marked = markedWords(text, 'dra')
+
+  // Assert
+  expect(marked).toEqual(['drawer'])
+})
+
+test('marks a word of the result in the number that the question does not use', () => {
+  // Arrange
+  const text = 'One line and one grid, then three lines and three grids.'
+
+  // Act
+  const marked = markedWords(text, 'lines of grids')
+
+  // Assert
+  expect(marked).toEqual(['line', 'grid', 'lines', 'grids'])
+})
+
+test('marks a word whose accents the question leaves out', () => {
+  // Arrange
+  const text = 'Die Prüfung gilt für die Straße.'
+
+  // Act
+  const marked = markedWords(text, 'prufung strasse')
+
+  // Assert
+  expect(marked).toEqual(['Prüfung', 'Straße'])
+})
+
+test('marks a Japanese phrase of the question where the result writes it', () => {
+  // Arrange
+  const text = 'ボタンを押すとメニューが開く。'
+
+  // Act
+  const marked = markedWords(text, 'ボタン どこ')
+
+  // Assert
+  expect(marked).toEqual(['ボタン'])
+})
+
+test('shows a window of the result text that starts and ends at a whole word, so that no fragment of a word is shown or marked', () => {
+  // Arrange
+  const text =
+    'Pagination is a set of controls that splits a long list into numbered pages and lets a person move through them one at a time.'
+
+  // Act
+  const snippet = snippetOf(text, 'numbered', 60)
+
+  // Assert
+  expect(snippet).toBe(
+    '…a long list into numbered pages and lets a person move…',
+  )
+})
+
+test('shows the head of the result text, cut at a whole word, when the query matches nowhere in it', () => {
+  // Arrange
+  const text =
+    'Pagination is a set of controls that splits a long list into numbered pages'
+
+  // Act
+  const snippet = snippetOf(text, 'zzz', 30)
+
+  // Assert
+  expect(snippet).toBe('Pagination is a set of…')
+})
+
+test('shows a window of Japanese text as it is cut, since a Japanese phrase has no spaces to cut at', () => {
+  // Arrange
+  const text = 'ボタンを押すとメニューが開く。画面の端から出てくる'
+
+  // Act
+  const snippet = snippetOf(text, 'メニュー', 12)
+
+  // Assert
+  expect(snippet).toBe('…を押すとメニューが開く。…')
+})
+
+test('does not mark the letters of an entity that the result text turns into', () => {
+  // Arrange
+  const text = 'Fish & chips'
+
+  // Act
+  const marked = markedWords(text, 'amp')
+
+  // Assert
+  expect(marked).toEqual([])
+})
+
+test('finds the page that says picture for a question that says photo, since the two words stand for each other', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/frame', 'Frame', ['a picture hung on a wall']),
+    pageOf('/things/clock', 'Clock', ['a dial hung on a wall']),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['photo on a wall'])
+
+  // Assert
+  expect(routes?.[0]).toBe('/things/frame')
+})
+
+test('ranks the page that holds the very word of the question above the page that holds only a word standing for it', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/frame', 'Frame', ['a picture hung on a wall']),
+    pageOf('/things/album', 'Album', ['a photo kept in a book']),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['photo'])
+
+  // Assert
+  expect(routes).toEqual(['/things/album', '/things/frame'])
+})
+
+test('does not make two parts a reader tells apart one word: a badge is not found by tag', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/badge', 'Badge', ['small count on an icon']),
+    pageOf('/things/tag', 'Tag', ['small label on a post']),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['tag'])
+
+  // Assert
+  expect(routes).toEqual(['/things/tag'])
+})
+
+test('finds a page by the English text of its content for a question typed in Japanese', async () => {
+  // Arrange
+  const documents = [
+    pageOf(
+      '/things/switch',
+      'Switch',
+      ['light'],
+      'A control that turns one setting on or off.',
+    ),
+    pageOf(
+      '/things/clock',
+      'Clock',
+      ['wall clock'],
+      'A dial that tells the time.',
+    ),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['設定をオンかオフにする'])
+
+  // Assert
+  expect(routes?.[0]).toBe('/things/switch')
+})
+
+test('finds a page by the English word of a Japanese word of the question and the words that stand for it', async () => {
+  // Arrange
+  const documents = [
+    pageOf(
+      '/things/frame',
+      'Frame',
+      ['hung on a wall'],
+      'A picture in a wooden border.',
+    ),
+    pageOf(
+      '/things/clock',
+      'Clock',
+      ['wall clock'],
+      'A dial that tells the time.',
+    ),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['写真'])
+
+  // Assert
+  expect(routes?.[0]).toBe('/things/frame')
+})
+
+test('marks only the words of the question, not the words that stand for them', () => {
+  // Arrange
+  const text = 'A big picture and a large photo.'
+
+  // Act
+  const marked = markedWords(text, 'large photo')
+
+  // Assert
+  expect(marked).toEqual(['large', 'photo'])
 })

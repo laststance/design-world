@@ -1,0 +1,41 @@
+- main:
+  - heading "Delivery address" [level=1]
+  - paragraph: A made-up address finder. Every street, town and postcode here is invented, and nothing is looked up or sent.
+  - paragraph:
+    - text: "State:"
+    - strong: Empty
+  - status: Ready. Type a postcode or a street, or press one of the examples. The finder starts at 3 characters.
+  - text: Find your address
+  - paragraph: Type a postcode or a street. The finder starts at 3 characters.
+  - combobox "Find your address"
+  - text: "Try:"
+  - button "QX7 4TB"
+  - button "Corvane"
+  - button "14 Quillon"
+  - button "ZZ9 9ZZ"
+  - button "Enter it by hand"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the address finder, held still and named. Type in the finder above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Empty" [level=3]
+        - paragraph: Nothing typed yet. The label and the sentence under it say what to type, and the list is shut.
+      - listitem:
+        - heading "Typing" [level=3]
+        - paragraph: Fewer than three characters, or a list the reader shut with Escape. The finder waits and says how far it needs.
+      - listitem:
+        - heading "Suggestions" [level=3]
+        - paragraph: The list is open under the input. The highlighted match has a white bar and a lighter surface, and the focus stays in the input.
+      - listitem:
+        - heading "None found" [level=3]
+        - paragraph: Three characters or more matched nothing. A dashed notice says so in words and points to the by-hand route.
+      - listitem:
+        - heading "Chosen" [level=3]
+        - paragraph: "A match was chosen: the four structured fields are filled and stay editable, because the list can be wrong."
+      - listitem:
+        - heading "Manual entry" [level=3]
+        - paragraph: The reader chose Enter it by hand. The finder is put away and the four fields are empty, ready to type.
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is in the input, in a field or on a button: a white outline stands off its edge."

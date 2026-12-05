@@ -1,0 +1,24 @@
+- main:
+  - heading "Accessible description" [level=1]
+  - paragraph: A description is extra text that a screen reader says after the name and the role. It tells how to fill the field, not what the field is. The same Username field is drawn three ways.
+  - group "Where the hint for the field lives":
+    - text: Where the hint for the field lives
+    - radio "● No description" [checked]
+    - text: ● No description
+    - radio "○ Linked with aria-describedby"
+    - text: ○ Linked with aria-describedby
+    - radio "○ Bubble that nothing links"
+    - text: ○ Bubble that nothing links
+  - 'heading "No description: the field" [level=2]'
+  - text: Username
+  - textbox "Username"
+  - paragraph: The field has a name and nothing else. The rule for the username is nowhere on the screen.
+  - heading "Markup (made up)" [level=2]
+  - text: <label for="u">Username</label> <input id="u" required>
+  - heading "Tree" [level=3]
+  - list:
+    - listitem: textbox "Username" required
+    - listitem: description none
+  - heading "A screen reader says" [level=2]
+  - text: Name Username Role text field State required Description none
+  - paragraph: Fine only when the field needs no extra words

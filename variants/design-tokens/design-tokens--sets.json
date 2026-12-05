@@ -1,0 +1,14 @@
+{
+  "id": "design-tokens--sets",
+  "entry": "design-tokens",
+  "title": "Light, dark and dense token sets",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "A made-up pantry app styled only by token variables, a table of reference, system and component tokens, a token set switch (light, dark, dense) and one brand value that restyles every use.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "design-tokens/sets.html",
+  "position": 1
+}

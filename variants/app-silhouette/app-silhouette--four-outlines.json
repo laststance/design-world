@@ -1,0 +1,13 @@
+{
+  "id": "app-silhouette--four-outlines",
+  "entry": "app-silhouette",
+  "title": "Four outlines of an app window",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "A window with every bar added beside the four outlines (top navigation, menu bar, left navigation, tab view) and the pieces of chrome beside their arrangement.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "app-silhouette/four-outlines.html"
+}

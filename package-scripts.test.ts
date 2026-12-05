@@ -33,7 +33,10 @@ test('builds the site the tests and the walker read with addresses of no host, a
   const scripts = packageScripts()
 
   // Act
-  const builds = ['test:e2e', 'walk', 'walk:all'].flatMap((name) =>
+  const builds = ['build:e2e', 'build:walk'].flatMap((name) =>
+    buildsIn(scripts[name] ?? ''),
+  )
+  const buildsOfTheSuites = ['test:e2e', 'walk', 'walk:all'].flatMap((name) =>
     buildsIn(scripts[name] ?? ''),
   )
 
@@ -42,7 +45,12 @@ test('builds the site the tests and the walker read with addresses of no host, a
     'pnpm build:hosted',
     'SITE_URL= VERCEL= pnpm build',
     'SITE_URL= VERCEL= pnpm build',
-    'SITE_URL= VERCEL= pnpm build',
+  ])
+  // The end-to-end suite and the walker make the builds above, each by the script that CI runs beside the browser install
+  expect(buildsOfTheSuites).toEqual([
+    'pnpm build:e2e',
+    'pnpm build:walk',
+    'pnpm build:walk',
   ])
 })
 
@@ -66,4 +74,29 @@ test('there is one build of the site, pnpm build, which publishes everything wri
     'build:hosted':
       'SITE_URL=https://design-world.example VERCEL= blume build && rm -rf .hosted-build && mkdir .hosted-build && mv dist .hosted-build/dist',
   })
+})
+
+test('the commands of the PR cycle each run their own script of scripts/, and pnpm verify, which must run offline, calls none of them', () => {
+  // Arrange
+  const scripts = packageScripts()
+
+  // Act
+  const qaScripts = Object.fromEntries(
+    Object.entries(scripts).filter(([name]) => name.startsWith('qa:')),
+  )
+  const verifyCommands = (scripts.verify ?? '')
+    .split('&&')
+    .map((command) => command.trim())
+
+  // Assert
+  expect(qaScripts).toEqual({
+    'qa:plan': 'jiti scripts/qa-plan.ts',
+    'qa:production': 'jiti scripts/qa-production.ts',
+    'qa:report': 'jiti scripts/qa-report.ts',
+    'qa:record': 'jiti scripts/qa-record.ts',
+    'qa:release': 'jiti scripts/qa-release.ts',
+  })
+  expect(verifyCommands.filter((command) => command.includes('qa:'))).toEqual(
+    [],
+  )
 })

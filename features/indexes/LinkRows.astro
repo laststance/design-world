@@ -7,7 +7,9 @@
  *
  * Rendered by {@link LiveContents}, {@link AtlasAreas} and {@link AreaEntries} while their pages render; they only
  * ever pass live areas and entries the build publishes. {@link LicenceLinks} renders it too, for the licence page's
- * links, which lead out of the site.
+ * links, which lead out of the site, and so do the Galleries page's two lists and a pick's list of parts (`details`
+ * give a gallery's row its two further lines). {@link AgentAddresses} uses it for the files an agent reads, which a
+ * row marks `isFile` so that the client router leaves them to the browser.
  *
  * @example
  * ```astro
@@ -26,6 +28,13 @@ interface Props {
     readonly note: string
     /** The title's inline style: the name it shares with the title of the page it opens. */
     readonly titleStyle: string
+    /** Further lines under the note, each led by its label ("Good for"); none for a row that is a title and a note. */
+    readonly details?: readonly {
+      readonly label: string
+      readonly text: string
+    }[]
+    /** Whether the row leads to a file (Markdown, JSON, plain text) that the client router must not try to swap in. */
+    readonly isFile?: boolean
   }[]
 }
 
@@ -40,12 +49,20 @@ const { rows } = Astro.props
         {rows.map((row) => (
           <li>
             {/* The words alone are shared with the page: the link, whose target is the whole row, takes a press always */}
-            <a href={row.address}>
+            <a
+              href={row.address}
+              data-astro-reload={row.isFile ? '' : undefined}
+            >
               <span class="row-title" style={row.titleStyle}>
                 {row.title}
               </span>
             </a>
             <p>{row.note}</p>
+            {row.details?.map((detail) => (
+              <p class="detail">
+                <span class="detail-label">{detail.label}</span> {detail.text}
+              </p>
+            ))}
           </li>
         ))}
       </ul>
@@ -70,12 +87,25 @@ const { rows } = Astro.props
     border-bottom: 1px solid var(--line);
   }
 
-  /* A row the pointer or the keyboard is on is lifted: a lighter shade with a ring of its own, which read on black
-     where a shadow cannot, an arrow at its end, and a short rise where motion is welcome. */
-  li:hover,
+  /* A row the keyboard is on, or the pointer where a pointer hovers, is lit: a lighter shade with a ring of its own,
+     which read on black where a shadow cannot, and an arrow at its end. The row stays where it is: a list is read by
+     moving the pointer down it, and a row that rose under it would be motion on every row the pointer crosses. */
   li:focus-within {
     background: var(--s2);
     box-shadow: inset 0 0 0 1px var(--line-2);
+  }
+
+  @media (hover: hover) {
+    li:hover {
+      background: var(--s2);
+      box-shadow: inset 0 0 0 1px var(--line-2);
+    }
+  }
+
+  /* A row under the press darkens as a button does (theme.css): the whole row is the link's target, and the link's
+     press is the row's. */
+  li:has(> a:active) {
+    filter: brightness(var(--press-brightness));
   }
 
   li::after {
@@ -92,29 +122,31 @@ const { rows } = Astro.props
     content: '→';
   }
 
-  li:hover::after,
   li:focus-within::after {
     opacity: 1;
     translate: 0 0;
   }
 
+  @media (hover: hover) {
+    li:hover::after {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  /* One short time for all of it, the time of a hint: the shade, the arrow and the press. */
   @media (prefers-reduced-motion: no-preference) {
     li {
       transition:
-        transform var(--dur-answer) var(--ease-out),
-        background-color var(--dur-answer) ease-out,
-        box-shadow var(--dur-answer) ease-out;
+        background-color var(--dur-hint) ease-out,
+        box-shadow var(--dur-hint) ease-out,
+        filter var(--dur-hint) ease-out;
     }
 
     li::after {
       transition:
-        opacity var(--dur-answer) ease-out,
-        translate var(--dur-slide) var(--ease-out);
-    }
-
-    li:hover,
-    li:focus-within {
-      transform: translateY(-3px);
+        opacity var(--dur-hint) ease-out,
+        translate var(--dur-hint) var(--ease-out);
     }
   }
 
@@ -128,21 +160,25 @@ const { rows } = Astro.props
     text-underline-offset: 3px;
   }
 
-  a:hover {
-    text-decoration-color: var(--fg);
+  @media (hover: hover) {
+    a:hover {
+      text-decoration-color: var(--fg);
+    }
   }
 
   /* One box of its own, which a picture can be taken of; a long title still breaks into lines. */
   .row-title {
     display: inline-block;
     text-decoration: inherit;
+    /* An address has no space to break at: it breaks anywhere rather than reach past the row */
+    overflow-wrap: anywhere;
   }
 
-  /* The whole row is the link's target, as its shade suggests; it reaches below the row by its 1px line and as much as
-     a lifted row rises (3px), so that a row never rises off the pointer that lifts it. */
+  /* The whole row is the link's target, as its shade suggests; it reaches below the row by its 1px line, so that no gap
+     of the list takes a press. */
   a::after {
     position: absolute;
-    inset: 0 0 -4px;
+    inset: 0 0 -1px;
     content: '';
   }
 
@@ -151,6 +187,16 @@ const { rows } = Astro.props
     color: var(--fg-2);
     font-size: var(--type-lead);
     line-height: 1.65;
+  }
+
+  /* A line under the note keeps the note's size and grey; its label is the text colour, as an entry's "Look for:" is. */
+  p.detail {
+    margin-top: var(--space-8);
+  }
+
+  .detail-label {
+    color: var(--fg);
+    font-weight: 500;
   }
 
   .empty {

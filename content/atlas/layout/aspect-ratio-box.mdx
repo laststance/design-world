@@ -1,0 +1,107 @@
+---
+title: 'Aspect ratio box'
+description: 'An aspect ratio box is a container whose shape is fixed as a ratio of width to height, so it already takes up the right room while the picture or video that will fill it is still on its way.'
+type: term
+mode: wide
+area: layout
+otherNames:
+  - 'Intrinsic ratio'
+  - 'Padding-top hack'
+  - 'Ratio box'
+  - 'The frame'
+  - 'Respect for aspect'
+describedAs:
+  - 'an empty space the right shape for a picture, held open before the picture shows up'
+  - 'a way to stop the text under an image from jumping down when the image finally loads'
+  - 'a video slot that stays wide-screen shaped however narrow the page gets'
+  - 'a box whose height follows its width so that it keeps the same proportions'
+  - 'the placeholder that keeps a gallery from reshuffling while its thumbnails come in'
+describedAsJa:
+  - '画像がまだ届いていないうちから、その画像にふさわしい形の空きを確保しておく箱'
+  - '画像の読み込みが終わった瞬間に、下の文章がガクッとずれるのを防ぐ仕組み'
+  - 'ページ幅がどれだけ狭くなっても、動画の枠が同じ横長の形を保つ指定'
+  - '幅に合わせて高さが決まり、縦横の比率がいつも同じに保たれる入れ物'
+  - 'サムネイルが読み込まれる間もギャラリーの配置が崩れないようにする場所取り'
+notTheSameAs:
+  - entry: object-fit
+    difference: 'decides what the media does inside a box that already has its shape; the ratio box is what gives the box that shape'
+  - entry: skeleton
+    difference: 'a drawn stand-in that looks like the content while it loads; a ratio box only reserves the shape and draws nothing'
+usedFor: 'Hero images, video embeds, card thumbnails and maps sit in layouts that must not shift while they load. A ratio box makes the slot the right shape from the first frame, so the text below it stays put and the jump a reader would feel never happens. It sets only the shape, so how a picture fills the slot is a separate choice, made with object fit.'
+checks:
+  - 'The slot has its final shape before the media loads, so the content below it does not move when the picture or video arrives.'
+  - 'The ratio is written as two numbers, or taken from the width and height attributes of the image, and not as a padding percentage that needs a comment to explain it.'
+  - 'The shape holds at every width the layout allows, and a minimum or maximum size is not left to break the proportion by accident.'
+  - 'Only media and embeds sit in the box: text that needs its own height is not forced into a fixed ratio.'
+  - 'What the media does inside the box is chosen on its own, so a picture is neither stretched nor cropped by accident.'
+read:
+  - title: 'Aspect ratio box'
+    url: 'https://vocab.design/aspect-ratio-box'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the idea of a container that knows its shape before its size, the padding-top trick that came before the property, and how reserved space prevents layout shift'
+  - title: 'aspect-ratio'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/aspect-ratio'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'the property that sets the desired width-to-height ratio of a box, with live examples of its values'
+  - title: 'The CSS aspect-ratio property'
+    url: 'https://web.dev/articles/aspect-ratio'
+    publisher: 'web.dev'
+    kind: 'Article'
+    lookFor: 'a practical guide that ties a consistent ratio in responsive layouts to the prevention of cumulative layout shift'
+see: []
+platform: web
+tier: 2
+search:
+  keywords:
+    - intrinsic ratio
+    - padding-top hack
+    - ratio box
+    - the frame
+    - respect for aspect
+    - empty
+    - space
+    - right
+    - shape
+    - picture
+    - held
+    - open
+    - shows
+    - way
+    - stop
+    - text
+    - image
+    - jumping
+    - down
+    - finally
+    - loads
+    - video
+    - slot
+    - stays
+    - wide-screen
+    - shaped
+    - however
+    - narrow
+    - page
+    - gets
+    - whose
+    - height
+    - follows
+    - width
+    - keeps
+    - same
+    - proportions
+    - placeholder
+    - gallery
+    - reshuffling
+    - thumbnails
+    - come
+    - 画像がまだ届いていないうちから、その画像にふさわしい形の空きを確保しておく箱
+    - 画像の読み込みが終わった瞬間に、下の文章がガクッとずれるのを防ぐ仕組み
+    - ページ幅がどれだけ狭くなっても、動画の枠が同じ横長の形を保つ指定
+    - 幅に合わせて高さが決まり、縦横の比率がいつも同じに保たれる入れ物
+    - サムネイルが読み込まれる間もギャラリーの配置が崩れないようにする場所取り
+---
+
+<EntryPage />

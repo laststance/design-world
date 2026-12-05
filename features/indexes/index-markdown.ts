@@ -7,6 +7,7 @@ import { siteUrlFrom } from '../../lib/site.ts'
 
 import {
   areaEntryLinks,
+  browseAllEntriesLink,
   CHOOSE_AN_AREA,
   entryPageDirections,
   liveAreaLinks,
@@ -46,17 +47,19 @@ export function liveContentsList(catalog: Catalog, siteUrl?: string): string {
 }
 
 /**
- * Writes the Atlas index's list of live areas as Markdown, each with its number of entries, or the empty state.
+ * Writes the Atlas index's list of live areas as Markdown, each with its number of entries, then the link to every
+ * entry by name ({@link browseAllEntriesLink}), or the empty state.
  *
  * {@link atlasAreasMarkdown} calls it for the Atlas index's Markdown copy; tests call it with plain catalogs.
  *
  * @param catalog - The catalog.
  * @param siteUrl - The site's base address, or nothing while no domain is chosen.
- * @returns A Markdown list, or "Nothing is published yet."
+ * @returns A Markdown list and, under it, the link to the A to Z index; or "Nothing is published yet."
  *
  * @example
  * ```ts
- * atlasAreasList(catalog) // => '- [Components](/atlas/components): 2 entries'
+ * atlasAreasList(catalog)
+ * // => '- [Components](/atlas/components): 2 entries\n\n[Browse all entries](/atlas/a-z)'
  * ```
  */
 export function atlasAreasList(catalog: Catalog, siteUrl?: string): string {
@@ -65,12 +68,17 @@ export function atlasAreasList(catalog: Catalog, siteUrl?: string): string {
   if (links.length === 0) {
     return NOTHING_PUBLISHED
   }
-  return links
+  const list = links
     .map(
       (link) =>
         `- ${markdownLink(link.label, absoluteAddress(link.address, siteUrl))}: ${link.entryCount}`,
     )
     .join('\n')
+  const browse = browseAllEntriesLink(catalog)
+  // The page's link to every entry by name is in its copy too, while the A to Z index has an entry
+  return browse === null
+    ? list
+    : `${list}\n\n${markdownLink(browse.label, absoluteAddress(browse.address, siteUrl))}`
 }
 
 /**

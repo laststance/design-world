@@ -1,6 +1,8 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
+
+import { axeResultsOf } from './axe-results.ts'
+import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The page of the Kanban board specimen, which the tests open on its own. */
 const BOARD_PAGE = '/specimens/kanban-board--columns'
@@ -222,11 +224,11 @@ test('the keyboard picks a card up with Space, moves it with the arrows, drops i
   await page.setViewportSize({ width: 1280, height: 800 })
   await openBoard(page)
   const palette = page.getByRole('button', { name: 'Pick the palette' })
-  await page.keyboard.press('Tab')
+  await pressTabToControl(page)
   await expect(
     page.getByRole('button', { name: 'Write the outline' }),
   ).toBeFocused()
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   await expect(palette).toBeFocused()
 
   // Act
@@ -436,7 +438,41 @@ test('the board names all nine states under it, each as a heading', async ({
   await expect(page.getByRole('heading', { name: 'Hover' })).toBeVisible()
 })
 
-test('each pinned sample of the key looks like a real card in the same state: rest, hover, press, focus, locked, dragging and dropped', async ({
+test(
+  'the pinned sample of the key for hover looks like a real card under the mouse pointer',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await openBoard(page)
+    /** What a state paints on a card: the surface, the border and the outline. */
+    const paintOf = async (card: Locator): Promise<string[]> =>
+      card.evaluate((element) => {
+        const style = getComputedStyle(element)
+        return [
+          style.backgroundColor,
+          style.borderTopColor,
+          style.borderTopStyle,
+          style.outlineStyle,
+          style.outlineWidth,
+          style.outlineColor,
+          style.opacity,
+        ]
+      })
+    const outline = page.getByRole('button', { name: 'Write the outline' })
+
+    // Act
+    await page.mouse.move(5, 5)
+    await outline.hover()
+    const hover = await paintOf(outline)
+
+    // Assert
+    expect(await paintOf(page.locator('[data-sample="hover"]'))).toEqual(hover)
+  },
+)
+
+test('each pinned sample of the key looks like a real card in the same state: rest, press, focus, locked, dragging and dropped', async ({
   page,
 }) => {
   // Arrange
@@ -469,13 +505,13 @@ test('each pinned sample of the key looks like a real card in the same state: re
   // Act
   await page.mouse.move(5, 5)
   const rest = await paintOf(palette)
-  await outline.hover()
-  const hover = await paintOf(outline)
+  const outlineMiddle = await centerOf(outline)
+  await page.mouse.move(outlineMiddle.x, outlineMiddle.y)
   await page.mouse.down()
   const press = await paintOf(outline)
   await page.mouse.up()
   await page.mouse.move(5, 5)
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   const focus = await paintOf(page.locator('[data-card-id]:focus'))
   const lockedPaint = await paintOf(locked)
   const start = await centerOf(palette)
@@ -491,7 +527,6 @@ test('each pinned sample of the key looks like a real card in the same state: re
 
   // Assert
   expect(await paintOf(sample('rest'))).toEqual(rest)
-  expect(await paintOf(sample('hover'))).toEqual(hover)
   expect(await paintOf(sample('press'))).toEqual(press)
   expect((await paintOf(sample('focus'))).slice(3, 6)).toEqual(
     focus.slice(3, 6),
@@ -618,7 +653,7 @@ test('the board page has no accessibility violations that axe finds, with a card
   await page.keyboard.press('ArrowRight')
 
   // Act
-  const results = await new AxeBuilder({ page }).analyze()
+  const results = await axeResultsOf(page)
 
   // Assert
   expect(results.violations).toEqual([])
@@ -640,7 +675,7 @@ test('the board page has no accessibility violations that axe finds, in the midd
   await expect(page.locator('[data-ghost]')).toBeVisible()
 
   // Act
-  const results = await new AxeBuilder({ page }).analyze()
+  const results = await axeResultsOf(page)
   await page.mouse.up()
 
   // Assert
@@ -685,126 +720,133 @@ test.describe('with a touch screen', () => {
     }
   }
 
-  test('a finger drags a card by its grip into the next column, which shows at the edge of a phone', async ({
-    page,
-  }) => {
-    // Arrange
-    await openBoard(page)
-    const touch = await finger(page)
-    const grip = await centerOf(
-      page
-        .getByRole('button', { name: 'Pick the palette' })
-        .locator('[data-grip]'),
-    )
-    const layoutCard = await page
-      .getByRole('button', { name: 'Sketch the layout' })
-      .boundingBox()
-    const intoNextColumn = {
-      x: 372,
-      y: (layoutCard?.y ?? 0) + (layoutCard?.height ?? 0) / 2 + 10,
-    }
-
-    // Act
-    await touch.down(grip.x, grip.y)
-    // The finger travels in ten small steps, as a hand does
-    for (let step = 1; step <= 10; step += 1) {
-      await touch.move(
-        grip.x + ((intoNextColumn.x - grip.x) * step) / 10,
-        grip.y + ((intoNextColumn.y - grip.y) * step) / 10,
+  test(
+    'a finger drags a card by its grip into the next column, which shows at the edge of a phone',
+    { tag: '@chromium' },
+    async ({ page }) => {
+      // Arrange
+      await openBoard(page)
+      const touch = await finger(page)
+      const grip = await centerOf(
+        page
+          .getByRole('button', { name: 'Pick the palette' })
+          .locator('[data-grip]'),
       )
-    }
-    await expect(page.locator('[data-ghost]')).toBeVisible()
-    await expect(page.getByRole('status')).toHaveText(
-      'Drop target: In progress, position 2.',
-    )
-    await touch.up()
+      const layoutCard = await page
+        .getByRole('button', { name: 'Sketch the layout' })
+        .boundingBox()
+      const intoNextColumn = {
+        x: 372,
+        y: (layoutCard?.y ?? 0) + (layoutCard?.height ?? 0) / 2 + 10,
+      }
 
-    // Assert
-    expect(await boardOrder(page)).toEqual({
-      todo: ['outline', 'checklist'],
-      doing: ['layout', 'palette', 'review'],
-      done: [],
-    })
-    await expect(page.getByRole('status')).toHaveText(
-      'Dropped Pick the palette at position 2 of 3 in In progress.',
-    )
-  })
-
-  test('a finger held at the edge scrolls the board by itself until the column beyond it is under the finger, and drops the card there', async ({
-    page,
-  }) => {
-    // Arrange
-    await openBoard(page)
-    const touch = await finger(page)
-    const board = page.locator('[data-specimen-overlay]')
-    const grip = await centerOf(
-      page
-        .getByRole('button', { name: 'Pick the palette' })
-        .locator('[data-grip]'),
-    )
-    await touch.down(grip.x, grip.y)
-    // The finger travels to the right edge in six steps
-    for (let step = 1; step <= 6; step += 1) {
-      await touch.move(grip.x + ((386 - grip.x) * step) / 6, grip.y)
-    }
-
-    // Act
-    // The board keeps scrolling while the finger rests at the edge, until the last column is wholly in view
-    await expect
-      .poll(async () =>
-        board.evaluate(
-          (element) =>
-            element.scrollLeft >= element.scrollWidth - element.clientWidth - 1,
-        ),
+      // Act
+      await touch.down(grip.x, grip.y)
+      // The finger travels in ten small steps, as a hand does
+      for (let step = 1; step <= 10; step += 1) {
+        await touch.move(
+          grip.x + ((intoNextColumn.x - grip.x) * step) / 10,
+          grip.y + ((intoNextColumn.y - grip.y) * step) / 10,
+        )
+      }
+      await expect(page.locator('[data-ghost]')).toBeVisible()
+      await expect(page.getByRole('status')).toHaveText(
+        'Drop target: In progress, position 2.',
       )
-      .toBe(true)
-    const done = await centerOf(page.locator('[data-column-id="done"]'))
-    await touch.move(done.x, done.y)
-    await touch.up()
+      await touch.up()
 
-    // Assert
-    await expect(page.getByRole('status')).toHaveText(
-      'Dropped Pick the palette at position 1 of 1 in Done.',
-    )
-    expect(await boardOrder(page)).toEqual({
-      todo: ['outline', 'checklist'],
-      doing: ['layout', 'review'],
-      done: ['palette'],
-    })
-  })
+      // Assert
+      expect(await boardOrder(page)).toEqual({
+        todo: ['outline', 'checklist'],
+        doing: ['layout', 'palette', 'review'],
+        done: [],
+      })
+      await expect(page.getByRole('status')).toHaveText(
+        'Dropped Pick the palette at position 2 of 3 in In progress.',
+      )
+    },
+  )
 
-  test('a finger that starts on the body of a card scrolls the board and drags nothing, while the grip alone takes the finger', async ({
-    page,
-  }) => {
-    // Arrange
-    await openBoard(page)
-    const touch = await finger(page)
-    const board = page.locator('[data-specimen-overlay]')
-    const palette = page.getByRole('button', { name: 'Pick the palette' })
-    const body = await palette.boundingBox()
-    const bodyPoint = { x: (body?.x ?? 0) + 200, y: (body?.y ?? 0) + 28 }
-    const gripWidth = await palette
-      .locator('[data-grip]')
-      .evaluate((element) => element.getBoundingClientRect().width)
-    const gripTouchAction = await palette
-      .locator('[data-grip]')
-      .evaluate((element) => getComputedStyle(element).touchAction)
+  test(
+    'a finger held at the edge scrolls the board by itself until the column beyond it is under the finger, and drops the card there',
+    { tag: '@chromium' },
+    async ({ page }) => {
+      // Arrange
+      await openBoard(page)
+      const touch = await finger(page)
+      const board = page.locator('[data-specimen-overlay]')
+      const grip = await centerOf(
+        page
+          .getByRole('button', { name: 'Pick the palette' })
+          .locator('[data-grip]'),
+      )
+      await touch.down(grip.x, grip.y)
+      // The finger travels to the right edge in six steps
+      for (let step = 1; step <= 6; step += 1) {
+        await touch.move(grip.x + ((386 - grip.x) * step) / 6, grip.y)
+      }
 
-    // Act
-    await touch.down(bodyPoint.x, bodyPoint.y)
-    // The finger sweeps to the left in twelve steps along the card
-    for (let step = 1; step <= 12; step += 1) {
-      await touch.move(bodyPoint.x - step * 14, bodyPoint.y)
-    }
-    await touch.up()
+      // Act
+      // The board keeps scrolling while the finger rests at the edge, until the last column is wholly in view
+      await expect
+        .poll(async () =>
+          board.evaluate(
+            (element) =>
+              element.scrollLeft >=
+              element.scrollWidth - element.clientWidth - 1,
+          ),
+        )
+        .toBe(true)
+      const done = await centerOf(page.locator('[data-column-id="done"]'))
+      await touch.move(done.x, done.y)
+      await touch.up()
 
-    // Assert
-    expect(await boardOrder(page)).toEqual(START_ORDER)
-    await expect(page.locator('[data-ghost]')).toHaveCount(0)
-    await expect
-      .poll(async () => board.evaluate((element) => element.scrollLeft))
-      .toBeGreaterThan(50)
-    expect(gripTouchAction).toBe('none')
-    expect(gripWidth).toBeGreaterThanOrEqual(44)
-  })
+      // Assert
+      await expect(page.getByRole('status')).toHaveText(
+        'Dropped Pick the palette at position 1 of 1 in Done.',
+      )
+      expect(await boardOrder(page)).toEqual({
+        todo: ['outline', 'checklist'],
+        doing: ['layout', 'review'],
+        done: ['palette'],
+      })
+    },
+  )
+
+  test(
+    'a finger that starts on the body of a card scrolls the board and drags nothing, while the grip alone takes the finger',
+    { tag: '@chromium' },
+    async ({ page }) => {
+      // Arrange
+      await openBoard(page)
+      const touch = await finger(page)
+      const board = page.locator('[data-specimen-overlay]')
+      const palette = page.getByRole('button', { name: 'Pick the palette' })
+      const body = await palette.boundingBox()
+      const bodyPoint = { x: (body?.x ?? 0) + 200, y: (body?.y ?? 0) + 28 }
+      const gripWidth = await palette
+        .locator('[data-grip]')
+        .evaluate((element) => element.getBoundingClientRect().width)
+      const gripTouchAction = await palette
+        .locator('[data-grip]')
+        .evaluate((element) => getComputedStyle(element).touchAction)
+
+      // Act
+      await touch.down(bodyPoint.x, bodyPoint.y)
+      // The finger sweeps to the left in twelve steps along the card
+      for (let step = 1; step <= 12; step += 1) {
+        await touch.move(bodyPoint.x - step * 14, bodyPoint.y)
+      }
+      await touch.up()
+
+      // Assert
+      expect(await boardOrder(page)).toEqual(START_ORDER)
+      await expect(page.locator('[data-ghost]')).toHaveCount(0)
+      await expect
+        .poll(async () => board.evaluate((element) => element.scrollLeft))
+        .toBeGreaterThan(50)
+      expect(gripTouchAction).toBe('none')
+      expect(gripWidth).toBeGreaterThanOrEqual(44)
+    },
+  )
 })

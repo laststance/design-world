@@ -1,0 +1,24 @@
+---
+title: For agents
+description: 'The files and routes Design World answers for a coding agent, and how to start with them.'
+---
+
+Point a coding agent at the addresses on this page. Each one is a file the site's build writes, and each answers a plain GET with no key and no account. There is no MCP server: an agent reads files.
+
+## Quickstart
+
+1. Read `/llms.txt` at the site's address. It lists every page of the site with its one-line definition, section by section.
+2. Take one page as Markdown by adding `.md` to its address. An entry's copy holds its definition, what it is used for, its variants with their addresses, its sources and its checks.
+3. Take a whole section when one page is not enough: `/atlas/llms-full.txt` holds every page of the Atlas, and `/llms-full.txt` holds the whole site.
+4. Take a variant as data. The Markdown copy of an entry names the JSON file of each of its variants, `/variants/<variant-id>.json`, with what the entry is used for and its checks.
+5. Put the checks into the task as acceptance criteria. An entry's checks are sentences that are true or false of a result, so "done" means the same to you and to the agent.
+
+## Addresses
+
+Each row leads to the file itself. The examples use the Drawer entry and its first variant.
+
+<AgentAddresses />
+
+## Copy page
+
+An entry page and a decision page have a "Copy page" button. It copies the page's Markdown, the same text as its `.md` address, so a page can be pasted into a task without a request.

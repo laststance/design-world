@@ -1,0 +1,270 @@
+<main class="sp" id="sp-top">
+  <h1>Blockquote</h1>
+  <p class="lead">
+    A passage quoted from another source, set off from the running text as a
+    block of its own and carrying its attribution with it. The quotations below
+    are invented for this page.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Long quote set inline</h2>
+      <div class="page">
+        <p class="body">
+          Maren Oakhollow notes that “a good chair does not announce itself, you
+          notice it only at the end of a long day, when the back still feels
+          like yours, and by then the room has already learned to leave the
+          chair alone” and that is why the chairs in our reading room are plain.
+        </p>
+      </div>
+      <p class="note">
+        Past a few lines the marks are too far apart to hold the borrowed words
+        together. The reader cannot tell where the quotation stops and the
+        sentence carries on.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Blockquote with its attribution</h2>
+      <div class="page">
+        <p class="body">In her book on small rooms, Maren Oakhollow writes:</p>
+        <figure class="bq">
+          <blockquote>
+            <p>
+              A good chair does not announce itself. You notice it only at the
+              end of a long day, when the back still feels like yours, and by
+              then the room has already learned to leave the chair alone.
+            </p>
+          </blockquote>
+          <figcaption>
+            Maren Oakhollow, <cite>A Year of Small Rooms</cite>
+          </figcaption>
+        </figure>
+        <p class="body">We took the advice to heart.</p>
+      </div>
+      <p class="note">
+        The passage becomes a block with space above and below, an indent and a
+        rule. The attribution is part of the block, in a caption under it.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Pull quote, for contrast</h2>
+      <div class="page">
+        <p class="body">
+          We kept the reading room plain on purpose. Most of what makes a room
+          restful is what it leaves out, and a plain room asks nothing of the
+          people in it.
+        </p>
+        <aside class="pull" aria-label="Pull quote from this article">
+          <p>Most of what makes a room restful is what it leaves out.</p>
+        </aside>
+      </div>
+      <p class="note">
+        A pull quote repeats a sentence that is already in the article, set
+        large to catch a scanning eye. It names no outside source. Delete it and
+        the article loses nothing; delete a blockquote and the evidence goes.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Marks stay off inside a block</h2>
+      <div class="pair">
+        <div>
+          <p class="val">Marks and an indent</p>
+          <figure class="bq">
+            <blockquote>
+              <p>"The plain room asks nothing of the people in it."</p>
+            </blockquote>
+          </figure>
+        </div>
+        <div>
+          <p class="val">The block alone</p>
+          <figure class="bq">
+            <blockquote>
+              <p>The plain room asks nothing of the people in it.</p>
+            </blockquote>
+          </figure>
+        </div>
+      </div>
+      <p class="note">
+        The block already says that these are someone else’s words, so quotation
+        marks on top of it are a second signal and leave the first line dented.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">A short quotation stays inline</h2>
+      <div class="page">
+        <p class="body">
+          Oakhollow calls the plain chair <q>the one you stop noticing</q>, and
+          the phrase fits.
+        </p>
+      </div>
+      <p class="note">
+        A few words keep their real quotation marks inside the sentence. A rule
+        of thumb from editorial style is to switch to a block at about forty
+        words, or four lines.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">The markup says it is a quotation</h2>
+      <code class="markup"
+        >&lt;figure&gt; &lt;blockquote cite="…"&gt; &lt;p&gt;The quoted
+        passage&lt;/p&gt; &lt;/blockquote&gt; &lt;figcaption&gt; Name,
+        &lt;cite&gt;Title&lt;/cite&gt; &lt;/figcaption&gt; &lt;/figure&gt;</code
+      >
+      <p class="note">
+        A real <code>blockquote</code> is announced to assistive technology as a
+        quotation. A <code>div</code> with an indent looks the same and tells a
+        screen reader user nothing.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .val {
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+    overflow-wrap: anywhere;
+  }
+
+  /* A small page of running text: the quote has to read against its surroundings. */
+  .sp .page {
+    display: grid;
+    gap: 12px;
+    padding: 12px;
+    border: 1px dashed #6b6b6b;
+    border-radius: 8px;
+  }
+  .sp .body {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  /* The block: slightly smaller, indented, with a rule; the attribution sits in its caption. */
+  .sp .bq {
+    margin: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .sp .page .bq {
+    margin-inline-start: 0.75rem;
+  }
+  .sp blockquote {
+    margin: 0;
+    padding: 0 0 0 14px;
+    border-left: 3px solid #5b8def;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  .sp figcaption {
+    padding-left: 17px;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp cite {
+    font-style: italic;
+  }
+  .sp q {
+    color: #f5f5f5;
+  }
+
+  /* The pull quote: large, no attribution, repeats a sentence of the article. */
+  .sp .pull {
+    padding: 12px 0;
+    border-top: 2px solid #5b8def;
+    border-bottom: 2px solid #5b8def;
+  }
+  .sp .pull p {
+    font-size: 1.25rem;
+    line-height: 1.25;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .sp .pair {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  }
+  .sp .pair > div {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+  }
+  .sp .markup {
+    display: block;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #0a0a0a;
+    white-space: pre-wrap;
+    line-height: 1.5;
+  }
+</style>

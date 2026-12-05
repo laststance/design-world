@@ -1,0 +1,45 @@
+- main:
+  - 'heading "Folder: Trip photos" [level=1]'
+  - paragraph: "Open Options with the mouse, a finger or the keyboard. Nothing is changed: the line under the folder says what a choice would do."
+  - region "Try it":
+    - heading "Files" [level=2]
+    - button "Options"
+    - list "Files in Trip photos":
+      - listitem: Budget plan Edited 9 days ago
+      - listitem: Packing list Edited yesterday
+      - listitem: Trip notes Edited 2 days ago
+    - status: "Last choice: Nothing chosen yet."
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the menu, held still and named. Use the menu above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Closed" [level=3]
+        - paragraph: Only the button shows, with a chevron that says it opens something. The choices are not in the page yet.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over the button: its surface gets lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Keyboard focus" [level=3]
+        - paragraph: "Tab onto the button: a white outline stands off its edge. Enter, Space or the Down arrow opens the menu."
+      - listitem:
+        - heading "Open" [level=3]
+        - paragraph: The button stays lit while its menu is open and says aria-expanded. The first item has the focus.
+      - listitem:
+        - heading "Item highlighted" [level=3]
+        - paragraph: The arrow keys, a typed letter or the pointer move the highlight. It lightens the row and draws an outline inside it.
+      - listitem:
+        - heading "Item disabled" [level=3]
+        - paragraph: An item that cannot be used yet is dim and cannot be chosen. The arrow keys still stop on it, so a keyboard reader learns that it exists and is off.
+      - listitem:
+        - heading "Item ticked" [level=3]
+        - paragraph: A checkbox or a radio item shows a mark and keeps the menu open, so that several settings can be changed in one visit.
+      - listitem:
+        - heading "Item that destroys" [level=3]
+        - paragraph: The one choice that cannot be undone is written in rose, comes last and sits under a separator.
+      - listitem:
+        - heading "After a choice" [level=3]
+        - paragraph: The menu closes and the focus returns to the button. The status line under the menu says what was chosen.
+      - listitem:
+        - heading "Touch" [level=3]
+        - paragraph: On a touch screen every item is at least 44 px tall, and a tap outside the menu closes it.

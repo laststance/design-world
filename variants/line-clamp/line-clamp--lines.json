@@ -1,0 +1,13 @@
+{
+  "id": "line-clamp--lines",
+  "entry": "line-clamp",
+  "title": "Text cut after one, two or three lines",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "The full text beside clamps of 1, 2 and 3 lines, a cut by characters against a cut by lines, a row of cards kept even, the collapsed and expanded states and both declarations.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "line-clamp/lines.html"
+}

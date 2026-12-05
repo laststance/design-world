@@ -1,0 +1,111 @@
+---
+title: 'Address autocomplete'
+description: 'Address autocomplete replaces the separate fields of an address with one search box: the person types part of a postcode or a street, picks a match from a list, and the individual fields fill in.'
+type: term
+mode: wide
+area: patterns
+otherNames:
+  - 'Address lookup'
+  - 'Postcode lookup'
+  - 'Address finder'
+  - 'Autofill address'
+describedAs:
+  - 'type the first bit of your postcode and pick your house from the list that drops down'
+  - 'a delivery form where one search box finds where you live so you skip typing the street, town and code yourself'
+  - 'the box on a checkout page that suggests whole home locations as you type the first letters'
+  - 'a list of streets and house numbers that appears under what you type and fills the lines below when you pick one'
+  - 'a way out for when your home is not in the list, so you can write it in yourself'
+describedAsJa:
+  - '郵便番号の最初の数文字を打つと、自分の家が一覧で出てきて選べる入力欄'
+  - '町名や番地を一つずつ打たずに、候補から自分の家を選ぶだけで、下の欄が全部埋まる仕組み'
+  - '配送先の入力で、ひとつの検索ボックスに打つと通りと番地の候補が下に出てくる'
+  - '見つからなかったときのために、自分で書き込む道も用意されている家探しの入力欄'
+  - '一覧から選ぶと、市区町村や番地などの別々の欄に自動で分かれて入る'
+notTheSameAs:
+  - entry: autofill
+    difference: 'reuses what the browser has stored for the person, where address autocomplete searches a database as they type'
+  - entry: combobox
+    difference: 'a combobox sets the value of one field, where address autocomplete fills several structured fields from one match'
+  - entry: search-field
+    difference: 'a search field submits a query, where address autocomplete turns a match into form values'
+usedFor: 'Delivery, billing and sign-up forms use it so that people type a postcode or the start of a street and pick their home from a short list, instead of filling four or five fields without a slip. The list narrows as they type and a pick fills each field. A database can miss an address, so the fields stay editable and a link lets people type the address by hand.'
+checks:
+  - 'The finder waits for enough characters before it searches and says how many it needs.'
+  - 'The list opens over the page without moving anything, and the Up and Down arrows move through it while the focus stays in the input.'
+  - 'Enter chooses the highlighted match and Escape shuts the list.'
+  - 'A chosen address fills each structured field, and every field stays visible and editable.'
+  - 'A search with no match says so in words and offers a way to type the address by hand.'
+  - 'The number of matches reaches a screen reader as text.'
+read:
+  - title: 'Address autocomplete'
+    url: 'https://vocab.design/address-autocomplete'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Address autocomplete" with "also called address lookup, postcode lookup, address finder, autofill address"'
+  - title: 'Addresses | GOV.UK Design System'
+    url: 'https://design-system.service.gov.uk/patterns/addresses/'
+    publisher: 'GOV.UK Design System'
+    kind: 'Design system'
+    lookFor: 'the heading "Ask users for Addresses" and the part about picking an address from a list or entering it manually'
+  - title: 'Combobox Pattern | APG'
+    url: 'https://www.w3.org/WAI/ARIA/apg/patterns/combobox/'
+    publisher: 'W3C'
+    kind: 'Guidelines'
+    lookFor: 'the heading "Combobox Pattern" and its keyboard section for the Down Arrow, Enter and Escape keys'
+see: []
+platform: web
+tier: 2
+search:
+  keywords:
+    - address lookup
+    - postcode lookup
+    - address finder
+    - autofill address
+    - type
+    - first
+    - bit
+    - your
+    - pick
+    - house
+    - list
+    - drops
+    - down
+    - delivery
+    - form
+    - one
+    - search
+    - box
+    - finds
+    - you
+    - live
+    - skip
+    - typing
+    - street
+    - town
+    - code
+    - yourself
+    - checkout
+    - page
+    - suggests
+    - whole
+    - home
+    - locations
+    - letters
+    - streets
+    - numbers
+    - appears
+    - what
+    - fills
+    - lines
+    - below
+    - way
+    - can
+    - write
+    - 郵便番号の最初の数文字を打つと、自分の家が一覧で出てきて選べる入力欄
+    - 町名や番地を一つずつ打たずに、候補から自分の家を選ぶだけで、下の欄が全部埋まる仕組み
+    - 配送先の入力で、ひとつの検索ボックスに打つと通りと番地の候補が下に出てくる
+    - 見つからなかったときのために、自分で書き込む道も用意されている家探しの入力欄
+    - 一覧から選ぶと、市区町村や番地などの別々の欄に自動で分かれて入る
+---
+
+<EntryPage />

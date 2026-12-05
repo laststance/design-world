@@ -1,0 +1,533 @@
+<main class="sp" id="sp-top">
+  <h1>Scrollbar color</h1>
+  <p class="lead">
+    The thumb and track colours of a scrollbar. A page can set the pair itself
+    with <code>scrollbar-color</code>, or declare a colour scheme and let the
+    browser draw a bar to match. Each scroller below is a live region; the strip
+    beside it is a drawing of the colours that apply to it.
+  </p>
+  <p class="note fallback">
+    This browser does not support <code>scrollbar-color</code>, so every
+    scroller below shows its own bar. The drawn strips still show the colours
+    that other browsers apply.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Light scheme on a dark panel</h2>
+      <div class="demo">
+        <div
+          class="scroller s-light"
+          tabindex="0"
+          role="region"
+          aria-label="Notes list with a light platform bar"
+        >
+          <p class="r">Morning notes</p>
+          <p class="r">Reading list</p>
+          <p class="r">Trip plan</p>
+          <p class="r">Budget sheet</p>
+          <p class="r">Garden log</p>
+          <p class="r">Recipe box</p>
+          <p class="r">Study cards</p>
+          <p class="r">Packing list</p>
+          <p class="r">Meeting recap</p>
+          <p class="r">Reading queue</p>
+        </div>
+        <div class="legend">
+          <span class="drawn light" aria-hidden="true"
+            ><span class="thumb"></span
+          ></span>
+          <p class="key">the platform light bar</p>
+        </div>
+      </div>
+      <p class="note">
+        With <code>color-scheme: light</code>, or none declared in a light page,
+        the browser draws its light bar: a bright strip on a dark panel, and the
+        one part of the panel the page did not choose.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Scheme declared: dark</h2>
+      <div class="demo">
+        <div
+          class="scroller s-dark"
+          tabindex="0"
+          role="region"
+          aria-label="Notes list with a dark platform bar"
+        >
+          <p class="r">Morning notes</p>
+          <p class="r">Reading list</p>
+          <p class="r">Trip plan</p>
+          <p class="r">Budget sheet</p>
+          <p class="r">Garden log</p>
+          <p class="r">Recipe box</p>
+          <p class="r">Study cards</p>
+          <p class="r">Packing list</p>
+          <p class="r">Meeting recap</p>
+          <p class="r">Reading queue</p>
+        </div>
+        <div class="legend">
+          <span class="drawn dark" aria-hidden="true"
+            ><span class="thumb"></span
+          ></span>
+          <p class="key">the platform dark bar</p>
+        </div>
+      </div>
+      <p class="note">
+        <code>color-scheme: dark</code> hands the job to the browser, which
+        draws a dark bar tuned to the platform and keeps its overlay behaviour.
+        For a page that is dark all over, this is the whole job.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">scrollbar-color: thumb track</h2>
+      <div class="demo">
+        <div
+          class="scroller s-colour"
+          tabindex="0"
+          role="region"
+          aria-label="Notes list with a set thumb and track"
+        >
+          <p class="r">Morning notes</p>
+          <p class="r">Reading list</p>
+          <p class="r">Trip plan</p>
+          <p class="r">Budget sheet</p>
+          <p class="r">Garden log</p>
+          <p class="r">Recipe box</p>
+          <p class="r">Study cards</p>
+          <p class="r">Packing list</p>
+          <p class="r">Meeting recap</p>
+          <p class="r">Reading queue</p>
+        </div>
+        <div class="legend">
+          <span class="drawn set" aria-hidden="true"
+            ><span class="thumb"></span
+          ></span>
+          <p class="key">
+            thumb <code>#9aa4b8</code> track <code>#232a38</code>
+          </p>
+        </div>
+      </div>
+      <p class="note">
+        <code>scrollbar-color: #9aa4b8 #232a38</code>: thumb first, then track.
+        Reach for it when the panel sits on something the browser cannot know,
+        such as a dark sidebar in a light page. The thumb is 5.74:1 against the
+        track, above the 3:1 that MDN suggests.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">scrollbar-width: thin</h2>
+      <div class="demo">
+        <div
+          class="scroller s-thin"
+          tabindex="0"
+          role="region"
+          aria-label="Notes list with a thin set bar"
+        >
+          <p class="r">Morning notes</p>
+          <p class="r">Reading list</p>
+          <p class="r">Trip plan</p>
+          <p class="r">Budget sheet</p>
+          <p class="r">Garden log</p>
+          <p class="r">Recipe box</p>
+          <p class="r">Study cards</p>
+          <p class="r">Packing list</p>
+          <p class="r">Meeting recap</p>
+          <p class="r">Reading queue</p>
+        </div>
+        <div class="legend">
+          <span class="drawn set thin" aria-hidden="true"
+            ><span class="thumb"></span
+          ></span>
+          <p class="key">same colours, a thinner bar</p>
+        </div>
+      </div>
+      <p class="note">
+        The same pair with <code>scrollbar-width: thin</code>. Width is about
+        the space a bar takes, not about looks, and a thin bar is a smaller
+        thing to grab: keep it where the wheel or a finger is the main way in.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">A tint that melts into the track</h2>
+      <div class="demo">
+        <div
+          class="scroller s-weak"
+          tabindex="0"
+          role="region"
+          aria-label="Notes list with a thumb close to the track colour"
+        >
+          <p class="r">Morning notes</p>
+          <p class="r">Reading list</p>
+          <p class="r">Trip plan</p>
+          <p class="r">Budget sheet</p>
+          <p class="r">Garden log</p>
+          <p class="r">Recipe box</p>
+          <p class="r">Study cards</p>
+          <p class="r">Packing list</p>
+          <p class="r">Meeting recap</p>
+          <p class="r">Reading queue</p>
+        </div>
+        <div class="legend">
+          <span class="drawn weak" aria-hidden="true"
+            ><span class="thumb"></span
+          ></span>
+          <p class="key">
+            thumb <code>#2f3b52</code> track <code>#232a38</code>
+          </p>
+        </div>
+      </div>
+      <p class="note">
+        A thumb tinted to the brand but close to its track: 1.28:1. It reads as
+        a decorated gutter, not a handle. The thumb is something people grab, so
+        it needs the 3:1 of any control edge.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">scrollbar-width: none</h2>
+      <div class="demo">
+        <div
+          class="scroller s-none"
+          tabindex="0"
+          role="region"
+          aria-label="Notes list with the bar removed"
+        >
+          <p class="r">Morning notes</p>
+          <p class="r">Reading list</p>
+          <p class="r">Trip plan</p>
+          <p class="r">Budget sheet</p>
+          <p class="r">Garden log</p>
+          <p class="r">Recipe box</p>
+          <p class="r">Study cards</p>
+          <p class="r">Packing list</p>
+          <p class="r">Meeting recap</p>
+          <p class="r">Reading queue</p>
+        </div>
+        <div class="legend">
+          <span class="drawn gone" aria-hidden="true"></span>
+          <p class="key">no bar drawn</p>
+        </div>
+      </div>
+      <p class="note">
+        The region still scrolls by wheel, touch and keyboard, and nothing says
+        so. The one standing signal that there is more, and where the reader is
+        in it, has been deleted.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Overlay bars and touch screens</h2>
+      <div
+        class="trio"
+        role="group"
+        aria-label="Three drawings of how a platform shows a scrollbar"
+      >
+        <div class="fig">
+          <div class="shot" aria-hidden="true">
+            <span class="ln a"></span><span class="ln b"></span
+            ><span class="ln c"></span>
+            <span class="side classic"><span class="thumb"></span></span>
+          </div>
+          <p class="cap">Classic bar: track and thumb always drawn</p>
+        </div>
+        <div class="fig">
+          <div class="shot" aria-hidden="true">
+            <span class="ln a"></span><span class="ln b"></span
+            ><span class="ln c"></span>
+          </div>
+          <p class="cap">Overlay bar at rest: nothing is drawn</p>
+        </div>
+        <div class="fig">
+          <div class="shot" aria-hidden="true">
+            <span class="ln a"></span><span class="ln b"></span
+            ><span class="ln c"></span>
+            <span class="side overlay"><span class="thumb"></span></span>
+          </div>
+          <p class="cap">Overlay bar while scrolling: a thin thumb, no track</p>
+        </div>
+      </div>
+      <p class="note">
+        Touch screens and systems with overlay scrollbars hide the bar until the
+        reader scrolls, and may draw no track, so a chosen colour pair is seen
+        late or not at all. Give the region a cue of its own, such as a row cut
+        off at the edge, and do not rely on the bar. In forced-colours mode the
+        browser resets <code>scrollbar-color</code> to <code>auto</code>.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .cell.wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+  }
+
+  /* Shown only where the browser ignores scrollbar-color. */
+  .sp .fallback {
+    display: none;
+  }
+  @supports not (scrollbar-color: auto) {
+    .sp .fallback {
+      display: block;
+    }
+  }
+
+  /* A scroller and the drawing of its colours beside it. */
+  .sp .demo {
+    display: flex;
+    gap: 12px;
+    align-items: stretch;
+    min-width: 0;
+  }
+  .sp .scroller {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 8.5rem;
+    overflow-y: auto;
+    padding: 4px 8px;
+    border: 1px solid #3a4152;
+    border-radius: 8px;
+    background: #1b1f2a;
+  }
+  .sp .scroller:focus-visible {
+    outline: 3px solid #f5f5f5;
+    outline-offset: 2px;
+  }
+  .sp .r {
+    padding: 8px 4px;
+    border-bottom: 1px solid #2c3345;
+    font-size: 0.875rem;
+    line-height: 1.3;
+    color: #f5f5f5;
+  }
+
+  /* The five treatments of the bar. */
+  .sp .s-light {
+    color-scheme: light;
+  }
+  .sp .s-dark {
+    color-scheme: dark;
+  }
+  .sp .s-none {
+    scrollbar-width: none;
+  }
+  @supports (scrollbar-color: auto) {
+    .sp .s-colour,
+    .sp .s-thin {
+      scrollbar-color: #9aa4b8 #232a38;
+    }
+    .sp .s-weak {
+      scrollbar-color: #2f3b52 #232a38;
+    }
+  }
+  @supports (scrollbar-width: thin) {
+    .sp .s-thin {
+      scrollbar-width: thin;
+    }
+  }
+
+  /* The legend: a drawn strip in the colours that apply. */
+  .sp .legend {
+    flex: none;
+    width: 5.75rem;
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    justify-items: start;
+  }
+  .sp .key {
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .key code {
+    font-size: 0.75rem;
+  }
+  .sp .drawn {
+    position: relative;
+    display: block;
+    width: 14px;
+    height: 4.5rem;
+    border-radius: 2px;
+  }
+  .sp .drawn .thumb {
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    top: 8px;
+    height: 1.75rem;
+    border-radius: 4px;
+  }
+  .sp .drawn.thin {
+    width: 8px;
+  }
+  .sp .drawn.thin .thumb {
+    left: 1px;
+    right: 1px;
+  }
+  .sp .drawn.light {
+    background: #f1f1f1;
+  }
+  .sp .drawn.light .thumb {
+    background: #c1c1c1;
+  }
+  .sp .drawn.dark {
+    background: #2b2b2b;
+  }
+  .sp .drawn.dark .thumb {
+    background: #6b6b6b;
+  }
+  .sp .drawn.set {
+    background: #232a38;
+  }
+  .sp .drawn.set .thumb {
+    background: #9aa4b8;
+  }
+  .sp .drawn.weak {
+    background: #232a38;
+  }
+  .sp .drawn.weak .thumb {
+    background: #2f3b52;
+  }
+  .sp .drawn.gone {
+    border: 1px dashed #6b6b6b;
+    background: transparent;
+  }
+
+  /* Three drawings of how a platform shows a bar. */
+  .sp .trio {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  }
+  .sp .fig {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+  }
+  .sp .shot {
+    position: relative;
+    height: 5.5rem;
+    padding: 10px 28px 10px 12px;
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    border: 1px solid #3a4152;
+    border-radius: 8px;
+    background: #1b1f2a;
+  }
+  .sp .ln {
+    display: block;
+    height: 8px;
+    border-radius: 4px;
+    background: #3a4152;
+  }
+  .sp .ln.a {
+    width: 85%;
+  }
+  .sp .ln.b {
+    width: 60%;
+  }
+  .sp .ln.c {
+    width: 75%;
+  }
+  .sp .side {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    right: 4px;
+    width: 14px;
+    border-radius: 2px;
+  }
+  .sp .side .thumb {
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    top: 6px;
+    height: 2rem;
+    border-radius: 4px;
+    background: #9aa4b8;
+  }
+  .sp .side.classic {
+    background: #232a38;
+  }
+  .sp .side.overlay {
+    width: 8px;
+    right: 6px;
+  }
+  .sp .side.overlay .thumb {
+    left: 0;
+    right: 0;
+    border-radius: 4px;
+    background: #8a93a6;
+  }
+  .sp .cap {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+</style>

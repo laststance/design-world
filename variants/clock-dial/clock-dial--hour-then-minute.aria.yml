@@ -1,0 +1,45 @@
+- main:
+  - heading "Booking time" [level=1]
+  - paragraph: Drag the hand to the hour, then to the minute. Or type in the fields, or focus the face and use the arrow keys and Enter.
+  - group "Time":
+    - textbox "Hour": "9"
+    - textbox "Minute": "30"
+    - group "AM or PM":
+      - button "AM" [pressed]
+      - button "PM"
+  - paragraph
+  - paragraph: "Type in the fields, or use the face: drag the hand, or use the arrow keys, then Enter."
+  - slider "Hour"
+  - paragraph: Bookings run from 7:00 AM to 11:59 PM. Struck-out hours are closed.
+  - status
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the picker, held still and named. Use the fields and the face above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Hour step" [level=3]
+        - paragraph: The face shows the twelve hours and the field of the hour is lit. A press or a drag sets the hour under the pointer.
+      - listitem:
+        - heading "Minute step" [level=3]
+        - paragraph: After the hour the face shows the minutes in fives, and the field of the minute is lit. The hand may stop between two marks.
+      - listitem:
+        - heading "Dragging" [level=3]
+        - paragraph: "A pointer has hold of the face: the knob gets a ring and the hand follows the pointer without easing."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is on the face: a white outline stands off its edge, and the arrow keys step the value."
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over a number: a pale disc lights it. A touch screen has no hover."
+      - listitem:
+        - heading "Closed hours" [level=3]
+        - paragraph: Hours the desk is closed in are struck out and quieter. Pressing one does nothing but say it is closed.
+      - listitem:
+        - heading "Field the face sets" [level=3]
+        - paragraph: The field of the step the face is on has a white border and a lighter surface.
+      - listitem:
+        - heading "Field with no time in it" [level=3]
+        - paragraph: Text that is no hour or minute stays as typed, the border turns dashed, and a sentence under the fields says what is wanted.
+      - listitem:
+        - heading "AM or PM" [level=3]
+        - paragraph: The pressed period is white; the other waits dark. Changing it moves an hour that would be closed to the nearest open one.

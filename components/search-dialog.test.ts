@@ -1,0 +1,222 @@
+import { expect, test } from 'vitest'
+
+import { buildCatalog } from '../lib/catalog.ts'
+import type { ContentFile } from '../lib/catalog.ts'
+
+import {
+  searchDialogStrings,
+  searchMiss,
+  searchPopularLinks,
+} from './search-dialog.ts'
+
+/** What Drawer is used for, as its file writes it. */
+const DRAWER_USED_FOR =
+  'A list of orders or a set of filters opens a panel from the screen edge while the page stays in sight behind it. The person reads or edits one row in context without losing their place. A drawer suits a quick look better than a decision that must be answered first.'
+
+/** What Modal is used for, as its file writes it. */
+const MODAL_USED_FOR =
+  'Some questions must be answered before anything else happens: delete this file for good, discard unsaved work, finish this step to continue. A modal puts that single question in front of everything and holds the page until the person answers. Lighter matters belong in a drawer.'
+
+/** Drawer as its file reads: an entry of the Components area. */
+const DRAWER_FILE: ContentFile = {
+  path: 'content/atlas/components/drawer.mdx',
+  frontmatter: {
+    title: 'Drawer',
+    description: 'A drawer is a panel anchored to an edge of the screen.',
+    type: 'term',
+    mode: 'wide',
+    area: 'components',
+    otherNames: [],
+    describedAs: [
+      'panel that slides in from the right',
+      'slides in from the right',
+    ],
+    describedAsJa: ['画面に出る部品', '名前を知らない部品'],
+    notTheSameAs: [{ entry: 'modal', difference: 'blocks the page' }],
+    usedFor: DRAWER_USED_FOR,
+    checks: ['Escape closes it.', 'Focus returns.', 'It has a close button.'],
+    read: [],
+    see: [],
+    search: {
+      keywords: [
+        'panel',
+        'slides',
+        'right',
+        '画面に出る部品',
+        '名前を知らない部品',
+      ],
+    },
+  },
+}
+
+/** Modal as its file reads: an entry of the Components area. */
+const MODAL_FILE: ContentFile = {
+  path: 'content/atlas/components/modal.mdx',
+  frontmatter: {
+    title: 'Modal',
+    description: 'A modal is a dialog that blocks the page behind it.',
+    type: 'term',
+    mode: 'wide',
+    area: 'components',
+    otherNames: [],
+    describedAs: ['popup that blocks the page', 'blocks the page'],
+    describedAsJa: ['画面に出る部品', '名前を知らない部品'],
+    notTheSameAs: [{ entry: 'drawer', difference: 'is anchored to an edge' }],
+    usedFor: MODAL_USED_FOR,
+    checks: ['Tab stays inside.', 'Escape closes it.', 'Focus returns.'],
+    read: [],
+    see: [],
+    search: {
+      keywords: [
+        'popup',
+        'blocks',
+        'page',
+        '画面に出る部品',
+        '名前を知らない部品',
+      ],
+    },
+  },
+}
+
+/** The index pages every entry needs: the Atlas's and the one of its area. */
+const INDEX_FILES: readonly ContentFile[] = [
+  { path: 'content/atlas/index.mdx', frontmatter: { title: 'Atlas' } },
+  {
+    path: 'content/atlas/components/index.mdx',
+    frontmatter: { title: 'Components' },
+  },
+]
+
+/** Blume's strings of the search dialog, as the header gets them: its words for documentation. */
+const BLUME_STRINGS = {
+  all: 'All',
+  allLanguages: 'All languages',
+  allVersions: 'All versions',
+  assistant: 'Assistant',
+  assistantHint: 'Get an instant answer from AI',
+  button: 'Search',
+  devOnly: 'Search is available in the production build.',
+  docs: 'Docs',
+  error: 'Something went wrong. Please try again.',
+  label: 'Search docs',
+  latest: 'latest',
+  navigate: 'navigate',
+  noResults: 'No results found.',
+  open: 'open',
+  placeholder: 'Search documentation…',
+  popular: 'Popular',
+  preview: 'preview',
+  results: 'Results',
+}
+
+test('the search dialog asks for a name or a description and names itself after the site, in place of Blume’s words for documentation', () => {
+  // Arrange
+  const blumeStrings = BLUME_STRINGS
+
+  // Act
+  const strings = searchDialogStrings(blumeStrings)
+
+  // Assert
+  expect(strings?.label).toBe('Search Design World')
+  expect(strings?.placeholder).toBe('Search or describe a UI')
+  expect(strings?.popular).toBe('Browse by area')
+})
+
+test('the search dialog keeps the words of Blume that the site does not say again, such as the name of the top bar’s button', () => {
+  // Arrange
+  const blumeStrings = BLUME_STRINGS
+
+  // Act
+  const strings = searchDialogStrings(blumeStrings)
+
+  // Assert
+  expect(strings?.button).toBe('Search')
+  expect(strings?.navigate).toBe('navigate')
+})
+
+test('a page with no search gives the dialog no words', () => {
+  // Arrange
+  const noStrings = undefined
+
+  // Act
+  const strings = searchDialogStrings(noStrings)
+
+  // Assert
+  expect(strings).toBeUndefined()
+})
+
+test('the empty state of the search dialog lists each live area as a link, and no area that has no entry', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    variantFiles: [],
+  })
+
+  // Act
+  const links = searchPopularLinks(catalog)
+
+  // Assert
+  expect(links).toEqual([
+    { label: 'Components', href: '/atlas/components', icon: 'layout-grid' },
+  ])
+})
+
+test('the empty state of the search dialog links no area while the site has no entry', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES],
+    variantFiles: [],
+  })
+
+  // Act
+  const links = searchPopularLinks(catalog)
+
+  // Assert
+  expect(links).toEqual([])
+})
+
+test('the miss state says how many results there were, what to try, and links each live area with its number of entries', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    variantFiles: [],
+  })
+
+  // Act
+  const miss = searchMiss(catalog)
+
+  // Assert
+  expect(miss).toEqual({
+    heading: '0 results for',
+    advice:
+      'Nothing in the atlas is described with these words yet. Try other words, or browse instead.',
+    areasLabel: 'Browse by area',
+    areas: [
+      {
+        label: 'Components',
+        address: '/atlas/components',
+        entryCount: '2 entries',
+      },
+    ],
+  })
+})
+
+test('the miss state sends the reader to no area while the site has no entry: it names no list and tells them only to try other words', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES],
+    variantFiles: [],
+  })
+
+  // Act
+  const miss = searchMiss(catalog)
+
+  // Assert
+  expect(miss).toEqual({
+    heading: '0 results for',
+    advice:
+      'Nothing in the atlas is described with these words yet. Try other words.',
+    areasLabel: null,
+    areas: [],
+  })
+})
