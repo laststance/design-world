@@ -6,9 +6,12 @@
 /** The row of controls under the clip. */
 export const CONTROLS_CLASS = 'flex flex-wrap items-center gap-3'
 
-/** A button: 44 px tall, with the ring of the site's controls on focus. */
+/**
+ * A button: 44 px tall, with the ring of the site's controls on focus, a shade when pressed and a give of 4 per cent.
+ * A control that carries `aria-pressed` also tints while it is on, beside the shape of its icon.
+ */
 export const BUTTON_CLASS =
-  'inline-flex h-11 min-w-11 items-center justify-center rounded-md border border-white/20 bg-white/5 px-4 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:border-white/70 active:bg-white/5 aria-pressed:border-sky-300 aria-pressed:bg-sky-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+  'inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-md border border-white/20 bg-white/5 px-4 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:border-white/70 active:bg-white/5 aria-pressed:border-sky-300 aria-pressed:bg-sky-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,border-color,scale] motion-safe:duration-150 motion-safe:active:scale-[0.96]'
 
 /** The clip: a 16 to 9 box that is a picture and nothing a reader can press. */
 export const CLIP_CLASS =
@@ -26,12 +29,48 @@ export const DISC_CLASS =
 export const POSTER_CLASS =
   'absolute inset-x-0 bottom-0 bg-neutral-950/80 px-3 py-2 text-sm text-neutral-100'
 
-/** The bars of the sound meter, a picture that only shows while sound is on. */
-export const METER_CLASS = 'flex h-6 items-end gap-1'
+/**
+ * The room of the sound meter: five bars of 6 px with four gaps of 4 px, 46 px wide and 24 px high. The room is kept
+ * whether the bars are drawn or not, so that sound going on or off moves nothing in the row of controls.
+ */
+export const METER_CLASS = 'flex h-6 w-[46px] shrink-0 items-end gap-1'
 
-/** One bar of the meter. */
-export const BAR_CLASS =
-  'w-1.5 rounded-sm bg-emerald-300 motion-safe:animate-pulse'
+/** The bars of the meter share this: as high as the meter, and scaled from their foot. */
+export const BAR_CLASS = 'h-6 w-1.5 origin-bottom rounded-sm bg-emerald-300'
+
+/**
+ * What each bar does and where it rests. At rest (and for a reader who asked for less motion) the bars stand at 25, 75, 50,
+ * 100 and 62.5 per cent of the meter, as a level meter that is read once. Under `no-preference` each bar moves between
+ * a fifth of its height and the whole of it with a duration and a delay of its own, so that the five are never in phase.
+ */
+export const BAR_LEVEL_CLASSES: readonly string[] = [
+  'scale-y-25 motion-safe:animate-[autoplay-level_0.55s_ease-in-out_-0.1s_infinite_alternate]',
+  'scale-y-75 motion-safe:animate-[autoplay-level_0.8s_ease-in-out_-0.45s_infinite_alternate]',
+  'scale-y-50 motion-safe:animate-[autoplay-level_0.65s_ease-in-out_-0.3s_infinite_alternate]',
+  'scale-y-100 motion-safe:animate-[autoplay-level_0.95s_ease-in-out_-0.7s_infinite_alternate]',
+  'scale-y-[0.625] motion-safe:animate-[autoplay-level_0.7s_ease-in-out_-0.2s_infinite_alternate]',
+]
+
+/**
+ * The keyframe of a bar's level, written into the page once. Only a class behind `motion-safe:` names it. It moves the
+ * `scale` property, which the bars' rest classes also set, so the animation takes the place of the rest height while it
+ * runs and the bar returns to it when it stops.
+ */
+export const LEVEL_KEYFRAMES = `@keyframes autoplay-level {
+  from {
+    scale: 1 0.2;
+  }
+  to {
+    scale: 1 1;
+  }
+}`
+
+/**
+ * The key's list in two columns from 768 px and one below it. The shared key stands three in a row from 1024 px, which
+ * leaves the fourth of four states alone in its row (3 + 1); two and two keep each card as wide as its sample and its
+ * words need.
+ */
+export const KEY_TWO_COLUMNS_CLASS = 'lg:[&_ul]:grid-cols-2'
 
 /** The sentence under the controls that says what just happened and why. */
 export const MESSAGE_CLASS = 'min-h-12 text-sm text-neutral-200'

@@ -15,6 +15,7 @@ import {
 import type { Attempt, ClipPhase } from './autoplay-model.ts'
 import {
   BAR_CLASS,
+  BAR_LEVEL_CLASSES,
   BUTTON_CLASS,
   CLIP_CLASS,
   CONTROLS_CLASS,
@@ -22,11 +23,13 @@ import {
   FACT_NAME_CLASS,
   FACT_VALUE_CLASS,
   FACTS_CLASS,
+  LEVEL_KEYFRAMES,
   MESSAGE_CLASS,
   METER_CLASS,
   POSTER_CLASS,
   SQUARE_CLASS,
 } from './class-names.ts'
+import { SoundIcon } from './SoundIcon.tsx'
 import { StateKey } from './StateKey.tsx'
 
 /** The two requests a page can make when it loads, as the radio row offers them. */
@@ -37,9 +40,6 @@ const ATTEMPT_CHOICES: readonly {
   { value: 'muted', label: 'Muted' },
   { value: 'with-sound', label: 'With sound' },
 ]
-
-/** The heights of the five bars of the sound meter, in Tailwind classes. */
-const BAR_HEIGHTS: readonly string[] = ['h-2', 'h-5', 'h-3', 'h-6', 'h-4']
 
 /**
  * Words the poster frame, the line over a clip that is not moving.
@@ -101,6 +101,7 @@ export default function Autoplay(): ReactElement {
           data-clip-phase={state.phase}
           data-clip-playing={isPlaying ? 'true' : 'false'}
         >
+          <style>{LEVEL_KEYFRAMES}</style>
           <div aria-hidden="true" className={CLIP_CLASS}>
             <span
               className={`${SQUARE_CLASS} ${isPlaying ? '' : 'motion-safe:[animation-play-state:paused]'}`}
@@ -129,15 +130,21 @@ export default function Autoplay(): ReactElement {
               }}
               type="button"
             >
-              {state.isSoundOn ? 'Sound on' : 'Sound off'}
+              <SoundIcon isOn={state.isSoundOn} />
+              Sound
             </button>
-            {state.isSoundOn && isPlaying ? (
-              <span aria-hidden="true" className={METER_CLASS}>
-                {BAR_HEIGHTS.map((height) => (
-                  <span className={`${BAR_CLASS} ${height}`} key={height} />
-                ))}
-              </span>
-            ) : null}
+            <span
+              aria-hidden="true"
+              className={METER_CLASS}
+              data-sound-meter=""
+            >
+              {/* The bars are drawn only while sound plays, in a room that is always there */}
+              {state.isSoundOn && isPlaying
+                ? BAR_LEVEL_CLASSES.map((level) => (
+                    <span className={`${BAR_CLASS} ${level}`} key={level} />
+                  ))
+                : null}
+            </span>
           </div>
           <RadioRow
             choices={ATTEMPT_CHOICES}

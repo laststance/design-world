@@ -189,3 +189,59 @@ test('the key under the facts names the four states', async () => {
   // Assert
   expect(names).toEqual(['Saved', 'Unsaved', 'Saving', 'Not saved'])
 })
+
+test('the dot stacks the four shapes and only the state of the note is active', async () => {
+  // Arrange
+  await drawSpecimen()
+  const activeShapes = (): (string | null)[] =>
+    Array.from(
+      container.querySelectorAll('[role="status"] [data-active="true"]'),
+    ).map((layer) => layer.getAttribute('data-shape'))
+  const shapeCount = container.querySelectorAll(
+    '[role="status"] [data-shape]',
+  ).length
+
+  // Act
+  const atStart = activeShapes()
+  await type('Pack the tent.')
+  const whileUnsaved = activeShapes()
+  await wait(1300)
+  const whileSaving = activeShapes()
+
+  // Assert
+  expect(shapeCount).toBe(4)
+  expect(atStart).toEqual(['saved'])
+  expect(whileUnsaved).toEqual(['unsaved'])
+  expect(whileSaving).toEqual(['saving'])
+})
+
+test('Retry hands the focus to the note box, so that the focus does not fall to the page when the button goes', async () => {
+  // Arrange
+  await drawSpecimen()
+  await chooseConnection('Offline')
+  await type('Pack the tent.')
+  await wait(2400)
+  const retry = Array.from(container.querySelectorAll('button')).find(
+    (button) => button.textContent === 'Retry',
+  )
+  retry?.focus()
+
+  // Act
+  await act(async () => {
+    retry?.click()
+  })
+
+  // Assert
+  expect(document.activeElement).toBe(container.querySelector('textarea'))
+})
+
+test('the key draws its saving ring as a still ring with no animation class', async () => {
+  // Arrange
+  await drawSpecimen()
+
+  // Act
+  const key = container.querySelector('#states-heading ~ ul')?.innerHTML ?? ''
+
+  // Assert
+  expect(key).not.toContain('animate-')
+})

@@ -1,4 +1,4 @@
-import { useEffect, useReducer } from 'react'
+import { useEffect, useReducer, useRef } from 'react'
 import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
@@ -16,16 +16,18 @@ import {
 import {
   BAR_CLASS,
   BUTTON_CLASS,
-  DOT_CLASS,
-  DOT_SHAPE_CLASS,
   FACT_NAME_CLASS,
   FACT_VALUE_CLASS,
   FACTS_CLASS,
   NOTE_CLASS,
   NOTE_LABEL_CLASS,
+  RETRY_SLOT_CLASS,
+  SAVING_STYLES,
   STATUS_CLASS,
+  WORDS_CLASS,
 } from './class-names.ts'
 import { StateKey } from './StateKey.tsx'
+import { StatusDot } from './StatusDot.tsx'
 
 /** The two settings of the connection, as the radio row offers them. */
 const CONNECTION_CHOICES = [
@@ -52,6 +54,7 @@ const CONNECTION_CHOICES = [
  */
 export default function Autosave(): ReactElement {
   const [state, dispatch] = useReducer(noteReducer, undefined, initialNoteState)
+  const noteRef = useRef<HTMLTextAreaElement>(null)
 
   // Every key starts the short wait again, so the note saves once typing stops
   useEffect(() => {
@@ -88,6 +91,7 @@ export default function Autosave(): ReactElement {
         title="Autosave"
       >
         <div data-save-phase={state.phase}>
+          <style>{SAVING_STYLES}</style>
           <label className={NOTE_LABEL_CLASS} htmlFor="autosave-note">
             Trip note
           </label>
@@ -95,6 +99,7 @@ export default function Autosave(): ReactElement {
             className={NOTE_CLASS}
             data-specimen-start=""
             id="autosave-note"
+            ref={noteRef}
             onChange={(event) => {
               dispatch({ type: 'edit', text: event.target.value })
             }}
@@ -102,22 +107,26 @@ export default function Autosave(): ReactElement {
           />
           <div className={BAR_CLASS}>
             <p className={STATUS_CLASS} role="status">
-              <span
-                aria-hidden="true"
-                className={`${DOT_CLASS} ${DOT_SHAPE_CLASS[state.phase]}`}
-              />
-              <span>{statusLine(state)}</span>
+              <StatusDot phase={state.phase} />
+              {/* A new sentence is a new element, which arrives over the same time as the dot's shape */}
+              <span className={WORDS_CLASS} key={state.phase}>
+                {statusLine(state)}
+              </span>
             </p>
             {state.phase === 'failed' ? (
-              <button
-                className={BUTTON_CLASS}
-                onClick={() => {
-                  dispatch({ type: 'retry' })
-                }}
-                type="button"
-              >
-                Retry
-              </button>
+              <span className={RETRY_SLOT_CLASS}>
+                <button
+                  className={BUTTON_CLASS}
+                  onClick={() => {
+                    dispatch({ type: 'retry' })
+                    // The button leaves with the failure, so the focus goes to the words it is sending
+                    noteRef.current?.focus({ preventScroll: true })
+                  }}
+                  type="button"
+                >
+                  Retry
+                </button>
+              </span>
             ) : null}
           </div>
           <div className="mt-3">

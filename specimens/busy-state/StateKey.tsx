@@ -4,17 +4,23 @@ import type { ReactElement } from 'react'
 import { StateKeyList } from '../shared/StateKeyList.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
-import { STATE_NAMES } from './busy-model.ts'
+import { EMPTY_LINE, STATE_NAMES } from './busy-model.ts'
 import {
+  KEY_TWO_COLUMNS_CLASS,
   SAMPLE_CLASS,
   SAMPLE_CODE_CLASS,
   SAMPLE_LINE_CLASS,
+  SKELETON_BAR_CLASS,
 } from './class-names.ts'
 
 /** What {@link Sample} draws. */
 interface SampleProps {
   /** The rows in the picture; none for an empty region. */
   readonly rows: readonly string[]
+  /** How many skeleton rows follow them: the rows still to come, drawn as bars that stand still. */
+  readonly skeletonRows?: number
+  /** The words of an empty frame, which name it before the first load. */
+  readonly emptyLine?: string
   /** The line under the picture: what tells the state apart. */
   readonly code: string
 }
@@ -26,12 +32,26 @@ interface SampleProps {
  * @param props - The rows and the line under the picture.
  * @returns The sample.
  */
-function Sample({ rows, code }: SampleProps): ReactElement {
+function Sample({
+  rows,
+  skeletonRows = 0,
+  emptyLine,
+  code,
+}: SampleProps): ReactElement {
   return (
     <div className={SAMPLE_CLASS}>
+      {emptyLine === undefined ? null : (
+        <p className={SAMPLE_LINE_CLASS}>{emptyLine}</p>
+      )}
       {rows.map((row) => (
         <p className={SAMPLE_LINE_CLASS} key={row}>
           {row}
+        </p>
+      ))}
+      {/* A bar that stands still: a sample runs no animation */}
+      {Array.from({ length: skeletonRows }, (_, place) => (
+        <p className={SAMPLE_LINE_CLASS} key={`skeleton-${String(place)}`}>
+          <span className={`block w-1/2 ${SKELETON_BAR_CLASS}`} />
         </p>
       ))}
       <code className={SAMPLE_CODE_CLASS}>{code}</code>
@@ -46,7 +66,13 @@ const NAMED_STATES: readonly NamedState[] = [
     name: STATE_NAMES.idle,
     description:
       'Nothing is loading. The region has no flag, and a screen reader has nothing to wait for.',
-    sample: <Sample code={'aria-busy absent\nno rows yet'} rows={[]} />,
+    sample: (
+      <Sample
+        code={'aria-busy absent\nno rows yet'}
+        emptyLine={EMPTY_LINE}
+        rows={[]}
+      />
+    ),
   },
   {
     id: 'busy',
@@ -57,6 +83,7 @@ const NAMED_STATES: readonly NamedState[] = [
       <Sample
         code={'aria-busy="true"\nrows arrive silently'}
         rows={['Harbour tour', 'Lantern workshop']}
+        skeletonRows={3}
       />
     ),
   },
@@ -101,9 +128,12 @@ const NAMED_STATES: readonly NamedState[] = [
  */
 export const StateKey = memo(function StateKey(): ReactElement {
   return (
-    <StateKeyList
-      intro="Every state of the region, held still and named. Load the results with each marking above to put the live region in each of them."
-      states={NAMED_STATES}
-    />
+    // The shared list stands three in a row from 1024 px, which leaves the fourth state alone: two and two instead
+    <div className={KEY_TWO_COLUMNS_CLASS}>
+      <StateKeyList
+        intro="Every state of the region, held still and named. Load the results with each marking above to put the live region in each of them."
+        states={NAMED_STATES}
+      />
+    </div>
   )
 })
