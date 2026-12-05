@@ -1,0 +1,13 @@
+{
+  "id": "choice-overload--tea-shelf",
+  "entry": "choice-overload",
+  "title": "One shelf of tea blends in three sizes",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
+  "keptBecause": "The same real radio choices as six blends, as twenty-four and as twenty-four narrowed by a kind filter you can press, so that the size of the set is the only thing that changes.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "choice-overload/tea-shelf.html"
+}

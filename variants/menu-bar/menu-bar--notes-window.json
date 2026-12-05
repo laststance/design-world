@@ -1,0 +1,14 @@
+{
+  "id": "menu-bar--notes-window",
+  "entry": "menu-bar",
+  "title": "Notes window with File, Edit and View",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
+  "keptBecause": "A real Base UI menubar of three menus: the arrow keys move between the words, one open menu switches to its neighbour, items that act close the menu, a checkbox and three radio items keep it open, and two items are switched off.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "menu-bar/MenuBar.tsx",
+  "position": 1
+}

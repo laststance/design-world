@@ -836,18 +836,28 @@ for (const part of pagesInParts(SITE_PAGES)) {
 
 // One test for each part of the build's pages, so that the parts run side by side
 for (const part of pagesInParts(SITE_PAGES)) {
-  test(`every page of the site lists the same page tree as the home page: the same links in the same order, which is what lets the rules that walk the tree's controls walk it on one page of each part (${part.name})`, async ({
+  test(`every page of the site lists the same page tree as the home page, but for the entries of the group the page is in: the same links in the same order, which is what lets the rules that walk the tree's controls walk it on one page of each part (${part.name})`, async ({
     page,
   }) => {
     // Arrange
     // The test opens the home page for the list to hold each page to, and then each page of its part
     test.setTimeout(MS_PER_PAGE * (part.addresses.length + 1))
     await openWhole(page, '/')
+    // The links of the tree, in order, and not the entries of an open group: every group of the tree is a disclosure, which
+    // holds the page on screen and so shows its entries, while its own page ("Overview of ...") stands in every page
     const treeLinksOf = async (): Promise<string[]> =>
       page
         .locator(`${PAGE_TREE_SELECTOR} a[href]`)
         .evaluateAll((links) =>
-          links.map((link) => link.getAttribute('href') ?? ''),
+          links
+            .filter(
+              (link) =>
+                link.closest('details[open]') === null ||
+                (link.getAttribute('aria-label') ?? '').startsWith(
+                  'Overview of ',
+                ),
+            )
+            .map((link) => link.getAttribute('href') ?? ''),
         )
     const homeTree = await treeLinksOf()
     const pagesWithAnotherTree: string[] = []
@@ -863,7 +873,8 @@ for (const part of pagesInParts(SITE_PAGES)) {
     }
 
     // Assert
-    expect(homeTree).toContain('/atlas/components/drawer')
+    // The areas' own pages are in the home page's tree though no area is open there
+    expect(homeTree).toContain('/atlas/components')
     expect(homeTree).toContain('/licence')
     expect(pagesWithAnotherTree).toEqual([])
   })

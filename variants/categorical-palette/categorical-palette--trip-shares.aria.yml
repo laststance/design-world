@@ -1,0 +1,28 @@
+- main:
+  - heading "Categorical palette" [level=1]
+  - paragraph: Six groups with no order between them, drawn with two palettes. Switch to greyscale to check whether a reader could still tell the groups apart without hue.
+  - group "View":
+    - text: View
+    - radio "Colour" [checked]
+    - text: Colour
+    - radio "Greyscale"
+    - text: Greyscale
+  - heading "Distinct hues, level weight" [level=2]
+  - list:
+    - listitem: Bike 28%
+    - listitem: Bus 22%
+    - listitem: Tram 17%
+    - listitem: Walk 15%
+    - listitem: Car 12%
+    - listitem: Ferry 6%
+  - paragraph: The hues are spread round the colour wheel at about the same lightness and colourfulness, so no group looks more important. Each bar also has its name written beside it.
+  - heading "One hue in six shades (wrong here)" [level=2]
+  - list:
+    - listitem: Bike 28%
+    - listitem: Bus 22%
+    - listitem: Tram 17%
+    - listitem: Walk 15%
+    - listitem: Car 12%
+    - listitem: Ferry 6%
+  - paragraph: Shades of one hue say that the groups are ordered from more to less. These groups have no order, so the palette tells a story that is not true.
+  - paragraph: "Real hover and keyboard focus work on the view buttons: press Tab, then the arrow keys."

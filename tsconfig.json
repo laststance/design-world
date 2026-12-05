@@ -9,6 +9,7 @@
   },
   "include": [
     "content/**/meta.ts",
+    "content/**/meta.test.ts",
     "*.ts",
     "lib",
     "components",

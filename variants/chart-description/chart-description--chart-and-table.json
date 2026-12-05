@@ -1,0 +1,13 @@
+{
+  "id": "chart-description--chart-and-table",
+  "entry": "chart-description",
+  "title": "One bar chart with no text, a summary, and a summary with a table",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
+  "keptBecause": "The same real bar chart as a picture a screen reader cannot use, with a name and a one-sentence summary, and with that summary and a data table that opens from a details control.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "chart-description/chart-and-table.html"
+}

@@ -1,0 +1,107 @@
+---
+title: 'Color role'
+description: 'A colour role is a named job in the interface, such as surface, outline or on-primary, that components style themselves against instead of reaching for a value from the palette.'
+type: term
+mode: wide
+area: color
+otherNames:
+  - 'Semantic token'
+  - 'Color slot'
+  - 'Role token'
+describedAs:
+  - 'a label such as surface or on-primary that says what a colour is for and not which colour it is'
+  - 'the reason one card can be shown in a light theme, a dark theme and a high contrast theme without being edited'
+  - 'the names a design system gives to the backgrounds, outlines and text colours of a screen'
+  - 'a short list of jobs such as primary, outline and error that every component picks its colours from'
+  - 'the difference between asking for the page background and asking for one particular white'
+describedAsJa:
+  - '「面」や「主色の上の文字」のように、何色かではなく何のための色かを表す名前'
+  - '同じカードを手直しせずに、ライト、ダーク、ハイコントラストのどれでも表示できる理由'
+  - 'デザインシステムが、画面の背景や輪郭や文字の色につける名前'
+  - '主色、輪郭、エラーなど、すべての部品が色を選ぶときの役目の短い一覧'
+  - 'ページの背景をお願いするのと、特定の白をお願いするのとの違い'
+notTheSameAs:
+  - entry: semantic-colors
+    difference: 'colours that carry a fixed meaning such as success or danger, where a role is any named job, including surface and outline'
+  - entry: color-token
+    difference: 'any named colour value in the chain, where a role is the tier whose name states a job and which components read'
+  - entry: color-palette
+    difference: 'the answer to which colours exist, where the roles answer what each of them is for'
+usedFor: 'Design systems use roles so that a component is written once and drawn in any scheme: light, dark, high contrast or a tenant brand. A palette answers which colours exist, and the roles answer what each is for, with pairs such as surface and on-surface that are built to keep their contrast. The set stays small enough to hold in the head, and genuine one-offs stay one-offs.'
+checks:
+  - 'A component names roles such as surface and on-surface and contains no palette value or hex code.'
+  - 'Switching the scheme changes the values behind the roles and needs no edit to any component.'
+  - 'Each fill role has an on-role for the text and icons placed on it, and their contrast is measured in every scheme.'
+  - 'Role names state a job and not a colour, so that a dark theme does not have to rename them.'
+  - 'The set is small enough to remember and has no role minted for each component that needed a slightly different grey.'
+read:
+  - title: 'Color role'
+    url: 'https://vocab.design/color-role'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Color role" with the other names "semantic token", "color slot" and "role token", the test of whether a name is a role, and the failure of a vocabulary that is a palette wearing a costume'
+  - title: 'Color roles'
+    url: 'https://m3.material.io/styles/color/roles'
+    publisher: 'Material Design 3'
+    kind: 'Documentation'
+    lookFor: 'the section "What are color roles?", which compares roles to the numbers of a paint-by-number canvas, and the "General concepts" list of surface, container, on and variant'
+see: []
+platform: any
+tier: 2
+search:
+  keywords:
+    - semantic token
+    - color slot
+    - role token
+    - label
+    - such
+    - surface
+    - on-primary
+    - says
+    - what
+    - colour
+    - reason
+    - one
+    - card
+    - can
+    - shown
+    - light
+    - theme
+    - dark
+    - high
+    - contrast
+    - without
+    - being
+    - edited
+    - names
+    - design
+    - system
+    - gives
+    - backgrounds
+    - outlines
+    - text
+    - colours
+    - screen
+    - short
+    - list
+    - jobs
+    - primary
+    - outline
+    - error
+    - every
+    - component
+    - picks
+    - difference
+    - asking
+    - page
+    - background
+    - particular
+    - white
+    - 「面」や「主色の上の文字」のように、何色かではなく何のための色かを表す名前
+    - 同じカードを手直しせずに、ライト、ダーク、ハイコントラストのどれでも表示できる理由
+    - デザインシステムが、画面の背景や輪郭や文字の色につける名前
+    - 主色、輪郭、エラーなど、すべての部品が色を選ぶときの役目の短い一覧
+    - ページの背景をお願いするのと、特定の白をお願いするのとの違い
+---
+
+<EntryPage />

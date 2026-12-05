@@ -1,0 +1,116 @@
+---
+title: 'Color theme'
+description: 'A colour theme is a complete named set of colour values that a product can swap in whole, so that light, dark, high contrast and per-customer branding are all the same mechanism.'
+type: term
+mode: wide
+area: color
+otherNames:
+  - 'Theme'
+  - 'Theming'
+  - 'White label'
+  - 'Skin'
+describedAs:
+  - 'a complete named set of colours that an app can swap in whole, such as light, dark or a customer brand'
+  - 'the single switch that changes every colour of a product at once without touching its components'
+  - 'why a half-finished dark mode leaves one chart legend and a few shadows in their daytime colours'
+  - 'the colour package a company can buy to put its own branding on a shared product'
+  - 'one file of values for all the colour names, which a designer hands over as a single deliverable'
+describedAsJa:
+  - 'ライト、ダーク、顧客のブランド色のように、アプリが丸ごと入れ替えられる、名前のついた色の一式'
+  - '部品には手を触れずに、製品の全部の色をいっぺんに変える一つの切り替え'
+  - '作りかけのダークモードで、グラフの凡例や影だけが昼の色のまま残ってしまう理由'
+  - '共用の製品に自社のブランドを載せるために買える、色の詰め合わせ'
+  - 'すべての色の名前に対する値をまとめた、デザイナーが一つの成果物として渡すファイル'
+notTheSameAs:
+  - entry: dark-mode
+    difference: 'the design work of one particular theme, with its elevation model and rebalanced accents, where a theme is the named set of values itself'
+  - entry: color-token
+    difference: 'the named values that components read, where a theme is one complete set of values for those names'
+usedFor: 'Products ship themes so that light, dark, high contrast and per-customer branding use one mechanism: components read tokens by name, and a theme is one complete set of values for those names. A theme counts as one only when the set is complete, because shadows, illustrations and chart legends left hardcoded make a second theme cost many times the first. White-label products give each tenant one.'
+checks:
+  - 'The theme is a named set that covers every colour token, including shadows, illustrations and chart colours.'
+  - 'Switching the theme changes the whole product and no component is edited.'
+  - 'Each theme is checked for contrast on its own and is not computed by inverting another.'
+  - 'A hardcoded colour value found in a component is treated as a gap in the theme.'
+  - 'A high contrast theme has values chosen for contrast preferences and not derived from the light set.'
+read:
+  - title: 'Color theme'
+    url: 'https://vocab.design/color-theme'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Color theme" with the other names "theme", "theming", "white label" and "skin", the test that a theme is a complete set, and the distinction from dark mode, colour scheme and light-dark()'
+  - title: 'Theme color'
+    url: 'https://www.radix-ui.com/themes/docs/theme/color'
+    publisher: 'Radix Themes'
+    kind: 'Documentation'
+    lookFor: 'the sections on accent colour and grey colour, where accentColor and grayColor are set directly on the Theme component to choose whole scales'
+  - title: 'color-scheme'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/color-scheme'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the page for the color-scheme CSS property, which tells the browser which colour schemes an element can be rendered in'
+see: []
+platform: any
+tier: 2
+search:
+  keywords:
+    - theme
+    - theming
+    - white label
+    - skin
+    - complete
+    - named
+    - set
+    - colours
+    - app
+    - can
+    - swap
+    - whole
+    - such
+    - light
+    - dark
+    - customer
+    - brand
+    - single
+    - switch
+    - changes
+    - every
+    - colour
+    - product
+    - once
+    - without
+    - touching
+    - components
+    - why
+    - half-finished
+    - mode
+    - leaves
+    - one
+    - chart
+    - legend
+    - few
+    - shadows
+    - their
+    - daytime
+    - package
+    - company
+    - buy
+    - put
+    - own
+    - branding
+    - shared
+    - file
+    - values
+    - all
+    - names
+    - designer
+    - hands
+    - deliverable
+    - ライト、ダーク、顧客のブランド色のように、アプリが丸ごと入れ替えられる、名前のついた色の一式
+    - 部品には手を触れずに、製品の全部の色をいっぺんに変える一つの切り替え
+    - 作りかけのダークモードで、グラフの凡例や影だけが昼の色のまま残ってしまう理由
+    - 共用の製品に自社のブランドを載せるために買える、色の詰め合わせ
+    - すべての色の名前に対する値をまとめた、デザイナーが一つの成果物として渡すファイル
+---
+
+<EntryPage />
