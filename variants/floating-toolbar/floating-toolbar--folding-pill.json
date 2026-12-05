@@ -1,0 +1,13 @@
+{
+  "id": "floating-toolbar--folding-pill",
+  "entry": "floating-toolbar",
+  "title": "Folding action pill",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A pill of icon actions that toggles, presses and disables, folds to one round button and opens again, with every state named.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "floating-toolbar/folding-pill.html",
+  "position": 1
+}

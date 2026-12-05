@@ -1,0 +1,699 @@
+<main class="sp" id="sp-top">
+  <h1>Pills</h1>
+  <p class="lead">
+    A label or control with fully rounded ends, like a capsule. The shape is
+    only the name: what a pill does depends on whether it is plain text, a
+    choice, a removable item or a button.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Status label</h2>
+      <p class="note">
+        Plain text in a capsule. It reports a state and does nothing when
+        pressed, so it takes no focus and stays 28 px tall. The word, not only
+        the colour, says which state.
+      </p>
+      <div class="row">
+        <span class="pill status ok"
+          ><i class="dot" aria-hidden="true"></i>Active</span
+        ><span class="pill status warn"
+          ><i class="dot" aria-hidden="true"></i>Paused</span
+        ><span class="pill status bad"
+          ><i class="dot" aria-hidden="true"></i>Failed</span
+        ><span class="pill status idle"
+          ><i class="dot" aria-hidden="true"></i>Draft</span
+        >
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Pill button</h2>
+      <p class="note">
+        A capsule that runs an action. Hover lightens it, Tab puts a ring on it,
+        and the press sinks it. The second is the main action of its row.
+      </p>
+      <div class="row">
+        <button type="button" class="pill act pb">
+          <i class="plus" aria-hidden="true"></i
+          ><span class="t">Add filter</span></button
+        ><button type="button" class="pill act pb main">
+          <span class="t">Share</span>
+        </button>
+      </div>
+      <div class="row">
+        <button type="button" class="pill act pb" disabled>
+          <span class="t">Archive</span>
+        </button>
+      </div>
+      <p class="cn">
+        The last one is disabled: dashed edge, no focus, no press.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Selectable filter</h2>
+      <p class="note">
+        Each pill is a check box. Press it, or Tab to it and press Space: it
+        fills with blue and gains a check mark. Counts sit inside the pill.
+      </p>
+      <fieldset class="grp">
+        <legend class="nm">Plants</legend>
+        <div class="row">
+          <label class="pill act"
+            ><input class="vh" type="checkbox" name="g1" id="pf1" checked /><i
+              class="ck"
+              aria-hidden="true"
+            ></i
+            ><span class="t">Vegetables</span></label
+          ><label class="pill act"
+            ><input class="vh" type="checkbox" name="g1" id="pf2" /><i
+              class="ck"
+              aria-hidden="true"
+            ></i
+            ><span class="t">Herbs</span></label
+          ><label class="pill act"
+            ><input class="vh" type="checkbox" name="g1" id="pf3" /><i
+              class="ck"
+              aria-hidden="true"
+            ></i
+            ><span class="t">Flowers</span></label
+          >
+        </div>
+      </fieldset>
+      <fieldset class="grp">
+        <legend class="nm">Requests, with counts</legend>
+        <div class="row">
+          <label class="pill act"
+            ><input class="vh" type="checkbox" name="g2" id="pf4" /><i
+              class="ck"
+              aria-hidden="true"
+            ></i
+            ><span class="t">Open</span><span class="cnt">12</span></label
+          ><label class="pill act"
+            ><input class="vh" type="checkbox" name="g2" id="pf5" /><i
+              class="ck"
+              aria-hidden="true"
+            ></i
+            ><span class="t">Closed</span><span class="cnt">48</span></label
+          >
+        </div>
+      </fieldset>
+    </section>
+    <section class="cell">
+      <h2 class="state">Removable</h2>
+      <p class="note">
+        The text is plain, and the cross is a 44 px button named for its pill.
+        The third pill is too long, so its text ends in an ellipsis.
+      </p>
+      <form class="stack">
+        <div class="row">
+          <span class="pill rm"
+            ><span class="t">Zone 7</span
+            ><label class="x"
+              ><input class="vh" type="checkbox" /><span class="vh"
+                >Remove Zone 7</span
+              ><i class="xg" aria-hidden="true"></i></label></span
+          ><span class="pill rm"
+            ><span class="t">Shade</span
+            ><label class="x"
+              ><input class="vh" type="checkbox" /><span class="vh"
+                >Remove Shade</span
+              ><i class="xg" aria-hidden="true"></i></label></span
+          ><span class="pill rm cap"
+            ><span class="t">Quarterly seed order for the school garden</span
+            ><label class="x"
+              ><input class="vh" type="checkbox" /><span class="vh"
+                >Remove Quarterly seed order for the school garden</span
+              ><i class="xg" aria-hidden="true"></i></label
+          ></span>
+        </div>
+        <button type="reset" class="btn">Restore pills</button>
+      </form>
+    </section>
+    <section class="cell">
+      <h2 class="state">Rest</h2>
+      <p class="note">
+        A thin grey edge, a dark fill and light text. Nothing marks it as chosen
+        or as pointed at.
+      </p>
+      <div class="pic" aria-hidden="true">
+        <div class="row">
+          <span class="pill act"
+            ><i class="ck" aria-hidden="true"></i
+            ><span class="t">Herbs</span></span
+          ><span class="pill act pb"
+            ><i class="plus" aria-hidden="true"></i
+            ><span class="t">Add filter</span></span
+          >
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover (held on)</h2>
+      <p class="note">
+        The fill lightens and the edge brightens. Point at a live pill for the
+        real thing.
+      </p>
+      <div class="pic" aria-hidden="true">
+        <div class="row">
+          <span class="pill act is-hover"
+            ><i class="ck" aria-hidden="true"></i
+            ><span class="t">Herbs</span></span
+          ><span class="pill act pb is-hover"
+            ><i class="plus" aria-hidden="true"></i
+            ><span class="t">Add filter</span></span
+          >
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus (held on)</h2>
+      <p class="note">
+        A blue ring, 3 px wide, 2 px clear of the edge. Tab into the live pills
+        for the real ring.
+      </p>
+      <div class="pic" aria-hidden="true">
+        <div class="row">
+          <span class="pill act is-focus"
+            ><i class="ck" aria-hidden="true"></i
+            ><span class="t">Herbs</span></span
+          ><span class="pill act pb is-focus"
+            ><i class="plus" aria-hidden="true"></i
+            ><span class="t">Add filter</span></span
+          >
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Selected</h2>
+      <p class="note">
+        Blue fill, dark text and a check mark. The check means the state is not
+        carried by colour alone.
+      </p>
+      <div class="pic" aria-hidden="true">
+        <div class="row">
+          <span class="pill act is-on"
+            ><i class="ck" aria-hidden="true"></i
+            ><span class="t">Herbs</span></span
+          ><span class="pill act is-on"
+            ><i class="ck" aria-hidden="true"></i><span class="t">Open</span
+            ><span class="cnt">12</span></span
+          >
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Pressed (held on)</h2>
+      <p class="note">
+        The fill goes brighter still, an inset shadow shows, and the pill sinks
+        a little while the press is down.
+      </p>
+      <div class="pic" aria-hidden="true">
+        <div class="row">
+          <span class="pill act is-pressed"
+            ><i class="ck" aria-hidden="true"></i
+            ><span class="t">Herbs</span></span
+          ><span class="pill act pb is-pressed"
+            ><i class="plus" aria-hidden="true"></i
+            ><span class="t">Add filter</span></span
+          >
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Disabled</h2>
+      <p class="note">
+        The edge turns dashed and the fill drops out. A disabled pill takes no
+        press and no focus.
+      </p>
+      <div class="pic" aria-hidden="true">
+        <div class="row">
+          <span class="pill act is-disabled"
+            ><i class="ck" aria-hidden="true"></i
+            ><span class="t">Herbs</span></span
+          ><span class="pill act pb is-disabled"
+            ><span class="t">Archive</span></span
+          >
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Long text truncated</h2>
+      <p class="note">
+        A pill never wraps its text. Past its widest size the text ends in an
+        ellipsis, and the whole text stays in the page for a screen reader.
+      </p>
+      <div class="pic" aria-hidden="true">
+        <div class="row">
+          <span class="pill rm cap"
+            ><span class="t">Quarterly seed order for the school garden</span
+            ><span class="x"><i class="xg"></i></span
+          ></span>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">With count</h2>
+      <p class="note">
+        A small round count sits at the end of the label. A count above 99 reads
+        99+, so the pill keeps its width.
+      </p>
+      <div class="pic" aria-hidden="true">
+        <div class="row">
+          <span class="pill act"
+            ><i class="ck" aria-hidden="true"></i><span class="t">Open</span
+            ><span class="cnt">12</span></span
+          ><span class="pill act"
+            ><i class="ck" aria-hidden="true"></i><span class="t">Closed</span
+            ><span class="cnt">48</span></span
+          ><span class="pill act"
+            ><i class="ck" aria-hidden="true"></i><span class="t">Inbox</span
+            ><span class="cnt">99+</span></span
+          >
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp table,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cn {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+  }
+  .sp .it {
+    display: grid;
+    gap: 4px;
+    justify-items: start;
+    min-width: 0;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible,
+  .sp .is-focus,
+  .sp :has(> input.vh:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp input.vh:focus-visible {
+    outline: none;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .btn:hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .btn:active {
+    background: #3a3a3a;
+  }
+
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .sp .stack {
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+  }
+  .sp .grp {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp .grp legend {
+    margin-bottom: 8px;
+    padding: 0;
+  }
+  .sp .nm {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .pic {
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #101010;
+    pointer-events: none;
+  }
+
+  /* The pill: fully rounded ends, whatever sits inside */
+  .sp .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #5a5a5a;
+    border-radius: 999px;
+    background: #1b1b1b;
+    color: #e6e6e6;
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.2;
+    user-select: none;
+  }
+  .sp .pill > input.vh {
+    inset: -1px;
+    width: calc(100% + 2px);
+    height: calc(100% + 2px);
+  }
+  .sp .pill .t {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sp .pill.cap {
+    max-width: 14rem;
+  }
+  .sp .pill.act {
+    cursor: pointer;
+  }
+  .sp .pill.act:hover,
+  .sp .pill.act.is-hover {
+    border-color: #9a9a9a;
+    background: #2c2c2c;
+    color: #ffffff;
+  }
+  .sp .pill.act:active,
+  .sp .pill.act.is-pressed {
+    border-color: #b3b3b3;
+    background: #444444;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.55);
+    transform: scale(0.97);
+  }
+  .sp .pill.act:has(input:checked),
+  .sp .pill.act.is-on {
+    border-color: #7cb7ff;
+    background: #7cb7ff;
+    color: #0a0a0a;
+  }
+  .sp .pill.act:has(input:checked):hover,
+  .sp .pill.act.is-on.is-hover {
+    border-color: #a5cfff;
+    background: #a5cfff;
+  }
+  .sp .pill.act:has(input:checked):active {
+    background: #5b9ce6;
+  }
+  .sp .pill.main {
+    border-color: #f5f5f5;
+    background: #f5f5f5;
+    color: #0a0a0a;
+  }
+  .sp .pill.main:hover,
+  .sp .pill.main.is-hover {
+    border-color: #ffffff;
+    background: #ffffff;
+    color: #0a0a0a;
+  }
+  .sp .pill.main:active {
+    background: #cfcfcf;
+  }
+  .sp .pill:disabled,
+  .sp .pill.act:has(input:disabled),
+  .sp .pill.is-disabled {
+    border-style: dashed;
+    border-color: #5a5a5a;
+    background: transparent;
+    color: #9a9a9a;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  /* The marks inside a pill: a check, a plus, a count, a status dot and a cross */
+  .sp .ck {
+    display: none;
+    flex: none;
+    width: 11px;
+    height: 6px;
+    margin-top: -3px;
+    border-bottom: 2px solid currentColor;
+    border-left: 2px solid currentColor;
+    transform: rotate(-45deg);
+  }
+  .sp .pill.act:has(input:checked) .ck,
+  .sp .pill.is-on .ck {
+    display: inline-block;
+  }
+  .sp .plus {
+    position: relative;
+    flex: none;
+    width: 12px;
+    height: 12px;
+    background:
+      linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
+      linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
+  }
+  .sp .cnt {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .sp .pill.act:has(input:checked) .cnt,
+  .sp .pill.is-on .cnt {
+    background: rgba(0, 0, 0, 0.2);
+  }
+  .sp .pill.status {
+    min-width: 0;
+    min-height: 28px;
+    padding: 0 12px;
+    font-size: 0.8125rem;
+    cursor: default;
+  }
+  .sp .dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .sp .status.ok {
+    border-color: rgba(62, 207, 114, 0.45);
+    background: rgba(62, 207, 114, 0.14);
+    color: #8ef0b3;
+  }
+  .sp .status.warn {
+    border-color: rgba(240, 180, 41, 0.45);
+    background: rgba(240, 180, 41, 0.14);
+    color: #ffd36b;
+  }
+  .sp .status.bad {
+    border-color: rgba(229, 72, 61, 0.5);
+    background: rgba(229, 72, 61, 0.16);
+    color: #ff9a92;
+  }
+  .sp .status.idle {
+    border-color: #5a5a5a;
+    background: #232323;
+    color: #cfcfcf;
+  }
+
+  /* The removable pill: its cross is a 44 px target at the round end */
+  .sp .pill.rm {
+    gap: 0;
+    padding: 0 0 0 16px;
+  }
+  .sp .x {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: -1px -1px -1px 4px;
+    border-radius: 50%;
+    color: #e6e6e6;
+    cursor: pointer;
+  }
+  .sp .x::before {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border-radius: 50%;
+    background: transparent;
+  }
+  .sp .x:hover::before {
+    background: rgba(255, 255, 255, 0.16);
+  }
+  .sp .x:active::before {
+    background: rgba(255, 255, 255, 0.28);
+  }
+  .sp .xg {
+    position: relative;
+    width: 12px;
+    height: 12px;
+    background:
+      linear-gradient(
+        45deg,
+        transparent 43%,
+        currentColor 43% 57%,
+        transparent 57%
+      ),
+      linear-gradient(
+        -45deg,
+        transparent 43%,
+        currentColor 43% 57%,
+        transparent 57%
+      );
+  }
+  .sp .pill.rm:has(.x input:checked) {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .pill.act,
+    .sp .x::before {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease;
+    }
+  }
+</style>

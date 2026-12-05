@@ -1,0 +1,13 @@
+{
+  "id": "the-three-dots--overflow-menu",
+  "entry": "the-three-dots",
+  "title": "Overflow menu on document rows",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Each row ends in a three dots button named after its document, and the menu it opens keeps a disabled item, a danger item and the arrow keys, with every state named under the list.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "the-three-dots/TheThreeDots.tsx",
+  "position": 1
+}

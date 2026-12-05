@@ -1,0 +1,13 @@
+{
+  "id": "text-scramble--decode",
+  "entry": "text-scramble",
+  "title": "Decode a line",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A line churns through random glyphs and settles letter by letter on a phrase, started by hover, focus, press or a phrase picker, with every state held still and named under it.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "text-scramble/TextScramble.tsx",
+  "position": 1
+}

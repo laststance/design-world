@@ -1,0 +1,110 @@
+---
+title: 'Rule Editor'
+description: 'A rule editor is a stack of rows, each one a condition made of pop-up menus and a value with a minus and a plus at its end, that together build a search, a filter or an automation without typing a query.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Predicate editor'
+  - 'Smart folder rules'
+  - 'Query builder'
+describedAs:
+  - 'a stack of dropdowns in a line that together say something like "size is bigger than five megabytes"'
+  - 'the little round minus and plus buttons at the end of every line of a search form'
+  - 'a search I build by clicking through menus, one line per condition, instead of typing words'
+  - 'a heading that says "match any of these" with some conditions pushed in underneath it'
+  - 'the place where I tell a mailbox or a folder which items belong in it by adding conditions'
+describedAsJa:
+  - 'プルダウンが横に並んだ行が縦に積まれていて、各行の右端に「−」と「＋」が付いている画面'
+  - '検索の条件を、文字を打つかわりにメニューから選んで一行ずつ足していく欄'
+  - '「次のいずれかを満たす」のような見出しの下に、少し右へずらした条件の行が続いている表示'
+  - '「サイズが」「より大きい」「5MB」のように、項目、比べ方、値の順に選んで作る絞り込み'
+  - 'メールの振り分けや自動で集まるフォルダの条件を、足したり消したりしながら組み立てる所'
+notTheSameAs:
+  - entry: property-filter
+    difference: one search form whose parts are kept as chips and a line of query text; a rule editor lays each condition out as its own row of pop-up menus with a minus and a plus, and groups rows under all, any or none
+  - entry: select
+    difference: one control that picks a single value from a list; each row of a rule editor holds two or three of them and a value field, and the editor is the whole stack of rows
+usedFor: 'File managers, mail programs and music libraries use it for smart folders, smart mailboxes and smart playlists, and mail rules sort messages with the same rows. Its job is to let a person describe a group of items by conditions chosen from menus, so the group keeps itself up to date. Rows are added, removed and grouped under all, any or none, and the matches change as the rules do.'
+checks:
+  - 'Every row has a criterion pop-up, an operator pop-up and a value field, and each control is named after its row, such as "Operator of rule 2".'
+  - 'The remove button of a row takes that row out and puts focus on the row that took its place, or on the add button when no row is left.'
+  - 'A group says whether all, any or none of its rows must match, and the list of results follows the group at once.'
+  - 'A value that cannot be used, such as a negative size, says why in words next to the field and is left out of the results.'
+  - 'Under the rows the rules are written as one plain sentence, and a live region announces how many files match.'
+read:
+  - title: 'Rule Editor (Predicate Editor)'
+    url: 'https://namethatui.com/macos/rule-editor'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'the parts of one row, the compound row that groups the rows under it and the names the thing goes by in AppKit and on the web'
+  - title: 'NSRuleEditor'
+    url: 'https://developer.apple.com/documentation/appkit/nsruleeditor'
+    publisher: 'Apple Developer Documentation'
+    kind: 'Documentation'
+    lookFor: 'how each row stands for one path through a tree of choices and how the whole list is read back as a predicate'
+  - title: 'NSPredicateEditor'
+    url: 'https://developer.apple.com/documentation/appkit/nspredicateeditor'
+    publisher: 'Apple Developer Documentation'
+    kind: 'Documentation'
+    lookFor: 'the subclass that edits a predicate directly and the row templates that say which rows are possible'
+see: []
+platform: desktop
+tier: 3
+search:
+  keywords:
+    - predicate editor
+    - smart folder rules
+    - query builder
+    - stack
+    - dropdowns
+    - line
+    - together
+    - say
+    - something
+    - like
+    - size
+    - bigger
+    - five
+    - megabytes
+    - little
+    - round
+    - minus
+    - plus
+    - buttons
+    - end
+    - every
+    - search
+    - form
+    - i
+    - build
+    - clicking
+    - menus
+    - one
+    - per
+    - condition
+    - instead
+    - typing
+    - words
+    - heading
+    - says
+    - match
+    - any
+    - some
+    - conditions
+    - pushed
+    - underneath
+    - place
+    - tell
+    - mailbox
+    - items
+    - belong
+    - adding
+    - プルダウンが横に並んだ行が縦に積まれていて、各行の右端に「−」と「＋」が付いている画面
+    - 検索の条件を、文字を打つかわりにメニューから選んで一行ずつ足していく欄
+    - 「次のいずれかを満たす」のような見出しの下に、少し右へずらした条件の行が続いている表示
+    - 「サイズが」「より大きい」「5MB」のように、項目、比べ方、値の順に選んで作る絞り込み
+    - メールの振り分けや自動で集まるフォルダの条件を、足したり消したりしながら組み立てる所
+---
+
+<EntryPage />
