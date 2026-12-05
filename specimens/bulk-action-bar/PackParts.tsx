@@ -11,7 +11,7 @@ import {
   NATIVE_SELECT_ARROW_STYLE,
   NATIVE_SELECT_CLASS,
 } from '../shared/native-select.ts'
-import { PickerPage } from '../shared/PickerPage.tsx'
+import { CheckIcon } from '../shared/popup-icons.tsx'
 import { StateKeyList } from '../shared/StateKeyList.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
@@ -34,11 +34,18 @@ import {
   PACK_KEY_HINT_CLASS,
   PACK_LIST_CLASS,
   PACK_META_CLASS,
+  PACK_LEAD_CLASS,
   PACK_NAME_CLASS,
+  PACK_PAGE_CLASS,
   PACK_ROW_CLASS,
+  PACK_SWAP_ACTIONS_CLASS,
+  PACK_SWAP_COUNT_CLASS,
+  PACK_SWAP_NOTE_CLASS,
+  PACK_SWAP_TEXT_CLASS,
   PACK_TAG_CLASS,
   PACK_TEXT_BUTTON_CLASS,
 } from './pack-class-names.ts'
+import { CopyIcon, CrossIcon, DashIcon, TrashIcon } from './pack-icons.tsx'
 import {
   filterContextOf,
   LINK_LABELS,
@@ -105,7 +112,13 @@ function PackCheckbox({
       <Checkbox.Indicator
         className={MARK_CLASS}
         render={(props, state) => (
-          <span {...props}>{state.indeterminate ? '–' : '✓'}</span>
+          <span {...props}>
+            {state.indeterminate ? (
+              <DashIcon />
+            ) : (
+              <CheckIcon className="size-3.5" />
+            )}
+          </span>
         )}
       />
     </Checkbox.Root>
@@ -207,6 +220,11 @@ interface PackSearchFieldsProps {
   readonly state: PackState
   /** Moves the list on. */
   readonly dispatch: PackDispatch
+  /**
+   * Whether the shelf stands on a line of its own, as wide as the row, below 768 px: the row that swaps keeps two lines
+   * there in both its states, so that its height never changes. From 768 px the shelf stands beside the search.
+   */
+  readonly isShelfBelow?: boolean
 }
 
 /**
@@ -215,7 +233,7 @@ interface PackSearchFieldsProps {
  *
  * The toolbar swap and the smart select draw them in the swap row, the floating bar, the sticky header in the toolbar.
  *
- * @param props - The list's state and its dispatcher.
+ * @param props - The list's state, its dispatcher and whether the shelf stands on a line of its own below 768 px.
  * @returns The two fields.
  *
  * @example
@@ -226,6 +244,7 @@ interface PackSearchFieldsProps {
 export function PackSearchFields({
   state,
   dispatch,
+  isShelfBelow = false,
 }: PackSearchFieldsProps): ReactElement {
   return (
     <>
@@ -241,7 +260,7 @@ export function PackSearchFields({
       />
       <select
         aria-label="Shelf"
-        className={`${PACK_FIELD_CLASS} ${NATIVE_SELECT_CLASS} w-32 shrink-0`}
+        className={`${PACK_FIELD_CLASS} ${NATIVE_SELECT_CLASS} shrink-0 ${isShelfBelow ? 'w-full md:w-32' : 'w-32'}`}
         onChange={(event) => {
           const choice = SOURCES.find(
             (source) => source.id === event.target.value,
@@ -268,6 +287,49 @@ interface SelectionActionsProps {
   readonly state: PackState
   /** Moves the list on. */
   readonly dispatch: PackDispatch
+  /**
+   * Whether the two actions are icons below 768 px (a copy mark and a bin, 44 px each), where a header has one line and no
+   * room for the words; the words stay as the buttons' names and show from 768 px. Not by default.
+   */
+  readonly isCompact?: boolean
+  /** Whether the words of the delete question are drawn by the caller and only the two buttons here; not by default. */
+  readonly isTextApart?: boolean
+}
+
+/** The words of the delete question for the ticked packs. */
+interface DeleteWords {
+  /** The question: `Delete 3 packs?`. */
+  readonly question: string
+  /** The label of the button that confirms: `Delete 2`, the packs that will go. */
+  readonly confirmLabel: string
+  /** What the delete will do, or what it will leave alone. */
+  readonly note: string
+}
+
+/**
+ * Writes the delete question for the ticked packs: how many it asks about, how many will go and what it leaves alone.
+ *
+ * {@link SelectionActions} and {@link SwapRowText} write the question from it, so that the words and the buttons agree.
+ *
+ * @param state - The list's state.
+ * @returns The question, the label of the confirming button and the note.
+ *
+ * @example
+ * ```ts
+ * deleteWordsOf(state).question // => 'Delete 3 packs?'
+ * ```
+ */
+function deleteWordsOf(state: PackState): DeleteWords {
+  const count = state.selectedIds.length
+  const locked = lockedInSelection(state)
+  return {
+    question: `Delete ${packsIn(count)}?`,
+    confirmLabel: `Delete ${String(count - locked)}`,
+    note:
+      locked === 0
+        ? `This takes ${packsIn(count)} out of the list.`
+        : `${packsIn(locked)} locked will be skipped.`,
+  }
 }
 
 /**
@@ -277,7 +339,8 @@ interface SelectionActionsProps {
  *
  * Every variant puts it where its bar, its header or its inspector keeps the actions.
  *
- * @param props - The list's state and its dispatcher.
+ * @param props - The list's state, its dispatcher, whether the actions are icons below 768 px and whether the question's
+ *   words are drawn elsewhere.
  * @returns The buttons, or the question that takes their place.
  *
  * @example
@@ -288,52 +351,56 @@ interface SelectionActionsProps {
 export function SelectionActions({
   state,
   dispatch,
+  isCompact = false,
+  isTextApart = false,
 }: SelectionActionsProps): ReactElement {
   const count = state.selectedIds.length
-  const locked = lockedInSelection(state)
   const { isConfirmingDelete } = state
   const { deleteRef, cancelRef } = useDeleteQuestionFocus(isConfirmingDelete)
   // The question stands where the actions were
   if (isConfirmingDelete) {
+    const words = deleteWordsOf(state)
     return (
       <DeleteQuestion
         cancelRef={cancelRef}
-        confirmLabel={`Delete ${String(count - locked)}`}
-        note={
-          locked === 0
-            ? `This takes ${packsIn(count)} out of the list.`
-            : `${packsIn(locked)} locked will be skipped.`
-        }
+        confirmLabel={words.confirmLabel}
+        isTextApart={isTextApart}
+        note={words.note}
         onCancel={() => {
           dispatch({ type: 'cancelDelete' })
         }}
         onConfirm={() => {
           dispatch({ type: 'confirmDelete' })
         }}
-        question={`Delete ${packsIn(count)}?`}
+        question={words.question}
       />
     )
   }
+  // An icon below 768 px keeps the words as the button's name, hidden from the eye
+  const iconClass = isCompact ? 'max-md:w-11 max-md:px-0' : ''
+  const wordsClass = isCompact ? 'max-md:sr-only' : ''
   return (
     <>
       <button
-        className={ACTION_CLASS}
+        className={`${ACTION_CLASS} ${iconClass}`}
         onClick={() => {
           dispatch({ type: 'copy' })
         }}
         type="button"
       >
-        Copy to…
+        {isCompact ? <CopyIcon className="size-5 md:hidden" /> : null}
+        <span className={wordsClass}>Copy to…</span>
       </button>
       <button
-        className={`${ACTION_CLASS} ${DANGER_CLASS}`}
+        className={`${ACTION_CLASS} ${DANGER_CLASS} ${iconClass}`}
         onClick={() => {
           dispatch({ type: 'askDelete' })
         }}
         ref={deleteRef}
         type="button"
       >
-        Delete {packsIn(count)}
+        {isCompact ? <TrashIcon className="size-5 md:hidden" /> : null}
+        <span className={wordsClass}>Delete {packsIn(count)}</span>
       </button>
     </>
   )
@@ -345,15 +412,23 @@ interface ClearButtonProps {
   readonly dispatch: PackDispatch
   /** Whether the button is a cross with no words (true), or the word Clear with the Esc hint (false). */
   readonly isIcon?: boolean
+  /**
+   * Whether the button is a cross below 768 px and the word Clear with the Esc hint from there, where a header has one
+   * line and no room for the words; not by default. The word stays as the button's name.
+   */
+  readonly isCompact?: boolean
+  /** Classes that place the button in its row, such as an auto margin. */
+  readonly className?: string
 }
 
 /**
  * The button that unticks everything and so takes the bar, or swaps the toolbar back. It is a cross with a name where the
  * row is narrow, and the word Clear with the key it answers to where there is room.
  *
- * The toolbar swap and the smart select use the cross, the floating bar and the sticky header the word.
+ * The toolbar swap, the floating bar and the smart select use the cross, the inspector the word, and the sticky header
+ * the cross below 768 px and the word from there.
  *
- * @param props - The dispatcher and whether to draw the cross.
+ * @param props - The dispatcher, whether to draw the cross, whether it is a cross on a phone only and where it stands.
  * @returns The button.
  *
  * @example
@@ -364,18 +439,34 @@ interface ClearButtonProps {
 export function ClearButton({
   dispatch,
   isIcon = false,
+  isCompact = false,
+  className = '',
 }: ClearButtonProps): ReactElement {
+  // A button that is a cross below 768 px takes the look of an action there, and the text button's from there
+  const faceClass = isCompact
+    ? `${PACK_TEXT_BUTTON_CLASS} max-md:w-11 max-md:justify-center max-md:border max-md:border-white/20 max-md:bg-white/5 max-md:px-0 max-md:no-underline`
+    : PACK_TEXT_BUTTON_CLASS
   return (
     <button
       aria-label={isIcon ? 'Clear selection' : undefined}
-      className={isIcon ? `${ACTION_CLASS} min-w-11` : PACK_TEXT_BUTTON_CLASS}
+      className={`${isIcon ? `${ACTION_CLASS} min-w-11` : faceClass} ${className}`}
       onClick={() => {
         dispatch({ type: 'clear' })
       }}
       type="button"
     >
-      {isIcon ? '✕' : 'Clear'}
-      {isIcon ? null : <span className={PACK_KEY_HINT_CLASS}>Esc</span>}
+      {isIcon ? <CrossIcon /> : null}
+      {isCompact ? <CrossIcon className="size-4 md:hidden" /> : null}
+      {isIcon ? null : (
+        <span className={isCompact ? 'max-md:sr-only' : undefined}>Clear</span>
+      )}
+      {isIcon ? null : (
+        <span
+          className={`${PACK_KEY_HINT_CLASS} ${isCompact ? 'max-md:hidden' : ''}`}
+        >
+          Esc
+        </span>
+      )}
     </button>
   )
 }
@@ -504,10 +595,86 @@ export function SelectedCount({ state }: StateOnlyProps): ReactElement | null {
  * <FilterContext state={state} />
  * ```
  */
-export function FilterContext({ state }: StateOnlyProps): ReactElement | null {
+function FilterContext({ state }: StateOnlyProps): ReactElement | null {
   const context = filterContextOf(state)
   return context === null || state.isConfirmingDelete ? null : (
-    <span className={PACK_CONTEXT_CHIP_CLASS}>In {context}</span>
+    <span className={PACK_CONTEXT_CHIP_CLASS} title={`In ${context}`}>
+      In {context}
+    </span>
+  )
+}
+
+/** What {@link SwapRowText} draws. */
+interface SwapRowTextProps extends StateOnlyProps {
+  /** Whether the chip that names the search is drawn beside the count; it is by default. */
+  readonly isContextShown?: boolean
+}
+
+/**
+ * The words of the swapped row, in a block of the row's own height: the count, with the chip that names its search under
+ * it on a phone and beside it from 768 px, or the delete question with its note under it. The block is as tall as a
+ * control (40 px, 44 on a touch screen), so that the row's first line has the height the search had.
+ *
+ * The toolbar swap and the smart select draw it where the search was.
+ *
+ * @param props - The list's state and whether the chip is drawn (not while a banner says the same).
+ * @returns The block.
+ *
+ * @example
+ * ```tsx
+ * <SwapRowText state={state} />
+ * ```
+ */
+export function SwapRowText({
+  state,
+  isContextShown = true,
+}: SwapRowTextProps): ReactElement {
+  // The question and what it will do take the place of the count
+  if (state.isConfirmingDelete) {
+    const words = deleteWordsOf(state)
+    return (
+      <div className={`${PACK_SWAP_TEXT_CLASS} md:flex-col`}>
+        <p className={PACK_SWAP_COUNT_CLASS}>{words.question}</p>
+        <p className={PACK_SWAP_NOTE_CLASS}>{words.note}</p>
+      </div>
+    )
+  }
+  return (
+    <div
+      className={`${PACK_SWAP_TEXT_CLASS} md:flex-row md:items-center md:gap-2`}
+    >
+      <p className={PACK_SWAP_COUNT_CLASS}>
+        {state.selectedIds.length} selected
+      </p>
+      {isContextShown ? <FilterContext state={state} /> : null}
+    </div>
+  )
+}
+
+/**
+ * The actions of the swapped row: Copy to… and Delete with the count in the verb, or the delete question's two buttons,
+ * and the cross that clears. Below 768 px they stand on the row's second line, as wide as the row, where the search's
+ * shelf stood; from 768 px they stand in the one line.
+ *
+ * The toolbar swap and the smart select draw it after {@link SwapRowText}.
+ *
+ * @param props - The list's state and its dispatcher.
+ * @returns The actions.
+ *
+ * @example
+ * ```tsx
+ * <SwapRowActions dispatch={dispatch} state={state} />
+ * ```
+ */
+export function SwapRowActions({
+  state,
+  dispatch,
+}: SelectionActionsProps): ReactElement {
+  return (
+    <div className={PACK_SWAP_ACTIONS_CLASS}>
+      <SelectionActions dispatch={dispatch} isTextApart state={state} />
+      <ClearButton className="ml-auto" dispatch={dispatch} isIcon />
+    </div>
   )
 }
 
@@ -526,6 +693,51 @@ export function NoPacks(): ReactElement {
     <p className={EMPTY_CLASS}>
       No packs match. Change the search or the shelf, or reset the list.
     </p>
+  )
+}
+
+/** What {@link PackPageFrame} lays out. */
+interface PackPageFrameProps {
+  /** The page's one `h1`: what the specimen lists. */
+  readonly title: string
+  /** The sentence under the title: what to try and with which input. */
+  readonly lead: string
+  /** Whether the end of the page keeps room for a bar that floats over it; not by default. */
+  readonly hasFloatingBar?: boolean
+  /** The live part, then the key of named states. */
+  readonly children: ReactNode
+}
+
+/**
+ * The frame of a bulk-selection page: a column with the title, one sentence under it and what the page holds. The
+ * sentence is 16 px, at most 38 rem wide and 8 px under the title, so that a line of it has about 70 characters at any
+ * width of the window; the picker page that the other pickers share set it in 14 px across the whole column, 130
+ * characters a line, with 4 px under the title.
+ *
+ * Every page of the six variants stands in it, the parcel list's too.
+ *
+ * @param props - The title, the sentence, whether the end keeps room for a floating bar and the content.
+ * @returns The page.
+ *
+ * @example
+ * ```tsx
+ * <PackPageFrame lead="Tick a pack." title="Template packs">{list}</PackPageFrame>
+ * ```
+ */
+export function PackPageFrame({
+  title,
+  lead,
+  hasFloatingBar = false,
+  children,
+}: PackPageFrameProps): ReactElement {
+  return (
+    <div className={`${PACK_PAGE_CLASS} ${hasFloatingBar ? 'pb-44' : 'pb-8'}`}>
+      <header className="flex flex-col gap-2">
+        <h1 className="text-xl font-semibold text-neutral-50">{title}</h1>
+        <p className={PACK_LEAD_CLASS}>{lead}</p>
+      </header>
+      {children}
+    </div>
   )
 }
 
@@ -565,10 +777,10 @@ export function PackPage({
   children,
 }: PackPageProps): ReactElement {
   return (
-    <PickerPage hasFloatingBar={hasFloatingBar} lead={lead} title={title}>
+    <PackPageFrame hasFloatingBar={hasFloatingBar} lead={lead} title={title}>
       {children}
       <StateKeyList intro={PACK_STATES_INTRO} states={states} />
-    </PickerPage>
+    </PackPageFrame>
   )
 }
 

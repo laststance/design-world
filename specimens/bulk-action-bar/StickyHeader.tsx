@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
+import { ArrowIcon } from '../shared/popup-icons.tsx'
 
 import {
   PACK_COUNT_RIGHT_CLASS,
@@ -28,7 +29,8 @@ import { usePackList } from './use-pack-list.ts'
  * that stays at the top of the scroll area, like the header of a database table: the master check box, a Name button that
  * sorts the list and the count of packs. Nothing above the header changes, so the search stays in use while packs are
  * ticked. Ticking a pack swaps the header's own row for the count, Copy to… and Delete with the count in the verb, and a
- * Clear button with its key; the row check boxes show on hover and stay in sight once anything is ticked. Shift-pressing
+ * Clear button with its key, in one line of the same height: below 768 px the two actions and Clear are icons, which keep
+ * their words as their names. The row check boxes show on hover and stay in sight once anything is ticked. Shift-pressing
  * a second box ticks the range, Ctrl or Command with A ticks every shown pack and Escape puts the selection away.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of `bulk-action-bar--sticky-header`.
@@ -47,7 +49,7 @@ export default function StickyHeader(): ReactElement {
   return (
     <AppScreen>
       <PackPage
-        lead="Scroll the list: the header stays. Tick a pack and the header turns into the count and the actions, while the search above it keeps working."
+        lead="Scroll the list: the header stays. Tick a pack and the header turns into the count and the actions in the same line, while the search above it keeps working."
         states={STICKY_HEADER_STATES}
         title="Template packs"
       >
@@ -84,7 +86,10 @@ export default function StickyHeader(): ReactElement {
                 >
                   Name
                   <span aria-hidden="true">
-                    {state.isAscending ? '↓' : '↑'}
+                    <ArrowIcon
+                      className="size-3.5"
+                      direction={state.isAscending ? 'down' : 'up'}
+                    />
                   </span>
                 </button>
                 <p className={PACK_COUNT_RIGHT_CLASS}>{packsIn(shown)}</p>
@@ -92,8 +97,8 @@ export default function StickyHeader(): ReactElement {
             ) : (
               <>
                 <SelectedCount state={state} />
-                <SelectionActions dispatch={dispatch} state={state} />
-                <ClearButton dispatch={dispatch} />
+                <SelectionActions dispatch={dispatch} isCompact state={state} />
+                <ClearButton dispatch={dispatch} isCompact />
               </>
             )}
           </div>
