@@ -1,0 +1,105 @@
+---
+title: 'One-Time Code Input'
+description: 'A one-time code input is a field for the short numeric code that a site sends by text message or e-mail, drawn as a row of one-digit boxes while a single real input underneath receives the typing.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'OTP input'
+  - 'OTP field'
+  - 'One-time password field'
+  - 'Verification code input'
+describedAs:
+  - 'a line of small boxes for typing the six digits that were texted to you'
+  - 'the little boxes after sign-in that wait for a code from a message'
+  - 'a code field where each digit lands in its own square'
+  - 'a row of boxes where pasting the number you were texted fills them all at once'
+  - 'PIN-style squares for the two-step login code from your authenticator app'
+describedAsJa:
+  - 'SMSで届いた6桁の数字を、1桁ずつ入れる横並びの四角い枠'
+  - 'ログインのあとに出てくる、確認コードを入れる小さなマス目'
+  - '数字が1文字ずつ別のマスに入っていく入力欄'
+  - '届いた数字をコピーして貼ると、全部のマスが一度に埋まる入力欄'
+  - '暗証番号を入れるときのように、1桁ずつ区切られた数字の欄'
+notTheSameAs:
+  - entry: text-input
+    difference: 'takes free text of any length in one box, where this field takes a fixed-length code shown as separate boxes'
+  - entry: segmented-control
+    difference: 'is a row of choices you press, where this row of boxes takes typing'
+usedFor: 'Sign-in, sign-up and payment flows show it right after a site sends a six-digit code by text message or e-mail, to prove that the person holds that phone or inbox. It saves effort by taking the code from a phone suggestion or a paste, and by moving the mark to the next box on its own. Because the code expires within minutes, it usually sits beside a resend link and an error line.'
+checks:
+  - 'One real input holds the whole code, so a pasted code fills every box at once.'
+  - 'The input uses the one-time-code autocomplete token and a numeric keyboard hint on a text field, so a phone offers the code and a leading zero survives.'
+  - 'The box waiting for the next digit is marked by more than color, such as a ring or a blinking bar.'
+  - 'Backspace removes the last digit, and the marked box moves back with it.'
+  - 'A wrong code is stated in words beside the boxes, not only by a red outline.'
+read:
+  - title: 'One-Time Code Input (OTP Input)'
+    url: 'https://namethatui.com/web/otp-input'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'the heading "One-Time Code Input (OTP Input)" and the line "also called OTP field, PIN input, verification code input, one-time password field, 2FA code input"'
+  - title: 'One-Time Password Field'
+    url: 'https://www.radix-ui.com/primitives/docs/components/one-time-password-field'
+    publisher: 'Radix Primitives'
+    kind: 'Documentation'
+    lookFor: 'the heading "One-Time Password Field" and the feature "Password manager autofill support"'
+  - title: 'SMS OTP form best practices'
+    url: 'https://web.dev/articles/sms-otp-form'
+    publisher: 'web.dev'
+    kind: 'Article'
+    lookFor: 'the heading "Use the <input> element" and the words "OTP input fields"'
+  - title: 'Input OTP'
+    url: 'https://ui.shadcn.com/docs/components/input-otp'
+    publisher: 'shadcn/ui'
+    kind: 'Documentation'
+    lookFor: 'the heading "Input OTP" and the separator between input groups'
+see: []
+platform: web
+tier: 2
+search:
+  keywords:
+    - otp input
+    - otp field
+    - one-time password field
+    - verification code input
+    - line
+    - small
+    - boxes
+    - typing
+    - six
+    - digits
+    - were
+    - texted
+    - you
+    - little
+    - sign-in
+    - wait
+    - message
+    - each
+    - digit
+    - lands
+    - own
+    - square
+    - row
+    - pasting
+    - number
+    - fills
+    - them
+    - all
+    - once
+    - pin-style
+    - squares
+    - two-step
+    - login
+    - your
+    - authenticator
+    - app
+    - SMSで届いた6桁の数字を、1桁ずつ入れる横並びの四角い枠
+    - ログインのあとに出てくる、確認コードを入れる小さなマス目
+    - 数字が1文字ずつ別のマスに入っていく入力欄
+    - 届いた数字をコピーして貼ると、全部のマスが一度に埋まる入力欄
+    - 暗証番号を入れるときのように、1桁ずつ区切られた数字の欄
+---
+
+<EntryPage />

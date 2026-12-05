@@ -21,6 +21,7 @@ pnpm build:hosted     # the same build with a base address, moved to .hosted-bui
 pnpm preview          # serve the build at http://localhost:4321
 pnpm specimens:record # build, then record each variant's still and accessibility tree
 pnpm keywords:fix     # write each entry's derived search keywords
+pnpm search:dev       # after pnpm build: rank the development questions with the search box's engine, print the top-3 rate
 pnpm live production  # ask the deployed site what it answers (the Live workflow runs it after each deployment)
 ```
 
@@ -60,8 +61,8 @@ file.
 
 - **Area**: the Atlas has 14 areas (`AREA_IDS`): `components`, `patterns`, `interactions`, `layout`, `typography`,
   `color`, `motion`, `effects`, `styles`, `pages`, `ux`, `accessibility`, `devices` and `systems`. Each has an index
-  page, `content/atlas/<area>/index.mdx`, with the body `<AreaEntries area="<area>" />`. The Atlas itself has
-  `content/atlas/index.mdx`.
+  page, `content/atlas/<area>/index.mdx`, with the body `<AreaEntries area="<area>" />` and `search: boost: 0.5` (a
+  list ranks below the entries it lists). The Atlas itself has `content/atlas/index.mdx`.
 - **Entry**: one MDX file per pattern, `content/atlas/<area>/<entry-id>.mdx`, with `type: term`, `mode: wide` and a
   body of `<EntryPage />` only. The page is rendered from the frontmatter. The title is the entry's name and the
   description its one-sentence definition. The other keys:
@@ -86,6 +87,8 @@ file.
   or three `variants` it compares (each an `id` and `chooseWhen`), at least four sources under `read` and at least five
   `checks`, which hold whichever variant is chosen. Its article is written once, inside the one tag `<DecisionPage>`.
   A title that is a question takes a `sidebar.label` that is none, since a row of the page tree is a label at 14px.
+  Optional: `date`, the day it was published as `YYYY-MM-DD`; the Decisions index lists the newest first, and a decision
+  with no `date` comes before every one that has one, since it was written after the days were written down.
 - **System**: one MDX file per design system, `content/systems/<slug>.mdx`, with `type: system`: its `maker`, what it is
   (`whatItIs`) and whom it serves (`servesWhom`) in the site's own words, at least three `principles` and three `tokens`
   (each a `name` as the system's documents write it and what it `says`), at least two official pages under `read`, an
@@ -104,8 +107,9 @@ file.
   - `movesByItself`: whether the variant moves without input.
   - `stillState`: `open` or `closed`, the state the still shows and the specimen starts in.
   - `specimen`: the specimen's file under `specimens/`, such as `drawer/Push.tsx` or `badge/dot.html`.
-  - Optional: `position` (1 is first; the first variant is the one the stage opens on; those without it follow by
-    title), `chosen`, `sourceHash` and `siteKinds`.
+  - Optional: `added` (the day the variant was added, `YYYY-MM-DD`; the Variants index lists the newest first, and a
+    variant with no `added` comes before every one that has one), `position` (1 is first; the first variant is the one
+    the stage opens on; those without it follow by title), `chosen`, `sourceHash` and `siteKinds`.
 
   Beside the file stand its still (`<variant-id>.png`), the still for a phone's stage (`<variant-id>.narrow.png`) and
   its accessibility tree (`<variant-id>.aria.yml`), all written by `pnpm specimens:record` and committed.
@@ -142,6 +146,24 @@ Markdown copy, its search record and its line in `llms.txt`. The route outranks 
 From the top it reads: the title, the decision in one sentence, "Copy page" and "Report a problem"; the question, with
 each variant and when to choose it; the stage with the variants it compares, beside the checks; then the article, Read,
 what each entry the variants belong to is used for, with the way to it, and the checks. `?variant=<id>` opens the page on a variant, as on an entry.
+
+## The index pages
+
+Three pages list what the content holds. Each is a page of the site's own, a route under `pages/`, in the site's frame
+at the whole width with its own first heading, and each is live (linked from the top bar and the Atlas index) only while
+it has something to list (`isLive` in `lib/catalog.ts`):
+
+- **Decisions** (`/decisions`, `pages/decisions/index.astro`): a calm dated list of every decision, the newest first, each
+  row the day and what the decision compares and checks at the left and its question with its sentence at the right.
+- **Variants** (`/variants`, `pages/variants/index.astro`): every variant as a tile, the newest first (a still, a title and
+  one meta line in one link that opens the entry on that variant, `?variant=<id>`). Filters by origin, platform and
+  area stand above the tiles, and each offers only the values a variant has. They are one island
+  (`features/variants-index/VariantFilters.tsx`) that keeps the choice in the address (`?origin=original&area=layout`),
+  so a filtered address reloads to the same list and Back from an entry returns to it. The tiles are the page's own HTML:
+  a page without script lists every variant, and the island hides the tiles that do not match.
+- **A to Z** (`/atlas/a-z`, `pages/atlas/a-z.astro`; the design review's D19 and D24): every published entry by name, each
+  other name listed as a pointer to its entry ("slide-over", then Drawer), under the letters that have a name. The Atlas
+  index links to it with "Browse all entries".
 
 ## The system pages
 

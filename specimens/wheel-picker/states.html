@@ -1,0 +1,495 @@
+<main class="sp" id="sp-top">
+  <h1>Wheel picker</h1>
+  <p class="lead">
+    Columns of values spin under a fixed band. The value that stops inside the
+    band is the chosen one.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Rest</h2>
+      <p class="note">
+        An alarm set to 7:30 AM. Press a row, or Tab in and use the arrow keys.
+        A column stops at its first and last value; it does not wrap.
+      </p>
+      <div class="cols">
+        <div class="cw">
+          <span class="lab">Hour</span>
+          <div class="col" role="radiogroup" aria-label="Hour">
+            <div class="win">
+              <div class="list">
+                <label class="r"><input type="radio" name="hr" />1</label
+                ><label class="r"><input type="radio" name="hr" />2</label
+                ><label class="r"><input type="radio" name="hr" />3</label
+                ><label class="r"><input type="radio" name="hr" />4</label
+                ><label class="r"><input type="radio" name="hr" />5</label
+                ><label class="r"><input type="radio" name="hr" />6</label
+                ><label class="r"
+                  ><input type="radio" name="hr" checked />7</label
+                ><label class="r"><input type="radio" name="hr" />8</label
+                ><label class="r"><input type="radio" name="hr" />9</label
+                ><label class="r"><input type="radio" name="hr" />10</label
+                ><label class="r"><input type="radio" name="hr" />11</label
+                ><label class="r"><input type="radio" name="hr" />12</label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="cw">
+          <span class="lab">Minute</span>
+          <div class="col" role="radiogroup" aria-label="Minute">
+            <div class="win">
+              <div class="list">
+                <label class="r"><input type="radio" name="mn" />00</label
+                ><label class="r"><input type="radio" name="mn" />15</label
+                ><label class="r"
+                  ><input type="radio" name="mn" checked />30</label
+                ><label class="r"><input type="radio" name="mn" />45</label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="cw">
+          <span class="lab">Period</span>
+          <div class="col" role="radiogroup" aria-label="Period">
+            <div class="win">
+              <div class="list">
+                <label class="r"
+                  ><input type="radio" name="pd" checked />AM</label
+                ><label class="r"><input type="radio" name="pd" />PM</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <p class="note">
+        A row lights up under the pointer. The right wheel holds it on.
+      </p>
+      <div class="pair">
+        <div class="cw">
+          <span class="lab">Real hover</span>
+          <div
+            class="col sm"
+            role="radiogroup"
+            aria-label="Reminder, real hover"
+          >
+            <div class="win">
+              <div class="list">
+                <label class="r"><input type="radio" name="h1" />5 min</label
+                ><label class="r"
+                  ><input type="radio" name="h1" checked />10 min</label
+                ><label class="r"><input type="radio" name="h1" />15 min</label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="cw">
+          <span class="lab">Held on</span>
+          <div
+            class="col sm"
+            role="radiogroup"
+            aria-label="Reminder, hover held on"
+          >
+            <div class="win">
+              <div class="list">
+                <label class="r"><input type="radio" name="h2" />5 min</label
+                ><label class="r"
+                  ><input type="radio" name="h2" checked />10 min</label
+                ><label class="r is-hover"
+                  ><input type="radio" name="h2" />15 min</label
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">
+        The chosen row gets a ring. Tab to the left wheel; the right one holds
+        it on.
+      </p>
+      <div class="pair">
+        <div class="cw">
+          <span class="lab">Real focus</span>
+          <div
+            class="col sm"
+            role="radiogroup"
+            aria-label="Reminder, real focus"
+          >
+            <div class="win">
+              <div class="list">
+                <label class="r"><input type="radio" name="f1" />5 min</label
+                ><label class="r"
+                  ><input type="radio" name="f1" checked />10 min</label
+                ><label class="r"><input type="radio" name="f1" />15 min</label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="cw">
+          <span class="lab">Held on</span>
+          <div
+            class="col sm is-focus"
+            role="radiogroup"
+            aria-label="Reminder, focus held on"
+          >
+            <div class="win">
+              <div class="list">
+                <label class="r"><input type="radio" name="f2" />5 min</label
+                ><label class="r"
+                  ><input type="radio" name="f2" checked />10 min</label
+                ><label class="r"><input type="radio" name="f2" />15 min</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Pressed and dragging</h2>
+      <p class="note">
+        A pressed row darkens. Mid-drag the list sits between rows; on release
+        it snaps to the nearest one.
+      </p>
+      <div class="pair">
+        <div class="cw">
+          <span class="lab">Pressed</span>
+          <div class="col sm" role="radiogroup" aria-label="Reminder, pressed">
+            <div class="win">
+              <div class="list">
+                <label class="r"><input type="radio" name="pr" />5 min</label
+                ><label class="r"
+                  ><input type="radio" name="pr" checked />10 min</label
+                ><label class="r is-pressed"
+                  ><input type="radio" name="pr" />15 min</label
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="cw">
+          <span class="lab">Mid-drag</span>
+          <div class="col sm drag" aria-hidden="true">
+            <div class="win">
+              <div class="list">
+                <span class="r">5 min</span><span class="r">10 min</span
+                ><span class="r">15 min</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Unavailable values</h2>
+      <p class="note">
+        Booked slots are dimmed, struck through and skipped by the arrow keys.
+      </p>
+      <div class="cw">
+        <div class="col" role="radiogroup" aria-label="Start time">
+          <div class="win">
+            <div class="list">
+              <label class="r"
+                ><input type="radio" name="un" disabled />9:00 full</label
+              ><label class="r"
+                ><input type="radio" name="un" disabled />9:30 full</label
+              ><label class="r"
+                ><input type="radio" name="un" checked />10:00</label
+              ><label class="r"><input type="radio" name="un" />10:30</label
+              ><label class="r"><input type="radio" name="un" />11:00</label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Disabled</h2>
+      <p class="note">
+        The whole wheel is dimmed. It takes no focus and no flick.
+      </p>
+      <div class="cw">
+        <div
+          class="col sm off"
+          role="radiogroup"
+          aria-label="Reminder, disabled"
+        >
+          <div class="win">
+            <div class="list">
+              <label class="r"
+                ><input type="radio" name="ds" disabled />5 min</label
+              ><label class="r"
+                ><input type="radio" name="ds" checked disabled />10 min</label
+              ><label class="r"
+                ><input type="radio" name="ds" disabled />15 min</label
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp fieldset,
+  .sp dl,
+  .sp dd {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .lab {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+
+  .sp .cols {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    max-width: 20rem;
+  }
+  .sp .pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 7.5rem));
+    gap: 16px;
+  }
+  .sp .cw {
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    min-width: 0;
+    max-width: 7.5rem;
+  }
+  .sp .cols .cw {
+    max-width: none;
+  }
+  .sp .col {
+    position: relative;
+    height: 222px;
+    min-width: 0;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #0d0d0d;
+    overflow: hidden;
+  }
+  .sp .col::before {
+    content: '';
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    top: 88px;
+    height: 44px;
+    border: 1px solid #4d79b8;
+    border-radius: 8px;
+    background: #22324d;
+    pointer-events: none;
+  }
+  .sp .col.sm {
+    height: 134px;
+  }
+  .sp .sm::before {
+    top: 44px;
+  }
+  .sp .win {
+    position: relative;
+    height: 220px;
+    overflow: hidden;
+    mask-image: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.2),
+      #000 36%,
+      #000 64%,
+      rgba(0, 0, 0, 0.2)
+    );
+  }
+  .sp .sm .win {
+    height: 132px;
+    mask-image: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.5),
+      #000 33%,
+      #000 67%,
+      rgba(0, 0, 0, 0.5)
+    );
+  }
+  .sp .list {
+    padding: 88px 0;
+  }
+  .sp .sm .list {
+    padding: 44px 0;
+  }
+  .sp .r input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp .r {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 44px;
+    color: #b3b3b3;
+    font-size: 1.125rem;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+  .sp .r:has(input:checked) {
+    color: #fff;
+    font-weight: 600;
+  }
+  .sp .r:hover,
+  .sp .r.is-hover {
+    background: rgba(255, 255, 255, 0.18);
+  }
+  .sp .r:active,
+  .sp .r.is-pressed {
+    background: rgba(124, 183, 255, 0.42);
+  }
+  .sp .r:has(input:focus-visible),
+  .sp .is-focus .r:has(input:checked) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: -3px;
+  }
+  .sp .r:has(input:disabled) {
+    color: #8a8a8a;
+    text-decoration: line-through;
+    cursor: not-allowed;
+  }
+  .sp .off {
+    opacity: 0.55;
+  }
+  .sp .off .r:has(input:disabled) {
+    text-decoration: none;
+  }
+  .sp .off::before {
+    border-color: #5a5a5a;
+    background: #2a2a2a;
+  }
+  .sp .drag .list {
+    transform: translateY(-66px);
+  }
+  .sp .drag::before {
+    border-style: dashed;
+    background: #2c4468;
+  }
+  .sp .col:has(.r:nth-child(2) :checked) .list {
+    transform: translateY(-44px);
+  }
+  .sp .col:has(.r:nth-child(3) :checked) .list {
+    transform: translateY(-88px);
+  }
+  .sp .col:has(.r:nth-child(4) :checked) .list {
+    transform: translateY(-132px);
+  }
+  .sp .col:has(.r:nth-child(5) :checked) .list {
+    transform: translateY(-176px);
+  }
+  .sp .col:has(.r:nth-child(6) :checked) .list {
+    transform: translateY(-220px);
+  }
+  .sp .col:has(.r:nth-child(7) :checked) .list {
+    transform: translateY(-264px);
+  }
+  .sp .col:has(.r:nth-child(8) :checked) .list {
+    transform: translateY(-308px);
+  }
+  .sp .col:has(.r:nth-child(9) :checked) .list {
+    transform: translateY(-352px);
+  }
+  .sp .col:has(.r:nth-child(10) :checked) .list {
+    transform: translateY(-396px);
+  }
+  .sp .col:has(.r:nth-child(11) :checked) .list {
+    transform: translateY(-440px);
+  }
+  .sp .col:has(.r:nth-child(12) :checked) .list {
+    transform: translateY(-484px);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .list {
+      transition: transform 0.18s ease;
+    }
+    .sp .r {
+      transition: background-color 0.12s ease;
+    }
+  }
+</style>

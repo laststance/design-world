@@ -89,6 +89,33 @@ page's sections: Read, Used for (each entry the variants belong to, once, with i
 what it is used for) and Check, where each check is a card (14px corners, the first surface, 16px text) in a grid of
 columns at least 220px wide.
 
+## The index pages
+
+Decisions (`/decisions`), Variants (`/variants`) and A to Z (`/atlas/a-z`) stand in the frame at the whole width, like a
+decision. Each opens the same way, at the left: the page's one headline (the documentation title step, the display step
+from 64rem) and one sentence under it (17px, the second grey, at most 640px wide). With nothing published a page says
+"Nothing is published yet." in the place of its list, and the top bar links to it only while it has something to list.
+
+- **Decisions**: a calm dated list under a hairline. A row has the day (14px, the second grey) with what the decision
+  compares and checks under it (the third grey) at the left, and at the right the question as a heading (the 22px
+  step) that is the row's link, with the decision in one sentence under it (17px, the second grey). From 48rem the day
+  stands in a column 14rem wide beside the question; below it, above. A row under the pointer or the keyboard is lifted
+  as an index row of the Atlas is, and the whole row is the link's target.
+- **Variants**: the controls stand under the opening, then the tiles. Origin and platform are rows of pills that
+  toggle (the chosen one is lighter and underlined, never colour alone), each with the number of variants it shows;
+  area is a list to pick from, since a dozen areas do not fit a row. Each offers only the values a variant has. While
+  anything is chosen a "Clear filters" pill stands beside the count ("12 variants of 150"; "150 variants of 148
+  entries" while nothing is). The choice is kept in the address, `?origin=original&platform=web&area=layout`. A tile is
+  a still on a ground of the first surface (shown whole, never cropped), a title (16px, weight 500: the entry's name and
+  the variant's) and one meta line (14px, the second grey: area, origin, platform; a trial that was chosen says so);
+  there is no card round it. Two tiles across below 40rem, as many as fit from there. A filter that matches nothing says
+  "No variant matches these filters." with "Clear filters". Where the script did not come, one line says that the filters
+  may not answer, as on an entry page.
+- **A to Z**: pills of one letter (44px wide) link to the groups of the letters that have a name, then each letter as a
+  heading (the 30px step) over its names in columns 17rem wide from 40rem. A row is one link, the whole row its target: an
+  entry's name in white with its area at the end, another name in the second grey with an arrow and the entry it
+  points to ("slide-over", then Drawer). The Atlas index links to it under its list with a "Browse all entries" pill.
+
 ## The entry page
 
 An entry page uses Blume's `wide` mode (sidebar and title, no contents column). From the top: the entry's name (the

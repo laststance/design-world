@@ -1,0 +1,12 @@
+{
+  "id": "pop-up-button--states",
+  "entry": "pop-up-button",
+  "title": "Pop-up button states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A pop-up button closed, open with a checked value, hovered, focused, pressed, with no value chosen and disabled.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "pop-up-button/states.html"
+}

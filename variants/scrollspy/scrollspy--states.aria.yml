@@ -1,0 +1,76 @@
+- main:
+  - heading "Scrollspy" [level=1]
+  - paragraph: A contents list that marks the section being read. The first cell scrolls for real; the cells below hold each state still.
+  - heading "Rest" [level=2]
+  - paragraph: Scroll the article, or press a link. The marked link follows the section on screen where the browser supports scroll-driven animation.
+  - region "Sample article":
+    - navigation "On this page":
+      - link "Overview":
+        - /url: "#sp-a1"
+      - link "Setup":
+        - /url: "#sp-a2"
+      - link "Usage":
+        - /url: "#sp-a3"
+      - link "Limits":
+        - /url: "#sp-a4"
+    - article:
+      - heading "Overview" [level=3]
+      - paragraph: This guide shows how to share a project with your team. Read it top to bottom, or jump with the list.
+      - heading "Setup" [level=3]
+      - paragraph: Create the project, add a name and a due date, then invite people from the Team tab.
+      - heading "Usage" [level=3]
+      - paragraph: Tasks, files and invoices live under one project. Pin the ones you open most.
+      - heading "Limits" [level=3]
+      - paragraph: A project holds up to 500 files. Older files move to the archive.
+  - heading "Current section" [level=2]
+  - paragraph: Pick where the reader is. Exactly one link is marked, with a bar and bold text, never colour alone.
+  - group "Reading position":
+    - text: Reading position
+    - radio "Overview" [checked]
+    - text: Overview
+    - radio "Setup"
+    - text: Setup
+    - radio "Usage"
+    - text: Usage
+    - radio "Limits"
+    - text: Limits
+  - navigation "Contents, static example":
+    - link "Overview":
+      - /url: "#sp-top"
+    - link "Setup":
+      - /url: "#sp-top"
+    - link "Usage":
+      - /url: "#sp-top"
+    - link "Limits":
+      - /url: "#sp-top"
+  - heading "Hover" [level=2]
+  - paragraph: Point at Setup. Usage holds hover on.
+  - navigation "Hover example":
+    - link "Overview":
+      - /url: "#sp-top"
+    - link "Setup":
+      - /url: "#sp-top"
+    - link "Usage":
+      - /url: "#sp-top"
+  - heading "Focus" [level=2]
+  - paragraph: Tab to Setup. Usage holds focus on.
+  - navigation "Focus example":
+    - link "Overview":
+      - /url: "#sp-top"
+    - link "Setup":
+      - /url: "#sp-top"
+    - link "Usage":
+      - /url: "#sp-top"
+  - heading "Pressed" [level=2]
+  - paragraph: Hold the mouse down on Setup. Usage holds the press.
+  - navigation "Pressed example":
+    - link "Overview":
+      - /url: "#sp-top"
+    - link "Setup":
+      - /url: "#sp-top"
+    - link "Usage":
+      - /url: "#sp-top"
+  - heading "Above the first section" [level=2]
+  - paragraph: The reader is still in the introduction, so no link is marked yet.
+  - heading "End of the page" [level=2]
+  - paragraph: A short last section can never reach the reading line, so the end of the scroll counts as the last section.

@@ -1,0 +1,472 @@
+<main class="sp" id="sp-top">
+  <h1>Color well</h1>
+  <p class="lead">
+    A small control painted with the color it holds. Pressing it opens a color
+    picker, and it repaints as the color changes.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Rest</h2>
+      <p class="note">
+        A real color well. Press the square to open your browser's picker and
+        change the paint.
+      </p>
+      <label class="cw"
+        ><input type="color" value="#7cb7ff" /><span class="lab"
+          >Fill color</span
+        ></label
+      >
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <p class="note">
+        The frame brightens under the pointer. The second well holds it on.
+      </p>
+      <label class="cw"
+        ><input type="color" value="#7cb7ff" /><span class="lab"
+          >Fill color</span
+        ></label
+      ><label class="cw"
+        ><input type="color" value="#ffcf70" class="is-hover" /><span
+          class="lab"
+          >Hover held on</span
+        ></label
+      >
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">
+        Tab to the first well for the real ring. The second holds it on.
+      </p>
+      <label class="cw"
+        ><input type="color" value="#7ee2a8" /><span class="lab"
+          >Text color</span
+        ></label
+      ><label class="cw"
+        ><input type="color" value="#7ee2a8" class="is-focus" /><span
+          class="lab"
+          >Focus held on</span
+        ></label
+      >
+    </section>
+    <section class="cell">
+      <h2 class="state">Pressed</h2>
+      <p class="note">
+        The paint sinks while the press is down, just before the picker opens.
+      </p>
+      <label class="cw"
+        ><input type="color" value="#c4a8ff" class="is-pressed" /><span
+          class="lab"
+          >Pressed held on</span
+        ></label
+      >
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Open</h2>
+      <p class="note">
+        The picker is a separate panel: a grid of swatches, a field for the hex
+        code and an eyedropper. The well is only its trigger.
+      </p>
+      <div class="open" aria-hidden="true">
+        <div class="cw">
+          <span class="well pr"></span><span class="lab">Fill color</span>
+        </div>
+        <div class="pop">
+          <div class="sws">
+            <span class="sw s1"></span><span class="sw s2"></span
+            ><span class="sw s3"></span><span class="sw s4 cur"></span
+            ><span class="sw s5"></span><span class="sw s6"></span
+            ><span class="sw s7"></span><span class="sw s8"></span>
+          </div>
+          <div class="bar">
+            <span class="hex">#7CB7FF</span><span class="eye">Eyedropper</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Pale and transparent</h2>
+      <p class="note">
+        The frame keeps a pale paint visible. A transparent paint sits on a
+        checkerboard.
+      </p>
+      <label class="cw"
+        ><input type="color" value="#f5f5f5" /><span class="lab"
+          >Pale fill</span
+        ></label
+      >
+      <div class="cw" aria-hidden="true">
+        <span class="well tr"></span
+        ><span class="lab">40% fill over checkerboard</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Three styles</h2>
+      <p class="note">The same control drawn three ways.</p>
+      <ul class="sty" aria-hidden="true">
+        <li>
+          <span class="well"></span
+          ><span class="lab">Minimal: the swatch alone</span>
+        </li>
+        <li>
+          <span class="well fr"></span
+          ><span class="lab">Default: the swatch in a frame</span>
+        </li>
+        <li>
+          <span class="well xp"><i></i><b></b></span
+          ><span class="lab"
+            >Expanded: swatch and a caret button for the full panel</span
+          >
+        </li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">Disabled</h2>
+      <p class="note">
+        Dimmed and dashed. It takes no focus and opens nothing.
+      </p>
+      <label class="cw"
+        ><input type="color" value="#7cb7ff" disabled /><span class="lab"
+          >Fill color</span
+        ></label
+      >
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .cw {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+  }
+  .sp .lab {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp input[type='color'] {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: pointer;
+  }
+  .sp input[type='color']::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+  .sp input[type='color']::-webkit-color-swatch {
+    border: 2px solid #d4d4d4;
+    border-radius: 10px;
+  }
+  .sp input[type='color']::-moz-color-swatch {
+    border: 2px solid #d4d4d4;
+    border-radius: 10px;
+  }
+  .sp input[type='color']:hover,
+  .sp input[type='color'].is-hover {
+    transform: scale(1.12);
+  }
+  .sp input[type='color']:hover::-webkit-color-swatch,
+  .sp input[type='color'].is-hover::-webkit-color-swatch {
+    border-color: #fff;
+    box-shadow: 0 0 0 3px rgba(124, 183, 255, 0.5);
+  }
+  .sp input[type='color']:hover::-moz-color-swatch,
+  .sp input[type='color'].is-hover::-moz-color-swatch {
+    border-color: #fff;
+  }
+  .sp input[type='color']:active::-webkit-color-swatch,
+  .sp input[type='color'].is-pressed::-webkit-color-swatch {
+    border-color: #fff;
+    box-shadow: inset 0 0 0 5px rgba(0, 0, 0, 0.5);
+    transform: scale(0.88);
+  }
+  .sp input[type='color'].is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp input[type='color']:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  .sp input[type='color']:disabled::-webkit-color-swatch {
+    border-style: dashed;
+  }
+  .sp .well {
+    display: block;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border: 2px solid #d4d4d4;
+    border-radius: 10px;
+    background: #7cb7ff;
+  }
+  .sp .well.pr {
+    border-color: #fff;
+    box-shadow: inset 0 0 0 5px rgba(0, 0, 0, 0.5);
+  }
+  .sp .well.tr {
+    background:
+      linear-gradient(rgba(124, 183, 255, 0.4), rgba(124, 183, 255, 0.4)),
+      conic-gradient(#999 25%, #555 0 50%, #999 0 75%, #555 0) 0 0/12px 12px;
+  }
+  .sp .open {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+  }
+  .sp .pop {
+    display: grid;
+    gap: 12px;
+    width: 100%;
+    max-width: 20rem;
+    padding: 12px;
+    border: 1px solid #6a6a6a;
+    border-radius: 12px;
+    background: #1c1c1c;
+  }
+  .sp .sws {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .sp .sw {
+    display: block;
+    height: 32px;
+    border: 2px solid #b3b3b3;
+    border-radius: 8px;
+  }
+  .sp .s1 {
+    background: #ff9b9b;
+  }
+  .sp .s2 {
+    background: #ffcf70;
+  }
+  .sp .s3 {
+    background: #7ee2a8;
+  }
+  .sp .s4 {
+    background: #7cb7ff;
+  }
+  .sp .s5 {
+    background: #c4a8ff;
+  }
+  .sp .s6 {
+    background: #f5f5f5;
+  }
+  .sp .s7 {
+    background: #8a8a8a;
+  }
+  .sp .s8 {
+    background: #0a0a0a;
+  }
+  .sp .sw.cur {
+    border-color: #fff;
+    box-shadow:
+      0 0 0 2px #0a0a0a,
+      0 0 0 4px #fff;
+  }
+  .sp .bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .hex {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 10px;
+    border: 1px solid #7a7a7a;
+    border-radius: 8px;
+    background: #0a0a0a;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+  }
+  .sp .eye {
+    padding: 6px 10px;
+    border: 1px solid #7a7a7a;
+    border-radius: 999px;
+    background: #1f1f1f;
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+  .sp .sty {
+    display: grid;
+    gap: 12px;
+  }
+  .sp .sty li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .sp .well.fr {
+    width: 56px;
+    height: 36px;
+    padding: 4px;
+    border-color: #7a7a7a;
+    border-radius: 8px;
+    background:
+      linear-gradient(#7cb7ff, #7cb7ff) content-box,
+      #2c2c2c;
+  }
+  .sp .well.xp {
+    display: flex;
+    width: 76px;
+    height: 36px;
+    border-color: #7a7a7a;
+    border-radius: 8px;
+    background: #2c2c2c;
+    overflow: hidden;
+  }
+  .sp .well.xp i {
+    flex: 1;
+    margin: 4px;
+    border-radius: 4px;
+    background: #7cb7ff;
+  }
+  .sp .well.xp b {
+    position: relative;
+    flex: none;
+    width: 24px;
+    border-left: 2px solid #7a7a7a;
+  }
+  .sp .well.xp b::after {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: 7px;
+    width: 7px;
+    height: 7px;
+    border: solid #d4d4d4;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  .sp .sty .well {
+    width: 28px;
+    height: 28px;
+  }
+  .sp .sty .well.fr {
+    width: 44px;
+    height: 28px;
+    padding: 3px;
+  }
+  .sp .sty .well.xp {
+    width: 64px;
+    height: 28px;
+  }
+  .sp .sty .lab {
+    font-weight: 500;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp input[type='color']::-webkit-color-swatch {
+      transition:
+        box-shadow 0.15s ease,
+        border-color 0.15s ease;
+    }
+  }
+</style>

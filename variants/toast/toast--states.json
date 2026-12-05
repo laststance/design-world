@@ -1,0 +1,12 @@
+{
+  "id": "toast--states",
+  "entry": "toast",
+  "title": "Toast states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A toast shown at rest, with an action, hovered, focused, pressed, loading, failed, stacked and gone, each with its name.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "toast/states.html"
+}

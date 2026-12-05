@@ -1,0 +1,12 @@
+{
+  "id": "product-tour--states",
+  "entry": "product-tour",
+  "title": "Product tour steps",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A four-step tour over a small app, stepped with native radios, plus the beacon, first and last step, button hover and focus, and the skipped state.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "product-tour/states.html"
+}

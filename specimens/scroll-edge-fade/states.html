@@ -1,0 +1,541 @@
+<main class="sp" id="sp-top">
+  <h1>Scroll-edge fade</h1>
+  <p class="lead">
+    The edge of a scrolling area dissolves, hinting that more lies beyond it,
+    and the hint leaves when that end is reached.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Scroll-edge fade</h2>
+      <p class="note">
+        Scroll the list with the wheel, a swipe or the arrow keys. The top fade
+        appears once you leave the start; the bottom one leaves at the end.
+      </p>
+      <div class="sw">
+        <div
+          class="scr fade"
+          tabindex="0"
+          role="region"
+          aria-label="Invoices, list with edge fade"
+        >
+          <ul class="rl">
+            <li>Invoice 1041</li>
+            <li>Invoice 1042</li>
+            <li>Invoice 1043</li>
+            <li>Invoice 1044</li>
+            <li>Invoice 1045</li>
+            <li>Invoice 1046</li>
+            <li>Invoice 1047</li>
+            <li>Invoice 1048</li>
+            <li>Invoice 1049</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Where the fades show</h2>
+      <p class="note">Each edge fades only while rows are hidden past it.</p>
+      <ul class="trio">
+        <li>
+          <div class="pic" aria-hidden="true">
+            <div class="msk st">
+              <div class="col">
+                <span class="rw">File 01</span><span class="rw">File 02</span
+                ><span class="rw">File 03</span><span class="rw">File 04</span
+                ><span class="rw">File 05</span><span class="rw">File 06</span>
+              </div>
+            </div>
+          </div>
+          <span>At the start</span>
+        </li>
+        <li>
+          <div class="pic" aria-hidden="true">
+            <div class="msk md m1">
+              <div class="col">
+                <span class="rw">File 01</span><span class="rw">File 02</span
+                ><span class="rw">File 03</span><span class="rw">File 04</span
+                ><span class="rw">File 05</span><span class="rw">File 06</span>
+              </div>
+            </div>
+          </div>
+          <span>In the middle</span>
+        </li>
+        <li>
+          <div class="pic" aria-hidden="true">
+            <div class="msk en m2">
+              <div class="col">
+                <span class="rw">File 01</span><span class="rw">File 02</span
+                ><span class="rw">File 03</span><span class="rw">File 04</span
+                ><span class="rw">File 05</span><span class="rw">File 06</span>
+              </div>
+            </div>
+          </div>
+          <span>At the end</span>
+        </li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">Scroll shadow</h2>
+      <p class="note">
+        The rows stay solid under a soft shadow. Each shadow goes away at its
+        end.
+      </p>
+      <div class="sw">
+        <div
+          class="scr sh"
+          tabindex="0"
+          role="region"
+          aria-label="Invoices, list with scroll shadow"
+        >
+          <ul class="rl">
+            <li>Invoice 1041</li>
+            <li>Invoice 1042</li>
+            <li>Invoice 1043</li>
+            <li>Invoice 1044</li>
+            <li>Invoice 1045</li>
+            <li>Invoice 1046</li>
+            <li>Invoice 1047</li>
+            <li>Invoice 1048</li>
+            <li>Invoice 1049</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">No fade</h2>
+      <p class="note">
+        A row cut in half: is it the last row or the eleventh of ninety?
+      </p>
+      <div class="sw">
+        <div
+          class="scr"
+          tabindex="0"
+          role="region"
+          aria-label="Invoices, list with a hard cut"
+        >
+          <ul class="rl">
+            <li>Invoice 1041</li>
+            <li>Invoice 1042</li>
+            <li>Invoice 1043</li>
+            <li>Invoice 1044</li>
+            <li>Invoice 1045</li>
+            <li>Invoice 1046</li>
+            <li>Invoice 1047</li>
+            <li>Invoice 1048</li>
+            <li>Invoice 1049</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Fade length</h2>
+      <p class="note">
+        About 32 px reads well. At 64 px a partly hidden row is erased.
+      </p>
+      <ul class="trio">
+        <li>
+          <div class="pic" aria-hidden="true">
+            <div class="msk md m1 f16">
+              <div class="col">
+                <span class="rw">File 01</span><span class="rw">File 02</span
+                ><span class="rw">File 03</span><span class="rw">File 04</span
+                ><span class="rw">File 05</span><span class="rw">File 06</span>
+              </div>
+            </div>
+          </div>
+          <span>16 px</span>
+        </li>
+        <li>
+          <div class="pic" aria-hidden="true">
+            <div class="msk md m1 f32">
+              <div class="col">
+                <span class="rw">File 01</span><span class="rw">File 02</span
+                ><span class="rw">File 03</span><span class="rw">File 04</span
+                ><span class="rw">File 05</span><span class="rw">File 06</span>
+              </div>
+            </div>
+          </div>
+          <span>32 px</span>
+        </li>
+        <li>
+          <div class="pic" aria-hidden="true">
+            <div class="msk md m1 f64">
+              <div class="col">
+                <span class="rw">File 01</span><span class="rw">File 02</span
+                ><span class="rw">File 03</span><span class="rw">File 04</span
+                ><span class="rw">File 05</span><span class="rw">File 06</span>
+              </div>
+            </div>
+          </div>
+          <span>64 px</span>
+        </li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">Over a colored ground</h2>
+      <p class="note">
+        A flat overlay paints a band. A mask lets the ground show through.
+      </p>
+      <ul class="duo">
+        <li>
+          <div class="gr" aria-hidden="true">
+            <div class="pn ov">
+              <span class="pl">File 01</span><span class="pl">File 02</span
+              ><span class="pl">File 03</span>
+            </div>
+          </div>
+          <span>Flat overlay</span>
+        </li>
+        <li>
+          <div class="gr" aria-hidden="true">
+            <div class="pn mk">
+              <span class="pl">File 01</span><span class="pl">File 02</span
+              ><span class="pl">File 03</span>
+            </div>
+          </div>
+          <span>Mask</span>
+        </li>
+      </ul>
+    </section>
+    <section class="cell">
+      <h2 class="state">Horizontal rail</h2>
+      <p class="note">
+        At the start of a row of chips only the right edge fades.
+      </p>
+      <div class="rail" aria-hidden="true">
+        <span>Design</span><span>Billing</span><span>Reports</span
+        ><span>Team</span><span>Files</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Keyboard focus</h2>
+      <p class="note">
+        The list takes focus so the arrow keys scroll it. The ring is held on
+        here.
+      </p>
+      <div class="sw is-focus">
+        <div
+          class="scr sm"
+          tabindex="0"
+          role="region"
+          aria-label="Invoices, focus held on"
+        >
+          <ul class="rl">
+            <li>Invoice 1041</li>
+            <li>Invoice 1042</li>
+            <li>Invoice 1043</li>
+            <li>Invoice 1044</li>
+            <li>Invoice 1045</li>
+            <li>Invoice 1046</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp fieldset,
+  .sp dl,
+  .sp dd {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .lab {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+
+  .sp .sw {
+    overflow: hidden;
+    border: 1px solid #3a3a3a;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .sw:has(.scr:focus-visible),
+  .sp .sw.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 3px;
+  }
+  .sp .scr {
+    height: 200px;
+    overflow: auto;
+    scrollbar-width: none;
+  }
+  .sp .scr.sm {
+    height: 132px;
+  }
+  .sp .scr:focus-visible {
+    outline: none;
+  }
+  .sp .rl li,
+  .sp .rw {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    height: 44px;
+    padding: 0 12px;
+    border-bottom: 1px solid #2e2e2e;
+    font-size: 0.9375rem;
+  }
+  .sp .fade {
+    mask-image:
+      linear-gradient(to bottom, transparent, #000 32px),
+      linear-gradient(to top, transparent, #000 32px);
+    mask-size: 100% calc(100% + 32px);
+    mask-repeat: no-repeat;
+    mask-composite: intersect;
+    mask-position:
+      0 -32px,
+      0 -32px;
+  }
+  .sp .sh {
+    background-color: #242424;
+    background-image:
+      linear-gradient(#242424 30%, rgba(36, 36, 36, 0)),
+      linear-gradient(rgba(36, 36, 36, 0), #242424 70%),
+      radial-gradient(
+        farthest-side at 50% 0,
+        rgba(0, 0, 0, 0.9),
+        rgba(0, 0, 0, 0)
+      ),
+      radial-gradient(
+        farthest-side at 50% 100%,
+        rgba(0, 0, 0, 0.9),
+        rgba(0, 0, 0, 0)
+      );
+    background-position:
+      0 0,
+      0 100%,
+      0 0,
+      0 100%;
+    background-size:
+      100% 40px,
+      100% 40px,
+      100% 16px,
+      100% 16px;
+    background-repeat: no-repeat;
+    background-attachment: local, local, scroll, scroll;
+  }
+  .sp .trio,
+  .sp .duo {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .sp .duo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sp .trio li,
+  .sp .duo li {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+  }
+  .sp .pic {
+    height: 132px;
+    overflow: hidden;
+    border: 1px solid #3a3a3a;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .msk {
+    height: 100%;
+  }
+  .sp .pic .rw {
+    padding: 0 8px;
+    font-size: 0.75rem;
+  }
+  .sp .st {
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent);
+  }
+  .sp .md {
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      #000 32px,
+      #000 calc(100% - 32px),
+      transparent
+    );
+  }
+  .sp .en {
+    mask-image: linear-gradient(to bottom, transparent, #000 32px);
+  }
+  .sp .m1 .col {
+    transform: translateY(-66px);
+  }
+  .sp .m2 .col {
+    transform: translateY(-134px);
+  }
+  .sp .f16 {
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      #000 16px,
+      #000 calc(100% - 16px),
+      transparent
+    );
+  }
+  .sp .f64 {
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      #000 64px,
+      #000 calc(100% - 64px),
+      transparent
+    );
+  }
+  .sp .gr {
+    height: 132px;
+    padding: 8px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #6b3fa0, #1f7a8c);
+  }
+  .sp .pn {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+  }
+  .sp .pl {
+    display: flex;
+    align-items: center;
+    height: 36px;
+    margin-bottom: 8px;
+    padding: 0 8px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.22);
+    color: #fff;
+    font-size: 0.75rem;
+  }
+  .sp .ov::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 48px;
+    background: linear-gradient(rgba(20, 20, 20, 0), #141414);
+  }
+  .sp .mk {
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent);
+  }
+  .sp .rail {
+    display: flex;
+    gap: 8px;
+    overflow: hidden;
+    padding: 4px 0;
+    mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent);
+  }
+  .sp .rail span {
+    flex: none;
+    padding: 6px 14px;
+    border: 1px solid #6a6a6a;
+    border-radius: 16px;
+    background: #262626;
+    font-size: 0.875rem;
+    color: #e5e5e5;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes sp-edge {
+      0% {
+        mask-position:
+          0 -32px,
+          0 -32px;
+      }
+      16.327% {
+        mask-position:
+          0 0,
+          0 -32px;
+      }
+      83.673% {
+        mask-position:
+          0 0,
+          0 -32px;
+      }
+      100% {
+        mask-position:
+          0 0,
+          0 0;
+      }
+    }
+    .sp .fade {
+      animation: sp-edge linear both;
+      animation-timeline: scroll(self);
+    }
+  }
+</style>

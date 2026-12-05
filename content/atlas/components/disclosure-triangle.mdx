@@ -1,0 +1,104 @@
+---
+title: 'Disclosure Triangle'
+description: 'A disclosure triangle is a small triangle beside a row or heading that points sideways while its content is hidden and turns downward when the content is shown.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Twisty'
+  - 'Expander arrow'
+  - 'Expand-collapse triangle'
+  - 'Outline disclosure button'
+describedAs:
+  - 'a tiny triangle next to a folder name that flips downward once you open it'
+  - 'a little arrow that points sideways until you click it to show what is inside'
+  - 'the tiny arrow in front of a row that expands a list'
+  - 'in a file list view, the little marker that unfolds a folder into indented files'
+  - 'the tiny play-button-shaped marker that turns a quarter turn when a row opens'
+describedAsJa:
+  - 'フォルダの横にある、開くと下を向く小さな三角形'
+  - 'クリックするまで横を向いていて、中身を開くと下に回る小さな矢印'
+  - '一覧の行の頭に付いて、入れ子の中身を開閉する小さな三角'
+  - '設定画面で見出しの横にあり、押すと項目が下に広がる三角形'
+  - '再生ボタンのような形をしていて、開くと向きが90度回る小さな印'
+notTheSameAs:
+  - entry: disclosure
+    difference: 'is the whole pattern of one control showing or hiding one region, of which the triangle is one way to draw the control'
+  - entry: outline-view
+    difference: 'is the whole hierarchical list, where the triangle is the small control on each of its rows'
+usedFor: 'Outline lists, file trees and inspector panels on the desktop use it to fold a long hierarchy down to the rows that matter. Clicking the triangle or its row label opens or closes the nested rows directly below it. A row with no children shows no triangle, so the missing triangle itself tells the reader that the row is a leaf.'
+checks:
+  - 'The triangle points right while closed and down while open, and its direction matches the state every time.'
+  - 'The control reports its state with aria-expanded on whichever element takes the click.'
+  - 'Its hit area is at least 44 by 44 pixels, far larger than the few pixels it draws.'
+  - 'Enter or Space on the focused triangle toggles it, and a visible focus ring marks it.'
+  - 'A row without children shows no triangle at all.'
+read:
+  - title: 'Disclosure Triangle'
+    url: 'https://namethatui.com/macos/disclosure-triangle'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'the heading "Disclosure Triangle" and the line "also called disclosure control, outline disclosure button, expand-collapse triangle"'
+  - title: 'Disclosure triangle'
+    url: 'https://vocab.design/disclosure-triangle'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Disclosure triangle" and the line "also called twisty (community), expander arrow (community), turner (community)"'
+  - title: '<summary>: The Disclosure Summary element'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/summary'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the advice to "remove the disclosure triangle" with display: block'
+  - title: 'Disclosure (Show/Hide) Pattern'
+    url: 'https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/'
+    publisher: 'W3C APG'
+    kind: 'Pattern'
+    lookFor: 'the heading "Disclosure (Show/Hide) Pattern" and the keyboard interaction for Enter and Space'
+see: []
+platform: desktop
+tier: 2
+search:
+  keywords:
+    - twisty
+    - expander arrow
+    - expand-collapse triangle
+    - outline disclosure button
+    - tiny
+    - next
+    - folder
+    - name
+    - flips
+    - downward
+    - once
+    - you
+    - open
+    - little
+    - points
+    - sideways
+    - click
+    - show
+    - what
+    - inside
+    - front
+    - row
+    - expands
+    - list
+    - file
+    - view
+    - marker
+    - unfolds
+    - indented
+    - files
+    - play-button-shaped
+    - turns
+    - quarter
+    - turn
+    - opens
+    - フォルダの横にある、開くと下を向く小さな三角形
+    - クリックするまで横を向いていて、中身を開くと下に回る小さな矢印
+    - 一覧の行の頭に付いて、入れ子の中身を開閉する小さな三角
+    - 設定画面で見出しの横にあり、押すと項目が下に広がる三角形
+    - 再生ボタンのような形をしていて、開くと向きが90度回る小さな印
+---
+
+<EntryPage />

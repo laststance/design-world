@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { SECTIONS } from '../../lib/site.ts'
+
 import { builtAddresses, pagesInParts } from './built-pages.ts'
 import { pressTab } from './tab-key.ts'
 
@@ -50,14 +52,28 @@ for (const part of pagesInParts(SITE_PAGES)) {
               .join(' ')
               .trim(),
           )
-        return `${headers.length} header: ${parts.join(' | ')}`
+        return { headerCount: headers.length, parts }
       })
+      // The sections the bar links are those that have something published: some of the site's sections, in their order
+      const sectionParts = bar.parts.slice(1, -2)
+      const sectionPlaces = sectionParts.map((part) =>
+        SECTIONS.findIndex(({ label, path }) => part === `${label} ${path}`),
+      )
+      const isBarWhole =
+        bar.headerCount === 1 &&
+        bar.parts[0] === 'Design World /' &&
+        bar.parts.slice(-2).join(' | ') ===
+          'Search | GitHub https://github.com/laststance/design-world' &&
+        sectionParts.includes('Atlas /atlas') &&
+        sectionPlaces.every(
+          (place, index) =>
+            place >= 0 && place > (sectionPlaces[index - 1] ?? -1),
+        )
       // A page whose bar is another one, or that has a second header beside it, is named with what it has
-      if (
-        bar !==
-        '1 header: Design World / | Atlas /atlas | Systems /systems | Search | GitHub https://github.com/laststance/design-world'
-      ) {
-        barsThatDiffer.push(`${address}: ${bar}`)
+      if (!isBarWhole) {
+        barsThatDiffer.push(
+          `${address}: ${bar.headerCount} header: ${bar.parts.join(' | ')}`,
+        )
       }
     }
 
@@ -521,7 +537,7 @@ test('the words of a page are set by the type scale: its title at 40 px and its 
       '.entry-section-head h2',
       '.entry-variant h3',
       '#blume-content article > p',
-      '[data-blume-header] nav a',
+      '[data-blume-header] nav a[aria-current]',
     ].map((selector) => {
       const element = document.querySelector(selector)
       // A part that is not there has no type to report
@@ -549,6 +565,6 @@ test('the words of a page are set by the type scale: its title at 40 px and its 
     '.entry-variant h3 | 22px | 28.6px | -0.33px | 500',
     '#blume-content article > p | 17px | 28.05px | normal | 400',
     // The link of the section the page is in, which "you are here" sets heavier
-    '[data-blume-header] nav a | 14px | 19.6px | normal | 600',
+    '[data-blume-header] nav a[aria-current] | 14px | 19.6px | normal | 600',
   ])
 })

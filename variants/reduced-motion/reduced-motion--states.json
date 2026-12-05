@@ -4,6 +4,7 @@
   "title": "Motion on and reduced",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "One Move checkbox drives a sliding dot and a jumping dot side by side, and a chip whose meaning needs no motion.",
   "platform": "web",
   "movesByItself": false,

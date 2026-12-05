@@ -1,0 +1,50 @@
+- main:
+  - heading "Scrim" [level=1]
+  - paragraph: A see-through dark layer laid over what is behind. It lowers the background so the layer above stays easy to read.
+  - heading "Rest, behind a dialog" [level=2]
+  - paragraph: The scrim dims the page and blocks the pointer. Click the dark area or Cancel to close, or untick the box. It dims and blocks; it does not trap the keyboard.
+  - checkbox "Dialog open Close the dialog Cancel" [checked]
+  - text: Dialog open
+  - paragraph: Invoice 1041 Design review, due 14 Dec
+  - paragraph: Invoice 1042 Hosting, paid
+  - paragraph: Invoice 1043 Workshop, draft
+  - text: Close the dialog
+  - group "Delete invoice dialog": Delete invoice 1041? It leaves every report. Cancel Delete
+  - heading "Strength and blur" [level=2]
+  - paragraph: One dim value, reused everywhere. A blur can sit under it. Choose a strength.
+  - radiogroup "Strength":
+    - radio "20%"
+    - text: 20%
+    - radio "40%" [checked]
+    - text: 40%
+    - radio "60%"
+    - text: 60%
+  - checkbox "Blur the page"
+  - text: Blur the page
+  - paragraph: Invoice 1041 Design review
+  - paragraph: Invoice 1042 Hosting, paid
+  - text: Scrim
+  - heading "Over a picture" [level=2]
+  - paragraph: A flat wash dims the whole picture. A gradient dims only where the words sit. Choose a layer.
+  - radiogroup "Layer":
+    - radio "None"
+    - text: None
+    - radio "Flat"
+    - text: Flat
+    - radio "Gradient" [checked]
+    - text: Gradient
+  - paragraph: Harbour at noon 12 photos
+  - heading "Hover" [level=2]
+  - paragraph: The box that opens the dialog lights up under the pointer. The second one is held on.
+  - checkbox "Dim the page"
+  - text: Dim the page
+  - checkbox "Dim the page (held on)"
+  - text: Dim the page (held on)
+  - heading "Focus" [level=2]
+  - paragraph: "A blue ring on the box. The second one is held on. Focus can still leave the dialog: that takes extra work."
+  - checkbox "Dim the page"
+  - text: Dim the page
+  - checkbox "Dim the page (held on)"
+  - text: Dim the page (held on)
+  - heading "Loading" [level=2]
+  - paragraph: "A busy overlay: the scrim blocks the page while a short job runs, and a word says what it is."

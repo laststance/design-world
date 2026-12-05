@@ -1,0 +1,12 @@
+{
+  "id": "scrollspy--states",
+  "entry": "scrollspy",
+  "title": "Scrollspy states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A contents rail beside a scrolling article, shown live and as still states: the current section, hover, focus, pressed, above the first section and the end of the page.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "scrollspy/states.html"
+}

@@ -1,0 +1,32 @@
+---
+/**
+ * The Decisions index, at `/decisions`: a dated list of every decision, the newest first. It stands in the site's frame
+ * at the whole width, as the decisions' own pages do, with no page tree beside it, and writes its own first heading
+ * ({@link DecisionsIndex}).
+ *
+ * Blume mounts it in every build, and the top bar links to it while a decision is published ({@link isLive}); a
+ * decision's page is the sibling route `[slug].astro`.
+ *
+ * @example
+ * ```text
+ * /decisions
+ * ```
+ */
+import SiteLayout from '../../components/SiteLayout.astro'
+import DecisionsIndex from '../../features/indexes/DecisionsIndex.astro'
+import {
+  DECISIONS_INDEX_LEAD,
+  DECISIONS_INDEX_TITLE,
+} from '../../features/indexes/decisions-index.ts'
+import { DECISIONS_ADDRESS } from '../../lib/catalog.ts'
+---
+
+<SiteLayout
+  description={DECISIONS_INDEX_LEAD}
+  frame="whole-width"
+  isListed={true}
+  route={DECISIONS_ADDRESS}
+  title={DECISIONS_INDEX_TITLE}
+>
+  <DecisionsIndex />
+</SiteLayout>

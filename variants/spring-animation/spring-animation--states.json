@@ -1,0 +1,12 @@
+{
+  "id": "spring-animation--states",
+  "entry": "spring-animation",
+  "title": "Spring settings",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "One ball released with three spring settings and an ease-out for contrast, with the curves, still frames, a clipped overshoot and the reduced-motion jump.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "spring-animation/states.html"
+}

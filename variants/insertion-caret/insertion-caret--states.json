@@ -4,6 +4,7 @@
   "title": "Caret and its colours",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "Real text fields show the browser caret, with four caret colours by name and drawn pictures of blinking, solid, hidden and selected.",
   "platform": "web",
   "movesByItself": false,

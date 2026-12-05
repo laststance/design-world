@@ -1,0 +1,12 @@
+{
+  "id": "segmented-control--states",
+  "entry": "segmented-control",
+  "title": "Segmented states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A working pill bar that reshapes the content below, shown at rest, selected, hovered, focused, pressed, with a disabled segment, disabled whole and with five segments.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "segmented-control/states.html"
+}

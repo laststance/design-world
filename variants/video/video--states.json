@@ -4,6 +4,7 @@
   "title": "Nine player states",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A drawn video player in poster, playing, paused, muted, loading, ended, error, hover and focus states, with a Play checkbox for the motion.",
   "platform": "web",
   "movesByItself": false,
