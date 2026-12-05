@@ -134,8 +134,9 @@ field keeps its name, "Search".
   dimmed by black (`--bg`) at 0.72, so that no row of the page stays legible beside the dialog on a phone.
 - **Marks.** A mark stands on a whole word that the index matched, in white (`--fg`) on `--line-2` (11.4:1): never on
   a little word of a question ("the", "a", "in", "that") nor on the letters inside another word. The last word of the
-  query, still being typed, marks the word it begins; every other word marks that word alone, a plural folded to its
-  singular as the index folds it. A window of text shown under a result's title or in the preview begins and ends
+  query, still being typed, marks the word it begins, even when its letters spell a little word and it is the whole
+  query ("an" marks "animation", never "an"); every other word marks that word alone, a plural folded to its
+  singular and an American spelling to the British one as the index folds them. A window of text shown under a result's title or in the preview begins and ends
   between words. The count in a filter chip is `--fg-3` on an unselected chip and the chip's own black on the selected
   one, with no opacity: Blume's count, the chip's grey at 0.6 of its strength, was 4.05:1.
 - **Preview.** The preview shows each part of an entry (its definition, its other names, its near entries, what it is

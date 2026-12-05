@@ -199,6 +199,43 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     ).toEqual([])
   })
 
+  test('a little word typed on the way to a longer one finds results and marks the words it begins, where a sentence of little words still finds nothing', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    const field = dialog.getByRole('combobox')
+    const miss = dialog.locator('[data-blume-search-miss]')
+
+    // Act
+    await field.fill('an')
+
+    // Assert
+    await expect(dialog.getByRole('option').first()).toBeVisible()
+    await expect(miss).toBeHidden()
+    const marked = await dialog
+      .locator('mark')
+      .evaluateAll((marks) => marks.map((mark) => mark.textContent ?? ''))
+    expect(marked.length).toBeGreaterThan(0)
+    // Each mark begins with the two letters typed, and no little word of a text is marked
+    expect(
+      marked.filter((word) => !word.toLowerCase().startsWith('an')),
+    ).toEqual([])
+    expect(
+      marked.filter((word) =>
+        ['an', 'and', 'any', 'are', 'as'].includes(word.toLowerCase()),
+      ),
+    ).toEqual([])
+
+    // Act
+    await field.fill('the a of an')
+
+    // Assert
+    await expect(miss).toBeVisible()
+  })
+
   test('the result marks stand on whole words the index matched: none on a little word of the question, none on the letters inside another word', async ({
     page,
   }) => {

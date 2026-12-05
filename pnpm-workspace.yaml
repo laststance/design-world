@@ -28,7 +28,11 @@ publicHoistPattern:
 # describes the thing in other words than the page ("photo" for "picture", "circular" for "round"), so each English word is
 # also indexed as the name of the group of words that stand for it (SYNONYM_GROUPS of search/words.ts), and a question
 # typed in Japanese asks in English as well, through a vocabulary of interface words (JAPANESE_VOCABULARY): the text of a
-# page is English, and its Japanese phrases are five short lines. The dialog's marks stay on the query's own words.
+# page is English, and its Japanese phrases are short lines. Round 3 added: the share of the question's weight counts
+# squared (COVERAGE_POWER), an American spelling folds to the British one (foldSpelling, the pairs of
+# lib/writing-rules.ts), a lone little word still being typed ("an", "for") matches by its first letters
+# (isDroppedLittleWord), a page whose title is the whole question comes first (nameOf), and the vocabulary holds the
+# words people say instead of a name. The dialog's marks stay on the query's own words.
 # lib/blume-search.test.ts and scripts/blume-search-patch.test.ts fail on a Blume without it.
 # The same patch changes what a reader sees of a search (components/layout/Search.astro, components/layout/search/types.ts,
 # search/words.ts, and the plain text of a page in dist/cli/chunk-mpx8er7q.js). The dialog's mark (highlight) stood on
