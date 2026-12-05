@@ -57,6 +57,24 @@ function isPanelInert(): boolean {
   )
 }
 
+/**
+ * Scrolls the main area that holds the dropdown, and lets the page hear it.
+ *
+ * @param top - How far to scroll it, in px.
+ * @throws When the page has no main area.
+ */
+async function scrollMainTo(top: number): Promise<void> {
+  const area = container.querySelector('main')
+  // A page without its main area is a mistake of the test
+  if (area === null) {
+    throw new Error('The page has no main area.')
+  }
+  await act(async () => {
+    area.scrollTop = top
+    area.dispatchEvent(new Event('scroll'))
+  })
+}
+
 beforeEach(() => {
   container = document.body.appendChild(document.createElement('div'))
   root = createRoot(container)
@@ -165,22 +183,11 @@ test('stays open on a press inside the panel', async () => {
 test('closes when the page scrolls far from where it stood, and stays when it moves a few px', async () => {
   // Arrange
   await draw('open')
-  const area = container.querySelector('main')
 
   // Act
-  await act(async () => {
-    if (area !== null) {
-      area.scrollTop = 4
-    }
-    area?.dispatchEvent(new Event('scroll'))
-  })
+  await scrollMainTo(4)
   const afterFewPx = trigger().getAttribute('aria-expanded')
-  await act(async () => {
-    if (area !== null) {
-      area.scrollTop = 300
-    }
-    area?.dispatchEvent(new Event('scroll'))
-  })
+  await scrollMainTo(300)
 
   // Assert
   expect(afterFewPx).toBe('true')
