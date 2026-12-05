@@ -1366,6 +1366,13 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'kanban-board.spec.ts': ['@desktop', '@chromium', '@chromium', '@chromium'],
     'menus-specimens.spec.ts': Array.from({ length: 5 }, () => '@chromium'),
     'motion.spec.ts': ['@chromium'],
+    'mui-layouts-b.spec.ts': [
+      '@chromium',
+      '@chromium',
+      '@desktop',
+      '@chromium',
+      '@chromium',
+    ],
     'node-graph.spec.ts': ['@desktop', '@chromium', '@chromium', '@chromium'],
     'page-tree.spec.ts': Array.from({ length: 6 }, () => '@desktop'),
     'pointer-targets.spec.ts': ['@desktop'],
