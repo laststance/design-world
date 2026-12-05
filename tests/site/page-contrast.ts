@@ -40,7 +40,12 @@ export async function contrastOutside(page: Page, hole: Hole): Promise<number> {
   const bottom = Math.ceil(hole.y + hole.height)
   const regions = [
     { x: 0, y: 0, width: viewport.width, height: top },
-    { x: 0, y: bottom, width: viewport.width, height: viewport.height - bottom },
+    {
+      x: 0,
+      y: bottom,
+      width: viewport.width,
+      height: viewport.height - bottom,
+    },
     { x: 0, y: top, width: left, height: bottom - top },
     { x: right, y: top, width: viewport.width - right, height: bottom - top },
   ].filter((region) => region.width >= 1 && region.height >= 1)
@@ -75,7 +80,12 @@ export async function contrastOutside(page: Page, hole: Hole): Promise<number> {
           throw new Error('no canvas context')
         }
         context.drawImage(image, 0, 0)
-        const pixels = context.getImageData(0, 0, image.width, image.height).data
+        const pixels = context.getImageData(
+          0,
+          0,
+          image.width,
+          image.height,
+        ).data
         // Each pixel of the picture, four bytes at a time
         for (let at = 0; at < pixels.length; at += 4) {
           const luminance =
