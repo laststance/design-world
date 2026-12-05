@@ -1,5 +1,5 @@
 {
-  "generatedOn": "2026-12-05",
+  "generatedOn": "2026-12-06",
   "sessions": [
     {
       "hash": "13696b4dd091432f35520d8c060bdfdd731e6c477411f7547a71263ad630b86b",
@@ -114,6 +114,13 @@
       "to": {
         "kind": "variant",
         "variant": "image-well--gallery"
+      }
+    },
+    {
+      "hash": "0687562e75f933f91f0a23ff3ab26d04e51ccf7efff1352c6c0658f66cf018db",
+      "to": {
+        "kind": "variant",
+        "variant": "cookie-consent-banner--preference-dialog"
       }
     },
     {
@@ -1050,6 +1057,13 @@
       }
     },
     {
+      "hash": "44c8aceeac836b9708e9fe754786061ddfff3341ea9a062dab2bb6349288da64",
+      "to": {
+        "kind": "variant",
+        "variant": "cookie-consent-banner--three-button-card"
+      }
+    },
+    {
       "hash": "4552539a8aadd638c69669e89699ab6e83f384c0b08e5edc23816b3b4cb141cc",
       "to": {
         "kind": "not-brought-in",
@@ -1822,6 +1836,13 @@
       }
     },
     {
+      "hash": "79dea3203d9b968be44a3542991e880f8379441246752471298b5eccba707a47",
+      "to": {
+        "kind": "variant",
+        "variant": "cookie-consent-banner--bottom-bar-manage"
+      }
+    },
+    {
       "hash": "7b22435f70ba985c1221f8d16f1a0376b8fd6f1203945d50f3a867a90e7c99e7",
       "to": {
         "kind": "variant",
@@ -2223,6 +2244,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "98449015c64d33333241e215369b7cc8e447d864bcb7a59d9ee5125c547cd51f",
+      "to": {
+        "kind": "variant",
+        "variant": "cookie-consent-banner--corner-accept-reject"
       }
     },
     {
@@ -2794,6 +2822,13 @@
       }
     },
     {
+      "hash": "b794cc344d7f13c197045bf9c215b4ea9402c7a9bbb05a81d79c75b9a9eb65bd",
+      "to": {
+        "kind": "variant",
+        "variant": "cookie-consent-banner--corner-switch-panel"
+      }
+    },
+    {
       "hash": "b7dbf427baa9dea2b016e8f5a32a287ac710832546fd9104d09a5ef49067fd85",
       "to": {
         "kind": "not-brought-in",
@@ -3201,6 +3236,13 @@
       }
     },
     {
+      "hash": "d3472be509f3abcdaca4157840febb4f3e28c73c439e050cc92040063456acbb",
+      "to": {
+        "kind": "variant",
+        "variant": "cookie-consent-banner--modal-decline-accept"
+      }
+    },
+    {
       "hash": "d37da5b70762ca60b4045da92b843e330001862e4159411cc565e59047f67ad7",
       "to": {
         "kind": "variant",
@@ -3247,6 +3289,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "test-output"
+      }
+    },
+    {
+      "hash": "d66710f503f1f2090d8ebe831937617f3c675a17acf34521eb86672e017bc3d7",
+      "to": {
+        "kind": "variant",
+        "variant": "cookie-consent-banner--three-column-bar"
       }
     },
     {
@@ -3671,6 +3720,13 @@
       }
     },
     {
+      "hash": "f002f37df596e86ad89b40686712fe594a06d118f46010f8c2d653874fa943e9",
+      "to": {
+        "kind": "variant",
+        "variant": "cookie-consent-banner--ok-only-notice"
+      }
+    },
+    {
       "hash": "f00ae46137cc5825e9da1b8c96e63f8314b50a4a6fcca0963ea50164079bd85b",
       "to": {
         "kind": "not-brought-in",
@@ -3766,6 +3822,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "capture-script"
+      }
+    },
+    {
+      "hash": "f5ab0431090a5948eb798dd8ab925bccab1447c4737f6a78a9a2964e5d0e94a0",
+      "to": {
+        "kind": "variant",
+        "variant": "cookie-consent-banner--illustrated-three-choice"
       }
     },
     {

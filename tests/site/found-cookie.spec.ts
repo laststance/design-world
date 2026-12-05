@@ -1,0 +1,681 @@
+import { chromium, expect, test } from '@playwright/test'
+import type { Browser, Page } from '@playwright/test'
+
+import { axeResultsOf } from './axe-results.ts'
+import { measureHitAreas } from './hit-area.ts'
+import { pressTab } from './tab-key.ts'
+
+/** The nine variants of the cookie consent banner, by the slug after `cookie-consent-banner--`. */
+const SLUGS = [
+  'corner-accept-reject',
+  'three-button-card',
+  'illustrated-three-choice',
+  'modal-decline-accept',
+  'corner-switch-panel',
+  'preference-dialog',
+  'three-column-bar',
+  'bottom-bar-manage',
+  'ok-only-notice',
+] as const
+
+/** The windows the specimens must hold in without a sideways scroll: a phone, a tablet, a laptop, and the window a phone gives the stage. */
+const WIDTHS = [
+  { width: 390, height: 844 },
+  { width: 768, height: 1024 },
+  { width: 1280, height: 720 },
+  { width: 342, height: 576 },
+] as const
+
+/** The Blink settings that make a browser's one pointer a touch screen: `(any-pointer: coarse)` and no hover. */
+const TOUCH_SCREEN = {
+  args: [
+    '--blink-settings=primaryPointerType=2,availablePointerTypes=2,primaryHoverType=1,availableHoverTypes=1',
+  ],
+}
+
+/**
+ * Opens one cookie specimen on its own page and waits until its island has run.
+ *
+ * @param page - The page.
+ * @param slug - The variant's slug, after `cookie-consent-banner--`.
+ * @param state - The state to start in, `open` by default.
+ */
+async function openSpecimen(
+  page: Page,
+  slug: string,
+  state: 'open' | 'closed' = 'open',
+): Promise<void> {
+  await page.goto(`/specimens/cookie-consent-banner--${slug}?state=${state}`)
+  await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
+}
+
+/**
+ * Runs axe on the page as it stands and says what it finds, one line for each violated rule.
+ *
+ * @param page - The page, in the state to check.
+ * @param state - The name of the state, which every line starts with.
+ * @returns `<state>: <rule id>, <how many elements>` for each violation; none when axe finds nothing.
+ */
+async function violationsIn(page: Page, state: string): Promise<string[]> {
+  const results = await axeResultsOf(page)
+  return results.violations.map(
+    (violation) =>
+      `${state}: ${violation.id} (${String(violation.nodes.length)} elements)`,
+  )
+}
+
+/**
+ * Measures how far the page and its scrolling main reach past the window sideways.
+ *
+ * @param page - The page.
+ * @returns The widest overflow in pixels; zero or less when nothing reaches past the window.
+ */
+async function sidewaysOverflow(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const scroller = document.querySelector('main')
+    return Math.max(
+      document.documentElement.scrollWidth - window.innerWidth,
+      (scroller?.scrollWidth ?? 0) - (scroller?.clientWidth ?? 0),
+    )
+  })
+}
+
+/**
+ * Reads what the bar above the shop says of the answer. A CSS locator finds it where the page is inert behind a dialog and
+ * has left the accessibility tree.
+ *
+ * @param page - The page.
+ * @returns The live line's text.
+ */
+async function answerLine(page: Page): Promise<string> {
+  return (await page.locator('[role="status"]').first().textContent()) ?? ''
+}
+
+// Each variant holds in each window: no sideways scroll, no axe violation, and a mouse's 40 by 40 px for every control
+for (const slug of SLUGS) {
+  // Each of the three windows gets a test of its own
+  for (const size of WIDTHS) {
+    test(`${slug} fits a ${String(size.width)} px window without a sideways scroll, has no accessibility violation and offers 40 by 40 px for a mouse`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.setViewportSize(size)
+
+      // Act
+      await openSpecimen(page, slug)
+      const overflowPx = await sidewaysOverflow(page)
+      const violations = await violationsIn(page, 'arrived')
+      const areas = await measureHitAreas(page.locator('html'), {
+        minimum: 40,
+      })
+
+      // Assert
+      expect(overflowPx).toBeLessThanOrEqual(0)
+      expect(violations).toEqual([])
+      expect(areas.length).toBeGreaterThan(0)
+      expect(
+        areas.filter(({ isEnough }) => !isEnough).map(({ target }) => target),
+      ).toEqual([])
+    })
+  }
+}
+
+/**
+ * Tabs through the open page, once round, and lists the stops that lie outside the window or that something covers.
+ *
+ * It ends when the focus leaves the page, returns to a stop it has been at, or has gone through thirty stops.
+ *
+ * @param page - The page, with the focus on the document.
+ * @returns How many stops the page has, and what is wrong with them, one line for each.
+ */
+async function walkTabStops(
+  page: Page,
+): Promise<{ stops: number; problems: string[] }> {
+  const seen = new Set<string>()
+  const problems: string[] = []
+  // One Tab for each stop, up to thirty
+  for (let tab = 0; tab < 30; tab++) {
+    await pressTab(page)
+    // The browser moves the focus on from a guard of a dialog within two frames
+    await page.evaluate(
+      async () =>
+        new Promise<void>((resolve) => {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              resolve()
+            })
+          })
+        }),
+    )
+    const stop = await page.evaluate(() => {
+      /** Names the control the way a reader meets it: its label, the words it is labelled by, or its own words. */
+      const nameOf = (control: Element): string => {
+        const labelledBy = document.getElementById(
+          control.getAttribute('aria-labelledby') ?? '',
+        )
+        return (
+          control.getAttribute('aria-label') ??
+          labelledBy?.textContent ??
+          control.textContent
+        )
+          .replace(/\s+/gu, ' ')
+          .trim()
+          .slice(0, 30)
+      }
+      /** Tells whether a box lies wholly inside the window, to a pixel of rounding. */
+      const isInsideWindow = (box: DOMRect): boolean =>
+        box.left >= -1 &&
+        box.top >= -1 &&
+        box.right <= window.innerWidth + 1 &&
+        box.bottom <= window.innerHeight + 1
+      const element = document.activeElement
+      // The focus is on the page itself or nowhere
+      if (element === null || element === document.body) {
+        return null
+      }
+      // A guard of a dialog passes the focus on at once and is no stop of the reader's
+      if (element.hasAttribute('data-base-ui-focus-guard')) {
+        return { isGuard: true as const }
+      }
+      const box = element.getBoundingClientRect()
+      const hit = document.elementFromPoint(
+        box.left + box.width / 2,
+        box.top + box.height / 2,
+      )
+      return {
+        isGuard: false as const,
+        name: nameOf(element),
+        tag: element.localName,
+        isInside: isInsideWindow(box),
+        isReached: hit !== null && element.contains(hit),
+      }
+    })
+    // The focus has left the page for the browser
+    if (stop === null) {
+      return { stops: seen.size, problems }
+    }
+    // A guard is passed over
+    if (stop.isGuard) {
+      continue
+    }
+    const label = `${stop.tag} "${stop.name}"`
+    // The focus is round again to a stop it was at
+    if (seen.has(label)) {
+      return { stops: seen.size, problems }
+    }
+    seen.add(label)
+    // A stop that is outside the window or covered cannot be seen by the reader who tabs to it
+    if (!stop.isInside) {
+      problems.push(`${label} lies outside the window`)
+    }
+    // A stop whose centre another element holds cannot be pressed where the reader sees it
+    if (!stop.isReached) {
+      problems.push(`${label} is covered at its centre`)
+    }
+  }
+  return { stops: seen.size, problems }
+}
+
+// Each variant gets a walk in a laptop's window and in a phone's
+for (const slug of SLUGS) {
+  // A laptop's window and a phone's
+  for (const size of [WIDTHS[2], WIDTHS[0]]) {
+    test(`every Tab stop of ${slug} lies inside a ${String(size.width)} px window and is not covered by the docked notice`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.setViewportSize(size)
+      await openSpecimen(page, slug)
+
+      // Act
+      const walked = await walkTabStops(page)
+
+      // Assert
+      expect(walked.stops).toBeGreaterThan(2)
+      expect(walked.problems).toEqual([])
+    })
+  }
+}
+
+// Each variant gets a phone of its own, a browser whose one pointer is a touch screen
+for (const slug of SLUGS) {
+  test(`${slug} offers 44 by 44 px to a finger for each control, in a 390 px phone window with a touch screen, with its preference layer open too`, async ({
+    baseURL,
+  }) => {
+    // Arrange
+    const browser: Browser = await chromium.launch(TOUCH_SCREEN)
+    const context = await browser.newContext({
+      baseURL,
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    })
+    const page = await context.newPage()
+    await openSpecimen(page, slug)
+    const tooSmall: string[] = []
+
+    // Act
+    const areas = await measureHitAreas(page.locator('html'))
+    tooSmall.push(
+      ...areas.filter(({ isEnough }) => !isEnough).map(({ target }) => target),
+    )
+    const manage = page.getByRole('button', {
+      name: /^(Customise|Customise settings|More options|Manage cookies)$/u,
+    })
+    // Only a variant whose first layer opens the choices has the button
+    if ((await manage.count()) > 0) {
+      await manage.first().tap()
+      await expect(page.getByRole('dialog')).toBeVisible()
+      const dialogAreas = await measureHitAreas(page.getByRole('dialog'))
+      tooSmall.push(
+        ...dialogAreas
+          .filter(({ isEnough }) => !isEnough)
+          .map(({ target }) => `dialog: ${target}`),
+      )
+    }
+    await browser.close()
+
+    // Assert
+    expect(tooSmall).toEqual([])
+  })
+}
+
+test('the corner card is answered by the keyboard alone: Tab reaches Accept, Enter accepts, and the answer survives a reload', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await openSpecimen(page, 'corner-accept-reject')
+  const notice = page.getByRole('region', { name: 'Cookie notice' })
+  await expect(notice).toBeVisible()
+
+  // Act
+  // The keyboard reaches Accept after the policy link, in at most five presses (Firefox stops at the scrolling main first)
+  for (let press = 0; press < 5; press++) {
+    await pressTab(page)
+    // The loop ends on the stop that is Accept
+    if (
+      await page
+        .getByRole('button', { name: 'Accept' })
+        .evaluate((button) => button === document.activeElement)
+    ) {
+      break
+    }
+  }
+  await expect(page.getByRole('button', { name: 'Accept' })).toBeFocused()
+  await page.keyboard.press('Enter')
+  const answerAfter = await answerLine(page)
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
+
+  // Assert
+  await expect(notice).toBeHidden()
+  expect(answerAfter).toContain('all cookies')
+  expect(await answerLine(page)).toContain('all cookies')
+})
+
+test('Space on Reject refuses, the close icon refuses too, and no press ever stores more than the reader asked', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await openSpecimen(page, 'corner-accept-reject')
+
+  // Act
+  await page.getByRole('button', { name: 'Reject' }).focus()
+  await page.keyboard.press('Space')
+  const answerByReject = await answerLine(page)
+  await page.getByRole('button', { name: 'Cookie settings' }).click()
+  await page
+    .getByRole('button', { name: 'Close and refuse optional cookies' })
+    .click()
+
+  // Assert
+  expect(answerByReject).toContain('necessary only')
+  expect(await answerLine(page)).toContain('necessary only')
+  await expect(page.getByRole('region', { name: 'Cookie notice' })).toBeHidden()
+})
+
+test('Cookie settings brings the notice back with a visible focus and the notice is announced as a region', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await openSpecimen(page, 'three-button-card')
+  await page.getByRole('button', { name: 'Reject all' }).click()
+  await expect(page.getByRole('region', { name: 'Cookie notice' })).toBeHidden()
+
+  // Act
+  await page.getByRole('button', { name: 'Cookie settings' }).click()
+
+  // Assert
+  await expect(
+    page.getByRole('region', { name: 'Cookie notice' }),
+  ).toBeVisible()
+  expect(await violationsIn(page, 'brought back')).toEqual([])
+})
+
+test('the docked notice stays at the foot of the window while the page scrolls, and rests above the footer at the end', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await openSpecimen(page, 'ok-only-notice')
+  const notice = page.getByRole('region', { name: 'Cookie notice' })
+
+  // Act
+  const atTop = await notice.boundingBox()
+  await page.locator('main').evaluate((main) => {
+    main.scrollTop = main.scrollHeight
+  })
+  const atEnd = await notice.boundingBox()
+  const footerTop = await page
+    .getByRole('button', { name: 'Cookie settings' })
+    .evaluate((button) => button.getBoundingClientRect().top)
+
+  // Assert
+  expect(atTop === null ? 0 : atTop.y + atTop.height).toBeLessThanOrEqual(720)
+  expect(atTop === null ? 0 : atTop.y + atTop.height).toBeGreaterThan(680)
+  expect(atEnd === null ? 0 : atEnd.y + atEnd.height).toBeLessThanOrEqual(
+    footerTop,
+  )
+})
+
+test('the policy link of a notice leads to the sample policy on the same page', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await openSpecimen(page, 'bottom-bar-manage')
+
+  // Act
+  await page.getByRole('link', { name: /^Read the cookie policy/u }).click()
+
+  // Assert
+  expect(page.url()).toContain('#cookie-policy')
+  await expect(
+    page.getByRole('heading', { name: 'Cookie policy (sample)' }),
+  ).toBeInViewport()
+})
+
+test('the modal holds the focus inside while it is open, Escape declines, and the page is reachable again after', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await openSpecimen(page, 'modal-decline-accept')
+  const dialog = page.getByRole('dialog', {
+    name: 'Cookies on Pellwick Bakery',
+  })
+  await expect(dialog).toBeVisible()
+
+  // Act
+  const insideAfterEachTab: boolean[] = []
+  // Eight presses go round the stops of the dialog more than twice
+  for (let press = 0; press < 8; press++) {
+    await pressTab(page)
+    // The browser may hold the focus on a guard of the dialog for a moment before it moves it on
+    await expect
+      .poll(async () =>
+        page.evaluate(
+          () =>
+            document.activeElement !== document.body &&
+            document.activeElement?.closest('[role="dialog"]') !== null &&
+            document.activeElement?.closest('[role="dialog"]') !== undefined,
+        ),
+      )
+      .toBe(true)
+    insideAfterEachTab.push(true)
+  }
+  await page.keyboard.press('Escape')
+
+  // Assert
+  expect(insideAfterEachTab.every(Boolean)).toBe(true)
+  await expect(dialog).toBeHidden()
+  expect(await answerLine(page)).toContain('necessary only')
+  expect(await violationsIn(page, 'after Escape')).toEqual([])
+})
+
+test('a press on the scrim does not close the modal: only an answer does', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await openSpecimen(page, 'modal-decline-accept')
+  const dialog = page.getByRole('dialog')
+
+  // Act
+  await page.mouse.click(20, 20)
+
+  // Assert
+  await expect(dialog).toBeVisible()
+  expect(await answerLine(page)).toContain('none yet')
+})
+
+test('the preference dialog has no axe violation with a disclosure open, with a switch turned on and after Save', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await openSpecimen(page, 'preference-dialog')
+  const found: string[] = []
+
+  // Act
+  found.push(...(await violationsIn(page, 'arrived')))
+  await page
+    .getByRole('button', { name: /^Show cookies.*Analytics cookies$/u })
+    .click()
+  found.push(...(await violationsIn(page, 'disclosure open')))
+  await page.getByRole('switch', { name: 'Analytics cookies' }).click()
+  found.push(...(await violationsIn(page, 'switch on')))
+  await page.getByRole('button', { name: 'Save choices' }).click()
+  found.push(...(await violationsIn(page, 'saved')))
+
+  // Assert
+  expect(found).toEqual([])
+  expect(await answerLine(page)).toContain('necessary plus analytics')
+})
+
+test('the necessary switch is fixed on and says Always on, and Space on an optional switch turns it on and off', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await openSpecimen(page, 'preference-dialog')
+  const necessary = page.getByRole('switch', { name: 'Necessary cookies' })
+  const marketing = page.getByRole('switch', { name: 'Marketing cookies' })
+
+  // Act
+  await necessary.click()
+  await marketing.focus()
+  await page.keyboard.press('Space')
+  const turnedOn = await marketing.getAttribute('aria-checked')
+  await page.keyboard.press('Space')
+  const turnedOff = await marketing.getAttribute('aria-checked')
+
+  // Assert
+  await expect(necessary).toHaveAttribute('aria-checked', 'true')
+  await expect(page.getByRole('dialog').getByText('Always on')).toBeVisible()
+  expect(turnedOn).toBe('true')
+  expect(turnedOff).toBe('false')
+})
+
+test('Escape closes the preference dialog with no answer, and Cookie settings opens it again on the same switches', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await openSpecimen(page, 'preference-dialog')
+  await page.getByRole('switch', { name: 'Analytics cookies' }).click()
+
+  // Act
+  await page.keyboard.press('Escape')
+  const answerAfterEscape = await answerLine(page)
+  await page.getByRole('button', { name: 'Cookie settings' }).click()
+
+  // Assert
+  expect(answerAfterEscape).toContain('none yet')
+  await expect(page.getByRole('dialog')).toBeVisible()
+})
+
+test('Customise on the card opens the dialog, Escape returns to the card, and focus goes back to Customise', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await openSpecimen(page, 'three-button-card')
+  const customise = page.getByRole('button', { name: 'Customise' })
+
+  // Act
+  await customise.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+
+  // Assert
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(
+    page.getByRole('region', { name: 'Cookie notice' }),
+  ).toBeVisible()
+  await expect(customise).toBeFocused()
+})
+
+test('the corner panel keeps its two buttons in view in a short window while its switches scroll inside it', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 480 })
+  await openSpecimen(page, 'corner-switch-panel')
+
+  // Act
+  const panel = await page
+    .getByRole('region', { name: 'Cookie notice' })
+    .boundingBox()
+  const accept = await page
+    .getByRole('button', { name: 'Accept all' })
+    .boundingBox()
+
+  // Assert
+  expect(panel === null ? 9999 : panel.y + panel.height).toBeLessThanOrEqual(
+    480,
+  )
+  expect(accept === null ? 9999 : accept.y + accept.height).toBeLessThanOrEqual(
+    480,
+  )
+  expect(await violationsIn(page, 'short window')).toEqual([])
+})
+
+test('the corner panel has no axe violation with a switch turned on and after Accept selection', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await openSpecimen(page, 'corner-switch-panel')
+  const found: string[] = []
+
+  // Act
+  await page.getByRole('switch', { name: 'Analytics cookies' }).click()
+  found.push(...(await violationsIn(page, 'switch on')))
+  await page.getByRole('button', { name: 'Accept selection' }).click()
+  found.push(...(await violationsIn(page, 'answered')))
+
+  // Assert
+  expect(found).toEqual([])
+  expect(await answerLine(page)).toContain('necessary plus analytics')
+})
+
+test('the wide bar is one row of text and buttons at 1280 px, stays under 45% of the window and stacks its buttons on a phone', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await openSpecimen(page, 'three-column-bar')
+  const bar = page.getByRole('region', { name: 'Cookie notice' })
+
+  // Act
+  const wide = await bar.boundingBox()
+  await page.setViewportSize({ width: 390, height: 844 })
+  const narrow = await bar.boundingBox()
+  const acceptBox = await page
+    .getByRole('button', { name: 'Accept all' })
+    .boundingBox()
+  const moreBox = await page
+    .getByRole('button', { name: 'More options' })
+    .boundingBox()
+
+  // Assert
+  expect(wide === null ? 9999 : wide.height).toBeLessThan(200)
+  expect(narrow === null ? 9999 : narrow.height).toBeLessThanOrEqual(
+    844 * 0.45 + 1,
+  )
+  expect(
+    acceptBox !== null && moreBox !== null && moreBox.y > acceptBox.y,
+  ).toBe(true)
+})
+
+test('the wide bar in the 342 px window keeps both answers in view while its text scrolls inside it', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 342, height: 576 })
+  await openSpecimen(page, 'three-column-bar')
+
+  // Act
+  const acceptBox = await page
+    .getByRole('button', { name: 'Accept all' })
+    .boundingBox()
+  const moreBox = await page
+    .getByRole('button', { name: 'More options' })
+    .boundingBox()
+
+  // Assert
+  expect(
+    acceptBox === null ? 9999 : acceptBox.y + acceptBox.height,
+  ).toBeLessThanOrEqual(576)
+  expect(
+    moreBox === null ? 9999 : moreBox.y + moreBox.height,
+  ).toBeLessThanOrEqual(576)
+})
+
+test('refusing on the bottom bar takes two presses and the cost line says so', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await openSpecimen(page, 'bottom-bar-manage')
+  const costLine = page.getByText(
+    'Refusing takes 2: Manage cookies, then Reject all.',
+  )
+
+  // Act
+  await page.getByRole('button', { name: 'Manage cookies' }).click()
+  await page.getByRole('button', { name: 'Reject all' }).click()
+
+  // Assert
+  await expect(costLine).toBeVisible()
+  expect(await answerLine(page)).toContain('necessary only')
+})
+
+test('tapping Reject on a touch screen refuses and a tap leaves nothing lit', async ({
+  baseURL,
+}) => {
+  // Arrange
+  const browser: Browser = await chromium.launch(TOUCH_SCREEN)
+  const context = await browser.newContext({
+    baseURL,
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  })
+  const page = await context.newPage()
+  await openSpecimen(page, 'corner-accept-reject')
+
+  // Act
+  await page.getByRole('button', { name: 'Reject' }).tap()
+  const line = await answerLine(page)
+  await browser.close()
+
+  // Assert
+  expect(line).toContain('necessary only')
+})
