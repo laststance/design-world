@@ -1,0 +1,45 @@
+- main:
+  - region "Get Brindle on every device":
+    - heading "Get Brindle on every device" [level=1]
+    - article "Desktop app":
+      - heading "Desktop app" [level=2]
+      - paragraph: Write on your desktop
+      - link "Download for macOS":
+        - /url: "#pd-top"
+        - img
+        - text: Download for macOS
+      - link "Download for Windows":
+        - /url: "#pd-top"
+        - img
+        - text: Download for Windows
+    - article "Phone app":
+      - heading "Phone app" [level=2]
+      - paragraph: Take your notes along
+      - link "Download for phone":
+        - /url: "#pd-top"
+        - img
+        - text: Download for phone
+    - article "Hedgerow":
+      - heading "Hedgerow" [level=2]
+      - paragraph: A browser that files pages for you
+      - link "Join the waitlist":
+        - /url: "#pd-top"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: The five buttons above are real links that lead nowhere, since a specimen has no page to go to. Each look below is held still beside its name.
+    - list:
+      - listitem:
+        - heading "Rest" [level=3]
+        - paragraph: A flat grey bar with a drawn glyph and the name of the target.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: The pointer lightens the bar. A touch screen has no hover.
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is on the button: a blue ring stands off its edge."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: The bar darkens and its words give a little, so a press differs from a hover.
+      - listitem:
+        - heading "Not out yet" [level=3]
+        - paragraph: A product that is not out keeps its card, and its button asks for a place on the waitlist instead of offering a download.

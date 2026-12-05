@@ -1,0 +1,15 @@
+{
+  "id": "cookie-consent-banner--modal-decline-accept",
+  "entry": "cookie-consent-banner",
+  "title": "Modal with two equal answers",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A notice that holds the page back and still does not trap the reader: Decline and Accept are one style, the second paragraph says what a refusal does, and Escape declines.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "cookie-consent-banner/ModalDeclineAccept.tsx",
+  "position": 4,
+  "sourceHash": "d3472be509f3abcdaca4157840febb4f3e28c73c439e050cc92040063456acbb"
+}

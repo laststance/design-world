@@ -1,0 +1,48 @@
+- main:
+  - link "Hobwick":
+    - /url: "#wp-top"
+  - navigation "Main":
+    - link "Presets":
+      - /url: "#wp-top"
+    - link "Help":
+      - /url: "#wp-top"
+  - link "Get early access":
+    - /url: "#wp-top"
+  - region "Borrow a better routine":
+    - heading "Borrow a better routine" [level=1]
+    - paragraph: Presets are saved edits that run in one line. Browse the ones writers keep coming back to, then remix them.
+    - link "Get early access to presets":
+      - /url: "#wp-top"
+  - region "The ones we keep coming back to":
+    - heading "The ones we keep coming back to" [level=2]
+    - article:
+      - heading "Shorter" [level=3]:
+        - link "Shorter":
+          - /url: "#wp-top"
+      - paragraph: Cuts a draft by a third and keeps every date and number exactly as it was written.
+    - article:
+      - heading "Plain words" [level=3]:
+        - link "Plain words":
+          - /url: "#wp-top"
+      - paragraph: Swaps jargon for everyday words and lists what it changed so that you can undo any swap.
+    - article:
+      - heading "Steady tone" [level=3]:
+        - link "Steady tone":
+          - /url: "#wp-top"
+      - paragraph: Evens out the mood of a long message so that the last paragraph sounds like the first.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: The three cards and both buttons above are real links that lead nowhere, since a specimen has no page to go to. Each look below is held still beside its name.
+    - list:
+      - listitem:
+        - heading "Card at rest" [level=3]
+        - paragraph: The name is large over the picture, and the plain name under it is what a reader and a screen reader get.
+      - listitem:
+        - heading "Card, hover" [level=3]
+        - paragraph: The card's shadow deepens and the picture inside it grows 4%. A touch screen shows neither.
+      - listitem:
+        - heading "Card, focus" [level=3]
+        - paragraph: "The keyboard is on the card's link: a blue ring runs round the whole card, which is the link's target."
+      - listitem:
+        - heading "Main button, press" [level=3]
+        - paragraph: The dark pill darkens and its words give a little. A hover only lightens it.

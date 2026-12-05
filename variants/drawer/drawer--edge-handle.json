@@ -1,0 +1,14 @@
+{
+  "id": "drawer--edge-handle",
+  "entry": "drawer",
+  "title": "Secondary drawer on an edge handle",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A second drawer hangs off the panel that chose it and opens from a handle on its edge, so detail slides over the stage without covering the list; the handle's chevron turns with the state.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "drawer/EdgeHandle.tsx",
+  "sourceHash": "b8dc8f09291cecf53c7d008126b02a9efaca5843e73573ac2bc736653fda878d"
+}
