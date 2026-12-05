@@ -917,7 +917,6 @@
   .sp .cp:active,
   .sp .cp.is-active {
     background: var(--prs);
-    transform: scale(0.94);
   }
   .sp .cp.corner:hover,
   .sp .cp.corner.is-hover,
@@ -962,6 +961,11 @@
       transition:
         background-color 0.15s ease,
         transform 0.1s ease;
+    }
+    /* The press sinks a little for a reader who allows motion, and stays put for one who does not */
+    .sp .cp:active,
+    .sp .cp.is-active {
+      transform: scale(0.96);
     }
   }
 </style>

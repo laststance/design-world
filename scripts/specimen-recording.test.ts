@@ -46,13 +46,8 @@ test("records every variant the review build shows, at its window size and at a 
   )
 
   // Assert
-  // A variant has a wide job and a narrow one (a phone's variant has the wide one alone), whatever entries are added
-  expect(allJobs).toHaveLength(
-    reviewCatalog.variants.reduce(
-      (count, variant) => count + (variant.platform === 'mobile' ? 1 : 2),
-      0,
-    ),
-  )
+  // Every variant has a job for its own window and one for a phone's stage, a phone's variant too, whatever entries are added
+  expect(allJobs).toHaveLength(reviewCatalog.variants.length * 2)
   expect(jobs).toEqual([
     {
       variantId: 'drawer--overlay',

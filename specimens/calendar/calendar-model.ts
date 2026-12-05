@@ -23,6 +23,11 @@ export interface CalendarState {
   readonly visibleMonth: IsoDate
   /** The day that holds the keyboard: the one tab stop of the grid. */
   readonly focusDate: IsoDate
+  /**
+   * The day whose events the list names: the last day the reader stood on or pressed. The month buttons move the keyboard's
+   * day with the month, and leave this one where it was, so that the list never names a day nobody went to.
+   */
+  readonly detailDate: IsoDate
   /** The day the week starts on. */
   readonly weekStart: WeekStart
   /** Whether a press chooses one day or the ends of a range. */
@@ -534,6 +539,7 @@ export function initialCalendarState(): CalendarState {
   return {
     visibleMonth: startOfMonth(PRETEND_TODAY),
     focusDate: PRETEND_TODAY,
+    detailDate: PRETEND_TODAY,
     weekStart: 0,
     mode: 'single',
     selection: { kind: 'none' },
@@ -554,7 +560,7 @@ export function initialCalendarState(): CalendarState {
  * ```
  */
 function pressDay(state: CalendarState, date: IsoDate): CalendarState {
-  const focused = { ...state, focusDate: date }
+  const focused = { ...state, focusDate: date, detailDate: date }
   // A closed day takes the keyboard but is never chosen
   if (isUnavailable(date)) {
     return { ...focused, message: `${dayName(date)} is unavailable.` }
@@ -617,6 +623,7 @@ export function calendarReducer(
       return {
         ...state,
         focusDate: action.date,
+        detailDate: action.date,
         visibleMonth: startOfMonth(action.date),
         message:
           startOfMonth(action.date) === state.visibleMonth
@@ -636,6 +643,7 @@ export function calendarReducer(
       return {
         ...state,
         focusDate: PRETEND_TODAY,
+        detailDate: PRETEND_TODAY,
         visibleMonth: startOfMonth(PRETEND_TODAY),
         message: `Showing today, ${dayName(PRETEND_TODAY)}.`,
       }
