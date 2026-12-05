@@ -36,6 +36,7 @@ interface Step {
 interface Job {
   readonly 'continue-on-error'?: boolean
   readonly if?: string
+  readonly needs?: string | readonly string[]
   readonly 'timeout-minutes'?: number
   readonly strategy?: {
     readonly matrix?: { readonly shard?: readonly number[] }
@@ -120,9 +121,13 @@ test('runs the four fallow checks on every push to main and every pull request, 
   // Arrange
   const scripts = packageScripts()
   const workflow = readWorkflow('fallow.yml')
-  const checkJobs = ['dead-code', 'dupes', 'architecture', 'health'].map(
+  const testWorkflow = readWorkflow('test.yml')
+  const checkJobs = ['dead-code', 'dupes', 'architecture'].map(
     (name) => workflow.jobs[name],
   )
+  // The fourth runs in the Test workflow, after the merge of the unit tests' coverage that it scores from
+  const healthJob = testWorkflow.jobs.merge
+  const healthStep = healthJob?.steps.find((step) => step.run === 'pnpm health')
 
   // Act
   const commandsOfEachJob = checkJobs.map(runCommandsOf)
@@ -138,13 +143,18 @@ test('runs the four fallow checks on every push to main and every pull request, 
 
   // Assert
   expect(runsOnPushAndPullRequest(workflow)).toBe(true)
+  expect(runsOnPushAndPullRequest(testWorkflow)).toBe(true)
   expect(commandsOfEachJob).toEqual([
     ['pnpm dead-code'],
     ['pnpm dupes'],
     ['pnpm architecture'],
-    ['pnpm test:unit', 'pnpm health'],
   ])
   expect(jobsThatMayPass).toEqual([])
+  expect(workflow.jobs).not.toHaveProperty('health')
+  // The health step of the merge job may not pass on its own account: it is not conditional, and it does not go on
+  expect(healthStep?.if).toBeUndefined()
+  expect(healthStep?.['continue-on-error']).toBeUndefined()
+  expect(healthJob?.['continue-on-error']).toBeUndefined()
   expect([
     scripts['dead-code'],
     scripts.dupes,
@@ -223,10 +233,10 @@ test("reports fallow audit, flags, security candidates, similar code and suppres
   expect(manifest.devDependencies.fallow).toBe('3.50.0')
 })
 
-test('scores fallow health from the measured coverage of the unit tests: the health job measures it first, and the health script reads coverage/coverage-final.json, which fallow will not do without', () => {
+test('scores fallow health from the measured coverage of the unit tests: the job that merges the shards’ coverage runs health after it, and the health script reads coverage/coverage-final.json, which fallow will not do without', () => {
   // Arrange
   const scripts = packageScripts()
-  const workflow = readWorkflow('fallow.yml')
+  const workflow = readWorkflow('test.yml')
   const fixture = mkdtempSync(join(tmpdir(), 'design-world-coverage-'))
   mkdirSync(join(fixture, 'lib'))
   writeFileSync(
@@ -240,7 +250,10 @@ test('scores fallow health from the measured coverage of the unit tests: the hea
   )
 
   // Act
-  const healthCommands = runCommandsOf(workflow.jobs.health)
+  const coverageCommands = runCommandsOf(workflow.jobs.merge).filter(
+    (command) =>
+      command.startsWith('pnpm test:unit') || command === 'pnpm health',
+  )
   const verifyCommands = (scripts.verify ?? '')
     .split('&&')
     .map((command) => command.trim())
@@ -263,7 +276,11 @@ test('scores fallow health from the measured coverage of the unit tests: the hea
   }
 
   // Assert
-  expect(healthCommands).toEqual(['pnpm test:unit', 'pnpm health'])
+  // The merge writes coverage/coverage-final.json, and health reads it in the next step
+  expect(coverageCommands).toEqual([
+    expect.stringContaining('pnpm test:unit --merge-reports'),
+    'pnpm health',
+  ])
   expect(scripts.health).toContain('--coverage coverage/coverage-final.json')
   expect(runWithoutCoverageFile.status).toBe(2)
   expect(runWithoutCoverageFile.stdout).toContain(
@@ -276,10 +293,10 @@ test('scores fallow health from the measured coverage of the unit tests: the hea
   expect(verifyCommands).toContain('pnpm health')
 })
 
-test('fails the run on a function whose branches the unit tests do not reach: fallow health scores CRAP from measured coverage of every folder with logic, at its default thresholds, in pnpm verify and in the health job', () => {
+test('fails the run on a function whose branches the unit tests do not reach: fallow health scores CRAP from measured coverage of every folder with logic, at its default thresholds, in pnpm verify and in the job that merges the shards’ coverage', () => {
   // Arrange
   const scripts = packageScripts()
-  const workflow = readWorkflow('fallow.yml')
+  const workflow = readWorkflow('test.yml')
   const fallowConfiguration: Record<string, unknown> = JSON.parse(
     readFileSync('.fallowrc.json', 'utf8'),
   )
@@ -308,35 +325,122 @@ test('fails the run on a function whose branches the unit tests do not reach: fa
   expect(fallowConfiguration).not.toHaveProperty('health')
   expect(foldersNotMeasured).toEqual([])
   expect(verifyCommands.at(-1)).toBe('pnpm health')
-  expect(runCommandsOf(workflow.jobs.health)).toEqual([
-    'pnpm test:unit',
-    'pnpm health',
-  ])
-  expect(workflow.jobs.health?.['continue-on-error']).toBeUndefined()
+  expect(runCommandsOf(workflow.jobs.merge).at(-1)).toBe('pnpm health')
+  expect(workflow.jobs.merge?.['continue-on-error']).toBeUndefined()
 })
 
-test('runs the unit tests with V8 coverage and writes coverage/coverage-final.json, in pnpm test:unit and in the CI unit job', () => {
+/**
+ * Reads one job of a workflow file, which the test names because it must be there.
+ *
+ * @param file - The file's name in `.github/workflows/`.
+ * @param name - The job's name in the file.
+ * @returns The job.
+ * @throws When the file has no such job.
+ */
+function jobOf(file: string, name: string): Job {
+  const job = readWorkflow(file).jobs[name]
+  // A test that asks for a job the file lacks says so, and does not go on with nothing
+  if (job === undefined) {
+    throw new Error(`${file} has no job ${name}`)
+  }
+  return job
+}
+
+test('runs the unit tests in shards, each measuring V8 coverage and keeping it in a blob, the shards numbered 1 to the last with no gap and each taking its total from the matrix, so that a changed matrix leaves no share unrun', () => {
   // Arrange
   const scripts = packageScripts()
   const manifest: { devDependencies: Record<string, string> } = JSON.parse(
     readFileSync('package.json', 'utf8'),
   )
-  const workflow = readWorkflow('test.yml')
   const coverage = vitestConfig.test?.coverage
+  const unitJob = jobOf('test.yml', 'unit')
 
   // Act
-  const unitCommands = runCommandsOf(workflow.jobs.unit)
+  const shards = unitJob.strategy?.matrix?.shard ?? []
+  const shardCommands = runCommandsOf(unitJob)
 
   // Assert
   expect(coverage?.provider).toBe('v8')
   expect(coverage?.reporter).toEqual(expect.arrayContaining(['json']))
   expect(coverage?.reportsDirectory).toBe('coverage')
+  // A local run takes the suite whole, with coverage
   expect(scripts['test:unit']).toBe('vitest run --coverage')
   expect(manifest.devDependencies['@vitest/coverage-v8']).toBe(
     manifest.devDependencies.vitest,
   )
-  expect(unitCommands).toEqual(['pnpm test:unit'])
+  // Every shard measures coverage (`pnpm test:unit` carries --coverage) and keeps it in a blob with its results
+  expect(shardCommands).toEqual([
+    'pnpm test:unit --shard="$SHARD" --reporter=default --reporter=blob',
+  ])
+  expect(shards).toEqual(
+    Array.from({ length: shards.length }, (_unused, index) => index + 1),
+  )
+  expect(shards.length).toBeGreaterThan(1)
+  expect(unitJob.env?.SHARD).toBe(
+    '${{ matrix.shard }}/${{ strategy.job-total }}',
+  )
+  expect(unitJob.strategy).toMatchObject({ 'fail-fast': false })
+  expect(unitJob['timeout-minutes']).toBeLessThanOrEqual(10)
+})
+
+test('keeps the blob of every shard and merges them: one upload for each shard, one download of all of them, and a merge job that needs the shards and writes the one coverage file', () => {
+  // Arrange
+  const workflow = readWorkflow('test.yml')
+  const unitJob = jobOf('test.yml', 'unit')
+  const mergeJob = jobOf('test.yml', 'merge')
+
+  // Act
+  const uploads = unitJob.steps.filter((step) =>
+    step.uses?.startsWith('actions/upload-artifact@'),
+  )
+  const downloads = mergeJob.steps.filter((step) =>
+    step.uses?.startsWith('actions/download-artifact@'),
+  )
+
+  // Assert
+  expect(uploads.map((step) => step.with?.name)).toEqual([
+    'vitest-shard-${{ matrix.shard }}',
+  ])
+  expect(uploads.map((step) => step.with?.['include-hidden-files'])).toEqual([
+    true,
+  ])
+  expect(mergeJob.needs).toBe('unit')
+  expect(downloads.map((step) => step.with)).toEqual([
+    {
+      pattern: 'vitest-shard-*',
+      path: '.vitest',
+      'merge-multiple': true,
+    },
+  ])
+  expect(runCommandsOf(mergeJob)).toContainEqual(
+    expect.stringContaining('pnpm test:unit --merge-reports'),
+  )
   expect(runsOnPushAndPullRequest(workflow)).toBe(true)
+})
+
+test('fails the check of the unit tests when a shard did not pass, when a shard’s report is missing, or when a test file did not run exactly once, so that the merged coverage is never made of fewer tests than the suite has', () => {
+  // Arrange
+  const mergeJob = readWorkflow('test.yml').jobs.merge
+  const steps = mergeJob?.steps ?? []
+
+  // Act
+  const guardOfTheShards = steps.find(
+    (step) => step.if === "${{ needs.unit.result != 'success' }}",
+  )
+  const scripts = runCommandsOf(mergeJob)
+  const checkOfTheReports = scripts.find((script) =>
+    script.includes('reports=(.vitest/blob/blob-*.json)'),
+  )
+  const checkOfTheFiles = scripts.find((script) =>
+    script.includes('vitest list --filesOnly'),
+  )
+
+  // Assert
+  expect(mergeJob?.if).toBe('${{ !cancelled() }}')
+  expect(guardOfTheShards?.run).toContain('exit 1')
+  expect(checkOfTheReports).toContain('-ne "$total"')
+  expect(checkOfTheFiles).toContain('new Set(files).size')
+  expect(checkOfTheFiles).toContain('-ne "$ran"')
 })
 
 test('runs lint, type check, unit tests with V8 coverage and the Playwright tests, the lens snapshot test among them, as the jobs of CI', () => {
@@ -349,13 +453,19 @@ test('runs lint, type check, unit tests with V8 coverage and the Playwright test
     lint: runCommandsOf(readWorkflow('lint.yml').jobs.lint),
     typecheck: runCommandsOf(readWorkflow('typecheck.yml').jobs.typecheck),
     unit: runCommandsOf(readWorkflow('test.yml').jobs.unit),
+    merge: runCommandsOf(readWorkflow('test.yml').jobs.merge),
     e2e: runCommandsOf(readWorkflow('e2e.yml').jobs.e2e),
   }
 
   // Assert
   expect(commandsByWorkflow.lint).toEqual(['pnpm lint'])
   expect(commandsByWorkflow.typecheck).toEqual(['pnpm typecheck'])
-  expect(commandsByWorkflow.unit).toEqual(['pnpm test:unit'])
+  expect(commandsByWorkflow.unit).toEqual([
+    'pnpm test:unit --shard="$SHARD" --reporter=default --reporter=blob',
+  ])
+  expect(commandsByWorkflow.merge).toContainEqual(
+    expect.stringContaining('pnpm test:unit --merge-reports'),
+  )
   // CI runs what pnpm test:e2e runs, in two steps: the builds beside the browser install, then the Playwright run
   expect(commandsByWorkflow.e2e).toEqual([
     'pnpm exec playwright install --with-deps chromium',
@@ -414,11 +524,12 @@ test('has every pull request run the quick gates: lint, types, unit tests with c
   const gates = [
     { file: 'lint.yml', command: 'pnpm lint' },
     { file: 'typecheck.yml', command: 'pnpm typecheck' },
-    { file: 'test.yml', command: 'pnpm test:unit' },
+    { file: 'test.yml', command: 'pnpm test:unit --shard' },
+    { file: 'test.yml', command: 'pnpm test:unit --merge-reports' },
     { file: 'fallow.yml', command: 'pnpm dead-code' },
     { file: 'fallow.yml', command: 'pnpm dupes' },
     { file: 'fallow.yml', command: 'pnpm architecture' },
-    { file: 'fallow.yml', command: 'pnpm health' },
+    { file: 'test.yml', command: 'pnpm health' },
     { file: 'fallow.yml', command: 'pnpm exec fallow audit' },
   ]
 
