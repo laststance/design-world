@@ -702,3 +702,158 @@ test('once a day the Rebuild workflow asks Vercel for a new production build thr
   })
   expect(scripts['rebuild:daily']).toBe('jiti scripts/daily-rebuild.ts')
 })
+
+/** A job of the Production QA workflow, with what the tests below read of it. */
+interface QaJob {
+  readonly name: string
+  readonly if?: string
+  readonly needs?: string
+  readonly permissions?: Readonly<Record<string, string>>
+  readonly strategy?: {
+    readonly 'fail-fast': boolean
+    readonly matrix: { readonly engine: string[]; readonly shard: number[] }
+  }
+  readonly steps: readonly (Step & {
+    readonly with?: Readonly<Record<string, unknown>>
+  })[]
+}
+
+/**
+ * Reads the Production QA workflow.
+ *
+ * @returns What the workflow runs on, who it may write as, and its jobs.
+ */
+function readProductionQa(): {
+  readonly on: Readonly<Record<string, unknown>>
+  readonly permissions: Readonly<Record<string, string>>
+  readonly jobs: {
+    readonly plan: QaJob
+    readonly pages: QaJob
+    readonly report: QaJob
+  }
+} {
+  const workflow: ReturnType<typeof readProductionQa> = parse(
+    readFileSync('.github/workflows/production-qa.yml', 'utf8'),
+  )
+  return workflow
+}
+
+test('once Vercel reports the production deployment of a commit of main as done, the Production QA workflow plans the pages the merge changed and a fixed sample, and opens them in the three engines at the commit the status is of; a schedule and a start by hand plan the whole sitemap', () => {
+  // Arrange
+  const workflow = readProductionQa()
+  const { plan, pages } = workflow.jobs
+
+  // Act
+  const checkouts = [plan, pages, workflow.jobs.report].map((job) =>
+    job.steps.find((step) => step.uses?.startsWith('actions/checkout@')),
+  )
+
+  // Assert
+  expect(Object.keys(workflow.on)).toEqual([
+    'status',
+    'schedule',
+    'workflow_dispatch',
+  ])
+  expect(workflow.on.schedule).toEqual([{ cron: '47 22 * * *' }])
+  expect(plan.if).toBe(
+    "github.event_name != 'status' || (github.event.context == 'Vercel' && github.event.state == 'success' && contains(github.event.branches.*.name, 'main'))",
+  )
+  expect(checkouts.map((checkout) => checkout?.with?.ref)).toEqual([
+    '${{ github.event.sha || github.sha }}',
+    '${{ github.event.sha || github.sha }}',
+    '${{ github.event.sha || github.sha }}',
+  ])
+  expect(runCommandsOf(plan)).toEqual([
+    "pnpm qa:plan --scope ${{ github.event_name == 'status' && 'changed' || 'full' }} ${{ github.event.sha && format('--commit {0}', github.event.sha) || '' }}",
+  ])
+  expect(pages.needs).toBe('plan')
+  expect(pages.if).toBe("${{ !cancelled() && needs.plan.result == 'success' }}")
+  expect(pages.strategy?.matrix).toEqual({
+    engine: ['chromium', 'firefox', 'webkit'],
+    shard: [1, 2, 3, 4],
+  })
+  expect(pages.strategy?.['fail-fast']).toBe(false)
+  expect(runCommandsOf(pages)).toEqual([
+    'pnpm exec playwright install --with-deps ${{ matrix.engine }}',
+    "pnpm qa:production --engine ${{ matrix.engine }} --shard ${{ matrix.shard }}/4 ${{ github.event.sha && format('--commit {0}', github.event.sha) || '' }} --plan .qa-production/plan.json --concurrency 4 --wait-minutes 10 --out .qa-production/${{ matrix.engine }}-${{ matrix.shard }}.json",
+  ])
+})
+
+test('the Production QA workflow keeps the plan and the result of every share, also of one that failed, and reports last, also when a page job failed, with the permissions to comment and label on that job alone', () => {
+  // Arrange
+  const workflow = readProductionQa()
+  const { plan, pages, report } = workflow.jobs
+  const scripts = packageScripts()
+
+  // Act
+  const uploadOfPlan = plan.steps.find((step) =>
+    step.uses?.startsWith('actions/upload-artifact@'),
+  )
+  const downloadOfPlan = pages.steps.find((step) =>
+    step.uses?.startsWith('actions/download-artifact@'),
+  )
+  const uploadsOfPages = pages.steps.filter((step) =>
+    step.uses?.startsWith('actions/upload-artifact@'),
+  )
+  const downloadOfReport = report.steps.find((step) =>
+    step.uses?.startsWith('actions/download-artifact@'),
+  )
+  const reportStep = report.steps.find((step) => step.run !== undefined)
+
+  // Assert
+  expect(workflow.permissions).toEqual({ contents: 'read' })
+  expect(plan.permissions).toEqual({
+    contents: 'read',
+    'pull-requests': 'read',
+  })
+  expect(pages.permissions).toBeUndefined()
+  expect(report.permissions).toEqual({
+    contents: 'read',
+    issues: 'write',
+    'pull-requests': 'write',
+  })
+  expect(uploadOfPlan?.with?.name).toBe('plan-for-qa')
+  expect(downloadOfPlan?.with).toEqual({
+    name: 'plan-for-qa',
+    path: '.qa-production',
+  })
+  expect(report.needs).toBe('pages')
+  expect(report.if).toBe(
+    "${{ !cancelled() && needs.pages.result != 'skipped' }}",
+  )
+  expect(uploadsOfPages).toHaveLength(1)
+  expect(uploadsOfPages[0]?.if).toBe('${{ always() }}')
+  expect(uploadsOfPages[0]?.with?.path).toBe(
+    '.qa-production/${{ matrix.engine }}-${{ matrix.shard }}.json',
+  )
+  expect(downloadOfReport?.with).toEqual({
+    pattern: 'qa-*',
+    path: 'qa-results',
+    'merge-multiple': true,
+  })
+  expect(reportStep?.run).toBe(
+    "pnpm qa:report qa-results ${{ github.event.sha && format('--commit {0}', github.event.sha) || '' }}",
+  )
+  expect(scripts['qa:plan']).toBe('jiti scripts/qa-plan.ts')
+  expect(scripts['qa:production']).toBe('jiti scripts/qa-production.ts')
+  expect(scripts['qa:report']).toBe('jiti scripts/qa-report.ts')
+})
+
+test('the shares of the Production QA workflow are as many as the matrix has, so that no address is left to a share that does not run', () => {
+  // Arrange
+  const workflow = readProductionQa()
+  const { pages } = workflow.jobs
+  const command = runCommandsOf(pages).find((run) =>
+    run.startsWith('pnpm qa:production'),
+  )
+
+  // Act
+  const shareCount = /--shard \$\{\{ matrix\.shard \}\}\/(?<count>\d+)/u.exec(
+    command ?? '',
+  )?.groups?.count
+
+  // Assert
+  expect(shareCount).toBe('4')
+  expect(pages.strategy?.matrix.shard).toHaveLength(4)
+  expect(pages.name).toBe('${{ matrix.engine }} ${{ matrix.shard }}/4')
+})
