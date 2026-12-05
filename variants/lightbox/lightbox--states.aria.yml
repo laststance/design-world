@@ -1,0 +1,40 @@
+- main:
+  - heading "Lightbox" [level=1]
+  - paragraph: One image lifted out of a grid and shown large over a darkened page, with arrows to step through the set and a way out.
+  - heading "Rest, open" [level=2]
+  - paragraph: Choose a number to open that photo, or Closed to go back to the grid. In the picture, press a thumbnail, an arrow or the dark area. The counter always says where you are.
+  - radiogroup "Showing":
+    - radio "Closed Dark area, closes the viewer Close viewer Close viewer Close viewer Close viewer"
+    - text: Closed
+    - radio "1 Open photo 1 Previous photo"
+    - text: "1"
+    - radio "2 Open photo 2 Next photo Previous photo" [checked]
+    - text: "2"
+    - radio "3 Open photo 3 Next photo Previous photo"
+    - text: "3"
+    - radio "4 Open photo 4 Next photo"
+    - text: "4"
+  - text: Open photo 1 Open photo 2 Open photo 3 Open photo 4 Dark area, closes the viewer
+  - group "Photo 2 of 4": Close viewer Previous photo Green hills 2 of 4 Next photo
+  - heading "Hover" [level=2]
+  - paragraph: A thumbnail gets a white frame under the pointer, to say it opens. The second row holds the third one hovered.
+  - heading "Focus" [level=2]
+  - paragraph: Keys step through the set. The picked number takes a blue ring. The second row holds the ring on.
+  - radiogroup "Photo, live":
+    - radio "Photo 1" [checked]
+    - text: Photo 1
+    - radio "Photo 2"
+    - text: Photo 2
+  - radiogroup "Photo, held on":
+    - radio "Photo 1" [checked]
+    - text: Photo 1
+    - radio "Photo 2"
+    - text: Photo 2
+  - heading "Loading" [level=2]
+  - paragraph: A small preview shows first, then the full size replaces it. A word says what is coming.
+  - heading "Error" [level=2]
+  - paragraph: If the picture fails, the frame stays the same size and says so. Arrows and the exit still work.
+  - heading "First photo" [level=2]
+  - paragraph: On the first photo, Previous is switched off and dimmed. It stays in place so Next does not move.
+  - heading "Empty" [level=2]
+  - paragraph: With no photos, there is nothing to open, so the grid says how to add some.

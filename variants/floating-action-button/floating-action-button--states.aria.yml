@@ -1,0 +1,53 @@
+- main:
+  - heading "Floating action button" [level=1]
+  - paragraph: A round raised button that floats in a corner above the content and carries the one main action of the screen.
+  - heading "Rest" [level=2]
+  - paragraph: "A round button fixed in the corner. Scroll the list: rows slide under it, and the last row clears it."
+  - list "Invoices":
+    - listitem: Invoice 1041 Paid
+    - listitem: Invoice 1042 Due
+    - listitem: Invoice 1043 Draft
+    - listitem: Invoice 1044 Paid
+    - listitem: Invoice 1045 Due
+    - listitem: Invoice 1046 Draft
+    - listitem: Invoice 1047 Paid
+  - button "New invoice"
+  - heading "Speed dial open" [level=2]
+  - paragraph: The plus turns to a cross and small labelled actions rise above it. Press it to close.
+  - group:
+    - list:
+      - listitem:
+        - link "New invoice":
+          - /url: "#sp-top"
+      - listitem:
+        - link "New client":
+          - /url: "#sp-top"
+      - listitem:
+        - link "New task":
+          - /url: "#sp-top"
+  - heading "Hover" [level=2]
+  - paragraph: "First: real hover. Second: held on. The button lifts and its fill lightens."
+  - button "New invoice"
+  - button "New invoice"
+  - heading "Focus" [level=2]
+  - paragraph: Tab to the first. The second holds focus on. A ring is added.
+  - button "New invoice"
+  - button "New invoice"
+  - heading "Pressed" [level=2]
+  - paragraph: Hold the first down. The second is held on. The button sinks and its shadow shrinks.
+  - button "New invoice"
+  - button "New invoice"
+  - heading "Disabled" [level=2]
+  - paragraph: Grey and flat with no shadow. It takes no focus.
+  - button "New invoice" [disabled]
+  - heading "Sizes" [level=2]
+  - paragraph: Small 44, regular 56 and large 80 pixels.
+  - button "New invoice"
+  - text: Small
+  - button "New invoice"
+  - text: Regular
+  - button "New invoice"
+  - text: Large
+  - heading "Extended" [level=2]
+  - paragraph: A pill with the verb on it, for when a plus alone would be a guess.
+  - button "New invoice"

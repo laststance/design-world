@@ -1,0 +1,769 @@
+<main class="sp" id="sp-top">
+  <h1>Carousel</h1>
+  <p class="lead">
+    A frame that shows one slide of a longer row. Arrows and dots move the row.
+    The first cell below really works.
+  </p>
+  <label class="opt"><input type="checkbox" id="sp-play" />Play motion</label>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Rest</h2>
+      <p class="note">
+        Three slides. Use the arrows or the dots, or Left and Right on a dot.
+      </p>
+      <div
+        class="cr"
+        role="group"
+        aria-roledescription="carousel"
+        aria-label="Weekly reports"
+      >
+        <div class="view">
+          <div class="track">
+            <div
+              class="slide s1"
+              role="group"
+              aria-roledescription="slide"
+              aria-label="1 of 3"
+            >
+              <div>
+                <p class="pos">1 of 3</p>
+                <p class="big">7</p>
+                <p class="note">invoices due this week</p>
+              </div>
+              <span class="bars" aria-hidden="true"
+                ><i></i><i></i><i></i><i></i
+              ></span>
+            </div>
+            <div
+              class="slide s2"
+              role="group"
+              aria-roledescription="slide"
+              aria-label="2 of 3"
+            >
+              <div>
+                <p class="pos">2 of 3</p>
+                <p class="big">18</p>
+                <p class="note">tasks open in this project</p>
+              </div>
+              <span class="bars" aria-hidden="true"
+                ><i></i><i></i><i></i><i></i
+              ></span>
+            </div>
+            <div
+              class="slide s3"
+              role="group"
+              aria-roledescription="slide"
+              aria-label="3 of 3"
+            >
+              <div>
+                <p class="pos">3 of 3</p>
+                <p class="big">4</p>
+                <p class="note">files waiting for review</p>
+              </div>
+              <span class="bars" aria-hidden="true"
+                ><i></i><i></i><i></i><i></i
+              ></span>
+            </div>
+          </div>
+        </div>
+        <div class="ctl">
+          <fieldset class="dots">
+            <legend class="vh">Choose a slide</legend>
+            <label class="dot"
+              ><input
+                class="vh"
+                type="radio"
+                name="sp-k"
+                id="k1"
+                checked
+                aria-label="Slide 1" /><span></span
+            ></label>
+            <label class="dot"
+              ><input
+                class="vh"
+                type="radio"
+                name="sp-k"
+                id="k2"
+                aria-label="Slide 2" /><span></span
+            ></label>
+            <label class="dot"
+              ><input
+                class="vh"
+                type="radio"
+                name="sp-k"
+                id="k3"
+                aria-label="Slide 3" /><span></span
+            ></label>
+          </fieldset>
+          <button
+            type="button"
+            class="arw prv a1"
+            disabled
+            aria-label="Previous slide"
+          ></button>
+          <label class="arw prv a2" for="k1" aria-hidden="true"></label>
+          <label class="arw prv a3" for="k2" aria-hidden="true"></label>
+          <label class="arw nxt a1" for="k2" aria-hidden="true"></label>
+          <label class="arw nxt a2" for="k3" aria-hidden="true"></label>
+          <button
+            type="button"
+            class="arw nxt a3"
+            disabled
+            aria-label="Next slide"
+          ></button>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <p class="note">Point at the first row. The second row holds hover on.</p>
+      <div class="kit">
+        <button
+          type="button"
+          class="arw prv"
+          aria-label="Previous slide"
+        ></button
+        ><button type="button" class="dot" aria-label="Slide 2">
+          <span></span></button
+        ><button type="button" class="arw nxt" aria-label="Next slide"></button>
+      </div>
+      <div class="kit">
+        <button
+          type="button"
+          class="arw prv is-hover"
+          aria-label="Previous slide"
+        ></button
+        ><button type="button" class="dot is-hover" aria-label="Slide 2">
+          <span></span></button
+        ><button
+          type="button"
+          class="arw nxt is-hover"
+          aria-label="Next slide"
+        ></button>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">Tab to the first row. The second row holds focus on.</p>
+      <div class="kit">
+        <button
+          type="button"
+          class="arw prv"
+          aria-label="Previous slide"
+        ></button
+        ><button type="button" class="dot" aria-label="Slide 2">
+          <span></span></button
+        ><button type="button" class="arw nxt" aria-label="Next slide"></button>
+      </div>
+      <div class="kit">
+        <button
+          type="button"
+          class="arw prv is-focus"
+          aria-label="Previous slide"
+        ></button
+        ><button type="button" class="dot is-focus" aria-label="Slide 2">
+          <span></span></button
+        ><button
+          type="button"
+          class="arw nxt is-focus"
+          aria-label="Next slide"
+        ></button>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Pressed</h2>
+      <p class="note">
+        Hold the mouse down on the first row. The second row holds the press.
+      </p>
+      <div class="kit">
+        <button
+          type="button"
+          class="arw prv"
+          aria-label="Previous slide"
+        ></button
+        ><button type="button" class="dot" aria-label="Slide 2">
+          <span></span></button
+        ><button type="button" class="arw nxt" aria-label="Next slide"></button>
+      </div>
+      <div class="kit">
+        <button
+          type="button"
+          class="arw prv is-pressed"
+          aria-label="Previous slide"
+        ></button
+        ><button type="button" class="dot is-pressed" aria-label="Slide 2">
+          <span></span></button
+        ><button
+          type="button"
+          class="arw nxt is-pressed"
+          aria-label="Next slide"
+        ></button>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">First and last slide</h2>
+      <p class="note">
+        An end of the row has nothing to step to, so its arrow is disabled and
+        leaves the Tab order.
+      </p>
+      <div class="kit">
+        <button
+          type="button"
+          class="arw prv"
+          disabled
+          aria-label="Previous slide"
+        ></button
+        ><span class="pos">Slide 1 of 3</span
+        ><button type="button" class="arw nxt" aria-label="Next slide"></button>
+      </div>
+      <div class="kit">
+        <button
+          type="button"
+          class="arw prv"
+          aria-label="Previous slide"
+        ></button
+        ><span class="pos">Slide 3 of 3</span
+        ><button
+          type="button"
+          class="arw nxt"
+          disabled
+          aria-label="Next slide"
+        ></button>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Auto-rotating</h2>
+      <p class="note">
+        Tick Play motion to start. It stops while the pointer or focus is
+        inside, and while Pause is ticked. With reduced motion it stays on slide
+        1.
+      </p>
+      <div
+        class="cr2"
+        role="group"
+        aria-roledescription="carousel"
+        aria-label="Team news"
+      >
+        <div class="view">
+          <div class="track">
+            <div
+              class="slide"
+              role="group"
+              aria-roledescription="slide"
+              aria-label="1 of 3"
+            >
+              <p class="cap">Welcome back, team</p>
+            </div>
+            <div
+              class="slide"
+              role="group"
+              aria-roledescription="slide"
+              aria-label="2 of 3"
+            >
+              <p class="cap">New file rules</p>
+            </div>
+            <div
+              class="slide"
+              role="group"
+              aria-roledescription="slide"
+              aria-label="3 of 3"
+            >
+              <p class="cap">Holiday hours</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <label class="opt"
+          ><input type="checkbox" id="sp-pause" />Pause rotation</label
+        ><span class="word"
+          ><span class="s-off">Stopped</span><span class="s-run">Rotating</span
+          ><span class="s-hold">Paused</span></span
+        >
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Peek of the next slide</h2>
+      <p class="note">
+        Part of the next card shows, which says there is more. Swipe, or focus
+        it and use the arrow keys.
+      </p>
+      <div class="peek" tabindex="0" role="region" aria-label="Recent files">
+        <div class="card">
+          <p class="cap">Budget.xlsx</p>
+          <p class="note">Edited today</p>
+        </div>
+        <div class="card">
+          <p class="cap">Brief.docx</p>
+          <p class="note">Edited Monday</p>
+        </div>
+        <div class="card">
+          <p class="cap">Logo.svg</p>
+          <p class="note">Edited May 2</p>
+        </div>
+        <div class="card">
+          <p class="cap">Notes.txt</p>
+          <p class="note">Edited May 1</p>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Loading</h2>
+      <p class="note">
+        Slides are on the way, so grey blocks hold their place and the controls
+        are disabled.
+      </p>
+      <div class="view" aria-busy="true">
+        <div class="slide sk">
+          <p class="vh">Loading slides</p>
+          <span class="b1"></span><span class="b2"></span>
+        </div>
+      </div>
+      <div class="kit">
+        <button
+          type="button"
+          class="arw prv"
+          disabled
+          aria-label="Previous slide"
+        ></button
+        ><span class="pos">Loading…</span
+        ><button
+          type="button"
+          class="arw nxt"
+          disabled
+          aria-label="Next slide"
+        ></button>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">One slide only</h2>
+      <p class="note">
+        With a single slide, the arrows and dots are left out: there is nothing
+        to step to.
+      </p>
+      <div class="view">
+        <div class="slide s1">
+          <div>
+            <p class="big">7</p>
+            <p class="note">invoices due this week</p>
+          </div>
+          <span class="bars" aria-hidden="true"
+            ><i></i><i></i><i></i><i></i
+          ></span>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp fieldset,
+  .sp legend {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    padding: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible,
+  .sp .is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp label:has(> input.vh:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .word {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+
+  .sp .cr,
+  .sp .cr2,
+  .sp .view {
+    min-width: 0;
+  }
+  .sp .view {
+    overflow: hidden;
+    border: 1px solid #3a3a3a;
+    border-radius: 10px;
+    background: #0f0f0f;
+  }
+  .sp .track {
+    display: flex;
+  }
+  .sp .slide {
+    flex: 0 0 100%;
+    min-width: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    min-height: 9rem;
+    padding: 16px;
+  }
+  .sp .pos {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #b3b3b3;
+  }
+  .sp .big {
+    font-size: 2.25rem;
+    line-height: 1.1;
+    font-weight: 700;
+  }
+  .sp .bars {
+    display: flex;
+    align-items: flex-end;
+    flex: none;
+    gap: 6px;
+    height: 80px;
+  }
+  .sp .bars i {
+    display: block;
+    width: 14px;
+    height: 30%;
+    border-radius: 3px 3px 0 0;
+    background: #7cb7ff;
+  }
+  .sp .bars i:nth-child(2) {
+    height: 55%;
+  }
+  .sp .bars i:nth-child(3) {
+    height: 80%;
+  }
+  .sp .bars i:nth-child(4) {
+    height: 100%;
+  }
+  .sp .s2 .bars {
+    flex-direction: row-reverse;
+  }
+  .sp .s3 i:nth-child(odd) {
+    height: 90%;
+  }
+  .sp .ctl,
+  .sp .kit {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .sp .kit {
+    justify-content: flex-start;
+  }
+  .sp .dots {
+    display: flex;
+    order: 1;
+  }
+  .sp .prv {
+    order: 0;
+  }
+  .sp .nxt {
+    order: 2;
+  }
+  .sp .arw {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid #7a7a7a;
+    border-radius: 50%;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    cursor: pointer;
+  }
+  .sp .arw::before {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border: solid currentColor;
+    border-width: 0 0 3px 3px;
+    transform: rotate(45deg);
+    margin-left: 4px;
+  }
+  .sp .arw.nxt::before {
+    transform: rotate(-135deg);
+    margin: 0 4px 0 0;
+  }
+  .sp .arw:hover,
+  .sp .arw.is-hover {
+    border-color: #fff;
+    background: #333;
+  }
+  .sp .arw:active,
+  .sp .arw.is-pressed {
+    border-color: #7cb7ff;
+    background: #0a0a0a;
+    box-shadow: inset 0 0 0 2px #7cb7ff;
+  }
+  .sp .arw:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .sp .cr .a1,
+  .sp .cr .a2,
+  .sp .cr .a3 {
+    display: none;
+  }
+  .sp .cr:has(#k1:checked) .a1,
+  .sp .cr:has(#k2:checked) .a2,
+  .sp .cr:has(#k3:checked) .a3 {
+    display: inline-grid;
+  }
+  .sp .dot {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    cursor: pointer;
+  }
+  .sp .dot span {
+    width: 12px;
+    height: 12px;
+    border: 2px solid #b3b3b3;
+    border-radius: 6px;
+  }
+  .sp .dot:hover span,
+  .sp .dot.is-hover span {
+    border-color: #fff;
+    background: #4a4a4a;
+  }
+  .sp .dot:active span,
+  .sp .dot.is-pressed span {
+    transform: scale(0.8);
+  }
+  .sp .dot:has(input:checked) span {
+    width: 28px;
+    border-color: #7cb7ff;
+    background: #7cb7ff;
+  }
+  .sp .cr:has(#k2:checked) .track {
+    transform: translateX(-100%);
+  }
+  .sp .cr:has(#k3:checked) .track {
+    transform: translateX(-200%);
+  }
+  .sp .cr2 .slide {
+    min-height: 5rem;
+    align-items: center;
+  }
+  .sp .s-run,
+  .sp .s-hold {
+    display: none;
+  }
+  .sp .peek {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    scroll-snap-type: x mandatory;
+    scrollbar-color: #7a7a7a #1f1f1f;
+  }
+  .sp .card {
+    flex: 0 0 44%;
+    min-width: 0;
+    display: grid;
+    gap: 4px;
+    align-content: center;
+    min-height: 5rem;
+    padding: 12px;
+    border: 1px solid #3a3a3a;
+    border-radius: 10px;
+    background: #0f0f0f;
+    scroll-snap-align: start;
+  }
+  .sp .sk {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-content: stretch;
+    align-content: center;
+    gap: 12px;
+  }
+  .sp .sk span {
+    display: block;
+    height: 20px;
+    border-radius: 6px;
+    background: #2a2a2a;
+  }
+  .sp .sk .b2 {
+    width: 60%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .track {
+      transition: transform 0.35s ease;
+    }
+    .sp:has(#sp-play:checked) .cr2 .track {
+      animation: sp-rot 9s infinite;
+    }
+    .sp .cr2:hover .track,
+    .sp .cr2:focus-within .track,
+    .sp:has(#sp-pause:checked) .cr2 .track {
+      animation-play-state: paused;
+    }
+    .sp:has(#sp-play:checked) .s-off {
+      display: none;
+    }
+    .sp:has(#sp-play:checked) .s-run {
+      display: inline;
+    }
+    .sp:has(#sp-play:checked):has(#sp-pause:checked) .s-run {
+      display: none;
+    }
+    .sp:has(#sp-play:checked):has(#sp-pause:checked) .s-hold {
+      display: inline;
+    }
+    @keyframes sp-rot {
+      0%,
+      28% {
+        transform: translateX(0);
+      }
+      33%,
+      61% {
+        transform: translateX(-100%);
+      }
+      66%,
+      94% {
+        transform: translateX(-200%);
+      }
+      100% {
+        transform: translateX(0);
+      }
+    }
+  }
+</style>

@@ -1,0 +1,490 @@
+<main class="sp" id="sp-top">
+  <h1>One-time code input</h1>
+  <p class="lead">
+    Six boxes are drawn; one real input behind them takes the typing, the paste
+    and the phone's suggestion.
+  </p>
+  <label class="opt"
+    ><input type="checkbox" id="sp-play" /><span
+      >Play motion <small>(still when reduced motion is on)</small></span
+    ></label
+  >
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Rest</h2>
+      <p class="note">
+        Empty and waiting. Type six digits, or paste 428193 to fill every box at
+        once.
+      </p>
+      <span class="lab">Verification code</span>
+      <div class="otp">
+        <span class="bx" aria-hidden="true"
+          ><i></i><i></i><i></i><i></i><i></i><i></i></span
+        ><input
+          id="c-rest"
+          type="text"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          maxlength="6"
+          pattern="[0-9]*"
+          placeholder=" "
+          value=""
+          aria-label="Verification code"
+        />
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Active box</h2>
+      <p class="note">
+        The box that takes the next digit has a ring and a bar. In a real build
+        the ring follows the typing; here it stays on box 4.
+      </p>
+      <div
+        class="otp pic"
+        role="img"
+        aria-label="Digits 4, 2 and 8 typed, the fourth box is active"
+      >
+        <span class="bx" aria-hidden="true"
+          ><i class="on">4</i><i class="on">2</i><i class="on">8</i
+          ><i class="act"></i><i></i><i></i
+        ></span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <p class="note">
+        The boxes lighten under the pointer. The second field holds it on.
+      </p>
+      <span class="lab">Real hover</span>
+      <div class="otp">
+        <span class="bx" aria-hidden="true"
+          ><i></i><i></i><i></i><i></i><i></i><i></i></span
+        ><input
+          id="c-hov1"
+          type="text"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          maxlength="6"
+          pattern="[0-9]*"
+          placeholder=" "
+          value=""
+          aria-label="Verification code, real hover"
+        />
+      </div>
+      <span class="lab">Held on</span>
+      <div class="otp is-hover">
+        <span class="bx" aria-hidden="true"
+          ><i></i><i></i><i></i><i></i><i></i><i></i></span
+        ><input
+          id="c-hov2"
+          type="text"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          maxlength="6"
+          pattern="[0-9]*"
+          placeholder=" "
+          value=""
+          aria-label="Verification code, hover held on"
+        />
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">
+        A ring surrounds the whole row, and the first box lights up while empty.
+        Tab to the first field; the second holds it on.
+      </p>
+      <span class="lab">Real focus</span>
+      <div class="otp">
+        <span class="bx" aria-hidden="true"
+          ><i></i><i></i><i></i><i></i><i></i><i></i></span
+        ><input
+          id="c-foc1"
+          type="text"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          maxlength="6"
+          pattern="[0-9]*"
+          placeholder=" "
+          value=""
+          aria-label="Verification code, real focus"
+        />
+      </div>
+      <span class="lab">Held on</span>
+      <div class="otp is-focus">
+        <span class="bx" aria-hidden="true"
+          ><i></i><i></i><i></i><i></i><i></i><i></i></span
+        ><input
+          id="c-foc2"
+          type="text"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          maxlength="6"
+          pattern="[0-9]*"
+          placeholder=" "
+          value=""
+          aria-label="Verification code, focus held on"
+        />
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Complete</h2>
+      <p class="note">All six boxes are filled. A check and a word say so.</p>
+      <div class="otp good">
+        <span class="bx" aria-hidden="true"
+          ><i></i><i></i><i></i><i></i><i></i><i></i></span
+        ><input
+          id="c-ok"
+          type="text"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          maxlength="6"
+          pattern="[0-9]*"
+          placeholder=" "
+          value="428193"
+          aria-label="Verification code, complete"
+        />
+      </div>
+      <p class="msg good">
+        <svg class="sv" aria-hidden="true" viewBox="0 0 16 16">
+          <path d="M3 8.5l3.2 3L13 4.5" /></svg
+        >Code complete
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Checking</h2>
+      <p class="note">
+        Locked while the code is verified. The spinner turns only while Play is
+        ticked.
+      </p>
+      <div class="otp busy">
+        <span class="bx" aria-hidden="true"
+          ><i></i><i></i><i></i><i></i><i></i><i></i></span
+        ><input
+          id="c-load"
+          type="text"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          maxlength="6"
+          pattern="[0-9]*"
+          placeholder=" "
+          value="428193"
+          aria-label="Verification code, checking"
+          readonly
+          aria-busy="true"
+        />
+      </div>
+      <p class="msg">
+        <span class="ring" aria-hidden="true"></span>Checking code…
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Wrong code</h2>
+      <p class="note">
+        Red boxes plus a sentence and a cross, never color alone.
+      </p>
+      <div class="otp bad">
+        <span class="bx" aria-hidden="true"
+          ><i></i><i></i><i></i><i></i><i></i><i></i></span
+        ><input
+          id="c-bad"
+          type="text"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          maxlength="6"
+          pattern="[0-9]*"
+          placeholder=" "
+          value="428193"
+          aria-label="Verification code, wrong"
+          aria-invalid="true"
+          aria-describedby="c-bad-msg"
+        />
+      </div>
+      <p class="msg bad" id="c-bad-msg">
+        <svg class="sv" aria-hidden="true" viewBox="0 0 16 16">
+          <path d="M4 4l8 8M12 4l-8 8" /></svg
+        >That code is wrong. Try again or ask for a new one.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Disabled</h2>
+      <p class="note">
+        Dimmed and out of the Tab order, with the reason in words.
+      </p>
+      <div class="otp off">
+        <span class="bx" aria-hidden="true"
+          ><i></i><i></i><i></i><i></i><i></i><i></i></span
+        ><input
+          id="c-off"
+          type="text"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          maxlength="6"
+          pattern="[0-9]*"
+          placeholder=" "
+          value=""
+          aria-label="Verification code, locked"
+          disabled
+        />
+      </div>
+      <p class="msg">Locked for 10 minutes after too many tries.</p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp fieldset,
+  .sp dl,
+  .sp dd {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .lab {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .opt small {
+    font-size: 0.8125rem;
+    color: #b3b3b3;
+  }
+
+  .sp .lab {
+    display: block;
+  }
+  .sp .otp {
+    position: relative;
+    width: 260px;
+    max-width: 100%;
+    height: 52px;
+  }
+  .sp .bx {
+    display: flex;
+    gap: 4px;
+  }
+  .sp .bx i {
+    display: grid;
+    place-items: center;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 52px;
+    border: 1px solid #8a8a8a;
+    border-radius: 8px;
+    background: #0d0d0d;
+    color: #f5f5f5;
+    font:
+      500 24px/1 'Geist Mono',
+      ui-monospace,
+      monospace;
+    font-style: normal;
+  }
+  .sp .otp input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0 0 0 12.8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #f5f5f5;
+    caret-color: #7cb7ff;
+    font:
+      500 24px/1 'Geist Mono',
+      ui-monospace,
+      monospace;
+    letter-spacing: 29.6px;
+  }
+  .sp .otp:has(input:not(:placeholder-shown)) i {
+    background: #1c1c1c;
+  }
+  .sp .otp:hover i,
+  .sp .otp.is-hover i {
+    border-color: #e5e5e5;
+    background: #262626;
+  }
+  .sp .otp input:focus-visible,
+  .sp .otp.is-focus input {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 3px;
+  }
+  .sp .otp:has(input:focus-visible:placeholder-shown) i:first-child,
+  .sp .otp.is-focus:has(input:placeholder-shown) i:first-child,
+  .sp .bx i.act {
+    border-color: #7cb7ff;
+    box-shadow: 0 0 0 2px #7cb7ff;
+  }
+  .sp .bx i.on {
+    background: #1c1c1c;
+  }
+  .sp .bx i.act {
+    position: relative;
+  }
+  .sp .bx i.act::after {
+    content: '';
+    width: 2px;
+    height: 28px;
+    border-radius: 1px;
+    background: #7cb7ff;
+  }
+  .sp .good i {
+    border-color: #2f9e63;
+  }
+  .sp .bad i {
+    border-color: #ff8a8a;
+  }
+  .sp .busy i {
+    border-style: dashed;
+  }
+  .sp .off {
+    opacity: 0.5;
+  }
+  .sp .off input {
+    cursor: not-allowed;
+  }
+  .sp .msg {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+  }
+  .sp .msg.good {
+    color: #7ee2a8;
+  }
+  .sp .msg.bad {
+    color: #ff9b9b;
+  }
+  .sp .sv {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sp .ring {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #4a4a4a;
+    border-top-color: #7cb7ff;
+    border-radius: 50%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes sp-turn {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    @keyframes sp-blink {
+      50% {
+        opacity: 0;
+      }
+    }
+    .sp .bx i {
+      transition:
+        border-color 0.12s ease,
+        background-color 0.12s ease;
+    }
+    .sp:has(#sp-play:checked) .ring {
+      animation: sp-turn 0.9s linear infinite;
+    }
+    .sp:has(#sp-play:checked) .bx i.act::after {
+      animation: sp-blink 1.1s steps(1) infinite;
+    }
+  }
+</style>

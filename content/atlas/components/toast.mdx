@@ -1,0 +1,107 @@
+---
+title: 'Toast'
+description: 'A toast is a small, short-lived message laid over the page, usually in a corner, that confirms something which just happened and then leaves by itself.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Snackbar'
+  - 'In-app notification'
+describedAs:
+  - 'a small message that pops up in a corner and goes away on its own'
+  - 'the little saved note that slides in at the bottom of the screen'
+  - 'a thin strip of text with an Undo button that vanishes after a few seconds'
+  - 'the little message that waits if you rest the mouse on it, then leaves when you move away'
+  - 'what people call a popup message, though it never blocks anything and disappears alone'
+describedAsJa:
+  - '隅に出て、しばらくすると勝手に消える小さなメッセージ'
+  - '画面の下にすっと出てくる「保存しました」の短い知らせ'
+  - '数秒で消える、「元に戻す」ボタン付きの細い帯'
+  - 'リンクをコピーしたときに「コピーしました」と一瞬だけ出る、ひとこと表示'
+  - 'ポップアップのメッセージに似ているが、作業を止めずに自分で消える、画面の隅の表示'
+notTheSameAs:
+  - entry: inline-alert
+    difference: 'sits in the page content and stays until its cause is fixed, where a toast leaves on its own'
+  - entry: banner
+    difference: 'holds a standing message on the edge of the page, where a toast is brief'
+usedFor: 'Forms, editors and file managers show a toast right after an action finishes: a saved draft, a copied link, a deleted row with a way to undo it. It lets the person keep working instead of stopping to read a dialog. Because it leaves on its own, anything that needs a decision or a long read belongs in an inline alert or a dialog instead.'
+checks:
+  - 'The toast appears without taking keyboard focus from where the person is working.'
+  - 'A screen reader announces the message once, as a status, without moving focus.'
+  - 'The toast stays long enough to read, and pauses while the pointer or focus is on it.'
+  - 'An action inside the toast, such as Undo, can be reached with the keyboard before the toast leaves.'
+  - 'Several toasts stack without covering each other.'
+read:
+  - title: 'Toast (Snackbar)'
+    url: 'https://namethatui.com/web/toast'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'the heading "Toast (Snackbar)" and its list of the parts'
+  - title: 'Toast'
+    url: 'https://vocab.design/toast'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Toast" and the line "also called snackbar (material)"'
+  - title: 'Toast'
+    url: 'https://component.gallery/components/toast/'
+    publisher: 'The Component Gallery'
+    kind: 'Reference'
+    lookFor: 'the heading "Toast" with "Also known as: Snackbar" and real examples'
+  - title: 'Toasts'
+    url: 'https://getbootstrap.com/docs/5.3/components/toasts/'
+    publisher: 'Bootstrap'
+    kind: 'Documentation'
+    lookFor: 'the heading "Toasts" and the placement options'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - snackbar
+    - in-app notification
+    - small
+    - message
+    - pops
+    - corner
+    - goes
+    - away
+    - own
+    - little
+    - saved
+    - note
+    - slides
+    - bottom
+    - screen
+    - thin
+    - strip
+    - text
+    - undo
+    - button
+    - vanishes
+    - few
+    - seconds
+    - waits
+    - if
+    - you
+    - rest
+    - mouse
+    - leaves
+    - move
+    - what
+    - people
+    - call
+    - popup
+    - though
+    - never
+    - blocks
+    - anything
+    - disappears
+    - alone
+    - 隅に出て、しばらくすると勝手に消える小さなメッセージ
+    - 画面の下にすっと出てくる「保存しました」の短い知らせ
+    - 数秒で消える、「元に戻す」ボタン付きの細い帯
+    - リンクをコピーしたときに「コピーしました」と一瞬だけ出る、ひとこと表示
+    - ポップアップのメッセージに似ているが、作業を止めずに自分で消える、画面の隅の表示
+---
+
+<EntryPage />

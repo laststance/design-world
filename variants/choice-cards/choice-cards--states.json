@@ -1,0 +1,12 @@
+{
+  "id": "choice-cards--states",
+  "entry": "choice-cards",
+  "title": "Choice card states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Working pick-one plan cards and pick-several add-on cards, shown at rest, selected, hovered, focused, pressed, disabled and in error, each with its name.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "choice-cards/states.html"
+}

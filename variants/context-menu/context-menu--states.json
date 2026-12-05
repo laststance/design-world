@@ -1,0 +1,12 @@
+{
+  "id": "context-menu--states",
+  "entry": "context-menu",
+  "title": "Context menu states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A context menu shown closed, open on a file, open on empty space, with a hovered, focused, unavailable and checked entry.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "context-menu/states.html"
+}

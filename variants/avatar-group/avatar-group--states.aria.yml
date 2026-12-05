@@ -1,0 +1,45 @@
+- main:
+  - heading "Avatar group" [level=1]
+  - paragraph: Overlapping faces show who is on something in a few pixels of width. The last circle counts the rest.
+  - heading "Rest" [level=2]
+  - paragraph: Project Apollo, 7 collaborators. Four faces and a +3 chip. Press the chip to open the names.
+  - group "7 collaborators":
+    - group: +3 more collaborators
+  - 'heading "Chip: hover, focus and pressed" [level=2]'
+  - paragraph: The first chip is live. The other three hold one state each.
+  - list:
+    - listitem:
+      - group: +3 more collaborators
+      - text: Rest
+    - listitem:
+      - group: +3 more collaborators
+      - text: Hover
+    - listitem:
+      - group: +3 more collaborators
+      - text: Focus
+    - listitem:
+      - group: +3 more collaborators
+      - text: Pressed
+  - heading "Open" [level=2]
+  - paragraph: The chip says how many are hidden and opens their names, not the total.
+  - group "7 collaborators, names open":
+    - group:
+      - text: +3 more collaborators
+      - list:
+        - listitem: Ivo O. Review
+        - listitem: Sol P. Design
+        - listitem: Tam R. Finance
+  - heading "Separation ring" [level=2]
+  - paragraph: A ring in the surface color keeps same-colored faces apart. Without it they merge.
+  - list:
+    - listitem: With ring
+    - listitem: No ring
+  - heading "Sizes" [level=2]
+  - paragraph: Overlap and ring shrink with the faces. Initials stand in when there is no photo.
+  - list:
+    - listitem: 28 px
+    - listitem: 36 px
+  - heading "Empty" [level=2]
+  - paragraph: "No one yet: a dashed circle, a sentence and a real button."
+  - paragraph: No one assigned
+  - button "Assign"
