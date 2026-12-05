@@ -1,7 +1,7 @@
 {
   "id": "live-activity--leading-chip",
   "entry": "live-activity",
-  "title": "State chip at the start of the status line",
+  "title": "Leading chip",
   "origin": "trial",
   "credit": "Made for this site, December 2026, from an idea tried in a product",
   "added": "2026-12-06",
