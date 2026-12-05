@@ -356,6 +356,13 @@
       }
     },
     {
+      "hash": "1213b879f70447dfca121e92ea562f708b86766154e7123d777ef8a9367c6997",
+      "to": {
+        "kind": "variant",
+        "variant": "social-login--one-card-two-modes"
+      }
+    },
+    {
       "hash": "122be40b11c966ae84e6e817808018599317845e2ca427a55faba91382eb0183",
       "to": {
         "kind": "not-brought-in",
@@ -917,6 +924,13 @@
       }
     },
     {
+      "hash": "39732f2310836de90a9ecd77d5fa367b0300d0c5591757df79705b1f99847048",
+      "to": {
+        "kind": "variant",
+        "variant": "sign-in-page--credential-blocks-on-a-phone"
+      }
+    },
+    {
       "hash": "39ed1a4662e7d188b3cace1a94e8505ccee9978026c57b77a80e7c7c30f55532",
       "to": {
         "kind": "not-brought-in",
@@ -942,6 +956,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "capture-script"
+      }
+    },
+    {
+      "hash": "3b23f6a935ecc02d47caf1cbb97ecf668eecbb1281f045321143767166c8f402",
+      "to": {
+        "kind": "variant",
+        "variant": "transactional-email--code-in-a-monospace-chip"
       }
     },
     {
@@ -1486,6 +1507,13 @@
       }
     },
     {
+      "hash": "5ae38dad4e410e69070a9624c490fc1d4be6c8d4f5b2bdaa1a2ace9f9bf60d09",
+      "to": {
+        "kind": "variant",
+        "variant": "transactional-email--illustrated-confirm-email"
+      }
+    },
+    {
       "hash": "5b7e693c407c5785656de7e6e2fa2c0eba9d25132ea86aa27aceae1f53e278b2",
       "to": {
         "kind": "not-brought-in",
@@ -2001,6 +2029,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "build-output"
+      }
+    },
+    {
+      "hash": "7dffd9334196a3848939acfe4a07c911d2cbb4e83b60aceb2756b7b2de954617",
+      "to": {
+        "kind": "variant",
+        "variant": "social-login--providers-above-email"
       }
     },
     {
@@ -2770,6 +2805,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "recording"
+      }
+    },
+    {
+      "hash": "acf9a99096ced94e23a69e65058a4690f46f5eb770a4e2ad661f1d5ab62e66d4",
+      "to": {
+        "kind": "variant",
+        "variant": "transactional-email--verify-button-with-paste-link"
       }
     },
     {
@@ -4042,6 +4084,13 @@
       }
     },
     {
+      "hash": "f319fb2538067f1611342930920c48610a261e5e80a10d098ae5d9464c0e82e0",
+      "to": {
+        "kind": "variant",
+        "variant": "spinner--sending-line-under-button"
+      }
+    },
+    {
       "hash": "f36e29fd22db2bed5e5b56734fc3b4ca2f6e5cd82667d69dc64f73434dbc5a85",
       "to": {
         "kind": "variant",
@@ -4172,6 +4221,13 @@
       "to": {
         "kind": "variant",
         "variant": "live-activity--leading-chip"
+      }
+    },
+    {
+      "hash": "f8ff30a6382a349c6ab5eb35eaf594af5fdaf06673a30c2f2a3adf4d6c4aa47a",
+      "to": {
+        "kind": "variant",
+        "variant": "unsaved-changes-guard--floating-save-bar"
       }
     },
     {

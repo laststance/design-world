@@ -187,7 +187,12 @@
     "specimens/three-d-tilt/KeepsakeCard.tsx",
     "specimens/inspector/TokenInspector.tsx",
     "specimens/status-bar/EngineBar.tsx",
-    "specimens/trace-viewer/AsyncLanes.tsx"
+    "specimens/trace-viewer/AsyncLanes.tsx",
+    "specimens/spinner/SendingLine.tsx",
+    "specimens/sign-in-page/CredentialBlocks.tsx",
+    "specimens/social-login/OneCard.tsx",
+    "specimens/social-login/ProvidersAboveEmail.tsx",
+    "specimens/unsaved-changes-guard/SaveBar.tsx"
   ],
   "boundaries": {
     "zones": [

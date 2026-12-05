@@ -1,0 +1,15 @@
+{
+  "id": "transactional-email--code-in-a-monospace-chip",
+  "entry": "transactional-email",
+  "title": "Code in a monospace chip",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "The code is the only large thing in the mail, set in a monospace chip that selects in one click, with one line saying where to paste it and a logo that falls back to its alt text.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "transactional-email/code-chip.html",
+  "position": 1,
+  "sourceHash": "3b23f6a935ecc02d47caf1cbb97ecf668eecbb1281f045321143767166c8f402"
+}
