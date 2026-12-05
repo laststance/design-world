@@ -21,6 +21,7 @@ pnpm build:hosted     # the same build with a base address, moved to .hosted-bui
 pnpm preview          # serve the build at http://localhost:4321
 pnpm specimens:record # build, then record each variant's still and accessibility tree
 pnpm keywords:fix     # write each entry's derived search keywords
+pnpm search:proof     # build, ask the search every question of the search proof, write lib/search-results.json
 pnpm names:check      # open the page of every Japanese name of an entry (`namesJa`) and check that it holds the name
 pnpm writing:fix      # write the sentence-case titles, the straight marks and the British spelling the catalog asks for (DW3101 to DW3103)
 pnpm changelog:draft  # print the next version's section for CHANGELOG.md, from the catalog and git
@@ -373,6 +374,27 @@ the menu, the lists of the home page and the Atlas and the index pages a build l
 Blume's internals are each imported by one file of the site. `blume-internals.test.ts` holds that list and fails when
 the installed Blume no longer has one of them, or no longer writes a mark (`data-blume-*`, `--blume-*`, `#blume-*`)
 the site names.
+
+## The search proof
+
+`PRODUCT_GOAL.md` asks that a person who does not know a name can still find the thing: at least one question for every
+three live entries, half in English and half in Japanese, each a vague description that copies nothing of the entry's
+text, and at least 95 in 100 of them with the right entry among the first three results of the site's own search.
+
+- `lib/search-questions.json` holds the questions: `entry` (an entry id), `language` (`en` or `ja`) and `text`. A
+  question whose entry is not on the site yet is pending and is not asked; it turns active when the entry is live, so a
+  batch of entries can bring its questions in its own pull request, or after them.
+- `lib/search-proof.test.ts` fails when a question shares four words (English) or eight characters (Japanese) in a row
+  with a text of its entry (name, other names, both kinds of phrase, definition, "Used for", checks), when a question is
+  only a name, when the live entries have fewer than one question in three, or when the languages differ by more than
+  one. Write the questions before you look at a result, and never copy a question's words into an entry.
+- `pnpm search:proof` builds the site, asks every active question of Blume's own search (`lib/blume-search.ts` builds the
+  Orama index from `dist/blume-search.json` with Blume's `buildOramaIndex` and ranks with its `queryOramaIndex`, the two
+  calls the search box makes in a browser) and writes `lib/search-results.json`: for each question the rank of its entry
+  and the first three pages, and the totals. Run it after a change of an entry, a question or the search.
+- `tests/site/search-proof.spec.ts` types each active question into the search box of the build, in a browser, and fails
+  when the rows differ from the file, so a results file that is out of date, or that the box would not give, fails the
+  end-to-end run. The unit test of the file fails below 95 in 100.
 
 ## Checks
 

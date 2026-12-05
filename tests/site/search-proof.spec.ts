@@ -1,0 +1,69 @@
+import { expect, test } from '@playwright/test'
+
+import { readProof } from '../../lib/search-proof.ts'
+
+/** How many results the search dialog lists: Blume's `SEARCH_LIMIT`. */
+const DIALOG_ROWS = 12
+
+/** How long a result may take to appear after a question is typed. */
+const RESULT_TIMEOUT_MS = 5_000
+
+/**
+ * The search proof's results (`lib/search-results.json`) are the ones the real search box gives. Each active question
+ * is typed into the box of the built site, in a browser; the rows of the dialog must hold the same first three pages the
+ * proof recorded, and its entry at the rank the proof recorded as long as that is within the twelve rows the dialog
+ * lists. A change of an entry, of a question, of the search or of the page's text that moves a result fails it, and so
+ * does a proof that was never written again: run `pnpm search:proof` and commit the file.
+ */
+test('the search box answers each question of the search proof with the pages the proof recorded', async ({
+  page,
+}) => {
+  // Arrange
+  test.setTimeout(180_000)
+  const { questions } = readProof()
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  await page
+    .locator('[data-blume-header]')
+    .getByRole('button', { name: 'Search' })
+    .click()
+  const searchBox = page.getByRole('combobox', { name: 'Search' })
+  await expect(searchBox).toBeVisible()
+  const rows = page.locator('[data-blume-search-results] a')
+  const routesInDialog = async () =>
+    rows.evaluateAll((links) =>
+      links.map(
+        (link) => new URL(link.getAttribute('href') ?? '', 'http://x').pathname,
+      ),
+    )
+  const disagreements: string[] = []
+
+  // Act
+  // Each question is typed in turn, and the dialog is given time to show what the search ranked
+  for (const result of questions) {
+    await searchBox.fill(result.text)
+    await expect
+      .poll(async () => (await routesInDialog()).slice(0, 3), {
+        timeout: RESULT_TIMEOUT_MS,
+      })
+      .toEqual(result.top3)
+      .catch(() => undefined)
+    const routes = await routesInDialog()
+    const position = routes.indexOf(result.address)
+    const rankInDialog = position === -1 ? null : position + 1
+    const rankRecorded =
+      result.rank !== null && result.rank <= DIALOG_ROWS ? result.rank : null
+    // The first three pages and the rank must both be the recorded ones
+    if (
+      routes.slice(0, 3).join(' ') !== result.top3.join(' ') ||
+      rankInDialog !== rankRecorded
+    ) {
+      disagreements.push(
+        `${result.entry}:${result.language} "${result.text}" recorded rank ${result.rank} and ${result.top3.join(', ')}; the box gave rank ${rankInDialog} and ${routes.slice(0, 3).join(', ')}`,
+      )
+    }
+  }
+
+  // Assert
+  expect(disagreements).toEqual([])
+})

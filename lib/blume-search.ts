@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+
 import {
   buildResult,
   highlight,
@@ -7,6 +9,24 @@ import {
   type IndexedDocument,
 } from 'blume/components/layout/search/types.ts'
 import { buildOramaIndex, queryOramaIndex } from 'blume/search/orama-index.ts'
+import { z } from 'zod'
+
+/**
+ * A document of Blume's search index as the search reads it. The keys the search ranks on are checked, and any other
+ * key a build writes stays as it is, so that the index the search proof asks is the one the build wrote.
+ */
+const INDEX_DOCUMENT = z.looseObject({
+  route: z.string(),
+  title: z.string(),
+  description: z.string(),
+  content: z.string(),
+  breadcrumb: z.array(z.string()).optional(),
+  section: z.string().optional(),
+  locale: z.string().optional(),
+  version: z.string().optional(),
+  boost: z.number().optional(),
+  keywords: z.array(z.string()).optional(),
+})
 
 /**
  * Asks Blume's own search, the engine the site's search box runs in a reader's browser, which pages it finds for each
@@ -14,20 +34,20 @@ import { buildOramaIndex, queryOramaIndex } from 'blume/search/orama-index.ts'
  *
  * The browser fetches `blume-search.json`, builds an Orama index from it with Blume's `buildOramaIndex` and answers
  * each query with `queryOramaIndex` over a pool of {@link RESULT_POOL} matches, of which the dialog shows the first
- * twelve. This function makes the same two calls, so that a test ranks with the engine the box runs and with no
- * ranking of the site's own. The site sets no `i18n`, so the index is built for no locale, as the generated client
- * builds it. It is the one file of the site that imports Blume's search (`blume-internals.test.ts` holds the list), and
- * `lib/blume-search.test.ts` calls it.
+ * twelve. This function makes the same two calls on the same file, so that the ranking the search proof records is the
+ * ranking the box gives, with no ranking of the site's own. The site sets no `i18n`, so the index is built for no
+ * locale, as the generated client builds it. It is the one file of the site that imports Blume's search
+ * (`blume-internals.test.ts` holds the list), and `scripts/search-proof.ts` calls it.
  *
- * @param documents - The documents of a search index, as `blume-search.json` holds them.
+ * @param documents - The documents of the built site's `blume-search.json`, as the file holds them.
  * @param queries - The words typed into the search box, one string for each search.
  * @returns For each query, the routes of the pages the search ranks, best first, at most {@link RESULT_POOL}; an empty
  * list for a query that matches nothing.
  *
  * @example
  * ```ts
- * const [routes] = await searchRoutes(documents, ['kettle'])
- * routes?.[0] // => '/atlas/components/kettle'
+ * const [routes] = await searchRoutes(documents, ['the little red number on an app icon'])
+ * routes?.[0] // => '/atlas/components/badge'
  * ```
  */
 export async function searchRoutes(
@@ -45,6 +65,26 @@ export async function searchRoutes(
     answers.push(pages.map((page) => page.route))
   }
   return answers
+}
+
+/**
+ * Reads the search index a build wrote, the file a reader's browser fetches as `/blume-search.json`: one document for
+ * each page that is searched, with its route, its title, its description, its text and its keywords.
+ *
+ * `scripts/search-proof.ts` calls it, and hands the documents to {@link searchRoutes}.
+ *
+ * @param path - The index file's path, such as `dist/blume-search.json`.
+ * @returns The documents, in the order the build wrote them.
+ * @throws When the file is missing (the site was not built), is no JSON or holds a document without a route, a title,
+ * a description or a text.
+ *
+ * @example
+ * ```ts
+ * readSearchIndex('dist/blume-search.json').length // => 99
+ * ```
+ */
+export function readSearchIndex(path: string): IndexedDocument[] {
+  return z.array(INDEX_DOCUMENT).parse(JSON.parse(readFileSync(path, 'utf8')))
 }
 
 /** A `<mark>` of the dialog's highlight, with the words it holds. */
