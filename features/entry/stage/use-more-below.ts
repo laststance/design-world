@@ -50,8 +50,9 @@ export function useMoreBelow(
     }
     read()
     frameWindow.addEventListener('scroll', read, { passive: true })
-    // The document grows or shrinks with the state the specimen is in: the height of its body is what changes
-    const observer = new frameWindow.ResizeObserver(read)
+    // The document grows or shrinks with the state the specimen is in: the height of its body is what changes. The
+    // page's own observer sees an element of a frame of the same origin (measured in Chromium, Firefox and WebKit)
+    const observer = new ResizeObserver(read)
     observer.observe(frameDocument.documentElement)
     observer.observe(frameDocument.body)
     return (): void => {

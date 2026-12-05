@@ -2,7 +2,7 @@
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
-import { afterEach, expect, test } from 'vitest'
+import { afterEach, expect, test, vi } from 'vitest'
 
 import { useMoreBelow } from './use-more-below.ts'
 
@@ -13,6 +13,7 @@ Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true)
 const mountedRoots: Root[] = []
 
 afterEach(() => {
+  vi.unstubAllGlobals()
   act(() => {
     // Every root a test mounted goes with the test
     for (const root of mountedRoots.splice(0)) {
@@ -54,7 +55,11 @@ function frameWith(sizes: Sizes): {
     removeEventListener: (): void => {
       removedCount += 1
     },
-    ResizeObserver: class {
+  }
+  // The page's own observer is the one that sees the frame's document: the test calls its listener when it resizes it
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
       constructor(listener: () => void) {
         onResize = listener
       }
@@ -67,7 +72,7 @@ function frameWith(sizes: Sizes): {
         // Nothing is observed beyond what the test calls
       }
     },
-  }
+  )
   Object.defineProperty(frame, 'contentWindow', { value: frameWindow })
   Object.defineProperty(frame, 'contentDocument', {
     value: { documentElement: sizes, body: {} },
