@@ -35,8 +35,6 @@ const { headings, route } = Astro.props
 const ownLayouts = addressesWithTheirOwnLayout(loadCatalog())
 ---
 
-{mountsActionsAtPageEnd(
-  headings.length,
-  route,
-  addressesWithTheirOwnLayout,
-) && <div class="page-actions-end" data-blume-page-actions-mount></div>}
+{mountsActionsAtPageEnd(headings.length, route, ownLayouts) && (
+  <div class="page-actions-end" data-blume-page-actions-mount></div>
+)}

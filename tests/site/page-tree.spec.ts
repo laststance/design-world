@@ -166,7 +166,7 @@ test(
       'Interactions',
       'Layout',
       'Typography',
-      'Color',
+      'Colour',
       'Motion',
       'Effects',
       'Styles',
