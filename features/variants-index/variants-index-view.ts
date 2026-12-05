@@ -57,10 +57,23 @@ export interface VariantTile {
   readonly stillHeight: number
   /** Whether the picture loads at once (a tile of the first screen) or as the page scrolls to it. */
   readonly loading: 'eager' | 'lazy'
-  /** The entry's name and the variant's, "Drawer · Push". */
+  /**
+   * The entry's name and the variant's in one string, "Drawer · Push": for the Markdown copies and the text of a test. The
+   * page itself draws the two apart ({@link VariantTile.entryTitle}, {@link VariantTile.variantTitle}), so that no
+   * separator can end a line.
+   */
   readonly title: string
+  /** The entry's name, the first line of the tile's title: "Drawer". */
+  readonly entryTitle: string
+  /** The variant's name, the second line of the tile's title: "Push". */
+  readonly variantTitle: string
   /** The one meta line under the title: the entry's area, the variant's origin and its platform. */
   readonly meta: string
+  /**
+   * The parts of {@link VariantTile.meta}, so that the page can wrap the line between parts and draw a separator only
+   * where two parts stand on one line: the area, the origin and the platform.
+   */
+  readonly metaParts: readonly string[]
 }
 
 /** What the Variants index shows: the tiles, and what the filter island needs to filter them. */
@@ -103,6 +116,11 @@ export function variantTile(
     ORIGIN_LABELS[variant.origin].toLowerCase(),
     ...(variant.chosen === true ? ['chosen'] : []),
   ].join(', ')
+  const metaParts = [
+    AREA_LABELS[entry.area],
+    origin,
+    PLATFORM_LABELS[variant.platform].toLowerCase(),
+  ]
   return {
     id: variant.id,
     address: entryOnVariantAddress(entry, variant.id),
@@ -111,7 +129,10 @@ export function variantTile(
     stillHeight: still.height,
     loading,
     title: `${entry.title} · ${variant.title}`,
-    meta: `${AREA_LABELS[entry.area]} · ${origin} · ${PLATFORM_LABELS[variant.platform].toLowerCase()}`,
+    entryTitle: entry.title,
+    variantTitle: variant.title,
+    meta: metaParts.join(' · '),
+    metaParts,
   }
 }
 

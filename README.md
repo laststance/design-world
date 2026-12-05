@@ -135,7 +135,9 @@ file.
   - `specimen`: the specimen's file under `specimens/`, such as `drawer/Push.tsx` or `badge/dot.html`.
   - Optional: `added` (the day the variant was added, `YYYY-MM-DD`; the Variants index lists the newest first, and a
     variant with no `added` comes before every one that has one), `position` (1 is first; the first variant is the one
-    the stage opens on; those without it follow by title), `chosen`, `sourceHash` and `siteKinds`.
+    the stage opens on; those without it follow by title), `chosen`, `sourceHash`, `siteKinds` and `areaCover` (`true`:
+    the variant's still stands for its area on the Atlas index; one variant of each live area carries it, chosen by looking
+    at the stills, and `DESIGN.md`, "A still in a tile", says how).
 
   Beside the file stand its still (`<variant-id>.png`), the still for a phone's stage (`<variant-id>.narrow.png`) and
   its accessibility tree (`<variant-id>.aria.yml`), all written by `pnpm specimens:record` and committed.

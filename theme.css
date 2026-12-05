@@ -18,11 +18,21 @@
   --ok: #3ccb7f;
   --no: #ff5d52;
 
+  /* The image outline (DESIGN.md, "Image outline"): the neutral 1px edge of a picture on the dark page, pure white at 10%
+     and at 30% under a hovering pointer. It is never a colour of the palette: a tinted outline picks up the surface
+     behind it and reads as dirt on the picture's edge. */
+  --image-outline: oklch(1 0 0 / 0.1);
+  --image-outline-hover: oklch(1 0 0 / 0.3);
+
   /* Radii: media, cards, panels, and the pill of a control. */
   --r-media: 8px;
   --r-card: 14px;
   --r-panel: 22px;
   --r-pill: 999px;
+
+  /* How much a tile of the Atlas enlarges a still, from its centre, so that the picture shows the part that tells the
+     area and not a whole window at a third (DESIGN.md, "A still in a tile"). */
+  --still-zoom: 1.8;
 
   /* The top bar's height. The bar itself, what sticks under it (Blume's sidebar and its contents column, the menu) and
      where a heading stops when a link scrolls to it all follow this one value. */
@@ -149,6 +159,27 @@
   outline: 2px solid var(--fg);
   outline-offset: 2px;
   box-shadow: 0 0 0 2px var(--bg);
+}
+
+/* The image outline (DESIGN.md, "Image outline"): every still drawn as a picture, a tile's still on the Atlas and on the
+   Variants index, stands in a box of this class. The box clips the still to the media corners and draws a 1px outline of
+   pure white at 10% just inside its edge, so that a dark still does not dissolve into the black page. It is the box's
+   own outline: a block paints its outline over the pictures inside it, and a box laid over the picture (a positioned
+   `::after`) would be a layer of its own, which a page of hundreds of tiles pays for in every hit test of a finger (26
+   seconds for the 489 tiles of the Variants index, against 1.5). So the picture inside is never transformed, which would
+   make it a layer that paints over the outline: the Atlas sizes its picture, it does not scale it. A tile's own rule
+   raises the outline under a hovering pointer. */
+.still-picture {
+  overflow: hidden;
+  border-radius: var(--r-media);
+  outline: 1px solid var(--image-outline);
+  outline-offset: -1px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .still-picture {
+    transition: outline-color var(--dur-hint) ease-out;
+  }
 }
 
 /* The pill: the site's control, dark grey with white words, one line high, as high as a mouse's target (--hit-mouse).

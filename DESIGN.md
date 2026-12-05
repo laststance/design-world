@@ -349,9 +349,12 @@ from 64rem) and one sentence under it (17px, the second grey, at most 640px wide
   area is a list to pick from, since a dozen areas do not fit a row. Each offers only the values a variant has. While
   anything is chosen a "Clear filters" pill stands beside the count ("12 variants of 150"; "150 variants of 148
   entries" while nothing is). The choice is kept in the address, `?origin=original&platform=web&area=layout`. A tile is
-  a still on a ground of the first surface (shown whole, never cropped), a title (16px, weight 500: the entry's name and
-  the variant's) and one meta line (14px, the second grey: area, origin, platform; a trial that was chosen says so);
-  there is no card round it. Two tiles across below 40rem, as many as fit from there. A filter that matches nothing says
+  a still on a ground of the first surface (shown whole, never cropped, with the image outline), a title of two lines
+  (16px: the entry's name in weight 500, and under it the variant's in the second grey, weight 400, with no separator
+  between them, so that none can end a line) and one meta line (14px, the second grey: area, origin, platform; a trial that was chosen says so). The meta line
+  wraps between its parts and never inside one, and a separator ("·") stands only between two parts on one line, drawn
+  by each part's own gutter and clipped where the part starts a line (`tests/site/still-pictures.spec.ts` measures it at
+  390, 768 and 1280px); there is no card round it. Two tiles across below 40rem, as many as fit from there. A filter that matches nothing says
   "No variant matches these filters." with "Clear filters". Where the script did not come, one line says that the filters
   may not answer, as on an entry page.
 - **A to Z**: pills of one letter (44px wide) link to the groups of the letters that have a name, then each letter as a
@@ -401,19 +404,23 @@ same tag (`<HomePage />`, `<AtlasAreas />`), so that the copy and the page canno
   every variant"). Home says what the site is for in its headline, never the site's name alone: the tab says the name.
 - **The picture is made of the site's own material**: the recorded stills of variants (`variants/<entry>/<variant>.png`),
   never another site's picture and never text laid over a picture. A still is a picture and loads nothing of another page's
-  specimen. It stands in a tile, as the Variants index draws it: the still shown whole on the second surface
-  (`--s2`) in the media corners (`--r-media`), the entry's name and the variant's under it (17px, weight 500,
-  underlined under the pointer), then the area, origin and platform (14px, the second grey); the whole tile is one link
-  that opens the entry on that variant. The tile's picture is no control, and its alternative text is empty, since the
+  specimen. It stands in a tile, as the Variants index draws it: the still on the second surface (`--s2`) in
+  the media corners (`--r-media`) with the image outline ("Image outline"), the entry's name and the variant's under it
+  as two lines ("The index pages"), then the area, origin and platform (14px, the second grey); the whole tile is one
+  link that opens the entry on that variant. The Variants index shows the still whole, the Atlas the centre of it ("A
+  still in a tile"). The tile's picture is no control, and its alternative text is empty, since the
   link's words name it. The first pictures, the ones in the first screen, load at once; the others as the page scrolls.
   - **The home page** is the exception: its picture is a piece that runs, the stage "Try the parts" ("Home's parts"),
     and it has no still and no `img`. A page says each thing once, and a recorded window scaled to a third showed nothing
     of what the parts do.
   - **The Atlas** shows one tile for each live area, in the Atlas's order: one across on a phone, two from 40rem, three from
-    64rem. Its still is the first wide still of the area's entry that has the most variants (a rule over the catalog, never a
-    list of names, so that a new entry is considered at once). The tile holds the still, the area's name as the link (22px,
-    weight 500), the number of entries (14px, the third grey) and the area's sentence (17px, the second grey, at the
-    measure).
+    64rem. Its picture is the still of the variant that carries `areaCover` (one mark for each live area, chosen by
+    looking at the stills), shown as its centre enlarged by `--still-zoom` in the box with the image outline ("A still in a
+    tile"); where an area has no mark, the first wide still of the entry that has the most variants (a rule over the
+    catalog, never a list of names, so that a new entry is considered at once). The tile holds the picture, the area's
+    name as the link (22px, weight 500), the number of entries (14px, the third grey) and the area's sentence (17px, the
+    second grey, at the measure). The link's box is the whole tile, so that the keyboard's ring and the pointer's answer
+    surround all of it ("Feedback: hover, press and focus").
 - **An area is a name, a sentence and a count** wherever a list shows one: the home page's "Atlas" list (rows, in two
   columns from 48rem: "Link rows"), the Atlas's tiles and the lead of the area's own index page. The sentence is
   `AREA_DESCRIPTIONS` of `lib/schemas.ts`, written once in the site's own words, and each area's index page says the same
@@ -804,6 +811,34 @@ border alone never marks a state.
 
 Black text on the white control: 21.00:1.
 
+### Image outline
+
+Every still drawn as a picture has the image outline: a 1px line, inside the picture's edge, of pure white at low opacity.
+The stills of the site are dark windows on a black page, and without an edge they dissolve into it (the corner pixels of
+the Atlas's tiles read rgb(4 to 10) on `#000`). The line is neutral, so that it separates the picture from the page
+without taking the colour of either; it is never a colour of the palette, and never the accent, since a tinted outline
+picks up the surface behind it and reads as dirt on the edge.
+
+| Token                   | Value                | Use                                                                 |
+| ----------------------- | -------------------- | ------------------------------------------------------------------- |
+| `--image-outline`       | `oklch(1 0 0 / 0.1)` | The 1px outline of a still drawn as a picture                       |
+| `--image-outline-hover` | `oklch(1 0 0 / 0.3)` | The same outline under a hovering pointer, on a tile that is a link |
+
+- One rule in `theme.css` draws it, for every box of the class `still-picture` (a tile's picture on the Atlas and on the
+  Variants index): the box clips the still to the media corners and draws `outline: 1px solid var(--image-outline)` with
+  `outline-offset: -1px`, just inside its edge. The outline is the box's own, never the image's (the Atlas makes its image
+  larger than the box, and an outline on it would be cut off) and never a box laid over the picture: a block paints its
+  outline over the pictures inside it, a positioned `::after` is a layer of its own, and the touch scan of the Variants
+  index (489 tiles) took 26 seconds with one against 1.5 without (`tests/site/touch.spec.ts`). The picture inside is
+  never transformed (`scale`, `translate`, a hover zoom): a transformed image is a layer that paints over its box's
+  outline. A page's own style sheet gives the box only what sets its tile apart (its ground and its shape), and raises the
+  outline to `--image-outline-hover` under a hovering pointer ("Feedback: hover, press and focus").
+- A new place that draws a still as a picture takes the class `still-picture` and writes no outline of its own. The
+  entry page's stage has its own frame and is not a tile's picture.
+- `design-document.test.ts` holds the two values, `style-tokens.test.ts` and `feedback-rules.test.ts` the rule, and
+  `tests/site/still-pictures.spec.ts` measures the outline of every picture of the Atlas and the Variants index in a
+  browser at 390, 768 and 1280px.
+
 ## Type
 
 | Token              | Value  | Step      | Line height                                            | Tracking                                 | Weight | Use                                         |
@@ -1068,6 +1103,37 @@ rules stand under `@media not (any-pointer: coarse)`, so that a laptop with a to
 | `--r-panel` | `22px`  | Panels and the stage                                  |
 | `--r-pill`  | `999px` | The pill: controls only                               |
 
+### A still in a tile
+
+A tile's picture is a 16:9 box in the media corners (`--r-media`) that holds a recorded still of 1024 by 576px
+("The opening of a front door"). The Atlas's tile has to tell what an area is. A whole window at a third is a dark patch
+with print of 4 to 6px (10 of the 13 stills it showed had a mean luminance of 0.05 to 0.10), so the tile shows the part
+of the still that tells the area: the still's centre, enlarged from its middle.
+
+| Token          | Value | Use                                                                                         |
+| -------------- | ----- | ------------------------------------------------------------------------------------------- |
+| `--still-zoom` | `1.8` | How far the Atlas's tile enlarges a still, from its centre: 569 by 320px of the 1024 by 576 |
+
+- The crop is CSS only: the image is made `--still-zoom` times as wide and as high as its box and centred in it (a margin
+  of half the excess; never `scale`, which would make it a layer over the box's outline, "Image outline"), and keeps its
+  `width` and `height` attributes, so the box keeps its room before the picture arrives and nothing shifts. At 1280px the
+  still is drawn at 0.66 of its size, at 390px at 0.60, and never under 0.55, so that the 13px print of a specimen stays
+  at about 8px.
+- **Which still is a variant's choice, by looking.** A variant file may carry `areaCover: true`: "this still stands for
+  its area on the Atlas" (`lib/schemas.ts`). `coverOf` takes the marked variant of an area first (a published variant
+  with a still that is no phone's), and falls back to the first wide still of the entry with the most variants where
+  none is marked. Two marks in one area give the first by entry title, then by the variant's `position`. A cover is
+  chosen with the crop in front of the eyes (`magick still.png -crop 569x320+228+128 +repage`): the specimen's subject,
+  not the page's small headline, fills it; it has colour or clear structure; it reads at 400px wide; its mean luminance is
+  at least 0.06; it tells what the area is (a gauge for Components, a card grid for Layout, big letterforms for Typography,
+  three circles of light for Colour); and it does not repeat the look of another area's picture. No two areas stand on one
+  entry.
+- `lib/area-covers.test.ts` reads the real catalog and fails when an area has two marks, when a live area has none, and
+  when a mark stands on a variant that is not published, has no still or is a phone's. `features/indexes/atlas-view.test.ts`
+  holds `coverOf` (the mark, the tie, the fallback), and `tests/site/still-pictures.spec.ts` measures what a reader sees
+  of each of the 13 tiles (mean luminance of the shown crop at least 0.06, no two covers one file, the still drawn at
+  0.55 or more).
+
 ## The browser's own surfaces
 
 What the browser draws itself takes the palette too (`theme.css`):
@@ -1115,6 +1181,14 @@ Its values are tokens of `theme.css`:
   of `theme.css`: a chevron; a 4px track and a 20px thumb on the control's 44px height), because WebKit sets a native
   one back to its own look and clears its `box-shadow`, which is the black inner ring: the ring would stand as a white
   outline alone there. `tests/site/native-controls.spec.ts` reads the ring on each.
+- **A tile** (an Atlas tile, a tile of the Variants index) is one link whose box is the whole tile, and answers on all of
+  it. Under a hovering pointer anywhere on the tile the name underlines and the picture's outline rises from
+  `--image-outline` to `--image-outline-hover`, a fade over `--dur-hint` that stands under `no-preference`. Under the
+  keyboard the page's double ring surrounds the whole tile, concentric with the picture's `--r-media` corners (a ring
+  offset by 2px has the corner radius of its tile and 2px more), and stands on the control the keyboard is on: the link,
+  whose box is the whole tile, never a ring round the name inside a larger tile. A press darkens the whole tile, with and
+  without reduced motion. `tests/site/still-pictures.spec.ts` measures the ring's box against the tile's, the outline's
+  rise and the shade.
 
 `feedback-rules.test.ts` holds these: no `:hover` rule outside `(hover: hover)`, the shade outside and the give inside
 `no-preference` and both from the tokens, one list of controls for the shade, the ease and the give, and no
