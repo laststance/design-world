@@ -13,10 +13,19 @@ import {
   AREA_LABELS,
   DECISION_PAGE,
   ENTRY_ID,
+  GALLERIES_PAGE,
+  PICK_PAGE,
   TERM_PAGE,
   VARIANT,
 } from './schemas.ts'
-import type { AreaId, SiteKindId, Source, VariantData } from './schemas.ts'
+import type {
+  AreaId,
+  GalleryData,
+  PickFindInData,
+  SiteKindId,
+  Source,
+  VariantData,
+} from './schemas.ts'
 import { deriveSearchKeywords } from './search-keywords.ts'
 
 /** The folder Blume reads pages from (`content.root` in blume.config.ts). */
@@ -45,6 +54,21 @@ const DECISIONS_FOLDER = 'decisions'
 
 /** A decision's own file: `content/decisions/<slug>.mdx`, the file named after the decision's id. */
 const DECISION_FILE = /^content\/decisions\/(?<id>[^/]+)\.mdx?$/u
+
+/** The folder of the content that holds the Galleries page and the picks, and the start of their addresses. */
+const GALLERIES_FOLDER = 'galleries'
+
+/** The address of the Galleries page, the landing page of the section. */
+const GALLERIES_ADDRESS = `/${GALLERIES_FOLDER}`
+
+/** The folder of the picks under the galleries' folder, and the start of their addresses. */
+const PICKS_FOLDER = 'picks'
+
+/** The Galleries page's own file: `content/galleries/index.mdx`, which holds the galleries in its frontmatter. */
+const GALLERIES_FILE = /^content\/galleries\/index\.mdx?$/u
+
+/** A pick's own file: `content/galleries/picks/<slug>.mdx`, the file named after the pick's id. */
+const PICK_FILE = /^content\/galleries\/picks\/(?<id>[^/]+)\.mdx?$/u
 
 /** Where a variant's file lives: `variants/<entry-id>/<variant-id>.json`. */
 const VARIANT_FILE = /^variants\/(?<entry>[^/]+)\/(?<id>[^/]+)\.json$/u
@@ -175,7 +199,41 @@ export interface Variant extends VariantData {
   readonly accessibilityTree: string | null
 }
 
-/** Everything the site publishes about entries, variants and decisions: what is written is published. */
+/** One gallery on the Galleries page, read and checked: a link to it and the site's own words about it. */
+export type Gallery = GalleryData
+
+/** One place a pick sends the reader to, read and checked: the gallery it is on, and what to look at there. */
+export interface PickPlace extends PickFindInData {
+  /** The name of the gallery the address is on. */
+  readonly galleryName: string
+}
+
+/** One thing to look for in a kind of screen: a few words that name it, and what to see. */
+interface LookFor {
+  readonly title: string
+  readonly text: string
+}
+
+/** One pick, read and checked: a kind of screen, what to look for in it, where to find examples and its parts. */
+export interface GalleryPick {
+  /** The pick's id: its file name. */
+  readonly id: string
+  /** The root-relative address of the pick's page. */
+  readonly address: `/${string}`
+  /** The path of the pick's file from the project root. */
+  readonly file: string
+  /** The kind of screen the pick is about (its frontmatter `title`). */
+  readonly title: string
+  /** The pick in one sentence (its frontmatter `description`). */
+  readonly description: string
+  readonly lookFor: readonly LookFor[]
+  /** The places that hold examples, each with the name of its gallery. */
+  readonly findIn: readonly PickPlace[]
+  /** The names of the parts the screen is made of, as the page's file gives them. */
+  readonly parts: readonly string[]
+}
+
+/** Everything the site publishes about entries, variants, decisions, galleries and picks: what is written is published. */
 export interface Catalog {
   /** Every entry, by title. */
   readonly entries: readonly Entry[]
@@ -183,6 +241,10 @@ export interface Catalog {
   readonly variants: readonly Variant[]
   /** Every decision, by title. */
   readonly decisions: readonly Decision[]
+  /** Every gallery, in the order the Galleries page lists them. */
+  readonly galleries: readonly Gallery[]
+  /** Every pick, by title. */
+  readonly picks: readonly GalleryPick[]
 }
 
 /** One variant a decision compares, as a page shows it: the variant, its entry, and the condition that favours it. */
@@ -321,6 +383,39 @@ export function entryOnVariantAddress(
  */
 export function decisionAddress(id: string): `/${string}` {
   return `/${DECISIONS_FOLDER}/${id}`
+}
+
+/**
+ * Builds the address of the Galleries page, the landing page of the Galleries section.
+ *
+ * The catalog's {@link isLive} and the lists that link to the section read it.
+ *
+ * @returns The root-relative address, without a trailing slash.
+ *
+ * @example
+ * ```ts
+ * galleriesAddress() // => '/galleries'
+ * ```
+ */
+export function galleriesAddress(): `/${string}` {
+  return GALLERIES_ADDRESS
+}
+
+/**
+ * Builds the address of a pick's page, the same route Blume gives its file under `content/galleries/picks/`.
+ *
+ * The catalog calls it for every pick it reads.
+ *
+ * @param id - The pick's id: its file name.
+ * @returns The root-relative address, without a trailing slash.
+ *
+ * @example
+ * ```ts
+ * pickAddress('onboarding-flows') // => '/galleries/picks/onboarding-flows'
+ * ```
+ */
+export function pickAddress(id: string): `/${string}` {
+  return `${GALLERIES_ADDRESS}/${PICKS_FOLDER}/${id}`
 }
 
 /**
@@ -538,7 +633,7 @@ function parsePage<Page>(
  */
 function checkNoSlug(
   file: ContentFile,
-  pageKind: 'an entry' | 'a decision',
+  pageKind: 'an entry' | 'a decision' | 'the Galleries page' | 'a pick',
   problems: ContentProblem[],
 ): void {
   // Blume would take the slug for the page's address
@@ -841,6 +936,190 @@ function checkNearEntries(
 }
 
 /**
+ * Gives the site an address is on, so that two addresses of one gallery compare equal whether or not they write
+ * `www.`.
+ *
+ * {@link readPick} calls it for each address of a pick and for the gallery that address names, and the Galleries page
+ * shows it under each gallery's name.
+ *
+ * @param address - A full web address, which the schemas have already checked.
+ * @returns The address's host without a leading `www.`.
+ *
+ * @example
+ * ```ts
+ * siteOf('https://www.example.com/a/b') // => 'example.com'
+ * ```
+ */
+export function siteOf(address: string): string {
+  return new URL(address).hostname.replace(/^www\./u, '')
+}
+
+/**
+ * Reads the galleries of the Galleries page: checks where its file is, parses its frontmatter with the galleries
+ * schema, and checks that no two galleries share an id or a name.
+ *
+ * @param file - A page file whose frontmatter has `type: galleries`.
+ * @param problems - Where problems are collected.
+ * @returns The galleries in the order the page lists them; none when the file is misplaced or fails the schema.
+ */
+function readGalleries(
+  file: ContentFile,
+  problems: ContentProblem[],
+): Gallery[] {
+  // The galleries stand on one page, whose address the section's landing page has
+  if (!GALLERIES_FILE.test(file.path)) {
+    problems.push({
+      code: 'DW1802',
+      file: file.path,
+      key: 'type',
+      message:
+        'a page with type: galleries lives at content/galleries/index.mdx: it is the one page that lists the galleries.',
+    })
+    return []
+  }
+  const page = parsePage(GALLERIES_PAGE, file, problems)
+  // A failed schema is reported by now, and no gallery is built from it
+  if (page === undefined) {
+    return []
+  }
+  checkNoSlug(file, 'the Galleries page', problems)
+  const idsSeen = new Set<string>()
+  const namesSeen = new Set<string>()
+  // Each gallery is looked at in its place, so that a problem names the line to change
+  for (const [index, gallery] of page.galleries.entries()) {
+    // A pick names a gallery by its id, so an id is taken once
+    if (idsSeen.has(gallery.id)) {
+      problems.push({
+        code: 'DW1803',
+        file: file.path,
+        key: `galleries[${index}].id`,
+        message: `is "${gallery.id}" again: give each gallery an id of its own.`,
+      })
+    }
+    // The page shows each gallery by its name, whatever the case of its letters
+    if (namesSeen.has(gallery.name.toLowerCase())) {
+      problems.push({
+        code: 'DW1803',
+        file: file.path,
+        key: `galleries[${index}].name`,
+        message: `is "${gallery.name}" again: give each gallery a name of its own.`,
+      })
+    }
+    idsSeen.add(gallery.id)
+    namesSeen.add(gallery.name.toLowerCase())
+  }
+  return page.galleries
+}
+
+/**
+ * Reads one pick: checks where its file is, parses its frontmatter with the pick schema, and checks that each place it
+ * sends the reader to is on the site of a gallery that exists, once.
+ *
+ * @param file - A page file whose frontmatter has `type: pick`.
+ * @param galleries - Every gallery of the Galleries page.
+ * @param problems - Where problems are collected.
+ * @returns The pick, or `undefined` when its file is misplaced or its frontmatter fails the schema.
+ */
+function readPick(
+  file: ContentFile,
+  galleries: readonly Gallery[],
+  problems: ContentProblem[],
+): GalleryPick | undefined {
+  const id = PICK_FILE.exec(file.path)?.groups?.id ?? ''
+  const isPlacedRight = id !== 'index' && ENTRY_ID.safeParse(id).success
+  // The address of a pick comes from its file, so a misplaced or misnamed file has none
+  if (!isPlacedRight) {
+    problems.push({
+      code: 'DW1801',
+      file: file.path,
+      key: 'type',
+      message:
+        "a page with type: pick lives at content/galleries/picks/<slug>.mdx, its file name the pick's id: lowercase words joined by single hyphens.",
+    })
+  }
+  const page = parsePage(PICK_PAGE, file, problems)
+  // A misplaced file or a failed schema is reported by now, and no pick is built from either
+  if (!isPlacedRight || page === undefined) {
+    return undefined
+  }
+  checkNoSlug(file, 'a pick', problems)
+  const addressesSeen = new Set<string>()
+  const findIn = page.findIn.map((place, index): PickPlace => {
+    const key = `findIn[${index}]`
+    const gallery = galleries.find(
+      (candidate) => candidate.id === place.gallery,
+    )
+    // A place is found in a gallery of the Galleries page
+    if (gallery === undefined) {
+      problems.push({
+        code: 'DW1804',
+        file: file.path,
+        key: `${key}.gallery`,
+        message: `no gallery "${place.gallery}" exists: a gallery id is the id of a line under galleries in content/galleries/index.mdx.`,
+      })
+    } else if (siteOf(place.url) !== siteOf(gallery.url)) {
+      // The pick sends the reader to the gallery or its own pages, not to another site
+      problems.push({
+        code: 'DW1805',
+        file: file.path,
+        key: `${key}.url`,
+        message: `is on ${siteOf(place.url)}, but the gallery "${gallery.id}" is on ${siteOf(gallery.url)}: give an address of that gallery, or name the gallery the address is on.`,
+      })
+    }
+    // Each address is given once, so that the page does not list one place twice
+    if (addressesSeen.has(place.url)) {
+      problems.push({
+        code: 'DW1808',
+        file: file.path,
+        key: `${key}.url`,
+        message: `is ${place.url} again: list each address once.`,
+      })
+    }
+    addressesSeen.add(place.url)
+    return { ...place, galleryName: gallery?.name ?? place.gallery }
+  })
+  return {
+    id,
+    address: pickAddress(id),
+    file: file.path,
+    title: page.title,
+    description: page.description,
+    lookFor: page.lookFor,
+    findIn,
+    parts: page.parts,
+  }
+}
+
+/**
+ * Reports a pick whose title another pick has: the Markdown copy of a pick's page finds its pick by the title, as an
+ * entry's and a decision's do.
+ *
+ * @param picks - Every pick read.
+ * @param problems - Where problems are collected.
+ */
+function checkPickTitles(
+  picks: readonly GalleryPick[],
+  problems: ContentProblem[],
+): void {
+  const fileByTitle = new Map<string, string>()
+  // The first pick with a title keeps it; every later one that repeats it is reported
+  for (const pick of picks) {
+    const fileWithTitle = fileByTitle.get(pick.title)
+    // A title is taken once
+    if (fileWithTitle === undefined) {
+      fileByTitle.set(pick.title, pick.file)
+    } else {
+      problems.push({
+        code: 'DW1806',
+        file: pick.file,
+        key: 'title',
+        message: `"${pick.title}" is also the title of ${fileWithTitle}; pick titles are unique.`,
+      })
+    }
+  }
+}
+
+/**
  * Reads one variant: checks where its file is, parses it with the variant schema, and checks that its entry and its
  * specimen file exist.
  *
@@ -997,6 +1276,9 @@ const INDEX_FILE =
 /** A page in the decisions' folder that is not the folder's index. */
 const DECISIONS_PAGE = /^content\/decisions\/(?!index\.mdx?$)/u
 
+/** A page in the galleries' folder, the Galleries page itself and the picks among them. */
+const GALLERIES_FOLDER_PAGE = /^content\/galleries\//u
+
 /**
  * Reports a page whose keys nothing checks, and a page that hides itself: in the Atlas one that is no entry (it lacks
  * `type: term`, which a file just begun can), in the decisions' folder one that is no decision, and anywhere a page
@@ -1027,12 +1309,16 @@ function checkEveryPage(
       index !== null &&
       (index.groups?.area === undefined || isAreaId(index.groups.area))
     const hasChecksOfItsOwn =
-      frontmatter.type === 'term' || frontmatter.type === 'decision'
-    // The index pages, and the entries and the decisions, which have checks of their own
+      frontmatter.type === 'term' ||
+      frontmatter.type === 'decision' ||
+      frontmatter.type === 'galleries' ||
+      frontmatter.type === 'pick'
+    // The index pages, and the entries, the decisions, the Galleries page and the picks, which have checks of their own
     if (isKnownIndex || hasChecksOfItsOwn) {
       continue
     }
-    // A page in the Atlas's folder is an entry, and one in the decisions' a decision
+    // A page in the Atlas's folder is an entry, one in the decisions' a decision, and one in the galleries' a
+    // Galleries page or a pick
     if (path.startsWith(`${CONTENT_FOLDER}/${ATLAS_FOLDER}/`)) {
       problems.push({
         code: 'DW1403',
@@ -1049,23 +1335,62 @@ function checkEveryPage(
         message:
           "is missing: a page in the decisions' folder is a decision, and only type: decision has its keys checked.",
       })
+    } else if (GALLERIES_FOLDER_PAGE.test(path)) {
+      problems.push({
+        code: 'DW1807',
+        file: path,
+        key: 'type',
+        message:
+          "is missing: a page in the galleries' folder is the Galleries page (type: galleries) or a pick (type: pick), and only those have their keys checked.",
+      })
     }
   }
 }
 
 /**
- * Builds the catalog from files already read, checking every entry, variant and decision and the references between
- * them.
+ * Reads the Galleries page's galleries and every pick, the galleries first since a pick's places name them.
+ *
+ * {@link buildCatalog} calls it with every page file.
+ *
+ * @param contentFiles - Every page file.
+ * @param problems - Where problems are collected.
+ * @returns The galleries in the order the page lists them, and the picks by title; a file that failed to read has
+ * its problems reported already and builds nothing.
+ */
+function readGalleriesAndPicks(
+  contentFiles: readonly ContentFile[],
+  problems: ContentProblem[],
+): { galleries: Gallery[]; picks: GalleryPick[] } {
+  const galleries = contentFiles
+    .filter(({ frontmatter }) => frontmatter.type === 'galleries')
+    .flatMap((file) => readGalleries(file, problems))
+  const picks = contentFiles
+    .filter(({ frontmatter }) => frontmatter.type === 'pick')
+    .flatMap((file) => readPick(file, galleries, problems) ?? [])
+  checkPickTitles(picks, problems)
+  return {
+    galleries,
+    picks: picks.toSorted((first, second) =>
+      first.title.localeCompare(second.title, 'en'),
+    ),
+  }
+}
+
+/**
+ * Builds the catalog from files already read, checking every entry, variant, decision, gallery and pick and the
+ * references between them.
  *
  * {@link loadCatalog} calls it with the files on disk; tests call it with plain objects. It is the one place that
- * turns content into entries, variants and decisions.
+ * turns content into entries, variants, decisions, galleries and picks.
  *
  * @param input - The page files and the variant files.
- * @returns The catalog: every entry by title, every variant by entry and title, every decision by title.
+ * @returns The catalog: every entry by title, every variant by entry and title, every decision by title, every
+ * gallery in the page's order and every pick by title.
  * @throws {@link CatalogError} listing every problem (file, key and code) when any file is wrong: a misplaced or invalid
  * entry, variant or decision, a page that hides itself or whose keys nothing checks, a `notTheSameAs`, a variant's
  * `entry` or `specimen` or a decision's variant that names nothing, keywords that differ from the derived ones, a
- * repeated id, title or position, or an index page that is missing.
+ * repeated id, title or position, a pick that names a gallery that is not there or an address off its gallery's
+ * site, or an index page that is missing.
  *
  * @example
  * ```ts
@@ -1083,6 +1408,10 @@ export function buildCatalog(input: CatalogInput): Catalog {
   const decisions = input.contentFiles
     .filter(({ frontmatter }) => frontmatter.type === 'decision')
     .flatMap((file) => readDecision(file, problems) ?? [])
+  const { galleries, picks } = readGalleriesAndPicks(
+    input.contentFiles,
+    problems,
+  )
   checkUniqueness(entries, problems)
   checkNearEntries(entries, problems)
   checkDecisionTitles(decisions, problems)
@@ -1114,6 +1443,8 @@ export function buildCatalog(input: CatalogInput): Catalog {
     decisions: decisions.toSorted((first, second) =>
       first.title.localeCompare(second.title, 'en'),
     ),
+    galleries,
+    picks,
   }
 }
 
@@ -1198,8 +1529,8 @@ export function shownVariants(
 /**
  * Says whether a section or an area of the site is live: whether a reader who opens it finds anything there. It is
  * the one judge of that, so that no navigation list, chip or list of links leads to an empty place: an area is live
- * while it holds an entry, and the Atlas while one of its areas does. No other section has a landing page yet, so
- * none of them is live.
+ * while it holds an entry, the Atlas while one of its areas does, and the Galleries while its page lists a gallery.
+ * No other section has a landing page yet, so none of them is live.
  *
  * {@link liveAreas} and {@link unpublishedIndexPages} ask it for the areas, and the top bar and the menu for the
  * sections ({@link liveSectionLinks}).
@@ -1208,18 +1539,24 @@ export function shownVariants(
  * @param address - The root-relative address of a section's landing page or of an area's index, with no slash at
  *   its end.
  * @returns
- * - `true` for an area with an entry, and for the Atlas while one of its areas has one
+ * - `true` for an area with an entry, for the Atlas while one of its areas has one, and for the Galleries while its
+ *   page lists a gallery
  * - `false` for any other section, for an area without an entry, and for an address that is neither's
  *
  * @example
  * ```ts
  * isLive(catalog, '/atlas/components') // => true
  * isLive(catalog, '/atlas') // => true
+ * isLive(catalog, '/galleries') // => true, while the Galleries page lists a gallery
  * isLive(catalog, '/decisions') // => false
  * isLive(catalogWithoutEntries, '/atlas') // => false
  * ```
  */
 export function isLive(catalog: Catalog, address: string): boolean {
+  // The Galleries are live while their page lists a gallery
+  if (address === GALLERIES_ADDRESS) {
+    return catalog.galleries.length > 0
+  }
   // The Atlas is live while one of its areas is
   if (address === ATLAS_ADDRESS) {
     return AREA_IDS.some((area) => isLive(catalog, areaAddress(area)))
@@ -1376,6 +1713,111 @@ export function decisionTitled(
   title: string,
 ): Decision | undefined {
   return catalog.decisions.find((decision) => decision.title === title)
+}
+
+/**
+ * Lists the galleries the site shows: every gallery the Galleries page lists, in the page's order.
+ *
+ * The Galleries page's list and its Markdown copy call it.
+ *
+ * @param catalog - The catalog.
+ * @returns The galleries.
+ *
+ * @example
+ * ```ts
+ * shownGalleries(catalog).map((gallery) => gallery.name) // => ['mui-storybook', 'Mobbin']
+ * ```
+ */
+export function shownGalleries(catalog: Catalog): Gallery[] {
+  return [...catalog.galleries]
+}
+
+/**
+ * Lists the picks the site shows: every pick written.
+ *
+ * The Galleries page's list of picks and its Markdown copy call it.
+ *
+ * @param catalog - The catalog.
+ * @returns The picks, by title.
+ *
+ * @example
+ * ```ts
+ * shownPicks(catalog).map((pick) => pick.id) // => ['bento-layouts-on-a-phone', 'command-palettes']
+ * ```
+ */
+export function shownPicks(catalog: Catalog): GalleryPick[] {
+  return [...catalog.picks]
+}
+
+/**
+ * Finds the pick whose page is at an address, ignoring a trailing slash, a query and a fragment.
+ *
+ * The pick page calls it with its own address.
+ *
+ * @param catalog - The catalog.
+ * @param address - A root-relative address.
+ * @returns The pick, or `undefined` when no pick's page is there.
+ *
+ * @example
+ * ```ts
+ * pickAtAddress(catalog, '/galleries/picks/onboarding-flows/')?.title // => 'Onboarding flows'
+ * ```
+ */
+export function pickAtAddress(
+  catalog: Catalog,
+  address: string,
+): GalleryPick | undefined {
+  const path = pagePathOf(address)
+  return catalog.picks.find((pick) => pick.address === path)
+}
+
+/**
+ * Finds a pick by its title, which the catalog keeps unique among picks.
+ *
+ * The Markdown copy of a pick's page calls it: a serializer gets the page's frontmatter only.
+ *
+ * @param catalog - The catalog.
+ * @param title - A page's title.
+ * @returns The pick, or `undefined` when no pick has that title.
+ *
+ * @example
+ * ```ts
+ * pickTitled(catalog, 'Onboarding flows')?.id // => 'onboarding-flows'
+ * ```
+ */
+export function pickTitled(
+  catalog: Catalog,
+  title: string,
+): GalleryPick | undefined {
+  return catalog.picks.find((pick) => pick.title === title)
+}
+
+/**
+ * Finds the entries of the Atlas that carry the names of a pick's parts, each entry once, in the order the pick names
+ * its parts: the entries are found through the catalog ({@link entriesNamed}), never listed by hand. A name no entry
+ * carries (yet) leaves nothing, so that no list leads to an entry that is not published.
+ *
+ * The pick page and its Markdown copy call it.
+ *
+ * @param catalog - The catalog.
+ * @param pick - The pick.
+ * @returns The entries.
+ *
+ * @example
+ * ```ts
+ * partsOf(catalog, pick).map((entry) => entry.title) // => ['Table', 'Pagination']
+ * ```
+ */
+export function partsOf(catalog: Catalog, pick: GalleryPick): Entry[] {
+  const byId = new Map(
+    pick.parts.flatMap((name) =>
+      entriesNamed(catalog, name).map((entry): [string, Entry] => [
+        entry.id,
+        entry,
+      ]),
+    ),
+  )
+  return [...byId.values()]
 }
 
 /**

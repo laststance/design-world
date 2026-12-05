@@ -41,6 +41,44 @@ test('the Components index has no accessibility violations that axe finds', asyn
   expect(results.violations).toEqual([])
 })
 
+test('the Galleries page has no accessibility violations that axe finds', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/galleries')
+  // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
+  await page.evaluate(async () => {
+    await Promise.allSettled(
+      document.getAnimations().map(async (animation) => animation.finished),
+    )
+  })
+
+  // Act
+  const results = await new AxeBuilder({ page }).analyze()
+
+  // Assert
+  expect(results.violations).toEqual([])
+})
+
+test('the Data tables pick page has no accessibility violations that axe finds', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/galleries/picks/data-tables')
+  // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
+  await page.evaluate(async () => {
+    await Promise.allSettled(
+      document.getAnimations().map(async (animation) => animation.finished),
+    )
+  })
+
+  // Act
+  const results = await new AxeBuilder({ page }).analyze()
+
+  // Assert
+  expect(results.violations).toEqual([])
+})
+
 test('the Drawer page has no accessibility violations that axe finds', async ({
   page,
 }) => {

@@ -20,10 +20,10 @@ import {
 } from './stage/first-screen-view.ts'
 import type { FirstScreenView } from './stage/first-screen-view.ts'
 
-/** Read or See: its heading, the id its heading anchors, the count beside it, and its rows. */
+/** Read, See or a pick's Where to look: its heading, the id its heading anchors, the count beside it, and its rows. */
 export interface SourceSection {
-  readonly heading: 'Read' | 'See'
-  readonly id: 'read' | 'see'
+  readonly heading: 'Read' | 'See' | 'Where to look'
+  readonly id: 'read' | 'see' | 'where-to-look'
   /** "3 sources" or "2 places". */
   readonly count: string
   readonly rows: readonly Source[]

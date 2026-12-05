@@ -492,3 +492,112 @@ export const DECISION_PAGE = z.looseObject({
   description: TEXT,
   ...DECISION_KEYS,
 })
+
+/**
+ * A gallery's id: lowercase words and digits joined by single hyphens (`mobbin`, `21st-dev`). Unlike an entry's id it
+ * may start with a digit, since no file is named after it: a gallery is one line of the Galleries page.
+ */
+const GALLERY_ID = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/u, {
+  error: 'A gallery id is lowercase words and digits joined by single hyphens.',
+})
+
+/**
+ * One gallery: a place on the web that holds examples of interfaces. The site holds a link to it and its own words
+ * about it, never a screenshot, a logo or a sentence of the gallery's.
+ */
+const GALLERY = z.strictObject({
+  id: GALLERY_ID,
+  /** The gallery's name as it names itself. */
+  name: TEXT,
+  /** The gallery's own address: where "open it" leads. */
+  url: WEB_ADDRESS,
+  /** What the gallery holds, in a few words, on one line. */
+  kind: ONE_LINE,
+  /** What the gallery is good for, in the site's own words. */
+  goodFor: TEXT,
+  /** When to open it, in the site's own words. */
+  openWhen: TEXT,
+})
+
+/** One gallery after {@link GALLERY} has parsed it. */
+export type GalleryData = z.infer<typeof GALLERY>
+
+/**
+ * The keys of the Galleries page (`content/galleries/index.mdx`, `type: galleries`) beyond Blume's own: the galleries,
+ * in the order the page lists them.
+ *
+ * `blume.config.ts` gives them to Blume for the page type `galleries`, which checks them on every such page; the
+ * catalog parses them again through {@link GALLERIES_PAGE}.
+ */
+export const GALLERIES_KEYS = {
+  /** The galleries the site points to; at least one, or the page would list nothing. */
+  galleries: z.array(GALLERY).min(1),
+}
+
+/** The Galleries page's whole frontmatter as the catalog reads it: {@link GALLERIES_KEYS} plus Blume's title and description. */
+export const GALLERIES_PAGE = z.looseObject({
+  title: TEXT,
+  description: TEXT,
+  ...GALLERIES_KEYS,
+})
+
+/** The fewest and the most things a pick says to look for. */
+const PICK_LOOK_FOR_MIN = 3
+const PICK_LOOK_FOR_MAX = 6
+
+/** The fewest places a pick sends the reader to. */
+const PICK_FIND_IN_MIN = 2
+
+/** The fewest part names a pick gives. */
+const PICK_PARTS_MIN = 2
+
+/** One thing to look for in a kind of screen: a few words that name it, and a sentence or two on what to see. */
+const PICK_LOOK_FOR = z.strictObject({
+  title: ONE_LINE,
+  text: TEXT,
+})
+
+/**
+ * One place a reader finds examples of a pick: a gallery by its id, the address of the gallery or of one of its
+ * category pages, what the address is called, and what to look at there.
+ */
+const PICK_FIND_IN = z.strictObject({
+  /** The id of the gallery on the Galleries page; the address has to be on that gallery's site. */
+  gallery: GALLERY_ID,
+  /** What the address is: the gallery's page for this kind of screen, in a few words. */
+  title: ONE_LINE,
+  url: WEB_ADDRESS,
+  /** What to look at on that page, in the site's own words. */
+  lookFor: TEXT,
+})
+
+/** One place a pick sends the reader to, after {@link PICK_FIND_IN} has parsed it. */
+export type PickFindInData = z.infer<typeof PICK_FIND_IN>
+
+/**
+ * The keys of a pick (`content/galleries/picks/<slug>.mdx`, `type: pick`) beyond Blume's own: what to look for in that
+ * kind of screen, where to find examples, and the names of its parts, which the catalog turns into the entries of
+ * the Atlas that carry them.
+ *
+ * `blume.config.ts` gives them to Blume for the page type `pick`, which checks them on every such page; the catalog
+ * parses them again through {@link PICK_PAGE}.
+ */
+export const PICK_KEYS = {
+  /** What to look for in that kind of screen, three to six things, each named. */
+  lookFor: z.array(PICK_LOOK_FOR).min(PICK_LOOK_FOR_MIN).max(PICK_LOOK_FOR_MAX),
+  /** Where a reader finds examples: the galleries, each with the address of its page for this kind of screen. */
+  findIn: z.array(PICK_FIND_IN).min(PICK_FIND_IN_MIN),
+  /**
+   * The names of the parts the screen is made of, as an entry of the Atlas is titled or also called. The page lists
+   * the entries that carry them: a name no entry carries yet shows nothing, and a new entry that carries one shows at
+   * the next build.
+   */
+  parts: z.array(TEXT).min(PICK_PARTS_MIN),
+}
+
+/** A pick's whole frontmatter as the catalog reads it: {@link PICK_KEYS} plus Blume's title and description. */
+export const PICK_PAGE = z.looseObject({
+  title: TEXT,
+  description: TEXT,
+  ...PICK_KEYS,
+})

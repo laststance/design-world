@@ -1,0 +1,25 @@
+---
+/**
+ * The Galleries page's list of galleries: each gallery's name as the link out, what it holds and the site it is on, then
+ * what it is good for and when to open it. The words are the site's own; every row leaves the site.
+ *
+ * Registered as an MDX component in components.ts and used in content/galleries/index.mdx; Blume renders it at build
+ * time. The page's Markdown copy comes from its serializer, {@link galleryRowsMarkdown}.
+ *
+ * @example
+ * ```mdx
+ * <GalleryRows />
+ * ```
+ */
+import { loadCatalog } from '../../lib/catalog.ts'
+import LinkRows from '../indexes/LinkRows.astro'
+import { galleryListRows, OPEN_A_GALLERY } from './gallery-lists.ts'
+
+const rows = galleryListRows(loadCatalog())
+---
+
+<LinkRows rows={rows}>
+  <p class="list-lead" slot="lead">
+    {OPEN_A_GALLERY}
+  </p>
+</LinkRows>

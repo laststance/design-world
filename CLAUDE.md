@@ -50,9 +50,14 @@ A reference site about interface design for developers who build UI with a codin
 - `variants/<entry-id>/<variant-id>.json`: one file per variant. Beside it stand its still (`<variant-id>.png`), the
   still for a phone's stage (`<variant-id>.narrow.png`) and its accessibility tree (`<variant-id>.aria.yml`), all
   written by `pnpm specimens:record`. The `specimen` key of the file names the variant's specimen under `specimens/`.
+- `content/galleries/`: the Galleries page and the picks. `index.mdx` (`type: galleries`) holds the twelve galleries in its
+  frontmatter, with the body `<GalleryRows />` and `<PickRows />`. `picks/<slug>.mdx` is a pick (`type: pick`,
+  `mode: center`, body `<PickPage />`). The site holds a link and its own words for each gallery, never another site's
+  picture, logo or sentence. A pick names the parts of its screen, and the page lists the entries that carry the names,
+  found through the catalog (`partsOf`).
 - `components.ts`: Blume's component registry. `layout` replaces Blume's `Header` and `MobileNav`. `mdx` adds the tags
   the content uses (`EntryPage`, `DecisionPage`, `EntryPageDirections`, `LiveContents`, `AtlasAreas`, `AreaEntries`,
-  `LicenceLinks`). A file under `specimens/` never goes in it (`component-registry.test.ts` fails if one does).
+  `LicenceLinks`, `GalleryRows`, `PickRows`, `PickPage`). A file under `specimens/` never goes in it (`component-registry.test.ts` fails if one does).
 - `components/`: the site's chrome. `SiteHeader.astro` is the top bar. `MobileNav.astro` is the full-screen menu below
   64rem, the width at which Blume's drawer becomes the sidebar: use that width, never 1024px, for what goes with it.
   `SiteLayout.astro` is the shell of a page under `pages/`: Blume's `RootLayout` with the site's `Header` and
@@ -66,6 +71,8 @@ A reference site about interface design for developers who build UI with a codin
     `decision-pages.ts`, `article-sections.ts`).
   - `indexes/`: the derived lists of the home page and the indexes, and their Markdown copies.
   - `variant-files/`: the JSON file and the still of each variant (two prerendered routes).
+  - `galleries/`: the Galleries page's two lists and the pick page (`gallery-lists.ts`, `pick-view.ts`,
+    `gallery-markdown.ts`, `GalleryRows.astro`, `PickRows.astro`, `PickPage.astro`).
   - `licence/`: the licence page's links. `page-actions/`: "Copy page" and "Report a problem".
   - A link inside a sentence is no 44px target on a touch screen (`tests/site/touch.spec.ts` fails on one), so a page's
     links stand as rows or controls.

@@ -89,6 +89,22 @@ page's sections: Read, Used for (each entry the variants belong to, once, with i
 what it is used for) and Check, where each check is a card (14px corners, the first surface, 16px text) in a grid of
 columns at least 220px wide.
 
+## The Galleries page and a pick page
+
+- The Galleries page (`/galleries`) is a documentation page in the frame beside the page tree, as the Atlas index is: the
+  title, the sentence, two short paragraphs, then two lists under 26px headings, Galleries and Picks, each as the
+  site's rows of links (the row under the pointer or the keyboard is lifted, with an arrow at its end). A gallery's row
+  holds its name as the link out, what it holds and the site it is on (the second grey), then two lines led by "Good
+  for" and "Open it when" in the text colour. Words above each list say where its rows lead and stand only above a list
+  that holds a row. The page shows no picture: the site holds no screenshot, logo or image of another site.
+- A pick page (`/galleries/picks/<slug>`) is one column in Blume's `center` mode, with no page tree: the title and the
+  sentence, "Copy page" and "Report a problem", then the entry page's sections at their measure of 760px. Look for: each
+  thing under a sub-heading (22px) with its sentence at the compact step. Where to look: the gallery and "Gallery" at the
+  left, each address as a link out with "Look for" under it, as an entry's Read section is. In the Atlas: the entries
+  that carry the names of the screen's parts, as rows of links, left out while no entry carries one.
+- Neither page names a real product as an example, and a link in a row is the whole row's target (44px on a touch
+  screen).
+
 ## The entry page
 
 An entry page uses Blume's `wide` mode (sidebar and title, no contents column). From the top: the entry's name (the

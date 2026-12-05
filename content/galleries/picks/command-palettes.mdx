@@ -1,0 +1,39 @@
+---
+title: Command palettes
+description: A search box that opens over the page and runs actions as well as finding places.
+type: pick
+mode: center
+lookFor:
+  - title: How it opens and closes
+    text: 'A key and a visible control open it, and Escape closes it. Focus goes back to where the person was.'
+  - title: What a row holds
+    text: 'A name, a hint of its group, and a key combination where one exists. Rows of one kind look alike.'
+  - title: Which row is ready
+    text: 'The highlighted row is clear, the arrow keys move it, Enter runs it, and a screen reader hears which row is current.'
+  - title: What shows before typing
+    text: 'An empty box offers something useful, such as recent actions, instead of a blank list.'
+  - title: When nothing matches
+    text: 'It says so and offers another way, such as a wider search.'
+findIn:
+  - gallery: 21st-dev
+    title: Command palette components
+    url: https://21st.dev/community/components/s/command-palette
+    lookFor: 'Working palettes: open one and try the keys, then see how the list of results is announced.'
+  - gallery: dribbble
+    title: Command palette shots
+    url: https://dribbble.com/tags/command_palette
+    lookFor: 'Concepts for rows, groups and key hints. They are useful for the look, not for the keys.'
+  - gallery: component-gallery
+    title: Combobox
+    url: https://component.gallery/components/combobox/
+    lookFor: 'The nearest named component: a field with a list that filters as you type. See how design systems handle the current row.'
+parts:
+  - Modal
+  - Search Field
+  - List
+  - Keyboard accessibility
+  - Focus Order
+  - Command palette
+---
+
+<PickPage />

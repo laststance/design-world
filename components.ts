@@ -4,6 +4,9 @@ import MobileNav from './components/MobileNav.astro'
 import SiteHeader from './components/SiteHeader.astro'
 import DecisionPage from './features/decision/DecisionPage.astro'
 import EntryPage from './features/entry/EntryPage.astro'
+import GalleryRows from './features/galleries/GalleryRows.astro'
+import PickPage from './features/galleries/PickPage.astro'
+import PickRows from './features/galleries/PickRows.astro'
 import AreaEntries from './features/indexes/AreaEntries.astro'
 import AtlasAreas from './features/indexes/AtlasAreas.astro'
 import EntryPageDirections from './features/indexes/EntryPageDirections.astro'
@@ -26,5 +29,8 @@ export default defineComponents({
     AtlasAreas,
     AreaEntries,
     LicenceLinks,
+    GalleryRows,
+    PickRows,
+    PickPage,
   },
 })

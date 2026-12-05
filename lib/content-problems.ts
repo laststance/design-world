@@ -41,6 +41,14 @@ export const CONTENT_PROBLEMS = {
   DW1603: 'A decision names a variant twice',
   DW1605: "A page in the decisions' folder is no decision",
   DW1606: 'Two decisions have one title',
+  DW1801: 'A pick is not at content/galleries/picks/<slug>.mdx',
+  DW1802: 'The galleries are not on content/galleries/index.mdx',
+  DW1803: 'Two galleries have one id or one name',
+  DW1804: 'A pick names a gallery that does not exist',
+  DW1805: "An address of a pick is not on its gallery's site",
+  DW1806: 'Two picks have one title',
+  DW1807: "A page in the galleries' folder is no galleries page and no pick",
+  DW1808: 'A pick gives one address twice',
 } as const
 
 /**

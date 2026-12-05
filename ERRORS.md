@@ -273,3 +273,62 @@ Every page in `content/decisions/` but its index is a decision. Without `type: d
 **Two decisions have one title.**
 
 The Markdown copy of a decision's page finds its decision by the title. Give one of the two another title.
+
+## Galleries and picks
+
+### DW1801
+
+**A pick is not at `content/galleries/picks/<slug>.mdx`.**
+
+A page with `type: pick` is a pick, and its address comes from its file: it stands in `content/galleries/picks/`
+itself, and its name is the pick's slug, lowercase words joined by single hyphens, starting with a letter and never
+`index`. Move or rename the file, or take `type: pick` off a page that is no pick.
+
+### DW1802
+
+**The galleries are not on `content/galleries/index.mdx`.**
+
+A page with `type: galleries` lists the galleries of the site, and there is one such page: `content/galleries/index.mdx`,
+the Galleries page at `/galleries`. Move the page there, or take `type: galleries` off a page that lists none.
+
+### DW1803
+
+**Two galleries have one id or one name.**
+
+A pick names a gallery by its id, and the Galleries page shows each gallery by its name. Give one of the two galleries
+another id, or another name.
+
+### DW1804
+
+**A pick names a gallery that does not exist.**
+
+Under `findIn`, `gallery` is the id of a gallery on the Galleries page (`content/galleries/index.mdx`, under
+`galleries`). Correct the id, or add the gallery to the page first.
+
+### DW1805
+
+**An address of a pick is not on its gallery's site.**
+
+A pick sends the reader to the gallery or to one of the gallery's own pages for that kind of screen. The `url` of a line
+of `findIn` has to be on the same site as the `url` of the gallery it names under `gallery`. Correct the address, or
+name the gallery whose site it is on.
+
+### DW1806
+
+**Two picks have one title.**
+
+The Markdown copy of a pick's page finds its pick by the title. Give one of the two another title.
+
+### DW1807
+
+**A page in the galleries' folder is no galleries page and no pick.**
+
+Every page in `content/galleries/` is the Galleries page (`type: galleries`) or a pick (`type: pick`). Without a type
+its keys are not checked. Add `type: galleries` or `type: pick` and the keys of that type, or move the page elsewhere.
+
+### DW1808
+
+**A pick gives one address twice.**
+
+A pick lists each address once, under `findIn`. Remove the line that repeats an address, or give it the address of
+another page of the gallery.
