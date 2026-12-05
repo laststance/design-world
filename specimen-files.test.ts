@@ -5,7 +5,11 @@ import { Window } from 'happy-dom'
 import ts from 'typescript'
 import { expect, test } from 'vitest'
 
-import { loadCatalog, specimenFile } from './lib/catalog.ts'
+import {
+  loadCatalog,
+  specimenFile,
+  specimenFileOfPiece,
+} from './lib/catalog.ts'
 
 /** A recording that stands beside a variant's file: its still, its still for a phone's stage, its accessibility tree. */
 const RECORDING_NAME = /\.(?:narrow\.png|png|aria\.yml)$/u
@@ -144,14 +148,19 @@ function runnableIn(markup: string): string[] {
   ])
 }
 
-test('has every file under specimens/<folder>/ loaded by some variant: named as its specimen, or imported, however deep, by a file that is', () => {
+test('has every file under specimens/<folder>/ loaded by some variant or some exhibition piece: named as its specimen, or imported, however deep, by a file that is', () => {
   // Arrange
   const catalog = loadCatalog()
   const onDisk = specimenFilesOnDisk()
 
   // Act
   const loaded = filesLoadedFrom(
-    catalog.variants.map(specimenFile),
+    [
+      ...catalog.variants.map(specimenFile),
+      ...catalog.exhibitions
+        .flatMap((exhibition) => exhibition.pieces)
+        .map(specimenFileOfPiece),
+    ],
     readIfThere,
   )
   const loadedByNoVariant = onDisk.filter((file) => !loaded.has(file))
@@ -159,7 +168,9 @@ test('has every file under specimens/<folder>/ loaded by some variant: named as 
   // Assert
   // A scan that found no specimen file would pass on nothing
   expect(onDisk).toContain('specimens/drawer/Overlay.tsx')
+  expect(onDisk).toContain('specimens/exhibitions/easing/Curves.tsx')
   expect(loaded.has('specimens/drawer/Overlay.tsx')).toBe(true)
+  expect(loaded.has('specimens/exhibitions/easing/Curves.tsx')).toBe(true)
   expect(loadedByNoVariant).toEqual([])
 })
 

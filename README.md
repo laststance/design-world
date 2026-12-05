@@ -21,6 +21,7 @@ pnpm build:hosted     # the same build with a base address, moved to .hosted-bui
 pnpm preview          # serve the build at http://localhost:4321
 pnpm specimens:record # build, then record each variant's still and accessibility tree
 pnpm keywords:fix     # write each entry's derived search keywords
+pnpm changelog:draft  # print the next version's section for CHANGELOG.md, from the catalog and git
 pnpm search:dev       # after pnpm build: rank the development questions with the search box's engine, print the top-3 rate
 pnpm live production  # ask the deployed site what it answers (the Live workflow runs it after each deployment)
 ```
@@ -55,7 +56,7 @@ command at once, naming the file and the key, with a code that `ERRORS.md` expla
 
 ## Content model
 
-All keys are declared in `lib/schemas.ts`. Blume checks the keys of every `type: term` and `type: decision` page, and
+All keys are declared in `lib/schemas.ts`. Blume checks the keys of every `type: term`, `type: decision` and `type: system` page, and
 the catalog (`lib/catalog.ts`) checks them again with the same schemas. A missing or unknown key fails the build at the
 file.
 
@@ -89,6 +90,34 @@ file.
   A title that is a question takes a `sidebar.label` that is none, since a row of the page tree is a label at 14px.
   Optional: `date`, the day it was published as `YYYY-MM-DD`; the Decisions index lists the newest first, and a decision
   with no `date` comes before every one that has one, since it was written after the days were written down.
+- **Galleries page**: `content/galleries/index.mdx`, with `type: galleries`, the page at `/galleries`. Its body is
+  `<GalleryRows />` and `<PickRows />`, and its frontmatter lists the `galleries` in the order the page shows them: each
+  an `id` (lowercase words and digits joined by hyphens), a `name`, its `url`, `kind` (what it holds, on one line) and
+  the site's own words `goodFor` and `openWhen`. The site holds a link and its own account of each gallery, never a
+  screenshot, a logo or a sentence of the gallery's.
+- **Pick**: one MDX file per kind of screen, `content/galleries/picks/<slug>.mdx`, with `type: pick`, `mode: center`
+  and a body of `<PickPage />` only. Its keys: `lookFor` (three to six things, each a `title` and a `text`), `findIn`
+  (at least two places, each a `gallery` id, a `title`, a `url` on that gallery's site and what to `lookFor` there)
+  and `parts` (the names of the parts the screen is made of). The page lists the entries of the Atlas that carry
+  those names, found through the catalog (`partsOf`), so no entry is listed by hand and a name no entry carries yet
+  shows nothing.
+- **Exhibition**: one MDX file per exhibition, `content/exhibitions/<slug>.mdx`, with `type: exhibition`: a long article
+  with live pieces in it. Its keys: `kind` (`materials`, `motion`, `type`, `layout`, `colour`, `accessibility` or
+  `components`), `published` (a quoted `YYYY-MM-DD`), `art` (the drawing of its tile: `glass`, `curves` or `waiting`),
+  `pieces` (each an `id` that starts with the slug and two hyphens, a `title`, a `specimen` file under
+  `specimens/exhibitions/<slug>/`, a `summary` and a `tryThis` sentence), `entries` (the ids of the Atlas entries it
+  touches, which the page links through the catalog) and at least three `read` sources. The body is the article inside
+  `<ExhibitionPage>`, one column of words, with `<ExhibitionPiece id="…" />` where a piece runs, each after a
+  second-level heading. `content/exhibitions/index.mdx` is the index (`/exhibitions`), with the body
+  `<ExhibitionsIndex />`: it is live while the site holds an exhibition, and its tiles stand with the newest as the lead.
+- **System**: one MDX file per design system, `content/systems/<slug>.mdx`, with `type: system`: its `maker`, what it is
+  (`whatItIs`) and whom it serves (`servesWhom`) in the site's own words, at least three `principles` and three `tokens`
+  (each a `name` as the system's documents write it and what it `says`), at least two official pages under `read`, an
+  optional `inventorySource` (the id of the source in `lib/inventory.json` that holds the system's own names for parts
+  of an interface), optional `names` (names the system gives its parts, each with the page that holds it, for a system
+  the inventory has no source of) and an optional `limits`, which says what no opened page could source. The body is the
+  one tag `<SystemPage />`. The page finds the Atlas entries the system has a name for through the catalog and the
+  inventory each time it is built and keeps no list of them. `content/systems/index.mdx` has the body `<SystemsIndex />`.
 - **Variant**: one JSON file per variant, `variants/<entry-id>/<variant-id>.json`. The id is `<entry-id>--<slug>` and is
   the file's name without `.json`. The keys:
   - `id`, `entry`, `title`, `credit` and `keptBecause` (one line).
@@ -115,6 +144,33 @@ file.
   `specimens/StaticSpecimen.tsx` renders. A page loads the code of its own specimen only. A variant file whose
   `specimen` names no file fails the build (DW1308).
 
+## The About pages and the changelog
+
+Three pages of the About section are written by hand and stand in every build (`ABOUT_PAGES` in `lib/site.ts`, which
+`isLive` judges live): Principles at `/about`, For agents at `/agents` and the Changelog at `/changelog`. The top bar
+links About, the footer of every page links the three and the licence, and the page tree lists them.
+
+- **Principles** (`content/about.mdx`) says what the site is for, how an entry is made, what is published and what
+  never goes in, in plain prose.
+- **For agents** (`content/agents.mdx`) is a quickstart and a list of the addresses an agent can read. It describes
+  only what the site answers: `llms.txt`, `llms-full.txt` and each section's file, a page as Markdown, the JSON API
+  under `/api/docs` with `openapi.json`, and a variant's JSON file, specimen page and still. There is no MCP server.
+  `features/agents/agent-addresses.ts` writes the list from the catalog, and `tests/site/agents.spec.ts` asks the
+  build for every address on it.
+- **Changelog** (`content/changelog.mdx`) lists each version of the site from `CHANGELOG.md` as a row, newest first,
+  with filters by area and by the words of a name (`features/changelog/`). `lib/changelog.ts` parses the file and
+  fails every command, with a code from `ERRORS.md` (DW2201 to DW2206), on a line that is not in its format.
+
+`CHANGELOG.md` holds one section for each version, newest first. A section's heading is `## v1 (2026-12-06)`, and the
+oldest, the state the goal started from, is `## Baseline (2026-12-03)`. Under it stand the fields Commit, Entries,
+Variants, Areas (`1 of 12`) and Findings (a whole number or `not run` for each of `/design-review`, `/visual-lint`, the
+web-designer agent and `/make-interfaces-feel-better`), then `### Entries by area` (`- components: 12`) and
+`### Names added` (`- components: Drawer; Modal`, names split by `;`). `pnpm changelog:draft` prints the section of the
+next version: the next number, the commit checked out, the counts of the catalog, and the names added since the last
+tag (the newest `v1`, `v2` and so on; without one, since the commit of the newest version in the file), with the four
+reviews as `not run` for whoever runs them to replace. It writes no file: the section goes to standard output (run it as
+`pnpm -s changelog:draft` to keep pnpm's own line out of it) and what it counted from to standard error.
+
 ## The inventory
 
 `lib/inventory.json` is the list of the world's interface names, from the most seen to the least (`PRODUCT_GOAL.md`,
@@ -128,6 +184,28 @@ destination (`destinationsOf` in `lib/inventory.ts`, the one reader of the file)
 the rows of each category and the rows with a destination, and fails on a row that names no page, on a name two rows
 share, on a NameThatUI name that is no row and on a live entry that no row names.
 
+## The exhibitions
+
+An exhibition (`/exhibitions/<slug>`) is a page of the site's own, in the frame of the whole width: a drawing, an
+opening (the kind, the title, the sentence, how much there is to see and read, "Copy page" and "Report a problem"), a row
+of pills that leads to the article's sections and floats under the top bar from 40rem, the article as one column with its
+pieces as wide as the body, the Atlas entries it touches, Read, and the other exhibitions. The index (`/exhibitions`)
+shows the newest exhibition as a lead tile, the next two beside it, and the rest in a grid.
+
+A piece is a React file under `specimens/exhibitions/<slug>/` whose default export runs on the page itself. It does not go
+through the specimen host: a variant is one pattern's alternative, framed in a document of its own on its entry's stage,
+and a piece is part of an article that shares the page's scrolling and its Tab order. It keeps the host's two promises
+all the same: the registry is built from the exhibitions' files (`virtual:design-world/piece-registry`, from
+`pieceRegistrySource` in `specimens/registry-module.ts`: no list is kept by hand), and every piece is a chunk of its own,
+so a page loads the code of its own pieces and no other's. `pages/exhibitions/_PieceWithHost.astro` puts the island
+(`specimens/ExhibitionPieceHost.tsx`, `client:only`) in the figure of each `<ExhibitionPiece />`; a reader without
+scripts keeps the piece's `summary`. A piece works by mouse, keyboard and touch, and keeps still for a reader who asked for
+reduced motion while it still shows what it teaches.
+
+Adding an exhibition: write `content/exhibitions/<slug>.mdx` (copy one), write each piece's file under
+`specimens/exhibitions/<slug>/` and name it in `.fallowrc.json`'s `dynamicallyLoaded`, then run `pnpm build`. The
+`DW19xx` codes of `ERRORS.md` say what is wrong with a file; `tests/site/exhibitions.spec.ts` operates every piece.
+
 ## The decision page
 
 A decision's page (`/decisions/<slug>`) is a page of the site's own: the route `pages/decisions/[slug].astro` renders
@@ -138,6 +216,16 @@ Markdown copy, its search record and its line in `llms.txt`. The route outranks 
 From the top it reads: the title, the decision in one sentence, "Copy page" and "Report a problem"; the question, with
 each variant and when to choose it; the stage with the variants it compares, beside the checks; then the article, Read,
 what each entry the variants belong to is used for, with the way to it, and the checks. `?variant=<id>` opens the page on a variant, as on an entry.
+
+## The Galleries page and the pick page
+
+`/galleries` is a content page in Blume's own frame (the page tree beside it): the twelve galleries as rows that lead
+out of the site (its name as the link, what it holds and the site it is on, then what it is good for and when to open
+it), and the ten picks as rows that open a pick page. A pick page (`/galleries/picks/<slug>`) is one column in Blume's
+`center` mode: the page's actions, Look for (the things to see in that kind of screen), Where to look (each gallery
+with the address of its page for that screen, and what to look at there) and In the Atlas (the entries that carry the
+names of its parts). No page of the section shows a picture, and none names a real product as an example. `/galleries`
+is live while its page lists a gallery (`isLive`), which is what puts Galleries in the top bar.
 
 ## The index pages
 
@@ -156,6 +244,16 @@ it has something to list (`isLive` in `lib/catalog.ts`):
 - **A to Z** (`/atlas/a-z`, `pages/atlas/a-z.astro`; the design review's D19 and D24): every published entry by name, each
   other name listed as a pointer to its entry ("slide-over", then Drawer), under the letters that have a name. The Atlas
   index links to it with "Browse all entries".
+
+## The system pages
+
+The Systems section is live while one system is written (`isLive` of `lib/catalog.ts`). `/systems` is a grid of named
+cards (`features/system/SystemsIndex.astro`), one for each system. A system's page (`/systems/<slug>`) is rendered by the
+route `pages/systems/[slug].astro` through `<SystemPage>` in the frame at the whole width: its opening, a floating
+navigation of pills (Overview, Principles, Tokens, Atlas, Read) that sticks under the top bar, what the system is and
+whom it serves, its principles and its tokens, the Atlas entries it has a name for, and its official pages. A page has no
+logo, no picture and no sentence of the system's. The opening of the decision page, the system page and the systems'
+index is one stylesheet, `features/page-opening/page-opening.css`.
 
 ## The entry page
 

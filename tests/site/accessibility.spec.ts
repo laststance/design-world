@@ -123,6 +123,44 @@ test('the Atlas index with its "Browse all entries" link has no accessibility vi
   expect(results.violations).toEqual([])
 })
 
+test('the Galleries page has no accessibility violations that axe finds', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/galleries')
+  // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
+  await page.evaluate(async () => {
+    await Promise.allSettled(
+      document.getAnimations().map(async (animation) => animation.finished),
+    )
+  })
+
+  // Act
+  const results = await new AxeBuilder({ page }).analyze()
+
+  // Assert
+  expect(results.violations).toEqual([])
+})
+
+test('the Data tables pick page has no accessibility violations that axe finds', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/galleries/picks/data-tables')
+  // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
+  await page.evaluate(async () => {
+    await Promise.allSettled(
+      document.getAnimations().map(async (animation) => animation.finished),
+    )
+  })
+
+  // Act
+  const results = await new AxeBuilder({ page }).analyze()
+
+  // Assert
+  expect(results.violations).toEqual([])
+})
+
 test('the Drawer page has no accessibility violations that axe finds', async ({
   page,
 }) => {
@@ -193,6 +231,177 @@ test('the Drawer page with the accessibility tree on the stage has no accessibil
   // Assert
   expect(results.violations).toEqual([])
 })
+
+test('the Principles page has no accessibility violations that axe finds', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/about')
+  // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
+  await page.evaluate(async () => {
+    await Promise.allSettled(
+      document.getAnimations().map(async (animation) => animation.finished),
+    )
+  })
+
+  // Act
+  const results = await new AxeBuilder({ page }).analyze()
+
+  // Assert
+  expect(results.violations).toEqual([])
+})
+
+test('the For agents page has no accessibility violations that axe finds', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/agents')
+  // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
+  await page.evaluate(async () => {
+    await Promise.allSettled(
+      document.getAnimations().map(async (animation) => animation.finished),
+    )
+  })
+
+  // Act
+  const results = await new AxeBuilder({ page }).analyze()
+
+  // Assert
+  expect(results.violations).toEqual([])
+})
+
+test('the Changelog page has no accessibility violations that axe finds', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/changelog')
+  // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
+  await page.evaluate(async () => {
+    await Promise.allSettled(
+      document.getAnimations().map(async (animation) => animation.finished),
+    )
+  })
+
+  // Act
+  const results = await new AxeBuilder({ page }).analyze()
+
+  // Assert
+  expect(results.violations).toEqual([])
+})
+
+test('the Changelog page with its filter in use has no accessibility violations that axe finds', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/changelog')
+  await page.getByRole('button', { name: 'Components', exact: true }).click()
+  await page.getByLabel('Name').fill('dra')
+  await expect(page.locator('[data-changelog-status]')).toHaveText(
+    'Showing 1 name in 1 version.',
+  )
+  // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
+  await page.evaluate(async () => {
+    await Promise.allSettled(
+      document.getAnimations().map(async (animation) => animation.finished),
+    )
+  })
+
+  // Act
+  const results = await new AxeBuilder({ page }).analyze()
+
+  // Assert
+  expect(results.violations).toEqual([])
+})
+
+// The index of the exhibitions and each exhibition, in a laptop window and in a phone's, with every piece running
+for (const [name, address] of [
+  ['the Exhibitions index', '/exhibitions'],
+  ['the Liquid Glass exhibition', '/exhibitions/liquid-glass-layer-by-layer'],
+  ['the Easing exhibition', '/exhibitions/easing-twelve-curves'],
+  ['the Five ways to wait exhibition', '/exhibitions/five-ways-to-wait'],
+] as const) {
+  // Each window's width is a test of its own
+  for (const width of [1280, 390]) {
+    test(`${name} has no accessibility violations that axe finds in a window ${String(width)} px wide`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto(address)
+      // Every piece of an exhibition runs once its island has hydrated, and axe has to read the running pieces
+      await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+      // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
+      await page.evaluate(async () => {
+        await Promise.allSettled(
+          document.getAnimations().map(async (animation) => animation.finished),
+        )
+      })
+
+      // Act
+      const results = await new AxeBuilder({ page }).analyze()
+
+      // Assert
+      expect(results.violations).toEqual([])
+    })
+  }
+}
+
+test('the systems’ index has no accessibility violations that axe finds', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/systems')
+  // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
+  await page.evaluate(async () => {
+    await Promise.allSettled(
+      document.getAnimations().map(async (animation) => animation.finished),
+    )
+  })
+
+  // Act
+  const results = await new AxeBuilder({ page }).analyze()
+
+  // Assert
+  expect(results.violations).toEqual([])
+})
+
+// Every system's page, in a laptop window and in a phone's, where the floating navigation scrolls inside itself
+for (const slug of [
+  'airbnb',
+  'apple-hig',
+  'astryx',
+  'atlassian-design-system',
+  'bootstrap',
+  'liquid-glass',
+  'material-design',
+  'primer',
+]) {
+  // Each of the two windows
+  for (const size of [
+    { name: 'a laptop window', width: 1280, height: 720 },
+    { name: 'a phone window', width: 390, height: 844 },
+  ]) {
+    test(`the page of the system ${slug} in ${size.name} has no accessibility violations that axe finds`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.setViewportSize({ width: size.width, height: size.height })
+      await page.goto(`/systems/${slug}`)
+      // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
+      await page.evaluate(async () => {
+        await Promise.allSettled(
+          document.getAnimations().map(async (animation) => animation.finished),
+        )
+      })
+
+      // Act
+      const results = await new AxeBuilder({ page }).analyze()
+
+      // Assert
+      expect(results.violations).toEqual([])
+    })
+  }
+}
 
 // Every variant that has a file
 for (const { id: specimenId } of recordedVariants()) {

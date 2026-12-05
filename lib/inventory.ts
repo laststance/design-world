@@ -221,10 +221,32 @@ export function foldName(name: string): string {
  * ```
  */
 export function destinationsOf(catalog: Catalog, row: InventoryRow): Entry[] {
-  const rowNames = new Set(namesOf(row).map(foldName))
+  return entriesCalled(catalog, namesOf(row))
+}
+
+/**
+ * Finds the live entries that go by any of some names: those whose title or other name is one of them, however the
+ * two write the letter case, the spaces and the punctuation.
+ *
+ * {@link destinationsOf} calls it for a row's names, and a system's page for the names the system gives its parts.
+ *
+ * @param catalog - The catalog.
+ * @param names - The names to look for.
+ * @returns The entries, each once, by title; none while the site has no entry for any of the names.
+ *
+ * @example
+ * ```ts
+ * entriesCalled(catalog, ['Side sheet', 'Drawer']).map((entry) => entry.id) // => ['drawer']
+ * ```
+ */
+export function entriesCalled(
+  catalog: Catalog,
+  names: readonly string[],
+): Entry[] {
+  const wanted = new Set(names.map(foldName))
   return shownEntries(catalog).filter((entry) =>
     [entry.title, ...entry.otherNames].some((name) =>
-      rowNames.has(foldName(name)),
+      wanted.has(foldName(name)),
     ),
   )
 }
