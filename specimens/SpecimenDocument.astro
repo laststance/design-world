@@ -84,9 +84,14 @@ const { title } = Astro.props
   /* Firefox is looser still: it scrolls a focused control into view only when none of it lies inside the padded
      scroller, so the page's own padding must clear the tallest control that a Tab stop can be (a scroll area of 224 px)
      for the control to come in whole. A short window (a stage frame, a phone on its side) takes a share of its height
-     instead, so that the padding never eats the scroller. */
-  :where(:root) {
-    scroll-padding-block: min(240px, 35vh);
+     instead, so that the padding never eats the scroller. Only Firefox gets it: with a padding that large, Chromium and
+     WebKit scroll the page on a Tab although the next stop is already in view (at 1280 by 800 the next link, at 560 to
+     604 px, lay inside the bottom 240 px and the page scrolled 182 px for a 44 px step). `-moz-appearance` is a property
+     of Firefox alone. */
+  @supports (-moz-appearance: none) {
+    :where(:root) {
+      scroll-padding-block: min(240px, 35vh);
+    }
   }
 
   /* A static specimen: a fragment of markup in the middle of its window, unless its own style block says otherwise. */

@@ -1,0 +1,225 @@
+import { expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
+
+import { builtAddresses, pagesInParts } from './built-pages.ts'
+
+/**
+ * The size and the shape of a specimen's controls (`DESIGN.md`, "Specimens: feedback, motion and states"). Each test
+ * opens every specimen page of a part and reads what a browser says of its controls' boxes, so that a rule that only a
+ * browser can measure holds for every specimen.
+ */
+
+/** The specimens' pages, from the review build's own files, so that a specimen is under the rule from the build that first writes it. */
+const SPECIMEN_PAGES = builtAddresses('.html').filter((address) =>
+  address.startsWith('/specimens/'),
+)
+
+/** The time a test that opens a part of the specimens allows for each page: its load and its measures. */
+const MS_PER_PAGE = 20_000
+
+/** The time a specimen has to start running: its script comes from the build, and a loaded machine is slow to run it. */
+const SPECIMEN_READY_MS = 15_000
+
+/** What decides whether a control's icon and words are one cluster, and how much room the icon's side must give up. */
+const INSET_LIMITS = {
+  /** The room the icon's side has less than the words' side, in px: the method's rule of thumb is 2, and the browser rounds a box to the pixel. */
+  leastDifferencePx: 1.5,
+  /** The widest gap between an icon and its words, in px, at which the two are one cluster whose side the rule judges. */
+  longestClusterGapPx: 16,
+  /** The widest control, in px, that a button's padding lays out: a row that fills its column is laid out by its width. */
+  widestControlPx: 400,
+  /** The widest inset, in px, that is a padding: a control that holds its icon and words far from its edge is laid out by its width, not by its padding. */
+  longestPaddingPx: 32,
+} as const
+
+/**
+ * Lists the controls that hold one icon next to words and set the icon as far from the edge as the words are on the
+ * other side. An icon is a mark and not text, so its side takes a little less room (`DESIGN.md`, "Specimens").
+ *
+ * It runs in the page. A control counts when it holds exactly one icon (an `svg` or an `img` of 40px or less) and
+ * words, the two are 16px apart at most, both insets are 32px or less and the control is no wider than 400px: a row
+ * that spreads its icon and its words across its width is laid out by that width, not by a padding. A word that is
+ * positioned (a count badge) is no part of the cluster.
+ *
+ * @param limits - {@link INSET_LIMITS}, which the page cannot read from the test.
+ * @returns One line for each control that has equal insets: its name, the inset on the icon's side and the inset on the
+ * words' side.
+ *
+ * @example
+ * ```ts
+ * await page.evaluate(equalInsets, INSET_LIMITS) // => ['button.btn "Add task": the icon stands 17px from its edge and the words 17px']
+ * ```
+ */
+function equalInsets(limits: typeof INSET_LIMITS): string[] {
+  const pictures =
+    '[inert], [aria-hidden="true"], .is-hover, .is-focus, .is-active, .is-pressed, .is-drag'
+  const found: string[] = []
+  for (const control of document.querySelectorAll(
+    'button, a[href], summary, [role="button"]',
+  )) {
+    // A picture, a disabled control or one that is not drawn has no insets to judge
+    if (
+      control.closest(pictures) !== null ||
+      control.matches(':disabled') ||
+      !control.checkVisibility()
+    ) {
+      continue
+    }
+    const box = control.getBoundingClientRect()
+    // A row that fills its column is laid out by its width, not by a padding
+    if (box.width > limits.widestControlPx) {
+      continue
+    }
+    const icons = [...control.querySelectorAll('svg, img')].filter((icon) => {
+      const { width, height } = icon.getBoundingClientRect()
+      return width > 0 && width <= 40 && height <= 40
+    })
+    const [icon] = icons
+    // One icon beside words is the case; two icons, or none, are another layout
+    if (icons.length !== 1 || icon === undefined) {
+      continue
+    }
+    const iconBox = icon.getBoundingClientRect()
+    let wordsLeft = Number.POSITIVE_INFINITY
+    let wordsRight = Number.NEGATIVE_INFINITY
+    const range = document.createRange()
+    const walker = document.createTreeWalker(control, NodeFilter.SHOW_TEXT)
+    // The box of all the words: each text node that is drawn and is no part of the icon
+    for (
+      let node = walker.nextNode();
+      node !== null;
+      node = walker.nextNode()
+    ) {
+      const holder = node.parentElement
+      if (
+        (node.textContent ?? '').trim() === '' ||
+        icon.contains(node) ||
+        holder === null ||
+        !holder.checkVisibility() ||
+        getComputedStyle(holder).position === 'absolute'
+      ) {
+        continue
+      }
+      range.selectNodeContents(node)
+      const { left, right, width } = range.getBoundingClientRect()
+      // A hidden word (clipped to a pixel) draws nothing
+      if (width < 2) {
+        continue
+      }
+      wordsLeft = Math.min(wordsLeft, left)
+      wordsRight = Math.max(wordsRight, right)
+    }
+    // A control with no words is an icon button, which the rule leaves alone
+    if (!Number.isFinite(wordsLeft)) {
+      continue
+    }
+    const isIconFirst = iconBox.right <= wordsLeft + 1
+    const isIconLast = iconBox.left >= wordsRight - 1
+    // An icon between words, or over them, is not a cluster at one end
+    if (!isIconFirst && !isIconLast) {
+      continue
+    }
+    const gap = isIconFirst
+      ? wordsLeft - iconBox.right
+      : iconBox.left - wordsRight
+    const iconInset = isIconFirst
+      ? iconBox.left - box.left
+      : box.right - iconBox.right
+    const wordsInset = isIconFirst
+      ? box.right - wordsRight
+      : wordsLeft - box.left
+    // Both sides are a padding and the two are one cluster: the icon's side must take less
+    if (
+      gap <= limits.longestClusterGapPx &&
+      iconInset >= 0 &&
+      wordsInset >= 0 &&
+      iconInset <= limits.longestPaddingPx &&
+      wordsInset <= limits.longestPaddingPx &&
+      wordsInset - iconInset < limits.leastDifferencePx
+    ) {
+      const classes =
+        typeof control.className === 'string'
+          ? control.className.trim().split(/\s+/u).slice(0, 3).join('.')
+          : ''
+      found.push(
+        `${control.localName}${classes === '' ? '' : `.${classes}`} "${control.textContent.replaceAll(/\s+/gu, ' ').trim().slice(0, 24)}": the icon stands ${iconInset.toFixed(1)}px from its edge and the words ${wordsInset.toFixed(1)}px`,
+      )
+    }
+  }
+  return found
+}
+
+/**
+ * Opens a specimen page and waits until its specimen runs: a rule read before that would pass on an empty page.
+ *
+ * @param page - The browser's page.
+ * @param address - The specimen's page, from the build's own files.
+ */
+async function openSpecimen(page: Page, address: string): Promise<void> {
+  await page.goto(address)
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-specimen-ready',
+    '',
+    { timeout: SPECIMEN_READY_MS },
+  )
+}
+
+// One test for each part of the specimens, so that the parts run side by side
+for (const part of pagesInParts(SPECIMEN_PAGES)) {
+  test(`@chromium a button that holds an icon beside its words has less room on the icon's side than on the words' side, in every specimen (${part.name})`, async ({
+    page,
+  }) => {
+    // Arrange
+    test.setTimeout(part.addresses.length * MS_PER_PAGE)
+    await page.setViewportSize({ width: 1280, height: 800 })
+    const found: string[] = []
+
+    // Act
+    for (const address of part.addresses) {
+      await openSpecimen(page, address)
+      found.push(
+        ...(await page.evaluate(equalInsets, INSET_LIMITS)).map(
+          (control) => `${address}, ${control}`,
+        ),
+      )
+    }
+
+    // Assert
+    expect(SPECIMEN_PAGES.length).toBeGreaterThan(300)
+    expect(found).toEqual([])
+  })
+}
+
+test('@chromium the scan of insets names an icon button whose two sides are equal, and passes one with 2px less on the icon, an icon after the words, a row spread across its width and an icon alone', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setContent(`
+    <style>
+      body { margin: 24px; font: 16px sans-serif; }
+      button { display: inline-flex; align-items: center; gap: 8px; margin: 8px; border: 0; background: #222; color: #eee; }
+      svg { width: 16px; height: 16px; }
+      #equal { padding: 0 16px; }
+      #optical { padding: 0 16px 0 14px; }
+      #after { padding: 0 14px 0 16px; }
+      #after-equal { padding: 0 16px; }
+      #spread { width: 400px; justify-content: space-between; padding: 0 16px; }
+      #alone { padding: 0 14px; }
+    </style>
+    <button id="equal"><svg viewBox="0 0 16 16"><path d="M2 8h12"/></svg>Equal</button>
+    <button id="optical"><svg viewBox="0 0 16 16"><path d="M2 8h12"/></svg>Optical</button>
+    <button id="after">Words<svg viewBox="0 0 16 16"><path d="M2 8h12"/></svg></button>
+    <button id="after-equal">Words<svg viewBox="0 0 16 16"><path d="M2 8h12"/></svg></button>
+    <button id="spread"><svg viewBox="0 0 16 16"><path d="M2 8h12"/></svg>Spread</button>
+    <button id="alone" aria-label="Alone"><svg viewBox="0 0 16 16"><path d="M2 8h12"/></svg></button>
+  `)
+
+  // Act
+  const found = await page.evaluate(equalInsets, INSET_LIMITS)
+
+  // Assert
+  expect(found).toEqual([
+    'button "Equal": the icon stands 16.0px from its edge and the words 16.0px',
+    'button "Words": the icon stands 16.0px from its edge and the words 16.0px',
+  ])
+})

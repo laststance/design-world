@@ -290,20 +290,17 @@ async function pictureOfViewport(page: Page): Promise<Buffer> {
 
 /**
  * Says whether the focus changes what the viewport shows: its picture with the focus on the stop against the picture
- * with the focus off it. A state that the specimen holds on is judged by its class instead: the picture with the
- * class against the picture without it, because the state draws its ring with no focus at all.
+ * with the focus off it.
  *
  * It puts the focus back on the stop, so that the next Tab goes on from there.
  *
  * @param page - The page with the stop.
  * @param control - The element that holds the focus.
- * @param isHeldOn - Whether a class holds the stop's state on.
  * @returns Whether the stop draws a mark.
  */
 async function showsAMark(
   page: Page,
   control: JSHandle<Element>,
-  isHeldOn: boolean,
 ): Promise<boolean> {
   const focused = await pictureOfViewport(page)
   await control.evaluate((element) => {
@@ -313,32 +310,48 @@ async function showsAMark(
     }
   })
   const blurred = await pictureOfViewport(page)
-  // A state held on by its class draws its ring with the class alone: take the class off to see what it adds
-  if (isHeldOn) {
-    await control.evaluate((element) => {
-      const label =
-        element instanceof HTMLInputElement ? element.labels?.[0] : undefined
-      // The class comes off the stop's own box and the boxes round it, and no other held state of the page
-      for (const holder of [element, label]) {
-        // Up the tree from the stop, or from its label, to the root
-        for (let box = holder ?? null; box !== null; box = box.parentElement) {
-          box.classList.replace('is-focus', 'was-focus')
-        }
-      }
-    })
-  }
-  const withoutClass = isHeldOn ? await pictureOfViewport(page) : blurred
   await control.evaluate((element) => {
-    // The class goes back on, and the focus goes back to the stop
-    for (const box of document.querySelectorAll('.was-focus')) {
-      box.classList.replace('was-focus', 'is-focus')
-    }
     // Only an HTML element has a focus() to put the focus back
     if (element instanceof HTMLElement) {
       element.focus({ preventScroll: true })
     }
   })
-  return isHeldOn ? !blurred.equals(withoutClass) : !focused.equals(blurred)
+  return !focused.equals(blurred)
+}
+
+/**
+ * Says whether a Tab scrolled the page for a stop that was in view already: the stop, before the page moved, lay
+ * inside the viewport and clear of the document's scroll padding, so the browser had no reason to move the page.
+ *
+ * @param delta - How far the page scrolled on the Tab, in px (the scroll position after minus before).
+ * @param place - Where the stop stands after the Tab, from {@link readPlace}.
+ * @param padding - The document's scroll padding at the top, in px: a browser reveals a stop that lies inside it.
+ * @returns The problem, as a line, or `null` when the page stood still or the stop was out of view.
+ *
+ * @example
+ * ```ts
+ * scrollProblemOf(182, place, 64) // => 'the page scrolled 182px on the Tab, though the stop (at 560 to 604px) was in view already'
+ * ```
+ */
+function scrollProblemOf(
+  delta: number,
+  place: StopPlace,
+  padding: number,
+): string | null {
+  // A page that stood still has no fault
+  if (Math.abs(delta) < ROUNDING_PX) {
+    return null
+  }
+  // The stop's place before the page moved: the page moved up by `delta`, so the stop was `delta` lower
+  const topBefore = place.box.top + delta
+  const bottomBefore = place.box.bottom + delta
+  const wasInView =
+    topBefore >= padding &&
+    bottomBefore <= place.viewport.height - padding &&
+    place.box.bottom - place.box.top > 0
+  return wasInView
+    ? `the page scrolled ${delta.toFixed(0)}px on the Tab, though the stop (at ${topBefore.toFixed(0)} to ${bottomBefore.toFixed(0)}px) was in view already`
+    : null
 }
 
 /**
@@ -363,6 +376,7 @@ async function walkTabStops(
   let stops = 0
   // One Tab for each stop, up to the most a specimen has
   for (let tab = 0; tab < MOST_STOPS; tab++) {
+    const scrollBefore = await page.evaluate(() => scrollY)
     await pressTab(page)
     const element = (
       await page.evaluateHandle(() => document.activeElement)
@@ -394,16 +408,30 @@ async function walkTabStops(
     stops += 1
     const place = await element.evaluate(readPlace, label)
     const found = placeProblemsOf(identity.hasLabel, place, ROUNDING_PX)
-    // A box that is off the screen or covered shows no mark whatever it draws, and its picture would say no more
-    if (
-      found.length === 0 &&
-      !(await showsAMark(page, element, identity.isHeldOn))
-    ) {
+    // A copy of a state held on by its class is a picture: Tab landing on it is a stop that already looks focused
+    if (identity.isHeldOn) {
       found.push(
-        identity.isHeldOn
-          ? 'its held-on class draws no ring'
-          : 'the focus changes nothing that the page draws',
+        'it is a copy of the focus held on by its class, which is a picture and never a Tab stop (make it inert)',
       )
+    }
+    const scrolledBy = await page.evaluate(() => scrollY)
+    const scrolledOverStop = scrollProblemOf(
+      scrolledBy - scrollBefore,
+      place,
+      await page.evaluate(
+        () =>
+          Number.parseFloat(
+            getComputedStyle(document.documentElement).scrollPaddingTop,
+          ) || 0,
+      ),
+    )
+    // A page that scrolled for a stop that was in view already moved under the reader's eyes for nothing
+    if (scrolledOverStop !== null) {
+      found.push(scrolledOverStop)
+    }
+    // A box that is off the screen or covered shows no mark whatever it draws, and its picture would say no more
+    if (found.length === 0 && !(await showsAMark(page, element))) {
+      found.push('the focus changes nothing that the page draws')
     }
     problems.push(
       ...found.map(
@@ -475,7 +503,7 @@ for (const viewport of WINDOWS) {
   }
 }
 
-test('the walk reports a Tab stop whose focus ring is taken off, and a held-on state that draws none, and passes the ones that draw it', async ({
+test('the walk reports a Tab stop whose focus ring is taken off and a copy of the focus held on that Tab lands on, and passes a ringed stop and a held-on copy that is inert', async ({
   page,
 }) => {
   // Arrange
@@ -484,12 +512,12 @@ test('the walk reports a Tab stop whose focus ring is taken off, and a held-on s
       button { margin: 8px; }
       #ringed:focus-visible { outline: 3px solid #7cb7ff; outline-offset: 2px; }
       #bare:focus-visible { outline: none; }
-      #held-ringed.is-focus { outline: 3px solid #7cb7ff; outline-offset: 2px; }
+      .is-focus { outline: 3px solid #7cb7ff; outline-offset: 2px; }
     </style>
     <button id="ringed">Ringed</button>
     <button id="bare">Bare</button>
-    <button id="held-ringed" class="is-focus">Held with a ring</button>
-    <button id="held-bare" class="is-focus">Held with none</button>
+    <button id="held" class="is-focus">Held on and reachable</button>
+    <button id="held-inert" class="is-focus" inert>Held on and inert</button>
   `)
 
   // Act
@@ -497,12 +525,45 @@ test('the walk reports a Tab stop whose focus ring is taken off, and a held-on s
 
   // Assert
   expect(walked).toEqual({
-    stops: 4,
+    stops: 3,
     problems: [
       'stop 2 <button#bare> "Bare": the focus changes nothing that the page draws',
-      'stop 4 <button#held-bare.is-focus> "Held with none": its held-on class draws no ring',
+      'stop 3 <button#held.is-focus> "Held on and reachable": it is a copy of the focus held on by its class, which is a picture and never a Tab stop (make it inert)',
     ],
   })
+})
+
+test('the walk reports a page that scrolled on a Tab for a stop that was in view already, and passes one that scrolled for a stop out of view', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 800, height: 600 })
+  await page.setContent(`
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+      :root { scroll-padding-block: 64px; }
+      body { margin: 0; height: 2400px; }
+      button { position: absolute; left: 8px; }
+      button:focus-visible { outline: 3px solid #7cb7ff; outline-offset: 2px; }
+      #near { top: 150px; }
+      #margined { top: 300px; scroll-margin-block-end: 400px; }
+      #far { top: 1800px; }
+    </style>
+    <button id="near">Near</button>
+    <button id="margined">Margined</button>
+    <button id="far">Far</button>
+  `)
+
+  // Act
+  const walked = await walkTabStops(page)
+
+  // Assert
+  expect(walked.stops).toBe(3)
+  expect(walked.problems).toEqual([
+    expect.stringMatching(
+      /^stop 2 <button#margined> "Margined": the page scrolled \d+px on the Tab, though the stop \(at 300 to \d+px\) was in view already$/u,
+    ),
+  ])
 })
 
 test('the walk reports a Tab stop that something covers, a stop outside the viewport, and a hidden input that no label draws', async ({
