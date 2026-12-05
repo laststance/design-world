@@ -493,9 +493,12 @@ export function upsertComment(
 /**
  * Makes the label {@link VISUAL_PENDING_LABEL} in the repository when it is missing.
  *
+ * GitHub is asked for the label first: `gh api` prints the reason of a refusal on its standard output and only
+ * "Validation Failed (HTTP 422)" in its error, so a refused creation cannot tell "there already" from another fault.
+ *
  * @param gh - The GitHub command line.
  * @param repo - The repository, `owner/name`.
- * @throws When GitHub refuses for another reason than the label being there already.
+ * @throws When GitHub refuses the question or the creation for another reason than the label not being there.
  *
  * @example
  * ```ts
@@ -506,21 +509,26 @@ export function ensureVisualPendingLabel(gh: GitHubCli, repo: string): void {
   try {
     gh([
       'api',
-      `repos/${repo}/labels`,
-      '-f',
-      `name=${VISUAL_PENDING_LABEL}`,
-      '-f',
-      `color=${LABEL_COLOR}`,
-      '-f',
-      `description=${LABEL_DESCRIPTION}`,
+      `repos/${repo}/labels/${encodeURIComponent(VISUAL_PENDING_LABEL)}`,
     ])
+    // GitHub answered with the label: it is there already
+    return
   } catch (error) {
-    // The label is there already: that is what was asked for
-    if (error instanceof Error && error.message.includes('already_exists')) {
-      return
+    // Only a label that is not there is made; any other refusal goes through
+    if (!(error instanceof Error && error.message.includes('(HTTP 404)'))) {
+      throw error
     }
-    throw error
   }
+  gh([
+    'api',
+    `repos/${repo}/labels`,
+    '-f',
+    `name=${VISUAL_PENDING_LABEL}`,
+    '-f',
+    `color=${LABEL_COLOR}`,
+    '-f',
+    `description=${LABEL_DESCRIPTION}`,
+  ])
 }
 
 /**
