@@ -4,6 +4,7 @@
   "title": "Font loading states",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "The inherited web font beside the system fallback, and drawings of fallback first, swap and invisible text.",
   "platform": "web",
   "movesByItself": false,

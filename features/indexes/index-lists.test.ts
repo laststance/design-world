@@ -7,6 +7,7 @@ import {
   areaEntryLinks,
   areaNamed,
   areaTitleStyles,
+  browseAllEntriesLink,
   entryPageDirections,
   liveAreaLinks,
 } from './index-lists.ts'
@@ -264,4 +265,32 @@ test('refuses to name the title of a page that names no area', () => {
   expect(name).toThrow(
     '<AreaEntries area="gadgets" /> names no area of the Atlas.',
   )
+})
+
+test('links the A to Z index from the Atlas index while an entry is published', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    variantFiles: [],
+  })
+
+  // Act
+  const link = browseAllEntriesLink(catalog)
+
+  // Assert
+  expect(link).toEqual({ label: 'Browse all entries', address: '/atlas/a-z' })
+})
+
+test('links no A to Z index while the site has no entry, so that the Atlas never leads to an empty page', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES],
+    variantFiles: [],
+  })
+
+  // Act
+  const link = browseAllEntriesLink(catalog)
+
+  // Assert
+  expect(link).toBeNull()
 })

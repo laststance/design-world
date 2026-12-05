@@ -4,6 +4,7 @@
   "title": "Window states",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A window frame with a title bar and three buttons, with a radio group that moves the front window and a resizable window.",
   "platform": "desktop",
   "movesByItself": false,

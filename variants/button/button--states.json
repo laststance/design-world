@@ -4,6 +4,7 @@
   "title": "Six button states",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "One button shown at rest, hover, focus, pressed, disabled and loading, with hover, focus and pressed held on for a phone.",
   "platform": "web",
   "movesByItself": false,
