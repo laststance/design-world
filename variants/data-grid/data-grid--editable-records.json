@@ -1,0 +1,14 @@
+{
+  "id": "data-grid--editable-records",
+  "entry": "data-grid",
+  "title": "Editable records",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A grid of 240 stockroom records whose cells are reached and edited by keys, mouse and touch, with sort, resize, hide, pin and row selection, and every state named under it.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "data-grid/EditableRecords.tsx",
+  "position": 1,
+  "siteKinds": ["product-app"]
+}

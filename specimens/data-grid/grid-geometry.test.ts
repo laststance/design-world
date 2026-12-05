@@ -1,0 +1,168 @@
+import { expect, test } from 'vitest'
+
+import {
+  columnLeft,
+  indexesToDraw,
+  pageSizeOf,
+  pinnedLeft,
+  pinnedWidthOf,
+  rowWindow,
+  scrollLeftToReveal,
+  scrollTopToReveal,
+  totalWidthOf,
+} from './grid-geometry.ts'
+import { initialGridState, shownColumns } from './grid-state.ts'
+
+test('at the top of a 416 px scroller the window holds the first 13 rows: nine on screen and four of overscan', () => {
+  // Arrange
+  // Act
+  const window = rowWindow(0, 416, 240)
+
+  // Assert
+  expect(window).toEqual({ start: 0, end: 13 })
+})
+
+test('scrolled down 1,000 px the window moves down with four rows of overscan on each side', () => {
+  // Arrange
+  // Act
+  const window = rowWindow(1000, 416, 240)
+
+  // Assert
+  expect(window).toEqual({ start: 18, end: 36 })
+})
+
+test('the window never reaches past the last row, and holds nothing when there are no rows', () => {
+  // Arrange
+  // Act
+  const bottom = rowWindow(10_000, 416, 240)
+  const empty = rowWindow(0, 416, 0)
+
+  // Assert
+  expect(bottom).toEqual({ start: 223, end: 240 })
+  expect(empty).toEqual({ start: 0, end: 0 })
+})
+
+test('the row that holds the focus is drawn even when the scroll has left it far outside the window', () => {
+  // Arrange
+  // Act
+  const drawn = indexesToDraw({ start: 0, end: 3 }, [10, -1, 1])
+
+  // Assert
+  expect(drawn).toEqual([0, 1, 2, 10])
+})
+
+test('a scroll position that shows the row already is kept, and one that hides it moves just far enough', () => {
+  // Arrange
+  // Act
+  const inView = scrollTopToReveal(3, 0, 416)
+  const below = scrollTopToReveal(20, 0, 416)
+  const above = scrollTopToReveal(2, 800, 416)
+
+  // Assert
+  expect(inView).toBe(0)
+  expect(below).toBe(552)
+  expect(above).toBe(88)
+})
+
+test('a column under the pinned ones scrolls into view beside them, a column past the right edge scrolls in from the right, and a pinned column needs no scroll', () => {
+  // Arrange
+  const place = {
+    width: 100,
+    viewportWidth: 800,
+    pinnedWidth: 268,
+  }
+
+  // Act
+  const hidden = scrollLeftToReveal({
+    ...place,
+    left: 300,
+    isPinned: false,
+    scrollLeft: 200,
+  })
+  const farRight = scrollLeftToReveal({
+    ...place,
+    left: 1000,
+    isPinned: false,
+    scrollLeft: 0,
+  })
+  const visible = scrollLeftToReveal({
+    ...place,
+    left: 400,
+    isPinned: false,
+    scrollLeft: 0,
+  })
+  const pinned = scrollLeftToReveal({
+    ...place,
+    left: 48,
+    isPinned: true,
+    scrollLeft: 250,
+  })
+
+  // Assert
+  expect(hidden).toBe(32)
+  expect(farRight).toBe(300)
+  expect(visible).toBe(0)
+  expect(pinned).toBe(250)
+})
+
+test('a page is the rows of a screenful of the body, and at least one', () => {
+  // Arrange
+  // Act
+  const tall = pageSizeOf(416)
+  const tiny = pageSizeOf(60)
+
+  // Assert
+  expect(tall).toBe(8)
+  expect(tiny).toBe(1)
+})
+
+test('a column starts after the selection column and the shown columns before it, and the rows are as wide as all of them together', () => {
+  // Arrange
+  const state = initialGridState()
+  const shown = shownColumns(state)
+
+  // Act
+  const item = columnLeft(shown, state.widths, 'item')
+  const sku = columnLeft(shown, state.widths, 'sku')
+  const note = columnLeft(shown, state.widths, 'note')
+  const total = totalWidthOf(shown, state.widths)
+
+  // Assert
+  expect(item).toBe(48)
+  expect(sku).toBe(216)
+  expect(note).toBe(966)
+  expect(total).toBe(1206)
+})
+
+test('the selection column always sticks at the left edge, and the first shown column sticks beside it only while it is pinned', () => {
+  // Arrange
+  // Act
+  const select = pinnedLeft('select', 'item', false)
+  const pinned = pinnedLeft('item', 'item', true)
+  const unpinned = pinnedLeft('item', 'item', false)
+  const other = pinnedLeft('sku', 'item', true)
+  const firstHidden = pinnedLeft('sku', 'sku', true)
+
+  // Assert
+  expect(select).toBe(0)
+  expect(pinned).toBe(48)
+  expect(unpinned).toBeNull()
+  expect(other).toBeNull()
+  expect(firstHidden).toBe(48)
+})
+
+test('the pinned columns together are as wide as the selection column, and the first column too while it is pinned', () => {
+  // Arrange
+  const state = initialGridState()
+  const shown = shownColumns(state)
+
+  // Act
+  const pinned = pinnedWidthOf(shown, state.widths, true)
+  const unpinned = pinnedWidthOf(shown, state.widths, false)
+  const none = pinnedWidthOf([], state.widths, true)
+
+  // Assert
+  expect(pinned).toBe(216)
+  expect(unpinned).toBe(48)
+  expect(none).toBe(48)
+})
