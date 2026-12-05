@@ -1,0 +1,14 @@
+{
+  "id": "account-menu--top-bar",
+  "entry": "account-menu",
+  "title": "Avatar in the top bar",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "An avatar button with a ring while its panel is open, an identity header, three places and Sign out last, which swaps the avatar for Sign in.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "account-menu/TopBar.tsx",
+  "position": 1,
+  "siteKinds": ["product-app"]
+}

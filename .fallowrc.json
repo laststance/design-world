@@ -38,6 +38,11 @@
     "specimens/file-upload/DropAndPaste.tsx",
     "specimens/kanban-board/Columns.tsx",
     "specimens/modal/Confirmation.tsx",
+    "specimens/tooltip/Toolbar.tsx",
+    "specimens/dropdown-menu/FileActions.tsx",
+    "specimens/pull-down-button/NewMenu.tsx",
+    "specimens/account-menu/TopBar.tsx",
+    "specimens/chip/RecipeChips.tsx",
     "specimens/StaticSpecimen.tsx"
   ],
   "boundaries": {
