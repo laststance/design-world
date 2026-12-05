@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 import { pressTab } from './tab-key.ts'
 
@@ -101,3 +101,148 @@ for (const { address } of PAGES.slice(1)) {
     expect(heights.filter((height) => height !== 44)).toEqual([])
   })
 }
+
+/** The width of the range's thumb in CSS px (`--range-thumb` in `theme.css`), which the pointer has to be put on. */
+const RANGE_THUMB_PX = 20
+
+/** The time a control takes to fade its shade or give, with a margin: a hint is 150ms (`--dur-hint`). */
+const FEEDBACK_SETTLED_MS = 300
+
+/**
+ * Finds where a pointer lies on a control's own part that a reader grips: the middle of a select, and the thumb of a
+ * range, which stands where its value puts it along the track.
+ *
+ * @param control - A drawn select or range.
+ * @returns The point in the window, where a press lands on the control and on its thumb.
+ */
+async function gripOf(control: Locator): Promise<{ x: number; y: number }> {
+  const box = await control.boundingBox()
+  // A control that is not drawn has no box to press
+  if (box === null) {
+    throw new Error('the control has no box')
+  }
+  // A range's thumb stands where its value puts it along the track; a select is pressed in its middle
+  const thumbFraction = await control.evaluate((element) =>
+    element instanceof HTMLInputElement
+      ? (Number(element.value) - Number(element.min)) /
+        (Number(element.max) - Number(element.min))
+      : null,
+  )
+  return {
+    x:
+      thumbFraction === null
+        ? box.x + box.width / 2
+        : box.x +
+          RANGE_THUMB_PX / 2 +
+          (box.width - RANGE_THUMB_PX) * thumbFraction,
+    y: box.y + box.height / 2,
+  }
+}
+
+/**
+ * Takes the control's picture three times: with the pointer away, over it, and with the button held on it. Then it lets
+ * go, takes the pointer away and takes the picture once more, to show that the control comes back to what it was.
+ *
+ * @param page - The page that shows the control.
+ * @param control - A drawn select or range.
+ * @returns The four pictures, as the bytes of PNG files.
+ */
+async function picturesOfAPress(
+  page: Page,
+  control: Locator,
+): Promise<{ rest: Buffer; hover: Buffer; press: Buffer; restAgain: Buffer }> {
+  await control.scrollIntoViewIfNeeded()
+  const grip = await gripOf(control)
+  await page.mouse.move(2, 2)
+  await page.waitForTimeout(FEEDBACK_SETTLED_MS)
+  const rest = await control.screenshot()
+  await page.mouse.move(grip.x, grip.y)
+  await page.waitForTimeout(FEEDBACK_SETTLED_MS)
+  const hover = await control.screenshot()
+  await page.mouse.down()
+  await page.waitForTimeout(FEEDBACK_SETTLED_MS)
+  const press = await control.screenshot()
+  await page.mouse.up()
+  // A select opens its list under a press, and Escape shuts it
+  await page.keyboard.press('Escape')
+  await control.evaluate((element) => {
+    element.blur()
+  })
+  await page.mouse.move(2, 2)
+  await page.waitForTimeout(FEEDBACK_SETTLED_MS)
+  const restAgain = await control.screenshot()
+  return { rest, hover, press, restAgain }
+}
+
+// A card: protects = a reader's pointer is answered by the drawn select and range, as it is by every pill (the review's
+// H2-9: rest, hover and press were the same pixels in the three engines); fails_when = the control looks the same under a
+// hovering pointer as at rest, or the same pressed as hovered, or does not come back to its rest when the pointer leaves;
+// no_claim = the shade's value and the give's size (`feedback-rules.test.ts` reads the rules), and a touch screen, which has
+// no hover.
+for (const { address, kinds } of PAGES.slice(1)) {
+  // Each kind of control the page has, a test of its own so that the control that fails names itself
+  for (const kind of kinds) {
+    test(
+      `the ${kind} of ${address} looks different under a hovering pointer than at rest and different pressed than hovered, and comes back to rest when the pointer leaves`,
+      { tag: '@desktop' },
+      async ({ page }) => {
+        // Arrange
+        await page.emulateMedia({ reducedMotion: 'reduce' })
+        await openWhole(page, address)
+        const control = page
+          .locator(kind === 'select' ? 'select' : 'input[type="range"]')
+          .first()
+
+        // Act
+        const pictures = await picturesOfAPress(page, control)
+
+        // Assert
+        expect(pictures.hover.equals(pictures.rest)).toBe(false)
+        expect(pictures.press.equals(pictures.hover)).toBe(false)
+        expect(pictures.restAgain.equals(pictures.rest)).toBe(true)
+      },
+    )
+  }
+}
+
+// A card: protects = the give of a pressed range stands only where motion is welcome, and its shade for every reader (the
+// give is a scale of the thumb, which `prefers-reduced-motion: reduce` must not move); fails_when = the pressed range looks
+// the same with and without a preference for reduced motion (no give), or the range at rest differs between the two; no_claim
+// = the size of the give, which `feedback-rules.test.ts` holds.
+test(
+  'a pressed range gives under the thumb only for a reader who has not asked for less motion, and looks the same at rest for both',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await openWhole(page, '/exhibitions/liquid-glass-layer-by-layer')
+    const control = page.locator('input[type="range"]').first()
+
+    // Act
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const withoutMotion = await picturesOfAPress(page, control)
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    const withMotion = await picturesOfAPress(page, control)
+
+    // Assert
+    expect(withMotion.rest.equals(withoutMotion.rest)).toBe(true)
+    expect(withMotion.press.equals(withoutMotion.press)).toBe(false)
+  },
+)
+
+test('the drawn select of an exhibition has the corners of a field, 14px, where a pill is round', async ({
+  page,
+}) => {
+  // Arrange
+  await openWhole(page, '/exhibitions/easing-twelve-curves')
+
+  // Act
+  const radii = await page
+    .locator('select')
+    .evaluateAll((selects) =>
+      selects.map((select) => getComputedStyle(select).borderTopLeftRadius),
+    )
+
+  // Assert
+  expect(radii.length).toBeGreaterThan(0)
+  expect(radii.filter((radius) => radius !== '14px')).toEqual([])
+})
