@@ -7,7 +7,8 @@ const STILL_FRAMES = 5
 const SETTLE_TIMEOUT_MS = 2000
 
 /**
- * Waits until the page, and every scrolling area around the focused control, has come to rest after the browser
+ * Waits until the page, and every scrolling area around the focused control (the control itself when it is one), has come
+ * to rest after the browser
  * scrolled the control into view.
  *
  * It exists because WebKit on Linux eases that scroll with its own scroll animator, which neither
@@ -35,7 +36,7 @@ export async function waitForScrollToSettle(page: Page): Promise<void> {
         const positions = [`${scrollX},${scrollY}`]
         // Each ancestor of the focused control that has something to scroll
         for (
-          let area = document.activeElement?.parentElement ?? null;
+          let area: Element | null = document.activeElement;
           area !== null;
           area = area.parentElement
         ) {

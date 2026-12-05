@@ -4,6 +4,7 @@ import ts from 'typescript'
 import { expect, test } from 'vitest'
 
 import { projectFiles } from './git-files.ts'
+import { mayHold } from './text-words.ts'
 
 /**
  * What the catalog alone does. `lib/catalog.ts` is the one reader of the content and the one builder of the site's
@@ -15,6 +16,14 @@ import { projectFiles } from './git-files.ts'
  *
  * The tests read the code with TypeScript's parser: of a module the whole text, of an Astro component its frontmatter
  * and its inline scripts (a component's markup holds no logic, which `astro-files.test.ts` keeps).
+ *
+ * The parser is the cost of these tests (it ran for every code file, four times over, and under coverage it is several
+ * times slower), and nearly all of the files it read are specimens that name no module of the kinds below, take no
+ * frontmatter and write no address. So a rule parses a file only when the file's text holds one of the rule's words
+ * ({@link mayHold}): the cost follows the files that can matter and not the number of files. The words are sound
+ * because each thing a rule looks for is written out in the text, and the tests after the five prove that for one
+ * wrong file of each kind (a file that names fs, a content file, a glob, a frontmatter, the reader, an address, and each
+ * of them written with an escape).
  */
 
 /** The project's root, which the files' paths start from. */
@@ -56,6 +65,27 @@ const READERS_OF_A_PAGE_FILE = ['lib/catalog.ts', 'scripts/entry-keywords.ts']
 const SITE_ADDRESS =
   /^\/(?:about|atlas|decisions|exhibitions|galleries|licence|specimens|stills|systems|variants)(?:[/?#.]|$)/u
 
+/** The words that a module naming Node's file system holds: `fs`, `node:fs`, `fs/promises` and `node:fs/promises`. */
+const FILE_SYSTEM_WORDS = /\bfs\b/u
+
+/**
+ * The words that a module bringing content in past the catalog holds: Astro's content collections, Blume's snapshot,
+ * the extension of a content or data file (`.json`, `.md`, `.mdx`, `.yml`, `.yaml`) and the `glob` of a glob of files.
+ */
+const CONTENT_WORDS = /astro:content|blume:data|\.(?:json|mdx?|ya?ml)|glob/u
+
+/** The word that a module taking a page's frontmatter holds, whichever way it takes it. */
+const FRONTMATTER_WORDS = new RegExp(FRONTMATTER, 'u')
+
+/** The name of the reader beside the catalog, which a module that loads it holds in the module's address. */
+const READER_WORDS = /entry-keywords/u
+
+/** The beginning of every address of the site written out: a string, or a template, that starts with a slash. */
+const ADDRESS_WORDS = /['"`]\//u
+
+/** The reader of a page's file beside the catalog, as an address that a module's own address is compared with. */
+const PAGE_FILE_READER = new URL('scripts/entry-keywords.ts', PROJECT_ROOT).href
+
 /**
  * Tells whether a file is a module of the site, its build or its scripts: code outside the tests.
  *
@@ -66,15 +96,46 @@ function isModuleOutsideTheTests(file: string): boolean {
   return CODE.test(file) && !TEST_CODE.test(file) && !TYPES_ALONE.test(file)
 }
 
+/** The text of each file of the project that a test has read, so that a file is read once for the five tests. */
+const textsRead = new Map<string, string>()
+
 /**
- * Parses the code of a file of the project.
+ * Reads the text of a file of the project, once.
  *
- * @param file - The file, as a path from the project's root: a module, or an Astro component, of which the
- *   frontmatter and the inline scripts are read.
- * @returns The code as TypeScript's parser reads it, each node knowing its parent.
+ * @param file - The file, as a path from the project's root.
+ * @returns The file's text.
  */
-function parsedCodeOf(file: string): ts.SourceFile {
+function textOf(file: string): string {
+  const textKnown = textsRead.get(file)
+  // A file that an earlier test read is not read again
+  if (textKnown !== undefined) {
+    return textKnown
+  }
   const text = readFileSync(new URL(file, PROJECT_ROOT), 'utf8')
+  textsRead.set(file, text)
+  return text
+}
+
+/**
+ * Keeps the files that a rule has to parse.
+ *
+ * @param files - Files of the project, as paths from its root.
+ * @param words - The rule's words ({@link mayHold}).
+ * @returns The files whose text can hold what the rule looks for, in the order given.
+ */
+function filesThatMayHold(files: string[], words: RegExp): string[] {
+  return files.filter((file) => mayHold(textOf(file), words))
+}
+
+/**
+ * Parses the code of a file's text.
+ *
+ * @param file - The file's path, which tells a module from an Astro component and a `.tsx` module from a `.ts` one.
+ * @param text - The file's text.
+ * @returns The code as TypeScript's parser reads it, each node knowing its parent: of an Astro component its
+ *   frontmatter and its inline scripts.
+ */
+function parseCode(file: string, text: string): ts.SourceFile {
   // Of an Astro component the code is read, never the markup
   const code = file.endsWith('.astro')
     ? [...text.matchAll(ASTRO_CODE)]
@@ -88,6 +149,27 @@ function parsedCodeOf(file: string): ts.SourceFile {
     true,
     file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
   )
+}
+
+/** The code of each file of the project that a test has parsed, so that a file is parsed once for the five tests. */
+const codesParsed = new Map<string, ts.SourceFile>()
+
+/**
+ * Parses the code of a file of the project, once.
+ *
+ * @param file - The file, as a path from the project's root: a module, or an Astro component, of which the
+ *   frontmatter and the inline scripts are read.
+ * @returns The code as TypeScript's parser reads it, each node knowing its parent.
+ */
+function parsedCodeOf(file: string): ts.SourceFile {
+  const codeKnown = codesParsed.get(file)
+  // A file that an earlier test parsed is not parsed again
+  if (codeKnown !== undefined) {
+    return codeKnown
+  }
+  const code = parseCode(file, textOf(file))
+  codesParsed.set(file, code)
+  return code
 }
 
 /**
@@ -165,15 +247,25 @@ function moduleNamedBy(node: ts.Node): string | undefined {
 }
 
 /**
- * Lists the modules a file of the project names, as its code writes them.
+ * Lists the modules a code names, as it writes them.
  *
- * @param file - The file, as a path from the project's root.
+ * @param code - The parsed code of a file.
  * @returns The modules, in the order written.
  */
-function modulesNamedIn(file: string): string[] {
-  return nodesOf(parsedCodeOf(file))
+function modulesNamedBy(code: ts.SourceFile): string[] {
+  return nodesOf(code)
     .map(moduleNamedBy)
     .filter((module) => module !== undefined)
+}
+
+/**
+ * Tells whether a code names a module of Node's file system, which opens, lists or writes files.
+ *
+ * @param code - The parsed code of a file.
+ * @returns Whether it imports, re-exports, loads or requires one.
+ */
+function opensFiles(code: ts.SourceFile): boolean {
+  return modulesNamedBy(code).some((module) => FILE_SYSTEM.test(module))
 }
 
 /**
@@ -244,14 +336,70 @@ function isSiteAddressWritten(node: ts.Node): boolean {
   )
 }
 
+/**
+ * Lists the ways a code brings content in past the catalog: Astro's content collections, Blume's snapshot of the
+ * site, a file of content or data imported as a module, and a glob of files.
+ *
+ * @param code - The parsed code of a file.
+ * @returns Each way, as the module the code names or `import.meta.glob()`; empty for a code that has none.
+ */
+function waysPastTheCatalogIn(code: ts.SourceFile): string[] {
+  const nodes = nodesOf(code)
+  return [
+    ...nodes
+      .map(moduleNamedBy)
+      .filter((module) => module !== undefined)
+      .filter((module) => CONTENT_PAST_THE_CATALOG.test(module)),
+    ...nodes.filter(isGlobOfFiles).map(() => 'import.meta.glob()'),
+  ]
+}
+
+/**
+ * Lists the lines of a code that take a page's frontmatter.
+ *
+ * @param code - The parsed code of a file.
+ * @returns The lines, without the space around them; empty for a code that takes none.
+ */
+function linesThatTakeAFrontmatterIn(code: ts.SourceFile): string[] {
+  return nodesOf(code)
+    .filter(isFrontmatterTaken)
+    .map((node) => lineOf(code, node))
+}
+
+/**
+ * Tells whether a code names the reader of a page's file beside the catalog as a module.
+ *
+ * @param file - The file the code is of, as a path from the project's root, which the module is found from.
+ * @param code - The parsed code of that file.
+ * @returns Whether one of its modules is `scripts/entry-keywords.ts`.
+ */
+function loadsThePageFileReader(file: string, code: ts.SourceFile): boolean {
+  return modulesNamedBy(code).some(
+    (module) =>
+      new URL(module, new URL(file, PROJECT_ROOT)).href === PAGE_FILE_READER,
+  )
+}
+
+/**
+ * Tells whether a code writes an address of the site out.
+ *
+ * @param code - The parsed code of a file.
+ * @returns Whether a string or a template of it begins as an address ({@link SITE_ADDRESS}).
+ */
+function writesAnAddress(code: ts.SourceFile): boolean {
+  return nodesOf(code).some(isSiteAddressWritten)
+}
+
 test('the content comes from its files through the catalog alone: of the modules outside the tests only those listed here open a file, each for the files its line names', () => {
   // Arrange
   const modules = projectFiles().filter(isModuleOutsideTheTests)
 
   // Act
-  const modulesThatOpenFiles = modules.filter((file) =>
-    modulesNamedIn(file).some((module) => FILE_SYSTEM.test(module)),
-  )
+  // A module that never writes the word fs cannot name Node's file system, so only the ones that do are parsed
+  const modulesThatOpenFiles = filesThatMayHold(
+    modules,
+    FILE_SYSTEM_WORDS,
+  ).filter((file) => opensFiles(parsedCodeOf(file)))
 
   // Assert
   expect(modulesThatOpenFiles).toEqual([
@@ -302,16 +450,9 @@ test('no module takes the content in past the catalog: none loads Astro’s cont
   const waysPastTheCatalog: Record<string, string[]> = {}
 
   // Act
-  // Each module's code is read, since any of them could load one of those
-  for (const file of modules) {
-    const nodes = nodesOf(parsedCodeOf(file))
-    const ways = [
-      ...nodes
-        .map(moduleNamedBy)
-        .filter((module) => module !== undefined)
-        .filter((module) => CONTENT_PAST_THE_CATALOG.test(module)),
-      ...nodes.filter(isGlobOfFiles).map(() => 'import.meta.glob()'),
-    ]
+  // A module that holds no word of those ways cannot load one, so only the ones that do are parsed
+  for (const file of filesThatMayHold(modules, CONTENT_WORDS)) {
+    const ways = waysPastTheCatalogIn(parsedCodeOf(file))
     // Only a module that has such a way is listed
     if (ways.length > 0) {
       waysPastTheCatalog[file] = ways
@@ -330,12 +471,10 @@ test('a page’s frontmatter as Blume hands it over is taken for one thing: the 
   const linesThatTakeAFrontmatter: Record<string, string[]> = {}
 
   // Act
-  // Each module's code is read, since Blume hands a frontmatter to components and serializers alike
-  for (const file of modules) {
-    const code = parsedCodeOf(file)
-    const lines = nodesOf(code)
-      .filter(isFrontmatterTaken)
-      .map((node) => lineOf(code, node))
+  // Blume hands a frontmatter to components and serializers alike, but a module that never writes the word cannot take
+  // one, so only the ones that do are parsed
+  for (const file of filesThatMayHold(modules, FRONTMATTER_WORDS)) {
+    const lines = linesThatTakeAFrontmatterIn(parsedCodeOf(file))
     // Only a module that takes one is listed
     if (lines.length > 0) {
       linesThatTakeAFrontmatter[file] = lines
@@ -365,25 +504,15 @@ test('a page’s frontmatter as Blume hands it over is taken for one thing: the 
 
 test('the reader of a page’s file beside the catalog, scripts/entry-keywords.ts, is loaded by the script that writes the entries’ search keywords anew (pnpm keywords:fix) and by its own test alone, and by no module of the site', () => {
   // Arrange
-  const pageFileReader = new URL('scripts/entry-keywords.ts', PROJECT_ROOT).href
   const codeFiles = projectFiles().filter(
     (file) => CODE.test(file) && !TYPES_ALONE.test(file),
   )
 
   // Act
   // A file that never writes the reader's name cannot name its module, so only the ones that do are parsed
-  const filesThatLoadIt = codeFiles
-    .filter((file) =>
-      readFileSync(new URL(file, PROJECT_ROOT), 'utf8').includes(
-        'entry-keywords',
-      ),
-    )
-    .filter((file) =>
-      modulesNamedIn(file).some(
-        (module) =>
-          new URL(module, new URL(file, PROJECT_ROOT)).href === pageFileReader,
-      ),
-    )
+  const filesThatLoadIt = filesThatMayHold(codeFiles, READER_WORDS).filter(
+    (file) => loadsThePageFileReader(file, parsedCodeOf(file)),
+  )
 
   // Assert
   expect(filesThatLoadIt).toEqual([
@@ -397,9 +526,11 @@ test('the catalog builds the site’s addresses: no other module writes one out 
   const modules = projectFiles().filter(isModuleOutsideTheTests)
 
   // Act
-  const modulesThatWriteAnAddress = modules.filter((file) =>
-    nodesOf(parsedCodeOf(file)).some(isSiteAddressWritten),
-  )
+  // An address is written as a text that begins with a slash, so only the modules that hold one are parsed
+  const modulesThatWriteAnAddress = filesThatMayHold(
+    modules,
+    ADDRESS_WORDS,
+  ).filter((file) => writesAnAddress(parsedCodeOf(file)))
 
   // Assert
   expect(modulesThatWriteAnAddress).toEqual([
@@ -412,4 +543,238 @@ test('the catalog builds the site’s addresses: no other module writes one out 
     // The seven sections and the licence page: the list the catalog reports the live ones of
     'lib/site.ts',
   ])
+})
+
+/*
+ * The text test that decides which files a rule parses must never leave out a file the rule would flag. Each test
+ * below holds one wrong file of each kind its rule looks for, and checks two things of it: the rule flags it, and the
+ * rule's words select it. So a kind that one of them forgets (a new extension of a content file, a new section of the
+ * site) fails here, in the file that names it, and not by a module that goes past the guard unseen.
+ */
+
+test('the file system rule parses every module that names Node’s fs, however it names it: a module that opens files would go unlisted', () => {
+  // Arrange
+  const modulesThatNameFs: [file: string, text: string][] = [
+    ['probe.ts', "import { readFileSync } from 'node:fs'"],
+    ['probe.ts', "import { readFile } from 'node:fs/promises'"],
+    ['probe.ts', "import { readFileSync } from 'fs'"],
+    ['probe.ts', "import { readFile } from 'fs/promises'"],
+    ['probe.ts', "export { readFileSync } from 'fs'"],
+    ['probe.ts', "const fs = await import('node:fs')"],
+    ['probe.ts', "const fs = require('fs')"],
+    ['probe.tsx', "import fs from 'fs'\nexport const Probe = () => <p />"],
+    ['Probe.astro', '---\nimport { readFileSync } from "node:fs"\n---\n<p />'],
+    [
+      'Probe.astro',
+      '<p />\n<script>\n  const fs = await import("fs")\n</script>',
+    ],
+  ]
+
+  // Act
+  const flaggedByTheRule = modulesThatNameFs.filter(([file, text]) =>
+    opensFiles(parseCode(file, text)),
+  )
+  const parsedForTheRule = modulesThatNameFs.filter(([, text]) =>
+    mayHold(text, FILE_SYSTEM_WORDS),
+  )
+
+  // Assert
+  expect(flaggedByTheRule).toEqual(modulesThatNameFs)
+  expect(parsedForTheRule).toEqual(modulesThatNameFs)
+})
+
+test('the content rule parses every module that brings content in past the catalog, however it does: a content file imported as a module or a glob of files would go unlisted', () => {
+  // Arrange
+  const modulesThatBringContentIn: [file: string, text: string][] = [
+    ['probe.ts', "import { getCollection } from 'astro:content'"],
+    ['probe.ts', "import data from 'blume:data'"],
+    ['probe.ts', "import page from './page.mdx'"],
+    ['probe.ts', "import notes from './notes.md?raw'"],
+    ['probe.ts', "import settings from './settings.json'"],
+    ['probe.ts', "import rules from './rules.yaml'"],
+    ['probe.ts', "import rules from './rules.yml?url'"],
+    ['probe.ts', "export { default } from './page.md'"],
+    ['probe.ts', "const page = await import('./page.mdx')"],
+    ['probe.ts', "const pages = require('./pages.json')"],
+    ['probe.ts', "const pages = import.meta.glob('./pages/*')"],
+    [
+      'probe.tsx',
+      "import data from 'blume:data'\nexport const Probe = () => <p />",
+    ],
+    [
+      'Probe.astro',
+      '---\nimport { getCollection } from "astro:content"\n---\n<p />',
+    ],
+    [
+      'Probe.astro',
+      '<p />\n<script>\n  const all = import.meta.glob("./*")\n</script>',
+    ],
+  ]
+
+  // Act
+  const flaggedByTheRule = modulesThatBringContentIn.filter(
+    ([file, text]) => waysPastTheCatalogIn(parseCode(file, text)).length > 0,
+  )
+  const parsedForTheRule = modulesThatBringContentIn.filter(([, text]) =>
+    mayHold(text, CONTENT_WORDS),
+  )
+
+  // Assert
+  expect(flaggedByTheRule).toEqual(modulesThatBringContentIn)
+  expect(parsedForTheRule).toEqual(modulesThatBringContentIn)
+})
+
+test('the frontmatter rule parses every module that takes a page’s frontmatter, however it takes it: a module that takes one past the catalog would go unlisted', () => {
+  // Arrange
+  const modulesThatTakeAFrontmatter: [file: string, text: string][] = [
+    ['probe.ts', 'const { title } = context.frontmatter'],
+    ['probe.ts', "const title = context['frontmatter'].title"],
+    ['probe.ts', 'const { frontmatter } = context'],
+    ['probe.ts', 'const { frontmatter: page } = context'],
+    [
+      'probe.tsx',
+      'export const Probe = (props) => <p>{props.frontmatter.title}</p>',
+    ],
+    ['Probe.astro', '---\nconst { frontmatter } = Astro.props\n---\n<p />'],
+    [
+      'Probe.astro',
+      '<p />\n<script>\n  const title = page.frontmatter.title\n</script>',
+    ],
+  ]
+
+  // Act
+  const flaggedByTheRule = modulesThatTakeAFrontmatter.filter(
+    ([file, text]) =>
+      linesThatTakeAFrontmatterIn(parseCode(file, text)).length > 0,
+  )
+  const parsedForTheRule = modulesThatTakeAFrontmatter.filter(([, text]) =>
+    mayHold(text, FRONTMATTER_WORDS),
+  )
+
+  // Assert
+  expect(flaggedByTheRule).toEqual(modulesThatTakeAFrontmatter)
+  expect(parsedForTheRule).toEqual(modulesThatTakeAFrontmatter)
+})
+
+test('the reader rule parses every file that loads scripts/entry-keywords.ts, however it loads it: a module of the site that loads the reader would go unlisted', () => {
+  // Arrange
+  const filesThatLoadTheReader: [file: string, text: string][] = [
+    ['scripts/probe.ts', "import { sampleOf } from './entry-keywords.ts'"],
+    ['lib/probe.ts', "import { sampleOf } from '../scripts/entry-keywords.ts'"],
+    ['lib/probe.ts', "export { sampleOf } from '../scripts/entry-keywords.ts'"],
+    [
+      'lib/probe.ts',
+      "const reader = await import('../scripts/entry-keywords.ts')",
+    ],
+    ['scripts/probe.test.ts', "import { sampleOf } from './entry-keywords.ts'"],
+    [
+      'features/probe/Probe.astro',
+      '---\nimport { sampleOf } from "../../scripts/entry-keywords.ts"\n---\n<p />',
+    ],
+  ]
+
+  // Act
+  const flaggedByTheRule = filesThatLoadTheReader.filter(([file, text]) =>
+    loadsThePageFileReader(file, parseCode(file, text)),
+  )
+  const parsedForTheRule = filesThatLoadTheReader.filter(([, text]) =>
+    mayHold(text, READER_WORDS),
+  )
+
+  // Assert
+  expect(flaggedByTheRule).toEqual(filesThatLoadTheReader)
+  expect(parsedForTheRule).toEqual(filesThatLoadTheReader)
+})
+
+test('the address rule parses every module that writes an address of the site out, for each root of the site and each way to write a text: a module that writes an address would go unlisted', () => {
+  // Arrange
+  const modulesThatWriteAnAddressOut: [file: string, text: string][] = [
+    ['probe.ts', "export const root = '/about'"],
+    ['probe.ts', 'export const root = "/atlas/"'],
+    ['probe.ts', "export const root = '/decisions?sort=date'"],
+    ['probe.ts', "export const root = '/exhibitions#top'"],
+    ['probe.ts', "export const root = '/galleries'"],
+    ['probe.ts', "export const root = '/licence'"],
+    ['probe.ts', "export const root = '/specimens/modal--confirm'"],
+    ['probe.ts', "export const root = '/stills'"],
+    ['probe.ts', "export const root = '/systems/index.md'"],
+    ['probe.ts', "export const root = '/variants'"],
+    ['probe.ts', 'export const address = `/atlas/${id}`'],
+    ['probe.ts', 'export const root = `/about`'],
+    ['probe.tsx', 'export const Probe = () => <a href="/licence">Licence</a>'],
+    ['Probe.astro', '---\nconst root = "/variants"\n---\n<p />'],
+    ['Probe.astro', '<p />\n<script>\n  const root = "/stills"\n</script>'],
+  ]
+
+  // Act
+  const flaggedByTheRule = modulesThatWriteAnAddressOut.filter(([file, text]) =>
+    writesAnAddress(parseCode(file, text)),
+  )
+  const parsedForTheRule = modulesThatWriteAnAddressOut.filter(([, text]) =>
+    mayHold(text, ADDRESS_WORDS),
+  )
+
+  // Assert
+  expect(flaggedByTheRule).toEqual(modulesThatWriteAnAddressOut)
+  expect(parsedForTheRule).toEqual(modulesThatWriteAnAddressOut)
+})
+
+test('every rule parses a module that writes what it looks for with an escape: a name or an address spelt with \\x, \\u or a line continuation would go unlisted', () => {
+  // Arrange
+  const fsWithAnEscape = "import { readFileSync } from 'f\\x73'"
+  const fsAcrossTwoLines = "import { readFileSync } from 'f\\\ns'"
+  const contentWithAnEscape = "import data from 'blume:\\u0064ata'"
+  const frontmatterWithAnEscape = 'const { title } = context.front\\u006datter'
+  const readerWithAnEscape =
+    "import { sampleOf } from './entry-k\\u0065ywords.ts'"
+  const addressWithAnEscape = "export const root = '/\\u0061tlas'"
+
+  // Act
+  const flaggedByTheRules = [
+    opensFiles(parseCode('probe.ts', fsWithAnEscape)),
+    opensFiles(parseCode('probe.ts', fsAcrossTwoLines)),
+    waysPastTheCatalogIn(parseCode('probe.ts', contentWithAnEscape)).length > 0,
+    linesThatTakeAFrontmatterIn(parseCode('probe.ts', frontmatterWithAnEscape))
+      .length > 0,
+    loadsThePageFileReader(
+      'scripts/probe.ts',
+      parseCode('scripts/probe.ts', readerWithAnEscape),
+    ),
+    writesAnAddress(parseCode('probe.ts', addressWithAnEscape)),
+  ]
+  const parsedForTheRules = [
+    mayHold(fsWithAnEscape, FILE_SYSTEM_WORDS),
+    mayHold(fsAcrossTwoLines, FILE_SYSTEM_WORDS),
+    mayHold(contentWithAnEscape, CONTENT_WORDS),
+    mayHold(frontmatterWithAnEscape, FRONTMATTER_WORDS),
+    mayHold(readerWithAnEscape, READER_WORDS),
+    mayHold(addressWithAnEscape, ADDRESS_WORDS),
+  ]
+
+  // Assert
+  expect(flaggedByTheRules).toEqual([true, true, true, true, true, true])
+  expect(parsedForTheRules).toEqual([true, true, true, true, true, true])
+})
+
+test('a module that names no module of those kinds, takes no frontmatter and writes no address is parsed by no rule: the cost follows the files that can matter', () => {
+  // Arrange
+  const specimenThatMatters = [
+    "import { useState } from 'react'",
+    'export function Toggle() {',
+    '  const [on, setOn] = useState(false)',
+    '  return <button type="button" onClick={() => setOn(!on)}>{on ? "On" : "Off"}</button>',
+    '}',
+  ].join('\n')
+
+  // Act
+  const rulesThatParseIt = [
+    FILE_SYSTEM_WORDS,
+    CONTENT_WORDS,
+    FRONTMATTER_WORDS,
+    READER_WORDS,
+    ADDRESS_WORDS,
+  ].filter((words) => mayHold(specimenThatMatters, words))
+
+  // Assert
+  expect(rulesThatParseIt).toEqual([])
 })

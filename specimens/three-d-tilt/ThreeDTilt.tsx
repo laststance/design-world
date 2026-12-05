@@ -107,7 +107,7 @@ export default function ThreeDTilt(): ReactElement {
           {isMotionReduced ? (
             <div className={POSE_EXAMPLE_CLASS} data-pose-example="">
               <MiniCard id="pose-example" tilt={EXAMPLE_POSE} />
-              <p className="max-w-prose text-sm text-neutral-300">
+              <p className="max-w-[572px] text-sm text-neutral-300">
                 Example pose: a pointer at the upper right of the card turns it
                 to this. With motion allowed, the card takes the pose by itself.
               </p>

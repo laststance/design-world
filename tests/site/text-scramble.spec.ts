@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
-import { pressTab } from './tab-key.ts'
+import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The page of the Text scramble specimen, which the tests open on its own. */
 const SCRAMBLE_PAGE = '/specimens/text-scramble--decode'
@@ -167,7 +167,7 @@ test('a mouse resting on Decode starts a run without a press, and the keyboard a
   const afterHover = await stateName(page).textContent()
   await expect(stateName(page)).toHaveText('Resolved', { timeout: RUN_MS })
   await page.mouse.move(5, 5)
-  await pressTab(page)
+  await pressTabToControl(page)
   const afterTab = await stateName(page).textContent()
 
   // Assert
@@ -217,7 +217,18 @@ test('a reader who asked for less motion gets a chosen phrase at once, with no c
   // Act
   await page.getByRole('radio', { name: 'Vault' }).click()
   const justAfter = await drawnLine(page)
-  await pressTab(page, 'back')
+  // Tab on from the chosen radio until the focus comes round to Decode: WebKit starts the keyboard from the press and
+  // gives no way back from it, and the stops at the edges of the page differ between browsers
+  for (let press = 0; press < 5; press += 1) {
+    await pressTab(page)
+    const isOnDecode = await decodeControl(page).evaluate(
+      (element) => element === document.activeElement,
+    )
+    // The focus has come round to Decode
+    if (isOnDecode) {
+      break
+    }
+  }
 
   // Assert
   expect(justAfter).toBe('Vault unlocked')
@@ -307,52 +318,54 @@ test('the samples of Scrambling and Settling show dim churning letters and brigh
   expect(resolved.every((settled) => settled === 'true')).toBe(true)
 })
 
-test('each pinned sample of the key looks like the real control in the same state: rest, hover, press, focus and chosen', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 800 })
-  await openScramble(page)
-  // The colours are read as they stand, with no transition on the way to them
-  await page.addStyleTag({
-    content:
-      '*, *::before, *::after { transition: none !important; animation: none !important; }',
-  })
-  const decode = decodeControl(page)
-  const signal = page.getByRole('radio', { name: 'Signal' })
-  const access = page.getByRole('radio', { name: 'Access' })
-  /** The pinned face of a sample: the first of that look. */
-  const faceOf = (look: string): Locator =>
-    page.locator(`[data-sample] [data-face="${look}"]`).first()
+test(
+  'each pinned sample of the key looks like the real control in the same state: rest, hover, press, focus and chosen',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await openScramble(page)
+    // The colours are read as they stand, with no transition on the way to them
+    await page.addStyleTag({
+      content:
+        '*, *::before, *::after { transition: none !important; animation: none !important; }',
+    })
+    const decode = decodeControl(page)
+    const signal = page.getByRole('radio', { name: 'Signal' })
+    const access = page.getByRole('radio', { name: 'Access' })
+    /** The pinned face of a sample: the first of that look. */
+    const faceOf = (look: string): Locator =>
+      page.locator(`[data-sample] [data-face="${look}"]`).first()
 
-  // Act
-  await page.mouse.move(5, 5)
-  const rest = await paintOf(decode)
-  await decode.hover()
-  const hover = await paintOf(decode)
-  await page.mouse.down()
-  const press = await paintOf(decode)
-  await page.mouse.move(5, 5)
-  await page.mouse.up()
-  await page.mouse.move(5, 5)
-  await signal.focus()
-  await pressTab(page, 'back')
-  const focus = await paintOf(decode)
-  const chosen = await paintOf(access)
-  const unchosen = await paintOf(signal)
+    // Act
+    await page.mouse.move(5, 5)
+    const rest = await paintOf(decode)
+    await decode.hover()
+    const hover = await paintOf(decode)
+    await page.mouse.down()
+    const press = await paintOf(decode)
+    await page.mouse.move(5, 5)
+    await page.mouse.up()
+    await page.mouse.move(5, 5)
+    await signal.focus()
+    await pressTab(page, 'back')
+    const focus = await paintOf(decode)
+    const chosen = await paintOf(access)
+    const unchosen = await paintOf(signal)
 
-  // Assert
-  expect(await paintOf(faceOf('rest'))).toEqual(rest)
-  expect(await paintOf(faceOf('hover'))).toEqual(hover)
-  expect(await paintOf(faceOf('press'))).toEqual(press)
-  expect(await paintOf(faceOf('focus'))).toEqual(focus)
-  expect((await paintOf(faceOf('checked'))).slice(0, 4)).toEqual(
-    chosen.slice(0, 4),
-  )
-  expect((await paintOf(faceOf('unchecked'))).slice(0, 4)).toEqual(
-    unchosen.slice(0, 4),
-  )
-})
+    // Assert
+    expect(await paintOf(faceOf('rest'))).toEqual(rest)
+    expect(await paintOf(faceOf('hover'))).toEqual(hover)
+    expect(await paintOf(faceOf('press'))).toEqual(press)
+    expect(await paintOf(faceOf('focus'))).toEqual(focus)
+    expect((await paintOf(faceOf('checked'))).slice(0, 4)).toEqual(
+      chosen.slice(0, 4),
+    )
+    expect((await paintOf(faceOf('unchecked'))).slice(0, 4)).toEqual(
+      unchosen.slice(0, 4),
+    )
+  },
+)
 
 test('the pinned look of a control that is off matches the real Decode control for a reader who asked for less motion', async ({
   page,
