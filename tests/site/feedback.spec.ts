@@ -197,7 +197,8 @@ test.describe('on a touch screen, where nothing hovers', () => {
     // The ground a control has once its colour transitions are over, where a hover would have faded in
     const backgroundOf = async (control: Locator): Promise<string> =>
       control.evaluate(async (element) => {
-        await Promise.all(
+        // A transition that the page cancels meanwhile (a pill that changes its words) rejects: it is over all the same
+        await Promise.allSettled(
           element.getAnimations().map(async (animation) => animation.finished),
         )
         return getComputedStyle(element).backgroundColor

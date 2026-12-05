@@ -335,7 +335,7 @@ test.describe('on a device with a touch screen', () => {
     await page.mouse.down()
     // The same while the pointer is down on it, once the press has eased in (the shade and the give run over 150ms)
     const whilePressed = await leave.evaluate(async (control) => {
-      await Promise.all(
+      await Promise.allSettled(
         control
           .getAnimations({ subtree: true })
           .map(async (movement) => movement.finished),

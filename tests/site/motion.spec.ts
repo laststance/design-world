@@ -709,7 +709,7 @@ test.describe('for a reader who welcomes motion', () => {
     await page.mouse.down()
     // Once the shade and the give have eased in, over the 150ms of a hint
     const underPress = await search.evaluate(async (button) => {
-      await Promise.all(
+      await Promise.allSettled(
         button
           .getAnimations({ subtree: true })
           .map(async (movement) => movement.finished),
