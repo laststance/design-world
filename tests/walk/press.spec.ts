@@ -4,6 +4,7 @@ import type { Page } from '@playwright/test'
 /** The controls a press is looked for at, wherever they are on the page. */
 const CONTROLS = [
   '.stage-tab',
+  '.stage-tabs-step',
   '.stage-tool',
   '.entry-top :is(a, button)',
   '.link-rows li',
