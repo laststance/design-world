@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 
-/** The drawings the live activity layouts use. */
+/** The drawings the menu bar extra layouts use. */
 export type GlyphName =
   'steps' | 'log' | 'settings' | 'more' | 'stop' | 'clear' | 'pause' | 'dot'
 
@@ -11,7 +11,7 @@ interface GlyphProps {
 }
 
 /**
- * Draws one small icon of the live activity layouts: a 20 px drawing that takes the colour of its text and is hidden
+ * Draws one small icon of the menu bar extra layouts: a 20 px drawing that takes the colour of its text and is hidden
  * from assistive technology, since every control that holds one is named in words.
  *
  * @param props - The drawing's name.

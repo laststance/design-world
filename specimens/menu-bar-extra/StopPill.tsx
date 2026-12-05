@@ -37,11 +37,11 @@ const STATES: readonly DeskState[] = [
 ]
 
 /**
- * Live activity as one stop pill: the acting label and the stop button of a bar become one pill that always says the
+ * Menu bar extra as one stop pill: the acting label and the stop button of a bar become one pill that always says the
  * state in words and, while the macro plays, stops it with one press anywhere on it. The three panel buttons lose their
  * plates and stay beside it; a made-up screen above shows the bar, and a switch puts the macro in any phase.
  *
- * Loaded through the specimen registry by the specimen host, on the specimen page of `live-activity--stop-pill`.
+ * Loaded through the specimen registry by the specimen host, on the specimen page of `menu-bar-extra--stop-pill`.
  *
  * @returns The desk with the pill.
  *
@@ -55,7 +55,7 @@ export default function StopPill(): ReactElement {
     <AppScreen>
       <Desk
         heading="Stop pill"
-        intro="One pill says the state in words and is the stop. The panel buttons stay at its left, without plates."
+        intro="One pill in the menu bar says the state in words and is the stop. The panel buttons stay at its left, without plates."
         states={STATES}
       >
         {(bar) => (

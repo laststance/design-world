@@ -1,15 +1,15 @@
 {
-  "id": "live-activity--stop-pill",
-  "entry": "live-activity",
+  "id": "menu-bar-extra--stop-pill",
+  "entry": "menu-bar-extra",
   "title": "Stop pill",
   "origin": "trial",
   "credit": "Made for this site, December 2026, from an idea tried in a product",
   "added": "2026-12-06",
-  "keptBecause": "The state label and the stop button become one pill of a constant width, so the words never leave the bar and the stop is easier to hit.",
+  "keptBecause": "In a macro player's menu bar: the state label and the stop button become one pill of a constant width, so the words never leave the bar and the stop is easier to hit.",
   "platform": "desktop",
   "movesByItself": true,
   "stillState": "open",
-  "specimen": "live-activity/StopPill.tsx",
+  "specimen": "menu-bar-extra/StopPill.tsx",
   "chosen": false,
   "sourceHash": "bb70796a9655466fa7ddfd75ff4eb636c2cba4102c1aacd68d5f79c7b71d1ea4"
 }

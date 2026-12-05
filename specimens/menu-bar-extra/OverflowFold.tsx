@@ -97,11 +97,11 @@ function Fold({ bar }: { readonly bar: BarControls }): ReactElement {
 }
 
 /**
- * Live activity with an overflow: the three panel buttons fold into one "more" button, which keeps a coloured dot for
+ * Menu bar extra with an overflow: the three panel buttons fold into one "more" button, which keeps a coloured dot for
  * each panel that is open, and the state pill stays outside the fold with the stop. A waiting question gets an Answer
  * button beside the fold. A made-up screen above shows the bar, and a switch puts the macro in any phase.
  *
- * Loaded through the specimen registry by the specimen host, on the specimen page of `live-activity--overflow-fold`.
+ * Loaded through the specimen registry by the specimen host, on the specimen page of `menu-bar-extra--overflow-fold`.
  *
  * @returns The desk with the fold and the pill.
  *
@@ -115,7 +115,7 @@ export default function OverflowFold(): ReactElement {
     <AppScreen>
       <Desk
         heading="Overflow"
-        intro="Panel buttons fold into one more button. Hover, press or focus it to fan them out. The state pill stays in view."
+        intro="The menu bar's panel buttons fold into one more button. Hover, press or focus it to fan them out. The state pill stays in view."
         states={STATES}
       >
         {(bar) => (

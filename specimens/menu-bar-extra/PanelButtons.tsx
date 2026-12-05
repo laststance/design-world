@@ -29,7 +29,7 @@ interface PanelButtonsProps {
  * and `aria-pressed` says which are open. The round form is a bare icon at rest and a tinted disc while its panel is
  * open; the labelled form, which the opened island and the fan-out use, writes the name beside the icon.
  *
- * The five layouts of the live activity entry draw it.
+ * The five layouts of the menu bar extra entry draw it.
  *
  * @param props - The desk's controls and whether the buttons are labelled.
  * @returns The three buttons.

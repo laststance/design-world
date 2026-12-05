@@ -93,11 +93,11 @@ function StopSlot({ bar }: { readonly bar: BarControls }): ReactElement {
 }
 
 /**
- * Live activity as a leading chip: whose turn it is moves to a chip at the start of the status line, in words and in one
+ * Menu bar extra as a leading chip: whose turn it is moves to a chip at the start of the status line, in words and in one
  * width, and the right end keeps only the panel buttons and a stop slot that stays reserved when it is empty. A made-up
  * screen above shows the bar, and a switch puts the macro in any phase.
  *
- * Loaded through the specimen registry by the specimen host, on the specimen page of `live-activity--leading-chip`.
+ * Loaded through the specimen registry by the specimen host, on the specimen page of `menu-bar-extra--leading-chip`.
  *
  * @returns The desk with the chip.
  *
@@ -111,7 +111,7 @@ export default function LeadingChip(): ReactElement {
     <AppScreen>
       <Desk
         heading="Leading chip"
-        intro="The state is read first, in a chip at the start of the status line. The right end keeps the panel buttons and the stop."
+        intro="The state is read first, in a chip at the start of the menu bar's status line. The right end keeps the panel buttons and the stop."
         lead={(bar) => <Chip bar={bar} />}
         states={STATES}
       >

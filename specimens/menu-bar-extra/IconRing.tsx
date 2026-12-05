@@ -155,11 +155,11 @@ function Ring({ bar }: { readonly bar: BarControls }): ReactElement {
 }
 
 /**
- * Live activity as an icon ring: the state and the stop shrink to one 44 px ring at the right end of the bar, and the
+ * Menu bar extra as an icon ring: the state and the stop shrink to one 44 px ring at the right end of the bar, and the
  * state's words open under it for five seconds after each change and while it is hovered or focused. The panel buttons
  * stay beside it, without plates. A made-up screen above shows the bar, and a switch puts the macro in any phase.
  *
- * Loaded through the specimen registry by the specimen host, on the specimen page of `live-activity--icon-ring`.
+ * Loaded through the specimen registry by the specimen host, on the specimen page of `menu-bar-extra--icon-ring`.
  *
  * @returns The desk with the ring.
  *
@@ -173,7 +173,7 @@ export default function IconRing(): ReactElement {
     <AppScreen>
       <Desk
         heading="Icon ring"
-        intro="The state and the stop are one ring. Its words open under it for a few seconds after a change, and while you hover it or focus it."
+        intro="The state and the stop are one ring at the right end of the menu bar. Its words open under it for a few seconds after a change, and while you hover it or focus it."
         states={STATES}
       >
         {(bar) => (

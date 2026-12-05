@@ -1,5 +1,5 @@
 /**
- * The Tailwind classes the live activity layouts share. Only those specimens load this file, so a build that shows none
+ * The Tailwind classes the menu bar extra layouts share. Only those specimens load this file, so a build that shows none
  * of them holds no rule of these classes (`../shared/class-names.ts` says why).
  */
 

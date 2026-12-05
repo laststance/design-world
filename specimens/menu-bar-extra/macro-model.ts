@@ -31,7 +31,7 @@ export const PHASE_STATUS_LINE: Readonly<Record<MacroPhase, string>> = {
  * Moves the macro player from one phase to the next. Stop works only while it plays or waits; "clear" takes a stopped
  * macro back to idle; "answer" lets a waiting macro play on; "set" jumps to any phase, which the simulation switch uses.
  *
- * The layouts of the live activity entry call it through their shared desk.
+ * The layouts of the menu bar extra entry call it through their shared desk.
  *
  * @param phase - The phase now.
  * @param action - What happened.

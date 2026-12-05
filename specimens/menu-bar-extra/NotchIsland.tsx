@@ -118,11 +118,11 @@ function Island({ bar }: { readonly bar: BarControls }): ReactElement {
 }
 
 /**
- * Live activity as a notch island: the bar gives its right end back to the screen and keeps only a small black capsule
+ * Menu bar extra as a notch island: the bar gives its right end back to the screen and keeps only a small black capsule
  * with the macro's state and the stop. Hovering, pressing or focusing the capsule opens it below the bar with the state
  * in words and every control named; a made-up screen above it shows the bar, and a switch puts the macro in any phase.
  *
- * Loaded through the specimen registry by the specimen host, on the specimen page of `live-activity--notch-island`.
+ * Loaded through the specimen registry by the specimen host, on the specimen page of `menu-bar-extra--notch-island`.
  *
  * @returns The desk with the island.
  *
@@ -136,7 +136,7 @@ export default function NotchIsland(): ReactElement {
     <AppScreen>
       <Desk
         heading="Notch island"
-        intro="The right end of the bar shrinks to a capsule with a mark and the stop. Hover, press or focus it to open the words and the labelled controls."
+        intro="The right end of the menu bar shrinks to a capsule with a mark and the stop. Hover, press or focus it to open the words and the labelled controls."
         states={STATES}
       >
         {(bar) => <Island bar={bar} />}

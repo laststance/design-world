@@ -4,7 +4,7 @@
   "title": "Floating bar",
   "origin": "trial",
   "credit": "Made for this site, December 2026, from an idea tried in a product",
-  "keptBecause": "Check boxes show only under the pointer and the toolbar never changes, so a bar rising at the bottom is the one thing that appears when rows are ticked.",
+  "keptBecause": "In a list of template packs: check boxes show only under the pointer and the toolbar never changes, so a bar rising at the bottom is the one thing that appears when rows are ticked.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

@@ -26,7 +26,7 @@ interface Flyout {
  * press, which the trigger handles), closes when the pointer or the keyboard focus leaves the element that holds the
  * button and the panel, and closes on Escape, which gives the focus back to the button.
  *
- * The notch island and the overflow fold of the live activity entry use it for their opened panels.
+ * The notch island and the overflow fold of the menu bar extra entry use it for their opened panels.
  *
  * @returns The panel's state, the ref for its trigger and the handlers for the element around both.
  *

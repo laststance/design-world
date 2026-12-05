@@ -58,7 +58,7 @@ const PANEL_WORDS: Readonly<Record<PanelId, string>> = {
 }
 
 /**
- * The made-up desktop every live activity layout runs on: a bar along the top of a screen with the macro player's part
+ * The made-up desktop every menu bar extra layout runs on: the menu bar along the top of a screen with the macro player's part
  * at its right end, a screen below it, a switch that puts the macro in any phase (so that each look can be reached
  * without waiting), a status line that says the phase in words, and the list of the layout's states.
  *
@@ -109,7 +109,7 @@ export function Desk({
         <p className="mt-1 text-sm text-neutral-300">{intro}</p>
       </header>
       <section
-        aria-label="A screen with a bar along its top"
+        aria-label="A screen with a menu bar along its top"
         className="rounded-xl border border-white/15 bg-neutral-900"
       >
         <div className="flex min-h-14 items-center gap-3 rounded-t-xl bg-slate-800 px-3 py-1">
@@ -171,8 +171,8 @@ export function Desk({
             : openPanels.map((panel) => PANEL_WORDS[panel]).join(', ')}
         </p>
       </div>
-      <section aria-labelledby="live-states">
-        <h2 className="text-base font-semibold" id="live-states">
+      <section aria-labelledby="bar-states">
+        <h2 className="text-base font-semibold" id="bar-states">
           States
         </h2>
         <dl className="mt-2 grid gap-2 sm:grid-cols-2">

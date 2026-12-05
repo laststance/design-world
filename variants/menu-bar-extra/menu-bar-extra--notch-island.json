@@ -1,15 +1,15 @@
 {
-  "id": "live-activity--notch-island",
-  "entry": "live-activity",
+  "id": "menu-bar-extra--notch-island",
+  "entry": "menu-bar-extra",
   "title": "Notch island",
   "origin": "trial",
   "credit": "Made for this site, December 2026, from an idea tried in a product",
   "added": "2026-12-06",
-  "keptBecause": "The bar gives its right end back to the screen and keeps a small capsule that opens into words and labelled controls.",
+  "keptBecause": "In a macro player's menu bar: a small capsule opens into words and labelled controls, so the bar gives the rest of its right end back to the screen.",
   "platform": "desktop",
   "movesByItself": true,
   "stillState": "open",
-  "specimen": "live-activity/NotchIsland.tsx",
+  "specimen": "menu-bar-extra/NotchIsland.tsx",
   "chosen": false,
   "sourceHash": "be26fc3626ad6c478dddd1e5daaada3f980838be62e657fa90eb39a1f7563c30"
 }

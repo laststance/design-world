@@ -580,7 +580,17 @@ characters (`DW1112`).
   is no security boundary (a specimen is the site's own code; nothing else may ever be put in the frame). It shows neutral sample content only: no real person, no e-mail address, phone number or street address,
   no real product's copy, no brand name, no outside picture.
 - Sibling variants share one fake application (`specimens/shared/`) and its sample data, so they differ only in the
-  pattern itself.
+  pattern itself. One exception: a set of ideas tried in a product (variants of `origin: trial`) that joins an entry
+  which already has a variant of another origin runs on its own made-up application, shared inside the set. A tab
+  change there changes the subject as well as the idea, so each such variant's `keptBecause` opens with where it runs
+  (`In a list of finished jobs: …`), which the entry's Variants row shows before the reader switches
+  (`lib/trial-variants.test.ts`). Its name stays two or three words that say the idea, never the product, so that the
+  stage's tab row stays short.
+- A variant that moves to another entry (a wrong home found after it was published) changes its id, since an id holds
+  its entry's id. Each address the old id had (its specimen page, its JSON file, its two stills) stays a permanent
+  redirect to the new id's in `vercel.json`, and `lib/trial-variants.test.ts` lists the move. A `?variant=` link on the
+  old entry's page names an id that is gone, and an unknown id shows the entry's first variant: the reader lands on the
+  page they asked for, at its first variant.
 - A specimen's overlay animates under `motion-safe` only, as the pattern would in a product.
 - A control's name holds the words it shows, so that voice control can say them and axe's `label-content-name-mismatch`
   finds nothing: the Filter button with a count is "Filter 2 applied" (its words, then one more), never an `aria-label`
