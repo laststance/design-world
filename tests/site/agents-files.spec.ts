@@ -172,11 +172,15 @@ test('with a base address the build writes a sitemap of the published pages and 
     [
       'https://design-world.example/',
       'https://design-world.example/atlas',
+      // The pages of the site's own that list what is published: the sitemap names them beside the content pages
+      'https://design-world.example/atlas/a-z',
       ...ATLAS_PAGES_BELOW_THE_INDEX.map(
         (address) => `https://design-world.example${address}`,
       ),
+      'https://design-world.example/decisions',
       'https://design-world.example/decisions/drawer-over-or-beside',
       'https://design-world.example/licence',
+      'https://design-world.example/variants',
     ].toSorted(),
   )
   expect(cards).toEqual([
