@@ -610,6 +610,12 @@
     top: 0;
     left: 0;
   }
+  /* A column's hidden radio fills its column: a browser scrolls to the box of the control that has the focus, and a box a pixel high at the column's top lets WebKit stop with most of the column below the fold */
+  .sp label.col input.vh {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+  }
   .sp :has(> input.vh) {
     position: relative;
   }
