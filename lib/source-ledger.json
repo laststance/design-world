@@ -1,5 +1,5 @@
 {
-  "generatedOn": "2026-12-05",
+  "generatedOn": "2026-12-06",
   "sessions": [
     {
       "hash": "13696b4dd091432f35520d8c060bdfdd731e6c477411f7547a71263ad630b86b",
@@ -128,6 +128,13 @@
       "to": {
         "kind": "variant",
         "variant": "bulk-action-bar--toolbar-swap"
+      }
+    },
+    {
+      "hash": "076f6d64a0bfdb53ed93a75ca07f92eeda6720704ffa12b42914cd9dc9ce29e1",
+      "to": {
+        "kind": "variant",
+        "variant": "chat-launcher--labelled-tile-launcher"
       }
     },
     {
@@ -283,6 +290,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "log"
+      }
+    },
+    {
+      "hash": "10cebffcf90af88cc0bd1ba599acd27bd667396c931171e56bbcc6e00dff6b78",
+      "to": {
+        "kind": "variant",
+        "variant": "trace-viewer--async-lanes"
       }
     },
     {
@@ -928,6 +942,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "capture-script"
+      }
+    },
+    {
+      "hash": "3ea943012f9398b108e645deb98c8a10778f80a02f63f7c6bf466956121bb19f",
+      "to": {
+        "kind": "variant",
+        "variant": "chat-bubble--terminal-transcript"
       }
     },
     {
@@ -1892,6 +1913,13 @@
       }
     },
     {
+      "hash": "811cd7c9ff49e7d4af65e67eafe5ae89c4252a28bf69e66fa96fdb1518b36b18",
+      "to": {
+        "kind": "variant",
+        "variant": "diff-viewer--unified-diff-gutters"
+      }
+    },
+    {
       "hash": "814561f22d46971fc0dd12a19eae4516df3e3c2cabae8a8167c753bcf1978571",
       "to": {
         "kind": "not-brought-in",
@@ -2209,6 +2237,13 @@
       "to": {
         "kind": "variant",
         "variant": "live-activity--icon-ring"
+      }
+    },
+    {
+      "hash": "981059079b402c56b7a479f642004d0389c9d14157ec06f23f6225efc996f61c",
+      "to": {
+        "kind": "variant",
+        "variant": "code-block--job-log-with-digest"
       }
     },
     {
@@ -3657,6 +3692,13 @@
       }
     },
     {
+      "hash": "ef449c7fc3fdaca16f30b311d0cdacf468f8d39cd2c96462f3282646044e599f",
+      "to": {
+        "kind": "variant",
+        "variant": "inspector--token-aware-property-inspector"
+      }
+    },
+    {
       "hash": "ef7af5fb39b174c2f250ad3c730659367b8291ffaed1943a6ab7079a334ca8b7",
       "to": {
         "kind": "not-brought-in",
@@ -3808,6 +3850,13 @@
       "to": {
         "kind": "variant",
         "variant": "dashboard--decay-timeline"
+      }
+    },
+    {
+      "hash": "f7d75d38ef5c530213a7097296af2d7a421f286fd4c4173e1f217dc4c05d9ad0",
+      "to": {
+        "kind": "variant",
+        "variant": "status-bar--engine-and-resource-status-bar"
       }
     },
     {

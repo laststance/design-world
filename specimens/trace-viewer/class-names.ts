@@ -1,0 +1,130 @@
+/**
+ * The Tailwind classes of the Async lanes specimen: its page, its three panes, the boxes of the diagram and the pinned
+ * looks of the state key. Only that specimen loads this file, so a build that shows none of it holds no rule of these
+ * classes. A Tailwind class has to appear whole in a source file, so the classes of a state are written out in full.
+ * Every movement sits behind `motion-safe:`, the `prefers-reduced-motion: no-preference` query, and every hover behind
+ * `hover:`, which Tailwind answers only for a pointer that hovers.
+ */
+
+/** The column the specimen stands in. */
+export const PAGE_CLASS = 'flex flex-col gap-4 p-3 md:p-4'
+
+/** The row of the title and the diagram's tools. */
+export const HEADER_CLASS = 'flex flex-wrap items-center justify-between gap-3'
+
+/** The page's one headline. */
+export const TITLE_CLASS = 'text-base font-semibold text-neutral-50'
+
+/** A control of the tool row and of the narrow window's pane picker: 40px with a mouse, 44px under a finger. */
+export const TOOL_BUTTON_CLASS =
+  'inline-flex h-10 any-pointer-coarse:h-11 min-w-11 items-center justify-center rounded-md border border-white/20 bg-neutral-800 px-3 text-sm font-medium text-neutral-50 hover:bg-neutral-700 active:brightness-[0.82] data-disabled:cursor-not-allowed data-disabled:text-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
+
+/** The pane picker of a narrow window, which a wide one does not show. */
+export const PANE_PICKER_CLASS = 'flex gap-2 md:hidden'
+
+/** One choice of the pane picker, on or off. */
+export const PANE_CHOICE_CLASS =
+  'inline-flex h-11 min-w-11 flex-1 cursor-pointer items-center justify-center rounded-md border border-white/20 bg-neutral-800 px-3 text-sm font-medium text-neutral-50 hover:bg-neutral-700 active:brightness-[0.82] data-checked:border-white data-checked:bg-white data-checked:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
+
+/** The three panes side by side from 768px; on a narrower window one stands at a time. */
+export const PANES_CLASS =
+  'grid items-start gap-3 md:grid-cols-[11rem_13rem_minmax(0,1fr)] lg:grid-cols-[13rem_16rem_minmax(0,1fr)]'
+
+/** One pane. A narrow window hides the ones it is not showing. */
+export const PANE_CLASS =
+  'min-w-0 rounded-xl border border-white/10 bg-neutral-900/60 p-3 max-md:data-[active=false]:hidden'
+
+/** The heading of a pane. */
+export const PANE_TITLE_CLASS =
+  'mb-2 text-xs font-semibold tracking-wide text-neutral-300 uppercase'
+
+/** The line that says the choice in words. */
+export const STATUS_CLASS = 'mb-2 text-sm text-neutral-100'
+
+/** A row of the tree: a chain, which opens and closes, 44px high under a finger. */
+export const CHAIN_ROW_CLASS =
+  'flex min-h-10 any-pointer-coarse:min-h-11 w-full items-center gap-2 rounded-md px-2 text-left text-sm font-medium text-neutral-50 hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
+
+/** A row of the tree that is a span: indented under its chain, and ringed while it is the choice. */
+export const SPAN_ROW_CLASS =
+  'ml-4 flex min-h-10 any-pointer-coarse:min-h-11 w-[calc(100%-1rem)] items-center gap-2 rounded-md px-2 text-left font-mono text-xs text-neutral-100 hover:bg-white/10 active:brightness-[0.82] aria-pressed:bg-yellow-300/20 aria-pressed:ring-2 aria-pressed:ring-yellow-300 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
+
+/** The box that scrolls the source: it takes focus, so that its lines can be reached with the arrow keys. */
+export const CODE_SCROLLER_CLASS =
+  'max-h-80 overflow-auto rounded-md border border-white/10 bg-neutral-950 py-1 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white'
+
+/** A line of the source: its number and its code, with a bar at the left while its box is the choice. */
+export const CODE_LINE_CLASS =
+  'flex min-w-max border-l-4 border-transparent font-mono text-xs/6 whitespace-pre text-neutral-100 data-chosen:border-yellow-300 data-chosen:bg-yellow-300/10'
+
+/** The number of a line. */
+export const CODE_NUMBER_CLASS =
+  'w-8 shrink-0 pr-2 text-right text-neutral-400 tabular-nums'
+
+/** The name of a function that a box stands for, boxed while that box is the choice. */
+export const CODE_NAME_CLASS =
+  'rounded-sm data-boxed:outline-2 data-boxed:outline-offset-1 data-boxed:outline-yellow-300'
+
+/** The row of lane headings above the boxes. */
+export const LANE_HEADINGS_CLASS = 'mb-1 grid grid-cols-3 gap-x-2'
+
+/** One lane's heading, which names the lane in words. */
+export const LANE_HEADING_CLASS =
+  'truncate text-center text-xs font-semibold text-neutral-200'
+
+/**
+ * The grid of boxes: a column for each lane and a row for each step. A row is 72px high, or 48px zoomed out, so that a
+ * box keeps 44px of height with its 2px margins.
+ */
+export const LANES_GRID_CLASS =
+  'group relative grid grid-cols-3 gap-x-2 data-[zoom=in]:auto-rows-[72px] data-[zoom=out]:auto-rows-[48px]'
+
+/** The dashed line a lane's boxes hang from. */
+export const LANE_RAIL_CLASS =
+  'pointer-events-none justify-self-center border-l border-dashed border-white/30'
+
+/** The colours of a lane's boxes, one string for each lane by its number. */
+export const LANE_COLOURS: Record<number, string> = {
+  1: 'border-violet-300/70 bg-violet-800',
+  2: 'border-emerald-300/70 bg-emerald-800',
+  3: 'border-amber-300/70 bg-amber-800',
+}
+
+/** A box of the diagram: its count, its name and its line, ringed in yellow while it is the choice. */
+export const SPAN_BOX_CLASS =
+  'group/span relative m-0.5 flex min-w-0 flex-col items-start justify-center gap-0.5 rounded-md border px-2 text-left font-mono text-xs leading-tight text-white hover:brightness-125 active:brightness-[0.82] aria-pressed:ring-4 aria-pressed:ring-yellow-300 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-white motion-safe:transition-[filter]'
+
+/** The row of a box that holds its count and its name. */
+export const SPAN_NAME_ROW_CLASS =
+  'flex min-w-0 items-center gap-1.5 motion-safe:transition-transform group-active/span:scale-[0.96]'
+
+/** The count of runs in front of a box's name. */
+export const SPAN_COUNT_CLASS =
+  'rounded-sm bg-black/50 px-1.5 text-xs font-semibold tabular-nums'
+
+/** The name of a box's function. */
+export const SPAN_FN_CLASS = 'truncate font-semibold'
+
+/** The line reference of a box, which a zoomed-out diagram leaves out. */
+export const SPAN_REF_CLASS =
+  'truncate text-neutral-100 group-data-[zoom=out]:hidden'
+
+/** A sample of the state key: a small panel in the pane's own look. */
+export const SAMPLE_CLASS =
+  'rounded-md border border-white/10 bg-neutral-950 p-2 font-mono text-xs text-neutral-100'
+
+/** A sample box, pinned as the choice. */
+export const SAMPLE_CHOSEN_BOX_CLASS =
+  'flex items-center gap-1.5 rounded-md border border-emerald-300/70 bg-emerald-800 px-2 py-1.5 font-mono text-xs text-white ring-4 ring-yellow-300'
+
+/** A sample box that is not the choice. */
+export const SAMPLE_BOX_CLASS =
+  'flex items-center gap-1.5 rounded-md border border-violet-300/70 bg-violet-800 px-2 py-1.5 font-mono text-xs text-white'
+
+/** The count in a sample box. */
+export const SAMPLE_COUNT_CLASS =
+  'rounded-sm bg-black/50 px-1.5 text-xs font-semibold tabular-nums'
+
+/** A pinned source line with its box drawn round the name. */
+export const SAMPLE_BOXED_NAME_CLASS =
+  'rounded-sm outline-2 outline-offset-1 outline-yellow-300'
