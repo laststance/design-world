@@ -81,6 +81,7 @@ export function statusOf(count: number): CounterStatus {
   if (count > NOTE_LIMIT) {
     return 'over'
   }
+  // A note exactly on the limit is at it
   if (count === NOTE_LIMIT) {
     return 'at'
   }
@@ -112,9 +113,11 @@ export function counterWords(count: number): string {
   if (status === 'near') {
     return `${base} · ${String(NOTE_LIMIT - count)} left`
   }
+  // On the limit the words say so
   if (status === 'at') {
     return `${base} · limit reached`
   }
+  // Past the limit the words say by how much
   if (status === 'over') {
     return `${base} · ${String(count - NOTE_LIMIT)} over`
   }
@@ -150,6 +153,7 @@ export function announcementFor(
   if (next === 'over') {
     return `${String(count - NOTE_LIMIT)} characters over the limit. Shorten the note to send it.`
   }
+  // On the limit the line says it is reached
   if (next === 'at') {
     return 'Limit reached. 0 characters left.'
   }
@@ -157,6 +161,7 @@ export function announcementFor(
   if (previous === 'over') {
     return `Back within the limit. ${String(left)} characters left.`
   }
+  // Near the limit the line says how many are left
   if (next === 'near') {
     return `${String(left)} characters left.`
   }
@@ -202,9 +207,11 @@ export function counterReducer(
   state: CounterState,
   event: CounterEvent,
 ): CounterState {
+  // A send closes the box
   if (event.type === 'send') {
     return { ...state, isSent: true, announcement: 'Note sent.' }
   }
+  // Another note starts from nothing
   if (event.type === 'write-another') {
     return initialCounterState()
   }

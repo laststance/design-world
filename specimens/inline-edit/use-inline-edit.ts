@@ -48,6 +48,7 @@ function useFocusOnOpen(
   inputRef: RefObject<HTMLInputElement | null>,
 ): void {
   useEffect(() => {
+    // Only an open row takes the focus
     if (phase === 'editing') {
       inputRef.current?.focus()
       inputRef.current?.select()
@@ -74,6 +75,7 @@ function useSaveTimers(
       saving: { event: 'save-finished', milliseconds: SAVE_DELAY_MS },
       saved: { event: 'flash-ended', milliseconds: SAVED_FLASH_MS },
     } as const
+    // Only a phase that waits has a timer
     if (phase !== 'saving' && phase !== 'saved') {
       return undefined
     }
@@ -123,6 +125,7 @@ export function useInlineEdit(
   // When a key or a button ended the edit, the keyboard's place is the read view again
   useEffect(() => {
     const isPlain = state.phase === 'reading' || state.phase === 'saved'
+    // Only a row that is plain again, after a key or a button, takes the focus back
     if (isPlain && returnsFocusRef.current) {
       returnsFocusRef.current = false
       readRef.current?.focus()

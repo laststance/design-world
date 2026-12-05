@@ -153,6 +153,7 @@ export function errorOf(field: FieldName, value: unknown): string | null {
     case 'name':
       return text.length < NAME_LENGTH_MIN ? 'Enter your full name.' : null
     case 'email':
+      // An empty email is asked for, and a broken one is shown how to be written
       if (text === '') {
         return 'Enter your email address.'
       }
@@ -160,6 +161,7 @@ export function errorOf(field: FieldName, value: unknown): string | null {
         ? null
         : 'Write the email like name@example.com.'
     case 'crewCode':
+      // The crew code may stay empty
       if (text === '') {
         return null
       }
@@ -193,6 +195,7 @@ export function validateSignup(values: SignupValues): FieldErrors {
   // Each field in the page's order, so that the summary lists them as the form shows them
   for (const field of FIELD_ORDER) {
     const message = errorOf(field, values[field])
+    // Only a wrong field has an entry
     if (message !== null) {
       errors[field] = message
     }
@@ -333,6 +336,7 @@ export function signupReducer(
   state: SignupState,
   event: SignupEvent,
 ): SignupState {
+  // Each thing that can happen moves the signup its own way
   switch (event.type) {
     case 'attempt-failed':
       return {

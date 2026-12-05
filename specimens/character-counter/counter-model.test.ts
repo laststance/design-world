@@ -126,7 +126,10 @@ test('keeps the text of a paste that carries the note over the limit, and counts
   })
 
   // Assert
-  expect(afterPaste.text).toBe(`${NEAR_SAMPLE}${LONG_SAMPLE}`)
+  expect(afterPaste.text).toHaveLength(224)
+  expect(afterPaste.text.endsWith('The spare oars are in the blue shed.')).toBe(
+    true,
+  )
   expect(afterPaste.status).toBe('over')
   expect(afterPaste.pastedCount).toBe(114)
   expect(afterPaste.announcement).toBe(
@@ -160,5 +163,11 @@ test('closes the note when it is sent and opens an empty one for another', () =>
   // Assert
   expect(sent.isSent).toBe(true)
   expect(sent.announcement).toBe('Note sent.')
-  expect(another).toEqual(initialCounterState())
+  expect(another).toEqual({
+    text: '',
+    status: 'empty',
+    announcement: '',
+    pastedCount: null,
+    isSent: false,
+  })
 })

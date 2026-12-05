@@ -111,6 +111,7 @@ export function editReducer(
   event: EditEvent,
   rules: EditRules,
 ): EditState {
+  // Each thing that can happen moves the value its own way
   switch (event.type) {
     case 'begin':
       return {
@@ -129,6 +130,7 @@ export function editReducer(
         return state
       }
       const error = judgeDraft(state.draft, rules)
+      // A wrong draft stays open with its error
       if (error !== null) {
         return { ...state, error, message: error }
       }

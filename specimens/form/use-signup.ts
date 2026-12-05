@@ -77,6 +77,7 @@ export function useSignup(): SignupControls {
 
   // The welcome takes the focus when the form is gone, so a keyboard reader is not left on nothing
   useEffect(() => {
+    // Only the joined phase moves the focus
     if (state.phase === 'joined') {
       welcomeRef.current?.focus()
     }
@@ -84,6 +85,7 @@ export function useSignup(): SignupControls {
 
   // Starting again puts the focus back on the first field of the fresh form
   useEffect(() => {
+    // Only a restart moves the focus
     if (state.restarts > 0) {
       focusField('name')
     }
@@ -108,6 +110,7 @@ export function useSignup(): SignupControls {
       const firstRefused = FIELD_ORDER.find(
         (field) => answer.errors[field] !== undefined,
       )
+      // A refusal that names a field puts the focus on it
       if (firstRefused !== undefined) {
         focusField(firstRefused)
       }
@@ -134,6 +137,7 @@ export function useSignup(): SignupControls {
     send,
     noteAttempt: (): void => {
       const wrongNow = listProblems(validateSignup(values), {})
+      // Only a press with a field wrong is counted
       if (wrongNow.length > 0) {
         dispatch({ type: 'attempt-failed', problemCount: wrongNow.length })
       }
