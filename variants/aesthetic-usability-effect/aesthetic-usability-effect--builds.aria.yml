@@ -9,9 +9,9 @@
   - status: Press Start run. Run 1 of 4 is the plain build.
   - 'heading "Run 1 of 4: the plain build" [level=2]'
   - paragraph: "Task: Ask for a callback on Thursday morning. Name: Ayla Rowe. Phone: 555 0142."
-  - paragraph: Press Start run when you have read the task. The clock starts then.
   - button "Start run"
   - button "Reset"
+  - paragraph: Press Start run when you have read the task. The clock starts then.
   - region "States":
     - heading "States" [level=2]
     - paragraph: Every state of the specimen, held still and named. Press Start run above to see each one as it happens.

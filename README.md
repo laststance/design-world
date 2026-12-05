@@ -135,7 +135,9 @@ file.
   - `specimen`: the specimen's file under `specimens/`, such as `drawer/Push.tsx` or `badge/dot.html`.
   - Optional: `added` (the day the variant was added, `YYYY-MM-DD`; the Variants index lists the newest first, and a
     variant with no `added` comes before every one that has one), `position` (1 is first; the first variant is the one
-    the stage opens on; those without it follow by title), `chosen`, `sourceHash` and `siteKinds`.
+    the stage opens on; those without it follow by title), `chosen`, `sourceHash`, `siteKinds` and `areaCover` (`true`:
+    the variant's still stands for its area on the Atlas index; one variant of each live area carries it, chosen by looking
+    at the stills, and `DESIGN.md`, "A still in a tile", says how).
 
   Beside the file stand its still (`<variant-id>.png`), the still for a phone's stage (`<variant-id>.narrow.png`) and
   its accessibility tree (`<variant-id>.aria.yml`), all written by `pnpm specimens:record` and committed.
@@ -269,10 +271,11 @@ is live while its page lists a gallery (`isLive`), which is what puts Galleries 
 The home page (`/`) and the Atlas index (`/atlas`) are the first pages a reader meets. Each is a content page for Blume
 (`content/index.mdx`, `content/atlas/index.mdx`, whose body is one tag, `<HomePage />` or `<AtlasAreas />`, so that the
 page's Markdown copy, search record and `llms.txt` line are written) and a route under `pages/` that outranks it
-(`pages/index.astro`, `pages/atlas/index.astro`) and renders the same tag in the site's frame at the whole width. Each opens
+(`pages/_front-doors/index.astro` and `atlas.astro`, mounted by the integration of `blume.config.ts`) and renders the same tag in the site's frame at the whole width. Each opens
 with the shared opening (`features/page-opening/`): a headline, a lead, the facts (counts from the catalog) and one white
-main action. The home page shows a picture of three recorded stills of the site's own variants (`features/home/`), the
-areas as rows with a sentence each, and the newest decisions; the Atlas shows one tile for each area (a still, its name,
+main action. The home page runs a stage of its own, "Try the parts", six native controls named from their Atlas entries as the reader
+reaches them (`features/home/`, no still and no React), then the areas as rows with a sentence each under "Atlas", and the
+newest decisions; the Atlas shows one tile for each area (a still, its name,
 its count and its sentence). The sentence of each area is `AREA_DESCRIPTIONS` in `lib/schemas.ts`, which each area's index
 page repeats as its `description`. `DESIGN.md` ("The opening of a front door") has the rules.
 
@@ -438,7 +441,7 @@ The end-to-end tests run in five Playwright projects: `chromium` (Desktop Chrome
 (Desktop Safari), `iphone` (iPhone 15) and `ipad` (iPad Pro 11). To run one after the builds exist: `pnpm
 test:e2e:built --project=firefox`. In CI the E2E workflow makes the builds once, then runs each project as a matrix of
 jobs of about ten minutes (the tests dealt out to it, a blob report for each), and a report job merges the blob reports into
-one HTML report. A push to `main` runs the Chromium project alone (12 jobs); the five projects run every day at 03:00 UTC
+one HTML report. A push to `main` runs the Chromium project alone (24 jobs); the five projects run every day at 03:00 UTC
 and on demand (`gh workflow run e2e.yml --ref <branch>`, or before a version is tagged), and no project runs on a pull
 request: 61 jobs of ten minutes on every merge would hold the runners that the quick checks of every pull request wait for.
 A run by hand names the projects it wants (`gh workflow run e2e.yml --ref <branch> -f projects=firefox`, all five by

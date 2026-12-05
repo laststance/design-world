@@ -66,16 +66,6 @@
   text-wrap: balance;
 }
 
-/* Words above a list that are no link: directions to what the list opens, in the second grey at the reading step. */
-[data-index-page] .index-note {
-  max-width: var(--measure);
-  margin-bottom: var(--space-20);
-  color: var(--fg-2);
-  font-size: var(--type-lead);
-  line-height: 1.65;
-  text-wrap: pretty;
-}
-
 /* The pill that leads on from a list to the page that lists more, under the list's last rule. */
 .index-page[data-index-page] .index-more {
   margin: var(--space-24) 0 0;

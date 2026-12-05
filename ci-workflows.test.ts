@@ -597,7 +597,7 @@ test('runs the end-to-end matrix over the five projects of the config, each in t
   })
 })
 
-test('deals the end-to-end tests of each project out to its jobs one by one: the jobs of a project are numbered 1 to its total with no gap, a WebKit job is about eight minutes of tests so WebKit has more jobs than Chromium and Firefox, the shard reporter is a reporter of the suite, and the limit of a job is 20 minutes', () => {
+test('deals the end-to-end tests of each project out to its jobs one by one: the jobs of a project are numbered 1 to its total with no gap, Chromium has 24 jobs (12 took 11.8 to 16.0 minutes each with 6,784 tests, and 8,000 are on their way) and an iPhone has as many as WebKit or more, the shard reporter is a reporter of the suite, and the limit of a job is 20 minutes', () => {
   // Arrange
   const workflow = readWorkflow('e2e.yml')
   const jobsOfTheWorkflow = E2E_JOBS.map((name) => workflow.jobs[name])
@@ -624,7 +624,7 @@ test('deals the end-to-end tests of each project out to its jobs one by one: the
       new Set([jobsOf(project).length]),
     )
   }
-  expect(jobsOf('webkit').length).toBeGreaterThan(jobsOf('chromium').length)
+  expect(jobsOf('chromium')).toHaveLength(24)
   expect(jobsOf('iphone').length).toBeGreaterThanOrEqual(
     jobsOf('webkit').length,
   )
@@ -1336,14 +1336,21 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
   })
   expect(taggedIn).toEqual({
     'advanced-search.spec.ts': ['@desktop', '@desktop'],
+    'access-key.spec.ts': Array.from({ length: 8 }, () => '@desktop'),
+    'activity-feed.spec.ts': Array.from({ length: 6 }, () => '@desktop'),
+    'aesthetic-usability.spec.ts': Array.from({ length: 3 }, () => '@desktop'),
+    'anticipation.spec.ts': ['@desktop'],
+    'app-icons.spec.ts': Array.from({ length: 5 }, () => '@desktop'),
     'data-grid.spec.ts': ['@desktop', '@chromium'],
     'data-table.spec.ts': ['@desktop'],
+    'entry-decisions.spec.ts': ['@desktop'],
     'entry-layout.spec.ts': ['@desktop'],
     'feedback.spec.ts': ['@chromium'],
     'file-upload.spec.ts': ['@desktop'],
     'first-screen.spec.ts': ['@desktop', '@desktop'],
     'header.spec.ts': ['@chromium', '@desktop', '@desktop'],
     'hide-on-scroll-header.spec.ts': ['@chromium', '@chromium'],
+    'home-parts.spec.ts': ['@desktop', '@desktop', '@chromium', '@chromium'],
     'image-cropper.spec.ts': [
       '@desktop',
       ...Array.from({ length: 6 }, () => '@chromium'),
@@ -1351,6 +1358,10 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'infinite-canvas.spec.ts': [
       '@desktop',
       ...Array.from({ length: 5 }, () => '@chromium'),
+    ],
+    'keyframe-timeline.spec.ts': [
+      ...Array.from({ length: 13 }, () => '@desktop'),
+      '@chromium',
     ],
     'kanban-board.spec.ts': ['@desktop', '@chromium', '@chromium', '@chromium'],
     'menus-specimens.spec.ts': Array.from({ length: 5 }, () => '@chromium'),
@@ -1367,9 +1378,15 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'spreadsheet-touch.spec.ts': ['@chromium', '@chromium'],
     'spreadsheet.spec.ts': ['@desktop'],
     'site-rules.spec.ts': ['@desktop'],
+    'still-pictures.spec.ts': ['@desktop', '@desktop', '@desktop', '@desktop'],
     'stage-keyboard.spec.ts': ['@desktop'],
     'stage.spec.ts': ['@desktop', '@desktop'],
     'systems.spec.ts': ['@desktop'],
+    'ten-foot-ui.spec.ts': [
+      '@desktop',
+      '@chromium',
+      ...Array.from({ length: 6 }, () => '@desktop'),
+    ],
     'text-scramble.spec.ts': ['@desktop'],
     'the-three-dots.spec.ts': ['@chromium'],
     'time-field.spec.ts': ['@desktop'],

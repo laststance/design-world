@@ -1,8 +1,8 @@
 import { isLive } from '../lib/catalog.ts'
 import type { Catalog } from '../lib/catalog.ts'
 import {
+  browseSections,
   footerLinks,
-  liveSections,
   REPOSITORY_URL,
   SECTIONS,
 } from '../lib/site.ts'
@@ -28,8 +28,9 @@ const PROJECT_LINKS: readonly FooterLink[] = [
 ]
 
 /**
- * Lists the columns of the footer on every page: Browse (the sections that are live), About (the live pages of the
- * About section, then the licence) and Project (the repository and its issues). A column with no link is left out
+ * Lists the columns of the footer on every page: Browse (the sections that are live, without About), About (the live
+ * pages of the About section, Principles first, then the licence) and Project (the repository and its issues). Every
+ * address stands once: About's own page is the About column's first link ({@link browseSections}). A column with no link is left out
  * whole, heading and all, so that no heading stands over nothing.
  *
  * {@link SiteFooter} calls it while a page renders, with the build's catalog. The footer is one more list of links, so
@@ -42,7 +43,7 @@ const PROJECT_LINKS: readonly FooterLink[] = [
  * @example
  * ```ts
  * footerColumns(catalog).map((column) => column.heading) // => ['Browse', 'About', 'Project']
- * footerColumns(catalogWithoutEntries)[0] // => { heading: 'Browse', links: [{ label: 'About', href: '/about' }] }
+ * footerColumns(catalogWithoutEntries)[0] // => { heading: 'About', links: [{ label: 'Principles', href: '/about' }, …] }
  * ```
  */
 export function footerColumns(
@@ -53,7 +54,7 @@ export function footerColumns(
   const columns: FooterColumn[] = [
     {
       heading: 'Browse',
-      links: liveSections(isPageLive, sections).map((section) => ({
+      links: browseSections(isPageLive, sections).map((section) => ({
         label: section.label,
         href: section.path,
       })),

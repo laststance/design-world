@@ -16,9 +16,6 @@ test.use({ viewport: { width: 1280, height: 720 } })
 /** The time a test that opens a part of the build's pages allows for each page: its load, its islands and its checks. */
 const MS_PER_PAGE = 5_000
 
-/** The time a specimen has to start running: its script comes from the build, and a loaded machine is slow to run it. */
-const SPECIMEN_READY_MS = 15_000
-
 /** How long the axe rule waits for the animations of a page to end before it names the ones that have not. */
 const ANIMATION_END_MS = 2_000
 
@@ -67,7 +64,6 @@ async function openWhole(page: Page, address: string): Promise<void> {
     await expect(page.locator('html')).toHaveAttribute(
       'data-specimen-ready',
       '',
-      { timeout: SPECIMEN_READY_MS },
     )
   }
 }

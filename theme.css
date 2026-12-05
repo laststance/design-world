@@ -18,11 +18,21 @@
   --ok: #3ccb7f;
   --no: #ff5d52;
 
+  /* The image outline (DESIGN.md, "Image outline"): the neutral 1px edge of a picture on the dark page, pure white at 10%
+     and at 30% under a hovering pointer. It is never a colour of the palette: a tinted outline picks up the surface
+     behind it and reads as dirt on the picture's edge. */
+  --image-outline: oklch(1 0 0 / 0.1);
+  --image-outline-hover: oklch(1 0 0 / 0.3);
+
   /* Radii: media, cards, panels, and the pill of a control. */
   --r-media: 8px;
   --r-card: 14px;
   --r-panel: 22px;
   --r-pill: 999px;
+
+  /* How much a tile of the Atlas enlarges a still, from its centre, so that the picture shows the part that tells the
+     area and not a whole window at a third (DESIGN.md, "A still in a tile"). */
+  --still-zoom: 1.8;
 
   /* The top bar's height. The bar itself, what sticks under it (Blume's sidebar and its contents column, the menu) and
      where a heading stops when a link scrolls to it all follow this one value. */
@@ -149,6 +159,27 @@
   outline: 2px solid var(--fg);
   outline-offset: 2px;
   box-shadow: 0 0 0 2px var(--bg);
+}
+
+/* The image outline (DESIGN.md, "Image outline"): every still drawn as a picture, a tile's still on the Atlas and on the
+   Variants index, stands in a box of this class. The box clips the still to the media corners and draws a 1px outline of
+   pure white at 10% just inside its edge, so that a dark still does not dissolve into the black page. It is the box's
+   own outline: a block paints its outline over the pictures inside it, and a box laid over the picture (a positioned
+   `::after`) would be a layer of its own, which a page of hundreds of tiles pays for in every hit test of a finger (26
+   seconds for the 489 tiles of the Variants index, against 1.5). So the picture inside is never transformed, which would
+   make it a layer that paints over the outline: the Atlas sizes its picture, it does not scale it. A tile's own rule
+   raises the outline under a hovering pointer. */
+.still-picture {
+  overflow: hidden;
+  border-radius: var(--r-media);
+  outline: 1px solid var(--image-outline);
+  outline-offset: -1px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .still-picture {
+    transition: outline-color var(--dur-hint) ease-out;
+  }
 }
 
 /* The pill: the site's control, dark grey with white words, one line high, as high as a mouse's target (--hit-mouse).
@@ -777,6 +808,15 @@ a[class*='max-w-[48%]'] span.font-medium {
       site-content-in;
   }
 
+  /* The page tree of a page the reader reaches from one that has none (a front door, which stands at the whole width) is
+     new to the window, and it is not a picture: it would lie over the words of the page that leaves, as the first frames
+     of that page are still drawn. It fades in once that page has left (page-moves-line.ts marks the move). A move
+     between two pages that both have the tree keeps it as it stands. */
+  :root[data-tree-opens][data-page-move='arrived'] [data-blume-nav-drawer] {
+    animation: var(--dur-answer) ease-out var(--dur-leave) backwards
+      site-content-in;
+  }
+
   /* A page a shared title travels to (page-moves-line.ts marks it) waits for the title to pass: the title lands over
      the first moments of the move, and a block of the page that rose into view under it would put its words on the
      title's. Only that page waits: a page that no title travels to, opened from the page tree or by Back, does not. */
@@ -825,9 +865,9 @@ a[class*='max-w-[48%]'] span.font-medium {
   .link-rows > li,
   .not-prose > .list-lead,
   .not-prose > .empty,
-  [data-home-page] > :is([data-page-opening], .home-stills),
+  [data-home-page] > :is([data-page-opening], .home-parts),
   [data-atlas-page] > :is([data-page-opening], .atlas-tiles),
-  [data-index-page] .index-section > :is(h2, .index-note) {
+  [data-index-page] .index-section > h2 {
     animation: var(--dur-arrive) var(--ease-out)
       min(
         var(--delay-last),
@@ -844,11 +884,11 @@ a[class*='max-w-[48%]'] span.font-medium {
     --arrive-step: 1;
   }
 
-  /* The front doors' picture and tiles, and the heading of each of their sections with the words under it, stand where
+  /* The front doors' stage and tiles, and the heading of each of their sections with the words under it, stand where
      an article's second block stands. */
-  [data-home-page] > .home-stills,
+  [data-home-page] > .home-parts,
   [data-atlas-page] > .atlas-tiles,
-  [data-index-page] .index-section > :is(h2, .index-note) {
+  [data-index-page] .index-section > h2 {
     --arrive-step: 2;
   }
 
