@@ -1,0 +1,41 @@
+- main:
+  - heading "Additive colour" [level=1]
+  - paragraph: "A screen has no ink: each pixel glows in three primaries and the eye sums them. More light mixed in means brighter, where more ink means darker. Both arrangements are drawn side by side below."
+  - 'heading "Lights add: red, green and blue" [level=2]'
+  - img "Three overlapping circles of light on black, red, green and blue. Where two meet they make yellow, cyan or magenta, and where all three meet they make white."
+  - paragraph:
+    - code: "mix-blend-mode: screen"
+  - paragraph: "Two lights give a secondary: red with green is yellow, green with blue is cyan, blue with red is magenta. With all three at full strength the sum is white."
+  - 'heading "Inks subtract: cyan, magenta and yellow" [level=2]'
+  - img "Three overlapping circles of ink on white, cyan, magenta and yellow. Where two meet they make blue, green or red, and where all three meet they make black."
+  - paragraph:
+    - code: "mix-blend-mode: multiply"
+  - paragraph: Each layer of ink absorbs some of the light that reaches the paper, so more layers mean a darker mix. This opposite arrangement is called subtractive colour.
+  - heading "A pixel is three emitters" [level=2]
+  - list:
+    - listitem:
+      - text: Red + green
+      - code: rgb(255 255 0)
+      - text: yellow
+    - listitem:
+      - text: Green + blue
+      - code: rgb(0 255 255)
+      - text: cyan
+    - listitem:
+      - text: Blue + red
+      - code: rgb(255 0 255)
+      - text: magenta
+    - listitem:
+      - text: Red + green + blue
+      - code: rgb(255 255 255)
+      - text: white
+  - paragraph: Each row shows which of the three emitters are lit (left) and the colour the eye adds them up to (right). With every emitter off the pixel is black, and no colour can be darker than that.
+  - heading "Blue light plus yellow light" [level=2]
+  - img "A blue circle and a yellow circle of light on black. Where they overlap the colour is white, not green."
+  - paragraph: "Paint teaches that blue and yellow make green. Light adds instead: yellow is already red plus green, so with blue added all three primaries are present and the overlap is white."
+  - heading "Adding is not averaging" [level=2]
+  - img "Two pairs of overlapping squares on black, red with green. On the left the green square is laid over the red at 50 percent and the overlap is a dull olive. On the right the green is screened over the red and the overlap is a bright yellow."
+  - paragraph:
+    - text: "Left: green at 50 percent alpha over red, an average that gives a dull olive. Right: the same green with"
+    - code: screen
+    - text: ", which adds the light and gives yellow."

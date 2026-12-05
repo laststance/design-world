@@ -1,0 +1,433 @@
+<main class="sp" id="sp-top">
+  <h1>APCA</h1>
+  <p class="lead">
+    A perceptual contrast algorithm proposed for WCAG 3. It scores a text and
+    background pair as one signed number, Lc, and reads that number against the
+    size and weight of the text. Every value below is computed from the colours
+    shown beside it.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">The ratio is symmetric, Lc is not</h2>
+      <div class="pair">
+        <div class="fig">
+          <p class="sample bw">Aa Field notes</p>
+          <p class="cap">
+            Black on white. WCAG 2: <strong>21:1</strong>. Lc:
+            <strong>106</strong>
+          </p>
+        </div>
+        <div class="fig">
+          <p class="sample wb">Aa Field notes</p>
+          <p class="cap">
+            White on black. WCAG 2: <strong>21:1</strong>. Lc:
+            <strong>−108</strong>
+          </p>
+        </div>
+      </div>
+      <p class="note">
+        Swapping the two colours leaves the WCAG 2 ratio unchanged, since it
+        divides lighter by darker. Lc knows which colour is the text: the sign
+        marks light text on a dark field.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">One pair, two type settings</h2>
+      <div class="fig">
+        <div class="dark-box grey-bd">
+          <p class="s16">Field notes for the morning walk</p>
+          <p class="s32">Field notes</p>
+        </div>
+        <p class="cap">
+          <code>#bdbdbd</code> on <code>#000000</code>. WCAG 2:
+          <strong>11.18:1</strong>. Lc: <strong>−67</strong>
+        </p>
+      </div>
+      <p class="note">
+        Against the preliminary levels on the calculator page, Lc 67 clears the
+        Lc 60 level that covers 32px at weight 600, and falls short of the Lc 75
+        asked of body text at 16px and weight 400. The pair did not change; the
+        type did.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Passes WCAG 2 AAA, weak in Lc</h2>
+      <div class="fig">
+        <div class="dark-box grey-99">
+          <p class="s16">Field notes for the morning walk</p>
+          <p class="s32">Field notes</p>
+        </div>
+        <p class="cap">
+          <code>#999999</code> on <code>#000000</code>. WCAG 2:
+          <strong>7.37:1</strong>. Lc: <strong>−47</strong>
+        </p>
+      </div>
+      <p class="note">
+        On a black ground the WCAG 2 formula is generous. This grey clears even
+        the 7:1 line, yet Lc 47 sits just above the Lc 45 level for headlines
+        and far below the Lc 75 for body text. Look at such pairs with your own
+        eyes.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Levels on the calculator page</h2>
+      <ul class="ladder">
+        <li>
+          <span class="lc">Lc 90</span>
+          <span class="use"
+            >Preferred for long body text, from 14px at weight 400</span
+          >
+          <span class="bar w90" aria-hidden="true"></span>
+        </li>
+        <li>
+          <span class="lc">Lc 75</span>
+          <span class="use"
+            >Least for body columns at 18px/400 or 16px/500</span
+          >
+          <span class="bar w75" aria-hidden="true"></span>
+        </li>
+        <li>
+          <span class="lc">Lc 60</span>
+          <span class="use"
+            >Least for other text to be read, such as 24px/400</span
+          >
+          <span class="bar w60" aria-hidden="true"></span>
+        </li>
+        <li>
+          <span class="lc">Lc 45</span>
+          <span class="use">Least for headlines and fine icons</span>
+          <span class="bar w45" aria-hidden="true"></span>
+        </li>
+        <li>
+          <span class="lc">Lc 30</span>
+          <span class="use"
+            >Spot reading only: placeholder and disabled text</span
+          >
+          <span class="bar w30" aria-hidden="true"></span>
+        </li>
+        <li>
+          <span class="lc">Lc 15</span>
+          <span class="use"
+            >Dividers that must show; below it, treat as invisible</span
+          >
+          <span class="bar w15" aria-hidden="true"></span>
+        </li>
+      </ul>
+      <p class="note">
+        The preliminary levels of apcacontrast.com. A lookup table by font size
+        and weight refines them, which is why a score alone is not a verdict.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Four pairs that pass WCAG 2 AA, two kinds of answer</h2>
+      <div class="rows">
+        <div class="row">
+          <p class="sample p1">Field notes for the morning walk</p>
+          <p class="nums">
+            <code>#f2f2f2</code> on <code>#1a1a1a</code>:
+            <strong>15.55:1</strong>, Lc <strong>−98</strong>. Meets the Lc 75
+            body level.
+          </p>
+        </div>
+        <div class="row">
+          <p class="sample p2">Field notes for the morning walk</p>
+          <p class="nums">
+            <code>#b8b8b8</code> on <code>#1a1a1a</code>:
+            <strong>8.77:1</strong>, Lc <strong>−63</strong>. Short of the Lc 75
+            body level.
+          </p>
+        </div>
+        <div class="row">
+          <p class="sample p3">Field notes for the morning walk</p>
+          <p class="nums">
+            <code>#8f8f8f</code> on <code>#1a1a1a</code>:
+            <strong>5.38:1</strong>, Lc <strong>−41</strong>. Short of the Lc 75
+            body level.
+          </p>
+        </div>
+        <div class="row">
+          <p class="sample p4">Field notes for the morning walk</p>
+          <p class="nums">
+            <code>#707070</code> on <code>#ffffff</code>:
+            <strong>4.95:1</strong>, Lc <strong>74</strong>. One point short of
+            the Lc 75 body level.
+          </p>
+        </div>
+      </div>
+      <p class="note">
+        All four meet the 4.5:1 minimum of WCAG 2 AA. The second opinion differs
+        most on the dark ground, which is where it is worth asking.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Where it stands</h2>
+      <ul class="facts">
+        <li>
+          <strong>A proposal.</strong> APCA is a candidate for WCAG 3, and WCAG
+          3 is a working draft whose own text says its contrast algorithm is yet
+          to be determined. Nothing about APCA is normative.
+        </li>
+        <li>
+          <strong>The rule of this site.</strong> The WCAG 2 AA minimum stays
+          the rule: audits quote 4.5:1, and a page that satisfies Lc is not
+          thereby conformant.
+        </li>
+        <li>
+          <strong>A second opinion.</strong> Read Lc beside the ratio, most of
+          all for dark themes and for small body text.
+        </li>
+      </ul>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .cell.wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .cap {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .cap strong,
+  .sp .nums strong {
+    font-weight: 600;
+    color: #f5f5f5;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+  }
+  .sp .pair {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  }
+  .sp .fig {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+  }
+
+  /* The same two colours, in both orders. */
+  .sp .sample {
+    padding: 14px 12px;
+    border-radius: 8px;
+    font-size: 1.125rem;
+    line-height: 1.3;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .sp .sample.bw {
+    background: #ffffff;
+    color: #000000;
+  }
+  .sp .sample.wb {
+    background: #000000;
+    color: #ffffff;
+    box-shadow: inset 0 0 0 1px #3a3a3a;
+  }
+
+  /* One pair at two type settings. */
+  .sp .dark-box {
+    display: grid;
+    gap: 6px;
+    padding: 12px;
+    border-radius: 8px;
+    background: #000000;
+    box-shadow: inset 0 0 0 1px #3a3a3a;
+    min-width: 0;
+  }
+  .sp .dark-box.grey-bd {
+    color: #bdbdbd;
+  }
+  .sp .dark-box.grey-99 {
+    color: #999999;
+  }
+  .sp .s16 {
+    font-size: 1rem;
+    line-height: 1.4;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+  }
+  .sp .s32 {
+    font-size: 2rem;
+    line-height: 1.2;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  /* The levels, as a ladder of bars sized by Lc. */
+  .sp .ladder {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sp .ladder li {
+    display: grid;
+    grid-template-columns: 3.5rem 1fr;
+    gap: 2px 8px;
+    align-items: baseline;
+    min-width: 0;
+  }
+  .sp .lc {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #f5f5f5;
+  }
+  .sp .use {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .bar {
+    grid-column: 2;
+    display: block;
+    height: 6px;
+    border-radius: 3px;
+    background: #2b3a55;
+  }
+  .sp .bar.w90 {
+    width: 83%;
+  }
+  .sp .bar.w75 {
+    width: 69%;
+  }
+  .sp .bar.w60 {
+    width: 56%;
+  }
+  .sp .bar.w45 {
+    width: 42%;
+  }
+  .sp .bar.w30 {
+    width: 28%;
+  }
+  .sp .bar.w15 {
+    width: 14%;
+  }
+
+  /* Four sample pairs with their two numbers. */
+  .sp .rows {
+    display: grid;
+    gap: 8px;
+  }
+  .sp .row {
+    display: grid;
+    gap: 8px 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    align-items: center;
+    min-width: 0;
+  }
+  .sp .row .sample {
+    font-size: 0.9375rem;
+    font-weight: 400;
+  }
+  .sp .sample.p1 {
+    background: #1a1a1a;
+    color: #f2f2f2;
+  }
+  .sp .sample.p2 {
+    background: #1a1a1a;
+    color: #b8b8b8;
+  }
+  .sp .sample.p3 {
+    background: #1a1a1a;
+    color: #8f8f8f;
+  }
+  .sp .sample.p4 {
+    background: #ffffff;
+    color: #707070;
+  }
+  .sp .nums {
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+
+  /* The status of the algorithm. */
+  .sp .facts {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .facts li {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .sp .facts strong {
+    font-weight: 600;
+    color: #f5f5f5;
+  }
+</style>

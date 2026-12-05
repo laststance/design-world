@@ -1,0 +1,611 @@
+<main class="sp" id="sp-top">
+  <h1>Picture in picture</h1>
+  <p class="lead">
+    A small window that stays on top in a corner and keeps a video visible while
+    the reader works somewhere else. The drawings here use a gradient and a play
+    glyph in place of a real video.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Without it: the video scrolls away</h2>
+      <div
+        class="view"
+        role="group"
+        aria-label="An article scrolled past its video"
+      >
+        <i class="edge" aria-hidden="true"></i>
+        <i class="ln w90" aria-hidden="true"></i>
+        <i class="ln w80" aria-hidden="true"></i>
+        <i class="ln w60" aria-hidden="true"></i>
+        <i class="ln gap w90" aria-hidden="true"></i>
+        <i class="ln w80" aria-hidden="true"></i>
+        <i class="ln w70" aria-hidden="true"></i>
+        <i class="ln w50" aria-hidden="true"></i>
+      </div>
+      <p class="note">
+        The reader scrolled down to the text. Only the bottom edge of the video
+        is left on screen, and the picture is lost.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Docked in a corner</h2>
+      <div
+        class="view"
+        role="group"
+        aria-label="The same article with the video docked in the bottom right corner"
+      >
+        <i class="ln w90" aria-hidden="true"></i>
+        <i class="ln w80" aria-hidden="true"></i>
+        <i class="ln w60" aria-hidden="true"></i>
+        <i class="ln gap w90" aria-hidden="true"></i>
+        <i class="ln w80" aria-hidden="true"></i>
+        <i class="ln w70" aria-hidden="true"></i>
+        <i class="ln w50" aria-hidden="true"></i>
+        <div class="mini br" aria-hidden="true">
+          <svg class="glyph" viewBox="0 0 24 24">
+            <path d="M9 6.5v11l9-5.5z" />
+          </svg>
+          <span class="x">×</span>
+        </div>
+      </div>
+      <p class="note">
+        The same text, scrolled the same way, and the video has shrunk into the
+        corner with a close control on it. It sits clear of the text column.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Corner placements</h2>
+      <div class="four">
+        <figure class="fig">
+          <div
+            class="view tiny"
+            role="img"
+            aria-label="Mini player in the top left corner"
+          >
+            <i class="ln w90" aria-hidden="true"></i>
+            <i class="ln w70" aria-hidden="true"></i>
+            <div class="mini tl" aria-hidden="true">
+              <svg class="glyph" viewBox="0 0 24 24">
+                <path d="M9 6.5v11l9-5.5z" />
+              </svg>
+            </div>
+          </div>
+          <figcaption>Top left</figcaption>
+        </figure>
+        <figure class="fig">
+          <div
+            class="view tiny"
+            role="img"
+            aria-label="Mini player in the top right corner"
+          >
+            <i class="ln w90" aria-hidden="true"></i>
+            <i class="ln w70" aria-hidden="true"></i>
+            <div class="mini tr" aria-hidden="true">
+              <svg class="glyph" viewBox="0 0 24 24">
+                <path d="M9 6.5v11l9-5.5z" />
+              </svg>
+            </div>
+          </div>
+          <figcaption>Top right</figcaption>
+        </figure>
+        <figure class="fig">
+          <div
+            class="view tiny"
+            role="img"
+            aria-label="Mini player in the bottom left corner"
+          >
+            <i class="ln w90" aria-hidden="true"></i>
+            <i class="ln w70" aria-hidden="true"></i>
+            <div class="mini bl" aria-hidden="true">
+              <svg class="glyph" viewBox="0 0 24 24">
+                <path d="M9 6.5v11l9-5.5z" />
+              </svg>
+            </div>
+          </div>
+          <figcaption>Bottom left</figcaption>
+        </figure>
+        <figure class="fig">
+          <div
+            class="view tiny"
+            role="img"
+            aria-label="Mini player in the bottom right corner"
+          >
+            <i class="ln w90" aria-hidden="true"></i>
+            <i class="ln w70" aria-hidden="true"></i>
+            <div class="mini br" aria-hidden="true">
+              <svg class="glyph" viewBox="0 0 24 24">
+                <path d="M9 6.5v11l9-5.5z" />
+              </svg>
+            </div>
+          </div>
+          <figcaption>Bottom right</figcaption>
+        </figure>
+      </div>
+      <p class="note">
+        Any corner works, and the reader can drag the window to another. A
+        corner and a modest size are what keep it from covering the content.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Too big: it covers what is read</h2>
+      <div
+        class="view"
+        role="group"
+        aria-label="A mini player grown large and covering the text"
+      >
+        <i class="ln w90" aria-hidden="true"></i>
+        <i class="ln w80" aria-hidden="true"></i>
+        <i class="ln w60" aria-hidden="true"></i>
+        <i class="ln gap w90" aria-hidden="true"></i>
+        <i class="ln w80" aria-hidden="true"></i>
+        <i class="ln w70" aria-hidden="true"></i>
+        <i class="ln w50" aria-hidden="true"></i>
+        <div class="mini huge" aria-hidden="true">
+          <svg class="glyph" viewBox="0 0 24 24">
+            <path d="M9 6.5v11l9-5.5z" />
+          </svg>
+          <span class="x">×</span>
+        </div>
+      </div>
+      <p class="note">
+        The window has outgrown its corner and sits over the lines being read. A
+        floating player that hides the content is worse than none.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">The controls come along</h2>
+      <div class="pair">
+        <figure class="fig">
+          <div
+            class="view tiny"
+            role="img"
+            aria-label="A mini player with play, a progress bar and volume"
+          >
+            <div class="mini controls" aria-hidden="true">
+              <i class="pic"
+                ><svg class="glyph" viewBox="0 0 24 24">
+                  <path d="M9 6.5v11l9-5.5z" /></svg
+              ></i>
+              <i class="strip"
+                ><b class="play"></b><b class="track"><b class="fill"></b></b
+                ><b class="vol"></b
+              ></i>
+            </div>
+          </div>
+          <figcaption>With controls</figcaption>
+        </figure>
+        <figure class="fig">
+          <div
+            class="view tiny"
+            role="img"
+            aria-label="A mini player with the picture only"
+          >
+            <div class="mini controls" aria-hidden="true">
+              <i class="pic"
+                ><svg class="glyph" viewBox="0 0 24 24">
+                  <path d="M9 6.5v11l9-5.5z" /></svg
+              ></i>
+            </div>
+          </div>
+          <figcaption>Picture only</figcaption>
+        </figure>
+      </div>
+      <p class="note">
+        A player with no scrubber or volume is a video that can only be watched,
+        which is wrong for anything the reader may want to skip back in.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Where the video fills the page</h2>
+      <div
+        class="view fit"
+        role="group"
+        aria-label="A page where the video is the content, with no mini player"
+      >
+        <div class="stage" aria-hidden="true">
+          <svg class="glyph big" viewBox="0 0 24 24">
+            <path d="M9 6.5v11l9-5.5z" />
+          </svg>
+        </div>
+        <i class="strip full" aria-hidden="true"
+          ><b class="play"></b><b class="track"><b class="fill"></b></b
+          ><b class="vol"></b
+        ></i>
+      </div>
+      <p class="note">
+        Here the video is the content and the reader controls it, so nothing
+        needs to float. That is a plain video player, not a picture in picture.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">The slot the player leaves behind</h2>
+      <div class="pair">
+        <figure class="fig">
+          <div
+            class="view col"
+            role="img"
+            aria-label="An article without a slot: the lines have moved up"
+          >
+            <i class="head" aria-hidden="true"></i>
+            <i class="ln w90" aria-hidden="true"></i>
+            <i class="ln w80" aria-hidden="true"></i>
+            <i class="ln w60" aria-hidden="true"></i>
+          </div>
+          <figcaption>No slot: the text jumps up</figcaption>
+        </figure>
+        <figure class="fig">
+          <div
+            class="view col"
+            role="img"
+            aria-label="An article with a reserved slot where the player was"
+          >
+            <i class="head" aria-hidden="true"></i>
+            <i class="slot" aria-hidden="true"></i>
+            <i class="ln w90" aria-hidden="true"></i>
+            <i class="ln w80" aria-hidden="true"></i>
+            <i class="ln w60" aria-hidden="true"></i>
+          </div>
+          <figcaption>Slot kept: the text stays</figcaption>
+        </figure>
+      </div>
+      <p class="note">
+        When the player floats off, a dashed slot of the same height stays where
+        it was. The page does not jump, and coming back to this place finds no
+        hole.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Three things with this name on the web</h2>
+      <dl class="kinds">
+        <div>
+          <dt>The browser's window</dt>
+          <dd>
+            <code>video.requestPictureInPicture()</code> asks for a floating
+            window of the system with one video in it; the browser draws its
+            chrome.
+          </dd>
+        </div>
+        <div>
+          <dt>A window of your own</dt>
+          <dd>
+            <code>documentPictureInPicture.requestWindow()</code> gives an
+            always-on-top window that can hold any markup, such as custom
+            controls.
+          </dd>
+        </div>
+        <div>
+          <dt>A mini player in the page</dt>
+          <dd>
+            No API: a video element that shrinks into a corner of its own page.
+            It cannot outlive the tab.
+          </dd>
+        </div>
+      </dl>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp dl,
+  .sp dd,
+  .sp figure {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .cell.wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+    overflow-wrap: anywhere;
+  }
+
+  /* A drawn viewport: a page with bars where the text lines would be. */
+  .sp .view {
+    position: relative;
+    display: grid;
+    gap: 7px;
+    align-content: start;
+    height: 11rem;
+    min-width: 0;
+    padding: 12px;
+    overflow: hidden;
+    border: 1px solid #4a4a4a;
+    border-radius: 8px;
+    background: #0f0f0f;
+  }
+  .sp .view.tiny {
+    height: 6rem;
+    padding: 8px;
+    gap: 5px;
+  }
+  .sp .ln {
+    display: block;
+    height: 7px;
+    border-radius: 4px;
+    background: #4b4b52;
+  }
+  .sp .ln.gap {
+    margin-top: 10px;
+  }
+  .sp .w90 {
+    width: 90%;
+  }
+  .sp .w80 {
+    width: 80%;
+  }
+  .sp .w70 {
+    width: 70%;
+  }
+  .sp .w60 {
+    width: 60%;
+  }
+  .sp .w50 {
+    width: 50%;
+  }
+  .sp .edge {
+    display: block;
+    height: 1.1rem;
+    margin: -12px -12px 8px;
+    border-radius: 0 0 8px 8px;
+    background: linear-gradient(135deg, #3b5bdb, #9c36b5 60%, #e8590c);
+  }
+
+  /* The mini player: a gradient with a play glyph, docked by corner classes. */
+  .sp .mini {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 6.5rem;
+    aspect-ratio: 16 / 9;
+    border: 1px solid #f5f5f5;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #3b5bdb, #9c36b5 60%, #e8590c);
+    box-shadow: 0 6px 16px rgb(0 0 0 / 0.6);
+  }
+  .sp .view.tiny .mini {
+    width: 3.25rem;
+    border-radius: 5px;
+  }
+  .sp .mini.tl {
+    top: 8px;
+    left: 8px;
+  }
+  .sp .mini.tr {
+    top: 8px;
+    right: 8px;
+  }
+  .sp .mini.bl {
+    bottom: 8px;
+    left: 8px;
+  }
+  .sp .mini.br {
+    right: 8px;
+    bottom: 8px;
+  }
+  .sp .mini.huge {
+    width: 70%;
+    right: 14%;
+    bottom: 16px;
+  }
+  .sp .glyph {
+    width: 1.6rem;
+    height: 1.6rem;
+    fill: #f5f5f5;
+  }
+  .sp .view.tiny .glyph {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+  .sp .glyph.big {
+    width: 3rem;
+    height: 3rem;
+  }
+  .sp .x {
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    display: grid;
+    place-items: center;
+    width: 1.1rem;
+    height: 1.1rem;
+    border-radius: 999px;
+    background: #0a0a0a;
+    color: #f5f5f5;
+    font-size: 0.75rem;
+    line-height: 1;
+  }
+
+  /* Four corners and other side-by-side figures. */
+  .sp .four {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  }
+  .sp .pair {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+  }
+  .sp .view.fit {
+    height: auto;
+  }
+  .sp .fig {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+  .sp figcaption {
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+  }
+
+  /* A mini player with its controls under the picture. */
+  .sp .mini.controls {
+    position: static;
+    display: grid;
+    width: 100%;
+    max-width: 8rem;
+    aspect-ratio: auto;
+    gap: 0;
+    overflow: hidden;
+    place-items: stretch;
+  }
+  .sp .mini.controls .pic {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 9;
+  }
+  .sp .strip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px;
+    background: #0a0a0a;
+  }
+  .sp .strip .play {
+    flex: 0 0 auto;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 4px 0 4px 7px;
+    border-color: transparent transparent transparent #f5f5f5;
+  }
+  .sp .strip .track {
+    flex: 1 1 auto;
+    height: 4px;
+    border-radius: 2px;
+    background: #4b4b52;
+  }
+  .sp .strip .fill {
+    display: block;
+    width: 40%;
+    height: 100%;
+    border-radius: 2px;
+    background: #f5f5f5;
+  }
+  .sp .strip .vol {
+    flex: 0 0 auto;
+    width: 10px;
+    height: 8px;
+    border-radius: 2px 5px 5px 2px;
+    background: #f5f5f5;
+  }
+
+  /* The video that fills the page. */
+  .sp .stage {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 9;
+    border-radius: 6px;
+    background: linear-gradient(135deg, #3b5bdb, #9c36b5 60%, #e8590c);
+  }
+  .sp .strip.full {
+    border-radius: 6px;
+  }
+
+  /* The slot a floating player leaves behind. */
+  .sp .view.col {
+    height: 9rem;
+  }
+  .sp .head {
+    display: block;
+    width: 50%;
+    height: 10px;
+    border-radius: 4px;
+    background: #8a8a92;
+  }
+  .sp .slot {
+    display: block;
+    height: 2.75rem;
+    border: 1px dashed #b3b3b3;
+    border-radius: 6px;
+  }
+
+  /* The three kinds, one row each. */
+  .sp .kinds {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  }
+  .sp .kinds > div {
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    min-width: 0;
+    padding: 12px;
+    border-radius: 8px;
+    background: #2b3a55;
+    color: #e6eeff;
+  }
+  .sp .kinds dt {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .sp .kinds dd {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .sp .kinds code {
+    color: #e6eeff;
+  }
+</style>

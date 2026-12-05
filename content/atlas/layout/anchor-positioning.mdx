@@ -1,0 +1,108 @@
+---
+title: 'Anchor positioning'
+description: 'Anchor positioning is a CSS mechanism that ties one element, the anchor-positioned element, to another by name, so the browser places and sizes it against its anchor and tries fallback places when the first one would overflow.'
+type: term
+mode: wide
+area: layout
+otherNames:
+  - 'CSS anchor positioning'
+  - 'Anchor-positioned element'
+describedAs:
+  - 'a way to pin a popup to a button using only style rules, with no script measuring anything'
+  - 'a tooltip that stays attached to its trigger even when the trigger moves or the page scrolls'
+  - 'a dropdown that opens upward when there is no room below it, decided by the browser'
+  - 'a list that comes out exactly as wide as the field it belongs to'
+  - 'placing one box beside, above or below another box by giving that other box a name'
+describedAsJa:
+  - 'ポップアップをボタンに結びつけるのを、スクリプトなしでスタイルだけで済ませる方法'
+  - 'ボタンが動いたりページがスクロールしたりしても、ツールチップが引っ付いたままでいる仕組み'
+  - '下に場所がないときはメニューが上向きに開く、ブラウザが決めてくれる振る舞い'
+  - '入力欄の幅とぴったり同じ幅で開く選択肢の一覧'
+  - '別の要素に名前を付けて、その上や横や下に箱を置く指定'
+notTheSameAs:
+  - entry: tooltip
+    difference: 'a small label that shows on hover or focus; anchor positioning is only one way of placing it next to its trigger'
+  - entry: popover
+    difference: 'a panel that opens from a trigger and holds content; anchor positioning is the placement mechanism it can be built with'
+  - entry: fixed-positioning
+    difference: 'pins an element to the viewport; anchor positioning pins it to another element, wherever that element is'
+usedFor: 'Tooltips, popovers, dropdown menus, select lists and hover cards all hang off a trigger. Anchor positioning does the placing in the style sheet, in place of the libraries that measured the trigger, the panel and the viewport on every scroll and resize. The author states a preferred side and a list of fallbacks, and the browser keeps the box tethered and on screen.'
+checks:
+  - 'Every tooltip, popover or menu that hangs off a trigger is tied to it by name and follows when the trigger moves, scrolls or changes size, with no script doing the placing.'
+  - 'The preferred position is the intention and the fallbacks are listed, so a box that would overflow an edge flips to a side where it fits.'
+  - 'Placement is written in logical terms, so the same rule puts the box on the correct side in a right-to-left layout.'
+  - 'A name that is meant to match an anchor is declared in a tree scope that the positioned box can see, and no panel is left untethered by a misspelt or hidden name.'
+  - 'Where anchor positioning is missing, the box stays readable and reachable, and it does not hide or cover its own trigger.'
+read:
+  - title: 'Anchor positioning'
+    url: 'https://vocab.design/anchor-positioning'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the move from measuring in script to declaring in style, the two grains of placement, the fallback list, and the habits about tree scope that carry over from positioning libraries'
+  - title: 'CSS anchor positioning'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Anchor_positioning'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the module overview: anchor elements, the elements positioned against them, and the CSS-only ways to give alternative places when the default one overflows'
+  - title: 'Using CSS anchor positioning'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Anchor_positioning/Using'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'a guide to naming an anchor, tethering an element to it, placing it with position-area or anchor(), and listing fallbacks'
+see: []
+platform: web
+tier: 3
+search:
+  keywords:
+    - css anchor positioning
+    - anchor-positioned element
+    - way
+    - pin
+    - popup
+    - button
+    - using
+    - only
+    - style
+    - rules
+    - no
+    - script
+    - measuring
+    - anything
+    - tooltip
+    - stays
+    - attached
+    - trigger
+    - even
+    - moves
+    - page
+    - scrolls
+    - dropdown
+    - opens
+    - upward
+    - there
+    - room
+    - below
+    - decided
+    - browser
+    - list
+    - comes
+    - exactly
+    - wide
+    - field
+    - belongs
+    - placing
+    - one
+    - box
+    - above
+    - another
+    - giving
+    - other
+    - name
+    - ポップアップをボタンに結びつけるのを、スクリプトなしでスタイルだけで済ませる方法
+    - ボタンが動いたりページがスクロールしたりしても、ツールチップが引っ付いたままでいる仕組み
+    - 下に場所がないときはメニューが上向きに開く、ブラウザが決めてくれる振る舞い
+    - 入力欄の幅とぴったり同じ幅で開く選択肢の一覧
+    - 別の要素に名前を付けて、その上や横や下に箱を置く指定
+---
+
+<EntryPage />

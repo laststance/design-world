@@ -1,0 +1,13 @@
+{
+  "id": "all-caps--labels",
+  "entry": "all-caps",
+  "title": "Capitals for a label, not for a sentence",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "One sentence in mixed case and in capitals, the same words blurred, a label at normal and opened letter spacing, a transform against typed capitals and the case that a name loses.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "all-caps/labels.html"
+}

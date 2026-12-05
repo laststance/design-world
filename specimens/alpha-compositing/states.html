@@ -1,0 +1,494 @@
+<main class="sp" id="sp-top">
+  <h1>Alpha compositing</h1>
+  <p class="lead">
+    The per-pixel sum that lays a see-through layer over whatever is under it.
+    Alphas do not simply add: two layers at 50 percent do not make 100 percent.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">1, 2 and 3 stacked layers at 50 percent</h2>
+      <div class="trio">
+        <figure class="fig">
+          <div
+            class="stage checker"
+            role="img"
+            aria-label="One blue layer at 50 percent over a checkerboard: the checkerboard shows clearly"
+          >
+            <span class="ly"></span>
+          </div>
+          <figcaption>
+            <span class="count">1 layer</span>
+            <code>alpha 0.5</code>
+          </figcaption>
+        </figure>
+        <figure class="fig">
+          <div
+            class="stage checker"
+            role="img"
+            aria-label="Two blue layers at 50 percent each over a checkerboard: the checkerboard shows faintly"
+          >
+            <span class="ly"></span><span class="ly"></span>
+          </div>
+          <figcaption>
+            <span class="count">2 layers</span>
+            <code>alpha 0.75</code>
+          </figcaption>
+        </figure>
+        <figure class="fig">
+          <div
+            class="stage checker"
+            role="img"
+            aria-label="Three blue layers at 50 percent each over a checkerboard: the checkerboard barely shows"
+          >
+            <span class="ly"></span><span class="ly"></span
+            ><span class="ly"></span>
+          </div>
+          <figcaption>
+            <span class="count">3 layers</span>
+            <code>alpha 0.875</code>
+          </figcaption>
+        </figure>
+      </div>
+      <p class="note">
+        Each new 50 percent layer covers half of the gap that is still left, so
+        the alpha climbs 0.5, 0.75, 0.875, then 0.9375 and about 0.97 for the
+        fifth. It creeps towards 1, and no number of layers reaches it.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Overlap counts, side by side</h2>
+      <div
+        class="offset checker"
+        role="img"
+        aria-label="Three square blue layers at 50 percent, each moved down and to the right of the one before, so that the corner is covered once, then twice, then three times. The labels read 0.5, 0.75 and 0.875."
+      >
+        <span class="sq s1"></span><span class="sq s2"></span
+        ><span class="sq s3"></span>
+        <span class="tag t1">0.5</span>
+        <span class="tag t2">0.75</span>
+        <span class="tag t3">0.875</span>
+      </div>
+      <p class="note">
+        Three offset squares with the same fill. Where one square covers the
+        backdrop the result alpha is 0.5, where two meet it is 0.75 and where
+        all three meet it is 0.875.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">source-over on one pixel</h2>
+      <p class="formula">
+        <code>result = src * a + dst * (1 - a)</code>
+      </p>
+      <p class="formula">
+        <code>result alpha = a + dst alpha * (1 - a)</code>
+      </p>
+      <div class="chips">
+        <div class="chip-col">
+          <span class="chip dst" aria-hidden="true"></span>
+          <span class="chip-name">dst</span>
+          <code>0</code>
+        </div>
+        <div class="chip-col">
+          <span class="chip src checker" aria-hidden="true"
+            ><span class="white"></span
+          ></span>
+          <span class="chip-name">src, a 0.5</span>
+          <code>255</code>
+        </div>
+        <div class="chip-col">
+          <span class="chip dst" aria-hidden="true"
+            ><span class="white"></span
+          ></span>
+          <span class="chip-name">composite</span>
+          <code>127.5</code>
+        </div>
+        <div class="chip-col">
+          <span class="chip flat" aria-hidden="true"></span>
+          <span class="chip-name">flat grey</span>
+          <code>128</code>
+        </div>
+      </div>
+      <p class="note">
+        A white layer at alpha 0.5 over black: 255 times 0.5 plus 0 times 0.5 is
+        127.5, a mid grey. The fourth chip is that grey painted flat, to match
+        the third.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">The same layer on three backdrops</h2>
+      <div
+        class="backs"
+        role="img"
+        aria-label="One blue layer at 50 percent over a white, a grey and a black backdrop, giving three different blues"
+      >
+        <span class="back b-white"><span class="blue"></span></span>
+        <span class="back b-grey"><span class="blue"></span></span>
+        <span class="back b-black"><span class="blue"></span></span>
+      </div>
+      <ul class="results">
+        <li><code>rgb(147 187 255)</code> over white</li>
+        <li><code>rgb(84 124 192)</code> over grey</li>
+        <li><code>rgb(20 60 128)</code> over black</li>
+      </ul>
+      <p class="note">
+        The layer is <code>rgb(40 120 255 / 0.5)</code> and the grey is
+        <code>#808080</code>. One written value gives three results (rounded, so
+        an engine may land one step away), and a contrast figure has to be taken
+        from the composited colour.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Alpha per paint, or per group</h2>
+      <div class="pairs">
+        <div
+          class="pair checker"
+          role="img"
+          aria-label="Two overlapping squares, each with its own 50 percent fill: the corner where they cross is darker, so each shows through the other"
+        >
+          <span class="sqr a"></span><span class="sqr b"></span>
+        </div>
+        <div
+          class="pair checker"
+          role="img"
+          aria-label="Two overlapping solid squares inside a group at 50 percent opacity: the corner where they cross is not darker, because the group is flattened first"
+        >
+          <span class="grp"
+            ><span class="sqr a solid"></span><span class="sqr b solid"></span
+          ></span>
+        </div>
+      </div>
+      <p class="note">
+        Left: each square has its own alpha fill, so the one on top shows the
+        one below. Right: solid squares in a group at
+        <code>opacity: 0.5</code>. The group is flattened first and faded once,
+        so the squares stop showing through each other.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Straight and premultiplied storage</h2>
+      <ul class="stored">
+        <li>
+          <span class="who">White pixel at alpha 0.5</span>
+          <code>straight 255 255 255 0.5</code>
+          <code>premultiplied 128 128 128 0.5</code>
+        </li>
+        <li>
+          <span class="who">Red pixel at alpha 0</span>
+          <code>straight 255 0 0 0</code>
+          <code>premultiplied 0 0 0 0</code>
+        </li>
+      </ul>
+      <p class="note">
+        One picture, two ways to keep its numbers. Premultiplied storage
+        multiplies each colour channel by alpha ahead of time, so a pixel that
+        is fully transparent holds no colour at all, and resizing or filtering
+        has nothing bright to smear into a halo.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp figure {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .cell.wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+    overflow-wrap: anywhere;
+  }
+
+  /* The checkerboard shows how much of the backdrop is left. */
+  .sp .checker {
+    background: conic-gradient(
+        #aeb4be 25%,
+        #d6dae1 0 50%,
+        #aeb4be 0 75%,
+        #d6dae1 0
+      )
+      0 0 / 16px 16px;
+  }
+
+  /* One, two and three layers in the same place. */
+  .sp .trio {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .sp .fig {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+  .sp .stage {
+    position: relative;
+    height: 5rem;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .sp .ly {
+    position: absolute;
+    inset: 0;
+    background: rgb(40 120 255 / 0.5);
+  }
+  .sp figcaption {
+    display: grid;
+    gap: 2px;
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+  .sp .count {
+    color: #d4d4d4;
+    font-weight: 500;
+  }
+
+  /* Three squares moved by half their own size: the overlap shows the count. */
+  .sp .offset {
+    position: relative;
+    width: 15rem;
+    max-width: 100%;
+    height: 15rem;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .sp .sq {
+    position: absolute;
+    width: 9rem;
+    height: 9rem;
+    background: rgb(40 120 255 / 0.5);
+  }
+  .sp .s1 {
+    left: 0;
+    top: 0;
+  }
+  .sp .s2 {
+    left: 3rem;
+    top: 3rem;
+  }
+  .sp .s3 {
+    left: 6rem;
+    top: 6rem;
+  }
+  .sp .tag {
+    position: absolute;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: #0a0a0a;
+    color: #f5f5f5;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.6875rem;
+    line-height: 1.5;
+  }
+  .sp .t1 {
+    left: 0.25rem;
+    top: 0.5rem;
+  }
+  .sp .t2 {
+    left: 3.25rem;
+    top: 3.5rem;
+  }
+  .sp .t3 {
+    left: 6.2rem;
+    top: 6.5rem;
+  }
+
+  /* The formula and a worked pixel. */
+  .sp .formula {
+    overflow-wrap: anywhere;
+  }
+  .sp .chips {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .sp .chip-col {
+    display: grid;
+    gap: 2px;
+    justify-items: start;
+    min-width: 0;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+  }
+  .sp .chip {
+    display: block;
+    width: 100%;
+    height: 2.5rem;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .sp .chip.dst {
+    background: #000000;
+    border: 1px solid #2e2e2e;
+  }
+  .sp .chip .white {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: rgb(255 255 255 / 0.5);
+  }
+  .sp .chip.src .white {
+    background: rgb(255 255 255 / 0.5);
+  }
+  .sp .chip.flat {
+    background: rgb(128 128 128);
+  }
+
+  /* One layer over three backdrops. */
+  .sp .backs {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .sp .back {
+    display: block;
+    height: 3.5rem;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .sp .b-white {
+    background: #ffffff;
+  }
+  .sp .b-grey {
+    background: #808080;
+  }
+  .sp .b-black {
+    background: #000000;
+    border: 1px solid #2e2e2e;
+  }
+  .sp .blue {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: rgb(40 120 255 / 0.5);
+  }
+  .sp .results {
+    display: grid;
+    gap: 4px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+  }
+
+  /* Alpha per paint against alpha per group. */
+  .sp .pairs {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sp .pair {
+    position: relative;
+    height: 7rem;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .sp .sqr {
+    position: absolute;
+    width: 55%;
+    height: 55%;
+    background: rgb(40 120 255 / 0.5);
+  }
+  .sp .sqr.a {
+    left: 8%;
+    top: 8%;
+  }
+  .sp .sqr.b {
+    left: 37%;
+    top: 37%;
+    background: rgb(255 90 40 / 0.5);
+  }
+  .sp .grp {
+    position: absolute;
+    inset: 0;
+    opacity: 0.5;
+  }
+  .sp .sqr.solid {
+    background: rgb(40 120 255);
+  }
+  .sp .sqr.b.solid {
+    background: rgb(255 90 40);
+  }
+
+  /* Two ways to store one pixel. */
+  .sp .stored {
+    display: grid;
+    gap: 12px 24px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .stored li {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  .sp .who {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    color: #d4d4d4;
+    font-weight: 500;
+  }
+</style>

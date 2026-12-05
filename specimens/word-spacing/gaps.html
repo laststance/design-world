@@ -1,0 +1,441 @@
+<main class="sp" id="sp-top">
+  <h1>Word spacing</h1>
+  <p class="lead">
+    The width of the gaps between words. A font draws its own word space, and
+    <code>word-spacing</code> adds to it. In the samples every gap is tinted
+    amber, so that its width can be seen.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">The gap is a character the face drew</h2>
+      <div class="frame">
+        <p class="big">
+          Field<span class="g"> </span>notes<span class="g"> </span>from<span
+            class="g"
+          >
+          </span
+          >a<span class="g"> </span>quiet<span class="g"> </span>week
+        </p>
+      </div>
+      <div class="frame">
+        <p class="small">
+          The<span class="g"> </span>same<span class="g"> </span>gap<span
+            class="g"
+          >
+          </span
+          >at<span class="g"> </span>a<span class="g"> </span>smaller<span
+            class="g"
+          >
+          </span
+          >size
+        </p>
+      </div>
+      <p class="note">
+        In this face the word space is 0.28em wide, a little more than a quarter
+        of the type size. It is tuned against the letters around it.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">word-spacing adds to the gap</h2>
+      <div class="steps">
+        <div class="step">
+          <p class="val">word-spacing: normal</p>
+          <p class="demo w0">
+            <span class="one"
+              >Field<span class="g"> </span>notes<span class="g"> </span
+              >from<span class="g"> </span>a<span class="g"> </span>quiet<span
+                class="g"
+              >
+              </span
+              >week</span
+            >
+          </p>
+          <p class="val">gap 0.28em</p>
+        </div>
+        <div class="step">
+          <p class="val">word-spacing: 0.16em</p>
+          <p class="demo w16">
+            <span class="one"
+              >Field<span class="g"> </span>notes<span class="g"> </span
+              >from<span class="g"> </span>a<span class="g"> </span>quiet<span
+                class="g"
+              >
+              </span
+              >week</span
+            >
+          </p>
+          <p class="val">gap 0.44em, the floor a reader may ask for</p>
+        </div>
+        <div class="step">
+          <p class="val">word-spacing: 0.3em</p>
+          <p class="demo w30">
+            <span class="one"
+              >Field<span class="g"> </span>notes<span class="g"> </span
+              >from<span class="g"> </span>a<span class="g"> </span>quiet<span
+                class="g"
+              >
+              </span
+              >week</span
+            >
+          </p>
+          <p class="val">gap 0.58em</p>
+        </div>
+        <div class="step">
+          <p class="val">word-spacing: -0.08em</p>
+          <p class="demo wn">
+            <span class="one"
+              >Field<span class="g"> </span>notes<span class="g"> </span
+              >from<span class="g"> </span>a<span class="g"> </span>quiet<span
+                class="g"
+              >
+              </span
+              >week</span
+            >
+          </p>
+          <p class="val">gap 0.2em, cramped</p>
+        </div>
+      </div>
+      <p class="note">
+        The value is added to the space of the font, so 0.3em makes a gap of
+        0.28em plus 0.3em, not a gap 0.3em wide.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Justified in a narrow column: rivers</h2>
+      <div class="pair">
+        <div>
+          <p class="val">Justified: the gaps stretch to reach both edges</p>
+          <div class="frame">
+            <p
+              class="col just"
+              role="group"
+              aria-label="Six short lines of text stretched to the full width of a narrow column, with the gaps tinted"
+            >
+              <span class="ln"
+                >Dawn<span class="g"> </span>came<span class="g"> </span
+                >slow</span
+              >
+              <span class="ln"
+                >Mist<span class="g"> </span>hung<span class="g"> </span
+                >near</span
+              >
+              <span class="ln"
+                >Cold<span class="g"> </span>lake<span class="g"> </span
+                >held</span
+              >
+              <span class="ln"
+                >Soft<span class="g"> </span>rain<span class="g"> </span
+                >fell</span
+              >
+              <span class="ln"
+                >Warm<span class="g"> </span>wind<span class="g"> </span
+                >blew</span
+              >
+              <span class="ln"
+                >Thin<span class="g"> </span>ice<span class="g"> </span
+                >grew</span
+              >
+            </p>
+          </div>
+        </div>
+        <div>
+          <p class="val">Left-aligned: the gaps keep the width of the font</p>
+          <div class="frame">
+            <p
+              class="col rag"
+              role="group"
+              aria-label="The same words set ragged right, with the gaps tinted"
+            >
+              <span class="ln"
+                >Dawn<span class="g"> </span>came<span class="g"> </span
+                >slowly<span class="g"> </span>over</span
+              >
+              <span class="ln"
+                >the<span class="g"> </span>lake<span class="g"> </span>and<span
+                  class="g"
+                >
+                </span
+                >mist<span class="g"> </span>hung</span
+              >
+              <span class="ln"
+                >near<span class="g"> </span>the<span class="g"> </span
+                >cold<span class="g"> </span>water<span class="g"> </span
+                >while</span
+              >
+              <span class="ln"
+                >soft<span class="g"> </span>rain<span class="g"> </span
+                >fell<span class="g"> </span>on<span class="g"> </span>thin<span
+                  class="g"
+                >
+                </span
+                >ice</span
+              >
+              <span class="ln"
+                >and<span class="g"> </span>a<span class="g"> </span>warm<span
+                  class="g"
+                >
+                </span
+                >wind<span class="g"> </span>blew</span
+              >
+              <span class="ln"
+                >across<span class="g"> </span>the<span class="g"> </span
+                >grey<span class="g"> </span>shore.</span
+              >
+            </p>
+          </div>
+        </div>
+      </div>
+      <p class="note">
+        Short lines in a narrow measure have to stretch their gaps far to reach
+        both margins. Gaps that fall one under another join into a white
+        channel, a river, and the colour of the paragraph goes patchy. More
+        places to break (hyphenation) or a ragged edge remove the stretching.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">The floor: 0.16em must not break the box</h2>
+      <div class="pair one">
+        <div>
+          <p class="val">Fixed height: the last line is lost</p>
+          <p class="fit clip">
+            <span class="t"
+              >Please bring the ledger and the spare key to the front desk
+              before the doors close tonight.</span
+            >
+          </p>
+        </div>
+        <div>
+          <p class="val">Height that grows: nothing is lost</p>
+          <p class="fit grow">
+            Please bring the ledger and the spare key to the front desk before
+            the doors close tonight.
+          </p>
+        </div>
+      </div>
+      <p class="note">
+        A reader must be able to push word spacing to at least 0.16em without
+        losing content. If a box clips its text or hides a button when that
+        happens, the fault is in the box.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Not the space between letters</h2>
+      <div class="steps">
+        <div class="step">
+          <p class="val">word-spacing: 0.3em</p>
+          <p class="demo w30">
+            <span class="one"
+              >Field<span class="g"> </span>notes<span class="g"> </span
+              >from<span class="g"> </span>a<span class="g"> </span>quiet<span
+                class="g"
+              >
+              </span
+              >week</span
+            >
+          </p>
+        </div>
+        <div class="step">
+          <p class="val">letter-spacing: 0.1em</p>
+          <p class="demo ls">
+            <span class="one"
+              >Field<span class="g"> </span>notes<span class="g"> </span
+              >from<span class="g"> </span>a<span class="g"> </span>quiet<span
+                class="g"
+              >
+              </span
+              >week</span
+            >
+          </p>
+        </div>
+      </div>
+      <p class="note">
+        Wider gaps between words separate the words. Wider gaps between letters
+        loosen the words themselves. The two look alike from a distance and have
+        opposite fixes.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .cell.wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .val {
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+    overflow-wrap: anywhere;
+  }
+
+  .sp .frame {
+    padding: 12px;
+    border: 1px dashed #6b6b6b;
+    border-radius: 8px;
+  }
+  /* A tinted gap: the background is the width of the space. */
+  .sp .g {
+    background: rgba(255, 180, 84, 0.4);
+  }
+  .sp .big {
+    font-size: 1.125rem;
+    line-height: 1.4;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .sp .small {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .sp .steps {
+    display: grid;
+    gap: 12px;
+  }
+  .sp .step {
+    display: grid;
+    gap: 4px;
+  }
+  .sp .demo {
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  .sp .demo .one {
+    display: block;
+  }
+  .sp .w0 {
+    word-spacing: normal;
+  }
+  .sp .w16 {
+    word-spacing: 0.16em;
+  }
+  .sp .w30 {
+    word-spacing: 0.3em;
+  }
+  .sp .wn {
+    word-spacing: -0.08em;
+  }
+  .sp .ls {
+    letter-spacing: 0.1em;
+  }
+
+  .sp .pair {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  }
+  .sp .pair > div {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+  }
+  /* Lines broken by hand, so that the picture is the same in every browser. */
+  .sp .col {
+    width: 10.5rem;
+    max-width: 100%;
+    font-size: 0.8125rem;
+    line-height: 1.7;
+  }
+  .sp .col .ln {
+    display: block;
+    white-space: nowrap;
+  }
+  .sp .just .ln {
+    text-align: justify;
+    text-align-last: justify;
+  }
+  .sp .rag {
+    width: 100%;
+  }
+
+  /* The floor: the same text at 0.16em, in a box of fixed height and in a box that grows. */
+  .sp .pair.one {
+    grid-template-columns: 1fr;
+  }
+  .sp .fit {
+    width: 13.3125rem;
+    max-width: 100%;
+    padding: 8px 10px;
+    border: 1px dashed #5b8def;
+    border-radius: 6px;
+    background: #1c1c1c;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    word-spacing: 0.16em;
+  }
+  .sp .fit .t {
+    display: block;
+  }
+  /* The box was sized for three lines: at 0.16em the text needs four, and the last one is cut. */
+  .sp .fit.clip .t {
+    height: 4.2em;
+    overflow: hidden;
+  }
+</style>

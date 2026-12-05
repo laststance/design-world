@@ -1,0 +1,96 @@
+---
+title: 'Line clamp'
+description: 'A line clamp cuts a block of text off after a fixed number of lines and marks the cut with an ellipsis on the last visible line.'
+type: term
+mode: wide
+area: typography
+otherNames:
+  - 'Multiline truncation'
+  - '-webkit-line-clamp'
+  - 'Multi-line ellipsis'
+  - 'Text clamping'
+describedAs:
+  - 'a card description that stops after three lines and ends with three dots'
+  - 'a long paragraph shown only in part, so every card in a grid is the same height'
+  - 'a preview of a post that is chopped off after two lines of text'
+  - 'text that wraps as usual but is hidden beyond a set number of lines'
+  - 'a title in a list that is allowed two lines and then trails off'
+describedAsJa:
+  - '説明文が3行で止まり、最後に「…」が付いているカードの表示'
+  - '長い文章の一部だけを見せて、カードの高さをそろえる方法'
+  - '投稿の冒頭を2行だけ見せて、残りを隠したプレビュー'
+  - '普通に折り返しつつ、決めた行数より先は見えなくなる文字'
+  - '一覧の題名が2行まで表示され、その先は点々で省略されるもの'
+notTheSameAs:
+  - entry: text-truncation
+    difference: 'the wider idea of cutting text that does not fit, usually held on one line with an ellipsis; a line clamp counts lines and lets the text wrap before the cut'
+usedFor: 'Card grids, feeds, search results and notification lists show a title or a summary of unknown length in a space of set height. Clamping it to two or three lines keeps every row even and still shows enough to judge the item. It suits secondary text, because the rest can wait on another page or behind a Show more control. Text that carries meaning to its end, such as an address, is not clamped.'
+checks:
+  - 'The clamped block ends with an ellipsis on its last visible line and shows no more than the set number of lines.'
+  - 'The block keeps the same height at a narrow and at a wide width, so a row of cards stays even.'
+  - 'The full text stays in the page, so find-in-page, a screen reader and copying still get all of it.'
+  - 'The rest of the text can be reached through a control that expands it, a link or another page.'
+  - 'Text that carries meaning to its end, such as an address or an error message, is not clamped.'
+read:
+  - title: 'Line clamp'
+    url: 'https://vocab.design/line-clamp'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'why a clamp counts lines, how it pairs with one-line truncation, and the old prefixed incantation'
+  - title: 'line-clamp CSS property'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/line-clamp'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'the unprefixed property, its integer and ellipsis values and its browser support'
+  - title: 'line-clamp'
+    url: 'https://css-tricks.com/almanac/properties/l/line-clamp/'
+    publisher: 'CSS-Tricks'
+    kind: 'Reference'
+    lookFor: 'the almanac entry on truncating text at a number of lines'
+see: []
+platform: web
+tier: 2
+search:
+  keywords:
+    - multiline truncation
+    - -webkit-line-clamp
+    - multi-line ellipsis
+    - text clamping
+    - card
+    - description
+    - stops
+    - three
+    - lines
+    - ends
+    - dots
+    - long
+    - paragraph
+    - shown
+    - only
+    - part
+    - every
+    - grid
+    - same
+    - height
+    - preview
+    - post
+    - chopped
+    - two
+    - wraps
+    - usual
+    - hidden
+    - beyond
+    - set
+    - number
+    - title
+    - list
+    - allowed
+    - trails
+    - 説明文が3行で止まり、最後に「…」が付いているカードの表示
+    - 長い文章の一部だけを見せて、カードの高さをそろえる方法
+    - 投稿の冒頭を2行だけ見せて、残りを隠したプレビュー
+    - 普通に折り返しつつ、決めた行数より先は見えなくなる文字
+    - 一覧の題名が2行まで表示され、その先は点々で省略されるもの
+---
+
+<EntryPage />

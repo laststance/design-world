@@ -1,0 +1,120 @@
+---
+title: 'APCA'
+description: 'APCA is a way of scoring the contrast of text against its background as a signed number called Lc, which depends on which colour is the text and is read against the size and weight of the type; it is a proposal for WCAG 3 and not yet a standard.'
+type: term
+mode: wide
+area: color
+otherNames:
+  - 'Advanced Perceptual Contrast Algorithm'
+  - 'Lc value'
+  - 'WCAG 3 contrast'
+  - 'Perceptual contrast'
+describedAs:
+  - 'a newer way of scoring how readable text is that gives one signed number instead of a ratio'
+  - 'a measure that knows whether letters are light on a dark field or dark on a light field and scores the two differently'
+  - 'a method that asks how big and how heavy the text is before it says the colours are good enough'
+  - 'a proposal for the next accessibility guidelines that is still being argued about'
+  - 'the second opinion that catches grey text on black which the old formula calls fine but which looks faint'
+describedAsJa:
+  - '比率の代わりに、正負の付いた一つの数字で文字の読みやすさを採点する新しい方法'
+  - '明るい地に暗い文字か、暗い地に明るい文字かを区別して、二つを別々に採点する尺度'
+  - '文字の大きさと太さまで見てから、色の組み合わせが十分かどうかを答える対比の測り方'
+  - '次の世代のアクセシビリティ指針に向けて提案されていて、まだ議論の最中にある方式'
+  - '黒地にグレーの文字のように、従来の式では問題なしとされても実際には薄く見える組み合わせを見つけるための、もう一つの物差し'
+notTheSameAs:
+  - entry: contrast-ratio
+    difference: 'the WCAG 2 measure, lighter luminance over darker, the same either way round and blind to type size; the Lc value is signed and read against size and weight'
+  - entry: contrast-minimum-aa
+    difference: 'the WCAG 2 rule at 4.5 to 1 that audits still quote; APCA is a proposal and no requirement'
+usedFor: 'Designers and design-system teams use it as a second opinion on text colours, most of all on dark themes, where the WCAG 2 ratio is known to be generous. The score is read together with the size and weight of the text, so one pair can suit a large heading and be too weak for small body copy. Audits still quote the WCAG 2 ratios, so APCA informs choices and does not replace them.'
+checks:
+  - 'A quoted Lc value says which colour is the text, because light text on dark and dark text on light give different numbers.'
+  - 'A pair is judged for the size and weight it is used at, not only as two colours.'
+  - 'Text colours that pass the WCAG 2 AA ratio on a dark ground are also looked at in Lc.'
+  - 'The WCAG 2 AA minimum is still met wherever an audit or a contract names it, whatever the Lc score says.'
+  - 'Any Lc value printed on a page is computed from the actual colours, not copied from another page.'
+read:
+  - title: 'APCA'
+    url: 'https://vocab.design/apca'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the signed Lc scale, the lookup of size and weight, the places where it parts from the WCAG 2 ratio and its status as a candidate for WCAG 3'
+  - title: 'APCA Contrast Calculator'
+    url: 'https://apcacontrast.com/'
+    publisher: 'apcacontrast.com'
+    kind: 'Reference'
+    lookFor: 'the Lc range from 106 to minus 108, the note that the score is polarity aware, and the preliminary levels Lc 90, 75, 60, 45, 30 and 15'
+  - title: 'W3C Accessibility Guidelines (WCAG) 3.0'
+    url: 'https://www.w3.org/TR/wcag-3.0/'
+    publisher: 'W3C'
+    kind: 'Guidelines'
+    lookFor: 'the working draft status and the note under the text contrast requirements that the contrast algorithm of WCAG 3 is yet to be determined'
+  - title: 'Understanding the scale'
+    url: 'https://www.radix-ui.com/colors/docs/palette-composition/understanding-the-scale'
+    publisher: 'Radix Colors'
+    kind: 'Documentation'
+    lookFor: 'a colour system that guarantees its text steps 11 and 12 to Lc 60 and Lc 90 on its step 2 background'
+see: []
+platform: any
+tier: 3
+search:
+  keywords:
+    - advanced perceptual contrast algorithm
+    - lc value
+    - wcag 3 contrast
+    - perceptual contrast
+    - newer
+    - way
+    - scoring
+    - readable
+    - text
+    - gives
+    - one
+    - signed
+    - number
+    - instead
+    - ratio
+    - measure
+    - knows
+    - whether
+    - letters
+    - light
+    - dark
+    - field
+    - scores
+    - two
+    - differently
+    - method
+    - asks
+    - big
+    - heavy
+    - says
+    - colours
+    - good
+    - enough
+    - proposal
+    - next
+    - accessibility
+    - guidelines
+    - still
+    - being
+    - argued
+    - second
+    - opinion
+    - catches
+    - grey
+    - black
+    - old
+    - formula
+    - calls
+    - fine
+    - looks
+    - faint
+    - 比率の代わりに、正負の付いた一つの数字で文字の読みやすさを採点する新しい方法
+    - 明るい地に暗い文字か、暗い地に明るい文字かを区別して、二つを別々に採点する尺度
+    - 文字の大きさと太さまで見てから、色の組み合わせが十分かどうかを答える対比の測り方
+    - 次の世代のアクセシビリティ指針に向けて提案されていて、まだ議論の最中にある方式
+    - 黒地にグレーの文字のように、従来の式では問題なしとされても実際には薄く見える組み合わせを見つけるための、もう一つの物差し
+---
+
+<EntryPage />

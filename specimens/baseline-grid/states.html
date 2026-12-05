@@ -1,0 +1,413 @@
+<main class="sp" id="sp-top">
+  <h1>Baseline grid</h1>
+  <p class="lead">
+    A ruled field of evenly spaced horizontal lines that every line of text
+    rests on, so that type in neighbouring columns lines up across the page. The
+    lines here are drawn behind the text, 24 px apart, and the body text has a
+    line height of 24 px.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">
+        Without a grid: the second column drifts off the lines
+      </h2>
+      <div class="sheet">
+        <div
+          class="paper two nogrid"
+          role="group"
+          aria-label="Two columns of text over a ruler; the lines of the second column sit between the lines of the ruler"
+        >
+          <div class="col">
+            <p>
+              The ferry crosses the bay twice an hour. On the upper deck a woman
+              sorts postcards into small piles, one for each island, while a boy
+              counts the gulls that follow the wake.
+            </p>
+          </div>
+          <div class="col">
+            <h3>Harbour notes</h3>
+            <p>
+              By the time the lights come on, the postcards are addressed and
+              the gulls have lost interest. Nobody on board says much, and the
+              water does most of the talking.
+            </p>
+          </div>
+        </div>
+      </div>
+      <p class="note">
+        The ruler is drawn, but the heading of the second column has a line
+        height and a margin of its own, 22 and 9 px. Every line after it sits 7
+        px below a line of the first column, so the two columns read as stacks
+        that merely stand side by side.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">On the baseline grid: every line rests on a line</h2>
+      <div class="sheet">
+        <div
+          class="paper two ongrid"
+          role="group"
+          aria-label="Two columns of text over a ruler; every line of both columns rests on a line of the ruler"
+        >
+          <div class="col">
+            <p>
+              The ferry crosses the bay twice an hour. On the upper deck a woman
+              sorts postcards into small piles, one for each island, while a boy
+              counts the gulls that follow the wake.
+            </p>
+          </div>
+          <div class="col">
+            <h3>Harbour notes</h3>
+            <p>
+              By the time the lights come on, the postcards are addressed and
+              the gulls have lost interest. Nobody on board says much, and the
+              water does most of the talking.
+            </p>
+          </div>
+        </div>
+      </div>
+      <p class="note">
+        The heading takes exactly one unit, 24 px, and no margin, so both
+        columns come back to the same lines. The eye crossing the gutter lands
+        on a line and not between two.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Headings take multiples of the unit</h2>
+      <div class="sheet">
+        <div
+          class="paper ongrid big"
+          role="group"
+          aria-label="A large heading set on two lines of the grid, with the body text under it still on the lines"
+        >
+          <h3>Harbour notes</h3>
+          <p>
+            By the time the lights come on, the postcards are addressed and the
+            gulls have lost interest.
+          </p>
+        </div>
+      </div>
+      <p class="note">
+        A 28 px heading gets a line height of 48 px, two units, and not 1.2 of
+        itself. Its baseline is nudged onto the second line, and the text under
+        it is back on the lines.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Borders leak: one pixel at a time</h2>
+      <div class="pair">
+        <figure class="mini">
+          <div class="sheet">
+            <div
+              class="paper leak"
+              role="group"
+              aria-label="Three rules of one pixel with 24 pixels of space after each: the text drifts three pixels off the lines"
+            >
+              <p>Tide tables.</p>
+              <div class="rule" style="padding-top: 24px">
+                <p>Ferry times.</p>
+              </div>
+              <div class="rule" style="padding-top: 24px">
+                <p>Harbour fees.</p>
+              </div>
+              <div class="rule" style="padding-top: 24px">
+                <p>Lost and found.</p>
+              </div>
+            </div>
+          </div>
+          <figcaption>border + 24 px</figcaption>
+        </figure>
+        <figure class="mini">
+          <div class="sheet">
+            <div
+              class="paper leak"
+              role="group"
+              aria-label="Three rules of one pixel with 23 pixels of space after each: the text stays on the lines"
+            >
+              <p>Tide tables.</p>
+              <div class="rule" style="padding-top: 23px">
+                <p>Ferry times.</p>
+              </div>
+              <div class="rule" style="padding-top: 23px">
+                <p>Harbour fees.</p>
+              </div>
+              <div class="rule" style="padding-top: 23px">
+                <p>Lost and found.</p>
+              </div>
+            </div>
+          </div>
+          <figcaption>border + 23 px</figcaption>
+        </figure>
+      </div>
+      <p class="note">
+        A 1 px rule pushes everything under it down by one pixel, and three
+        rules make three. Taking the pixel back from the padding beside it keeps
+        the run on the lines.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Line box, not baseline</h2>
+      <div class="sizes">
+        <div class="sizes-row s14">
+          <span class="word">Quarterly summary</span><code>14 px</code>
+        </div>
+        <div class="sizes-row s18">
+          <span class="word">Quarterly summary</span><code>18 px</code>
+        </div>
+        <div class="sizes-row s20">
+          <span class="word">Quarterly summary</span><code>20 px</code>
+        </div>
+      </div>
+      <code class="decl">text-box: trim-both cap alphabetic</code>
+      <p class="note">
+        On the web the lines align line boxes. The leading is split half above
+        and half below the text, so the baseline lands where the font puts it:
+        the 14 px text rests on the red line and the larger sizes sit lower in
+        the same 24 px box. The newer property above trims the half-leading
+        away.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">A box of unknown height breaks the run</h2>
+      <div class="pair">
+        <figure class="mini">
+          <div class="sheet">
+            <div
+              class="paper fig-demo"
+              role="group"
+              aria-label="A figure of 100 pixels: the text under it is four pixels off the lines"
+            >
+              <div class="fig" style="height: 100px"><code>100 px</code></div>
+              <p>Quiet pier at low tide.</p>
+            </div>
+          </div>
+          <figcaption>not four units</figcaption>
+        </figure>
+        <figure class="mini">
+          <div class="sheet">
+            <div
+              class="paper fig-demo"
+              role="group"
+              aria-label="A figure of 96 pixels: the text under it stays on the lines"
+            >
+              <div class="fig" style="height: 96px"><code>96 px</code></div>
+              <p>Quiet pier at low tide.</p>
+            </div>
+          </div>
+          <figcaption>four units</figcaption>
+        </figure>
+      </div>
+      <p class="note">
+        A picture or an embed whose height is not a whole number of units shifts
+        every line after it. Sizing it in units, 96 here, gives the run back.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp figure {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .cell.wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+  }
+  .sp .decl {
+    justify-self: start;
+    max-width: 100%;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: #2b3a55;
+    color: #e6eeff;
+    overflow-wrap: anywhere;
+  }
+  .sp figcaption {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+  }
+
+  /* The sheet holds the ruled field; the field itself has no vertical padding, so the first line starts on the ruler. */
+  .sp .sheet {
+    padding: 12px 0;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #0f0f0f;
+  }
+  .sp .pair {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  }
+  .sp .mini {
+    display: grid;
+    gap: 6px;
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-width: 0;
+  }
+
+  /* The ruler: a 1 px line every 24 px at y = 16, where the baseline of 14 px Albert Sans falls in a 24 px line box. */
+  .sp .paper {
+    padding: 0 12px;
+    color: #d4d4d4;
+    font-size: 14px;
+    line-height: 24px;
+    hyphens: auto;
+    overflow-wrap: break-word;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 16px,
+      rgba(255, 120, 120, 0.6) 16px,
+      rgba(255, 120, 120, 0.6) 17px,
+      transparent 17px,
+      transparent 24px
+    );
+  }
+  .sp .paper.two {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sp .col {
+    min-width: 0;
+  }
+
+  /* No grid: a heading with a line height of 22 and a margin of 9 moves the column by 31 px, not a multiple of 24. */
+  .sp .nogrid h3 {
+    font-size: 17px;
+    line-height: 22px;
+    margin-bottom: 9px;
+    font-weight: 600;
+    color: #f5f5f5;
+  }
+
+  /* On the grid: one unit, no margin, nudged 2 px up so that its baseline lands on the line. */
+  .sp .ongrid h3 {
+    position: relative;
+    top: -2px;
+    font-size: 17px;
+    line-height: 24px;
+    font-weight: 600;
+    color: #f5f5f5;
+  }
+  .sp .ongrid.big h3 {
+    top: 6px;
+    font-size: 28px;
+    line-height: 48px;
+  }
+
+  /* A rule of 1 px: its padding takes the pixel back or does not. */
+  .sp .leak .rule {
+    border-top: 1px solid #8a8a8a;
+  }
+
+  /* One line box, three sizes: the baseline moves inside it. */
+  .sp .sizes {
+    display: grid;
+    gap: 8px;
+  }
+  .sp .sizes-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    height: 24px;
+    padding: 0 8px;
+    line-height: 24px;
+    color: #f5f5f5;
+    background-color: #1c2638;
+    background-image: linear-gradient(
+      to bottom,
+      transparent 16px,
+      rgba(255, 120, 120, 0.8) 16px,
+      rgba(255, 120, 120, 0.8) 17px,
+      transparent 17px
+    );
+  }
+  .sp .sizes-row code {
+    line-height: 24px;
+  }
+  .sp .s14 .word {
+    font-size: 14px;
+  }
+  .sp .s18 .word {
+    font-size: 18px;
+  }
+  .sp .s20 .word {
+    font-size: 20px;
+  }
+
+  /* A figure of unknown height. */
+  .sp .fig {
+    display: grid;
+    place-items: center;
+    border-radius: 4px;
+    background: #2b3a55;
+  }
+  .sp .fig code {
+    color: #e6eeff;
+  }
+</style>

@@ -1,0 +1,13 @@
+{
+  "id": "app-shell--frame-and-content",
+  "entry": "app-shell",
+  "title": "The frame stays, the content swaps",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "Two pages with the whole page replaced beside two pages in one shell, what counts as shell, a phone shell, a shell painted first and state that outlives its page.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "app-shell/frame-and-content.html"
+}

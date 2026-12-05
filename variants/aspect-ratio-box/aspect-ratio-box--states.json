@@ -1,0 +1,13 @@
+{
+  "id": "aspect-ratio-box--states",
+  "entry": "aspect-ratio-box",
+  "title": "A hole of the right shape, reserved at once",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "A caption that jumps when a picture arrives against a ratio box that holds it still, five ratios, height first, the old padding-top trick and text that pushes a ratio open.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "aspect-ratio-box/states.html"
+}

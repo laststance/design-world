@@ -1,0 +1,323 @@
+<main class="sp" id="sp-top">
+  <h1>Orphan</h1>
+  <p class="lead">
+    The first line of a paragraph left alone at the bottom of a column or a
+    page, with the rest carried over. Other books swap this word with widow;
+    this page follows its sources. Each sample is a two-column page of fixed
+    height, drawn by hand: browsers differ in how far they honour
+    <code>orphans</code>, and the picture must be the same in all of them.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">orphans: 1, a lone first line</h2>
+      <div class="sheet">
+        <div class="pages">
+          <div class="col">
+            <p class="para">
+              Rain stopped at six<br />and the street went<br />quiet for a
+              while.<br />Nobody was about.
+            </p>
+            <p class="para"><span class="hit">Then the baker came</span></p>
+          </div>
+          <div class="col">
+            <p class="para">
+              out with a broom and<br />swept the step clean<br />before the
+              first bus.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="labels"><span>Column 1</span><span>Column 2</span></div>
+      <p class="note">
+        One line of the second paragraph fits under the first, so it stays there
+        (amber) and the other three go to the next column.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">orphans: 2, the paragraph moves whole</h2>
+      <div class="sheet">
+        <div class="pages">
+          <div class="col">
+            <p class="para">
+              Rain stopped at six<br />and the street went<br />quiet for a
+              while.<br />Nobody was about.
+            </p>
+          </div>
+          <div class="col">
+            <p class="para">
+              Then the baker came<br />out with a broom and<br />swept the step
+              clean<br />before the first bus.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="labels"><span>Column 1</span><span>Column 2</span></div>
+      <p class="note">
+        Two lines are the least that may stay behind and only one fits, so the
+        whole paragraph goes to column 2 and column 1 ends early.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">orphans: 3, two lines are not enough</h2>
+      <div class="sheet">
+        <div class="pages">
+          <div class="col">
+            <p class="para">
+              Rain stopped at six<br />and the street went<br />quiet for a
+              while.
+            </p>
+          </div>
+          <div class="col">
+            <p class="para">
+              Then the baker came<br />out with a broom and<br />swept the step
+              clean<br />before the first bus.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="labels"><span>Column 1</span><span>Column 2</span></div>
+      <p class="note">
+        Here two lines would fit at the foot. The value is a minimum, so with 3
+        they are carried over too.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">A heading left at the foot</h2>
+      <div class="sheet">
+        <div class="pages">
+          <div class="col">
+            <p class="para">
+              Rain stopped at six<br />and the street went<br />quiet for a
+              while.<br />Nobody was about.
+            </p>
+            <h3 class="head">The baker</h3>
+          </div>
+          <div class="col">
+            <p class="para">
+              Then the baker came<br />out with a broom and<br />swept the step
+              clean.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="labels"><span>Column 1</span><span>Column 2</span></div>
+      <p class="note">
+        The worst orphan is a heading: it promises something and the reader has
+        to turn to the next column to find it.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">break-after: avoid on the heading</h2>
+      <div class="sheet">
+        <div class="pages">
+          <div class="col">
+            <p class="para">
+              Rain stopped at six<br />and the street went<br />quiet for a
+              while.<br />Nobody was about.
+            </p>
+          </div>
+          <div class="col">
+            <h3 class="head">The baker</h3>
+            <p class="para">
+              Then the baker came<br />out with a broom and<br />swept the step
+              clean.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="labels"><span>Column 1</span><span>Column 2</span></div>
+      <p class="note">
+        The heading is tied to what follows, so it moves to the next column with
+        its paragraph.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">A short block split in two</h2>
+      <div class="sheet">
+        <div class="pages">
+          <div class="col">
+            <p class="para">
+              Rain stopped at six<br />and the street went<br />quiet for a
+              while.<br />Nobody was about.
+            </p>
+            <p class="para"><span class="hit">Three loaves left</span></p>
+          </div>
+          <div class="col">
+            <p class="para">on the cooling rack<br />by the back door.</p>
+          </div>
+        </div>
+      </div>
+      <div class="labels"><span>Column 1</span><span>Column 2</span></div>
+      <p class="note">
+        With a minimum of one line, a three-line block is split after its first
+        line.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">break-inside: avoid keeps it whole</h2>
+      <div class="sheet">
+        <div class="pages">
+          <div class="col">
+            <p class="para">
+              Rain stopped at six<br />and the street went<br />quiet for a
+              while.<br />Nobody was about.
+            </p>
+          </div>
+          <div class="col">
+            <p class="para">
+              Three loaves left<br />on the cooling rack<br />by the back door.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="labels"><span>Column 1</span><span>Column 2</span></div>
+      <p class="note">
+        For a short paragraph, a caption or a table row, the block is not
+        allowed to split at all.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">The rules that draw these pages</h2>
+      <code class="markup"
+        >.page { columns: 2; orphans: 2; } .page h3 { break-after: avoid; }
+        .page figure { break-inside: avoid; }</code
+      >
+      <p class="note">
+        Ask for the outcome and let the browser place the break: the reader’s
+        window, font size and zoom all move where a column ends. These rules
+        only mean something where there are fragments to break between, such as
+        columns and print.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+    overflow-wrap: anywhere;
+  }
+  .sp .markup {
+    display: block;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #0a0a0a;
+    white-space: pre-wrap;
+    line-height: 1.5;
+  }
+
+  /* A page of two columns and a fixed height, drawn by hand so that it is the same in every browser. */
+  .sp .sheet {
+    padding: 8px;
+    border: 1px dashed #6b6b6b;
+    border-radius: 8px;
+    background: #0f0f0f;
+  }
+  .sp .pages {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 16px;
+    height: 120px;
+    overflow: hidden;
+    font-size: 12px;
+    line-height: 20px;
+    white-space: nowrap;
+  }
+  .sp .col {
+    position: relative;
+    min-width: 0;
+  }
+  /* The rule between the columns. */
+  .sp .col + .col::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -8px;
+    border-left: 1px dashed #4a4a4a;
+  }
+  .sp .para {
+    margin-bottom: 8px;
+  }
+  .sp .head {
+    margin-bottom: 6px;
+    font-size: 12px;
+    line-height: 20px;
+    font-weight: 600;
+    color: #8fb0f5;
+  }
+  .sp .hit {
+    background: #7a4b12;
+  }
+  .sp .labels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    padding: 0 8px;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+  }
+</style>

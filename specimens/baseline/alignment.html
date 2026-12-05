@@ -1,0 +1,342 @@
+<main class="sp" id="sp-top">
+  <h1>Baseline</h1>
+  <p class="lead">
+    The invisible line that most letters sit on, and the line every other
+    vertical measure of a typeface is counted from. The eye judges whether two
+    pieces of text share a line by their baselines, not by their boxes.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">The line the letters stand on</h2>
+      <div
+        class="metric"
+        role="img"
+        aria-label="The letters H, g and y drawn large, with a thick ruler line at the baseline: the H stands on it and the tails of g and y hang below it down to the descender line"
+      >
+        <span class="word">Hgy</span>
+        <span class="rule x"><span class="tag">x-height</span></span>
+        <span class="rule base"><span class="tag">baseline</span></span>
+        <span class="rule desc"><span class="tag">descender</span></span>
+      </div>
+      <p class="note">
+        Almost every letter stands on the amber line. The tails of g, p, y and j
+        hang below it, and round letters such as o dip a hair under it so that
+        they do not look as if they float.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Boxes centred</h2>
+      <div
+        class="stat center"
+        role="img"
+        aria-label="The number 7.4 and the word hours with their boxes centred on each other: the baseline of hours, drawn in blue, sits higher than the baseline of 7.4, drawn in amber"
+      >
+        <span class="n">7.4</span>
+        <span class="u">hours</span>
+      </div>
+      <p class="note">
+        The two boxes share a centre, so the baselines, drawn as amber and blue
+        lines, do not meet. The small word floats above the line of the number.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Boxes aligned at the top</h2>
+      <div
+        class="stat top"
+        role="img"
+        aria-label="The number 7.4 and the word hours with their boxes aligned at the top: the baseline of hours, drawn in blue, sits far above the baseline of 7.4, drawn in amber"
+      >
+        <span class="n">7.4</span>
+        <span class="u">hours</span>
+      </div>
+      <p class="note">
+        Top-aligned boxes put the small word at the very top, as if it were an
+        exponent. The gap between the two baselines is the largest of the three.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Aligned on the baseline</h2>
+      <div
+        class="stat base"
+        role="img"
+        aria-label="The number 7.4 and the word hours aligned on one baseline: the amber line under the number and the blue line under the word are one straight line"
+      >
+        <span class="n">7.4</span>
+        <span class="u">hours</span>
+      </div>
+      <p class="note">
+        <code>align-items: baseline</code> lines up the baselines, so the amber
+        and blue lines join into one. The boxes are of very different heights
+        and still read as one line of text. A sentence in normal flow already
+        does this by default (<code>vertical-align: baseline</code>); flex and
+        grid need the declaration.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">An icon sits on the baseline</h2>
+      <div
+        class="row"
+        role="img"
+        aria-label="A round icon one em tall beside the word Inbox: its lowest point rests on the baseline, so it rises above the capital I"
+      >
+        <span class="strut"></span>
+        <svg
+          class="icon"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <circle cx="12" cy="12" r="12" fill="#8fb4ff" />
+        </svg>
+        <span class="label">Inbox</span>
+        <span class="rule cap"></span>
+        <span class="rule base"></span>
+      </div>
+      <p class="note">
+        An inline SVG has no baseline of its own, so its bottom edge is used.
+        The icon rests on the amber line and rises above the blue cap line,
+        which looks high.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">The icon nudged down</h2>
+      <div
+        class="row"
+        role="img"
+        aria-label="The same round icon moved down by 0.15 em beside the word Inbox: its centre now lies on the middle of the capital I"
+      >
+        <span class="strut"></span>
+        <svg
+          class="icon nudged"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <circle cx="12" cy="12" r="12" fill="#8fb4ff" />
+        </svg>
+        <span class="label">Inbox</span>
+        <span class="rule cap"></span>
+        <span class="rule base"></span>
+      </div>
+      <p class="note">
+        Moved down by a fraction of an em (<code>vertical-align: -0.15em</code>
+        in a line of text), the icon's centre meets the middle of the capitals.
+        Written in em, the nudge follows the typeface.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .cell.wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+  }
+
+  /* A drawn stage: the box is one em tall at line-height 1, so the baseline stands at 0.85 em from its top. */
+  .sp .metric {
+    position: relative;
+    height: 1.2em;
+    margin-top: 0.5rem;
+    padding-right: 6.5rem;
+    font-size: 6rem;
+    line-height: 1;
+    font-weight: 500;
+  }
+  .sp .metric .word {
+    position: relative;
+    z-index: 1;
+    display: block;
+    white-space: nowrap;
+  }
+  .sp .rule {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 0;
+    border-top: 1px solid var(--c);
+  }
+  .sp .rule.cap {
+    --c: #8fb4ff;
+  }
+  .sp .rule.x {
+    --c: #6b6b6b;
+    top: 0.35em;
+  }
+  .sp .rule.base {
+    --c: #ffb86b;
+  }
+  .sp .rule.desc {
+    --c: #b9a3ff;
+    top: 1.05em;
+  }
+  .sp .metric .rule.base {
+    top: 0.85em;
+    border-top-width: 2px;
+  }
+  .sp .tag {
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 2px 4px;
+    background: #141414;
+    color: #d4d4d4;
+    font:
+      500 0.75rem/1 'Geist Mono',
+      ui-monospace,
+      monospace;
+    transform: translateY(-50%);
+    white-space: nowrap;
+  }
+  .sp .rule.base .tag {
+    color: #ffb86b;
+  }
+  .sp .rule.desc .tag {
+    color: #b9a3ff;
+  }
+
+  /* A number and a unit in a flex row: each text draws its own baseline with a pseudo-element at 0.85 em. */
+  .sp .stat {
+    display: flex;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #0a0a0a;
+    width: max-content;
+    max-width: 100%;
+  }
+  .sp .stat.center {
+    align-items: center;
+  }
+  .sp .stat.top {
+    align-items: flex-start;
+  }
+  .sp .stat.base {
+    align-items: baseline;
+  }
+  .sp .stat .n,
+  .sp .stat .u {
+    position: relative;
+    line-height: 1;
+  }
+  .sp .stat .n {
+    font-size: 3.5rem;
+    font-weight: 600;
+  }
+  .sp .stat .u {
+    font-size: 1rem;
+    font-weight: 500;
+    color: #d4d4d4;
+  }
+  .sp .stat .n::after,
+  .sp .stat .u::after {
+    content: '';
+    position: absolute;
+    left: -3px;
+    right: -3px;
+    top: 0.85em;
+    border-top: 2px solid #ffb86b;
+  }
+  .sp .stat .u::after {
+    border-top-color: #8fb4ff;
+  }
+
+  /* An icon and a label on one baseline; the empty strut is 1em tall and sits on the baseline, so both rows share one baseline. */
+  .sp .row {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    gap: 0.3em;
+    height: 1.3em;
+    padding-top: 0.1em;
+    font-size: 2.25rem;
+    font-weight: 500;
+    line-height: 1;
+  }
+  .sp .row .strut {
+    width: 0;
+    height: 1em;
+  }
+  .sp .row .label {
+    display: block;
+    white-space: nowrap;
+  }
+  .sp .row .icon {
+    flex: none;
+    width: 1em;
+    height: 1em;
+  }
+  .sp .row .icon.nudged {
+    position: relative;
+    top: 0.15em;
+  }
+  .sp .row .rule.cap {
+    top: 0.4em;
+  }
+  .sp .row .rule.base {
+    top: 1.1em;
+  }
+</style>

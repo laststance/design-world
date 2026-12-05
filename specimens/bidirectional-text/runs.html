@@ -1,0 +1,283 @@
+<main class="sp" id="sp-top">
+  <h1>Bidirectional text</h1>
+  <p class="lead">
+    Text that mixes a right-to-left script with left-to-right runs such as
+    numbers or Latin words, where each run keeps its own direction. The sample
+    sentences are short Hebrew phrases invented for this page; the notes
+    describe them in English.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Base direction left to right</h2>
+      <p class="bx" lang="he" dir="ltr">ההזמנה 482 של Tavi הגיעה</p>
+      <p class="mini"><code>dir="ltr"</code>, the page default</p>
+      <p class="note">
+        A Hebrew sentence that holds a number and a Latin name: "order 482 of
+        Tavi arrived". With the base direction left to right, the runs are laid
+        out left to right, so a Hebrew reader meets the last word first. The
+        characters are right; their order on screen is not.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Base direction declared right to left</h2>
+      <p class="bx" lang="he" dir="rtl">ההזמנה 482 של Tavi הגיעה</p>
+      <p class="mini"><code>dir="rtl"</code> on the element</p>
+      <p class="note">
+        The same characters in the same memory order. The base direction now
+        runs right to left, so the first word stands at the right edge and the
+        sentence reads in order. The number and the Latin name still read left
+        to right inside it.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Where the question mark lands</h2>
+      <p class="bx" lang="he" dir="ltr">האם ההזמנה הגיעה?</p>
+      <p class="mini"><code>dir="ltr"</code></p>
+      <p class="bx" lang="he" dir="rtl">האם ההזמנה הגיעה?</p>
+      <p class="mini"><code>dir="rtl"</code></p>
+      <p class="note">
+        The phrase asks "did the order arrive?". A question mark has no
+        direction of its own and takes one from its surroundings. At the end of
+        a left-to-right paragraph it lands at the right edge, which is where a
+        Hebrew reader starts, not where the sentence ends.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">A user name inside a sentence</h2>
+      <p class="bx" lang="en" dir="ltr">
+        Reply from <span lang="he">כוכב</span>: 5 new
+      </p>
+      <p class="mini">Name inserted as it is</p>
+      <p class="bx" lang="en" dir="ltr">
+        Reply from <bdi lang="he">כוכב</bdi>: 5 new
+      </p>
+      <p class="mini">Name inside <code>&lt;bdi&gt;</code></p>
+      <p class="note">
+        The name is a single Hebrew word, "star". Inserted as it is, it takes
+        the colon and the number into its own run, and the 5 jumps in front of
+        the name. Inside <code>&lt;bdi&gt;</code> (or with
+        <code>unicode-bidi: isolate</code>) the name cannot reorder what is
+        around it, and the English sentence stays whole.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">One direction per item</h2>
+      <div class="pair">
+        <div class="list">
+          <span class="mini">Whole list <code>dir="ltr"</code></span>
+          <p class="bx" lang="he" dir="ltr">ההזמנה הגיעה היום.</p>
+          <p class="bx" lang="en" dir="ltr">The order arrived today.</p>
+        </div>
+        <div class="list">
+          <span class="mini">Each item <code>dir="auto"</code></span>
+          <p class="bx" lang="he" dir="auto">ההזמנה הגיעה היום.</p>
+          <p class="bx" lang="en" dir="auto">The order arrived today.</p>
+        </div>
+      </div>
+      <p class="note">
+        User-written items come in any script. With <code>dir="auto"</code> the
+        browser takes each item's direction from its first strongly directional
+        character: the Hebrew item aligns to the right and keeps its full stop
+        at the left end, while the English item is unchanged.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Not the same as mirroring</h2>
+      <div class="pair">
+        <div
+          class="panel"
+          dir="ltr"
+          role="group"
+          aria-label="A header in a left-to-right layout whose title is Hebrew text: the arrow and the badge keep their places"
+        >
+          <svg
+            class="arrow"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M15 5l-7 7 7 7" />
+          </svg>
+          <span class="title" lang="he" dir="auto">ההזמנות</span>
+          <span class="badge">3</span>
+        </div>
+        <div
+          class="panel"
+          dir="rtl"
+          role="group"
+          aria-label="The same header in a mirrored layout: the arrow, the title and the badge stand in the reverse order and the arrow points the other way"
+        >
+          <svg
+            class="arrow"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M15 5l-7 7 7 7" />
+          </svg>
+          <span class="title" lang="he" dir="auto">ההזמנות</span>
+          <span class="badge">3</span>
+        </div>
+      </div>
+      <p class="note">
+        Left: an English layout showing a Hebrew title needs bidirectional
+        handling and no mirroring. Right: a mirrored layout moves the arrow, the
+        title and the badge and flips the arrow. Mirroring is a layout choice;
+        bidirectional text is what happens inside a line.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .mini {
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+  }
+
+  /* Every element that holds a right-to-left run has a fixed width and height, so no size depends on the fallback font that draws the letters. */
+  .sp .bx {
+    display: block;
+    width: 18rem;
+    max-width: 100%;
+    height: 2.75rem;
+    padding: 0 12px;
+    overflow: hidden;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #0a0a0a;
+    font-size: 1.125rem;
+    line-height: 2.5rem;
+    white-space: nowrap;
+    /* The page sets left; start follows the element's direction, which is the point here. */
+    text-align: start;
+  }
+  .sp .pair {
+    display: grid;
+    gap: 12px;
+  }
+  .sp .list {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+    min-width: 0;
+  }
+
+  /* The header panels: the same markup in a left-to-right and a mirrored layout. Logical properties and the flow of the flex row do the mirroring. */
+  .sp .panel {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 18rem;
+    max-width: 100%;
+    height: 3rem;
+    padding-inline: 12px;
+    overflow: hidden;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #0a0a0a;
+  }
+  .sp .panel .arrow {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: #8fb4ff;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sp .panel:dir(rtl) .arrow {
+    transform: scaleX(-1);
+  }
+  .sp .panel .title {
+    display: block;
+    flex: none;
+    width: 7rem;
+    height: 1.75rem;
+    overflow: hidden;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.75rem;
+    white-space: nowrap;
+    text-align: start;
+  }
+  .sp .panel .badge {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 999px;
+    background: #2b3a55;
+    color: #e6eeff;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+</style>

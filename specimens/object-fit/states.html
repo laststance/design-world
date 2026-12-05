@@ -1,0 +1,329 @@
+<main class="sp" id="sp-top">
+  <h1>Object fit</h1>
+  <p class="lead">
+    What a picture does inside a box whose shape it does not match: stretch,
+    show whole with empty bands, or fill the box and lose its edges. Most
+    drawings here are a 3 : 2 landscape put into a square box, so each choice
+    can be seen.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Without it: fill, the default</h2>
+      <div class="row">
+        <div class="frame">
+          <img
+            src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='200' viewBox='0 0 300 200' preserveAspectRatio='none'><rect width='300' height='200' fill='%23496a9b'/><circle cx='222' cy='62' r='26' fill='%23ffd166'/><path d='M0 200V132Q70 82 130 128T300 118V200Z' fill='%23356f55'/><path d='M0 200V166Q90 126 170 164T300 152V200Z' fill='%23244d3b'/><rect x='14' y='128' width='28' height='24' fill='%23f2e3c6'/><path d='M10 128L28 110L46 128Z' fill='%23b4533a'/><rect x='280' y='70' width='4' height='100' fill='%23f5f5f5'/><path d='M284 70H298V84H284Z' fill='%23e5484d'/><rect x='2' y='2' width='296' height='196' fill='none' stroke='%23f5f5f5' stroke-width='4'/></svg>"
+            alt="A drawn landscape with a sun, two hills, a hut on the left edge and a flag on the right edge"
+            style="object-fit: fill"
+          />
+        </div>
+        <div class="ref">
+          <img
+            src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='90' height='60' viewBox='0 0 300 200' preserveAspectRatio='none'><rect width='300' height='200' fill='%23496a9b'/><circle cx='222' cy='62' r='26' fill='%23ffd166'/><path d='M0 200V132Q70 82 130 128T300 118V200Z' fill='%23356f55'/><path d='M0 200V166Q90 126 170 164T300 152V200Z' fill='%23244d3b'/><rect x='14' y='128' width='28' height='24' fill='%23f2e3c6'/><path d='M10 128L28 110L46 128Z' fill='%23b4533a'/><rect x='280' y='70' width='4' height='100' fill='%23f5f5f5'/><path d='M284 70H298V84H284Z' fill='%23e5484d'/><rect x='2' y='2' width='296' height='196' fill='none' stroke='%23f5f5f5' stroke-width='4'/></svg>"
+            width="90"
+            height="60"
+            alt="The picture itself, drawn in its own 3 to 2 shape"
+          /><span>the picture, 3 : 2</span>
+        </div>
+      </div>
+      <code class="decl">object-fit: fill</code>
+      <p class="note">
+        The picture is stretched to the box on both axes. The sun becomes an
+        oval and the scene is squeezed, which is almost never what anyone wants.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">contain: the whole picture, with bands</h2>
+      <div class="row">
+        <div class="frame">
+          <img
+            src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='200' viewBox='0 0 300 200' preserveAspectRatio='none'><rect width='300' height='200' fill='%23496a9b'/><circle cx='222' cy='62' r='26' fill='%23ffd166'/><path d='M0 200V132Q70 82 130 128T300 118V200Z' fill='%23356f55'/><path d='M0 200V166Q90 126 170 164T300 152V200Z' fill='%23244d3b'/><rect x='14' y='128' width='28' height='24' fill='%23f2e3c6'/><path d='M10 128L28 110L46 128Z' fill='%23b4533a'/><rect x='280' y='70' width='4' height='100' fill='%23f5f5f5'/><path d='M284 70H298V84H284Z' fill='%23e5484d'/><rect x='2' y='2' width='296' height='196' fill='none' stroke='%23f5f5f5' stroke-width='4'/></svg>"
+            alt="A drawn landscape with a sun, two hills, a hut on the left edge and a flag on the right edge"
+            style="object-fit: contain"
+          />
+        </div>
+      </div>
+      <code class="decl">object-fit: contain</code>
+      <p class="note">
+        Nothing is cut. The picture is scaled to fit inside the box and the
+        spare room shows as hatched bands on two sides: letterboxing.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">cover: the box is full, the edges are cut</h2>
+      <div class="row">
+        <div class="frame">
+          <img
+            src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='200' viewBox='0 0 300 200' preserveAspectRatio='none'><rect width='300' height='200' fill='%23496a9b'/><circle cx='222' cy='62' r='26' fill='%23ffd166'/><path d='M0 200V132Q70 82 130 128T300 118V200Z' fill='%23356f55'/><path d='M0 200V166Q90 126 170 164T300 152V200Z' fill='%23244d3b'/><rect x='14' y='128' width='28' height='24' fill='%23f2e3c6'/><path d='M10 128L28 110L46 128Z' fill='%23b4533a'/><rect x='280' y='70' width='4' height='100' fill='%23f5f5f5'/><path d='M284 70H298V84H284Z' fill='%23e5484d'/><rect x='2' y='2' width='296' height='196' fill='none' stroke='%23f5f5f5' stroke-width='4'/></svg>"
+            alt="A drawn landscape with a sun, two hills, a hut on the left edge and a flag on the right edge"
+            style="object-fit: cover"
+          />
+        </div>
+      </div>
+      <code class="decl">object-fit: cover</code>
+      <p class="note">
+        The picture is scaled until it fills the box and what overflows is
+        cropped. The hut on the left and the flag on the right are gone.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">none: natural size, clipped by the box</h2>
+      <div class="row">
+        <div class="frame">
+          <img
+            src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='200' viewBox='0 0 300 200' preserveAspectRatio='none'><rect width='300' height='200' fill='%23496a9b'/><circle cx='222' cy='62' r='26' fill='%23ffd166'/><path d='M0 200V132Q70 82 130 128T300 118V200Z' fill='%23356f55'/><path d='M0 200V166Q90 126 170 164T300 152V200Z' fill='%23244d3b'/><rect x='14' y='128' width='28' height='24' fill='%23f2e3c6'/><path d='M10 128L28 110L46 128Z' fill='%23b4533a'/><rect x='280' y='70' width='4' height='100' fill='%23f5f5f5'/><path d='M284 70H298V84H284Z' fill='%23e5484d'/><rect x='2' y='2' width='296' height='196' fill='none' stroke='%23f5f5f5' stroke-width='4'/></svg>"
+            alt="A drawn landscape with a sun, two hills, a hut on the left edge and a flag on the right edge"
+            style="object-fit: none"
+          />
+        </div>
+      </div>
+      <code class="decl">object-fit: none</code>
+      <p class="note">
+        No scaling at all. The picture is drawn at its own size, 300 by 200, and
+        the 160 by 160 box shows only the middle of it.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">scale-down: never bigger than it is</h2>
+      <div class="row">
+        <figure class="solo">
+          <div class="frame small-box">
+            <img
+              src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='200' viewBox='0 0 300 200' preserveAspectRatio='none'><rect width='300' height='200' fill='%23496a9b'/><circle cx='222' cy='62' r='26' fill='%23ffd166'/><path d='M0 200V132Q70 82 130 128T300 118V200Z' fill='%23356f55'/><path d='M0 200V166Q90 126 170 164T300 152V200Z' fill='%23244d3b'/><rect x='14' y='128' width='28' height='24' fill='%23f2e3c6'/><path d='M10 128L28 110L46 128Z' fill='%23b4533a'/><rect x='280' y='70' width='4' height='100' fill='%23f5f5f5'/><path d='M284 70H298V84H284Z' fill='%23e5484d'/><rect x='2' y='2' width='296' height='196' fill='none' stroke='%23f5f5f5' stroke-width='4'/></svg>"
+              alt="A drawn landscape with a sun, two hills, a hut on the left edge and a flag on the right edge"
+              style="object-fit: scale-down"
+            />
+          </div>
+          <figcaption><code>scale-down</code>, large picture</figcaption>
+        </figure>
+        <figure class="solo">
+          <div class="frame small-box">
+            <img
+              src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='40' viewBox='0 0 300 200' preserveAspectRatio='none'><rect width='300' height='200' fill='%23496a9b'/><circle cx='222' cy='62' r='26' fill='%23ffd166'/><path d='M0 200V132Q70 82 130 128T300 118V200Z' fill='%23356f55'/><path d='M0 200V166Q90 126 170 164T300 152V200Z' fill='%23244d3b'/><rect x='14' y='128' width='28' height='24' fill='%23f2e3c6'/><path d='M10 128L28 110L46 128Z' fill='%23b4533a'/><rect x='280' y='70' width='4' height='100' fill='%23f5f5f5'/><path d='M284 70H298V84H284Z' fill='%23e5484d'/><rect x='2' y='2' width='296' height='196' fill='none' stroke='%23f5f5f5' stroke-width='4'/></svg>"
+              alt="The same drawn landscape at a small size"
+              style="object-fit: scale-down"
+            />
+          </div>
+          <figcaption><code>scale-down</code>, small picture</figcaption>
+        </figure>
+        <figure class="solo">
+          <div class="frame small-box">
+            <img
+              src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='40' viewBox='0 0 300 200' preserveAspectRatio='none'><rect width='300' height='200' fill='%23496a9b'/><circle cx='222' cy='62' r='26' fill='%23ffd166'/><path d='M0 200V132Q70 82 130 128T300 118V200Z' fill='%23356f55'/><path d='M0 200V166Q90 126 170 164T300 152V200Z' fill='%23244d3b'/><rect x='14' y='128' width='28' height='24' fill='%23f2e3c6'/><path d='M10 128L28 110L46 128Z' fill='%23b4533a'/><rect x='280' y='70' width='4' height='100' fill='%23f5f5f5'/><path d='M284 70H298V84H284Z' fill='%23e5484d'/><rect x='2' y='2' width='296' height='196' fill='none' stroke='%23f5f5f5' stroke-width='4'/></svg>"
+              alt="The same drawn landscape at a small size"
+              style="object-fit: contain"
+            />
+          </div>
+          <figcaption><code>contain</code>, small picture</figcaption>
+        </figure>
+      </div>
+      <p class="note">
+        It takes the smaller result of none and contain. The large picture is
+        shrunk to fit, as with contain. The small one stays at its own 60 by 40
+        size, where contain enlarges it to the width of the box and makes it
+        soft.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">cover with object-position: choose what survives</h2>
+      <div class="row">
+        <figure class="solo">
+          <div class="frame strip">
+            <img
+              src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='300' viewBox='0 0 200 300'><rect width='200' height='300' fill='%23496a9b'/><path d='M100 20L130 52L100 84L70 52Z' fill='%23ffd166'/><path d='M100 84V250' stroke='%23f5f5f5' stroke-width='2' fill='none'/><path d='M0 300V262Q100 220 200 262V300Z' fill='%23244d3b'/><rect x='94' y='240' width='12' height='30' fill='%23f2e3c6'/><rect x='2' y='2' width='196' height='296' fill='none' stroke='%23f5f5f5' stroke-width='4'/></svg>"
+              alt="A drawn tall picture: a kite in the sky, a hill and a post"
+              style="object-fit: cover"
+            />
+          </div>
+          <figcaption><code>50% 50%</code>, the default</figcaption>
+        </figure>
+        <figure class="solo">
+          <div class="frame strip">
+            <img
+              src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='300' viewBox='0 0 200 300'><rect width='200' height='300' fill='%23496a9b'/><path d='M100 20L130 52L100 84L70 52Z' fill='%23ffd166'/><path d='M100 84V250' stroke='%23f5f5f5' stroke-width='2' fill='none'/><path d='M0 300V262Q100 220 200 262V300Z' fill='%23244d3b'/><rect x='94' y='240' width='12' height='30' fill='%23f2e3c6'/><rect x='2' y='2' width='196' height='296' fill='none' stroke='%23f5f5f5' stroke-width='4'/></svg>"
+              alt="A drawn tall picture: a kite in the sky, a hill and a post"
+              style="object-fit: cover; object-position: 50% 0%"
+            />
+          </div>
+          <figcaption><code>50% 0%</code></figcaption>
+        </figure>
+        <figure class="solo">
+          <div class="frame strip">
+            <img
+              src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='300' viewBox='0 0 200 300'><rect width='200' height='300' fill='%23496a9b'/><path d='M100 20L130 52L100 84L70 52Z' fill='%23ffd166'/><path d='M100 84V250' stroke='%23f5f5f5' stroke-width='2' fill='none'/><path d='M0 300V262Q100 220 200 262V300Z' fill='%23244d3b'/><rect x='94' y='240' width='12' height='30' fill='%23f2e3c6'/><rect x='2' y='2' width='196' height='296' fill='none' stroke='%23f5f5f5' stroke-width='4'/></svg>"
+              alt="A drawn tall picture: a kite in the sky, a hill and a post"
+              style="object-fit: cover; object-position: 50% 100%"
+            />
+          </div>
+          <figcaption><code>50% 100%</code></figcaption>
+        </figure>
+      </div>
+      <p class="note">
+        The tall picture is cropped to a wide strip. The centre, which is the
+        default, loses the kite that the picture is about. Moving the focus to
+        the top keeps it.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">cover cuts the subject, contain keeps it</h2>
+      <div class="row">
+        <figure class="solo">
+          <div class="frame">
+            <img
+              src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='200' viewBox='0 0 300 200'><rect width='300' height='200' fill='%232d3340'/><rect x='12' y='120' width='44' height='60' fill='%237aa2f7'/><rect x='71' y='90' width='44' height='90' fill='%237aa2f7'/><rect x='130' y='110' width='44' height='70' fill='%237aa2f7'/><rect x='189' y='60' width='44' height='120' fill='%237aa2f7'/><rect x='248' y='30' width='44' height='150' fill='%23ffd166'/><circle cx='270' cy='16' r='9' fill='%23e5484d'/><rect x='4' y='180' width='292' height='4' fill='%23f5f5f5'/><rect x='2' y='2' width='296' height='196' fill='none' stroke='%23f5f5f5' stroke-width='4'/></svg>"
+              alt="A drawn diagram of five bars with a red marker above the last one"
+              style="object-fit: cover"
+            />
+          </div>
+          <figcaption><code>cover</code></figcaption>
+        </figure>
+        <figure class="solo">
+          <div class="frame">
+            <img
+              src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='200' viewBox='0 0 300 200'><rect width='300' height='200' fill='%232d3340'/><rect x='12' y='120' width='44' height='60' fill='%237aa2f7'/><rect x='71' y='90' width='44' height='90' fill='%237aa2f7'/><rect x='130' y='110' width='44' height='70' fill='%237aa2f7'/><rect x='189' y='60' width='44' height='120' fill='%237aa2f7'/><rect x='248' y='30' width='44' height='150' fill='%23ffd166'/><circle cx='270' cy='16' r='9' fill='%23e5484d'/><rect x='4' y='180' width='292' height='4' fill='%23f5f5f5'/><rect x='2' y='2' width='296' height='196' fill='none' stroke='%23f5f5f5' stroke-width='4'/></svg>"
+              alt="A drawn diagram of five bars with a red marker above the last one"
+              style="object-fit: contain"
+            />
+          </div>
+          <figcaption><code>contain</code></figcaption>
+        </figure>
+      </div>
+      <p class="note">
+        A diagram of five bars and a marker. Cover leaves a sliver of the first
+        and last bars and drops the marker, which is what the picture was for. A
+        texture or a hero background can lose its edges, a diagram or a product
+        shot cannot.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp figure {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .cell.wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+  }
+
+  /* The box: a fixed shape with hatching behind the picture, so empty bands and the box edge both show. */
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+  }
+  .sp .frame {
+    width: 160px;
+    height: 160px;
+    flex: none;
+    background: repeating-linear-gradient(
+      45deg,
+      #1d1d1d 0 6px,
+      #2a2a2a 6px 12px
+    );
+    outline: 1px dashed #8a8a8a;
+  }
+  .sp .frame.small-box {
+    width: 120px;
+    height: 120px;
+  }
+  .sp .frame.strip {
+    width: 128px;
+    height: 72px;
+  }
+  .sp .frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .sp .solo {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+  }
+  .sp .solo figcaption {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+  }
+  .sp .ref {
+    display: grid;
+    gap: 4px;
+    justify-items: start;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+  }
+  .sp .ref img {
+    display: block;
+  }
+  .sp .decl {
+    justify-self: start;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: #2b3a55;
+    color: #e6eeff;
+  }
+</style>

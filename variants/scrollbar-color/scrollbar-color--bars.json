@@ -1,0 +1,13 @@
+{
+  "id": "scrollbar-color--bars",
+  "entry": "scrollbar-color",
+  "title": "The platform bar, a set pair, a thin bar and no bar",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "A light and a dark platform bar, a thumb and track pair, a thin bar, a thumb too close to its track, a removed bar and how overlay bars hide.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "scrollbar-color/bars.html"
+}

@@ -1,0 +1,411 @@
+<main class="sp" id="sp-top">
+  <h1>Additive colour</h1>
+  <p class="lead">
+    A screen has no ink: each pixel glows in three primaries and the eye sums
+    them. More light mixed in means brighter, where more ink means darker. Both
+    arrangements are drawn side by side below.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Lights add: red, green and blue</h2>
+      <div
+        class="stage black"
+        role="img"
+        aria-label="Three overlapping circles of light on black, red, green and blue. Where two meet they make yellow, cyan or magenta, and where all three meet they make white."
+      >
+        <div class="trio">
+          <span class="dot light r"></span>
+          <span class="dot light g"></span>
+          <span class="dot light b"></span>
+        </div>
+      </div>
+      <p class="code-line"><code>mix-blend-mode: screen</code></p>
+      <p class="note">
+        Two lights give a secondary: red with green is yellow, green with blue
+        is cyan, blue with red is magenta. With all three at full strength the
+        sum is white.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Inks subtract: cyan, magenta and yellow</h2>
+      <div
+        class="stage white"
+        role="img"
+        aria-label="Three overlapping circles of ink on white, cyan, magenta and yellow. Where two meet they make blue, green or red, and where all three meet they make black."
+      >
+        <div class="trio">
+          <span class="dot ink c"></span>
+          <span class="dot ink m"></span>
+          <span class="dot ink y"></span>
+        </div>
+      </div>
+      <p class="code-line"><code>mix-blend-mode: multiply</code></p>
+      <p class="note">
+        Each layer of ink absorbs some of the light that reaches the paper, so
+        more layers mean a darker mix. This opposite arrangement is called
+        subtractive colour.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">A pixel is three emitters</h2>
+      <ul class="sums">
+        <li>
+          <span class="pixel" aria-hidden="true">
+            <span class="sub on-r"></span><span class="sub on-g"></span
+            ><span class="sub off"></span>
+          </span>
+          <span class="seen s-yellow" aria-hidden="true"></span>
+          <span class="sum-text"
+            ><span class="who">Red + green</span>
+            <code>rgb(255 255 0)</code> yellow</span
+          >
+        </li>
+        <li>
+          <span class="pixel" aria-hidden="true">
+            <span class="sub off"></span><span class="sub on-g"></span
+            ><span class="sub on-b"></span>
+          </span>
+          <span class="seen s-cyan" aria-hidden="true"></span>
+          <span class="sum-text"
+            ><span class="who">Green + blue</span>
+            <code>rgb(0 255 255)</code> cyan</span
+          >
+        </li>
+        <li>
+          <span class="pixel" aria-hidden="true">
+            <span class="sub on-r"></span><span class="sub off"></span
+            ><span class="sub on-b"></span>
+          </span>
+          <span class="seen s-magenta" aria-hidden="true"></span>
+          <span class="sum-text"
+            ><span class="who">Blue + red</span>
+            <code>rgb(255 0 255)</code> magenta</span
+          >
+        </li>
+        <li>
+          <span class="pixel" aria-hidden="true">
+            <span class="sub on-r"></span><span class="sub on-g"></span
+            ><span class="sub on-b"></span>
+          </span>
+          <span class="seen s-white" aria-hidden="true"></span>
+          <span class="sum-text"
+            ><span class="who">Red + green + blue</span>
+            <code>rgb(255 255 255)</code> white</span
+          >
+        </li>
+      </ul>
+      <p class="note">
+        Each row shows which of the three emitters are lit (left) and the colour
+        the eye adds them up to (right). With every emitter off the pixel is
+        black, and no colour can be darker than that.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Blue light plus yellow light</h2>
+      <div
+        class="stage black"
+        role="img"
+        aria-label="A blue circle and a yellow circle of light on black. Where they overlap the colour is white, not green."
+      >
+        <div class="pair">
+          <span class="dot light b2"></span>
+          <span class="dot light y2"></span>
+        </div>
+      </div>
+      <p class="note">
+        Paint teaches that blue and yellow make green. Light adds instead:
+        yellow is already red plus green, so with blue added all three primaries
+        are present and the overlap is white.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Adding is not averaging</h2>
+      <div
+        class="stage black"
+        role="img"
+        aria-label="Two pairs of overlapping squares on black, red with green. On the left the green square is laid over the red at 50 percent and the overlap is a dull olive. On the right the green is screened over the red and the overlap is a bright yellow."
+      >
+        <div class="squares">
+          <div class="sq-pair">
+            <span class="sq red"></span>
+            <span class="sq green half"></span>
+          </div>
+          <div class="sq-pair">
+            <span class="sq red"></span>
+            <span class="sq green add"></span>
+          </div>
+        </div>
+      </div>
+      <p class="note">
+        Left: green at 50 percent alpha over red, an average that gives a dull
+        olive. Right: the same green with <code>screen</code>, which adds the
+        light and gives yellow.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .cell.wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+    overflow-wrap: anywhere;
+  }
+  .sp .code-line {
+    overflow-wrap: anywhere;
+  }
+
+  /* The stage is its own stacking context, so blending stays inside it. */
+  .sp .stage {
+    position: relative;
+    isolation: isolate;
+    height: 12rem;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .sp .stage.black {
+    background: #000000;
+    border: 1px solid #2e2e2e;
+  }
+  .sp .stage.white {
+    background: #ffffff;
+  }
+  .sp .trio,
+  .sp .pair {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+  }
+  .sp .trio {
+    width: 10.5rem;
+    height: 9.5rem;
+  }
+  .sp .pair {
+    width: 9.5rem;
+    height: 6rem;
+  }
+  .sp .dot {
+    position: absolute;
+    width: 6rem;
+    height: 6rem;
+    border-radius: 50%;
+  }
+  .sp .light {
+    mix-blend-mode: screen;
+  }
+  .sp .ink {
+    mix-blend-mode: multiply;
+  }
+  .sp .trio .dot:nth-child(1) {
+    left: 0;
+    top: 0;
+  }
+  .sp .trio .dot:nth-child(2) {
+    left: 4.5rem;
+    top: 0;
+  }
+  .sp .trio .dot:nth-child(3) {
+    left: 2.25rem;
+    top: 3.5rem;
+  }
+  .sp .dot.r {
+    background: #ff0000;
+  }
+  .sp .dot.g {
+    background: #00ff00;
+  }
+  .sp .dot.b {
+    background: #0000ff;
+  }
+  .sp .dot.c {
+    background: #00ffff;
+  }
+  .sp .dot.m {
+    background: #ff00ff;
+  }
+  .sp .dot.y {
+    background: #ffff00;
+  }
+  .sp .dot.b2 {
+    left: 0;
+    top: 0;
+    background: #0000ff;
+  }
+  .sp .dot.y2 {
+    left: 3.5rem;
+    top: 0;
+    background: #ffff00;
+  }
+
+  /* A pixel drawn as three emitters, beside the colour they add up to. */
+  .sp .sums {
+    display: grid;
+    gap: 12px 24px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .sums li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .sp .pixel {
+    flex: none;
+    display: flex;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 6px;
+    background: #000000;
+  }
+  .sp .sub {
+    display: block;
+    width: 0.75rem;
+    height: 2.25rem;
+    border-radius: 2px;
+  }
+  .sp .on-r {
+    background: #ff0000;
+  }
+  .sp .on-g {
+    background: #00ff00;
+  }
+  .sp .on-b {
+    background: #0000ff;
+  }
+  .sp .off {
+    background: #1f1f1f;
+  }
+  .sp .seen {
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 6px;
+  }
+  .sp .s-yellow {
+    background: rgb(255 255 0);
+  }
+  .sp .s-cyan {
+    background: rgb(0 255 255);
+  }
+  .sp .s-magenta {
+    background: rgb(255 0 255);
+  }
+  .sp .s-white {
+    background: rgb(255 255 255);
+  }
+  .sp .sum-text {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+    font-size: 0.875rem;
+    line-height: 1.3;
+    color: #d4d4d4;
+  }
+  .sp .who {
+    font-weight: 500;
+    color: #f5f5f5;
+  }
+
+  /* Averaging against adding: the same two squares, two ways. */
+  .sp .squares {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 0 8px;
+  }
+  .sp .sq-pair {
+    position: relative;
+    width: 5.5rem;
+    height: 5.5rem;
+  }
+  .sp .sq {
+    position: absolute;
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+  .sp .sq.red {
+    left: 0;
+    top: 0;
+    background: #ff0000;
+  }
+  .sp .sq.green {
+    left: 2rem;
+    top: 2rem;
+    background: #00ff00;
+  }
+  .sp .sq.green.half {
+    opacity: 0.5;
+  }
+  .sp .sq.green.add {
+    mix-blend-mode: screen;
+  }
+</style>

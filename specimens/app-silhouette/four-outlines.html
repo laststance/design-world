@@ -1,0 +1,416 @@
+<main class="sp" id="sp-top">
+  <h1>App silhouette</h1>
+  <p class="lead">
+    What is left of an application window when its contents are taken out: which
+    bars and panes it has and where each one sits. The same content looks like a
+    different app in each outline.
+  </p>
+  <ul class="key" aria-label="Colour key of the drawings">
+    <li class="k-title">Title bar</li>
+    <li class="k-nav">Navigation</li>
+    <li class="k-cmd">Menus and commands</li>
+    <li class="k-tabs">Tabs</li>
+    <li class="k-area">Content</li>
+  </ul>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">No silhouette chosen: every bar added</h2>
+      <div
+        class="win piled"
+        role="group"
+        aria-label="A window with every kind of bar"
+      >
+        <div class="bar-title">Title bar</div>
+        <div class="bar-cmd">Menu strip</div>
+        <div class="bar-cmd alt">Command bar</div>
+        <div class="bar-tabs"><span class="on">Tab</span><span>Tab</span></div>
+        <div class="bar-nav band">Navigation band</div>
+        <div class="bar-nav pane">Pane</div>
+        <div class="area">Content, what is left</div>
+      </div>
+      <p class="note">
+        Each control was added where there was room. Five bars share the top and
+        a pane takes the side, so the content has a sliver. The window still has
+        a silhouette, but nobody chose it.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Top navigation</h2>
+      <div class="win top" role="group" aria-label="Top navigation silhouette">
+        <div class="bar-title">Title bar</div>
+        <div class="bar-nav">
+          <span class="on">Library</span><span>Albums</span><span>People</span>
+        </div>
+        <div class="area">
+          <i class="tile" aria-hidden="true"></i>
+          <i class="tile" aria-hidden="true"></i>
+          <i class="tile" aria-hidden="true"></i>
+          <i class="tile" aria-hidden="true"></i>
+        </div>
+      </div>
+      <p class="note">
+        One band under the title bar. The content gets the widest area, and the
+        band holds only a few destinations.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Menu bar</h2>
+      <div class="win menubar" role="group" aria-label="Menu bar silhouette">
+        <div class="bar-title">Title bar</div>
+        <div class="bar-cmd">File · Edit · View</div>
+        <div class="bar-cmd alt">Bold · Italic · Link</div>
+        <div class="area">
+          <i class="line" aria-hidden="true"></i>
+          <i class="line short" aria-hidden="true"></i>
+          <i class="line" aria-hidden="true"></i>
+        </div>
+      </div>
+      <p class="note">
+        A short strip of menus and a command bar over one document. Attention
+        stays on the thing being edited.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Left navigation</h2>
+      <div
+        class="win left"
+        role="group"
+        aria-label="Left navigation silhouette"
+      >
+        <div class="bar-nav">
+          <span class="on">General</span><span>Sound</span><span>Network</span
+          ><span>Account</span>
+        </div>
+        <div class="bar-title">Title bar</div>
+        <div class="area">
+          <i class="line" aria-hidden="true"></i>
+          <i class="line short" aria-hidden="true"></i>
+          <i class="line" aria-hidden="true"></i>
+        </div>
+      </div>
+      <p class="note">
+        A full-height pane beside the content. It carries many destinations and
+        takes width from the content to do it.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Tab view</h2>
+      <div class="win tabview" role="group" aria-label="Tab view silhouette">
+        <div class="bar-tabs">
+          <span class="on">Draft</span><span>Plan</span><span>Log</span
+          ><span>+</span>
+        </div>
+        <div class="area">
+          <i class="line" aria-hidden="true"></i>
+          <i class="line short" aria-hidden="true"></i>
+          <i class="line" aria-hidden="true"></i>
+        </div>
+      </div>
+      <p class="note">
+        Tabs attach to the top edge of the content itself. This is the outline
+        of an app built on several documents open at once.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Furniture and arrangement</h2>
+      <div class="split">
+        <ul class="parts" aria-label="Single pieces of chrome">
+          <li class="k-title">Title bar</li>
+          <li class="k-cmd">Toolbar</li>
+          <li class="k-nav">Navigation pane</li>
+          <li class="k-tabs">Set of tabs</li>
+        </ul>
+        <p class="arrow" aria-hidden="true">arranged as</p>
+        <div
+          class="win left small"
+          role="group"
+          aria-label="The pieces arranged as a left navigation silhouette"
+        >
+          <div class="bar-nav"><span class="on">One</span><span>Two</span></div>
+          <div class="bar-title">Title bar</div>
+          <div class="area">
+            <i class="line" aria-hidden="true"></i>
+          </div>
+        </div>
+      </div>
+      <p class="note">
+        Chrome is the single pieces. The silhouette is how they are arranged,
+        and a reader recognises the arrangement before reading any label.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .cell.wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+
+  /* One colour per kind of part, always with its word beside it. */
+  .sp .key,
+  .sp .parts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.75rem;
+    line-height: 1.3;
+  }
+  .sp .key li,
+  .sp .parts li {
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .sp .k-title {
+    background: #3a3a40;
+    color: #f0f0f0;
+  }
+  .sp .k-nav {
+    background: #2b3a55;
+    color: #e6eeff;
+  }
+  .sp .k-cmd {
+    background: #1f4a44;
+    color: #d6f5ef;
+  }
+  .sp .k-tabs {
+    background: #4a3570;
+    color: #eee6ff;
+  }
+  .sp .k-area {
+    background: #1c1c1c;
+    color: #d4d4d4;
+    border: 1px dashed #6b6b6b;
+  }
+
+  /* A drawn window: its parts are set by the modifier of each silhouette. */
+  .sp .win {
+    display: grid;
+    min-width: 0;
+    height: 11rem;
+    overflow: hidden;
+    border: 1px solid #4a4a4a;
+    border-radius: 8px;
+    background: #0f0f0f;
+    font-size: 0.75rem;
+    line-height: 1.3;
+  }
+  .sp .bar-title {
+    padding: 6px 10px;
+    background: #3a3a40;
+    color: #f0f0f0;
+    font-weight: 600;
+  }
+  .sp .bar-nav {
+    background: #2b3a55;
+    color: #e6eeff;
+  }
+  .sp .bar-cmd {
+    padding: 5px 10px;
+    background: #1f4a44;
+    color: #d6f5ef;
+  }
+  .sp .bar-cmd.alt {
+    background: #18373a;
+  }
+  .sp .bar-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 4px 8px 0;
+    background: #2f2250;
+    color: #eee6ff;
+  }
+  .sp .bar-tabs span {
+    padding: 4px 10px;
+    border-radius: 6px 6px 0 0;
+  }
+  .sp .bar-tabs span.on {
+    background: #4a3570;
+    font-weight: 600;
+  }
+  .sp .bar-nav span {
+    padding: 4px 8px;
+    border-radius: 4px;
+  }
+  .sp .bar-nav span.on {
+    background: #e6eeff;
+    color: #1a2438;
+    font-weight: 600;
+  }
+  .sp .area {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 6px;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px dashed #6b6b6b;
+    color: #d4d4d4;
+  }
+  .sp .tile {
+    flex: 1 1 3rem;
+    height: 2.25rem;
+    border-radius: 4px;
+    background: #4b4b52;
+  }
+  .sp .line {
+    flex: 1 1 100%;
+    height: 8px;
+    border-radius: 4px;
+    background: #4b4b52;
+  }
+  .sp .line.short {
+    flex-basis: 60%;
+  }
+
+  /* Top navigation: a band under the title bar. */
+  .sp .win.top {
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+  .sp .win.top .bar-nav {
+    display: flex;
+    gap: 4px;
+    padding: 5px 8px;
+  }
+
+  /* Menu bar: menus and commands over one document. */
+  .sp .win.menubar {
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+  }
+
+  /* Left navigation: a pane over the full height, the title bar over the content only. */
+  .sp .win.left {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .sp .win.left .bar-nav {
+    grid-row: 1 / span 2;
+    display: grid;
+    align-content: start;
+    gap: 2px;
+    padding: 6px 4px;
+  }
+  .sp .win.left .bar-title {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .sp .win.left .area {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .sp .win.left.small {
+    height: 7.5rem;
+  }
+
+  /* Tab view: the tabs sit on the top edge of the content. */
+  .sp .win.tabview {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  /* Every bar at once: the content is what is left. */
+  .sp .win.piled {
+    grid-template-columns: 5rem minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto auto minmax(0, 1fr);
+    height: 13rem;
+  }
+  .sp .win.piled > .bar-title,
+  .sp .win.piled > .bar-cmd,
+  .sp .win.piled > .bar-tabs,
+  .sp .win.piled > .bar-nav.band {
+    grid-column: 1 / -1;
+  }
+  .sp .win.piled .bar-nav.band {
+    padding: 4px 10px;
+  }
+  .sp .win.piled .bar-nav.pane {
+    grid-column: 1;
+    grid-row: 6;
+    padding: 6px 10px;
+  }
+  .sp .win.piled .area {
+    grid-column: 2;
+    grid-row: 6;
+    min-height: 0;
+    padding: 4px 10px;
+  }
+
+  /* Furniture beside the arrangement. */
+  .sp .split {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+  }
+  .sp .split .parts {
+    flex: 0 1 12rem;
+  }
+  .sp .arrow {
+    color: #b3b3b3;
+    font-size: 0.75rem;
+  }
+  .sp .split .win {
+    flex: 1 1 12rem;
+  }
+</style>
