@@ -6,8 +6,10 @@
  * and Blume's own layouts leave it out for the same reason.
  *
  * It is the one place that brings in Blume's internal sheet for bare pages, `blume:examples-theme` (Tailwind's reset
- * and utilities, and Blume's tokens): if Blume renames that sheet, this file alone changes. It also serves Albert
- * Sans, so that a still taken on one machine and the specimen running on another set their text alike.
+ * and utilities, and Blume's tokens): if Blume renames that sheet, this file alone changes. It also serves the site's
+ * own four faces of Albert Sans (`fonts/albert-sans/`, with the `tnum` feature that `tabular-nums` asks for) and Geist
+ * Mono, so that a still taken on one machine and the specimen running on another set their text alike, and the
+ * digits of a table line up.
  *
  * Rendered by the specimen route (`pages/_specimens/[id].astro`) around the specimen host.
  *
@@ -18,9 +20,6 @@
  * </SpecimenDocument>
  * ```
  */
-import '@fontsource/albert-sans/latin-400.css'
-import '@fontsource/albert-sans/latin-500.css'
-import '@fontsource/albert-sans/latin-600.css'
 import '@fontsource/geist-mono/latin-400.css'
 import '@fontsource/geist-mono/latin-500.css'
 import 'blume:examples-theme'
@@ -47,6 +46,42 @@ const { title } = Astro.props
 </html>
 
 <style is:global>
+  /* The site's four faces of Albert Sans: Fontsource's own, with ten tabular digits and a `tnum` feature added
+     (`fonts/albert-sans/make-tabular-figures.py`), so that `font-variant-numeric: tabular-nums` does what it says in a
+     specimen as it does on the site. */
+  @font-face {
+    font-family: 'Albert Sans';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/albert-sans/albert-sans-latin-400-normal.woff2')
+      format('woff2');
+  }
+  @font-face {
+    font-family: 'Albert Sans';
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/albert-sans/albert-sans-latin-400-italic.woff2')
+      format('woff2');
+  }
+  @font-face {
+    font-family: 'Albert Sans';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('../fonts/albert-sans/albert-sans-latin-500-normal.woff2')
+      format('woff2');
+  }
+  @font-face {
+    font-family: 'Albert Sans';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('../fonts/albert-sans/albert-sans-latin-600-normal.woff2')
+      format('woff2');
+  }
+
   /* Blume's sheet leaves a bare page's body transparent for its own preview frames; a specimen paints its own. */
   body.specimen-body {
     margin: 0;
@@ -56,12 +91,22 @@ const { title } = Astro.props
        length, a shrink-to-fit item, a line that wraps) came out a pixel apart: this gives every browser the font's own
        advances. */
     text-rendering: geometricPrecision;
+    /* Letters are drawn in grey, as on the site, not in the heavier subpixel weight a Mac gives light text on dark. */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    /* The monospace face of every specimen is Geist Mono, which the page serves: Tailwind's `font-mono` is the
+       machine's own face (SF Mono, DejaVu Sans Mono), whose width and height differ from one machine to the next. It is
+       set on the body: the theme sheet declares its own `--font-mono` on the root, which a rule on the root lost to. */
+    --font-mono: 'Geist Mono', ui-monospace, monospace;
   }
 
-  /* The monospace face of every specimen is Geist Mono, which the page serves: Tailwind's `font-mono` is the machine's
-     own face (SF Mono, DejaVu Sans Mono), whose width and height differ from one machine to the next. */
-  :root {
-    --font-mono: 'Geist Mono', ui-monospace, monospace;
+  /* A heading breaks its lines in balance, and a block of words with no line that ends on one word alone, as the
+     site's own do (`DESIGN.md`, "Type"). No specificity: a specimen that sets its own wrap keeps it. */
+  :where(h1, h2, h3) {
+    text-wrap: balance;
+  }
+  :where(p, li, dd, figcaption, blockquote, td) {
+    text-wrap: pretty;
   }
 
   /* A button, a field and the rest of the controls take `text-rendering: auto` from the browser's own sheet, not the

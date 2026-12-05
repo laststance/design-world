@@ -622,8 +622,8 @@ inert. The four faces the site serves are Fontsource's own with ten tabular digi
 the widest digit's width) and a `tnum` feature added, by `fonts/albert-sans/make-tabular-figures.py`; nothing else in
 them changes. The OFL allows a modified version (no Reserved Font Name is declared) and `fonts/albert-sans/OFL.txt` goes
 with the files. `lib/tabular-figures.test.ts` reads each served face's features and widths and fails when one loses
-`tnum`; `tests/site/numerals.spec.ts` measures the digits in a browser. A specimen's document keeps Fontsource's
-unmodified faces: a thing shown there carries its own rule.
+`tnum`; `tests/site/numerals.spec.ts` measures the digits in a browser. A specimen's document serves the same four
+faces ("Specimens: feedback, motion and states").
 
 Licences, read from the installed packages on 2026-11-30 (the `license` field of each `package.json`, `pnpm view`,
 the package's `LICENSE` file and its `metadata.json`):
@@ -939,6 +939,42 @@ no list of exceptions kept in a test.
   the control's accessible name, and a screen reader says "black circle Header". The name of a control opens with a
   letter, a number or a sign of arithmetic, never with a pictograph. Test: `specimen-rules.test.ts` reads every
   recorded accessibility tree (`variants/**/*.aria.yml`) and fails on a control whose name opens with one.
+- **The document renders type as the site does.** The specimen's document draws its letters in grey
+  (`-webkit-font-smoothing: antialiased`), breaks a heading in balance (`text-wrap: balance`) and a block of words with
+  no line that ends on one word alone (`text-wrap: pretty` on `p`, `li`, `dd`, `figcaption`, `blockquote` and `td`),
+  as "Type" says of the site; a rule of no specificity, so that a specimen that sets its own wrap keeps it. The faces
+  are the site's own: the four of Albert Sans of `fonts/albert-sans/`, which carry the `tnum` feature that
+  `font-variant-numeric: tabular-nums` asks for (Fontsource's have none, so a column of numbers did not line up), and
+  Geist Mono. Monospace is Geist Mono and nothing else: `--font-mono` is set on the body, and a specimen never names
+  `ui-monospace`, `SF Mono`, `Menlo` or `Consolas`, whose width and height differ from one machine to the next. Tests:
+  `tests/site/specimen-text.spec.ts`, `specimen-rules.test.ts`, `tests/site/numerals.spec.ts`.
+- **No text under 13px.** Text of a specimen is drawn at 13px or more, in every window (390, 768 and 1280), as "Type"
+  holds the site's labels to ("nothing goes below 13px"); an SVG's text by the size it comes to on the screen. A
+  drawing whose small words are the point (the phone of a viewport specimen, a wireframe) is a picture, `aria-hidden`,
+  and no text to read; the document raises Tailwind's smallest step (`text-xs`) to 13px. A line's height is never 0 on
+  text that has a line of its own (`leading-[0]` collapses chips to slivers): only an inline `code` in a line of text
+  may have it. Test: `tests/site/specimen-text.spec.ts`.
+- **A control is 40px with a mouse.** With a fine pointer the area where a mouse lands on a control is at least 40 by
+  40px (`tests/site/hit-area.ts`, measured by the lattice, a stretched `::after` counts); with a coarse pointer it
+  stays 44. Test: `tests/site/specimen-controls.spec.ts`.
+- **Nested corners are concentric.** A rounded surface inside another, where the gap between their edges (the border
+  counted) is 13px or less, has the radius of the outer one less that gap, and never the outer's own radius or more
+  where the gap is 8px or less (equal radii make the inner surface look pinched). A state key's item is no surface
+  round its sample, only a hairline above it: the samples keep the radius of the thing they show. Test:
+  `tests/site/specimen-radii.spec.ts`.
+- **A specimen fits the stage's narrowest window.** At 342px (the window a 390px phone gives the stage,
+  `narrowWindowOf`) and at 390px no element passes the right edge of its card and the document does not scroll sideways.
+  A row of choices never wraps inside a round track: it scrolls, or stacks in a track whose radius fits. Test:
+  `tests/site/specimen-fit.spec.ts`.
+- **A framed specimen starts at its sample.** A static specimen's title and the paragraph that restates the definition
+  stand on its own page, which is a page that needs a title, and go when the stage frames it (the frame's address
+  carries the token): "A page says each thing once". The stills and the trees are recorded framed. Test:
+  `tests/site/specimen-fit.spec.ts`.
+- **A card is as tall as its words, and a line breaks where a reader would.** In the two-column grid a cell is as tall
+  as its own content (`align-items: start`; no cell has 80px of empty room under its last child at 768 and 1280). A
+  number stays with its unit (a no-break space) and a CSS name or an identifier stands whole on one line. A printed code
+  sample is written as lines of its own (a `pre`, or `white-space: pre-wrap` on text with no template indentation), so
+  that no line begins with the eight spaces of the source. Test: `tests/site/specimen-fit.spec.ts`.
 - **A scroll never moves for a stop in view.** The specimen page's scroll padding is 64px (`scroll-padding` of every
   element), which reveals a focused control whole; the 240px that Firefox needs (it scrolls a focused control into view
   only when none of it lies inside the padded scroller) stands under `@supports (-moz-appearance: none)` and so is
