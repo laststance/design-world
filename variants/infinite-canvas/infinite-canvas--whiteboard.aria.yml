@@ -1,0 +1,54 @@
+- main:
+  - heading "Planning board" [level=1]
+  - paragraph: Drag the empty canvas or press the arrow keys to pan. Hold Ctrl or Cmd and turn the wheel, pinch with two fingers, or press + and - to zoom. Press Space on an object to select it, the arrow keys to move it, Enter to edit a note and Delete to remove it.
+  - paragraph:
+    - text: "State:"
+    - strong: Idle
+    - text: · 3 objects
+  - status: Ready. Drag the empty canvas to pan. Hold Ctrl or Cmd and turn the wheel to zoom.
+  - group "Objects":
+    - button "Add note"
+    - button "Add shape"
+    - button "Edit text" [disabled]
+    - button "Delete" [disabled]
+  - group "View":
+    - button "Zoom out"
+    - text: Zoom 100%
+    - button "Zoom in"
+    - button "Reset view"
+    - button "Show all"
+  - group "Whiteboard canvas":
+    - 'button "Sticky note: Ship the draft"': Ship the draft
+    - 'button "Shape: Ellipse 1"': Ellipse 1
+    - 'button "Sticky note: Far corner"': Far corner
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the whiteboard, held still and named. Use the canvas above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Idle" [level=3]
+        - paragraph: "Nothing is selected and the view is at 100 percent: the objects wait where they were put."
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over an object: its fill gets lighter and its border turns white. A touch screen has no hover."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is on an object: a white ring stands off its edge, three pixels wide at every zoom."
+      - listitem:
+        - heading "Selected" [level=3]
+        - paragraph: "The object is chosen: it has a white border and a white ring. The arrow keys move it, Delete removes it."
+      - listitem:
+        - heading "Editing" [level=3]
+        - paragraph: A note’s text is open for typing, with a ring on the note. Escape finishes and the note keeps what was typed.
+      - listitem:
+        - heading "Dragging" [level=3]
+        - paragraph: "A pointer carries the object: its border turns dashed and it turns a little see-through while it moves."
+      - listitem:
+        - heading "Panning" [level=3]
+        - paragraph: "A pointer is down on the empty canvas and moves the view: the grid slides under the objects and the canvas border brightens."
+      - listitem:
+        - heading "Zoomed" [level=3]
+        - paragraph: "The zoom is not 100 percent: the dots of the grid spread or close up, and the level shows as a number in the toolbar."
+      - listitem:
+        - heading "Empty canvas" [level=3]
+        - paragraph: "No object is left: the canvas says so in words, keeps its grid and still pans and zooms."
