@@ -1,0 +1,180 @@
+- main:
+  - heading "Shared folder" [level=1]
+  - paragraph: Press a column name to sort. Type or choose a status to filter. Tick rows to act on them. Everything here works with the keyboard.
+  - paragraph:
+    - text: "State:"
+    - strong: Rest
+  - status: Ready. Press a column name to sort, type to filter, and tick rows to select them.
+  - text: Search files
+  - textbox "Search files":
+    - /placeholder: Name or kind
+  - group "Status":
+    - text: Status
+    - button "All" [pressed]
+    - button "Draft"
+    - button "In review"
+    - button "Published"
+    - button "Clear filters" [disabled]
+  - group "Load":
+    - text: Load
+    - button "Reload"
+    - button "Next load fails"
+  - paragraph: 30 files · Not sorted
+  - paragraph: Select rows to see the bulk actions.
+  - region "Files table":
+    - table "Files in the shared folder":
+      - caption: Files in the shared folder
+      - rowgroup:
+        - row "Select Select all files on this page Name Kind Status Size Modified":
+          - columnheader "Select Select all files on this page":
+            - text: Select
+            - checkbox "Select all files on this page"
+          - columnheader "Name":
+            - button "Name"
+          - columnheader "Kind":
+            - button "Kind"
+          - columnheader "Status":
+            - button "Status"
+          - columnheader "Size":
+            - button "Size"
+          - columnheader "Modified":
+            - button "Modified"
+      - rowgroup:
+        - row "Select Sales forecast Sales forecast Spreadsheet In review 720 KB 18 Mar 2026":
+          - cell "Select Sales forecast":
+            - checkbox "Select Sales forecast"
+          - rowheader "Sales forecast"
+          - cell "Spreadsheet"
+          - cell "In review"
+          - cell "720 KB"
+          - cell "18 Mar 2026"
+        - row "Select Launch checklist Launch checklist Checklist Published 31 KB 30 Mar 2026":
+          - cell "Select Launch checklist":
+            - checkbox "Select Launch checklist"
+          - rowheader "Launch checklist"
+          - cell "Checklist"
+          - cell "Published"
+          - cell "31 KB"
+          - cell "30 Mar 2026"
+        - row "Select Pricing table Pricing table Spreadsheet Draft 150 KB 19 Apr 2026":
+          - cell "Select Pricing table":
+            - checkbox "Select Pricing table"
+          - rowheader "Pricing table"
+          - cell "Spreadsheet"
+          - cell "Draft"
+          - cell "150 KB"
+          - cell "19 Apr 2026"
+        - row "Select Onboarding guide Onboarding guide Document In review 860 KB 3 Mar 2026":
+          - cell "Select Onboarding guide":
+            - checkbox "Select Onboarding guide"
+          - rowheader "Onboarding guide"
+          - cell "Document"
+          - cell "In review"
+          - cell "860 KB"
+          - cell "3 Mar 2026"
+        - row "Select Support playbook Support playbook Document Published 380 KB 21 Feb 2026":
+          - cell "Select Support playbook":
+            - checkbox "Select Support playbook"
+          - rowheader "Support playbook"
+          - cell "Document"
+          - cell "Published"
+          - cell "380 KB"
+          - cell "21 Feb 2026"
+        - row "Select Monthly report Monthly report Spreadsheet Published 420 KB 1 Apr 2026":
+          - cell "Select Monthly report":
+            - checkbox "Select Monthly report"
+          - rowheader "Monthly report"
+          - cell "Spreadsheet"
+          - cell "Published"
+          - cell "420 KB"
+          - cell "1 Apr 2026"
+        - row "Select Weekly update Weekly update Slides Published 2.1 MB 14 Apr 2026":
+          - cell "Select Weekly update":
+            - checkbox "Select Weekly update"
+          - rowheader "Weekly update"
+          - cell "Slides"
+          - cell "Published"
+          - cell "2.1 MB"
+          - cell "14 Apr 2026"
+        - row "Select Hiring plan Hiring plan Document Draft 72 KB 11 Apr 2026":
+          - cell "Select Hiring plan":
+            - checkbox "Select Hiring plan"
+          - rowheader "Hiring plan"
+          - cell "Document"
+          - cell "Draft"
+          - cell "72 KB"
+          - cell "11 Apr 2026"
+        - row "Select Brand guidelines Brand guidelinesLocked Document Published 2.3 MB 18 Jan 2026":
+          - cell "Select Brand guidelines":
+            - checkbox "Select Brand guidelines" [disabled]
+          - rowheader "Brand guidelinesLocked"
+          - cell "Document"
+          - cell "Published"
+          - cell "2.3 MB"
+          - cell "18 Jan 2026"
+        - row "Select Annual budget Annual budget Spreadsheet Published 640 KB 3 Feb 2026":
+          - cell "Select Annual budget":
+            - checkbox "Select Annual budget"
+          - rowheader "Annual budget"
+          - cell "Spreadsheet"
+          - cell "Published"
+          - cell "640 KB"
+          - cell "3 Feb 2026"
+  - paragraph: Showing 1 to 10 of 30 files
+  - text: Rows per page
+  - combobox "Rows per page":
+    - option "5"
+    - option "10" [selected]
+    - option "25"
+  - navigation "Pagination":
+    - list:
+      - listitem:
+        - button "Previous" [disabled]
+      - listitem:
+        - button "Page 1": "1"
+      - listitem:
+        - button "Page 2": "2"
+      - listitem:
+        - button "Page 3": "3"
+      - listitem:
+        - button "Next"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the table, held still and named. Use the table above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Rest" [level=3]
+        - paragraph: "A row nobody is touching: an empty box and plain words."
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over a row: its surface turns lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is on a control, here a column button: a white outline stands off its edge."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: "A mouse button or a finger is down on a control: its face turns darker for as long as it is held."
+      - listitem:
+        - heading "Sorted ascending" [level=3]
+        - paragraph: The column the rows are sorted by shows an upward triangle and an underline, and its header says aria-sort ascending.
+      - listitem:
+        - heading "Sorted descending" [level=3]
+        - paragraph: A second press turns the triangle down and sorts from high to low. A third press takes the sort off.
+      - listitem:
+        - heading "Selected" [level=3]
+        - paragraph: A ticked row has a stronger face and a white bar at its left edge, and the count of selected rows shows above the table.
+      - listitem:
+        - heading "Indeterminate" [level=3]
+        - paragraph: The box in the header shows a dash while some rows of the page are selected and not all of them.
+      - listitem:
+        - heading "Disabled row" [level=3]
+        - paragraph: A locked row says Locked in words. Its box is dashed and cannot be ticked.
+      - listitem:
+        - heading "Loading" [level=3]
+        - paragraph: While the files load, grey bars stand where the words will be. They stand still for a reader who asked for less motion.
+      - listitem:
+        - heading "Empty" [level=3]
+        - paragraph: When no file matches the filters, the table says so and offers Clear filters.
+      - listitem:
+        - heading "Error" [level=3]
+        - paragraph: When the files fail to load, the table says so and offers Try again.

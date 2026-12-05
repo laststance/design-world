@@ -1,0 +1,105 @@
+---
+title: Data table
+description: A data table is a table of records, one per row and one field per column, that the reader can reorder, narrow down, page through and pick rows from, so that a whole set can be worked on and not only read.
+type: term
+mode: wide
+area: components
+otherNames:
+  - Table View
+  - sortable table
+  - index table
+describedAs:
+  - a list of records with a header row you press to sort
+  - rows of items with checkboxes and a bar of actions for the ones you tick
+  - an arrow beside a column heading that turns around when pressed
+  - a long list with a search box above it and page numbers below
+  - a spreadsheet-looking list where the cells cannot be edited
+describedAsJa:
+  - 見出しを押すと並び替わる一覧表
+  - 行の左にチェックボックスがあり、選ぶとまとめて操作できる表
+  - 列の名前の横の矢印を押すと順番が入れ替わるリスト
+  - 上に検索ボックス、下にページ番号が付いた長い一覧
+  - 表計算ソフトに似ているが、セルは書き換えられない一覧
+notTheSameAs:
+  - entry: card-grid
+    difference: each item sits in a tile of its own; a data table lines the records up in columns so that one field can be compared down the rows
+usedFor: 'Admin screens, inboxes, file managers and back offices show invoices, orders, users or files in a data table. The person scans a long list, sorts it by the column that matters, narrows it with a search, and ticks several rows to act on them together. Paging keeps a big list light to draw. Tiles or a plain list give no columns to compare and no rows to pick.'
+checks:
+  - A press on a sortable column header cycles ascending, descending and none, sets aria-sort on that header alone, and shows the direction by the shape of an arrow and in words.
+  - The header checkbox shows a dash while only some rows of the page are selected, a row that cannot be selected says so in words, and a bar with the selected count and its actions appears while rows are selected.
+  - Sorting, filtering, selecting and paging work by keyboard alone and every change is said in a live region, and at 390 px the table scrolls inside its own labelled region that takes focus, which keeps the column headers that stacked rows would lose.
+read:
+  - title: Data table
+    url: https://www.carbondesignsystem.com/building-blocks/core/components/data-table/guidelines
+    publisher: Carbon Design System
+    kind: Guidelines
+    lookFor: the heading "Data table" and its variants "Default" and "With selection"
+  - title: Data table
+    url: https://vocab.design/data-table
+    publisher: vocab.design
+    kind: Reference
+    lookFor: the heading "Data table", its "also called" line and the "Which word?" list
+  - title: Data Table (Table View)
+    url: https://namethatui.com/web/data-table
+    publisher: NameThatUI
+    kind: Reference
+    lookFor: the title "Data Table (Table View)" and its "Anatomy" parts
+  - title: Sortable Table Example
+    url: https://www.w3.org/WAI/ARIA/apg/patterns/table/examples/sortable-table/
+    publisher: W3C APG
+    kind: Example
+    lookFor: the "Accessibility Features" and "Keyboard Support" sections
+  - title: 'ARIA: aria-sort attribute'
+    url: https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-sort
+    publisher: MDN Web Docs
+    kind: Reference
+    lookFor: the values ascending, descending and none
+see: []
+platform: any
+tier: 1
+siteKinds:
+  - product-app
+search:
+  keywords:
+    - table view
+    - sortable table
+    - index table
+    - list
+    - records
+    - header
+    - row
+    - you
+    - press
+    - sort
+    - rows
+    - items
+    - checkboxes
+    - bar
+    - actions
+    - ones
+    - tick
+    - arrow
+    - column
+    - heading
+    - turns
+    - around
+    - pressed
+    - long
+    - search
+    - box
+    - above
+    - page
+    - numbers
+    - below
+    - spreadsheet-looking
+    - cells
+    - cannot
+    - edited
+    - 見出しを押すと並び替わる一覧表
+    - 行の左にチェックボックスがあり、選ぶとまとめて操作できる表
+    - 列の名前の横の矢印を押すと順番が入れ替わるリスト
+    - 上に検索ボックス、下にページ番号が付いた長い一覧
+    - 表計算ソフトに似ているが、セルは書き換えられない一覧
+---
+
+<EntryPage />
