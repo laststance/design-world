@@ -337,6 +337,29 @@ test('on a phone the scan passes a round button of 44 by 44 px: the corners of i
   ).toEqual([[44, 44, true]])
 })
 
+test('on a phone the scan names a round button of 42 by 44 px and one of 44 by 42 px: the corners of a round box are a press, a box short of 44 px is not made 44', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setContent(`
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <body style="margin: 0">
+      <button style="display: block; width: 42px; height: 44px; padding: 0; border: 0; border-radius: 50%">Go</button>
+      <button style="display: block; width: 44px; height: 42px; padding: 0; border: 0; border-radius: 12px">Go</button>
+    </body>`)
+
+  // Act
+  const areas = await measureHitAreas(page.locator('html'))
+
+  // Assert
+  expect(
+    areas.map((area) => [area.hit.width, area.hit.height, area.isEnough]),
+  ).toEqual([
+    [42, 44, false],
+    [44, 42, false],
+  ])
+})
+
 test('on a phone the scan measures a hidden checkbox by its label: a label 20 px high fails and one 44 px high passes', async ({
   page,
 }) => {

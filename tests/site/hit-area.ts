@@ -192,10 +192,11 @@ function measureInPage(
 
   /**
    * How far inside a corner's curve a point still counts as cut away, in CSS px. Gecko hit-tests a round border with a
-   * coarser curve than the one it draws: a pill's top and bottom row of pixels, over its curved ends, answer with the
-   * element behind it, though they lie inside the drawn shape (a 44 px pill measured 42 px high in Firefox, and
-   * Chromium and WebKit hit the whole shape). The band is the corner's, whose press the rule gives to the target
-   * anyway, so that what an engine rounds off a pixel or two inside the curve is not held against the target.
+   * coarser curve than the one it draws, and a box laid out between whole pixels (at 416.4) shifts that curve by up to a
+   * pixel: the last rows of a 44 px button with a 12 px radius answered with the element behind it at their corners,
+   * inside the drawn shape (it measured 42.6 px high in Firefox; Chromium and WebKit hit the whole shape). The band is the
+   * corner's, whose press the rule gives to the target anyway, so that what an engine rounds off a pixel or two inside the
+   * curve is not held against the target.
    */
   const CURVE_SLACK = 2
 
@@ -242,6 +243,17 @@ function measureInPage(
       }
       // The press lands on the target or its label
       if (target.contains(top) || labels.some((label) => label.contains(top))) {
+        return true
+      }
+      // A finger's press covers the whole pixel, not its corner alone: Gecko hit-tests a box that lies between whole
+      // pixels (a pill at 406.5) a pixel or two short of its edge, and answers at the corner of a pixel there where it
+      // answers with the target at the pixel's centre. The pixel counts if the centre lands too.
+      const middle = document.elementFromPoint(x + 0.5, y + 0.5)
+      if (
+        middle !== null &&
+        (target.contains(middle) ||
+          labels.some((label) => label.contains(middle)))
+      ) {
         return true
       }
       // The centre of the pixel is the point that a corner's curve is judged at
