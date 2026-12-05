@@ -8,13 +8,12 @@
     <section class="cell">
       <h2 class="state">None</h2>
       <p class="note">
-        The ring is removed: a keyboard reader cannot tell where they are.
+        The ring is removed: a keyboard reader cannot tell where they are. A
+        picture only, never a Tab stop.
       </p>
-      <div class="pair">
-        <button type="button" class="btn ring-none">Save</button
-        ><button type="button" class="btn ring-none is-focus">
-          Save (focus held)
-        </button>
+      <div class="pair" aria-hidden="true">
+        <span class="btn shown">Save</span
+        ><span class="btn shown">Save (focus held)</span>
       </div>
     </section>
     <section class="cell">
@@ -165,9 +164,9 @@
     }
   }
 
-  .sp .ring-none:focus,
-  .sp .ring-none.is-focus {
-    outline: none;
+  /* A picture of a button, not a control: it takes no pointer, so it shows no hover and no press. */
+  .sp .shown {
+    pointer-events: none;
   }
   .sp .ring-focus:focus,
   .sp .ring-focus.is-focus {
