@@ -242,7 +242,7 @@
       <div class="cmb">
         <div class="cb">
           <button type="button" class="cm ld" disabled aria-busy="true">
-            <span class="ring" aria-hidden="true"></span>Saving…</button
+            <span class="spin-ring" aria-hidden="true"></span>Saving…</button
           ><label class="ca"
             ><input class="vh" type="checkbox" disabled /><span
               class="dn"
@@ -466,7 +466,7 @@
     transform: rotate(225deg);
     margin-top: 3px;
   }
-  .sp .ring {
+  .sp .spin-ring {
     display: inline-block;
     flex: none;
     width: 16px;
@@ -733,7 +733,7 @@
         transform: rotate(360deg);
       }
     }
-    .sp:has(#sp-play:checked) .ring {
+    .sp:has(#sp-play:checked) .spin-ring {
       animation: sp-turn 0.9s linear infinite;
     }
   }

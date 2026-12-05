@@ -136,7 +136,7 @@
       </p>
       <div class="sh on flat">
         <p class="stt">
-          <span class="ring" aria-hidden="true"></span> Archiving…
+          <span class="spin-ring" aria-hidden="true"></span> Archiving…
         </p>
         <p class="cn">
           Please wait. This window stays blocked until it finishes.
@@ -370,7 +370,7 @@
     transform: rotate(225deg);
     margin-top: 3px;
   }
-  .sp .ring {
+  .sp .spin-ring {
     display: inline-block;
     flex: none;
     width: 16px;
@@ -607,7 +607,7 @@
         transform: rotate(360deg);
       }
     }
-    .sp:has(#sp-play:checked) .ring {
+    .sp:has(#sp-play:checked) .spin-ring {
       animation: sp-turn 0.9s linear infinite;
     }
   }

@@ -175,7 +175,7 @@
         />
       </div>
       <p class="msg">
-        <span class="ring" aria-hidden="true"></span>Checking code…
+        <span class="spin-ring" aria-hidden="true"></span>Checking code…
       </p>
     </section>
     <section class="cell">
@@ -461,7 +461,7 @@
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  .sp .ring {
+  .sp .spin-ring {
     flex: none;
     width: 16px;
     height: 16px;
@@ -485,7 +485,7 @@
         border-color 0.12s ease,
         background-color 0.12s ease;
     }
-    .sp:has(#sp-play:checked) .ring {
+    .sp:has(#sp-play:checked) .spin-ring {
       animation: sp-turn 0.9s linear infinite;
     }
     .sp:has(#sp-play:checked) .bx i.act::after {

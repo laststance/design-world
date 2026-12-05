@@ -123,7 +123,7 @@
         ><i></i><i></i><i></i><i></i>
       </div>
       <p class="ld" aria-hidden="true">
-        <span class="ring"></span>Checking which days are free…
+        <span class="spin-ring"></span>Checking which days are free…
       </p>
     </section>
     <section class="cell">
@@ -432,7 +432,7 @@
     gap: 8px;
     color: #d4d4d4;
   }
-  .sp .ring {
+  .sp .spin-ring {
     flex: none;
     width: 18px;
     height: 18px;
@@ -531,7 +531,7 @@
         background-color 0.15s ease,
         border-color 0.15s ease;
     }
-    .sp:has(#sp-play:checked) .ring {
+    .sp:has(#sp-play:checked) .spin-ring {
       animation: sp-turn 0.9s linear infinite;
     }
   }

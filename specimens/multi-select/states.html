@@ -170,7 +170,7 @@
         <span class="ph">Choose labels</span><span class="chev up"></span>
       </div>
       <p class="lst none" aria-hidden="true">
-        <span class="ring"></span>Loading labels…
+        <span class="spin-ring"></span>Loading labels…
       </p>
     </section>
     <section class="cell">
@@ -515,7 +515,7 @@
   .sp .err .er::after {
     background: #ff9b9b;
   }
-  .sp .ring {
+  .sp .spin-ring {
     flex: none;
     width: 18px;
     height: 18px;
@@ -538,7 +538,7 @@
         border-color 0.15s ease,
         background-color 0.15s ease;
     }
-    .sp:has(#sp-play:checked) .ring {
+    .sp:has(#sp-play:checked) .spin-ring {
       animation: sp-turn 0.9s linear infinite;
     }
   }

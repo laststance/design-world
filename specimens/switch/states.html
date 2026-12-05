@@ -122,7 +122,7 @@
           aria-busy="true"
         /><span class="txt">Team alerts</span
         ><span class="word" aria-hidden="true"
-          ><span class="ring sm" aria-hidden="true"></span> Saving…</span
+          ><span class="spin-ring sm" aria-hidden="true"></span> Saving…</span
         ></label
       >
     </section>
@@ -335,7 +335,7 @@
   .sp .sw input:checked ~ .word .w-off {
     display: none;
   }
-  .sp .ring {
+  .sp .spin-ring {
     display: inline-block;
     width: 16px;
     height: 16px;
@@ -355,7 +355,7 @@
         transform 0.15s ease,
         background-color 0.15s ease;
     }
-    .sp:has(#sp-play:checked) .ring {
+    .sp:has(#sp-play:checked) .spin-ring {
       animation: sp-turn 0.9s linear infinite;
     }
   }

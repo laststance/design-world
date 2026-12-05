@@ -20,7 +20,7 @@
       <p class="note">Step 2 of 5. About 20 seconds left.</p>
       <div class="row">
         <button type="button" class="btn" disabled aria-busy="true">
-          <span class="ring" aria-hidden="true"></span>Uploading…
+          <span class="spin-ring" aria-hidden="true"></span>Uploading…
         </button>
         <button type="button" class="btn">Cancel</button>
       </div>
@@ -75,7 +75,7 @@
       <p class="bar">
         <span class="v v-i">Ready. Press Upload.</span
         ><span class="v v-w"
-          ><span class="ring" aria-hidden="true"></span>Uploading, 3 files
+          ><span class="spin-ring" aria-hidden="true"></span>Uploading, 3 files
           left…</span
         ><span class="v v-d"
           ><svg
@@ -303,7 +303,7 @@
     line-height: 1;
   }
 
-  .sp .ring {
+  .sp .spin-ring {
     display: inline-block;
     flex: none;
     width: 16px;
@@ -364,7 +364,7 @@
         transform: rotate(360deg);
       }
     }
-    .sp:has(#sp-play:checked) .ring {
+    .sp:has(#sp-play:checked) .spin-ring {
       animation: sp-turn 0.9s linear infinite;
     }
   }

@@ -139,7 +139,7 @@
         </div>
         <a class="lnk" href="#sp-top">Forgot password?</a>
         <button type="button" class="btn pri" disabled>
-          <span class="ring" aria-hidden="true"></span>Signing in…
+          <span class="spin-ring" aria-hidden="true"></span>Signing in…
         </button>
       </form>
     </section>
@@ -363,7 +363,7 @@
     font-weight: 600;
     color: #ff8a8a;
   }
-  .sp .ring {
+  .sp .spin-ring {
     display: inline-block;
     width: 16px;
     height: 16px;
@@ -371,7 +371,7 @@
     border-top-color: #0a0a0a;
     border-radius: 50%;
   }
-  .sp .btn.pri:disabled .ring {
+  .sp .btn.pri:disabled .spin-ring {
     border-top-color: #7cb7ff;
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -380,7 +380,7 @@
         transform: rotate(360deg);
       }
     }
-    .sp:has(#sp-play:checked) .ring {
+    .sp:has(#sp-play:checked) .spin-ring {
       animation: sp-turn 0.9s linear infinite;
     }
   }

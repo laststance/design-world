@@ -15,7 +15,7 @@
       </p>
       <div class="stage">
         <div
-          class="grow"
+          class="spread"
           role="group"
           aria-label="Cueboard bar that grows into a tray"
         >
@@ -109,7 +109,7 @@
       </p>
       <div class="stage short">
         <div
-          class="grow"
+          class="spread"
           role="group"
           aria-label="Cueboard bar that grows into a tray, folded"
         >
@@ -980,13 +980,13 @@
     font-size: 0.8125rem;
   }
 
-  .sp .grow {
+  .sp .spread {
     display: grid;
     justify-items: center;
     gap: 8px;
     width: min(100%, 34rem);
   }
-  .sp .grow .hudbar {
+  .sp .spread .hudbar {
     justify-self: center;
   }
   .sp .tray {
@@ -999,7 +999,7 @@
     background: rgba(24, 26, 34, 0.97);
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
   }
-  .sp .grow:has(.tg input:checked) .tray {
+  .sp .spread:has(.tg input:checked) .tray {
     display: grid;
   }
   .sp .tiles {

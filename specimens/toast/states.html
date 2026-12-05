@@ -200,7 +200,7 @@
         turns only while Play is ticked; with reduced motion it stands still.
       </p>
       <div class="ts" role="status">
-        <span class="ring" aria-hidden="true"></span
+        <span class="spin-ring" aria-hidden="true"></span
         ><span class="tx">Uploading 3 files…</span
         ><button type="button" class="ac">Cancel</button>
       </div>
@@ -420,7 +420,7 @@
     transform: rotate(225deg);
     margin-top: 3px;
   }
-  .sp .ring {
+  .sp .spin-ring {
     display: inline-block;
     flex: none;
     width: 16px;
@@ -664,7 +664,7 @@
         transform: rotate(360deg);
       }
     }
-    .sp:has(#sp-play:checked) .ring {
+    .sp:has(#sp-play:checked) .spin-ring {
       animation: sp-turn 0.9s linear infinite;
     }
   }
