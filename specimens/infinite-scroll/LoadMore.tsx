@@ -28,6 +28,32 @@ import { StateKey } from './StateKey.tsx'
 import { useEndInView } from './use-end-in-view.ts'
 
 /**
+ * Says whether a button inside the scroller holds the focus: the Load more button, the Try again button or Clear search.
+ *
+ * It is how a load by view tells the reader who scrolls from the reader whose Tab key has just brought the focus to a
+ * button at the list's end. The browser scrolls a focused button into view, which brings the end into view with it; a
+ * load that then started by itself would take the button away and the focus with it.
+ *
+ * Called by the observer's callback in {@link LoadMore}, each time the end comes into view.
+ *
+ * @param scroller - The scrolling box that holds the list, `null` before it is on the page.
+ * @returns Whether the focused element is a button of the scroller.
+ *
+ * @example
+ * ```ts
+ * isButtonOfListFocused(scrollerRef.current) // => true while Load more has the focus
+ * ```
+ */
+function isButtonOfListFocused(scroller: HTMLElement | null): boolean {
+  const focused = document.activeElement
+  return (
+    scroller !== null &&
+    focused instanceof HTMLButtonElement &&
+    scroller.contains(focused)
+  )
+}
+
+/**
  * Infinite scroll, Load more: a list of made-up field notes in a scroller that loads its next batch by itself when its
  * end comes into view (an `IntersectionObserver`), with a visible Load more button as the keyboard's way and the
  * fallback. A load shows placeholder rows that keep the room; a failed load keeps what is on the page and offers Try
@@ -83,6 +109,11 @@ export default function LoadMore(): ReactElement {
     sentinelRef,
     state.isAutoLoad && state.phase === 'idle' && hasMore(state),
     () => {
+      // A reader whose focus is on a button of the list asked for its way (the keyboard's), and a load by view would
+      // take that button away: the press loads the next batch, as it always does
+      if (isButtonOfListFocused(scrollerRef.current)) {
+        return
+      }
       dispatch({ type: 'load', source: 'view' })
     },
   )
