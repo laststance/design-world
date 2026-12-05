@@ -64,6 +64,11 @@ export default function SpecimenHost({
       }),
     [address.token],
   )
+  // Before the specimen paints: a page drawn as the stage frames it says so, and its document drops what the entry
+  // page above the stage says already (a static specimen's title and the paragraph that restates the definition)
+  useLayoutEffect(() => {
+    document.documentElement.toggleAttribute('data-framed', address.isFramed)
+  }, [address.isFramed])
   // The route builds pages only for variants with a specimen; this covers a registry out of step with it
   if (!Specimen) {
     return <p>No specimen runs this variant.</p>
