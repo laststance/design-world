@@ -190,7 +190,7 @@ test('switching to a battery makes a high value the optimum and rewords the valu
   setSlider(90)
 
   // Act
-  chooseDirection('High is good (a battery)')
+  chooseDirection('High (a battery)')
 
   // Assert
   expect(regionName()).toBe('Optimum')

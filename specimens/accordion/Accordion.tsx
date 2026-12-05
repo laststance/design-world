@@ -91,7 +91,7 @@ export default function Accordion(): ReactElement {
               key={section.value}
               value={section.value}
             >
-              <BaseAccordion.Header className={HEADER_CLASS}>
+              <BaseAccordion.Header className={HEADER_CLASS} render={<h2 />}>
                 <BaseAccordion.Trigger className={TRIGGER_CLASS}>
                   {section.title}
                   <ChevronDownIcon className={`size-4 ${CHEVRON_CLASS}`} />

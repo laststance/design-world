@@ -44,7 +44,7 @@ async function drawSpecimen(): Promise<void> {
  */
 function headerNamed(title: string): HTMLElement {
   const button = Array.from(
-    container.querySelectorAll<HTMLElement>('h3 button'),
+    container.querySelectorAll<HTMLElement>('h2 button'),
   ).find((candidate) => candidate.textContent === title)
   // A header the page does not have is a mistake of the test
   if (button === undefined) {

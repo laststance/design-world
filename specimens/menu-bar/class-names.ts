@@ -43,4 +43,4 @@ export const NOTE_CLASS = 'grid gap-2 p-4 text-neutral-100'
 
 /** A sample of the state key that holds a whole bar. */
 export const SAMPLE_BAR_CLASS =
-  'flex flex-wrap items-center gap-1 rounded-md border border-white/10 bg-neutral-900/70 p-1'
+  'flex items-center gap-0.5 rounded-md border border-white/10 bg-neutral-900/70 p-1 [&>span]:px-2'

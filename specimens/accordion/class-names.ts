@@ -5,7 +5,7 @@
 
 /** The line under the heading that says which panels stand open. It keeps room for two lines. */
 export const SUMMARY_CLASS =
-  'min-h-12 rounded-lg border border-white/10 bg-neutral-900 px-3 py-2 text-sm text-neutral-100'
+  'flex min-h-12 items-center rounded-lg border border-white/10 bg-neutral-900 px-3 py-2 text-sm text-neutral-100'
 
 /** The accordion: a stack of items in one bordered box. */
 export const ACCORDION_CLASS =

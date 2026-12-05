@@ -43,8 +43,8 @@ const DIRECTION_CHOICES: readonly {
   readonly value: MeterDirection
   readonly label: string
 }[] = [
-  { value: 'lower', label: 'Low is good (a drive)' },
-  { value: 'higher', label: 'High is good (a battery)' },
+  { value: 'lower', label: 'Low (a drive)' },
+  { value: 'higher', label: 'High (a battery)' },
 ]
 
 /** How far the step buttons move the value. */
@@ -84,7 +84,7 @@ export default function Meter(): ReactElement {
         </header>
         <RadioRow
           choices={DIRECTION_CHOICES}
-          label="A good value is"
+          label="Good is"
           onChange={setDirection}
           value={direction}
         />
