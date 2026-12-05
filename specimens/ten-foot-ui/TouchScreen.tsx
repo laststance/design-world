@@ -113,7 +113,7 @@ export default function TouchScreen({
           <h1 className="text-2xl font-semibold text-neutral-50">
             10-foot UI by pointer and touch
           </h1>
-          <p className="mt-2 max-w-prose text-sm text-neutral-300">
+          <p className="mt-2 max-w-[572px] text-sm text-neutral-300">
             Take the TV away and the same app is a phone app: nothing is ten
             feet off, nothing waits for a d-pad, and every poster is a button
             that a finger or a mouse presses.

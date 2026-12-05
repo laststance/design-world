@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react'
 import type { ActionDispatch, KeyboardEvent, ReactElement } from 'react'
 
+import { PreviousLevelIcon, NextLevelIcon } from '../shared/popup-icons.tsx'
+
 import {
   SAMPLE_TREE,
   actionForKey,
@@ -133,7 +135,7 @@ function OptionRow({
         <span className={UNAVAILABLE_WORD_CLASS}>Unavailable</span>
       ) : hasNextLevel(node) ? (
         <span aria-hidden="true" className={NEXT_ARROW_CLASS}>
-          ›
+          <NextLevelIcon />
         </span>
       ) : null}
     </div>
@@ -241,7 +243,7 @@ export function ColumnList({
               }}
               type="button"
             >
-              <span aria-hidden="true">‹</span>
+              <PreviousLevelIcon />
               {parentName === undefined || parentName === ''
                 ? 'Back to Places'
                 : `Back to ${parentName}`}
