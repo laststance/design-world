@@ -70,12 +70,25 @@ const { rows } = Astro.props
     border-bottom: 1px solid var(--line);
   }
 
-  /* A row the pointer or the keyboard is on is lifted: a lighter shade with a ring of its own, which read on black
-     where a shadow cannot, an arrow at its end, and a short rise where motion is welcome. */
-  li:hover,
+  /* A row the keyboard is on, or the pointer where a pointer hovers, is lit: a lighter shade with a ring of its own,
+     which read on black where a shadow cannot, and an arrow at its end. The row stays where it is: a list is read by
+     moving the pointer down it, and a row that rose under it would be motion on every row the pointer crosses. */
   li:focus-within {
     background: var(--s2);
     box-shadow: inset 0 0 0 1px var(--line-2);
+  }
+
+  @media (hover: hover) {
+    li:hover {
+      background: var(--s2);
+      box-shadow: inset 0 0 0 1px var(--line-2);
+    }
+  }
+
+  /* A row under the press darkens as a button does (theme.css): the whole row is the link's target, and the link's
+     press is the row's. */
+  li:has(> a:active) {
+    filter: brightness(var(--press-brightness));
   }
 
   li::after {
@@ -92,29 +105,31 @@ const { rows } = Astro.props
     content: '→';
   }
 
-  li:hover::after,
   li:focus-within::after {
     opacity: 1;
     translate: 0 0;
   }
 
+  @media (hover: hover) {
+    li:hover::after {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  /* One short time for all of it, the time of a hint: the shade, the arrow and the press. */
   @media (prefers-reduced-motion: no-preference) {
     li {
       transition:
-        transform var(--dur-answer) var(--ease-out),
-        background-color var(--dur-answer) ease-out,
-        box-shadow var(--dur-answer) ease-out;
+        background-color var(--dur-hint) ease-out,
+        box-shadow var(--dur-hint) ease-out,
+        filter var(--dur-hint) ease-out;
     }
 
     li::after {
       transition:
-        opacity var(--dur-answer) ease-out,
-        translate var(--dur-slide) var(--ease-out);
-    }
-
-    li:hover,
-    li:focus-within {
-      transform: translateY(-3px);
+        opacity var(--dur-hint) ease-out,
+        translate var(--dur-hint) var(--ease-out);
     }
   }
 
@@ -128,8 +143,10 @@ const { rows } = Astro.props
     text-underline-offset: 3px;
   }
 
-  a:hover {
-    text-decoration-color: var(--fg);
+  @media (hover: hover) {
+    a:hover {
+      text-decoration-color: var(--fg);
+    }
   }
 
   /* One box of its own, which a picture can be taken of; a long title still breaks into lines. */
@@ -138,11 +155,11 @@ const { rows } = Astro.props
     text-decoration: inherit;
   }
 
-  /* The whole row is the link's target, as its shade suggests; it reaches below the row by its 1px line and as much as
-     a lifted row rises (3px), so that a row never rises off the pointer that lifts it. */
+  /* The whole row is the link's target, as its shade suggests; it reaches below the row by its 1px line, so that no gap
+     of the list takes a press. */
   a::after {
     position: absolute;
-    inset: 0 0 -4px;
+    inset: 0 0 -1px;
     content: '';
   }
 

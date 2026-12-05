@@ -185,8 +185,10 @@
   text-decoration: none;
 }
 
-.decision-page[data-decision-page] .decision-contents a:hover {
-  color: var(--fg);
+@media (hover: hover) {
+  .decision-page[data-decision-page] .decision-contents a:hover {
+    color: var(--fg);
+  }
 }
 
 /* The article is text to read at the measure of a section; its first block starts where the contents do. */

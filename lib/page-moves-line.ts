@@ -24,6 +24,9 @@ declare global {
  *   element would be a layer of its own, under the top bar with everything in it).
  * - `data-page-path`: the path of the page on screen. The address can be another page's: on Back and Forward the
  *   browser changes it first, and that page comes later.
+ * - `data-title-travels`: on the page a move has reached, when a title the two pages share (`shared-transitions.ts`
+ *   names them: an entry's or an area's, on its row of an index and on its own page) moves from its place on the one
+ *   to its place on the other. `theme.css` has the arriving page's blocks wait until the title has passed them.
  * - `data-island-failed` when an island of the page could not start, its script not having come: the page's styles then
  *   show the line that says so.
  *
@@ -48,6 +51,13 @@ export function markPageMoves(page: Document, view: Window): void {
   const root = page.documentElement
   const moves = new Set<AbortSignal>()
   let path = page.location.pathname
+  let titlesTravel = false
+  const titlesOf = (other: Document): string[] =>
+    [
+      ...other.documentElement.outerHTML.matchAll(
+        /(entry|area)-title-[\w-]+/gu,
+      ),
+    ].map((found) => found[0])
   const markAsked = (): void => {
     root.toggleAttribute('data-page-asked', moves.size > 0)
   }
@@ -85,10 +95,15 @@ export function markPageMoves(page: Document, view: Window): void {
   page.addEventListener('astro:before-swap', (move) => {
     moves.delete(move.signal)
     path = move.to.pathname
+    const titlesOfNextPage = titlesOf(move.newDocument)
+    titlesTravel = titlesOf(page).some((title) =>
+      titlesOfNextPage.includes(title),
+    )
   })
   page.addEventListener('astro:after-swap', () => {
     markAsked()
     markPath()
+    root.toggleAttribute('data-title-travels', titlesTravel)
     root.setAttribute('data-page-move', 'arrived')
   })
 }

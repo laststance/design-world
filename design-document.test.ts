@@ -122,6 +122,47 @@ test('DESIGN.md lists the radii that theme.css declares', () => {
   expect(documentedRadii).toEqual(themeRadii)
 })
 
+test('DESIGN.md gives the press the values that theme.css declares: a shade of 0.82 and a give of 0.97, and says that the shade shows under reduced motion too', () => {
+  // Arrange
+  const designFile = readFileSync(
+    new URL('./DESIGN.md', import.meta.url),
+    'utf8',
+  )
+  const designDocument = designFile.replaceAll(/\s+/gu, ' ')
+  const themeStylesheet = readFileSync(
+    new URL('./theme.css', import.meta.url),
+    'utf8',
+  )
+
+  // Act
+  // The table's rows are lines, which the document's one-line copy has lost
+  const documentedValues = new Map(
+    [...designFile.matchAll(TOKEN_ROW)].map((row) => [
+      row.groups?.token,
+      row.groups?.value,
+    ]),
+  )
+  const themeValues = (['--press-brightness', '--press-scale'] as const).map(
+    (token) => `${token}: ${readCustomProperty(themeStylesheet, token)}`,
+  )
+  const documentedFeedback = (
+    ['--press-brightness', '--press-scale'] as const
+  ).map((token) => `${token}: ${documentedValues.get(token)}`)
+
+  // Assert
+  expect(themeValues).toEqual([
+    '--press-brightness: 0.82',
+    '--press-scale: 0.97',
+  ])
+  expect(documentedFeedback).toEqual(themeValues)
+  expect(designDocument).toContain(
+    'The shade is the static cue: it stands outside the motion block and every reader sees it, under reduced motion too',
+  )
+  expect(designDocument).toContain(
+    "every `:hover` rule of the site's own style sheets stands under `@media (hover: hover)`",
+  )
+})
+
 test('DESIGN.md gives the heights from which the whole stage is in the first screen that entry-page.css budgets for it, for each window a variant runs in, without a touch screen, on a laptop with one and on a tablet', () => {
   // Arrange
   const designDocument = readFileSync(
@@ -316,7 +357,7 @@ test("DESIGN.md names every time the site's own motion takes and the easings it 
   )
 
   // Assert
-  expect(timesMs).toEqual([150, 160, 180, 200, 240, 360, 440, 480, 620])
+  expect(timesMs).toEqual([150, 160, 180, 200, 360, 440, 480, 620])
   expect(unnamedTimesMs).toEqual([])
   expect(easings).toEqual(['ease-out', 'linear', 'var(--ease-out)'])
   expect(
@@ -366,7 +407,7 @@ test('DESIGN.md lists each size of type, each step of the spacing scale and each
   )
 
   // Assert
-  // Eleven sizes of type, fifteen steps of spacing, nine durations and four delays
+  // Eleven sizes of type, fifteen steps of spacing, eight durations and five delays
   expect(declared).toHaveLength(39)
   expect(declaredButNotDocumented).toEqual([])
   expect(documentedButNotDeclared).toEqual([])
@@ -452,11 +493,12 @@ test('DESIGN.md lists exactly the tokens that the comparisons check', () => {
     '--r-card',
     '--r-panel',
     '--r-pill',
+    '--press-brightness',
+    '--press-scale',
     '--dur-hint',
     '--dur-leave',
     '--dur-answer',
     '--dur-fade',
-    '--dur-slide',
     '--dur-switch',
     '--dur-move',
     '--dur-arrive',
@@ -465,6 +507,7 @@ test('DESIGN.md lists exactly the tokens that the comparisons check', () => {
     '--delay-step',
     '--delay-last',
     '--delay-behind',
+    '--delay-title',
   ])
 })
 
@@ -675,8 +718,8 @@ test('DESIGN.md records the terms of the two typefaces the site serves, the SIL 
     return `${name} ${String(Reflect.get(Object(manifest), 'version'))} ${String(Reflect.get(Object(manifest), 'license'))}`
   })
   const termsAsRecorded = [
-    '| Text, headings | Albert Sans | 400, 400 italic, 500, 600, Latin | `@fontsource/albert-sans` 5.3.0 |',
-    '| Code           | Geist Mono  | 400, 500, Latin                  | `@fontsource/geist-mono` 5.3.0  |',
+    '| Text, headings | Albert Sans | 400, 400 italic, 500, 600, Latin | `@fontsource/albert-sans` 5.3.0, with `tnum` added (`fonts/albert-sans/`) |',
+    '| Code           | Geist Mono  | 400, 500, Latin                  | `@fontsource/geist-mono` 5.3.0                                            |',
     '- **Albert Sans**: SIL Open Font License 1.1 (`OFL-1.1`).',
     '- **Geist Mono**: SIL Open Font License 1.1 (`OFL-1.1`).',
     'The OFL lets the site use, bundle and serve both fonts.',
@@ -688,8 +731,8 @@ test('DESIGN.md records the terms of the two typefaces the site serves, the SIL 
     '@fontsource/geist-mono 5.3.0 OFL-1.1',
   ])
   expect(termsAsRecorded).toEqual([
-    '| Text, headings | Albert Sans | 400, 400 italic, 500, 600, Latin | `@fontsource/albert-sans` 5.3.0 |',
-    '| Code           | Geist Mono  | 400, 500, Latin                  | `@fontsource/geist-mono` 5.3.0  |',
+    '| Text, headings | Albert Sans | 400, 400 italic, 500, 600, Latin | `@fontsource/albert-sans` 5.3.0, with `tnum` added (`fonts/albert-sans/`) |',
+    '| Code           | Geist Mono  | 400, 500, Latin                  | `@fontsource/geist-mono` 5.3.0                                            |',
     '- **Albert Sans**: SIL Open Font License 1.1 (`OFL-1.1`).',
     '- **Geist Mono**: SIL Open Font License 1.1 (`OFL-1.1`).',
     'The OFL lets the site use, bundle and serve both fonts.',

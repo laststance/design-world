@@ -29,7 +29,8 @@ time out instead of taking its token.
   its page, the stage slides from one variant to the next, a control answers the press. All of it only under
   `prefers-reduced-motion: no-preference`, on one easing (`--ease-out`, fast away from the start, then a long
   settle); a single movement takes 150 to 620ms and a page has arrived within a second. Under reduced motion nothing
-  of it animates. A specimen keeps its own motion: it is the thing shown.
+  of it animates, but a press still shows: its shade is a state, not a movement ("Feedback: hover, press and focus").
+  A specimen keeps its own motion: it is the thing shown.
 - Text to read is 16px or more, and no label is under 13px.
 - Text contrast is at least 4.5:1; marks of state are at least 3:1 and never colour alone.
 - Controls are at least 44px high and 44px wide on a device with a touch screen (`any-pointer: coarse`, so a laptop
@@ -277,19 +278,34 @@ Geist Mono).
 Code inside a sentence is text to read as well: Geist Mono at the compact 16px step, never the 0.875em of the words
 around it that Blume gives it.
 The 14px step is for labels, controls and meta lines only; nothing goes below 13px.
+Words break into lines the way `text-wrap` says: a heading is balanced, and a block of words (a paragraph, a list item
+of an entry page, a definition, a table cell, a caption) is set with `pretty`, so that none ends on one word alone
+(`feedback-rules.test.ts` fails when a documentation page or an entry page leaves one of them out).
 Documentation pages (the entries and the indexes) take their title and section sizes from the mockups'
 `site.css` (`.doc h1`, `.doc h2`). `theme.css` raises Tailwind's smallest step, which Blume's chrome uses for small
 print, from 12px to 13px.
 
 ## Typefaces
 
-| Role           | Family      | Faces served                     | Package                         |
-| -------------- | ----------- | -------------------------------- | ------------------------------- |
-| Text, headings | Albert Sans | 400, 400 italic, 500, 600, Latin | `@fontsource/albert-sans` 5.3.0 |
-| Code           | Geist Mono  | 400, 500, Latin                  | `@fontsource/geist-mono` 5.3.0  |
+| Role           | Family      | Faces served                     | Package                                                                   |
+| -------------- | ----------- | -------------------------------- | ------------------------------------------------------------------------- |
+| Text, headings | Albert Sans | 400, 400 italic, 500, 600, Latin | `@fontsource/albert-sans` 5.3.0, with `tnum` added (`fonts/albert-sans/`) |
+| Code           | Geist Mono  | 400, 500, Latin                  | `@fontsource/geist-mono` 5.3.0                                            |
 
-`blume.config.ts` points Blume's font configuration at the woff2 files of these packages, so the site serves the
-fonts itself and the build fetches nothing from a font service.
+`blume.config.ts` points Blume's font configuration at the woff2 files of Geist Mono's package and at the site's own
+build of Albert Sans (`fonts/albert-sans/`), so the site serves the fonts itself and the build fetches nothing from a
+font service.
+
+**Why Albert Sans has its own build: tabular figures.** The family has no `tnum` feature at all (measured on Google's
+source `AlbertSans[wght].ttf` and on the Fontsource files, version 1.025: GSUB `aalt`, `ccmp`, `frac`, `liga`, `locl`,
+`ordn`, `ss01` to `ss05`, `sups`; Fontsource's Latin subset only dropped the stylistic sets). A `1` was 306 units wide,
+a `0` 629, and `font-variant-numeric: tabular-nums` changed nothing, so the rule of "The browser's own surfaces" was
+inert. The four faces the site serves are Fontsource's own with ten tabular digits (`zero.tf` to `nine.tf`, centred in
+the widest digit's width) and a `tnum` feature added, by `fonts/albert-sans/make-tabular-figures.py`; nothing else in
+them changes. The OFL allows a modified version (no Reserved Font Name is declared) and `fonts/albert-sans/OFL.txt` goes
+with the files. `lib/tabular-figures.test.ts` reads each served face's features and widths and fails when one loses
+`tnum`; `tests/site/numerals.spec.ts` measures the digits in a browser. A specimen's document keeps Fontsource's
+unmodified faces: a thing shown there carries its own rule.
 
 Licences, read from the installed packages on 2026-11-30 (the `license` field of each `package.json`, `pnpm view`,
 the package's `LICENSE` file and its `metadata.json`):
@@ -307,23 +323,41 @@ passed on keeps its copyright notice and the licence.
 A margin, a padding or a gap of the site's own style sheets takes its lengths from this scale, and writes none out.
 Up to 16px the scale rises by 2, for the inside of a control; above it by wider steps, for the room between blocks.
 
-| Token        | Value  | Use                                                          |
-| ------------ | ------ | ------------------------------------------------------------ |
-| `--space-2`  | `2px`  | Between the tabs of the stage, between rows of the menu      |
-| `--space-4`  | `4px`  | Inside the tabs' track; between a title and its meta line    |
-| `--space-6`  | `6px`  | Between a label and its mark                                 |
-| `--space-8`  | `8px`  | Between the parts of a control; the bar's parts on a phone   |
-| `--space-10` | `10px` | A row's sides; a pill's top and bottom when it has two lines |
-| `--space-12` | `12px` | The bar's parts; a small pill's sides                        |
-| `--space-14` | `14px` | The sides of a pill of the stage                             |
-| `--space-16` | `16px` | A pill's sides; the page's sides on a phone                  |
-| `--space-20` | `20px` | The inside of a row                                          |
-| `--space-24` | `24px` | Between the parts of a section; the menu's top               |
-| `--space-32` | `32px` | Between the section links; the page's sides from 640px       |
-| `--space-40` | `40px` | Between a section's heading and what came before it          |
-| `--space-48` | `48px` | Between sections; the menu's end                             |
-| `--space-56` | `56px` | Above the first screen's follow-on sections                  |
-| `--space-64` | `64px` | Between the first screen and the sections                    |
+| Token        | Value  | Use                                                                         |
+| ------------ | ------ | --------------------------------------------------------------------------- |
+| `--space-2`  | `2px`  | Between the tabs of the stage, between rows of the menu                     |
+| `--space-4`  | `4px`  | Inside the tabs' track; between a title and its meta line                   |
+| `--space-6`  | `6px`  | Between a label and its mark                                                |
+| `--space-8`  | `8px`  | Between the parts of a control; the bar's parts on a phone                  |
+| `--space-10` | `10px` | A row's sides; a pill's top and bottom when it has two lines                |
+| `--space-12` | `12px` | The bar's parts; a small pill's sides                                       |
+| `--space-14` | `14px` | The sides of a pill of the stage                                            |
+| `--space-16` | `16px` | A pill's sides; the page's sides under 375px                                |
+| `--space-20` | `20px` | The inside of a row                                                         |
+| `--space-24` | `24px` | Between the parts of a section; the menu's top; the page's sides on a phone |
+| `--space-32` | `32px` | Between the section links; the page's sides from 640px                      |
+| `--space-40` | `40px` | Between a section's heading and what came before it                         |
+| `--space-48` | `48px` | Between sections; the menu's end                                            |
+| `--space-56` | `56px` | Above the first screen's follow-on sections                                 |
+| `--space-64` | `64px` | Between the first screen and the sections                                   |
+
+## The page's sides
+
+The text of the top bar, of the page and of the footer starts at one distance from the window's edge, and so do the
+words of the page tree (the sidebar from 64rem, the menu below it: a row's shade reaches 10px past its words, into the
+margin). `theme.css` holds it as `--page-side`, once, and the three read it: nothing sets a side of its own.
+
+| Window          | `--page-side` | Step         |
+| --------------- | ------------- | ------------ |
+| Under 375px     | 16px          | `--space-16` |
+| 375px to 639px  | 24px          | `--space-24` |
+| 640px and above | 32px          | `--space-32` |
+
+Under 375px (a 360px phone) the bar's four parts need 315px of the window, which 24px sides would not leave. A block
+that is narrower than the page (a centred column, the column beside the sidebar) stands further in, never nearer.
+`tests/site/page-sides.spec.ts` measures the first words of the bar, of the page's blocks and of the footer at 390, 768
+and 1280px on a page of each kind, and `style-tokens.test.ts` fails when a rule other than `--page-side` sets the
+bar's, the page's or the footer's sides.
 
 ## The pill
 
@@ -352,28 +386,58 @@ What the browser draws itself takes the palette too (`theme.css`):
 - **Scrollbars**: a thumb of `--line-2` on no track, in the page and in every box that scrolls.
 - **Underlines** stand 3px under their words, so that they clear the descenders.
 - **Numerals** have one width (tabular) where numbers stand under one another or change in place: tables, dates and
-  times, keys, and whatever is marked `data-numerals`.
+  times, keys, and whatever is marked `data-numerals`. The served Albert Sans has the `tnum` feature this takes
+  (see "Typefaces"); without it the rule does nothing.
+
+## Feedback: hover, press and focus
+
+How a control answers the reader: one rule for every control, whatever draws it: a button, a tab, a pill, a link drawn
+as a pill ("GitHub", "Open in a new tab", "Skip the specimen", "Report a problem"), Blume's search button and "Skip to
+content", a row of the page tree, a row of an index. Its values are tokens of `theme.css`:
+
+| Token                | Value  | Use                                                                       |
+| -------------------- | ------ | ------------------------------------------------------------------------- |
+| `--press-brightness` | `0.82` | How far a pressed control darkens: the `brightness()` of its filter       |
+| `--press-scale`      | `0.97` | How much what is on a pressed control gives: its `scale`, as a part of it |
+
+- **Hover** shows only where a pointer hovers: every `:hover` rule of the site's own style sheets stands under
+  `@media (hover: hover)`, so that a tap leaves nothing lit. On a touch screen a browser keeps `:hover` on the control
+  that was tapped until the next tap elsewhere; the press and the focus mark are the answer there. A hover is a shade
+  lighter (a pill: `--line-2`), a ring and an arrow (a row of an index), or a line under the words (a link).
+- **Press** is a shade, `filter: brightness(var(--press-brightness))`, and a give, `scale: var(--press-scale)` on what
+  is on the control (never the control itself, which keeps its size, so that a press near its edge is not lost). The
+  shade is the static cue: it stands outside the motion block and every reader sees it, under reduced motion too, where
+  a pressed control must not look like a hovered one. Only the give stands under `prefers-reduced-motion: no-preference`.
+  The shade, the give and the fade of a hover run over one short time (`--dur-hint`), so that a release in the middle of
+  a press eases back and never snaps. A link drawn as a pill or a row takes the same press as a button.
+- **Focus** is the double ring (below), at once, for every reader: the keyboard's answer needs no motion, and no
+  `:hover` stands in for it.
+
+`style-tokens.test.ts` holds the three: no `:hover` rule outside `(hover: hover)`, the shade outside and the give inside
+`no-preference` and both from the tokens, and one list of controls for the shade, the ease and the give.
+`tests/site/feedback.spec.ts` presses each kind of control with and without a preference for reduced motion, and taps a
+pill on a touch screen.
 
 ## Focus and motion
 
 Every time a transition or an animation of the site's own style sheets takes is one of these tokens, named for what
 the movement is; the stage's switch, which a script runs, keeps its own time (360ms, below).
 
-| Token            | Value    | Use                                                                    |
-| ---------------- | -------- | ---------------------------------------------------------------------- |
-| `--dur-hint`     | `150ms`  | A label that fades in under the pointer or the focus                   |
-| `--dur-leave`    | `160ms`  | What goes: the page the reader leaves, the menu as it closes           |
-| `--dur-answer`   | `180ms`  | What answers the reader: a row under the pointer, the menu as it opens |
-| `--dur-fade`     | `200ms`  | The running specimen fading in over its still                          |
-| `--dur-slide`    | `240ms`  | The arrow of an index row sliding into place                           |
-| `--dur-switch`   | `440ms`  | The stage's strip moving from one variant to the next                  |
-| `--dur-move`     | `480ms`  | What two pages share, moving from its place to its place               |
-| `--dur-arrive`   | `620ms`  | A block of a page rising into place                                    |
-| `--dur-none`     | `0.01ms` | Under reduced motion: no time to speak of, yet an end to wait for      |
-| `--delay-first`  | `40ms`   | Before the first block of an arriving page                             |
-| `--delay-step`   | `45ms`   | From one block of an arriving page to the next                         |
-| `--delay-last`   | `380ms`  | The latest any block starts                                            |
-| `--delay-behind` | `60ms`   | Before the next page's column fades in behind the one that leaves      |
+| Token            | Value    | Use                                                                                                                |
+| ---------------- | -------- | ------------------------------------------------------------------------------------------------------------------ |
+| `--dur-hint`     | `150ms`  | A label that fades in under the pointer or the focus; a control's hover, shade and give; the arrow of an index row |
+| `--dur-leave`    | `160ms`  | What goes: the page the reader leaves, the menu as it closes                                                       |
+| `--dur-answer`   | `180ms`  | What answers the reader: the menu as it opens, the next page's column fading in                                    |
+| `--dur-fade`     | `200ms`  | The running specimen fading in over its still                                                                      |
+| `--dur-switch`   | `440ms`  | The stage's strip moving from one variant to the next                                                              |
+| `--dur-move`     | `480ms`  | What two pages share, moving from its place to its place                                                           |
+| `--dur-arrive`   | `620ms`  | A block of a page rising into place                                                                                |
+| `--dur-none`     | `0.01ms` | Under reduced motion: no time to speak of, yet an end to wait for                                                  |
+| `--delay-first`  | `40ms`   | Before the first block of an arriving page                                                                         |
+| `--delay-step`   | `45ms`   | From one block of an arriving page to the next                                                                     |
+| `--delay-last`   | `380ms`  | The latest any block starts                                                                                        |
+| `--delay-behind` | `60ms`   | Before the next page's column fades in behind the one that leaves                                                  |
+| `--delay-title`  | `160ms`  | Added to the start of every block of a page that a shared title travels to: the title has passed by then           |
 
 - `theme.css` draws the focus mark on `:focus-visible`: `box-shadow: 0 0 0 2px var(--bg)` for the black ring and
   `outline: 2px solid var(--fg)` with a 2px offset for the white ring.
@@ -388,18 +452,32 @@ the movement is; the stage's switch, which a script runs, keeps its own time (36
   other, 45ms apart, each over 620ms (words that lead into a list come after the heading above them, and its rows
   after them), and none starts later than 380ms, so that a page with any number of rows or sections has arrived
   within the second; the site's frame (the top bar, the sidebar) is simply there. The same arrival plays when a page
-  is opened directly.
+  is opened directly. A page that a shared title travels to (below) starts every block, and its column's fade, 160ms
+  later (`--delay-title`, within the same 380ms at the latest): the title lands over the first moments of the move, and
+  a block that rose into view under it would put its words on the title's. A page that no title travels to (opened
+  from the page tree, or by Back) does not wait. `lib/page-moves-line.ts` marks the page (`data-title-travels`).
+- The arrival is kept as it is, since it holds no wait with nothing to read. Measured on videos of the built site
+  (Chromium, 1280 by 720, 25 frames a second, review round 1): the first screen's words are a quarter drawn 240ms after
+  the press on a link of the page tree and 280ms after a cold open, and nine tenths drawn by 400 and 480ms; a move
+  with a shared title shows the title alone for about 200ms (the wait above) and is a quarter drawn at 400ms and
+  nine tenths at 520ms. What is drawn after that, up to the second, is the tail of the blocks below the first screen
+  (a block rises over 620ms, and the last starts at 380ms). The one empty stretch of a move without a title is two
+  frames, 80ms, between the page that goes and the first block of the next.
 - What two pages share moves from its place on the one to its place on the other, over 480ms: "you are here" in the
   sidebar, and the title of an entry or of an area between its row on an index and its own page
-  (`lib/shared-transitions.ts` names them). A definition is not shared: its lines break differently in a row.
+  (`lib/shared-transitions.ts` names them). A definition is not shared: its lines break differently in a row. Two
+  words never show on each other: the title crosses no block (above), and "you are here", whose words change as it
+  moves (Components, then Drawer), shows the picture of the row it leaves until it is half way and the picture of the
+  row it opens from then on, never both.
 - A switch of variant (`entry-page.css`, `live-switch.ts`): the stage is a strip, and the picture on it leaves to the
   side the reader came from as the next one comes in from the side they went to (440ms), inside the stage's corners;
   the mark of the selected tab slides to the tab pressed (360ms). A press made while a switch is on its way
   starts from the variant asked for last.
-- An index row under the pointer or the
-  keyboard takes a lighter shade with a ring, shows an arrow at its end, which slides into place over 240ms, and
-  rises by 3px (180ms). Under the press a button darkens and what is on it gives a little (it is drawn at 0.97 of its
-  size); the button itself keeps its size, so that a press near its edge is not lost.
+- An index row under the pointer (where a pointer hovers) or the keyboard takes a lighter shade with a ring and shows
+  an arrow at its end, which fades in sliding 6px into place; all of it over 150ms. The row stays where it is: a list
+  is read by moving the pointer down it, and a row that rose under the pointer would be a movement on every row the
+  pointer crosses (a title that travels is a movement the reader asked for; this is not). Under the press a control
+  takes the press of "Feedback: hover, press and focus" above, the same on a button, a pill, a link and a row.
 - The menu fades in and rises 8px into place as it opens (180ms) and fades out as it closes (160ms); it stays in
   reach until its fade is over, and is in reach at once as it opens.
 - A movement runs on `--ease-out`, `cubic-bezier(0.16, 1, 0.3, 1)`; a fade of opacity or colour on the browser's
