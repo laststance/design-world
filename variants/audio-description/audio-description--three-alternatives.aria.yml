@@ -1,0 +1,20 @@
+- main:
+  - heading "Audio description" [level=1]
+  - paragraph: Some of a video is only ever shown. Audio description is a second narration, fitted into the silences, that says it out loud. Choose an alternative to see what it gives a viewer for the same moment.
+  - heading "One moment, three alternatives" [level=2]
+  - paragraph: "On screen: a bar chart that rises to eighty percent. The presenter says only that this is the first result."
+  - group "Alternative":
+    - text: Alternative
+    - radio "● Captions" [checked]
+    - text: ● Captions
+    - radio "○ Audio description"
+    - text: ○ Audio description
+    - radio "○ Transcript"
+    - text: ○ Transcript
+  - paragraph: Text on the screen, for a viewer who cannot hear
+  - paragraph: "[Presenter] Here is the first result."
+  - paragraph: The number on the chart is left out. Nobody said it.
+  - 'heading "Standard: the description fits the gaps" [level=2]'
+  - paragraph: A is a hand opening an envelope, B is the chart, and C is a route on a map. The gap before the last line is three seconds, so C has to be cut short and loses detail. The video runs 20 seconds.
+  - 'heading "Extended: the video waits for the description" [level=2]'
+  - paragraph: C now says everything it needs to, in five seconds. The striped part is the video paused for the two seconds the gap could not give. The video runs 22 seconds, so this suits a player the viewer controls, not a cinema.

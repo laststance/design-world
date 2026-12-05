@@ -25,7 +25,7 @@ import RootLayout from 'blume/components/layout/RootLayout.astro'
 
 import { blumeData } from '../lib/blume-data.ts'
 import MobileNav from './MobileNav.astro'
-import { frameLayoutOf } from './site-frame.ts'
+import { frameLayoutOf, navFragmentBaseOf } from './site-frame.ts'
 import { socialCardOf } from './social-card.ts'
 import type { SiteFrame } from './site-frame.ts'
 import SiteFooter from './SiteFooter.astro'
@@ -59,6 +59,9 @@ const {
 } = Astro.props
 const { config, navigation, ui } = blumeData
 const { pageMode, isHeadingTheLayouts } = frameLayoutOf(frame)
+// The page tree's closed groups are fetched, as on every page Blume builds: a page that carried every row would poison
+// the build's cache of rendered groups for the pages after it
+const navFragmentBase = navFragmentBaseOf(import.meta.env.BASE_URL)
 // A page that has a card names it and its own address; the others, as before, name neither
 const socialCard = socialCardOf(route, config.site, hasSocialCard)
 ---
@@ -79,6 +82,7 @@ const socialCard = socialCardOf(route, config.site, hasSocialCard)
   indexable={isListed}
   layout={{ Footer: SiteFooter, Header: SiteHeader, MobileNav }}
   logo={config.logo}
+  navFragmentBase={navFragmentBase}
   navigation={navigation}
   noindex={!isListed}
   ogGenerated={socialCard.isGenerated}

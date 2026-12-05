@@ -1,0 +1,13 @@
+{
+  "id": "categorical-palette--trip-shares",
+  "entry": "categorical-palette",
+  "title": "Trip shares in two palettes with a greyscale check",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
+  "keptBecause": "The same six groups drawn with six distinct hues and with six shades of one hue, each bar labelled by name, and a view switch that turns both to greyscale so that a reader can see which palette survives without hue.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "categorical-palette/trip-shares.html"
+}

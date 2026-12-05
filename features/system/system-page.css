@@ -23,7 +23,7 @@
 
 .system-page[data-system-page] .system-opening-links a.pill {
   height: auto;
-  min-height: 36px;
+  min-height: var(--hit-mouse);
   max-width: 100%;
   padding-block: var(--space-10);
   line-height: 1.3;

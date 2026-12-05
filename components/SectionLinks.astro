@@ -28,7 +28,11 @@ const { links, variant } = Astro.props
   <ul>
     {links.map((link) => (
       <li>
-        <a aria-current={link.isCurrent ? 'true' : undefined} href={link.href}>
+        <a
+          aria-current={link.isCurrent ? 'true' : undefined}
+          class:list={{ 'pill pill-bare': variant === 'bar' }}
+          href={link.href}
+        >
           {link.label}
         </a>
       </li>
@@ -51,8 +55,9 @@ const { links, variant } = Astro.props
     text-decoration: none;
   }
 
+  /* A section of the menu is a row: a line under its words under the pointer. In the bar a section is a pill. */
   @media (hover: hover) {
-    a:hover {
+    .menu a:hover {
       text-decoration: underline;
       text-underline-offset: 3px;
     }
@@ -71,7 +76,9 @@ const { links, variant } = Astro.props
     content: '';
   }
 
-  /* The top bar: plain text links in a row, shown from 64rem, where Menu goes; the menu holds them below that width. */
+  /* The top bar: the sections in a row, shown from 64rem, where Menu goes; the menu holds them below that width. Each is
+     a pill with no ground (theme.css), so that its focus mark is the pill's capsule, inside the bar, and its shade
+     under the pointer is the pill's; its words stand 32px from the next section's, as plain links did. */
   .bar {
     display: none;
   }
@@ -82,23 +89,22 @@ const { links, variant } = Astro.props
 
   .bar a {
     position: relative;
-    display: inline-flex;
-    align-items: center;
-    height: var(--header-height);
   }
 
-  /* A section with a short word ("Atlas", 32px) is a target 44px wide all the same: the link reaches past its words to
-     that width, with nothing drawn there and nothing changed in what is. Its neighbour is the gap away (32px). */
+  /* The pill is 40px high and the bar 64px: the link reaches the bar's whole height all the same, as it did, with
+     nothing drawn there. A section with a short word ("Atlas", 32px) is a target 44px wide too, past its words. */
   .bar a::before {
     position: absolute;
-    inset-block: 0;
+    inset-block: calc((var(--hit-mouse) - var(--header-height)) / 2);
     inset-inline: min(0px, calc((100% - 44px) / 2));
     content: '';
   }
 
+  /* "You are here" in the bar: a white line at the bar's lower edge, as wide as the words (the pill's own sides are
+     12px each, and hold no words). */
   .bar a[aria-current]::after {
-    inset-inline: 0;
-    bottom: 0;
+    inset-inline: var(--space-12);
+    bottom: calc((var(--hit-mouse) - var(--header-height)) / 2);
     height: 2px;
   }
 

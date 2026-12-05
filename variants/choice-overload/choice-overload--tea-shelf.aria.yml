@@ -1,0 +1,134 @@
+- main:
+  - heading "Choice overload" [level=1]
+  - paragraph: "The same shelf of tea blends shown three ways. Pick one in each, then notice how long the decision takes: six blends are quick, twenty-four are tiring, and twenty-four with a filter are quick again."
+  - heading "Six options" [level=2]
+  - group "Choose a blend, six options":
+    - text: Choose a blend, six options
+    - radio "Mint" [checked]
+    - text: Mint
+    - radio "Ginger"
+    - text: Ginger
+    - radio "Jasmine"
+    - text: Jasmine
+    - radio "Earl grey"
+    - text: Earl grey
+    - radio "Chamomile"
+    - text: Chamomile
+    - radio "Sencha"
+    - text: Sencha
+  - paragraph: Six choices fit in one look. The decision is quick, and people are likelier to be happy with it.
+  - heading "Twenty-four options" [level=2]
+  - group "Choose a blend, twenty-four options":
+    - text: Choose a blend, twenty-four options
+    - radio "Mint"
+    - text: Mint
+    - radio "Ginger"
+    - text: Ginger
+    - radio "Jasmine"
+    - text: Jasmine
+    - radio "Earl grey"
+    - text: Earl grey
+    - radio "Chamomile"
+    - text: Chamomile
+    - radio "Sencha"
+    - text: Sencha
+    - radio "Lemon balm"
+    - text: Lemon balm
+    - radio "Hibiscus"
+    - text: Hibiscus
+    - radio "Oolong"
+    - text: Oolong
+    - radio "Rooibos"
+    - text: Rooibos
+    - radio "Assam"
+    - text: Assam
+    - radio "Matcha"
+    - text: Matcha
+    - radio "Fennel"
+    - text: Fennel
+    - radio "Peach"
+    - text: Peach
+    - radio "Lapsang"
+    - text: Lapsang
+    - radio "Nettle"
+    - text: Nettle
+    - radio "Darjeeling"
+    - text: Darjeeling
+    - radio "Genmaicha"
+    - text: Genmaicha
+    - radio "Lavender"
+    - text: Lavender
+    - radio "Cinnamon"
+    - text: Cinnamon
+    - radio "Ceylon"
+    - text: Ceylon
+    - radio "Hojicha"
+    - text: Hojicha
+    - radio "Rosehip"
+    - text: Rosehip
+    - radio "Pu-erh"
+    - text: Pu-erh
+  - paragraph: Every blend asks to be compared with twenty-three others. The reader scans, doubts and may leave without choosing.
+  - heading "Twenty-four options, narrowed first" [level=2]
+  - group "Narrow the shelf by kind":
+    - text: Narrow the shelf by kind
+    - radio "All" [checked]
+    - text: All
+    - radio "Green"
+    - text: Green
+    - radio "Black"
+    - text: Black
+    - radio "Herbal"
+    - text: Herbal
+  - group "Choose a blend, narrowed by kind":
+    - text: Choose a blend, narrowed by kind
+    - radio "Sencha"
+    - text: Sencha
+    - radio "Jasmine"
+    - text: Jasmine
+    - radio "Matcha"
+    - text: Matcha
+    - radio "Genmaicha"
+    - text: Genmaicha
+    - radio "Hojicha"
+    - text: Hojicha
+    - radio "Oolong"
+    - text: Oolong
+    - radio "Peach"
+    - text: Peach
+    - radio "Mint green"
+    - text: Mint green
+    - radio "Earl grey"
+    - text: Earl grey
+    - radio "Assam"
+    - text: Assam
+    - radio "Lapsang"
+    - text: Lapsang
+    - radio "Darjeeling"
+    - text: Darjeeling
+    - radio "Ceylon"
+    - text: Ceylon
+    - radio "Pu-erh"
+    - text: Pu-erh
+    - radio "Cinnamon"
+    - text: Cinnamon
+    - radio "Smoked"
+    - text: Smoked
+    - radio "Mint"
+    - text: Mint
+    - radio "Ginger"
+    - text: Ginger
+    - radio "Chamomile"
+    - text: Chamomile
+    - radio "Lemon balm"
+    - text: Lemon balm
+    - radio "Hibiscus"
+    - text: Hibiscus
+    - radio "Rooibos"
+    - text: Rooibos
+    - radio "Fennel"
+    - text: Fennel
+    - radio "Lavender"
+    - text: Lavender
+  - paragraph: A filter cuts the shelf to eight blends before the reader has to compare. Press a kind to see it.
+  - paragraph: "Real hover and keyboard focus work on every choice above: press Tab to enter a shelf, then the arrow keys to move between its blends."

@@ -1,0 +1,426 @@
+<main class="sp" id="sp-top">
+  <h1>Card flip</h1>
+  <p class="lead">
+    One card, two faces, turned about its own middle. Press the card, or use the
+    switch under it, to see the back. The face that is turned away is not drawn
+    and not read.
+  </p>
+  <section class="cell wide">
+    <h2 class="state">Flashcard</h2>
+    <label class="scene" for="cf-flip">
+      <span class="card">
+        <span class="face front">
+          <span class="tag">Question</span>
+          <span class="big"
+            >At what temperature does water boil at sea level?</span
+          >
+        </span>
+        <span class="face back">
+          <span class="tag">Answer</span>
+          <span class="big">100 &deg;C, or 212 &deg;F</span>
+        </span>
+      </span>
+    </label>
+    <label class="switch"
+      ><input class="vh" type="checkbox" id="cf-flip" /><span
+        class="switch-text"
+        >Show the back</span
+      ></label
+    >
+    <p class="note rm-off">
+      Motion is allowed: the card turns over 600 ms. The back is already waiting
+      at 180 degrees, so no fading is involved.
+    </p>
+    <p class="note rm-on">
+      Your system asks for reduced motion: the card shows the other face at
+      once, with no turn.
+    </p>
+  </section>
+  <section class="cell wide">
+    <h2 class="state">The turn, held still</h2>
+    <div class="poses">
+      <figure class="pose">
+        <div class="mini" aria-hidden="true">
+          <span class="slab" style="--turn: 0deg"></span>
+        </div>
+        <figcaption><strong>0&deg;.</strong> The front faces you.</figcaption>
+      </figure>
+      <figure class="pose">
+        <div class="mini" aria-hidden="true">
+          <span class="slab" style="--turn: 60deg"></span>
+        </div>
+        <figcaption>
+          <strong>60&deg;.</strong> The near edge is taller, so it reads as a
+          turn.
+        </figcaption>
+      </figure>
+      <figure class="pose">
+        <div class="mini" aria-hidden="true">
+          <span class="slab" style="--turn: 90deg"></span>
+        </div>
+        <figcaption>
+          <strong>90&deg;.</strong> Edge on: neither face is drawn.
+        </figcaption>
+      </figure>
+      <figure class="pose">
+        <div class="mini" aria-hidden="true">
+          <span class="slab back-side" style="--turn: 180deg"></span>
+        </div>
+        <figcaption><strong>180&deg;.</strong> The back faces you.</figcaption>
+      </figure>
+    </div>
+  </section>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">With perspective</h2>
+      <div class="mini" aria-hidden="true">
+        <span class="slab" style="--turn: 60deg"></span>
+      </div>
+      <p class="val">perspective: 700px on the container</p>
+      <p class="note">
+        The viewer stands a plausible distance away, so the card is an object
+        turning.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Without perspective</h2>
+      <div class="mini flat" aria-hidden="true">
+        <span class="slab" style="--turn: 60deg"></span>
+      </div>
+      <p class="val">no perspective: the same 60&deg;</p>
+      <p class="note">
+        The card only narrows and widens, which the eye reads as scaling and not
+        as a turn.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp figure,
+  .sp fieldset,
+  .sp ul,
+  .sp ol {
+    margin: 0;
+    padding: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .val {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+
+  /* The choice: radio buttons that look like pills of 44 px */
+  .sp .choice {
+    min-width: 0;
+    border: 0;
+  }
+  .sp .choice legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid #767676;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .opt:hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .opt:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #14243a;
+  }
+  .sp .opt:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt span::before {
+    content: '' / '\25CB  ';
+    display: inline-block;
+    box-sizing: border-box;
+    width: 12px;
+    height: 12px;
+    margin-right: 8px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    vertical-align: -1px;
+  }
+  .sp .opt input:checked + span::before {
+    content: '' / '\25CF  ';
+    background: currentColor;
+  }
+
+  /* Only the line that matches the system's setting shows */
+  .sp .rm-on {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sp .rm-on {
+      display: block;
+    }
+    .sp .rm-off {
+      display: none;
+    }
+  }
+
+  /* The scene owns the perspective; the card inside it turns; the two faces sit in the same box */
+  .sp .scene {
+    display: block;
+    width: min(100%, 22rem);
+    height: 176px;
+    perspective: 800px;
+    cursor: pointer;
+  }
+  .sp .card {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+  }
+  .sp .face {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-content: center;
+    gap: 8px;
+    padding: 16px;
+    border: 1px solid #5b7aa3;
+    border-radius: 14px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .sp .front {
+    background: #14243a;
+    visibility: visible;
+  }
+  .sp .back {
+    background: #2a1f3d;
+    border-color: #8a72b8;
+    transform: rotateY(180deg);
+    visibility: hidden;
+  }
+  .sp .tag {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #b3b3b3;
+  }
+  .sp .big {
+    font-size: 1.125rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #f5f5f5;
+  }
+
+  /* The switch: a pill of 44 px that is the keyboard's way to turn the card */
+  .sp .switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid #767676;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .switch:hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .switch:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #14243a;
+  }
+  .sp .switch:has(input:focus-visible),
+  .sp .scene:has(~ .switch input:focus-visible) .card {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 4px;
+  }
+  .sp .switch-text::before {
+    content: '';
+    display: inline-block;
+    box-sizing: border-box;
+    width: 12px;
+    height: 12px;
+    margin-right: 8px;
+    border: 2px solid currentColor;
+    border-radius: 3px;
+    vertical-align: -1px;
+  }
+  .sp .switch input:checked + .switch-text::before {
+    background: currentColor;
+  }
+
+  /* Turned: the card is at 180 degrees and the other face is the one that is drawn and read */
+  .sp:has(#cf-flip:checked) .card {
+    transform: rotateY(180deg);
+  }
+  .sp:has(#cf-flip:checked) .front {
+    visibility: hidden;
+  }
+  .sp:has(#cf-flip:checked) .back {
+    visibility: visible;
+  }
+
+  /* The motion: the turn, and the face that leaves stops being read at the middle of it */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .card {
+      transition: transform 600ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .sp .face {
+      transition: visibility 0s linear 300ms;
+    }
+  }
+
+  /* The poses: a slab turned by a given angle, with the perspective of its own container */
+  .sp .poses {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  }
+  .sp .pose {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+  }
+  .sp .pose figcaption {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .pose figcaption strong {
+    color: #f5f5f5;
+  }
+  .sp .mini {
+    display: grid;
+    place-items: center;
+    height: 96px;
+    border: 1px solid #4a4a4a;
+    border-radius: 10px;
+    background: #0f0f0f;
+    perspective: 700px;
+  }
+  .sp .mini.flat {
+    perspective: none;
+  }
+  .sp .slab {
+    width: 64px;
+    height: 72px;
+    border: 1px solid #5b7aa3;
+    border-radius: 8px;
+    background: #14243a;
+    transform: rotateY(var(--turn));
+  }
+  .sp .slab.back-side {
+    border-color: #8a72b8;
+    background: #2a1f3d;
+  }
+</style>

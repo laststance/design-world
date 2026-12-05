@@ -185,7 +185,7 @@ patchedDependencies:
   '@astrojs/react-renderer@0.1.3': d17d4cfe10b93a2f8aee4c8611675961e7874aae627b8e20ba0e202262a43d72
   '@base-ui/react@1.9.0': d61446e433ed6d37b1d3ce4feaacd7c028cafebb82bc1651169d72cfe77b3722
   astro@7.4.13: 202a936891e28abd36f7463cb14a747a44866ac0ab4c2e043ce2cbafe3ff542e
-  blume@2.2.7: 28c77c8fbdfa065f5dcae1ce780fea759586a2ab46c73ee30762f312b9d8c7ed
+  blume@2.2.7: 74036b7753400340e78eef88c69009d756e26d1e77d43466f53185121bb16577
 
 importers:
 
@@ -202,7 +202,7 @@ importers:
         version: 5.3.0
       blume:
         specifier: 2.2.7
-        version: 2.2.7(patch_hash=28c77c8fbdfa065f5dcae1ce780fea759586a2ab46c73ee30762f312b9d8c7ed)(@shikijs/themes@4.6.0)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(@vercel/functions@3.12.0(ws@8.23.1))(csstype@3.2.4)(prettier-plugin-astro@1.1.2(prettier@3.10.1))(prettier@3.10.1)(vite@8.4.0(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))(ws@8.23.1)(yaml@2.9.1)
+        version: 2.2.7(patch_hash=74036b7753400340e78eef88c69009d756e26d1e77d43466f53185121bb16577)(@shikijs/themes@4.6.0)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(@vercel/functions@3.12.0(ws@8.23.1))(csstype@3.2.4)(prettier-plugin-astro@1.1.2(prettier@3.10.1))(prettier@3.10.1)(vite@8.4.0(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))(ws@8.23.1)(yaml@2.9.1)
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -7098,7 +7098,7 @@ snapshots:
     dependencies:
       file-uri-to-path: 1.0.0
 
-  blume@2.2.7(patch_hash=28c77c8fbdfa065f5dcae1ce780fea759586a2ab46c73ee30762f312b9d8c7ed)(@shikijs/themes@4.6.0)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(@vercel/functions@3.12.0(ws@8.23.1))(csstype@3.2.4)(prettier-plugin-astro@1.1.2(prettier@3.10.1))(prettier@3.10.1)(vite@8.4.0(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))(ws@8.23.1)(yaml@2.9.1):
+  blume@2.2.7(patch_hash=74036b7753400340e78eef88c69009d756e26d1e77d43466f53185121bb16577)(@shikijs/themes@4.6.0)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(@vercel/functions@3.12.0(ws@8.23.1))(csstype@3.2.4)(prettier-plugin-astro@1.1.2(prettier@3.10.1))(prettier@3.10.1)(vite@8.4.0(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))(ws@8.23.1)(yaml@2.9.1):
     dependencies:
       '@astrojs/check': 0.9.12(prettier-plugin-astro@1.1.2(prettier@3.10.1))(prettier@3.10.1)(typescript@6.0.3)
       '@astrojs/markdown-satteri': 0.4.10

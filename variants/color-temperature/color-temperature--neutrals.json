@@ -1,0 +1,13 @@
+{
+  "id": "color-temperature--neutrals",
+  "entry": "color-temperature",
+  "title": "One card in warm, neutral and cool greys",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
+  "keptBecause": "A choice of warm, neutral, cool or mixed greys that redraws one card at the same lightness steps with its contrast ratios, and a strip of kelvin temperatures that runs the other way.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "color-temperature/neutrals.html"
+}

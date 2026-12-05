@@ -1,0 +1,13 @@
+{
+  "id": "conic-gradient--sweeps",
+  "entry": "conic-gradient",
+  "title": "A sweep, its seam, a pie of hard stops and a ring",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
+  "keptBecause": "A choice of where the sweep starts that shows its CSS, an open and a closed sweep side by side, a pie with its numbers in a table, and a progress ring cut out with a mask.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "conic-gradient/sweeps.html"
+}

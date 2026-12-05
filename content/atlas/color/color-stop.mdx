@@ -1,0 +1,150 @@
+---
+title: 'Color stop'
+description: 'A colour stop is a colour pinned at a position along a gradient, with an optional hint between two stops that moves the point where they mix half and half away from the centre.'
+type: term
+mode: wide
+area: color
+otherNames:
+  - 'Gradient stop'
+  - 'Interpolation hint'
+  - 'Stop position'
+describedAs:
+  - 'a colour placed at a certain point along a gradient, like pins on a ribbon of changing colour'
+  - 'the numbers such as 0%, 50% and 100% written next to the colours of a gradient'
+  - 'how a gradient gets a hard line, as in stripes, when two colours are pinned to the same spot'
+  - 'the setting that moves the place where two colours mix half and half so that one gives way sooner'
+  - 'the dark-to-clear fade laid over a photo so that the caption on it can be read'
+  - painting a half-filled bar in two flat colours with plain CSS
+  - making one colour hold on longer before the next one takes over
+  - colour written with a smaller percentage than its neighbour jumps abruptly
+  - making the end of a fade disappear without a dirty grey tinge
+  - turning 'blue at 20, orange at 80' into CSS
+describedAsJa:
+  - '色が変わっていくリボンの上の、ここはこの色と決めて留めた点'
+  - 'グラデーションの色の横に書かれた、0%、50%、100% といった数字'
+  - '二つの色を同じ位置に置くと、縞模様のようにくっきりした線になる仕組み'
+  - '二つの色がちょうど半々に混ざる位置をずらして、片方の色を早く退かせる設定'
+  - '写真の上の文字を読みやすくするために重ねる、濃い色から透明へのぼかし'
+  - 棒グラフの塗りを、境目くっきりの二色に分ける書き方
+  - ある色をもっと広く残してから、次の色に切り替わるようにしたい調整
+  - 透明に消えていくとき、途中で灰色っぽく濁るのを避ける書き方
+  - 前の色より小さい数字を書いてしまって、色がいきなり切り替わった不具合
+  - バナー画像の下半分だけを黒っぽくして、白い見出しを浮かせる塗り方
+notTheSameAs:
+  - entry: linear-gradient
+    difference: 'the whole fill that runs along a line, where a colour stop is one pinned colour inside any gradient'
+  - entry: conic-gradient
+    difference: 'a gradient that sweeps around a centre; its stops are placed around an arc instead of along a line'
+  - entry: color-interpolation
+    difference: 'how the colours between two stops are blended, where a stop only pins a colour at a position'
+usedFor: 'Developers write colour stops in every CSS gradient: the colours, where each is pinned and, with a hint, where two of them mix evenly. Hard stops make stripes, progress segments and pie slices, and a scrim is a few stops chosen so that the dimming is deepest under the text. Blending happens in a colour space, which is named when the default would pass through a dull middle.'
+checks:
+  - 'Each stop has a colour and, where it matters, a position written in the same unit as its neighbours.'
+  - 'Stops that must make a hard edge share one position, and no stop is written at a lower position than the one before it by mistake.'
+  - 'A hint is a bare position between two stops and is not mistaken for a stop that has a colour.'
+  - 'A gradient that fades out ends on the same colour at zero alpha, and its blend space is named where the default gives a dull middle.'
+  - 'Text over a gradient keeps its contrast at the point where the dimming is lightest.'
+read:
+  - title: 'Color stop'
+    url: 'https://vocab.design/color-stop'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Color stop" with the other names "gradient stop", "interpolation hint", "midpoint" and "stop position", the hard-edge technique of two stops at one position, and the note on interpolation hints'
+  - title: 'linear-gradient()'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/gradient/linear-gradient'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the values section that defines the linear colour stop with its optional positions and the colour hint as an interpolation hint between adjacent colour stops'
+  - title: 'Using CSS gradients'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Images/Using_gradients'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the sections "Positioning color stops" and "Creating hard lines", where adjacent colour stops set to the same location make a stripe'
+see: []
+platform: any
+tier: 3
+search:
+  keywords:
+    - gradient stop
+    - interpolation hint
+    - stop position
+    - colour
+    - placed
+    - certain
+    - point
+    - along
+    - like
+    - pins
+    - ribbon
+    - changing
+    - numbers
+    - such
+    - '0'
+    - '50'
+    - '100'
+    - written
+    - next
+    - colours
+    - gets
+    - hard
+    - line
+    - stripes
+    - two
+    - pinned
+    - same
+    - spot
+    - setting
+    - moves
+    - place
+    - mix
+    - half
+    - one
+    - gives
+    - way
+    - sooner
+    - dark-to-clear
+    - fade
+    - laid
+    - photo
+    - caption
+    - can
+    - read
+    - painting
+    - half-filled
+    - bar
+    - flat
+    - plain
+    - css
+    - making
+    - hold
+    - longer
+    - takes
+    - smaller
+    - percentage
+    - neighbour
+    - jumps
+    - abruptly
+    - end
+    - disappear
+    - without
+    - dirty
+    - grey
+    - tinge
+    - turning
+    - blue
+    - '20'
+    - orange
+    - '80'
+    - 色が変わっていくリボンの上の、ここはこの色と決めて留めた点
+    - グラデーションの色の横に書かれた、0%、50%、100% といった数字
+    - 二つの色を同じ位置に置くと、縞模様のようにくっきりした線になる仕組み
+    - 二つの色がちょうど半々に混ざる位置をずらして、片方の色を早く退かせる設定
+    - 写真の上の文字を読みやすくするために重ねる、濃い色から透明へのぼかし
+    - 棒グラフの塗りを、境目くっきりの二色に分ける書き方
+    - ある色をもっと広く残してから、次の色に切り替わるようにしたい調整
+    - 透明に消えていくとき、途中で灰色っぽく濁るのを避ける書き方
+    - 前の色より小さい数字を書いてしまって、色がいきなり切り替わった不具合
+    - バナー画像の下半分だけを黒っぽくして、白い見出しを浮かせる塗り方
+---
+
+<EntryPage />
