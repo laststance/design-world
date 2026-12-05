@@ -4,6 +4,7 @@
   "title": "Named pointer shapes",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "Eight hover targets each set a real CSS cursor, with the name, the value and a drawn picture of the shape.",
   "platform": "web",
   "movesByItself": false,

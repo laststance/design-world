@@ -4,6 +4,7 @@
   "title": "Three label places",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "Labels above, beside and floating, plus a checkbox label and a held focus state.",
   "platform": "web",
   "movesByItself": false,

@@ -4,6 +4,7 @@
   "title": "Four easing curves",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "Linear, ease-in, ease-out and ease-in-out on one dot each, with the curve drawn beside the dot.",
   "platform": "web",
   "movesByItself": false,

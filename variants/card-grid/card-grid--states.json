@@ -4,6 +4,7 @@
   "title": "Cards that reflow",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "Three fixed drawings show 3, 2 and 1 columns with an amber gap, and a live grid of link cards changes columns with its own width.",
   "platform": "web",
   "movesByItself": false,
