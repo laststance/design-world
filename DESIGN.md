@@ -933,6 +933,12 @@ no list of exceptions kept in a test.
   what it is in the specimen (`set`, `flat`, `opaque`), never for a word Tailwind knows; a collision that changes
   nothing (`.grid` beside `.sp .grid { display: grid }`) is no fault. Test: `tests/site/specimen-utilities.spec.ts`
   takes each utility rule off an element that carries its class and fails when the element's computed style changes.
+- **A glyph that decorates is no part of a name.** A shape drawn as a marker beside a choice (the filled and the empty
+  circle of a radio, the square of a check box) is drawn by a border and a background, with the alternative text of
+  its `content` empty (`content: '' / ''`), never the glyph (`content: '' / '\25CF'`): a browser reads that text into
+  the control's accessible name, and a screen reader says "black circle Header". The name of a control opens with a
+  letter, a number or a sign of arithmetic, never with a pictograph. Test: `specimen-rules.test.ts` reads every
+  recorded accessibility tree (`variants/**/*.aria.yml`) and fails on a control whose name opens with one.
 - **A scroll never moves for a stop in view.** The specimen page's scroll padding is 64px (`scroll-padding` of every
   element), which reveals a focused control whole; the 240px that Firefox needs (it scrolls a focused control into view
   only when none of it lies inside the padded scroller) stands under `@supports (-moz-appearance: none)` and so is

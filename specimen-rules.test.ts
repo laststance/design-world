@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 
 import { Window } from 'happy-dom'
 import { expect, test } from 'vitest'
@@ -214,6 +214,58 @@ function layoutMotionWithoutSubject(
     .map((property) => `${file}: ${property}`)
 }
 
+/**
+ * The roles that a control, or a row a reader picks, has in the accessibility tree a recording writes: a name stands
+ * after each, in quotation marks.
+ */
+const NAMED_ROLES = new Set([
+  'button',
+  'link',
+  'radio',
+  'checkbox',
+  'tab',
+  'menuitem',
+  'menuitemcheckbox',
+  'menuitemradio',
+  'switch',
+  'option',
+  'combobox',
+  'textbox',
+  'searchbox',
+  'slider',
+  'spinbutton',
+  'treeitem',
+])
+
+/**
+ * Names the controls of a recorded accessibility tree whose accessible name starts with a pictograph (a shape such as
+ * "●" or "■", a check mark): a browser reads the alternative text of a decorative glyph into the name, and a screen
+ * reader says "black circle Header". A sign of arithmetic or of a number (`+1 minute`, `-0.02em`) is a word and no
+ * pictograph.
+ *
+ * @param tree - The text of one `.aria.yml`.
+ * @param file - The tree's path, which each finding names.
+ * @returns One line for each such control: the role and the name.
+ *
+ * @example
+ * ```ts
+ * namesThatStartWithAGlyph('  - radio "● Header" [checked]\n  - button "+1 minute"', 'a.aria.yml')
+ * // => ['a.aria.yml: radio "● Header"']
+ * ```
+ */
+function namesThatStartWithAGlyph(tree: string, file: string): Findings {
+  return tree.split('\n').flatMap((line) => {
+    const named = /^\s*-\s+(?<role>[a-z]+)\s+"(?<name>(?:[^"\\]|\\.)*)"/u.exec(
+      line,
+    )
+    const { role = '', name = '' } = named?.groups ?? {}
+    // A named control whose name opens with a pictograph, or with a space
+    return NAMED_ROLES.has(role) && /^(?:\p{So}|\s)/u.test(name)
+      ? [`${file}: ${role} "${name}"`]
+      : []
+  })
+}
+
 /** The source files of the React specimens: code under `specimens/` that is no test. */
 const SPECIMEN_SOURCE = /^specimens\/.+\.tsx?$/u
 
@@ -363,5 +415,53 @@ test('the scan of layout motion names a transition of left, a keyframe of width,
   expect(tailwindFound).toEqual([
     'specimens/wrong/Wrong.tsx: height',
     'specimens/wrong/Wrong.tsx: all',
+  ])
+})
+
+test('no control of a recorded accessibility tree is named by a decorative glyph, so that a screen reader says "Header" and not "black circle Header"', () => {
+  // Arrange
+  const folders = readdirSync('variants', { withFileTypes: true }).filter(
+    (entry) => entry.isDirectory(),
+  )
+  const trees = folders.flatMap((folder) =>
+    readdirSync(`variants/${folder.name}`)
+      .filter((name) => name.endsWith('.aria.yml'))
+      .map((name) => `variants/${folder.name}/${name}`),
+  )
+
+  // Act
+  const found = trees.flatMap((tree) =>
+    namesThatStartWithAGlyph(readFileSync(tree, 'utf8'), tree),
+  )
+
+  // Assert
+  // A scan that read no tree would pass on nothing
+  expect(trees.length).toBeGreaterThan(300)
+  expect(found).toEqual([])
+})
+
+test('the scan of control names names a radio, a check box and a button that start with a shape or a check mark, and passes a sign of arithmetic, a number, a heading and plain text', () => {
+  // Arrange
+  const tree = `
+- main:
+  - radio "● Header" [checked]
+  - text: ● Header
+  - checkbox "■ Landmarks"
+  - button "✓ Done"
+  - button "+1 minute"
+  - radio "-0.02em"
+  - option "+44"
+  - heading "● Not a control" [level=2]
+  - radio "Header"
+`
+
+  // Act
+  const found = namesThatStartWithAGlyph(tree, 'variants/wrong/wrong.aria.yml')
+
+  // Assert
+  expect(found).toEqual([
+    'variants/wrong/wrong.aria.yml: radio "● Header"',
+    'variants/wrong/wrong.aria.yml: checkbox "■ Landmarks"',
+    'variants/wrong/wrong.aria.yml: button "✓ Done"',
   ])
 })
