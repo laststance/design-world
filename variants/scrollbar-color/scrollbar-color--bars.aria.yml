@@ -1,0 +1,119 @@
+- main:
+  - heading "Scrollbar color" [level=1]
+  - paragraph:
+    - text: The thumb and track colours of a scrollbar. A page can set the pair itself with
+    - code: scrollbar-color
+    - text: ", or declare a colour scheme and let the browser draw a bar to match. Each scroller below is a live region; the strip beside it is a drawing of the colours that apply to it."
+  - heading "Light scheme on a dark panel" [level=2]
+  - region "Notes list with a light platform bar":
+    - paragraph: Morning notes
+    - paragraph: Reading list
+    - paragraph: Trip plan
+    - paragraph: Budget sheet
+    - paragraph: Garden log
+    - paragraph: Recipe box
+    - paragraph: Study cards
+    - paragraph: Packing list
+    - paragraph: Meeting recap
+    - paragraph: Reading queue
+  - paragraph: the platform light bar
+  - paragraph:
+    - text: With
+    - code: "color-scheme: light"
+    - text: ", or none declared in a light page, the browser draws its light bar: a bright strip on a dark panel, and the one part of the panel the page did not choose."
+  - 'heading "Scheme declared: dark" [level=2]'
+  - region "Notes list with a dark platform bar":
+    - paragraph: Morning notes
+    - paragraph: Reading list
+    - paragraph: Trip plan
+    - paragraph: Budget sheet
+    - paragraph: Garden log
+    - paragraph: Recipe box
+    - paragraph: Study cards
+    - paragraph: Packing list
+    - paragraph: Meeting recap
+    - paragraph: Reading queue
+  - paragraph: the platform dark bar
+  - paragraph:
+    - code: "color-scheme: dark"
+    - text: hands the job to the browser, which draws a dark bar tuned to the platform and keeps its overlay behaviour. For a page that is dark all over, this is the whole job.
+  - 'heading "scrollbar-color: thumb track" [level=2]'
+  - region "Notes list with a set thumb and track":
+    - paragraph: Morning notes
+    - paragraph: Reading list
+    - paragraph: Trip plan
+    - paragraph: Budget sheet
+    - paragraph: Garden log
+    - paragraph: Recipe box
+    - paragraph: Study cards
+    - paragraph: Packing list
+    - paragraph: Meeting recap
+    - paragraph: Reading queue
+  - paragraph:
+    - text: thumb
+    - code: "#9aa4b8"
+    - text: track
+    - code: "#232a38"
+  - paragraph:
+    - code: "scrollbar-color: #9aa4b8 #232a38"
+    - text: ": thumb first, then track. Reach for it when the panel sits on something the browser cannot know, such as a dark sidebar in a light page. The thumb is 5.74:1 against the track, above the 3:1 that MDN suggests."
+  - 'heading "scrollbar-width: thin" [level=2]'
+  - region "Notes list with a thin set bar":
+    - paragraph: Morning notes
+    - paragraph: Reading list
+    - paragraph: Trip plan
+    - paragraph: Budget sheet
+    - paragraph: Garden log
+    - paragraph: Recipe box
+    - paragraph: Study cards
+    - paragraph: Packing list
+    - paragraph: Meeting recap
+    - paragraph: Reading queue
+  - paragraph: same colours, a thinner bar
+  - paragraph:
+    - text: The same pair with
+    - code: "scrollbar-width: thin"
+    - text: ". Width is about the space a bar takes, not about looks, and a thin bar is a smaller thing to grab: keep it where the wheel or a finger is the main way in."
+  - heading "A tint that melts into the track" [level=2]
+  - region "Notes list with a thumb close to the track colour":
+    - paragraph: Morning notes
+    - paragraph: Reading list
+    - paragraph: Trip plan
+    - paragraph: Budget sheet
+    - paragraph: Garden log
+    - paragraph: Recipe box
+    - paragraph: Study cards
+    - paragraph: Packing list
+    - paragraph: Meeting recap
+    - paragraph: Reading queue
+  - paragraph:
+    - text: thumb
+    - code: "#2f3b52"
+    - text: track
+    - code: "#232a38"
+  - paragraph: "A thumb tinted to the brand but close to its track: 1.28:1. It reads as a decorated gutter, not a handle. The thumb is something people grab, so it needs the 3:1 of any control edge."
+  - 'heading "scrollbar-width: none" [level=2]'
+  - region "Notes list with the bar removed":
+    - paragraph: Morning notes
+    - paragraph: Reading list
+    - paragraph: Trip plan
+    - paragraph: Budget sheet
+    - paragraph: Garden log
+    - paragraph: Recipe box
+    - paragraph: Study cards
+    - paragraph: Packing list
+    - paragraph: Meeting recap
+    - paragraph: Reading queue
+  - paragraph: no bar drawn
+  - paragraph: The region still scrolls by wheel, touch and keyboard, and nothing says so. The one standing signal that there is more, and where the reader is in it, has been deleted.
+  - heading "Overlay bars and touch screens" [level=2]
+  - group "Three drawings of how a platform shows a scrollbar":
+    - paragraph: "Classic bar: track and thumb always drawn"
+    - paragraph: "Overlay bar at rest: nothing is drawn"
+    - paragraph: "Overlay bar while scrolling: a thin thumb, no track"
+  - paragraph:
+    - text: Touch screens and systems with overlay scrollbars hide the bar until the reader scrolls, and may draw no track, so a chosen colour pair is seen late or not at all. Give the region a cue of its own, such as a row cut off at the edge, and do not rely on the bar. In forced-colours mode the browser resets
+    - code: scrollbar-color
+    - text: to
+    - code: auto
+    - text: .

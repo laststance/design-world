@@ -1,0 +1,46 @@
+- main:
+  - heading "Abbreviation" [level=1]
+  - paragraph:
+    - text: A shortened form of a word or phrase. Written well, it gives the reader the full phrase once and then the short form, and marks the short form up with
+    - code: <abbr>
+    - text: so that software can find it. Every abbreviation here is invented for this page.
+  - heading "Spelled out on first use" [level=2]
+  - paragraph: The quarterly progress report (QPR) goes out on Friday. Please send your notes before the QPR is closed.
+  - paragraph: "The first use writes the phrase in plain text and puts the short form in brackets. Later uses are the short form alone. This is the one way that reaches every reader: it needs no hover, no focus and no special software."
+  - heading "Expansion in title only" [level=2]:
+    - text: Expansion in
+    - code: title
+    - text: only
+  - 'group "One sentence shown twice: with a hover tooltip drawn above the abbreviation, and as a touch or keyboard reader gets it, with nothing"':
+    - text: Pointer hover
+    - paragraph: Send your notes before the QPR is closed.
+    - text: Touch or keyboard
+    - paragraph: Send your notes before the QPR is closed.
+  - paragraph:
+    - text: A
+    - code: title
+    - text: shows as a tooltip on hover (drawn above in the first pane). A touch screen has no hover and the abbreviation is not focusable, so the second pane is what most readers get. Screen readers announce a
+    - code: title
+    - text: unevenly.
+  - heading "Expansions in a visible key" [level=2]
+  - paragraph: The QPR lists every FSR and each HOC.
+  - term: QPR
+  - definition: quarterly progress report
+  - term: FSR
+  - definition: field status review
+  - term: HOC
+  - definition: handoff checklist
+  - paragraph: When a page uses many short forms, a key on the page itself gives the expansions where everyone can read them, with no pointer needed.
+  - heading "Said as letters or as a word" [level=2]
+  - text: "QPR An initialism: read letter by letter, \"cue pee are\". SOLA An acronym: read as a word, \"so-la\"."
+  - paragraph: Screen readers guess which way to say a string of capitals, and the guess differs by reader and voice. Spelling the phrase out once in the text is the reliable fix.
+  - heading "The full stop marks what was cut" [level=2]
+  - text: "Prof. Fri. etc. Truncation: the end is cut off, so a full stop stands where the word stops. Dr Mr Contraction: the first and last letters stay, and some styles keep no stop."
+  - paragraph: "Either convention works. Pick one and keep it: a page that writes Dr. in one place and Dr in another says only that two people wrote it."
+  - heading "What abbr is good for" [level=2]:
+    - text: What
+    - code: abbr
+    - text: is good for
+  - paragraph: "Default: the QPR is marked with a dotted underline."
+  - paragraph: "Restyled: the QPR has no underline and opened spacing."
+  - paragraph: "The element is a hook for style and meaning rather than an accessibility feature on its own. Style it on purpose: the dotted line promises an expansion, so remove it where none is reachable."

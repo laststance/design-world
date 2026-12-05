@@ -71,9 +71,11 @@
   color: var(--fg-2);
 }
 
-.system-page[data-system-page] .system-nav a.pill:hover {
-  background: var(--s4);
-  color: var(--fg);
+@media (hover: hover) {
+  .system-page[data-system-page] .system-nav a.pill:hover {
+    background: var(--s4);
+    color: var(--fg);
+  }
 }
 
 /* The body: sections up to the width of the page's frame, whatever the 760px an entry page's sections keep. */

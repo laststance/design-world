@@ -1,0 +1,46 @@
+- main:
+  - heading "Em" [level=1]
+  - paragraph: "A relative unit equal to the current font size: 1em is whatever size the text beside it has. This is the unit, not the emphasis element that shares its spelling."
+  - 'heading "Pixels: the padding ignores the text" [level=2]'
+  - group "Three chips with padding in pixels": Label Label Label
+  - paragraph:
+    - code: "padding: 8px 12px"
+    - text: on text of 12, 16 and 24px
+  - paragraph: The same fixed padding is loose around small text and tight around large text. Change the type size and the rule has to be edited.
+  - 'heading "Em: the padding follows the text" [level=2]'
+  - group "Three chips with padding in em": Label Label Label
+  - paragraph:
+    - code: "padding: 0.5em 0.75em"
+    - text: on text of 12, 16 and 24px
+  - paragraph: One declaration resolves to 6 by 9px, 8 by 12px and 12 by 18px. The chip keeps its shape at every size, so a value that belongs to the text is written as a fraction of it.
+  - heading "The square the size sets" [level=2]
+  - group "Squares one em wide and one em tall at three font sizes": m 24px m 40px m 64px
+  - paragraph:
+    - text: Each box is
+    - code: 1em
+    - text: by
+    - code: 1em
+    - text: . The name comes from metal type, where the em was the square body a letter was cast on, and the em quad was that square used as a space.
+  - heading "Nested ems compound" [level=2]
+  - group "Three boxes nested in one another, each with font-size 1.5em, giving 24, 36 and 54 pixels": 24px 36px 54px
+  - paragraph:
+    - code: "font-size: 1.5em"
+    - text: three deep, from a base of 16px
+  - paragraph: "Each 1.5em is 1.5 times the size of its parent, not of the page: 16 becomes 24, then 36, then 54. A component that lands inside another copy of itself grows, or with 0.9em shrinks, at every level."
+  - heading "Rem stays fixed, for contrast" [level=2]
+  - group "Three boxes nested in one another, each with font-size 1.5rem, all the same size": 1.5rem 1.5rem 1.5rem
+  - paragraph:
+    - code: "font-size: 1.5rem"
+    - text: three deep
+  - paragraph: A rem asks the root of the document, so the depth makes no difference. Use em for values that belong to the text beside them and rem for values that belong to the page.
+  - heading "One unit, two readings" [level=2]
+  - group "A 20 pixel parent holding a child with font-size 1.5em and padding 1em": 30px
+  - paragraph: parent 20px
+  - paragraph:
+    - text: "On"
+    - code: font-size
+    - text: "itself an em reads the parent:"
+    - code: 1.5em
+    - text: is 30px. On any other property it reads the element’s own size, so the
+    - code: "padding: 1em"
+    - text: on the same box is also 30px.

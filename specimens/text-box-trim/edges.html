@@ -1,0 +1,356 @@
+<main class="sp" id="sp-top">
+  <h1>Text box trim</h1>
+  <p class="lead">
+    Cutting the leftover space above and below a line of text so that its box
+    hugs the capitals and the baseline instead of the font's full ascent and
+    descent. The tinted blocks below are the boxes of the text, so the space
+    that is cut shows.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">The line box as it comes</h2>
+      <div class="plain">
+        <p class="line">Quarterly summary</p>
+      </div>
+      <p class="note">
+        A 1.5 line height leaves 0.4 em of empty box above the capitals (blue
+        line) and 0.4 em below the baseline (amber line): 0.15 em of leading
+        plus 0.25 em that the face reserves above and below its letters.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Trimmed with margins, in every browser</h2>
+      <div class="trim">
+        <p class="line">Quarterly summary</p>
+      </div>
+      <p class="note">
+        The older way: a negative margin of 0.4 em at each end, worked out from
+        the font's metrics, so the box is exactly the height of the capitals.
+        The tail of the y hangs below the box, as it should.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Trimmed by the browser</h2>
+      <div class="trim native">
+        <p class="line">Quarterly summary</p>
+      </div>
+      <p class="which">
+        <span class="no"
+          >This browser does not know <code>text-box</code> yet, so the block
+          above is the drawn one from the cell before.</span
+        >
+        <span class="yes"
+          >This browser reads <code>text-box</code>: the block above is trimmed
+          by the property itself, with no margin at all.</span
+        >
+      </p>
+      <p class="note">
+        Where it is supported,
+        <code>text-box: trim-both cap alphabetic</code> does the same cut.
+        <code>text-box-trim</code> says which ends to cut
+        (<code>trim-start</code>, <code>trim-end</code>, <code>trim-both</code>)
+        and <code>text-box-edge</code> says where to cut to. The result is the
+        same box, and it follows the font without any number written by hand.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Where to cut to: three values of text-box-edge</h2>
+      <div class="edges">
+        <div class="edge">
+          <code>text alphabetic</code>
+          <div class="trim e-text"><p class="line">Hand</p></div>
+        </div>
+        <div class="edge">
+          <code>cap alphabetic</code>
+          <div class="trim e-cap"><p class="line">Hand</p></div>
+        </div>
+        <div class="edge">
+          <code>ex alphabetic</code>
+          <div class="trim e-ex"><p class="line">Hand</p></div>
+        </div>
+      </div>
+      <p class="note">
+        The first cuts only the leading and keeps the font's own ascent. The
+        second, the usual pair, cuts to the top of the capitals. The third cuts
+        to the x-height, so the H and the d stand out of their box: a cut that
+        is too tight for text that has capitals or ascenders.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Padding you can see</h2>
+      <div class="btns">
+        <div
+          class="btn"
+          role="img"
+          aria-label="A button with the word Save inside a dashed box that is the whole line box, with empty space above and below the letters"
+        >
+          <span class="ink"><span class="lab">Save</span></span>
+        </div>
+        <div
+          class="btn cut"
+          role="img"
+          aria-label="A button with the word Save inside a dashed box that hugs the letters, so the space above and below equals the space at the sides"
+        >
+          <span class="ink"><span class="lab">Save</span></span>
+        </div>
+      </div>
+      <p class="note">
+        Both buttons have 16 px of padding. On the left the label's box adds 0.4
+        em, so the letters sit 24 px from the top edge and 16 px from the sides.
+        On the right the box hugs the letters and the padding is the space that
+        is seen.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Several lines: only the outer edges</h2>
+      <div class="paras">
+        <div class="para">
+          <span class="mini">Untrimmed</span>
+          <div class="plain flat">
+            <p class="body">
+              Each report is read twice, once by its author and once by a
+              reviewer.
+            </p>
+          </div>
+        </div>
+        <div class="para">
+          <span class="mini">Trimmed</span>
+          <div class="trim">
+            <p class="body">
+              Each report is read twice, once by its author and once by a
+              reviewer.
+            </p>
+          </div>
+        </div>
+      </div>
+      <p class="note">
+        Trimming a paragraph cuts above the first line and below the last one.
+        The lines between keep their 1.5 spacing, so the text still reads as a
+        paragraph.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .cell.wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+  }
+
+  /* The text of the cells: Albert Sans has an ascent of 0.95 em, a descent of 0.25 em and capitals 0.7 em tall. At a line height of 1.5 the box therefore holds 0.4 em above the capitals and 0.4 em below the baseline. */
+  .sp .line {
+    padding: 0;
+    font-size: 1.75rem;
+    font-weight: 500;
+    line-height: 1.5;
+    color: #e6eeff;
+    overflow-wrap: anywhere;
+  }
+
+  /* The untrimmed box: the tint is the box, the blue line is the capital line, the amber line is the baseline. */
+  .sp .plain {
+    width: fit-content;
+    max-width: 100%;
+    background:
+      linear-gradient(#8fb4ff, #8fb4ff) 0 0.4em / 100% 1px no-repeat,
+      linear-gradient(#ffb86b, #ffb86b) 0 1.1em / 100% 1px no-repeat,
+      #2b3a55;
+    font-size: 1.75rem;
+  }
+  .sp .plain .line {
+    font-size: 1em;
+  }
+
+  /* The drawn trim: the wrapper keeps the tint and ends where the capitals and the baseline do, because the text inside is pulled up and down by 0.4 em. */
+  .sp .trim {
+    display: flow-root;
+    width: fit-content;
+    max-width: 100%;
+    background: #2b3a55;
+    box-shadow:
+      0 -1px 0 #8fb4ff,
+      0 1px 0 #ffb86b;
+  }
+  .sp .trim .line {
+    margin-block: -0.4em;
+  }
+
+  /* Where the browser knows the property, the text trims its own box and no margin is used. */
+  .sp .which .yes {
+    display: none;
+  }
+  .sp .which {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #f5f5f5;
+    overflow-wrap: anywhere;
+  }
+  @supports (text-box: trim-both cap alphabetic) {
+    .sp .trim.native {
+      display: block;
+      background: none;
+      box-shadow: none;
+    }
+    .sp .trim.native .line {
+      width: fit-content;
+      max-width: 100%;
+      margin-block: 0;
+      background: #2b3a55;
+      box-shadow:
+        0 -1px 0 #8fb4ff,
+        0 1px 0 #ffb86b;
+      text-box: trim-both cap alphabetic;
+    }
+    .sp .which .no {
+      display: none;
+    }
+    .sp .which .yes {
+      display: inline;
+    }
+  }
+
+  /* Three edges, each drawn with the margins that the edge would cut: top 0.15, 0.4 or 0.6 em and 0.4 em at the bottom. */
+  .sp .edges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+  .sp .edge {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+    min-width: 0;
+  }
+  .sp .edge .line {
+    font-size: 2.25rem;
+  }
+  .sp .trim.e-text .line {
+    margin-block: -0.15em -0.4em;
+  }
+  .sp .trim.e-cap .line {
+    margin-block: -0.4em;
+  }
+  .sp .trim.e-ex .line {
+    margin-block: -0.6em -0.4em;
+  }
+
+  /* Two buttons with 16 px of padding all round; the dashed box is the label's own box. */
+  .sp .btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .sp .btn {
+    display: flex;
+    padding: 16px;
+    border-radius: 10px;
+    background: #2b3a55;
+    color: #e6eeff;
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+  .sp .ink {
+    display: flow-root;
+    outline: 1px dashed #8fb4ff;
+  }
+  .sp .lab {
+    display: block;
+  }
+  .sp .btn.cut .lab {
+    margin-block: -0.4em;
+  }
+
+  /* One paragraph, with and without the trim. */
+  .sp .paras {
+    display: grid;
+    gap: 16px;
+  }
+  .sp .para {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+    max-width: 15rem;
+  }
+  .sp .mini {
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+  }
+  .sp .body {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: #e6eeff;
+  }
+  .sp .plain.flat {
+    font-size: 0.9375rem;
+    background: #2b3a55;
+  }
+  .sp .trim .body {
+    margin-block: -0.4em;
+  }
+</style>

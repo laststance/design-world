@@ -1,0 +1,13 @@
+{
+  "id": "opacity--states",
+  "entry": "opacity",
+  "title": "Fading the whole element, beside alpha on one fill",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "Opacity on a whole card beside an alpha fill, five steps on a checkerboard, faded text with measured contrast, and the stacking context that a value below 1 creates.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "opacity/states.html"
+}

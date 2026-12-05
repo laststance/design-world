@@ -1,0 +1,44 @@
+- main:
+  - heading "Columns" [level=1]
+  - paragraph: Vertical strips that divide a space. The columns of a layout hold separate pieces of content side by side, and the columns of a text let one run of words flow down each strip before moving on to the next.
+  - 'heading "Without columns: one wide block of text" [level=2]'
+  - paragraph: The ferry crosses the bay twice an hour. On the upper deck a woman sorts postcards into small piles, one for each island, while a boy counts the gulls that follow the wake. By the time the harbour lights come on, the postcards are addressed and the gulls have lost interest. Nobody on board says much, and the water does most of the talking all the way to the far pier.
+  - paragraph: On a wide box the lines run far too long. The eye loses its place when it goes back to the start of the next line.
+  - 'heading "Text columns: the words flow through them" [level=2]'
+  - paragraph: The ferry crosses the bay twice an hour. On the upper deck a woman sorts postcards into small piles, one for each island, while a boy counts the gulls that follow the wake. By the time the harbour lights come on, the postcards are addressed and the gulls have lost interest. Nobody on board says much, and the water does most of the talking all the way to the far pier.
+  - code: "columns: 3 7rem"
+  - paragraph: The same text runs down the first column and on into the next. There are three at most and none is narrower than 7rem, so a phone gets two columns and a wide screen gets three, with a gap and a rule between.
+  - heading "The count follows the width" [level=2]
+  - figure "box 18rem wide":
+    - paragraph: The ferry crosses the bay twice an hour. A boy counts the gulls that follow the wake, and a woman sorts postcards into piles, one for each island.
+    - text: box 18rem wide
+  - figure "box 12rem wide":
+    - paragraph: The ferry crosses the bay twice an hour. A boy counts the gulls that follow the wake, and a woman sorts postcards into piles, one for each island.
+    - text: box 12rem wide
+  - figure "box 6rem wide":
+    - paragraph: The ferry crosses the bay twice an hour. A boy counts the gulls that follow the wake, and a woman sorts postcards into piles, one for each island.
+    - text: box 6rem wide
+  - code: "columns: 5rem"
+  - paragraph: "Only a column width is given. The browser fits as many columns of that width as the box allows: three, two and one in these boxes."
+  - heading "A heading across every column" [level=2]
+  - heading "Ferry notes" [level=3]
+  - paragraph: The ferry crosses the bay twice an hour. On the upper deck a woman sorts postcards into small piles, one for each island, while a boy counts the gulls that follow the wake.
+  - paragraph: By the time the harbour lights come on, the postcards are addressed and the gulls have lost interest. Nobody on board says much, and the water does most of the talking all the way to the far pier.
+  - code: "column-span: all"
+  - paragraph: A heading can break out of the flow and stretch over every column. The text after it starts again in a fresh set of columns, side by side.
+  - 'heading "Layout columns: twelve tracks, pieces side by side" [level=2]'
+  - text: span 4 span 8 span 6 span 6 span 3 span 3 span 3 span 3
+  - code: "grid-template-columns: repeat(12, 1fr)"
+  - paragraph: This kind of column holds separate pieces of content, not one flow of text. Each piece takes some tracks of the twelve, so the sums of a row stay at twelve and every edge lands on the same lines.
+  - heading "Layout columns wrap when room runs out" [level=2]
+  - text: One Two Three Four Five
+  - code: repeat(auto-fit, minmax(5rem, 1fr))
+  - paragraph: No column is narrower than 5rem. When another one would not fit, it drops to the next row and the rest share the width.
+  - 'heading "Reading order: across or down" [level=2]'
+  - figure "layout columns":
+    - group "Six tiles in layout columns, numbered across the rows": 1 2 3 4 5 6
+    - text: layout columns
+  - figure "text columns":
+    - group "Six tiles in text columns, numbered down the columns": 1 2 3 4 5 6
+    - text: text columns
+  - paragraph: The two kinds of column read in different directions. Layout columns fill a row before the next one. Text columns fill a whole column before the next one.

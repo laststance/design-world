@@ -1,0 +1,117 @@
+---
+title: '8 point grid'
+description: 'The 8 point grid is a rule for sizing an interface: paddings, gaps, icons and boxes are all multiples of eight pixels, with four allowed as the half step, which keeps the numbers whole when a screen scales them.'
+type: term
+mode: wide
+area: layout
+otherNames:
+  - '8pt grid'
+  - '8 point grid system'
+  - '4pt grid'
+  - 'Base unit grid'
+  - 'Mini unit'
+describedAs:
+  - 'the rule that every padding and gap is 8, 16, 24 or 32 and never 13 or 27'
+  - 'a faint square lattice of tiny cells behind a layout that all the edges snap to'
+  - 'one base number that all the spacing in a design is a multiple of, so nobody argues about it'
+  - 'why designers pick sizes like 40 and 48 for buttons and avoid sizes like 45'
+  - 'a spacing habit chosen so that sizes stay whole numbers on phones that draw everything bigger'
+describedAsJa:
+  - '余白もすき間もすべて8、16、24、32のように決まった数の倍数にするルール'
+  - 'レイアウトの裏に敷いた小さな方眼で、すべての辺がそこに揃うようにする考え方'
+  - 'デザイン全体の余白がその倍数になる基準の数字を一つ決めて、数字の議論をなくすやり方'
+  - 'ボタンの高さを40や48にして、45のような中途半端な値を避ける理由'
+  - '画面の倍率が変わっても、サイズが小数にならず整数のまま保たれるようにする約束'
+notTheSameAs:
+  - entry: baseline-grid
+    difference: 'the horizontal lines that lines of text rest on, tied to the leading; the 8 point grid sizes boxes and gaps whatever the text does'
+  - entry: layout-grid
+    difference: 'the columns, gutters and margins a page is divided into; the 8 point grid is the unit that all of those lengths are multiples of'
+  - entry: type-scale
+    difference: 'the ladder of sizes for letters; the 8 point grid leaves type outside its rule'
+usedFor: 'Design systems and component libraries use it to set paddings, gaps, icon sizes, control heights and card dimensions. One base unit lets a team check a layout by eye against a lattice instead of arguing about taste, and it keeps lengths whole when a screen scales them by one and a half, two or three. Type sizes and fine optical nudges stay outside the rule.'
+checks:
+  - 'Paddings, gaps, icon sizes and control heights are multiples of eight, or of four for the half step, and every other value can be named as an exception.'
+  - 'Each box edge of a layout sits on a line when an 8 px lattice is laid over it, and no length turns into half a pixel at 1.5x, 2x or 3x.'
+  - 'The team publishes a shortlist of the allowed multiples, a spacing scale, instead of leaving every multiple of eight open.'
+  - 'Font sizes and line heights come from a type scale and are not bent to fit a multiple of eight.'
+  - 'Where an icon or a circle needs an optical nudge of a pixel or two, the exception is small and named, and it is not a reason to drop the rule.'
+read:
+  - title: '8 point grid'
+    url: 'https://vocab.design/eight-point-grid'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the base unit as a rule that can be checked without taste, why eight divides well across screen densities, and the line between the grid and a spacing scale'
+  - title: '2x Grid'
+    url: 'https://www.carbondesignsystem.com/building-blocks/foundations/2x-grid/overview'
+    publisher: 'Carbon Design System'
+    kind: 'Guidelines'
+    lookFor: 'the 8-pixel mini unit as the base of columns, rows, boxes, margins and padding in one design system'
+  - title: 'The 8-Point Grid'
+    url: 'https://spec.fm/specifics/8-pt-grid'
+    publisher: 'Spec'
+    kind: 'Article'
+    lookFor: 'a guide for designers on using multiples of eight for the dimensions, padding and margin of elements'
+see: []
+platform: any
+tier: 2
+search:
+  keywords:
+    - 8pt grid
+    - 8 point grid system
+    - 4pt grid
+    - base unit grid
+    - mini unit
+    - rule
+    - every
+    - padding
+    - gap
+    - '16'
+    - '24'
+    - '32'
+    - never
+    - '13'
+    - '27'
+    - faint
+    - square
+    - lattice
+    - tiny
+    - cells
+    - layout
+    - all
+    - edges
+    - snap
+    - one
+    - number
+    - spacing
+    - design
+    - multiple
+    - nobody
+    - argues
+    - why
+    - designers
+    - pick
+    - sizes
+    - like
+    - '40'
+    - '48'
+    - buttons
+    - avoid
+    - '45'
+    - habit
+    - chosen
+    - stay
+    - whole
+    - numbers
+    - phones
+    - draw
+    - everything
+    - bigger
+    - 余白もすき間もすべて8、16、24、32のように決まった数の倍数にするルール
+    - レイアウトの裏に敷いた小さな方眼で、すべての辺がそこに揃うようにする考え方
+    - デザイン全体の余白がその倍数になる基準の数字を一つ決めて、数字の議論をなくすやり方
+    - ボタンの高さを40や48にして、45のような中途半端な値を避ける理由
+    - 画面の倍率が変わっても、サイズが小数にならず整数のまま保たれるようにする約束
+---
+
+<EntryPage />

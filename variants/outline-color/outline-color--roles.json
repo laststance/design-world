@@ -1,0 +1,13 @@
+{
+  "id": "outline-color--roles",
+  "entry": "outline-color",
+  "title": "A strong and a weak edge on one dark surface",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "Cards with no outline, the strong value, the weak value and dividers, a field edge held to 3:1, a translucent edge that fails on dark, one value per theme and a focus ring.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "outline-color/roles.html"
+}

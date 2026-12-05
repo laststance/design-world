@@ -1,0 +1,107 @@
+---
+title: 'Opacity'
+description: 'Opacity is the share of what lies behind an element that shows through it, set once on the element and applied to everything inside it as one flattened picture.'
+type: term
+mode: wide
+area: color
+otherNames:
+  - 'Transparency'
+  - 'Translucency'
+describedAs:
+  - 'making a whole card and everything written on it go see-through at once'
+  - 'a ghosted look where the page behind a panel shows through its text and its border too'
+  - 'the dimming of a disabled button so that its label, border and fill all turn pale together'
+  - 'fading a picture in or out by turning one dial from solid down to invisible'
+  - 'a single strength setting that thins out an element and every child inside it'
+describedAsJa:
+  - 'カードとその上の文字ぜんぶを、ひとまとめに透けさせるしくみ'
+  - 'パネルの後ろのページが、中の文字や枠線ごと透けて見える薄い状態'
+  - '使えないボタンの枠も文字も塗りも、そろって薄く見える状態'
+  - '一つのつまみを動かして、画像を濃い状態から消える状態まで変えること'
+  - '要素とその中身すべてを、同じ割合でうっすらさせる設定'
+notTheSameAs:
+  - entry: alpha-channel
+    difference: 'a number inside one colour value, so a fill can be see-through while the text on it stays solid; opacity fades the element and all of its parts together'
+  - entry: alpha-compositing
+    difference: 'the arithmetic that combines a translucent layer with what is under it; opacity is one input to that arithmetic, applied to a whole element'
+  - entry: blend-mode
+    difference: 'combines a layer with the backdrop by a colour formula such as multiply; opacity only mixes the two in a fixed proportion'
+usedFor: 'Fades, dimmed disabled controls, inactive rows and toasts that are leaving all lean on it: one value, and every part of the element recedes together. It is also among the cheapest properties for a browser to animate, so entrances and exits are built from it. Text that has to stay readable is better given a solid colour than a faded one.'
+checks:
+  - 'The text, the border and every child of the element fade by the same amount, and a child set to full opacity cannot opt out.'
+  - 'Lowering the value shows more of the backdrop through the element, and at 0 nothing of it is drawn while it still takes its space in the layout.'
+  - 'A value below 1 turns the element into its own stacking context, so a child with a high z-index no longer rises above elements outside it.'
+  - 'Contrast of faded text is measured again over the real backdrop it lands on, since the faded colour is not one value of the palette.'
+  - 'A surface that should be see-through while its text stays solid is written with an alpha colour, not with this property.'
+read:
+  - title: 'Opacity'
+    url: 'https://vocab.design/opacity'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the idea of one multiplier on a whole element, the group behaviour that separates it from an alpha colour, and its two side effects'
+  - title: 'opacity'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/opacity'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the property syntax, its range of 0 to 1 and the live example that fades a block of text'
+  - title: 'Opacity'
+    url: 'https://getbootstrap.com/docs/5.3/utilities/opacity/'
+    publisher: 'Bootstrap'
+    kind: 'Documentation'
+    lookFor: 'five ready-made utility classes that step an element from 100 down to 0 percent'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - transparency
+    - translucency
+    - making
+    - whole
+    - card
+    - everything
+    - written
+    - go
+    - see-through
+    - once
+    - ghosted
+    - look
+    - page
+    - panel
+    - shows
+    - text
+    - border
+    - too
+    - dimming
+    - disabled
+    - button
+    - label
+    - fill
+    - all
+    - turn
+    - pale
+    - together
+    - fading
+    - picture
+    - turning
+    - one
+    - dial
+    - solid
+    - down
+    - invisible
+    - single
+    - strength
+    - setting
+    - thins
+    - element
+    - every
+    - child
+    - inside
+    - カードとその上の文字ぜんぶを、ひとまとめに透けさせるしくみ
+    - パネルの後ろのページが、中の文字や枠線ごと透けて見える薄い状態
+    - 使えないボタンの枠も文字も塗りも、そろって薄く見える状態
+    - 一つのつまみを動かして、画像を濃い状態から消える状態まで変えること
+    - 要素とその中身すべてを、同じ割合でうっすらさせる設定
+---
+
+<EntryPage />

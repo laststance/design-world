@@ -1,0 +1,124 @@
+---
+title: 'Blend mode'
+description: 'A blend mode is a formula that sets the colour wherever a layer overlaps what is behind it, worked out from both colours together instead of the top layer simply covering the one below.'
+type: term
+mode: wide
+area: color
+otherNames:
+  - 'mix-blend-mode'
+  - 'Multiply'
+  - 'Screen'
+  - 'Layer blending'
+describedAs:
+  - 'two overlapping shapes whose crossing area turns darker or lighter by a rule instead of one covering the other'
+  - 'how a logo on white can drop onto a coloured card as if it had been printed in ink'
+  - 'the setting that makes a glow or light leak brighten whatever dark picture sits behind it'
+  - 'a grain or texture laid on a photo so that it picks up the tones underneath'
+  - 'a switch that lets the top element combine its colour with the pixels it sits on'
+describedAsJa:
+  - '重なった部分が、上のものが覆うのではなく決まりごとで暗くも明るくもなる二つの図形'
+  - '白地のロゴを、インクで刷ったように色付きカードへなじませるやり方'
+  - '暗い画像の上に重ねると、背景を明るく照らして光がにじんだように見せる設定'
+  - '写真にざらつきの模様を重ねて、下の明暗に応じてなじませる方法'
+  - '上の要素の色を、その下にある色と計算で合わせるスイッチ'
+notTheSameAs:
+  - entry: opacity
+    difference: 'mixes the layer and the backdrop in one fixed proportion; a blend mode runs a different formula on each colour channel'
+  - entry: alpha-compositing
+    difference: 'decides how much of each layer survives; a blend mode decides what colour comes out where both layers are present'
+  - entry: additive-colour
+    difference: 'the principle of making colour by adding light; the screen mode is that addition made explicit between two layers'
+usedFor: 'Designers reach for it to drop a logo onto a coloured card, add glows and light leaks over dark art, turn a photograph into a duotone, or lay grain and texture on an image so that it follows the tones beneath it. Isolation keeps a blend from reaching the rest of the page. The result is computed rather than chosen, so it is best used on shapes and images and not to colour text.'
+checks:
+  - 'With the top layer in multiply the result is never lighter than either layer, and in screen it is never darker.'
+  - 'A shape blended inside a card that makes no stacking context also blends with the page behind the card, and isolation on the card stops that.'
+  - 'background-blend-mode changes only how the background layers of one element combine, and leaves the page behind it untouched.'
+  - 'The same blend gives a different colour over each different backdrop, so the result is checked where the layers meet and not read from the written values.'
+  - 'Text set in a blend mode is checked for contrast over every part of the backdrop it can land on.'
+read:
+  - title: 'Blend mode'
+    url: 'https://vocab.design/blend-mode'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the split between separable and non-separable modes, the three modes that carry most of the work, and the scope problem that isolation solves'
+  - title: 'mix-blend-mode'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/mix-blend-mode'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'how an element blends with the content behind it in its stacking context, with the full list of modes'
+  - title: 'background-blend-mode'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/background-blend-mode'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the sibling property that blends an element background images with each other and with its background colour'
+  - title: '<blend-mode> CSS type'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/blend-mode'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'the keyword values shared by both properties, from normal to luminosity, each with a short description'
+see: []
+platform: web
+tier: 2
+search:
+  keywords:
+    - mix-blend-mode
+    - multiply
+    - screen
+    - layer blending
+    - two
+    - overlapping
+    - shapes
+    - whose
+    - crossing
+    - area
+    - turns
+    - darker
+    - lighter
+    - rule
+    - instead
+    - one
+    - covering
+    - other
+    - logo
+    - white
+    - can
+    - drop
+    - coloured
+    - card
+    - if
+    - had
+    - been
+    - printed
+    - ink
+    - setting
+    - makes
+    - glow
+    - light
+    - leak
+    - brighten
+    - whatever
+    - dark
+    - picture
+    - sits
+    - grain
+    - texture
+    - laid
+    - photo
+    - picks
+    - tones
+    - underneath
+    - switch
+    - lets
+    - top
+    - element
+    - combine
+    - colour
+    - pixels
+    - 重なった部分が、上のものが覆うのではなく決まりごとで暗くも明るくもなる二つの図形
+    - 白地のロゴを、インクで刷ったように色付きカードへなじませるやり方
+    - 暗い画像の上に重ねると、背景を明るく照らして光がにじんだように見せる設定
+    - 写真にざらつきの模様を重ねて、下の明暗に応じてなじませる方法
+    - 上の要素の色を、その下にある色と計算で合わせるスイッチ
+---
+
+<EntryPage />

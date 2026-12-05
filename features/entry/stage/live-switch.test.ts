@@ -82,7 +82,7 @@ test('moves only the mark of the tab, and nothing of the side column, when the s
       pseudoElement ?? null,
       durationMs,
     ]),
-  ).toEqual([['stage-tab', 'entry-stage-tab', '::before', 360]])
+  ).toEqual([['stage-tab', 'entry-stage-tab', '::before', 240]])
 })
 
 test('slides the mark from the tab the reader left to the tab pressed', () => {

@@ -1,0 +1,13 @@
+{
+  "id": "blockquote--attribution",
+  "entry": "blockquote",
+  "title": "A quoted passage set off as a block",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "A long quote set inline against a blockquote with a figcaption, a pull quote for contrast, marks off inside a block, a short inline quote and the markup.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "blockquote/attribution.html"
+}

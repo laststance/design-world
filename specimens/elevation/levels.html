@@ -1,0 +1,490 @@
+<main class="sp" id="sp-top">
+  <h1>Elevation</h1>
+  <p class="lead">
+    How high a surface sits above the one behind it, shown with a shadow, a
+    lighter tint or both, and held to a few named steps so that height means
+    something. The steps below are numbered 0 to 5; a component takes one and
+    never writes a shadow of its own.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Without a scale: a shadow in every component</h2>
+      <div
+        class="panel lt"
+        role="group"
+        aria-label="Three components with unrelated shadows"
+      >
+        <div class="ladder three">
+          <div class="card adhoc1">
+            <p class="n">Card</p>
+            <p class="r">big, soft shadow</p>
+          </div>
+          <div class="card adhoc2">
+            <p class="n">Menu</p>
+            <p class="r">small, sharp shadow</p>
+          </div>
+          <div class="card adhoc3">
+            <p class="n">Dialog</p>
+            <p class="r">medium, spread shadow</p>
+          </div>
+        </div>
+      </div>
+      <p class="note">
+        Each component writes its own shadow. The menu, which should stand above
+        the card, has the smallest one, and a reader cannot rank the three. A
+        number that nobody else uses says nothing.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Levels 0 to 5 by shadow, on a light surface</h2>
+      <div
+        class="panel lt"
+        role="group"
+        aria-label="Six elevation levels drawn with shadows on a light surface"
+      >
+        <div class="ladder">
+          <div class="card lv0">
+            <p class="n">Level 0</p>
+            <p class="r">Page</p>
+          </div>
+          <div class="card lv1">
+            <p class="n">Level 1</p>
+            <p class="r">Card</p>
+          </div>
+          <div class="card lv2">
+            <p class="n">Level 2</p>
+            <p class="r">Raised card</p>
+          </div>
+          <div class="card lv3">
+            <p class="n">Level 3</p>
+            <p class="r">Floating button</p>
+          </div>
+          <div class="card lv4">
+            <p class="n">Level 4</p>
+            <p class="r">Menu</p>
+          </div>
+          <div class="card lv5">
+            <p class="n">Level 5</p>
+            <p class="r">Dialog</p>
+          </div>
+        </div>
+      </div>
+      <p class="note">
+        A short, closed scale of six named steps. Offset and blur both grow with
+        the level: a small sharp shadow says the surface is close to the one
+        behind it, a larger soft one says it is farther away.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">The same steps on a dark surface, shadow alone</h2>
+      <div
+        class="panel dk shadow"
+        role="group"
+        aria-label="Six elevation levels drawn with shadows only on a dark surface"
+      >
+        <div class="ladder">
+          <div class="card lv0">
+            <p class="n">Level 0</p>
+            <p class="r">Page</p>
+          </div>
+          <div class="card lv1">
+            <p class="n">Level 1</p>
+            <p class="r">Card</p>
+          </div>
+          <div class="card lv2">
+            <p class="n">Level 2</p>
+            <p class="r">Raised card</p>
+          </div>
+          <div class="card lv3">
+            <p class="n">Level 3</p>
+            <p class="r">Floating button</p>
+          </div>
+          <div class="card lv4">
+            <p class="n">Level 4</p>
+            <p class="r">Menu</p>
+          </div>
+          <div class="card lv5">
+            <p class="n">Level 5</p>
+            <p class="r">Dialog</p>
+          </div>
+        </div>
+      </div>
+      <p class="note">
+        A dark smudge on a near-black page has almost nothing left to darken.
+        The shadows are there, and the six steps collapse into one colour: the
+        scale no longer says which surface is higher.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Dark surface, a lighter film for each level</h2>
+      <div
+        class="panel dk film"
+        role="group"
+        aria-label="Six elevation levels drawn with a lighter fill on a dark surface"
+      >
+        <div class="ladder">
+          <div class="card lv0">
+            <p class="n">Level 0</p>
+            <p class="r">Page</p>
+          </div>
+          <div class="card lv1">
+            <p class="n">Level 1</p>
+            <p class="r">Card</p>
+          </div>
+          <div class="card lv2">
+            <p class="n">Level 2</p>
+            <p class="r">Raised card</p>
+          </div>
+          <div class="card lv3">
+            <p class="n">Level 3</p>
+            <p class="r">Floating button</p>
+          </div>
+          <div class="card lv4">
+            <p class="n">Level 4</p>
+            <p class="r">Menu</p>
+          </div>
+          <div class="card lv5">
+            <p class="n">Level 5</p>
+            <p class="r">Dialog</p>
+          </div>
+        </div>
+      </div>
+      <p class="note">
+        On a dark ground the signal moves from darkness to lightness: a
+        translucent white film over the surface, a little stronger at each
+        level. The scale is the same and only the signal has changed. Each step
+        is lighter than the one below it.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">
+        Dark surface, a tint of the primary colour plus a shadow
+      </h2>
+      <div
+        class="panel dk tint"
+        role="group"
+        aria-label="Six elevation levels drawn with a blue tint and a shadow on a dark surface"
+      >
+        <div class="ladder">
+          <div class="card lv0">
+            <p class="n">Level 0</p>
+            <p class="r">Page</p>
+          </div>
+          <div class="card lv1">
+            <p class="n">Level 1</p>
+            <p class="r">Card</p>
+          </div>
+          <div class="card lv2">
+            <p class="n">Level 2</p>
+            <p class="r">Raised card</p>
+          </div>
+          <div class="card lv3">
+            <p class="n">Level 3</p>
+            <p class="r">Floating button</p>
+          </div>
+          <div class="card lv4">
+            <p class="n">Level 4</p>
+            <p class="r">Menu</p>
+          </div>
+          <div class="card lv5">
+            <p class="n">Level 5</p>
+            <p class="r">Dialog</p>
+          </div>
+        </div>
+      </div>
+      <p class="note">
+        Mixing a little of the primary colour into the surface, in proportion to
+        the level, is a tint. The two signals can be used together, as here, or
+        the tint can stand alone.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Same level: no overlap</h2>
+      <div
+        class="panel lt"
+        role="group"
+        aria-label="Two overlapping pairs of cards"
+      >
+        <div class="pair">
+          <div class="fig">
+            <div class="over" aria-hidden="true">
+              <span class="mini lv2 back"></span>
+              <span class="mini lv2 front"></span>
+            </div>
+            <p class="cap">Both at level 2</p>
+          </div>
+          <div class="fig">
+            <div class="over" aria-hidden="true">
+              <span class="mini lv1 back"></span>
+              <span class="mini lv3 front"></span>
+            </div>
+            <p class="cap">Level 1 under level 3</p>
+          </div>
+        </div>
+      </div>
+      <p class="note">
+        At the same height nothing says which surface is in front, so the
+        overlap looks like a rendering mistake. The fix is a step, not a
+        stronger shadow.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">One step up while pointed at</h2>
+      <div
+        class="panel lt"
+        role="group"
+        aria-label="A card at level 1 and the same card at level 2"
+      >
+        <div class="pair">
+          <div class="card lv1">
+            <p class="n">Trip plan</p>
+            <p class="r">At rest: level 1</p>
+          </div>
+          <div class="card lv2">
+            <p class="n">Trip plan</p>
+            <p class="r">Hover: level 2</p>
+          </div>
+        </div>
+      </div>
+      <p class="note">
+        A drawing of the two states, not a live control. A card climbs one level
+        under the pointer, and every similar card does the same. Material 3
+        keeps its top two levels for such states, hover and dragging.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .cell.wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .cap {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+
+  /* The ground the cards stand on: light, or dark with three ways to show height. */
+  .sp .panel {
+    min-width: 0;
+    padding: 20px 16px 24px;
+    border-radius: 8px;
+  }
+  .sp .panel.lt {
+    background: #dfe3ea;
+  }
+  .sp .panel.dk {
+    background: #1c1c1c;
+  }
+  .sp .ladder {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr));
+  }
+  .sp .ladder.three {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  }
+  .sp .pair {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+  }
+  .sp .fig {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+    min-width: 0;
+  }
+  .sp .panel.lt .cap {
+    color: #3a3f4b;
+  }
+
+  /* One card, one step: offset and blur come from the level. */
+  .sp .lv0 {
+    --y: 0px;
+    --b: 0px;
+    --film: 0;
+    --tint: 0;
+  }
+  .sp .lv1 {
+    --y: 1px;
+    --b: 2px;
+    --film: 0.04;
+    --tint: 0.06;
+  }
+  .sp .lv2 {
+    --y: 2px;
+    --b: 4px;
+    --film: 0.06;
+    --tint: 0.09;
+  }
+  .sp .lv3 {
+    --y: 4px;
+    --b: 8px;
+    --film: 0.08;
+    --tint: 0.12;
+  }
+  .sp .lv4 {
+    --y: 8px;
+    --b: 16px;
+    --film: 0.1;
+    --tint: 0.15;
+  }
+  .sp .lv5 {
+    --y: 14px;
+    --b: 28px;
+    --film: 0.12;
+    --tint: 0.18;
+  }
+  .sp .card {
+    min-width: 0;
+    min-height: 5rem;
+    padding: 10px 12px;
+    display: grid;
+    gap: 2px;
+    align-content: start;
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+  }
+  .sp .n {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .sp .r {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+  }
+
+  /* Light surface: white cards, a shadow that grows with the level. */
+  .sp .panel.lt .card {
+    background: #ffffff;
+    box-shadow: 0 var(--y) var(--b) rgb(20 28 46 / 0.24);
+  }
+  .sp .panel.lt .n {
+    color: #1a1d26;
+  }
+  .sp .panel.lt .r {
+    color: #4a4f5c;
+  }
+
+  /* The three shadows that no scale chose. */
+  .sp .panel.lt .card.adhoc1 {
+    box-shadow: 0 14px 22px 2px rgb(20 28 46 / 0.3);
+  }
+  .sp .panel.lt .card.adhoc2 {
+    box-shadow: 0 1px 2px rgb(20 28 46 / 0.2);
+  }
+  .sp .panel.lt .card.adhoc3 {
+    box-shadow: 0 5px 6px 3px rgb(20 28 46 / 0.2);
+  }
+
+  /* Dark surface: the same shadows, the lightness film and the tint. */
+  .sp .panel.dk .card {
+    background-color: #1c1c1c;
+  }
+  .sp .panel.dk .n {
+    color: #f5f5f5;
+  }
+  .sp .panel.dk .r {
+    color: #b3b3b3;
+  }
+  .sp .panel.dk.shadow .card {
+    box-shadow: 0 var(--y) var(--b) rgb(0 0 0 / 0.6);
+  }
+  .sp .panel.dk.film .card {
+    background-image: linear-gradient(
+      rgb(255 255 255 / var(--film)),
+      rgb(255 255 255 / var(--film))
+    );
+  }
+  .sp .panel.dk.tint .card {
+    background-image: linear-gradient(
+      rgb(122 162 255 / var(--tint)),
+      rgb(122 162 255 / var(--tint))
+    );
+    box-shadow: 0 var(--y) var(--b) rgb(0 0 0 / 0.6);
+  }
+
+  /* Overlapping pairs: the same level, and two different levels. */
+  .sp .over {
+    position: relative;
+    height: 6rem;
+  }
+  .sp .mini {
+    position: absolute;
+    width: 4.5rem;
+    height: 3.25rem;
+    border-radius: 8px;
+    background: #ffffff;
+    box-shadow: 0 var(--y) var(--b) rgb(20 28 46 / 0.24);
+  }
+  .sp .mini.back {
+    left: 0;
+    top: 0;
+  }
+  .sp .mini.front {
+    left: 2.25rem;
+    top: 1.75rem;
+  }
+</style>

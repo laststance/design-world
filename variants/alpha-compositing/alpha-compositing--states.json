@@ -1,0 +1,13 @@
+{
+  "id": "alpha-compositing--states",
+  "entry": "alpha-compositing",
+  "title": "Stacked 50 percent layers and the arithmetic",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "One, two and three stacked 50 percent layers with the resulting alpha beside each, the source-over formula on one pixel, one layer over three backdrops, alpha per paint against per group, and straight against premultiplied storage.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "alpha-compositing/states.html"
+}

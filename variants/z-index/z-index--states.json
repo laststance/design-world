@@ -1,0 +1,13 @@
+{
+  "id": "z-index--states",
+  "entry": "z-index",
+  "title": "Overlapping layers and the stacking context trap",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "Three overlapping boxes without and with z-index, the need for a position, a negative value, a 9999 trapped in a lower context, a transform that opens one and a scale of named layers.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "z-index/states.html"
+}

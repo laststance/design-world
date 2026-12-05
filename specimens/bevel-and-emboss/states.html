@@ -1,0 +1,331 @@
+<main class="sp" id="sp-top">
+  <h1>Bevel and emboss</h1>
+  <p class="lead">
+    Shading the edges of a shape makes it read as raised or carved. The light is
+    imagined to come from the top left, so the edges on that side are paler than
+    the face and the opposite edges are darker. Every button below is a drawing
+    made of borders and inset shadows, not a control.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Flat</h2>
+      <div class="surface" aria-hidden="true">
+        <div class="btn flat"><span>Save</span></div>
+      </div>
+      <p class="note">
+        No edges at all. The label sits on the surface, and nothing says that it
+        can be pressed.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Raised</h2>
+      <div class="surface" aria-hidden="true">
+        <div class="btn raised"><span>Save</span></div>
+      </div>
+      <p class="note">
+        Pale tones on the top and left, dark tones on the bottom and right. This
+        edge uses four tones, an outer pair wrapped around an inner pair, which
+        makes it thicker than a plain two-tone border.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Pressed</h2>
+      <div class="surface" aria-hidden="true">
+        <div class="btn pressed"><span>Save</span></div>
+      </div>
+      <p class="note">
+        The same four tones with their places exchanged, and the label shifted a
+        pixel towards the bottom right. The down state needs no second drawing.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Two tones are enough</h2>
+      <div class="surface pair" aria-hidden="true">
+        <div class="btn two-up"><span>Up</span></div>
+        <div class="btn two-down"><span>Down</span></div>
+      </div>
+      <p class="code-line">
+        <code>border-color: #fff #555 #555 #fff</code>
+      </p>
+      <p class="note">
+        One light colour and one dark colour on four sides. Swap them and the
+        same box reads as pressed in.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Emboss on type and rules</h2>
+      <div class="surface stamp" aria-hidden="true">
+        <p class="emboss"></p>
+        <div class="etch"></div>
+      </div>
+      <p class="note">
+        The same trick on a word and on a thin line. The word has the face's own
+        colour and a light edge up and left, a dark one down and right. The rule
+        is one dark line over one light line.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Border keywords</h2>
+      <div class="surface keywords" aria-hidden="true">
+        <div class="kw outset">outset</div>
+        <div class="kw inset">inset</div>
+        <div class="kw groove">groove</div>
+        <div class="kw ridge">ridge</div>
+      </div>
+      <p class="note">
+        CSS has four <code>border-style</code> keywords for this. The browser
+        works out the pale and dark tones from the single colour that is
+        declared, so neither tone can be tuned.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Translucent edges travel</h2>
+      <div class="edges" aria-hidden="true">
+        <span class="tile fixed fa"></span>
+        <span class="tile fixed fb"></span>
+        <span class="tile fixed fc"></span>
+        <span class="tile alpha fa"></span>
+        <span class="tile alpha fb"></span>
+        <span class="tile alpha fc"></span>
+      </div>
+      <p class="note">
+        Top row: fixed white and grey edges. They suit the grey face and clash
+        on the blue and dark ones. Bottom row: white at 45 percent and black at
+        40 percent, which stay a lighter and a darker shade of each face.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">One shade off the face</h2>
+      <div class="surface pair" aria-hidden="true">
+        <div class="btn faint"><span>Save</span></div>
+        <div class="btn raised"><span>Save</span></div>
+      </div>
+      <p class="note">
+        Left: edges only one step away from the face, easy to miss and
+        especially so with low vision. Shading alone cannot say that a shape can
+        be pressed: the label, the pointer and the state changes have to say it
+        as well.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+    overflow-wrap: anywhere;
+  }
+  .sp .code-line {
+    overflow-wrap: anywhere;
+  }
+
+  /* The surface is the grey of a classic desktop, so that the edges are the only difference. */
+  .sp .surface {
+    display: grid;
+    place-items: center;
+    gap: 12px;
+    min-height: 7rem;
+    padding: 20px;
+    border-radius: 8px;
+    background: #c0c0c0;
+    color: #111111;
+  }
+  .sp .surface.pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sp .btn {
+    display: grid;
+    place-items: center;
+    min-width: 5.5rem;
+    max-width: 100%;
+    height: 2.5rem;
+    padding: 0 16px;
+    background: #c0c0c0;
+    color: #111111;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1;
+  }
+  .sp .btn.flat {
+    box-shadow: none;
+  }
+  .sp .btn.raised {
+    box-shadow:
+      inset -1px -1px 0 #0a0a0a,
+      inset 1px 1px 0 #ffffff,
+      inset -2px -2px 0 #808080,
+      inset 2px 2px 0 #dfdfdf;
+  }
+  .sp .btn.pressed {
+    box-shadow:
+      inset 1px 1px 0 #0a0a0a,
+      inset -1px -1px 0 #ffffff,
+      inset 2px 2px 0 #808080,
+      inset -2px -2px 0 #dfdfdf;
+  }
+  .sp .btn.pressed span,
+  .sp .btn.two-down span {
+    transform: translate(1px, 1px);
+  }
+  .sp .btn.two-up {
+    border: 3px solid;
+    border-color: #ffffff #555555 #555555 #ffffff;
+  }
+  .sp .btn.two-down {
+    border: 3px solid;
+    border-color: #555555 #ffffff #ffffff #555555;
+  }
+  .sp .btn.faint {
+    box-shadow:
+      inset 1px 1px 0 #c9c9c9,
+      inset -1px -1px 0 #b7b7b7;
+  }
+
+  /* Emboss: a word in the face colour with two offset shadows, and an etched rule. */
+  .sp .surface.stamp {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+    text-align: center;
+  }
+  .sp .emboss {
+    color: #c0c0c0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-shadow:
+      -1px -1px 0 #ffffff,
+      1px 1px 0 #808080;
+  }
+  .sp .emboss::before {
+    content: 'Field notes';
+  }
+  .sp .etch {
+    height: 0;
+    border-top: 1px solid #808080;
+    border-bottom: 1px solid #ffffff;
+  }
+
+  /* The four border keywords, derived by the browser from one colour. */
+  .sp .surface.keywords {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sp .kw {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 3.25rem;
+    border-width: 8px;
+    border-color: #9aa0aa;
+    background: #c0c0c0;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.75rem;
+    color: #111111;
+  }
+  .sp .kw.outset {
+    border-style: outset;
+  }
+  .sp .kw.inset {
+    border-style: inset;
+  }
+  .sp .kw.groove {
+    border-style: groove;
+  }
+  .sp .kw.ridge {
+    border-style: ridge;
+  }
+
+  /* Edges that are translucent white and black travel across faces. */
+  .sp .edges {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 12px;
+    border-radius: 8px;
+    background: #0a0a0a;
+    border: 1px solid #2e2e2e;
+  }
+  .sp .tile {
+    display: block;
+    height: 2.5rem;
+    border-radius: 3px;
+  }
+  .sp .tile.fa {
+    background: #c0c0c0;
+  }
+  .sp .tile.fb {
+    background: #2f5fd0;
+  }
+  .sp .tile.fc {
+    background: #2a2f3a;
+  }
+  .sp .tile.fixed {
+    box-shadow:
+      inset 2px 2px 0 #ffffff,
+      inset -2px -2px 0 #808080;
+  }
+  .sp .tile.alpha {
+    box-shadow:
+      inset 2px 2px 0 rgb(255 255 255 / 0.45),
+      inset -2px -2px 0 rgb(0 0 0 / 0.4);
+  }
+</style>

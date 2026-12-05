@@ -1,0 +1,47 @@
+- main:
+  - heading "Text box trim" [level=1]
+  - paragraph: Cutting the leftover space above and below a line of text so that its box hugs the capitals and the baseline instead of the font's full ascent and descent. The tinted blocks below are the boxes of the text, so the space that is cut shows.
+  - heading "The line box as it comes" [level=2]
+  - paragraph: Quarterly summary
+  - paragraph: "A 1.5 line height leaves 0.4 em of empty box above the capitals (blue line) and 0.4 em below the baseline (amber line): 0.15 em of leading plus 0.25 em that the face reserves above and below its letters."
+  - heading "Trimmed with margins, in every browser" [level=2]
+  - paragraph: Quarterly summary
+  - paragraph: "The older way: a negative margin of 0.4 em at each end, worked out from the font's metrics, so the box is exactly the height of the capitals. The tail of the y hangs below the box, as it should."
+  - heading "Trimmed by the browser" [level=2]
+  - paragraph: Quarterly summary
+  - paragraph:
+    - text: This browser reads
+    - code: text-box
+    - text: ": the block above is trimmed by the property itself, with no margin at all."
+  - paragraph:
+    - text: Where it is supported,
+    - code: "text-box: trim-both cap alphabetic"
+    - text: does the same cut.
+    - code: text-box-trim
+    - text: says which ends to cut (
+    - code: trim-start
+    - text: ","
+    - code: trim-end
+    - text: ","
+    - code: trim-both
+    - text: ) and
+    - code: text-box-edge
+    - text: says where to cut to. The result is the same box, and it follows the font without any number written by hand.
+  - 'heading "Where to cut to: three values of text-box-edge" [level=2]'
+  - code: text alphabetic
+  - paragraph: Hand
+  - code: cap alphabetic
+  - paragraph: Hand
+  - code: ex alphabetic
+  - paragraph: Hand
+  - paragraph: "The first cuts only the leading and keeps the font's own ascent. The second, the usual pair, cuts to the top of the capitals. The third cuts to the x-height, so the H and the d stand out of their box: a cut that is too tight for text that has capitals or ascenders."
+  - heading "Padding you can see" [level=2]
+  - img "A button with the word Save inside a dashed box that is the whole line box, with empty space above and below the letters": Save
+  - img "A button with the word Save inside a dashed box that hugs the letters, so the space above and below equals the space at the sides": Save
+  - paragraph: Both buttons have 16 px of padding. On the left the label's box adds 0.4 em, so the letters sit 24 px from the top edge and 16 px from the sides. On the right the box hugs the letters and the padding is the space that is seen.
+  - 'heading "Several lines: only the outer edges" [level=2]'
+  - text: Untrimmed
+  - paragraph: Each report is read twice, once by its author and once by a reviewer.
+  - text: Trimmed
+  - paragraph: Each report is read twice, once by its author and once by a reviewer.
+  - paragraph: Trimming a paragraph cuts above the first line and below the last one. The lines between keep their 1.5 spacing, so the text still reads as a paragraph.

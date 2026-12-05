@@ -1,0 +1,43 @@
+- main:
+  - heading "Z-index" [level=1]
+  - paragraph: Which of two overlapping boxes is drawn on top. A bigger number wins, but only against boxes in the same stacking context, and that is where most of the surprises come from.
+  - 'heading "Without z-index: the later box wins" [level=2]'
+  - 'group "Three overlapping boxes with no z-index: the Header covers the Menu and the Menu covers the Overlay"': Overlay z auto Menu z auto Header z auto
+  - paragraph: Three positioned boxes overlap, written in the order Overlay, Menu, Header. With no z-index the order of the source decides, so the Header ends up on top and the Menu is half hidden under it.
+  - 'heading "With z-index: the number decides" [level=2]'
+  - 'group "The same boxes with z-index: the Overlay is on top, then the Menu, then the Header"': Overlay z 30 Menu z 20 Header z 10
+  - paragraph: The same markup with Header 10, Menu 20 and Overlay 30. The bigger number is drawn over the smaller one, whatever the order of the source.
+  - heading "No position, no effect" [level=2]
+  - 'figure "position: static"':
+    - group "Box A is static with z-index 99, so Box B covers it": Box A z 99 Box B z auto
+    - code: "position: static"
+  - 'figure "position: relative"':
+    - group "Box A is relative with z-index 99, so it covers Box B": Box A z 99 Box B z auto
+    - code: "position: relative"
+  - paragraph: A box needs a position for z-index to count (a flex or grid item needs none). On the left Box A says 99 and is still covered. On the right it is positioned and finally wins.
+  - 'heading "Negative z-index: behind the parent''s content" [level=2]'
+  - figure "no context":
+    - group "A highlight bar with z-index minus 1 sinks behind the card and is not visible": Quarterly summary
+    - text: no context
+  - 'figure "isolation: isolate"':
+    - group "With isolation on the text span the highlight bar shows behind the text": Quarterly summary
+    - code: "isolation: isolate"
+  - paragraph: A bar at z-index -1 goes behind its parent. With no context of its own it sinks behind the card's background and is lost. A context on the text span keeps it behind the text and above the card.
+  - 'heading "The trap: 9999 inside a lower context" [level=2]'
+  - group "Context A has z-index 1 and holds a Tooltip with z-index 9999; Context B has z-index 2 and its Panel with z-index 1 is drawn over the Tooltip": Context A z 1 Tooltip z 9999 Panel z 1 Context B z 2
+  - list:
+    - listitem: "Compare the two contexts first: A is 1 and B is 2, so all of B is drawn over all of A."
+    - listitem: "Only then compare the numbers inside one context: the Tooltip at 9999 never meets the Panel at 1."
+  - paragraph: A number only competes inside its own stacking context. The Tooltip says 9999 but lives in Context A, so Context B and everything inside it, even the Panel at 1, is drawn over it.
+  - heading "A quiet property opens a context too" [level=2]
+  - figure "plain parent":
+    - 'group "Plain parent: the Tooltip with z-index 9 is drawn over the Banner with z-index 1"': Parent Tooltip z 9 Banner z 1
+    - text: plain parent
+  - figure "transform on the parent":
+    - 'group "Parent with a transform: the Banner with z-index 1 is drawn over the Tooltip with z-index 9"': Parent Tooltip z 9 Banner z 1
+    - code: transform
+    - text: on the parent
+  - paragraph: Nothing here is about order, yet a transform on the parent traps the Tooltip, so the Banner at 1 covers it. Opacity below 1 and a filter do the same.
+  - heading "A scale of named layers" [level=2]
+  - group "Six layers named Page, Header, Menu, Overlay, Dialog and Toast with z-index 0, 100, 200, 300, 400 and 500, each drawn over the one before": Toast 500 Dialog 400 Overlay 300 Menu 200 Header 100 Page 0
+  - paragraph: Names with fixed steps instead of loose numbers. The source order is the opposite of the scale and the page still stacks right. The steps of 100 leave room for a new layer between two.

@@ -1,0 +1,59 @@
+- main:
+  - heading "Bypassing pattern" [level=1]
+  - paragraph: When every line of a list opens with the same words, readers stop looking at the left edge and jump past those words. Where the eye lands first is marked with a gold dot; the hatched words are the ones that are skipped.
+  - heading "Every line starts the same way" [level=2]
+  - list "Six steps that all open with the same two words":
+    - listitem: Steps to change the invoice name
+    - listitem: Steps to add a team role
+    - listitem: Steps to move a project
+    - listitem: Steps to turn on sign-in codes
+    - listitem: Steps to delete old exports
+    - listitem: Steps to reset a webhook
+  - paragraph: Six lines, and the first two words say nothing new in any of them. The words that tell the lines apart come after.
+  - heading "What the eye skips" [level=2]
+  - list "The same six steps with the skipped opening marked":
+    - listitem: Steps to change the invoice name
+    - listitem: Steps to add a team role
+    - listitem: Steps to move a project
+    - listitem: Steps to turn on sign-in codes
+    - listitem: Steps to delete old exports
+    - listitem: Steps to reset a webhook
+  - paragraph: The gold dots start a few words in, away from the left edge. The eye puts its attention where the lines differ, and passes over the rest.
+  - heading "The entry point drifts" [level=2]
+  - list "Six steps whose similar openings are skipped at different lengths":
+    - listitem: Steps to change the invoice name
+    - listitem: Steps you take to add a team role
+    - listitem: Steps for moving a project
+    - listitem: A few steps to turn on sign-in codes
+    - listitem: Steps to delete old exports
+    - listitem: The steps for resetting a webhook
+  - paragraph: With openings of different lengths the eye is bypassed after two words on one line and after four on the next. The column goes ragged, and the list can no longer be scanned down.
+  - heading "The line that differs is missed" [level=2]
+  - list "Five steps, one of which opens with a warning word":
+    - listitem: Steps to change the invoice name
+    - listitem: Steps to add a team role
+    - listitem:
+      - strong: "Retired:"
+      - text: steps to move a project
+    - listitem: Steps to turn on sign-in codes
+    - listitem: Steps to delete old exports
+  - paragraph: A reader who has learned to skip openings skips this one too. The one word that matters, Retired, sits in the part that the eye leaves out.
+  - heading "Front-load the word that differs" [level=2]
+  - list "Six steps that each open with the word that differs":
+    - listitem: "Invoice name: change it"
+    - listitem: "Team role: add one"
+    - listitem: "Project: move it"
+    - listitem: "Sign-in codes: turn on"
+    - listitem: "Old exports: delete"
+    - listitem: "Webhook: reset"
+  - paragraph: Each line leads with its own word, so the fixations line up flush with the left edge and the list reads as one column, top to bottom.
+  - heading "Say the shared words once" [level=2]
+  - heading "Steps to" [level=3]
+  - list "Six steps, with the shared words moved into the heading":
+    - listitem: change the invoice name
+    - listitem: add a team role
+    - listitem: move a project
+    - listitem: turn on sign-in codes
+    - listitem: delete old exports
+    - listitem: reset a webhook
+  - paragraph: The prefix moves into the heading above the list, where it is stated once and scanned once. Every line then starts on what is new.

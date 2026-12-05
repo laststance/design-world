@@ -1,0 +1,13 @@
+{
+  "id": "stack--states",
+  "entry": "stack",
+  "title": "One gap, set by the parent",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "Margin on every item against a stack with the gap on the parent, three gaps from a scale, the owl selector, a stack of stacks and a row.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "stack/states.html"
+}

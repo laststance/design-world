@@ -1,0 +1,434 @@
+<main class="sp" id="sp-top">
+  <h1>Analogous colors</h1>
+  <p class="lead">
+    A palette built from hues that neighbour each other on the colour wheel,
+    usually inside about sixty degrees. No member sits opposite another, so the
+    set reads as one climate. All colours below are written in
+    <code>oklch</code>.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">A 60-degree arc of the wheel</h2>
+      <div
+        class="wheel-box"
+        role="img"
+        aria-label="A colour wheel with the arc from hue 200 to hue 260 marked and three dots on it"
+      >
+        <span class="arc"></span>
+        <span class="wheel"></span>
+        <span class="pt p200"></span>
+        <span class="pt p230"></span>
+        <span class="pt p260"></span>
+      </div>
+      <p class="note">
+        A wheel drawn with <code>conic-gradient</code> over <code>oklch</code>
+        hues. The bright arc spans hues 200 to 260 and the dots mark 200, 230
+        and 260, thirty degrees apart. A red, yellow, blue wheel would place
+        neighbours differently.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Three hues, lightness and chroma set apart</h2>
+      <div class="swatches">
+        <div class="sw s200">
+          <p class="h">200°</p>
+          <p class="v"><code>oklch(0.86 0.08 200)</code></p>
+        </div>
+        <div class="sw s230">
+          <p class="h">230°</p>
+          <p class="v"><code>oklch(0.66 0.14 230)</code></p>
+        </div>
+        <div class="sw s260">
+          <p class="h">260°</p>
+          <p class="v"><code>oklch(0.42 0.16 260)</code></p>
+        </div>
+      </div>
+      <p class="note">
+        Neighbouring hues cannot separate anything alone, so lightness and
+        chroma do it: a pale cyan, a mid blue and a deep indigo. One hue takes
+        the lead and the others support it.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Same lightness: a wash</h2>
+      <div class="swatches">
+        <div class="sw w200">
+          <p class="h">200°</p>
+          <p class="v"><code>oklch(0.7 0.12 200)</code></p>
+        </div>
+        <div class="sw w230">
+          <p class="h">230°</p>
+          <p class="v"><code>oklch(0.7 0.12 230)</code></p>
+        </div>
+        <div class="sw w260">
+          <p class="h">260°</p>
+          <p class="v"><code>oklch(0.7 0.12 260)</code></p>
+        </div>
+      </div>
+      <p class="note">
+        The same three hues at one lightness and one chroma. The scheme still
+        has no tension, and now it has no hierarchy either: nothing leads and
+        nothing can be told apart at a glance.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Anchored on neutrals</h2>
+      <div class="poster">
+        <div class="art" aria-hidden="true">
+          <span class="band b230"></span>
+          <span class="band b200"></span>
+          <span class="band b260"></span>
+        </div>
+        <p class="title">Harbour mornings</p>
+        <p class="sub">Field notes, spring</p>
+      </div>
+      <p class="note">
+        One hue has the largest area. The reading contrast comes from near-black
+        text on a paper ground, not from the other hues, which is what keeps an
+        analogous layout readable.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Where hue is information</h2>
+      <div class="rows" role="group" aria-label="Two sets of status badges">
+        <div class="fig">
+          <div class="badges">
+            <span class="badge n1">Saved</span>
+            <span class="badge n2">Check</span>
+            <span class="badge n3">Failed</span>
+          </div>
+          <p class="cap">Neighbouring hues 90, 60 and 30</p>
+        </div>
+        <div class="fig">
+          <div class="badges">
+            <span class="badge d1">Saved</span>
+            <span class="badge d2">Check</span>
+            <span class="badge d3">Failed</span>
+          </div>
+          <p class="cap">Hue distance 150, 85 and 25</p>
+        </div>
+      </div>
+      <p class="note">
+        Status colours already have jobs. Seating warning next to error makes
+        two meanings look alike. Use the neighbourhood where colour is
+        decoration and keep hue distance where it is information.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Beside a complementary pair</h2>
+      <div
+        class="rows"
+        role="group"
+        aria-label="An analogous trio and a complementary pair"
+      >
+        <div class="fig">
+          <div class="chips" aria-hidden="true">
+            <span class="chip c200"></span><span class="chip c230"></span
+            ><span class="chip c260"></span>
+          </div>
+          <p class="cap">Neighbours 200, 230, 260: calm</p>
+        </div>
+        <div class="fig">
+          <div class="chips" aria-hidden="true">
+            <span class="chip c230"></span><span class="chip c50"></span>
+          </div>
+          <p class="cap">Opposites 230 and 50: loudest pairing</p>
+        </div>
+      </div>
+      <p class="note">
+        Complementary pairs sit opposite each other and maximise contrast. An
+        analogous set has no opposite, so nothing in it vibrates.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .cap {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+  }
+
+  /* The hue wheel: a conic gradient ring, a bright arc outside it, three dots. */
+  .sp .wheel-box {
+    position: relative;
+    width: 12rem;
+    height: 12rem;
+    margin: 4px auto;
+  }
+  .sp .arc {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(
+      from 200deg,
+      #f5f5f5 0 60deg,
+      transparent 60deg 360deg
+    );
+  }
+  .sp .wheel {
+    position: absolute;
+    inset: 0.5rem;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle closest-side, #141414 0 52%, transparent 52.5%),
+      conic-gradient(
+        from 0deg,
+        oklch(0.78 0.13 0),
+        oklch(0.78 0.13 30),
+        oklch(0.78 0.13 60),
+        oklch(0.78 0.13 90),
+        oklch(0.78 0.13 120),
+        oklch(0.78 0.13 150),
+        oklch(0.78 0.13 180),
+        oklch(0.78 0.13 210),
+        oklch(0.78 0.13 240),
+        oklch(0.78 0.13 270),
+        oklch(0.78 0.13 300),
+        oklch(0.78 0.13 330),
+        oklch(0.78 0.13 360)
+      );
+  }
+  .sp .pt {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: -0.625rem 0 0 -0.625rem;
+    border: 2px solid #f5f5f5;
+    border-radius: 50%;
+  }
+  .sp .pt.p200 {
+    background: oklch(0.86 0.08 200);
+    transform: rotate(200deg) translateY(-4.1rem);
+  }
+  .sp .pt.p230 {
+    background: oklch(0.66 0.14 230);
+    transform: rotate(230deg) translateY(-4.1rem);
+  }
+  .sp .pt.p260 {
+    background: oklch(0.42 0.16 260);
+    transform: rotate(260deg) translateY(-4.1rem);
+  }
+
+  /* Swatches with their hue and value written inside. */
+  .sp .swatches {
+    display: grid;
+    gap: 6px;
+  }
+  .sp .sw {
+    min-width: 0;
+    min-height: 3.25rem;
+    padding: 8px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: 8px;
+    color: #0a0a0a;
+  }
+  .sp .sw .h {
+    font-size: 0.875rem;
+    line-height: 1.2;
+    font-weight: 600;
+  }
+  .sp .sw .v {
+    overflow-wrap: anywhere;
+  }
+  .sp .sw code {
+    font-size: 0.75rem;
+    color: inherit;
+  }
+  .sp .sw.s200 {
+    background: oklch(0.86 0.08 200);
+  }
+  .sp .sw.s230 {
+    background: oklch(0.66 0.14 230);
+  }
+  .sp .sw.s260 {
+    background: oklch(0.42 0.16 260);
+    color: #ffffff;
+  }
+  .sp .sw.w200 {
+    background: oklch(0.7 0.12 200);
+  }
+  .sp .sw.w230 {
+    background: oklch(0.7 0.12 230);
+  }
+  .sp .sw.w260 {
+    background: oklch(0.7 0.12 260);
+  }
+
+  /* A poster: one hue leads, the others support, text sits on a paper ground. */
+  .sp .poster {
+    display: grid;
+    gap: 6px;
+    padding: 12px;
+    border-radius: 8px;
+    background: #f5f3ee;
+  }
+  .sp .art {
+    display: grid;
+    grid-template-rows: 3fr 1fr 1fr;
+    gap: 3px;
+    height: 6rem;
+    overflow: hidden;
+    border-radius: 4px;
+  }
+  .sp .band {
+    display: block;
+  }
+  .sp .band.b230 {
+    background: oklch(0.66 0.14 230);
+  }
+  .sp .band.b200 {
+    background: oklch(0.86 0.08 200);
+  }
+  .sp .band.b260 {
+    background: oklch(0.42 0.16 260);
+  }
+  .sp .poster .title {
+    font-size: 1rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #14171c;
+  }
+  .sp .poster .sub {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #4a4f57;
+  }
+
+  /* Status badges: neighbouring hues against hues set apart. */
+  .sp .rows {
+    display: grid;
+    gap: 14px;
+  }
+  .sp .fig {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+  }
+  .sp .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .sp .badge {
+    padding: 4px 12px;
+    border-radius: 999px;
+    color: #1a1a1a;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .sp .badge.n1 {
+    background: oklch(0.86 0.13 90);
+  }
+  .sp .badge.n2 {
+    background: oklch(0.82 0.13 60);
+  }
+  .sp .badge.n3 {
+    background: oklch(0.78 0.13 30);
+  }
+  .sp .badge.d1 {
+    background: oklch(0.84 0.13 150);
+  }
+  .sp .badge.d2 {
+    background: oklch(0.86 0.13 85);
+  }
+  .sp .badge.d3 {
+    background: oklch(0.78 0.13 25);
+  }
+
+  /* Chips at one lightness and chroma: neighbours and a complementary pair. */
+  .sp .chips {
+    display: flex;
+    gap: 6px;
+  }
+  .sp .chip {
+    width: 3rem;
+    height: 2.5rem;
+    border-radius: 8px;
+  }
+  .sp .chip.c200 {
+    background: oklch(0.7 0.13 200);
+  }
+  .sp .chip.c230 {
+    background: oklch(0.7 0.13 230);
+  }
+  .sp .chip.c260 {
+    background: oklch(0.7 0.13 260);
+  }
+  .sp .chip.c50 {
+    background: oklch(0.7 0.13 50);
+  }
+</style>

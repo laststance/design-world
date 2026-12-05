@@ -1,0 +1,408 @@
+<main class="sp" id="sp-top">
+  <h1>Alpha channel</h1>
+  <p class="lead">
+    Next to the red, green and blue numbers a colour can carry a fourth one,
+    running from 0 for nothing to 1 for fully solid. Because the paint is only
+    part strength, one written value looks different on every surface.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">One colour, four alphas, two surfaces</h2>
+      <p class="cap">Over a light surface</p>
+      <div
+        class="surface light"
+        role="img"
+        aria-label="A pink swatch at alpha 1, 0.75, 0.5 and 0.25 over a light surface: it fades towards the surface"
+      >
+        <div class="strip">
+          <div class="swatch a100"></div>
+          <div class="swatch a75"></div>
+          <div class="swatch a50"></div>
+          <div class="swatch a25"></div>
+        </div>
+      </div>
+      <p class="cap">Over a dark surface</p>
+      <div
+        class="surface dark"
+        role="img"
+        aria-label="The same pink swatch at the same four alphas over a dark surface: it fades towards the dark and lands on other colours"
+      >
+        <div class="strip">
+          <div class="swatch a100"></div>
+          <div class="swatch a75"></div>
+          <div class="swatch a50"></div>
+          <div class="swatch a25"></div>
+        </div>
+      </div>
+      <ul class="labels">
+        <li><code>/ 1</code></li>
+        <li><code>/ 0.75</code></li>
+        <li><code>/ 0.5</code></li>
+        <li><code>/ 0.25</code></li>
+      </ul>
+      <p class="note">
+        The colour is <code>rgb(214 51 132 / alpha)</code> in all eight
+        swatches. Only the surface changed, and the same value lands on
+        different colours.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Three spellings of one alpha</h2>
+      <ul class="spellings">
+        <li>
+          <span class="chip checker" aria-hidden="true"
+            ><span class="ink"></span
+          ></span>
+          <code>rgb(214 51 132 / 0.5)</code>
+        </li>
+        <li>
+          <span class="chip checker" aria-hidden="true"
+            ><span class="ink"></span
+          ></span>
+          <code>rgba(214, 51, 132, 0.5)</code>
+        </li>
+        <li>
+          <span class="chip checker" aria-hidden="true"
+            ><span class="ink"></span
+          ></span>
+          <code>#D6338480</code>
+        </li>
+      </ul>
+      <p class="note">
+        The slash form, the older <code>rgba()</code> alias and eight-digit hex
+        all describe the same half-transparent pink. In hex the fourth pair is
+        the alpha: <code>80</code> is 128 of 255, a hair over a half.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">A hover wash is one alpha on any row</h2>
+      <div
+        class="washes"
+        role="img"
+        aria-label="A blue row and a green row, each at rest and with the same white wash laid on at low alpha; both rows get lighter by the same wash"
+      >
+        <div class="wash-row blue"><span>Rest</span></div>
+        <div class="wash-row blue on"><span>Wash</span></div>
+        <div class="wash-row green"><span>Rest</span></div>
+        <div class="wash-row green on"><span>Wash</span></div>
+      </div>
+      <p class="note">
+        The wash is white at 14 percent,
+        <code>rgb(255 255 255 / 0.14)</code>, laid over the row colour. A hover
+        state does not need its own palette: this one wash suits every row.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">A hairline that follows the surface</h2>
+      <div
+        class="rules"
+        role="img"
+        aria-label="Three surfaces, white, tinted blue and dark. On each, a box with a fixed grey border stands beside a box with an alpha border; the fixed grey looks dull on the tint and harsh on the dark, while the alpha border stays a shade of each surface."
+      >
+        <div class="rule-surface white">
+          <span class="box fixed">grey</span>
+          <span class="box alpha">alpha</span>
+        </div>
+        <div class="rule-surface tint">
+          <span class="box fixed">grey</span>
+          <span class="box alpha">alpha</span>
+        </div>
+        <div class="rule-surface night">
+          <span class="box fixed">grey</span>
+          <span class="box alpha">alpha</span>
+        </div>
+      </div>
+      <p class="note">
+        Left of each pair: an opaque grey border, <code>#d4d4d8</code>. Right:
+        black at 18 percent on the light surfaces and white at 18 percent on the
+        dark one. Whatever the surface, the alpha line comes out as a darker or
+        lighter version of that surface.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Text that carries alpha has no fixed contrast</h2>
+      <ul class="inks">
+        <li>
+          <p class="ink-sample on-white" aria-hidden="true"></p>
+          <p class="fig">Over white: 5.74 to 1, passes AA (4.5 to 1)</p>
+        </li>
+        <li>
+          <p class="ink-sample on-sky" aria-hidden="true"></p>
+          <p class="fig">Over light blue: 4.68 to 1, passes AA by a hair</p>
+        </li>
+        <li>
+          <p class="ink-sample on-slate" aria-hidden="true"></p>
+          <p class="fig">Over dark slate: 2.11 to 1, fails AA</p>
+        </li>
+      </ul>
+      <p class="note">
+        The colour is <code>rgb(0 0 0 / 0.6)</code>, and each ratio is computed
+        from the WCAG formula on the composited colour. No ratio can be stated
+        until the surface is known. Text is safer in a solid colour, and alpha
+        belongs on lines, fills and washes.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .cell.wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .cap {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+    overflow-wrap: anywhere;
+  }
+
+  /* One colour at four alphas, over two surfaces. */
+  .sp .surface {
+    padding: 12px;
+    border-radius: 8px;
+  }
+  .sp .surface.light {
+    background: #f3f4f6;
+  }
+  .sp .surface.dark {
+    background: #050505;
+    border: 1px solid #2e2e2e;
+  }
+  .sp .strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .sp .swatch {
+    height: 3.5rem;
+    border-radius: 6px;
+  }
+  .sp .a100 {
+    background: rgb(214 51 132 / 1);
+  }
+  .sp .a75 {
+    background: rgb(214 51 132 / 0.75);
+  }
+  .sp .a50 {
+    background: rgb(214 51 132 / 0.5);
+  }
+  .sp .a25 {
+    background: rgb(214 51 132 / 0.25);
+  }
+  .sp .labels {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    padding: 0 12px;
+    text-align: center;
+  }
+
+  /* Three spellings, each drawn over a checkerboard. */
+  .sp .spellings {
+    display: grid;
+    gap: 8px;
+  }
+  .sp .spellings li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .sp .chip {
+    flex: none;
+    width: 3rem;
+    height: 2rem;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .sp .checker {
+    background: conic-gradient(
+        #aeb4be 25%,
+        #d6dae1 0 50%,
+        #aeb4be 0 75%,
+        #d6dae1 0
+      )
+      0 0 / 8px 8px;
+  }
+  .sp .ink {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: rgb(214 51 132 / 0.5);
+  }
+
+  /* Hairlines: a fixed grey against an alpha border, on three surfaces. */
+  .sp .rules {
+    display: grid;
+    gap: 8px;
+  }
+  .sp .rule-surface {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px;
+    border-radius: 8px;
+  }
+  .sp .rule-surface.white {
+    background: #ffffff;
+    color: #111111;
+  }
+  .sp .rule-surface.tint {
+    background: #bfdbfe;
+    color: #0b1b3a;
+  }
+  .sp .rule-surface.night {
+    background: #18181b;
+    color: #f5f5f5;
+  }
+  .sp .box {
+    display: grid;
+    place-items: center;
+    height: 2.5rem;
+    border: 2px solid;
+    border-radius: 6px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+  .sp .box.fixed {
+    border-color: #d4d4d8;
+  }
+  .sp .white .box.alpha,
+  .sp .tint .box.alpha {
+    border-color: rgb(0 0 0 / 0.18);
+  }
+  .sp .night .box.alpha {
+    border-color: rgb(255 255 255 / 0.18);
+  }
+
+  /* A hover wash: the same white at low alpha on two row colours. */
+  .sp .washes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .sp .wash-row {
+    display: flex;
+    align-items: center;
+    height: 2.75rem;
+    padding: 0 12px;
+    border-radius: 8px;
+    color: #f5f5f5;
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+  .sp .wash-row.blue {
+    background-color: #1e3a8a;
+  }
+  .sp .wash-row.green {
+    background-color: #14532d;
+  }
+  .sp .wash-row.on {
+    background-image: linear-gradient(
+      rgb(255 255 255 / 0.14),
+      rgb(255 255 255 / 0.14)
+    );
+  }
+
+  /* Text with alpha, drawn as generated content so that it is a picture. */
+  .sp .inks {
+    display: grid;
+    gap: 12px;
+  }
+  .sp .inks li {
+    display: grid;
+    gap: 4px;
+  }
+  .sp .fig {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+    overflow-wrap: anywhere;
+  }
+  .sp .ink-sample {
+    padding: 14px 12px;
+    border-radius: 8px;
+    color: rgb(0 0 0 / 0.6);
+    font-weight: 600;
+  }
+  .sp .ink-sample::before {
+    content: 'Order total';
+  }
+  .sp .on-white {
+    background: #ffffff;
+  }
+  .sp .on-sky {
+    background: #93c5fd;
+  }
+  .sp .on-slate {
+    background: #475569;
+  }
+</style>

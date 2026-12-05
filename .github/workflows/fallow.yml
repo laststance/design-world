@@ -13,29 +13,10 @@ concurrency:
   group: fallow-${{ github.ref }}
   cancel-in-progress: true
 
-# The four gates run at fallow's default thresholds with no baseline file, as `pnpm dead-code`, `dupes`,
-# `architecture` and `health` do locally.
+# The gates run at fallow's default thresholds with no baseline file, as `pnpm dead-code`, `dupes`, `architecture` and
+# `health` do locally. The fourth, `health`, scores from the coverage the unit tests measure, so it runs in test.yml
+# after the merge of the shards' coverage (jobs of different workflows cannot need each other).
 jobs:
-  health:
-    # Measures the unit tests' coverage on this revision, then scores health from that file. fallow stops with an
-    # error when the coverage file is missing, so the job cannot pass on a static estimate.
-    name: Fallow health
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Prepare environment
-        uses: ./.github/actions/prepare
-
-      - name: Measure unit test coverage
-        run: pnpm test:unit
-
-      - name: Run fallow health
-        run: pnpm health
-
   dupes:
     # Reads the source only (no build).
     name: Fallow dupes

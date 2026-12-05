@@ -59,8 +59,6 @@ afterEach(() => {
 const OVERLAY: StageVariantView = {
   id: 'drawer--overlay',
   title: 'Overlay',
-  credit: 'Made for this site, November 2026',
-  keptBecause: 'The page stays in view but dimmed.',
   stillAddress: '/stills/drawer--overlay.png',
   narrowStill: {
     address: '/stills/drawer--overlay.narrow.png',
@@ -97,8 +95,6 @@ const VIEW: FirstScreenView = {
     'A list of orders or a set of filters opens a panel from the screen edge while the page stays in sight behind it. The person reads or edits one row in context without losing their place.',
   checks: ['Escape closes it.', 'Focus returns.'],
   checkCount: '2 checks',
-  moreChecks: '1 more',
-  checksAddress: '#check',
 }
 
 test("renders every variant's still and the entry's Used for on the server, and no frame", () => {
@@ -901,7 +897,7 @@ test('a reader who leaves the specimen with Escape goes on from "Operate the spe
   ])
 })
 
-test('a reader who went on to the link to more checks before the exit of their Escape came keeps focus there: the late exit takes nothing from them', async () => {
+test('a reader who went on to a control beyond the stage before the exit of their Escape came keeps focus there: the late exit takes nothing from them', async () => {
   // Arrange
   window.history.replaceState(null, '', '/atlas/components/drawer')
   const container = document.body.appendChild(document.createElement('div'))
@@ -936,9 +932,11 @@ test('a reader who went on to the link to more checks before the exit of their E
       .find((button) => button.classList.contains('stage-operate'))
       ?.click()
   })
-  const moreChecks = container.querySelector<HTMLElement>('.first-screen-more')
+  // A control of the page beyond the stage, as the facts' links are
+  const nextControl = container.appendChild(document.createElement('a'))
+  nextControl.setAttribute('href', '/atlas/components/modal')
   await act(async () => {
-    moreChecks?.focus()
+    nextControl.focus()
   })
 
   // Act
@@ -954,10 +952,9 @@ test('a reader who went on to the link to more checks before the exit of their E
 
   // Assert
   expect([
-    moreChecks === null,
-    document.activeElement === moreChecks,
+    document.activeElement === nextControl,
     container.querySelector('iframe')?.hasAttribute('inert'),
-  ]).toEqual([false, true, true])
+  ]).toEqual([true, true])
 })
 
 test('a reader inside the specimen who presses "Leave the specimen" leaves it and goes on from "Operate the specimen"', async () => {

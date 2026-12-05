@@ -1,0 +1,100 @@
+---
+title: 'Object fit'
+description: 'Object fit is the choice, made for an image or video in a box of another shape, between distorting it to the box, keeping all of it with empty space left over, or filling the box and cropping what overflows.'
+type: term
+mode: wide
+area: layout
+otherNames:
+  - 'Aspect fill'
+  - 'Aspect fit'
+  - 'Scale to fill'
+describedAs:
+  - 'what happens to a photo when its frame is a different shape from the photo'
+  - 'the choice between cutting off the edges of a picture and leaving empty bars beside it'
+  - 'a setting that stops a thumbnail from looking squashed or stretched in its slot'
+  - 'why a wide picture in a square box shows black bars or loses its sides'
+  - 'how a picture is trimmed to fill the top of a card so that no gap remains'
+describedAsJa:
+  - '写真と枠の形が違うときに、写真をどう収めるかを決める指定'
+  - '端を切り落として枠を埋めるか、余白を残して全体を見せるかの選び方'
+  - 'サムネイルが縦や横に引き伸ばされて歪んで見えるのを防ぐ設定'
+  - '横長の画像を正方形の枠に入れたとき、上下に帯が出たり左右が欠けたりする理由'
+  - 'カードの上部の画像が、隙間なく枠いっぱいに切り抜かれて表示される仕組み'
+notTheSameAs:
+  - entry: aspect-ratio-box
+    difference: 'gives the box its shape and reserves its space before the media arrives; object fit says what the media does inside a box that already has its size'
+  - entry: responsive-images
+    difference: 'chooses which file the browser loads for the screen; object fit only changes how the loaded picture sits in its box'
+usedFor: 'Avatars, card headers, product thumbnails and galleries put pictures of many shapes into slots of one shape. Object fit says what the picture gives up: cover fills the slot and crops the edges, contain keeps the whole picture and leaves bands. It is a content decision, because cropping a landscape costs nothing while cropping a chart removes the point of it.'
+checks:
+  - 'No picture in a fixed slot is stretched: a circle in the source is still a circle on the page.'
+  - 'Where a picture is cropped, the part that has to survive, such as a face or a product, is still inside the box, and its position is set whenever the centre would lose it.'
+  - 'A picture that must be seen whole, such as a diagram or a screenshot, is fitted so that nothing is cut off, and the empty bands that result are left as they are.'
+  - 'The size of the box is set apart from the fit, so the box keeps its shape while the picture loads.'
+  - 'The picture is still an image with alternative text in the accessibility tree, not a background that a screen reader skips.'
+read:
+  - title: 'Object fit'
+    url: 'https://vocab.design/object-fit'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the three honest answers (stretch, letterbox, crop), why the choice is a question about content, and how the focus point of a crop is chosen'
+  - title: 'Object fit'
+    url: 'https://getbootstrap.com/docs/5.3/utilities/object-fit/'
+    publisher: 'Bootstrap'
+    kind: 'Documentation'
+    lookFor: 'the five values as utility classes that apply to a replaced element such as an image or a video'
+  - title: 'object-fit'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/object-fit'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'each value with a live example, the elements it does not affect, and the companion property object-position'
+see: []
+platform: any
+tier: 2
+search:
+  keywords:
+    - aspect fill
+    - aspect fit
+    - scale to fill
+    - what
+    - happens
+    - photo
+    - frame
+    - different
+    - shape
+    - choice
+    - cutting
+    - edges
+    - picture
+    - leaving
+    - empty
+    - bars
+    - setting
+    - stops
+    - thumbnail
+    - looking
+    - squashed
+    - stretched
+    - slot
+    - why
+    - wide
+    - square
+    - box
+    - shows
+    - black
+    - loses
+    - sides
+    - trimmed
+    - top
+    - card
+    - no
+    - gap
+    - remains
+    - 写真と枠の形が違うときに、写真をどう収めるかを決める指定
+    - 端を切り落として枠を埋めるか、余白を残して全体を見せるかの選び方
+    - サムネイルが縦や横に引き伸ばされて歪んで見えるのを防ぐ設定
+    - 横長の画像を正方形の枠に入れたとき、上下に帯が出たり左右が欠けたりする理由
+    - カードの上部の画像が、隙間なく枠いっぱいに切り抜かれて表示される仕組み
+---
+
+<EntryPage />
