@@ -1,0 +1,112 @@
+---
+title: 'Accessible description'
+description: 'An accessible description is extra text tied to a control that assistive technology says after its name and role, such as a format hint or a warning.'
+type: term
+mode: wide
+area: accessibility
+otherNames:
+  - 'aria-describedby'
+  - 'aria-description'
+  - 'Help text'
+describedAs:
+  - 'the small hint under a form field that a screen reader reads out after the label'
+  - 'extra words attached to a button that explain what will happen, spoken after its name'
+  - 'a tip I can see under the box that a blind visitor never hears'
+  - 'help text wired to an input so that speech software says it too'
+  - 'a note on the format of a field that shows only in a hover bubble'
+describedAsJa:
+  - '入力欄の下にある小さなヒントを、ラベルのあとに読み上げさせる仕組み'
+  - 'ボタンに結びつけた補足の説明で、名前のあとに読まれるもの'
+  - '目で見えるヒントなのに、読み上げソフトの利用者には聞こえない文'
+  - '入力形式の注意書きを、読み上げソフトにも伝えるための紐付け'
+  - 'マウスを重ねたときだけ出る吹き出しの説明が、音声では伝わらない問題'
+notTheSameAs:
+  - entry: accessible-name
+    difference: 'the words that say what the control is; the description adds how to use it and is spoken after the name'
+  - entry: form-labels
+    difference: 'the visible label of a field; a description is a hint linked to the field beside its label'
+  - entry: tooltip
+    difference: 'a bubble drawn for the eye on hover; it is a description only when an attribute links it to the control'
+usedFor: "Forms use it for hints that do not belong in a label: the format of a date, the rule for a password, a warning that a delete cannot be undone. Designers keep the hint on the screen and developers link it to the field, so it is also spoken after the field's name. An error message beside a field is linked the same way, so a person hears what went wrong on arrival."
+checks:
+  - 'Every field or button that needs a hint has a description in the tree, apart from its name.'
+  - 'The hint that sighted people see is the same text that the tree holds as the description.'
+  - 'An attribute such as aria-describedby links the hint to the control; nearness on the screen is not enough.'
+  - 'No instruction that is needed to finish the task lives only in a hover bubble or a placeholder.'
+  - 'The name stays short and the description holds the longer words.'
+read:
+  - title: 'Providing Accessible Names and Descriptions | APG'
+    url: 'https://www.w3.org/WAI/ARIA/apg/practices/names-and-descriptions/'
+    publisher: 'W3C WAI'
+    kind: 'Guidelines'
+    lookFor: 'the headings "What ARE Accessible Names and Descriptions?" and "Describing Techniques" and the text under them'
+  - title: 'ARIA: aria-describedby attribute - ARIA | MDN'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-describedby'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the heading "ARIA: aria-describedby attribute" and its example of a button that points to a paragraph'
+  - title: 'Accessible Name and Description Computation 1.2'
+    url: 'https://www.w3.org/TR/accname-1.2/'
+    publisher: 'W3C'
+    kind: 'Specification'
+    lookFor: 'the term "accessible description" in the list of important terms and the order in which its sources are tried'
+  - title: 'Accessible description'
+    url: 'https://vocab.design/accessible-description'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Accessible description" and the line "Also called" under it'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - aria-describedby
+    - aria-description
+    - help text
+    - small
+    - hint
+    - form
+    - field
+    - screen
+    - reader
+    - reads
+    - label
+    - extra
+    - words
+    - attached
+    - button
+    - explain
+    - what
+    - will
+    - happen
+    - spoken
+    - name
+    - tip
+    - i
+    - can
+    - see
+    - box
+    - blind
+    - visitor
+    - never
+    - hears
+    - wired
+    - input
+    - speech
+    - software
+    - says
+    - too
+    - note
+    - format
+    - shows
+    - only
+    - hover
+    - bubble
+    - 入力欄の下にある小さなヒントを、ラベルのあとに読み上げさせる仕組み
+    - ボタンに結びつけた補足の説明で、名前のあとに読まれるもの
+    - 目で見えるヒントなのに、読み上げソフトの利用者には聞こえない文
+    - 入力形式の注意書きを、読み上げソフトにも伝えるための紐付け
+    - マウスを重ねたときだけ出る吹き出しの説明が、音声では伝わらない問題
+---
+
+<EntryPage />

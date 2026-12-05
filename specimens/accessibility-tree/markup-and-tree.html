@@ -1,0 +1,736 @@
+<main class="sp" id="sp-top">
+  <h1>Accessibility tree</h1>
+  <p class="lead">
+    The browser builds a second tree from the markup. A screen reader reads that
+    tree, not the picture. The same screen is drawn three times below, and only
+    the markup changes.
+  </p>
+  <fieldset class="choice">
+    <legend>Markup of the same screen</legend>
+    <div class="opts">
+      <label class="opt"
+        ><input class="vh" type="radio" name="tr" id="tr-good" checked /><span
+          >Good markup</span
+        ></label
+      >
+      <label class="opt"
+        ><input class="vh" type="radio" name="tr" id="tr-poor" /><span
+          >Poor markup</span
+        ></label
+      >
+      <label class="opt"
+        ><input class="vh" type="radio" name="tr" id="tr-hid" /><span
+          >Parts left out</span
+        ></label
+      >
+    </div>
+  </fieldset>
+
+  <div class="mode m-good">
+    <div class="grid">
+      <section class="cell">
+        <h2 class="state">Good markup: what the eye sees</h2>
+        <div class="screen" aria-hidden="true">
+          <div class="bar">
+            <span class="ttl">Notes</span>
+            <span class="ic"
+              ><svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                focusable="false"
+              >
+                <path
+                  d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5L20 20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                /></svg
+            ></span>
+          </div>
+          <div class="body">
+            <span class="lab">Title</span>
+            <span class="fld">Weekly plan</span>
+            <span class="pbtn on">Pin note</span>
+          </div>
+        </div>
+        <p class="note">
+          A made-up notes app. A keyboard user can reach three controls on it.
+        </p>
+      </section>
+      <section class="cell">
+        <h2 class="state">Markup (made up)</h2>
+        <pre class="code">
+&lt;header&gt;
+  &lt;h1&gt;Notes&lt;/h1&gt;
+  &lt;button aria-label="Search notes"&gt;
+    &lt;svg aria-hidden="true"&gt;…&lt;/svg&gt;
+  &lt;/button&gt;
+&lt;/header&gt;
+&lt;main&gt;
+  &lt;label for="t"&gt;Title&lt;/label&gt;
+  &lt;input id="t" value="Weekly plan"&gt;
+  &lt;button aria-pressed="true"&gt;
+    Pin note
+  &lt;/button&gt;
+&lt;/main&gt;</pre>
+      </section>
+      <section class="cell">
+        <h2 class="state">Tree the browser builds</h2>
+        <ul class="tree">
+          <li>
+            <span class="role">banner</span>
+            <ul>
+              <li>
+                <span class="role">heading</span>
+                <span class="nm">"Notes"</span>
+                <span class="st">level 1</span>
+              </li>
+              <li>
+                <span class="role">button</span>
+                <span class="nm">"Search notes"</span>
+              </li>
+            </ul>
+          </li>
+          <li>
+            <span class="role">main</span>
+            <ul>
+              <li>
+                <span class="role">textbox</span>
+                <span class="nm">"Title"</span>
+                <span class="st">value "Weekly plan"</span>
+              </li>
+              <li>
+                <span class="role">button</span>
+                <span class="nm">"Pin note"</span>
+                <span class="st">pressed</span>
+              </li>
+            </ul>
+          </li>
+        </ul>
+        <p class="note">Each node holds a role, a name and a state.</p>
+      </section>
+      <section class="cell">
+        <h2 class="state">A screen reader says</h2>
+        <ol class="says-list">
+          <li class="says">“banner”</li>
+          <li class="says">“Notes, heading level 1”</li>
+          <li class="says">“Search notes, button”</li>
+          <li class="says">“main”</li>
+          <li class="says">“Title, text field, Weekly plan”</li>
+          <li class="says">“Pin note, toggle button, pressed”</li>
+        </ol>
+        <div class="strip">
+          <span class="seg"><small>Tab 1</small>Search notes</span>
+          <span class="seg"><small>Tab 2</small>Title</span>
+          <span class="seg"><small>Tab 3</small>Pin note</span>
+        </div>
+        <p class="verdict ok">
+          <svg
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="M5 12l5 5 9-10"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            /></svg
+          >Passes: every control has a role, a name and a Tab stop
+        </p>
+      </section>
+    </div>
+  </div>
+
+  <div class="mode m-poor">
+    <div class="grid">
+      <section class="cell">
+        <h2 class="state">Poor markup: what the eye sees</h2>
+        <div class="screen" aria-hidden="true">
+          <div class="bar">
+            <span class="ttl">Notes</span>
+            <span class="ic"
+              ><svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                focusable="false"
+              >
+                <path
+                  d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5L20 20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                /></svg
+            ></span>
+          </div>
+          <div class="body">
+            <span class="lab">Title</span>
+            <span class="fld">Weekly plan</span>
+            <span class="pbtn on">Pin note</span>
+          </div>
+        </div>
+        <p class="note">
+          The picture is the same. Only the markup under it is different.
+        </p>
+      </section>
+      <section class="cell">
+        <h2 class="state">Markup (made up)</h2>
+        <pre class="code">&lt;div class="bar"&gt;
+  &lt;div class="title"&gt;Notes&lt;/div&gt;
+  <span class="bad">&lt;div class="icon"&gt;</span>
+    &lt;svg&gt;…&lt;/svg&gt;
+  <span class="bad">&lt;/div&gt;</span>
+&lt;/div&gt;
+&lt;div class="body"&gt;
+  <span class="bad">&lt;span&gt;Title&lt;/span&gt;</span>
+  &lt;input value="Weekly plan"&gt;
+  <span class="bad">&lt;div class="btn"&gt;Pin note&lt;/div&gt;</span>
+&lt;/div&gt;</pre>
+      </section>
+      <section class="cell">
+        <h2 class="state">Tree the browser builds</h2>
+        <ul class="tree">
+          <li>
+            <span class="role">generic</span>
+            <ul>
+              <li>
+                <span class="role">text</span>
+                <span class="nm">"Notes"</span>
+                <span class="miss">no heading role</span>
+              </li>
+              <li>
+                <span class="role">generic</span>
+                <span class="miss">no role, no name</span>
+              </li>
+            </ul>
+          </li>
+          <li>
+            <span class="role">generic</span>
+            <ul>
+              <li>
+                <span class="role">text</span>
+                <span class="nm">"Title"</span>
+              </li>
+              <li>
+                <span class="role">textbox</span>
+                <span class="miss">no name</span>
+                <span class="st">value "Weekly plan"</span>
+              </li>
+              <li>
+                <span class="role">text</span>
+                <span class="nm">"Pin note"</span>
+                <span class="miss">not a button</span>
+              </li>
+            </ul>
+          </li>
+        </ul>
+        <p class="note">
+          <code>generic</code> is a node with no role of its own.
+        </p>
+      </section>
+      <section class="cell">
+        <h2 class="state">A screen reader says</h2>
+        <ol class="says-list">
+          <li class="says">“Notes”</li>
+          <li class="says">(nothing for the icon)</li>
+          <li class="says">“Title”</li>
+          <li class="says">“text field, Weekly plan” (no name)</li>
+          <li class="says">“Pin note” (nothing says it is a button)</li>
+        </ol>
+        <div class="strip">
+          <span class="seg"><small>Tab 1</small>text field, no name</span>
+          <span class="seg miss"
+            ><small>Tab 2</small>none: a div takes no Tab</span
+          >
+        </div>
+        <p class="verdict no">
+          <svg
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="M6 6l12 12M18 6L6 18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            /></svg
+          >Fails: an unnamed icon, an unlabelled field and a div that acts as a
+          button
+        </p>
+      </section>
+    </div>
+  </div>
+
+  <div class="mode m-hid">
+    <div class="grid">
+      <section class="cell">
+        <h2 class="state">Parts left out: what the eye sees</h2>
+        <div class="screen" aria-hidden="true">
+          <div class="body">
+            <span class="pbtn">Save</span>
+            <span class="star">★</span>
+            <span class="lab">Saved today</span>
+          </div>
+        </div>
+        <p class="note">
+          The Discard button is not drawn at all: it is hidden. The star is
+          decoration.
+        </p>
+      </section>
+      <section class="cell">
+        <h2 class="state">Markup (made up)</h2>
+        <pre class="code">&lt;button&gt;Save&lt;/button&gt;
+<span class="good">&lt;button hidden&gt;Discard&lt;/button&gt;</span>
+<span class="good">&lt;span aria-hidden="true"&gt;★&lt;/span&gt;</span>
+&lt;div class="wrap"&gt;
+  &lt;p&gt;Saved today&lt;/p&gt;
+&lt;/div&gt;</pre>
+      </section>
+      <section class="cell">
+        <h2 class="state">Tree the browser builds</h2>
+        <ul class="tree">
+          <li>
+            <span class="role">button</span>
+            <span class="nm">"Save"</span>
+          </li>
+          <li>
+            <span class="miss">no node</span>
+            <span class="nm">Discard: hidden</span>
+          </li>
+          <li>
+            <span class="miss">no node</span>
+            <span class="nm">★: aria-hidden</span>
+          </li>
+          <li>
+            <span class="role">paragraph</span>
+            <ul>
+              <li>
+                <span class="role">text</span>
+                <span class="nm">"Saved today"</span>
+              </li>
+            </ul>
+          </li>
+        </ul>
+        <p class="note">
+          The wrapper div has no role, so it adds no node of its own.
+        </p>
+      </section>
+      <section class="cell">
+        <h2 class="state">A screen reader says</h2>
+        <ol class="says-list">
+          <li class="says">“Save, button”</li>
+          <li class="says">“Saved today”</li>
+        </ol>
+        <div class="strip">
+          <span class="seg"><small>Tab 1</small>Save</span>
+        </div>
+        <p class="verdict ok">
+          <svg
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="M5 12l5 5 9-10"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            /></svg
+          >Passes: what is hidden or decorative leaves the tree
+        </p>
+      </section>
+    </div>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp fieldset,
+  .sp legend,
+  .sp pre {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #f5f5f5;
+  }
+
+  /* The toggle: a fieldset of radio buttons or check boxes drawn as pills */
+  .sp .choice {
+    min-width: 0;
+    border: 0;
+    padding: 0;
+  }
+  .sp .choice legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid #767676;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .opt:hover,
+  .sp .opt.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .opt:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #14243a;
+  }
+  .sp .opt:has(input:focus-visible),
+  .sp .opt.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt span::before {
+    content: '' / '\25CB  ';
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 8px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    vertical-align: -1px;
+  }
+  .sp .opt input:checked + span::before {
+    content: '' / '\25CF  ';
+    background: currentColor;
+  }
+  .sp .opt.chk span::before {
+    content: '' / '\25A1  ';
+    border-radius: 2px;
+  }
+  .sp .opt.chk input:checked + span::before {
+    content: '' / '\25A0  ';
+    background: currentColor;
+  }
+
+  /* Markup and tree listings */
+  .sp .code {
+    margin: 0;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #0f0f0f;
+    color: #d4d4d4;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .sp .code .bad {
+    color: #ff8a8a;
+    text-decoration: underline wavy;
+    text-underline-offset: 3px;
+  }
+  .sp .code .good {
+    color: #6fdc8c;
+  }
+  .sp .tree {
+    display: grid;
+    gap: 4px;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+  .sp .tree ul {
+    display: grid;
+    gap: 4px;
+    margin-top: 4px;
+    margin-left: 6px;
+    padding-left: 12px;
+    border-left: 1px solid #4a4a4a;
+  }
+  .sp .tree .role {
+    color: #7cb7ff;
+    font-weight: 600;
+  }
+  .sp .tree .nm {
+    color: #f5f5f5;
+  }
+  .sp .tree .st {
+    color: #fbbf24;
+  }
+  .sp .tree .miss {
+    color: #ff8a8a;
+    font-weight: 600;
+  }
+
+  /* The announcement strip: what a screen reader says, part by part */
+  .sp .strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .seg {
+    display: grid;
+    gap: 2px;
+    padding: 6px 10px;
+    border: 1px solid #4a4a4a;
+    border-radius: 8px;
+    background: #0f0f0f;
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+  .sp .seg small {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #b3b3b3;
+  }
+  .sp .seg.miss {
+    border-style: dashed;
+    border-color: #ff8a8a;
+    color: #ff8a8a;
+  }
+  .sp .seg.dsc {
+    border-color: #7cb7ff;
+  }
+  .sp .says {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #f5f5f5;
+  }
+  .sp .verdict {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  .sp .verdict svg {
+    flex: none;
+    margin-top: 2px;
+  }
+  .sp .ok {
+    color: #6fdc8c;
+  }
+  .sp .no {
+    color: #ff8a8a;
+  }
+  .sp .wn {
+    color: #fbbf24;
+  }
+  .sp .num {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #7cb7ff;
+    color: #0a0a0a;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  /* Only the mode the radio group names is on the page; the others are removed from the accessibility tree too */
+  .sp .mode {
+    display: none;
+  }
+  .sp:has(#tr-good:checked) .m-good,
+  .sp:has(#tr-poor:checked) .m-poor,
+  .sp:has(#tr-hid:checked) .m-hid {
+    display: block;
+  }
+  .sp .says-list {
+    display: grid;
+    gap: 4px;
+    padding-left: 22px;
+    list-style: decimal;
+  }
+
+  /* The picture of the made-up screen */
+  .sp .screen {
+    display: grid;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid #4a4a4a;
+    border-radius: 12px;
+    background: #0f0f0f;
+  }
+  .sp .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    padding: 0 8px 0 12px;
+    border-bottom: 1px solid #2e2e2e;
+  }
+  .sp .ttl {
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+  .sp .ic {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    color: #d4d4d4;
+  }
+  .sp .body {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+  }
+  .sp .lab {
+    font-size: 0.875rem;
+    color: #d4d4d4;
+  }
+  .sp .fld {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 8px;
+    background: #0a0a0a;
+    font-size: 0.9375rem;
+  }
+  .sp .pbtn {
+    padding: 10px 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+  .sp .pbtn.on {
+    border-color: #7cb7ff;
+    background: #14243a;
+  }
+  .sp .star {
+    font-size: 1.25rem;
+    color: #fbbf24;
+  }
+</style>
