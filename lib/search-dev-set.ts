@@ -22,10 +22,12 @@ const LANGUAGES = ['en', 'ja'] as const
 const DEV_QUESTION = z.strictObject({
   /**
    * The question's id: its language, then its number. An `f` before the number marks a fresh question (written from
-   * the title and the area of its entry alone, and read while tuning); an `h` marks a held-aside one (measured once,
-   * never read while tuning); an `r` marks a description a reviewer typed into the deployed search box.
+   * the title and the area of its entry alone, and read while tuning); an `h` marks a question that was held aside in
+   * round 3 and is spent now (asked, so read like the others); an `m` marks a question of round 4, read while tuning;
+   * a `k` marks a question of round 4 that is kept aside (asked once, never read while tuning); an `r` marks a
+   * description a reviewer typed into the deployed search box.
    */
-  id: z.string().regex(/^(?:en|ja)-[fhr]?\d{3}$/u),
+  id: z.string().regex(/^(?:en|ja)-[fhkmr]?\d{3}$/u),
   language: z.enum(LANGUAGES),
   /** The words typed into the search box. */
   question: z.string().min(1),

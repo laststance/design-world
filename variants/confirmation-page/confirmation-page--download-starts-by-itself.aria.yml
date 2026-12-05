@@ -1,0 +1,52 @@
+- main:
+  - paragraph: Ostrel
+  - navigation "Ostrel":
+    - link "Guides":
+      - /url: "#cp-foot"
+    - link "Support":
+      - /url: "#cp-foot"
+  - link "Join the waitlist":
+    - /url: "#cp-foot"
+  - region "Thanks for downloading Ostrel":
+    - heading "Thanks for downloading Ostrel" [level=1]
+    - paragraph: Your download starts by itself. If it does not, use the link below.
+    - link "Download it by hand":
+      - /url: "#cp-started"
+    - paragraph: Beta Ostrel is still in beta.
+    - paragraph: Runs on laptops with 8 GB of memory or more.
+    - paragraph: Sign up with the address that your invitation was sent to.
+  - paragraph: Ostrel
+  - list "Product":
+    - listitem:
+      - link "Release notes":
+        - /url: "#cp-foot"
+    - listitem:
+      - link "Roadmap":
+        - /url: "#cp-foot"
+  - list "Help":
+    - listitem:
+      - link "Contact":
+        - /url: "#cp-foot"
+    - listitem:
+      - link "Privacy":
+        - /url: "#cp-foot"
+  - paragraph: Ostrel is a made-up product, drawn for this page.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: "Scroll the page: the bar stays and blurs what passes under it. The links answer a pointer, the keyboard and a press. Each look is held still here and named."
+    - list:
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: The words of the link underline under the pointer.
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: A dark ring stands off the whole row for the keyboard.
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: The row darkens and its words give a little while held.
+      - listitem:
+        - heading "Scrolled" [level=3]
+        - paragraph: The bar is translucent and blurs the page that slides under it, so its words stay readable.
+      - listitem:
+        - heading "After the press" [level=3]
+        - paragraph: The file starts again and a line under the link says so.

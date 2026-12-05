@@ -1,0 +1,15 @@
+{
+  "id": "confirmation-page--full-colour-success",
+  "entry": "confirmation-page",
+  "title": "Full-colour success",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "One colour fills the window with a mark, one heavy word and one sentence of what is now true: the page ends the flow and asks for no click.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "confirmation-page/full-colour.html",
+  "position": 6,
+  "sourceHash": "f6fe84990fdb11144a4e1709225ad45cebf02fd3c43b623ad8d3969bbf94d7fa"
+}

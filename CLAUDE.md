@@ -21,6 +21,12 @@ A reference site about interface design for developers who build UI with a codin
 - Never commit, move, change or delete `reference/` (third-party screenshots, 7.6 GB) or `.gstack/` (private scratch).
   One file there is tracked: `.gstack/pregate.json`, the policy of gstack's pre-gate (which root files and folders
   `/gstack-ship` expects, and which findings of its secret scan are known to be harmless).
+- Never commit, move, change or delete `Web UI/`, the owner's found designs (their captures, recordings and the owner's
+  notes beside them, 132 MB). The owner copied them into the main checkout's root on 2026-12-06 and told every worker to
+  read that copy: it stands there only, in no worktree, and git ignores it (`.gitignore`; `ignored-files.test.ts` fails
+  without the line), so that ESLint, fallow, Prettier and Tailwind's scanner leave it out as they leave `reference/` out.
+  None of it goes into a commit, a pull request or a build: a variant made from a capture names it by `sourceHash` only.
+  Never run `git add` in the main checkout.
 - Never run a command that walks `reference/`. Name folders in every glob (Vitest, `tsconfig.json`), or exclude it as
   the scripts do (Prettier's `'!reference/**'`, ESLint's ignores read from `.gitignore`). Git, fallow and Tailwind's
   scanner skip what `.gitignore` lists. On every build Blume globs the project root for `*.tsx`, `*.jsx`, `*.md` and
@@ -230,16 +236,18 @@ no-preference`.
   `changelog-draft.ts` (`pnpm changelog:draft`, git through `changelog-git.ts`) prints the next version's section of
   `CHANGELOG.md`: the counts of the catalog and the names added since the last tag.
   `search-dev-set.ts` (`pnpm search:dev`, after `pnpm build`) ranks the development questions with the search box's own
-  engine and prints the top-3 rate (by language and by area) and the misses. The questions are in four files of `lib/`:
+  engine and prints the top-3 rate (by language and by area) and the misses. The questions are in six files of `lib/`:
   `search-dev-questions.json` (the first set, tuned on), `search-fresh-questions.json` (one English and one Japanese
-  question for each of 183 entries, written by subagents that saw only the title and the area), `search-reviewers-
-questions.json` (what four reviewers typed into the deployed box) and `search-held-questions.json` (the same kind of
-  fresh questions for the other 206 entries, held aside: `pnpm search:dev --held` prints counts alone, is asked once at
-  the end of a piece of work and its file is never read while tuning). No question repeats four words or eight
-  Japanese characters of any text of its entry, its sources and its variants, or is only a name of it
-  (`lib/search-dev-set.test.ts`). The sets are read while tuning the ranking: never add a question's words to an
-  entry, never let a rule name one entry, and write the phrases of an entry (`describedAs`, up to ten of each language)
-  without opening any of the four files.
+  question for each of 183 entries, written by subagents that saw only the title and the area),
+  `search-spent-questions.json` (round 3's held half: asked at the end of round 3, so read like the others since),
+  `search-meaning-questions.json` (round 4: the same kind of questions for 216 of the 404 entries of that day, the half
+  that a hash of the entry id, `sha256("round4:<id>")`, sends to reading), `search-reviewers-questions.json` (what four
+  reviewers typed into the deployed box) and `search-held-questions.json` (round 4's other 188 entries, held aside:
+  `pnpm search:dev --held` prints counts alone, is asked once at the end of a piece of work and its file is never read
+  while tuning; the next round needs a new held half). No question repeats four words or eight Japanese characters
+  of any text of its entry, its sources and its variants, or is only a name of it (`lib/search-dev-set.test.ts`). The
+  sets are read while tuning the ranking: never add a question's words to an entry, never let a rule name one entry, and
+  write the phrases of an entry (`describedAs`, up to ten of each language) without opening any of the question files.
   `check-live-site.ts` (`pnpm live production` or `pnpm live preview <branch>`; its rules in `live-site.ts`) asks the
   deployed site what it answers. `daily-rebuild.ts` (`pnpm rebuild:daily`) asks Vercel for a new production build.
   `.fallowrc.json` names each script as an entry point, one by one.
@@ -286,13 +294,16 @@ questions.json` (what four reviewers typed into the deployed box) and `search-he
     at load, so a wrong line fails every command), and `changelog-draft.ts` makes the next version's section from the
     catalog.
   - `source-ledger.ts` is the one reader of `source-ledger.json`, the ledger of destinations of the owner's tried ideas
-    (`PRODUCT_GOAL.md`, "載せるもの 2"): one row for each distinct file hash (into a variant, into a check of an entry,
-    or not brought in with a reason from a fixed list) and one for each session (its hash, its manifest's hash, the
-    entry it became). It holds hashes, ids and numbers only: never a path, a file name or a sentence of the owner's.
+    and found designs (`PRODUCT_GOAL.md`, "載せるもの 2"): one row for each distinct file hash (into a variant, into a
+    check of an entry, or not brought in with a reason from a fixed list) and one for each session (its hash, its
+    manifest's hash, the entry it became). A capture of the found designs is a file with a row of its own and no session.
+    It holds hashes, ids and numbers only: never a path, a file name or a sentence of the owner's.
     `pnpm sources:ledger` (`scripts/check-source-ledger.ts`, the walk in `scripts/source-ledger-walk.ts`) runs on the
-    owner's machine and fails on a file or a session with no row; CI runs `lib/source-ledger.test.ts` (every row's
+    owner's machine, walks the sessions and the found designs (the copy in `Web UI/` of the main checkout, else
+    `~/Pictures/Web UI`: the same hashes) and fails on a file, a capture or a session with no row, naming a capture by
+    the first characters of its hash; CI runs `lib/source-ledger.test.ts` (every row's
     variant, entry and check exists, every `sourceHash` of a variant has a row) and `copied-files.test.ts` (no tracked
-    file has a hash the ledger records). A variant of a trial names the file that stands for its idea, or its
+    file has a hash the ledger records). A variant of a trial or of a found design names the file that stands for its idea, or its
     session, by `sourceHash`, and a new idea's file gets its row before the variant is written.
   - `inventory.ts` is the one reader of `inventory.json`, the list of the world's interface names in the order of how
     many sources hold them (`PRODUCT_GOAL.md`, "載せるもの 3"). A row has a name, its other spellings, one of the goal's
