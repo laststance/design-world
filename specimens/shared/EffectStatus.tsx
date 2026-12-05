@@ -10,6 +10,8 @@ interface EffectStatusProps {
   readonly detail?: string
   /** The sentence the live region says: what the last press did. */
   readonly message: string
+  /** The classes of the panel, where a specimen's words make it grow while its effect runs; the shared panel by default. */
+  readonly panelClassName?: string
 }
 
 /**
@@ -19,7 +21,7 @@ interface EffectStatusProps {
  *
  * The Rotating words, Text scramble and Typewriter specimens draw it under their text.
  *
- * @param props - The state's name, the fact beside it and the message.
+ * @param props - The state's name, the fact beside it, the message and, where the panel needs another height, its classes.
  * @returns The panel.
  *
  * @example
@@ -31,9 +33,10 @@ export function EffectStatus({
   phaseName,
   detail,
   message,
+  panelClassName = STATUS_PANEL_CLASS,
 }: EffectStatusProps): ReactElement {
   return (
-    <div className={STATUS_PANEL_CLASS}>
+    <div className={panelClassName}>
       <p className="text-xs text-neutral-300">
         State:{' '}
         <strong className="font-semibold text-neutral-50" data-effect-phase="">

@@ -9,5 +9,6 @@
   "movesByItself": false,
   "stillState": "closed",
   "specimen": "gauge/readouts.html",
-  "position": 1
+  "position": 1,
+  "areaCover": true
 }

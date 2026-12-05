@@ -1,0 +1,52 @@
+---
+/**
+ * The search field of a front door: a pill-shaped button that says what the search dialog's own field says ("Search or
+ * describe a UI", {@link SEARCH_PROMPT}) and opens that dialog, so that a reader who has a thing in mind but not its name
+ * can describe it from the first screen. It is a button, not a text field: a press, Enter or Space, or a tap presses
+ * Blume's own search button in the top bar for it ({@link installSearchOpener}), so the field works after a move by the
+ * client router too.
+ *
+ * Rendered by {@link HomePage} (under the lead) and {@link NotFound} (under the headline). The place the field stands
+ * in (its margin, its centring) is the page's own rule; what makes it a field is `search-field.css`.
+ *
+ * @example
+ * ```astro
+ * <SearchField />
+ * ```
+ */
+import { SEARCH_PROMPT } from '../../lib/site.ts'
+import './search-field.css'
+---
+
+<button
+  aria-keyshortcuts="Meta+K Control+K"
+  class="pill search-field"
+  data-open-search
+  type="button"
+>
+  <svg
+    aria-hidden="true"
+    fill="none"
+    height="18"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="2"
+    viewBox="0 0 24 24"
+    width="18"
+  >
+    <circle cx="11" cy="11" r="8"></circle>
+    <path d="m21 21-4.3-4.3"></path>
+  </svg>
+  <span class="search-field-words">{SEARCH_PROMPT}</span>
+  <kbd aria-hidden="true" class="search-field-key">
+    <span class="search-field-key-apple">⌘K</span>
+    <span class="search-field-key-other">Ctrl K</span>
+  </kbd>
+</button>
+
+<script>
+  import { installSearchOpener } from './search-opener.ts'
+
+  installSearchOpener(document)
+</script>

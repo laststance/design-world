@@ -817,6 +817,11 @@
     border-radius: 2px;
     background: currentColor;
   }
+  /* A folded card is not drawn, so it has no box: a hidden card that laid out in the width of its button (28px) had text
+     that broke at every letter, and a height that each machine measured its own way */
+  .sp details:not([open]) > .surface {
+    display: none;
+  }
   .sp .surface {
     position: absolute;
     bottom: 86px;
@@ -882,9 +887,12 @@
   .sp button.row:hover {
     background: rgba(255, 255, 255, 0.1);
   }
+  /* A line height of 13px, under the 21px line it stands in: where the two sizes share a baseline, a taller box makes the
+     line a pixel taller on one machine than on another */
   .sp .keys {
     color: #b3b3b3;
     font-size: 0.8125rem;
+    line-height: 1;
   }
   .sp .surface:focus-visible,
   .sp .col:focus-visible,

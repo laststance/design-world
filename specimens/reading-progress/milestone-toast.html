@@ -586,7 +586,9 @@
     align-items: center;
     gap: 10px;
     min-height: 44px;
-    max-width: 100%;
+    /* A box of a set width, centred by half of it: half of the width of words is a length that each machine measures its
+       own way (108.422px and 108.430px) */
+    width: min(15rem, 100%);
     padding: 6px 16px 6px 8px;
     border: 1px solid #f5b83d;
     border-radius: 22px;

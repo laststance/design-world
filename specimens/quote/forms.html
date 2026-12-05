@@ -347,6 +347,14 @@
     font-size: 0.8125rem;
     color: #b3b3b3;
   }
+  /* Top, not baseline: where two sizes share a baseline, each machine sets the small one a pixel apart. The tag's 3px
+     stands it where the baseline did (a 13px line against a 16px line). */
+  .sp .langs li {
+    align-items: start;
+  }
+  .sp .langs .tag {
+    padding-top: 3px;
+  }
 
   /* A link stands as its own control with a 44 px target, never inside a sentence. */
   .sp .act {
