@@ -36,7 +36,11 @@ interface ControlFound {
   readonly index: number
   /** The control as a line to read: its tag, id, first classes and the words it carries. */
   readonly name: string
-  /** The box that draws the control: its own, or its label's where the control is hidden (a check box behind its label). */
+}
+
+/** Where a control stands once the page has scrolled it into the middle of the window. */
+interface ControlPlace {
+  /** The box that draws the control: its own, or its label's for a check box or radio. */
   readonly box: {
     readonly x: number
     readonly y: number
@@ -50,7 +54,7 @@ interface ControlFound {
 /**
  * Marks every operable control of the page with `data-probe`, so that the test can find it again, and says where each
  * stands. A control is operable when a reader can press it: a button, a link with an address, a summary, an ARIA
- * widget that takes a press, and a check box or radio (drawn by its label where it is hidden). A picture is no control:
+ * widget that takes a press, and a check box or radio (drawn by its label). A picture is no control:
  * a copy of a state held on by a class, a disabled or inert control, and what stands in `aria-hidden` are left out.
  *
  * It runs in the page.
@@ -60,7 +64,7 @@ interface ControlFound {
  *
  * @example
  * ```ts
- * const controls = await page.evaluate(findControls, 80) // => [{ name: 'button.btn "Save"', box: { x: 12, … }, isReached: true }]
+ * const controls = await page.evaluate(findControls, 80) // => [{ index: 0, name: 'button.btn "Save"' }]
  * ```
  */
 function findControls(limit: number): ControlFound[] {
@@ -93,26 +97,19 @@ function findControls(limit: number): ControlFound[] {
     ) {
       continue
     }
-    // A check box or radio that is a pixel wide is drawn by its label
-    const drawn =
-      control.getBoundingClientRect().width < 4
-        ? (control.closest('label') ?? control)
-        : control
-    const box = drawn.getBoundingClientRect()
+    // A check box or radio is drawn by its label: the label is what a reader sees light up and sink
+    const drawn = control.matches('input[type="checkbox"], input[type="radio"]')
+      ? (control.closest('label') ?? control)
+      : control
+    const { width, height } = drawn.getBoundingClientRect()
     // A control that is not drawn, or a speck, cannot be pressed
     if (
-      box.width < 6 ||
-      box.height < 6 ||
+      width < 6 ||
+      height < 6 ||
       !drawn.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
     ) {
       continue
     }
-    drawn.scrollIntoView({ block: 'center', inline: 'center' })
-    const placed = drawn.getBoundingClientRect()
-    const hit = document.elementFromPoint(
-      placed.left + placed.width / 2,
-      placed.top + placed.height / 2,
-    )
     const classes =
       typeof control.className === 'string'
         ? control.className.trim().split(/\s+/u).slice(0, 3).join('.')
@@ -125,15 +122,6 @@ function findControls(limit: number): ControlFound[] {
     found.push({
       index: found.length,
       name: `${control.localName}${control.id === '' ? '' : `#${control.id}`}${classes === '' ? '' : `.${classes}`} "${words}"`,
-      box: {
-        x: placed.left,
-        y: placed.top,
-        width: placed.width,
-        height: placed.height,
-      },
-      isReached:
-        hit !== null &&
-        (drawn.contains(hit) || hit.contains(drawn) || control.contains(hit)),
     })
     // A page with more controls than the test can take is cut, not walked for ever
     if (found.length >= limit) {
@@ -141,6 +129,41 @@ function findControls(limit: number): ControlFound[] {
     }
   }
   return found
+}
+
+/**
+ * Scrolls a marked control to the middle of the window and says where it stands, and whether anything lies over its
+ * centre. Each control is placed on its own, just before the mouse goes to it: the page scrolls to the next control,
+ * and a box read before that is no longer where the control is.
+ *
+ * It runs in the page.
+ *
+ * @param index - The control's `data-probe` mark.
+ * @returns Where the control stands, and whether its centre shows it.
+ *
+ * @example
+ * ```ts
+ * const place = await page.evaluate(placeOf, 3) // => { box: { x: 120, y: 340, width: 96, height: 40 }, isReached: true }
+ * ```
+ */
+function placeOf(index: number): ControlPlace {
+  const control = document.querySelector(`[data-probe="${String(index)}"]`)
+  // A control that left the page stands nowhere
+  if (control === null) {
+    return { box: { x: 0, y: 0, width: 0, height: 0 }, isReached: false }
+  }
+  const drawn = control.matches('input[type="checkbox"], input[type="radio"]')
+    ? (control.closest('label') ?? control)
+    : control
+  drawn.scrollIntoView({ block: 'center', inline: 'center' })
+  const { left, top, width, height } = drawn.getBoundingClientRect()
+  const hit = document.elementFromPoint(left + width / 2, top + height / 2)
+  return {
+    box: { x: left, y: top, width, height },
+    isReached:
+      hit !== null &&
+      (drawn.contains(hit) || hit.contains(drawn) || control.contains(hit)),
+  }
 }
 
 /**
@@ -157,10 +180,9 @@ function easesOver(index: number): boolean {
   if (control === null) {
     return false
   }
-  const drawn =
-    control.getBoundingClientRect().width < 4
-      ? (control.closest('label') ?? control)
-      : control
+  const drawn = control.matches('input[type="checkbox"], input[type="radio"]')
+    ? (control.closest('label') ?? control)
+    : control
   return [drawn, ...drawn.querySelectorAll('*')].some((element) => {
     const style = getComputedStyle(element)
     return (
@@ -181,7 +203,7 @@ function easesOver(index: number): boolean {
  */
 async function pictureOf(
   page: Page,
-  box: ControlFound['box'],
+  box: ControlPlace['box'],
 ): Promise<Buffer> {
   await page.waitForTimeout(SETTLE_MS)
   return page.screenshot({
@@ -222,20 +244,18 @@ async function feedbackProblemsOf(page: Page): Promise<string[]> {
   }[] = []
   // Each control in turn: at rest, hovered, pressed
   for (const control of controls) {
+    const { box, isReached } = await page.evaluate(placeOf, control.index)
     // A control that another element lies over cannot be pressed, and a picture of it would say nothing
-    if (!control.isReached) {
+    if (!isReached) {
       continue
     }
-    const centre = {
-      x: control.box.x + control.box.width / 2,
-      y: control.box.y + control.box.height / 2,
-    }
+    const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
     await page.mouse.move(2, 2)
-    const rest = await pictureOf(page, control.box)
+    const rest = await pictureOf(page, box)
     await page.mouse.move(centre.x, centre.y)
-    const hovered = await pictureOf(page, control.box)
+    const hovered = await pictureOf(page, box)
     await page.mouse.down()
-    const pressed = await pictureOf(page, control.box)
+    const pressed = await pictureOf(page, box)
     // The button goes up away from the control, so that nothing is clicked
     await page.mouse.move(2, 2)
     await page.mouse.up()
