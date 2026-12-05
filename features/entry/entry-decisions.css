@@ -1,0 +1,50 @@
+/* The Decisions section of an entry page. EntryDecisions.astro imports this sheet. Its head is the other sections' own
+   (`.entry-section`, `.entry-section-head` and `.entry-count` of entry-page.css); what stands here are the rows. A row is
+   one decision: its title, a link, and the decision in one sentence under it. Every rule hangs from the page's root and
+   carries the `.entry-page` class as well, so that it outranks the page's resets and Blume's `.prose :where(...)` rules by
+   specificity, whichever sheet loads first. */
+
+/* A row stands as a Variants row does: 24px above and below and a 1px rule under it. It is the box the link's
+   `::after` stretches over. */
+[data-entry-page] .entry-decision {
+  position: relative;
+  padding: var(--space-24) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+[data-entry-page] .entry-decision h3 {
+  color: var(--fg);
+  font-size: var(--type-heading-4);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+.entry-page[data-entry-page] .entry-decision h3 a {
+  font-weight: 500;
+}
+
+/* The whole row is the link's target, as a near entry's row is: the link stays one line of words and a finger
+   anywhere on the row lands on it. */
+.entry-page[data-entry-page] .entry-decision h3 a::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+/* The decision in one sentence: the reading step (17px, the page's own) in the second grey, at most the measure (the
+   section's own rule). */
+.entry-page[data-entry-page] .entry-decision-summary {
+  margin-top: var(--space-6);
+  color: var(--fg-2);
+}
+
+/* The sentence brightens with its row's title under a pointer, as a near entry's difference does; a tap leaves nothing
+   lit ("Feedback" in DESIGN.md) */
+@media (hover: hover) {
+  .entry-page[data-entry-page]
+    .entry-decision:has(h3 a:hover)
+    .entry-decision-summary {
+    color: var(--fg);
+  }
+}

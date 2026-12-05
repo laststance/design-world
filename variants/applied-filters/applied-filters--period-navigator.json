@@ -1,0 +1,16 @@
+{
+  "id": "applied-filters--period-navigator",
+  "entry": "applied-filters",
+  "title": "Period navigator",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "keptBecause": "The period is browsed by arrows, one week or month at a time with Today and Reset, so adjacent periods are one press away and the other ranges are not.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "applied-filters/PeriodNavigator.tsx",
+  "added": "2026-12-06",
+  "position": 6,
+  "chosen": false,
+  "sourceHash": "9f1293137c7e21fccf42041d95e3cac709b9493ee964a9099c5022fd61379495"
+}

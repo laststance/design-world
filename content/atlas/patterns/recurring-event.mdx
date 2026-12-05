@@ -1,0 +1,159 @@
+---
+title: 'Recurring event'
+description: 'A recurring event is a calendar or task item that repeats by a rule it is saved with once, so one day of it can be changed or skipped and the whole series can be edited or ended.'
+type: term
+mode: wide
+area: patterns
+otherNames:
+  - 'Recurrence rule'
+  - 'RRULE'
+  - 'Repeating event'
+describedAs:
+  - 'a task or meeting that comes back by itself every week or every day without me adding it again'
+  - 'when you change one day of a repeating meeting and the app asks if you mean only this one or all of them'
+  - 'a switch on a to-do item that says repeat daily, so it shows up on the list each morning'
+  - 'a grid where I tick which weekdays a habit should appear on'
+  - 'a way to skip just today without cancelling the whole series'
+  - save a weekly meeting once and let the app create every date
+  - skipping one day wiped my whole habit, forcing me to recreate it
+  - choose whether an edit hits this date, later dates or every date
+  - monthly bill reminder or class slot that fills in on its own
+  - stop after ten times or on a chosen date, or go on forever
+describedAsJa:
+  - '毎日や毎週、自分でもう一度追加しなくても勝手に戻ってくる予定やタスク'
+  - '繰り返しの会議の一日だけを変えようとすると、「この日だけ」か「全部」かを聞かれる場面'
+  - '「毎日繰り返す」と設定すると、毎朝リストに自動で現れるようになるスイッチ'
+  - '習慣をどの曜日に出すかを、表の中でチェックして決める画面'
+  - 'シリーズ全部をやめずに、今日だけを外すための操作'
+  - ゴミ出しの日のように、一度入れれば毎週自動で予定表に並んでいく項目
+  - ジムの予約を一回だけ休みにしても、次の週からは普通に入っている状態
+  - 変更した内容がどの日付に及ぶのかを、保存の前に日付つきで見せてくれる確認
+  - 明日から追加されることを文章で説明してから保存させてくれる入力画面
+  - 毎月第二火曜日のように、日付ではなく規則で次回の日が決まる仕組み
+notTheSameAs:
+  - entry: date-picker
+    difference: 'a date picker chooses one day; a recurring event is a rule that makes many days'
+  - entry: switch
+    difference: 'a switch is the control that turns something on or off; a recurring event is what the switch can turn on when it sits on a task'
+usedFor: "Calendars, to-do apps and habit trackers keep a repeating item once, as a rule such as every day or on weekdays, and make each day's copy from it. The interface has to say how often the item comes back, when it ends and what editing one day will touch. It also needs a way to leave out a single day, so that a skipped day is a gap in the series and not the end of it."
+checks:
+  - 'Changing one occurrence asks whether the change is for this one only, this and the ones after it, or all of them, and shows which occurrences each answer would touch.'
+  - 'A rule says in words when it next adds something, such as "From tomorrow, added as not done", before the reader saves it.'
+  - 'Leaving out one day does not end the series: reopening the app does not bring the day back, and the next day is added as usual.'
+  - 'Turning a rule off stops later additions and keeps the past days and everything already done as they were.'
+  - 'A rule has an end, after a count, until a date or never, and "never" is not the default.'
+read:
+  - title: 'Recurring event'
+    url: 'https://vocab.design/recurring-event'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Recurring event" with "also called recurrence rule, RRULE, repeating event" and the three answers to which occurrences an edit means'
+  - title: 'RFC 5545: Internet Calendaring and Scheduling Core Object Specification (iCalendar)'
+    url: 'https://www.rfc-editor.org/rfc/rfc5545'
+    publisher: 'IETF'
+    kind: 'Reference'
+    lookFor: 'the section "Recurrence Rule" (3.3.10) and the RRULE property'
+  - title: 'Introduction to recurring dates'
+    url: 'https://www.todoist.com/help/articles/introduction-to-recurring-dates-YUYVJJAV'
+    publisher: 'Todoist'
+    kind: 'Documentation'
+    lookFor: 'the heading "Introduction to recurring dates" and how a repeating date differs from a single date'
+see: []
+platform: mobile
+tier: 2
+siteKinds:
+  - product-app
+search:
+  keywords:
+    - recurrence rule
+    - rrule
+    - repeating event
+    - task
+    - meeting
+    - comes
+    - back
+    - itself
+    - every
+    - week
+    - day
+    - without
+    - me
+    - adding
+    - again
+    - you
+    - change
+    - one
+    - app
+    - asks
+    - if
+    - mean
+    - only
+    - all
+    - them
+    - switch
+    - to-do
+    - item
+    - says
+    - repeat
+    - daily
+    - shows
+    - list
+    - each
+    - morning
+    - grid
+    - i
+    - tick
+    - weekdays
+    - habit
+    - should
+    - appear
+    - way
+    - skip
+    - just
+    - today
+    - cancelling
+    - whole
+    - series
+    - save
+    - weekly
+    - once
+    - let
+    - create
+    - date
+    - skipping
+    - wiped
+    - my
+    - forcing
+    - recreate
+    - choose
+    - whether
+    - edit
+    - hits
+    - later
+    - dates
+    - monthly
+    - bill
+    - reminder
+    - class
+    - slot
+    - fills
+    - own
+    - stop
+    - ten
+    - times
+    - chosen
+    - go
+    - forever
+    - 毎日や毎週、自分でもう一度追加しなくても勝手に戻ってくる予定やタスク
+    - 繰り返しの会議の一日だけを変えようとすると、「この日だけ」か「全部」かを聞かれる場面
+    - 「毎日繰り返す」と設定すると、毎朝リストに自動で現れるようになるスイッチ
+    - 習慣をどの曜日に出すかを、表の中でチェックして決める画面
+    - シリーズ全部をやめずに、今日だけを外すための操作
+    - ゴミ出しの日のように、一度入れれば毎週自動で予定表に並んでいく項目
+    - ジムの予約を一回だけ休みにしても、次の週からは普通に入っている状態
+    - 変更した内容がどの日付に及ぶのかを、保存の前に日付つきで見せてくれる確認
+    - 明日から追加されることを文章で説明してから保存させてくれる入力画面
+    - 毎月第二火曜日のように、日付ではなく規則で次回の日が決まる仕組み
+---
+
+<EntryPage />

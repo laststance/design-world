@@ -15,12 +15,22 @@ describedAs:
   - 'a change log drawn as a line you read from the first event down'
   - 'an about page that lists company milestones by year, hung from one vertical line'
   - 'the edit history on a ticket or document, with a dot and date for each change'
+  - ticket page listing every step taken so far, each with a date
+  - our story page marking founding, funding and launch along a line
+  - stating that eight months passed between events instead of leaving blank space
+  - past events joined by a connector, not stages still ahead
+  - activity feed whose entries each carry a marker and a date
 describedAsJa:
   - '縦の線に点が並び、出来事ごとに日時が添えられた履歴の表示'
   - '荷物の追跡のように、更新が線でつながって並ぶ一覧'
   - '更新履歴を一本の線にぶら下げて、上から順に読む表示'
   - '会社の沿革ページで、年ごとの出来事が縦に連なっているもの'
   - '年表のように、出来事が時間の順に縦へ並んでいるもの'
+  - 問い合わせが受付から解決まで日付つきで順に並ぶ、サポート画面
+  - 請求書の発行や入金など、過去に起きたことを日付順に縦へ記録する表示
+  - アップデートの内容を新しい順に、丸い印で区切って並べたお知らせ
+  - 創業からの歩みを、節目ごとに一本の線に沿って見せる会社紹介のページ
+  - 出来事と出来事の間の長い空白を、余白だけでなく言葉でも伝える並び方
 notTheSameAs:
   - entry: steps
     difference: 'lists stages still to be done, where a timeline records events that already happened'
@@ -28,7 +38,7 @@ usedFor: 'Order tracking, invoice and ticket histories, changelogs and company m
 checks:
   - 'Events form an ordered list, and every date sits in a time element that carries a machine-readable value.'
   - 'The connector between two markers runs from one to the next and stops at the last marker.'
-  - 'Finished, in-progress and failed events differ by marker shape or text as well as color.'
+  - 'Finished, in-progress and failed events differ by marker shape or text as well as colour.'
   - 'The line and the markers are hidden from assistive technology, so only the events are read out.'
   - 'A long gap is stated in words, such as 8 months later, instead of by spacing alone.'
 read:
@@ -87,11 +97,48 @@ search:
     - edit
     - ticket
     - document
+    - listing
+    - every
+    - step
+    - taken
+    - far
+    - our
+    - story
+    - marking
+    - founding
+    - funding
+    - launch
+    - along
+    - stating
+    - eight
+    - months
+    - passed
+    - events
+    - instead
+    - leaving
+    - blank
+    - space
+    - past
+    - connector
+    - stages
+    - still
+    - ahead
+    - activity
+    - feed
+    - whose
+    - entries
+    - carry
+    - marker
     - 縦の線に点が並び、出来事ごとに日時が添えられた履歴の表示
     - 荷物の追跡のように、更新が線でつながって並ぶ一覧
     - 更新履歴を一本の線にぶら下げて、上から順に読む表示
     - 会社の沿革ページで、年ごとの出来事が縦に連なっているもの
     - 年表のように、出来事が時間の順に縦へ並んでいるもの
+    - 問い合わせが受付から解決まで日付つきで順に並ぶ、サポート画面
+    - 請求書の発行や入金など、過去に起きたことを日付順に縦へ記録する表示
+    - アップデートの内容を新しい順に、丸い印で区切って並べたお知らせ
+    - 創業からの歩みを、節目ごとに一本の線に沿って見せる会社紹介のページ
+    - 出来事と出来事の間の長い空白を、余白だけでなく言葉でも伝える並び方
 ---
 
 <EntryPage />

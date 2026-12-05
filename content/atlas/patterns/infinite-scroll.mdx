@@ -1,0 +1,147 @@
+---
+title: 'Infinite scroll'
+description: 'Infinite scroll is a list that keeps adding the next batch of items as the reader nears its end, so there are no page numbers and the list has no fixed length.'
+type: term
+mode: wide
+area: patterns
+otherNames:
+  - 'Endless scroll'
+  - 'Continuous scrolling'
+  - 'Infinite scrolling'
+  - 'Auto-load'
+  - 'Infinite list'
+describedAs:
+  - 'a feed that keeps adding more posts when you reach the bottom, so it never seems to end'
+  - 'a list with no page numbers that grows by itself as you scroll down'
+  - 'the endless timeline where new items appear just before you run out of them'
+  - 'a results page that loads another batch when you get near the last row'
+  - 'scrolling forever through photos or products, with a small spinner at the bottom each time'
+  - fetch another twenty results as the bottom approaches, without a next button
+  - footer links keep running away as more rows load under me
+  - button to request extra results for people who cannot scroll
+  - flicking through photos or products with nothing to click to get more
+  - closing line saying you have reached the very last result
+describedAsJa:
+  - '一番下まで来ると次の投稿が足されて、いつまでも終わらないように見える一覧'
+  - 'ページ番号がなく、下へ進むほど自分で長くなっていく一覧'
+  - '最後の行に近づくと、次のまとまりが勝手に読み込まれる検索結果'
+  - '写真や商品が延々と続き、下に着くたびに小さなくるくるが出る画面'
+  - '終わりが見えないまま、スクロールするたびに新しい項目が現れるタイムライン'
+  - ページを切り替えず、下へ進むだけで続きが読み込まれていく商品一覧
+  - 表示が追加されるたびにスクロールバーのつまみが小さくなっていく画面
+  - 読み込み中の行が場所を取っているので、下の内容がガクッとずれない
+  - ニュースアプリで記事を探すというより、ぼんやり眺め続けるための並び
+  - 読み込みに失敗しても、いままで出ていた行は残り、やり直しのリンクが出る
+notTheSameAs:
+  - entry: pagination
+    difference: 'pagination cuts results into numbered pages the reader moves between; infinite scroll adds to one list and has no page break'
+  - entry: activity-feed
+    difference: 'an activity feed is a stream of events newest first; infinite scroll is the loading rule that a long list, such as that feed, can follow'
+usedFor: 'Social timelines, photo boards and long catalogues use infinite scroll so browsing is one unbroken motion with no page to click. It suits content that is browsed more than looked up, where finding one particular row matters less. A visible Load more button, a way past the list to the footer and a note of how many items arrived keep it usable by keyboard and screen reader.'
+checks:
+  - 'The next batch loads before the reader reaches the end, and a loading row keeps the room so the content below does not jump.'
+  - 'A visible Load more button does what scrolling does, so a keyboard, a switch or a screen reader can ask for more items.'
+  - 'A load that fails keeps what is on the page, says what failed and offers Try again.'
+  - 'The end of the results is said in words, and the footer and every control after the list stay reachable.'
+  - 'A live region says how many items arrived, and focus moves to the first new item after a press of Load more.'
+read:
+  - title: 'Infinite scroll'
+    url: 'https://vocab.design/infinite-scroll'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Infinite scroll" and the other names "endless scroll" and "continuous scrolling"'
+  - title: 'Infinite Scrolling: When to Use It, When to Avoid It'
+    url: 'https://www.nngroup.com/articles/infinite-scrolling-tips/'
+    publisher: 'Nielsen Norman Group'
+    kind: 'Article'
+    lookFor: 'the title and the line that infinite scrolling "minimizes interaction costs and increases user engagement"'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - endless scroll
+    - continuous scrolling
+    - infinite scrolling
+    - auto-load
+    - infinite list
+    - feed
+    - keeps
+    - adding
+    - more
+    - posts
+    - you
+    - reach
+    - bottom
+    - never
+    - seems
+    - end
+    - no
+    - page
+    - numbers
+    - grows
+    - itself
+    - down
+    - timeline
+    - new
+    - items
+    - appear
+    - just
+    - run
+    - them
+    - results
+    - loads
+    - another
+    - batch
+    - get
+    - near
+    - last
+    - row
+    - forever
+    - photos
+    - products
+    - small
+    - spinner
+    - each
+    - time
+    - fetch
+    - twenty
+    - approaches
+    - without
+    - next
+    - button
+    - footer
+    - links
+    - keep
+    - running
+    - away
+    - rows
+    - load
+    - me
+    - request
+    - extra
+    - people
+    - cannot
+    - flicking
+    - nothing
+    - click
+    - closing
+    - line
+    - saying
+    - have
+    - reached
+    - very
+    - result
+    - 一番下まで来ると次の投稿が足されて、いつまでも終わらないように見える一覧
+    - ページ番号がなく、下へ進むほど自分で長くなっていく一覧
+    - 最後の行に近づくと、次のまとまりが勝手に読み込まれる検索結果
+    - 写真や商品が延々と続き、下に着くたびに小さなくるくるが出る画面
+    - 終わりが見えないまま、スクロールするたびに新しい項目が現れるタイムライン
+    - ページを切り替えず、下へ進むだけで続きが読み込まれていく商品一覧
+    - 表示が追加されるたびにスクロールバーのつまみが小さくなっていく画面
+    - 読み込み中の行が場所を取っているので、下の内容がガクッとずれない
+    - ニュースアプリで記事を探すというより、ぼんやり眺め続けるための並び
+    - 読み込みに失敗しても、いままで出ていた行は残り、やり直しのリンクが出る
+---
+
+<EntryPage />

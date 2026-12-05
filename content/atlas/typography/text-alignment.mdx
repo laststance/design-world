@@ -14,12 +14,22 @@ describedAs:
   - 'the four little buttons with lines in a text editor, one for left, middle, right and both sides'
   - 'a newspaper column where words are stretched so both edges are straight'
   - 'a poem or a quote set in the middle of the page while the paragraphs stay on the left'
+  - a short welcome sentence set in the middle of a blank screen
+  - print-like columns whose lines reach both margins and need hyphenation
+  - right-to-left pages where lines start from the opposite edge
+  - paragraph set in the middle tires readers as each line starts elsewhere
+  - choosing which side of its box a line of writing hugs
 describedAsJa:
   - '行が左から始まる、中央に並ぶ、両端がそろう文章'
   - '右端がそろっている段落とそろっていない段落'
   - '文書エディタにある、左・中央・右・両端を選ぶ線の入った4つのボタン'
   - '新聞の段のように、両側の端がまっすぐになるよう言葉の間が広がった文章'
   - '詩や引用だけが真ん中に置かれ、本文は左に寄っている配置'
+  - 見出しや短い案内文だけを真ん中に置き、長い文章は左に寄せる決め方
+  - 段落が中央に寄っていると、行の頭が毎回ずれて読みづらい
+  - ハイフネーションを使わないと、両端がそろった段落で行の間延びが目立つ
+  - アラビア語やヘブライ語のページで、行の始まりが右側になること
+  - CSSで行を左右どちらかに寄せたり、中央に寄せたりする指定
 notTheSameAs: []
 usedFor: 'Alignment decides where the eye comes to rest as each line ends. A shared start edge gives paragraphs, lists and forms a steady place to begin, while centred text suits short headings, hero lines and empty-state messages. Justified text appears in newspapers and print-like layouts, but it can open uneven gaps between words.'
 checks:
@@ -33,7 +43,7 @@ read:
     url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/text-align'
     publisher: 'MDN Web Docs'
     kind: 'Reference'
-    lookFor: 'the values start, end, left, right, center and justify'
+    lookFor: 'the values start, end, left, right, centre and justify'
   - title: 'Alignment & justification'
     url: 'https://fonts.google.com/knowledge/glossary/alignment_justification'
     publisher: 'Google Fonts Knowledge'
@@ -87,11 +97,40 @@ search:
     - page
     - paragraphs
     - stay
+    - short
+    - welcome
+    - sentence
+    - blank
+    - screen
+    - print-like
+    - columns
+    - margins
+    - need
+    - hyphenation
+    - right-to-left
+    - pages
+    - opposite
+    - tires
+    - readers
+    - each
+    - line
+    - starts
+    - elsewhere
+    - choosing
+    - side
+    - box
+    - writing
+    - hugs
     - 行が左から始まる、中央に並ぶ、両端がそろう文章
     - 右端がそろっている段落とそろっていない段落
     - 文書エディタにある、左・中央・右・両端を選ぶ線の入った4つのボタン
     - 新聞の段のように、両側の端がまっすぐになるよう言葉の間が広がった文章
     - 詩や引用だけが真ん中に置かれ、本文は左に寄っている配置
+    - 見出しや短い案内文だけを真ん中に置き、長い文章は左に寄せる決め方
+    - 段落が中央に寄っていると、行の頭が毎回ずれて読みづらい
+    - ハイフネーションを使わないと、両端がそろった段落で行の間延びが目立つ
+    - アラビア語やヘブライ語のページで、行の始まりが右側になること
+    - CSSで行を左右どちらかに寄せたり、中央に寄せたりする指定
 ---
 
 <EntryPage />

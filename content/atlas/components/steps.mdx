@@ -16,12 +16,22 @@ describedAs:
   - 'the 1, 2, 3 trail at the top of a long form'
   - 'the tracker strip on a signup or ordering screen saying you are on part two of four'
   - 'the trail where you can click a finished stage to go back, but not jump ahead'
+  - people abandon a long checkout because they cannot see the finish line
+  - milestones along the top of onboarding, ticked once finished
+  - later parts look muted and ignore my taps
+  - on a phone the trail shortens to a count like 2/4
+  - tell visitors how long the form is before they start it
 describedAsJa:
   - '購入手続きの何番目にいるかを示す、番号付きの丸が並んだ表示'
   - '終わった段階にチェックが付き、先の段階は灰色になっている横並びの道のり'
   - '長いフォームの上に出る「1・2・3」の進み具合'
   - '終わった段階はクリックして戻れるけれど、先の段階はまだ押せない並び'
   - '会員登録の途中で、全体の何番目の画面か教えてくれる横の帯'
+  - 長い申し込みで、あとどれだけ続くのか見えなくて途中でやめてしまう
+  - 初期設定の流れを、番号つきの目印で上に並べておく
+  - 先の段階は薄く表示されて、押しても反応しない
+  - スマホでは全体が「2/4」のような短い表示に縮む
+  - 始める前に、入力が全部で何ページ続くのか知らせたい
 notTheSameAs:
   - entry: stepper
     difference: 'changes one number with plus and minus buttons, a different control with a similar name'
@@ -32,7 +42,7 @@ notTheSameAs:
 usedFor: 'Checkout, onboarding, account setup and multi-page forms use it to show the length of the flow before it starts and the position inside it while it runs. Finished stages are ticked and may link back, the current one is highlighted, and later ones stay muted. It needs a fixed, ordered set of stages; a flow that branches or has no known end should not promise a count.'
 checks:
   - 'Exactly one stage is marked as current, and it carries aria-current set to step.'
-  - 'Finished, current and upcoming stages differ by icon or text as well as color, so a black-and-white print still tells them apart.'
+  - 'Finished, current and upcoming stages differ by icon or text as well as colour, so a black-and-white print still tells them apart.'
   - 'Stages are marked up as an ordered list, each with a visible label.'
   - 'Stages ahead do not respond to clicks, while finished ones may link back.'
   - 'On a narrow screen the row collapses to a short line such as Step 2 of 4 instead of shrinking its labels.'
@@ -106,11 +116,42 @@ search:
     - back
     - jump
     - ahead
+    - people
+    - abandon
+    - checkout
+    - because
+    - they
+    - cannot
+    - see
+    - finish
+    - milestones
+    - onboarding
+    - once
+    - later
+    - parts
+    - look
+    - muted
+    - ignore
+    - my
+    - taps
+    - phone
+    - shortens
+    - count
+    - like
+    - 2/4
+    - tell
+    - visitors
+    - start
     - 購入手続きの何番目にいるかを示す、番号付きの丸が並んだ表示
     - 終わった段階にチェックが付き、先の段階は灰色になっている横並びの道のり
     - 長いフォームの上に出る「1・2・3」の進み具合
     - 終わった段階はクリックして戻れるけれど、先の段階はまだ押せない並び
     - 会員登録の途中で、全体の何番目の画面か教えてくれる横の帯
+    - 長い申し込みで、あとどれだけ続くのか見えなくて途中でやめてしまう
+    - 初期設定の流れを、番号つきの目印で上に並べておく
+    - 先の段階は薄く表示されて、押しても反応しない
+    - スマホでは全体が「2/4」のような短い表示に縮む
+    - 始める前に、入力が全部で何ページ続くのか知らせたい
 ---
 
 <EntryPage />

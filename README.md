@@ -22,8 +22,10 @@ pnpm preview          # serve the build at http://localhost:4321
 pnpm specimens:record # build, then record each variant's still and accessibility tree
 pnpm keywords:fix     # write each entry's derived search keywords
 pnpm search:proof     # build, ask the search every question of the search proof, write lib/search-results.json
+pnpm writing:fix      # write the sentence-case titles, the straight marks and the British spelling the catalog asks for (DW3101 to DW3103)
 pnpm changelog:draft  # print the next version's section for CHANGELOG.md, from the catalog and git
 pnpm search:dev       # after pnpm build: rank the development questions with the search box's engine, print the top-3 rate
+pnpm sources:ledger   # on the owner's machine: walk the tried ideas, hash every file, and check each file and session has a row in the ledger
 pnpm live production  # ask the deployed site what it answers (the Live workflow runs it after each deployment)
 pnpm qa:production    # open every page of the deployed site in three engines at three widths (the whole sitemap; a workflow runs a plan of it after each production deploy)
 pnpm qa:record 73 review.json  # record the visual review of merged pull request 73
@@ -73,8 +75,8 @@ file.
   description its one-sentence definition. The other keys:
   - `area`: the folder's name.
   - `otherNames`: other names of the pattern.
-  - `describedAs`: two to five phrases people use before they know the name.
-  - `describedAsJa`: two to five such phrases in Japanese.
+  - `describedAs`: two to ten phrases people use before they know the name.
+  - `describedAsJa`: two to ten such phrases in Japanese.
   - `notTheSameAs`: near entries, each with `entry` (an entry id) and `difference`; none by default.
   - `usedFor`: where the thing is usually used and the job it does there (feedback, choice, navigation, waiting and so
     on), in 2 to 4 sentences of 200 to 400 characters, in the site's own words and never holding the retired word
@@ -152,7 +154,7 @@ file.
 
 Three pages of the About section are written by hand and stand in every build (`ABOUT_PAGES` in `lib/site.ts`, which
 `isLive` judges live): Principles at `/about`, For agents at `/agents` and the Changelog at `/changelog`. The top bar
-links About, the footer of every page links the three and the licence, and the page tree lists them.
+links About, the footer of every page links the three and the licence (its About column), and the page tree lists them.
 
 - **Principles** (`content/about.mdx`) says what the site is for, how an entry is made, what is published and what
   never goes in, in plain prose.
@@ -187,6 +189,34 @@ name. A row's destination is not stored: the live entries whose title or other n
 destination (`destinationsOf` in `lib/inventory.ts`, the one reader of the file). `lib/inventory.test.ts` counts the rows,
 the rows of each category and the rows with a destination, and fails on a row that names no page, on a name two rows
 share, on a NameThatUI name that is no row and on a live entry that no row names.
+
+## The ledger of destinations
+
+`lib/source-ledger.json` is the ledger of the owner's tried ideas (`PRODUCT_GOAL.md`, "載せるもの 2", "試した案"): where
+each file and each session of those folders went. It holds hashes, ids, numbers and reasons, and never a path, a file
+name or a sentence of the owner's; `lib/source-ledger.ts` is the one reader of it, with the Zod schema.
+
+- A **file row** is one SHA-256 and where the file went: into a variant (`kind: variant`), into a check sentence of an
+  entry (`kind: check`, with `check` the sentence's 1-based place in the entry's `checks`), or nowhere
+  (`kind: not-brought-in`, with a `reason`). Files with the same bytes share one row: the goal counts by hash.
+- A **session row** is the hash of the session (the sorted, newline-joined hashes of its files, hashed), the hash of its
+  manifest (its own manifest file, or the listing of the files directly in its folder), and the entry it became.
+- A reason of `not-brought-in` is one of `plumbing` (a trial's own configuration or build set-up), `fixture` (sample
+  data), `shared-code` (what all ideas of a trial share), `capture-script`, `test-output`, `log`, `index-page`,
+  `build-output`, `recording`, `dead-end`, `duplicate`, `product-specific` and `reference-material` (a picture or
+  page the owner collected from somebody else); `NOT_BROUGHT_IN_REASONS` says what each
+  means.
+- A variant that came from a trial names its source by `sourceHash`: the hash of the file that stands for the idea
+  (whose row sends the file into this variant), or, when the idea left no file, the hash of its session.
+- `pnpm sources:ledger` runs on the owner's machine: it walks the session folders (`SESSION_ROOTS` in
+  `scripts/source-ledger-walk.ts`), hashes every file, and fails when a file or a session has no row or a row matches
+  no file. It leaves out `node_modules` (installed), `dist` (built), `user-data` (the browser profile a trial's Electron
+  window wrote as it ran: it changes on every launch) and `.DS_Store`. It prints how many files went into variants,
+  into checks and stayed out.
+- CI cannot read those folders. It runs the ledger's consistency test (`lib/source-ledger.test.ts`: every variant, entry
+  and check a row names exists, every `sourceHash` of a variant has a row, the rows stand in the order of their
+  hashes) and `copied-files.test.ts`, which hashes every file git tracks or would add and fails when one has a hash the
+  ledger records (a file under 64 bytes proves no copy: an empty file has the same hash in every project).
 
 ## The exhibitions
 
@@ -230,6 +260,18 @@ it), and the ten picks as rows that open a pick page. A pick page (`/galleries/p
 with the address of its page for that screen, and what to look at there) and In the Atlas (the entries that carry the
 names of its parts). No page of the section shows a picture, and none names a real product as an example. `/galleries`
 is live while its page lists a gallery (`isLive`), which is what puts Galleries in the top bar.
+
+## The front doors
+
+The home page (`/`) and the Atlas index (`/atlas`) are the first pages a reader meets. Each is a content page for Blume
+(`content/index.mdx`, `content/atlas/index.mdx`, whose body is one tag, `<HomePage />` or `<AtlasAreas />`, so that the
+page's Markdown copy, search record and `llms.txt` line are written) and a route under `pages/` that outranks it
+(`pages/index.astro`, `pages/atlas/index.astro`) and renders the same tag in the site's frame at the whole width. Each opens
+with the shared opening (`features/page-opening/`): a headline, a lead, the facts (counts from the catalog) and one white
+main action. The home page shows a picture of three recorded stills of the site's own variants (`features/home/`), the
+areas as rows with a sentence each, and the newest decisions; the Atlas shows one tile for each area (a still, its name,
+its count and its sentence). The sentence of each area is `AREA_DESCRIPTIONS` in `lib/schemas.ts`, which each area's index
+page repeats as its `description`. `DESIGN.md` ("The opening of a front door") has the rules.
 
 ## The index pages
 
@@ -275,7 +317,8 @@ switch keeps the address in step. `DESIGN.md` has the rules.
    one of `AREA_IDS`, and the area has its index page (`content/atlas/<area>/index.mdx`).
 2. Write each variant as `variants/<entry-id>/<entry-id>--<slug>.json`, with the keys above.
 3. Write the specimen file of each variant under `specimens/` (below).
-4. Run `pnpm keywords:fix`, which writes `search.keywords` into the entry.
+4. Run `pnpm keywords:fix`, which writes `search.keywords` into the entry, and `pnpm writing:fix`, which writes the
+   title in sentence case, the straight marks and the British spelling (`DESIGN.md`, "The site's words").
 5. Run `pnpm build`. Run `pnpm specimens:record` for the stills and the trees, look at them, and commit them with the
    rest.
 
@@ -301,10 +344,12 @@ No registry file is edited: the catalog finds the entry and the variants, and `r
 ## The frame and the tokens
 
 Every page stands in one frame: the top bar (`components/SiteHeader.astro`), below 64rem the full-screen menu behind
-"Menu" (`components/MobileNav.astro`), and Blume's footer with the licence line. A documentation page gets it through
-Blume's layout, whose `Header` and `MobileNav` parts `components.ts` replaces. A page under `pages/` gets it through
-`components/SiteLayout.astro`. `pages/404.astro` is the "Page not found" page. `tests/site/shell.spec.ts` opens every
-page a build writes and fails on one with another bar, a second header, another footer or a second white control.
+"Menu" (`components/MobileNav.astro`), and the site's footer (`components/SiteFooter.astro`: columns of links to the
+live sections, the About pages and the repository, then the licence line). A documentation page gets it through
+Blume's layout, whose `Footer`, `Header` and `MobileNav` parts `components.ts` replaces. A page under `pages/` gets it
+through `components/SiteLayout.astro`. `pages/404.astro` is the "Page not found" page (`features/not-found/`): a search
+field that opens the search dialog and one pill for each live section. `tests/site/shell.spec.ts` opens every page a
+build writes and fails on one with another bar, a second header, another footer or a second white control.
 
 `theme.css` holds the tokens: the palette, the radii, `--header-height`, the sizes of type, the spacing scale, the
 durations and delays, and the one rule that draws a pill. `style-tokens.test.ts` fails on a margin, a padding, a gap, a
@@ -411,9 +456,12 @@ The end-to-end tests run in five Playwright projects: `chromium` (Desktop Chrome
 (Desktop Safari), `iphone` (iPhone 15) and `ipad` (iPad Pro 11). To run one after the builds exist: `pnpm
 test:e2e:built --project=firefox`. In CI the E2E workflow makes the builds once, then runs each project as a matrix of
 jobs of about ten minutes (the tests dealt out to it, a blob report for each), and a report job merges the blob reports into
-one HTML report. A push to `main` runs the Chromium project alone (7 jobs); the five projects run every day at 03:00 UTC
+one HTML report. A push to `main` runs the Chromium project alone (12 jobs); the five projects run every day at 03:00 UTC
 and on demand (`gh workflow run e2e.yml --ref <branch>`, or before a version is tagged), and no project runs on a pull
-request: 55 jobs of ten minutes on every merge would hold the runners that the quick checks of every pull request wait for. The Walk workflow runs the walker's three engines in two halves.
+request: 61 jobs of ten minutes on every merge would hold the runners that the quick checks of every pull request wait for.
+A run by hand names the projects it wants (`gh workflow run e2e.yml --ref <branch> -f projects=firefox`, all five by
+default): each project has a job of its own, and the jobs of a project that is not named are skipped, so a run for one
+project costs the jobs of that project only. The Walk workflow runs the walker's three engines in two halves.
 
 On a new machine, `pnpm test:e2e` and `pnpm walk` need the browsers once: `pnpm exec playwright install chromium
 firefox webkit`.

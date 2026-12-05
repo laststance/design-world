@@ -8,6 +8,7 @@ import { isOneOffBlumeCommand, withOwnProgramPath } from './blume-command.ts'
 import { describeProblems, problemsFromIssues } from './content-problems.ts'
 import type { ContentProblem } from './content-problems.ts'
 import { isPageFile } from './page-files.ts'
+import { pageWritingProblems, variantWritingProblems } from './page-words.ts'
 import {
   AREA_IDS,
   AREA_LABELS,
@@ -47,7 +48,7 @@ export const SPECIMENS_FOLDER = 'specimens'
 const STATIC_SPECIMEN_EXTENSION = '.html'
 
 /** The address of the Atlas, the one section that holds entries so far. */
-const ATLAS_ADDRESS = '/atlas'
+export const ATLAS_ADDRESS = '/atlas'
 
 /** The Atlas's folder under the content root. */
 const ATLAS_FOLDER = 'atlas'
@@ -130,6 +131,8 @@ export interface ContentFile {
   readonly path: string
   /** The frontmatter as Blume's own parser reads the YAML. */
   readonly frontmatter: Readonly<Record<string, unknown>>
+  /** The text below the frontmatter, which the writing rules read; none for a file given without one. */
+  readonly body?: string
 }
 
 /** A variant file as the reader found it: where it is and its parsed JSON, before any schema. */
@@ -1852,6 +1855,27 @@ function readGalleriesAndPicks(
 }
 
 /**
+ * Holds every page and every variant to the writing rules of the site's own words: a title in sentence case
+ * (`DW3101`), the straight marks of quotation (`DW3102`) and British spelling in the site's own sentences (`DW3103`).
+ * `DESIGN.md` ("The site's words") gives each rule with the reason it is the one.
+ *
+ * {@link buildCatalog} calls it with every page file and every variant file, whether or not a schema read them.
+ *
+ * @param input - The page files and the variant files.
+ * @param problems - Where problems are collected.
+ */
+function checkWriting(input: CatalogInput, problems: ContentProblem[]): void {
+  // Every page file is read, since any page may hold words
+  for (const { path, frontmatter, body } of input.contentFiles) {
+    problems.push(...pageWritingProblems(path, frontmatter, body))
+  }
+  // Every variant file is read, since a variant holds the words of its title, its credit and its reason
+  for (const { path, data } of input.variantFiles) {
+    problems.push(...variantWritingProblems(path, data))
+  }
+}
+
+/**
  * Builds the catalog from files already read, checking every entry, variant, decision, gallery and pick and the
  * references between them.
  *
@@ -1917,6 +1941,7 @@ export function buildCatalog(input: CatalogInput): Catalog {
   )
   checkPositions(variants, problems)
   checkDecisions(decisions, variants, problems)
+  checkWriting(input, problems)
 
   // One build reports every problem at once
   if (problems.length > 0) {
@@ -2795,6 +2820,39 @@ function listFiles(projectRoot: string, folder: string): string[] {
 }
 
 /**
+ * Reads a page's frontmatter and the text below it with Blume's own parser, so that the catalog sees the values Blume
+ * validates.
+ *
+ * @param path - The file's path from the project root, for the error.
+ * @param text - The file's text.
+ * @returns The frontmatter, before any schema, and the body.
+ * @throws {@link CatalogError} naming the file when the YAML cannot be parsed.
+ *
+ * @example
+ * ```ts
+ * readPage('content/index.mdx', '---\ntitle: Home\n---\nWelcome.\n') // => { frontmatter: { title: 'Home' }, body: 'Welcome.\n' }
+ * ```
+ */
+export function readPage(
+  path: string,
+  text: string,
+): { frontmatter: Record<string, unknown>; body: string } {
+  try {
+    const { data, content } = matter(text)
+    return { frontmatter: data, body: content }
+  } catch (error) {
+    throw new CatalogError([
+      {
+        code: 'DW1002',
+        file: path,
+        key: 'frontmatter',
+        message: `is not valid YAML: ${String(error)}`,
+      },
+    ])
+  }
+}
+
+/**
  * Reads a page's frontmatter with Blume's own parser, so that the catalog sees the values Blume validates.
  *
  * @param path - The file's path from the project root, for the error.
@@ -2811,18 +2869,7 @@ export function readFrontmatter(
   path: string,
   text: string,
 ): Record<string, unknown> {
-  try {
-    return matter(text).data
-  } catch (error) {
-    throw new CatalogError([
-      {
-        code: 'DW1002',
-        file: path,
-        key: 'frontmatter',
-        message: `is not valid YAML: ${String(error)}`,
-      },
-    ])
-  }
+  return readPage(path, text).frontmatter
 }
 
 /**
@@ -2896,7 +2943,7 @@ export function readCatalogFiles(projectRoot: string): CatalogInput {
     .map((relativePath) => {
       const path = `${CONTENT_FOLDER}/${relativePath}`
       const text = readFileSync(join(contentRoot, relativePath), 'utf8')
-      return { path, frontmatter: readFrontmatter(path, text) }
+      return { path, ...readPage(path, text) }
     })
   const variantFiles = listFiles(projectRoot, VARIANTS_FOLDER)
     .filter((relativePath) => relativePath.endsWith('.json'))

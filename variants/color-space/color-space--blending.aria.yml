@@ -1,0 +1,34 @@
+- main:
+  - heading "Color space" [level=1]
+  - paragraph: A coordinate system for colour. The axes decide whether arithmetic such as mixing two colours or stepping a ramp matches what the eye sees. A browser must pick a space to walk in whenever it blends, so pick the space and see what changes.
+  - group "Blend blue into amber in":
+    - text: Blend blue into amber in
+    - radio "● sRGB" [checked]
+    - text: ● sRGB
+    - radio "○ Oklab"
+    - text: ○ Oklab
+    - radio "○ OKLCH"
+    - text: ○ OKLCH
+  - heading "The same two stops in the space you chose" [level=2]
+  - img "A strip that blends from blue to amber in the chosen colour space, with its midpoint shown below"
+  - paragraph:
+    - text: The midpoint,
+    - code: color-mix(in srgb)
+  - paragraph:
+    - text: sRGB averages the raw channels, so blue and amber meet in a flat grey (about
+    - code: "#888a86"
+    - text: ), because the two sit on opposite sides.
+  - heading "One colour, three ways of asking for it" [level=2]
+  - text: "#1d63d2 color(display-p3 0.197 0.383 0.795) oklch(0.524 0.185 259.8)"
+  - paragraph: Roughly one colour in three notations. A model such as RGB only names a colour once its numbers are pinned to real light, which is what makes it a space. They agree on a screen that shows all three, and behave differently once anything is computed from them.
+  - heading "The same lightness number, two spaces" [level=2]
+  - paragraph:
+    - code: hsl(60 100% 55%)
+    - text: and
+    - code: hsl(240 100% 55%)
+    - text: ": one lightness figure, a glaring yellow and a deep blue"
+  - paragraph:
+    - code: oklch(0.7 0.1 100)
+    - text: and
+    - code: oklch(0.7 0.1 260)
+    - text: ": equal lightness looks equal, and the grey views match"

@@ -1,0 +1,58 @@
+- main:
+  - heading "Columns and gap" [level=1]
+  - paragraph: "One grid, two settings: how many columns and how much gap. The same eighteen tiles are poured into the grid in source order, row after row. Below it a filter row and a page row choose which tiles are shown."
+  - 'heading "Try it: columns, gap, filter and page" [level=2]'
+  - group "Columns":
+    - text: Columns
+    - radio "1"
+    - text: "1"
+    - radio "2"
+    - text: "2"
+    - radio "3" [checked]
+    - text: "3"
+    - radio "4"
+    - text: "4"
+    - radio "6"
+    - text: "6"
+  - group "Gap":
+    - text: Gap
+    - radio "Compact 8px"
+    - text: Compact 8px
+    - radio "Normal 16px" [checked]
+    - text: Normal 16px
+    - radio "Spacious 32px"
+    - text: Spacious 32px
+  - paragraph: "grid-template-columns: repeat(3, 1fr) gap: 16px"
+  - paragraph: "Frame now: the chosen number of columns and gap"
+  - list "Tiles":
+    - listitem: 1 B
+    - listitem: 2 P
+    - listitem: 3 N
+    - listitem: 4 B
+    - listitem: 5 P
+    - listitem: 6 N
+  - group "Filter":
+    - text: Filter
+    - radio "All" [checked]
+    - text: All
+    - radio "Boats (B)"
+    - text: Boats (B)
+    - radio "Piers (P)"
+    - text: Piers (P)
+    - radio "Notices (N)"
+    - text: Notices (N)
+  - group "Page, 6 tiles each":
+    - text: Page, 6 tiles each
+    - radio "Page 1" [checked]
+    - text: Page 1
+    - radio "Page 2"
+    - text: Page 2
+    - radio "Page 3"
+    - text: Page 3
+  - paragraph: Each page holds two tiles of every kind, so no filter leaves a page empty. The filter hides tiles and the grid closes the gaps they leave.
+  - heading "One column" [level=2]
+  - paragraph: repeat(1, 1fr) A list; the phone form.
+  - heading "Three columns" [level=2]
+  - paragraph: repeat(3, 1fr) Rows of three; each row as tall as its tallest tile.
+  - heading "Six columns" [level=2]
+  - paragraph: repeat(6, 1fr) Many small tiles; needs a wide frame.

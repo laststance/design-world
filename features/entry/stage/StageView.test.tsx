@@ -52,6 +52,7 @@ function viewHtml(
   state: FrameState,
   options: {
     entered?: boolean
+    hasMoreBelow?: boolean
     isTreeShown?: boolean
     isWaitingForPlay?: boolean
   } = {},
@@ -71,6 +72,7 @@ function viewHtml(
         retry: () => undefined,
       }}
       frameRef={createRef()}
+      hasMoreBelow={options.hasMoreBelow ?? false}
       isTreeShown={options.isTreeShown ?? false}
       isWaitingForPlay={options.isWaitingForPlay ?? false}
       layout={{ mode: 'scaled', scale: 0.625 }}
@@ -97,6 +99,25 @@ test('shows the still alone, and no frame, before a frame exists', () => {
     html.includes('<iframe'),
     html.includes('Operate the specimen'),
   ]).toEqual([true, false, false])
+})
+
+test('marks the view as a part of the specimen while more of it lies below, and does not while nothing does', () => {
+  // Arrange
+  const state: FrameState = {
+    phase: 'ready',
+    variantId: 'drawer--overlay',
+    token: 'a1',
+  }
+
+  // Act
+  const withMore = viewHtml(state, { hasMoreBelow: true })
+  const without = viewHtml(state, { hasMoreBelow: false })
+
+  // Assert
+  expect([
+    withMore.includes('data-more-below=""'),
+    without.includes('data-more-below'),
+  ]).toEqual([true, false])
 })
 
 test('loads the frame inert, scaled to the stage, with a title naming the variant', () => {
@@ -168,6 +189,7 @@ test('says how to leave the specimen while the reader is inside it, with a contr
         retry: () => undefined,
       }}
       frameRef={createRef()}
+      hasMoreBelow={false}
       isTreeShown={false}
       isWaitingForPlay={false}
       layout={{ mode: 'scaled', scale: 0.625 }}
@@ -243,6 +265,7 @@ test('keeps "Leave the specimen" out of the Tab key\'s order and out of the reac
           retry: () => undefined,
         }}
         frameRef={createRef()}
+        hasMoreBelow={false}
         isTreeShown={false}
         isWaitingForPlay={false}
         layout={{ mode: 'scaled', scale: 0.625 }}
@@ -379,7 +402,7 @@ test('says above the accessibility tree, in one line, that it is Chromium’s co
 
   // Assert
   expect(note?.split('. ')[0]).toBe(
-    'Chromium’s computed tree: other browsers and screen readers can differ',
+    'Chromium&#x27;s computed tree: other browsers and screen readers can differ',
   )
 })
 
@@ -405,6 +428,7 @@ test('shows no accessibility tree, and no note on how one was recorded, for a va
         retry: () => undefined,
       }}
       frameRef={createRef()}
+      hasMoreBelow={false}
       isTreeShown
       isWaitingForPlay={false}
       layout={{ mode: 'scaled', scale: 0.625 }}

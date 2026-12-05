@@ -34,7 +34,7 @@ export const AREA_LABELS: Readonly<Record<AreaId, string>> = {
   interactions: 'Interactions',
   layout: 'Layout',
   typography: 'Typography',
-  color: 'Color',
+  color: 'Colour',
   motion: 'Motion',
   effects: 'Effects',
   styles: 'Styles',
@@ -43,6 +43,40 @@ export const AREA_LABELS: Readonly<Record<AreaId, string>> = {
   accessibility: 'Accessibility',
   devices: 'Devices',
   systems: 'Systems',
+}
+
+/**
+ * One sentence for each area, in the site's own words: what the area holds, with a few of the things in it. Every
+ * list of areas (the home page's rows, the Atlas's tiles) shows it under the area's name, and so does the area's own
+ * index page, whose `description` says the same sentence (`lib/area-descriptions.test.ts` fails when the two differ).
+ * Written once here, because Blume reads a page's description from its frontmatter and never from this module.
+ */
+export const AREA_DESCRIPTIONS: Readonly<Record<AreaId, string>> = {
+  components:
+    'The parts an interface is built from, such as buttons, menus, dialogs and tables.',
+  patterns:
+    'Recurring solutions made of several parts, such as a command palette or an empty state.',
+  interactions:
+    'What happens at one moment of use: a hover, a press, a drag or a shortcut key.',
+  layout:
+    'How a page and its parts are arranged: grids, columns, containers and the space between them.',
+  typography:
+    'How text is set, sized and spaced: scale, weight, line length and the shapes of letters.',
+  color:
+    'How colour is chosen, named and combined, from contrast ratios to gradients.',
+  motion:
+    'How things move and how long they take: easing, durations and the animations built from them.',
+  effects:
+    'Visual effects drawn with CSS, such as shadows, blurs and rounded corners.',
+  styles: 'The named looks of interfaces, from flat design to liquid glass.',
+  pages:
+    'The kinds of page and screen, such as a sign-in page, a product page or a checkout.',
+  ux: 'The laws, principles and writing rules of user experience.',
+  accessibility:
+    'What makes an interface usable by everyone: names, focus, contrast and the tree a screen reader reads.',
+  devices:
+    'How an interface adapts to a device and its input: breakpoints, touch targets and layouts for a phone or a tablet.',
+  systems: 'The design systems, one page for each.',
 }
 
 /** An area id, as an entry's `area` key and the area index's `<AreaEntries area="...">` give it. */
@@ -185,12 +219,15 @@ function checksOf(fewest: number): z.ZodArray<typeof TEXT> {
 /** The fewest phrases an entry is described by. */
 const DESCRIBED_AS_MIN = 2
 
-/** The most phrases an entry is described by. */
-const DESCRIBED_AS_MAX = 5
+/**
+ * The most phrases an entry is described by. No page shows the phrases: they are the words the search matches, and a
+ * person who does not know the name uses other words than the page does, so an entry holds up to ten of each language.
+ */
+const DESCRIBED_AS_MAX = 10
 
 /** What an entry with fewer or more phrases is told: the count, and what the phrases are. */
 const DESCRIBED_AS_COUNT =
-  'Write two to five phrases: the ways people describe the thing before they know its name.'
+  'Write two to ten phrases: the ways people describe the thing before they know its name.'
 
 /** What a Japanese phrase holds at least one of: hiragana, katakana or a kanji. */
 const JAPANESE_CHARACTER =

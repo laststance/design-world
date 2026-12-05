@@ -32,8 +32,16 @@ interface SampleCheckboxProps {
  *
  * @param props - The pinned look and the mark.
  * @returns The sample check box.
+ *
+ * @example
+ * ```tsx
+ * <SampleCheckbox mark="✓" pinned="checked" />
+ * ```
  */
-function SampleCheckbox({ pinned, mark }: SampleCheckboxProps): ReactElement {
+export function SampleCheckbox({
+  pinned,
+  mark,
+}: SampleCheckboxProps): ReactElement {
   return (
     <span
       className={`${SAMPLE_CHECKBOX_CLASS} ${PINNED_CHECKBOX_CLASS[pinned]}`}
@@ -58,8 +66,13 @@ interface SampleActionProps {
  *
  * @param props - The words, the pinned look and whether it is the destructive action.
  * @returns The sample action.
+ *
+ * @example
+ * ```tsx
+ * <SampleAction label="Archive" pinned="rest" />
+ * ```
  */
-function SampleAction({
+export function SampleAction({
   label,
   pinned,
   isDanger = false,

@@ -13,24 +13,34 @@ describedAs:
   - 'a to-do list in a new account that ticks itself as you set things up'
   - 'the get-started box with steps and a progress bar that appears right after you sign up'
   - 'the skippable guide that only appears on your very first visit'
+  - first-run experience that teaches new sign-ups the basics in a few minutes
+  - new users register and then quit before doing anything useful
+  - starter task list that completes items as real features get used
+  - close the intro half way and resume later at the same step
+  - hands-on introduction for beginners that can be dismissed at any step
 describedAsJa:
   - 'アプリを初めて開いたときに、スワイプしながら見ていく数枚の画面'
   - '使い始める前に、使い方をざっと案内してくれる小さな歓迎画面'
   - 'アカウントを作ったあとに出る、設定を進めるたびに自動でチェックが付くやることリスト'
   - '新しく登録したときに現れる、手順と進み具合の帯が並んだ「はじめよう」の枠'
   - '初回の利用のときだけ出てくる、あとから飛ばしてもよい案内'
+  - 登録直後の人が最初の数分で基本操作を覚えられるようにする導入
+  - 登録したのに何も使わず離れてしまう新規ユーザーを減らすための最初の体験
+  - 実際に機能を使うと項目が完了扱いになる、初期設定のタスク一覧
+  - 途中で閉じても、次に開いたときに同じ段階から再開できる入門ガイド
+  - 読むだけでなく触って覚えてもらう、いつでもやめられる初回の案内
 notTheSameAs:
   - entry: product-tour
-    difference: 'a product tour points at parts of the interface in place, where onboarding is the whole start of a person’s time with the product, which may hold a tour, a setup checklist or neither'
+    difference: "a product tour points at parts of the interface in place, where onboarding is the whole start of a person's time with the product, which may hold a tour, a setup checklist or neither"
   - entry: empty-state
     difference: 'an empty state is what one screen shows when it has no content yet, where onboarding is a path that can begin from several of them'
   - entry: steps
     difference: 'steps is the indicator of where someone is in a fixed sequence, where onboarding is the guidance the sequence carries'
 usedFor: 'Apps and web products show onboarding to someone who has just signed up or opened them for the first time. A short welcome, a few tips or a checklist of setup actions helps them reach a first useful result. It works best when it can be skipped or resumed at any point and lets the person act instead of only reading.'
 checks:
-  - 'A Skip or Close control is on every screen of the flow, and using it never loses the person’s work.'
-  - 'Closing the flow part-way keeps the person’s place, so that it can be picked up again.'
-  - 'When a step changes, focus moves to the new step’s heading and a screen reader hears what changed.'
+  - "A Skip or Close control is on every screen of the flow, and using it never loses the person's work."
+  - "Closing the flow part-way keeps the person's place, so that it can be picked up again."
+  - "When a step changes, focus moves to the new step's heading and a screen reader hears what changed."
   - 'A checklist item is ticked by doing the real action, and the count says how many are done in words, not by colour alone.'
   - 'Finishing, skipping and closing each leave a clear next state instead of a blank gap.'
   - 'With reduced motion asked for, steps change at once and nothing moves by itself.'
@@ -99,11 +109,50 @@ search:
     - your
     - very
     - visit
+    - first-run
+    - experience
+    - teaches
+    - sign-ups
+    - basics
+    - minutes
+    - users
+    - register
+    - quit
+    - doing
+    - anything
+    - useful
+    - starter
+    - task
+    - completes
+    - items
+    - real
+    - features
+    - get
+    - used
+    - close
+    - intro
+    - half
+    - way
+    - resume
+    - later
+    - same
+    - step
+    - hands-on
+    - introduction
+    - beginners
+    - can
+    - dismissed
+    - any
     - アプリを初めて開いたときに、スワイプしながら見ていく数枚の画面
     - 使い始める前に、使い方をざっと案内してくれる小さな歓迎画面
     - アカウントを作ったあとに出る、設定を進めるたびに自動でチェックが付くやることリスト
     - 新しく登録したときに現れる、手順と進み具合の帯が並んだ「はじめよう」の枠
     - 初回の利用のときだけ出てくる、あとから飛ばしてもよい案内
+    - 登録直後の人が最初の数分で基本操作を覚えられるようにする導入
+    - 登録したのに何も使わず離れてしまう新規ユーザーを減らすための最初の体験
+    - 実際に機能を使うと項目が完了扱いになる、初期設定のタスク一覧
+    - 途中で閉じても、次に開いたときに同じ段階から再開できる入門ガイド
+    - 読むだけでなく触って覚えてもらう、いつでもやめられる初回の案内
 ---
 
 <EntryPage />

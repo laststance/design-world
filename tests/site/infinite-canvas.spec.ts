@@ -284,6 +284,41 @@ test('the corner of an ellipse’s box is empty canvas to the mouse: a drag from
   await expect(ellipse).toHaveAttribute('style', /translate\(206px, 60px\)/u)
 })
 
+/**
+ * Sends the wheel to the page at a place of the screen, as a wheel event on the element that lies there, which is what
+ * the board answers: Playwright's own wheel is a mouse's, which an iPhone and an iPad do not have (mobile WebKit takes
+ * none), and the keys held while it turns are part of the event.
+ *
+ * @param page - The page.
+ * @param at - The place on the screen, in CSS px.
+ * @param deltaY - How far the wheel turns; a negative number is away from the reader.
+ * @param keys - The keys held while the wheel turns: Control, or Command (`metaKey`).
+ */
+async function turnWheel(
+  page: Page,
+  at: { x: number; y: number },
+  deltaY: number,
+  keys: { ctrlKey?: boolean; metaKey?: boolean } = {},
+): Promise<void> {
+  await page.evaluate(
+    ({ x, y, delta, held }) => {
+      document.elementFromPoint(x, y)?.dispatchEvent(
+        new WheelEvent('wheel', {
+          bubbles: true,
+          cancelable: true,
+          clientX: x,
+          clientY: y,
+          deltaY: delta,
+          deltaMode: 0,
+          ctrlKey: held.ctrlKey === true,
+          metaKey: held.metaKey === true,
+        }),
+      )
+    },
+    { x: at.x, y: at.y, delta: deltaY, held: keys },
+  )
+}
+
 test('Ctrl and the wheel zoom about the pointer: the place of the note under the pointer stays under it', async ({
   page,
 }) => {
@@ -293,12 +328,9 @@ test('Ctrl and the wheel zoom about the pointer: the place of the note under the
   const note = shipNoteOf(page)
   const before = await boxOf(note)
   const pointer = { x: before.x + 30, y: before.y + 30 }
-  await page.mouse.move(pointer.x, pointer.y)
 
   // Act
-  await page.keyboard.down('Control')
-  await page.mouse.wheel(0, -100)
-  await page.keyboard.up('Control')
+  await turnWheel(page, pointer, -100, { ctrlKey: true })
 
   // Assert
   await expect
@@ -317,12 +349,11 @@ test('Cmd and the wheel zoom out about the pointer too', async ({ page }) => {
   await openBoard(page)
   const note = shipNoteOf(page)
   const before = await boxOf(note)
-  await page.mouse.move(before.x + 30, before.y + 30)
 
   // Act
-  await page.keyboard.down('Meta')
-  await page.mouse.wheel(0, 100)
-  await page.keyboard.up('Meta')
+  await turnWheel(page, { x: before.x + 30, y: before.y + 30 }, 100, {
+    metaKey: true,
+  })
 
   // Assert
   await expect
@@ -338,11 +369,11 @@ test('the wheel without Ctrl or Cmd does not zoom the canvas', async ({
   await page.setViewportSize({ width: 1280, height: 800 })
   await openBoard(page)
   const canvasBox = await boxOf(canvasOf(page))
-  await page.mouse.move(canvasBox.x + 600, canvasBox.y + 300)
+  const over = { x: canvasBox.x + 600, y: canvasBox.y + 300 }
 
   // Act
-  await page.mouse.wheel(0, 100)
-  await page.mouse.wheel(0, -300)
+  await turnWheel(page, over, 100)
+  await turnWheel(page, over, -300)
   await page.waitForTimeout(200)
 
   // Assert
@@ -833,77 +864,79 @@ test('the board names all nine states under it, each as a heading', async ({
   await expect(page.getByRole('heading', { name: 'Panning' })).toBeVisible()
 })
 
-test('each pinned sample of the key looks like a real note in the same state: idle, hover, focus, selected, editing and dragging', async ({
-  page,
-}) => {
-  // Arrange
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.setViewportSize({ width: 1280, height: 800 })
-  await openBoard(page)
-  /** What a state paints on a note: the surface, the border, the outline, the ring and the opacity. */
-  const paintOf = async (note: Locator): Promise<string[]> =>
-    note.evaluate((element) => {
-      const style = getComputedStyle(element)
-      return [
-        style.backgroundColor,
-        style.borderTopColor,
-        style.borderTopStyle,
-        style.outlineStyle,
-        style.outlineWidth,
-        style.outlineColor,
-        style.outlineOffset,
-        style.boxShadow.split(', ').at(-1) ?? '',
-        style.opacity,
-      ]
-    })
-  /** What a state paints apart from the focus ring: the surface, the border, the ring and the opacity. */
-  const surfaceOf = (paint: string[]): string[] =>
-    paint.filter((_, index) => index < 3 || index === 7 || index === 8)
-  const sample = (name: string): Locator =>
-    page.locator(`[data-sample-note="${name}"]`).first()
-  const note = shipNoteOf(page)
-  const noteBox = await boxOf(note)
+test(
+  'each pinned sample of the key looks like a real note in the same state: idle, hover, focus, selected, editing and dragging',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await openBoard(page)
+    /** What a state paints on a note: the surface, the border, the outline, the ring and the opacity. */
+    const paintOf = async (note: Locator): Promise<string[]> =>
+      note.evaluate((element) => {
+        const style = getComputedStyle(element)
+        return [
+          style.backgroundColor,
+          style.borderTopColor,
+          style.borderTopStyle,
+          style.outlineStyle,
+          style.outlineWidth,
+          style.outlineColor,
+          style.outlineOffset,
+          style.boxShadow.split(', ').at(-1) ?? '',
+          style.opacity,
+        ]
+      })
+    /** What a state paints apart from the focus ring: the surface, the border, the ring and the opacity. */
+    const surfaceOf = (paint: string[]): string[] =>
+      paint.filter((_, index) => index < 3 || index === 7 || index === 8)
+    const sample = (name: string): Locator =>
+      page.locator(`[data-sample-note="${name}"]`).first()
+    const note = shipNoteOf(page)
+    const noteBox = await boxOf(note)
 
-  // Act
-  await page.mouse.move(5, 5)
-  const idle = await paintOf(note)
-  await note.hover()
-  const hover = await paintOf(note)
-  await page.mouse.move(5, 5)
-  await canvasOf(page).focus()
-  await pressTab(page)
-  const focus = await paintOf(note)
-  await page.keyboard.press('Space')
-  const selectedWithFocus = await paintOf(note)
-  await page.mouse.move(5, 5)
-  await page.getByRole('button', { name: 'Shape: Ellipse 1' }).focus()
-  const selected = await paintOf(note)
-  let dragging: string[] = []
-  await dragMouse(
-    page,
-    { x: noteBox.x + 40, y: noteBox.y + 40 },
-    { x: noteBox.x + 140, y: noteBox.y + 140 },
-    async () => {
-      dragging = await paintOf(note)
-    },
-  )
+    // Act
+    await page.mouse.move(5, 5)
+    const idle = await paintOf(note)
+    await note.hover()
+    const hover = await paintOf(note)
+    await page.mouse.move(5, 5)
+    await canvasOf(page).focus()
+    await pressTab(page)
+    const focus = await paintOf(note)
+    await page.keyboard.press('Space')
+    const selectedWithFocus = await paintOf(note)
+    await page.mouse.move(5, 5)
+    await page.getByRole('button', { name: 'Shape: Ellipse 1' }).focus()
+    const selected = await paintOf(note)
+    let dragging: string[] = []
+    await dragMouse(
+      page,
+      { x: noteBox.x + 40, y: noteBox.y + 40 },
+      { x: noteBox.x + 140, y: noteBox.y + 140 },
+      async () => {
+        dragging = await paintOf(note)
+      },
+    )
 
-  // Assert
-  expect(await paintOf(sample('rest'))).toEqual(idle)
-  expect(await paintOf(sample('hover'))).toEqual(hover)
-  expect((await paintOf(sample('focus'))).slice(3, 7)).toEqual(
-    focus.slice(3, 7),
-  )
-  expect(surfaceOf(await paintOf(sample('selected')))).toEqual(
-    surfaceOf(selected),
-  )
-  expect(surfaceOf(selectedWithFocus)).toEqual(surfaceOf(selected))
-  // A note that is dragged also has the ring of a selected one, so the surface, the border and the dimming are compared
-  expect(surfaceOf(await paintOf(sample('dragging'))).slice(0, 3)).toEqual(
-    surfaceOf(dragging).slice(0, 3),
-  )
-  expect((await paintOf(sample('dragging'))).at(-1)).toBe(dragging.at(-1))
-})
+    // Assert
+    expect(await paintOf(sample('rest'))).toEqual(idle)
+    expect(await paintOf(sample('hover'))).toEqual(hover)
+    expect((await paintOf(sample('focus'))).slice(3, 7)).toEqual(
+      focus.slice(3, 7),
+    )
+    expect(surfaceOf(await paintOf(sample('selected')))).toEqual(
+      surfaceOf(selected),
+    )
+    expect(surfaceOf(selectedWithFocus)).toEqual(surfaceOf(selected))
+    // A note that is dragged also has the ring of a selected one, so the surface, the border and the dimming are compared
+    expect(surfaceOf(await paintOf(sample('dragging'))).slice(0, 3)).toEqual(
+      surfaceOf(dragging).slice(0, 3),
+    )
+    expect((await paintOf(sample('dragging'))).at(-1)).toBe(dragging.at(-1))
+  },
+)
 
 test('the pinned sample of editing looks like the box of a note whose text is being edited', async ({
   page,
@@ -1208,98 +1241,104 @@ test.describe('with a touch screen', () => {
     }
   }
 
-  test('one finger dragging the empty canvas pans it, and the state says Panning while the finger is down', async ({
-    page,
-  }) => {
-    // Arrange
-    await openBoard(page)
-    const touch = await fingers(page)
-    const canvasBox = await boxOf(canvasOf(page))
-    const start = { x: canvasBox.x + 200, y: canvasBox.y + 300 }
-    let phaseOnTheWay: string | null = null
+  test(
+    'one finger dragging the empty canvas pans it, and the state says Panning while the finger is down',
+    { tag: '@chromium' },
+    async ({ page }) => {
+      // Arrange
+      await openBoard(page)
+      const touch = await fingers(page)
+      const canvasBox = await boxOf(canvasOf(page))
+      const start = { x: canvasBox.x + 200, y: canvasBox.y + 300 }
+      let phaseOnTheWay: string | null = null
 
-    // Act
-    await touch.down([start])
-    // The finger travels in eight small steps, as a hand does
-    for (let step = 1; step <= 8; step += 1) {
-      await touch.move([{ x: start.x - step * 10, y: start.y - step * 5 }])
-    }
-    phaseOnTheWay = await phaseOf(page)
-    await touch.up()
+      // Act
+      await touch.down([start])
+      // The finger travels in eight small steps, as a hand does
+      for (let step = 1; step <= 8; step += 1) {
+        await touch.move([{ x: start.x - step * 10, y: start.y - step * 5 }])
+      }
+      phaseOnTheWay = await phaseOf(page)
+      await touch.up()
 
-    // Assert
-    expect(phaseOnTheWay).toBe('Panning')
-    expect(await cameraOf(page)).toEqual({ x: -80, y: -40, zoom: 1 })
-    await expect(page.getByRole('status')).toHaveText(
-      'View: top left at 80, 40, zoom 100%.',
-    )
-  })
+      // Assert
+      expect(phaseOnTheWay).toBe('Panning')
+      expect(await cameraOf(page)).toEqual({ x: -80, y: -40, zoom: 1 })
+      await expect(page.getByRole('status')).toHaveText(
+        'View: top left at 80, 40, zoom 100%.',
+      )
+    },
+  )
 
-  test('one finger dragging a note moves the note and not the view', async ({
-    page,
-  }) => {
-    // Arrange
-    await openBoard(page)
-    const touch = await fingers(page)
-    const note = shipNoteOf(page)
-    const start = await centerOf(note)
+  test(
+    'one finger dragging a note moves the note and not the view',
+    { tag: '@chromium' },
+    async ({ page }) => {
+      // Arrange
+      await openBoard(page)
+      const touch = await fingers(page)
+      const note = shipNoteOf(page)
+      const start = await centerOf(note)
 
-    // Act
-    await touch.down([start])
-    // The finger travels in six small steps, as a hand does
-    for (let step = 1; step <= 6; step += 1) {
-      await touch.move([{ x: start.x + step * 8, y: start.y + step * 8 }])
-    }
-    const statusOnTheWay = await note.getAttribute('data-status')
-    await touch.up()
+      // Act
+      await touch.down([start])
+      // The finger travels in six small steps, as a hand does
+      for (let step = 1; step <= 6; step += 1) {
+        await touch.move([{ x: start.x + step * 8, y: start.y + step * 8 }])
+      }
+      const statusOnTheWay = await note.getAttribute('data-status')
+      await touch.up()
 
-    // Assert
-    expect(statusOnTheWay).toBe('dragging')
-    await expect(note).toHaveAttribute('style', /translate\(68px, 76px\)/u)
-    expect(await cameraOf(page)).toEqual({ x: 0, y: 0, zoom: 1 })
-    await expect(page.getByRole('status')).toHaveText(
-      'Moved Sticky note: Ship the draft to 68, 76.',
-    )
-  })
+      // Assert
+      expect(statusOnTheWay).toBe('dragging')
+      await expect(note).toHaveAttribute('style', /translate\(68px, 76px\)/u)
+      expect(await cameraOf(page)).toEqual({ x: 0, y: 0, zoom: 1 })
+      await expect(page.getByRole('status')).toHaveText(
+        'Moved Sticky note: Ship the draft to 68, 76.',
+      )
+    },
+  )
 
-  test('two fingers pinching out zoom the view about the middle between them, and pinching in zooms back out', async ({
-    page,
-  }) => {
-    // Arrange
-    await openBoard(page)
-    const touch = await fingers(page)
-    const canvasBox = await boxOf(canvasOf(page))
-    const middle = { x: canvasBox.x + 195, y: canvasBox.y + 250 }
-    const fingersAt = (half: number): { x: number; y: number }[] => [
-      { x: middle.x - half, y: middle.y },
-      { x: middle.x + half, y: middle.y },
-    ]
+  test(
+    'two fingers pinching out zoom the view about the middle between them, and pinching in zooms back out',
+    { tag: '@chromium' },
+    async ({ page }) => {
+      // Arrange
+      await openBoard(page)
+      const touch = await fingers(page)
+      const canvasBox = await boxOf(canvasOf(page))
+      const middle = { x: canvasBox.x + 195, y: canvasBox.y + 250 }
+      const fingersAt = (half: number): { x: number; y: number }[] => [
+        { x: middle.x - half, y: middle.y },
+        { x: middle.x + half, y: middle.y },
+      ]
 
-    // Act
-    await touch.down(fingersAt(40))
-    // The fingers move apart in eight small steps
-    for (let step = 1; step <= 8; step += 1) {
-      await touch.move(fingersAt(40 + step * 8))
-    }
-    await touch.up()
-    const pinchedOut = await cameraOf(page)
-    await touch.down(fingersAt(104))
-    // The fingers close in eight small steps
-    for (let step = 1; step <= 8; step += 1) {
-      await touch.move(fingersAt(104 - step * 8))
-    }
-    await touch.up()
+      // Act
+      await touch.down(fingersAt(40))
+      // The fingers move apart in eight small steps
+      for (let step = 1; step <= 8; step += 1) {
+        await touch.move(fingersAt(40 + step * 8))
+      }
+      await touch.up()
+      const pinchedOut = await cameraOf(page)
+      await touch.down(fingersAt(104))
+      // The fingers close in eight small steps
+      for (let step = 1; step <= 8; step += 1) {
+        await touch.move(fingersAt(104 - step * 8))
+      }
+      await touch.up()
 
-    // Assert
-    expect(pinchedOut.zoom).toBe(2.6)
-    // The place of the plane that was under the middle is still under it
-    expect((195 - pinchedOut.x) / pinchedOut.zoom).toBeCloseTo(195, 0)
-    expect((250 - pinchedOut.y) / pinchedOut.zoom).toBeCloseTo(250, 0)
-    expect((await cameraOf(page)).zoom).toBeCloseTo(1, 1)
-    await expect(page.locator('[data-zoom-level]')).toHaveText(
-      /^Zoom (99|100|101)%$/u,
-    )
-  })
+      // Assert
+      expect(pinchedOut.zoom).toBe(2.6)
+      // The place of the plane that was under the middle is still under it
+      expect((195 - pinchedOut.x) / pinchedOut.zoom).toBeCloseTo(195, 0)
+      expect((250 - pinchedOut.y) / pinchedOut.zoom).toBeCloseTo(250, 0)
+      expect((await cameraOf(page)).zoom).toBeCloseTo(1, 1)
+      await expect(page.locator('[data-zoom-level]')).toHaveText(
+        /^Zoom (99|100|101)%$/u,
+      )
+    },
+  )
 
   test('a tap on a note selects it, a tap on the empty canvas lets go, and a tap on Add note adds a note in view', async ({
     page,
@@ -1373,35 +1412,37 @@ test.describe('with a touch screen', () => {
     ).toBe(true)
   })
 
-  test('a finger on the canvas pans it and does not scroll the page, while a finger on the heading above scrolls the page', async ({
-    page,
-  }) => {
-    // Arrange
-    await openBoard(page)
-    const touch = await fingers(page)
-    const canvasBox = await boxOf(canvasOf(page))
-    const scrollTopOf = async (): Promise<number> =>
-      page.locator('main').evaluate((element) => element.scrollTop)
+  test(
+    'a finger on the canvas pans it and does not scroll the page, while a finger on the heading above scrolls the page',
+    { tag: '@chromium' },
+    async ({ page }) => {
+      // Arrange
+      await openBoard(page)
+      const touch = await fingers(page)
+      const canvasBox = await boxOf(canvasOf(page))
+      const scrollTopOf = async (): Promise<number> =>
+        page.locator('main').evaluate((element) => element.scrollTop)
 
-    // Act
-    await touch.down([{ x: canvasBox.x + 200, y: canvasBox.y + 300 }])
-    // The finger travels up the canvas in eight small steps
-    for (let step = 1; step <= 8; step += 1) {
-      await touch.move([
-        { x: canvasBox.x + 200, y: canvasBox.y + 300 - step * 20 },
-      ])
-    }
-    await touch.up()
-    const scrolledByCanvas = await scrollTopOf()
-    await touch.down([{ x: 200, y: 300 }])
-    // The finger travels up the page in eight small steps
-    for (let step = 1; step <= 8; step += 1) {
-      await touch.move([{ x: 200, y: 300 - step * 20 }])
-    }
-    await touch.up()
+      // Act
+      await touch.down([{ x: canvasBox.x + 200, y: canvasBox.y + 300 }])
+      // The finger travels up the canvas in eight small steps
+      for (let step = 1; step <= 8; step += 1) {
+        await touch.move([
+          { x: canvasBox.x + 200, y: canvasBox.y + 300 - step * 20 },
+        ])
+      }
+      await touch.up()
+      const scrolledByCanvas = await scrollTopOf()
+      await touch.down([{ x: 200, y: 300 }])
+      // The finger travels up the page in eight small steps
+      for (let step = 1; step <= 8; step += 1) {
+        await touch.move([{ x: 200, y: 300 - step * 20 }])
+      }
+      await touch.up()
 
-    // Assert
-    expect(scrolledByCanvas).toBe(0)
-    await expect.poll(scrollTopOf).toBeGreaterThan(50)
-  })
+      // Assert
+      expect(scrolledByCanvas).toBe(0)
+      await expect.poll(scrollTopOf).toBeGreaterThan(50)
+    },
+  )
 })

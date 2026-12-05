@@ -1,0 +1,14 @@
+{
+  "id": "css-grid-layout--columns-and-gap",
+  "entry": "css-grid-layout",
+  "title": "Columns and gap",
+  "origin": "original",
+  "credit": "Made for this site, December 2026, from the idea of a layout story in laststance/mui-storybook",
+  "added": "2026-12-06",
+  "keptBecause": "A grid of 1, 2, 3, 4 or 6 columns with a compact, normal or spacious gap picked by radio, the grid-template value shown, a filter row and a page row.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "position": 2,
+  "specimen": "css-grid-layout/columns-and-gap.html"
+}

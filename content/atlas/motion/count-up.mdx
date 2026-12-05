@@ -1,5 +1,5 @@
 ---
-title: 'Count-Up'
+title: 'Count-up'
 description: 'A count-up is a number that counts from a start value to its total in one sweep, usually with an ease-out, so that a statistic arrives instead of simply appearing.'
 type: term
 mode: wide
@@ -13,12 +13,22 @@ describedAs:
   - 'a big statistic that climbs fast and slows down as it reaches the total'
   - 'the row of achievement numbers that spin up one after another'
   - 'a counter that starts from nothing and finishes on the real figure'
+  - achievement statistics animating on a company about page as they appear
+  - screen reader announcing every intermediate number while a figure climbs
+  - numbers that tally once and do not restart when I scroll back
+  - animate a KPI from zero to its total, slowing near the end
+  - digits change width and the card jiggles while the figure grows
 describedAsJa:
   - 'ゼロから最終的な値まで一気に増えていく数字'
   - 'スクロールして近づくと上がっていく、ページの実績の数字'
   - '勢いよく増えて、合計に近づくとゆっくりになる大きな数字'
   - '実績を並べた欄で、数字がぐんぐん増えて止まる動き'
   - 'ゼロから始まって、最後に本当の数字でぴたりと止まるカウンター'
+  - 会社紹介のページで、実績の統計が目に入った瞬間に数え上がる演出
+  - 数字が増えていく途中の値を、スクリーンリーダーが全部読み上げてしまう
+  - 一度だけ数えて、上下にスクロールし直しても再び始まらない統計
+  - KPIの数値をゼロから合計まで増やし、終わり際を減速させる実装
+  - 数字が増える間に桁の幅が変わって、カードがぶるぶる揺れる
 notTheSameAs:
   - entry: flip-clock
     difference: 'folds a card for each digit that changes; a count-up sweeps the whole value through every number on the way'
@@ -86,11 +96,42 @@ search:
     - finishes
     - real
     - figure
+    - statistics
+    - animating
+    - company
+    - they
+    - appear
+    - screen
+    - reader
+    - announcing
+    - every
+    - intermediate
+    - tally
+    - once
+    - do
+    - restart
+    - back
+    - animate
+    - kpi
+    - slowing
+    - near
+    - end
+    - digits
+    - change
+    - width
+    - card
+    - jiggles
+    - grows
     - ゼロから最終的な値まで一気に増えていく数字
     - スクロールして近づくと上がっていく、ページの実績の数字
     - 勢いよく増えて、合計に近づくとゆっくりになる大きな数字
     - 実績を並べた欄で、数字がぐんぐん増えて止まる動き
     - ゼロから始まって、最後に本当の数字でぴたりと止まるカウンター
+    - 会社紹介のページで、実績の統計が目に入った瞬間に数え上がる演出
+    - 数字が増えていく途中の値を、スクリーンリーダーが全部読み上げてしまう
+    - 一度だけ数えて、上下にスクロールし直しても再び始まらない統計
+    - KPIの数値をゼロから合計まで増やし、終わり際を減速させる実装
+    - 数字が増える間に桁の幅が変わって、カードがぶるぶる揺れる
 ---
 
 <EntryPage />

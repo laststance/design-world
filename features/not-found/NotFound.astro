@@ -1,0 +1,92 @@
+---
+/**
+ * The body of the "Page not found" page: the opening the decision page and the systems' index share (the kicker "404",
+ * the page's one headline, a lead that says the address may have changed), then a search field and, under the words
+ * "Start from a section.", one pill for each section that is live ({@link notFoundView}). The page lists no area and
+ * has no white control: it has no main action of its own.
+ *
+ * The field is a button that opens the site's search dialog, which Blume draws in the top bar; its script
+ * ({@link installSearchOpener}) presses Blume's own search button for it, so the field works by mouse, by Enter and
+ * Space, and by touch.
+ *
+ * Rendered by `pages/404.astro` while the page builds, in the frame of the whole width.
+ *
+ * @example
+ * ```astro
+ * <NotFound title="Page not found" />
+ * ```
+ */
+import { loadCatalog } from '../../lib/catalog.ts'
+import '../page-opening/page-opening.css'
+import './not-found-page.css'
+import { notFoundView } from './not-found-view.ts'
+
+interface Props {
+  /** The page's headline, which Blume words ("Page not found"). */
+  title: string
+}
+
+const { title } = Astro.props
+const view = notFoundView(loadCatalog())
+---
+
+<div class="not-found-page" data-not-found-page>
+  <div class="page-opening not-prose" data-page-opening>
+    <p class="page-kicker">{view.eyebrow}</p>
+    <h1 class="page-title">{title}</h1>
+    <p class="page-lead">{view.lead}</p>
+  </div>
+  <div class="not-found-ways not-prose">
+    <button
+      aria-keyshortcuts="Meta+K Control+K"
+      class="pill not-found-search"
+      data-open-search
+      type="button"
+    >
+      <svg
+        aria-hidden="true"
+        fill="none"
+        height="18"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        viewBox="0 0 24 24"
+        width="18"
+      >
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.3-4.3"></path>
+      </svg>
+      <span class="not-found-search-words">{view.searchWords}</span>
+      <kbd aria-hidden="true" class="not-found-search-key">
+        <span class="not-found-search-key-apple">⌘K</span>
+        <span class="not-found-search-key-other">Ctrl K</span>
+      </kbd>
+    </button>
+    {view.sectionsLead !== null && (
+      <>
+        <p class="not-found-sections-lead" id="not-found-sections-lead">
+          {view.sectionsLead}
+        </p>
+        <ul
+          aria-labelledby="not-found-sections-lead"
+          class="not-found-sections"
+        >
+          {view.sections.map((section) => (
+            <li>
+              <a class="pill" href={section.href}>
+                {section.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </>
+    )}
+  </div>
+</div>
+
+<script>
+  import { installSearchOpener } from './search-opener.ts'
+
+  installSearchOpener(document)
+</script>

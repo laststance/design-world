@@ -1,5 +1,5 @@
 ---
-title: 'Rule Editor'
+title: 'Rule editor'
 description: 'A rule editor is a stack of rows, each one a condition made of pop-up menus and a value with a minus and a plus at its end, that together build a search, a filter or an automation without typing a query.'
 type: term
 mode: wide
@@ -13,12 +13,22 @@ describedAs:
   - 'a search I build by clicking through menus, one line per condition, instead of typing words'
   - 'a heading that says "match any of these" with some conditions pushed in underneath it'
   - 'the place where I tell a mailbox or a folder which items belong in it by adding conditions'
+  - automatic playlist that gathers songs by genre, year and play count
+  - add another condition row beneath the first one
+  - folder that fills itself with everything matching my conditions
+  - combine conditions with AND or OR without typing any syntax
+  - list of matches updating live while I tweak a condition
 describedAsJa:
   - 'プルダウンが横に並んだ行が縦に積まれていて、各行の右端に「−」と「＋」が付いている画面'
   - '検索の条件を、文字を打つかわりにメニューから選んで一行ずつ足していく欄'
   - '「次のいずれかを満たす」のような見出しの下に、少し右へずらした条件の行が続いている表示'
   - '「サイズが」「より大きい」「5MB」のように、項目、比べ方、値の順に選んで作る絞り込み'
   - 'メールの振り分けや自動で集まるフォルダの条件を、足したり消したりしながら組み立てる所'
+  - 曲の再生回数やジャンルから、自動で曲が集まるプレイリストを作る
+  - 「かつ」「または」で条件をつなぐ、構文を書かない絞り込み
+  - 条件の行を一つ足して、さらにその下に入れ子の組を作る
+  - 条件を変えるたびに、下の一覧がすぐ入れ替わる
+  - サイズや日付を指定して、ファイルを自動で集めるフォルダの設定
 notTheSameAs:
   - entry: property-filter
     difference: one search form whose parts are kept as chips and a line of query text; a rule editor lays each condition out as its own row of pop-up menus with a minus and a plus, and groups rows under all, any or none
@@ -98,11 +108,42 @@ search:
     - items
     - belong
     - adding
+    - automatic
+    - playlist
+    - gathers
+    - songs
+    - genre
+    - year
+    - play
+    - count
+    - add
+    - another
+    - row
+    - beneath
+    - first
+    - fills
+    - itself
+    - everything
+    - matching
+    - my
+    - combine
+    - without
+    - syntax
+    - list
+    - matches
+    - updating
+    - live
+    - tweak
     - プルダウンが横に並んだ行が縦に積まれていて、各行の右端に「−」と「＋」が付いている画面
     - 検索の条件を、文字を打つかわりにメニューから選んで一行ずつ足していく欄
     - 「次のいずれかを満たす」のような見出しの下に、少し右へずらした条件の行が続いている表示
     - 「サイズが」「より大きい」「5MB」のように、項目、比べ方、値の順に選んで作る絞り込み
     - メールの振り分けや自動で集まるフォルダの条件を、足したり消したりしながら組み立てる所
+    - 曲の再生回数やジャンルから、自動で曲が集まるプレイリストを作る
+    - 「かつ」「または」で条件をつなぐ、構文を書かない絞り込み
+    - 条件の行を一つ足して、さらにその下に入れ子の組を作る
+    - 条件を変えるたびに、下の一覧がすぐ入れ替わる
+    - サイズや日付を指定して、ファイルを自動で集めるフォルダの設定
 ---
 
 <EntryPage />

@@ -28,6 +28,8 @@ interface DecisionState {
   readonly date?: string
   /** How many variants it compares. */
   readonly variantCount: number
+  /** The ids of the variants it compares, in the order its page shows them. */
+  readonly variantIds: readonly string[]
   /** How many checks it has. */
   readonly checkCount: number
 }
@@ -115,6 +117,7 @@ export function decisionStates(): DecisionState[] {
         description: page.description,
         date: page.date,
         variantCount: page.variants.length,
+        variantIds: page.variants.map((variant) => variant.id),
         checkCount: page.checks.length,
       }
     })

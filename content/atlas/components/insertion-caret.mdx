@@ -1,5 +1,5 @@
 ---
-title: 'Insertion Caret'
+title: 'Insertion caret'
 description: 'An insertion caret is the thin line that blinks in editable text to show where the next typed character will go.'
 type: term
 mode: wide
@@ -14,12 +14,22 @@ describedAs:
   - 'the vertical stick that blinks after the last letter I typed'
   - 'the spot in a paragraph where a new word appears when I press a key'
   - 'the little line I can move through a sentence with the left and right arrow keys'
+  - flashing stroke in a document showing where my next letter lands
+  - clicking inside a word to fix a typo shows a mark
+  - sign that a field is ready to take what I type
+  - mark that vanishes when I click away from the field
+  - marker colour in a dark text box that is hard to see
 describedAsJa:
   - '文字を打つ位置で点滅する縦線'
   - '入力欄の中で光る細い棒'
   - '最後に打った文字の後ろでチカチカする縦の棒'
   - '段落の中でキーを押すと新しい文字が入る場所を示す印'
   - '文のなかを左右の矢印キーで動かせる、細い線'
+  - 文字を打てる状態になったことと、次の一文字が入る位置を知らせる縦の印
+  - 単語の途中をクリックして誤字を直そうとすると、その場に現れる細い線
+  - 入力中は点滅せずに点いたままで、手を止めると点滅しはじめる印
+  - ほかの場所をクリックしたり欄から離れたりすると消える、細い目印
+  - 文字を範囲選択しているときは、この印の代わりに色の帯が出る
 notTheSameAs:
   - entry: focus-ring
     difference: 'marks which control has focus and not the place in the text'
@@ -31,7 +41,7 @@ checks:
   - 'The caret stays solid while typing and blinks when idle.'
   - 'The caret hides when the field loses focus.'
   - 'A range of selected text shows a highlight in place of the caret.'
-  - 'The caret color stands out from the field background.'
+  - 'The caret colour stands out from the field background.'
 read:
   - title: 'Insertion Caret (Insertion Point)'
     url: 'https://namethatui.com/macos/insertion-caret'
@@ -42,7 +52,7 @@ read:
     url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/caret-color'
     publisher: 'MDN Web Docs'
     kind: 'Documentation'
-    lookFor: 'the difference between the caret and the cursor and the caret color examples'
+    lookFor: 'the difference between the caret and the cursor and the caret colour examples'
   - title: 'NSTextInsertionIndicator'
     url: 'https://developer.apple.com/documentation/appkit/nstextinsertionindicator'
     publisher: 'Apple Developer Documentation'
@@ -88,11 +98,40 @@ search:
     - right
     - arrow
     - keys
+    - stroke
+    - document
+    - showing
+    - next
+    - lands
+    - clicking
+    - fix
+    - typo
+    - shows
+    - mark
+    - sign
+    - field
+    - ready
+    - take
+    - what
+    - type
+    - vanishes
+    - click
+    - away
+    - marker
+    - colour
+    - dark
+    - hard
+    - see
     - 文字を打つ位置で点滅する縦線
     - 入力欄の中で光る細い棒
     - 最後に打った文字の後ろでチカチカする縦の棒
     - 段落の中でキーを押すと新しい文字が入る場所を示す印
     - 文のなかを左右の矢印キーで動かせる、細い線
+    - 文字を打てる状態になったことと、次の一文字が入る位置を知らせる縦の印
+    - 単語の途中をクリックして誤字を直そうとすると、その場に現れる細い線
+    - 入力中は点滅せずに点いたままで、手を止めると点滅しはじめる印
+    - ほかの場所をクリックしたり欄から離れたりすると消える、細い目印
+    - 文字を範囲選択しているときは、この印の代わりに色の帯が出る
 ---
 
 <EntryPage />

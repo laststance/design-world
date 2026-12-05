@@ -24,10 +24,10 @@
         - paragraph: You pressed Place order. The card gives your time, how often you looked at the task again, and what you missed, in words.
       - listitem:
         - heading "Compared" [level=3]
-        - paragraph: Both versions have a result. A table sets them in two columns, and a few sentences made of those numbers say what differs.
+        - paragraph: Both versions have a result. A table sets them in two columns, and a few sentences built from those numbers say what differs.
       - listitem:
         - heading "Reset" [level=3]
-        - paragraph: Reset clears both results, and a run that was on is dropped. Nothing is measured until you try a version.
+        - paragraph: Reset clears both results, and a run that was on is dropped. No time is counted until you try a version.
       - listitem:
         - heading "Hover" [level=3]
         - paragraph: "The pointer is over a main button (Next, Place order): it turns brighter. A touch screen has no hover."

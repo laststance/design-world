@@ -1,6 +1,6 @@
 ---
 title: 'Accent color'
-description: 'An accent color is a single prominent color used for interactive or selected elements, and CSS accent-color sets it for form controls.'
+description: 'An accent colour is a single prominent colour used for interactive or selected elements, and CSS accent-color sets it for form controls.'
 type: term
 mode: wide
 area: color
@@ -14,20 +14,30 @@ describedAs:
   - 'the color I choose in settings that all the tappable things then turn'
   - 'the blue on selected rows, links and the active menu item'
   - 'a single pop of color on an otherwise dull screen that shows what is chosen'
+  - recolour native radio dots and range sliders to match my brand
+  - form inputs stuck on the browser's default blue instead of our own hue
+  - mostly grey interface where only the live parts glow in one hue
+  - swap one variable and every interactive control changes shade together
+  - lone vivid hue marking the on state across a design system
 describedAsJa:
   - '押せるものや選ばれたものを示すために少しだけ使う明るい色'
   - 'チェックボックスや選択中のタブの色'
   - '設定で好きな色を選ぶと、押せる部分がその色になるもの'
   - '選んだ行やリンクにだけ付く青っぽい色'
   - '全体が地味な画面で、選択中の所だけ目立たせる一色'
+  - ラジオボタンやスライダーの色をブランドに合わせて変えるCSS
+  - UIが白と灰色ばかりの中で、有効な所だけ目に入る一色
+  - 色の値を一つ書き換えるだけで、全部の操作部品の色味を揃えたい
+  - ダークモードでもライトモードでも、オンになった所が見分けられる色
+  - デザインシステムで、押せる所と選択状態にだけ使うと決めた差し色
 notTheSameAs:
   - entry: primary-color
     difference: 'carries the brand across headings and key actions, not only selections'
-usedFor: 'Screens that are mostly gray and white need somewhere for the eye to land: the selected tab, the checked box, the thing that can be pressed. One bright hue in those spots tells people what is active and what responds. Because it is rare, it keeps getting noticed, and a team can retune every control at once by changing a single value.'
+usedFor: 'Screens that are mostly grey and white need somewhere for the eye to land: the selected tab, the checked box, the thing that can be pressed. One bright hue in those spots tells people what is active and what responds. Because it is rare, it keeps getting noticed, and a team can retune every control at once by changing a single value.'
 checks:
-  - 'Checked checkboxes and selected radio buttons use the accent color.'
-  - 'Neutral colors cover most of the page and the accent color marks only interactive or selected elements.'
-  - 'The accent color meets the AA contrast minimum against the background in the light and dark themes.'
+  - 'Checked checkboxes and selected radio buttons use the accent colour.'
+  - 'Neutral colours cover most of the page and the accent colour marks only interactive or selected elements.'
+  - 'The accent colour meets the AA contrast minimum against the background in the light and dark themes.'
   - 'A selected state still stands out when the page is viewed in greyscale.'
   - 'Changing one shared value changes the accent on every control.'
 read:
@@ -35,17 +45,17 @@ read:
     url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/accent-color'
     publisher: 'MDN Web Docs'
     kind: 'Documentation'
-    lookFor: 'which controls the property tints, and the custom accent color example'
+    lookFor: 'which controls the property tints, and the custom accent colour example'
   - title: 'Using Color to Enhance Your Design'
     url: 'https://www.nngroup.com/articles/color-enhance-design/'
     publisher: 'Nielsen Norman Group'
     kind: 'Article'
-    lookFor: 'the 60-30-10 split that keeps the accent color for the call to action'
+    lookFor: 'the 60-30-10 split that keeps the accent colour for the call to action'
   - title: 'accent-color'
     url: 'https://css-tricks.com/almanac/properties/a/accent-color/'
     publisher: 'CSS-Tricks'
     kind: 'Article'
-    lookFor: 'which four form controls support the property and how it follows preferred color schemes'
+    lookFor: 'which four form controls support the property and how it follows preferred colour schemes'
 see: []
 platform: any
 tier: 1
@@ -87,11 +97,56 @@ search:
     - screen
     - shows
     - chosen
+    - recolour
+    - native
+    - radio
+    - dots
+    - range
+    - sliders
+    - match
+    - my
+    - brand
+    - form
+    - inputs
+    - stuck
+    - browser's
+    - default
+    - instead
+    - our
+    - own
+    - hue
+    - mostly
+    - grey
+    - interface
+    - only
+    - live
+    - parts
+    - glow
+    - swap
+    - variable
+    - every
+    - interactive
+    - control
+    - changes
+    - shade
+    - together
+    - lone
+    - vivid
+    - marking
+    - state
+    - across
+    - design
+    - system
     - 押せるものや選ばれたものを示すために少しだけ使う明るい色
     - チェックボックスや選択中のタブの色
     - 設定で好きな色を選ぶと、押せる部分がその色になるもの
     - 選んだ行やリンクにだけ付く青っぽい色
     - 全体が地味な画面で、選択中の所だけ目立たせる一色
+    - ラジオボタンやスライダーの色をブランドに合わせて変えるCSS
+    - UIが白と灰色ばかりの中で、有効な所だけ目に入る一色
+    - 色の値を一つ書き換えるだけで、全部の操作部品の色味を揃えたい
+    - ダークモードでもライトモードでも、オンになった所が見分けられる色
+    - デザインシステムで、押せる所と選択状態にだけ使うと決めた差し色
 ---
 
 <EntryPage />

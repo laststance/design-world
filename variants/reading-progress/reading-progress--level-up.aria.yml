@@ -1,0 +1,60 @@
+- main:
+  - heading "How a returned book finds its shelf" [level=1]
+  - paragraph: "Marking a block gives experience: lists and tables count 15, the rest 10. The arrow points at the block to read next."
+  - list:
+    - listitem:
+      - checkbox "Mark “Introduction” as read"
+      - text: Mark “Introduction” as read
+      - paragraph: A returned book passes four stations before it is back on a shelf. Knowing what each one looks at tells you where to search when a book goes missing.
+    - listitem:
+      - checkbox "Mark “Route diagram” as read"
+      - text: Mark “Route diagram” as read
+      - img "Drop box, then sorting, then check, then cart, then shelf": Drop box Sorting Check Cart Shelf
+    - listitem:
+      - checkbox "Mark “The four stations” as read"
+      - text: Mark “The four stations” as read
+      - list:
+        - listitem:
+          - strong: Sorting
+          - text: reads the barcode and picks a bin.
+        - listitem:
+          - strong: Check
+          - text: looks at the cover and the pages.
+        - listitem:
+          - strong: Cart
+          - text: groups books by floor.
+        - listitem:
+          - strong: Shelf
+          - text: puts each book where its call number says.
+    - listitem:
+      - checkbox "Mark “Where a failure shows up” as read"
+      - text: Mark “Where a failure shows up” as read
+      - table:
+        - rowgroup:
+          - row "Station Looks at If it stops":
+            - columnheader "Station"
+            - columnheader "Looks at"
+            - columnheader "If it stops"
+        - rowgroup:
+          - row "Sorting Barcode Unknown book":
+            - rowheader "Sorting"
+            - cell "Barcode"
+            - cell "Unknown book"
+          - row "Check Condition Held for repair":
+            - rowheader "Check"
+            - cell "Condition"
+            - cell "Held for repair"
+          - row "Cart Floor label Wrong floor":
+            - rowheader "Cart"
+            - cell "Floor label"
+            - cell "Wrong floor"
+          - row "Shelf Call number Misplaced":
+            - rowheader "Shelf"
+            - cell "Call number"
+            - cell "Misplaced"
+    - listitem:
+      - checkbox "Mark “Summary” as read"
+      - text: Mark “Summary” as read
+      - paragraph: Read the stations in order. A book that stopped early is found by the station before the one that never saw it.
+  - text: Lv 3
+  - group: Next page

@@ -1,6 +1,6 @@
 ---
 title: 'Semantic colors'
-description: 'Semantic colors are colors that carry a fixed meaning such as success, warning, danger or info, and are used for that meaning everywhere in an interface.'
+description: 'Semantic colours are colours that carry a fixed meaning such as success, warning, danger or info, and are used for that meaning everywhere in an interface.'
 type: term
 mode: wide
 area: color
@@ -14,31 +14,41 @@ describedAs:
   - 'the amber that appears when something needs care but nothing has broken yet'
   - 'a green tick, an amber triangle and a red cross that mean good, careful and bad'
   - 'the same red for every delete button and every error across a product'
+  - banner shade that signals good or bad news instantly
+  - limiting red to genuine faults and never using it as ornament
+  - badge shades meaning the same thing on every page of a product
+  - separate tones for green and red when the app goes dark
+  - info blue, caution amber and failure red picked as named tokens
 describedAsJa:
   - '完了は緑、注意は黄、問題は赤、案内は青といった色'
   - 'メッセージの性質を伝える色'
   - 'うまくいくと緑、危ないと黄色、失敗すると赤になる色の使い分け'
   - '緑のチェック、黄色の三角、赤い×で良い・注意・悪いを示す色'
   - 'どの画面でも削除やエラーにだけ同じ赤が使われる決まり'
+  - バナーの色を見るだけで、良い知らせか悪い知らせかが一目で分かる
+  - 本当の問題にだけ危険な赤を使い、飾りには使わないという取り決め
+  - どの画面でも同じ意味で使い回される、バッジや通知の色
+  - ダーク配色のとき、緑や赤の色味を別に調整しておく設計
+  - 情報は青、注意は琥珀、失敗は赤といった役割の名前で色を管理する方法
 notTheSameAs: []
-usedFor: 'A message has to say how serious it is at a glance, whether it shows as a banner, a form error, a badge or a toast. A product gives green to done, amber to take care, red to a problem and blue to information, and keeps those meanings on every screen so they work like a language. An icon or a word goes with each color, and the danger red is saved for real problems.'
+usedFor: 'A message has to say how serious it is at a glance, whether it shows as a banner, a form error, a badge or a toast. A product gives green to done, amber to take care, red to a problem and blue to information, and keeps those meanings on every screen so they work like a language. An icon or a word goes with each colour, and the danger red is saved for real problems.'
 checks:
-  - 'Each message type uses its own named color for the same meaning on every screen.'
-  - 'Every colored status also shows an icon or a word.'
-  - 'The danger color is never used for decoration.'
+  - 'Each message type uses its own named colour for the same meaning on every screen.'
+  - 'Every coloured status also shows an icon or a word.'
+  - 'The danger colour is never used for decoration.'
   - 'Each semantic text and background pair meets the AA contrast minimum.'
-  - 'The dark theme defines its own value for each semantic color.'
+  - 'The dark theme defines its own value for each semantic colour.'
 read:
   - title: 'Color usage'
     url: 'https://primer.style/product/getting-started/foundations/color-usage/'
     publisher: 'Primer'
     kind: 'Guidelines'
-    lookFor: 'the semantic colors section that ties each color to one role'
+    lookFor: 'the semantic colours section that ties each colour to one role'
   - title: 'Color'
     url: 'https://atlassian.design/foundations/color/'
     publisher: 'Atlassian Design System'
     kind: 'Guidelines'
-    lookFor: 'the color roles table with success, warning, danger and discovery'
+    lookFor: 'the colour roles table with success, warning, danger and discovery'
   - title: 'Theming'
     url: 'https://ui.shadcn.com/docs/theming'
     publisher: 'shadcn/ui'
@@ -86,11 +96,43 @@ search:
     - button
     - across
     - product
+    - banner
+    - shade
+    - signals
+    - news
+    - instantly
+    - limiting
+    - genuine
+    - faults
+    - never
+    - using
+    - ornament
+    - badge
+    - shades
+    - meaning
+    - thing
+    - page
+    - separate
+    - tones
+    - app
+    - goes
+    - dark
+    - info
+    - caution
+    - failure
+    - picked
+    - named
+    - tokens
     - 完了は緑、注意は黄、問題は赤、案内は青といった色
     - メッセージの性質を伝える色
     - うまくいくと緑、危ないと黄色、失敗すると赤になる色の使い分け
     - 緑のチェック、黄色の三角、赤い×で良い・注意・悪いを示す色
     - どの画面でも削除やエラーにだけ同じ赤が使われる決まり
+    - バナーの色を見るだけで、良い知らせか悪い知らせかが一目で分かる
+    - 本当の問題にだけ危険な赤を使い、飾りには使わないという取り決め
+    - どの画面でも同じ意味で使い回される、バッジや通知の色
+    - ダーク配色のとき、緑や赤の色味を別に調整しておく設計
+    - 情報は青、注意は琥珀、失敗は赤といった役割の名前で色を管理する方法
 ---
 
 <EntryPage />

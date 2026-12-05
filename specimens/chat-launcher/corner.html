@@ -473,8 +473,11 @@
     padding: 8px;
     border-top: 1px solid #333333;
   }
+  /* A field's own width comes from the machine (twenty of its letters, which each machine measures its own way), and a
+     window that is as wide as its content widened with it: the field is set to a width */
   .sp .compose input {
     flex: 1;
+    width: 9rem;
     min-width: 0;
     min-height: 44px;
     padding: 0 12px;

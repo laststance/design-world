@@ -14,12 +14,22 @@ describedAs:
   - 'the accessibility switch on my phone that stops the zooming when I open an app'
   - 'a website that stops the parallax scrolling for visitors who feel sick from it'
   - 'when I choose less animation in my computer settings and the page just fades instead of sliding'
+  - people with motion sickness get nauseous from page animations
+  - media query checking if the OS was asked for calmer visuals
+  - swap sliding for instant changes when the system asks for calm
+  - every effect needs a fallback so information survives without movement
+  - accessibility audit item about being able to switch animations off
 describedAsJa:
   - '滑ったり拡大したりする効果を控えめにする、または無くす設定'
   - 'めまいを感じやすい人のために派手な動きを止めるアプリ'
   - 'スマホのアクセシビリティ設定で、アプリを開くときのズームを止めるもの'
   - '気分が悪くなる人のために、視差スクロールをやめるサイト'
   - 'パソコンの設定で動きを減らすと、スライドの代わりにふわっと表示だけになること'
+  - 前庭の不調がある人が、画面の動きで気分が悪くならないようにする配慮
+  - OSがアニメを減らしてほしいと伝えているかを調べるメディアクエリ
+  - システムが静けさを求めているとき、スライドの代わりに一瞬で切り替える
+  - 動きがなくなっても必要な情報が失われないよう、代わりの表示を用意する
+  - アクセシビリティ監査で、アニメを止められるかを確認される項目
 notTheSameAs:
   - entry: animation-duration
     difference: 'how long a movement takes; shortening it still leaves movement'
@@ -40,7 +50,7 @@ read:
     publisher: 'W3C WAI'
     kind: 'Guidelines'
     lookFor: 'why motion from interaction can harm people with vestibular disorders, and how to avoid it'
-  - title: 'Respecting Users’ Motion Preferences'
+  - title: "Respecting Users' Motion Preferences"
     url: 'https://www.smashingmagazine.com/2021/10/respecting-users-motion-preferences/'
     publisher: 'Smashing Magazine'
     kind: 'Article'
@@ -88,11 +98,45 @@ search:
     - just
     - fades
     - instead
+    - sickness
+    - get
+    - nauseous
+    - animations
+    - media
+    - query
+    - checking
+    - if
+    - os
+    - was
+    - asked
+    - visuals
+    - swap
+    - instant
+    - changes
+    - system
+    - asks
+    - calm
+    - every
+    - effect
+    - needs
+    - fallback
+    - information
+    - survives
+    - without
+    - audit
+    - item
+    - being
+    - able
     - 滑ったり拡大したりする効果を控えめにする、または無くす設定
     - めまいを感じやすい人のために派手な動きを止めるアプリ
     - スマホのアクセシビリティ設定で、アプリを開くときのズームを止めるもの
     - 気分が悪くなる人のために、視差スクロールをやめるサイト
     - パソコンの設定で動きを減らすと、スライドの代わりにふわっと表示だけになること
+    - 前庭の不調がある人が、画面の動きで気分が悪くならないようにする配慮
+    - OSがアニメを減らしてほしいと伝えているかを調べるメディアクエリ
+    - システムが静けさを求めているとき、スライドの代わりに一瞬で切り替える
+    - 動きがなくなっても必要な情報が失われないよう、代わりの表示を用意する
+    - アクセシビリティ監査で、アニメを止められるかを確認される項目
 ---
 
 <EntryPage />

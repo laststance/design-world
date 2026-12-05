@@ -1,0 +1,14 @@
+{
+  "id": "scroll-snap--full-screen-sections",
+  "entry": "scroll-snap",
+  "title": "Full-screen sections that snap",
+  "origin": "original",
+  "credit": "Made for this site, December 2026, from the idea of a layout story in laststance/mui-storybook",
+  "added": "2026-12-06",
+  "keptBecause": "A focusable scroller of full-height sections with mandatory or proximity snapping chosen by radio, a row of dots that jump to a section, a left-aligned form and a strip that snaps on the other axis.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "position": 1,
+  "specimen": "scroll-snap/full-screen-sections.html"
+}

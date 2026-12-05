@@ -1,0 +1,358 @@
+<main class="sp" id="sp-top">
+  <h1>Color alias</h1>
+  <p class="lead">
+    A second name pointing at an existing scale. An alias holds no colour of its
+    own: the value stays one layer down, and the alias says what the colour is
+    for. One amber scale can answer to several meanings. Switch the theme and
+    watch which names move.
+  </p>
+  <fieldset class="choice">
+    <legend>Theme</legend>
+    <div class="opts">
+      <label class="opt"
+        ><input
+          class="vh"
+          type="radio"
+          name="theme"
+          id="al-light"
+          checked
+        /><span>Light</span></label
+      >
+      <label class="opt"
+        ><input class="vh" type="radio" name="theme" id="al-dark" /><span
+          >Dark</span
+        ></label
+      >
+    </div>
+  </fieldset>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Three aliases over one amber scale</h2>
+      <table class="aliases">
+        <thead>
+          <tr>
+            <th scope="col">Alias</th>
+            <th scope="col">Points at</th>
+            <th scope="col">Resolves to</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><code>color-warning</code></th>
+            <td><code>amber-500</code></td>
+            <td>
+              <span class="chip c500" aria-hidden="true"></span>
+              <code>#d4890a</code>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row"><code>color-pending</code></th>
+            <td><code>amber-300</code></td>
+            <td>
+              <span class="chip c300" aria-hidden="true"></span>
+              <code>#f0c260</code>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row"><code>color-warning-surface</code></th>
+            <td class="mode m-light"><code>amber-100</code></td>
+            <td class="mode m-dark"><code>amber-900</code></td>
+            <td>
+              <span class="chip surface" aria-hidden="true"></span>
+              <code class="mode m-light">#fbefd2</code>
+              <code class="mode m-dark">#4d3205</code>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="note">
+        Yellow serves as both warning and pending without a second scale. The
+        last alias is mutable: it resolves to a different step in the light
+        theme and the dark one, and nothing that asks for it is edited.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">A banner that asks for the alias</h2>
+      <div class="banner">
+        <p class="banner-text">Your plan renews in three days.</p>
+      </div>
+      <p class="note">
+        The banner reads <code>color-warning-surface</code> for its fill and
+        keeps its text readable in both themes. Swapping the theme edits the
+        alias table and nothing else.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Keep the chain at two hops</h2>
+      <pre class="code">
+button.background
+  -> color-warning
+  -> amber-500
+  = #d4890a</pre>
+      <p class="cap">Two hops: the resolved value can be read at a glance.</p>
+      <pre class="code bad">
+button.background -> a -> b -> c
+  -> d -> amber-500 = ?</pre>
+      <p class="cap">
+        Five hops: nobody can see the value without tracing it. Print the
+        resolved value beside the name in tooling.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .cap {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+
+  /* The toggle: a fieldset of radio buttons or check boxes drawn as pills */
+  .sp .choice {
+    min-width: 0;
+    margin: 0;
+    border: 0;
+    padding: 0;
+  }
+  .sp .choice legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid #767676;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .opt:hover,
+  .sp .opt.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .opt:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #14243a;
+  }
+  .sp .opt:has(input:focus-visible),
+  .sp .opt.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt span::before {
+    content: '' / '\25CB  ';
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 8px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    vertical-align: -1px;
+  }
+  .sp .opt input:checked + span::before {
+    content: '' / '\25CF  ';
+    background: currentColor;
+  }
+  .sp .opt.chk span::before {
+    content: '' / '\25A1  ';
+    border-radius: 2px;
+  }
+  .sp .opt.chk input:checked + span::before {
+    content: '' / '\25A0  ';
+    background: currentColor;
+  }
+
+  /* A listing of made-up markup or values */
+  .sp .code {
+    margin: 0;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #0f0f0f;
+    color: #d4d4d4;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  /* The mutable alias resolves differently in the two themes. */
+  .sp {
+    --surface: #fbefd2;
+    --on-surface: #3a2600;
+  }
+  .sp:has(#al-dark:checked) {
+    --surface: #4d3205;
+    --on-surface: #fbefd2;
+  }
+  .sp .mode {
+    display: none;
+  }
+  .sp:has(#al-light:checked) .m-light,
+  .sp:has(#al-dark:checked) .m-dark {
+    display: inline;
+  }
+  .sp:has(#al-light:checked) td.m-light,
+  .sp:has(#al-dark:checked) td.m-dark {
+    display: table-cell;
+  }
+
+  /* The table of aliases. */
+  .sp .aliases {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+  }
+  .sp .aliases th,
+  .sp .aliases td {
+    padding: 8px 8px 8px 0;
+    border-top: 1px solid #2e2e2e;
+    text-align: left;
+    font-weight: 500;
+    vertical-align: middle;
+  }
+  .sp .aliases thead th {
+    color: #b3b3b3;
+  }
+  .sp .chip {
+    display: inline-block;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-right: 6px;
+    border-radius: 4px;
+    vertical-align: middle;
+  }
+  .sp .chip.c500 {
+    background: #d4890a;
+  }
+  .sp .chip.c300 {
+    background: #f0c260;
+  }
+  .sp .chip.surface {
+    background: var(--surface);
+    outline: 1px solid #767676;
+  }
+
+  /* The banner drawn from the mutable alias. */
+  .sp .banner {
+    padding: 14px 16px;
+    border-radius: 10px;
+    border-left: 6px solid #d4890a;
+    background: var(--surface);
+  }
+  .sp .banner-text {
+    color: var(--on-surface);
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+  .sp .code.bad {
+    border-color: #7a3b3b;
+  }
+</style>

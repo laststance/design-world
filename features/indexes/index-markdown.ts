@@ -5,21 +5,49 @@ import type { Catalog } from '../../lib/catalog.ts'
 import { markdownLink } from '../../lib/markdown.ts'
 import { siteUrlFrom } from '../../lib/site.ts'
 
+import { ATLAS_LEAD, atlasOpening } from './atlas-view.ts'
 import {
   areaEntryLinks,
-  browseAllEntriesLink,
   CHOOSE_AN_AREA,
-  entryPageDirections,
+  DECISIONS_HEADING,
+  DECISIONS_LEAD,
+  decisionLinks,
   liveAreaLinks,
   NOTHING_PUBLISHED,
 } from './index-lists.ts'
+import type { AreaLink } from './index-lists.ts'
+
+/**
+ * Writes the list of areas as Markdown items, each linked, with its number of entries and its sentence: what the page's
+ * rows show.
+ *
+ * {@link liveContentsList} and {@link atlasAreasList} call it, so that the two copies write an area the same way.
+ *
+ * @param links - The live areas.
+ * @param siteUrl - The site's base address, or nothing while no domain is chosen.
+ * @returns One Markdown list item for each area.
+ *
+ * @example
+ * ```ts
+ * areaItems(liveAreaLinks(catalog))
+ * // => '- [Components](/atlas/components), 2 entries: The parts an interface is built from, ...'
+ * ```
+ */
+function areaItems(links: readonly AreaLink[], siteUrl?: string): string {
+  return links
+    .map(
+      (link) =>
+        `- ${markdownLink(link.label, absoluteAddress(link.address, siteUrl))}, ${link.entryCount}: ${link.description}`,
+    )
+    .join('\n')
+}
 
 /**
  * Writes the home page's "Pattern library" list as Markdown, as the page shows it: the words that send the reader
- * to an area ({@link CHOOSE_AN_AREA}), then each live area linked, with its section and its number of entries; or the
+ * to an area ({@link CHOOSE_AN_AREA}), then each live area linked, with its number of entries and its sentence; or the
  * empty state alone.
  *
- * {@link liveContentsMarkdown} calls it for the home page's Markdown copy; tests call it with plain catalogs.
+ * {@link homePageMarkdown} calls it for the home page's Markdown copy; tests call it with plain catalogs.
  *
  * @param catalog - The catalog.
  * @param siteUrl - The site's base address, or nothing while no domain is chosen.
@@ -28,7 +56,7 @@ import {
  * @example
  * ```ts
  * liveContentsList(catalog)
- * // => 'Choose an area to find a pattern.\n\n- [Components](/atlas/components), in the Atlas: 2 entries'
+ * // => 'Choose an area to find a pattern.\n\n- [Components](/atlas/components), 2 entries: The parts an interface is built from, ...'
  * ```
  */
 export function liveContentsList(catalog: Catalog, siteUrl?: string): string {
@@ -37,29 +65,53 @@ export function liveContentsList(catalog: Catalog, siteUrl?: string): string {
   if (links.length === 0) {
     return NOTHING_PUBLISHED
   }
-  const list = links
-    .map(
-      (link) =>
-        `- ${markdownLink(link.label, absoluteAddress(link.address, siteUrl))}, in the ${link.section}: ${link.entryCount}`,
-    )
-    .join('\n')
-  return `${CHOOSE_AN_AREA}\n\n${list}`
+  return `${CHOOSE_AN_AREA}\n\n${areaItems(links, siteUrl)}`
 }
 
 /**
- * Writes the Atlas index's list of live areas as Markdown, each with its number of entries, then the link to every
- * entry by name ({@link browseAllEntriesLink}), or the empty state.
+ * Writes the decisions' rows as Markdown under their heading, as the home page and the Atlas index show them: the
+ * heading, the words that lead into the rows, and each decision linked with its sentence and its facts.
+ *
+ * {@link homePageMarkdown} and {@link atlasAreasList} call it.
+ *
+ * @param catalog - The catalog.
+ * @param siteUrl - The site's base address, or nothing while no domain is chosen.
+ * @returns The Markdown section; an empty string while no decision is published, as the page shows no section.
+ *
+ * @example
+ * ```ts
+ * decisionLinksList(catalog)
+ * // => '## Decisions\n\nNot sure which variant to use? ...\n\n- [A drawer over the page or beside it?](/decisions/drawer-over-or-beside): ...'
+ * ```
+ */
+export function decisionLinksList(catalog: Catalog, siteUrl?: string): string {
+  const links = decisionLinks(catalog)
+  // No decision, no section: the page shows none either
+  if (links.length === 0) {
+    return ''
+  }
+  const items = links
+    .map(
+      (link) =>
+        `- ${markdownLink(link.title, absoluteAddress(link.address, siteUrl))}: ${link.description} (${link.facts})`,
+    )
+    .join('\n')
+  return `## ${DECISIONS_HEADING}\n\n${DECISIONS_LEAD}\n\n${items}`
+}
+
+/**
+ * Writes the Atlas index as Markdown, as the page shows it: the lead, the counts, the link to every entry by name, each
+ * live area linked with its number of entries and its sentence, and the decisions; or the empty state.
  *
  * {@link atlasAreasMarkdown} calls it for the Atlas index's Markdown copy; tests call it with plain catalogs.
  *
  * @param catalog - The catalog.
  * @param siteUrl - The site's base address, or nothing while no domain is chosen.
- * @returns A Markdown list and, under it, the link to the A to Z index; or "Nothing is published yet."
+ * @returns The page's Markdown, or "Nothing is published yet." while no area is live.
  *
  * @example
  * ```ts
- * atlasAreasList(catalog)
- * // => '- [Components](/atlas/components): 2 entries\n\n[Browse all entries](/atlas/a-z)'
+ * atlasAreasList(catalog).includes('[Browse all entries](/atlas/a-z)') // => true
  * ```
  */
 export function atlasAreasList(catalog: Catalog, siteUrl?: string): string {
@@ -68,17 +120,24 @@ export function atlasAreasList(catalog: Catalog, siteUrl?: string): string {
   if (links.length === 0) {
     return NOTHING_PUBLISHED
   }
-  const list = links
-    .map(
-      (link) =>
-        `- ${markdownLink(link.label, absoluteAddress(link.address, siteUrl))}: ${link.entryCount}`,
-    )
-    .join('\n')
-  const browse = browseAllEntriesLink(catalog)
-  // The page's link to every entry by name is in its copy too, while the A to Z index has an entry
-  return browse === null
-    ? list
-    : `${list}\n\n${markdownLink(browse.label, absoluteAddress(browse.address, siteUrl))}`
+  const { counts, mainAction } = atlasOpening(catalog)
+  return [
+    ATLAS_LEAD,
+    // The counts and the link to every entry by name stand while there is something behind them
+    ...(counts === null ? [] : [counts]),
+    ...(mainAction === null
+      ? []
+      : [
+          markdownLink(
+            mainAction.label,
+            absoluteAddress(mainAction.address, siteUrl),
+          ),
+        ]),
+    areaItems(links, siteUrl),
+    decisionLinksList(catalog, siteUrl),
+  ]
+    .filter((block) => block !== '')
+    .join('\n\n')
 }
 
 /**
@@ -117,45 +176,8 @@ export function areaEntriesList(
 }
 
 /**
- * Blume's serializer for `<EntryPageDirections />`, the home page's directions about an entry page: the words the page
- * shows, or nothing while the library lists nothing, so that the home page's `.md` copy says what the page says and
- * holds no component tag (a serializer that returned `null` would leave the tag in the copy).
- *
- * `blume.config.ts` registers it under `agents.markdownComponents`; Blume calls it while it writes the home page's
- * agent-facing Markdown.
- *
- * @returns The directions (see {@link entryPageDirections}), or an empty string while the site has no entry.
- *
- * @example
- * ```ts
- * entryPageDirectionsMarkdown() // => '' while the site has no entry
- * ```
- */
-export function entryPageDirectionsMarkdown(): string {
-  // While the site has no entry the copy, as the page, says nothing of an entry page, and keeps no tag in its place
-  return entryPageDirections(loadCatalog()) ?? ''
-}
-
-/**
- * Blume's serializer for `<LiveContents />`, the home page's list of what is live: the list as Markdown, so that the
- * home page's `.md` copy holds no component tag.
- *
- * `blume.config.ts` registers it under `agents.markdownComponents`; Blume calls it while it writes the home page's
- * agent-facing Markdown.
- *
- * @returns The words and the list (see {@link liveContentsList}).
- *
- * @example
- * ```ts
- * liveContentsMarkdown() // => 'Nothing is published yet.' while the site has no entry
- * ```
- */
-export function liveContentsMarkdown(): string {
-  return liveContentsList(loadCatalog(), siteUrlFrom(process.env))
-}
-
-/**
- * Blume's serializer for `<AtlasAreas />`, the Atlas index's list of live areas.
+ * Blume's serializer for `<AtlasAreas />`, the Atlas index's body: its Markdown, so that the page's `.md` copy holds no
+ * component tag.
  *
  * `blume.config.ts` registers it under `agents.markdownComponents`.
  *

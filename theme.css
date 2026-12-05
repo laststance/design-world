@@ -88,6 +88,10 @@
   --press-brightness: 0.82;
   --press-scale: 0.96;
 
+  /* The smallest target a mouse presses, each way (DESIGN.md, "Hit areas"): a control, a row of the page tree, a link of
+     the frame. The pill is this high. A finger's 44px stands in the rules for a touch screen. */
+  --hit-mouse: 40px;
+
   /* Blume's one corner radius (cards, code blocks, callouts, inputs) is the card radius. */
   --blume-radius: var(--r-card);
 
@@ -147,11 +151,11 @@
   box-shadow: 0 0 0 2px var(--bg);
 }
 
-/* The pill: the site's control, dark grey with white words, one line high. Every control of the site takes its shape,
-   its size and its type from this rule, by the class or, where Blume renders the control, by Blume's own mark (its
-   search button, its "Copy page", and its "Skip to content" link, which Blume draws white: white is for a page's main
-   action); a rule of its own gives a control only what sets it apart (the search field's width, the white of a page's
-   main action). */
+/* The pill: the site's control, dark grey with white words, one line high, as high as a mouse's target (--hit-mouse).
+   Every control of the site takes its shape, its size and its type from this rule, by the class or, where Blume renders
+   the control, by Blume's own mark (its search button, its "Copy page", and its "Skip to content" link, which Blume
+   draws white: white is for a page's main action); a rule of its own gives a control only what sets it apart (the
+   search field's width, the white of a page's main action). */
 .pill,
 [data-blume-search-open],
 [data-entry-page] .entry-actions [data-blume-copy-page],
@@ -160,7 +164,7 @@ body > a[href='#blume-content'] {
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  height: 36px;
+  height: var(--hit-mouse);
   padding: 0 var(--space-16);
   border: 0;
   border-radius: var(--r-pill);
@@ -180,7 +184,98 @@ body > a[href='#blume-content'] {
 @media (hover: hover) {
   .pill:hover,
   [data-entry-page] .entry-actions [data-blume-copy-page]:hover {
-    background: var(--line-2);
+    /* The colour alone: the `background` shorthand would reset the chevron of a select (below) */
+    background-color: var(--line-2);
+  }
+}
+
+/* A pill with no ground of its own: the site's name and the section links of the top bar (a stage's tab is one too,
+   in its own rule). It takes the shade of a pill under the pointer, over the time of any hover (the press rule below).
+   Its words stand where they would without it: 12px of side that a negative margin gives back. */
+.pill.pill-bare {
+  margin-inline: calc(-1 * var(--space-12));
+  padding-inline: var(--space-12);
+  background: transparent;
+}
+
+@media (hover: hover) {
+  .pill.pill-bare:hover {
+    background: var(--s4);
+  }
+}
+
+/* A native control the site draws itself: a select and a range take `appearance: none` and a look of their own. WebKit
+   (Safari, iPhone, iPad) puts a native one back to its own look, whatever a rule asks for, and clears its `box-shadow`,
+   which is the inner ring of the focus mark: the double ring is whole only where the control has no native look. A
+   native select also ignores the pill's radius there (5px, no padding) and draws its arrow a few pixels in from the
+   end in Chromium and Firefox. `select.pill` is the pill with a chevron; `select.drawn-select` is a field's select (the
+   exhibitions' pieces, which set their own ground and borders). The chevron is a 12px SVG in a data URI, its stroke
+   white (`%23fff`, the colour of `--fg`: a custom property cannot reach into a data URI), 16px in from the end. The end
+   padding clears it, so that no word of an option reaches it. These rules stand after the pill's, and their
+   `background-image` after the hover's colour, so that neither resets it. */
+select.pill,
+select.drawn-select {
+  padding-inline-end: var(--space-40);
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%23fff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4.5 6 8.5 10 4.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right var(--space-16) center;
+  background-size: 12px 12px;
+}
+
+/* A range the site draws itself: a 4px track in the third grey and a 20px thumb in the second, on the 44px height the
+   control's own rule gives (the hit area stays the whole input, so a finger lands on it). The thumb is centred on the
+   track by a margin of half the difference, which Chromium and WebKit need and Firefox does without. The focus mark is
+   the input's own box, as on every control. */
+input[type='range'].drawn-range {
+  --range-track: 4px;
+  --range-thumb: 20px;
+  appearance: none;
+  background: transparent;
+}
+
+.drawn-range::-webkit-slider-runnable-track {
+  height: var(--range-track);
+  border-radius: calc(var(--range-track) / 2);
+  background: var(--fg-3);
+}
+
+.drawn-range::-webkit-slider-thumb {
+  width: var(--range-thumb);
+  height: var(--range-thumb);
+  margin-top: calc((var(--range-track) - var(--range-thumb)) / 2);
+  border: 0;
+  border-radius: 50%;
+  appearance: none;
+  background: var(--fg-2);
+}
+
+.drawn-range::-moz-range-track {
+  height: var(--range-track);
+  border-radius: calc(var(--range-track) / 2);
+  background: var(--fg-3);
+}
+
+.drawn-range::-moz-range-thumb {
+  width: var(--range-thumb);
+  height: var(--range-thumb);
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fg-2);
+}
+
+/* The white pill: a page's main action (DESIGN.md, "The pill"), black words on the text colour (21:1). A page has one at
+   most: the pill rule above stays the control's shape, size and type, and this adds only the ground. Under the pointer
+   it falls to the second grey, a shade the dark pills do not use, so that the one white control still answers. */
+.pill.pill-main {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+@media (hover: hover) {
+  .pill.pill-main:hover {
+    background: var(--fg-2);
   }
 }
 
@@ -190,8 +285,9 @@ body > a[href='#blume-content'] {
    what moves stands under `no-preference`: what is on the control gives a little, and the shade, the give and the fade
    of a hover run over one short time, so that a release in the middle of a press eases back and never snaps. The
    control itself keeps its size, because one that shrank would slip away from a press near its edge. A button that
-   takes no focus ("Leave the specimen") is one by its role. A row of an index or a tile takes the same shade (their own
-   style sheets). The list of controls stands here once, and the three rules nest in it. */
+   takes no focus ("Leave the specimen") is one by its role. A row of the search dialog (a result, an area of its miss
+   state) is one by its place. A row of an index or a tile takes the same shade (their own style sheets). The list of
+   controls stands here once, and the three rules nest in it. */
 :is(
   button,
   [role='button'],
@@ -201,7 +297,9 @@ body > a[href='#blume-content'] {
   [data-blume-search-open],
   body > a[href='#blume-content'],
   [data-blume-nav-tree] a,
-  .entry-report
+  .entry-report,
+  [data-blume-search-dialog] [role='option'],
+  [data-blume-search-miss] a
 ) {
   &:active {
     filter: brightness(var(--press-brightness));
@@ -212,6 +310,7 @@ body > a[href='#blume-content'] {
     > * {
       transition:
         background-color var(--dur-hint) ease-out,
+        border-color var(--dur-hint) ease-out,
         color var(--dur-hint) ease-out,
         filter var(--dur-hint) ease-out,
         scale var(--dur-hint) var(--ease-out);
@@ -298,17 +397,36 @@ body > a[href='#blume-content']:focus {
 }
 
 /* What sticks under the top bar stands at the bar's own height: Blume writes 4rem into each (its sidebar from 64rem
-   on, its contents column), which this replaces. */
+   on, its contents column), which this replaces. The sidebar and the contents column are as high as their words and no
+   higher than the window under the bar, where Blume made each as high as that window always: a short page was then one
+   footer taller than its window, since the footer lay under a column that filled the window. */
 @media (min-width: 64rem) {
   [data-blume-nav-drawer] {
     top: var(--header-height);
-    height: calc(100dvh - var(--header-height));
+    height: auto;
+    max-height: calc(100dvh - var(--header-height));
   }
 }
 
 [data-blume-toc] {
   top: var(--header-height);
-  height: calc(100dvh - var(--header-height));
+  height: auto;
+  max-height: calc(100dvh - var(--header-height));
+}
+
+/* A page is at least the window high with its footer at the foot, whatever the footer's height, and it scrolls only when
+   its own words are longer: the page is a column of the bar, the grid of the sidebar, the article and the contents, and
+   the footer, and the grid takes what the window leaves. The grid keeps the full width that a block gives it (Blume sets
+   its margins to auto, which a flex item answers by shrinking to its words). */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+[data-blume-doc-grid] {
+  flex: 1 0 auto;
+  width: 100%;
 }
 
 /* The page tree, the sidebar from 64rem and the menu below it: its rows' words start at the page's sides, like the top
@@ -381,6 +499,14 @@ body > a[href='#blume-content']:focus {
   font-size: var(--type-doc-part);
   line-height: 1.2;
   letter-spacing: -0.02em;
+}
+
+/* A word that cannot break (a title with an API's name in it) breaks where it must, so that no heading widens the
+   page. A page's title is as wide as its words while a title travels (`width: fit-content`, lib/shared-transitions.ts)
+   and a heading's anchor is a flex box: both count a word's whole length as the least they can be with Blume's
+   `break-word`, and only `anywhere` lets them shrink (DESIGN.md, "Text and controls fit a phone"). */
+.prose :where(h1, h2, h3, h4, h5, h6) {
+  overflow-wrap: anywhere;
 }
 
 /* Code inside a sentence is text to read too: the mono face at the compact reading size, where Blume sets it at
@@ -471,10 +597,9 @@ a[class*='max-w-[48%]'] span.font-medium {
   color: var(--bg);
 }
 
-/* On a device with a touch screen Blume's own rows and links are 44px targets too: the page tree (the menu below
-   1024px), the path above a title, the page's actions, and the links of the footer. */
+/* On a device with a touch screen Blume's own rows and links are 44px targets too: the path above a title and the page's
+   actions (the page tree's rows: components/page-tree.css). The footer's links are the site's own (SiteFooter.astro). */
 @media (any-pointer: coarse) {
-  [data-blume-nav-tree] a,
   [data-blume-page-actions] :is(a, button, summary),
   #blume-content > nav:first-child a {
     display: flex;
@@ -482,15 +607,8 @@ a[class*='max-w-[48%]'] span.font-medium {
     min-height: 44px;
   }
 
-  /* The menu's rows are 48px, above the 44px a touch asks for: the menu rises as it opens, so a row lies between whole
-     pixels, and the two edges of a box of exactly 44px, read as floats, can come out a hair under 44. */
-  [data-blume-nav-drawer] [data-blume-nav-tree] a {
-    min-height: var(--space-48);
-  }
-
   #blume-content > nav:first-child a,
-  #blume-content .blume-heading-anchor,
-  [data-blume-footer] a {
+  #blume-content .blume-heading-anchor {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -501,6 +619,53 @@ a[class*='max-w-[48%]'] span.font-medium {
   #blume-content > nav:first-child a {
     min-width: 44px;
   }
+}
+
+/* With no touch screen a mouse presses 40px or more each way (--hit-mouse; DESIGN.md, "Hit areas"). A pill is that high
+   itself, a row of the page tree is (components/page-tree.css), and the rows of the page's rail are made so here. A link
+   of words (the path above a title, a heading's link, and the links of an entry's rows) keeps its
+   line and reaches 40px with a stretched `::after`, a part that draws nothing: it reaches 14px above and below the
+   words, which is 40px or more for a line of 12px or more, as wide as the words or 40px (a word of one short link, such
+   as "Atlas", reaches past its words, the way the top bar's sections do), and lies over no other target; it stands
+   over the page's title, which is no target and which the path above it touches. A heading's own link keeps its
+   `::after` for Blume's "#", so it takes the `::before`. */
+@media not (any-pointer: coarse) {
+  [data-blume-toc] :is(a, button, summary) {
+    display: flex;
+    align-items: center;
+    min-height: var(--hit-mouse);
+  }
+
+  :is(
+    #blume-content > nav:first-child a,
+    .entry-page[data-entry-page]
+      :is(.entry-report, .entry-source-title, .entry-variant h3 a)
+  ) {
+    position: relative;
+  }
+
+  :is(
+    #blume-content > nav:first-child a,
+    .entry-page[data-entry-page]
+      :is(.entry-report, .entry-source-title, .entry-variant h3 a)
+  )::after,
+  #blume-content .blume-heading-anchor::before {
+    position: absolute;
+    z-index: 1;
+    inset-block: calc(-1 * var(--space-14));
+    inset-inline: min(0px, calc((100% - var(--hit-mouse)) / 2));
+    content: '';
+  }
+
+  #blume-content .blume-heading-anchor {
+    position: relative;
+  }
+}
+
+/* The actions of a page that has no headings, below 1280px, stand at the end of the page (components/PageActionsMount.astro;
+   above that they are in the rail, and this mount stays empty): a space above them, as under the page's last block. */
+.page-actions-end:has(> [data-blume-page-actions]) {
+  margin-top: var(--space-24);
 }
 
 /* The search dialog's key hints, which Blume sets under 11px, at the smallest label size. */
@@ -608,7 +773,10 @@ a[class*='max-w-[48%]'] span.font-medium {
   #blume-content > [data-blume-page-end],
   .link-rows > li,
   .not-prose > .list-lead,
-  .not-prose > .empty {
+  .not-prose > .empty,
+  [data-home-page] > :is([data-page-opening], .home-stills),
+  [data-atlas-page] > :is([data-page-opening], .atlas-tiles),
+  [data-index-page] .index-section > :is(h2, .index-note) {
     animation: var(--dur-arrive) var(--ease-out)
       min(
         var(--delay-last),
@@ -620,8 +788,17 @@ a[class*='max-w-[48%]'] span.font-medium {
       backwards site-arrive;
   }
 
-  #blume-content article > p.text-lg {
+  #blume-content article > p.text-lg,
+  [data-index-page] > [data-page-opening] {
     --arrive-step: 1;
+  }
+
+  /* The front doors' picture and tiles, and the heading of each of their sections with the words under it, stand where
+     an article's second block stands. */
+  [data-home-page] > .home-stills,
+  [data-atlas-page] > .atlas-tiles,
+  [data-index-page] .index-section > :is(h2, .index-note) {
+    --arrive-step: 2;
   }
 
   #blume-content
@@ -760,6 +937,6 @@ a[class*='max-w-[48%]'] span.font-medium {
    straddles the panel's edge by a few pixels keeps its focus ring cut (32 px rows, 22 of 33 window heights from 600 to
    760 px), and WebKit on Linux ignores the padding. The row's own margin is honoured by every engine: a row that Tab
    scrolls to stands that far from the edge. */
-[data-blume-nav-drawer] a {
+[data-blume-nav-drawer] :is(a, summary) {
   scroll-margin-block: var(--space-8);
 }

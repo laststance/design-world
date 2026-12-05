@@ -13,18 +13,28 @@ describedAs:
   - 'a menu that eases open when I click instead of appearing in a blink'
   - 'an input border that gradually turns blue when I click into it'
   - 'colors that fade into each other when a dark theme is turned on rather than flipping at once'
+  - state change lasting a fifth of a second instead of jumping
+  - the knob of a settings control glides to the other end
+  - hover look that eases back to normal once the pointer leaves
+  - brief in-between movement that proves my click was registered
+  - animating every property by default makes my page sluggish and strange
 describedAsJa:
   - 'ホバーすると、いきなりではなくなめらかに色が変わるボタン'
   - '少し時間をかけて大きさや色が変わる動き'
   - 'クリックしたとき、一瞬で現れずにすっと開くメニュー'
   - '入力欄をクリックすると、枠の色がだんだん青に変わっていく動き'
   - '暗い配色に切り替えたとき、色が一気に替わらずゆっくり溶け合うこと'
+  - ポインターを外したら、元の見た目へなめらかに戻ってくれる動き
+  - 状態が変わるときの時間と変化の付け方を、プロパティごとに指定する書き方
+  - クリックが効いたことを、短い間の変化で利用者に知らせたい
+  - 動きを減らす設定の人には、変化をすぐに終わらせる対応
+  - キーボードでフォーカスしたときも、ホバーと同じように色をじわっと変えたい
 notTheSameAs:
   - entry: keyframe-animation
     difference: 'runs through set steps with no change of state to start it'
   - entry: hover-effect
     difference: 'the visual change itself; a transition only smooths it'
-usedFor: 'When a button changes color under the pointer, a switch slides to its new position, or a panel grows after a click, a transition carries the interface from one state to the next. The short in-between moment tells the person that their action registered and what changed. Without it, states snap into place, which feels abrupt and makes changes harder to follow.'
+usedFor: 'When a button changes colour under the pointer, a switch slides to its new position, or a panel grows after a click, a transition carries the interface from one state to the next. The short in-between moment tells the person that their action registered and what changed. Without it, states snap into place, which feels abrupt and makes changes harder to follow.'
 checks:
   - 'Hovering the control changes its colour over about 200 ms instead of at once.'
   - 'Moving the pointer away plays the change back smoothly to the start.'
@@ -89,11 +99,45 @@ search:
     - rather
     - flipping
     - once
+    - state
+    - lasting
+    - fifth
+    - second
+    - jumping
+    - knob
+    - settings
+    - control
+    - glides
+    - end
+    - look
+    - back
+    - normal
+    - pointer
+    - leaves
+    - brief
+    - in-between
+    - movement
+    - proves
+    - my
+    - was
+    - registered
+    - animating
+    - every
+    - default
+    - makes
+    - page
+    - sluggish
+    - strange
     - ホバーすると、いきなりではなくなめらかに色が変わるボタン
     - 少し時間をかけて大きさや色が変わる動き
     - クリックしたとき、一瞬で現れずにすっと開くメニュー
     - 入力欄をクリックすると、枠の色がだんだん青に変わっていく動き
     - 暗い配色に切り替えたとき、色が一気に替わらずゆっくり溶け合うこと
+    - ポインターを外したら、元の見た目へなめらかに戻ってくれる動き
+    - 状態が変わるときの時間と変化の付け方を、プロパティごとに指定する書き方
+    - クリックが効いたことを、短い間の変化で利用者に知らせたい
+    - 動きを減らす設定の人には、変化をすぐに終わらせる対応
+    - キーボードでフォーカスしたときも、ホバーと同じように色をじわっと変えたい
 ---
 
 <EntryPage />

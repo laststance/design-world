@@ -1,0 +1,79 @@
+- main:
+  - heading "A catalogue, grid or list" [level=1]
+  - paragraph: A listing of made-up household goods with a grid and a list view, filter chips, pagination, goods with no picture and a compact grid. The loading rows keep the room the cards will take.
+  - heading "The catalogue" [level=2]
+  - paragraph: Switch the view and the density, narrow the list with the chips and turn a page. A chip that is on is an active filter, and pressing it again removes it.
+  - form "Filters":
+    - group "Filters":
+      - text: Filters
+      - checkbox "In stock"
+      - text: In stock
+      - checkbox "On sale"
+      - text: On sale
+      - checkbox "New"
+      - text: New
+      - checkbox "Gift wrap"
+      - text: Gift wrap
+      - button "Clear filters"
+  - group "View":
+    - text: View
+    - radio "Grid" [checked]
+    - text: Grid
+    - radio "List"
+    - text: List
+  - group "Density":
+    - text: Density
+    - radio "Comfortable" [checked]
+    - text: Comfortable
+    - radio "Compact"
+    - text: Compact
+  - list "Products":
+    - listitem:
+      - link "Oak stool $48 New · Sale":
+        - /url: "#sp-top"
+    - listitem:
+      - link "Clay mug $12 Sale · Gift wrap":
+        - /url: "#sp-top"
+    - listitem:
+      - link "Wool throw $65 No photo yet":
+        - /url: "#sp-top"
+    - listitem:
+      - link "Brass lamp $79 New · Sale":
+        - /url: "#sp-top"
+    - listitem:
+      - link "Linen cushion $22 New":
+        - /url: "#sp-top"
+    - listitem:
+      - link "Glass carafe $18 Sold out":
+        - /url: "#sp-top"
+  - paragraph
+  - group "Page":
+    - text: Page
+    - radio "1" [checked]
+    - text: "1"
+    - radio "2"
+    - text: 2 Page 1 of 2
+  - heading "Loading, space reserved" [level=2]
+  - paragraph: While the next page comes, rows as tall as the real cards stand in their place, so nothing below moves when the goods arrive.
+  - list "Loading products":
+    - listitem
+    - listitem
+    - listitem
+  - heading "Hover" [level=2]
+  - paragraph: A card lifts its edge. The second holds hover on.
+  - list:
+    - listitem:
+      - link "Brass lamp $79":
+        - /url: "#sp-top"
+    - listitem:
+      - link "Brass lamp $79":
+        - /url: "#sp-top"
+  - heading "Focus" [level=2]
+  - paragraph: Tab goes from card to card. The second holds focus on.
+  - list:
+    - listitem:
+      - link "Linen cushion $22":
+        - /url: "#sp-top"
+    - listitem:
+      - link "Linen cushion $22":
+        - /url: "#sp-top"

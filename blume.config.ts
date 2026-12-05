@@ -22,11 +22,10 @@ import {
   pickPageMarkdown,
   pickRowsMarkdown,
 } from './features/galleries/gallery-markdown.ts'
+import { homePageMarkdown } from './features/home/home-markdown.ts'
 import {
   areaEntriesMarkdown,
   atlasAreasMarkdown,
-  entryPageDirectionsMarkdown,
-  liveContentsMarkdown,
 } from './features/indexes/index-markdown.ts'
 import { licenceLinksMarkdown } from './features/licence/licence-links.ts'
 import {
@@ -35,7 +34,6 @@ import {
 } from './features/system/system-markdown.ts'
 import {
   CONTENT_FOLDER,
-  isLive,
   loadCatalog,
   shownVariants,
   unpublishedIndexPages,
@@ -63,8 +61,6 @@ import {
   writeSectionLlmsFiles,
 } from './lib/section-llms.ts'
 import {
-  footerLinks,
-  LICENCE_LINE,
   SECTIONS,
   SITE_DESCRIPTION,
   SITE_NAME,
@@ -271,6 +267,12 @@ const buildSteps: AstroIntegration = {
       injectScript('head-inline', VARIANT_ADDRESS_LINE)
       injectScript('head-inline', PAGE_MOVES_LINE)
       updateConfig({
+        // Markdown renders a page's text as written: the Sätteri processor curls `'` and `"`, and turns `--` and `...`
+        // into a dash and an ellipsis, unless smart punctuation is off. Blume gives its two processors (`.md` and
+        // `.mdx`) no setting for it, and the `.mdx` one is made in Blume's own Astro configuration, out of this file's
+        // reach: only Astro's shared `markdown.smartypants` reaches both (`@astrojs/mdx` reads it when it is done).
+        // The straight marks of `DESIGN.md` ("The site's words") hold on the page a reader sees, not in the sources only.
+        markdown: { smartypants: false },
         vite: {
           // A preview server that took the next free port without a word would let a suite test another checkout's site
           preview: { strictPort: true },
@@ -343,6 +345,10 @@ export default defineConfig({
       system: { frontmatter: SYSTEM_KEYS },
     },
   },
+  // The page tree: every group is a disclosure (`<details>`), closed unless it holds the page on screen, and the rows of
+  // a closed group are left out of the page and fetched when it first opens. With 400 entries in a dozen areas a tree
+  // of every row on every page was 20,000px tall in the menu (DESIGN.md, "The page tree").
+  navigation: { sidebar: { display: 'group' } },
   // A static build; the base address is configuration (SITE_URL) and stays unset until a domain is chosen.
   deployment: {
     site: siteUrlFrom(process.env),
@@ -364,17 +370,19 @@ export default defineConfig({
   },
   // What the search dialog lists before a word is typed: the areas that have an entry, not the first pages of the tree
   search: { popular: searchPopularLinks(catalog) },
+  // One name for the page's copy action on every page ("Copy page", as an entry page and a decision say it): Blume words
+  // it "Copy as Markdown" and lets a site change a UI word only through `i18n.ui`, which asks for a list of locales. The
+  // list has the one language the site is written in, so no second language, switcher or prefixed address appears.
+  i18n: {
+    defaultLocale: 'en',
+    locales: [{ code: 'en', label: 'English' }],
+    ui: { en: { actions: { copyMarkdown: 'Copy page' } } },
+  },
   // No "Was this page helpful?" rating: without an analytics adapter the answers would go nowhere.
   feedback: false,
   // No "Open in chat": it hands the page's public address to other products, and a page copies one way only: its
   // own "Copy page".
   ai: { openInChat: false },
-  // The foot of every page: which licence covers what, in one line, and the pages of About and the licence as links,
-  // each only while it is live.
-  footer: {
-    copyright: LICENCE_LINE,
-    links: footerLinks((path) => isLive(catalog, path)),
-  },
   agents: {
     // llms.txt names the full file of each section that has a page (`<section>/llms-full.txt`)
     llmsTxt: {
@@ -396,8 +404,7 @@ export default defineConfig({
     markdownComponents: {
       EntryPage: entryPageMarkdown,
       DecisionPage: decisionPageMarkdown,
-      EntryPageDirections: entryPageDirectionsMarkdown,
-      LiveContents: liveContentsMarkdown,
+      HomePage: homePageMarkdown,
       AtlasAreas: atlasAreasMarkdown,
       AreaEntries: areaEntriesMarkdown,
       LicenceLinks: licenceLinksMarkdown,

@@ -9,13 +9,16 @@
 export const HERO_CLASS =
   'rounded-xl border border-white/10 bg-neutral-900/50 px-5 py-8 md:px-8 md:py-12'
 
-/** The line: large and tight, a few lines tall on a phone. */
+/**
+ * The line: large and tight, a few lines tall on a phone. Its lines are 38px and 60px high, whole pixels: 1.25 times
+ * 30px is 37.5, and a line that stands on a half pixel lands on one side or the other on another machine.
+ */
 export const LINE_CLASS =
-  'text-3xl leading-tight font-semibold tracking-tight text-neutral-50 sm:text-5xl'
+  'text-3xl leading-[38px] font-semibold tracking-tight text-neutral-50 sm:text-5xl sm:leading-[60px]'
 
 /** The same line on a sample of the state key. */
 export const SAMPLE_LINE_CLASS =
-  'text-sm leading-snug font-semibold text-neutral-50'
+  'text-sm leading-5 font-semibold text-neutral-50'
 
 /**
  * A copy of one of the lines, kept in the grid cell of the typed text and hidden, so that the box is as tall as the
@@ -28,13 +31,17 @@ export const TYPED_CLASS = 'col-start-1 row-start-1'
 
 /**
  * The room the caret takes: none. The caret is drawn out of the flow, so that typing a character moves nothing and the
- * words wrap where they will wrap once the line is whole.
+ * words wrap where they will wrap once the line is whole. The slot stands as high as the line and at its top, not on
+ * the letters' baseline, whose place is a machine's own to the half pixel.
  */
-export const CARET_SLOT_CLASS = 'relative inline-block w-0 align-baseline'
+export const CARET_SLOT_CLASS = 'relative inline-block h-[1lh] w-0 align-top'
 
-/** The caret: a thin bar the height of the letters, solid until the stylesheet below blinks it. */
+/**
+ * The caret: a thin bar the height of the letters, in the middle of the line, solid until the stylesheet below blinks
+ * it. Its sides are whole pixels (`round()`): 0.09em of 30px is 2.7px.
+ */
 export const CARET_CLASS =
-  'tw-caret absolute -bottom-[0.18em] left-[0.05em] h-[1em] w-[0.09em] rounded-[1px] bg-sky-300'
+  'tw-caret absolute top-[calc((1lh-1em)/2)] left-[round(0.05em,1px)] h-[1em] w-[round(0.09em,1px)] rounded-[1px] bg-sky-300'
 
 /**
  * The caret's blink: a hard on and off, as a typewriter's caret has, only for a reader who allows motion, and only for

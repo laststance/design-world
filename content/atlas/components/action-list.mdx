@@ -13,12 +13,22 @@ describedAs:
   - 'rows with an icon on the left and a shortcut or a count on the right, split into sections by thin lines'
   - 'a stack of options in a panel where one row is dimmed, one shows a spinner and one is ticked'
   - 'the body of a three-dot menu, but placed on the page by itself without any popup'
+  - reusable tappable rows for a floating surface or straight onto a page
+  - greyed-out row that explains why it is unavailable when I press it
+  - item showing a spinner and Saving that ignores repeat presses
+  - dangerous entry like Remove project kept last and separated by a line
+  - pick one or several rows with ticks from a stack of choices
 describedAsJa:
   - '小さなアイコンと名前、その下に灰色の説明の一行が付いた行が縦に並んだもの'
   - 'メニューやサイドパネルの中身で、どの行も操作になっていて、いちばん下に赤い項目があるもの'
   - '左にアイコン、右にショートカットや件数が付き、細い線でいくつかに分けられた行の並び'
   - 'パネルの中の選択肢で、薄くなった行、くるくる回る行、チェックの付いた行が混ざっているもの'
   - '三点メニューの中身だけを、ポップアップなしでそのままページに置いたもの'
+  - ポップアップに入れても、そのままページに置いてもよい、押せる行の並び
+  - 使えない項目を押すと、なぜ使えないのかを教えてくれる灰色の行
+  - 処理中は回転マークが出て、二度押ししても反応しない項目
+  - 削除のような取り返しのつかない操作だけ、区切り線の下に離して置いた一覧
+  - 一つだけ選ぶ形と、複数にチェックを付ける形を同じ見た目でそろえた行の集まり
 notTheSameAs:
   - entry: menu
     difference: 'is the surface that opens, closes and takes the focus, where an action list is only the list body, which can stand in a popup, a panel or the page itself'
@@ -28,7 +38,7 @@ notTheSameAs:
     difference: 'only shows items one under another, where each row of an action list can be pressed'
 usedFor: 'Menus, side sheets, settings panels and inline pickers use an action list for the same body: one row for each command, with a picture, a name, a line that says what it does, and a shortcut or a count at the end. Groups and lines set the rows that change something apart from the rows that only look, and a destructive command goes last. The surface around it may be a popup, a panel or the page.'
 checks:
-  - 'Every item names its job in a label, and a description, a shortcut or a count never takes the label’s place.'
+  - "Every item names its job in a label, and a description, a shortcut or a count never takes the label's place."
   - 'A command is a button that runs on Enter and Space; in a list of choices the list is a listbox whose chosen items say aria-selected true.'
   - 'An item that is off shows why, says aria-disabled, and a press on it explains instead of doing nothing.'
   - 'An item at work shows a spinner and a word such as Syncing, says aria-busy, and takes no second press until it is done.'
@@ -98,11 +108,45 @@ search:
     - without
     - any
     - popup
+    - reusable
+    - tappable
+    - floating
+    - surface
+    - straight
+    - greyed-out
+    - explains
+    - why
+    - unavailable
+    - i
+    - press
+    - item
+    - showing
+    - saving
+    - ignores
+    - repeat
+    - presses
+    - dangerous
+    - entry
+    - like
+    - remove
+    - project
+    - kept
+    - last
+    - separated
+    - pick
+    - several
+    - ticks
+    - choices
     - 小さなアイコンと名前、その下に灰色の説明の一行が付いた行が縦に並んだもの
     - メニューやサイドパネルの中身で、どの行も操作になっていて、いちばん下に赤い項目があるもの
     - 左にアイコン、右にショートカットや件数が付き、細い線でいくつかに分けられた行の並び
     - パネルの中の選択肢で、薄くなった行、くるくる回る行、チェックの付いた行が混ざっているもの
     - 三点メニューの中身だけを、ポップアップなしでそのままページに置いたもの
+    - ポップアップに入れても、そのままページに置いてもよい、押せる行の並び
+    - 使えない項目を押すと、なぜ使えないのかを教えてくれる灰色の行
+    - 処理中は回転マークが出て、二度押ししても反応しない項目
+    - 削除のような取り返しのつかない操作だけ、区切り線の下に離して置いた一覧
+    - 一つだけ選ぶ形と、複数にチェックを付ける形を同じ見た目でそろえた行の集まり
 ---
 
 <EntryPage />

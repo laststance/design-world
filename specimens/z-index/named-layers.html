@@ -1,0 +1,417 @@
+<main class="sp" id="sp-top">
+  <h1>Named layers</h1>
+  <p class="lead">
+    A z-index scale names each layer of an interface and leaves gaps between the
+    numbers. Pick a view, then pick a layer: it is lit in the drawing and
+    described below. The names and numbers are this page's own.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">View</h2>
+      <fieldset>
+        <legend class="cap">Draw the layers as</legend>
+        <div class="row">
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-view"
+              id="vw-stack"
+              checked
+            />Stacked</label
+          >
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-view"
+              id="vw-tilt"
+            />Tilted</label
+          >
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-view"
+              id="vw-bars"
+            />Bars</label
+          >
+        </div>
+      </fieldset>
+      <div class="fig fig-stack" aria-hidden="true">
+        <span class="k k0">content 0</span
+        ><span class="k k1">sticky bar 100</span
+        ><span class="k k2">side panel 200</span
+        ><span class="k k3">dialog 300</span><span class="k k4">menu 400</span
+        ><span class="k k5">toast 500</span
+        ><span class="k k6">tooltip 600</span>
+      </div>
+      <div class="fig fig-tilt" aria-hidden="true">
+        <div class="slab">
+          <span class="k k0"></span><span class="k k1"></span
+          ><span class="k k2"></span><span class="k k3"></span
+          ><span class="k k4"></span><span class="k k5"></span
+          ><span class="k k6"></span>
+        </div>
+      </div>
+      <div class="fig fig-bars" aria-hidden="true">
+        <span class="k k0">0</span><span class="k k1">100</span
+        ><span class="k k2">200</span><span class="k k3">300</span
+        ><span class="k k4">400</span><span class="k k5">500</span
+        ><span class="k k6">600</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Layer</h2>
+      <fieldset>
+        <legend class="cap">Choose a layer</legend>
+        <div class="list">
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-ly"
+              id="ly0"
+              checked
+            />content, 0</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-ly" id="ly1" />sticky bar,
+            100</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-ly" id="ly2" />side panel,
+            200</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-ly" id="ly3" />dialog,
+            300</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-ly" id="ly4" />menu,
+            400</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-ly" id="ly5" />toast,
+            500</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-ly" id="ly6" />tooltip,
+            600</label
+          >
+        </div>
+      </fieldset>
+      <p class="note rd">
+        <span class="d0"
+          >Content: the page itself, below every layer that comes and
+          goes.</span
+        >
+        <span class="d1"
+          >Sticky bar: always there, so it sits above scrolling content.</span
+        >
+        <span class="d2"
+          >Side panel: opened on purpose, so above the bar it slides
+          under.</span
+        >
+        <span class="d3"
+          >Dialog: asks for the whole attention, so above panels.</span
+        >
+        <span class="d4"
+          >Menu: opened from inside a dialog too, so above the dialog.</span
+        >
+        <span class="d5"
+          >Toast: a message that may arrive at any time, above all but
+          hints.</span
+        >
+        <span class="d6"
+          >Tooltip: a hint on a control in any layer, so the top.</span
+        >
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Why the gaps</h2>
+      <p class="note">
+        The numbers step by one hundred, so a new layer, such as a banner
+        between the bar and the panel, takes 150 without renumbering anything. A
+        one-off 9999 beats the scale for a day and breaks it for good.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp fieldset,
+  .sp legend {
+    margin: 0;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    padding: 0;
+    margin-bottom: 8px;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp .row,
+  .sp .list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .pick:hover {
+    box-shadow: inset 0 0 0 1px #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #7cb7ff;
+    background: #1d3350;
+    color: #fff;
+  }
+  .sp .pick:has(input:checked)::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #7cb7ff;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .fig {
+    display: none;
+    min-height: 220px;
+    padding: 12px;
+    border: 1px dashed #7a7a7a;
+    border-radius: 10px;
+    background: #0f0f0f;
+  }
+  .sp .fig .k {
+    display: block;
+    border: 1px solid #4a4a4a;
+    border-radius: 6px;
+    background: #1b1b1b;
+    color: #d4d4d4;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+  }
+  .sp .fig-stack {
+    position: relative;
+  }
+  .sp .fig-stack .k {
+    position: absolute;
+    left: calc(var(--i) * 14px);
+    top: calc(var(--i) * 22px);
+    width: 62%;
+    padding: 8px 10px;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.5);
+  }
+  .sp .fig-tilt {
+    place-items: center;
+    perspective: 600px;
+    overflow: hidden;
+  }
+  .sp .slab {
+    position: relative;
+    width: 150px;
+    height: 150px;
+    transform-style: preserve-3d;
+    transform: rotateX(58deg) rotateZ(-38deg);
+  }
+  .sp .fig-tilt .k {
+    position: absolute;
+    inset: 0;
+    transform: translateZ(calc(var(--i) * 16px));
+    background: rgb(27 27 27 / 0.9);
+  }
+  .sp .fig-bars {
+    gap: 8px;
+    align-content: center;
+  }
+  .sp .fig-bars .k {
+    width: calc(var(--i) * 15% + 12%);
+    padding: 4px 8px;
+  }
+  .sp .k0 {
+    --i: 0;
+  }
+  .sp .k1 {
+    --i: 1;
+  }
+  .sp .k2 {
+    --i: 2;
+  }
+  .sp .k3 {
+    --i: 3;
+  }
+  .sp .k4 {
+    --i: 4;
+  }
+  .sp .k5 {
+    --i: 5;
+  }
+  .sp .k6 {
+    --i: 6;
+  }
+  .sp .fig-stack .k0 {
+    z-index: 0;
+  }
+  .sp .fig-stack .k1 {
+    z-index: 1;
+  }
+  .sp .fig-stack .k2 {
+    z-index: 2;
+  }
+  .sp .fig-stack .k3 {
+    z-index: 3;
+  }
+  .sp .fig-stack .k4 {
+    z-index: 4;
+  }
+  .sp .fig-stack .k5 {
+    z-index: 5;
+  }
+  .sp .fig-stack .k6 {
+    z-index: 6;
+  }
+  .sp:has(#vw-stack:checked) .fig-stack {
+    display: block;
+  }
+  .sp:has(#vw-tilt:checked) .fig-tilt {
+    display: grid;
+  }
+  .sp:has(#vw-bars:checked) .fig-bars {
+    display: grid;
+  }
+  .sp:has(#ly0:checked) .fig .k0,
+  .sp:has(#ly1:checked) .fig .k1,
+  .sp:has(#ly2:checked) .fig .k2,
+  .sp:has(#ly3:checked) .fig .k3,
+  .sp:has(#ly4:checked) .fig .k4,
+  .sp:has(#ly5:checked) .fig .k5,
+  .sp:has(#ly6:checked) .fig .k6 {
+    border-color: #7cb7ff;
+    background: #1d3350;
+    color: #fff;
+  }
+  .sp .rd span {
+    display: none;
+  }
+  .sp:has(#ly0:checked) .d0,
+  .sp:has(#ly1:checked) .d1,
+  .sp:has(#ly2:checked) .d2,
+  .sp:has(#ly3:checked) .d3,
+  .sp:has(#ly4:checked) .d4,
+  .sp:has(#ly5:checked) .d5,
+  .sp:has(#ly6:checked) .d6 {
+    display: inline;
+  }
+</style>

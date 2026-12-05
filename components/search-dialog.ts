@@ -3,7 +3,7 @@ import type { UIStrings } from 'blume'
 import { liveAreas } from '../lib/catalog.ts'
 import type { Catalog } from '../lib/catalog.ts'
 import { countWords } from '../lib/count-words.ts'
-import { SITE_NAME } from '../lib/site.ts'
+import { SEARCH_PROMPT, SITE_NAME } from '../lib/site.ts'
 
 /**
  * The words of the search dialog that Blume words for documentation ("Search docs", "Search documentation…",
@@ -12,7 +12,7 @@ import { SITE_NAME } from '../lib/site.ts'
  */
 const DIALOG_WORDS = {
   label: `Search ${SITE_NAME}`,
-  placeholder: 'Search or describe a UI',
+  placeholder: SEARCH_PROMPT,
   popular: 'Browse by area',
 } as const
 

@@ -1,5 +1,5 @@
 ---
-title: Drill-Down Menu
+title: Drill-down menu
 description: A drill-down menu replaces the list on screen with the next level when an item that has children is chosen, and a Back row returns to the level before.
 type: term
 mode: wide
@@ -13,12 +13,22 @@ describedAs:
   - a menu with a back row at the top instead of fly-out panels
   - nested options that take over the same space one level at a time
   - a navigation list that goes deeper into categories without ever opening a second box
+  - phone categories that go deeper one screenful at a time
+  - choosing a parent entry pushes its children into the same frame
+  - nested links in a narrow column where flyouts get cut off
+  - each tier shows its own heading and an arrow back up
+  - settings tree for a compact sidebar with one level visible at once
 describedAsJa:
   - リスト全体が横にスライドして次の階層に入れ替わるメニュー
   - スマホの設定画面のように、行を押すと次の行の並びが差し込まれ、上に戻る矢印が付く一覧
   - 横に広がるポップアップではなく、上に「戻る」の行があるメニュー
   - 階層ごとに同じ場所を使い回して奥へ進んでいく選択肢
   - 別の箱を開かずに、カテゴリーの奥へ潜っていくナビゲーション
+  - 狭い画面の一列に階層構造を収めるため、段ごとに入れ替わる項目の並び
+  - 子のある行を選ぶと現在の並びが消えて、次の段がまるごと現れ、戻る行が付く
+  - 横へ飛び出すと画面からはみ出すので、同じ枠の中で奥へ進めたい
+  - 今どの階層にいるかを見出しで示し、一つ上へ戻れる行がある案内の一覧
+  - 左矢印で一つ上の段へ戻ると、さっき選んだ行にフォーカスが戻る
 notTheSameAs:
   - entry: cascader
     difference: a cascader is a form field that keeps the chosen path in the field, where a drill-down menu has no field and acts on the item it ends at
@@ -89,11 +99,39 @@ search:
     - opening
     - second
     - box
+    - go
+    - screenful
+    - choosing
+    - parent
+    - entry
+    - children
+    - frame
+    - links
+    - narrow
+    - column
+    - flyouts
+    - get
+    - cut
+    - each
+    - tier
+    - shows
+    - own
+    - heading
+    - tree
+    - compact
+    - sidebar
+    - visible
+    - once
     - リスト全体が横にスライドして次の階層に入れ替わるメニュー
     - スマホの設定画面のように、行を押すと次の行の並びが差し込まれ、上に戻る矢印が付く一覧
     - 横に広がるポップアップではなく、上に「戻る」の行があるメニュー
     - 階層ごとに同じ場所を使い回して奥へ進んでいく選択肢
     - 別の箱を開かずに、カテゴリーの奥へ潜っていくナビゲーション
+    - 狭い画面の一列に階層構造を収めるため、段ごとに入れ替わる項目の並び
+    - 子のある行を選ぶと現在の並びが消えて、次の段がまるごと現れ、戻る行が付く
+    - 横へ飛び出すと画面からはみ出すので、同じ枠の中で奥へ進めたい
+    - 今どの階層にいるかを見出しで示し、一つ上へ戻れる行がある案内の一覧
+    - 左矢印で一つ上の段へ戻ると、さっき選んだ行にフォーカスが戻る
 ---
 
 <EntryPage />

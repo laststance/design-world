@@ -1,5 +1,5 @@
 ---
-title: 'CSS Grid layout'
+title: 'CSS grid layout'
 description: 'CSS Grid layout is a two-dimensional layout system that splits a container into rows and columns and places its children in the cells.'
 type: term
 mode: wide
@@ -13,12 +13,22 @@ describedAs:
   - 'a page where a big photo spans two rows next to small ones'
   - 'a layout I can describe by drawing named areas like top, left and content in a text map'
   - 'a dashboard whose panels line up neatly both across and down, with some panels bigger than others'
+  - page frame of top bar, left rail, body and bottom strip
+  - tiles in the last row stretch wider than those above them
+  - make one tile occupy two slots using start and end line numbers
+  - gallery that auto-fits as many equal slots as the width allows
+  - fr units and repeat for evenly sized tracks on both axes
 describedAsJa:
   - '行と列のマス目に中身を置いた画面'
   - '縦にも横にも揃っている、線のない表のような並び'
   - '大きな写真が二行分を使い、隣に小さな写真が並ぶページ'
   - '「上」「左」「本文」のように名前を付けた区画を文字で描いて配置する方法'
   - 'ダッシュボードで、大きさの違うパネルが縦にも横にもきれいに揃う画面'
+  - 上の帯、左の柱、本文、下の帯からなる全体枠を、入れ子なしで組みたい
+  - 最後の行の項目だけ幅が変わってしまい、上の行と縦に揃わない困りごと
+  - 開始線と終了線の番号を指定して、一つの項目を二マス分にまたがらせる
+  - frの単位とrepeatで、同じ幅の枠を縦にも横にも敷き詰める記述
+  - 画面幅に応じて並ぶ数が自動で変わる、写真ギャラリーの敷き詰め方
 notTheSameAs:
   - entry: flexbox-layout
     difference: 'lays items out along one axis only'
@@ -93,11 +103,51 @@ search:
     - some
     - bigger
     - others
+    - frame
+    - bar
+    - rail
+    - body
+    - bottom
+    - strip
+    - tiles
+    - last
+    - row
+    - stretch
+    - wider
+    - above
+    - them
+    - make
+    - one
+    - tile
+    - occupy
+    - slots
+    - using
+    - start
+    - end
+    - numbers
+    - gallery
+    - auto-fits
+    - many
+    - equal
+    - width
+    - allows
+    - fr
+    - units
+    - repeat
+    - evenly
+    - sized
+    - tracks
+    - axes
     - 行と列のマス目に中身を置いた画面
     - 縦にも横にも揃っている、線のない表のような並び
     - 大きな写真が二行分を使い、隣に小さな写真が並ぶページ
     - 「上」「左」「本文」のように名前を付けた区画を文字で描いて配置する方法
     - ダッシュボードで、大きさの違うパネルが縦にも横にもきれいに揃う画面
+    - 上の帯、左の柱、本文、下の帯からなる全体枠を、入れ子なしで組みたい
+    - 最後の行の項目だけ幅が変わってしまい、上の行と縦に揃わない困りごと
+    - 開始線と終了線の番号を指定して、一つの項目を二マス分にまたがらせる
+    - frの単位とrepeatで、同じ幅の枠を縦にも横にも敷き詰める記述
+    - 画面幅に応じて並ぶ数が自動で変わる、写真ギャラリーの敷き詰め方
 ---
 
 <EntryPage />

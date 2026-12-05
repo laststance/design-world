@@ -1,0 +1,14 @@
+{
+  "id": "lightbox--gallery-overlay",
+  "entry": "lightbox",
+  "title": "Gallery with a layered viewer",
+  "origin": "original",
+  "credit": "Made for this site, December 2026, from the idea of a layout story in laststance/mui-storybook",
+  "added": "2026-12-06",
+  "keptBecause": "A gallery of drawn tiles with captions laid over them in two or four columns, and a viewer above the page with Previous and Next, zoom, a counter and Close, plus a single-image form.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "position": 2,
+  "specimen": "lightbox/GalleryOverlay.tsx"
+}

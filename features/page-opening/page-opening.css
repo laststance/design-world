@@ -1,7 +1,7 @@
 /* The opening of a page in the frame of the whole width: what kind of page this is, its name as the page's one
    headline, what it is in one sentence and, under them, how much the page holds. The decision page, the system page and
    the systems' index share it, so that the pages that open alike look alike. A page adds the parts that are its own
-   (its pills, its actions) beside these. Each rule carries the opening's root to outrank Blume's article styles, which
+   (its pills, its actions) beside these, and the home page, the Atlas index and the "Page not found" page, the front doors, open with it too. Each rule carries the opening's root to outrank Blume's article styles, which
    ignore `not-prose`. */
 
 /* The resets come first; each class rule below has the same weight and so wins by coming later. */
@@ -19,6 +19,10 @@
   justify-items: center;
   padding-top: var(--space-32);
   text-align: center;
+  /* A title or a lead is a grid item as wide as its words, so a word that cannot break (a name with no space in it)
+     must be allowed to: `anywhere`, not Blume's `break-word`, lets the item shrink to the window (DESIGN.md, "Text and
+     controls fit a phone"). */
+  overflow-wrap: anywhere;
 }
 
 [data-page-opening] .page-kicker {
@@ -70,4 +74,15 @@
 [data-page-opening] .page-facts li + li::before {
   margin-right: var(--space-8);
   content: '·';
+}
+
+/* The page's actions under its facts, in the middle: the pills that lead on from the opening. A page has one white
+   pill at most, its main action (DESIGN.md, "The pill"). */
+[data-page-opening] .page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  align-items: center;
+  justify-content: center;
+  margin-top: var(--space-32);
 }

@@ -1,5 +1,5 @@
 ---
-title: 'Progress Ring'
+title: 'Progress ring'
 description: 'A progress ring is a circular indicator whose arc fills around a track in proportion to how much of a task with a known total is done, often with the percentage in the hole.'
 type: term
 mode: wide
@@ -15,12 +15,22 @@ describedAs:
   - 'the ring that closes up as something loads'
   - 'the little circle on an uploading file that fills up, with an X in the middle to cancel'
   - 'a loading circle that does not just spin but shows how much is done'
+  - round gauge squeezed into a thumbnail-sized slot showing per cent uploaded
+  - arc that sweeps clockwise from twelve o'clock as work completes
+  - cancel control wrapped by a loop that colours in as bytes arrive
+  - dial-shaped gauge for storage used or goals reached today
+  - replace an endless spinner once the total amount is known
 describedAsJa:
   - '読み込みが進むにつれて、円のふちが少しずつ塗られていく表示'
   - '真ん中にパーセントが出る、丸い進み具合のメーター'
   - 'ぐるっと一周して完了を知らせる輪っか'
   - 'アップロード中のファイルの横で、進み具合に合わせて色が回り込んでいく小さな丸'
   - '上から時計回りに色が伸びていき、100パーセントで円が閉じる表示'
+  - ボタンの中に収まるくらい小さくて、棒では置き場がないときの進捗表示
+  - 完了までの割合に応じて弧の長さが変わる、小さな丸い表示
+  - ダッシュボードのタイルで、達成率を丸いダイヤルで見せたい
+  - 中央にキャンセルの印があり、まわりが読み込みに合わせて塗られていく
+  - ぐるぐる回り続けるだけの待ち表示を、残量が分かるものに変えたい
 notTheSameAs:
   - entry: spinner
     difference: 'loops without showing how much is left, where a ring fills to a known value'
@@ -30,7 +40,7 @@ usedFor: 'Upload chips, file rows, dashboard tiles and the middle of a pressed b
 checks:
   - 'The arc length matches the value: 25 percent covers a quarter of the circle, counted from the top.'
   - 'The ring exposes the progressbar role with its current, minimum and maximum values, and any visible percentage agrees with them.'
-  - 'A finished ring changes by an icon or a word as well as by color.'
+  - 'A finished ring changes by an icon or a word as well as by colour.'
   - 'A paused or failed ring says so in words beside it.'
   - 'Work of unknown length uses a spinner, and the ring only ever shows a known value.'
 read:
@@ -88,11 +98,49 @@ search:
     - spin
     - shows
     - much
+    - squeezed
+    - thumbnail-sized
+    - slot
+    - showing
+    - per
+    - cent
+    - uploaded
+    - arc
+    - sweeps
+    - clockwise
+    - twelve
+    - o'clock
+    - work
+    - completes
+    - control
+    - wrapped
+    - loop
+    - colours
+    - bytes
+    - arrive
+    - dial-shaped
+    - storage
+    - used
+    - goals
+    - reached
+    - today
+    - replace
+    - endless
+    - spinner
+    - once
+    - total
+    - amount
+    - known
     - 読み込みが進むにつれて、円のふちが少しずつ塗られていく表示
     - 真ん中にパーセントが出る、丸い進み具合のメーター
     - ぐるっと一周して完了を知らせる輪っか
     - アップロード中のファイルの横で、進み具合に合わせて色が回り込んでいく小さな丸
     - 上から時計回りに色が伸びていき、100パーセントで円が閉じる表示
+    - ボタンの中に収まるくらい小さくて、棒では置き場がないときの進捗表示
+    - 完了までの割合に応じて弧の長さが変わる、小さな丸い表示
+    - ダッシュボードのタイルで、達成率を丸いダイヤルで見せたい
+    - 中央にキャンセルの印があり、まわりが読み込みに合わせて塗られていく
+    - ぐるぐる回り続けるだけの待ち表示を、残量が分かるものに変えたい
 ---
 
 <EntryPage />

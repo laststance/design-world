@@ -1,6 +1,6 @@
 ---
 title: 'Alert'
-description: 'An alert is a message that tells the person about a result, change or problem, often in a colored box with an icon.'
+description: 'An alert is a message that tells the person about a result, change or problem, often in a coloured box with an icon.'
 type: term
 mode: wide
 area: components
@@ -14,22 +14,32 @@ describedAs:
   - 'a green box saying my changes were saved'
   - 'a box saying a new version is ready, with a button to refresh'
   - 'a short sentence beside a warning triangle, in a pale yellow panel'
+  - red box telling me the payment did not go through
+  - box that says the upload is finished, with a tick icon
+  - green for good, amber for caution, red for failure
+  - closable coloured panel that a screen reader announces by itself
+  - result of saving a form shown in a highlighted box
 describedAsJa:
   - '成功や失敗を知らせる色付きの箱'
   - '操作の後に出る通知の枠'
   - '保存できたと緑の箱で教えてくれる表示'
   - '新しい版が出たと、更新ボタン付きで知らせる箱'
   - '注意の三角マークと一言が薄い黄色の枠に入ったもの'
+  - 支払いに失敗したことを赤い枠で即座に知らせる表示
+  - アップロードが終わったときにチェック印つきで出る、緑色の知らせ
+  - 緑は成功、黄は注意、赤は失敗というふうに色とアイコンで区別された枠
+  - ×で閉じられて、スクリーンリーダーが自動で読み上げる色付きの枠
+  - 別のページへ飛ばさずに、いま行った操作の結果を文章の中で伝える囲み
 notTheSameAs:
   - entry: banner
     difference: 'spans the full width at the top of the page'
-usedFor: "A form saves, a payment fails, an upload finishes. The screen answers at once, in a box that stands apart from the text around it. This is feedback on the person's own action, or a warning that needs attention now, delivered without sending them off to look for the result. Color and icon separate a success from a problem at a glance."
+usedFor: "A form saves, a payment fails, an upload finishes. The screen answers at once, in a box that stands apart from the text around it. This is feedback on the person's own action, or a warning that needs attention now, delivered without sending them off to look for the result. Colour and icon separate a success from a problem at a glance."
 checks:
-  - 'Each tone has its own color and its own icon.'
+  - 'Each tone has its own colour and its own icon.'
   - 'A new alert is announced by a screen reader without moving keyboard focus.'
   - 'The close button has an accessible name and removes the alert.'
   - 'Long text wraps inside the box and nothing is cut off.'
-  - 'Text and icon meet the AA contrast minimum on the box color.'
+  - 'Text and icon meet the AA contrast minimum on the box colour.'
 read:
   - title: 'Alert'
     url: 'https://component.gallery/components/alert/'
@@ -45,7 +55,7 @@ read:
     url: 'https://www.w3.org/WAI/ARIA/apg/patterns/alert/'
     publisher: 'W3C APG'
     kind: 'Pattern'
-    lookFor: 'the live message behavior and why keyboard focus does not move'
+    lookFor: 'the live message behaviour and why keyboard focus does not move'
   - title: 'Inline Alert vs. Callout vs. Banner'
     url: 'https://namethatui.com/web/alert-callout-banner'
     publisher: 'NameThatUI'
@@ -93,11 +103,39 @@ search:
     - pale
     - yellow
     - panel
+    - red
+    - payment
+    - did
+    - go
+    - says
+    - upload
+    - finished
+    - tick
+    - icon
+    - good
+    - amber
+    - caution
+    - failure
+    - closable
+    - screen
+    - reader
+    - announces
+    - itself
+    - result
+    - saving
+    - form
+    - shown
+    - highlighted
     - 成功や失敗を知らせる色付きの箱
     - 操作の後に出る通知の枠
     - 保存できたと緑の箱で教えてくれる表示
     - 新しい版が出たと、更新ボタン付きで知らせる箱
     - 注意の三角マークと一言が薄い黄色の枠に入ったもの
+    - 支払いに失敗したことを赤い枠で即座に知らせる表示
+    - アップロードが終わったときにチェック印つきで出る、緑色の知らせ
+    - 緑は成功、黄は注意、赤は失敗というふうに色とアイコンで区別された枠
+    - ×で閉じられて、スクリーンリーダーが自動で読み上げる色付きの枠
+    - 別のページへ飛ばさずに、いま行った操作の結果を文章の中で伝える囲み
 ---
 
 <EntryPage />

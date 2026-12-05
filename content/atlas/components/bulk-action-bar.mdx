@@ -1,23 +1,38 @@
 ---
-title: Bulk Action Bar
+title: Bulk action bar
 description: A bulk action bar appears once one or more rows of a list or table are ticked, and shows how many are ticked, the actions that apply to all of them and a button that clears the selection.
 type: term
 mode: wide
 area: components
 otherNames:
   - Batch action bar
+  - Bulk actions
+  - Batch actions
+  - Bulk edit
+  - Contextual action bar
+  - Selection toolbar
 describedAs:
   - a strip that pops up once you tick some rows, with buttons for doing the same thing to all of them
   - the bar at the bottom that says how many items are chosen and offers delete or move
   - a row of buttons that takes the place of the table's toolbar when you pick several things
   - the thing that shows "3 selected" and an x to untick everything
   - a floating panel of actions that disappears again when nothing is ticked
+  - archive fifty emails at once instead of opening each one
+  - single control above the rows that selects all or none
+  - per-row icons go dim while several items are ticked
+  - removing many files asks one more question with the safe answer focused
+  - screen reader hears the running total of picked items
 describedAsJa:
   - いくつか行にチェックを入れると現れる、まとめて同じ操作をするためのボタンの帯
   - 何件選んだかを出して、削除や移動を選ばせる、画面下のバー
   - 複数の項目を選ぶと表の上のツールバーの代わりに出てくるボタンの列
   - 「3件選択中」と表示され、全部の選択を外す×が付いているもの
   - 何もチェックされていないときは消える、操作ボタンを載せた浮かぶパネル
+  - メールを何十通もまとめて既読や移動にしたいときに出てくる操作の帯
+  - 表の見出しにある一つの四角で、全行を選んだり外したりできる
+  - 複数行にチェックを入れている間は、各行の個別の操作が薄くなる
+  - まとめて削除する前に、安全な側にカーソルがある確認がもう一度出る
+  - 選択を増やすたびに、何件が対象かを読み上げてくれる
 notTheSameAs:
   - entry: checkbox
     difference: a check box ticks one row, where the bulk action bar is what the ticked rows bring in, the count and the actions for all of them
@@ -32,6 +47,8 @@ checks:
   - The bar is announced politely in a live region when the count changes, and it never covers the last row, because the end of the page keeps room for it.
   - While the bar shows, each row's own action is off, an action that cannot apply to the selection says why in words, and Delete asks a second question with the focus on the safe answer.
   - Every check box and every action has a target of 44 by 44 px on a touch screen, and the focus returns to the header's check box when the bar goes away from under it.
+  - When a search or a filter hides rows, selecting all says in words that only the shown rows are ticked and offers one control that ticks the hidden ones too, and the count in the Delete button is the number of rows that will go.
+  - Ctrl or Command with A ticks every shown row, except inside the search field, where it selects the text and leaves the selection as it was.
 read:
   - title: Bubble Menu vs. Bulk Action Bar
     url: https://namethatui.com/web/selection-toolbar
@@ -54,6 +71,11 @@ tier: 2
 search:
   keywords:
     - batch action bar
+    - bulk actions
+    - batch actions
+    - bulk edit
+    - contextual action bar
+    - selection toolbar
     - strip
     - pops
     - once
@@ -79,7 +101,6 @@ search:
     - takes
     - place
     - table's
-    - toolbar
     - pick
     - several
     - things
@@ -91,16 +112,50 @@ search:
     - everything
     - floating
     - panel
-    - actions
     - disappears
     - again
     - nothing
     - ticked
+    - archive
+    - fifty
+    - emails
+    - instead
+    - opening
+    - each
+    - one
+    - single
+    - control
+    - above
+    - selects
+    - none
+    - per-row
+    - icons
+    - go
+    - dim
+    - removing
+    - files
+    - asks
+    - more
+    - question
+    - safe
+    - answer
+    - focused
+    - screen
+    - reader
+    - hears
+    - running
+    - total
+    - picked
     - いくつか行にチェックを入れると現れる、まとめて同じ操作をするためのボタンの帯
     - 何件選んだかを出して、削除や移動を選ばせる、画面下のバー
     - 複数の項目を選ぶと表の上のツールバーの代わりに出てくるボタンの列
     - 「3件選択中」と表示され、全部の選択を外す×が付いているもの
     - 何もチェックされていないときは消える、操作ボタンを載せた浮かぶパネル
+    - メールを何十通もまとめて既読や移動にしたいときに出てくる操作の帯
+    - 表の見出しにある一つの四角で、全行を選んだり外したりできる
+    - 複数行にチェックを入れている間は、各行の個別の操作が薄くなる
+    - まとめて削除する前に、安全な側にカーソルがある確認がもう一度出る
+    - 選択を増やすたびに、何件が対象かを読み上げてくれる
 ---
 
 <EntryPage />

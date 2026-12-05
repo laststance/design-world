@@ -458,6 +458,30 @@ test('DESIGN.md gives the measure that theme.css declares as --measure: 540px, a
   )
 })
 
+test('DESIGN.md gives the smallest target of a mouse that theme.css declares as --hit-mouse: 40px each way, which the pill, a row of the page tree and a link of the frame reach', () => {
+  // Arrange
+  const designDocument = readFileSync(
+    new URL('./DESIGN.md', import.meta.url),
+    'utf8',
+  )
+  const themeStylesheet = readFileSync(
+    new URL('./theme.css', import.meta.url),
+    'utf8',
+  )
+
+  // Act
+  const declared = readCustomProperty(themeStylesheet, '--hit-mouse')
+  const documented = [...designDocument.matchAll(TOKEN_ROW)].find(
+    (row) => row.groups?.token === '--hit-mouse',
+  )?.groups?.value
+
+  // Assert
+  expect([declared, documented]).toEqual(['40px', '40px'])
+  expect(designDocument.replaceAll(/\s+/gu, ' ')).toContain(
+    'With a mouse: a pill, a row of the page tree, a link of the frame, a row of the rail',
+  )
+})
+
 test('DESIGN.md lists exactly the tokens that the comparisons check', () => {
   // Arrange
   const designDocument = readFileSync(
@@ -511,6 +535,7 @@ test('DESIGN.md lists exactly the tokens that the comparisons check', () => {
     '--space-56',
     '--space-64',
     '--measure',
+    '--hit-mouse',
     '--r-media',
     '--r-card',
     '--r-panel',
@@ -708,6 +733,7 @@ test('a heading of the site’s own style sheets that is set at a step of the ty
   expect(headings.map(({ where }) => where).toSorted()).toEqual([
     'components/SectionLinks.astro: .menu a at --type-heading-4',
     'features/decision/decision-page.css: [data-decision-page] .decision-choose h2 at --type-heading-4',
+    'features/entry/entry-decisions.css: [data-entry-page] .entry-decision h3 at --type-heading-4',
     'features/entry/entry-page.css: [data-entry-page] .entry-section-head h2 at --type-doc-part',
     'features/entry/entry-page.css: [data-entry-page] .entry-variant h3 at --type-heading-4',
     'features/exhibition/exhibition-page.css: .exhibitions-index .exhibitions-heading at --type-doc-title',
@@ -717,7 +743,9 @@ test('a heading of the site’s own style sheets that is set at a step of the ty
     'features/exhibition/exhibition-page.css: [data-exhibition-page] .exhibition-title at --type-doc-title',
     'features/exhibition/exhibition-page.css: [data-exhibition-page] .exhibition-title at --type-heading-2',
     'features/indexes/a-to-z.css: [data-a-to-z-page] .a-to-z-group h2 at --type-heading-3',
+    'features/indexes/atlas.css: [data-atlas-page] .atlas-tile-link at --type-heading-4',
     'features/indexes/decisions-index.css: [data-decisions-page] .decisions-title at --type-heading-4',
+    'features/indexes/index-page.css: [data-index-page] .index-section-title at --type-doc-part',
     'features/indexes/index-page.css: [data-index-page] .index-title at --type-display',
     'features/indexes/index-page.css: [data-index-page] .index-title at --type-doc-title',
     'features/page-opening/page-opening.css: [data-page-opening] .page-title at --type-display',
@@ -766,5 +794,31 @@ test('DESIGN.md records the terms of the two typefaces the site serves, the SIL 
     '- **Albert Sans**: SIL Open Font License 1.1 (`OFL-1.1`).',
     '- **Geist Mono**: SIL Open Font License 1.1 (`OFL-1.1`).',
     'The OFL lets the site use, bundle and serve both fonts.',
+  ])
+})
+
+// protects=the page's main action is the one white pill, black words on the text colour, falling to the second grey only
+// where a pointer hovers; fails_when=the white pill is drawn with another ground or words, or answers a hover on a touch
+// screen; no_claim=the number of white controls on a page is counted in a browser (tests/site/shell.spec.ts)
+test('the white pill is the text colour with the ground’s colour as its words, and answers a pointer only where one hovers', () => {
+  // Arrange
+  const rules = ownStyleRules().filter(({ selector }) =>
+    selector.startsWith('.pill.pill-main'),
+  )
+
+  // Act
+  const white = rules.find(({ selector }) => selector === '.pill.pill-main')
+  const hovered = rules.find(
+    ({ selector }) => selector === '.pill.pill-main:hover',
+  )
+
+  // Assert
+  expect(white?.declarations).toEqual([
+    { property: 'background', value: 'var(--fg)' },
+    { property: 'color', value: 'var(--bg)' },
+  ])
+  expect(hovered?.conditions).toEqual(['@media (hover: hover)'])
+  expect(hovered?.declarations).toEqual([
+    { property: 'background', value: 'var(--fg-2)' },
   ])
 })

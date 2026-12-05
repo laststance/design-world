@@ -15,12 +15,22 @@ describedAs:
   - 'a setting that stops a long file name from pushing the layout sideways'
   - 'the permission to cut a word wherever the line runs out, with no hyphen drawn'
   - 'the rule that makes a narrow table cell wrap a long ID across several lines'
+  - horizontal scrollbar on mobile caused by one enormous space-free token
+  - API key or hash spilling out of a narrow side panel
+  - comment text bursting out of its container on small screens
+  - flex child that will not shrink below its longest word
+  - keeping Korean words whole instead of breaking between any two characters
 describedAsJa:
   - '長いURLやコードが、枠からはみ出さずに途中で折り返される設定'
   - '切れ目のない文字列を途中で割って、チャットの吹き出しが画面より広がらないようにする指定'
   - '長いファイル名がレイアウトを横に押し広げないようにする決まり'
   - '行が尽きた所で単語を途中で切ってよいという許可で、ハイフンは付かない'
   - '狭い表のセルで、長いIDを何行かに分けて収める折り返し'
+  - スマホで横スクロールが出るのは、スペースのない巨大な文字の連なりのせい
+  - APIキーやハッシュ値が、狭いサイドパネルの端からあふれてしまう
+  - コメントの文章が、枠の外に飛び出してしまう
+  - flexの子要素が、一番長い語より狭くならず縮まない問題
+  - 韓国語の単語を、どの文字の間でも切らずに保ったまま折り返したい
 notTheSameAs:
   - entry: text-truncation
     difference: 'cuts the text off and marks the cut, so characters are hidden; word break keeps every character and splits the string across lines'
@@ -102,11 +112,49 @@ search:
     - across
     - several
     - lines
+    - horizontal
+    - scrollbar
+    - mobile
+    - caused
+    - one
+    - enormous
+    - space-free
+    - token
+    - api
+    - key
+    - hash
+    - spilling
+    - side
+    - panel
+    - comment
+    - text
+    - bursting
+    - container
+    - small
+    - screens
+    - flex
+    - child
+    - will
+    - shrink
+    - below
+    - longest
+    - keeping
+    - korean
+    - words
+    - whole
+    - any
+    - two
+    - characters
     - 長いURLやコードが、枠からはみ出さずに途中で折り返される設定
     - 切れ目のない文字列を途中で割って、チャットの吹き出しが画面より広がらないようにする指定
     - 長いファイル名がレイアウトを横に押し広げないようにする決まり
     - 行が尽きた所で単語を途中で切ってよいという許可で、ハイフンは付かない
     - 狭い表のセルで、長いIDを何行かに分けて収める折り返し
+    - スマホで横スクロールが出るのは、スペースのない巨大な文字の連なりのせい
+    - APIキーやハッシュ値が、狭いサイドパネルの端からあふれてしまう
+    - コメントの文章が、枠の外に飛び出してしまう
+    - flexの子要素が、一番長い語より狭くならず縮まない問題
+    - 韓国語の単語を、どの文字の間でも切らずに保ったまま折り返したい
 ---
 
 <EntryPage />

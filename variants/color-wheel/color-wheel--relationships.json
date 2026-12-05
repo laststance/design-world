@@ -1,0 +1,13 @@
+{
+  "id": "color-wheel--relationships",
+  "entry": "color-wheel",
+  "title": "Neighbour, triad and opposite on an oklch wheel",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
+  "keptBecause": "A hue wheel with a choice of relationship that marks where it lands, the opposite of red on three wheels, and twelve equal angles on an HSL and an oklch wheel.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "color-wheel/relationships.html"
+}

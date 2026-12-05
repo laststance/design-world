@@ -1,0 +1,57 @@
+- main:
+  - heading "Done list" [level=1]
+  - paragraph: "Two selects that name themselves: change the period, change the category, and read the count above the list."
+  - region "Done list":
+    - heading "Done list" [level=2]
+    - paragraph: Your finished jobs, newest first
+    - status: 3 wins
+    - group "Filters":
+      - text: Period
+      - combobox "Period":
+        - option "All"
+        - option "This week"
+        - option "This month" [selected]
+        - option "This year"
+        - option "Last 30 days"
+      - text: Category
+      - combobox "Category":
+        - option "All categories"
+        - option "Garden" [selected]
+        - option "Studio"
+        - option "Home"
+        - option "Learning"
+      - button "Clear"
+    - region "Wednesday, 9 December 2026":
+      - heading "Wednesday, 9 December 2026" [level=3]
+      - list:
+        - listitem: Repot the lemon seedlings Garden 09:20
+    - region "Monday, 7 December 2026":
+      - heading "Monday, 7 December 2026" [level=3]
+      - list:
+        - listitem: Mulch the herb bed Garden 14:30
+    - region "Thursday, 3 December 2026":
+      - heading "Thursday, 3 December 2026" [level=3]
+      - list:
+        - listitem: Prune the climbing rose Garden 16:25
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the filters, held still and named. Use the filters above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Labelled control" [level=3]
+        - paragraph: Each control writes its own name, Period or Category, in the control, and keeps its value in sight.
+      - listitem:
+        - heading "Category with its dot" [level=3]
+        - paragraph: The category is named in words, and the rows of the list carry its dot beside the name.
+      - listitem:
+        - heading "Count of wins" [level=3]
+        - paragraph: A pill in the heading says how many jobs match. It is a live line, so a screen reader hears each change, and it is a number, never a percentage or a goal.
+      - listitem:
+        - heading "Control focus" [level=3]
+        - paragraph: "The keyboard is on a control: a white outline stands off it, and every control is 44 px tall."
+      - listitem:
+        - heading "Clear while a filter is in force" [level=3]
+        - paragraph: A text button takes every filter away. It appears only while a filter is in force, so that it is never a button that does nothing.
+      - listitem:
+        - heading "No match" [level=3]
+        - paragraph: A view that matches nothing leaves a dashed box that says so and offers the way out, where the list was.

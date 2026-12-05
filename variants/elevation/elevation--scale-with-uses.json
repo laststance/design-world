@@ -1,0 +1,14 @@
+{
+  "id": "elevation--scale-with-uses",
+  "entry": "elevation",
+  "title": "Which use takes which step",
+  "origin": "original",
+  "credit": "Made for this site, December 2026, from the idea of a token story in laststance/mui-storybook",
+  "added": "2026-12-06",
+  "keptBecause": "A numbered ladder of seven steps from the page surface to a dialog, each tied to the use that takes it, on a light ground and on a dark ground with a lighter surface, and a card that lifts one use on hover and focus.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "elevation/scale-with-uses.html",
+  "position": 2
+}

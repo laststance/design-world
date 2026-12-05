@@ -1,0 +1,670 @@
+<main class="sp" id="sp-top">
+  <h1>A form in numbered sections</h1>
+  <p class="lead">
+    One request form laid out three ways: sections in a plain stack, as an
+    accordion where one is open at a time, and as steps. Numbers can be switched
+    off, and the error and sending states stand beside them.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Numbers</h2>
+      <fieldset>
+        <legend class="cap">Section numbers</legend>
+        <div class="row">
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-num"
+              id="num-on"
+              checked
+            />Shown</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-num" id="num-off" />Without
+            numbers</label
+          >
+        </div>
+      </fieldset>
+    </section>
+
+    <section class="cell">
+      <h2 class="state">Plain sections</h2>
+      <p class="note">
+        Every section is open, stacked, each under its own heading.
+      </p>
+      <form class="frm" aria-label="Plain sections request form">
+        <fieldset class="sec">
+          <legend>
+            <span class="num" aria-hidden="true">1</span>About you
+          </legend>
+          <div class="f">
+            <label for="p-name">Name</label><input id="p-name" type="text" />
+          </div>
+          <div class="f">
+            <label for="p-team">Team name</label
+            ><input id="p-team" type="text" />
+          </div>
+        </fieldset>
+        <fieldset class="sec">
+          <legend>
+            <span class="num" aria-hidden="true">2</span>Your project
+          </legend>
+          <div class="f">
+            <label for="p-title">Project title</label
+            ><input id="p-title" type="text" />
+          </div>
+          <div class="f">
+            <label for="p-budget">Budget range</label>
+            <select id="p-budget">
+              <option>Under 5 thousand</option>
+              <option>5 to 20 thousand</option>
+              <option>Over 20 thousand</option>
+            </select>
+          </div>
+        </fieldset>
+        <fieldset class="sec">
+          <legend>
+            <span class="num" aria-hidden="true">3</span>Review and send
+          </legend>
+          <div class="f">
+            <label for="p-notes">Notes for us</label
+            ><textarea id="p-notes" rows="2"></textarea>
+          </div>
+          <label class="chk"
+            ><input id="p-ok" type="checkbox" />I agree to be contacted about
+            this request</label
+          >
+          <button type="button" class="go">Send the request</button>
+        </fieldset>
+      </form>
+    </section>
+
+    <section class="cell">
+      <h2 class="state">Accordion, one open at a time</h2>
+      <p class="note">
+        Native details elements that share a name: opening one closes the
+        others.
+      </p>
+      <form class="frm" aria-label="Accordion request form">
+        <details class="acc" name="sp-acc" open>
+          <summary>
+            <span class="num" aria-hidden="true">1</span>About you
+          </summary>
+          <div class="accbody">
+            <div class="f">
+              <label for="a-name">Name</label><input id="a-name" type="text" />
+            </div>
+            <div class="f">
+              <label for="a-team">Team name</label
+              ><input id="a-team" type="text" />
+            </div>
+          </div>
+        </details>
+        <details class="acc" name="sp-acc">
+          <summary>
+            <span class="num" aria-hidden="true">2</span>Your project
+          </summary>
+          <div class="accbody">
+            <div class="f">
+              <label for="a-title">Project title</label
+              ><input id="a-title" type="text" />
+            </div>
+            <div class="f">
+              <label for="a-budget">Budget range</label>
+              <select id="a-budget">
+                <option>Under 5 thousand</option>
+                <option>5 to 20 thousand</option>
+                <option>Over 20 thousand</option>
+              </select>
+            </div>
+          </div>
+        </details>
+        <details class="acc" name="sp-acc">
+          <summary>
+            <span class="num" aria-hidden="true">3</span>Review and send
+          </summary>
+          <div class="accbody">
+            <div class="f">
+              <label for="a-notes">Notes for us</label
+              ><textarea id="a-notes" rows="2"></textarea>
+            </div>
+            <label class="chk"
+              ><input id="a-ok" type="checkbox" />I agree to be contacted about
+              this request</label
+            >
+            <button type="button" class="go">Send the request</button>
+          </div>
+        </details>
+      </form>
+    </section>
+
+    <section class="cell wide">
+      <h2 class="state">Steps</h2>
+      <p class="note">
+        One section at a time. Pick the step; the arrow keys move between the
+        steps and the fields of the open one stay in order.
+      </p>
+      <form class="frm" aria-label="Steps request form">
+        <fieldset class="stepnav">
+          <legend class="cap">Step <span class="stepof"></span></legend>
+          <div class="row">
+            <label class="pick"
+              ><input
+                class="vh"
+                type="radio"
+                name="sp-st"
+                id="st-1"
+                checked
+              /><span class="num" aria-hidden="true">1</span>About you</label
+            >
+            <label class="pick"
+              ><input class="vh" type="radio" name="sp-st" id="st-2" /><span
+                class="num"
+                aria-hidden="true"
+                >2</span
+              >Your project</label
+            >
+            <label class="pick"
+              ><input class="vh" type="radio" name="sp-st" id="st-3" /><span
+                class="num"
+                aria-hidden="true"
+                >3</span
+              >Review and send</label
+            >
+          </div>
+        </fieldset>
+        <fieldset class="sec panel p-1">
+          <legend>About you</legend>
+          <div class="f">
+            <label for="s-name">Name</label><input id="s-name" type="text" />
+          </div>
+          <div class="f">
+            <label for="s-team">Team name</label
+            ><input id="s-team" type="text" />
+          </div>
+        </fieldset>
+        <fieldset class="sec panel p-2">
+          <legend>Your project</legend>
+          <div class="f">
+            <label for="s-title">Project title</label
+            ><input id="s-title" type="text" />
+          </div>
+          <div class="f">
+            <label for="s-budget">Budget range</label>
+            <select id="s-budget">
+              <option>Under 5 thousand</option>
+              <option>5 to 20 thousand</option>
+              <option>Over 20 thousand</option>
+            </select>
+          </div>
+        </fieldset>
+        <fieldset class="sec panel p-3">
+          <legend>Review and send</legend>
+          <div class="f">
+            <label for="s-notes">Notes for us</label
+            ><textarea id="s-notes" rows="2"></textarea>
+          </div>
+          <label class="chk"
+            ><input id="s-ok" type="checkbox" />I agree to be contacted about
+            this request</label
+          >
+          <button type="button" class="go">Send the request</button>
+        </fieldset>
+      </form>
+    </section>
+
+    <section class="cell">
+      <h2 class="state">Errors, with a summary</h2>
+      <p class="note">
+        The summary names every problem and each line leads to its field; each
+        field says what is wrong beside it.
+      </p>
+      <form class="frm" aria-label="Request form with errors">
+        <div class="summary" role="group" aria-labelledby="e-sum">
+          <p class="st" id="e-sum">2 things need fixing</p>
+          <ul>
+            <li><a href="#e-name">Enter your name</a></li>
+            <li><a href="#e-budget">Choose a budget range</a></li>
+          </ul>
+        </div>
+        <fieldset class="sec">
+          <legend>
+            <span class="num" aria-hidden="true">1</span>About you
+          </legend>
+          <div class="f bad">
+            <label for="e-name">Name</label>
+            <input
+              id="e-name"
+              type="text"
+              aria-invalid="true"
+              aria-describedby="e-name-m"
+            />
+            <p class="msg" id="e-name-m">
+              <span aria-hidden="true">✕ </span>Enter your name.
+            </p>
+          </div>
+        </fieldset>
+        <fieldset class="sec">
+          <legend>
+            <span class="num" aria-hidden="true">2</span>Your project
+          </legend>
+          <div class="f bad">
+            <label for="e-budget">Budget range</label>
+            <select
+              id="e-budget"
+              aria-invalid="true"
+              aria-describedby="e-budget-m"
+            >
+              <option>Choose one</option>
+              <option>Under 5 thousand</option>
+              <option>Over 5 thousand</option>
+            </select>
+            <p class="msg" id="e-budget-m">
+              <span aria-hidden="true">✕ </span>Choose a budget range.
+            </p>
+          </div>
+        </fieldset>
+      </form>
+    </section>
+
+    <section class="cell">
+      <h2 class="state">Sending</h2>
+      <p class="note">
+        The fields lock, the button says what is happening and a status line
+        says it in words.
+      </p>
+      <form
+        class="frm"
+        aria-label="Request form while sending"
+        aria-busy="true"
+      >
+        <fieldset class="sec" disabled>
+          <legend>
+            <span class="num" aria-hidden="true">3</span>Review and send
+          </legend>
+          <div class="f">
+            <label for="g-notes">Notes for us</label
+            ><textarea id="g-notes" rows="2">Please call after noon.</textarea>
+          </div>
+        </fieldset>
+        <button type="button" class="go" aria-disabled="true">
+          <span class="spin" aria-hidden="true"></span>Sending…
+        </button>
+        <p class="sendnote" role="status">Sending your request. Please wait.</p>
+      </form>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp fieldset,
+  .sp legend,
+  .sp form {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    padding: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #f5a524;
+    outline-offset: 2px;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .pick:hover {
+    box-shadow: inset 0 0 0 1px #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #f5a524;
+    background: #2a2008;
+    color: #fff;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #f5a524;
+    outline-offset: 2px;
+  }
+  .sp .row .pick:has(input:checked):not(.stepchip)::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f5a524;
+  }
+
+  /* The form */
+  .sp .frm {
+    display: grid;
+    gap: 12px;
+  }
+  .sp .sec {
+    display: grid;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid #3a3a3a;
+    border-radius: 10px;
+    background: #181818;
+  }
+  .sp .sec legend {
+    float: left;
+    width: 100%;
+    margin-bottom: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .sp .sec legend + * {
+    clear: both;
+  }
+  .sp .num {
+    display: inline-grid;
+    place-items: center;
+    width: 1.625rem;
+    height: 1.625rem;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: #f5a524;
+    color: #1a1204;
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+  .sp:has(#num-off:checked) .num {
+    display: none;
+  }
+  .sp .f {
+    display: grid;
+    gap: 4px;
+  }
+  .sp .f label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .f input,
+  .sp .f select,
+  .sp .f textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: 9px 12px;
+    border: 1px solid #8a8a8a;
+    border-radius: 10px;
+    background: #101010;
+    color: #fff;
+    font: inherit;
+    font-size: 0.9375rem;
+  }
+  .sp .chk {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .chk input {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    accent-color: #f5a524;
+  }
+  .sp .go {
+    justify-self: start;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 10px;
+    background: #f5a524;
+    color: #1a1204;
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sp .go:hover {
+    background: #ffc15a;
+  }
+  .sp .go[aria-disabled='true'] {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #3a3a3a;
+    color: #e4e4e4;
+    cursor: progress;
+  }
+  .sp .go[aria-disabled='true']:hover {
+    background: #3a3a3a;
+  }
+
+  /* Accordion */
+  .sp .acc {
+    border: 1px solid #3a3a3a;
+    border-radius: 10px;
+    background: #181818;
+  }
+  .sp .acc summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 14px;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  .sp .acc summary::-webkit-details-marker {
+    display: none;
+  }
+  .sp .acc summary::after {
+    content: '+';
+    margin-left: auto;
+    padding-left: 12px;
+    font-size: 1.25rem;
+    color: #f5a524;
+  }
+  .sp .acc[open] summary::after {
+    content: '−';
+  }
+  .sp .accbody {
+    display: grid;
+    gap: 10px;
+    padding: 4px 14px 14px;
+  }
+
+  /* Steps */
+  .sp .stepof::before {
+    content: '1 of 3';
+  }
+  .sp:has(#st-2:checked) .stepof::before {
+    content: '2 of 3';
+  }
+  .sp:has(#st-3:checked) .stepof::before {
+    content: '3 of 3';
+  }
+  .sp .stepnav .num {
+    margin-right: 0;
+  }
+  .sp .panel {
+    display: none;
+  }
+  .sp:has(#st-1:checked) .p-1,
+  .sp:has(#st-2:checked) .p-2,
+  .sp:has(#st-3:checked) .p-3 {
+    display: grid;
+  }
+
+  /* Errors */
+  .sp .summary {
+    display: grid;
+    gap: 6px;
+    padding: 12px 14px;
+    border: 2px solid #ff8a80;
+    border-radius: 10px;
+    background: #2a1210;
+  }
+  .sp .summary .st {
+    font-weight: 700;
+    color: #ffb4ab;
+  }
+  .sp .summary a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .sp .bad input,
+  .sp .bad select {
+    border-color: #ff8a80;
+    border-width: 2px;
+  }
+  .sp .msg {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #ffb4ab;
+  }
+
+  /* Sending */
+  .sp fieldset:disabled {
+    opacity: 0.75;
+  }
+  .sp .spin {
+    width: 14px;
+    height: 14px;
+    border: 2px solid #8a8a8a;
+    border-top-color: #fff;
+    border-radius: 50%;
+  }
+  .sp .sendnote {
+    font-size: 0.875rem;
+    color: #d4d4d4;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .go {
+      transition: background-color 0.15s ease;
+    }
+  }
+</style>

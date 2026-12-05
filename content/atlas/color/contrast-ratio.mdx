@@ -1,6 +1,6 @@
 ---
 title: 'Contrast ratio'
-description: 'Contrast ratio is the ratio of the relative luminance of two colors, from 1:1 to 21:1, used to judge legibility.'
+description: 'Contrast ratio is the ratio of the relative luminance of two colours, from 1:1 to 21:1, used to judge legibility.'
 type: term
 mode: wide
 area: color
@@ -14,20 +14,30 @@ describedAs:
   - 'the number like 4.5 to 1 that a checker gives for text on a background'
   - 'yellow text on a white page that you can barely see'
   - 'a pass or fail score for how readable two colors are side by side'
+  - checker that tells me if my text colour passes the accessibility minimum
+  - pale captions that vanish on a phone in bright sun
+  - washed-out lettering on a pale panel that low-vision readers cannot make out
+  - dark theme where the body copy is too dim against the black
+  - is faint hint text inside a field legible enough to ship
 describedAsJa:
   - '文字が背景の色からどれだけはっきり浮き出るか'
   - '白地に薄い灰色で読みにくい文字'
   - '背景と文字の色を入れると出る、4.5対1のような数字'
   - '白い画面に黄色い文字で、ほとんど読めない状態'
   - '背景の上の文字が読みやすいかを、合格か不合格かで示す値'
+  - 文字色と背景色の組み合わせがアクセシビリティの基準を満たすか調べるツール
+  - 屋外の明るい日差しの下だとスマホの薄い文字が見えない問題
+  - ダークテーマで本文が暗すぎて背景に埋もれて読めない
+  - 入力欄のうすいヒント文字や線が見えるか、公開前に確かめる作業
+  - おしゃれな淡い灰色の注釈が、実は目の悪い人には読めないこと
 notTheSameAs: []
-usedFor: 'Anyone reading in bright sunlight, on a cheap monitor or with weak eyesight depends on the gap between a color and the one behind it. Teams measure that gap for body text, placeholder text, icons and input borders and compare it with an accessibility minimum before a color pair ships. It decides whether pale gray captions are readable or only stylish, and every theme gets its own check.'
+usedFor: 'Anyone reading in bright sunlight, on a cheap monitor or with weak eyesight depends on the gap between a colour and the one behind it. Teams measure that gap for body text, placeholder text, icons and input borders and compare it with an accessibility minimum before a colour pair ships. It decides whether pale grey captions are readable or only stylish, and every theme gets its own check.'
 checks:
   - 'Normal body text meets the AA minimum against its background.'
   - 'Large text meets the lower AA minimum against its background.'
   - 'Icons and input borders meet the minimum for interface parts against their background.'
   - 'Placeholder text meets the AA minimum against the field background.'
-  - 'Each color theme passes the same checks on its own.'
+  - 'Each colour theme passes the same checks on its own.'
 read:
   - title: 'Understanding Success Criterion 1.4.3: Contrast (Minimum)'
     url: 'https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html'
@@ -48,7 +58,7 @@ read:
     url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Colors/Using_color_wisely'
     publisher: 'MDN Web Docs'
     kind: 'Documentation'
-    lookFor: 'the color and accessibility part on keeping enough contrast for readers'
+    lookFor: 'the colour and accessibility part on keeping enough contrast for readers'
 see: []
 platform: any
 tier: 1
@@ -87,11 +97,51 @@ search:
     - two
     - colors
     - side
+    - tells
+    - me
+    - if
+    - my
+    - passes
+    - accessibility
+    - minimum
+    - pale
+    - captions
+    - vanish
+    - phone
+    - bright
+    - sun
+    - washed-out
+    - lettering
+    - panel
+    - low-vision
+    - readers
+    - cannot
+    - make
+    - dark
+    - theme
+    - body
+    - copy
+    - too
+    - dim
+    - against
+    - black
+    - faint
+    - hint
+    - inside
+    - field
+    - legible
+    - enough
+    - ship
     - 文字が背景の色からどれだけはっきり浮き出るか
     - 白地に薄い灰色で読みにくい文字
     - 背景と文字の色を入れると出る、4.5対1のような数字
     - 白い画面に黄色い文字で、ほとんど読めない状態
     - 背景の上の文字が読みやすいかを、合格か不合格かで示す値
+    - 文字色と背景色の組み合わせがアクセシビリティの基準を満たすか調べるツール
+    - 屋外の明るい日差しの下だとスマホの薄い文字が見えない問題
+    - ダークテーマで本文が暗すぎて背景に埋もれて読めない
+    - 入力欄のうすいヒント文字や線が見えるか、公開前に確かめる作業
+    - おしゃれな淡い灰色の注釈が、実は目の悪い人には読めないこと
 ---
 
 <EntryPage />

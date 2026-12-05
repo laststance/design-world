@@ -1,0 +1,56 @@
+- main:
+  - heading "Done list" [level=1]
+  - paragraph: Open Filter to choose, then remove a chip to take its filter away. Clear all takes every chip away.
+  - region "Done list":
+    - heading "Done list" [level=2]
+    - paragraph: Your finished jobs, newest first
+    - status: 3 wins
+    - button "Filter 2 applied"
+    - button "Clear all"
+    - list "Applied filters":
+      - listitem:
+        - text: "Completed: This month"
+        - 'button "Remove filter: Completed: This month"'
+      - listitem:
+        - text: Garden
+        - 'button "Remove filter: Garden"'
+    - region "Wednesday, 9 December 2026":
+      - heading "Wednesday, 9 December 2026" [level=3]
+      - list:
+        - listitem: Repot the lemon seedlings Garden 09:20
+    - region "Monday, 7 December 2026":
+      - heading "Monday, 7 December 2026" [level=3]
+      - list:
+        - listitem: Mulch the herb bed Garden 14:30
+    - region "Thursday, 3 December 2026":
+      - heading "Thursday, 3 December 2026" [level=3]
+      - list:
+        - listitem: Prune the climbing rose Garden 16:25
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the filters, held still and named. Use the filters above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Filter button with a count" [level=3]
+        - paragraph: One button opens the popover. A badge on it counts the filters in force, and its name says the count in words.
+      - listitem:
+        - heading "Choice in the popover" [level=3]
+        - paragraph: The popover holds the periods and the categories as radio choices; the one in force has a border and a lighter fill.
+      - listitem:
+        - heading "Applied chip" [level=3]
+        - paragraph: "A filter in force stays in sight as a chip with a cross; the cross is named by what it removes, such as Remove filter: Garden, and has a 44 px target."
+      - listitem:
+        - heading "Period chip" [level=3]
+        - paragraph: "The period reads as a sentence, Completed: This month. A period of All has no chip, since a chip stands only for something the reader chose."
+      - listitem:
+        - heading "Count of wins" [level=3]
+        - paragraph: A pill in the heading says how many jobs match. It is a live line, so a screen reader hears each change, and it is a number, never a percentage or a goal.
+      - listitem:
+        - heading "Control focus" [level=3]
+        - paragraph: "The keyboard is on a control: a white outline stands off it, and every control is 44 px tall."
+      - listitem:
+        - heading "Clear while a filter is in force" [level=3]
+        - paragraph: A text button takes every filter away. It appears only while a filter is in force, so that it is never a button that does nothing.
+      - listitem:
+        - heading "No match" [level=3]
+        - paragraph: A view that matches nothing leaves a dashed box that says so and offers the way out, where the list was.

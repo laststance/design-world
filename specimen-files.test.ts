@@ -9,6 +9,7 @@ import {
   loadCatalog,
   specimenFile,
   specimenFileOfPiece,
+  stillFile,
 } from './lib/catalog.ts'
 
 /** A recording that stands beside a variant's file: its still, its still for a phone's stage, its accessibility tree. */
@@ -26,6 +27,20 @@ test('has the file every variant names as its specimen under specimens/, so that
   // Assert
   expect(catalog.variants.length).toBeGreaterThan(0)
   expect(variantsWithoutSpecimenFile).toEqual([])
+})
+
+test("has the still of a phone's stage beside every variant file, a mobile variant's too, so that the stage never draws a still of another width than the specimen that replaces it", () => {
+  // Arrange
+  const catalog = loadCatalog()
+
+  // Act
+  const variantsWithoutNarrowStill = catalog.variants
+    .filter((variant) => !existsSync(stillFile(variant, 'narrow')))
+    .map((variant) => variant.id)
+
+  // Assert
+  expect(catalog.variants.length).toBeGreaterThan(0)
+  expect(variantsWithoutNarrowStill).toEqual([])
 })
 
 test('has a variant file for every committed still and accessibility tree, so that no recording outlives its variant', () => {
@@ -127,6 +142,12 @@ function filesLoadedFrom(
 }
 
 /**
+ * The one window whose parser reads every fragment: a window of its own for each of the specimens' fragments cost more
+ * than reading the fragment, so the time of the scan grew by the window's cost with each static specimen.
+ */
+const PARSING_WINDOW = new Window()
+
+/**
  * Finds what a browser would run in a fragment of markup: a `<script>` element and an event-handler attribute
  * (`onclick`, `onerror`), read from the document the parser makes of it, as a browser does.
  *
@@ -134,9 +155,11 @@ function filesLoadedFrom(
  * @returns One line for each, such as `<script>` or `onclick on <button>`; none for markup and styles alone.
  */
 function runnableIn(markup: string): string[] {
-  const window = new Window()
   // The parser reads the markup as a browser does, and runs none of it
-  const document = new window.DOMParser().parseFromString(markup, 'text/html')
+  const document = new PARSING_WINDOW.DOMParser().parseFromString(
+    markup,
+    'text/html',
+  )
   return Array.from(document.querySelectorAll('*')).flatMap((element) => [
     // A script element runs its code when the fragment is put on a page
     ...(element.localName === 'script' ? ['<script>'] : []),

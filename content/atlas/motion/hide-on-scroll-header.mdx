@@ -1,5 +1,5 @@
 ---
-title: 'Hide-on-Scroll Header'
+title: 'Hide-on-scroll header'
 description: 'A hide-on-scroll header is a top bar that slides out of view while the page is scrolled down and slides back in at the first scroll up, wherever the page stands.'
 type: term
 mode: wide
@@ -15,17 +15,27 @@ describedAs:
   - 'the strip of menu buttons on a phone page that slides up out of sight as I go down the feed'
   - 'a bar that pops back the moment I flick the page the other way, without a trip to the very top'
   - 'the toolbar that hides while I move through a long list so the content gets more of the screen'
+  - nav bar hogs screen space on mobile while reading a long article
+  - scroll direction detection to toggle the visibility of the top navigation
+  - bar that tucks away going forward and returns on a tiny reverse
+  - bar must stay while I type in its search field
+  - logo strip tucked away while reading, back on a slight flick
 describedAsJa:
   - '下にスクロールすると消えて、上に戻すとまた出てくる上のバー'
   - '読んでいる間は邪魔にならないよう引っ込むヘッダー'
   - '長いフィードを下っていくと上へ隠れていく、スマホ画面のメニューの帯'
   - 'ページを少し逆向きに動かしただけで、一番上まで戻らなくてもすっと現れるバー'
   - '長い一覧を見ている間は隠れて、画面を広く使わせてくれるツールバー'
+  - 長い記事を読む間、スマホでナビゲーションバーが画面を占領して邪魔
+  - スクロールの向きを見分けて、上のナビの表示と非表示を切り替える実装
+  - 読み進める間はしまわれ、ほんの少し戻しただけで再び出てくる上の帯
+  - 上の帯の中の検索欄に入力している間は、スクロールしても消えないでほしい
+  - ニュースサイトで、読む間はロゴの帯が見えなくなり、軽く戻すと現れる
 notTheSameAs:
   - entry: sticky-positioning
     difference: a sticky bar never leaves once it holds; this header leaves on the way down and returns on the way up
   - entry: site-header
-    difference: the site header is the bar and what it holds; this entry is the behavior that hides it while the page scrolls
+    difference: the site header is the bar and what it holds; this entry is the behaviour that hides it while the page scrolls
 usedFor: 'Long feeds, articles and listings, mostly on a phone, use it to give the content the whole screen while the reader goes down. The bar returns at the first scroll up, so search, the menu and the other sections are one flick away from any point of the page. It trades a strip of screen that is always taken for a bar that shows up when it is looked for.'
 checks:
   - The header stays in its place until the page is scrolled down past its first screen.
@@ -92,11 +102,42 @@ search:
     - content
     - more
     - screen
+    - nav
+    - hogs
+    - space
+    - mobile
+    - reading
+    - article
+    - direction
+    - detection
+    - toggle
+    - visibility
+    - navigation
+    - tucks
+    - away
+    - going
+    - forward
+    - returns
+    - tiny
+    - reverse
+    - must
+    - stay
+    - type
+    - search
+    - field
+    - logo
+    - tucked
+    - slight
     - 下にスクロールすると消えて、上に戻すとまた出てくる上のバー
     - 読んでいる間は邪魔にならないよう引っ込むヘッダー
     - 長いフィードを下っていくと上へ隠れていく、スマホ画面のメニューの帯
     - ページを少し逆向きに動かしただけで、一番上まで戻らなくてもすっと現れるバー
     - 長い一覧を見ている間は隠れて、画面を広く使わせてくれるツールバー
+    - 長い記事を読む間、スマホでナビゲーションバーが画面を占領して邪魔
+    - スクロールの向きを見分けて、上のナビの表示と非表示を切り替える実装
+    - 読み進める間はしまわれ、ほんの少し戻しただけで再び出てくる上の帯
+    - 上の帯の中の検索欄に入力している間は、スクロールしても消えないでほしい
+    - ニュースサイトで、読む間はロゴの帯が見えなくなり、軽く戻すと現れる
 ---
 
 <EntryPage />

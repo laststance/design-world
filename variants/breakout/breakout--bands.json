@@ -1,0 +1,14 @@
+{
+  "id": "breakout--bands",
+  "entry": "breakout",
+  "title": "Full-width bands",
+  "origin": "original",
+  "credit": "Made for this site, December 2026, from the idea of a layout story in laststance/mui-storybook",
+  "added": "2026-12-06",
+  "keptBecause": "Full-width horizontal bands of alternating background, each with a centred content column and a padding of small, medium or large.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "position": 2,
+  "specimen": "breakout/bands.html"
+}

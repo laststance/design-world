@@ -1,0 +1,15 @@
+{
+  "id": "combobox--picker-footer",
+  "entry": "combobox",
+  "title": "Picker footer",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "keptBecause": "The picker stays a plain list and gains a last row that opens a manager for creating, renaming, recolouring and deleting, one extra step in return for every verb.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "combobox/PickerFooter.tsx",
+  "added": "2026-12-06",
+  "chosen": true,
+  "sourceHash": "d3ead638d0ceb99fd26958fa0c7c569b0e2e29fff81432a2dc5571877f69efe5"
+}

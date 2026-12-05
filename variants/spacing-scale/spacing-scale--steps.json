@@ -1,0 +1,13 @@
+{
+  "id": "spacing-scale--steps",
+  "entry": "spacing-scale",
+  "title": "Steps of one base unit",
+  "origin": "original",
+  "credit": "Made for this site, December 2026, from the idea of a token story in laststance/mui-storybook",
+  "added": "2026-12-06",
+  "keptBecause": "A scale of named steps drawn as true-size bars at a 4 or 8 px base unit, a card whose padding and gap are picked by step, and gaps picked by eye against gaps taken from the scale.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "spacing-scale/steps.html"
+}

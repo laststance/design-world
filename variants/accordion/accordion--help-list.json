@@ -1,0 +1,14 @@
+{
+  "id": "accordion--help-list",
+  "entry": "accordion",
+  "title": "Help list with one or several panels open",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
+  "keptBecause": "A real Base UI accordion of four headers with a switch between one panel and several, a header that is switched off, a report of each header's aria-expanded and a key naming the six states.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "accordion/Accordion.tsx",
+  "position": 1
+}

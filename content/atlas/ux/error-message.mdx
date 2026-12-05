@@ -1,5 +1,5 @@
 ---
-title: 'Error Message'
+title: 'Error message'
 description: 'Text next to a field that says what is wrong with the entered value and how to fix it.'
 type: term
 mode: wide
@@ -15,12 +15,22 @@ describedAs:
   - "'Enter a valid date' printed in red below the box I just left"
   - "a vague 'Something went wrong' that tells me nothing about how to fix it"
   - 'the words that show up beside an email box when I forget the at sign'
+  - form refuses to submit and nothing says which box is the problem
+  - password too short notice that tells me the minimum I need
+  - note asking me to fill in a required box I skipped
+  - screen reader announcing what is wrong when focus lands on an input
+  - overview of mistakes above a long form that jumps to each box
 describedAsJa:
   - '欄の下に出る何が違うか示す赤い文'
   - '入力が正しくないと現れる注意の文'
   - 'いま離れた欄の下に赤く出る「正しい日付を入れてください」'
   - '「問題が起きました」とだけ出て、どう直せばいいか分からない文'
   - 'メールの欄で@を忘れたとき、隣に出る言葉'
+  - 送信ボタンを押しても進まず、どの欄が悪いのか書かれていない入力画面
+  - パスワードが短すぎると、必要な最低文字数を教えてくれる一言
+  - 必須の欄を空にしたとき、入力を促すために表示される注意書き
+  - スクリーンリーダーが入力欄に移動すると、間違いの内容を読み上げる
+  - 長いフォームの先頭に間違いの一覧が並び、各欄へ飛べるようになっている
 notTheSameAs:
   - entry: form-field
     difference: 'the whole group of label, input and messages, not just the error text'
@@ -43,7 +53,7 @@ read:
     url: 'https://namethatui.com/web/form-field'
     publisher: 'NameThatUI'
     kind: 'Glossary'
-    lookFor: 'the paragraph that begins "“The gray text inside the box that disappears when" and uses the name "Validation message"'
+    lookFor: 'the paragraph that begins ""The grey text inside the box that disappears when" and uses the name "Validation message"'
   - title: 'Text input'
     url: 'https://carbondesignsystem.com/components/text-input/usage/'
     publisher: 'IBM Carbon Design System'
@@ -94,11 +104,44 @@ search:
     - email
     - forget
     - sign
+    - form
+    - refuses
+    - submit
+    - says
+    - problem
+    - password
+    - too
+    - short
+    - notice
+    - minimum
+    - need
+    - note
+    - asking
+    - fill
+    - required
+    - skipped
+    - screen
+    - reader
+    - announcing
+    - focus
+    - lands
+    - input
+    - overview
+    - mistakes
+    - above
+    - long
+    - jumps
+    - each
     - 欄の下に出る何が違うか示す赤い文
     - 入力が正しくないと現れる注意の文
     - いま離れた欄の下に赤く出る「正しい日付を入れてください」
     - 「問題が起きました」とだけ出て、どう直せばいいか分からない文
     - メールの欄で@を忘れたとき、隣に出る言葉
+    - 送信ボタンを押しても進まず、どの欄が悪いのか書かれていない入力画面
+    - パスワードが短すぎると、必要な最低文字数を教えてくれる一言
+    - 必須の欄を空にしたとき、入力を促すために表示される注意書き
+    - スクリーンリーダーが入力欄に移動すると、間違いの内容を読み上げる
+    - 長いフォームの先頭に間違いの一覧が並び、各欄へ飛べるようになっている
 ---
 
 <EntryPage />

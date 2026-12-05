@@ -38,10 +38,21 @@ A reference site about interface design for developers who build UI with a codin
   share of the question's weight a page holds, a term weighing what its rarity in the index gives it. It also indexes
   each English word as the name of the group of words that stand for it (`SYNONYM_GROUPS` in `src/search/words.ts`:
   "photo" and "picture"), and asks a question typed in Japanese in English as well, through `JAPANESE_VOCABULARY` (the
-  text of a page is English, and its Japanese phrases are five short lines). A group never holds two parts a reader
-  tells apart (tag, badge, chip); a new keyword of the vocabulary is written as the question holds it. The dialog's
-  marks stay on the query's own words. An upgrade of Blume needs it made anew; `lib/blume-search.test.ts`,
-  `scripts/blume-search-patch.test.ts` and the search proof (`lib/search-results.json`) fail without it.
+  text of a page is English, and its Japanese phrases are short lines; the vocabulary holds the words people say
+  instead of a name too, 1,976 rows). A group never holds two parts a reader tells apart (tag, badge, chip); a new
+  keyword of the vocabulary is written as the question holds it. Four rules came in round 3 (2026-12-06). The share
+  of the question's weight a page holds counts squared (`COVERAGE_POWER`): a page that holds most of what a question
+  says outranks one that holds half of it many times. An American spelling folds to the British one
+  (`foldSpelling`, the pairs of `lib/writing-rules.ts`, which `scripts/blume-search-patch.test.ts` holds together), on
+  the index and on the query, so a question in either spelling finds the other. A lone little word still being typed
+  ("an", "for") matches by its first letters (`isDroppedLittleWord`), while a sentence of little words, or a little
+  word with a space after it, finds nothing; the dialog's marks read the same rule and mark no little word of a text.
+  A page whose title is the whole question (a list page too, whatever its boost) comes first. What was tried and
+  left out because it did not help: the best single phrase in place of the bag of words, leaving a page's
+  Not-the-same-as, Read and See lines or its checks out of the index, weighing the fields of the entry's name above
+  its text, dropping the words most entries hold from the keywords, 282 more synonym groups, other field weights and
+  lengths. The dialog's marks stay on the query's own words. An upgrade of Blume needs it made anew;
+  `lib/blume-search.test.ts` and `scripts/blume-search-patch.test.ts` fail without it.
 - The same patch also changes what a reader sees of a search, and none of how it ranks (the little words, the plural
   fold and the separator moved from `orama-index.ts` to `src/search/words.ts`, which the dialog's marks read too):
   the dialog's `highlight` marks whole words the way the index matches them, and its windows of text begin and end
@@ -65,6 +76,11 @@ A reference site about interface design for developers who build UI with a codin
 - A fourth patch names Base UI's focus guards, the buttons that VoiceOver's cursor lands on, so that axe finds no
   nameless button on Safari, iPhone and iPad (`aria-command-name`). An upgrade of `@base-ui/react` needs that patch made
   anew, or dropped once Base UI names the guard itself; `scripts/base-ui-focus-guard-patch.test.ts` fails without it.
+- The same Blume patch holds a fifth change, to the page tree (`src/components/layout/NavTree.astro`): in the `group`
+  display Blume put a link to the group's own page inside the group's `<summary>`, a control inside a control that axe
+  reports as `nested-interactive` on every page. The patch keeps the summary link-free and shows the group's own page as
+  the first row inside the group, "Overview". An upgrade of Blume needs it made anew;
+  `scripts/blume-page-tree-patch.test.ts` and `tests/site/page-tree.spec.ts` fail without it.
 - The licences are the owner's choice (2026-12-02): code under MIT (`LICENSE`), content under CC BY 4.0
   (`LICENSE-CONTENT`). `content/licence.mdx` (`/licence`), the footer's line (`LICENCE_LINE` in `lib/site.ts`),
   `package.json` and the README say the same, and `licence.test.ts` fails when one of them does not. Never change a
@@ -94,7 +110,9 @@ A reference site about interface design for developers who build UI with a codin
 
 ## Layout
 
-- `content/`: Blume's content root. `index.mdx` is the home page and `licence.mdx` the licence page. `about.mdx`
+- `content/`: Blume's content root. `index.mdx` is the home page (body `<HomePage />`, which `pages/index.astro` renders at
+  the whole width, as `pages/atlas/index.astro` renders the Atlas index's `<AtlasAreas />`: the two front doors,
+  `DESIGN.md`, "The opening of a front door") and `licence.mdx` the licence page. `about.mdx`
   (Principles, `/about`), `agents.mdx` (For agents, `/agents`) and `changelog.mdx` (`/changelog`) are the pages of the
   About section, written by hand and live in every build (`ABOUT_PAGES` in `lib/site.ts`). `CHANGELOG.md` at the root
   holds the versions of the site (format in its opening lines, codes DW2201 to DW2206). `atlas/index.mdx`
@@ -110,17 +128,29 @@ A reference site about interface design for developers who build UI with a codin
   `mode: center`, body `<PickPage />`). The site holds a link and its own words for each gallery, never another site's
   picture, logo or sentence. A pick names the parts of its screen, and the page lists the entries that carry the names,
   found through the catalog (`partsOf`).
-- `components.ts`: Blume's component registry. `layout` replaces Blume's `Header` and `MobileNav`. `mdx` adds the tags
-  the content uses (`EntryPage`, `DecisionPage`, `EntryPageDirections`, `LiveContents`, `AtlasAreas`, `AreaEntries`,
+- `components.ts`: Blume's component registry. `layout` replaces Blume's `Header`, `MobileNav` and `Footer`. `mdx` adds the tags
+  the content uses (`EntryPage`, `DecisionPage`, `HomePage`, `AtlasAreas`, `AreaEntries`,
   `LicenceLinks`, `GalleryRows`, `PickRows`, `PickPage`). A file under `specimens/` never goes in it (`component-registry.test.ts` fails if one does).
 - `components/`: the site's chrome. `SiteHeader.astro` is the top bar. `MobileNav.astro` is the full-screen menu below
   64rem, the width at which Blume's drawer becomes the sidebar: use that width, never 1024px, for what goes with it.
-  `SiteLayout.astro` is the shell of a page under `pages/`: Blume's `RootLayout` with the site's `Header` and
-  `MobileNav`. Every page has this one top bar and no other (`tests/site/shell.spec.ts`), so a new page under `pages/`
+  `SiteFooter.astro` is the footer of every page (columns of links, then the licence line; `footer-view.ts`; `DESIGN.md`,
+  "The footer"). `SiteLayout.astro` is the shell of a page under `pages/`: Blume's `RootLayout` with the site's `Header`,
+  `MobileNav` and `Footer`. Every page has this one top bar and no other (`tests/site/shell.spec.ts`), so a new page under `pages/`
   stands in `SiteLayout`. It has two frames (`site-frame.ts`): `beside-the-page-tree` and `whole-width`. A page of
   the second frame writes its own first heading and has no second `<header>`. The search dialog is Blume's, in the
   top bar: `search-dialog.ts` words it and lists its live areas (`liveAreas`, so `isLive`), `search-dialog.css` draws
   it, `SearchMissPanel.astro` and `SearchClose.astro` fill the two slots the patch gives it.
+  - The page tree is Blume's navigation with every group a `<details>` (`navigation.sidebar.display: 'group'` in
+    `blume.config.ts`; DESIGN.md, "The page tree"): `page-tree.css` draws its rows, `menu-toggle.ts` opens the menu at its
+    top, and `content/atlas/meta.ts` hands Blume the areas in `AREA_IDS` order and keeps the Atlas open. A page names the
+    base of the group fragments (`navFragmentBaseOf`, in `SiteLayout.astro` too), or Blume's shared cache of rendered
+    groups would fill with the whole tree. `PageContents.astro` and `PageActionsMount.astro` (`layout.TableOfContents` and
+    `layout.PageFooter` in `components.ts`) leave out the empty "On this page" disclosure of a page with no headings and
+    give its actions the end of the page.
+  - The top bar's controls are all pills (`pill`, and `pill pill-bare` for the name and the sections), and a mouse's
+    targets are 40px (`--hit-mouse`, DESIGN.md, "Hit areas"): a new control of the frame takes the pill, a new row or
+    link of the frame takes the token or the stretched `::after` of `theme.css`, and `tests/site/pointer-targets.spec.ts`
+    measures it.
 - `features/<feature>/`: a feature's own components, logic and tests.
   - `entry/`: the entry page. `stage/` holds the first screen's island (`EntryStage.tsx`) and its logic.
     `variant-address-line.ts` holds the inline head line.
@@ -136,6 +166,11 @@ A reference site about interface design for developers who build UI with a codin
   - `indexes/`: the derived lists of the home page and the indexes, and their Markdown copies; also the Decisions index
     (`DecisionsIndex.astro`, `decisions-index.ts`) and the A to Z index (`AToZ.astro`, `a-to-z.ts`), whose opening
     (`index-page.css`) every index page of the whole width shares.
+  - `home/`: the home page's body (`HomePage.astro`, `home-view.ts`): the opening, a picture of three stills, the areas and
+    the decisions. The Atlas index's body is `indexes/AtlasAreas.astro` (one tile for each area, `atlas-view.ts`). Both
+    stand at the whole width, open with `page-opening/` and have one white main action (`DESIGN.md`, "The opening of a
+    front door"). `not-found/`: the "Page not found" page's body (a search field that presses Blume's search button, and
+    a pill for each live section).
   - `variants-index/`: the Variants index. The tiles are the page's own HTML (`VariantsIndex.astro`); the one island is
     `VariantFilters.tsx`, which keeps the filters in the address (`variants-filters.ts`, `variants-address.ts`) and hides
     the tiles that do not match (`variants-tiles.ts`). React runs in this folder as in the other islands'.
@@ -190,11 +225,21 @@ no-preference`.
   (`specimen-recording.ts`); it never removes a file, and every file it writes can be made again from the code.
   `check-content.ts` (`pnpm check`) runs Blume's check and fails on any diagnostic and any warning.
   `fix-keywords.ts` with `entry-keywords.ts` (`pnpm keywords:fix`) writes the derived search keywords into the entries.
+  `fix-writing.ts` with `lib/writing-fixes.ts` (`pnpm writing:fix`) writes the three rules of the site's words into every
+  page and variant file: sentence case for a title, straight marks, British spelling (below, "The site's words").
   `changelog-draft.ts` (`pnpm changelog:draft`, git through `changelog-git.ts`) prints the next version's section of
   `CHANGELOG.md`: the counts of the catalog and the names added since the last tag.
-  `search-dev-set.ts` (`pnpm search:dev`, after `pnpm build`) ranks the development questions of
-  `lib/search-dev-questions.json` with the search box's own engine and prints the top-3 rate and the misses. The set is
-  read while tuning the ranking: never add a question's words to an entry, and never let a rule name one entry.
+  `search-dev-set.ts` (`pnpm search:dev`, after `pnpm build`) ranks the development questions with the search box's own
+  engine and prints the top-3 rate (by language and by area) and the misses. The questions are in four files of `lib/`:
+  `search-dev-questions.json` (the first set, tuned on), `search-fresh-questions.json` (one English and one Japanese
+  question for each of 183 entries, written by subagents that saw only the title and the area), `search-reviewers-
+questions.json` (what four reviewers typed into the deployed box) and `search-held-questions.json` (the same kind of
+  fresh questions for the other 206 entries, held aside: `pnpm search:dev --held` prints counts alone, is asked once at
+  the end of a piece of work and its file is never read while tuning). No question repeats four words or eight
+  Japanese characters of any text of its entry, its sources and its variants, or is only a name of it
+  (`lib/search-dev-set.test.ts`). The sets are read while tuning the ranking: never add a question's words to an
+  entry, never let a rule name one entry, and write the phrases of an entry (`describedAs`, up to ten of each language)
+  without opening any of the four files.
   `check-live-site.ts` (`pnpm live production` or `pnpm live preview <branch>`; its rules in `live-site.ts`) asks the
   deployed site what it answers. `daily-rebuild.ts` (`pnpm rebuild:daily`) asks Vercel for a new production build.
   `.fallowrc.json` names each script as an entry point, one by one.
@@ -226,6 +271,9 @@ no-preference`.
     into that list.
   - `blume-command.ts` tells a command of Blume that ends (a build, a check) from `dev`: the catalog is read once for the
     first, and again at each change for the dev server.
+  - `page-overflow.ts` is `readPageOverflow`, the one measure of how far a page reaches past its window, which runs in the
+    page: `page.evaluate` takes it in `tests/site/phone-overflow.spec.ts` and in `scripts/qa-production.ts`, so it uses
+    nothing outside itself.
   - `head-line.ts` turns a function's source into an inline head line. `page-moves-line.ts` is the head line that marks
     where a move inside the site stands. `page-moves.ts` reads its marks.
   - `host-headers.ts` puts the specimen pages' `frame-ancestors 'self'` into the host files Blume writes into a build
@@ -237,6 +285,15 @@ no-preference`.
   - `changelog.ts` reads `CHANGELOG.md` (one reader, with its own codes DW2201 to DW2206; `blume.config.ts` reads it
     at load, so a wrong line fails every command), and `changelog-draft.ts` makes the next version's section from the
     catalog.
+  - `source-ledger.ts` is the one reader of `source-ledger.json`, the ledger of destinations of the owner's tried ideas
+    (`PRODUCT_GOAL.md`, "載せるもの 2"): one row for each distinct file hash (into a variant, into a check of an entry,
+    or not brought in with a reason from a fixed list) and one for each session (its hash, its manifest's hash, the
+    entry it became). It holds hashes, ids and numbers only: never a path, a file name or a sentence of the owner's.
+    `pnpm sources:ledger` (`scripts/check-source-ledger.ts`, the walk in `scripts/source-ledger-walk.ts`) runs on the
+    owner's machine and fails on a file or a session with no row; CI runs `lib/source-ledger.test.ts` (every row's
+    variant, entry and check exists, every `sourceHash` of a variant has a row) and `copied-files.test.ts` (no tracked
+    file has a hash the ledger records). A variant of a trial names the file that stands for its idea, or its
+    session, by `sourceHash`, and a new idea's file gets its row before the variant is written.
   - `inventory.ts` is the one reader of `inventory.json`, the list of the world's interface names in the order of how
     many sources hold them (`PRODUCT_GOAL.md`, "載せるもの 3"). A row has a name, its other spellings, one of the goal's
     thirteen categories and the pages of the sources that hold it: names and addresses only, never a definition or a
@@ -311,8 +368,14 @@ no-preference`.
 - A page's Markdown copy (`<page>.md`) comes from Blume. Each of the site's tags has a serializer in `blume.config.ts`
   (`agents.markdownComponents`) so that no copy carries a component tag. A serializer gets the page's frontmatter only,
   so the entry's copy finds the entry by its title, which the catalog keeps unique (DW1206).
-- Entry search keywords are the words `deriveSearchKeywords` gets from `otherNames`, `describedAs` and `describedAsJa`.
-  The build fails when `search.keywords` differ (DW1204); `pnpm keywords:fix` writes them.
+- Entry search keywords are the words `deriveSearchKeywords` gets from `otherNames`, `describedAs` (two to ten
+  phrases) and `describedAsJa` (two to ten). The build fails when `search.keywords` differ (DW1204);
+  `pnpm keywords:fix` writes them, and `pnpm format` keeps their quotes as the files hold them.
+- The words of the site follow three rules (`DESIGN.md`, "The site's words"), which the catalog holds every page and
+  variant file to: a title in sentence case (DW3101, `PROPER_NAMES` in `lib/writing-rules.ts` for a proper name), the
+  straight marks `'` and `"` and never `’ “ ”` (DW3102, in the chrome's code too: `site-marks.test.ts`), and British
+  spelling in the site's own sentences (DW3103; a name, a CSS name and a quoted term keep their source's spelling).
+  `pnpm writing:fix` writes the fix of all three.
 - After changing a specimen, run `pnpm specimens:record`, look at the stills and commit what it writes.
   `tests/site/lens.spec.ts` fails on any difference of the tree. `tests/site/stills.spec.ts` fails on a difference in
   what it compares: the computed styles, sizes and places of the specimen's elements, exactly, with the fingerprints
@@ -352,6 +415,12 @@ no-preference`.
   `specimens/`) beside the code they test. DOM tests run in happy-dom (`// @vitest-environment happy-dom`). The run
   writes `coverage/coverage-final.json`, which `pnpm health` scores from: a component with branches needs a test, or
   its CRAP score fails `pnpm health`.
+- A root guard test that parses the code of the project's files (`catalog-boundary.test.ts`, `astro-files.test.ts`)
+  parses only the files whose text can hold what it looks for: `mayHold` of `text-words.ts` takes the rule's words, and
+  the test shows with one wrong file of each kind that the words leave out none. The parser is the cost, several times
+  higher under coverage, and the specimens are nearly all of the files: a test that parses every file takes longer with
+  each entry batch and no test of the unit suite may take over 2 s in CI. Never answer a slow scan with a longer
+  timeout.
 - End-to-end tests: `pnpm test:e2e` makes the hosted build and the build (`pnpm build:e2e`), then runs Playwright
   (`pnpm test:e2e:built`) in five projects, all of them in parallel (`fullyParallel`): `chromium` (Desktop Chrome),
   `firefox` (Desktop Firefox), `webkit` (Desktop Safari), `iphone` (iPhone 15) and `ipad` (iPad Pro 11)
@@ -398,6 +467,12 @@ no-preference`.
   over a target takes its part away, and a target that no finger can press (disabled, inert, `pointer-events: none`,
   off the screen) is left out. A control under 44px either way gets its hit area made (`min-width`, a stretched
   `::after`), never an exemption; its proof tests build one page wrong in one way each.
+- Phone overflow: `tests/site/phone-overflow.spec.ts` opens every built page, the specimens' pages too, as a phone (390
+  px, `isMobile`, `hasTouch`) and fails on any page wider than its window, naming the element that reaches furthest. A
+  desktop window of that width has a fine pointer and hides what a coarse one shows (a link made a 44px target is a flex
+  box, which does not break a long word), so a width is never judged in a desktop window alone. The same spec puts a word
+  of 90 characters into each kind of text and eight long tabs into the stage's row, and builds pages that are wrong in
+  one way each to prove the measure. The production QA opens its 390px width the same way (`contextOptionsOf`).
 - Use `test`, never `it`. Name each test by observable behaviour. Arrange, Act, Assert, with those three comments.
   Hard-code expected values. Prefer descriptive, repeated setup over shared helpers. Use `toBeVisible()` for what is
   on screen.

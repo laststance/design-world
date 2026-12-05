@@ -1,5 +1,5 @@
 ---
-title: 'Outline View'
+title: 'Outline view'
 description: 'An outline view is a list whose rows can have children: indentation shows depth, and a small triangle beside a parent row opens or closes the rows beneath it.'
 type: term
 mode: wide
@@ -15,12 +15,22 @@ describedAs:
   - 'rows inside rows, folded and unfolded with a triangle'
   - 'the layers list in a design app, with groups you can fold up'
   - 'an indented list of folders and files, like a table of contents you can fold up'
+  - expandable nested items where each parent holds its own children
+  - navigator pane listing project files in branches I can collapse
+  - org chart style list where opening a manager reveals their reports
+  - flat list loses track of which item belongs under which parent
+  - pressing the right arrow key opens a group and left closes it
 describedAsJa:
   - '小さな矢印で開くフォルダの一覧。中身は一段ずつ字下げされる'
   - 'コードエディタの左側で、フォルダを開くと中のファイルが段々に下がって出てくる一覧'
   - '三角で畳んだり開いたりできる、入れ子になった行'
   - 'レイヤー一覧のように、グループを畳める行の並び'
   - '目次のように、見出しの中にまた見出しが入っていて、畳める一覧'
+  - ディレクトリ構造をそのまま見せる、左側のナビゲーション
+  - 親の項目をクリックすると、子の項目がその下にぞろぞろ現れる
+  - カテゴリーが何階層にも分かれた商品分類を開きながらたどる一覧
+  - 右矢印キーでグループが開いて、左矢印キーで閉じる操作
+  - 組織図のように、上下の関係が左のずれ幅で分かる箇条書き
 notTheSameAs:
   - entry: disclosure-triangle
     difference: 'is only the triangle, where an outline view is the whole nested list'
@@ -34,7 +44,7 @@ checks:
   - 'Children are indented one step further than their parent.'
   - 'Arrow keys move between rows, and a closed branch can be opened without the mouse.'
   - 'A branch with nothing inside says it is empty, and a branch still loading shows that it is.'
-  - 'Screen readers hear each row’s level and whether its branch is expanded.'
+  - "Screen readers hear each row's level and whether its branch is expanded."
 read:
   - title: 'Outline View'
     url: 'https://namethatui.com/macos/outline-view'
@@ -100,11 +110,49 @@ search:
     - like
     - table
     - contents
+    - expandable
+    - items
+    - each
+    - parent
+    - holds
+    - own
+    - navigator
+    - pane
+    - listing
+    - project
+    - branches
+    - i
+    - collapse
+    - org
+    - chart
+    - style
+    - opening
+    - manager
+    - reveals
+    - their
+    - reports
+    - flat
+    - loses
+    - track
+    - item
+    - belongs
+    - pressing
+    - right
+    - arrow
+    - key
+    - opens
+    - group
+    - closes
     - 小さな矢印で開くフォルダの一覧。中身は一段ずつ字下げされる
     - コードエディタの左側で、フォルダを開くと中のファイルが段々に下がって出てくる一覧
     - 三角で畳んだり開いたりできる、入れ子になった行
     - レイヤー一覧のように、グループを畳める行の並び
     - 目次のように、見出しの中にまた見出しが入っていて、畳める一覧
+    - ディレクトリ構造をそのまま見せる、左側のナビゲーション
+    - 親の項目をクリックすると、子の項目がその下にぞろぞろ現れる
+    - カテゴリーが何階層にも分かれた商品分類を開きながらたどる一覧
+    - 右矢印キーでグループが開いて、左矢印キーで閉じる操作
+    - 組織図のように、上下の関係が左のずれ幅で分かる箇条書き
 ---
 
 <EntryPage />

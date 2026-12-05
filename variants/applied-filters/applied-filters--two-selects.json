@@ -1,0 +1,16 @@
+{
+  "id": "applied-filters--two-selects",
+  "entry": "applied-filters",
+  "title": "Two labelled selects",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "keptBecause": "Period and Category are two controls of one shape that name themselves and keep their values in sight, calm and narrow at the cost of a second press for every period.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "applied-filters/DualSelects.tsx",
+  "added": "2026-12-06",
+  "position": 3,
+  "chosen": false,
+  "sourceHash": "c70a55b631718159427f04e413cdc3a5226b13ac23b0115e821f68d49a06f699"
+}

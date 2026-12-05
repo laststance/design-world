@@ -1,6 +1,6 @@
 ---
 title: 'Outline color'
-description: 'Outline color is the named colour role that draws the edges of cards, fields and rows, held as a strong value for edges that must be seen and a weak value for dividers; it is the role of a design system, not the CSS property of the same name.'
+description: 'Outline colour is the named colour role that draws the edges of cards, fields and rows, held as a strong value for edges that must be seen and a weak value for dividers; it is the role of a design system, not the CSS property of the same name.'
 type: term
 mode: wide
 area: color
@@ -14,12 +14,22 @@ describedAs:
   - 'the reason a card seems to vanish when a page is switched to its dark look'
   - 'a named setting that every box edge and every rule between list rows takes its colour from'
   - 'the grey that separates things in a layout, picked once for each look and reused everywhere'
+  - text box whose edge fails the contrast rule for graphics
+  - design tokens for thin separators, one bold and one faint
+  - why a translucent black line looks wrong over a dark surface
+  - naming card stroke tones once instead of choosing greys by hand
+  - weak line between list rows versus strong edge around an input
 describedAsJa:
   - '背景の上で、カードや入力欄の縁をはっきり見せる細い線の色'
   - '箱を見つけやすくする濃いめの線と、行の区切りをうっすら示すだけの薄い線という二段構えの色'
   - 'ダークな見た目に切り替えたとたんにカードの輪郭が消えて見えなくなる原因になる線の色'
   - '枠線や行と行の間の線がすべて同じ名前の設定から色を受け取る仕組み'
   - 'レイアウトの中でものを区切るグレーを、見た目ごとに一度だけ決めて使い回すもの'
+  - 入力欄の境界線が、グラフィック用の3対1の基準を満たしているかの確認
+  - 区切り線用に、強いものと弱いものの二つのデザイントークンを用意する
+  - 半透明の黒で引いた線が、暗い面の上では見えなくなる理由
+  - カードや入力欄の線の色に、手作業で灰色を選ばず一度だけ名前を付けて使う
+  - リストの行間にある淡い線と、入力欄を囲む濃い線の使い分け
 notTheSameAs:
   - entry: focus-visible
     difference: 'the rule that a keyboard focus indicator must show; the strong outline value is often the colour the ring is drawn in, but the role also draws every field and card edge'
@@ -107,11 +117,42 @@ search:
     - each
     - reused
     - everywhere
+    - text
+    - whose
+    - fails
+    - contrast
+    - graphics
+    - design
+    - tokens
+    - separators
+    - why
+    - translucent
+    - black
+    - looks
+    - wrong
+    - surface
+    - naming
+    - stroke
+    - tones
+    - instead
+    - choosing
+    - greys
+    - hand
+    - weak
+    - versus
+    - strong
+    - around
+    - input
     - 背景の上で、カードや入力欄の縁をはっきり見せる細い線の色
     - 箱を見つけやすくする濃いめの線と、行の区切りをうっすら示すだけの薄い線という二段構えの色
     - ダークな見た目に切り替えたとたんにカードの輪郭が消えて見えなくなる原因になる線の色
     - 枠線や行と行の間の線がすべて同じ名前の設定から色を受け取る仕組み
     - レイアウトの中でものを区切るグレーを、見た目ごとに一度だけ決めて使い回すもの
+    - 入力欄の境界線が、グラフィック用の3対1の基準を満たしているかの確認
+    - 区切り線用に、強いものと弱いものの二つのデザイントークンを用意する
+    - 半透明の黒で引いた線が、暗い面の上では見えなくなる理由
+    - カードや入力欄の線の色に、手作業で灰色を選ばず一度だけ名前を付けて使う
+    - リストの行間にある淡い線と、入力欄を囲む濃い線の使い分け
 ---
 
 <EntryPage />

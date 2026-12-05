@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
-import { pressTab } from './tab-key.ts'
+import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The page of the odometer specimen, which the tests open on its own. */
 const ODOMETER_PAGE = '/specimens/odometer--counter'
@@ -492,7 +492,8 @@ test('every control takes the keyboard in order, and each shows a ring while the
   // Act
   // Six controls hold the focus one after another
   for (let tab = 0; tab < 6; tab += 1) {
-    await pressTab(page)
+    // The first press is the one that reaches the first control: Firefox stops at the scrolling area before it
+    await (tab === 0 ? pressTabToControl(page) : pressTab(page))
     stops.push(
       await page.evaluate(() => {
         const active = document.activeElement

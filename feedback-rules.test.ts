@@ -60,7 +60,17 @@ test('a press shows for every reader: the shade of a pressed control stands outs
   // The shade: the rows and tiles of the indexes, and the theme's list of controls; never under the motion block
   expect(shades).toEqual([
     {
+      file: 'features/home/home.css',
+      value: 'brightness(var(--press-brightness))',
+      isUnderNoPreference: false,
+    },
+    {
       file: 'features/indexes/a-to-z.css',
+      value: 'brightness(var(--press-brightness))',
+      isUnderNoPreference: false,
+    },
+    {
+      file: 'features/indexes/atlas.css',
       value: 'brightness(var(--press-brightness))',
       isUnderNoPreference: false,
     },
@@ -117,7 +127,7 @@ test('one list of controls answers the press: the shade, the ease and the give o
   // Assert
   // The list stands once, with the shade, the ease (of the controls and of what is on them) and the give inside it
   const list =
-    "button, [role='button'], [role='tab'], summary, .pill:not(button *), [data-blume-search-open], body > a[href='#blume-content'], [data-blume-nav-tree] a, .entry-report"
+    "button, [role='button'], [role='tab'], summary, .pill:not(button *), [data-blume-search-open], body > a[href='#blume-content'], [data-blume-nav-tree] a, .entry-report, [data-blume-search-dialog] [role='option'], [data-blume-search-miss] a"
   expect(listsAndRules).toEqual([
     `${list} => &:active`,
     `${list} => &, > *`,

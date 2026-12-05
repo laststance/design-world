@@ -17,6 +17,8 @@ interface StageViewProps {
   readonly operateRef: RefObject<HTMLButtonElement | null>
   /** How the window is shown, or `null` until the view is measured (the page's CSS draws it until then). */
   readonly layout: FrameLayout | null
+  /** Whether more of the running specimen lies below what the view shows: the view fades at its lower edge. */
+  readonly hasMoreBelow: boolean
   readonly isTreeShown: boolean
   readonly isWaitingForPlay: boolean
   /** Attach to the view, so that the stage follows its width. */
@@ -49,6 +51,7 @@ export function StageView({
   frameRef,
   operateRef,
   layout,
+  hasMoreBelow,
   isTreeShown,
   isWaitingForPlay,
   measure,
@@ -61,6 +64,7 @@ export function StageView({
       className="stage-view"
       data-entered={frame.entered ? '' : undefined}
       data-layout={layout?.mode}
+      data-more-below={hasMoreBelow ? '' : undefined}
       data-phase={frame.state.phase}
       data-tree={isTreeShown ? '' : undefined}
       id={`${view.subjectId}-stage-view`}
@@ -386,7 +390,7 @@ function StageTree({
       tabIndex={0}
     >
       <span className="stage-tree-note">
-        {`Chromium’s computed tree: other browsers and screen readers can differ. Recorded in a window of ${String(variant.window.widthPx)} by ${String(variant.window.heightPx)} pixels, in the still's state: ${variant.stillDescription}. It does not follow the running specimen.`}
+        {`Chromium's computed tree: other browsers and screen readers can differ. Recorded in a window of ${String(variant.window.widthPx)} by ${String(variant.window.heightPx)} pixels, in the still's state: ${variant.stillDescription}. It does not follow the running specimen.`}
       </span>
       {treeLinesOf(variant.accessibilityTree).map((line, index) => (
         <span

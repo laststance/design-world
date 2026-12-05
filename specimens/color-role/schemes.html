@@ -1,0 +1,504 @@
+<main class="sp" id="sp-top">
+  <h1>Color role</h1>
+  <p class="lead">
+    A named job in the interface, such as surface, outline or on-primary. A
+    component styles itself against roles and never reaches for a palette value,
+    so the one card below is written once and drawn in three schemes.
+  </p>
+  <fieldset class="choice">
+    <legend>Scheme the roles resolve in</legend>
+    <div class="opts">
+      <label class="opt"
+        ><input
+          class="vh"
+          type="radio"
+          name="scheme"
+          id="r-light"
+          checked
+        /><span>Light</span></label
+      >
+      <label class="opt"
+        ><input class="vh" type="radio" name="scheme" id="r-dark" /><span
+          >Dark</span
+        ></label
+      >
+      <label class="opt"
+        ><input class="vh" type="radio" name="scheme" id="r-high" /><span
+          >High contrast</span
+        ></label
+      >
+    </div>
+  </fieldset>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">One card, written with roles only</h2>
+      <div class="card">
+        <p class="card-title">Reset your password</p>
+        <p class="card-field">name@example.test</p>
+        <p class="card-error">Check the address and try again.</p>
+        <span class="card-button">Send link</span>
+      </div>
+      <p class="note">
+        The card asks for <code>surface</code>, <code>on-surface</code>,
+        <code>outline</code>, <code>error</code>, <code>primary</code> and
+        <code>on-primary</code>. It holds no colour value, so no one edits it to
+        make a dark or a high contrast version.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">What each role resolves to</h2>
+      <table class="roles mode m-light">
+        <caption>
+          Light scheme
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Role</th>
+            <th scope="col">Value</th>
+            <th scope="col">Contrast</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">surface</th>
+            <td>#f7f5ef</td>
+            <td>background</td>
+          </tr>
+          <tr>
+            <th scope="row">on-surface</th>
+            <td>#1d1b16</td>
+            <td>15.78 to 1 on surface</td>
+          </tr>
+          <tr>
+            <th scope="row">outline</th>
+            <td>#6b6a64</td>
+            <td>4.98 to 1 on surface</td>
+          </tr>
+          <tr>
+            <th scope="row">error</th>
+            <td>#b42318</td>
+            <td>6.03 to 1 on surface</td>
+          </tr>
+          <tr>
+            <th scope="row">primary</th>
+            <td>#1f5fd1</td>
+            <td>5.33 to 1 on surface</td>
+          </tr>
+          <tr>
+            <th scope="row">on-primary</th>
+            <td>#ffffff</td>
+            <td>5.81 to 1 on primary</td>
+          </tr>
+        </tbody>
+      </table>
+      <table class="roles mode m-dark">
+        <caption>
+          Dark scheme
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Role</th>
+            <th scope="col">Value</th>
+            <th scope="col">Contrast</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">surface</th>
+            <td>#16181d</td>
+            <td>background</td>
+          </tr>
+          <tr>
+            <th scope="row">on-surface</th>
+            <td>#e8e9ee</td>
+            <td>14.65 to 1 on surface</td>
+          </tr>
+          <tr>
+            <th scope="row">outline</th>
+            <td>#8b8f9a</td>
+            <td>5.49 to 1 on surface</td>
+          </tr>
+          <tr>
+            <th scope="row">error</th>
+            <td>#ff8a80</td>
+            <td>7.78 to 1 on surface</td>
+          </tr>
+          <tr>
+            <th scope="row">primary</th>
+            <td>#8fb4ff</td>
+            <td>8.58 to 1 on surface</td>
+          </tr>
+          <tr>
+            <th scope="row">on-primary</th>
+            <td>#0b2a63</td>
+            <td>6.65 to 1 on primary</td>
+          </tr>
+        </tbody>
+      </table>
+      <table class="roles mode m-high">
+        <caption>
+          High contrast scheme
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Role</th>
+            <th scope="col">Value</th>
+            <th scope="col">Contrast</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">surface</th>
+            <td>#000000</td>
+            <td>background</td>
+          </tr>
+          <tr>
+            <th scope="row">on-surface</th>
+            <td>#ffffff</td>
+            <td>21.00 to 1 on surface</td>
+          </tr>
+          <tr>
+            <th scope="row">outline</th>
+            <td>#ffffff</td>
+            <td>21.00 to 1 on surface</td>
+          </tr>
+          <tr>
+            <th scope="row">error</th>
+            <td>#ffb4ab</td>
+            <td>12.37 to 1 on surface</td>
+          </tr>
+          <tr>
+            <th scope="row">primary</th>
+            <td>#9ec1ff</td>
+            <td>11.53 to 1 on surface</td>
+          </tr>
+          <tr>
+            <th scope="row">on-primary</th>
+            <td>#000000</td>
+            <td>11.53 to 1 on primary</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">A role against a palette wearing a costume</h2>
+      <div class="two">
+        <div>
+          <p class="cap">Roles: a name states a job</p>
+          <ul class="names">
+            <li>
+              <code>surface</code>, <code>on-surface</code>,
+              <code>outline</code>
+            </li>
+            <li>Passes the test: it can point somewhere else on purpose</li>
+          </ul>
+        </div>
+        <div>
+          <p class="cap">Costume: a name states a colour</p>
+          <ul class="names">
+            <li>
+              <code>blue</code>, <code>light-blue</code>, <code>dark-blue</code>
+            </li>
+            <li>Fails the test: the first dark theme exposes it</li>
+          </ul>
+        </div>
+      </div>
+      <p class="note">
+        Roles divide the work with a palette and do not replace it. Underneath,
+        something still says that <code>primary</code> resolves to a value, and
+        swapping that mapping is how a theme happens.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .cap {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+
+  /* The toggle: a fieldset of radio buttons or check boxes drawn as pills */
+  .sp .choice {
+    min-width: 0;
+    margin: 0;
+    border: 0;
+    padding: 0;
+  }
+  .sp .choice legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid #767676;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .opt:hover,
+  .sp .opt.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .opt:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #14243a;
+  }
+  .sp .opt:has(input:focus-visible),
+  .sp .opt.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt span::before {
+    content: '' / '\25CB  ';
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 8px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    vertical-align: -1px;
+  }
+  .sp .opt input:checked + span::before {
+    content: '' / '\25CF  ';
+    background: currentColor;
+  }
+  .sp .opt.chk span::before {
+    content: '' / '\25A1  ';
+    border-radius: 2px;
+  }
+  .sp .opt.chk input:checked + span::before {
+    content: '' / '\25A0  ';
+    background: currentColor;
+  }
+
+  /* A listing of made-up markup or values */
+  .sp .code {
+    margin: 0;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #0f0f0f;
+    color: #d4d4d4;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  /* The values each role resolves to in the scheme the radio group names. */
+  .sp {
+    --surface: #f7f5ef;
+    --on-surface: #1d1b16;
+    --primary: #1f5fd1;
+    --on-primary: #ffffff;
+    --outline: #6b6a64;
+    --error: #b42318;
+  }
+  .sp:has(#r-dark:checked) {
+    --surface: #16181d;
+    --on-surface: #e8e9ee;
+    --primary: #8fb4ff;
+    --on-primary: #0b2a63;
+    --outline: #8b8f9a;
+    --error: #ff8a80;
+  }
+  .sp:has(#r-high:checked) {
+    --surface: #000000;
+    --on-surface: #ffffff;
+    --primary: #9ec1ff;
+    --on-primary: #000000;
+    --outline: #ffffff;
+    --error: #ffb4ab;
+  }
+  .sp .mode {
+    display: none;
+  }
+  .sp:has(#r-light:checked) .m-light,
+  .sp:has(#r-dark:checked) .m-dark,
+  .sp:has(#r-high:checked) .m-high {
+    display: table;
+  }
+
+  /* The card, drawn from roles alone. */
+  .sp .card {
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+    padding: 16px;
+    border: 2px solid var(--outline);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--on-surface);
+  }
+  .sp .card-title {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .sp .card-field {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--outline);
+    border-radius: 8px;
+    font-size: 0.875rem;
+  }
+  .sp .card-error {
+    color: var(--error);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .sp .card-button {
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: var(--primary);
+    color: var(--on-primary);
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+
+  /* The table of values and ratios. */
+  .sp .roles {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+  }
+  .sp .roles caption {
+    padding-bottom: 6px;
+    text-align: left;
+    color: #b3b3b3;
+  }
+  .sp .roles th,
+  .sp .roles td {
+    padding: 5px 6px 5px 0;
+    border-top: 1px solid #2e2e2e;
+    text-align: left;
+    font-weight: 500;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+  }
+  .sp .roles thead th {
+    color: #b3b3b3;
+  }
+
+  /* Good and bad names side by side. */
+  .sp .two {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 16px;
+  }
+  .sp .names {
+    display: grid;
+    gap: 6px;
+    margin: 6px 0 0;
+    padding-left: 18px;
+    font-size: 0.875rem;
+    color: #d4d4d4;
+  }
+</style>

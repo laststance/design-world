@@ -1,5 +1,5 @@
 ---
-title: 'Text Shimmer'
+title: 'Text shimmer'
 description: 'A text shimmer is a band of light that sweeps across a line of grey text, usually to show that something is still on its way.'
 type: term
 mode: wide
@@ -9,20 +9,30 @@ otherNames:
   - 'Thinking shimmer'
 describedAs:
   - 'grey text with a bright streak that runs across it again and again'
-  - 'the word “Thinking” that glows as if a light is passing over it'
+  - 'the word "Thinking" that glows as if a light is passing over it'
   - 'a gleam that slides across a title like light over a polished surface'
   - 'a status line that looks as if it is being scanned from left to right'
   - 'the shiny waiting text an AI chat shows while it works on an answer'
+  - pulsing highlight on a waiting message while an assistant composes its reply
+  - background gradient clipped to text, animated to sweep along on a loop
+  - waiting message that looks alive while a report is being prepared
+  - a sheen that drifts over a caption while content is still being produced
+  - subtle motion in a caption telling people the app has not frozen
 describedAsJa:
   - '灰色の文字の上を、明るい筋が何度も走り抜けていくもの'
   - '「考え中…」の文字が、光が通りすぎるように光って見えるもの'
   - '磨いた面に光が映るように、見出しの上をきらめきが流れていく動き'
   - '左から右へ光でなぞられているように見える、状況を伝える一行'
   - 'AIのチャットが答えを作っている間に出す、ぴかぴか光る待ち文字'
+  - 処理中だと伝えるために、待機中の文言だけがじわじわ明暗を繰り返す表現
+  - 回転する待ち表示を使わず、回答を作成中であることを文字の動きだけで伝えたい
+  - テキストにグラデーションを重ねて、明るい帯が横へ流れ続けるようにする装飾
+  - レポート作成中の「生成しています」が、止まって見えないよう波打つ表示
+  - 固まったのではと不安にさせないよう、待ち時間の一行を動かし続ける表現
 notTheSameAs:
   - entry: skeleton
     difference: 'sweeps its light over grey placeholder blocks, where a text shimmer sweeps the letters of a line'
-usedFor: 'A line of status text that is only waiting, such as “Thinking” in a chat assistant or “Generating” on a report, uses a moving band of light to say that work is going on, with no spinner. It sits where the answer will land, so nothing shifts when the answer arrives. Past a couple of seconds it should give way to real progress or a message.'
+usedFor: 'A line of status text that is only waiting, such as "Thinking" in a chat assistant or "Generating" on a report, uses a moving band of light to say that work is going on, with no spinner. It sits where the answer will land, so nothing shifts when the answer arrives. Past a couple of seconds it should give way to real progress or a message.'
 checks:
   - 'The band crosses the text from one side to the other and rests before the next pass.'
   - 'The words stay real text that can be selected and are read once by a screen reader.'
@@ -82,11 +92,45 @@ search:
     - shows
     - works
     - answer
+    - pulsing
+    - highlight
+    - message
+    - assistant
+    - composes
+    - reply
+    - background
+    - gradient
+    - clipped
+    - animated
+    - sweep
+    - along
+    - loop
+    - alive
+    - report
+    - prepared
+    - sheen
+    - drifts
+    - caption
+    - content
+    - still
+    - produced
+    - subtle
+    - motion
+    - telling
+    - people
+    - app
+    - has
+    - frozen
     - 灰色の文字の上を、明るい筋が何度も走り抜けていくもの
     - 「考え中…」の文字が、光が通りすぎるように光って見えるもの
     - 磨いた面に光が映るように、見出しの上をきらめきが流れていく動き
     - 左から右へ光でなぞられているように見える、状況を伝える一行
     - AIのチャットが答えを作っている間に出す、ぴかぴか光る待ち文字
+    - 処理中だと伝えるために、待機中の文言だけがじわじわ明暗を繰り返す表現
+    - 回転する待ち表示を使わず、回答を作成中であることを文字の動きだけで伝えたい
+    - テキストにグラデーションを重ねて、明るい帯が横へ流れ続けるようにする装飾
+    - レポート作成中の「生成しています」が、止まって見えないよう波打つ表示
+    - 固まったのではと不安にさせないよう、待ち時間の一行を動かし続ける表現
 ---
 
 <EntryPage />

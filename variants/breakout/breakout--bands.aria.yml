@@ -1,0 +1,45 @@
+- main:
+  - heading "Full-width bands" [level=1]
+  - paragraph: A page made of horizontal stripes. Each band's background runs from edge to edge, while its content sits in a centred column. Alternating the background tells the bands apart, and the padding sets how much air each band has above and below.
+  - 'heading "Try it: padding, background and content width" [level=2]'
+  - group "Padding above and below":
+    - text: Padding above and below
+    - radio "Small 16px"
+    - text: Small 16px
+    - radio "Medium 32px" [checked]
+    - text: Medium 32px
+    - radio "Large 64px"
+    - text: Large 64px
+  - group "Background":
+    - text: Background
+    - radio "Alternating" [checked]
+    - text: Alternating
+    - radio "Same"
+    - text: Same
+  - group "Content":
+    - text: Content
+    - radio "Column 36rem" [checked]
+    - text: Column 36rem
+    - radio "Full width"
+    - text: Full width
+  - paragraph: "padding-block: 32px max-width: 36rem; margin-inline: auto"
+  - region "Welcome band":
+    - heading "Welcome to the harbour club" [level=3]
+    - paragraph: A small club for people who keep a boat on this water.
+  - region "Facts band":
+    - list:
+      - listitem: 40 berths
+      - listitem: 6 piers
+      - listitem: 1 fuel dock
+  - region "Member words band":
+    - paragraph: Quiet water and easy parking.
+    - paragraph: A member
+  - region "Contact band":
+    - heading "Come on a Saturday" [level=3]
+    - paragraph: The weekly walk starts at seven by the east pier.
+  - heading "Small padding" [level=2]
+  - paragraph: 16px Dense; bands read as rows.
+  - heading "Medium padding" [level=2]
+  - paragraph: 32px The usual step for a page section.
+  - heading "Large padding" [level=2]
+  - paragraph: 64px Roomy; each band is a scene of its own.

@@ -1,6 +1,6 @@
 ---
 title: 'Inspector'
-description: 'An inspector is a side pane that lists the settings of the one object you picked, such as its position, size and colour, and switches to another object’s settings when you pick a different one.'
+description: "An inspector is a side pane that lists the settings of the one object you picked, such as its position, size and colour, and switches to another object's settings when you pick a different one."
 type: term
 mode: wide
 area: components
@@ -15,12 +15,22 @@ describedAs:
   - 'the fields for width, height and colour at the side of a design tool'
   - 'the side box that empties when you click blank canvas and fills when you click a shape'
   - 'the info pane of a page builder showing spacing and fonts for the element you clicked'
+  - pick a shape on the artboard and tweak its coordinates beside it
+  - values that differ between the chosen shapes are shown as a dash
+  - pane that stays put beside the canvas so it does not shift
+  - nothing is chosen so the settings column tells me to click something
+  - locked layer shows its numbers but will not let me type
 describedAsJa:
   - 'クリックしたものの大きさや色が並ぶ、右側のパネル'
   - '別のものを選ぶたびに中身が入れ替わる、設定の列'
   - 'ホームページ作成ツールで、選んだ要素の余白や文字の設定を直す、横の細長い欄'
   - '何も選んでいないと空っぽで、何かを選ぶと中身が出てくる欄'
   - '選んだものの属性や詳細を一覧にして直せる、画面の端の縦長の欄'
+  - キャンバスで図形を選ぶと、座標や不透明度をそのまま数字で調整できる横の欄
+  - 複数選んだときに、値が食い違う項目だけ別の表示になる設定欄
+  - 選択がないと「何かを選んでください」と案内するだけの、幅が変わらない細長い欄
+  - ロックしたレイヤーの数値は見えるけれど、書き換えられない詳細の表示
+  - 狭いウィンドウでは別の出し方に変わる、デザインツールの属性の編集欄
 notTheSameAs:
   - entry: drawer
     difference: 'covers the content for a while, where an inspector holds its width in the layout'
@@ -91,11 +101,40 @@ search:
     - spacing
     - fonts
     - element
+    - artboard
+    - tweak
+    - coordinates
+    - values
+    - differ
+    - chosen
+    - shapes
+    - shown
+    - dash
+    - stays
+    - put
+    - does
+    - shift
+    - nothing
+    - tells
+    - me
+    - something
+    - locked
+    - layer
+    - shows
+    - numbers
+    - will
+    - let
+    - type
     - クリックしたものの大きさや色が並ぶ、右側のパネル
     - 別のものを選ぶたびに中身が入れ替わる、設定の列
     - ホームページ作成ツールで、選んだ要素の余白や文字の設定を直す、横の細長い欄
     - 何も選んでいないと空っぽで、何かを選ぶと中身が出てくる欄
     - 選んだものの属性や詳細を一覧にして直せる、画面の端の縦長の欄
+    - キャンバスで図形を選ぶと、座標や不透明度をそのまま数字で調整できる横の欄
+    - 複数選んだときに、値が食い違う項目だけ別の表示になる設定欄
+    - 選択がないと「何かを選んでください」と案内するだけの、幅が変わらない細長い欄
+    - ロックしたレイヤーの数値は見えるけれど、書き換えられない詳細の表示
+    - 狭いウィンドウでは別の出し方に変わる、デザインツールの属性の編集欄
 ---
 
 <EntryPage />

@@ -1,0 +1,295 @@
+<main class="sp" id="sp-top">
+  <h1>Durations named by their job</h1>
+  <p class="lead">
+    A duration scale gives each time a name, so a screen asks for "enter", not
+    for 225. Bars below are drawn in proportion to their time. The names and
+    numbers are this page's own.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">The tokens</h2>
+      <ol class="tokens">
+        <li>
+          <span class="nm">instant</span><span class="ms">100 ms</span
+          ><span class="bar" style="--t: 100"></span
+          ><span class="job">press feedback, a toggle</span>
+        </li>
+        <li>
+          <span class="nm">quick</span><span class="ms">150 ms</span
+          ><span class="bar" style="--t: 150"></span
+          ><span class="job">a hover tint, a small icon change</span>
+        </li>
+        <li>
+          <span class="nm">leave</span><span class="ms">195 ms</span
+          ><span class="bar" style="--t: 195"></span
+          ><span class="job">something going away</span>
+        </li>
+        <li>
+          <span class="nm">enter</span><span class="ms">225 ms</span
+          ><span class="bar" style="--t: 225"></span
+          ><span class="job">something arriving</span>
+        </li>
+        <li>
+          <span class="nm">large</span><span class="ms">375 ms</span
+          ><span class="bar" style="--t: 375"></span
+          ><span class="job">a big panel or a full-width move</span>
+        </li>
+      </ol>
+      <p class="note">
+        Leaving is shorter than arriving: a thing that is going should not keep
+        the reader waiting.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Enter and leave on one panel</h2>
+      <label class="pick shown"
+        ><input class="vh" type="checkbox" id="sp-open" />Show the panel</label
+      >
+      <div class="scene">
+        <div class="panel" aria-hidden="true">
+          <span class="line l1"></span><span class="line l2"></span
+          ><span class="line l3"></span>
+        </div>
+      </div>
+      <p class="note read">
+        <span class="s-hidden"
+          >Panel hidden. Show it and it takes enter, 225 ms.</span
+        >
+        <span class="s-shown"
+          >Panel shown. Hide it and it takes leave, 195 ms.</span
+        >
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Reduced motion</h2>
+      <p class="note">
+        If your system asks for reduced motion, the panel appears and goes at
+        once. The two end states are the same; only the travel is gone, so the
+        durations above apply to nobody who asked for less.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+    --enter: 225ms;
+    --leave: 195ms;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ol {
+    margin: 0;
+  }
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp .cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp .pick {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .pick:hover {
+    box-shadow: inset 0 0 0 1px #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #7cb7ff;
+    background: #1d3350;
+    color: #fff;
+  }
+  .sp .pick:has(input:checked)::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #7cb7ff;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .tokens {
+    display: grid;
+    gap: 10px;
+  }
+  .sp .tokens li {
+    display: grid;
+    grid-template-columns: 4.5rem 4rem minmax(0, 1fr);
+    grid-template-areas: 'nm ms bar' 'job job job';
+    align-items: center;
+    gap: 2px 8px;
+    font-size: 0.875rem;
+  }
+  .sp .nm {
+    grid-area: nm;
+    font-weight: 600;
+  }
+  .sp .ms {
+    grid-area: ms;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+  }
+  .sp .bar {
+    grid-area: bar;
+    display: block;
+    width: calc(var(--t) * 0.5px);
+    height: 12px;
+    border-radius: 3px;
+    background: #7cb7ff;
+  }
+  .sp .job {
+    grid-area: job;
+    color: #b3b3b3;
+  }
+  .sp .scene {
+    display: grid;
+    min-height: 120px;
+    padding: 12px;
+    border: 1px dashed #7a7a7a;
+    border-radius: 10px;
+    background: #0f0f0f;
+    overflow: hidden;
+  }
+  .sp .panel {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    width: min(100%, 14rem);
+    padding: 12px;
+    border-radius: 8px;
+    background: #1d3350;
+    opacity: 0;
+    transform: translateX(-24px);
+    visibility: hidden;
+  }
+  .sp .line {
+    height: 10px;
+    border-radius: 3px;
+    background: #7cb7ff;
+  }
+  .sp .l2 {
+    width: 70%;
+  }
+  .sp .l3 {
+    width: 45%;
+  }
+  .sp:has(#sp-open:checked) .panel {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+  }
+  .sp .s-shown {
+    display: none;
+  }
+  .sp:has(#sp-open:checked) .s-hidden {
+    display: none;
+  }
+  .sp:has(#sp-open:checked) .s-shown {
+    display: inline;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .panel {
+      transition:
+        opacity var(--leave) ease-in,
+        transform var(--leave) ease-in,
+        visibility 0s linear var(--leave);
+    }
+    .sp:has(#sp-open:checked) .panel {
+      transition:
+        opacity var(--enter) ease-out,
+        transform var(--enter) ease-out,
+        visibility 0s;
+    }
+  }
+</style>

@@ -1,0 +1,99 @@
+---
+/**
+ * The home page's body, in the site's frame at the whole width: the opening (the headline at the display step, the lead,
+ * the facts and the pills, of which the white one is the page's main action), a picture made of three stills of the
+ * site's own variants, the "Pattern library" of areas with a sentence each, and the newest decisions.
+ *
+ * Registered as an MDX component in components.ts and used as the only body of `content/index.mdx`, which Blume writes
+ * the home page's Markdown copy, search record and `llms.txt` line from ({@link homePageMarkdown}); the route
+ * `pages/index.astro` renders this component itself, in the frame of the whole width, where it outranks Blume's own page
+ * at `/`. While nothing is published the page keeps its headline and its lead and says "Nothing is published yet."
+ * where its lists would stand.
+ *
+ * @example
+ * ```mdx
+ * <HomePage />
+ * ```
+ */
+import { loadCatalog } from '../../lib/catalog.ts'
+import DecisionLinks from '../indexes/DecisionLinks.astro'
+import { entryPageDirections } from '../indexes/index-lists.ts'
+import '../indexes/index-page.css'
+import LiveContents from '../indexes/LiveContents.astro'
+import VariantTileLink from '../variants-index/VariantTileLink.astro'
+import '../page-opening/page-opening.css'
+import './home.css'
+import {
+  HOME_HEADLINE,
+  HOME_LEAD,
+  HOME_STILLS_LABEL,
+  homeOpening,
+  homeStills,
+} from './home-view.ts'
+
+const catalog = loadCatalog()
+const { facts, actions } = homeOpening(catalog)
+const stills = homeStills(catalog)
+const directions = entryPageDirections(catalog)
+---
+
+<div class="index-page home-page" data-index-page data-home-page>
+  <div class="page-opening not-prose" data-page-opening>
+    <h1 class="page-title">{HOME_HEADLINE}</h1>
+    <p class="page-lead">{HOME_LEAD}</p>
+    {facts.length > 0 && (
+      <ul class="page-facts">
+        {facts.map((fact) => (
+          <li>{fact}</li>
+        ))}
+      </ul>
+    )}
+    {actions.length > 0 && (
+      <div class="page-actions">
+        {actions.map((action) => (
+          <a
+            class:list={['pill', action.isMain && 'pill-main']}
+            href={action.address}
+          >
+            {action.label}
+          </a>
+        ))}
+      </div>
+    )}
+  </div>
+  {stills.length > 0 && (
+    <section
+      aria-label={HOME_STILLS_LABEL}
+      class="home-stills"
+      data-home-stills
+    >
+      <ul class="home-stills-grid not-prose">
+        {stills.map((tile) => (
+          <li class="home-tile" data-variant-id={tile.id}>
+            <VariantTileLink
+              classNames={{
+                link: 'home-tile-link',
+                art: 'home-tile-art',
+                title: 'home-tile-title',
+                meta: 'home-tile-meta',
+              }}
+              tile={tile}
+            />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+  <section
+    aria-labelledby="library-heading"
+    class="index-section"
+    data-index-library
+  >
+    {directions !== null && <p class="index-note">{directions}</p>}
+    <h2 class="index-section-title" id="library-heading">
+      Pattern library
+    </h2>
+    <LiveContents />
+  </section>
+  <DecisionLinks />
+</div>

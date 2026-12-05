@@ -1,0 +1,16 @@
+{
+  "id": "dashboard--morning-delta",
+  "entry": "dashboard",
+  "title": "Morning delta",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A diff between two days says what got worse, what got better and what held still, and states what cannot be compared.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "dashboard/morning-delta.html",
+  "position": 3,
+  "chosen": false,
+  "sourceHash": "28314017d14e5ca2685dea67d5842dc09ad9996a0a99cd943737859a95d86f09"
+}
