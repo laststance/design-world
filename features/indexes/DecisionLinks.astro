@@ -1,0 +1,60 @@
+---
+/**
+ * The decisions as rows under a heading, on the home page and the Atlas index: the newest few, each its question as the
+ * row's link with its sentence and its facts under it, and a "All decisions" pill under them while the Decisions index
+ * holds more. Nothing stands while no decision is published, so that neither page leads to an empty place.
+ *
+ * Rendered by {@link HomePage} and {@link AtlasAreas} while their pages build, so that a reader who has not looked in the
+ * top bar finds the decisions from the first two pages of the site. Their Markdown copies come from
+ * {@link decisionLinksList}.
+ *
+ * @example
+ * ```astro
+ * <DecisionLinks />
+ * ```
+ */
+import { DECISIONS_ADDRESS, loadCatalog } from '../../lib/catalog.ts'
+import {
+  ALL_DECISIONS,
+  DECISIONS_HEADING,
+  DECISIONS_LEAD,
+  decisionLinks,
+  hasMoreDecisions,
+} from './index-lists.ts'
+import LinkRows from './LinkRows.astro'
+
+const catalog = loadCatalog()
+const rows = decisionLinks(catalog).map((link) => ({
+  title: link.title,
+  address: link.address,
+  note: link.description,
+  meta: link.facts,
+  // No other page shares the title of a decision with a row
+  titleStyle: '',
+}))
+const hasMore = hasMoreDecisions(catalog)
+---
+
+{rows.length > 0 && (
+  <section
+    aria-labelledby="decisions-heading"
+    class="index-section"
+    data-index-decisions
+  >
+    <h2 class="index-section-title" id="decisions-heading">
+      {DECISIONS_HEADING}
+    </h2>
+    <LinkRows rows={rows}>
+      <p class="list-lead" slot="lead">
+        {DECISIONS_LEAD}
+      </p>
+    </LinkRows>
+    {hasMore && (
+      <div class="index-more not-prose">
+        <a class="pill" href={DECISIONS_ADDRESS}>
+          {ALL_DECISIONS}
+        </a>
+      </div>
+    )}
+  </section>
+)}

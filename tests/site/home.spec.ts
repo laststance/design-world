@@ -8,19 +8,27 @@ const WINDOW_HEIGHT_PX = 900
 /** Whether the site has an entry: the content files say, and the build must agree. */
 const IS_ANYTHING_PUBLISHED = entryStates().length > 0
 
-test("the production home page shows the site's name as its title", async ({
+// protects=a reader of the home page meets one headline that says what the site is for, at the display step from 64rem,
+// while the tab says the site's name; fails_when=the headline goes back to the site's name or is set small;
+// no_claim=the words of the headline are judged by a reader, not by this test
+test("the production home page opens with one headline that says what the site is for, and its tab says the site's name", async ({
   page,
 }) => {
   // Arrange
   const homePath = '/'
+  await page.setViewportSize({ width: 1280, height: 800 })
 
   // Act
   await page.goto(homePath)
+  const headline = page.getByRole('heading', { level: 1 })
+  const fontSizePx = await headline.evaluate(
+    (element) => getComputedStyle(element).fontSize,
+  )
 
   // Assert
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Design World' }),
-  ).toBeVisible()
+  await expect(headline).toHaveText('The right name for every interface part')
+  expect(fontSizePx).toBe('64px')
+  await expect(page).toHaveTitle(/^Design World/u)
 })
 
 test('the production home page and its Markdown copy give directions about an entry page only once one is published, beginning "On an entry page", in words that hold at every width, and do not say twice what the description says', async ({
@@ -48,13 +56,16 @@ test('the production home page and its Markdown copy give directions about an en
   )
   // The description under the title says what an entry gives; the words under it add what it does not
   await expect(page.getByText('says what it is used for')).toHaveCount(1)
-  // Used for and the checks stand beside the stage only in a wide window: no words send the reader to a side
-  await expect(article.getByText(/\bbeside\b/iu)).toHaveCount(0)
+  // Used for and the checks stand beside the stage only in a wide window: no words send the reader to a side (the title
+  // of a decision, a question the site asks, is not such words)
+  await expect(
+    page.locator('[data-index-library]').getByText(/\bbeside\b/iu),
+  ).toHaveCount(0)
   expect([
     markdown.includes(directions),
     aboutAnEntryPage.test(markdown),
     markdown.includes('side by side'),
-    /\bbeside\b/iu.test(markdown),
+    /\bbeside\b/iu.test(markdown.split('## Decisions')[0] ?? ''),
   ]).toEqual([IS_ANYTHING_PUBLISHED, IS_ANYTHING_PUBLISHED, false, false])
 })
 
@@ -98,16 +109,25 @@ test('the production home page heads its list with a name that invites the reade
   const markdown = await (await request.get('/index.md')).text()
 
   // Assert
+  // The headings say what is under them: the areas to choose from, then the decisions
   await expect(
     page.locator('#blume-content article').getByRole('heading', { level: 2 }),
-  ).toHaveText(['Pattern library'])
-  // The page's content, not the search dialog every page carries, whose own words are "browse instead" and "Browse by area"
+  ).toHaveText(
+    IS_ANYTHING_PUBLISHED
+      ? ['Pattern library', 'Decisions']
+      : ['Pattern library'],
+  )
+  // No words over the list invite the reader in: the library holds none of "browse". The page's own action, the
+  // pill "Browse the Atlas", stands in the opening, and only while the Atlas holds something
+  await expect(
+    page.locator('[data-index-library]').getByText(/\bbrowse\b/iu),
+  ).toHaveCount(0)
   await expect(
     page.locator('#blume-content').getByText(/\bbrowse\b/iu),
-  ).toHaveCount(0)
+  ).toHaveCount(IS_ANYTHING_PUBLISHED ? 1 : 0)
   expect([
     markdown.includes('\n## Pattern library\n'),
-    /\bbrowse\b/iu.test(markdown),
+    /\bbrowse\b/iu.test(markdown.split('## Pattern library')[1] ?? ''),
   ]).toEqual([true, false])
 })
 

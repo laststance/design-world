@@ -251,68 +251,70 @@ test('the disabled Publish item says Offline, cannot be chosen by a press, and t
   await expect(page.getByRole('menu').getByRole('separator')).toHaveCount(1)
 })
 
-test('the three dots at rest, under the pointer, pressed, open and focused look like their samples on the key', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 800 })
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await openPage(page)
-  const dots = dotsOf(page, 'Quarterly plan')
-  const rest = await lookOf(dots)
+test(
+  'the three dots at rest, under the pointer, pressed, open and focused look like their samples on the key',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await openPage(page)
+    const dots = dotsOf(page, 'Quarterly plan')
+    const rest = await lookOf(dots)
 
-  // Act
-  await dots.hover()
-  const hover = await lookOf(dots)
-  // A real press opens the menu at once, and the focus moves into it a frame later, which ends the button's :active:
-  // a read after `mouse.down()` races that frame. So the press look is read with :active held on the button.
-  const session = await page.context().newCDPSession(page)
-  await session.send('DOM.enable')
-  await session.send('CSS.enable')
-  const { root } = await session.send('DOM.getDocument', { depth: 0 })
-  const { nodeId } = await session.send('DOM.querySelector', {
-    nodeId: root.nodeId,
-    selector: '#file-quarterly-plan',
-  })
-  await session.send('CSS.forcePseudoState', {
-    nodeId,
-    forcedPseudoClasses: ['active'],
-  })
-  const press = await lookOf(dots)
-  await session.send('CSS.forcePseudoState', {
-    nodeId,
-    forcedPseudoClasses: [],
-  })
-  await page.mouse.down()
-  await page.mouse.up()
-  await expect(page.getByRole('menu')).toBeVisible()
-  await page.mouse.move(640, 20)
-  const open = await lookOf(dots)
-  await page.keyboard.press('Escape')
-  await expect(page.getByRole('menu')).toBeHidden()
-  await page.getByRole('radio', { name: 'Vertical' }).focus()
-  await dots.focus()
-  await pressTab(page, 'back')
-  await pressTab(page)
-  const focus = await lookOf(dots)
+    // Act
+    await dots.hover()
+    const hover = await lookOf(dots)
+    // A real press opens the menu at once, and the focus moves into it a frame later, which ends the button's :active:
+    // a read after `mouse.down()` races that frame. So the press look is read with :active held on the button.
+    const session = await page.context().newCDPSession(page)
+    await session.send('DOM.enable')
+    await session.send('CSS.enable')
+    const { root } = await session.send('DOM.getDocument', { depth: 0 })
+    const { nodeId } = await session.send('DOM.querySelector', {
+      nodeId: root.nodeId,
+      selector: '#file-quarterly-plan',
+    })
+    await session.send('CSS.forcePseudoState', {
+      nodeId,
+      forcedPseudoClasses: ['active'],
+    })
+    const press = await lookOf(dots)
+    await session.send('CSS.forcePseudoState', {
+      nodeId,
+      forcedPseudoClasses: [],
+    })
+    await page.mouse.down()
+    await page.mouse.up()
+    await expect(page.getByRole('menu')).toBeVisible()
+    await page.mouse.move(640, 20)
+    const open = await lookOf(dots)
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('menu')).toBeHidden()
+    await page.getByRole('radio', { name: 'Vertical' }).focus()
+    await dots.focus()
+    await pressTab(page, 'back')
+    await pressTab(page)
+    const focus = await lookOf(dots)
 
-  // Assert
-  expect(rest.background).toBe(
-    (await lookOf(page.locator('[data-sample="rest"]'))).background,
-  )
-  expect(hover.background).toBe(
-    (await lookOf(page.locator('[data-sample="hover"]'))).background,
-  )
-  expect(press.background).toBe(
-    (await lookOf(page.locator('[data-sample="press"]'))).background,
-  )
-  expect(open.background).toBe(
-    (await lookOf(page.locator('[data-sample="open-button"]'))).background,
-  )
-  expect(focus.outline).toBe(
-    (await lookOf(page.locator('[data-sample="focus"]'))).outline,
-  )
-})
+    // Assert
+    expect(rest.background).toBe(
+      (await lookOf(page.locator('[data-sample="rest"]'))).background,
+    )
+    expect(hover.background).toBe(
+      (await lookOf(page.locator('[data-sample="hover"]'))).background,
+    )
+    expect(press.background).toBe(
+      (await lookOf(page.locator('[data-sample="press"]'))).background,
+    )
+    expect(open.background).toBe(
+      (await lookOf(page.locator('[data-sample="open-button"]'))).background,
+    )
+    expect(focus.outline).toBe(
+      (await lookOf(page.locator('[data-sample="focus"]'))).outline,
+    )
+  },
+)
 
 test('Delete takes the row away, says how many are left, and moves the focus to the three dots of the row that took its place', async ({
   page,
@@ -505,9 +507,10 @@ test('every state of the three dots and of its menu is named on the key, each wi
   await openPage(page)
 
   // Assert
+  // The section is found by its attribute: a role with a name makes Playwright read the reflected ARIA properties of the
+  // page's menu, which crashes Firefox's content process (Mozilla bug 2090055)
   const names = await page
-    .getByRole('region', { name: 'States' })
-    .getByRole('heading', { level: 3 })
+    .locator('section[aria-labelledby="states-heading"] h3')
     .allTextContents()
   expect(names).toEqual([
     'Rest',

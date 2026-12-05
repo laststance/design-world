@@ -1,5 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
+import { waitForArrivalToEnd } from './arrival-settled.ts'
+
 /** The shade of a pressed control: `--press-brightness`, as the browser computes the filter. */
 const PRESSED_FILTER = 'brightness(0.82)'
 
@@ -99,8 +101,15 @@ for (const motion of ['no-preference', 'reduce'] as const) {
       await page.emulateMedia({ reducedMotion: motion })
       await page.setViewportSize({ width: 1280, height: 900 })
       await page.goto(address)
+      // The blocks of the page rise into place after the load: the pointer is aimed at where a control stays
+      await waitForArrivalToEnd(page)
       const control = find(page)
       await control.scrollIntoViewIfNeeded()
+      // A link that the pointer leaves with the button down is dragged by the browser, and Firefox keeps its press (`:active`)
+      // until the drag ends, which a script's release does not do: the test lets go of a press, not of a drag
+      await control.evaluate((element) => {
+        element.setAttribute('draggable', 'false')
+      })
       const box = await control.boundingBox()
       // A control the page does not show cannot be pressed
       if (box === null) {
@@ -150,6 +159,8 @@ test('the give of a press, what is on the control drawn at 0.96 of its size, mov
     })
     const page = await context.newPage()
     await page.goto('/atlas/components/drawer')
+    // The blocks of the page rise into place after the load: the pointer is aimed at where a control stays
+    await waitForArrivalToEnd(page)
     const copyPage = page.getByRole('button', { name: 'Copy page' })
     // The page's actions stand under the first screen: the pointer presses what is in view
     await copyPage.scrollIntoViewIfNeeded()
@@ -187,68 +198,72 @@ test.describe('on a touch screen, where nothing hovers', () => {
     viewport: { width: 390, height: 844 },
   })
 
-  test('a tap on a pill leaves it as it was at rest: no hover shade stays on it until the next tap elsewhere', async ({
-    page,
-  }) => {
-    // Arrange
-    await page.goto('/atlas/components/drawer')
-    const copyPage = page.getByRole('button', { name: 'Copy page' })
-    const accessibilityTree = page.getByRole('button', {
-      name: 'Accessibility tree',
-    })
-    // The ground a control has once its colour transitions are over, where a hover would have faded in
-    const backgroundOf = async (control: Locator): Promise<string> =>
-      control.evaluate(async (element) => {
-        // A transition that the page cancels meanwhile (a pill that changes its words) rejects: it is over all the same
-        await Promise.allSettled(
-          element.getAnimations().map(async (animation) => animation.finished),
-        )
-        return getComputedStyle(element).backgroundColor
+  test(
+    'a tap on a pill leaves it as it was at rest: no hover shade stays on it until the next tap elsewhere',
+    { tag: '@chromium' },
+    async ({ page }) => {
+      // Arrange
+      await page.goto('/atlas/components/drawer')
+      const copyPage = page.getByRole('button', { name: 'Copy page' })
+      const accessibilityTree = page.getByRole('button', {
+        name: 'Accessibility tree',
       })
-    const doesPointerHover = await page.evaluate(
-      () => matchMedia('(hover: hover)').matches,
-    )
-    const backgroundAtRest = await backgroundOf(accessibilityTree)
+      // The ground a control has once its colour transitions are over, where a hover would have faded in
+      const backgroundOf = async (control: Locator): Promise<string> =>
+        control.evaluate(async (element) => {
+          // A transition that the page cancels meanwhile (a pill that changes its words) rejects: it is over all the same
+          await Promise.allSettled(
+            element
+              .getAnimations()
+              .map(async (animation) => animation.finished),
+          )
+          return getComputedStyle(element).backgroundColor
+        })
+      const doesPointerHover = await page.evaluate(
+        () => matchMedia('(hover: hover)').matches,
+      )
+      const backgroundAtRest = await backgroundOf(accessibilityTree)
 
-    // Act
-    await accessibilityTree.tap()
-    await accessibilityTree.tap()
-    await copyPage.tap()
-    // A touch browser keeps :hover on what was tapped last, which a hover rule would paint. Whether it still does by the
-    // time a test reads is the browser's own business (on a slow machine it did not), so :hover is held on both pills,
-    // as the browser holds it, and the page is asked what it paints
-    await Promise.all(
-      [copyPage, accessibilityTree].map(async (pill) =>
-        pill.evaluate((element) => {
-          element.setAttribute('data-held-hover', '')
-        }),
-      ),
-    )
-    const session = await page.context().newCDPSession(page)
-    await session.send('DOM.enable')
-    await session.send('CSS.enable')
-    const { root } = await session.send('DOM.getDocument', { depth: 0 })
-    const { nodeIds } = await session.send('DOM.querySelectorAll', {
-      nodeId: root.nodeId,
-      selector: '[data-held-hover]',
-    })
-    // Each tapped pill is held in its hovered state
-    for (const nodeId of nodeIds) {
-      await session.send('CSS.forcePseudoState', {
-        nodeId,
-        forcedPseudoClasses: ['hover'],
+      // Act
+      await accessibilityTree.tap()
+      await accessibilityTree.tap()
+      await copyPage.tap()
+      // A touch browser keeps :hover on what was tapped last, which a hover rule would paint. Whether it still does by the
+      // time a test reads is the browser's own business (on a slow machine it did not), so :hover is held on both pills,
+      // as the browser holds it, and the page is asked what it paints
+      await Promise.all(
+        [copyPage, accessibilityTree].map(async (pill) =>
+          pill.evaluate((element) => {
+            element.setAttribute('data-held-hover', '')
+          }),
+        ),
+      )
+      const session = await page.context().newCDPSession(page)
+      await session.send('DOM.enable')
+      await session.send('CSS.enable')
+      const { root } = await session.send('DOM.getDocument', { depth: 0 })
+      const { nodeIds } = await session.send('DOM.querySelectorAll', {
+        nodeId: root.nodeId,
+        selector: '[data-held-hover]',
       })
-    }
-    const isTappedPillHovered = await copyPage.evaluate((element) =>
-      element.matches(':hover'),
-    )
+      // Each tapped pill is held in its hovered state
+      for (const nodeId of nodeIds) {
+        await session.send('CSS.forcePseudoState', {
+          nodeId,
+          forcedPseudoClasses: ['hover'],
+        })
+      }
+      const isTappedPillHovered = await copyPage.evaluate((element) =>
+        element.matches(':hover'),
+      )
 
-    // Assert
-    expect(doesPointerHover).toBe(false)
-    expect(backgroundAtRest).toBe('rgb(46, 46, 46)')
-    expect(nodeIds).toHaveLength(2)
-    expect(isTappedPillHovered).toBe(true)
-    expect(await backgroundOf(copyPage)).toBe('rgb(46, 46, 46)')
-    expect(await backgroundOf(accessibilityTree)).toBe('rgb(46, 46, 46)')
-  })
+      // Assert
+      expect(doesPointerHover).toBe(false)
+      expect(backgroundAtRest).toBe('rgb(46, 46, 46)')
+      expect(nodeIds).toHaveLength(2)
+      expect(isTappedPillHovered).toBe(true)
+      expect(await backgroundOf(copyPage)).toBe('rgb(46, 46, 46)')
+      expect(await backgroundOf(accessibilityTree)).toBe('rgb(46, 46, 46)')
+    },
+  )
 })
