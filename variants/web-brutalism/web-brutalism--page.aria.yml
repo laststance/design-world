@@ -1,0 +1,81 @@
+- main:
+  - heading "Web brutalism" [level=1]
+  - paragraph: "A page left raw: system type, plain blue links, bare borders, no radii and no decoration, with the content in source order. A made-up notebook page wears it, and each state of its link, button and field is named below."
+  - heading "The page" [level=2]
+  - paragraph: "Nothing here is drawn to look raw: the page is only headings, lists, a table and a form. Focus, hover and links all behave as the browser's defaults would."
+  - heading "Odd Jobs Notebook" [level=3]
+  - paragraph: Notes on fixing things around the house. Last updated Tuesday. No cookies, no tracking.
+  - paragraph:
+    - link "About":
+      - /url: "#sp-top"
+    - text: "|"
+    - link "Send a note":
+      - /url: "#sp-top"
+    - text: "|"
+    - link "Index":
+      - /url: "#sp-top"
+  - separator
+  - heading "Contents" [level=4]
+  - list:
+    - listitem:
+      - link "Freeing a sticky drawer":
+        - /url: "#sp-top"
+    - listitem:
+      - link "Sharpening a hand saw":
+        - /url: "#sp-top"
+    - listitem:
+      - link "Keeping paint from skinning over":
+        - /url: "#sp-top"
+    - listitem:
+      - link "Hanging a shelf on old plaster":
+        - /url: "#sp-top"
+  - heading "Recent notes" [level=4]
+  - table "Recent notes with their length and date":
+    - caption: Recent notes with their length and date
+    - rowgroup:
+      - row "Note Words Date":
+        - columnheader "Note"
+        - columnheader "Words"
+        - columnheader "Date"
+    - rowgroup:
+      - row "Freeing a sticky drawer 640 12 Nov":
+        - cell "Freeing a sticky drawer"
+        - cell "640"
+        - cell "12 Nov"
+      - row "Sharpening a hand saw 1,120 30 Oct":
+        - cell "Sharpening a hand saw"
+        - cell "1,120"
+        - cell "30 Oct"
+      - row "Paint that skins over 410 2 Oct":
+        - cell "Paint that skins over"
+        - cell "410"
+        - cell "2 Oct"
+  - heading "Send a note" [level=4]
+  - paragraph:
+    - text: Your address
+    - textbox "Your address"
+  - paragraph:
+    - button "Send"
+    - button "Send again" [disabled]
+  - separator
+  - paragraph:
+    - link "Back to the top":
+      - /url: "#sp-top"
+  - heading "Rest" [level=2]
+  - paragraph: A blue underlined link, a grey button with a bevelled border, a field with a plain border. No radius, no shadow.
+  - heading "Hover (held on)" [level=2]
+  - paragraph: "Almost nothing changes: the link's underline thickens and the button goes a shade lighter. The cursor becomes a hand."
+  - heading "Pressed (held on)" [level=2]
+  - paragraph: The link turns red while pressed, and the button's bevel sinks.
+  - heading "Focus (held on)" [level=2]
+  - paragraph: A plain black outline around whatever has the keyboard. It is never removed, and it is thick enough to see.
+  - heading "Visited look" [level=2]
+  - paragraph: A link you have been to goes purple, so you can see where you have been. Left as the browser has it.
+  - heading "Disabled" [level=2]
+  - paragraph: Grey text and a flat border. A disabled button is skipped by the Tab key.
+  - paragraph:
+    - button "Send again" [disabled]
+  - paragraph:
+    - textbox "Closed for the winter" [disabled]
+  - heading "Error" [level=2]
+  - paragraph: The field gets a red border and the message says what to fix, in words, directly under it. Type a word with no @ sign in the page's field and leave it to see the real one.

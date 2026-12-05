@@ -369,12 +369,19 @@ test('the reader of a page’s file beside the catalog, scripts/entry-keywords.t
   )
 
   // Act
-  const filesThatLoadIt = codeFiles.filter((file) =>
-    modulesNamedIn(file).some(
-      (module) =>
-        new URL(module, new URL(file, PROJECT_ROOT)).href === pageFileReader,
-    ),
-  )
+  // A file that never writes the reader's name cannot name its module, so only the ones that do are parsed
+  const filesThatLoadIt = codeFiles
+    .filter((file) =>
+      readFileSync(new URL(file, PROJECT_ROOT), 'utf8').includes(
+        'entry-keywords',
+      ),
+    )
+    .filter((file) =>
+      modulesNamedIn(file).some(
+        (module) =>
+          new URL(module, new URL(file, PROJECT_ROOT)).href === pageFileReader,
+      ),
+    )
 
   // Assert
   expect(filesThatLoadIt).toEqual([

@@ -1,0 +1,13 @@
+{
+  "id": "rotating-words--headline",
+  "entry": "rotating-words",
+  "title": "Landing headline",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "One word of a landing headline swaps on a timer, holds still under the pointer and the keyboard, and has Pause, Previous and Next, with every state held still and named under it.",
+  "platform": "web",
+  "movesByItself": true,
+  "stillState": "open",
+  "specimen": "rotating-words/RotatingWords.tsx",
+  "position": 1
+}

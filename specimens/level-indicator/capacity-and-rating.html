@@ -1,0 +1,1358 @@
+<main class="sp" id="sp-top">
+  <h1>Level indicators</h1>
+  <p class="lead">
+    A bar, a row of segments, a row of stars or a strip of ticks that shows a
+    value inside a known range. Capacity bars turn amber and red past their
+    warning and critical marks. Only the rating can be changed.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Continuous capacity</h2>
+      <p class="note">
+        One smooth bar for how much of a space is used. Each row says its zone
+        in words as well as in colour: green below the warning mark at 60, amber
+        up to the critical mark at 85, red above it.
+      </p>
+      <div class="rows">
+        <div class="lv">
+          <span class="nm" id="lv1">Empty</span>
+          <span class="rd">0 of 100 GB used</span>
+          <meter
+            class=""
+            aria-labelledby="lv1"
+            min="0"
+            max="100"
+            low="60"
+            high="85"
+            optimum="20"
+            value="0"
+          >
+            0 of 100 GB used
+          </meter>
+        </div>
+        <div class="lv">
+          <span class="nm" id="lv2">Low</span>
+          <span class="rd">12 of 100 GB used, normal zone</span>
+          <meter
+            class=""
+            aria-labelledby="lv2"
+            min="0"
+            max="100"
+            low="60"
+            high="85"
+            optimum="20"
+            value="12"
+          >
+            12 of 100 GB used, normal zone
+          </meter>
+        </div>
+        <div class="lv">
+          <span class="nm" id="lv3">Normal</span>
+          <span class="rd">42 of 100 GB used, normal zone</span>
+          <meter
+            class=""
+            aria-labelledby="lv3"
+            min="0"
+            max="100"
+            low="60"
+            high="85"
+            optimum="20"
+            value="42"
+          >
+            42 of 100 GB used, normal zone
+          </meter>
+        </div>
+        <div class="lv">
+          <span class="nm" id="lv4">High</span>
+          <span class="rd">78 of 100 GB used, warning zone</span>
+          <meter
+            class=""
+            aria-labelledby="lv4"
+            min="0"
+            max="100"
+            low="60"
+            high="85"
+            optimum="20"
+            value="78"
+          >
+            78 of 100 GB used, warning zone
+          </meter>
+        </div>
+        <div class="lv">
+          <span class="nm" id="lv5">Critical</span>
+          <span class="rd">96 of 100 GB used, critical zone</span>
+          <meter
+            class=""
+            aria-labelledby="lv5"
+            min="0"
+            max="100"
+            low="60"
+            high="85"
+            optimum="20"
+            value="96"
+          >
+            96 of 100 GB used, critical zone
+          </meter>
+        </div>
+        <div class="lv">
+          <span class="nm" id="lv6">Full</span>
+          <span class="rd">100 of 100 GB used, critical zone</span>
+          <meter
+            class=""
+            aria-labelledby="lv6"
+            min="0"
+            max="100"
+            low="60"
+            high="85"
+            optimum="20"
+            value="100"
+          >
+            100 of 100 GB used, critical zone
+          </meter>
+        </div>
+      </div>
+    </section>
+    <section class="cell tall">
+      <h2 class="state">Discrete capacity</h2>
+      <p class="note">
+        The same value in whole segments. A segment is lit only when the level
+        has reached all of it. The warning mark is at 12 segments and the
+        critical mark at 16.
+      </p>
+      <div class="rows">
+        <div class="lv">
+          <span class="nm" id="lv7">Empty</span>
+          <span class="rd">0 of 20 segments</span>
+          <meter
+            class="seg"
+            aria-labelledby="lv7"
+            min="0"
+            max="20"
+            low="12"
+            high="16"
+            optimum="2"
+            value="0"
+          >
+            0 of 20 segments
+          </meter>
+        </div>
+        <div class="lv">
+          <span class="nm" id="lv8">Normal</span>
+          <span class="rd">9 of 20 segments, normal zone</span>
+          <meter
+            class="seg"
+            aria-labelledby="lv8"
+            min="0"
+            max="20"
+            low="12"
+            high="16"
+            optimum="2"
+            value="9"
+          >
+            9 of 20 segments, normal zone
+          </meter>
+        </div>
+        <div class="lv">
+          <span class="nm" id="lv9">High</span>
+          <span class="rd">15 of 20 segments, warning zone</span>
+          <meter
+            class="seg"
+            aria-labelledby="lv9"
+            min="0"
+            max="20"
+            low="12"
+            high="16"
+            optimum="2"
+            value="15"
+          >
+            15 of 20 segments, warning zone
+          </meter>
+        </div>
+        <div class="lv">
+          <span class="nm" id="lv10">Critical</span>
+          <span class="rd">19 of 20 segments, critical zone</span>
+          <meter
+            class="seg"
+            aria-labelledby="lv10"
+            min="0"
+            max="20"
+            low="12"
+            high="16"
+            optimum="2"
+            value="19"
+          >
+            19 of 20 segments, critical zone
+          </meter>
+        </div>
+        <div class="lv">
+          <span class="nm" id="lv11">Full</span>
+          <span class="rd">20 of 20 segments, critical zone</span>
+          <meter
+            class="seg"
+            aria-labelledby="lv11"
+            min="0"
+            max="20"
+            low="12"
+            high="16"
+            optimum="2"
+            value="20"
+          >
+            20 of 20 segments, critical zone
+          </meter>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Relevancy</h2>
+      <p class="note">
+        A small strip of ticks for how well a result matches. It has no warning
+        or critical zone: more ticks always means a closer match.
+      </p>
+      <div class="rows">
+        <div class="lv">
+          <span class="nm" id="lv12">Best match</span>
+          <span class="rd">96 of 100, a close match</span>
+          <meter
+            class="rel"
+            aria-labelledby="lv12"
+            min="0"
+            max="100"
+            low="0"
+            high="100"
+            optimum="100"
+            value="96"
+          >
+            96 of 100, a close match
+          </meter>
+        </div>
+        <div class="lv">
+          <span class="nm" id="lv13">Good match</span>
+          <span class="rd">62 of 100, a fair match</span>
+          <meter
+            class="rel"
+            aria-labelledby="lv13"
+            min="0"
+            max="100"
+            low="0"
+            high="100"
+            optimum="100"
+            value="62"
+          >
+            62 of 100, a fair match
+          </meter>
+        </div>
+        <div class="lv">
+          <span class="nm" id="lv14">Weak match</span>
+          <span class="rd">18 of 100, a loose match</span>
+          <meter
+            class="rel"
+            aria-labelledby="lv14"
+            min="0"
+            max="100"
+            low="0"
+            high="100"
+            optimum="100"
+            value="18"
+          >
+            18 of 100, a loose match
+          </meter>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Inactive capacity (disabled)</h2>
+      <p class="note">
+        A capacity bar that is switched off drops its colours to grey, so no
+        zone is shown.
+      </p>
+      <div class="rows" aria-hidden="true">
+        <div class="lv off">
+          <span class="nm">Backup disk, not connected</span>
+          <span class="rd">last seen 78 of 100 GB</span>
+          <span class="fake"><span class="fill f78"></span></span>
+        </div>
+      </div>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Rating (editable)</h2>
+      <p class="note">
+        Press a star to set the rating, or Tab in and use the arrow keys. Clear
+        sets it back to none. Pointing at a star previews the rating it would
+        give.
+      </p>
+      <div class="demo-r">
+        <fieldset class="rate">
+          <legend class="nm">Rate this swap table</legend>
+          <div class="stars">
+            <label class="st"
+              ><input
+                class="vh"
+                type="radio"
+                name="rt"
+                id="rt-1"
+                value="1"
+              /><svg
+                viewBox="0 0 24 24"
+                width="28"
+                height="28"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="m12 2.8 2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.9z"
+                /></svg
+              ><span class="vh">1 star</span></label
+            ><label class="st"
+              ><input
+                class="vh"
+                type="radio"
+                name="rt"
+                id="rt-2"
+                value="2"
+              /><svg
+                viewBox="0 0 24 24"
+                width="28"
+                height="28"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="m12 2.8 2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.9z"
+                /></svg
+              ><span class="vh">2 stars</span></label
+            ><label class="st"
+              ><input
+                class="vh"
+                type="radio"
+                name="rt"
+                id="rt-3"
+                value="3"
+                checked
+              /><svg
+                viewBox="0 0 24 24"
+                width="28"
+                height="28"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="m12 2.8 2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.9z"
+                /></svg
+              ><span class="vh">3 stars</span></label
+            ><label class="st"
+              ><input
+                class="vh"
+                type="radio"
+                name="rt"
+                id="rt-4"
+                value="4"
+              /><svg
+                viewBox="0 0 24 24"
+                width="28"
+                height="28"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="m12 2.8 2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.9z"
+                /></svg
+              ><span class="vh">4 stars</span></label
+            ><label class="st"
+              ><input
+                class="vh"
+                type="radio"
+                name="rt"
+                id="rt-5"
+                value="5"
+              /><svg
+                viewBox="0 0 24 24"
+                width="28"
+                height="28"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="m12 2.8 2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.9z"
+                /></svg
+              ><span class="vh">5 stars</span></label
+            ><label class="clr"
+              ><input
+                class="vh"
+                type="radio"
+                name="rt"
+                id="rt-0"
+                value="0"
+              />Clear</label
+            >
+          </div>
+        </fieldset>
+        <p class="rd big" aria-live="polite">
+          <span class="v0">No rating yet.</span
+          ><span class="v1">1 of 5 stars.</span
+          ><span class="v2">2 of 5 stars.</span
+          ><span class="v3">3 of 5 stars.</span
+          ><span class="v4">4 of 5 stars.</span
+          ><span class="v5">5 of 5 stars.</span>
+        </p>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover (held on)</h2>
+      <p class="note">
+        The stars up to the one under the pointer fill in as a preview, before
+        anything is chosen. Point at a star above for the real one.
+      </p>
+      <div class="stars pict" aria-hidden="true">
+        <span class="st on"
+          ><svg
+            viewBox="0 0 24 24"
+            width="28"
+            height="28"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="m12 2.8 2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.9z"
+            /></svg></span
+        ><span class="st on"
+          ><svg
+            viewBox="0 0 24 24"
+            width="28"
+            height="28"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="m12 2.8 2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.9z"
+            /></svg></span
+        ><span class="st on"
+          ><svg
+            viewBox="0 0 24 24"
+            width="28"
+            height="28"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="m12 2.8 2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.9z"
+            /></svg></span
+        ><span class="st on is-hover"
+          ><svg
+            viewBox="0 0 24 24"
+            width="28"
+            height="28"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="m12 2.8 2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.9z"
+            /></svg></span
+        ><span class="st"
+          ><svg
+            viewBox="0 0 24 24"
+            width="28"
+            height="28"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="m12 2.8 2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.9z"
+            /></svg
+        ></span>
+      </div>
+      <p class="cn">Preview of 4 of 5 stars.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus (held on)</h2>
+      <p class="note">
+        A blue ring around the star that holds the keyboard focus. Tab into the
+        rating above for the real ring.
+      </p>
+      <div class="stars pict" aria-hidden="true">
+        <span class="st on"
+          ><svg
+            viewBox="0 0 24 24"
+            width="28"
+            height="28"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="m12 2.8 2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.9z"
+            /></svg></span
+        ><span class="st on"
+          ><svg
+            viewBox="0 0 24 24"
+            width="28"
+            height="28"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="m12 2.8 2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.9z"
+            /></svg></span
+        ><span class="st on is-focus"
+          ><svg
+            viewBox="0 0 24 24"
+            width="28"
+            height="28"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="m12 2.8 2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.9z"
+            /></svg></span
+        ><span class="st"
+          ><svg
+            viewBox="0 0 24 24"
+            width="28"
+            height="28"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="m12 2.8 2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.9z"
+            /></svg></span
+        ><span class="st"
+          ><svg
+            viewBox="0 0 24 24"
+            width="28"
+            height="28"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="m12 2.8 2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.9z"
+            /></svg
+        ></span>
+      </div>
+      <p class="cn">Focus on star 3 of 5.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Empty and full ratings</h2>
+      <p class="note">
+        No star lit means no rating. All five lit is the top of the range. Both
+        are read by a screen reader as text.
+      </p>
+      <div class="rows">
+        <div class="lv">
+          <span class="nm">Empty</span><span class="rd">0 of 5 stars</span
+          ><span class="stars shown" role="img" aria-label="0 of 5 stars"
+            ><span class="st"
+              ><svg
+                viewBox="0 0 24 24"
+                width="28"
+                height="28"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="m12 2.8 2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.9z"
+                /></svg></span
+            ><span class="st"
+              ><svg
+                viewBox="0 0 24 24"
+                width="28"
+                height="28"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="m12 2.8 2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.9z"
+                /></svg></span
+            ><span class="st"
+              ><svg
+                viewBox="0 0 24 24"
+                width="28"
+                height="28"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="m12 2.8 2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.9z"
+                /></svg></span
+            ><span class="st"
+              ><svg
+                viewBox="0 0 24 24"
+                width="28"
+                height="28"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="m12 2.8 2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.9z"
+                /></svg></span
+            ><span class="st"
+              ><svg
+                viewBox="0 0 24 24"
+                width="28"
+                height="28"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="m12 2.8 2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.9z"
+                /></svg></span
+          ></span>
+        </div>
+        <div class="lv">
+          <span class="nm">Full</span><span class="rd">5 of 5 stars</span
+          ><span class="stars shown" role="img" aria-label="5 of 5 stars"
+            ><span class="st on"
+              ><svg
+                viewBox="0 0 24 24"
+                width="28"
+                height="28"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="m12 2.8 2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.9z"
+                /></svg></span
+            ><span class="st on"
+              ><svg
+                viewBox="0 0 24 24"
+                width="28"
+                height="28"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="m12 2.8 2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.9z"
+                /></svg></span
+            ><span class="st on"
+              ><svg
+                viewBox="0 0 24 24"
+                width="28"
+                height="28"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="m12 2.8 2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.9z"
+                /></svg></span
+            ><span class="st on"
+              ><svg
+                viewBox="0 0 24 24"
+                width="28"
+                height="28"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="m12 2.8 2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.9z"
+                /></svg></span
+            ><span class="st on"
+              ><svg
+                viewBox="0 0 24 24"
+                width="28"
+                height="28"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="m12 2.8 2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.9z"
+                /></svg></span
+          ></span>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Disabled (locked)</h2>
+      <p class="note">
+        A locked rating keeps its value but dims, takes no press and is skipped
+        by Tab.
+      </p>
+      <fieldset class="rate" disabled>
+        <legend class="nm">Rating, locked</legend>
+        <div class="stars">
+          <label class="st"
+            ><input
+              class="vh"
+              type="radio"
+              name="rl"
+              id="rl-1"
+              value="1"
+              disabled
+            /><svg
+              viewBox="0 0 24 24"
+              width="28"
+              height="28"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="m12 2.8 2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.9z"
+              /></svg
+            ><span class="vh">1 star</span></label
+          ><label class="st"
+            ><input
+              class="vh"
+              type="radio"
+              name="rl"
+              id="rl-2"
+              value="2"
+              disabled
+            /><svg
+              viewBox="0 0 24 24"
+              width="28"
+              height="28"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="m12 2.8 2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.9z"
+              /></svg
+            ><span class="vh">2 stars</span></label
+          ><label class="st"
+            ><input
+              class="vh"
+              type="radio"
+              name="rl"
+              id="rl-3"
+              value="3"
+              disabled
+            /><svg
+              viewBox="0 0 24 24"
+              width="28"
+              height="28"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="m12 2.8 2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.9z"
+              /></svg
+            ><span class="vh">3 stars</span></label
+          ><label class="st"
+            ><input
+              class="vh"
+              type="radio"
+              name="rl"
+              id="rl-4"
+              value="4"
+              checked
+              disabled
+            /><svg
+              viewBox="0 0 24 24"
+              width="28"
+              height="28"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="m12 2.8 2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.9z"
+              /></svg
+            ><span class="vh">4 stars</span></label
+          ><label class="st"
+            ><input
+              class="vh"
+              type="radio"
+              name="rl"
+              id="rl-5"
+              value="5"
+              disabled
+            /><svg
+              viewBox="0 0 24 24"
+              width="28"
+              height="28"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="m12 2.8 2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.9z"
+              /></svg
+            ><span class="vh">5 stars</span></label
+          ><label class="clr"
+            ><input
+              class="vh"
+              type="radio"
+              name="rl"
+              id="rl-0"
+              value="0"
+              disabled
+            />Clear</label
+          >
+        </div>
+      </fieldset>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Zones and thresholds</h2>
+      <p class="note">
+        The parts of a capacity bar: the filled level, the warning mark and the
+        critical mark.
+      </p>
+      <div class="zones" aria-hidden="true">
+        <div class="zbar">
+          <span class="z g"></span><span class="z a"></span
+          ><span class="z r"></span> <span class="mark m60"></span
+          ><span class="mark m85"></span><span class="lvl"></span>
+        </div>
+      </div>
+      <ul class="key">
+        <li>
+          <span class="sw g"></span>Normal zone: from 0 up to the warning mark
+        </li>
+        <li>
+          <span class="sw a"></span>Warning zone: from 60 up to the critical
+          mark
+        </li>
+        <li><span class="sw r"></span>Critical zone: from 85 to the top</li>
+        <li>
+          <span class="sw w"></span>Filled level: 42 here, in the normal zone
+        </li>
+      </ul>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp table,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cn {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+  }
+  .sp .it {
+    display: grid;
+    gap: 4px;
+    justify-items: start;
+    min-width: 0;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible,
+  .sp .is-focus,
+  .sp :has(> input.vh:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp input.vh:focus-visible {
+    outline: none;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .btn:hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .btn:active {
+    background: #3a3a3a;
+  }
+
+  .sp .tall {
+    grid-row: span 2;
+  }
+  .sp .rows {
+    display: grid;
+    gap: 14px;
+  }
+  .sp .lv {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 6px 12px;
+  }
+  .sp .lv > meter,
+  .sp .lv > .fake,
+  .sp .lv > .stars {
+    grid-column: 1 / -1;
+  }
+  .sp .nm {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #e6e6e6;
+  }
+  .sp .rd {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+    text-align: right;
+  }
+
+  /* The meter: a real <meter>, drawn as a capsule with a colour for each zone */
+  .sp meter {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 14px;
+    border: 0;
+    border-radius: 999px;
+    background: #2a2a2a;
+  }
+  .sp meter::-webkit-meter-bar {
+    height: 14px;
+    border: 0;
+    border-radius: 999px;
+    background: #2a2a2a;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
+  }
+  .sp meter::-webkit-meter-optimum-value {
+    border-radius: 999px;
+    background: linear-gradient(#6ee79a, #2fbf63);
+  }
+  .sp meter::-webkit-meter-suboptimum-value {
+    border-radius: 999px;
+    background: linear-gradient(#ffd96b, #f0a81a);
+  }
+  .sp meter::-webkit-meter-even-less-good-value {
+    border-radius: 999px;
+    background: linear-gradient(#ff958c, #e5483d);
+  }
+  .sp meter:-moz-meter-optimum::-moz-meter-bar {
+    border-radius: 999px;
+    background: linear-gradient(#6ee79a, #2fbf63);
+  }
+  .sp meter:-moz-meter-sub-optimum::-moz-meter-bar {
+    border-radius: 999px;
+    background: linear-gradient(#ffd96b, #f0a81a);
+  }
+  .sp meter:-moz-meter-sub-sub-optimum::-moz-meter-bar {
+    border-radius: 999px;
+    background: linear-gradient(#ff958c, #e5483d);
+  }
+
+  /* Discrete capacity: 20 segments of 10 px with a 2 px gap, cut out of the bar with a mask */
+  .sp meter.seg {
+    width: 238px;
+    max-width: 100%;
+    height: 16px;
+    border-radius: 0;
+    -webkit-mask: linear-gradient(90deg, #000 10px, transparent 10px) 0 0 / 12px
+      100% repeat-x;
+    mask: linear-gradient(90deg, #000 10px, transparent 10px) 0 0 / 12px 100%
+      repeat-x;
+  }
+  .sp meter.seg::-webkit-meter-bar,
+  .sp meter.seg::-webkit-meter-optimum-value,
+  .sp meter.seg::-webkit-meter-suboptimum-value,
+  .sp meter.seg::-webkit-meter-even-less-good-value {
+    height: 16px;
+    border-radius: 0;
+  }
+  .sp meter.seg:-moz-meter-optimum::-moz-meter-bar,
+  .sp meter.seg:-moz-meter-sub-optimum::-moz-meter-bar,
+  .sp meter.seg:-moz-meter-sub-sub-optimum::-moz-meter-bar {
+    border-radius: 0;
+  }
+
+  /* Relevancy: a strip of thin ticks, one colour for every value */
+  .sp meter.rel {
+    width: 80px;
+    height: 16px;
+    border-radius: 0;
+    -webkit-mask: linear-gradient(90deg, #000 3px, transparent 3px) 0 0 / 5px
+      100% repeat-x;
+    mask: linear-gradient(90deg, #000 3px, transparent 3px) 0 0 / 5px 100%
+      repeat-x;
+  }
+  .sp meter.rel::-webkit-meter-bar {
+    height: 16px;
+    border-radius: 0;
+  }
+  .sp meter.rel::-webkit-meter-optimum-value,
+  .sp meter.rel::-webkit-meter-suboptimum-value,
+  .sp meter.rel::-webkit-meter-even-less-good-value {
+    border-radius: 0;
+    background: #7cb7ff;
+  }
+  .sp meter.rel:-moz-meter-optimum::-moz-meter-bar,
+  .sp meter.rel:-moz-meter-sub-optimum::-moz-meter-bar,
+  .sp meter.rel:-moz-meter-sub-sub-optimum::-moz-meter-bar {
+    border-radius: 0;
+    background: #7cb7ff;
+  }
+
+  /* Inactive capacity: a drawing of a bar with no zone colours */
+  .sp .fake {
+    display: block;
+    height: 14px;
+    border-radius: 999px;
+    background: #2a2a2a;
+    overflow: hidden;
+  }
+  .sp .fake .fill {
+    display: block;
+    height: 100%;
+    background: #6b6b6b;
+  }
+  .sp .fake .f78 {
+    width: 78%;
+  }
+  .sp .off .nm,
+  .sp .off .rd {
+    opacity: 0.7;
+  }
+
+  /* Rating: five radio buttons drawn as stars, filled up to the chosen one */
+  .sp .rate {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp .rate legend {
+    margin-bottom: 6px;
+    padding: 0;
+  }
+  .sp .stars {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .sp .st {
+    position: relative;
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    color: #9a9a9a;
+    cursor: pointer;
+  }
+  .sp .st svg {
+    display: block;
+    fill: none;
+    stroke: currentColor;
+  }
+  .sp .st.on svg,
+  .sp .rate .st:has(input:checked) svg,
+  .sp .rate .st:has(~ .st input:checked) svg {
+    fill: #ffc94d;
+    stroke: #ffc94d;
+  }
+  .sp .st.is-hover,
+  .sp .rate:not(:disabled) .st:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .sp .rate:not(:disabled) .stars:has(.st:hover) .st svg {
+    fill: none;
+    stroke: #9a9a9a;
+  }
+  .sp .rate:not(:disabled) .stars:has(.st:hover) .st:hover svg,
+  .sp .rate:not(:disabled) .stars:has(.st:hover) .st:has(~ .st:hover) svg {
+    fill: #ffc94d;
+    stroke: #ffc94d;
+  }
+  .sp .rate:disabled .st,
+  .sp .rate:disabled .clr {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .sp .stars.shown .st,
+  .sp .stars.pict .st {
+    cursor: default;
+  }
+  .sp .clr {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    margin-left: 10px;
+    padding: 0 14px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .rate:not(:disabled) .clr:hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .clr:has(input:checked) {
+    background: #333333;
+  }
+  .sp .demo-r {
+    display: grid;
+    gap: 10px;
+  }
+  .sp .demo-r .big {
+    font-size: 0.9375rem;
+    text-align: left;
+    color: #e6e6e6;
+  }
+  .sp .demo-r .big span {
+    display: none;
+  }
+  .sp .demo-r:has(#rt-0:checked) .v0,
+  .sp .demo-r:has(#rt-1:checked) .v1,
+  .sp .demo-r:has(#rt-2:checked) .v2,
+  .sp .demo-r:has(#rt-3:checked) .v3,
+  .sp .demo-r:has(#rt-4:checked) .v4,
+  .sp .demo-r:has(#rt-5:checked) .v5 {
+    display: inline;
+  }
+
+  /* Zones and thresholds: a drawing, with its meaning written under it */
+  .sp .zbar {
+    position: relative;
+    display: flex;
+    height: 16px;
+    margin: 8px 0;
+    border-radius: 999px;
+  }
+  .sp .z {
+    height: 100%;
+  }
+  .sp .z.g,
+  .sp .sw.g {
+    background: #3ecf72;
+  }
+  .sp .z.a,
+  .sp .sw.a {
+    background: #f0b429;
+  }
+  .sp .z.r,
+  .sp .sw.r {
+    background: #e5483d;
+  }
+  .sp .sw.w {
+    background: #ffffff;
+  }
+  .sp .z.g {
+    flex: 0 0 60%;
+    border-radius: 999px 0 0 999px;
+  }
+  .sp .z.a {
+    flex: 0 0 25%;
+  }
+  .sp .z.r {
+    flex: 0 0 15%;
+    border-radius: 0 999px 999px 0;
+  }
+  .sp .mark {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    margin-left: -1.5px;
+    background: #141414;
+  }
+  .sp .mark.m60 {
+    left: 60%;
+  }
+  .sp .mark.m85 {
+    left: 85%;
+  }
+  .sp .lvl {
+    position: absolute;
+    top: -6px;
+    bottom: -6px;
+    left: 42%;
+    width: 4px;
+    margin-left: -2px;
+    border-radius: 2px;
+    background: #ffffff;
+    box-shadow: 0 0 0 2px #141414;
+  }
+  .sp .key {
+    display: grid;
+    gap: 6px;
+  }
+  .sp .key li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+  }
+  .sp .sw {
+    flex: none;
+    width: 18px;
+    height: 10px;
+    border-radius: 999px;
+  }
+</style>

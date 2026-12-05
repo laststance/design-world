@@ -1,0 +1,13 @@
+{
+  "id": "drill-down-menu--sliding",
+  "entry": "drill-down-menu",
+  "title": "Sliding levels",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "The list in the frame is replaced by the next level, which slides in, under a title and a Back button.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "drill-down-menu/Slide.tsx",
+  "position": 1
+}

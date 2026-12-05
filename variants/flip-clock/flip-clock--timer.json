@@ -1,0 +1,13 @@
+{
+  "id": "flip-clock--timer",
+  "entry": "flip-clock",
+  "title": "Timer",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A three minute timer whose cards fold only where a digit changes, with Start, Pause, Reset and one more minute, and the fold, the finish and reduced motion named under it.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "flip-clock/Timer.tsx",
+  "position": 1
+}

@@ -1,0 +1,40 @@
+- main:
+  - heading "Cursor spotlight cards" [level=1]
+  - paragraph: Move a mouse over a card and the light follows it. On a touch screen the cards look the same and open with a tap.
+  - region "Notice board":
+    - heading "Notice board" [level=2]
+    - article:
+      - heading "Trail maps" [level=3]
+      - paragraph: Routes through the meadow, with the rest stops and the muddy parts marked.
+      - button "Open trail maps"
+    - article:
+      - heading "Seed swaps" [level=3]
+      - paragraph: A table of packets to trade on the first Saturday of every month.
+      - button "Open seed swaps"
+    - article:
+      - heading "Rain log" [level=3]
+      - paragraph: Daily readings kept by the volunteers, back to the first dry spring.
+      - button "Open rain log"
+    - status
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the spotlight, held still and named. Use the cards above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Rest" [level=3]
+        - paragraph: "No pointer on the card: a flat card with a faint border and no light."
+      - listitem:
+        - heading "Pointer inside" [level=3]
+        - paragraph: A soft circle of light is centred on the pointer, and follows it across the card.
+      - listitem:
+        - heading "Pointer at the edge" [level=3]
+        - paragraph: The border lights up on the side nearest the pointer, so that the edge brightens where the pointer is and stays faint elsewhere.
+      - listitem:
+        - heading "Keyboard focus" [level=3]
+        - paragraph: A white outline stands off the whole card and the light rests at its middle. Nothing depends on a pointer.
+      - listitem:
+        - heading "Touch" [level=3]
+        - paragraph: "A finger gets no light: a touch screen has no hover. The card shows the same words and the whole card is the press target."
+      - listitem:
+        - heading "Reduced motion" [level=3]
+        - paragraph: For a reader who asked their system for less motion, the light stays at the middle of the top edge while a pointer is over the card, and does not follow it.

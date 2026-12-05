@@ -1,0 +1,31 @@
+- main:
+  - heading "Dock badge" [level=1]
+  - paragraph: A made-up Dock strip. The app sets one short string on its icon and the system draws it at the icon's corner. The string is shown exactly as written.
+  - heading "No badge" [level=2]
+  - button "Chat"
+  - paragraph: Nothing is waiting, so nothing is drawn.
+  - heading "Count" [level=2]
+  - button "Chat, 3 unread"
+  - paragraph: A red mark at the top right corner with the count.
+  - heading "Large count, capped" [level=2]
+  - button "Chat, more than 99 unread"
+  - paragraph: The app chose to write 99+. The system adds nothing.
+  - heading "Large count, written in full" [level=2]
+  - button "Chat, 1,204 unread"
+  - paragraph: A longer string widens the mark to the left.
+  - heading "Short text" [level=2]
+  - button "Tasks, new list"
+  - paragraph: The label is a string, so a word fits as well as a number.
+  - heading "Cleared" [level=2]
+  - button "Chat"
+  - paragraph: Setting the label to nothing or to an empty string takes the badge away.
+  - heading "Zero (wrong)" [level=2]
+  - paragraph: "A picture of the mistake: a zero label stays drawn, and it says nothing is waiting."
+  - heading "Hover (held)" [level=2]
+  - button "Chat, 3 unread, hover held"
+  - paragraph: The icon rises and its name appears above it.
+  - heading "Focus (held)" [level=2]
+  - button "Chat, 3 unread, focus held"
+  - paragraph: A ring stands off the icon for the keyboard.
+  - heading "The bounce is a separate cue" [level=2]
+  - paragraph: A picture of the icon in mid-jump. The bounce asks for attention and carries no count, so it is kept for what cannot wait. The badge stays on the icon until the label is cleared.

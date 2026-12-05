@@ -1,0 +1,100 @@
+---
+title: 'Back-to-Top'
+description: 'A back-to-top control is a button that appears after the reader has scrolled a fair distance and returns them to the top of the page or the scroll area in one press.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Scroll to top'
+  - 'Return to top'
+  - 'Back to top button'
+  - 'Backtop'
+  - 'Jump to top'
+describedAs:
+  - 'a round arrow in the corner that takes me back up the page'
+  - 'a little button that shows up only after I have scrolled down a long way'
+  - 'the up arrow that floats at the bottom of a long article'
+  - 'a shortcut to the start of a page so that I do not have to swipe up for ages'
+  - 'a floating circle that appears once the header has scrolled out of sight'
+describedAsJa:
+  - '隅にある、ページの先頭へ戻してくれる丸い矢印'
+  - 'ずっと下へスクロールしたときだけ出てくる小さなボタン'
+  - '長い記事の下のほうに浮かんでいる上向きの矢印'
+  - '何度も上へスワイプしなくても最初に戻れる近道'
+  - '上のメニューが見えなくなったときに現れる、浮かんだ丸いボタン'
+notTheSameAs:
+  - entry: button
+    difference: 'is the general control; a back-to-top control is one button with one job, which appears only after a long scroll'
+  - entry: floating-action-button
+    difference: 'the main action of an app and always on the screen; a back-to-top button appears after a long scroll and does only one thing, to scroll'
+usedFor: 'Long articles, documentation pages, feeds and shop listings use it to spare a long trip back up: on a phone there is no Home key and the header has usually scrolled away. It shows only after about one screen of scrolling, since the top is still in view before that, and one press returns to the start with focus moved there. It sits in a corner, clear of the text and of the content a thumb needs.'
+checks:
+  - 'The button is not on the page before about one screen of scrolling, so that Tab never lands on a control nobody can see.'
+  - 'Its accessible name is Back to top, and its target is at least 44 by 44 px.'
+  - 'Pressing it scrolls to the start, and keyboard focus moves to the start of the content and not to a button that has gone.'
+  - 'The scroll is smooth only for a reader who has not asked for reduced motion; otherwise it is instant.'
+  - 'The button never hides the last lines of the content: the end of the content scrolls clear of it.'
+read:
+  - title: 'Floating Action Button vs. Chat Launcher vs. Back-to-Top'
+    url: 'https://namethatui.com/web/floating-buttons'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'the back-to-top button against the floating action button and the chat launcher'
+  - title: 'Back to top'
+    url: 'https://vocab.design/back-to-top'
+    publisher: 'vocab.design'
+    kind: 'Reference'
+    lookFor: 'the names the control goes by and when it should appear'
+  - title: 'FloatButton'
+    url: 'https://ant.design/components/float-button'
+    publisher: 'Ant Design'
+    kind: 'Documentation'
+    lookFor: 'the BackTop button, the scroll height it waits for and the scroll that reduced motion skips'
+see: []
+platform: web
+tier: 2
+search:
+  keywords:
+    - scroll to top
+    - return to top
+    - back to top button
+    - backtop
+    - jump to top
+    - round
+    - arrow
+    - corner
+    - takes
+    - me
+    - page
+    - little
+    - shows
+    - only
+    - i
+    - have
+    - scrolled
+    - down
+    - long
+    - way
+    - floats
+    - bottom
+    - article
+    - shortcut
+    - start
+    - do
+    - swipe
+    - ages
+    - floating
+    - circle
+    - appears
+    - once
+    - header
+    - has
+    - sight
+    - 隅にある、ページの先頭へ戻してくれる丸い矢印
+    - ずっと下へスクロールしたときだけ出てくる小さなボタン
+    - 長い記事の下のほうに浮かんでいる上向きの矢印
+    - 何度も上へスワイプしなくても最初に戻れる近道
+    - 上のメニューが見えなくなったときに現れる、浮かんだ丸いボタン
+---
+
+<EntryPage />

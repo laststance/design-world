@@ -1,0 +1,13 @@
+{
+  "id": "level-indicator--capacity-and-rating",
+  "entry": "level-indicator",
+  "title": "Capacity, rating and relevancy",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Real meter elements with warning and critical zones, a segmented bar, ticks and an editable rating, each state named in words.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "level-indicator/capacity-and-rating.html",
+  "position": 1
+}

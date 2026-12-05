@@ -1,0 +1,83 @@
+- main:
+  - heading "Hide-on-scroll header" [level=1]
+  - paragraph: "Scroll the page below: scrolling down sends the header away, and the first scroll up brings it back. Focus the page and press Page Down, or use the buttons."
+  - paragraph:
+    - text: "State:"
+    - strong: At the top
+  - paragraph: "Page offset 0 px. Last move: not yet."
+  - button "Scroll down 240 px"
+  - button "Scroll up 120 px" [disabled]
+  - button "Back to top" [disabled]
+  - region "Almanac page, scrolls":
+    - text: Marlow
+    - searchbox "Search the almanac"
+    - button "Sections"
+    - heading "Front page" [level=2]
+    - article:
+      - heading "A walk along the quiet quay" [level=3]
+      - paragraph: Early boats, coiled rope and a bell that rings somewhere out in the fog. Nobody hurries before six.
+    - article:
+      - heading "How the tide table is made" [level=3]
+      - paragraph: A clerk, a long ledger and a brass gauge. The numbers are older than the harbor wall.
+    - article:
+      - heading "Notes from a winter garden" [level=3]
+      - paragraph: Kale under glass, a frozen barrel and the one rose that never learned the season.
+    - article:
+      - heading "The bridge that opens at noon" [level=3]
+      - paragraph: Traffic waits, gulls do not. A short history of a lift span that is never late.
+    - article:
+      - heading "Seven jars of lamp oil" [level=3]
+      - paragraph: What the keeper stored, what he spilled and why the shelf is still sticky.
+    - article:
+      - heading "Letters left in a lighthouse" [level=3]
+      - paragraph: Postcards pinned to a beam, each one addressed to a person who has since moved away.
+    - article:
+      - heading "Why the market starts at five" [level=3]
+      - paragraph: The fish arrive first, the bread second, and the argument about prices last of all.
+    - article:
+      - heading "A map drawn from memory" [level=3]
+      - paragraph: Three streets are wrong and one is missing, yet every neighbor can find home with it.
+    - article:
+      - heading "Weather in a small town" [level=3]
+      - paragraph: A grey morning, a bright noon and a rumor of rain that everyone repeats by supper.
+    - article:
+      - heading "The slow clock of the harbor" [level=3]
+      - paragraph: It loses four minutes a week, and the whole street has agreed to lose them with it.
+    - paragraph: End of the page
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the header, held still and named. Scroll the page above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "At the top" [level=3]
+        - paragraph: The page is at its first pixels. The header sits in its place, and from here it never leaves.
+      - listitem:
+        - heading "Shown" [level=3]
+        - paragraph: The header has come back and the page stands somewhere in the middle. It stays until the next scroll down.
+      - listitem:
+        - heading "Hiding" [level=3]
+        - paragraph: "The page went down past the first screen: the header slides up and out of the page in a fifth of a second."
+      - listitem:
+        - heading "Hidden" [level=3]
+        - paragraph: The header is out of view and the page has its room. The header keeps its place in the tab order, and focus brings it back.
+      - listitem:
+        - heading "Returning" [level=3]
+        - paragraph: The first scroll up, even a short one, slides the header back in at once, wherever the page stands.
+      - listitem:
+        - heading "Pinned by focus" [level=3]
+        - paragraph: Focus is on a control of the header, such as the search field, so the header stays however the page scrolls.
+      - listitem:
+        - heading "Pinned by a menu" [level=3]
+        - paragraph: The header’s menu is open, so the header stays while the page scrolls under the open menu.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over a control of the header: its border and its surface get lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: "A mouse button or a finger is down on a control: it turns darker and its border brighter."
+      - listitem:
+        - heading "Disabled" [level=3]
+        - paragraph: "Scroll up and Back to top have nothing to do at the top of the page: they turn dashed and dim, and keep their place in the tab order."
+      - listitem:
+        - heading "Reduced motion" [level=3]
+        - paragraph: "With less motion asked for, the header is either in or out: it never slides, and the page shows each state at once."

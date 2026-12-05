@@ -1,0 +1,45 @@
+- main:
+  - heading "Y2K digital aesthetic" [level=1]
+  - paragraph: "The look of the turn of the millennium: chrome type, glossy gel buttons, translucent plastic panels and a blue-silver palette, with orbs and stars drawn in CSS. A made-up web radio page wears it, and each control state is named below."
+  - heading "The page" [level=2]
+  - paragraph: "Gloss is the control's affordance here: only things you can press have the bright top highlight. Hover, press and focus change that gloss."
+  - paragraph: Zephyrion
+  - navigation "Station":
+    - link "Radio":
+      - /url: "#sp-top"
+    - link "Charts":
+      - /url: "#sp-top"
+    - link "Chat":
+      - /url: "#sp-top"
+  - heading "Web radio for the year 2000" [level=3]
+  - text: Now playing
+  - paragraph: Aluminium Sky
+  - paragraph: The Silver Hours · 128k stereo
+  - img "Track progress, 62 percent played"
+  - button "Tune in"
+  - button "Next"
+  - list "Up next":
+    - listitem:
+      - button "01 Aluminium Sky"
+    - listitem:
+      - button "02 Static Bloom"
+    - listitem:
+      - button "03 Orbit Lounge"
+  - text: Name for the guest book
+  - textbox "Name for the guest book":
+    - /placeholder: Your handle
+  - button "Sign"
+  - button "Guest book full" [disabled]
+  - heading "Rest" [level=2]
+  - paragraph: Gel button with a bright highlight on its top half, a plastic row, an inset pill field.
+  - heading "Hover (held on)" [level=2]
+  - paragraph: The gloss brightens and a pale glow spreads round the edge.
+  - heading "Press (held on)" [level=2]
+  - paragraph: "The gel sinks: the highlight dims, the shadow turns inward and the control drops a pixel."
+  - heading "Focus (held on)" [level=2]
+  - paragraph: A dark inner ring with a white ring around it, readable on blue and on silver. Tab through the page for the real one.
+  - heading "Disabled" [level=2]
+  - paragraph: "The colour drains to flat grey metal: no gloss, no glow, no shadow. It also leaves the Tab order."
+  - button "Tune in" [disabled]
+  - textbox "Handle, guest book closed" [disabled]:
+    - /placeholder: Guest book closed

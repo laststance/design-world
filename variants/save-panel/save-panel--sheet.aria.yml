@@ -1,0 +1,85 @@
+- main:
+  - heading "Save Panel" [level=1]
+  - paragraph: "The sheet a Mac app slides down when you save a new file: a name, tags, a place and a format. The chevron beside the name opens a file browser."
+  - heading "Collapsed" [level=2]
+  - paragraph: Only the four fields and the two buttons show. Press the chevron to expand it. In this sample the name is always taken, so Save opens the Replace alert.
+  - group "Save As, collapsed":
+    - text: "Save As:"
+    - textbox "Save As:":
+      - /placeholder: Untitled
+      - text: Seed catalog
+    - checkbox "Show file browser"
+    - text: "Show file browser Tags:"
+    - textbox "Tags:":
+      - /placeholder: Add tags
+    - text: "Where:"
+    - combobox "Where:":
+      - option "Documents" [selected]
+      - option "Desktop"
+      - option "Downloads"
+    - text: "Format:"
+    - combobox "Format:":
+      - option "Table (.csv)" [selected]
+      - option "Plain text (.txt)"
+      - option "Web page (.html)"
+    - button "Cancel"
+    - button "Save"
+  - heading "Expanded" [level=2]
+  - paragraph: "The browser opens under the name: Favorites on the left, the folder's contents on the right. Folders can be opened; files are dimmed because a Save panel only picks a place. Desktop shows an empty folder."
+  - group "Save As, expanded":
+    - text: "Save As:"
+    - textbox "Save As:":
+      - /placeholder: Untitled
+      - text: Seed catalog
+    - checkbox "Show file browser" [checked]
+    - text: "Show file browser Tags:"
+    - textbox "Tags:":
+      - /placeholder: Add tags
+    - text: "Format:"
+    - combobox "Format:":
+      - option "Table (.csv)" [selected]
+      - option "Plain text (.txt)"
+      - option "Web page (.html)"
+    - radiogroup "Favorites":
+      - paragraph: Favorites
+      - radio "Documents" [checked]
+      - text: Documents
+      - radio "Desktop"
+      - text: Desktop
+      - radio "Downloads"
+      - text: Downloads
+      - radio "Backup drive (not connected)" [disabled]
+      - text: Backup drive (not connected)
+    - paragraph: Documents
+    - list "Contents of Documents":
+      - listitem: Garden plans
+      - listitem: Receipts 2026
+      - listitem: Seed notes
+      - listitem: Seed catalog .csv
+      - listitem: Swap dates .csv
+    - checkbox "Hide extension"
+    - text: Hide extension
+    - button "Cancel"
+    - button "Save"
+  - heading "Name empty" [level=2]
+  - paragraph: With no name typed, Save is disabled. Type a letter and it comes alive.
+  - group "Save As, name empty":
+    - text: "Save As:"
+    - textbox "Save As:":
+      - /placeholder: Untitled
+    - checkbox "Show file browser"
+    - text: "Show file browser Tags:"
+    - textbox "Tags:":
+      - /placeholder: Add tags
+    - button "Cancel"
+    - button "Save" [disabled]
+  - heading "Name already exists" [level=2]
+  - paragraph: Save on a taken name raises this alert on the panel. Press Save in the first sheet to open the real one.
+  - heading "Hover (held on)" [level=2]
+  - paragraph: A lighter fill and a brighter edge under the pointer. Move over any button in the sheets above for the real one.
+  - heading "Focus (held on)" [level=2]
+  - paragraph: A blue ring around the control that has the keyboard. Tab through the sheets above for the real one.
+  - heading "Pressed (held on)" [level=2]
+  - paragraph: A darker fill while the button is held down.
+  - heading "Disabled" [level=2]
+  - paragraph: Flat grey and out of the Tab order. Save is disabled until the name has a character; a location that is not connected is dimmed.

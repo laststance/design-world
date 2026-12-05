@@ -1,0 +1,80 @@
+- main:
+  - heading "Pie chart" [level=1]
+  - paragraph: One circle cut into slices, each slice the share of one answer. Point at a slice or a row, press one to pull it out, and read the same numbers in the table.
+  - heading "Live pie with a legend table" [level=2]
+  - paragraph: "Survey of 100 people: how did you get to the library today? Press a slice, or a row of the table, or Tab to the table and use the arrow keys. The values are also in the table, so the colours are never the only way to read it."
+  - group "Pick a slice to pull it out of the pie":
+    - text: Pick a slice to pull it out of the pie
+    - table "How people got to the library, out of 100 people asked":
+      - caption: How people got to the library, out of 100 people asked
+      - rowgroup:
+        - row "Answer People Share":
+          - columnheader "Answer"
+          - columnheader "People"
+          - columnheader "Share"
+      - rowgroup:
+        - row "Walk 38 38%":
+          - rowheader "Walk":
+            - radio "Walk"
+            - text: Walk
+          - cell "38"
+          - cell "38%"
+        - row "Bike 24 24%":
+          - rowheader "Bike":
+            - radio "Bike"
+            - text: Bike
+          - cell "24"
+          - cell "24%"
+        - row "Bus 17 17%":
+          - rowheader "Bus":
+            - radio "Bus"
+            - text: Bus
+          - cell "17"
+          - cell "17%"
+        - row "Car 12 12%":
+          - rowheader "Car":
+            - radio "Car"
+            - text: Car
+          - cell "12"
+          - cell "12%"
+        - row "Other Train 4, Ferry 3, Scooter 2 9 9%":
+          - rowheader "Other Train 4, Ferry 3, Scooter 2":
+            - radio "Other Train 4, Ferry 3, Scooter 2"
+            - text: Other Train 4, Ferry 3, Scooter 2
+          - cell "9"
+          - cell "9%"
+      - rowgroup:
+        - row "Total 100 100%":
+          - rowheader "Total"
+          - cell "100"
+          - cell "100%"
+  - paragraph: Nothing picked. Point at a slice or a row to preview it.
+  - button "Clear selection"
+  - heading "Rest" [level=2]
+  - paragraph: Five slices that start at twelve o'clock and run clockwise, largest first, with a thin gap between neighbours. Each slice holds its share.
+  - heading "Hover (held on)" [level=2]
+  - paragraph: The slice under the pointer, or the pointed row, moves out a little and the others fade.
+  - paragraph: "Bike: 24 people, 24%, pulled out."
+  - heading "Focus (held on)" [level=2]
+  - paragraph: A 3 px blue ring marks the row that holds the keyboard focus, and its slice moves out the same way.
+  - paragraph: "Bus: 17 people, 17%, has the focus."
+  - heading "Selected (held on)" [level=2]
+  - paragraph: A picked row is tinted and its slice stays out, with a white outline, until you pick another or clear it.
+  - paragraph: "Walk: 38 people, 38%, picked."
+  - heading "\"Other\" grouping" [level=2]
+  - paragraph: Three answers of 4, 3 and 2 people are too thin to read, so they join into one Other slice of 9. Five slices or fewer stay readable.
+  - paragraph: "Before: 7 slices."
+  - paragraph: "After: 5 slices."
+  - heading "Empty (no data)" [level=2]
+  - paragraph: With no answers there is nothing to cut. A dashed ring says so, in words too, and the table shows dashes.
+  - table "Answers so far":
+    - caption: Answers so far
+    - rowgroup:
+      - row "People asked 0":
+        - rowheader "People asked"
+        - cell "0"
+      - row "Share of any answer –":
+        - rowheader "Share of any answer"
+        - cell "–"
+  - heading "Too many slices (bad example)" [level=2]
+  - paragraph: "Twelve slices of about the same size: no one can tell which is larger, and the colours run out. Group the small ones as Other, or use a bar chart."
