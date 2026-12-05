@@ -1,0 +1,14 @@
+{
+  "id": "dark-mode--auto-light-dark-switch",
+  "entry": "dark-mode",
+  "title": "Auto, light and dark switch with a soft fade",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A three-way switch (auto, light, dark) that fades the surfaces over a short time, and a root painted in the theme's colour so a pull past the top edge never shows the other theme.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "dark-mode/AutoLightDark.tsx",
+  "sourceHash": "63e44974fa3d2db15c32925ce866ddcc37fe10816b2040343765d40f46da66f7"
+}

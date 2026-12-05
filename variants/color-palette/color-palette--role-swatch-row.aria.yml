@@ -1,0 +1,23 @@
+- main:
+  - heading "Palette of the Alder app" [level=1]
+  - group "Choose a swatch to read its code and the contrast of its label":
+    - text: Choose a swatch to read its code and the contrast of its label
+    - 'radio "Primary #4a2fd6 White label 7.9 to 1 Selected" [checked]'
+    - text: "Primary #4a2fd6 White label 7.9 to 1 Selected"
+    - 'radio "Primary dark #2a1a8a White label 13.0 to 1"'
+    - text: "Primary dark #2a1a8a White label 13.0 to 1"
+    - 'radio "Accent #3fd0b8 Dark label 9.6 to 1"'
+    - text: "Accent #3fd0b8 Dark label 9.6 to 1"
+    - 'radio "Accent dark #0f6e66 White label 6.1 to 1"'
+    - text: "Accent dark #0f6e66 White label 6.1 to 1"
+  - paragraph:
+    - strong: 1 Primary
+    - text: "carries the main button and the links. Its label is white, because white on #4a2fd6 reads at 7.9 to 1."
+  - region "States of a swatch":
+    - heading "States of a swatch" [level=2]
+    - list:
+      - listitem: Rest Role, number and code stand on the swatch.
+      - listitem: Hover It lifts a little where a pointer hovers.
+      - listitem: Focus A double ring stands off it for the keyboard.
+      - listitem: Press The swatch darkens while it is held.
+      - listitem: Selected A rule and the word Selected, never colour alone.

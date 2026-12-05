@@ -1,0 +1,110 @@
+---
+title: Express checkout
+description: Express checkout puts a one-tap button for a wallet the buyer already uses at the top of the payment step, so that paying skips the form of address and card fields.
+type: term
+mode: wide
+area: patterns
+otherNames:
+  - wallet buttons
+  - one-click checkout
+  - accelerated checkout
+  - buy now button
+notTheSameAs:
+  - entry: checkout-page
+    difference: the whole page of delivery, billing and payment fields; express checkout is the shortcut offered above or inside it
+  - entry: autofill
+    difference: the browser fills fields that stay on the form; express checkout hands the order to a wallet, which returns the address and the payment method
+describedAs:
+  - a pay button for my phone wallet that sits above the card form
+  - one tap to pay with the card I already saved
+  - 'a dark pay button at the top of a payment box, so that I do not have to type my card'
+  - 'a shortcut that skips the address and card boxes and asks me to confirm with my face or my fingerprint'
+  - 'a small payment window that shows my saved card, a see more link for other wallets and just an email field below'
+describedAsJa:
+  - 保存してあるカードを一回押すだけで払えるボタン
+  - カード番号を打たずに、スマホのウォレットで支払えるボタンが一番上にある画面
+  - 住所やカードの入力欄を飛ばして、顔認証や指紋で確認して払う近道
+  - 'お支払い画面の上にある黒い「支払う」ボタンで、その下に「他の方法」と出るもの'
+  - '応援や寄付のときに、メールアドレスだけ入れてすぐ払えるポップアップ'
+usedFor: 'A basket page, a booking step or a small support payment puts the wallet button first, with the saved card named on it. A tap and a fingerprint or face scan replace the address and card fields. Other wallets sit behind a see more control, and an email field with a saved method stays below for a buyer who has no wallet. Fewer fields between the buyer and a paid order keeps people from leaving.'
+checks:
+  - The wallet button is the first choice on the screen, above any field, and its name says which wallet and which saved method will pay.
+  - A way to pay without a wallet stays on the screen, since a wallet may hold an old address or may not exist.
+  - The total and what it is for are written before the Pay button, and the button names the action.
+  - Other wallets stand behind a disclosure that reports whether it is open, and only wallets that work on this device are offered.
+  - Pressing Pay shows that the payment is on its way, blocks a second press, and ends on a plain line that says what happened.
+read:
+  - title: Express checkout (wallet buttons) · pattern · vocab.design
+    url: https://vocab.design/express-checkout
+    publisher: vocab.design
+    kind: Glossary
+    lookFor: the heading "Express checkout", the other names it lists and why the row of buttons stands above the form
+  - title: The Checkout UX Guide
+    url: https://baymard.com/learn/checkout-flow-ux-optimization
+    publisher: Baymard Institute
+    kind: Research
+    lookFor: the findings on how few fields should stand between a buyer and a paid order
+  - title: Payment Request API
+    url: https://developer.mozilla.org/en-US/docs/Web/API/Payment_Request_API
+    publisher: MDN
+    kind: Reference
+    lookFor: how a page asks the browser for a payment sheet instead of building the form itself
+see: []
+platform: web
+tier: 2
+siteKinds:
+  - shop
+search:
+  keywords:
+    - wallet buttons
+    - one-click checkout
+    - accelerated checkout
+    - buy now button
+    - pay
+    - my
+    - phone
+    - sits
+    - above
+    - card
+    - form
+    - one
+    - tap
+    - i
+    - already
+    - saved
+    - dark
+    - top
+    - payment
+    - box
+    - do
+    - have
+    - type
+    - shortcut
+    - skips
+    - address
+    - boxes
+    - asks
+    - me
+    - confirm
+    - face
+    - fingerprint
+    - small
+    - window
+    - shows
+    - see
+    - more
+    - link
+    - other
+    - wallets
+    - just
+    - email
+    - field
+    - below
+    - 保存してあるカードを一回押すだけで払えるボタン
+    - カード番号を打たずに、スマホのウォレットで支払えるボタンが一番上にある画面
+    - 住所やカードの入力欄を飛ばして、顔認証や指紋で確認して払う近道
+    - お支払い画面の上にある黒い「支払う」ボタンで、その下に「他の方法」と出るもの
+    - 応援や寄付のときに、メールアドレスだけ入れてすぐ払えるポップアップ
+---
+
+<EntryPage />

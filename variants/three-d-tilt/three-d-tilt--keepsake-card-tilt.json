@@ -1,0 +1,14 @@
+{
+  "id": "three-d-tilt--keepsake-card-tilt",
+  "entry": "three-d-tilt",
+  "title": "Keepsake card tilt",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A tall keepsake card leans toward the pointer as one rigid plate while its shadow moves the other way and the form beside it stays still; it settles flat on leaving.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "three-d-tilt/KeepsakeCard.tsx",
+  "sourceHash": "b046ecf328f99940dc52d169a60a1d227c67becaee75af8b8482a352fd3da71f"
+}

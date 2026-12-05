@@ -1,0 +1,45 @@
+- main:
+  - heading "Invitation to the lantern night" [level=1]
+  - region "Invitation card":
+    - group "Invitation card. Arrow keys lean it, Escape lays it flat.":
+      - paragraph: "Lantern night #KP7Q"
+    - paragraph: rotateX 0.0° · rotateY 0.0°
+  - form "Reply to the invitation":
+    - heading "Will you come?" [level=2]
+    - text: Your name
+    - textbox "Your name"
+    - button "Send reply"
+    - status
+  - paragraph:
+    - text: "State:"
+    - strong: Reduced motion
+    - text: · The card stays flat
+  - status: Less motion is asked for, so the card and its shadow stay flat.
+  - paragraph: Turn the card without a pointer (the arrow keys do the same on the card)
+  - button "Face left"
+  - button "Face up"
+  - button "Face down"
+  - button "Face right"
+  - button "Lay flat" [disabled]
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the card and its form, held still and named. Move over the card above, drag it, or press its arrow keys to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Rest" [level=3]
+        - paragraph: Nothing is on the card. It lies flat and its shadow lies straight below it.
+      - listitem:
+        - heading "Leaning" [level=3]
+        - paragraph: A pointer is on the card, or a finger is dragging it. The plate leans toward it as one piece and its shadow slides the other way.
+      - listitem:
+        - heading "Settling flat" [level=3]
+        - paragraph: The pointer left or the finger lifted. The plate and its shadow ease back to flat over half a second.
+      - listitem:
+        - heading "Reduced motion" [level=3]
+        - paragraph: The reader asked their system for less motion. The card and its shadow stay flat, whatever the pointer does.
+      - listitem:
+        - heading "Name field, focus" [level=3]
+        - paragraph: "The keyboard is in the name field: a white outline stands off it. The card beside it does not move."
+      - listitem:
+        - heading "Name field, refused" [level=3]
+        - paragraph: "A reply with no name is refused: the field turns red, takes the focus, and the sentence under the button says what to add."
