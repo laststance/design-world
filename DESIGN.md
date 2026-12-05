@@ -695,6 +695,39 @@ characters (`DW1112`).
 - A specimen that cannot load says so on its page. What a reader writes in one stays with the file it was written on.
 - Read without scripts, a specimen's page says that the specimen runs only as a script, and shows the variant's still
   in its place once the variant has one; until then it promises no picture.
+- A specimen lays out so that no box depends on a machine's own measure. The stills are recorded on one machine and
+  compared on another (`tests/site/stills.spec.ts` compares each element's styles, sizes and places exactly, and the
+  daily run of CI reads it on a Linux runner: that is the measure of this rule), and a box that a machine measures its
+  own way, by a pixel or less, fails one. The fix is always a layout, never a branch on the operating system, a
+  tolerance or a skipped still. What has failed, and what closes it:
+  - A field (`<input>`) has a `width`. With none it is as wide as twenty of its letters, and a flex item's `flex-basis`
+    is not its width to a parent that is as wide as its content.
+  - A control as the browser draws it (`all: revert`) has what differs by machine set: a select's `background-color`
+    (white on one, light grey on another) and its `width` (its own width is its letters and its arrow).
+  - Text is set in the page's own faces, Albert Sans and Geist Mono, which the document serves: never a face the page
+    does not serve (`Impact`, `Arial Black`, `Courier New`), and never a character those faces lack (`←`, `→`, `▾`,
+    `›`, `✓`): the machine draws it in its own face, at its own width. Draw it as an icon
+    (`specimens/shared/popup-icons.tsx`). A weight the page does not serve (Geist Mono has 400 and 500) is made by the
+    machine as well, at its own width: a box that holds such words has a width of its own.
+  - An inline `code` (or `strong` in a mono face) in a line of text has a set line height smaller than the line's:
+    `leading-4` (16px) in a `leading-5` (20px) line. Where its face stands at a different distance from the baseline
+    than the text's and its box is as tall as the line's, the line is a pixel taller on one machine; a box that lies
+    inside the line's is not seen by it. Never `line-height: 0` on a block or a flex item: it collapses the box (a chip
+    was 4px high, a label 0px); only a word that stands inside a line, with no box of its own, can carry it
+    (`specimen-files.test.ts` lists the files that have one). A chip that stands beside a label is as tall as the
+    label's line and centred with it (`items-center`), not on its baseline.
+  - Words in a picture are HTML over the drawing, in a box of a set width at a place of whole pixels, never SVG
+    `<text>` in a scaled `viewBox`, whose box is at a fraction of a pixel.
+  - A length is in pixels or `em`, not `ch`, `max-w-prose` or `translate(-50%)` of words: a `ch` comes to a different
+    thousandth on each machine.
+  - A picture or a box of a set size in a flex row does not shrink (`shrink-0`): it would give up the width of its
+    neighbours' words, which each machine measures its own way.
+  - A row of items of different sizes or faces is not aligned on their baseline (`align-items: baseline`): each machine
+    puts the baselines a pixel apart. Stand the items at the top (with the offset the baseline gave) or in the middle.
+  - A size that a container decides (`cqw`) is written once, as a registered length (`@property --u`) set on the
+    drawing inside the container, which computes to pixels and inherits; the rest of the drawing takes shares of it
+    (`calc(var(--u) * 3)`). Forty-nine `cqw` in eight containers took a third of a second to lay out on one machine and
+    a second on another, and the page was not ready for two (`specimens/top-shelf/home-screen-band.html`).
 
 ## Patterns
 

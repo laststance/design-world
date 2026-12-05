@@ -31,14 +31,26 @@ export const WIDE_ROW_CLASS = 'md:col-span-2'
 
 /** The line above a control: the label at the left, the token it carries at the right. */
 export const LABEL_LINE_CLASS =
-  'flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5'
+  'flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5'
 
 /** The label of a field. */
-export const LABEL_CLASS = 'text-sm font-medium text-neutral-50'
+export const LABEL_CLASS = 'text-sm leading-5 font-medium text-neutral-50'
 
-/** The `autocomplete` token a field carries, written as the attribute is. */
+/**
+ * The `autocomplete` token a field carries, written as the attribute is: a chip 20 px tall (a 16 px line and 2 px above
+ * and below), as tall as its label's line, so that the line stands at 20 px with the two centred, not on a baseline.
+ */
 export const TOKEN_CLASS =
-  'rounded-sm bg-white/10 px-1.5 py-0.5 font-mono text-xs leading-[0] text-neutral-200'
+  'rounded-sm bg-white/10 px-1.5 py-0.5 font-mono text-xs leading-4 text-neutral-200'
+
+/**
+ * A `code` word inside a line of text. Its own face (Geist Mono) stands a different distance from the baseline than the
+ * text's, which makes the line one pixel taller or shorter on each machine (21 px and 20 px) when the two boxes are as
+ * tall as each other. Its line height is 16 px against the line's 20 px (`leading-5` on the paragraph), so that its box
+ * lies inside the line's whatever the machine's own rounding of the face, and it holds a height of its own: a line
+ * height of 0 would collapse any box that the word is given.
+ */
+export const INLINE_CODE_CLASS = 'leading-4'
 
 /**
  * The shape and the look every control of the form shares: 44 px tall, a quiet border that lightens under the pointer,
