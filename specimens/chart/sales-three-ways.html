@@ -1121,7 +1121,9 @@
   .sp .svg {
     display: block;
     width: 100%;
-    max-width: 32rem;
+    /* As wide as the figure up to 40rem and centred, so that a wide figure is not left half empty beside its chart */
+    max-width: 40rem;
+    margin-inline: auto;
     height: auto;
     overflow: visible;
     font-family: inherit;
