@@ -544,6 +544,20 @@
     color: #7a7a88;
   }
 
+  /* On a phone the three facts stand one under the other, so that no line starts with a bar */
+  @media (max-width: 479px) {
+    .hp-meta {
+      flex-direction: column;
+      align-items: center;
+    }
+    .hp-meta span + span {
+      margin-left: 0;
+    }
+    .hp-meta span + span::before {
+      display: none;
+    }
+  }
+
   .hp-announce {
     position: relative;
     display: inline-flex;

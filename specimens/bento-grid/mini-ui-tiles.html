@@ -9,10 +9,12 @@
       <div class="bt-mini bt-code" aria-hidden="true">
         <p class="bt-ln"><span class="bt-no">1</span>function total(items) {</p>
         <p class="bt-ln bt-del">
-          <span class="bt-no">2</span> return items.length
+          <span class="bt-no">2</span><span class="bt-ind"></span>return
+          items.length
         </p>
         <p class="bt-ln bt-add">
-          <span class="bt-no">2</span> return items.reduce(sum, 0)
+          <span class="bt-no">2</span><span class="bt-ind"></span>return
+          items.reduce(sum, 0)
         </p>
         <p class="bt-ln"><span class="bt-no">3</span>}</p>
         <p class="bt-ln"><span class="bt-no">4</span></p>
@@ -26,7 +28,7 @@
       <div class="bt-mini bt-split" aria-hidden="true">
         <div class="bt-side bt-side-code">
           <p class="bt-ln">&lt;Button size="lg"&gt;</p>
-          <p class="bt-ln">Save notes</p>
+          <p class="bt-ln"><span class="bt-ind"></span>Save notes</p>
           <p class="bt-ln">&lt;/Button&gt;</p>
           <p class="bt-ln">&lt;Card tone="soft" /&gt;</p>
           <p class="bt-ln">&lt;Footer /&gt;</p>
@@ -283,7 +285,11 @@
     font-family: 'Geist Mono', ui-monospace, monospace;
     font-size: 0.75rem;
     line-height: 1.7;
-    white-space: pre;
+    white-space: nowrap;
+  }
+  .bt-ind {
+    display: inline-block;
+    width: 2ch;
   }
   .bt-no {
     display: inline-block;
