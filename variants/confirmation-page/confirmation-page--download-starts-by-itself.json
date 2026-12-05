@@ -1,0 +1,15 @@
+{
+  "id": "confirmation-page--download-starts-by-itself",
+  "entry": "confirmation-page",
+  "title": "Download starts by itself",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Says that the download starts by itself and keeps the manual link on a line of its own for the day it does not.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "confirmation-page/download-starts.html",
+  "position": 7,
+  "sourceHash": "2002f8790bbedf360fcdb9cf7d07b2947f54d9caef18e15aeccd33234c6bd526"
+}

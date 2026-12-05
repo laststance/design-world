@@ -1,0 +1,42 @@
+- main:
+  - region "Your Studio plan is active":
+    - heading "Your Studio plan is active" [level=1]
+    - paragraph: Three seats, billed monthly. The receipt is printed beside this text and sent to your team's inbox.
+    - paragraph: £25.80 charged Next charge 4 January 2027 Paid with your saved card
+    - link "Back to billing":
+      - /url: "#cp-billing"
+  - region "Receipt, Studio plan":
+    - heading "Receipt, Studio plan" [level=2]
+    - term: Workspace
+    - definition: Larkspur team
+    - term: Price per seat
+    - definition: £9.00 / month
+    - term: Seats
+    - definition: "3"
+    - term: Billing
+    - definition: Monthly
+    - term: Subtotal
+    - definition: £27.00
+    - term: Credit for unused days
+    - definition: "-£1.20"
+    - term: Total
+    - definition: £25.80
+    - term: Next charge
+    - definition: 4 January 2027
+    - paragraph: Card details stay with the payment provider.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: The button answers a pointer, the keyboard and a press. The slip prints once and the stamp lands after it, unless the reader asked for less motion. Each look is held still here and named.
+    - list:
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: The button under the pointer takes a greyer ground.
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: A blue ring stands off the button for the keyboard.
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: The button darkens and its words give a little while held.
+      - listitem:
+        - heading "Stamp landed" [level=3]
+        - paragraph: It drops in at an angle once. With reduced motion it is there at once.
