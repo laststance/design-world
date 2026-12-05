@@ -2,14 +2,13 @@ import { ContextMenu } from '@base-ui/react/context-menu'
 import { useEffect, useRef } from 'react'
 import type { ReactElement } from 'react'
 
-import { MENU_POPUP_CLASS } from '../shared/popup-class-names.ts'
-
 import {
   GLYPH_CLASS,
   ICON_BUTTON_CLASS,
   ICON_TONE_CLASS,
   ICON_TRIGGER_CLASS,
   QUICK_ACTION_CLASS,
+  QUICK_ACTIONS_POPUP_CLASS,
   QUICK_ACTION_SUBTITLE_CLASS,
   QUICK_ACTION_TEXT_CLASS,
   UPDATING_NOTE_CLASS,
@@ -158,6 +157,12 @@ export function AppIcon({
           requestContextMenu(event.currentTarget)
         }
       }}
+      onKeyUp={(event) => {
+        // A browser may also ask for its own context menu when the key comes up: the page has asked already, so it is stopped
+        if (hasShortcuts && isQuickActionKey(event)) {
+          event.preventDefault()
+        }
+      }}
       ref={buttonRef}
       type="button"
     >
@@ -177,7 +182,7 @@ export function AppIcon({
       <ContextMenu.Portal container={host}>
         <ContextMenu.Positioner>
           <ContextMenu.Popup
-            className={MENU_POPUP_CLASS}
+            className={QUICK_ACTIONS_POPUP_CLASS}
             data-specimen-overlay=""
             finalFocus={buttonRef}
           >

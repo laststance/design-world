@@ -8,7 +8,10 @@
  */
 
 import { QUIET_BUTTON_CLASS } from '../shared/class-names.ts'
-import { MENU_ITEM_CLASS } from '../shared/popup-class-names.ts'
+import {
+  MENU_ITEM_CLASS,
+  MENU_POPUP_CLASS,
+} from '../shared/popup-class-names.ts'
 
 import type { IconTone } from './home-screen-model.ts'
 
@@ -16,8 +19,13 @@ import type { IconTone } from './home-screen-model.ts'
 export const HOME_PANEL_CLASS =
   'rounded-3xl border border-white/10 bg-linear-to-b from-neutral-800 to-neutral-950 p-3 sm:p-4'
 
-/** The grid of icons: three to a row on a phone, six in one row from 640 px. */
-export const ICON_GRID_CLASS = 'grid grid-cols-3 gap-x-1 gap-y-3 sm:grid-cols-6'
+/**
+ * The grid of icons: three to a row on a phone, six in one row from 640 px. While a quick-action menu is open (its icon's
+ * wrapper carries `data-popup-open`) no icon takes a press: the menu's backdrop has the page, so a press lands on it and
+ * closes the menu, and a test of touch targets does not count what the backdrop covers.
+ */
+export const ICON_GRID_CLASS =
+  'grid grid-cols-3 gap-x-1 gap-y-3 sm:grid-cols-6 has-data-popup-open:[&_button]:pointer-events-none'
 
 /** The element that wraps an icon for the context menu: it carries `data-popup-open` while the menu is open. */
 export const ICON_TRIGGER_CLASS = 'group block'
@@ -94,3 +102,10 @@ export const SAMPLE_POPUP_CLASS =
 
 /** The button that returns to the home screen: the site's quiet button, dashed and dim while the home screen already shows. */
 export const BACK_BUTTON_CLASS = `${QUIET_BUTTON_CLASS} self-start disabled:border-dashed disabled:text-neutral-500 disabled:hover:bg-white/5`
+
+/**
+ * The popup of the quick actions: the shared menu popup, with a white ring while the popup itself holds the focus (a menu
+ * that the keyboard or the page opened has the focus on its box until an arrow key highlights a shortcut), so that the
+ * focus is never held with nothing drawn.
+ */
+export const QUICK_ACTIONS_POPUP_CLASS = `${MENU_POPUP_CLASS} focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white`

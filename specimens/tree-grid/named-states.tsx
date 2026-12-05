@@ -21,8 +21,8 @@ interface RowSampleProps {
   readonly title: string
   /** The depth of the row, 1 to 3. */
   readonly level: number
-  /** `closed` or `open` for a parent, `leaf` for a row with no children. */
-  readonly kind: 'closed' | 'open' | 'leaf'
+  /** `closed` or `open` for a parent, `leaf` for a row with no children, `bare` for a row with no place for a chevron. */
+  readonly kind: 'closed' | 'open' | 'leaf' | 'bare'
   /** Whether the task is archived. */
   readonly isArchived?: boolean
   /** Whether the first cell, instead of the whole row, shows the keyboard's outline. */
@@ -52,11 +52,13 @@ function RowSample({
         <span
           className={`flex min-w-0 items-center gap-1 ${LEVEL_INDENT_CLASS[level] ?? ''}`}
         >
-          <span className={`${CHEVRON_BOX_CLASS} text-neutral-300`}>
-            {kind === 'leaf' ? null : (
-              <ChevronMark isExpanded={kind === 'open'} />
-            )}
-          </span>
+          {kind === 'bare' ? null : (
+            <span className={`${CHEVRON_BOX_CLASS} text-neutral-300`}>
+              {kind === 'leaf' ? null : (
+                <ChevronMark isExpanded={kind === 'open'} />
+              )}
+            </span>
+          )}
           <TaskTitle isArchived={isArchived} title={title} />
         </span>
       </div>
@@ -183,10 +185,10 @@ export const NAMED_STATES: readonly NamedState[] = [
       <GridSample>
         <RowSample
           isArchived
-          kind="leaf"
-          level={2}
+          kind="bare"
+          level={1}
           pinned="disabled"
-          title="Legal"
+          title="Old"
         />
       </GridSample>
     ),

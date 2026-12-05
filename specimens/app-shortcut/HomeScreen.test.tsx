@@ -221,6 +221,31 @@ test('Shift and F10 on a focused icon open its shortcuts, and Enter on it opens 
   ])
 })
 
+test('the Menu key coming up on an icon with shortcuts is stopped, so that the browser asks for no second menu, and Enter coming up is left alone', async () => {
+  // Arrange
+  await drawSpecimen('closed')
+  const menuKeyUp = new KeyboardEvent('keyup', {
+    key: 'ContextMenu',
+    bubbles: true,
+    cancelable: true,
+  })
+  const enterKeyUp = new KeyboardEvent('keyup', {
+    key: 'Enter',
+    bubbles: true,
+    cancelable: true,
+  })
+
+  // Act
+  await act(async () => {
+    icon('Beacon').dispatchEvent(menuKeyUp)
+    icon('Beacon').dispatchEvent(enterKeyUp)
+  })
+
+  // Assert
+  expect(menuKeyUp.defaultPrevented).toBe(true)
+  expect(enterKeyUp.defaultPrevented).toBe(false)
+})
+
 test('an app that offers no shortcuts opens no menu on a right click', async () => {
   // Arrange
   await drawSpecimen('closed')

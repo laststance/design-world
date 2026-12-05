@@ -806,7 +806,11 @@ test.describe('the menu, Edit', () => {
     await expect(findNext).toHaveCount(0)
     await expect(find).toBeFocused()
     await page.keyboard.press('ArrowRight')
+    await expect(findNext).toBeFocused()
     await page.keyboard.press('ArrowDown')
+    await expect(
+      page.getByRole('menuitem', { name: /^Find next/u }),
+    ).toBeFocused()
     await page.keyboard.press('Enter')
 
     // Assert
@@ -873,7 +877,10 @@ test.describe('the menu, Edit', () => {
     const { page } = phone
 
     // Act
+    // The popup eases in over a moment, and its boxes are not final until it ends: this reader has no easing
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.getByRole('button', { name: 'Edit' }).tap()
+    await expect(page.locator('[data-starting-style]')).toHaveCount(0)
     await settle(page)
     const heights = await heightsOf(
       page.locator('[role="menuitem"], [role="menuitemcheckbox"]'),
@@ -974,8 +981,15 @@ test.describe('the app shortcut, Home screen', () => {
 
     // Act
     await page.keyboard.press('ContextMenu')
+    await expect(page.getByRole('menu')).toBeVisible()
     await page.keyboard.press('ArrowDown')
+    await expect(
+      page.getByRole('menuitem', { name: 'Add an expense' }),
+    ).toBeFocused()
     await page.keyboard.press('ArrowDown')
+    await expect(
+      page.getByRole('menuitem', { name: 'Scan a receipt' }),
+    ).toBeFocused()
     await page.keyboard.press('Enter')
 
     // Assert
