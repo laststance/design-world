@@ -23,6 +23,7 @@
         "scripts/changelog-draft.ts",
         "scripts/check-content.ts",
         "scripts/check-live-site.ts",
+        "scripts/check-source-ledger.ts",
         "scripts/daily-rebuild.ts",
         "scripts/qa-plan.ts",
         "scripts/qa-production.ts",

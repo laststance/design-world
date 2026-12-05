@@ -271,6 +271,8 @@ test('the content comes from its files through the catalog alone: of the modules
     'lib/review-record.ts',
     // The Markdown twins a build has written, and the full file of each section it writes from them
     'lib/section-llms.ts',
+    // The ledger of destinations (lib/source-ledger.json), which is no content of the site: it checks the file with its schema
+    'lib/source-ledger.ts',
     // The entries' files, whose search keywords it writes anew (pnpm keywords:fix)
     'scripts/fix-keywords.ts',
     // The proof file by which a script knows the server of the build it started
@@ -285,6 +287,8 @@ test('the content comes from its files through the catalog alone: of the modules
     'scripts/qa-record.ts',
     // The search index a build writes (dist/blume-search.json) and the development questions (lib/search-dev-questions.json), neither of them content
     'scripts/search-dev-set.ts',
+    // The files of the owner's tried ideas, which the ledger of destinations counts by hash; no content of the site
+    'scripts/source-ledger-walk.ts',
     // The stills and trees it writes beside the variants' files
     'scripts/specimen-recording.ts',
     // The code under specimens/ and what it imports, for the style sheets' scan

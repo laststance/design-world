@@ -23,6 +23,7 @@ pnpm specimens:record # build, then record each variant's still and accessibilit
 pnpm keywords:fix     # write each entry's derived search keywords
 pnpm changelog:draft  # print the next version's section for CHANGELOG.md, from the catalog and git
 pnpm search:dev       # after pnpm build: rank the development questions with the search box's engine, print the top-3 rate
+pnpm sources:ledger   # on the owner's machine: walk the tried ideas, hash every file, and check each file and session has a row in the ledger
 pnpm live production  # ask the deployed site what it answers (the Live workflow runs it after each deployment)
 pnpm qa:production    # open every page of the deployed site in three engines at three widths (the whole sitemap; a workflow runs a plan of it after each production deploy)
 pnpm qa:record 73 review.json  # record the visual review of merged pull request 73
@@ -186,6 +187,34 @@ name. A row's destination is not stored: the live entries whose title or other n
 destination (`destinationsOf` in `lib/inventory.ts`, the one reader of the file). `lib/inventory.test.ts` counts the rows,
 the rows of each category and the rows with a destination, and fails on a row that names no page, on a name two rows
 share, on a NameThatUI name that is no row and on a live entry that no row names.
+
+## The ledger of destinations
+
+`lib/source-ledger.json` is the ledger of the owner's tried ideas (`PRODUCT_GOAL.md`, "載せるもの 2", "試した案"): where
+each file and each session of those folders went. It holds hashes, ids, numbers and reasons, and never a path, a file
+name or a sentence of the owner's; `lib/source-ledger.ts` is the one reader of it, with the Zod schema.
+
+- A **file row** is one SHA-256 and where the file went: into a variant (`kind: variant`), into a check sentence of an
+  entry (`kind: check`, with `check` the sentence's 1-based place in the entry's `checks`), or nowhere
+  (`kind: not-brought-in`, with a `reason`). Files with the same bytes share one row: the goal counts by hash.
+- A **session row** is the hash of the session (the sorted, newline-joined hashes of its files, hashed), the hash of its
+  manifest (its own manifest file, or the listing of the files directly in its folder), and the entry it became.
+- A reason of `not-brought-in` is one of `plumbing` (a trial's own configuration or build set-up), `fixture` (sample
+  data), `shared-code` (what all ideas of a trial share), `capture-script`, `test-output`, `log`, `index-page`,
+  `build-output`, `recording`, `dead-end`, `duplicate`, `product-specific` and `reference-material` (a picture or
+  page the owner collected from somebody else); `NOT_BROUGHT_IN_REASONS` says what each
+  means.
+- A variant that came from a trial names its source by `sourceHash`: the hash of the file that stands for the idea
+  (whose row sends the file into this variant), or, when the idea left no file, the hash of its session.
+- `pnpm sources:ledger` runs on the owner's machine: it walks the session folders (`SESSION_ROOTS` in
+  `scripts/source-ledger-walk.ts`), hashes every file, and fails when a file or a session has no row or a row matches
+  no file. It leaves out `node_modules` (installed), `dist` (built), `user-data` (the browser profile a trial's Electron
+  window wrote as it ran: it changes on every launch) and `.DS_Store`. It prints how many files went into variants,
+  into checks and stayed out.
+- CI cannot read those folders. It runs the ledger's consistency test (`lib/source-ledger.test.ts`: every variant, entry
+  and check a row names exists, every `sourceHash` of a variant has a row, the rows stand in the order of their
+  hashes) and `copied-files.test.ts`, which hashes every file git tracks or would add and fails when one has a hash the
+  ledger records (a file under 64 bytes proves no copy: an empty file has the same hash in every project).
 
 ## The exhibitions
 

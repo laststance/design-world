@@ -1,0 +1,16 @@
+{
+  "id": "settings--sticky-headings",
+  "entry": "settings",
+  "title": "One list with sticky headings",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Every section in one scrolling list, each heading staying at the top while its rows pass under it.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "settings/sticky-headings.html",
+  "position": 2,
+  "chosen": false,
+  "sourceHash": "2efbe9e7199205f7188afd3147db238ebe5993356a9bb8e710e8d2f474a2d92d"
+}

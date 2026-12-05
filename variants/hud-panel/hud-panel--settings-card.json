@@ -1,0 +1,15 @@
+{
+  "id": "hud-panel--settings-card",
+  "entry": "hud-panel",
+  "title": "Settings in a card over the bar",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A card above the bar with every setting in one view as switches, sliders and buttons: the idea the product kept.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "hud-panel/settings-card.html",
+  "chosen": true,
+  "sourceHash": "91d78fedaca38e1610101018e527565eb3754bbdf14e0859c0c27f83f615133e"
+}

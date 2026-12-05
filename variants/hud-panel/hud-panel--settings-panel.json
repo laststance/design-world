@@ -1,0 +1,15 @@
+{
+  "id": "hud-panel--settings-panel",
+  "entry": "hud-panel",
+  "title": "Settings in a panel with a section list",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A small panel with a list of sections and the chosen section beside it, for settings that keep growing.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "hud-panel/settings-panel.html",
+  "chosen": false,
+  "sourceHash": "16c4f5419c88c79e179cc55ad019761bc837467b1544d984e06bdc56d52aef5c"
+}

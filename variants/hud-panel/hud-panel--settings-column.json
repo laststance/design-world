@@ -1,0 +1,15 @@
+{
+  "id": "hud-panel--settings-column",
+  "entry": "hud-panel",
+  "title": "Settings in a column beside the content",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A column of settings that opens beside the transcript, so a change is judged on the text it changes.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "hud-panel/settings-column.html",
+  "chosen": false,
+  "sourceHash": "c1afc89483c7be973ac95de90aed18d0d3722933c4608329316cc44600f01309"
+}

@@ -1,0 +1,292 @@
+{
+  "generatedOn": "2026-12-05",
+  "sessions": [
+    {
+      "hash": "1792f4d93bd44fc9c0c87eff530ff9d2ceeb3870fe827a8d1a94a28f2f7ceb57",
+      "manifest": "1792f4d93bd44fc9c0c87eff530ff9d2ceeb3870fe827a8d1a94a28f2f7ceb57",
+      "entry": "settings"
+    },
+    {
+      "hash": "62682fec4b036b5e6ed1520c4bd04064d5e477f3e29134c9fa63936270b2bbc1",
+      "manifest": "d142e3631e58850c23501ae49114801dd93e33ee02eb013ca93945366731fc55",
+      "entry": "hud-panel"
+    }
+  ],
+  "files": [
+    {
+      "hash": "0c31b7694899f76b0745f6b538d189d8aa44e736a6a567c50a44f257d9bf01c6",
+      "to": {
+        "kind": "variant",
+        "variant": "settings--section-menu"
+      }
+    },
+    {
+      "hash": "16c4f5419c88c79e179cc55ad019761bc837467b1544d984e06bdc56d52aef5c",
+      "to": {
+        "kind": "variant",
+        "variant": "hud-panel--settings-panel"
+      }
+    },
+    {
+      "hash": "19590c4cca6018713465324f5813cf0e47f4d0fcd957b268132f01e31f519062",
+      "to": {
+        "kind": "variant",
+        "variant": "hud-panel--settings-tray"
+      }
+    },
+    {
+      "hash": "1bb9fef6e078736af3096fdb37cba346e46fd32cdaa4b30e45d8ca96bcce5e8c",
+      "to": {
+        "kind": "variant",
+        "variant": "hud-panel--settings-tray"
+      }
+    },
+    {
+      "hash": "20f134e30058c35056d04de6f7f03a7e453111603ec4e62fe918aa7d91d082f4",
+      "to": {
+        "kind": "variant",
+        "variant": "hud-panel--settings-panel"
+      }
+    },
+    {
+      "hash": "276d9a66ef224dbecd4c20f1229279071c0722351d433c93ad0d64a0575364e8",
+      "to": {
+        "kind": "variant",
+        "variant": "settings--tabs"
+      }
+    },
+    {
+      "hash": "2efbe9e7199205f7188afd3147db238ebe5993356a9bb8e710e8d2f474a2d92d",
+      "to": {
+        "kind": "variant",
+        "variant": "settings--sticky-headings"
+      }
+    },
+    {
+      "hash": "3624863ba710b324491ee59e4911517249bbdcd40df8ab63bb8cd14e9cdfe4d6",
+      "to": {
+        "kind": "variant",
+        "variant": "settings--list-and-detail"
+      }
+    },
+    {
+      "hash": "41bf5ac9549d791ec12873d41c5d538819ebd167d3e87a7093ea49a1f7295dda",
+      "to": {
+        "kind": "variant",
+        "variant": "hud-panel--settings-tray"
+      }
+    },
+    {
+      "hash": "4559e620e8f5630b4f8cb0aec486425877a6c2573e57fb50c44b6e6a69b6f811",
+      "to": {
+        "kind": "variant",
+        "variant": "settings--disclosure"
+      }
+    },
+    {
+      "hash": "54d5b39f4f1d98a3ec111e2e0f7b069323092ea2a5087829f29d2599ae4259f6",
+      "to": {
+        "kind": "variant",
+        "variant": "settings--tabs"
+      }
+    },
+    {
+      "hash": "5773b4835ee283c63718cfd87ef7610570fdb8cdfe09cfd5807823f7ef7a0e2b",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "reference-material"
+      }
+    },
+    {
+      "hash": "57b59046440ee35dc83719b55e4d9dc15e232c9ae4a3cf7f831e54bcb7fc3bd5",
+      "to": {
+        "kind": "variant",
+        "variant": "hud-panel--settings-column"
+      }
+    },
+    {
+      "hash": "5acf94804d35fc4b304b9c8b2a30f89bd83a6889f033b98a404fbe42665869d4",
+      "to": {
+        "kind": "check",
+        "entry": "hud-panel",
+        "check": 6
+      }
+    },
+    {
+      "hash": "75a691eb7f0705c604a37970b20682da8d79104c6767516063a53df20b6a65b0",
+      "to": {
+        "kind": "variant",
+        "variant": "hud-panel--settings-menu"
+      }
+    },
+    {
+      "hash": "8b1520df4af94c1ed46194dd540a5c948ecd72638fa30892233379e7acd226a6",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "index-page"
+      }
+    },
+    {
+      "hash": "9045c814540795ff2f92df315a745f9ad2e230e11abc54b7cff8434df6628e17",
+      "to": {
+        "kind": "check",
+        "entry": "hud-panel",
+        "check": 7
+      }
+    },
+    {
+      "hash": "91d78fedaca38e1610101018e527565eb3754bbdf14e0859c0c27f83f615133e",
+      "to": {
+        "kind": "variant",
+        "variant": "hud-panel--settings-card"
+      }
+    },
+    {
+      "hash": "91e4525c87d68d6c5157df26d41fc2223a687027f73512b92f3be044fcf13088",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "reference-material"
+      }
+    },
+    {
+      "hash": "96ae5e9789fea201dc14509021f0d3aff51661e17de67ac79cf28655e675cd23",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "982d50db697d1199c4d2310be0067050619ecc99ef41e45b37eecef4482a75e8",
+      "to": {
+        "kind": "variant",
+        "variant": "hud-panel--settings-card"
+      }
+    },
+    {
+      "hash": "9bc302e2a33af9167b35c69f2be78136af3468855ccff873b33c35dc78449e7e",
+      "to": {
+        "kind": "variant",
+        "variant": "hud-panel--settings-menu"
+      }
+    },
+    {
+      "hash": "9be0606d0a528e9575e36de924e3db84ece2d79779a565b1b3a5d65f4c695a67",
+      "to": {
+        "kind": "variant",
+        "variant": "hud-panel--settings-tray"
+      }
+    },
+    {
+      "hash": "a142cebda8e32dee696b3783c94552e8773e3d3b7a9da6a0032b37c803a02c9e",
+      "to": {
+        "kind": "variant",
+        "variant": "hud-panel--settings-column"
+      }
+    },
+    {
+      "hash": "aa35cbeaefda4749451e842b12a6f4367eef7de2edaee632b039065048f77ea2",
+      "to": {
+        "kind": "variant",
+        "variant": "settings--sticky-headings"
+      }
+    },
+    {
+      "hash": "aad32beef91bd7b8305f92b998959691de9d826ee2c4d96477fef1a9520c5fa7",
+      "to": {
+        "kind": "variant",
+        "variant": "hud-panel--settings-menu"
+      }
+    },
+    {
+      "hash": "b222f536608db191db6ad76db83c87e7f4f0417d9e4a76451be4b9b269cc6241",
+      "to": {
+        "kind": "variant",
+        "variant": "hud-panel--settings-panel"
+      }
+    },
+    {
+      "hash": "b4c8edf2d236d527030642b5591228476c217a1bc0d8432b58b5864dc1ef1cdc",
+      "to": {
+        "kind": "variant",
+        "variant": "hud-panel--settings-menu"
+      }
+    },
+    {
+      "hash": "b5350155611f88e51a28ff47bfae7fd51c303549ee91ab150f24ad90e63c5852",
+      "to": {
+        "kind": "variant",
+        "variant": "hud-panel--settings-panel"
+      }
+    },
+    {
+      "hash": "b560cd21077517649ca9c4e7dbbbc24000751c2c5fc63b3bf77870dd7ae1b1b9",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "b568f6220c9f6ff481c7544b3986866587a3b61b6ca1b47488da3ba9f073a311",
+      "to": {
+        "kind": "variant",
+        "variant": "hud-panel--settings-card"
+      }
+    },
+    {
+      "hash": "bfa5fc3fffedb6a14ebdfa2a948d8f0a3ef6141f2d66c0d1e76e870de1fd2aaa",
+      "to": {
+        "kind": "variant",
+        "variant": "hud-panel--settings-card"
+      }
+    },
+    {
+      "hash": "c02a16044e91b8d10b2e09af9f9429fe89f6a0b40fca5d1c686268b7010e4b18",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "index-page"
+      }
+    },
+    {
+      "hash": "c1afc89483c7be973ac95de90aed18d0d3722933c4608329316cc44600f01309",
+      "to": {
+        "kind": "variant",
+        "variant": "hud-panel--settings-column"
+      }
+    },
+    {
+      "hash": "c366090ff2cb73f37d0104cc08b70914169d698d5493d2ff187df2b19814850d",
+      "to": {
+        "kind": "variant",
+        "variant": "settings--list-and-detail"
+      }
+    },
+    {
+      "hash": "cef81fa843516aca8f1e1b85f9bcf6773cca306efbac0c4c7082532791459d97",
+      "to": {
+        "kind": "variant",
+        "variant": "hud-panel--settings-column"
+      }
+    },
+    {
+      "hash": "d40da64cb6372264b04eaba504af81c34ed069022ff70369636d787b29b37666",
+      "to": {
+        "kind": "variant",
+        "variant": "settings--section-menu"
+      }
+    },
+    {
+      "hash": "d4b319bf82f580a30e27726c5b38905de323c10b36384c21ccb0be4624c802cc",
+      "to": {
+        "kind": "variant",
+        "variant": "settings--disclosure"
+      }
+    },
+    {
+      "hash": "f01c546bfdb68224ff40d01ec523b809c33920de141de959973ad98845383ee2",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    }
+  ]
+}

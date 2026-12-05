@@ -1,0 +1,16 @@
+{
+  "id": "settings--list-and-detail",
+  "entry": "settings",
+  "title": "A section list, then a detail screen",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A list of sections that gives way to a second screen with the section's rows and a way back.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "settings/list-and-detail.html",
+  "position": 5,
+  "chosen": false,
+  "sourceHash": "c366090ff2cb73f37d0104cc08b70914169d698d5493d2ff187df2b19814850d"
+}
