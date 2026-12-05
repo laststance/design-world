@@ -75,3 +75,28 @@ test('there is one build of the site, pnpm build, which publishes everything wri
       'SITE_URL=https://design-world.example VERCEL= blume build && rm -rf .hosted-build && mkdir .hosted-build && mv dist .hosted-build/dist',
   })
 })
+
+test('the commands of the PR cycle each run their own script of scripts/, and pnpm verify, which must run offline, calls none of them', () => {
+  // Arrange
+  const scripts = packageScripts()
+
+  // Act
+  const qaScripts = Object.fromEntries(
+    Object.entries(scripts).filter(([name]) => name.startsWith('qa:')),
+  )
+  const verifyCommands = (scripts.verify ?? '')
+    .split('&&')
+    .map((command) => command.trim())
+
+  // Assert
+  expect(qaScripts).toEqual({
+    'qa:plan': 'jiti scripts/qa-plan.ts',
+    'qa:production': 'jiti scripts/qa-production.ts',
+    'qa:report': 'jiti scripts/qa-report.ts',
+    'qa:record': 'jiti scripts/qa-record.ts',
+    'qa:release': 'jiti scripts/qa-release.ts',
+  })
+  expect(verifyCommands.filter((command) => command.includes('qa:'))).toEqual(
+    [],
+  )
+})

@@ -1,0 +1,30 @@
+diff --git a/utils/FocusGuard.js b/utils/FocusGuard.js
+index 05192b968da8a6194387f849fd7b0b0eb5437545..578723c4ac08e863e924db0bf72ccb4e8cc71c33 100644
+--- a/utils/FocusGuard.js
++++ b/utils/FocusGuard.js
+@@ -30,6 +30,10 @@ var _jsxRuntime = require("react/jsx-runtime");
+     role
+   };
+   return /*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
++    // design-world patch: the guard is a button for VoiceOver, and a button needs a name (axe: aria-command-name).
++    // Base UI keeps the role, so VoiceOver's cursor still lands on the guard and the focus trap catches it. The name
++    // comes with the role only: a guard that stays aria-hidden has none. A name the caller passes in `props` wins.
++    "aria-label": role ? "Focus boundary" : undefined,
+     ...props,
+     ref: ref,
+     style: _visuallyHidden.visuallyHidden,
+diff --git a/utils/FocusGuard.mjs b/utils/FocusGuard.mjs
+index 9e45e5858600ef6c25bd1c887f438cac09ec222d..1729cda4e7f6a195f2f123ee3249116afccd58ad 100644
+--- a/utils/FocusGuard.mjs
++++ b/utils/FocusGuard.mjs
+@@ -26,6 +26,10 @@ export const FocusGuard = /*#__PURE__*/React.forwardRef(function FocusGuard(prop
+     role
+   };
+   return /*#__PURE__*/_jsx("span", {
++    // design-world patch: the guard is a button for VoiceOver, and a button needs a name (axe: aria-command-name).
++    // Base UI keeps the role, so VoiceOver's cursor still lands on the guard and the focus trap catches it. The name
++    // comes with the role only: a guard that stays aria-hidden has none. A name the caller passes in `props` wins.
++    "aria-label": role ? "Focus boundary" : undefined,
+     ...props,
+     ref: ref,
+     style: visuallyHidden,
