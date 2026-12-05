@@ -1,0 +1,14 @@
+{
+  "id": "meter--native-element",
+  "entry": "meter",
+  "title": "The browser's own meter element",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
+  "keptBecause": "Six real meter elements with low, high and optimum set, so that the browser colours each bar by the part of the range its value is in, with the attributes written under each one.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "meter/native.html",
+  "position": 2
+}

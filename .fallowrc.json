@@ -38,6 +38,9 @@
   ],
   "ignoreDependencies": ["astro:*", "blume:*"],
   "dynamicallyLoaded": [
+    "specimens/accordion/Accordion.tsx",
+    "specimens/meter/Meter.tsx",
+    "specimens/menu-bar/MenuBar.tsx",
     "specimens/data-grid/EditableRecords.tsx",
     "specimens/data-table/Sortable.tsx",
     "specimens/drawer/Overlay.tsx",

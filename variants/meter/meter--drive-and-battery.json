@@ -1,0 +1,14 @@
+{
+  "id": "meter--drive-and-battery",
+  "entry": "meter",
+  "title": "Drive and battery with a good end you choose",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
+  "keptBecause": "A real element with the meter role, a slider and step buttons that move its value, a switch for which end of the range is good, a chip that names the region in words, a report of what a screen reader is given and a key of five states.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "meter/Meter.tsx",
+  "position": 1
+}
