@@ -55,9 +55,13 @@ export const CONTROLS_CLASS = 'flex flex-wrap items-center gap-2'
 export const CONTROL_BUTTON_CLASS =
   'inline-flex h-11 min-w-11 items-center justify-center rounded-md border border-white/20 bg-white/5 px-4 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:border-white/70 active:bg-white/5 aria-disabled:border-dashed aria-disabled:border-white/15 aria-disabled:text-neutral-400 aria-disabled:hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
-/** The check box row above the feed: a label 44 px tall that holds the box. */
+/**
+ * The check box row above the feed: a label 44 px tall that holds the box. The label is what a reader sees light up
+ * and sink under a mouse (the box itself is the browser's), so it takes a hover, a press and the ease, and a ticked
+ * one (`has-checked`) a lighter pair of its own.
+ */
 export const CHECK_LABEL_CLASS =
-  'inline-flex min-h-11 cursor-pointer items-center gap-3 rounded-md border border-white/20 bg-neutral-900 px-3 text-sm text-neutral-100 has-checked:border-sky-300 has-checked:bg-sky-950 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-white'
+  'inline-flex min-h-11 cursor-pointer items-center gap-3 rounded-md border border-white/20 bg-neutral-900 px-3 text-sm text-neutral-100 hover:bg-neutral-800 active:bg-neutral-700 has-checked:border-sky-300 has-checked:bg-sky-950 has-checked:hover:bg-sky-900 has-checked:active:bg-sky-800 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The failure message beside Retry. */
 export const ERROR_NOTE_CLASS = 'text-sm font-medium text-rose-200'

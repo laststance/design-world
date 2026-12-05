@@ -86,7 +86,7 @@ export const SWITCH_CLASS =
 
 /** The switch's track: grey while it is off, white while it is on. */
 export const SWITCH_TRACK_CLASS =
-  'flex h-7 w-12 items-center rounded-full border border-white/30 bg-neutral-800 px-0.5 group-hover:border-white/60 group-data-checked:border-white group-data-checked:bg-white motion-safe:transition-colors motion-safe:duration-150'
+  'flex h-7 w-12 items-center rounded-full border border-white/30 bg-neutral-800 px-0.5 group-hover:border-white/60 group-active:bg-neutral-700 group-data-checked:border-white group-data-checked:bg-white group-data-checked:group-hover:bg-neutral-100 group-data-checked:group-active:bg-neutral-300 motion-safe:transition-colors motion-safe:duration-150'
 
 /** The switch's thumb: slides to the right while the switch is on. */
 export const SWITCH_THUMB_CLASS =
