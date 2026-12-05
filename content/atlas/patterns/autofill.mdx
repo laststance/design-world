@@ -1,0 +1,118 @@
+---
+title: 'Autofill'
+description: "Autofill is a browser feature that puts a person's stored name, email, address and phone number into the matching fields of a form, either all at once or from a menu under the field they pick."
+type: term
+mode: wide
+area: patterns
+otherNames:
+  - 'Browser autofill'
+  - 'Form autofill'
+  - 'Autofill suggestions'
+describedAs:
+  - 'you pick your name from a little list under a box and every box on the page gets your address, email and phone'
+  - 'text boxes that turn pale blue once your own info has appeared in them without you typing'
+  - 'the small menu under an empty text box that offers your own name and address from last time'
+  - 'a checkout page that is complete before you have typed a single letter'
+  - 'the blue or yellow tint on a text box that already holds the right answer before you touched it'
+describedAsJa:
+  - '空の入力欄の下に出る小さな一覧から自分の名前を選ぶと、ページ中の欄に住所もメールも電話番号も入る仕組み'
+  - '自分で打っていないのに、入力欄が薄い青色に染まって中身が入っている様子'
+  - '前回使った名前や住所を、入力欄の下に小さく候補として出してくれる表示'
+  - '一文字も打たないうちに、購入ページの欄が全部埋まっている状態'
+  - '最初から正しい答えが入っていて、背景が青や黄色っぽく変わる入力欄'
+notTheSameAs:
+  - entry: address-autocomplete
+    difference: 'asks a remote address database as the person types, where autofill reuses what the browser already stores'
+  - entry: combobox
+    difference: "a combobox is a control the page draws, where autofill is offered by the browser outside the page's own markup"
+  - entry: form-field
+    difference: 'a form field is one label, control and message, where autofill acts on many fields at once'
+usedFor: "Checkout, sign-up and contact forms lean on autofill so that people do not type the same name, email and address again. The browser matches each field to what it has stored through the field's autocomplete token, then fills it or offers the choice in a menu. A form that names its fields with the right tokens works with it, and one that blocks it makes people type everything by hand."
+checks:
+  - 'Each field that asks for personal data carries the right autocomplete token, such as given-name, email or postal-code.'
+  - 'A field that was filled is told from an empty one by more than its colour.'
+  - 'The person can change any filled value, and the field keeps what they typed.'
+  - 'An error message names the field and says what to change, and it still shows after a fill.'
+  - 'The whole form can be completed from the keyboard, from the first field to the Save button.'
+read:
+  - title: 'Autofill'
+    url: 'https://vocab.design/autofill'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Autofill" with "also called browser autofill, form autofill, autofill suggestions"'
+  - title: ':autofill - CSS | MDN'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:autofill'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the heading ":autofill" and the text that says it matches a field whose value the browser filled in'
+  - title: 'autocomplete - HTML | MDN'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the list of autocomplete tokens such as given-name, family-name, street-address, postal-code and email'
+  - title: 'Understanding Success Criterion 1.3.5: Identify Input Purpose'
+    url: 'https://www.w3.org/WAI/WCAG22/Understanding/identify-input-purpose.html'
+    publisher: 'W3C'
+    kind: 'Guidelines'
+    lookFor: 'the heading "Understanding SC 1.3.5 Identify Input Purpose (Level AA)" and the text on the autocomplete attribute'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - browser autofill
+    - form autofill
+    - autofill suggestions
+    - you
+    - pick
+    - your
+    - name
+    - little
+    - list
+    - box
+    - every
+    - page
+    - gets
+    - address
+    - email
+    - phone
+    - text
+    - boxes
+    - turn
+    - pale
+    - blue
+    - once
+    - own
+    - info
+    - has
+    - appeared
+    - them
+    - without
+    - typing
+    - small
+    - menu
+    - empty
+    - offers
+    - last
+    - time
+    - checkout
+    - complete
+    - have
+    - typed
+    - single
+    - letter
+    - yellow
+    - tint
+    - already
+    - holds
+    - right
+    - answer
+    - touched
+    - 空の入力欄の下に出る小さな一覧から自分の名前を選ぶと、ページ中の欄に住所もメールも電話番号も入る仕組み
+    - 自分で打っていないのに、入力欄が薄い青色に染まって中身が入っている様子
+    - 前回使った名前や住所を、入力欄の下に小さく候補として出してくれる表示
+    - 一文字も打たないうちに、購入ページの欄が全部埋まっている状態
+    - 最初から正しい答えが入っていて、背景が青や黄色っぽく変わる入力欄
+---
+
+<EntryPage />

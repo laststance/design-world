@@ -1,0 +1,126 @@
+---
+title: 'Accessibility grouping'
+description: 'Accessibility grouping decides which parts of a screen share one stop for a screen reader, so that a card read as one unit is not split into many stops.'
+type: term
+mode: wide
+area: accessibility
+otherNames:
+  - 'shouldGroupAccessibilityChildren'
+  - 'Merge semantics'
+  - 'importantForAccessibility'
+  - 'Accessibility element'
+  - 'Screen reader focusable'
+describedAs:
+  - 'making a product card with a photo, a name and a price be read in one go instead of piece by piece'
+  - 'a screen reader that needs one swipe for every little label in a row'
+  - 'deciding which parts of a screen count as one thing for someone who moves through it by speech'
+  - 'merging an icon, a title and a value in a list row into one announcement'
+  - 'why one tap target reads as a single sentence while a similar one reads as five bits'
+describedAsJa:
+  - '写真・商品名・値段のカードを、ばらばらではなく一息で読み上げさせること'
+  - 'スクリーンリーダーで、小さなラベルごとに一回ずつスワイプしなければならない状態'
+  - '音声で画面をたどる人にとって、どこまでが一つのまとまりかを決めること'
+  - '一覧の行のアイコン・題名・値を、一つの読み上げにまとめること'
+  - '同じような部品なのに、一文で読まれるものと五つに分かれるものがある理由'
+notTheSameAs:
+  - entry: focus-order
+    difference: 'the order of the stops for the Tab key; grouping sets how many stops a screen reader user meets, which can differ from the Tab stops'
+  - entry: accessible-name
+    difference: 'the words said at one stop; grouping decides which parts of the screen share that stop'
+  - entry: card
+    difference: 'the visual unit people see; grouping is how a screen reader is told that unit is one stop'
+usedFor: 'Lists of products, messages and settings rows are made of an icon, a title and a value. Grouping the parts of one row into a single stop means a screen reader user swipes once per row, not once per fragment. The cost is that a group hides what is inside it, so a row with its own button keeps that button as a separate stop.'
+checks:
+  - 'Each card or row that reads as one unit takes one stop for its information.'
+  - 'A button or link inside a grouped row stays a stop of its own, with its own name and role.'
+  - 'The group says its parts in a natural order, such as the title before the price.'
+  - 'A purely decorative picture inside a group adds no words of its own.'
+  - 'Swiping through the whole screen takes about as many stops as there are things to read or press.'
+read:
+  - title: 'Merging and clearing | Jetpack Compose | Android Developers'
+    url: 'https://developer.android.com/develop/ui/compose/accessibility/merging-clearing'
+    publisher: 'Android Developers'
+    kind: 'Documentation'
+    lookFor: 'the heading "Merge semantics" and the example of a user avatar, name and extra information read as one element'
+  - title: 'Semantics | Jetpack Compose | Android Developers'
+    url: 'https://developer.android.com/develop/ui/compose/accessibility/semantics'
+    publisher: 'Android Developers'
+    kind: 'Documentation'
+    lookFor: 'the heading "Merged and unmerged tree" and the words that a button is presented as a single leaf node'
+  - title: 'View.ImportantForAccessibility Property (Android.Views) | Microsoft Learn'
+    url: 'https://learn.microsoft.com/dotnet/api/android.views.view.importantforaccessibility'
+    publisher: 'Microsoft Learn'
+    kind: 'Documentation'
+    lookFor: 'the heading "View.ImportantForAccessibility Property" and its four modes: auto, yes, no and no hide descendants'
+  - title: 'Accessibility | React Native'
+    url: 'https://reactnative.dev/docs/accessibility'
+    publisher: 'React Native'
+    kind: 'Documentation'
+    lookFor: 'the entries "accessible" and "importantForAccessibility" in the list of accessibility properties'
+  - title: 'shouldGroupAccessibilityChildren | Apple Developer Documentation'
+    url: 'https://developer.apple.com/documentation/objectivec/nsobject-swift.class/shouldgroupaccessibilitychildren'
+    publisher: 'Apple'
+    kind: 'Documentation'
+    lookFor: 'the title "shouldGroupAccessibilityChildren" and its declaration as a Boolean property'
+  - title: 'Accessibility grouping'
+    url: 'https://vocab.design/accessibility-grouping'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Accessibility grouping" and the line of other names under it'
+see: []
+platform: mobile
+tier: 2
+search:
+  keywords:
+    - shouldgroupaccessibilitychildren
+    - merge semantics
+    - importantforaccessibility
+    - accessibility element
+    - screen reader focusable
+    - making
+    - product
+    - card
+    - photo
+    - name
+    - price
+    - read
+    - one
+    - go
+    - instead
+    - piece
+    - needs
+    - swipe
+    - every
+    - little
+    - label
+    - row
+    - deciding
+    - parts
+    - count
+    - thing
+    - someone
+    - moves
+    - speech
+    - merging
+    - icon
+    - title
+    - value
+    - list
+    - announcement
+    - why
+    - tap
+    - target
+    - reads
+    - single
+    - sentence
+    - similar
+    - five
+    - bits
+    - 写真・商品名・値段のカードを、ばらばらではなく一息で読み上げさせること
+    - スクリーンリーダーで、小さなラベルごとに一回ずつスワイプしなければならない状態
+    - 音声で画面をたどる人にとって、どこまでが一つのまとまりかを決めること
+    - 一覧の行のアイコン・題名・値を、一つの読み上げにまとめること
+    - 同じような部品なのに、一文で読まれるものと五つに分かれるものがある理由
+---
+
+<EntryPage />

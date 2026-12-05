@@ -1,0 +1,38 @@
+- main:
+  - heading "Accessibility tree" [level=1]
+  - paragraph: The browser builds a second tree from the markup. A screen reader reads that tree, not the picture. The same screen is drawn three times below, and only the markup changes.
+  - group "Markup of the same screen":
+    - text: Markup of the same screen
+    - radio "● Good markup" [checked]
+    - text: ● Good markup
+    - radio "○ Poor markup"
+    - text: ○ Poor markup
+    - radio "○ Parts left out"
+    - text: ○ Parts left out
+  - 'heading "Good markup: what the eye sees" [level=2]'
+  - paragraph: A made-up notes app. A keyboard user can reach three controls on it.
+  - heading "Markup (made up)" [level=2]
+  - text: <header> <h1>Notes</h1> <button aria-label="Search notes"> <svg aria-hidden="true">…</svg> </button> </header> <main> <label for="t">Title</label> <input id="t" value="Weekly plan"> <button aria-pressed="true"> Pin note </button> </main>
+  - heading "Tree the browser builds" [level=2]
+  - list:
+    - listitem:
+      - text: banner
+      - list:
+        - listitem: heading "Notes" level 1
+        - listitem: button "Search notes"
+    - listitem:
+      - text: main
+      - list:
+        - listitem: textbox "Title" value "Weekly plan"
+        - listitem: button "Pin note" pressed
+  - paragraph: Each node holds a role, a name and a state.
+  - heading "A screen reader says" [level=2]
+  - list:
+    - listitem: “banner”
+    - listitem: “Notes, heading level 1”
+    - listitem: “Search notes, button”
+    - listitem: “main”
+    - listitem: “Title, text field, Weekly plan”
+    - listitem: “Pin note, toggle button, pressed”
+  - text: Tab 1 Search notes Tab 2 Title Tab 3 Pin note
+  - paragraph: "Passes: every control has a role, a name and a Tab stop"

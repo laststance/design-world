@@ -1,0 +1,47 @@
+- main:
+  - heading "Reading flow" [level=1]
+  - paragraph:
+    - text: A grid can show its items in a different order from the source. Then Tab follows the source and the ring leaps about. The CSS property
+    - code: reading-flow
+    - text: lets Tab and a screen reader follow the picture instead.
+  - heading "Without reading-flow" [level=2]
+  - paragraph: The numbers are the Tab stops. They follow the source (Soup, Bread, Fish, Cheese, Apples, Tea), so the ring leaps back and forth across the picture instead of moving along it. A screen reader reads in this order too.
+  - 'heading "With reading-flow: grid-rows" [level=2]'
+  - paragraph: "Drawn as a browser that supports the property behaves: the same grid, but the numbers follow the picture row by row. The source is the same; only the order of the stops and of the reading changes."
+  - heading "Try it in your browser" [level=2]
+  - 'checkbox "Apply reading-flow: grid-rows"'
+  - text: "Apply reading-flow: grid-rows"
+  - button "Soup"
+  - button "Bread"
+  - button "Fish"
+  - button "Cheese"
+  - button "Apples"
+  - button "Tea"
+  - paragraph:
+    - text: This browser supports
+    - code: reading-flow
+    - text: . With the box ticked, Tab follows the picture row by row.
+  - heading "Support and limits" [level=2]
+  - paragraph:
+    - text: "Support differs by browser: Chromium-based browsers had it first, and the table on MDN says where else it works. Write the source in a sensible order first, and treat"
+    - code: reading-flow
+    - text: as an addition.
+  - list:
+    - listitem:
+      - code: normal
+      - text: ": the source order, as before."
+    - listitem:
+      - code: grid-rows
+      - text: ","
+      - code: grid-columns
+      - text: ": a grid follows the picture by rows or by columns."
+    - listitem:
+      - code: flex-visual
+      - text: ","
+      - code: flex-flow
+      - text: ": a flex container follows the picture, or the direction of its flow."
+    - listitem:
+      - code: source-order
+      - text: ": keeps the source, so that"
+      - code: reading-order
+      - text: on single items can move them.

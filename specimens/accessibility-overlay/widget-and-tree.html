@@ -1,0 +1,600 @@
+<main class="sp" id="sp-top">
+  <h1>Accessibility overlay</h1>
+  <p class="lead">
+    An overlay is a script that a site adds to its pages to show a widget. Try
+    the made-up widget, then read the accessibility tree of the page under it:
+    the widget changes how the page looks, not what the tree holds.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Widget panel (made up)</h2>
+      <fieldset class="choice">
+        <legend>Text size</legend>
+        <div class="opts">
+          <label class="opt"
+            ><input
+              class="vh"
+              type="radio"
+              name="ov-size"
+              id="ov-size-1"
+              checked
+            /><span>Normal</span></label
+          >
+          <label class="opt"
+            ><input
+              class="vh"
+              type="radio"
+              name="ov-size"
+              id="ov-size-2"
+            /><span>Larger</span></label
+          >
+        </div>
+      </fieldset>
+      <fieldset class="choice">
+        <legend>Contrast</legend>
+        <div class="opts">
+          <label class="opt"
+            ><input
+              class="vh"
+              type="radio"
+              name="ov-con"
+              id="ov-con-1"
+              checked
+            /><span>Normal</span></label
+          >
+          <label class="opt"
+            ><input class="vh" type="radio" name="ov-con" id="ov-con-2" /><span
+              >High</span
+            ></label
+          >
+        </div>
+      </fieldset>
+      <fieldset class="choice">
+        <legend>Spacing</legend>
+        <div class="opts">
+          <label class="opt"
+            ><input
+              class="vh"
+              type="radio"
+              name="ov-sp"
+              id="ov-sp-1"
+              checked
+            /><span>Normal</span></label
+          >
+          <label class="opt"
+            ><input class="vh" type="radio" name="ov-sp" id="ov-sp-2" /><span
+              >Wide</span
+            ></label
+          >
+        </div>
+      </fieldset>
+      <p class="note">
+        These three settings change the page beside this panel. Nothing else
+        happens.
+      </p>
+    </section>
+
+    <section class="cell">
+      <h2 class="state">The page under the widget (made up)</h2>
+      <div class="page" aria-hidden="true">
+        <div class="pbar">
+          <span class="plogo">Marrow &amp; Pine</span>
+          <span class="picon"
+            ><svg viewBox="0 0 24 24" width="20" height="20" focusable="false">
+              <path
+                d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5L20 20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              /></svg
+          ></span>
+        </div>
+        <div class="phero"></div>
+        <p class="pt1">Spring sale</p>
+        <p class="ptxt">
+          Hand tools and garden supplies, 20 percent off until Sunday.
+        </p>
+        <div class="pfield">
+          <span>Email</span>
+          <span class="pbox"></span>
+        </div>
+        <div class="pdiv">Subscribe</div>
+      </div>
+    </section>
+
+    <section class="cell wide">
+      <h2 class="state">
+        The page's accessibility tree, whatever the settings
+      </h2>
+      <ul class="tree">
+        <li>
+          <span class="role">banner</span>
+          <ul>
+            <li>
+              <span class="role">link</span>
+              <span class="nm">"Marrow &amp; Pine"</span>
+            </li>
+            <li>
+              <span class="role">button</span>
+              <span class="miss">no name</span>
+              <span class="nm">the search icon</span>
+            </li>
+          </ul>
+        </li>
+        <li>
+          <span class="role">main</span>
+          <ul>
+            <li>
+              <span class="role">heading</span>
+              <span class="nm">"Spring sale"</span>
+              <span class="st">level 1</span>
+            </li>
+            <li>
+              <span class="role">image</span>
+              <span class="miss">no name</span>
+              <span class="nm">the sale picture</span>
+            </li>
+            <li>
+              <span class="role">text</span>
+              <span class="nm">"Email"</span>
+            </li>
+            <li>
+              <span class="role">textbox</span>
+              <span class="miss">no name</span>
+              <span class="nm">the label is not linked</span>
+            </li>
+            <li>
+              <span class="role">text</span>
+              <span class="nm">"Subscribe"</span>
+              <span class="miss">not a button</span>
+            </li>
+          </ul>
+        </li>
+      </ul>
+      <p class="verdict no">
+        <svg
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M6 6l12 12M18 6L6 18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          /></svg
+        >Still four problems: three nodes with no name and a div that acts as a
+        button
+      </p>
+    </section>
+
+    <section class="cell">
+      <h2 class="state">What a widget can change</h2>
+      <ul class="plain">
+        <li>Text size on screen</li>
+        <li>Colours and contrast on screen</li>
+        <li>Spacing between letters, words and lines</li>
+      </ul>
+      <p class="note">
+        A browser or an operating system already offers zoom, contrast and
+        spacing for every site, so most people who need them have set them once.
+      </p>
+    </section>
+
+    <section class="cell">
+      <h2 class="state">What it cannot fix on its own</h2>
+      <ul class="plain">
+        <li>Names for icon buttons</li>
+        <li>Labels linked to fields</li>
+        <li>Text alternatives for pictures</li>
+        <li>Keyboard access to a div that acts as a button</li>
+      </ul>
+      <p class="note">
+        A script that guesses at these after the page loads is not a reliable
+        repair. The fix is in the page's own markup.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp fieldset,
+  .sp legend,
+  .sp pre {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #f5f5f5;
+  }
+
+  /* The toggle: a fieldset of radio buttons or check boxes drawn as pills */
+  .sp .choice {
+    min-width: 0;
+    border: 0;
+    padding: 0;
+  }
+  .sp .choice legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid #767676;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .opt:hover,
+  .sp .opt.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .opt:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #14243a;
+  }
+  .sp .opt:has(input:focus-visible),
+  .sp .opt.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt span::before {
+    content: '' / '\25CB  ';
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 8px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    vertical-align: -1px;
+  }
+  .sp .opt input:checked + span::before {
+    content: '' / '\25CF  ';
+    background: currentColor;
+  }
+  .sp .opt.chk span::before {
+    content: '' / '\25A1  ';
+    border-radius: 2px;
+  }
+  .sp .opt.chk input:checked + span::before {
+    content: '' / '\25A0  ';
+    background: currentColor;
+  }
+
+  /* Markup and tree listings */
+  .sp .code {
+    margin: 0;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #0f0f0f;
+    color: #d4d4d4;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .sp .code .bad {
+    color: #ff8a8a;
+    text-decoration: underline wavy;
+    text-underline-offset: 3px;
+  }
+  .sp .code .good {
+    color: #6fdc8c;
+  }
+  .sp .tree {
+    display: grid;
+    gap: 4px;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+  .sp .tree ul {
+    display: grid;
+    gap: 4px;
+    margin-top: 4px;
+    margin-left: 6px;
+    padding-left: 12px;
+    border-left: 1px solid #4a4a4a;
+  }
+  .sp .tree .role {
+    color: #7cb7ff;
+    font-weight: 600;
+  }
+  .sp .tree .nm {
+    color: #f5f5f5;
+  }
+  .sp .tree .st {
+    color: #fbbf24;
+  }
+  .sp .tree .miss {
+    color: #ff8a8a;
+    font-weight: 600;
+  }
+
+  /* The announcement strip: what a screen reader says, part by part */
+  .sp .strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .seg {
+    display: grid;
+    gap: 2px;
+    padding: 6px 10px;
+    border: 1px solid #4a4a4a;
+    border-radius: 8px;
+    background: #0f0f0f;
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+  .sp .seg small {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #b3b3b3;
+  }
+  .sp .seg.miss {
+    border-style: dashed;
+    border-color: #ff8a8a;
+    color: #ff8a8a;
+  }
+  .sp .seg.dsc {
+    border-color: #7cb7ff;
+  }
+  .sp .says {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #f5f5f5;
+  }
+  .sp .verdict {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  .sp .verdict svg {
+    flex: none;
+    margin-top: 2px;
+  }
+  .sp .ok {
+    color: #6fdc8c;
+  }
+  .sp .no {
+    color: #ff8a8a;
+  }
+  .sp .wn {
+    color: #fbbf24;
+  }
+  .sp .num {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #7cb7ff;
+    color: #0a0a0a;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .sp .plain {
+    display: grid;
+    gap: 6px;
+    padding-left: 18px;
+    list-style: disc;
+    font-size: 0.9375rem;
+  }
+
+  /* The made-up page: its look follows the widget panel through :has() */
+  .sp .page {
+    display: grid;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid #4a4a4a;
+    border-radius: 12px;
+    background: #f4f1ea;
+    color: #1c1a17;
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .sp .pbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #c9c2b4;
+    padding-bottom: 8px;
+  }
+  .sp .plogo {
+    font-size: 1.0625em;
+    font-weight: 700;
+  }
+  .sp .picon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid #8a8274;
+    border-radius: 8px;
+  }
+  .sp .phero {
+    min-height: 64px;
+    border-radius: 8px;
+    background: linear-gradient(120deg, #9bb48a, #d9c28a);
+  }
+  .sp .pt1 {
+    font-size: 1.375em;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .sp .pfield {
+    display: grid;
+    gap: 4px;
+  }
+  .sp .pbox {
+    display: block;
+    min-height: 32px;
+    border: 1px solid #6b6455;
+    border-radius: 6px;
+    background: #ffffff;
+  }
+  .sp .pdiv {
+    justify-self: start;
+    padding: 6px 14px;
+    border: 1px solid #1c1a17;
+    border-radius: 8px;
+    background: #1c1a17;
+    color: #f4f1ea;
+    font-weight: 600;
+  }
+  .sp:has(#ov-size-2:checked) .page {
+    font-size: 1.125rem;
+  }
+  .sp:has(#ov-con-2:checked) .page {
+    background: #000000;
+    color: #ffffff;
+    border-color: #ffffff;
+  }
+  .sp:has(#ov-con-2:checked) .pbar {
+    border-bottom-color: #ffffff;
+  }
+  .sp:has(#ov-con-2:checked) .picon,
+  .sp:has(#ov-con-2:checked) .pbox {
+    border-color: #ffffff;
+    background: #000000;
+  }
+  .sp:has(#ov-con-2:checked) .phero {
+    background: #000000;
+    border: 2px solid #ffffff;
+  }
+  .sp:has(#ov-con-2:checked) .pdiv {
+    border-color: #ffff00;
+    background: #ffff00;
+    color: #000000;
+  }
+  .sp:has(#ov-sp-2:checked) .page {
+    gap: 20px;
+    line-height: 2;
+    letter-spacing: 0.12em;
+    word-spacing: 0.16em;
+  }
+</style>

@@ -1,0 +1,116 @@
+---
+title: 'Reading flow'
+description: 'Reading flow is a CSS property, set on a block, flex or grid container, that makes keyboard focus and screen reader reading follow the visual order of the items instead of the order of the source.'
+type: term
+mode: wide
+area: accessibility
+otherNames:
+  - 'reading-flow'
+  - 'flex-visual'
+  - 'Ordinal group'
+describedAs:
+  - 'a style rule that makes the Tab highlight walk across a rearranged grid the way my eyes do'
+  - 'the fix for cards that the layout code shuffled but that are still tabbed through in the old shuffle'
+  - 'telling the browser to follow the picture instead of the behind-the-scenes list'
+  - 'a newer web setting so keyboard and speech move along rows rather than jumping around a re-sorted layout'
+  - 'the way to stop the highlight from zig-zagging over a reordered grid without touching the markup'
+describedAsJa:
+  - '並べ替えたグリッドの上を、目で追うのと同じ順にTabの枠が進むようにする指定'
+  - 'レイアウトの都合で並びが入れ替わったカードを、見たままの順に巡れるようにする設定'
+  - '裏側のリストではなく、画面に見えている並びに従わせるようブラウザに伝えること'
+  - 'マークアップを直さずに、枠が行ごとに進むようにできる新しいスタイルの項目'
+  - '並び替えた画面でキー操作と読み上げがジグザグしないようにするためのCSS'
+notTheSameAs:
+  - entry: reading-order
+    difference: 'the problem of the source and the picture disagreeing, which exists with or without this CSS tool'
+  - entry: css-grid-layout
+    difference: 'the layout that places items in rows and columns; reading flow places nothing and only changes the order of focus and reading'
+  - entry: focus-order
+    difference: 'the sequence of Tab stops of a whole page, where reading flow is one CSS way to line it up inside a container'
+usedFor: 'Card grids, galleries and dashboards that show items in a different order from the source, such as a featured card moved first, use it so that Tab and a screen reader follow what is on screen. It is set on the container and moves nothing. It is an addition for browsers that support it, so the source should still be written in a sensible order.'
+checks:
+  - 'The property is set on the grid or flex container, not on its items.'
+  - 'With reading-flow set to grid-rows, Tab visits the items in the order they appear on screen, row by row.'
+  - 'Where the property is not supported the page still works, because the source is in a sensible order and Tab follows it.'
+  - 'The look of the layout does not change when the property is added or removed.'
+  - 'No positive tabindex is used, since it is ignored among the children of a container that has a reading flow.'
+  - 'A browser that supports the property is checked with Tab and with a screen reader, not only by eye.'
+read:
+  - title: 'Reading flow (flex-visual)'
+    url: 'https://vocab.design/reading-flow'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Reading flow" and the other names "flex-visual" and "ordinal group"'
+  - title: 'reading-flow CSS property'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/reading-flow'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the heading "reading-flow CSS property" and the list of values such as grid-rows, grid-columns and source-order'
+  - title: 'Use CSS reading-flow for logical sequential focus navigation'
+    url: 'https://developer.chrome.com/blog/reading-flow'
+    publisher: 'Chrome for Developers'
+    kind: 'Article'
+    lookFor: 'the heading "Use CSS reading-flow for logical sequential focus navigation" and the grid-rows example'
+see: []
+platform: web
+tier: 3
+search:
+  keywords:
+    - reading-flow
+    - flex-visual
+    - ordinal group
+    - style
+    - rule
+    - makes
+    - tab
+    - highlight
+    - walk
+    - across
+    - rearranged
+    - grid
+    - way
+    - my
+    - eyes
+    - do
+    - fix
+    - cards
+    - layout
+    - code
+    - shuffled
+    - still
+    - tabbed
+    - old
+    - shuffle
+    - telling
+    - browser
+    - follow
+    - picture
+    - instead
+    - behind-the-scenes
+    - list
+    - newer
+    - web
+    - setting
+    - keyboard
+    - speech
+    - move
+    - along
+    - rows
+    - rather
+    - jumping
+    - around
+    - re-sorted
+    - stop
+    - zig-zagging
+    - reordered
+    - without
+    - touching
+    - markup
+    - 並べ替えたグリッドの上を、目で追うのと同じ順にTabの枠が進むようにする指定
+    - レイアウトの都合で並びが入れ替わったカードを、見たままの順に巡れるようにする設定
+    - 裏側のリストではなく、画面に見えている並びに従わせるようブラウザに伝えること
+    - マークアップを直さずに、枠が行ごとに進むようにできる新しいスタイルの項目
+    - 並び替えた画面でキー操作と読み上げがジグザグしないようにするためのCSS
+---
+
+<EntryPage />

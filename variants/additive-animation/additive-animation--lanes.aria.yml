@@ -1,0 +1,62 @@
+- main:
+  - heading "Additive animation" [level=1]
+  - paragraph: Press a direction, then press another while the box is still moving. Replace jumps; Add carries on.
+  - paragraph:
+    - text: "State:"
+    - strong: Idle
+    - text: · Replace ends at (0, 0) · Add ends at (0, 0)
+  - status: Press a direction, then press another while the box is still moving. Both lanes end in the same place, by different roads.
+  - paragraph: Move both boxes, and press again while they are moving
+  - button "Left" [disabled]
+  - button "Up" [disabled]
+  - button "Down"
+  - button "Right"
+  - 'button "Demo: two moves, 0.4 s apart"'
+  - button "Reset"
+  - region "Replace":
+    - heading "Replace" [level=2]
+    - paragraph: "composite: 'replace'"
+    - paragraph: "Ends at (0, 0) · Jumps: 0"
+    - paragraph: The newest move wins. It starts from the place the last move was going to, so a box that is still on its way jumps there.
+  - region "Add":
+    - heading "Add" [level=2]
+    - paragraph: "composite: 'add'"
+    - paragraph: "Ends at (0, 0) · Jumps: 0"
+    - paragraph: Every move adds its own distance to the others that are running. The box carries on from where it is.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the two lanes, held still and named. Press the buttons above to see each one as it happens. A ring marks the start, a dashed square the end, and white dots a jump.
+    - list:
+      - listitem:
+        - heading "Idle" [level=3]
+        - paragraph: Both boxes rest in the corner. The ring is where the series begins, and the dashed square is where it ends.
+      - listitem:
+        - heading "One move running" [level=3]
+        - paragraph: "One press, one move, in each lane. With a single move the two lanes agree: the box goes in a straight line."
+      - listitem:
+        - heading "Replace jumps" [level=3]
+        - paragraph: "A second press 0.4 s in. The new move starts from the place the first one ends at, so the box is drawn there at once: the white dots and the dashed line are the jump."
+      - listitem:
+        - heading "Add carries on" [level=3]
+        - paragraph: The same two presses. The second move is added to the first, so the box bends its road and never jumps.
+      - listitem:
+        - heading "Settled" [level=3]
+        - paragraph: Every move has ended. Both lanes stand at the same place, because the way two moves combine changes the road and never the ending.
+      - listitem:
+        - heading "Cut to the end" [level=3]
+        - paragraph: "With less motion asked for, no animation runs: each box goes straight to its end place. The dashed lines join the places it was put at, and both lanes end alike."
+      - listitem:
+        - heading "Plain fallback" [level=3]
+        - paragraph: A browser that has Web Animations but not composite add cannot add moves, so the Add lane cuts to the end (dashed) while the Replace lane still runs.
+      - listitem:
+        - heading "At the edge" [level=3]
+        - paragraph: "The box stands at a wall, so a press that way has nothing to move: the button turns dashed and dim and keeps its place in the tab order."
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over a button: its border and its surface get lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is on a button: a white outline stands off its edge."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: "A mouse button or a finger is down on a button: it turns darker and its border brighter."

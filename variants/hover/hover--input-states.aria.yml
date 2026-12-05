@@ -1,0 +1,64 @@
+- main:
+  - paragraph: Input states
+  - heading "Hover" [level=1]
+  - paragraph: Hover is a pointer resting on something without pressing it. Move a mouse over the card, Tab to it, or judge it as a finger would.
+  - region "What this device says":
+    - heading "What this device says" [level=2]
+    - term: "(hover: hover)"
+    - definition: hover
+    - definition: The main input can hover
+    - term: "(any-hover: hover)"
+    - definition: hover
+    - definition: At least one input can hover
+    - term: "(pointer: fine)"
+    - definition: fine
+    - definition: The main pointer is precise, like a mouse
+    - term: "(any-pointer: fine)"
+    - definition: fine
+    - definition: The best pointer is precise, like a mouse
+    - paragraph: This device can hover, so hover styles will show. Give keyboard focus the same look.
+  - region "Try the card":
+    - heading "Try the card" [level=2]
+    - group "Judge the card as":
+      - button "This device" [pressed]
+      - button "Mouse or pen"
+      - button "Touch, no hover"
+    - article:
+      - heading "Heron Marsh loop" [level=3]
+      - paragraph: 6 km, easy, about 2 hours
+      - paragraph: Boardwalk all the way. Benches every 500 m. Closes at dusk.
+      - button "Open trail"
+    - article:
+      - heading "Cliff Steps" [level=3]
+      - paragraph: 3 km, steep, closed
+      - paragraph: Closed until spring while the stairs are repaired.
+      - button "Trail closed" [disabled]
+    - paragraph:
+      - text: "Card state:"
+      - strong: Rest
+      - text: "· Judged as: a pointer"
+    - paragraph: "Details shown because: nothing yet: hover, focus or touch the card."
+    - status
+    - paragraph: "Rule: hover never carries information alone. What a hover reveals is also shown by keyboard focus, and on a device that cannot hover it is on the page all the time."
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: The six states of a card, held still and named. The cards above are the live ones.
+    - list:
+      - listitem:
+        - heading "Rest" [level=3]
+        - paragraph: Nothing rests on the card. The details stay folded, and the title has no underline.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "A mouse or a pen rests on the card: it lifts, the edge brightens, the title is underlined and the details unfold."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is on the card: the edge brightens, the button gets its ring, and the same details unfold that hover shows."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: "A press is down: the card sinks and darkens. A finger gives this state and no hover."
+      - listitem:
+        - heading "Touch, no hover" [level=3]
+        - paragraph: A device that cannot hover has no hover state to show, so the details are on the page all the time.
+      - listitem:
+        - heading "Disabled" [level=3]
+        - paragraph: A dashed edge and dim words. It does not lift, and the reason it is closed is on the page, not behind hover.
