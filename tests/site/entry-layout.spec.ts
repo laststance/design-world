@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
-import { entryStates } from './content-state.ts'
 import { pagesInParts } from './built-pages.ts'
+import { entryStates } from './content-state.ts'
 import { hitAreaOf } from './hit-area.ts'
 
 // The rules that review round 1 found broken on the entry page and that can be measured: where the stage starts on a
@@ -44,8 +44,10 @@ async function longestLines(
     }
     const countTextNode = (node: Node, lines: Map<number, number>): void => {
       const length = node.textContent?.length ?? 0
+      // Each character of the text node in turn
       for (let index = 0; index < length; index += 1) {
         const top = topOfCharacter(node, index)
+        // A collapsed space has no box and is not counted
         if (top !== null) {
           lines.set(top, (lines.get(top) ?? 0) + 1)
         }
@@ -54,6 +56,7 @@ async function longestLines(
     const charactersPerLine = (element: Element): number[] => {
       const lines = new Map<number, number>()
       const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
+      // Each text node of the element in turn
       while (walker.nextNode()) {
         countTextNode(walker.currentNode, lines)
       }
@@ -70,6 +73,7 @@ async function longestLines(
   }, selectors)
 }
 
+// One test for each part of the entries, so that the parts run side by side
 for (const part of pagesInParts(entryStates().map(({ address }) => address))) {
   test(`on a phone the stage's view of every entry starts at 560 px or above, so that a third of the window shows the specimen (${part.name})`, async ({
     browser,
@@ -157,11 +161,13 @@ test('at 1280 the text of the running Drawer specimen is drawn at 10 px or more 
     const frame =
       document.querySelector<HTMLIFrameElement>('iframe.stage-frame')
     const frameDocument = frame?.contentDocument
+    // A stage without its frame has no text to measure
     if (!frame || !frameDocument) {
       return null
     }
     const scale = frame.getBoundingClientRect().width / frame.clientWidth
     const sizes: number[] = []
+    // Each element of the running specimen in turn
     for (const element of frameDocument.body.querySelectorAll('*')) {
       const hasOwnText = [...element.childNodes].some(
         (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
@@ -325,6 +331,7 @@ test('the cells of the decision table are text to read: 17 px, as the cells of "
   expect(sizes).toEqual(['17px', '17px'])
 })
 
+// A test for each width, so that the width that fails names itself
 for (const width of [1280, 390]) {
   test(`the Drawer page sets text in the sizes of the type table only at ${String(width)} px: 13, 14, 17, 22, 26 and 40, and no 16`, async ({
     page,
@@ -340,6 +347,7 @@ for (const width of [1280, 390]) {
         document.querySelector('#blume-content') ?? document.body,
         NodeFilter.SHOW_TEXT,
       )
+      // Each text node of the element in turn
       while (walker.nextNode()) {
         const node = walker.currentNode
         // Whitespace between tags is no text on the screen, and nor is the text of an element that is not drawn
@@ -474,7 +482,7 @@ test('"Copy page" keeps its width and "Report a problem" stays where it is while
   })
   const page = await context.newPage()
   await page.goto('/atlas/components/drawer')
-  const measure = (): Promise<{ width: number; reportLeft: number }> =>
+  const measure = async (): Promise<{ width: number; reportLeft: number }> =>
     page.evaluate(() => ({
       width: Math.round(
         (
@@ -510,6 +518,7 @@ test('a pill with an icon at its start has 14 px before the icon and 16 px after
   const insets = await page.evaluate(() => {
     const pill = document.querySelector('[data-blume-copy-page]')
     const icon = pill?.querySelector('svg')
+    // A page without the pill has nothing to measure
     if (!pill || !icon) {
       return null
     }
@@ -608,8 +617,8 @@ test('a press on a tab of the stage moves the strip and the tab mark in 240 ms o
   // Act
   await page.locator('.stage-tab').nth(1).click()
   const durations = await page.evaluate(() =>
-    document.documentElement
-      .getAnimations({ subtree: true })
+    document
+      .getAnimations()
       .filter(
         (animation) =>
           animation.id === 'entry-stage-tab' ||
@@ -624,6 +633,7 @@ test('a press on a tab of the stage moves the strip and the tab mark in 240 ms o
   expect(Math.max(...durations)).toBeLessThanOrEqual(240)
 })
 
+// A test for each entry, so that the entry that fails names itself
 for (const address of [
   '/atlas/components/drawer',
   '/atlas/components/property-filter',

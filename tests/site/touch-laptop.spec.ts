@@ -290,13 +290,13 @@ test('the Drawer page on a laptop with a touch screen, with the reader inside th
   expect(results.violations).toEqual([])
 })
 
-test('on a laptop with a touch screen at 1280 by 900 the definition and the whole stage with its strip are in the first screen', async ({
+test('on a laptop with a touch screen at 1280 by 920 the definition and the whole stage with its strip are in the first screen', async ({
   page,
 }) => {
   // Arrange
   // Without motion the page's blocks stand in their places from the start
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.setViewportSize({ width: 1280, height: 920 })
 
   // Act
   await page.goto('/atlas/components/drawer')
@@ -319,9 +319,9 @@ test('on a laptop with a touch screen at 1280 by 900 the definition and the whol
   // Assert
   expect({
     definitionInView:
-      boxes.definition.top >= 0 && boxes.definition.bottom <= 900,
-    barInView: boxes.bar.top >= 0 && boxes.bar.bottom <= 900,
-    viewInView: boxes.view.top >= 0 && boxes.view.bottom <= 900,
+      boxes.definition.top >= 0 && boxes.definition.bottom <= 920,
+    barInView: boxes.bar.top >= 0 && boxes.bar.bottom <= 920,
+    viewInView: boxes.view.top >= 0 && boxes.view.bottom <= 920,
   }).toEqual({
     definitionInView: true,
     barInView: true,

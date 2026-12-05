@@ -164,7 +164,7 @@ characters (`DW1112`).
   720px high the top 82% of it is. The page scrolls to the rest: the first screen is not narrowed to fit a short
   window, since a narrower stage would draw the specimen's text smaller. Under a coarse primary pointer (a tablet) the
   window is not scaled and keeps its height at any width: the view is 636px high (the 576px window under the label's
-  strip), and the whole stage is in the first screen from 976px high at 768 wide.
+  strip), and the whole stage is in the first screen from 977px high at 768 wide.
 - A mobile variant's 390 by 844 window is 844px high at any width (904px under a touch screen's label strip), and
   stands in the middle of the stage at its own size, which the scale of a fine primary pointer leaves and a tablet lays
   out unscaled. The specimen runs on below the first screen; the layout does not shrink it to fit.
