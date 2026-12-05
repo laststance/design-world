@@ -336,6 +336,12 @@
   .sp .names {
     display: grid;
     gap: 2px;
+    counter-reset: name;
+  }
+  .sp .names li::before {
+    content: counter(name) '. ';
+    counter-increment: name;
+    color: #8cf29a;
   }
   .sp .names b {
     color: #8cf29a;

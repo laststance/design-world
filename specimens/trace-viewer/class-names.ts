@@ -26,13 +26,16 @@ export const PANE_PICKER_CLASS = 'flex gap-2 md:hidden'
 export const PANE_CHOICE_CLASS =
   'inline-flex h-11 min-w-11 flex-1 cursor-pointer items-center justify-center rounded-md border border-white/20 bg-neutral-800 px-3 text-sm font-medium text-neutral-50 hover:bg-neutral-700 active:brightness-[0.82] data-checked:border-white data-checked:bg-white data-checked:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
 
-/** The three panes side by side from 768px; on a narrower window one stands at a time. */
+/** The panes: the source beside the lanes from 768px with the chains in a row above them, all three side by side from 1024px; on a narrower window one stands at a time. */
 export const PANES_CLASS =
-  'grid items-start gap-3 md:grid-cols-[11rem_13rem_minmax(0,1fr)] lg:grid-cols-[13rem_16rem_minmax(0,1fr)]'
+  'grid items-start gap-3 md:grid-cols-[13rem_minmax(0,1fr)] lg:grid-cols-[13rem_19rem_minmax(0,1fr)]'
 
 /** One pane. A narrow window hides the ones it is not showing. */
 export const PANE_CLASS =
   'min-w-0 rounded-xl border border-white/10 bg-neutral-900/60 p-3 max-md:data-[active=false]:hidden'
+
+/** What the chains pane adds: a whole row of its own from 768px, a column from 1024px. */
+export const CHAINS_PANE_CLASS = 'md:col-span-2 lg:col-span-1'
 
 /** The heading of a pane. */
 export const PANE_TITLE_CLASS =
@@ -85,7 +88,7 @@ export const LANE_RAIL_CLASS =
 
 /** The colours of a lane's boxes, one string for each lane by its number. */
 export const LANE_COLOURS: Record<number, string> = {
-  1: 'border-violet-300/70 bg-violet-800',
+  1: 'border-indigo-300/70 bg-indigo-800',
   2: 'border-emerald-300/70 bg-emerald-800',
   3: 'border-amber-300/70 bg-amber-800',
 }
@@ -96,18 +99,17 @@ export const SPAN_BOX_CLASS =
 
 /** The row of a box that holds its count and its name. */
 export const SPAN_NAME_ROW_CLASS =
-  'flex min-w-0 items-center gap-1.5 motion-safe:transition-transform group-active/span:scale-[0.96]'
+  'flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 motion-safe:transition-transform group-active/span:scale-[0.96]'
 
 /** The count of runs in front of a box's name. */
 export const SPAN_COUNT_CLASS =
   'rounded-sm bg-black/50 px-1.5 text-xs font-semibold tabular-nums'
 
 /** The name of a box's function. */
-export const SPAN_FN_CLASS = 'truncate font-semibold'
+export const SPAN_FN_CLASS = 'font-semibold'
 
 /** The line reference of a box, which a zoomed-out diagram leaves out. */
-export const SPAN_REF_CLASS =
-  'truncate text-neutral-100 group-data-[zoom=out]:hidden'
+export const SPAN_REF_CLASS = 'text-neutral-100 group-data-[zoom=out]:hidden'
 
 /** A sample of the state key: a small panel in the pane's own look. */
 export const SAMPLE_CLASS =
@@ -119,7 +121,7 @@ export const SAMPLE_CHOSEN_BOX_CLASS =
 
 /** A sample box that is not the choice. */
 export const SAMPLE_BOX_CLASS =
-  'flex items-center gap-1.5 rounded-md border border-violet-300/70 bg-violet-800 px-2 py-1.5 font-mono text-xs text-white'
+  'flex items-center gap-1.5 rounded-md border border-indigo-300/70 bg-indigo-800 px-2 py-1.5 font-mono text-xs text-white'
 
 /** The count in a sample box. */
 export const SAMPLE_COUNT_CLASS =

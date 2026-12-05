@@ -213,7 +213,8 @@ function firstLayers(): Layer[] {
 }
 
 /**
- * Gives the state the specimen starts in: nothing chosen, every section open, every token on its first shade.
+ * Gives the state the specimen starts in: Card A chosen, so that the inspector shows a fill bound to a token at once, every
+ * section open and every token on its first shade. Pressing the chosen layer again puts the choice away.
  *
  * Called by the specimen's reducer hook as its initial state.
  *
@@ -221,13 +222,13 @@ function firstLayers(): Layer[] {
  *
  * @example
  * ```ts
- * initialInspectorState().selectedId // => null
+ * initialInspectorState().selectedId // => 'card-a'
  * ```
  */
 export function initialInspectorState(): InspectorState {
   return {
     layers: firstLayers(),
-    selectedId: null,
+    selectedId: 'card-a',
     shades: { 'surface-primary': 0, accent: 0, ink: 0 },
     closedSections: [],
   }

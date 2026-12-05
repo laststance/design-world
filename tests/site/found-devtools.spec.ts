@@ -169,12 +169,12 @@ test('the lanes of the trace are one Tab stop, and the arrow keys move the choic
   )
 
   // Assert
-  expect(firstStop).toContain('loadShelf')
-  expect(afterDown).toBe('Chosen: fetchShelf, line 2, ran 1 time, lane 1.')
-  expect(afterRight).toBe('Chosen: fetchCovers, line 4, ran 1 time, lane 2.')
+  expect(firstStop).toContain('load')
+  expect(afterDown).toBe('Chosen: getShelf, line 2, ran 1 time, lane 1.')
+  expect(afterRight).toBe('Chosen: getCovers, line 5, ran 1 time, lane 2.')
   expect(isStillInLanes).toBe(false)
   await expect(page.locator('[data-chosen]')).toHaveCount(1)
-  await expect(page.locator('[data-boxed]')).toHaveText('fetchCovers')
+  await expect(page.locator('[data-boxed]')).toHaveText('getCovers')
   await expect(lanes.locator('[aria-pressed="true"]')).toHaveCount(1)
 })
 
@@ -195,7 +195,7 @@ test('a tap on a box of the trace chooses it and rings it, and the source pane s
   await screen.close()
 
   // Assert
-  expect(status).toBe('Chosen: resize, line 4, ran 3 times, lane 2.')
+  expect(status).toBe('Chosen: resize, line 6, ran 3 times, lane 2.')
   expect(isLineShown).toBe(true)
   expect(boxed).toBe('resize')
 })
@@ -252,12 +252,12 @@ test('choosing a layer by keyboard rebuilds the inspector, typing a position mov
   // Arrange
   await openSpecimen(page, INSPECTOR_PAGE)
   const panel = page.getByRole('region', { name: 'Properties' })
-  const layer = page.getByRole('button', { name: 'Card A shape' })
+  const layer = page.getByRole('button', { name: 'Card B shape' })
 
   // Act
   await layer.focus()
   await page.keyboard.press('Enter')
-  await expect(panel).toContainText('Card A, shape')
+  await expect(panel).toContainText('Card B, shape')
   const sections = await panel
     .getByRole('heading', { level: 3 })
     .allTextContents()

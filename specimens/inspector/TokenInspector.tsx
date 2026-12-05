@@ -63,7 +63,7 @@ function drawnStyle(
 
 /**
  * Token-aware property inspector: a made-up canvas of three frames with shapes in them, a list of the layers, and an
- * inspector for the chosen layer. Choosing a layer, in the list or on the canvas, rebuilds the inspector in its fixed
+ * inspector for the chosen layer. Card A is chosen at first. Choosing a layer, in the list or on the canvas, rebuilds the inspector in its fixed
  * order of titled sections (position, layout, size, appearance, fill); a number is a real field that moves the layer as
  * it is typed; a fill bound to a token shows the token's name, and trying another shade of the token changes every layer
  * bound to it at once. Below 768px the three parts stand one above another.
@@ -104,7 +104,10 @@ export default function TokenInspector(): ReactElement {
                     className={LAYER_ROW_CLASS}
                     data-specimen-start=""
                     onClick={() => {
-                      dispatch({ type: 'select', id: frame.id })
+                      dispatch({
+                        type: 'select',
+                        id: state.selectedId === frame.id ? null : frame.id,
+                      })
                     }}
                   >
                     {frame.name}
@@ -119,7 +122,13 @@ export default function TokenInspector(): ReactElement {
                             aria-pressed={state.selectedId === shape.id}
                             className={SHAPE_ROW_CLASS}
                             onClick={() => {
-                              dispatch({ type: 'select', id: shape.id })
+                              dispatch({
+                                type: 'select',
+                                id:
+                                  state.selectedId === shape.id
+                                    ? null
+                                    : shape.id,
+                              })
                             }}
                           >
                             {shape.name}

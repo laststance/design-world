@@ -9,6 +9,7 @@ import { AppScreen } from '../shared/AppScreen.tsx'
 
 import {
   CHAIN_ROW_CLASS,
+  CHAINS_PANE_CLASS,
   CODE_LINE_CLASS,
   CODE_NAME_CLASS,
   CODE_NUMBER_CLASS,
@@ -168,7 +169,7 @@ export default function AsyncLanes(): ReactElement {
         <div className={PANES_CLASS}>
           <section
             aria-labelledby="chains-title"
-            className={PANE_CLASS}
+            className={`${PANE_CLASS} ${CHAINS_PANE_CLASS}`}
             data-active={state.pane === 'chains'}
           >
             <h2 className={PANE_TITLE_CLASS} id="chains-title">
@@ -210,7 +211,7 @@ export default function AsyncLanes(): ReactElement {
                                   dispatch({ type: 'select', id: span.id })
                                 }}
                               >
-                                {span.fn} · shelf.js:{span.line}
+                                {span.fn} · app.js:{span.line}
                               </Button>
                             </li>
                           )
@@ -231,7 +232,7 @@ export default function AsyncLanes(): ReactElement {
               Source
             </h2>
             <div
-              aria-label="Lines of shelf.js"
+              aria-label="Lines of app.js"
               className={CODE_SCROLLER_CLASS}
               role="region"
               tabIndex={0}
@@ -329,7 +330,7 @@ export default function AsyncLanes(): ReactElement {
                     </span>
                     <span className={SPAN_FN_CLASS}>{span.fn}</span>
                   </span>
-                  <span className={SPAN_REF_CLASS}>shelf.js:{span.line}</span>
+                  <span className={SPAN_REF_CLASS}>app.js:{span.line}</span>
                   <span className="sr-only">, {describeRun(span)}</span>
                 </Button>
               ))}

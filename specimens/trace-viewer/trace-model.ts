@@ -58,65 +58,63 @@ export const LANES: readonly Lane[] = [
 
 /** The boxes of the made-up run of a shelf loader, in the order the run began them. */
 export const SPANS: readonly Span[] = [
-  { id: 'loadShelf', fn: 'loadShelf', line: 10, lane: 1, row: 0, runs: 1 },
-  { id: 'fetchShelf', fn: 'fetchShelf', line: 2, lane: 1, row: 1, runs: 1 },
-  { id: 'fetchCovers', fn: 'fetchCovers', line: 4, lane: 2, row: 2, runs: 1 },
-  { id: 'resize', fn: 'resize', line: 4, lane: 2, row: 3, runs: 3 },
-  { id: 'cache', fn: 'cache', line: 4, lane: 2, row: 4, runs: 3 },
-  { id: 'fetchNotes', fn: 'fetchNotes', line: 5, lane: 3, row: 2, runs: 1 },
-  { id: 'trim', fn: 'trim', line: 5, lane: 3, row: 3, runs: 2 },
-  { id: 'publish', fn: 'publish', line: 7, lane: 1, row: 5, runs: 1 },
+  { id: 'load', fn: 'load', line: 12, lane: 1, row: 0, runs: 1 },
+  { id: 'getShelf', fn: 'getShelf', line: 2, lane: 1, row: 1, runs: 1 },
+  { id: 'getCovers', fn: 'getCovers', line: 5, lane: 2, row: 2, runs: 1 },
+  { id: 'resize', fn: 'resize', line: 6, lane: 2, row: 3, runs: 3 },
+  { id: 'cache', fn: 'cache', line: 7, lane: 2, row: 4, runs: 3 },
+  { id: 'getNotes', fn: 'getNotes', line: 8, lane: 3, row: 2, runs: 1 },
+  { id: 'trim', fn: 'trim', line: 8, lane: 3, row: 3, runs: 2 },
+  { id: 'publish', fn: 'publish', line: 10, lane: 1, row: 5, runs: 1 },
 ]
 
 /** The chains the tree lists. */
 export const CHAINS: readonly Chain[] = [
   {
-    id: 'from-line-4',
-    label: 'Chain from line 4',
-    spanIds: ['fetchCovers', 'resize', 'cache'],
-  },
-  {
     id: 'from-line-5',
     label: 'Chain from line 5',
-    spanIds: ['fetchNotes', 'trim'],
+    spanIds: ['getCovers', 'resize', 'cache'],
   },
-  { id: 'to-line-7', label: 'Chain to line 7', spanIds: ['publish'] },
+  {
+    id: 'from-line-8',
+    label: 'Chain from line 8',
+    spanIds: ['getNotes', 'trim'],
+  },
+  { id: 'to-line-10', label: 'Chain to line 10', spanIds: ['publish'] },
 ]
 
 /** The source the boxes belong to, line by line. */
 export const CODE: readonly (readonly CodeSegment[])[] = [
-  [{ text: 'async function loadShelf() {' }],
+  [{ text: 'async function load() {' }],
   [
     { text: '  const shelf = await ' },
-    { text: 'fetchShelf', fn: 'fetchShelf' },
+    { text: 'getShelf', fn: 'getShelf' },
     { text: '()' },
   ],
-  [{ text: '  const [covers, notes] = await Promise.all([' }],
+  [{ text: '  const [covers, notes] =' }],
+  [{ text: '    await Promise.all([' }],
   [
-    { text: '    ' },
-    { text: 'fetchCovers', fn: 'fetchCovers' },
-    { text: '(shelf).then(' },
-    { text: 'resize', fn: 'resize' },
-    { text: ').then(' },
-    { text: 'cache', fn: 'cache' },
-    { text: '),' },
+    { text: '      ' },
+    { text: 'getCovers', fn: 'getCovers' },
+    { text: '(shelf)' },
   ],
+  [{ text: '        .then(' }, { text: 'resize', fn: 'resize' }, { text: ')' }],
+  [{ text: '        .then(' }, { text: 'cache', fn: 'cache' }, { text: '),' }],
   [
-    { text: '    ' },
-    { text: 'fetchNotes', fn: 'fetchNotes' },
+    { text: '      ' },
+    { text: 'getNotes', fn: 'getNotes' },
     { text: '(shelf).then(' },
     { text: 'trim', fn: 'trim' },
     { text: '),' },
   ],
-  [{ text: '  ])' }],
+  [{ text: '    ])' }],
   [
     { text: '  await ' },
     { text: 'publish', fn: 'publish' },
     { text: '(covers, notes)' },
   ],
-  [{ text: '  return shelf.length' }],
   [{ text: '}' }],
-  [{ text: 'loadShelf', fn: 'loadShelf' }, { text: '()' }],
+  [{ text: 'load', fn: 'load' }, { text: '()' }],
 ]
 
 /** How many steps the diagram has: one more than the lowest box's row. */
@@ -181,7 +179,7 @@ export function findSpan(id: string | null): Span | undefined {
  *
  * @example
  * ```ts
- * chainOf('trim') // => 'from-line-5'
+ * chainOf('trim') // => 'from-line-8'
  * ```
  */
 export function chainOf(spanId: string): string | undefined {
@@ -196,7 +194,7 @@ export function chainOf(spanId: string): string | undefined {
  *
  * @example
  * ```ts
- * spansOfLane(3).map((span) => span.id) // => ['fetchNotes', 'trim']
+ * spansOfLane(3).map((span) => span.id) // => ['getNotes', 'trim']
  * ```
  */
 export function spansOfLane(lane: number): Span[] {
@@ -218,7 +216,7 @@ export function spansOfLane(lane: number): Span[] {
  *
  * @example
  * ```ts
- * moveSelection('fetchShelf', 'right') // => 'fetchCovers'
+ * moveSelection('getShelf', 'right') // => 'getCovers'
  * moveSelection('cache', 'down') // => 'cache'
  * ```
  */
@@ -264,7 +262,7 @@ export function moveSelection(
  *
  * @example
  * ```ts
- * describeRun({ id: 'resize', fn: 'resize', line: 4, lane: 2, row: 3, runs: 3 }) // => 'ran 3 times, lane 2'
+ * describeRun({ id: 'resize', fn: 'resize', line: 6, lane: 2, row: 3, runs: 3 }) // => 'ran 3 times, lane 2'
  * ```
  */
 export function describeRun(span: Span): string {
@@ -275,11 +273,11 @@ export function describeRun(span: Span): string {
  * Says in words what a span is, for the status line.
  *
  * @param span - The span.
- * @returns For example `resize, line 4, ran 3 times, lane 2`.
+ * @returns For example `resize, line 6, ran 3 times, lane 2`.
  *
  * @example
  * ```ts
- * describeSpan({ id: 'cache', fn: 'cache', line: 4, lane: 2, row: 4, runs: 1 }) // => 'cache, line 4, ran 1 time, lane 2'
+ * describeSpan({ id: 'cache', fn: 'cache', line: 7, lane: 2, row: 4, runs: 1 }) // => 'cache, line 7, ran 1 time, lane 2'
  * ```
  */
 export function describeSpan(span: Span): string {
@@ -316,7 +314,7 @@ export function statusLine(selectedId: string | null): string {
  *
  * @example
  * ```ts
- * traceReducer(initialTraceState(), { type: 'select', id: 'trim' }).openChains // => ['from-line-5']
+ * traceReducer(initialTraceState(), { type: 'select', id: 'trim' }).openChains // => ['from-line-8']
  * ```
  */
 export function traceReducer(

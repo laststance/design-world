@@ -91,7 +91,7 @@ test('says that nothing is chosen at first, with no box ringed and no line of th
   expect(boxedNames).toHaveLength(0)
 })
 
-test('pressing a box rings it, boxes its name in the source on line 4 and says the choice in words', async () => {
+test('pressing a box rings it, boxes its name in the source on line 6 and says the choice in words', async () => {
   // Arrange
   const resize = box('3×resize')
 
@@ -100,7 +100,7 @@ test('pressing a box rings it, boxes its name in the source on line 4 and says t
 
   // Assert
   expect(resize.getAttribute('aria-pressed')).toBe('true')
-  expect(status()).toBe('Chosen: resize, line 4, ran 3 times, lane 2.')
+  expect(status()).toBe('Chosen: resize, line 6, ran 3 times, lane 2.')
   const boxed = container.querySelectorAll('[data-boxed]')
   expect(boxed).toHaveLength(1)
   expect(boxed[0]?.textContent).toBe('resize')
@@ -116,31 +116,31 @@ test('pressing a box opens its chain in the tree with the box listed and marked 
 
   // Assert
   const chainButton = Array.from(container.querySelectorAll('button')).find(
-    (candidate) => candidate.textContent.startsWith('▾Chain from line 5'),
+    (candidate) => candidate.textContent.startsWith('▾Chain from line 8'),
   )
   expect(chainButton?.getAttribute('aria-expanded')).toBe('true')
   const listed = Array.from(container.querySelectorAll('ul ul button')).map(
     (candidate) => candidate.textContent,
   )
-  expect(listed).toEqual(['fetchNotes · shelf.js:5', 'trim · shelf.js:5'])
+  expect(listed).toEqual(['getNotes · app.js:8', 'trim · app.js:8'])
 })
 
 test('the arrow keys move the choice down a lane and across to the next lane, and Home goes to the top of the lane', async () => {
   // Arrange
-  await press(box('1×fetchShelf'))
+  await press(box('1×getShelf'))
 
   // Act
-  await keyDown(box('1×fetchShelf'), 'ArrowRight')
+  await keyDown(box('1×getShelf'), 'ArrowRight')
   const afterRight = status()
-  await keyDown(box('1×fetchCovers'), 'ArrowDown')
+  await keyDown(box('1×getCovers'), 'ArrowDown')
   const afterDown = status()
   await keyDown(box('3×resize'), 'Home')
   const afterHome = status()
 
   // Assert
-  expect(afterRight).toBe('Chosen: fetchCovers, line 4, ran 1 time, lane 2.')
-  expect(afterDown).toBe('Chosen: resize, line 4, ran 3 times, lane 2.')
-  expect(afterHome).toBe('Chosen: fetchCovers, line 4, ran 1 time, lane 2.')
+  expect(afterRight).toBe('Chosen: getCovers, line 5, ran 1 time, lane 2.')
+  expect(afterDown).toBe('Chosen: resize, line 6, ran 3 times, lane 2.')
+  expect(afterHome).toBe('Chosen: getCovers, line 5, ran 1 time, lane 2.')
 })
 
 test('the diagram is one Tab stop: only the chosen box, or the first one while nothing is chosen, can take Tab', async () => {
@@ -150,16 +150,16 @@ test('the diagram is one Tab stop: only the chosen box, or the first one while n
   )
 
   // Act
-  await press(box('1×fetchNotes'))
+  await press(box('1×getNotes'))
   const stopsAfter = Array.from(
     container.querySelectorAll('[data-zoom] button[tabindex="0"]'),
   )
 
   // Assert
   expect(stopsBefore).toHaveLength(1)
-  expect(stopsBefore[0]?.textContent).toContain('loadShelf')
+  expect(stopsBefore[0]?.textContent).toContain('load')
   expect(stopsAfter).toHaveLength(1)
-  expect(stopsAfter[0]?.textContent).toContain('fetchNotes')
+  expect(stopsAfter[0]?.textContent).toContain('getNotes')
 })
 
 test('Clear choice is off until a box is chosen and puts the choice away after it', async () => {

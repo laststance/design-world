@@ -104,18 +104,22 @@ async function typeInto(label: string, text: string): Promise<void> {
   })
 }
 
-test('the inspector says that nothing is selected until a layer is chosen', () => {
+test('the inspector opens on Card A with its fill bound to the token accent, and pressing the chosen layer again says that nothing is selected', async () => {
   // Arrange
-  const words = panel().textContent
+  const opening = panel().textContent
 
   // Act
-  const hasSections = panel().querySelectorAll('h3').length
+  await press(button('Card A'))
+  const afterwards = panel().textContent
+  const sections = panel().querySelectorAll('h3').length
 
   // Assert
-  expect(words).toContain(
+  expect(opening).toContain('Card A, shape')
+  expect(opening).toContain('accent')
+  expect(afterwards).toContain(
     'Nothing is selected. Choose a layer in the list, or a shape on the canvas.',
   )
-  expect(hasSections).toBe(0)
+  expect(sections).toBe(0)
 })
 
 test('choosing a frame in the list gives the five sections in their fixed order, and a shape gives four with no layout', async () => {
@@ -162,7 +166,6 @@ test('typing a position moves the shape on the canvas, and a number past its ran
 
 test('a fill bound to a token shows the token name, and trying another shade changes both cards that use it', async () => {
   // Arrange
-  await press(button('Card A'))
   const countOf = (colour: string): number =>
     Array.from(container.querySelectorAll('div[style]')).filter((element) =>
       element.getAttribute('style')?.includes(colour),
@@ -182,7 +185,6 @@ test('a fill bound to a token shows the token name, and trying another shade cha
 
 test('detaching a fill shows a colour field with the colour it had, and a colour that is not six digits is told wrong and not taken', async () => {
   // Arrange
-  await press(button('Card A'))
   await press(button('Detach'))
 
   // Act

@@ -432,7 +432,7 @@
     z-index: 1;
     width: 3.25rem;
     min-width: 3.25rem;
-    padding: 0 10px 0 6px;
+    padding: 0 16px 0 6px;
     color: #9aa4b2;
     font-variant-numeric: tabular-nums;
   }
@@ -477,7 +477,7 @@
   .sp .ad .sg {
     color: #7ee2a8;
   }
-  .sp .cd {
+  .sp .dt .cd {
     padding: 0 16px 0 8px;
     text-align: left;
     white-space: nowrap;
@@ -510,11 +510,11 @@
     text-align: left;
     font-size: 0.75rem;
   }
-  .sp .add {
+  .sp .sg .add {
     position: absolute;
     z-index: 2;
     top: 50%;
-    left: -16px;
+    left: -12px;
     display: grid;
     place-items: center;
     width: 28px;
@@ -529,22 +529,22 @@
     cursor: pointer;
     opacity: 0;
   }
-  .sp .add .pl {
+  .sp .sg .add .pl {
     display: block;
   }
   .sp tr:focus-within .add,
-  .sp .add:has(input:checked) {
+  .sp .sg .add:has(input:checked) {
     opacity: 1;
   }
-  .sp .add:has(input:checked) {
+  .sp .sg .add:has(input:checked) {
     background: #1b4fb8;
     box-shadow: inset 0 0 0 2px #fff;
   }
-  .sp .add:has(input:focus-visible) {
+  .sp .sg .add:has(input:focus-visible) {
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
   }
-  .sp .add:active {
+  .sp .sg .add:active {
     filter: brightness(0.82);
   }
   .sp tr:has(.add input:checked) .cd {
@@ -634,7 +634,7 @@
   }
   .sp .r .g1,
   .sp .r .g2 {
-    padding: 0 8px 0 4px;
+    padding: 0 16px 0 4px;
     align-self: stretch;
     display: flex;
     align-items: center;
@@ -695,7 +695,7 @@
   }
   .sp .r .pb {
     position: absolute;
-    left: -16px;
+    left: -12px;
     z-index: 2;
     display: grid;
     place-items: center;
@@ -728,7 +728,7 @@
     .sp tr.cx:hover .cd {
       background: #151b23;
     }
-    .sp .add:hover {
+    .sp .sg .add:hover {
       background: #3b7cf0;
     }
     .sp .btn:hover {
@@ -736,12 +736,23 @@
       background: #2c2c2c;
     }
   }
+  @media (max-width: 30rem) {
+    .sp .no,
+    .sp .nn {
+      width: 2.5rem;
+      min-width: 2.5rem;
+      padding: 0 12px 0 4px;
+    }
+    .sp .nn {
+      left: 2.5rem;
+    }
+  }
   @media (any-pointer: coarse) {
     .sp .dt th,
     .sp .dt td {
       height: 44px;
     }
-    .sp .add {
+    .sp .sg .add {
       left: -22px;
       width: 44px;
       height: 44px;
@@ -754,7 +765,7 @@
     }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .sp .add,
+    .sp .sg .add,
     .sp .btn {
       transition:
         opacity 0.15s ease,
@@ -762,11 +773,11 @@
         border-color 0.15s ease,
         filter 0.15s ease;
     }
-    .sp .add .pl,
+    .sp .sg .add .pl,
     .sp .btn .in {
       transition: scale 0.15s ease;
     }
-    .sp .add:active .pl,
+    .sp .sg .add:active .pl,
     .sp .btn:active .in {
       scale: 0.96;
     }

@@ -11,7 +11,7 @@ import {
   tokenUsers,
 } from './inspector-model.ts'
 
-test('nothing is selected at first, so the inspector has no layer to describe', () => {
+test('Card A is selected at first, so that the inspector opens on a fill bound to a token', () => {
   // Arrange
   const state = initialInspectorState()
 
@@ -19,7 +19,7 @@ test('nothing is selected at first, so the inspector has no layer to describe', 
   const layer = selectedLayer(state)
 
   // Assert
-  expect(layer).toBeUndefined()
+  expect(layer?.name).toBe('Card A')
   expect(state.layers.map((candidate) => candidate.name)).toEqual([
     'Cover',
     'Title block',

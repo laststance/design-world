@@ -20,7 +20,7 @@ test('the first key of any direction lands on the first box of the first lane, s
   const landed = moveSelection(nothingChosen, 'down')
 
   // Assert
-  expect(landed).toBe('loadShelf')
+  expect(landed).toBe('load')
 })
 
 test('Down walks a lane one step at a time and stops on its last box, so that a key held down never leaves the lane', () => {
@@ -28,7 +28,7 @@ test('Down walks a lane one step at a time and stops on its last box, so that a 
   const lastOfLane = 'cache'
 
   // Act
-  const walkedFromTop = moveSelection('fetchCovers', 'down')
+  const walkedFromTop = moveSelection('getCovers', 'down')
   const stayed = moveSelection(lastOfLane, 'down')
 
   // Assert
@@ -38,14 +38,14 @@ test('Down walks a lane one step at a time and stops on its last box, so that a 
 
 test('Right from a box goes to the box of the next lane whose step is nearest, so that the choice stays level across lanes', () => {
   // Arrange
-  const fromMain = 'fetchShelf'
+  const fromMain = 'getShelf'
 
   // Act
   const toCovers = moveSelection(fromMain, 'right')
   const toNotes = moveSelection('resize', 'right')
 
   // Assert
-  expect(toCovers).toBe('fetchCovers')
+  expect(toCovers).toBe('getCovers')
   expect(toNotes).toBe('trim')
 })
 
@@ -72,7 +72,7 @@ test('Home and End go to the top and the bottom of the lane the choice is in', (
   const bottom = moveSelection(inMiddle, 'last')
 
   // Assert
-  expect(top).toBe('fetchCovers')
+  expect(top).toBe('getCovers')
   expect(bottom).toBe('cache')
 })
 
@@ -84,20 +84,20 @@ test('the boxes of one lane come from the top down, whatever order the run began
   const ids = spansOfLane(lane).map((span) => span.id)
 
   // Assert
-  expect(ids).toEqual(['loadShelf', 'fetchShelf', 'publish'])
+  expect(ids).toEqual(['load', 'getShelf', 'publish'])
 })
 
 test('a box is told in words with its line, its runs and its lane, and a single run says time and not times', () => {
   // Arrange
   const resize = findSpan('resize')
-  const fetchNotes = findSpan('fetchNotes')
+  const getNotes = findSpan('getNotes')
 
   // Act
   const manyRuns = resize === undefined ? '' : describeSpan(resize)
-  const oneRun = fetchNotes === undefined ? '' : describeRun(fetchNotes)
+  const oneRun = getNotes === undefined ? '' : describeRun(getNotes)
 
   // Assert
-  expect(manyRuns).toBe('resize, line 4, ran 3 times, lane 2')
+  expect(manyRuns).toBe('resize, line 6, ran 3 times, lane 2')
   expect(oneRun).toBe('ran 1 time, lane 3')
 })
 
@@ -111,7 +111,7 @@ test('the status line says nothing is chosen until a box is, and then names the 
 
   // Assert
   expect(before).toBe('Nothing is chosen. Choose a box in the lanes.')
-  expect(after).toBe('Chosen: trim, line 5, ran 2 times, lane 3.')
+  expect(after).toBe('Chosen: trim, line 8, ran 2 times, lane 3.')
 })
 
 test('choosing a box opens the chain it belongs to in the tree and keeps the chains already open', () => {
@@ -125,8 +125,8 @@ test('choosing a box opens the chain it belongs to in the tree and keeps the cha
   const second = traceReducer(first, { type: 'select', id: 'trim' })
 
   // Assert
-  expect(first.openChains).toEqual(['from-line-4'])
-  expect(second.openChains).toEqual(['from-line-4', 'from-line-5'])
+  expect(first.openChains).toEqual(['from-line-5'])
+  expect(second.openChains).toEqual(['from-line-5', 'from-line-8'])
   expect(second.selectedId).toBe('trim')
 })
 
@@ -139,11 +139,14 @@ test('clearing the choice leaves the tree as it was, and a chain that is toggled
 
   // Act
   const cleared = traceReducer(chosen, { type: 'select', id: null })
-  const closed = traceReducer(cleared, { type: 'toggleChain', id: 'to-line-7' })
+  const closed = traceReducer(cleared, {
+    type: 'toggleChain',
+    id: 'to-line-10',
+  })
 
   // Assert
   expect(cleared.selectedId).toBeNull()
-  expect(cleared.openChains).toEqual(['to-line-7'])
+  expect(cleared.openChains).toEqual(['to-line-10'])
   expect(closed.openChains).toEqual([])
 })
 
@@ -170,9 +173,9 @@ test('a span belongs to the one chain that lists it, and a span no chain lists b
 
   // Act
   const chain = chainOf(listed)
-  const none = chainOf('loadShelf')
+  const none = chainOf('load')
 
   // Assert
-  expect(chain).toBe('from-line-5')
+  expect(chain).toBe('from-line-8')
   expect(none).toBeUndefined()
 })
