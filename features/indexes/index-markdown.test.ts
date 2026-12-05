@@ -2,15 +2,14 @@ import { expect, onTestFinished, test, vi } from 'vitest'
 
 import { buildCatalog } from '../../lib/catalog.ts'
 import type { ContentFile } from '../../lib/catalog.ts'
+import { homePageMarkdown } from '../home/home-markdown.ts'
 
 import {
   areaEntriesList,
   areaEntriesMarkdown,
   atlasAreasList,
   atlasAreasMarkdown,
-  entryPageDirectionsMarkdown,
   liveContentsList,
-  liveContentsMarkdown,
 } from './index-markdown.ts'
 
 /** What Drawer is used for, as its file writes it. */
@@ -103,7 +102,7 @@ test("writes the home page's list of what is live as Markdown links, under the w
 
   // Assert
   expect(markdown).toBe(
-    'Choose an area to find a pattern.\n\n- [Components](/atlas/components), in the Atlas: 2 entries',
+    'Choose an area to find a pattern.\n\n- [Components](/atlas/components), 2 entries: The parts an interface is built from, such as buttons, menus, dialogs and tables.',
   )
 })
 
@@ -121,7 +120,7 @@ test('writes the empty state on the home page while the site has no entry, with 
   expect(markdown).toBe('Nothing is published yet.')
 })
 
-test("writes the Atlas index's live areas with their number of entries", () => {
+test('writes the Atlas index as the page shows it: the lead, the counts, the link to every entry by name and each live area with its number of entries and its sentence', () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
@@ -133,7 +132,12 @@ test("writes the Atlas index's live areas with their number of entries", () => {
 
   // Assert
   expect(markdown).toBe(
-    '- [Components](/atlas/components): 2 entries\n\n[Browse all entries](/atlas/a-z)',
+    [
+      'Each entry names one pattern, defines it in one sentence, says what it is used for and gives checks for it.',
+      '2 entries in 1 area',
+      '[Browse all entries](/atlas/a-z)',
+      '- [Components](/atlas/components), 2 entries: The parts an interface is built from, such as buttons, menus, dialogs and tables.',
+    ].join('\n\n'),
   )
 })
 
@@ -187,8 +191,13 @@ test('once the site has a base address every list links absolute addresses', () 
 
   // Assert
   expect(lists).toEqual([
-    'Choose an area to find a pattern.\n\n- [Components](https://design-world.example/atlas/components), in the Atlas: 2 entries',
-    '- [Components](https://design-world.example/atlas/components): 2 entries\n\n[Browse all entries](https://design-world.example/atlas/a-z)',
+    'Choose an area to find a pattern.\n\n- [Components](https://design-world.example/atlas/components), 2 entries: The parts an interface is built from, such as buttons, menus, dialogs and tables.',
+    [
+      'Each entry names one pattern, defines it in one sentence, says what it is used for and gives checks for it.',
+      '2 entries in 1 area',
+      '[Browse all entries](https://design-world.example/atlas/a-z)',
+      '- [Components](https://design-world.example/atlas/components), 2 entries: The parts an interface is built from, such as buttons, menus, dialogs and tables.',
+    ].join('\n\n'),
     '- [Drawer](https://design-world.example/atlas/components/drawer): A drawer is a panel anchored to an edge of the screen.',
   ])
 })
@@ -203,7 +212,7 @@ test("the lists Blume writes take the base address from the build's SITE_URL", (
   // Act
   // The real content, whatever it holds by now
   const links = [
-    liveContentsMarkdown(),
+    homePageMarkdown(),
     atlasAreasMarkdown(),
     areaEntriesMarkdown({ props: { area: 'components' } }),
   ].map((list) => [...list.matchAll(/\]\((?<address>[^)]+)\)/gu)])
@@ -218,19 +227,6 @@ test("the lists Blume writes take the base address from the build's SITE_URL", (
         (address) => !address?.startsWith('https://design-world.example/'),
       ),
   ).toEqual([])
-})
-
-test('the home page\'s Markdown copy gives the directions about an entry page that the page gives while its library lists an area, beginning "On an entry page"', () => {
-  // Arrange
-  // The real content, whose entries the build lists, whatever else it holds by now
-
-  // Act
-  const markdown = entryPageDirectionsMarkdown()
-
-  // Assert
-  expect(markdown).toBe(
-    'On an entry page, read what the thing is used for and its checks.',
-  )
 })
 
 test('writes the empty state on an area index while the area has no entry', () => {

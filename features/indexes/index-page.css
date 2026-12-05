@@ -46,3 +46,37 @@
   font-size: var(--type-lead);
   line-height: 1.65;
 }
+
+/* A section of a front door's list (the home page, the Atlas): its heading at the documentation section step, then its rows or tiles, 64px under
+   what came before. The heading takes the step's line height and tracking from DESIGN.md's type table. */
+.index-page[data-index-page] :where(.index-section) :where(h2, p) {
+  margin: 0;
+}
+
+[data-index-page] .index-section {
+  margin-top: var(--space-64);
+}
+
+[data-index-page] .index-section-title {
+  color: var(--fg);
+  font-size: var(--type-doc-part);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* Words above a list that are no link: directions to what the list opens, in the second grey at the reading step. */
+[data-index-page] .index-note {
+  max-width: var(--measure);
+  margin-bottom: var(--space-20);
+  color: var(--fg-2);
+  font-size: var(--type-lead);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+/* The pill that leads on from a list to the page that lists more, under the list's last rule. */
+.index-page[data-index-page] .index-more {
+  margin: var(--space-24) 0 0;
+}

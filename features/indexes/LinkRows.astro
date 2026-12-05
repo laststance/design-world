@@ -1,11 +1,13 @@
 ---
 /**
- * A list of links as rows, each with a line of meta or text under its title, and the honest empty state when the
- * list is empty: "Nothing is published yet." Shared by the index lists, so that each looks and behaves the same.
+ * A list of links as rows, each with a line of text under its title and, where a row has one, a line of meta (a count,
+ * a day) under that, and the honest empty state when the list is empty: "Nothing is published yet." Shared by the index
+ * lists, so that each looks and behaves the same. A list of rows with a sentence each (the areas) may stand in two
+ * columns from 48rem.
  * What a list's `lead` slot holds (words that lead into it) stands above the rows, and only while there are rows: it
  * never leads into the empty state. Give it the class `list-lead`, which `theme.css` has arrive before the rows.
  *
- * Rendered by {@link LiveContents}, {@link AtlasAreas} and {@link AreaEntries} while their pages render; they only
+ * Rendered by {@link LiveContents}, {@link DecisionLinks} and {@link AreaEntries} while their pages render; they only
  * ever pass live areas and entries the build publishes. {@link LicenceLinks} renders it too, for the licence page's
  * links, which lead out of the site, and so do the Galleries page's two lists and a pick's list of parts (`details`
  * give a gallery's row its two further lines). {@link AgentAddresses} uses it for the files an agent reads, which a
@@ -26,6 +28,8 @@ interface Props {
     readonly title: string
     readonly address: string
     readonly note: string
+    /** One short line under the note, in the third grey ("127 entries"); none for a row that has no such fact. */
+    readonly meta?: string
     /** The title's inline style: the name it shares with the title of the page it opens. */
     readonly titleStyle: string
     /** Further lines under the note, each led by its label ("Good for"); none for a row that is a title and a note. */
@@ -36,16 +40,18 @@ interface Props {
     /** Whether the row leads to a file (Markdown, JSON, plain text) that the client router must not try to swap in. */
     readonly isFile?: boolean
   }[]
+  /** How many columns the list has from 48rem: one (the default) or two; a phone has one always. */
+  columns?: 1 | 2
 }
 
-const { rows } = Astro.props
+const { rows, columns = 1 } = Astro.props
 ---
 
 <div class="not-prose">
   {rows.length > 0 ? (
     <>
       <slot name="lead" />
-      <ul class="link-rows">
+      <ul class="link-rows" data-columns={columns}>
         {rows.map((row) => (
           <li>
             {/* The words alone are shared with the page: the link, whose target is the whole row, takes a press always */}
@@ -58,6 +64,7 @@ const { rows } = Astro.props
               </span>
             </a>
             <p>{row.note}</p>
+            {row.meta !== undefined && <p class="meta">{row.meta}</p>}
             {row.details?.map((detail) => (
               <p class="detail">
                 <span class="detail-label">{detail.label}</span> {detail.text}
@@ -192,6 +199,30 @@ const { rows } = Astro.props
   /* A line under the note keeps the note's size and grey; its label is the text colour, as an entry's "Look for:" is. */
   p.detail {
     margin-top: var(--space-8);
+  }
+
+  /* A fact about the row (a count, a day): the UI step in the third grey, nearer to the note than the note is to the title. */
+  p.meta {
+    margin-top: var(--space-4);
+    color: var(--fg-3);
+    font-size: var(--type-ui);
+    line-height: 1.5;
+  }
+
+  /* Two columns of rows from 48rem: the list's rule stands above each column's first row, and each row keeps its rule
+     under it, so that a column reads as a list of its own. The gap between the columns keeps the lifted shade of one
+     row from touching the next. */
+  @media (min-width: 48rem) {
+    .link-rows[data-columns='2'] {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--space-24);
+      border-top: 0;
+    }
+
+    .link-rows[data-columns='2'] li:nth-child(-n + 2) {
+      border-top: 1px solid var(--line);
+    }
   }
 
   .detail-label {

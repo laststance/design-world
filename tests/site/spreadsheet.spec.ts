@@ -145,6 +145,9 @@ async function fireClipboardEvent(
         cancelable: true,
         clipboardData: data,
       })
+      // Firefox's constructor copies nothing of the data it is given (its event holds none), so the event answers with
+      // the test's own data, as the browser's own copy and paste do with the clipboard
+      Object.defineProperty(event, 'clipboardData', { value: data })
       ;(document.activeElement ?? document.body).dispatchEvent(event)
       return {
         text: data.getData('text/plain'),
@@ -320,11 +323,13 @@ test('Tab and Shift and Tab move between cells once the reader has started, and 
   await cellOf(page, 'B2').click()
 
   // Act
-  await pressTab(page)
+  // The grid's own key handler walks the cells, and it leaves a key held with Alt to the browser: Tab is pressed as it is
+  // (WebKit's Option and Tab, which `pressTab` presses to reach buttons, is the browser's)
+  await page.keyboard.press('Tab')
   const afterTab = await focusedCell(page)
-  await pressTab(page)
+  await page.keyboard.press('Tab')
   const afterSecondTab = await focusedCell(page)
-  await pressTab(page, 'back')
+  await page.keyboard.press('Shift+Tab')
   const afterShiftTab = await focusedCell(page)
   await page.keyboard.press('Enter')
   const afterEnter = await focusedCell(page)
@@ -1087,55 +1092,57 @@ test('the page names all twelve states under the grid, each as a heading', async
   expect(names).toEqual(STATE_NAMES)
 })
 
-test('each pinned sample of the key looks like a real cell in the same state: idle, hover, focus, selected cell, selected range, error, after paste, copied and recalculated', async ({
-  page,
-}) => {
-  // Arrange
-  await openSheet(page)
-  const sample = (name: string): Locator =>
-    page.locator(`[data-sample="${name}"]`)
+test(
+  'each pinned sample of the key looks like a real cell in the same state: idle, hover, focus, selected cell, selected range, error, after paste, copied and recalculated',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await openSheet(page)
+    const sample = (name: string): Locator =>
+      page.locator(`[data-sample="${name}"]`)
 
-  // Act
-  await page.mouse.move(2, 2)
-  const idle = await paintOf(cellOf(page, 'A9'))
-  await cellOf(page, 'A10').hover()
-  const hover = await paintOf(cellOf(page, 'A10'))
-  await cellOf(page, 'A11').click()
-  await page.mouse.move(2, 2)
-  const focus = await paintOf(cellOf(page, 'A11'))
-  await page.getByLabel('Formula bar').focus()
-  const selectedCell = await paintOf(cellOf(page, 'A11'))
-  await typeInto(page, 'B8', '=B2/0')
-  await page.mouse.move(2, 2)
-  const error = await paintOf(cellOf(page, 'B8'))
-  await cellOf(page, 'B9').click()
-  await fireClipboardEvent(page, 'paste', 'a\tb')
-  await page.mouse.move(2, 2)
-  const pasted = await paintOf(cellOf(page, 'C9'))
-  await cellOf(page, 'B2').click()
-  await page.keyboard.press('Shift+ArrowRight')
-  await page.keyboard.press('Shift+ArrowDown')
-  await page.mouse.move(2, 2)
-  const selectedRange = await paintOf(cellOf(page, 'C3'))
-  await fireClipboardEvent(page, 'copy')
-  await cellOf(page, 'A12').click()
-  await page.getByLabel('Formula bar').focus()
-  const copied = await paintOf(cellOf(page, 'C3'))
-  await typeInto(page, 'B3', '421')
-  await page.mouse.move(2, 2)
-  const recalculated = await paintOf(cellOf(page, 'B6'))
+    // Act
+    await page.mouse.move(2, 2)
+    const idle = await paintOf(cellOf(page, 'A9'))
+    await cellOf(page, 'A10').hover()
+    const hover = await paintOf(cellOf(page, 'A10'))
+    await cellOf(page, 'A11').click()
+    await page.mouse.move(2, 2)
+    const focus = await paintOf(cellOf(page, 'A11'))
+    await page.getByLabel('Formula bar').focus()
+    const selectedCell = await paintOf(cellOf(page, 'A11'))
+    await typeInto(page, 'B8', '=B2/0')
+    await page.mouse.move(2, 2)
+    const error = await paintOf(cellOf(page, 'B8'))
+    await cellOf(page, 'B9').click()
+    await fireClipboardEvent(page, 'paste', 'a\tb')
+    await page.mouse.move(2, 2)
+    const pasted = await paintOf(cellOf(page, 'C9'))
+    await cellOf(page, 'B2').click()
+    await page.keyboard.press('Shift+ArrowRight')
+    await page.keyboard.press('Shift+ArrowDown')
+    await page.mouse.move(2, 2)
+    const selectedRange = await paintOf(cellOf(page, 'C3'))
+    await fireClipboardEvent(page, 'copy')
+    await cellOf(page, 'A12').click()
+    await page.getByLabel('Formula bar').focus()
+    const copied = await paintOf(cellOf(page, 'C3'))
+    await typeInto(page, 'B3', '421')
+    await page.mouse.move(2, 2)
+    const recalculated = await paintOf(cellOf(page, 'B6'))
 
-  // Assert
-  expect(await paintOf(sample('idle'))).toEqual(idle)
-  expect(await paintOf(sample('hover'))).toEqual(hover)
-  expect(await paintOf(sample('focus'))).toEqual(focus)
-  expect(await paintOf(sample('selected-cell'))).toEqual(selectedCell)
-  expect(await paintOf(sample('selected-range'))).toEqual(selectedRange)
-  expect(await paintOf(sample('wrong-formula'))).toEqual(error)
-  expect(await paintOf(sample('after-paste'))).toEqual(pasted)
-  expect(await paintOf(sample('copied'))).toEqual(copied)
-  expect(await paintOf(sample('recalculated'))).toEqual(recalculated)
-})
+    // Assert
+    expect(await paintOf(sample('idle'))).toEqual(idle)
+    expect(await paintOf(sample('hover'))).toEqual(hover)
+    expect(await paintOf(sample('focus'))).toEqual(focus)
+    expect(await paintOf(sample('selected-cell'))).toEqual(selectedCell)
+    expect(await paintOf(sample('selected-range'))).toEqual(selectedRange)
+    expect(await paintOf(sample('wrong-formula'))).toEqual(error)
+    expect(await paintOf(sample('after-paste'))).toEqual(pasted)
+    expect(await paintOf(sample('copied'))).toEqual(copied)
+    expect(await paintOf(sample('recalculated'))).toEqual(recalculated)
+  },
+)
 
 test('no two pinned samples of the key look alike, apart from the formula that only adds its mark and the two errors that share a look', async ({
   page,
@@ -1337,7 +1344,8 @@ test('after the reader has worked in the grid and left it, Tab passes through th
   // Arrange
   await openSheet(page)
   await cellOf(page, 'B2').click()
-  await pressTab(page)
+  // The grid's own key handler walks the cell on, and leaves a key held with Alt to the browser
+  await page.keyboard.press('Tab')
   await expect(cellOf(page, 'C2')).toBeFocused()
   await page.getByLabel('Formula bar').focus()
   await expect(page.locator('[data-sheet-phase]')).toHaveText('Idle')

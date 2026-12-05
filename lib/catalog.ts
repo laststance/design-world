@@ -48,7 +48,7 @@ export const SPECIMENS_FOLDER = 'specimens'
 const STATIC_SPECIMEN_EXTENSION = '.html'
 
 /** The address of the Atlas, the one section that holds entries so far. */
-const ATLAS_ADDRESS = '/atlas'
+export const ATLAS_ADDRESS = '/atlas'
 
 /** The Atlas's folder under the content root. */
 const ATLAS_FOLDER = 'atlas'

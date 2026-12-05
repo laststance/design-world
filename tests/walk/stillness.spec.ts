@@ -41,6 +41,13 @@ const HELD_DOCUMENT_MS = 1000
 /** How long the walker waits for a page to be still after any step before it says what still moves. */
 const STEP_STILLNESS_MS = 4000
 
+/**
+ * How long a fade lasts that must still be running when the walker says what moves: longer than the walker's wait for a
+ * page to be still ({@link STEP_STILLNESS_MS}) and than every look it takes before, on any machine. A fade of a few
+ * seconds was over by the time of the last look, on a machine that took a few seconds more for the looks before it.
+ */
+const OUTLASTING_FADE_MS = 600_000
+
 // What the walker waits for before it judges a page is a rule of its own: these hold it to what the page does with
 // motion, where a scroll and a switch of the stage take their time
 test.use({
@@ -945,15 +952,15 @@ test("a transition inside the stage's frame that outlasts the time a movement ma
   await page.waitForFunction(isPageStill, SETTLED_MS)
 
   // Act
-  // The specimen's page fades for six seconds, inside the frame
+  // The specimen's page fades inside the frame, for longer than every look takes
   await page
     .locator('iframe.stage-frame')
     .contentFrame()
     .locator('body')
-    .evaluate((body) => {
-      body.style.setProperty('transition', 'opacity 6s linear')
+    .evaluate((body, fadeMs) => {
+      body.style.setProperty('transition', `opacity ${fadeMs}ms linear`)
       body.style.setProperty('opacity', '0.5')
-    })
+    }, OUTLASTING_FADE_MS)
   const { moving } = await observe(page)
 
   // Assert
