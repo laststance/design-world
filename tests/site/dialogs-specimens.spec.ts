@@ -1100,7 +1100,8 @@ test.describe('the standard bottom sheet', () => {
     await expect
       .poll(async () => (await boxOf(sheet)).y)
       .toBeGreaterThanOrEqual(690)
-    await dragVertically(page, handle, 300)
+    // The drag stays inside the window: Firefox sends no move for a pointer that has left it
+    await dragVertically(page, handle, 110)
 
     // Assert
     await expect(sheet).toBeHidden()
