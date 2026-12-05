@@ -1,0 +1,105 @@
+---
+title: 'Feed'
+description: 'A feed is a scrollable list of articles that loads more as the person reads, marked with the feed role so that assistive technology can read it as one continuous stream and keep its place in it.'
+type: term
+mode: wide
+area: accessibility
+otherNames:
+  - 'Feed role'
+  - 'Feed pattern'
+  - 'role="feed"'
+describedAs:
+  - 'a never-ending stream of posts that keeps filling in as I scroll down'
+  - 'the news or social timeline where new items keep appearing at the bottom'
+  - 'a long page of cards that a blind person can still hop through one by one'
+  - 'the scroll-and-more-appears page, where Page Down jumps to the next post'
+  - 'a stream that has no end until it suddenly says you have seen everything'
+describedAsJa:
+  - 'スクロールするとどんどん続きが出てくる、終わりの見えない投稿の流れ'
+  - '下へ進むたびに新しい投稿が足されていくタイムラインのような画面'
+  - '長く続くカードの並びを、目の見えない人も一つずつ飛びながら読める仕組み'
+  - 'Page Downで次の投稿へ移れる、読み込みつづける一覧'
+  - '最後まで来ると「これで全部です」と出る、追加読み込みのある並び'
+notTheSameAs:
+  - entry: list
+    difference: 'a fixed set of items, where a feed grows while it is read and has to say how many items it has so far'
+  - entry: pagination
+    difference: 'numbered pages the reader moves between, where a feed adds more items to the same page'
+usedFor: 'News readers, social timelines and activity pages use a feed so that people can keep reading without pressing a next button. Articles are added at the bottom as the person nears the end, and a busy flag tells assistive technology that the list is changing. Each article carries its position, with a total of -1 while the end is unknown, so a screen reader user still knows where they are.'
+checks:
+  - 'The container has the feed role and a name, and every item in it is an article.'
+  - 'Each article can take the focus, and Page Down and Page Up move the focus to the next and the previous article.'
+  - 'Control+End and Control+Home move the focus to the first control after the feed and before it.'
+  - 'Every article has aria-posinset, and aria-setsize is -1 while more can load and the real total once the feed has ended.'
+  - 'The feed is aria-busy while articles are being added and not busy again once they are in.'
+  - 'A load that fails says so in words and offers a way to try again without losing the articles already read.'
+read:
+  - title: 'Feed Pattern'
+    url: 'https://www.w3.org/WAI/ARIA/apg/patterns/feed/'
+    publisher: 'W3C'
+    kind: 'Guidelines'
+    lookFor: 'the heading "Feed Pattern" and the keyboard table with Page Down, Page Up, Control + End and Control + Home'
+  - title: 'ARIA: feed role'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/feed_role'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the heading "ARIA: feed role" and the list of attributes it expects, such as aria-busy and aria-posinset'
+  - title: 'ARIA: aria-posinset attribute'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-posinset'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the heading "ARIA: aria-posinset attribute" and the value -1 for a set of unknown size'
+see: []
+platform: web
+tier: 2
+search:
+  keywords:
+    - feed role
+    - feed pattern
+    - role="feed"
+    - never-ending
+    - stream
+    - posts
+    - keeps
+    - filling
+    - i
+    - scroll
+    - down
+    - news
+    - social
+    - timeline
+    - new
+    - items
+    - keep
+    - appearing
+    - bottom
+    - long
+    - page
+    - cards
+    - blind
+    - person
+    - can
+    - still
+    - hop
+    - one
+    - scroll-and-more-appears
+    - jumps
+    - next
+    - post
+    - has
+    - no
+    - end
+    - suddenly
+    - says
+    - you
+    - have
+    - seen
+    - everything
+    - スクロールするとどんどん続きが出てくる、終わりの見えない投稿の流れ
+    - 下へ進むたびに新しい投稿が足されていくタイムラインのような画面
+    - 長く続くカードの並びを、目の見えない人も一つずつ飛びながら読める仕組み
+    - Page Downで次の投稿へ移れる、読み込みつづける一覧
+    - 最後まで来ると「これで全部です」と出る、追加読み込みのある並び
+---
+
+<EntryPage />

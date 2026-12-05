@@ -1,0 +1,28 @@
+- main:
+  - heading "Crossfade" [level=1]
+  - paragraph: Two panels take turns in one spot. A crossfade fades the old one out while the new one fades in, at the same time. Pick a panel, then compare the three ways to change.
+  - group "Show panel":
+    - text: Show panel
+    - radio "● Week" [checked]
+    - text: ● Week
+    - radio "○ Month"
+    - text: ○ Month
+  - paragraph: "Your system asks for reduced motion: the panel changes at once in all three ways. The frames at the bottom still show what a crossfade does."
+  - heading "Crossfade" [level=2]
+  - paragraph: out and in together, 600 ms, linear
+  - paragraph: Midway both panels show at half strength. It reads as one thing turning into another.
+  - heading "Cut" [level=2]
+  - paragraph: no transition
+  - paragraph: The new panel is there at once. Nothing joins the two states.
+  - heading "Fade out, then in" [level=2]
+  - paragraph: out 300 ms, then in 300 ms
+  - paragraph: For a moment nothing is shown. It reads as two separate events.
+  - heading "Frames of each, from Week to Month" [level=2]
+  - heading "Crossfade" [level=3]
+  - 'figure "0%: Week 100, Month 0"'
+  - 'figure "50%: Week 50, Month 50"'
+  - 'figure "100%: Week 0, Month 100"'
+  - heading "Fade out, then in" [level=3]
+  - 'figure "25%: Week 50, Month 0"'
+  - 'figure "50%: nothing shown"'
+  - 'figure "75%: Week 0, Month 50"'

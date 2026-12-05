@@ -39,6 +39,10 @@ const SCREENS = [
 async function openWhole(page: Page, address: string): Promise<void> {
   await page.goto(address)
   await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+  // An exhibition's pieces load once their islands have hydrated: a piece that is not there yet is no piece to scan
+  await expect(
+    page.locator('[data-exhibition-piece]:not(:has([data-piece]))'),
+  ).toHaveCount(0)
   // A specimen's page says when its specimen runs
   if (SPECIMEN_PAGE.test(address)) {
     await expect(page.locator('html')).toHaveAttribute(
@@ -157,6 +161,9 @@ test('on a phone a reader who leaves the specimen by its strip keeps their place
 }) => {
   // Arrange
   await page.emulateMedia({ reducedMotion: 'reduce' })
+  // The specimen starts at 420 px on a phone, high on the page: a window of 520 px is where its strip is low on the
+  // screen and most of the stage lies below the edge
+  await page.setViewportSize({ width: 390, height: 520 })
   await page.goto('/atlas/components/drawer')
   const view = page.locator('.stage-view')
   await expect(view).toHaveAttribute('data-phase', 'ready')
@@ -167,7 +174,7 @@ test('on a phone a reader who leaves the specimen by its strip keeps their place
   // below the screen's edge, as a reader who scrolled the page up to the specimen's top sees it
   const before = await view.evaluate((element) => {
     // A whole pixel: WebKit scrolls to whole pixels only, and Chromium to a part of one
-    scrollTo(0, Math.round(element.getBoundingClientRect().top + scrollY - 560))
+    scrollTo(0, Math.round(element.getBoundingClientRect().top + scrollY - 420))
     const box = element.getBoundingClientRect()
     return {
       scrollY,
@@ -187,7 +194,7 @@ test('on a phone a reader who leaves the specimen by its strip keeps their place
     before.stripTop,
     before.isMostBelowTheEdge,
     scrollAfter - before.scrollY,
-  ]).toEqual([560, true, 0])
+  ]).toEqual([420, true, 0])
   await expect(view).not.toHaveAttribute('data-entered')
 })
 

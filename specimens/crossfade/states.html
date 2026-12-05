@@ -1,0 +1,509 @@
+<main class="sp" id="sp-top">
+  <h1>Crossfade</h1>
+  <p class="lead">
+    Two panels take turns in one spot. A crossfade fades the old one out while
+    the new one fades in, at the same time. Pick a panel, then compare the three
+    ways to change.
+  </p>
+  <section class="cell wide">
+    <fieldset class="choice">
+      <legend>Show panel</legend>
+      <div class="opts">
+        <label class="opt"
+          ><input class="vh" type="radio" name="cf" id="cf-week" checked /><span
+            >Week</span
+          ></label
+        >
+        <label class="opt"
+          ><input class="vh" type="radio" name="cf" id="cf-month" /><span
+            >Month</span
+          ></label
+        >
+      </div>
+    </fieldset>
+    <p class="note rm-off">
+      Motion is allowed: each way below plays when you change the panel.
+    </p>
+    <p class="note rm-on">
+      Your system asks for reduced motion: the panel changes at once in all
+      three ways. The frames at the bottom still show what a crossfade does.
+    </p>
+  </section>
+  <div class="grid">
+    <section class="cell m-cross">
+      <h2 class="state">Crossfade</h2>
+      <div class="stage" aria-hidden="true">
+        <div class="panel pa">
+          <p class="ptitle">Steps this week</p>
+          <p class="pfig">41,200</p>
+          <div class="bars w">
+            <span style="--h: 50%"></span><span style="--h: 70%"></span
+            ><span style="--h: 40%"></span><span style="--h: 85%"></span
+            ><span style="--h: 60%"></span><span style="--h: 95%"></span
+            ><span style="--h: 30%"></span>
+          </div>
+        </div>
+        <div class="panel pb">
+          <p class="ptitle">Steps this month</p>
+          <p class="pfig">168,300</p>
+          <div class="bars m">
+            <span style="--h: 62%"></span><span style="--h: 80%"></span
+            ><span style="--h: 55%"></span><span style="--h: 90%"></span>
+          </div>
+        </div>
+      </div>
+      <p class="val">out and in together, 600 ms, linear</p>
+      <p class="note">
+        Midway both panels show at half strength. It reads as one thing turning
+        into another.
+      </p>
+    </section>
+    <section class="cell m-cut">
+      <h2 class="state">Cut</h2>
+      <div class="stage" aria-hidden="true">
+        <div class="panel pa">
+          <p class="ptitle">Steps this week</p>
+          <p class="pfig">41,200</p>
+          <div class="bars w">
+            <span style="--h: 50%"></span><span style="--h: 70%"></span
+            ><span style="--h: 40%"></span><span style="--h: 85%"></span
+            ><span style="--h: 60%"></span><span style="--h: 95%"></span
+            ><span style="--h: 30%"></span>
+          </div>
+        </div>
+        <div class="panel pb">
+          <p class="ptitle">Steps this month</p>
+          <p class="pfig">168,300</p>
+          <div class="bars m">
+            <span style="--h: 62%"></span><span style="--h: 80%"></span
+            ><span style="--h: 55%"></span><span style="--h: 90%"></span>
+          </div>
+        </div>
+      </div>
+      <p class="val">no transition</p>
+      <p class="note">
+        The new panel is there at once. Nothing joins the two states.
+      </p>
+    </section>
+    <section class="cell m-seq">
+      <h2 class="state">Fade out, then in</h2>
+      <div class="stage" aria-hidden="true">
+        <div class="panel pa">
+          <p class="ptitle">Steps this week</p>
+          <p class="pfig">41,200</p>
+          <div class="bars w">
+            <span style="--h: 50%"></span><span style="--h: 70%"></span
+            ><span style="--h: 40%"></span><span style="--h: 85%"></span
+            ><span style="--h: 60%"></span><span style="--h: 95%"></span
+            ><span style="--h: 30%"></span>
+          </div>
+        </div>
+        <div class="panel pb">
+          <p class="ptitle">Steps this month</p>
+          <p class="pfig">168,300</p>
+          <div class="bars m">
+            <span style="--h: 62%"></span><span style="--h: 80%"></span
+            ><span style="--h: 55%"></span><span style="--h: 90%"></span>
+          </div>
+        </div>
+      </div>
+      <p class="val">out 300 ms, then in 300 ms</p>
+      <p class="note">
+        For a moment nothing is shown. It reads as two separate events.
+      </p>
+    </section>
+  </div>
+  <section class="cell wide">
+    <h2 class="state">Frames of each, from Week to Month</h2>
+    <div class="frames">
+      <h3 class="rowname">Crossfade</h3>
+      <figure class="frame">
+        <div class="stage" aria-hidden="true">
+          <div class="panel" style="opacity: 1">
+            <div class="bars w small">
+              <span style="--h: 50%"></span><span style="--h: 80%"></span
+              ><span style="--h: 40%"></span><span style="--h: 95%"></span>
+            </div>
+          </div>
+          <div class="panel" style="opacity: 0">
+            <div class="bars m small">
+              <span style="--h: 62%"></span><span style="--h: 80%"></span
+              ><span style="--h: 55%"></span><span style="--h: 90%"></span>
+            </div>
+          </div>
+        </div>
+        <figcaption>0%: Week 100, Month 0</figcaption>
+      </figure>
+      <figure class="frame">
+        <div class="stage" aria-hidden="true">
+          <div class="panel" style="opacity: 0.5">
+            <div class="bars w small">
+              <span style="--h: 50%"></span><span style="--h: 80%"></span
+              ><span style="--h: 40%"></span><span style="--h: 95%"></span>
+            </div>
+          </div>
+          <div class="panel" style="opacity: 0.5">
+            <div class="bars m small">
+              <span style="--h: 62%"></span><span style="--h: 80%"></span
+              ><span style="--h: 55%"></span><span style="--h: 90%"></span>
+            </div>
+          </div>
+        </div>
+        <figcaption>50%: Week 50, Month 50</figcaption>
+      </figure>
+      <figure class="frame">
+        <div class="stage" aria-hidden="true">
+          <div class="panel" style="opacity: 0">
+            <div class="bars w small">
+              <span style="--h: 50%"></span><span style="--h: 80%"></span
+              ><span style="--h: 40%"></span><span style="--h: 95%"></span>
+            </div>
+          </div>
+          <div class="panel" style="opacity: 1">
+            <div class="bars m small">
+              <span style="--h: 62%"></span><span style="--h: 80%"></span
+              ><span style="--h: 55%"></span><span style="--h: 90%"></span>
+            </div>
+          </div>
+        </div>
+        <figcaption>100%: Week 0, Month 100</figcaption>
+      </figure>
+      <h3 class="rowname">Fade out, then in</h3>
+      <figure class="frame">
+        <div class="stage" aria-hidden="true">
+          <div class="panel" style="opacity: 0.5">
+            <div class="bars w small">
+              <span style="--h: 50%"></span><span style="--h: 80%"></span
+              ><span style="--h: 40%"></span><span style="--h: 95%"></span>
+            </div>
+          </div>
+          <div class="panel" style="opacity: 0">
+            <div class="bars m small">
+              <span style="--h: 62%"></span><span style="--h: 80%"></span
+              ><span style="--h: 55%"></span><span style="--h: 90%"></span>
+            </div>
+          </div>
+        </div>
+        <figcaption>25%: Week 50, Month 0</figcaption>
+      </figure>
+      <figure class="frame">
+        <div class="stage" aria-hidden="true">
+          <div class="panel" style="opacity: 0">
+            <div class="bars w small">
+              <span style="--h: 50%"></span><span style="--h: 80%"></span
+              ><span style="--h: 40%"></span><span style="--h: 95%"></span>
+            </div>
+          </div>
+          <div class="panel" style="opacity: 0">
+            <div class="bars m small">
+              <span style="--h: 62%"></span><span style="--h: 80%"></span
+              ><span style="--h: 55%"></span><span style="--h: 90%"></span>
+            </div>
+          </div>
+        </div>
+        <figcaption>50%: nothing shown</figcaption>
+      </figure>
+      <figure class="frame">
+        <div class="stage" aria-hidden="true">
+          <div class="panel" style="opacity: 0">
+            <div class="bars w small">
+              <span style="--h: 50%"></span><span style="--h: 80%"></span
+              ><span style="--h: 40%"></span><span style="--h: 95%"></span>
+            </div>
+          </div>
+          <div class="panel" style="opacity: 0.5">
+            <div class="bars m small">
+              <span style="--h: 62%"></span><span style="--h: 80%"></span
+              ><span style="--h: 55%"></span><span style="--h: 90%"></span>
+            </div>
+          </div>
+        </div>
+        <figcaption>75%: Week 0, Month 50</figcaption>
+      </figure>
+    </div>
+  </section>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp figure,
+  .sp fieldset {
+    margin: 0;
+    padding: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .val {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+
+  /* The choice of panel: two radio buttons that look like pills of 44 px */
+  .sp .choice {
+    min-width: 0;
+    border: 0;
+  }
+  .sp .choice legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid #767676;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .opt:hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .opt:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #14243a;
+  }
+  .sp .opt:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt span::before {
+    content: '' / '\25CB  ';
+    display: inline-block;
+    box-sizing: border-box;
+    width: 12px;
+    height: 12px;
+    margin-right: 8px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    vertical-align: -1px;
+  }
+  .sp .opt input:checked + span::before {
+    content: '' / '\25CF  ';
+    background: currentColor;
+  }
+
+  /* One spot, two panels stacked in it */
+  .sp .stage {
+    display: grid;
+    padding: 12px;
+    border: 1px solid #4a4a4a;
+    border-radius: 8px;
+    background: #0f0f0f;
+  }
+  .sp .panel {
+    grid-area: 1 / 1;
+    display: grid;
+    gap: 6px;
+    align-content: start;
+    min-width: 0;
+    min-height: 9.5rem;
+    padding: 10px;
+    border-radius: 6px;
+    background: #1c1c1c;
+  }
+  .sp .ptitle {
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: #d4d4d4;
+  }
+  .sp .pfig {
+    font-size: 1.25rem;
+    line-height: 1.2;
+    font-weight: 600;
+    color: #ffffff;
+  }
+  .sp .bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 5px;
+    height: 3.5rem;
+  }
+  .sp .bars.small {
+    height: 2.25rem;
+  }
+  .sp .bars span {
+    flex: 1;
+    height: var(--h);
+    border-radius: 2px 2px 0 0;
+  }
+  .sp .bars.w span {
+    background: #7cb7ff;
+  }
+  .sp .bars.m span {
+    background: #f5b942;
+  }
+
+  /* Which panel shows: Week unless Month is chosen */
+  .sp .pa {
+    opacity: 1;
+  }
+  .sp .pb {
+    opacity: 0;
+  }
+  .sp:has(#cf-month:checked) .pa {
+    opacity: 0;
+  }
+  .sp:has(#cf-month:checked) .pb {
+    opacity: 1;
+  }
+
+  /* The frames: a caption under each held picture */
+  .sp .frames {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .sp .rowname {
+    grid-column: 1 / -1;
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .frame {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+    min-width: 0;
+  }
+  .sp .frame .stage {
+    padding: 6px;
+  }
+  .sp .frame .panel {
+    min-height: 4.5rem;
+    padding: 6px;
+  }
+  .sp .frame figcaption {
+    font-size: 0.75rem;
+    line-height: 1.35;
+    color: #b3b3b3;
+  }
+
+  /* Only the line that matches the system's setting shows */
+  .sp .rm-on {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sp .rm-on {
+      display: block;
+    }
+    .sp .rm-off {
+      display: none;
+    }
+  }
+
+  /* The three ways to change: every transition stands under no-preference */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .m-cross .panel {
+      transition: opacity 600ms linear;
+    }
+    .sp .m-seq .panel {
+      transition: opacity 300ms linear;
+    }
+    /* The panel that comes in waits for the one that goes out */
+    .sp .m-seq .pb {
+      transition-delay: 0s;
+    }
+    .sp .m-seq .pa {
+      transition-delay: 300ms;
+    }
+    .sp:has(#cf-month:checked) .m-seq .pa {
+      transition-delay: 0s;
+    }
+    .sp:has(#cf-month:checked) .m-seq .pb {
+      transition-delay: 300ms;
+    }
+  }
+</style>

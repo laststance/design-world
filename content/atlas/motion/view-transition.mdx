@@ -1,0 +1,103 @@
+---
+title: 'View transition'
+description: 'A view transition is an animated change between two states of a page, where the browser takes a picture of the old state and of the new one and animates between them, moving any element that both states share.'
+type: term
+mode: wide
+area: motion
+otherNames:
+  - 'MPA view transition'
+  - 'Cross-document view transition'
+  - 'Hero animation'
+  - 'Shared element transition'
+describedAs:
+  - 'tapping a thumbnail and watching it grow smoothly into the full page'
+  - 'the picture that glides from the list to the detail screen instead of the page just changing'
+  - 'a page change where one item seems to travel to its new place'
+  - 'a smooth swap between two screens that the browser draws for you'
+  - 'the thing in a gallery that zooms from its small box to the big one'
+describedAsJa:
+  - 'サムネイルをタップすると、そのまま大きくなって詳細ページになる動き'
+  - '一覧から詳細へ、写真だけがすべるように移っていく画面の切り替え'
+  - '画面が変わるとき、同じ部品が新しい場所へ移動していくように見える変化'
+  - 'ブラウザが二つの画面のあいだを滑らかにつないでくれる切り替え'
+  - 'ギャラリーで、小さな枠から大きな枠へ広がっていく画像'
+notTheSameAs:
+  - entry: crossfade
+    difference: 'a crossfade only blends old into new in place; a view transition can also move and resize a shared element between the two states'
+  - entry: css-transition
+    difference: 'a transition animates a property of one element when its style changes; a view transition animates the whole change from one state of the page to another'
+usedFor: 'A gallery that opens a thumbnail into a detail view, a list that turns into a page and a move between two pages of one site use it. The element both states share, such as the thumbnail, seems to travel and grow into its new place while the rest fades. A browser without it, and a person who asked for less motion, get the plain change.'
+checks:
+  - 'An element that exists in both states, given the same view-transition-name in each, moves and resizes from its old place to its new one.'
+  - 'Only one element holds a given name at a time, because two with the same name cancel the transition.'
+  - 'A browser without document.startViewTransition still shows the new state, with a plain swap.'
+  - 'With less motion asked for, the state changes at once and nothing animates.'
+  - 'The page is usable again as soon as the transition ends, and the new state is the one the reader asked for.'
+read:
+  - title: 'View transition'
+    url: 'https://vocab.design/view-transition'
+    publisher: 'vocab.design'
+    kind: 'Reference'
+    lookFor: 'what a view transition is, the other names it goes by, and how it differs from a crossfade or a morph'
+  - title: 'View Transition API'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'same-document and cross-document transitions and how view-transition-name puts an element in its own snapshot'
+  - title: 'Same-document view transitions for single-page applications'
+    url: 'https://developer.chrome.com/docs/web-platform/view-transitions/same-document'
+    publisher: 'Chrome for Developers'
+    kind: 'Article'
+    lookFor: 'feature detection for startViewTransition, the rule that a name is unique, and the default animation'
+see: []
+platform: web
+tier: 2
+search:
+  keywords:
+    - mpa view transition
+    - cross-document view transition
+    - hero animation
+    - shared element transition
+    - tapping
+    - thumbnail
+    - watching
+    - grow
+    - smoothly
+    - full
+    - page
+    - picture
+    - glides
+    - list
+    - detail
+    - screen
+    - instead
+    - just
+    - changing
+    - change
+    - one
+    - item
+    - seems
+    - travel
+    - new
+    - place
+    - smooth
+    - swap
+    - two
+    - screens
+    - browser
+    - draws
+    - you
+    - thing
+    - gallery
+    - zooms
+    - small
+    - box
+    - big
+    - サムネイルをタップすると、そのまま大きくなって詳細ページになる動き
+    - 一覧から詳細へ、写真だけがすべるように移っていく画面の切り替え
+    - 画面が変わるとき、同じ部品が新しい場所へ移動していくように見える変化
+    - ブラウザが二つの画面のあいだを滑らかにつないでくれる切り替え
+    - ギャラリーで、小さな枠から大きな枠へ広がっていく画像
+---
+
+<EntryPage />

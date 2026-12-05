@@ -1,0 +1,48 @@
+- main:
+  - heading "Fitts's law" [level=1]
+  - paragraph: Press Start, then press the highlighted target as fast as you can. With a keyboard, press Start with Enter, then Tab once and press Enter.
+  - paragraph:
+    - text: "State:"
+    - strong: Waiting
+    - text: · Target 1 of 9 in this round
+  - status: "Press Start. Next: Medium target, middle, 2.3 bits."
+  - button "Start"
+  - button "Reset"
+  - region "What your presses show":
+    - heading "What your presses show" [level=2]
+    - paragraph: The sources give the index of difficulty as ID = log₂(2D ÷ W) bits, where D is the distance to the target and W its width. The time to press grows with it. The times below include your reaction to seeing the target, the same for every target.
+    - paragraph: Nothing measured yet. Press Start, then press the target.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the specimen, held still and named. Press Start above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Waiting" [level=3]
+        - paragraph: No target is on show. Start is white and the page says which target comes next, with its index of difficulty.
+      - listitem:
+        - heading "Target shown" [level=3]
+        - paragraph: The amber target is on the board and the clock runs from this moment. A dashed line shows the distance from Start.
+      - listitem:
+        - heading "Hit" [level=3]
+        - paragraph: The target was pressed. The target leaves, the time shows in the status line and in the table, and Start waits for the next one.
+      - listitem:
+        - heading "Miss" [level=3]
+        - paragraph: A press landed outside the target. A cross marks the place, the target stays and the clock keeps running.
+      - listitem:
+        - heading "Finished" [level=3]
+        - paragraph: "The ninth target of the round was pressed: every size has been pressed at every distance. Start begins another round."
+      - listitem:
+        - heading "Reset" [level=3]
+        - paragraph: Reset empties the tables and the list, and the target order starts again from the first target.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over Start: it turns brighter. A touch screen has no hover."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is on Start, on the target or on Reset: a white outline stands off its edge."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: "A mouse button or a finger is down on Start: it turns darker for as long as it is held."
+      - listitem:
+        - heading "Disabled" [level=3]
+        - paragraph: "While a target is on show Start has nothing to do: it turns dashed and dim and keeps its place in the tab order."

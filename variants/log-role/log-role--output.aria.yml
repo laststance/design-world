@@ -1,0 +1,45 @@
+- main:
+  - heading "Log role" [level=1]
+  - paragraph: New lines go to the end of the log, and a screen reader is told about them. Add a line, then switch the container to a plain one.
+  - paragraph:
+    - text: "State:"
+    - strong: Empty
+  - paragraph: The log is empty. Add a line, or a burst of five.
+  - text: The container is
+  - radiogroup "The container is":
+    - radio "role=\"log\"" [checked]
+    - radio "Plain container"
+  - button "Add a line"
+  - button "Add 5 lines"
+  - button "Clear"
+  - log "Packing run output"
+  - paragraph: The view follows the newest line. Add a few bursts, then scroll the log up to pause it.
+  - region "What a screen reader says (written out)":
+    - heading "What a screen reader says (written out)" [level=2]
+    - paragraph: Packing run output. Log.
+    - paragraph: No lines yet. Taking lines away, as Clear does, is not read.
+    - term: role
+    - definition: log
+    - term: aria-live
+    - definition: polite (implied by the log role)
+    - term: aria-atomic
+    - definition: "false (implied: only what changed)"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the log, held still and named. Use the buttons above to put the live log in each of them.
+    - list:
+      - listitem:
+        - heading "Empty" [level=3]
+        - paragraph: No line has been written. The log is there, named, and a screen reader has nothing to say yet.
+      - listitem:
+        - heading "Appending" [level=3]
+        - paragraph: One line joined the end. A log role reads that line and not the ones before it.
+      - listitem:
+        - heading "Burst" [level=3]
+        - paragraph: Several lines joined at once. A log role reads them one after another, in order.
+      - listitem:
+        - heading "Paused" [level=3]
+        - paragraph: The reader scrolled up, so the view stops following. New lines are still announced, and a button jumps to them.
+      - listitem:
+        - heading "Cleared" [level=3]
+        - paragraph: Clear took every line away. Taking lines away is not announced.

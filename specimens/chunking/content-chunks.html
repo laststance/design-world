@@ -1,0 +1,328 @@
+<main class="sp" id="sp-top">
+  <h1>Chunking content</h1>
+  <p class="lead">
+    The same help text three ways, and the same key two ways. Pick one and read
+    it as if you had to find one fact fast.
+  </p>
+  <section class="cell">
+    <h2 class="state">Help text</h2>
+    <fieldset class="pick">
+      <legend>How the text is cut</legend>
+      <div class="opts">
+        <label class="opt" for="sp-block"
+          ><input type="radio" name="sp-cut" id="sp-block" checked /><span
+            >One block</span
+          ></label
+        ><label class="opt" for="sp-chunks"
+          ><input type="radio" name="sp-cut" id="sp-chunks" /><span
+            >In chunks</span
+          ></label
+        ><label class="opt" for="sp-tiny"
+          ><input type="radio" name="sp-cut" id="sp-tiny" /><span
+            >Over-chunked</span
+          ></label
+        >
+      </div>
+    </fieldset>
+    <article class="doc block">
+      <p>
+        To change a pickup, open the Parcels list and choose the parcel whose
+        pickup you want to move. Press Change pickup, pick a new day and a time
+        window, then press Save. A pickup can be moved up to two times before
+        the courier is on the way; after that it is locked and you have to
+        cancel the order instead. Changes made after four in the afternoon count
+        for the next working day. You get an email and a text message when the
+        new pickup is confirmed.
+      </p>
+    </article>
+    <article class="doc chunks">
+      <h3>Change a pickup</h3>
+      <p>
+        You can move a pickup up to two times before the courier is on the way.
+      </p>
+      <ol>
+        <li>Open the Parcels list and choose the parcel.</li>
+        <li>Press Change pickup.</li>
+        <li>Pick a new day and a time window.</li>
+        <li>Press Save.</li>
+      </ol>
+      <h3>Good to know</h3>
+      <ul>
+        <li>
+          Once the courier is on the way the pickup is locked: cancel the order
+          instead.
+        </li>
+        <li>
+          Changes made after four in the afternoon count for the next working
+          day.
+        </li>
+        <li>
+          You get an email and a text message when the new pickup is confirmed.
+        </li>
+      </ul>
+    </article>
+    <article class="doc tiny">
+      <div class="bit">
+        <h3>Open</h3>
+        <p>The Parcels list.</p>
+      </div>
+      <div class="bit">
+        <h3>Choose</h3>
+        <p>The parcel.</p>
+      </div>
+      <div class="bit">
+        <h3>Press</h3>
+        <p>Change pickup.</p>
+      </div>
+      <div class="bit">
+        <h3>Pick</h3>
+        <p>A day and a time window.</p>
+      </div>
+      <div class="bit">
+        <h3>Press</h3>
+        <p>Save.</p>
+      </div>
+      <div class="bit">
+        <h3>Limit</h3>
+        <p>Two moves.</p>
+      </div>
+      <div class="bit">
+        <h3>Locked</h3>
+        <p>Courier on the way.</p>
+      </div>
+      <div class="bit">
+        <h3>Late</h3>
+        <p>After four.</p>
+      </div>
+    </article>
+    <p class="note read">
+      <span class="b"
+        >One block: every fact is in there, but nothing says where one step ends
+        and the next begins, so the eye has to read all of it.</span
+      ><span class="c"
+        >In chunks: a heading for each job, the steps as a numbered list, the
+        side facts as a short list. The words are the same and the eye can jump
+        to the piece it needs.</span
+      ><span class="t"
+        >Over-chunked: the pieces are so small that they no longer say how they
+        belong together. Which step comes first, and what is a rule rather than
+        a step? Cutting more is not always better.</span
+      >
+    </p>
+  </section>
+  <section class="cell">
+    <h2 class="state">A key to read out or copy</h2>
+    <fieldset class="pick">
+      <legend>How the key is written</legend>
+      <div class="opts">
+        <label class="opt" for="sp-run"
+          ><input type="radio" name="sp-key" id="sp-run" checked /><span
+            >One run</span
+          ></label
+        ><label class="opt" for="sp-groups"
+          ><input type="radio" name="sp-key" id="sp-groups" /><span
+            >Groups of four</span
+          ></label
+        >
+      </div>
+    </fieldset>
+    <p class="key run" role="img" aria-label="K 7 M 2 9 Q X 4 T B 5 8 W D 3 1">
+      <span aria-hidden="true">K7M29QX4TB58WD31</span>
+    </p>
+    <p
+      class="key groups"
+      role="img"
+      aria-label="K 7 M 2, 9 Q X 4, T B 5 8, W D 3 1"
+    >
+      <span aria-hidden="true">K7M2</span><span aria-hidden="true">9QX4</span
+      ><span aria-hidden="true">TB58</span><span aria-hidden="true">WD31</span>
+    </p>
+    <p class="note">
+      Sixteen characters are the same in both. In groups, each part can be read
+      aloud, held in mind and checked on its own, so a slip is easier to find.
+    </p>
+  </section>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1a1a1a;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    flex: none;
+    accent-color: #7cb7ff;
+  }
+  .sp .opt:hover {
+    border-color: #bdbdbd;
+  }
+  .sp .opt:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #17202e;
+  }
+  .sp .opt:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .pick {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp .pick legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .doc {
+    display: none;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 10px;
+    background: #0f0f0f;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: #e5e5e5;
+  }
+  .sp:has(#sp-block:checked) .doc.block,
+  .sp:has(#sp-chunks:checked) .doc.chunks {
+    display: block;
+  }
+  .sp:has(#sp-tiny:checked) .doc.tiny {
+    display: grid;
+  }
+  .sp .doc.chunks h3 {
+    margin: 16px 0 4px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #ffffff;
+  }
+  .sp .doc.chunks h3:first-child {
+    margin-top: 0;
+  }
+  .sp .doc.chunks ol,
+  .sp .doc.chunks ul {
+    margin: 8px 0 0;
+    padding-left: 1.25rem;
+    display: grid;
+    gap: 4px;
+  }
+  .sp .doc.tiny {
+    gap: 8px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  }
+  .sp .bit {
+    min-width: 0;
+    padding: 8px 12px;
+    border: 1px solid #3a3a3a;
+    border-radius: 8px;
+  }
+  .sp .bit h3 {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #ffffff;
+  }
+  .sp .read span {
+    display: none;
+  }
+  .sp:has(#sp-block:checked) .read .b,
+  .sp:has(#sp-chunks:checked) .read .c,
+  .sp:has(#sp-tiny:checked) .read .t {
+    display: inline;
+  }
+  .sp .key {
+    display: none;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 10px;
+    background: #0f0f0f;
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #ffffff;
+    overflow-wrap: anywhere;
+  }
+  .sp:has(#sp-run:checked) .key.run {
+    display: block;
+  }
+  .sp:has(#sp-groups:checked) .key.groups {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+  }
+</style>

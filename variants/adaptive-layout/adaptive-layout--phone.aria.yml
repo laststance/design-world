@@ -1,0 +1,42 @@
+- main:
+  - 'heading "Adaptive layout: compact window" [level=1]'
+  - paragraph: The same made-up notes app, Bench Notes, drawn for a compact window, a phone held upright. It shows one pane at a time and a bottom bar for navigation. Open a note and the note replaces the list.
+  - 'heading "Try it: open a note" [level=2]'
+  - group "Open note":
+    - text: Open note
+    - radio "None" [checked]
+    - text: None
+    - radio "Note 1"
+    - text: Note 1
+    - radio "Note 2"
+    - text: Note 2
+    - radio "Note 3"
+    - text: Note 3
+  - list:
+    - listitem: "Navigation: a bottom bar"
+    - listitem: List pane
+    - listitem: Note pane
+  - paragraph: "List screen: the list of notes fills the window."
+  - heading "What stays and what swaps" [level=2]
+  - paragraph: Stays
+  - list:
+    - listitem: The same three notes, in the same order.
+    - listitem: "The open note: it is the same note whatever the window size."
+    - listitem: The destinations of the bar, in the same order as in the larger layouts.
+  - paragraph: Swaps
+  - list:
+    - listitem: Navigation is a bottom bar.
+    - listitem: "One pane at a time: opening a note hides the list."
+    - listitem: Back is how a reader returns to the list.
+  - heading "List screen" [level=2]
+  - paragraph: The list fills the window and no note is open.
+  - heading "Note screen" [level=2]
+  - paragraph: A note fills the window, with a Back arrow.
+  - heading "Between thresholds" [level=2]
+  - paragraph: "Android's window size classes split the width at 600 dp and 840 dp: compact below 600, medium from 600, expanded from 840. A responsive layout stretches one arrangement across every width. An adaptive layout holds one of a few drawn arrangements until the next threshold."
+  - list:
+    - listitem: 320 dp compact
+    - listitem: "480 dp compact: the same arrangement as 320"
+    - listitem: 700 dp medium
+    - listitem: 900 dp expanded
+    - listitem: "1100 dp expanded: the same arrangement as 900"

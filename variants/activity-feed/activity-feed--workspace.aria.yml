@@ -1,0 +1,115 @@
+- main:
+  - heading "Workspace activity" [level=1]
+  - paragraph: "A pretend workspace of made-up people. Nothing is sent: each load is a wait that runs in this page."
+  - paragraph:
+    - text: "State:"
+    - strong: Loaded
+    - text: "· Unread:"
+    - strong: "3"
+  - status: Ready. Six events are loaded. Mark one as read, pick a filter, or load earlier events.
+  - paragraph: "Demo controls: they stand in for the network, and are no part of the pattern."
+  - button "Reload feed"
+  - button "Make the next load fail"
+  - button "Simulate 2 new items"
+  - region "Tidewater Crew":
+    - heading "Tidewater Crew" [level=2]
+    - group "Filter events":
+      - button "All" [pressed]
+      - button "Mentions"
+      - button "Files"
+    - heading "Today" [level=3]
+    - list:
+      - listitem:
+        - paragraph:
+          - strong: Odalys Brandt
+          - text: commented on Launch checklist
+        - paragraph:
+          - time: 09:42
+          - text: · Comment · Unread
+        - 'button "Mark as read: Odalys Brandt commented on Launch checklist"'
+      - listitem:
+        - paragraph:
+          - strong: Kesh Rao
+          - text: uploaded brand-sheet-v3.pdf
+        - paragraph:
+          - time: 09:10
+          - text: · File · Unread
+        - 'button "Mark as read: Kesh Rao uploaded brand-sheet-v3.pdf"'
+      - listitem:
+        - paragraph:
+          - strong: Tavi Lindqvist
+          - text: closed the task Fix footer links
+        - paragraph:
+          - time: 08:31
+          - text: · Task
+        - 'button "Mark as unread: Tavi Lindqvist closed the task Fix footer links"'
+    - heading "Yesterday" [level=3]
+    - list:
+      - listitem:
+        - paragraph:
+          - strong: Yusra Delacroix
+          - text: replaced homepage-hero.png
+        - paragraph:
+          - time: 17:55
+          - text: · File · Unread
+        - 'button "Mark as read: Yusra Delacroix replaced homepage-hero.png"'
+      - listitem:
+        - paragraph:
+          - strong: Ben Okoro
+          - text: invited Priya Nasser
+        - paragraph:
+          - time: 14:20
+          - text: · Invite
+        - 'button "Mark as unread: Ben Okoro invited Priya Nasser"'
+      - listitem:
+        - paragraph:
+          - strong: Odalys Brandt
+          - text: renamed the task Q1 plan
+        - paragraph:
+          - time: 11:05
+          - text: · Task
+        - 'button "Mark as unread: Odalys Brandt renamed the task Q1 plan"'
+    - button "Load earlier events"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the feed, held still and named. Use the controls above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Loading" [level=3]
+        - paragraph: "The feed is on its way: grey rows with the shape of real ones hold the page open, and they pulse unless less motion is asked for."
+      - listitem:
+        - heading "Loaded" [level=3]
+        - paragraph: Events stand newest first under a day heading, each as who did what to which thing, with the time and the kind of event.
+      - listitem:
+        - heading "Unread" [level=3]
+        - paragraph: A filled dot, the word Unread and a lighter border mark an event not yet seen. The dot is a button that marks it read.
+      - listitem:
+        - heading "Read" [level=3]
+        - paragraph: The dot is hollow and the word Unread is gone. The same button marks the event unread again, and keeps the keyboard where it is.
+      - listitem:
+        - heading "Filtered empty" [level=3]
+        - paragraph: A chip matches nothing in what is loaded. The panel says what it looked in and points at Load earlier, instead of an empty box.
+      - listitem:
+        - heading "Loading earlier" [level=3]
+        - paragraph: Load earlier was pressed. The button says it is loading and goes dashed, but keeps its place and the keyboard.
+      - listitem:
+        - heading "End of feed" [level=3]
+        - paragraph: The last page is in. The button is replaced by a line that says there is nothing older.
+      - listitem:
+        - heading "New items" [level=3]
+        - paragraph: New events wait behind a banner that counts them. They join the top of the list only when it is pressed, so nothing moves under the reader.
+      - listitem:
+        - heading "Error with retry" [level=3]
+        - paragraph: A load failed. What is already on the page stays, the panel names what failed, and Try again asks once more.
+      - listitem:
+        - heading "Reduced motion" [level=3]
+        - paragraph: With less motion asked for, the skeleton does not pulse, and nothing else in the feed moves.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over a button: its border and its surface get lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is on a button, a chip or a dot: a white outline stands off its edge."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: "A mouse button or a finger is down on a button: it turns darker and its border brighter."

@@ -1,0 +1,103 @@
+---
+title: 'Keyframe'
+description: 'A keyframe is a set point in an animation, a moment at which a property is pinned to a value, so that the software works out every frame between one keyframe and the next.'
+type: term
+mode: wide
+area: motion
+otherNames:
+  - 'Waypoint'
+  - 'Key pose'
+describedAs:
+  - 'a marker on a timeline where you decide exactly where something should be'
+  - 'one of the few set points a motion passes through, with everything between them worked out for you'
+  - 'the diamonds on the timeline of a video editor'
+  - 'the important poses an animator draws first, leaving the drawings between them to someone else'
+  - 'a pinned value at a certain moment, like "at half a second the box is in the middle and half see-through"'
+describedAsJa:
+  - 'タイムライン上で、ここではこの位置にいてほしいと決めておく目印'
+  - '動きが必ず通る数か所の決めた点で、その間は自動で補われるもの'
+  - '動画編集ソフトのタイムラインに並んでいる、ひし形のしるし'
+  - '主役の絵描きが先に描く大事なポーズ、あいだの絵は別の人が描くもの'
+  - '「0.5秒の時点では箱が真ん中で半透明」のように、ある時刻の値を固定したもの'
+notTheSameAs:
+  - entry: keyframe-animation
+    difference: 'a keyframe animation is the whole CSS animation that plays a sequence; a keyframe is one set point of it'
+  - entry: css-transition
+    difference: 'a transition has only two points, the start and the end, taken from a change of state'
+usedFor: 'CSS animations, video editors and design tools all work from them: you pin a position, a size or an opacity at a few moments and the software works out every frame in between. Few keyframes keep a motion smooth and easy to edit, and more of them give control at the cost of fiddly timing. A transition is the case of just two.'
+checks:
+  - 'Each keyframe pins a value at one time, and the frames between two keyframes are worked out, not set by hand.'
+  - 'Moving a keyframe in time changes the speed of the motion on both sides of it.'
+  - 'Changing the value of one keyframe changes the motion only up to its neighbours.'
+  - 'The first keyframe sits at the start and the last at the end, and the element begins and ends where they say.'
+  - 'In CSS the same keyframes are written as percentages of the duration.'
+  - 'With less motion asked for, the animation does not play by itself, and the poses can still be read by moving through them.'
+read:
+  - title: 'Keyframe'
+    url: 'https://vocab.design/keyframe'
+    publisher: 'vocab.design'
+    kind: 'Reference'
+    lookFor: 'what a keyframe is, where the name comes from, and why a few keyframes are better than many'
+  - title: '@keyframes'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@keyframes'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'keyframe selectors as from, to or percentages, and how values between them are worked out'
+  - title: 'Motion Design Dictionary'
+    url: 'https://schoolofmotion.com/blog/motion-design-dictionary'
+    publisher: 'School of Motion'
+    kind: 'Glossary'
+    lookFor: 'the entry for keyframe, a value tied to one specific moment in time'
+see: []
+platform: web
+tier: 2
+search:
+  keywords:
+    - waypoint
+    - key pose
+    - marker
+    - timeline
+    - you
+    - decide
+    - exactly
+    - something
+    - should
+    - one
+    - few
+    - set
+    - points
+    - motion
+    - passes
+    - everything
+    - them
+    - worked
+    - diamonds
+    - video
+    - editor
+    - important
+    - poses
+    - animator
+    - draws
+    - first
+    - leaving
+    - drawings
+    - someone
+    - else
+    - pinned
+    - value
+    - certain
+    - moment
+    - like
+    - half
+    - second
+    - box
+    - middle
+    - see-through
+    - タイムライン上で、ここではこの位置にいてほしいと決めておく目印
+    - 動きが必ず通る数か所の決めた点で、その間は自動で補われるもの
+    - 動画編集ソフトのタイムラインに並んでいる、ひし形のしるし
+    - 主役の絵描きが先に描く大事なポーズ、あいだの絵は別の人が描くもの
+    - 「0.5秒の時点では箱が真ん中で半透明」のように、ある時刻の値を固定したもの
+---
+
+<EntryPage />

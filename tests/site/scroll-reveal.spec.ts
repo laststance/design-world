@@ -3,6 +3,7 @@ import type { Locator, Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
 import { waitForScrollToSettle } from './scroll-settled.ts'
+import { swipe } from './swipe.ts'
 import { pressTabToControl } from './tab-key.ts'
 
 /** The page of the scroll reveal specimen, which the tests open on its own. */
@@ -520,7 +521,6 @@ test.describe('with a touch screen', () => {
     async ({ page }) => {
       // Arrange
       await openSpecimen(page)
-      const session = await page.context().newCDPSession(page)
       const box = await trailGuide(page).boundingBox()
       // A page that is not on the screen has nothing to swipe
       if (box === null) {
@@ -528,13 +528,11 @@ test.describe('with a touch screen', () => {
       }
 
       // Act
-      await session.send('Input.synthesizeScrollGesture', {
-        x: box.x + box.width / 2,
-        y: box.y + box.height / 2,
-        yDistance: -400,
-        gestureSourceType: 'touch',
-        speed: 1200,
-      })
+      await swipe(
+        page,
+        { x: box.x + box.width / 2, y: box.y + box.height / 2 },
+        { x: 0, y: -400 },
+      )
 
       // Assert
       await expect(blockOf(page, 'bridge')).toHaveAttribute(

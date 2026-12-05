@@ -1,0 +1,61 @@
+- main:
+  - heading "Keyframe" [level=1]
+  - paragraph: "Each diamond pins the box's position and opacity at one time. Drag a diamond, drag the playhead, or press Play: the frames between the diamonds are worked out for you."
+  - paragraph:
+    - text: "State:"
+    - strong: Reduced motion
+    - text: · Playhead 0 ms of 1000
+  - status: Drag the playhead to see the frames between the keyframes, drag a diamond to move a keyframe in time, or press Play.
+  - region "Animation":
+    - heading "Stage and timeline" [level=2]
+    - paragraph: "At 0 ms: position 0%, opacity 1.00"
+    - slider "Playhead"
+    - slider "Keyframe 1 of 3"
+    - slider "Keyframe 2 of 3"
+    - slider "Keyframe 3 of 3"
+  - button "Play" [disabled]
+  - button "Add keyframe"
+  - button "Remove keyframe" [disabled]
+  - button "Reset"
+  - paragraph: Less motion is asked for, so Play is off and nothing moves by itself. Drag the playhead, or focus it and press the arrow keys, to see every frame.
+  - region "Keyframe values":
+    - heading "Values of the selected keyframe" [level=2]
+    - text: Position -
+    - slider "Position -" [disabled]: "0"
+    - text: Opacity -
+    - slider "Opacity -" [disabled]: "1"
+    - paragraph: Select a keyframe (a diamond on the timeline) to set its values.
+  - region "The same as CSS":
+    - heading "The same keyframes as CSS" [level=2]
+    - text: "@keyframes glide { 0% { left: 0%; opacity: 1 } 40% { left: 70%; opacity: 0.4 } 100% { left: 100%; opacity: 1 } }"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the animation, held still and named. Drag the playhead or a diamond above, or press Play, to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Paused" [level=3]
+        - paragraph: Nothing runs and nothing is held. The playhead stands where it was left, and the box is drawn from the keyframes at that time.
+      - listitem:
+        - heading "Scrubbing" [level=3]
+        - paragraph: The playhead is held and dragged along the scrubber bar. The box passes through the in-between frames as it goes, one for each position.
+      - listitem:
+        - heading "Playing" [level=3]
+        - paragraph: The playhead runs from where it is to 1000 ms by itself, and stops at the end. Pause stops it where it is.
+      - listitem:
+        - heading "Keyframe selected" [level=3]
+        - paragraph: "A diamond has the focus or was pressed: it is filled, and the two sliders now set its position and its opacity."
+      - listitem:
+        - heading "Keyframe dragging" [level=3]
+        - paragraph: A diamond is held and moved along its row, never past its neighbours. The dashed outline is where it stood; the motion on both sides of it changes speed.
+      - listitem:
+        - heading "Reduced motion" [level=3]
+        - paragraph: The reader asked their system for less motion. Play is off (dashed and dim), and nothing runs by itself. The playhead still scrubs, so every frame can be looked at one by one.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over a button or a diamond: its surface gets lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is on a button, the scrubber, a diamond or a slider: a white outline stands off its edge."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: "A mouse button or a finger is down on a button: it turns darker and its border brighter."

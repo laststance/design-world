@@ -2,6 +2,7 @@ import { expect } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { measureHitAreas } from './hit-area.ts'
+import { swipe } from './swipe.ts'
 import { touchScreenTest as test } from './touch-screen.ts'
 
 // A browser is launched once for the file with a touch screen as its one pointer, as a phone's or a tablet's is: a cell
@@ -222,17 +223,10 @@ test(
   async ({ page }) => {
     // Arrange
     await openSheet(page)
-    const session = await page.context().newCDPSession(page)
     const start = await centerOf(cellOf(page, 'B5'))
 
     // Act
-    await session.send('Input.synthesizeScrollGesture', {
-      x: start.x,
-      y: start.y,
-      xDistance: -160,
-      yDistance: 0,
-      gestureSourceType: 'touch',
-    })
+    await swipe(page, start, { x: -160, y: 0 })
 
     // Assert
     await expect

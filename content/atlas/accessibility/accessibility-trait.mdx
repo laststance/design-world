@@ -1,0 +1,116 @@
+---
+title: 'Accessibility trait'
+description: 'An accessibility trait is a flag on a native control that tells assistive technology what kind of thing it is and what state it is in, such as button, header or selected.'
+type: term
+mode: wide
+area: accessibility
+otherNames:
+  - 'UIAccessibilityTraits'
+  - 'accessibilityTraits'
+  - 'accessibilityRole'
+  - 'Mobile role'
+describedAs:
+  - 'the word a phone screen reader adds after a label, such as button or heading'
+  - 'what tells a screen reader that a hand-drawn thing can be pressed'
+  - 'flags on a control that say it is selected, dimmed or adjustable'
+  - 'why a custom control is read out as plain text with no clue that it can be tapped'
+  - 'the tags on a mobile screen element that decide what is announced besides its name'
+describedAsJa:
+  - 'スマホの読み上げが名前のあとに付け足す、ボタンや見出しといった言葉'
+  - '手作りの部品が押せるものだと読み上げ機能に伝える印'
+  - '選択中、薄く表示、調整可能などを伝えるための、部品ごとの旗'
+  - '自作の部品が、ただの文字として読まれ、タップできると分からない理由'
+  - 'モバイルの画面部品につける、名前のほかに何を読み上げるかを決める札'
+notTheSameAs:
+  - entry: accessible-name
+    difference: 'the words said for a control; a trait says what kind of control it is and what state it is in'
+  - entry: heading-structure
+    difference: 'the order of heading levels on a page; the header trait only marks one element as a heading'
+  - entry: accessibility-grouping
+    difference: 'decides which elements are read together; a trait describes a single element'
+usedFor: 'Mobile apps use traits on custom controls that are drawn by hand or built from plain views: a tappable card, a filter that works like a tab, a slider made of shapes. Each trait adds a word or a hint to what the screen reader says, so a person hears that a thing is a button, is selected or dimmed, or can be swiped to adjust. A wrong trait misleads, so each one must match what the control does.'
+checks:
+  - 'A control that can be pressed carries a button trait or role.'
+  - 'A title that starts a section carries a header trait.'
+  - 'The current choice in a group carries the selected state.'
+  - 'A control that cannot be used now carries the not enabled state, so it is announced as unavailable.'
+  - 'A range control carries the adjustable trait and a current value.'
+  - 'No control carries a trait that contradicts what it does.'
+read:
+  - title: 'UIAccessibilityTraits | Apple Developer Documentation'
+    url: 'https://developer.apple.com/documentation/uikit/uiaccessibilitytraits'
+    publisher: 'Apple'
+    kind: 'Documentation'
+    lookFor: 'the title "UIAccessibilityTraits" and the trait names button, header, selected, notEnabled and adjustable'
+  - title: 'What iOS Traits Actually Do | Accessibility Traits'
+    url: 'https://www.deque.com/blog/ios-traits/'
+    publisher: 'Deque Systems'
+    kind: 'Article'
+    lookFor: 'the title "What iOS Traits Actually Do" and the text on what VoiceOver says for button, header, selected, not enabled and adjustable'
+  - title: 'Accessibility | React Native'
+    url: 'https://reactnative.dev/docs/accessibility'
+    publisher: 'React Native'
+    kind: 'Documentation'
+    lookFor: 'the entries "accessibilityRole" and "accessibilityState" and their lists of values'
+  - title: 'Semantics | Jetpack Compose | Android Developers'
+    url: 'https://developer.android.com/develop/ui/compose/accessibility/semantics'
+    publisher: 'Android Developers'
+    kind: 'Documentation'
+    lookFor: 'the heading "Semantic properties" and the words that the Role indicates the type of element'
+  - title: 'Accessibility trait'
+    url: 'https://vocab.design/accessibility-trait'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Accessibility trait" and the list of other names and related terms'
+see: []
+platform: mobile
+tier: 2
+search:
+  keywords:
+    - uiaccessibilitytraits
+    - accessibilitytraits
+    - accessibilityrole
+    - mobile role
+    - word
+    - phone
+    - screen
+    - reader
+    - adds
+    - label
+    - such
+    - button
+    - heading
+    - what
+    - tells
+    - hand-drawn
+    - thing
+    - can
+    - pressed
+    - flags
+    - control
+    - say
+    - selected
+    - dimmed
+    - adjustable
+    - why
+    - custom
+    - read
+    - plain
+    - text
+    - no
+    - clue
+    - tapped
+    - tags
+    - element
+    - decide
+    - announced
+    - besides
+    - name
+    - スマホの読み上げが名前のあとに付け足す、ボタンや見出しといった言葉
+    - 手作りの部品が押せるものだと読み上げ機能に伝える印
+    - 選択中、薄く表示、調整可能などを伝えるための、部品ごとの旗
+    - 自作の部品が、ただの文字として読まれ、タップできると分からない理由
+    - モバイルの画面部品につける、名前のほかに何を読み上げるかを決める札
+---
+
+<EntryPage />

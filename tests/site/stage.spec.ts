@@ -455,11 +455,12 @@ test(
     await expect(
       page.getByRole('button', { name: 'Leave the specimen' }),
     ).toHaveCount(0)
+    // The view is 526.5 px high (0.914 of 576): rounded down, so that a hair of drift cannot tip a half
     expect(
       view && specimen
-        ? [Math.round(specimen.y - view.y), Math.round(view.height)]
+        ? [Math.round(specimen.y - view.y), Math.floor(view.height)]
         : null,
-    ).toEqual([0, 518])
+    ).toEqual([0, 526])
   },
 )
 

@@ -1,0 +1,74 @@
+- main:
+  - paragraph: Ten feet from the screen
+  - heading "10-foot UI with a remote" [level=1]
+  - paragraph: "Tab to the screen, then use the arrow keys, Enter for OK and Escape for Back. Or press the remote's buttons below. There is no pointer on a TV: the ring is the only sign of where you are."
+  - grid "TV home screen. Arrow keys move the focus, Enter is OK, Escape is Back.":
+    - row "Top bar":
+      - gridcell "Home"
+      - gridcell "Search"
+      - gridcell "Library"
+      - gridcell "Settings"
+    - row "Featured":
+      - gridcell "Play"
+      - gridcell "My list"
+    - row "Continue watching":
+      - gridcell "Tide Tables"
+      - gridcell "Night Ferry"
+      - gridcell "Salt Flats"
+      - gridcell "Lamp Street"
+      - gridcell "Paper Boats"
+      - gridcell "Quiet Harbour" [selected]
+      - gridcell "Old Lighthouse"
+    - row "New this week":
+      - gridcell "Dock Cats"
+      - gridcell "Gull Morning"
+      - gridcell "Rope Makers"
+      - gridcell "Fog Horn"
+      - gridcell "Net Menders"
+      - gridcell "Tin Roofs"
+      - gridcell "Low Tide"
+      - gridcell "Coming soon" [disabled]
+  - region "Remote":
+    - heading "Remote" [level=2]
+    - group "Remote":
+      - button "Up"
+      - button "Left"
+      - button "OK"
+      - button "Right"
+      - button "Down"
+      - button "Back"
+    - button "Safe margin" [pressed]
+    - button "Reset"
+  - paragraph:
+    - text: "Button:"
+    - strong: Right
+    - text: "· State:"
+    - strong: Focus moved
+  - paragraph: "Focus: Quiet Harbour, Continue watching, 6 of 7"
+  - status: "Right: Quiet Harbour, Continue watching, 6 of 7."
+  - paragraph: "The frame is drawn at the width of this page, so on a phone the screen is small: read this panel for what the ring is on."
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: The seven states of the screen, held still and named at the same scale as the screen. The screen above is the live one.
+    - list:
+      - listitem:
+        - heading "Rest" [level=3]
+        - paragraph: "A tile with no focus: flat, in its row, with no ring. Only one tile of the screen has the focus at a time."
+      - listitem:
+        - heading "Focus moved" [level=3]
+        - paragraph: The tile that an arrow reached takes a big white ring and a lift. The ring is the reader’s place, so it is large and never off.
+      - listitem:
+        - heading "Pressed" [level=3]
+        - paragraph: "OK is held down: the lifted tile sinks back and darkens, with an amber ring. Letting go selects it."
+      - listitem:
+        - heading "Selected" [level=3]
+        - paragraph: "OK was let go: the tile is tagged Selected in words and its own screen opens over the home screen."
+      - listitem:
+        - heading "Disabled tile" [level=3]
+        - paragraph: A tile that is not out yet is dashed and dim. The remote still reaches it, and OK says why nothing opens.
+      - listitem:
+        - heading "At an edge" [level=3]
+        - paragraph: Nothing lies that way, so the focus stays, the ring nudges once toward the edge, and the page says so in words.
+      - listitem:
+        - heading "Back" [level=3]
+        - paragraph: Back closes a selected tile, or takes the focus to Home and scrolls the rows to their start. On Home it would leave the app.

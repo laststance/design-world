@@ -1,0 +1,14 @@
+{
+  "id": "accessibility-tree--markup-and-tree",
+  "entry": "accessibility-tree",
+  "title": "Markup beside its tree",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "One made-up notes screen as good markup, as poor markup (a div button, an unnamed icon) and with parts left out, each with the tree the browser builds, what a screen reader says and the Tab stops.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "accessibility-tree/markup-and-tree.html",
+  "position": 1
+}

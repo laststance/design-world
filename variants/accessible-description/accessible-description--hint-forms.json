@@ -1,0 +1,14 @@
+{
+  "id": "accessible-description--hint-forms",
+  "entry": "accessible-description",
+  "title": "Three ways to give a field a hint",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "One made-up Username field with no description, with a hint linked by aria-describedby and with a hover bubble that nothing links, each with its markup, its tree entry and the announcement strip (name, role, state, description).",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "accessible-description/hint-forms.html",
+  "position": 1
+}

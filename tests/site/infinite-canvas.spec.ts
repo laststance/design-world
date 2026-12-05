@@ -1171,11 +1171,15 @@ test(
       .flatMap((entry) =>
         readdirSync(`variants/${entry.name}`)
           .filter((file) => file.endsWith('.json'))
-          .map((file) => {
+          .flatMap((file) => {
             const variant: { specimen: string } = JSON.parse(
               readFileSync(`variants/${entry.name}/${file}`, 'utf8'),
             )
-            return variant.specimen.replace(/^.*\//u, '').replace(/\.\w+$/u, '')
+            // A static specimen (.html) has no script of its own, and its name can be a chunk of the framework's, such
+            // as page.<hash>.js, which every page loads
+            return variant.specimen.endsWith('.tsx')
+              ? [variant.specimen.replace(/^.*\//u, '').replace(/\.\w+$/u, '')]
+              : []
           }),
       )
 
