@@ -360,6 +360,456 @@
     "entry": "web-font"
   },
   {
+    "id": "en-061",
+    "language": "en",
+    "question": "row of small round faces stacked on top of each other with a +4 at the end",
+    "entry": "avatar-group"
+  },
+  {
+    "id": "en-062",
+    "language": "en",
+    "question": "mobile app tab bar at the foot of the display with icons for home, search and profile",
+    "entry": "bottom-navigation"
+  },
+  {
+    "id": "en-063",
+    "language": "en",
+    "question": "photos that slide sideways with arrows on each side and little dots below",
+    "entry": "carousel"
+  },
+  {
+    "id": "en-064",
+    "language": "en",
+    "question": "dark panel with a program listing in a typewriter-style font and a clipboard button",
+    "entry": "code-block"
+  },
+  {
+    "id": "en-065",
+    "language": "en",
+    "question": "small colour swatch you click to pick a different colour",
+    "entry": "color-well"
+  },
+  {
+    "id": "en-066",
+    "language": "en",
+    "question": "text field that suggests matching choices below as I type and lets me pick one",
+    "entry": "combobox"
+  },
+  {
+    "id": "en-067",
+    "language": "en",
+    "question": "options list that opens beside the cursor after a secondary mouse click",
+    "entry": "context-menu"
+  },
+  {
+    "id": "en-068",
+    "language": "en",
+    "question": "large circular plus button hovering over the content near the lower right",
+    "entry": "floating-action-button"
+  },
+  {
+    "id": "en-069",
+    "language": "en",
+    "question": "icon made of three bars that reveals the site navigation on mobile",
+    "entry": "hamburger-menu"
+  },
+  {
+    "id": "en-070",
+    "language": "en",
+    "question": "small preview box with a profile summary that shows when the mouse rests on a username",
+    "entry": "hover-card"
+  },
+  {
+    "id": "en-071",
+    "language": "en",
+    "question": "thumbnail clicked, photo expands full size on a dimmed backdrop, left and right arrows browse the rest",
+    "entry": "lightbox"
+  },
+  {
+    "id": "en-072",
+    "language": "en",
+    "question": "six small squares for entering the verification code sent by SMS",
+    "entry": "one-time-code-input"
+  },
+  {
+    "id": "en-073",
+    "language": "en",
+    "question": "circle outline that fills up clockwise as something loads",
+    "entry": "progress-ring"
+  },
+  {
+    "id": "en-074",
+    "language": "en",
+    "question": "see-through dark layer that sits between the page and a popup to push the page back",
+    "entry": "scrim"
+  },
+  {
+    "id": "en-075",
+    "language": "en",
+    "question": "pill of adjoining options, only one lit up at a time, like Day, Week, Month",
+    "entry": "segmented-control"
+  },
+  {
+    "id": "en-076",
+    "language": "en",
+    "question": "brief notification that pops up on the edge and vanishes without me clicking anything",
+    "entry": "toast"
+  },
+  {
+    "id": "en-077",
+    "language": "en",
+    "question": "tiny label that appears when I hold the mouse over an icon to say what it does",
+    "entry": "tooltip"
+  },
+  {
+    "id": "en-078",
+    "language": "en",
+    "question": "spinning drums I scroll to choose the hour and minutes, like an alarm on a phone",
+    "entry": "wheel-picker"
+  },
+  {
+    "id": "en-079",
+    "language": "en",
+    "question": "row of app icons along the bottom of a Mac screen that grow as the pointer passes over them",
+    "entry": "dock"
+  },
+  {
+    "id": "en-080",
+    "language": "en",
+    "question": "tiny icon beside the clock on a Mac that opens a mini menu",
+    "entry": "menu-bar-extra"
+  },
+  {
+    "id": "en-081",
+    "language": "en",
+    "question": "panel that slides up from the bottom of a phone and covers part of the screen",
+    "entry": "sheet"
+  },
+  {
+    "id": "en-082",
+    "language": "en",
+    "question": "window that asks where on my computer to put the file and what name to give it",
+    "entry": "save-panel"
+  },
+  {
+    "id": "en-083",
+    "language": "en",
+    "question": "input where typed recipients become small rounded capsules",
+    "entry": "token-field"
+  },
+  {
+    "id": "en-084",
+    "language": "en",
+    "question": "side list of sections that highlights the one I am currently reading as I scroll",
+    "entry": "scrollspy"
+  },
+  {
+    "id": "en-085",
+    "language": "en",
+    "question": "photo with a draggable vertical divider showing the before on one side and the after on the other",
+    "entry": "comparison-slider"
+  },
+  {
+    "id": "en-086",
+    "language": "en",
+    "question": "small coloured circle beside a username meaning online, busy or away",
+    "entry": "status-dot"
+  },
+  {
+    "id": "en-087",
+    "language": "en",
+    "question": "the screen where I type my card number and shipping address to finish buying",
+    "entry": "checkout-page"
+  },
+  {
+    "id": "en-088",
+    "language": "en",
+    "question": "page that lists what I put in my basket with quantities and the total price",
+    "entry": "shopping-cart-page"
+  },
+  {
+    "id": "en-089",
+    "language": "en",
+    "question": "page with email and password boxes where I get into my account",
+    "entry": "sign-in-page"
+  },
+  {
+    "id": "en-090",
+    "language": "en",
+    "question": "one long page built to convince a visitor to sign up, with a giant headline up top",
+    "entry": "landing-page"
+  },
+  {
+    "id": "en-091",
+    "language": "en",
+    "question": "page with a grid of many items for sale and filters down the side",
+    "entry": "product-listing-page"
+  },
+  {
+    "id": "en-092",
+    "language": "en",
+    "question": "a page presenting one user: picture, about me, latest posts",
+    "entry": "profile-page"
+  },
+  {
+    "id": "en-093",
+    "language": "en",
+    "question": "single article with headline, byline, publish date and paragraphs to read",
+    "entry": "blog-post"
+  },
+  {
+    "id": "en-094",
+    "language": "en",
+    "question": "page of one thing for sale showing large pictures, cost and a buy button",
+    "entry": "product-page"
+  },
+  {
+    "id": "en-095",
+    "language": "en",
+    "question": "list of matching results shown after I type something into a site search box",
+    "entry": "search-results-page"
+  },
+  {
+    "id": "en-096",
+    "language": "en",
+    "question": "invisible shortcut revealed by the keyboard that lets me bypass the navigation and reach the content",
+    "entry": "skip-link"
+  },
+  {
+    "id": "en-097",
+    "language": "en",
+    "question": "a sentence describing an image for someone who cannot see it, spoken by assistive software",
+    "entry": "alt-text"
+  },
+  {
+    "id": "en-098",
+    "language": "en",
+    "question": "on-screen text version of the speech in a clip, helpful when the sound is off or I am deaf",
+    "entry": "captions"
+  },
+  {
+    "id": "en-099",
+    "language": "en",
+    "question": "assistive software lists the big sections of a site, like top banner, menu, content and footer, to leap to",
+    "entry": "landmark-regions"
+  },
+  {
+    "id": "en-100",
+    "language": "en",
+    "question": "words hidden visually yet announced by a screen reader",
+    "entry": "screen-reader-only-text"
+  },
+  {
+    "id": "en-101",
+    "language": "en",
+    "question": "tiles of mixed sizes fitted snugly into a rectangle, like compartments in a Japanese lunch box",
+    "entry": "bento-grid"
+  },
+  {
+    "id": "en-102",
+    "language": "en",
+    "question": "pictures in columns of different heights that fit together without gaps, like Pinterest",
+    "entry": "masonry-layout"
+  },
+  {
+    "id": "en-103",
+    "language": "en",
+    "question": "the frame of an app with a sidebar and top bar that stay put while the middle changes",
+    "entry": "app-shell"
+  },
+  {
+    "id": "en-104",
+    "language": "en",
+    "question": "box that keeps its 16 by 9 shape however wide it gets",
+    "entry": "aspect-ratio-box"
+  },
+  {
+    "id": "en-105",
+    "language": "en",
+    "question": "invisible horizontal lines that every line of text sits on so columns line up",
+    "entry": "baseline-grid"
+  },
+  {
+    "id": "en-106",
+    "language": "en",
+    "question": "stays in place as I scroll, never leaving the visible screen",
+    "entry": "fixed-positioning"
+  },
+  {
+    "id": "en-107",
+    "language": "en",
+    "question": "small video window that keeps playing on top of other apps",
+    "entry": "picture-in-picture"
+  },
+  {
+    "id": "en-108",
+    "language": "en",
+    "question": "popup that is placed right beside the button that opened it and follows it when it moves",
+    "entry": "anchor-positioning"
+  },
+  {
+    "id": "en-109",
+    "language": "en",
+    "question": "tall strokes on letters such as d, l and k that poke up past the lowercase body",
+    "entry": "ascender"
+  },
+  {
+    "id": "en-110",
+    "language": "en",
+    "question": "the empty enclosed space inside letters like o and e",
+    "entry": "counter"
+  },
+  {
+    "id": "en-111",
+    "language": "en",
+    "question": "opening quote marks placed outside the paragraph margin so the first letters stay aligned",
+    "entry": "hanging-punctuation"
+  },
+  {
+    "id": "en-112",
+    "language": "en",
+    "question": "truncate a paragraph to three lines and add an ellipsis",
+    "entry": "line-clamp"
+  },
+  {
+    "id": "en-113",
+    "language": "en",
+    "question": "single trailing line cut off from its paragraph and dumped on the following page",
+    "entry": "widow"
+  },
+  {
+    "id": "en-114",
+    "language": "en",
+    "question": "one leftover starting line sitting solo at the page bottom",
+    "entry": "orphan"
+  },
+  {
+    "id": "en-115",
+    "language": "en",
+    "question": "indented quotation set apart from the text with a vertical bar on its left",
+    "entry": "blockquote"
+  },
+  {
+    "id": "en-116",
+    "language": "en",
+    "question": "forcing a really long word or url to wrap rather than overflow the container",
+    "entry": "word-break"
+  },
+  {
+    "id": "en-117",
+    "language": "en",
+    "question": "tricks in a design that fool people into subscribing or buying by accident",
+    "entry": "dark-patterns"
+  },
+  {
+    "id": "en-118",
+    "language": "en",
+    "question": "short snippets of wording in the interface, like button labels and helper hints, that steer the user",
+    "entry": "microcopy"
+  },
+  {
+    "id": "en-119",
+    "language": "en",
+    "question": "the notice explaining what I got wrong in a form and how to put it right",
+    "entry": "error-message"
+  },
+  {
+    "id": "en-120",
+    "language": "en",
+    "question": "better to display choices than make someone memorize commands",
+    "entry": "recognition-over-recall"
+  },
+  {
+    "id": "en-121",
+    "language": "en",
+    "question": "closeness makes elements look related to each other",
+    "entry": "law-of-proximity"
+  },
+  {
+    "id": "en-122",
+    "language": "en",
+    "question": "numbers that run quickly from zero up to the final figure when they appear",
+    "entry": "count-up"
+  },
+  {
+    "id": "en-123",
+    "language": "en",
+    "question": "letters appear one after another as if typed by an invisible hand",
+    "entry": "typewriter"
+  },
+  {
+    "id": "en-124",
+    "language": "en",
+    "question": "a line of text that keeps scrolling sideways across the screen like a news ticker",
+    "entry": "marquee"
+  },
+  {
+    "id": "en-125",
+    "language": "en",
+    "question": "background that moves slower than the front as I scroll so the page feels deep",
+    "entry": "parallax-scrolling"
+  },
+  {
+    "id": "en-126",
+    "language": "en",
+    "question": "soft extruded buttons that share the page colour, lit by one bright shadow and one dark shadow",
+    "entry": "neumorphism"
+  },
+  {
+    "id": "en-127",
+    "language": "en",
+    "question": "thick black borders, flat bright colours and hard offset shadows on every box",
+    "entry": "neobrutalism"
+  },
+  {
+    "id": "en-128",
+    "language": "en",
+    "question": "widths where the responsive layout flips to another arrangement",
+    "entry": "breakpoints"
+  },
+  {
+    "id": "en-129",
+    "language": "en",
+    "question": "box that opens with a keyboard shortcut where I type the action I want to run",
+    "entry": "command-palette"
+  },
+  {
+    "id": "en-130",
+    "language": "en",
+    "question": "how big a thing must be so a finger can tap it without missing",
+    "entry": "touch-target-size"
+  },
+  {
+    "id": "en-131",
+    "language": "en",
+    "question": "colour mixing with lamps where more light means brighter, ending in white",
+    "entry": "additive-colour"
+  },
+  {
+    "id": "en-132",
+    "language": "en",
+    "question": "depth cue where bigger shadows mean a card is raised higher above the surface",
+    "entry": "elevation"
+  },
+  {
+    "id": "en-133",
+    "language": "en",
+    "question": "elements that fade or slide into view as the visitor scrolls down to them",
+    "entry": "scroll-reveal"
+  },
+  {
+    "id": "en-134",
+    "language": "en",
+    "question": "a highlight gliding across the lettering over and over",
+    "entry": "text-shimmer"
+  },
+  {
+    "id": "en-135",
+    "language": "en",
+    "question": "pick something up with the mouse and let go of it somewhere else to move it",
+    "entry": "drag-and-drop"
+  },
+  {
     "id": "ja-001",
     "language": "ja",
     "question": "アイコンの角についている赤い丸の数字",
@@ -718,5 +1168,455 @@
     "language": "ja",
     "question": "文字のデザインの種類、明朝やゴシックなど",
     "entry": "typeface"
+  },
+  {
+    "id": "ja-061",
+    "language": "ja",
+    "question": "小さな丸い顔アイコンが少し重ねて横に並び、残りの人数が末尾に出るもの",
+    "entry": "avatar-group"
+  },
+  {
+    "id": "ja-062",
+    "language": "ja",
+    "question": "スマホアプリの画面の一番下に固定されている、主要な画面を切り替えるアイコンの並び",
+    "entry": "bottom-navigation"
+  },
+  {
+    "id": "ja-063",
+    "language": "ja",
+    "question": "写真が左右に流れて切り替わり、矢印や点で別の画像へ行ける部分",
+    "entry": "carousel"
+  },
+  {
+    "id": "ja-064",
+    "language": "ja",
+    "question": "プログラムのソースが等幅フォントで載っている、角にコピーのボタンがある枠",
+    "entry": "code-block"
+  },
+  {
+    "id": "ja-065",
+    "language": "ja",
+    "question": "クリックすると色を選ぶ画面が開く、色のついた小さな四角",
+    "entry": "color-well"
+  },
+  {
+    "id": "ja-066",
+    "language": "ja",
+    "question": "文字を打つと候補が下に出てきて、選ぶと入力欄に入るもの",
+    "entry": "combobox"
+  },
+  {
+    "id": "ja-067",
+    "language": "ja",
+    "question": "右クリックで出る、その場所に合わせた操作メニュー",
+    "entry": "context-menu"
+  },
+  {
+    "id": "ja-068",
+    "language": "ja",
+    "question": "画面の右下に浮いている、プラスの入った丸い大きなボタン",
+    "entry": "floating-action-button"
+  },
+  {
+    "id": "ja-069",
+    "language": "ja",
+    "question": "横線が三本重なったアイコンを押すとナビゲーションが開く",
+    "entry": "hamburger-menu"
+  },
+  {
+    "id": "ja-070",
+    "language": "ja",
+    "question": "名前の上にカーソルを置くだけで、その人の簡単な紹介がふわっと出る小さな枠",
+    "entry": "hover-card"
+  },
+  {
+    "id": "ja-071",
+    "language": "ja",
+    "question": "サムネイルを押すと、暗くなった背景の上に大きく写真が開いて、矢印で次の写真に行けるもの",
+    "entry": "lightbox"
+  },
+  {
+    "id": "ja-072",
+    "language": "ja",
+    "question": "届いた6桁の認証番号を1文字ずつ入れる、枠が横に並んだ入力欄",
+    "entry": "one-time-code-input"
+  },
+  {
+    "id": "ja-073",
+    "language": "ja",
+    "question": "読み込み具合を、円周が伸びていく輪で表したもの",
+    "entry": "progress-ring"
+  },
+  {
+    "id": "ja-074",
+    "language": "ja",
+    "question": "ダイアログの背面に敷かれて、ページを薄暗くする半透明のレイヤー",
+    "entry": "scrim"
+  },
+  {
+    "id": "ja-075",
+    "language": "ja",
+    "question": "「日」「週」「月」のような選択肢が一列につながり、現在のものだけ強調されている切り替え",
+    "entry": "segmented-control"
+  },
+  {
+    "id": "ja-076",
+    "language": "ja",
+    "question": "操作の結果をひとこと知らせて、触らなくても自然に消える小さな通知",
+    "entry": "toast"
+  },
+  {
+    "id": "ja-077",
+    "language": "ja",
+    "question": "ボタンにカーソルを重ねるとふわっと出る、機能名を示す小さなラベル",
+    "entry": "tooltip"
+  },
+  {
+    "id": "ja-078",
+    "language": "ja",
+    "question": "スマホの目覚ましで、時間と分を回転させて選ぶ縦に回る選択",
+    "entry": "wheel-picker"
+  },
+  {
+    "id": "ja-079",
+    "language": "ja",
+    "question": "Macの下端にアプリが一列に並んでいて、近づくと拡大される帯",
+    "entry": "dock"
+  },
+  {
+    "id": "ja-080",
+    "language": "ja",
+    "question": "Macの画面右上の時計の近くにあって、押すと小さなメニューが開くアイコン",
+    "entry": "menu-bar-extra"
+  },
+  {
+    "id": "ja-081",
+    "language": "ja",
+    "question": "スマホの下からせり上がってきて、画面の一部を覆うパネル",
+    "entry": "sheet"
+  },
+  {
+    "id": "ja-082",
+    "language": "ja",
+    "question": "ファイルをどこに、何という名前で保存するかを聞いてくるウィンドウ",
+    "entry": "save-panel"
+  },
+  {
+    "id": "ja-083",
+    "language": "ja",
+    "question": "宛先を打ち込むと、ひとつずつ丸いカプセルに変わって並んでいく欄",
+    "entry": "token-field"
+  },
+  {
+    "id": "ja-084",
+    "language": "ja",
+    "question": "スクロールすると、今読んでいる章だけが目次の中で色づいて示されるもの",
+    "entry": "scrollspy"
+  },
+  {
+    "id": "ja-085",
+    "language": "ja",
+    "question": "ドラッグできる縦の線で、左右に加工前と加工後の写真を見比べられるもの",
+    "entry": "comparison-slider"
+  },
+  {
+    "id": "ja-086",
+    "language": "ja",
+    "question": "名前の横についていて、オンラインか離席中かを色で伝える小さな点",
+    "entry": "status-dot"
+  },
+  {
+    "id": "ja-087",
+    "language": "ja",
+    "question": "カード番号と届け先を入れて、買い物を完了させる画面",
+    "entry": "checkout-page"
+  },
+  {
+    "id": "ja-088",
+    "language": "ja",
+    "question": "かごに入れた商品が数量と合計金額つきで並んでいるページ",
+    "entry": "shopping-cart-page"
+  },
+  {
+    "id": "ja-089",
+    "language": "ja",
+    "question": "会員がIDとパスの入力でサイトに入る玄関のページ",
+    "entry": "sign-in-page"
+  },
+  {
+    "id": "ja-090",
+    "language": "ja",
+    "question": "大きな見出しと登録ボタンだけで、訪れた人に行動してもらうための一枚のページ",
+    "entry": "landing-page"
+  },
+  {
+    "id": "ja-091",
+    "language": "ja",
+    "question": "売っている商品がたくさん並んでいて、横に絞り込みがあるページ",
+    "entry": "product-listing-page"
+  },
+  {
+    "id": "ja-092",
+    "language": "ja",
+    "question": "ひとりの人の写真、自己紹介、最近の活動がまとまったページ",
+    "entry": "profile-page"
+  },
+  {
+    "id": "ja-093",
+    "language": "ja",
+    "question": "見出し、投稿者、日付、そして読み物の本文が並んだ一つの記事ページ",
+    "entry": "blog-post"
+  },
+  {
+    "id": "ja-094",
+    "language": "ja",
+    "question": "ひとつの商品を紹介する、写真、価格、購入ボタンのある画面",
+    "entry": "product-page"
+  },
+  {
+    "id": "ja-095",
+    "language": "ja",
+    "question": "サイトの検索窓に言葉を入れたあとに、合うものが並んで出るページ",
+    "entry": "search-results-page"
+  },
+  {
+    "id": "ja-096",
+    "language": "ja",
+    "question": "メニューを毎回読まされずに、いきなり中身へ飛べるキーボード用の入口",
+    "entry": "skip-link"
+  },
+  {
+    "id": "ja-097",
+    "language": "ja",
+    "question": "目の見えない人のために、画像の中身を文章で読み上げてもらうための説明",
+    "entry": "alt-text"
+  },
+  {
+    "id": "ja-098",
+    "language": "ja",
+    "question": "動画の下に出て、話している内容を文字で表す字幕",
+    "entry": "captions"
+  },
+  {
+    "id": "ja-099",
+    "language": "ja",
+    "question": "支援技術の利用者が、見出しや本文などの大きな区画へ直接ジャンプできるようにするページの目印",
+    "entry": "landmark-regions"
+  },
+  {
+    "id": "ja-100",
+    "language": "ja",
+    "question": "画面には見えないけれど、読み上げソフトには届く文字",
+    "entry": "screen-reader-only-text"
+  },
+  {
+    "id": "ja-101",
+    "language": "ja",
+    "question": "いろいろな大きさの枠が、四角の中にぴったり収まっている配置",
+    "entry": "bento-grid"
+  },
+  {
+    "id": "ja-102",
+    "language": "ja",
+    "question": "高さの違う写真が、すき間なく縦に積まれて並ぶ、ピンタレストのような配置",
+    "entry": "masonry-layout"
+  },
+  {
+    "id": "ja-103",
+    "language": "ja",
+    "question": "サイドバーと上のバーが残ったまま、真ん中だけが切り替わるアプリの枠組み",
+    "entry": "app-shell"
+  },
+  {
+    "id": "ja-104",
+    "language": "ja",
+    "question": "幅が変わっても 16 対 9 の形を保つ箱",
+    "entry": "aspect-ratio-box"
+  },
+  {
+    "id": "ja-105",
+    "language": "ja",
+    "question": "どの段の文字もそろうように、見えない横線に行を乗せる決まり",
+    "entry": "baseline-grid"
+  },
+  {
+    "id": "ja-106",
+    "language": "ja",
+    "question": "ページを下に動かしても、画面上の決まった位置から動かない部品",
+    "entry": "fixed-positioning"
+  },
+  {
+    "id": "ja-107",
+    "language": "ja",
+    "question": "ほかのアプリの上に小さく浮いて、再生し続ける動画の窓",
+    "entry": "picture-in-picture"
+  },
+  {
+    "id": "ja-108",
+    "language": "ja",
+    "question": "開いたボタンのすぐ隣に置かれて、ボタンが動くとついてくるポップアップの位置の決め方",
+    "entry": "anchor-positioning"
+  },
+  {
+    "id": "ja-109",
+    "language": "ja",
+    "question": "b や d や h のように、小文字の高さより上に突き出た部分",
+    "entry": "ascender"
+  },
+  {
+    "id": "ja-110",
+    "language": "ja",
+    "question": "o や e の中にある、閉じた空白の部分",
+    "entry": "counter"
+  },
+  {
+    "id": "ja-111",
+    "language": "ja",
+    "question": "引用符を文章の左端の外に出して、文字の頭をきれいにそろえる組み方",
+    "entry": "hanging-punctuation"
+  },
+  {
+    "id": "ja-112",
+    "language": "ja",
+    "question": "長い文章を3行で切って、最後を「…」にする表示",
+    "entry": "line-clamp"
+  },
+  {
+    "id": "ja-113",
+    "language": "ja",
+    "question": "段落の最後の1行だけが、次のページの先頭にぽつんと取り残されたもの",
+    "entry": "widow"
+  },
+  {
+    "id": "ja-114",
+    "language": "ja",
+    "question": "段落の頭の1行だけが、前のページの下端に置き去りにされる現象",
+    "entry": "orphan"
+  },
+  {
+    "id": "ja-115",
+    "language": "ja",
+    "question": "本文から離して、左に縦線をつけて字下げした引用の文章",
+    "entry": "blockquote"
+  },
+  {
+    "id": "ja-116",
+    "language": "ja",
+    "question": "長すぎる英単語が箱を突き破らないよう、途中で改行させる設定",
+    "entry": "word-break"
+  },
+  {
+    "id": "ja-117",
+    "language": "ja",
+    "question": "うっかり登録や購入をしてしまうように仕向ける、人をだますデザイン",
+    "entry": "dark-patterns"
+  },
+  {
+    "id": "ja-118",
+    "language": "ja",
+    "question": "ボタンやヒントに添えられている、次の行動を導く短い言葉",
+    "entry": "microcopy"
+  },
+  {
+    "id": "ja-119",
+    "language": "ja",
+    "question": "フォームを間違えて入力したときに、何が悪かったか、どう直すかを伝える文",
+    "entry": "error-message"
+  },
+  {
+    "id": "ja-120",
+    "language": "ja",
+    "question": "選択肢を画面に見せておいて、覚えていなくても選べるようにする考え方",
+    "entry": "recognition-over-recall"
+  },
+  {
+    "id": "ja-121",
+    "language": "ja",
+    "question": "距離が近いものどうしは、ひとまとまりに感じられるという心理",
+    "entry": "law-of-proximity"
+  },
+  {
+    "id": "ja-122",
+    "language": "ja",
+    "question": "表示されるとき、ゼロから最終の数字まで勢いよく増えていく数字",
+    "entry": "count-up"
+  },
+  {
+    "id": "ja-123",
+    "language": "ja",
+    "question": "一文字ずつ打たれているように、順番に現れる文字",
+    "entry": "typewriter"
+  },
+  {
+    "id": "ja-124",
+    "language": "ja",
+    "question": "テロップのように、右から左へ延々と動いていく文字列",
+    "entry": "marquee"
+  },
+  {
+    "id": "ja-125",
+    "language": "ja",
+    "question": "スクロールすると、背景が手前より遅く動いて奥行きを感じる動き",
+    "entry": "parallax-scrolling"
+  },
+  {
+    "id": "ja-126",
+    "language": "ja",
+    "question": "背景と同じ色で、明るい影と暗い影によって盛り上がったように見える柔らかいボタン",
+    "entry": "neumorphism"
+  },
+  {
+    "id": "ja-127",
+    "language": "ja",
+    "question": "太い黒枠と、はっきりした原色と、ずれた硬い影を使った見た目",
+    "entry": "neobrutalism"
+  },
+  {
+    "id": "ja-128",
+    "language": "ja",
+    "question": "ウィンドウの幅が変わると、レイアウトが切り替わる基準の幅",
+    "entry": "breakpoints"
+  },
+  {
+    "id": "ja-129",
+    "language": "ja",
+    "question": "キーボードのショートカットで開いて、実行したい操作を打ち込んで選ぶ入力窓",
+    "entry": "command-palette"
+  },
+  {
+    "id": "ja-130",
+    "language": "ja",
+    "question": "指でタップするときに押しやすいように、最低限確保するボタンの寸法",
+    "entry": "touch-target-size"
+  },
+  {
+    "id": "ja-131",
+    "language": "ja",
+    "question": "赤と緑と青の光を重ねると白になる色の混ぜ方",
+    "entry": "additive-colour"
+  },
+  {
+    "id": "ja-132",
+    "language": "ja",
+    "question": "影の濃さと広がりで、部品が面からどれだけ持ち上がっているかを表現するやり方",
+    "entry": "elevation"
+  },
+  {
+    "id": "ja-133",
+    "language": "ja",
+    "question": "スクロールして近づくと、ふわっと現れる要素",
+    "entry": "scroll-reveal"
+  },
+  {
+    "id": "ja-134",
+    "language": "ja",
+    "question": "文字の上を光の帯が何度も横切っていく見た目",
+    "entry": "text-shimmer"
+  },
+  {
+    "id": "ja-135",
+    "language": "ja",
+    "question": "マウスでつかんで、別の場所で離すと移動できる操作",
+    "entry": "drag-and-drop"
   }
 ]
