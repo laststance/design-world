@@ -38,6 +38,11 @@
     "specimens/file-upload/DropAndPaste.tsx",
     "specimens/kanban-board/Columns.tsx",
     "specimens/modal/Confirmation.tsx",
+    "specimens/count-up/Statistics.tsx",
+    "specimens/flip-clock/Timer.tsx",
+    "specimens/cursor-spotlight/CardGrid.tsx",
+    "specimens/stacking-cards/Deck.tsx",
+    "specimens/back-to-top/Article.tsx",
     "specimens/StaticSpecimen.tsx"
   ],
   "boundaries": {
