@@ -46,13 +46,15 @@
   }
 }
 
+/* The lead is centred, so it is balanced: a centred block that ends on a word or two reads as a slip (DESIGN.md, "The opening
+   of a front door"). */
 [data-page-opening] .page-lead {
   max-width: var(--measure);
   margin-top: var(--space-20);
   color: var(--fg-2);
   font-size: var(--type-lead);
   line-height: 1.65;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 
 [data-page-opening] .page-facts {

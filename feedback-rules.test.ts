@@ -216,3 +216,30 @@ test('every transition of the site’s own style sheets names the properties it 
   expect(feedbackPartsOffTheHint).toEqual([])
   expect(hintMs).toBeLessThanOrEqual(150)
 })
+
+test('the lead of a front door is centred and balanced, so that no last line is a word or two under a centred headline', () => {
+  // Arrange
+  const openingRules = ownStyleRules().filter(
+    ({ file }) => file === 'features/page-opening/page-opening.css',
+  )
+
+  // Act
+  const textWrapOfTheLead = openingRules
+    .filter(({ selector }) => selector === '[data-page-opening] .page-lead')
+    .flatMap(({ declarations }) =>
+      declarations
+        .filter(({ property }) => property === 'text-wrap')
+        .map(({ value }) => value),
+    )
+  const alignmentOfTheOpening = openingRules
+    .filter(({ selector }) => selector === '[data-page-opening]')
+    .flatMap(({ declarations }) =>
+      declarations
+        .filter(({ property }) => property === 'text-align')
+        .map(({ value }) => value),
+    )
+
+  // Assert
+  expect(alignmentOfTheOpening).toEqual(['center'])
+  expect(textWrapOfTheLead).toEqual(['balance'])
+})
