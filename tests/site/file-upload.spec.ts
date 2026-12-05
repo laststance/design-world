@@ -2,6 +2,8 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import type { JSHandle, Locator, Page } from '@playwright/test'
 
+import { hitAreaOf, measureHitAreas } from './hit-area.ts'
+
 /** The page of the file upload specimen, which the tests open on its own. */
 const UPLOAD_PAGE = '/specimens/file-upload--drop-and-paste'
 
@@ -975,3 +977,57 @@ test.describe('with a touch screen', () => {
     )
   })
 })
+
+// One test for each screen the touch rule walks: a phone, a tablet and a small laptop
+for (const { width, height, isPhone } of [
+  { width: 390, height: 844, isPhone: true },
+  { width: 768, height: 1024, isPhone: false },
+  { width: 1024, height: 768, isPhone: false },
+]) {
+  test.describe(`at ${String(width)} px with a touch screen`, () => {
+    test.use({ hasTouch: true, isMobile: isPhone, viewport: { width, height } })
+
+    test('the Choose files button and the Remove button of an uploading, a finished and a refused file each have a hit area of 44 by 44 px or more', async ({
+      page,
+    }) => {
+      // Arrange
+      await openUpload(page)
+      await choose(page, [
+        sampleFile('wireframe.png', 'image/png'),
+        sampleFile('floor-plan.png', 'image/png', 3 * 1024 * 1024),
+      ])
+      await expect(page.locator('[data-file-id]')).toHaveCount(2)
+      await expect(page.locator('[data-file-id]').first()).toHaveAttribute(
+        'data-status',
+        'done',
+      )
+      await choose(page, [sampleFile('budget.pdf', 'application/pdf')])
+      await expect(page.locator('[data-file-id]')).toHaveCount(3)
+
+      // Act
+      // The invisible input takes no press, so the scan leaves it out: the button it stands behind is measured by name
+      const chooseArea = await hitAreaOf(
+        page.locator('label', { hasText: 'Choose files' }),
+      )
+      const areas = await measureHitAreas(page.locator('html'))
+
+      // Assert
+      expect(chooseArea?.hit.width).toBeGreaterThanOrEqual(44)
+      expect(chooseArea?.hit.height).toBeGreaterThanOrEqual(44)
+      expect(chooseArea?.isEnough).toBe(true)
+      expect(areas.map((area) => area.target)).toEqual([
+        'button.relative.inline-flex.h-9 "Remove wireframe.png"',
+        'button.relative.inline-flex.h-9 "Remove floor-plan.png"',
+        'button.relative.inline-flex.h-9 "Remove budget.pdf"',
+      ])
+      expect(
+        areas.map((area) => [area.hit.width >= 44, area.hit.height >= 44]),
+      ).toEqual([
+        [true, true],
+        [true, true],
+        [true, true],
+      ])
+      expect(areas.filter((area) => !area.isEnough)).toEqual([])
+    })
+  })
+}
