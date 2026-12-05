@@ -1,7 +1,12 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, test } from 'vitest'
 
-import { isSideArrow, litByOpening, neighbourWord } from './menu-bar-input.ts'
+import {
+  firstEnabledItem,
+  isSideArrow,
+  litByOpening,
+  neighbourWord,
+} from './menu-bar-input.ts'
 
 afterEach(() => {
   document.body.replaceChildren()
@@ -25,6 +30,34 @@ function barWith(openWord: string | null): HTMLElement {
     button.textContent = word
   }
   return bar
+}
+
+/**
+ * Builds a menu from the roles of its items, in order, with the given ones switched off.
+ *
+ * @param items - Each item's role and words, and whether it is switched off.
+ * @returns The menu's box, on the page.
+ */
+function menuOf(
+  items: readonly {
+    readonly role: string
+    readonly text: string
+    readonly isOff?: boolean
+  }[],
+): HTMLElement {
+  const menu = document.body.appendChild(document.createElement('div'))
+  menu.setAttribute('role', 'menu')
+  // Each item becomes one element of the menu
+  for (const item of items) {
+    const element = menu.appendChild(document.createElement('div'))
+    element.setAttribute('role', item.role)
+    element.textContent = item.text
+    // A switched-off item says so as Base UI's item does
+    if (item.isOff === true) {
+      element.setAttribute('aria-disabled', 'true')
+    }
+  }
+  return menu
 }
 
 test('the Right and Left arrows hand the reader over to the neighbour menu', () => {
@@ -113,4 +146,45 @@ test('with no menu open, or no bar on the page, there is no neighbour to hand ov
 
   // Assert
   expect(answers).toEqual([null, null])
+})
+
+test('the first usable item of the Edit menu is Cut, since Undo and Redo are switched off', () => {
+  // Arrange
+  const menu = menuOf([
+    { role: 'menuitem', text: 'Undo', isOff: true },
+    { role: 'menuitem', text: 'Redo', isOff: true },
+    { role: 'menuitem', text: 'Cut' },
+    { role: 'menuitem', text: 'Copy' },
+  ])
+
+  // Act
+  const item = firstEnabledItem(menu)
+
+  // Assert
+  expect(item?.textContent).toBe('Cut')
+})
+
+test('the first usable item of the View menu is its checkbox item', () => {
+  // Arrange
+  const menu = menuOf([
+    { role: 'menuitemcheckbox', text: 'Show ruler' },
+    { role: 'menuitemradio', text: 'Small' },
+  ])
+
+  // Act
+  const item = firstEnabledItem(menu)
+
+  // Assert
+  expect(item?.textContent).toBe('Show ruler')
+})
+
+test('a menu that is not on the page has no first usable item', () => {
+  // Arrange
+  const menu = null
+
+  // Act
+  const item = firstEnabledItem(menu)
+
+  // Assert
+  expect(item).toBeNull()
 })

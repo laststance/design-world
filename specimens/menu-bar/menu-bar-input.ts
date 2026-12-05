@@ -61,10 +61,34 @@ export function litByOpening(event: Event | undefined): LitBy {
 }
 
 /**
+ * Finds the first item of a menu that can be used: the one that Down and Enter on the menu's word light, since Base UI
+ * skips an item that is switched off when it opens a menu. A Left or a Right arrow that moves to a neighbour menu lights
+ * the same one.
+ *
+ * The popup of each menu asks for it after the focus of the neighbour's word opened it.
+ *
+ * @param menu - The menu's popup, or none before it is on the page.
+ * @returns The first `menuitem`, `menuitemcheckbox` or `menuitemradio` that is not switched off; none when the menu has no
+ * such item or is not on the page.
+ *
+ * @example
+ * ```ts
+ * firstEnabledItem(popup)?.textContent // => 'Cut'
+ * ```
+ */
+export function firstEnabledItem(menu: ParentNode | null): HTMLElement | null {
+  return (
+    menu?.querySelector<HTMLElement>(
+      '[role^="menuitem"]:not([aria-disabled="true"])',
+    ) ?? null
+  )
+}
+
+/**
  * Finds the word of the bar that comes after the one whose menu is open, or before it, wrapping at the ends: the word a
- * Right or a Left arrow hands the reader over to. The word's own press opens its menu on the first usable item and closes
- * the open one, exactly as Enter does, which every browser answers alike (the arrow keys alone, left to Base UI, leave
- * Firefox's focus on the bar's word with no menu open after a mouse press).
+ * Right or a Left arrow hands the reader over to. The focus that the popup gives it opens its menu, as it does when
+ * Base UI's own arrows carry the focus there; Base UI opens a menu on a word's focus only where the browser says the
+ * focus is visible, which Firefox does not after a mouse press, so the popup asks for it.
  *
  * The popup of each menu asks it when a Left or a Right arrow is pressed inside it.
  *
