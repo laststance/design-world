@@ -5,7 +5,7 @@
     the range in three, and the browser colours the bar by the part the value is
     in. A meter is read, not pressed, so it takes no focus.
   </p>
-  <div class="grid">
+  <div class="cells">
     <section class="cell">
       <h2 class="state">Optimum</h2>
       <label for="m-optimum">Drive used</label>
@@ -20,7 +20,10 @@
       >
         30 percent
       </meter>
-      <code>value="30" optimum="20"</code>
+      <code
+        >&lt;meter min="0" max="100" low="40" high="80" optimum="20"
+        value="30"&gt;</code
+      >
       <p class="note">The value is in the good part of the range.</p>
     </section>
     <section class="cell">
@@ -37,7 +40,10 @@
       >
         62 percent
       </meter>
-      <code>value="62" optimum="20"</code>
+      <code
+        >&lt;meter min="0" max="100" low="40" high="80" optimum="20"
+        value="62"&gt;</code
+      >
       <p class="note">The value is in the middle part: worth a look.</p>
     </section>
     <section class="cell">
@@ -54,7 +60,10 @@
       >
         92 percent
       </meter>
-      <code>value="92" optimum="20"</code>
+      <code
+        >&lt;meter min="0" max="100" low="40" high="80" optimum="20"
+        value="92"&gt;</code
+      >
       <p class="note">The value is in the bad part of the range.</p>
     </section>
     <section class="cell">
@@ -71,7 +80,10 @@
       >
         90 percent
       </meter>
-      <code>value="90" optimum="100"</code>
+      <code
+        >&lt;meter min="0" max="100" low="20" high="80" optimum="100"
+        value="90"&gt;</code
+      >
       <p class="note">
         The same bar is good at the high end when the optimum is set there.
       </p>
@@ -90,20 +102,25 @@
       >
         0 percent
       </meter>
-      <code>value="0"</code>
+      <code
+        >&lt;meter min="0" max="100" low="20" high="80" optimum="100"
+        value="0"&gt;</code
+      >
       <p class="note">The minimum shows no fill, and still reads 0.</p>
     </section>
     <section class="cell">
       <h2 class="state">A fraction</h2>
       <label for="m-fraction">Tasks done</label>
       <meter id="m-fraction" value="0.6">60 percent</meter>
-      <code>value="0.6" (min 0, max 1)</code>
+      <code>&lt;meter value="0.6"&gt;</code>
       <p class="note">With no min or max, the scale runs from 0 to 1.</p>
     </section>
   </div>
   <p class="note">
-    The colours come from the browser and differ between Chrome, Firefox and
-    Safari. The words under each bar do not depend on colour.
+    The text under each bar is the whole start tag of that meter: copy it onto a
+    meter of your own and the browser paints the same bar. The colours come from
+    the browser and differ between Chrome, Firefox and Safari. The words under
+    each bar do not depend on colour.
   </p>
 </main>
 <style>
@@ -141,7 +158,7 @@
     max-width: 37.75rem;
     color: #b3b3b3;
   }
-  .sp .grid {
+  .sp .cells {
     display: grid;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
@@ -171,10 +188,10 @@
     height: 1.25rem;
   }
   .sp code {
-    font-family: 'Geist Mono', ui-monospace, monospace;
-    font-size: 0.75rem;
+    font-family: 'Geist Mono', monospace;
+    font-size: 0.8125rem;
+    line-height: 1.5;
     color: #d4d4d4;
-    overflow-wrap: anywhere;
   }
   .sp .note {
     font-size: 0.875rem;

@@ -5,34 +5,36 @@
     box. Scroll each one with a wheel, a finger or the arrow keys: Tab to a box
     first, then press the Up, Down, Page Down, Home or End key.
   </p>
-  <div class="grid">
+  <div class="cells">
     <section class="cell">
       <h2 class="state">Overflowing</h2>
       <div
-        class="pane"
+        class="pane pane-cue"
         role="region"
         aria-label="Packing notes, overflowing"
         tabindex="0"
       >
-        <p>1. Tent, two sleeping bags and a small stove.</p>
-        <p>2. Water for two days and a spare bottle.</p>
-        <p>3. Rain jackets and one dry change of clothes.</p>
-        <p>4. A map, a torch and a power bank.</p>
-        <p>5. First aid kit and a whistle.</p>
-        <p>6. Bread, cheese and something sweet.</p>
-        <p>7. Rubbish bags to carry everything back.</p>
-        <p>8. A book for the evening.</p>
+        <p>1. Tent and sleeping bags</p>
+        <p>2. Water for two days</p>
+        <p>3. Rain jackets, dry socks</p>
+        <p>4. Map, torch, power bank</p>
+        <p>5. First aid kit, whistle</p>
+        <p>6. Bread, cheese, fruit</p>
+        <p>7. Bags for the rubbish</p>
+        <p>8. A book for the evening</p>
       </div>
       <p class="note">
         The content is taller than the box, so the box scrolls and takes a Tab
-        stop.
+        stop. A phone or a Mac with a trackpad hides the bar until the reader
+        scrolls, so the box shows that more waits by itself: half a row at its
+        foot and a light edge under it, both gone once it reaches its end.
       </p>
     </section>
     <section class="cell">
       <h2 class="state">Fits</h2>
       <div class="pane pane-fits">
-        <p>1. Tent and two sleeping bags.</p>
-        <p>2. Water for two days.</p>
+        <p>1. Tent and sleeping bags</p>
+        <p>2. Water for two days</p>
       </div>
       <p class="note">
         The content fits, so there is nothing to scroll: no bar, and no Tab
@@ -47,17 +49,18 @@
         aria-label="Packing notes, no bar"
         tabindex="0"
       >
-        <p>1. Tent, two sleeping bags and a small stove.</p>
-        <p>2. Water for two days and a spare bottle.</p>
-        <p>3. Rain jackets and one dry change of clothes.</p>
-        <p>4. A map, a torch and a power bank.</p>
-        <p>5. First aid kit and a whistle.</p>
-        <p>6. Bread, cheese and something sweet.</p>
-        <p>7. Rubbish bags to carry everything back.</p>
+        <p>1. Tent and sleeping bags</p>
+        <p>2. Water for two days</p>
+        <p>3. Rain jackets, dry socks</p>
+        <p>4. Map, torch, power bank</p>
+        <p>5. First aid kit, whistle</p>
+        <p>6. Bread, cheese, fruit</p>
+        <p>7. Bags for the rubbish</p>
+        <p>8. A book for the evening</p>
       </div>
       <p class="note">
-        No bar is drawn, yet the box still scrolls. Nothing tells a person that
-        there is more below.
+        No bar is drawn and the last row ends flush with the edge, yet the box
+        still scrolls. Nothing tells a person that there is more below.
       </p>
     </section>
     <section class="cell">
@@ -86,13 +89,13 @@
         aria-label="Packing notes, scroll contained"
         tabindex="0"
       >
-        <p>1. Tent, two sleeping bags and a small stove.</p>
-        <p>2. Water for two days and a spare bottle.</p>
-        <p>3. Rain jackets and one dry change of clothes.</p>
-        <p>4. A map, a torch and a power bank.</p>
-        <p>5. First aid kit and a whistle.</p>
-        <p>6. Bread, cheese and something sweet.</p>
-        <p>7. Rubbish bags to carry everything back.</p>
+        <p>1. Tent and sleeping bags</p>
+        <p>2. Water for two days</p>
+        <p>3. Rain jackets, dry socks</p>
+        <p>4. Map, torch, power bank</p>
+        <p>5. First aid kit, whistle</p>
+        <p>6. Bread, cheese, fruit</p>
+        <p>7. Bags for the rubbish</p>
       </div>
       <p class="note">
         At the end of this box the scroll stops here. It does not carry on to
@@ -107,12 +110,12 @@
         aria-label="Packing notes, focus shown"
         tabindex="0"
       >
-        <p>1. Tent, two sleeping bags and a small stove.</p>
-        <p>2. Water for two days and a spare bottle.</p>
-        <p>3. Rain jackets and one dry change of clothes.</p>
-        <p>4. A map, a torch and a power bank.</p>
-        <p>5. First aid kit and a whistle.</p>
-        <p>6. Bread, cheese and something sweet.</p>
+        <p>1. Tent and sleeping bags</p>
+        <p>2. Water for two days</p>
+        <p>3. Rain jackets, dry socks</p>
+        <p>4. Map, torch, power bank</p>
+        <p>5. First aid kit, whistle</p>
+        <p>6. Bread, cheese, fruit</p>
       </div>
       <p class="note">
         Tab puts a ring round the whole box. The arrow keys then scroll it.
@@ -159,7 +162,7 @@
     max-width: 37.75rem;
     color: #b3b3b3;
   }
-  .sp .grid {
+  .sp .cells {
     display: grid;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
@@ -185,30 +188,53 @@
     line-height: 1.4;
     color: #b3b3b3;
   }
+  /* A row is 32px tall and never wraps, so that where a box ends against its rows is a number and not an accident of
+     the width: four rows and a half make the "Overflowing" box, four rows exactly the "Bar hidden" one. */
   .sp .pane {
-    height: 9.5rem;
+    --row: 32px;
+    height: calc(4.5 * var(--row) + 2px);
     min-width: 0;
-    padding: 8px 12px;
+    padding: 0 12px;
     overflow: auto;
     border: 1px solid #3a3a3a;
     border-radius: 10px;
     background: #1b1b1b;
     color: #e8e8e8;
     font-size: 0.875rem;
-    line-height: 1.5;
+    line-height: 24px;
   }
   .sp .pane p {
+    height: var(--row);
     padding: 4px 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .sp .pane-fits {
     height: auto;
     overflow: visible;
   }
   .sp .pane-bare {
+    height: calc(4 * var(--row) + 2px);
     scrollbar-width: none;
   }
   .sp .pane-bare::-webkit-scrollbar {
     display: none;
+  }
+  /* The box's own cue, drawn whatever the platform does with its bar: a light edge under the box while more waits
+     below it (and above it once the reader has scrolled). The two covers move with the content, so they hide an
+     edge at the very start and the very end; the two edges stay with the box. */
+  .sp .pane-cue {
+    background:
+      linear-gradient(#1b1b1b 30%, rgb(27 27 27 / 0)) 0 0 / 100% 20px no-repeat
+        local,
+      linear-gradient(rgb(27 27 27 / 0), #1b1b1b 70%) 0 100% / 100% 20px
+        no-repeat local,
+      linear-gradient(rgb(255 255 255 / 0.2), rgb(255 255 255 / 0)) 0 0 / 100%
+        16px no-repeat scroll,
+      linear-gradient(rgb(255 255 255 / 0), rgb(255 255 255 / 0.2)) 0 100% /
+        100% 16px no-repeat scroll,
+      #1b1b1b;
   }
   .sp .pane-contained {
     overscroll-behavior: contain;
@@ -216,6 +242,7 @@
   .sp .strip {
     display: flex;
     gap: 12px;
+    height: 9.5rem;
     padding: 8px;
     overflow-x: auto;
     overflow-y: hidden;
@@ -234,8 +261,10 @@
     font-weight: 600;
     scroll-snap-align: start;
   }
-  .sp .pane[tabindex]:hover {
-    border-color: #8a8a8a;
+  @media (hover: hover) {
+    .sp .pane[tabindex]:hover {
+      border-color: #8a8a8a;
+    }
   }
   .sp .pane:focus-visible,
   .sp .pane.is-focus {
