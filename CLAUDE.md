@@ -39,7 +39,7 @@ A reference site about interface design for developers who build UI with a codin
   each English word as the name of the group of words that stand for it (`SYNONYM_GROUPS` in `src/search/words.ts`:
   "photo" and "picture"), and asks a question typed in Japanese in English as well, through `JAPANESE_VOCABULARY` (the
   text of a page is English, and its Japanese phrases are short lines; the vocabulary holds the words people say
-  instead of a name too, 1,113 rows). A group never holds two parts a reader tells apart (tag, badge, chip); a new
+  instead of a name too, 1,976 rows). A group never holds two parts a reader tells apart (tag, badge, chip); a new
   keyword of the vocabulary is written as the question holds it. Four rules came in round 3 (2026-12-06). The share
   of the question's weight a page holds counts squared (`COVERAGE_POWER`): a page that holds most of what a question
   says outranks one that holds half of it many times. An American spelling folds to the British one

@@ -140,36 +140,38 @@ test('finds the pages that begin with a little word typed whole, such as for, wh
 test('finds the page that spells a word the British way for a question that spells it the American way', async () => {
   // Arrange
   const documents = [
-    pageOf('/things/pencil', 'Pencil', ['grey lead', 'centre mark']),
+    pageOf('/things/pencil', 'Pencil', ['grey']),
+    pageOf('/things/rope', 'Rope', ['behaviour']),
     pageOf('/things/lantern', 'Lantern', ['glowing lamp']),
   ]
 
   // Act
-  const [grayRoutes] = await searchRoutes(documents, ['gray lead'])
-  const [centerRoutes] = await searchRoutes(documents, ['mark at the center'])
+  const [grayRoutes] = await searchRoutes(documents, ['gray'])
+  const [behaviorRoutes] = await searchRoutes(documents, ['behavior'])
 
   // Assert
-  expect({ grayRoutes, centerRoutes }).toEqual({
+  expect({ grayRoutes, behaviorRoutes }).toEqual({
     grayRoutes: ['/things/pencil'],
-    centerRoutes: ['/things/pencil'],
+    behaviorRoutes: ['/things/rope'],
   })
 })
 
 test('finds the page that spells a word the American way for a question that spells it the British way', async () => {
   // Arrange
   const documents = [
-    pageOf('/things/pencil', 'Pencil', ['gray lead', 'center mark']),
+    pageOf('/things/pencil', 'Pencil', ['gray']),
+    pageOf('/things/rope', 'Rope', ['behavior']),
     pageOf('/things/lantern', 'Lantern', ['glowing lamp']),
   ]
 
   // Act
-  const [greyRoutes] = await searchRoutes(documents, ['grey lead'])
-  const [centreRoutes] = await searchRoutes(documents, ['mark at the centre'])
+  const [greyRoutes] = await searchRoutes(documents, ['grey'])
+  const [behaviourRoutes] = await searchRoutes(documents, ['behaviour'])
 
   // Assert
-  expect({ greyRoutes, centreRoutes }).toEqual({
+  expect({ greyRoutes, behaviourRoutes }).toEqual({
     greyRoutes: ['/things/pencil'],
-    centreRoutes: ['/things/pencil'],
+    behaviourRoutes: ['/things/rope'],
   })
 })
 
