@@ -384,6 +384,33 @@ test('a card with the keyboard in its hand keeps Escape for itself: the stage st
   await expect(view).not.toHaveAttribute('data-entered')
 })
 
+test('the board page loads the script of its own specimen and of no other specimen', async ({
+  page,
+}) => {
+  // Arrange
+  const scripts: string[] = []
+  page.on('request', (request) => {
+    // Only the page's scripts say which specimens it loads
+    if (request.resourceType() === 'script') {
+      scripts.push(new URL(request.url()).pathname)
+    }
+  })
+
+  // Act
+  await openBoard(page)
+  const otherSpecimens = scripts.filter((path) =>
+    /\/(?:Overlay|Push|Inline|Confirmation|StaticSpecimen)\.[\w-]+\.js$/u.test(
+      path,
+    ),
+  )
+
+  // Assert
+  expect(scripts.some((path) => /\/Columns\.[\w-]+\.js$/u.test(path))).toBe(
+    true,
+  )
+  expect(otherSpecimens).toEqual([])
+})
+
 test('the board names all nine states under it, each as a heading', async ({
   page,
 }) => {
