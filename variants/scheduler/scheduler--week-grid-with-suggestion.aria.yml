@@ -28,57 +28,57 @@
       - heading "Mon 9" [level=3]
       - list:
         - listitem:
-          - button "Stand-up 08:30 to 09:00, Studio calendar"
+          - button "Stand-up 08:30–09:00, Studio calendar"
         - listitem:
-          - button "Seed swap 12:00 to 13:30 Garden club calendar"
+          - button "Seed swap 12:00–13:30 Garden club calendar"
     - region "Tuesday 10 June":
       - heading "Tue 10" [level=3]
       - list:
         - listitem:
-          - button "Design review 10:00 to 11:30 Studio calendar"
+          - button "Design review 10:00–11:30 Studio calendar"
         - listitem:
-          - button "Choir practice 17:00 to 18:00 Choir calendar"
+          - button "Choir practice 17:00–18:00 Choir calendar"
     - region "Wednesday 11 June":
       - heading "Wed 11 Today" [level=3]
       - list:
         - listitem:
-          - button "Stand-up 08:30 to 09:00, Studio calendar"
+          - button "Stand-up 08:30–09:00, Studio calendar"
         - listitem:
-          - button "Roadmap 09:30 to 11:00 Studio calendar"
+          - button "Roadmap 09:30–11:00 Studio calendar"
         - listitem:
-          - button "Lunch walk 12:30 to 13:30 Home calendar"
+          - button "Lunch walk 12:30–13:30 Home calendar"
         - listitem:
-          - button "Pruning talk 15:00 to 16:30 Garden club calendar"
+          - button "Pruning talk 15:00–16:30 Garden club calendar"
     - region "Thursday 12 June":
       - heading "Thu 12" [level=3]
       - list:
         - listitem:
-          - button "Dentist 09:00 to 10:00 Home calendar"
+          - button "Dentist 09:00–10:00 Home calendar"
         - listitem:
-          - button "Client demo 11:00 to 12:30 Studio calendar"
+          - button "Client demo 11:00–12:30 Studio calendar"
         - listitem:
-          - button "Plant sale 14:00 to 16:00 Garden club calendar"
+          - button "Plant sale 14:00–16:00 Garden club calendar"
     - region "Friday 13 June":
       - heading "Fri 13" [level=3]
       - list:
         - listitem:
-          - button "Stand-up 08:30 to 09:00, Studio calendar"
+          - button "Stand-up 08:30–09:00, Studio calendar"
         - listitem:
-          - button "Retro 13:30 to 14:30 Studio calendar"
+          - button "Retro 13:30–14:30 Studio calendar"
         - listitem:
-          - button "Choir concert 16:30 to 18:00 Choir calendar"
+          - button "Choir concert 16:30–18:00 Choir calendar"
     - region "Saturday 14 June":
       - heading "Sat 14" [level=3]
       - list:
         - listitem:
-          - button "Market stall 09:00 to 12:00 Garden club calendar"
+          - button "Market stall 09:00–12:00 Garden club calendar"
         - listitem:
-          - button "Family lunch 12:30 to 14:30 Home calendar"
+          - button "Family lunch 12:30–14:30 Home calendar"
     - region "Sunday 15 June":
       - heading "Sun 15" [level=3]
       - list:
         - listitem:
-          - button "Long walk 10:00 to 12:00 Home calendar"
+          - button "Long walk 10:00–12:00 Home calendar"
   - region "Suggestion":
     - status: You have two meetings left today. Shall I play the Quiet afternoon playlist?
     - button "Dismiss suggestion"

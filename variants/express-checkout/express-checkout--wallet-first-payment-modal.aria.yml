@@ -2,7 +2,7 @@
   - button "Close"
   - heading "Support Thistle Works" [level=2]
   - paragraph: You will be charged £5.00.
-  - button "Quillmere Wallet Card •••• 0000 , pay £5.00"
+  - button "Quillmere Wallet Card 0000 , pay £5.00"
   - button "See more"
   - text: Pay with Email
   - textbox "Email"

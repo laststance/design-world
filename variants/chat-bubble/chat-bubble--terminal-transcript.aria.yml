@@ -6,14 +6,14 @@
     - text: Assistant
     - paragraph: Three screens are ready to try.
     - list:
-      - listitem: Plots — a grid of beds with the sowing dates on each
-      - listitem: Seeds — a shelf of packets sorted by season
-      - listitem: Journal — a dated list of what was watered
+      - listitem: Plots - a grid of beds with the sowing dates on each
+      - listitem: Seeds - a shelf of packets sorted by season
+      - listitem: Journal - a dated list of what was watered
     - paragraph: "Each screen keeps to the same rules:"
     - list:
-      - listitem: – Works with the keyboard alone
-      - listitem: – Holds down to a 320 px window
-      - listitem: – Saves on this device only
+      - listitem: "- Works with the keyboard alone"
+      - listitem: "- Holds down to a 320 px window"
+      - listitem: "- Saves on this device only"
     - paragraph: The one thing left is the sync between devices, which would need an account. The three screens are ready to open in the preview.
     - text: You
     - paragraph: Thanks, that is a big step. Walk me through the Plots screen with the preview open.

@@ -39,22 +39,22 @@
             - link "Line 3172":
               - /url: "#L3172"
               - text: "3172"
-            - text: "[wide] › checks/slots.spec.ts:22:3 › Slot picker › Morning › holds a slot"
+            - text: "[wide] > checks/slots.spec.ts:22:3 > Slot picker > Morning > holds a slot"
           - listitem:
             - link "Line 3173":
               - /url: "#L3173"
               - text: "3173"
-            - text: "[wide] › checks/slots.spec.ts:41:3 › Slot picker › Evening › shows the last slot"
+            - text: "[wide] > checks/slots.spec.ts:41:3 > Slot picker > Evening > shows the last slot"
           - listitem:
             - link "Line 3174":
               - /url: "#L3174"
               - text: "3174"
-            - text: "[narrow] › checks/slots.spec.ts:22:3 › Slot picker › Morning › holds a slot"
+            - text: "[narrow] > checks/slots.spec.ts:22:3 > Slot picker > Morning > holds a slot"
           - listitem:
             - link "Line 3175":
               - /url: "#L3175"
               - text: "3175"
-            - text: "[narrow] › checks/cancel.spec.ts:9:3 › Cancel › Refund › says when it arrives"
+            - text: "[narrow] > checks/cancel.spec.ts:9:3 > Cancel > Refund > says when it arrives"
           - listitem:
             - link "Line 3176":
               - /url: "#L3176"

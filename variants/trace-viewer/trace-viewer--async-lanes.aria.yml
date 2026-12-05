@@ -2,13 +2,20 @@
   - heading "Shelf loader run" [level=1]
   - group "Diagram tools":
     - button "Zoom out"
-    - button "Clear choice" [disabled]
-  - status: Nothing is chosen. Choose a box in the lanes.
+    - button "Clear choice"
+  - status: "Chosen: resize, line 6, ran 3 times, lane 2."
   - region "Chains":
     - heading "Chains" [level=2]
     - list:
       - listitem:
-        - button "Chain from line 5 (3)"
+        - button "Chain from line 5 (3)" [expanded]
+        - list:
+          - listitem:
+            - button "getCovers · app.js:5"
+          - listitem:
+            - button "resize · app.js:6" [pressed]
+          - listitem:
+            - button "cache · app.js:7"
       - listitem:
         - button "Chain from line 8 (2)"
       - listitem:
@@ -38,7 +45,7 @@
       - button "load app.js:12 , ran 1 time, lane 1"
       - button "getShelf app.js:2 , ran 1 time, lane 1"
       - button "getCovers app.js:5 , ran 1 time, lane 2"
-      - button "resize app.js:6 , ran 3 times, lane 2"
+      - button "resize app.js:6 , ran 3 times, lane 2" [pressed]
       - button "cache app.js:7 , ran 3 times, lane 2"
       - button "getNotes app.js:8 , ran 1 time, lane 3"
       - button "trim app.js:8 , ran 2 times, lane 3"
