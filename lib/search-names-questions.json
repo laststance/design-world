@@ -1,0 +1,152 @@
+[
+  {
+    "id": "ja-n001",
+    "language": "ja",
+    "question": "ボタン",
+    "entry": "button"
+  },
+  {
+    "id": "ja-n002",
+    "language": "ja",
+    "question": "モーダル",
+    "entry": "modal"
+  },
+  {
+    "id": "ja-n003",
+    "language": "ja",
+    "question": "ドロワー",
+    "entry": "drawer"
+  },
+  {
+    "id": "ja-n004",
+    "language": "ja",
+    "question": "トースト",
+    "entry": "toast"
+  },
+  {
+    "id": "ja-n005",
+    "language": "ja",
+    "question": "スイッチ",
+    "entry": "switch"
+  },
+  {
+    "id": "ja-n006",
+    "language": "ja",
+    "question": "スライダー",
+    "entry": "slider"
+  },
+  {
+    "id": "ja-n007",
+    "language": "ja",
+    "question": "アコーディオン",
+    "entry": "accordion"
+  },
+  {
+    "id": "ja-n008",
+    "language": "ja",
+    "question": "カルーセル",
+    "entry": "carousel"
+  },
+  {
+    "id": "ja-n009",
+    "language": "ja",
+    "question": "ツールチップ",
+    "entry": "tooltip"
+  },
+  {
+    "id": "ja-n010",
+    "language": "ja",
+    "question": "ポップオーバー",
+    "entry": "popover"
+  },
+  {
+    "id": "ja-n011",
+    "language": "ja",
+    "question": "チェックボックス",
+    "entry": "checkbox"
+  },
+  {
+    "id": "ja-n012",
+    "language": "ja",
+    "question": "ラジオボタン",
+    "entry": "radio-button"
+  },
+  {
+    "id": "ja-n013",
+    "language": "ja",
+    "question": "ページネーション",
+    "entry": "pagination"
+  },
+  {
+    "id": "ja-n014",
+    "language": "ja",
+    "question": "パンくずリスト",
+    "entry": "breadcrumbs"
+  },
+  {
+    "id": "ja-n015",
+    "language": "ja",
+    "question": "スケルトン",
+    "entry": "skeleton"
+  },
+  {
+    "id": "ja-n016",
+    "language": "ja",
+    "question": "ハンバーガーメニュー",
+    "entry": "hamburger-menu"
+  },
+  {
+    "id": "ja-n017",
+    "language": "ja",
+    "question": "タブ",
+    "entry": "tabs"
+  },
+  {
+    "id": "ja-n018",
+    "language": "ja",
+    "question": "カード",
+    "entry": "card"
+  },
+  {
+    "id": "ja-n019",
+    "language": "ja",
+    "question": "ドロップダウン",
+    "entry": "dropdown-menu"
+  },
+  {
+    "id": "ja-n020",
+    "language": "ja",
+    "question": "セレクト",
+    "entry": "select"
+  },
+  {
+    "id": "ja-n021",
+    "language": "ja",
+    "question": "ドラッグ",
+    "entry": "drag-and-drop"
+  },
+  {
+    "id": "ja-n022",
+    "language": "ja",
+    "question": "バッジ",
+    "entry": "badge"
+  },
+  {
+    "id": "ja-n023",
+    "language": "ja",
+    "question": "アバター",
+    "entry": "avatar"
+  },
+  {
+    "id": "ja-n024",
+    "language": "ja",
+    "question": "テーブル",
+    "entry": "table"
+  },
+  {
+    "id": "ja-n025",
+    "language": "ja",
+    "question": "フォーム",
+    "entry": "form"
+  }
+]
