@@ -55,7 +55,7 @@ test('on a laptop with a touch screen the label that lets the reader into the sp
           // A difference a hair under 0 rounds to -0, which toEqual tells from 0: adding 0 makes it 0
         ].map((px) => px + 0)
       : null,
-  ).toEqual([8, 52, 60, 615, 346, 0, 0])
+  ).toEqual([8, 52, 60, 920, 518, 0, 0])
 })
 
 test('on a laptop with a touch screen the strip offers "Leave the specimen" while the reader is inside the specimen, a target at least 44 px each way in the place of the label, which leaves the specimen with focus on "Operate the specimen"', async ({

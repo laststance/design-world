@@ -273,7 +273,7 @@ test('a reader who leaves the specimen in the very moment the stage lets them in
   expect(focusAfter).toBe('first-screen-side')
 })
 
-test('the stage shows its variant under it: the credit and why it was kept', async ({
+test('the stage has no caption: why a variant was kept stands once, in its row of Variants', async ({
   page,
 }) => {
   // Arrange
@@ -283,10 +283,9 @@ test('the stage shows its variant under it: the credit and why it was kept', asy
   await page.goto('/atlas/components/drawer?variant=drawer--push')
 
   // Assert
-  await expect(
-    page.locator('.stage-caption').filter({ visible: true }),
-  ).toHaveText(
-    'Made for this site, November 2026 · Kept because: The list stays readable and usable while one row is edited.',
+  await expect(page.locator('.stage-caption')).toHaveCount(0)
+  await expect(page.locator('#drawer--push')).toContainText(
+    'The list stays readable and usable while one row is edited.',
   )
 })
 
@@ -449,7 +448,7 @@ test('on a desktop nothing lies over the specimen while the reader is inside it:
     view && specimen
       ? [Math.round(specimen.y - view.y), Math.round(view.height)]
       : null,
-  ).toEqual([0, 346])
+  ).toEqual([0, 518])
 })
 
 test('on a phone the accessibility tree fills the stage from its top: the strip of the label, gone with it, leaves no empty band above the tree', async ({

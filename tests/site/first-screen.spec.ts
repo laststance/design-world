@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test'
 
-test('at 1280 by 720 the definition, the whole stage and the start of Used for are in the first screen, the stage at least 614 px wide', async ({
+test('at 1280 by 800 the definition and the stage are in the first screen, the stage 920 px wide and its view starting under the definition', async ({
   page,
 }) => {
   // Arrange
-  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.setViewportSize({ width: 1280, height: 800 })
 
   // Act
   await page.goto('/atlas/components/drawer')
@@ -27,32 +27,31 @@ test('at 1280 by 720 the definition, the whole stage and the start of Used for a
       definition: box('#blume-content article > h1 + p'),
       bar: box('.stage-bar'),
       view: box('.stage-view'),
-      usedFor: box('.first-screen-side .entry-used-for'),
     }
   })
 
   // Assert
   expect({
     definitionInView:
-      boxes.definition.top >= 0 && boxes.definition.bottom <= 720,
-    barInView: boxes.bar.top >= 0 && boxes.bar.bottom <= 720,
-    viewInView: boxes.view.top >= 0 && boxes.view.bottom <= 720,
-    usedForStartsInView: boxes.usedFor.top >= 0 && boxes.usedFor.top < 720,
-    stageWideEnough: boxes.view.width >= 614,
+      boxes.definition.top >= 0 && boxes.definition.bottom <= 800,
+    barInView: boxes.bar.top >= 0 && boxes.bar.bottom <= 800,
+    viewStartsUnderDefinition: boxes.view.top > boxes.definition.bottom,
+    viewTopAtMost: boxes.view.top <= 320,
+    viewWidth: Math.round(boxes.view.width),
   }).toEqual({
     definitionInView: true,
     barInView: true,
-    viewInView: true,
-    usedForStartsInView: true,
-    stageWideEnough: true,
+    viewStartsUnderDefinition: true,
+    viewTopAtMost: true,
+    viewWidth: 920,
   })
 })
 
-test('at 1280 by 720 the stage scales the 1024 by 576 window to its width', async ({
+test('at 1280 by 800 the stage scales the 1024 by 576 window to its width, which is the whole column', async ({
   page,
 }) => {
   // Arrange
-  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.setViewportSize({ width: 1280, height: 800 })
 
   // Act
   await page.goto('/atlas/components/drawer')
@@ -68,10 +67,10 @@ test('at 1280 by 720 the stage scales the 1024 by 576 window to its width', asyn
     Math.round(frameBox?.width ?? 0),
     Math.round(frameBox?.height ?? 0),
     Math.round(viewBox?.height ?? 0),
-  ]).toEqual([615, 346, 346])
+  ]).toEqual([920, 518, 518])
 })
 
-test('the scale follows the stage when the window is resized', async ({
+test('the scale follows the stage when the window is resized, and stops at 1: the stage is never wider than its window', async ({
   page,
 }) => {
   // Arrange
@@ -92,7 +91,7 @@ test('the scale follows the stage when the window is resized', async ({
         (await page.locator('iframe.stage-frame').boundingBox())?.width ?? 0,
       ),
     )
-    .toBe(710)
+    .toBe(1024)
 })
 
 // A tablet's window and a phone's, each a test of its own, so that the width that fails names itself
@@ -200,7 +199,7 @@ for (const windowSize of [
   })
 }
 
-test('between a tablet and a wide window the stage and Used for stand below each other, from 1264 px on beside each other', async ({
+test('between a tablet and a wide window the stage and Used for stand below each other, from a column of 1154.4 px on (a window of 1515 px) beside each other', async ({
   page,
 }) => {
   // Arrange
@@ -208,7 +207,7 @@ test('between a tablet and a wide window the stage and Used for stand below each
   await page.goto('/atlas/components/drawer')
 
   // Act
-  for (const width of [1000, 1100, 1263, 1264, 1440]) {
+  for (const width of [1000, 1100, 1263, 1280, 1514, 1515, 1600]) {
     await page.setViewportSize({ width, height: 800 })
     const stage = await page.locator('.stage').boundingBox()
     const usedFor = await page
@@ -224,7 +223,9 @@ test('between a tablet and a wide window the stage and Used for stand below each
     '1000: below',
     '1100: below',
     '1263: below',
-    '1264: beside',
-    '1440: beside',
+    '1280: below',
+    '1514: below',
+    '1515: beside',
+    '1600: beside',
   ])
 })

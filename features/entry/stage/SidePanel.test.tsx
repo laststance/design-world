@@ -4,20 +4,18 @@ import { expect, test } from 'vitest'
 import type { FirstScreenView } from './first-screen-view.ts'
 import { SidePanel } from './SidePanel.tsx'
 
-/** Drawer's first screen with six checks, of which five show. */
+/** Drawer's first screen with six checks. */
 const VIEW: FirstScreenView = {
   subjectId: 'drawer',
   subjectTitle: 'Drawer',
   variants: [],
   usedFor:
     'Drawers hold the details of one item while the list stays in reach. The reader opens one, reads or edits, and closes it to go on.',
-  checks: ['One.', 'Two.', 'Three.', 'Four.', 'Five.'],
+  checks: ['One.', 'Two.', 'Three.', 'Four.', 'Five.', 'Six.'],
   checkCount: '6 checks',
-  moreChecks: '1 more',
-  checksAddress: '#check',
 }
 
-test('lists the first five checks and links the rest in the Check section', () => {
+test('lists every check, six of six, as a numbered list with no link to more', () => {
   // Arrange
   const view = VIEW
 
@@ -27,19 +25,9 @@ test('lists the first five checks and links the rest in the Check section', () =
   // Assert
   expect([
     (html.match(/<li>/gu) ?? []).length,
-    html.includes('<a class="first-screen-more" href="#check">1 more</a>'),
-  ]).toEqual([5, true])
-})
-
-test('shows no link to more checks when every check is listed', () => {
-  // Arrange
-  const view = { ...VIEW, moreChecks: null }
-
-  // Act
-  const html = renderToString(<SidePanel view={view} />)
-
-  // Assert
-  expect(html.includes('first-screen-more')).toBe(false)
+    html.includes('<ol class="first-screen-checks">'),
+    html.includes('first-screen-more'),
+  ]).toEqual([6, true, false])
 })
 
 test('shows what the entry is used for under its own label, before the checks', () => {
@@ -51,7 +39,7 @@ test('shows what the entry is used for under its own label, before the checks', 
 
   // Assert
   expect(html).toContain(
-    '<p class="first-screen-label">Used for</p><p class="entry-used-for">Drawers hold the details of one item while the list stays in reach. The reader opens one, reads or edits, and closes it to go on.</p>',
+    '<div class="first-screen-part"><p class="first-screen-label">Used for</p><p class="entry-used-for">Drawers hold the details of one item while the list stays in reach. The reader opens one, reads or edits, and closes it to go on.</p></div>',
   )
 })
 
@@ -66,7 +54,7 @@ test('shows no Used for for a decision, which has none of its own, and still lis
   expect([
     html.includes('Used for'),
     (html.match(/<li>/gu) ?? []).length,
-  ]).toEqual([false, 5])
+  ]).toEqual([false, 6])
 })
 
 test("is the stage skip link's target: it takes focus by id", () => {

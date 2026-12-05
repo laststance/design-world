@@ -3,8 +3,9 @@
  * The page of a decision, around its article: the opening (what kind of page it is, the title, the decision in one
  * sentence, how much there is to compare, read and check, and the page's actions); the question with each variant
  * and when to choose it; the first screen ({@link EntryFirstScreen}: the stage with the variants compared and, beside
- * it, the checks); then, beside the page's contents, the article as its file writes it, Read ({@link EntrySources}),
- * what each entry the variants belong to is used for, and the checks as cards.
+ * it, the checks, all of them: the first screen is the one place a page says its checks); then, beside the page's
+ * contents, the article as its file writes it, Read ({@link EntrySources}) and what each entry the variants belong to
+ * is used for.
  *
  * A decision's file wraps its article in this tag, and nothing else about the decision is typed in the page itself.
  * The decision route (`pages/decisions/[slug].astro`) renders the file's body with it, in the frame of the whole
@@ -126,14 +127,6 @@ const contents = decisionContents(articleHtml)
                 </h3>
                 <p class="entry-used-for">{row.usedFor}</p>
               </li>
-            ))}
-          </ul>
-        </EntrySection>
-
-        <EntrySection count={view.checkCount} heading="Check" id="check">
-          <ul class="decision-checks">
-            {decision.checks.map((check) => (
-              <li>{check}</li>
             ))}
           </ul>
         </EntrySection>

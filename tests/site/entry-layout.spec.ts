@@ -1,0 +1,658 @@
+import { expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
+
+import { entryStates } from './content-state.ts'
+import { pagesInParts } from './built-pages.ts'
+import { hitAreaOf } from './hit-area.ts'
+
+// The rules that review round 1 found broken on the entry page and that can be measured: where the stage starts on a
+// phone, how large a specimen's text is drawn, the measure, the sizes of type, the edges, the markers, the facts and the
+// pager. Each test says what it protects (the observable), and what it rejects (the wrong result).
+
+/** The window of a phone, whose first screen must hold some of the stage. */
+const PHONE = { width: 390, height: 844 }
+
+/** The lowest the stage's view may start on a phone, in px: 284px of it (a third of the window) is on the first screen. */
+const LATEST_VIEW_TOP_PX = 560
+
+/** The most characters a line of running text has, spaces included. */
+const MOST_CHARACTERS_PER_LINE = 75
+
+/** The sizes of text, in px, that an entry page sets (DESIGN.md, "Type"): 16px is Geist Mono's and is no size of this page. */
+const ENTRY_TEXT_SIZES_PX = [13, 14, 17, 20, 22, 26, 40]
+
+/**
+ * Counts the characters of the longest line of each element a selector names, as the browser lays them out: each
+ * character's own box is asked its top, and the characters that share a top share a line.
+ *
+ * @param page - The page to measure.
+ * @param selectors - The elements to count, by selector; an element a selector does not find is left out.
+ * @returns The longest line of each selector's elements, by selector.
+ */
+async function longestLines(
+  page: Page,
+  selectors: readonly string[],
+): Promise<Record<string, number>> {
+  return page.evaluate((selectorList) => {
+    // The top of one character's box, or nothing for a collapsed space, which has none
+    const topOfCharacter = (node: Node, index: number): number | null => {
+      const range = document.createRange()
+      range.setStart(node, index)
+      range.setEnd(node, index + 1)
+      const box = range.getClientRects()[0]
+      return box === undefined ? null : Math.round(box.top)
+    }
+    const countTextNode = (node: Node, lines: Map<number, number>): void => {
+      const length = node.textContent?.length ?? 0
+      for (let index = 0; index < length; index += 1) {
+        const top = topOfCharacter(node, index)
+        if (top !== null) {
+          lines.set(top, (lines.get(top) ?? 0) + 1)
+        }
+      }
+    }
+    const charactersPerLine = (element: Element): number[] => {
+      const lines = new Map<number, number>()
+      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
+      while (walker.nextNode()) {
+        countTextNode(walker.currentNode, lines)
+      }
+      return [...lines.values()]
+    }
+    const longestOf = (selector: string): number =>
+      Math.max(
+        0,
+        ...[...document.querySelectorAll(selector)].flatMap(charactersPerLine),
+      )
+    return Object.fromEntries(
+      selectorList.map((selector) => [selector, longestOf(selector)]),
+    )
+  }, selectors)
+}
+
+for (const part of pagesInParts(entryStates().map(({ address }) => address))) {
+  test(`on a phone the stage's view of every entry starts at 560 px or above, so that a third of the window shows the specimen (${part.name})`, async ({
+    browser,
+  }) => {
+    // Arrange
+    const context = await browser.newContext({
+      viewport: PHONE,
+      hasTouch: true,
+    })
+    const page = await context.newPage()
+    const tooLow: string[] = []
+
+    // Act
+    for (const address of part.addresses) {
+      await page.goto(address)
+      const viewTop = await page.evaluate(() => {
+        const view = document.querySelector('.stage-view')
+        return view === null
+          ? null
+          : Math.round(view.getBoundingClientRect().top + window.scrollY)
+      })
+      // An entry without a stage has no view to start high
+      if (viewTop !== null && viewTop > LATEST_VIEW_TOP_PX) {
+        tooLow.push(`${address} at ${String(viewTop)}`)
+      }
+    }
+    await context.close()
+
+    // Assert
+    expect(tooLow).toEqual([])
+  })
+}
+
+test('at 1024, 1280, 1440 and 1920 px the stage draws the window at 0.85 of its size or more, or does not scale it', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/atlas/components/drawer')
+  const view = page.locator('.stage-view')
+  const found: string[] = []
+
+  // Act
+  for (const { width, layout } of [
+    { width: 1024, layout: 'unscaled' },
+    { width: 1280, layout: 'scaled' },
+    { width: 1440, layout: 'scaled' },
+    { width: 1920, layout: 'scaled' },
+  ]) {
+    await page.setViewportSize({ width, height: 900 })
+    // The island measures the stage again after a resize
+    await expect(view).toHaveAttribute('data-layout', layout)
+    const scale = await page.evaluate(() => {
+      const frame = document.querySelector('iframe.stage-frame')
+      return frame === null
+        ? 0
+        : Math.round(
+            (frame.getBoundingClientRect().width / frame.clientWidth) * 1000,
+          ) / 1000
+    })
+    found.push(`${String(width)}: ${layout} ${String(scale)}`)
+  }
+
+  // Assert
+  expect(found).toEqual([
+    '1024: unscaled 1',
+    '1280: scaled 0.898',
+    '1440: scaled 1',
+    '1920: scaled 1',
+  ])
+})
+
+test('at 1280 the text of the running Drawer specimen is drawn at 10 px or more when the specimen sets it at 12 px or more', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/atlas/components/drawer')
+  await expect(page.locator('.stage-view')).toHaveAttribute(
+    'data-phase',
+    'ready',
+  )
+
+  // Act
+  const drawn = await page.evaluate(() => {
+    const frame =
+      document.querySelector<HTMLIFrameElement>('iframe.stage-frame')
+    const frameDocument = frame?.contentDocument
+    if (!frame || !frameDocument) {
+      return null
+    }
+    const scale = frame.getBoundingClientRect().width / frame.clientWidth
+    const sizes: number[] = []
+    for (const element of frameDocument.body.querySelectorAll('*')) {
+      const hasOwnText = [...element.childNodes].some(
+        (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
+      )
+      const size = parseFloat(
+        (frameDocument.defaultView ?? window).getComputedStyle(element)
+          .fontSize,
+      )
+      // Text the specimen sets under 12px is the specimen's own choice, which this rule does not judge
+      if (hasOwnText && size >= 12) {
+        sizes.push(size * scale)
+      }
+    }
+    return Math.min(...sizes)
+  })
+
+  // Assert
+  expect(drawn).toBeGreaterThanOrEqual(10)
+})
+
+test('on a phone a near entry is a row: its line is as high as the others, and a finger presses it over 44 by 44 px', async ({
+  browser,
+}) => {
+  // Arrange
+  const context = await browser.newContext({ viewport: PHONE, hasTouch: true })
+  const page = await context.newPage()
+  await page.goto('/atlas/components/drawer')
+  const row = page.locator('.entry-near li').first()
+
+  // Act
+  const boxes = await row.evaluate((element) => {
+    const heightOf = (part: Element | null): number =>
+      Math.round(part?.getBoundingClientRect().height ?? 0)
+    return {
+      title: heightOf(element.querySelector('a')),
+      difference: heightOf(element.querySelector('.entry-near-difference')),
+    }
+  })
+  const area = await hitAreaOf(page.locator('.entry-near a').first())
+  await context.close()
+
+  // Assert
+  // The link is a line of text like the words beside it, never a 44px box among lines of 19px
+  expect(Math.abs(boxes.title - boxes.difference)).toBeLessThanOrEqual(1)
+  expect(boxes.title).toBeLessThan(44)
+  expect(area?.isEnough).toBe(true)
+})
+
+test('on a phone a label stands twice as far from the pair above as from its own words', async ({
+  browser,
+}) => {
+  // Arrange
+  const context = await browser.newContext({ viewport: PHONE, hasTouch: true })
+  const page = await context.newPage()
+  await page.goto('/atlas/components/drawer')
+
+  // Act
+  const gaps = await page.evaluate(() => {
+    const labels = [...document.querySelectorAll('.entry-fact dt')]
+    const values = [...document.querySelectorAll('.entry-fact dd')]
+    const within = labels.map((label, index) =>
+      Math.round(
+        (values[index]?.getBoundingClientRect().top ?? 0) -
+          label.getBoundingClientRect().bottom,
+      ),
+    )
+    const between = labels
+      .slice(1)
+      .map((label, index) =>
+        Math.round(
+          label.getBoundingClientRect().top -
+            (values[index]?.getBoundingClientRect().bottom ?? 0),
+        ),
+      )
+    return { within, between }
+  })
+  await context.close()
+
+  // Assert
+  // Two pairs on the Drawer page: the gap above the second label is at least twice the gap inside a pair
+  expect(gaps.within).toHaveLength(2)
+  expect(gaps.between).toHaveLength(1)
+  expect(gaps.between[0]).toBeGreaterThanOrEqual(2 * Math.max(...gaps.within))
+})
+
+test('no line of running text is over 75 characters at 1280: the definition, Used for, the Variants rows and the Read rows of the Drawer page', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/atlas/components/drawer')
+  const selectors = [
+    '#blume-content article > h1 + p',
+    '.entry-used-for',
+    '.entry-kept',
+    '.entry-meta',
+    '.entry-look-for',
+    '.entry-near-difference',
+  ]
+
+  // Act
+  const longest = await longestLines(page, selectors)
+
+  // Assert
+  expect(
+    Object.entries(longest).filter(
+      ([, characters]) => characters > MOST_CHARACTERS_PER_LINE,
+    ),
+  ).toEqual([])
+  // A measure that found no text would pass on nothing
+  expect(Object.values(longest).every((characters) => characters > 20)).toBe(
+    true,
+  )
+})
+
+test('no line of the decision page is over 75 characters at 1280: its sentence, the cells of "When", its article and the cells of its table', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/decisions/drawer-over-or-beside')
+  const selectors = [
+    '.decision-lead',
+    '.decision-choose td',
+    '.decision-article p',
+    '.decision-article td',
+  ]
+
+  // Act
+  const longest = await longestLines(page, selectors)
+
+  // Assert
+  expect(
+    Object.entries(longest).filter(
+      ([, characters]) => characters > MOST_CHARACTERS_PER_LINE,
+    ),
+  ).toEqual([])
+  expect(Object.values(longest).every((characters) => characters > 20)).toBe(
+    true,
+  )
+})
+
+test('the cells of the decision table are text to read: 17 px, as the cells of "When" are', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/decisions/drawer-over-or-beside')
+
+  // Act
+  const sizes = await page.evaluate(() => [
+    getComputedStyle(
+      document.querySelector('.decision-article tbody td') ?? document.body,
+    ).fontSize,
+    getComputedStyle(
+      document.querySelector('.decision-choose tbody td') ?? document.body,
+    ).fontSize,
+  ])
+
+  // Assert
+  expect(sizes).toEqual(['17px', '17px'])
+})
+
+for (const width of [1280, 390]) {
+  test(`the Drawer page sets text in the sizes of the type table only at ${String(width)} px: 13, 14, 17, 22, 26 and 40, and no 16`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('/atlas/components/drawer')
+
+    // Act
+    const sizes = await page.evaluate(() => {
+      const found = new Set<number>()
+      const walker = document.createTreeWalker(
+        document.querySelector('#blume-content') ?? document.body,
+        NodeFilter.SHOW_TEXT,
+      )
+      while (walker.nextNode()) {
+        const node = walker.currentNode
+        // Whitespace between tags is no text on the screen, and nor is the text of an element that is not drawn
+        if (
+          !node.textContent?.trim() ||
+          !node.parentElement?.checkVisibility()
+        ) {
+          continue
+        }
+        found.add(parseFloat(getComputedStyle(node.parentElement).fontSize))
+      }
+      return [...found].toSorted((smaller, larger) => smaller - larger)
+    })
+
+    // Assert
+    expect(sizes.filter((size) => !ENTRY_TEXT_SIZES_PX.includes(size))).toEqual(
+      [],
+    )
+  })
+}
+
+test('at 1280 the first screen, the sections and the pager of the Drawer page end at the same right edge', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/atlas/components/drawer')
+
+  // Act
+  const edges = await page.evaluate(() => {
+    const rightOf = (selector: string): number[] =>
+      [...document.querySelectorAll(selector)].map((element) =>
+        Math.round(element.getBoundingClientRect().right),
+      )
+    return {
+      firstScreen: rightOf('.first-screen-frame'),
+      sections: rightOf('.entry-section'),
+      pager: rightOf('a[class*="max-w-[48%]"]').slice(-1),
+    }
+  })
+
+  // Assert
+  expect(edges.sections.length).toBeGreaterThan(1)
+  expect(
+    new Set([...edges.firstScreen, ...edges.sections, ...edges.pager]).size,
+  ).toBe(1)
+})
+
+test('the checks of the Drawer page are numbered, a numeral beside each, and no ring that reads as a radio button', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/atlas/components/drawer')
+
+  // Act
+  const marker = await page.evaluate(() => {
+    const check = document.querySelector('.first-screen-checks li')
+    const before = check ? getComputedStyle(check, '::before') : null
+    return {
+      list: document.querySelector('.first-screen-checks')?.tagName,
+      border: before?.borderTopWidth,
+      radius: before?.borderTopLeftRadius,
+      text: before?.content,
+    }
+  })
+
+  // Assert
+  expect(marker.list).toBe('OL')
+  expect([marker.border, marker.radius]).toEqual(['0px', '0px'])
+  expect(marker.text).toBe('counter(check)')
+})
+
+test('a page says each check once: the Drawer page has no Check section and no caption under the stage, and each check is on the page once', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/atlas/components/drawer')
+
+  // Act
+  const counts = await page.evaluate(() => {
+    const text = document.querySelector('main')?.textContent ?? ''
+    return {
+      checks: [...document.querySelectorAll('.first-screen-checks li')].map(
+        (check) => text.split(check.textContent ?? '?').length - 1,
+      ),
+      checkHeadings: [...document.querySelectorAll('h2')].filter(
+        (heading) => heading.textContent === 'Check',
+      ).length,
+      captions: document.querySelectorAll('.stage-caption').length,
+    }
+  })
+
+  // Assert
+  expect(counts.checks).toEqual([1, 1, 1, 1])
+  expect(counts.checkHeadings).toBe(0)
+  expect(counts.captions).toBe(0)
+})
+
+test('on a phone "Kept because" stays on one line in its row of Variants', async ({
+  browser,
+}) => {
+  // Arrange
+  const context = await browser.newContext({ viewport: PHONE, hasTouch: true })
+  const page = await context.newPage()
+  await page.goto('/atlas/components/drawer')
+
+  // Act
+  const lines = await page.evaluate(() =>
+    [...document.querySelectorAll('.entry-variant .entry-label')].map(
+      (label) => {
+        const range = document.createRange()
+        range.selectNodeContents(label)
+        return range.getClientRects().length
+      },
+    ),
+  )
+  await context.close()
+
+  // Assert
+  expect(lines).toEqual([1, 1, 1])
+})
+
+test('"Copy page" keeps its width and "Report a problem" stays where it is while the label reads "Copied!"', async ({
+  browser,
+}) => {
+  // Arrange
+  const context = await browser.newContext({
+    viewport: PHONE,
+    hasTouch: true,
+    permissions: ['clipboard-read', 'clipboard-write'],
+  })
+  const page = await context.newPage()
+  await page.goto('/atlas/components/drawer')
+  const measure = (): Promise<{ width: number; reportLeft: number }> =>
+    page.evaluate(() => ({
+      width: Math.round(
+        (
+          document.querySelector('[data-blume-copy-page]') ?? document.body
+        ).getBoundingClientRect().width,
+      ),
+      reportLeft: Math.round(
+        (
+          document.querySelector('.entry-report') ?? document.body
+        ).getBoundingClientRect().left,
+      ),
+    }))
+  const before = await measure()
+
+  // Act
+  await page.locator('[data-blume-copy-page]').click()
+  await expect(page.locator('[data-blume-copy-label]')).toHaveText('Copied!')
+  const during = await measure()
+  await context.close()
+
+  // Assert
+  expect(during).toEqual(before)
+})
+
+test('a pill with an icon at its start has 14 px before the icon and 16 px after its words: the icon side is 2 px lighter', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/atlas/components/drawer')
+
+  // Act
+  const insets = await page.evaluate(() => {
+    const pill = document.querySelector('[data-blume-copy-page]')
+    const icon = pill?.querySelector('svg')
+    if (!pill || !icon) {
+      return null
+    }
+    const pillBox = pill.getBoundingClientRect()
+    const range = document.createRange()
+    range.selectNodeContents(
+      pill.querySelector('[data-blume-copy-label]') ?? pill,
+    )
+    const wordsBox = range.getBoundingClientRect()
+    return {
+      beforeIcon: Math.round(icon.getBoundingClientRect().left - pillBox.left),
+      afterWords: Math.round(pillBox.right - wordsBox.right),
+    }
+  })
+
+  // Assert
+  expect(insets?.beforeIcon).toBe(14)
+  // The label has the width of the longer words, so the words' own box may end a little before the pill's padding
+  expect(insets?.afterWords).toBeGreaterThanOrEqual(16)
+})
+
+test('on a phone the pager keeps its arrows at 16 px, shows "Recognition rather than recall" whole and has no rule of the last row above its own', async ({
+  browser,
+}) => {
+  // Arrange
+  const context = await browser.newContext({ viewport: PHONE, hasTouch: true })
+  const page = await context.newPage()
+  await page.goto('/atlas/ux/microcopy')
+
+  // Act
+  const pager = await page.evaluate(() => {
+    const links = [...document.querySelectorAll('a[class*="max-w-[48%]"]')]
+    const title = (link: Element): Element | null =>
+      link.querySelector('span.font-medium')
+    const last = document.querySelector(
+      '[data-entry-page] > section:last-child li:last-child',
+    )
+    return {
+      arrows: links.map(
+        (link) =>
+          Math.round(
+            (link.querySelector('svg')?.getBoundingClientRect().width ?? 0) *
+              10,
+          ) / 10,
+      ),
+      clipped: links.map((link) => {
+        const words = title(link)
+        return words ? words.scrollHeight > words.clientHeight + 1 : true
+      }),
+      lastRowRule: last ? getComputedStyle(last).borderBottomWidth : null,
+    }
+  })
+  await context.close()
+
+  // Assert
+  expect(pager).toEqual({
+    arrows: [16, 16],
+    clipped: [false, false],
+    lastRowRule: '0px',
+  })
+})
+
+test('the names of "Also called" break between names, never inside one', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/atlas/components/bottom-navigation')
+
+  // Act
+  const lines = await page.evaluate(() =>
+    [...document.querySelectorAll('.entry-name')].map((name) => {
+      const range = document.createRange()
+      range.selectNodeContents(name)
+      return new Set(
+        [...range.getClientRects()].map((box) => Math.round(box.top)),
+      ).size
+    }),
+  )
+
+  // Assert
+  expect(lines).toEqual([1, 1, 1, 1])
+})
+
+test('a press on a tab of the stage moves the strip and the tab mark in 240 ms or less', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/atlas/components/drawer')
+  await expect(page.locator('.stage-view')).toHaveAttribute(
+    'data-phase',
+    'ready',
+  )
+
+  // Act
+  await page.locator('.stage-tab').nth(1).click()
+  const durations = await page.evaluate(() =>
+    document.documentElement
+      .getAnimations({ subtree: true })
+      .filter(
+        (animation) =>
+          animation.id === 'entry-stage-tab' ||
+          (animation.effect instanceof KeyframeEffect &&
+            animation.effect.pseudoElement?.startsWith('::view-transition')),
+      )
+      .map((animation) => Number(animation.effect?.getTiming().duration)),
+  )
+
+  // Assert
+  expect(durations.length).toBeGreaterThan(0)
+  expect(Math.max(...durations)).toBeLessThanOrEqual(240)
+})
+
+for (const address of [
+  '/atlas/components/drawer',
+  '/atlas/components/property-filter',
+]) {
+  test(`on a phone the accessibility tree of ${address} wraps: no line is cut and nothing scrolls sideways`, async ({
+    browser,
+  }) => {
+    // Arrange
+    const context = await browser.newContext({
+      viewport: PHONE,
+      hasTouch: true,
+    })
+    const page = await context.newPage()
+    await page.goto(address)
+    await page
+      .getByRole('button', { name: 'Accessibility tree' })
+      .first()
+      .click()
+    const tree = page.locator('.stage-tree').filter({ visible: true })
+    await expect(tree).toBeVisible()
+
+    // Act
+    const sizes = await tree.evaluate((element) => ({
+      scrollWidth: element.scrollWidth,
+      clientWidth: element.clientWidth,
+    }))
+    await context.close()
+
+    // Assert
+    expect(sizes.scrollWidth).toBeLessThanOrEqual(sizes.clientWidth)
+  })
+}
