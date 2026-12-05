@@ -186,7 +186,7 @@ export function exhibitionPageView(
   // The tag belongs on an exhibition's page only
   if (!exhibition) {
     throw new Error(
-      `<ExhibitionPage> is on ${pageAddress}, which is no exhibition’s page. It belongs in the files under content/exhibitions/ with type: exhibition.`,
+      `<ExhibitionPage> is on ${pageAddress}, which is no exhibition's page. It belongs in the files under content/exhibitions/ with type: exhibition.`,
     )
   }
   const touchedEntries = entriesOfExhibition(catalog, exhibition).map(
@@ -257,7 +257,7 @@ export function exhibitionPieceView(
   // The tag belongs on an exhibition's page only
   if (!exhibition) {
     throw new Error(
-      `<ExhibitionPiece> is on ${pageAddress}, which is no exhibition’s page. It belongs in the body of a file under content/exhibitions/ with type: exhibition.`,
+      `<ExhibitionPiece> is on ${pageAddress}, which is no exhibition's page. It belongs in the body of a file under content/exhibitions/ with type: exhibition.`,
     )
   }
   const index = exhibition.pieces.findIndex(({ id }) => id === pieceId)

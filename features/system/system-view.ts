@@ -84,7 +84,7 @@ export function systemPageView(
   // The tag belongs on a system's page only
   if (!system) {
     throw new Error(
-      `<SystemPage> is on ${pageAddress}, which is no system’s page. It belongs in the files under content/systems/ with type: system.`,
+      `<SystemPage> is on ${pageAddress}, which is no system's page. It belongs in the files under content/systems/ with type: system.`,
     )
   }
   const atlasNames = atlasNamesOf(catalog, rows, system)

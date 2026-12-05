@@ -79,6 +79,9 @@ test('keeps every code with the meaning it was given: none is renumbered or reus
       DW2205:
         'A version of CHANGELOG.md names an area that does not exist, or one twice',
       DW2206: 'The numbers of a version of CHANGELOG.md do not add up',
+      DW3101: 'A title is not in sentence case',
+      DW3102: 'A text holds a curly quotation mark',
+      DW3103: "A sentence of the site's own has an American spelling",
       DW1901: 'An exhibition is not at content/exhibitions/<slug>.mdx',
       DW1902: "A page in the exhibitions' folder is no exhibition",
       DW1903: 'Two exhibitions have one title',

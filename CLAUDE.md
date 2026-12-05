@@ -35,8 +35,13 @@ A reference site about interface design for developers who build UI with a codin
   the keywords as one string each, matches a finished word as that word (a plural folds to its singular) and the word
   still being typed by its first letters, counts the length of a field at 0.25 (`LENGTH_NORMALIZATION`; Orama's
   default of 0.75 let an entry with few keywords outrank the entry a question was about), and ranks again by the
-  share of the question's weight a page holds, a term weighing what its rarity in the index gives it. An upgrade of
-  Blume needs it made anew; `lib/blume-search.test.ts` and `scripts/blume-search-patch.test.ts` fail without it.
+  share of the question's weight a page holds, a term weighing what its rarity in the index gives it. It also indexes
+  each English word as the name of the group of words that stand for it (`SYNONYM_GROUPS` in `src/search/words.ts`:
+  "photo" and "picture"), and asks a question typed in Japanese in English as well, through `JAPANESE_VOCABULARY` (the
+  text of a page is English, and its Japanese phrases are five short lines). A group never holds two parts a reader
+  tells apart (tag, badge, chip); a new keyword of the vocabulary is written as the question holds it. The dialog's
+  marks stay on the query's own words. An upgrade of Blume needs it made anew; `lib/blume-search.test.ts` and
+  `scripts/blume-search-patch.test.ts` fail without it.
 - The same patch also changes what a reader sees of a search, and none of how it ranks (the little words, the plural
   fold and the separator moved from `orama-index.ts` to `src/search/words.ts`, which the dialog's marks read too):
   the dialog's `highlight` marks whole words the way the index matches them, and its windows of text begin and end
@@ -185,6 +190,8 @@ no-preference`.
   (`specimen-recording.ts`); it never removes a file, and every file it writes can be made again from the code.
   `check-content.ts` (`pnpm check`) runs Blume's check and fails on any diagnostic and any warning.
   `fix-keywords.ts` with `entry-keywords.ts` (`pnpm keywords:fix`) writes the derived search keywords into the entries.
+  `fix-writing.ts` with `lib/writing-fixes.ts` (`pnpm writing:fix`) writes the three rules of the site's words into every
+  page and variant file: sentence case for a title, straight marks, British spelling (below, "The site's words").
   `changelog-draft.ts` (`pnpm changelog:draft`, git through `changelog-git.ts`) prints the next version's section of
   `CHANGELOG.md`: the counts of the catalog and the names added since the last tag.
   `search-dev-set.ts` (`pnpm search:dev`, after `pnpm build`) ranks the development questions of
@@ -308,6 +315,11 @@ no-preference`.
   so the entry's copy finds the entry by its title, which the catalog keeps unique (DW1206).
 - Entry search keywords are the words `deriveSearchKeywords` gets from `otherNames`, `describedAs` and `describedAsJa`.
   The build fails when `search.keywords` differ (DW1204); `pnpm keywords:fix` writes them.
+- The words of the site follow three rules (`DESIGN.md`, "The site's words"), which the catalog holds every page and
+  variant file to: a title in sentence case (DW3101, `PROPER_NAMES` in `lib/writing-rules.ts` for a proper name), the
+  straight marks `'` and `"` and never `’ “ ”` (DW3102, in the chrome's code too: `site-marks.test.ts`), and British
+  spelling in the site's own sentences (DW3103; a name, a CSS name and a quoted term keep their source's spelling).
+  `pnpm writing:fix` writes the fix of all three.
 - After changing a specimen, run `pnpm specimens:record`, look at the stills and commit what it writes.
   `tests/site/lens.spec.ts` fails on any difference of the tree. `tests/site/stills.spec.ts` fails on a difference in
   what it compares: the computed styles, sizes and places of the specimen's elements, exactly, with the fingerprints
