@@ -1,0 +1,63 @@
+---
+title: 'Responsive images'
+description: 'Responsive images use srcset and sizes to offer several versions of an image so that the browser chooses the one suited to the device.'
+type: term
+mode: wide
+area: devices
+otherNames:
+  - 'srcset'
+  - 'sizes attribute'
+  - 'Resolution switching'
+describedAs:
+  - 'a picture that loads a small file on a phone and a big file on a large screen'
+  - 'one image offered in several sizes so the browser picks the right one'
+describedAsJa:
+  - '携帯では小さなファイル、大きな画面では大きなファイルを読む画像'
+  - '複数の大きさを用意して、ブラウザが適切なものを選ぶ1枚の画像'
+notTheSameAs: []
+usedFor: 'Photo-heavy pages such as shops, news sites and portfolios show the same picture to a small phone and to a large sharp monitor. Offering several sizes lets each device fetch only what it needs, which saves data and speeds up loading while keeping the picture crisp. Reserving the space in advance also stops the text from jumping when the image appears.'
+checks:
+  - 'The img element has a srcset with at least three files, each with a w descriptor.'
+  - 'A sizes attribute describes how wide the image is drawn.'
+  - 'A 2x screen with a 320 px slot loads the 640 w file.'
+  - 'The img has width and height attributes and alt text.'
+  - 'The page does not shift when the image loads.'
+read:
+  - title: 'Using responsive images in HTML'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Responsive_images'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the heading "Using responsive images in HTML" and the text under it'
+  - title: 'Responsive Images Done Right: A Guide To And srcset'
+    url: 'https://www.smashingmagazine.com/2014/05/responsive-images-done-right-guide-picture-srcset/'
+    publisher: 'Smashing Magazine'
+    kind: 'Article'
+    lookFor: 'the paragraph that begins "Responsive Images Done Right: A Guide To And srcset" and uses the name "Responsive images"'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - srcset
+    - sizes attribute
+    - resolution switching
+    - picture
+    - loads
+    - small
+    - file
+    - phone
+    - big
+    - large
+    - screen
+    - one
+    - image
+    - offered
+    - several
+    - browser
+    - picks
+    - right
+    - 携帯では小さなファイル、大きな画面では大きなファイルを読む画像
+    - 複数の大きさを用意して、ブラウザが適切なものを選ぶ1枚の画像
+---
+
+<EntryPage />

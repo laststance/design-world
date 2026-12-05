@@ -1,0 +1,478 @@
+<main class="sp" id="sp-top">
+  <h1>Table</h1>
+  <p class="lead">
+    The same small table in seven forms. Each one has a header row, and each
+    form is named.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Default</h2>
+      <p class="note">Header row on top, one thin rule under each row.</p>
+      <table class="">
+        <thead>
+          <tr>
+            <th scope="col">File</th>
+            <th scope="col">Size</th>
+            <th scope="col">Updated</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">plan.txt</th>
+            <td>4 KB</td>
+            <td>Mon</td>
+          </tr>
+          <tr>
+            <th scope="row">notes.txt</th>
+            <td>12 KB</td>
+            <td>Tue</td>
+          </tr>
+          <tr>
+            <th scope="row">budget.txt</th>
+            <td>8 KB</td>
+            <td>Wed</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="cell">
+      <h2 class="state">Striped</h2>
+      <p class="note">
+        Every second row has a lighter ground, so the eye keeps its line.
+      </p>
+      <table class="t-striped">
+        <thead>
+          <tr>
+            <th scope="col">File</th>
+            <th scope="col">Size</th>
+            <th scope="col">Updated</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">plan.txt</th>
+            <td>4 KB</td>
+            <td>Mon</td>
+          </tr>
+          <tr>
+            <th scope="row">notes.txt</th>
+            <td>12 KB</td>
+            <td>Tue</td>
+          </tr>
+          <tr>
+            <th scope="row">budget.txt</th>
+            <td>8 KB</td>
+            <td>Wed</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="cell">
+      <h2 class="state">Bordered</h2>
+      <p class="note">A line on every side of every cell.</p>
+      <table class="t-bordered">
+        <thead>
+          <tr>
+            <th scope="col">File</th>
+            <th scope="col">Size</th>
+            <th scope="col">Updated</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">plan.txt</th>
+            <td>4 KB</td>
+            <td>Mon</td>
+          </tr>
+          <tr>
+            <th scope="row">notes.txt</th>
+            <td>12 KB</td>
+            <td>Tue</td>
+          </tr>
+          <tr>
+            <th scope="row">budget.txt</th>
+            <td>8 KB</td>
+            <td>Wed</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="cell">
+      <h2 class="state">With caption</h2>
+      <p class="note">The caption names the table and sits on top.</p>
+      <table class="">
+        <caption>
+          Files in the Q3 folder
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">File</th>
+            <th scope="col">Size</th>
+            <th scope="col">Updated</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">plan.txt</th>
+            <td>4 KB</td>
+            <td>Mon</td>
+          </tr>
+          <tr>
+            <th scope="row">notes.txt</th>
+            <td>12 KB</td>
+            <td>Tue</td>
+          </tr>
+          <tr>
+            <th scope="row">budget.txt</th>
+            <td>8 KB</td>
+            <td>Wed</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover row</h2>
+      <p class="note">
+        The row under the pointer gets a lighter ground and a bar on its left.
+        The second row holds it on.
+      </p>
+      <table class="t-hover">
+        <thead>
+          <tr>
+            <th scope="col">File</th>
+            <th scope="col">Size</th>
+            <th scope="col">Updated</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">plan.txt</th>
+            <td>4 KB</td>
+            <td>Mon</td>
+          </tr>
+          <tr class="is-hover">
+            <th scope="row">notes.txt</th>
+            <td>12 KB</td>
+            <td>Tue</td>
+          </tr>
+          <tr>
+            <th scope="row">budget.txt</th>
+            <td>8 KB</td>
+            <td>Wed</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="cell">
+      <h2 class="state">Compact</h2>
+      <p class="note">Less padding in each cell, so more rows fit.</p>
+      <table class="t-compact">
+        <thead>
+          <tr>
+            <th scope="col">File</th>
+            <th scope="col">Size</th>
+            <th scope="col">Updated</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">plan.txt</th>
+            <td>4 KB</td>
+            <td>Mon</td>
+          </tr>
+          <tr>
+            <th scope="row">notes.txt</th>
+            <td>12 KB</td>
+            <td>Tue</td>
+          </tr>
+          <tr>
+            <th scope="row">budget.txt</th>
+            <td>8 KB</td>
+            <td>Wed</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Scrolling</h2>
+      <p class="note">
+        When the table is wider than the screen, only the table scrolls
+        sideways. Tab to it and use the arrow keys.
+      </p>
+      <div
+        class="scroll"
+        tabindex="0"
+        role="region"
+        aria-label="Files table, scrolls sideways"
+      >
+        <table class="t-wide">
+          <thead>
+            <tr>
+              <th scope="col">File</th>
+              <th scope="col">Owner</th>
+              <th scope="col">Size</th>
+              <th scope="col">Updated</th>
+              <th scope="col">Status</th>
+              <th scope="col">Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">plan.txt</th>
+              <td>Team A</td>
+              <td>4 KB</td>
+              <td>Mon</td>
+              <td>Final</td>
+              <td>Ready to send</td>
+            </tr>
+            <tr>
+              <th scope="row">notes.txt</th>
+              <td>Team B</td>
+              <td>12 KB</td>
+              <td>Tue</td>
+              <td>Draft</td>
+              <td>Needs a second look</td>
+            </tr>
+            <tr>
+              <th scope="row">budget.txt</th>
+              <td>Team A</td>
+              <td>8 KB</td>
+              <td>Wed</td>
+              <td>Final</td>
+              <td>Sent to the client</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp fieldset,
+  .sp figure {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .val {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #f5f5f5;
+    overflow-wrap: anywhere;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .choice {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .sp .choice legend {
+    padding: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .mark {
+    display: inline-block;
+    width: 1.25em;
+    flex: none;
+    font-weight: 700;
+  }
+  .sp .ok .mark {
+    color: #7cb7ff;
+  }
+  .sp .list {
+    display: grid;
+    gap: 4px;
+  }
+  .sp .list li {
+    display: flex;
+    gap: 8px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+  }
+  .sp summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  .sp summary::-webkit-details-marker {
+    display: none;
+  }
+  .sp summary::before {
+    content: '+';
+    width: 1em;
+    font-weight: 700;
+  }
+  .sp details[open] > summary::before {
+    content: '\2212';
+  }
+  .sp table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    text-align: left;
+  }
+  .sp caption {
+    padding: 0 0 8px;
+    text-align: left;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #f5f5f5;
+    caption-side: top;
+  }
+  .sp th,
+  .sp td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid #3a3a3a;
+    color: #d4d4d4;
+  }
+  .sp thead th {
+    font-weight: 600;
+    color: #f5f5f5;
+    border-bottom: 2px solid #7a7a7a;
+  }
+  .sp tbody th {
+    font-weight: 500;
+    color: #f5f5f5;
+  }
+  .sp .t-striped tbody tr:nth-child(even) {
+    background: #232323;
+  }
+  .sp .t-bordered th,
+  .sp .t-bordered td {
+    border: 1px solid #6b6b6b;
+  }
+  .sp .t-hover tbody tr:hover,
+  .sp .t-hover tbody tr.is-hover {
+    background: #26364d;
+  }
+  .sp .t-hover tbody tr:hover th,
+  .sp .t-hover tbody tr.is-hover th {
+    box-shadow: inset 4px 0 0 #7cb7ff;
+  }
+  .sp .t-compact th,
+  .sp .t-compact td {
+    padding: 4px 8px;
+    font-size: 0.8125rem;
+  }
+  .sp .scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid #3a3a3a;
+    border-radius: 8px;
+  }
+  .sp .t-wide {
+    min-width: 34rem;
+  }
+  .sp .t-wide th,
+  .sp .t-wide td {
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+</style>

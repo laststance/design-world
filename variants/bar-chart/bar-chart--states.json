@@ -1,0 +1,12 @@
+{
+  "id": "bar-chart--states",
+  "entry": "bar-chart",
+  "title": "Invoices per month",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Four months of invoices as default, labelled, horizontal, stacked and grouped bars, with real hover, focus and a radio group for the selected bar.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "bar-chart/states.html"
+}

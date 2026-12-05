@@ -1,0 +1,26 @@
+- main:
+  - heading "Product listing page at three widths" [level=1]
+  - paragraph: One common layout, drawn at one quarter size. The numbers match the list beside each drawing.
+  - heading "At 1280 px" [level=2]
+  - list:
+    - listitem: "1 Header: logo, search, cart"
+    - listitem: "2 Filters: a side column, always open"
+    - listitem: "3 Sort: above the grid"
+    - listitem: "4 Grid: 4 columns of product cards"
+    - listitem: "5 Pagination: below the grid"
+  - heading "At 768 px" [level=2]
+  - list:
+    - listitem: "1 Header: logo, search, cart"
+    - listitem: "2 Filters: folded behind a button"
+    - listitem: "3 Sort: beside Filters"
+    - listitem: "4 Grid: 3 columns of product cards"
+    - listitem: "5 Pagination: below the grid"
+  - group: + Filters (2 on)
+  - heading "At 390 px" [level=2]
+  - list:
+    - listitem: "1 Header: logo, search, cart"
+    - listitem: "2 Filters: a button that opens a panel"
+    - listitem: "3 Sort: beside Filters"
+    - listitem: "4 Grid: 2 columns of product cards"
+    - listitem: 5 Load more, or pages
+  - group: + Filters (2 on)

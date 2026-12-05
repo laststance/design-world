@@ -1,0 +1,14 @@
+- main:
+  - heading "Screen reader only text" [level=1]
+  - paragraph: Text can leave the screen and stay in the page. Turn on the check box to see the words that are hidden.
+  - checkbox "Show the hidden text"
+  - text: Show the hidden text
+  - heading "Visible" [level=2]
+  - paragraph: The word Delete is on screen for everyone.
+  - button "Delete"
+  - heading "Visually hidden" [level=2]
+  - paragraph: "Only the icon shows. A screen reader says: Delete invoice 1042. Turn on the check box to see the hidden words."
+  - button "Delete invoice 1042"
+  - heading "Display none (broken)" [level=2]
+  - paragraph: The words are removed from the page, so a screen reader says nothing for this icon.
+  - code: "display: none"

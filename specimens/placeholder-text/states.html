@@ -1,0 +1,288 @@
+<main class="sp" id="sp-top">
+  <h1>Placeholder: kept and broken</h1>
+  <p class="lead">
+    A placeholder is a faint example inside an empty box. It goes away on the
+    first key, so it cannot be the label.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Empty</h2>
+      <div class="field">
+        <label class="lbl" for="ph-empty">Work email</label>
+        <input
+          class="in"
+          id="ph-empty"
+          type="email"
+          placeholder="name@example.com"
+          autocomplete="off"
+        />
+      </div>
+      <p class="note">
+        <span class="ok">Kept:</span> A label names the box. The grey example
+        shows the shape. Type here and it vanishes.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Typing</h2>
+      <div class="field">
+        <label class="lbl" for="ph-typing">Work email</label>
+        <input
+          class="in"
+          id="ph-typing"
+          type="email"
+          value="team@example.com"
+          placeholder="name@example.com"
+          autocomplete="off"
+        />
+      </div>
+      <p class="note">
+        <span class="ok">Kept:</span> The example is gone. The label still says
+        what the box is for.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover (held on)</h2>
+      <div class="field">
+        <label class="lbl" for="ph-hover">Work email</label>
+        <input
+          class="in is-hover"
+          id="ph-hover"
+          type="email"
+          placeholder="name@example.com"
+          autocomplete="off"
+        />
+      </div>
+      <p class="note">
+        <span class="ok">Kept:</span> The box edge is lighter. The example
+        stays.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus (held on)</h2>
+      <div class="field">
+        <label class="lbl" for="ph-focus">Work email</label>
+        <input
+          class="in is-focus"
+          id="ph-focus"
+          type="email"
+          placeholder="name@example.com"
+          autocomplete="off"
+        />
+      </div>
+      <p class="note">
+        <span class="ok">Kept:</span> The ring shows. The example stays until
+        the first key.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">No label, empty</h2>
+      <div class="field">
+        <input
+          class="in"
+          id="ph-bare"
+          type="email"
+          placeholder="Work email"
+          aria-label="Work email"
+          autocomplete="off"
+        />
+      </div>
+      <p class="note">
+        <span class="no">Broken:</span> The placeholder is the only name for the
+        box.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">No label, typing</h2>
+      <div class="field">
+        <input
+          class="in"
+          id="ph-bare-typing"
+          type="email"
+          value="team@example.com"
+          placeholder="Work email"
+          aria-label="Work email"
+          autocomplete="off"
+        />
+      </div>
+      <p class="note">
+        <span class="no">Broken:</span> The name vanished. Nothing says what
+        this box is for.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.875em;
+    line-height: 1;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #8a8a8a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .btn:hover,
+  .sp .btn.is-hover {
+    border-color: #d4d4d4;
+    background: #2c2c2c;
+  }
+  .sp .btn:active {
+    background: #3a3a3a;
+  }
+  .sp .btn:focus-visible,
+  .sp .btn.is-focus,
+  .sp .in:focus-visible,
+  .sp .in.is-focus,
+  .sp a:focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .in {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #8a8a8a;
+    border-radius: 8px;
+    background: #0a0a0a;
+    color: #f5f5f5;
+    font: inherit;
+  }
+  .sp .in:hover,
+  .sp .in.is-hover {
+    border-color: #d4d4d4;
+  }
+  .sp .in::placeholder {
+    color: #a3a3a3;
+    opacity: 1;
+  }
+  .sp .ctl {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 44px;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  .sp .ctl input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .ctl:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .btn,
+    .sp .in {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+    }
+  }
+  .sp .lbl {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #e5e5e5;
+  }
+  .sp .ok,
+  .sp .no {
+    font-weight: 700;
+  }
+  .sp .ok {
+    color: #7cb7ff;
+  }
+  .sp .no {
+    color: #ffb4ab;
+  }
+</style>

@@ -1,0 +1,18 @@
+- main:
+  - heading "Touch targets at three sizes" [level=1]
+  - paragraph: The same page numbers drawn at 24, 44 and 48 px. The dashed circle is a fingertip about 44 px wide.
+  - checkbox "Show the fingertip" [checked]
+  - text: Show the fingertip
+  - heading "24 px" [level=2]
+  - text: 1 2 3
+  - paragraph: 24 × 24 px, 4 px apart. The lowest size the W3C minimum rule allows. The fingertip also covers the neighbours. A drawing, not pressable.
+  - heading "44 px" [level=2]
+  - button "Page 1"
+  - button "Page 2"
+  - button "Page 3"
+  - paragraph: 44 × 44 px, 8 px apart. The fingertip fits on one target. These buttons work.
+  - heading "48 px" [level=2]
+  - button "Page 1"
+  - button "Page 2"
+  - button "Page 3"
+  - paragraph: 48 × 48 px, 8 px apart. The fingertip fits with room to spare. These buttons work.

@@ -1,0 +1,68 @@
+---
+title: 'Mobile-first design'
+description: 'Mobile-first design starts with the smallest screen and constraints, then progressively adds layout and features for larger viewports.'
+type: term
+mode: wide
+area: devices
+otherNames:
+  - 'Mobile first'
+  - 'Mobile-first CSS'
+  - 'min-width queries'
+describedAs:
+  - 'designing the phone screen first and adding more for larger screens'
+  - 'base styles written for small screens that grow with wider windows'
+describedAsJa:
+  - 'まず携帯の画面を作り、大きな画面向けに足していく設計'
+  - '小さな画面向けを基本にして、窓が広いと増える書き方'
+notTheSameAs:
+  - entry: responsive-layout
+    difference: 'a layout that adapts to the width, whatever order the CSS was written in'
+usedFor: 'Teams reach for it when a product has to work on a phone and still look good on a desktop. Designing the smallest screen first forces a decision about what matters most, and larger screens then gain columns and detail on top of that core. It sets the order of the work and the priorities, and does not mean the desktop gets less.'
+checks:
+  - 'The base styles have no media query and give one column.'
+  - 'Every media query uses min-width, none uses max-width.'
+  - 'Each wider layer adds columns without undoing the base.'
+  - 'The page has no sideways scroll at 390, 768 and 1280 px.'
+read:
+  - title: 'Mobile First Is NOT Mobile Only'
+    url: 'https://www.nngroup.com/articles/mobile-first-not-mobile-only/'
+    publisher: 'Nielsen Norman Group'
+    kind: 'Article'
+    lookFor: 'the heading "Mobile First Is NOT Mobile Only" and the text under it'
+  - title: 'Generic First CSS: New Thinking On Mobile First'
+    url: 'https://www.smashingmagazine.com/2018/12/generic-css-mobile-first/'
+    publisher: 'Smashing Magazine'
+    kind: 'Article'
+    lookFor: 'the heading "Generic First CSS: New Thinking On Mobile First" and the text under it'
+  - title: 'How to Develop and Test a Mobile-First Design in 2021'
+    url: 'https://css-tricks.com/how-to-develop-and-test-a-mobile-first-design-in-2021/'
+    publisher: 'CSS-Tricks'
+    kind: 'Article'
+    lookFor: 'the heading "How to Develop and Test a Mobile-First Design in 2021" and the text under it'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - mobile first
+    - mobile-first css
+    - min-width queries
+    - designing
+    - phone
+    - screen
+    - adding
+    - more
+    - larger
+    - screens
+    - base
+    - styles
+    - written
+    - small
+    - grow
+    - wider
+    - windows
+    - まず携帯の画面を作り、大きな画面向けに足していく設計
+    - 小さな画面向けを基本にして、窓が広いと増える書き方
+---
+
+<EntryPage />

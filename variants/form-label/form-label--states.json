@@ -1,0 +1,12 @@
+{
+  "id": "form-label--states",
+  "entry": "form-label",
+  "title": "Six label states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "It shows one label and box in the rest, hover, focus within, required, disabled and error states.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "form-label/states.html"
+}

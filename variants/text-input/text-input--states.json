@@ -1,0 +1,12 @@
+{
+  "id": "text-input--states",
+  "entry": "text-input",
+  "title": "Nine input states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "One text input in rest, hover, focus (each tried and held on), filled, disabled, read-only and error, each named.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "text-input/states.html"
+}

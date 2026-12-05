@@ -1,0 +1,429 @@
+<main class="sp" id="sp-top">
+  <h1>Heading structure</h1>
+  <p class="lead">
+    Heading levels h1 to h6 make the outline of a page. Here the same page is
+    drawn with its levels in order and with one level skipped.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">h1</h2>
+      <p class="note">One for the whole page. It names the page.</p>
+      <p class="o sz1"><span class="tg">h1</span>Invoices overview</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">h2</h2>
+      <p class="note">The main sections under the h1.</p>
+      <p class="o sz2"><span class="tg">h2</span>Open invoices</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">h3</h2>
+      <p class="note">The parts of one h2 section.</p>
+      <p class="o sz3"><span class="tg">h3</span>Due this week</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Levels in order</h2>
+      <p class="note">
+        Each level sits one step under the one above. Close a section to see how
+        a tree is read.
+      </p>
+      <ul class="tree">
+        <li class="o"><span class="tg">h1</span> Invoices overview</li>
+        <li class="m2">
+          <details class="dt" open>
+            <summary>
+              <span class="tg">h2</span> Open invoices<svg
+                class="chev"
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M6 9l6 6 6-6"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </summary>
+            <ul class="sub">
+              <li class="o"><span class="tg">h3</span> Due this week</li>
+              <li class="o"><span class="tg">h3</span> Overdue</li>
+            </ul>
+          </details>
+        </li>
+        <li class="m2">
+          <details class="dt" open>
+            <summary>
+              <span class="tg">h2</span> Paid invoices<svg
+                class="chev"
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M6 9l6 6 6-6"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </summary>
+            <ul class="sub">
+              <li class="o"><span class="tg">h3</span> This month</li>
+            </ul>
+          </details>
+        </li>
+      </ul>
+      <p class="verdict ok">
+        <svg
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M5 12l5 5 9-10"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          /></svg
+        >Passes: no level is skipped
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">A level skipped</h2>
+      <p class="note">
+        The h3 follows the h1 with no h2 between, so the outline has a hole.
+      </p>
+      <ul class="tree">
+        <li class="o"><span class="tg">h1</span> Invoices overview</li>
+        <li class="o m2">
+          <span class="tg">h3</span> Open invoices
+          <span class="gp"
+            ><svg
+              viewBox="0 0 24 24"
+              width="14"
+              height="14"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M12 4l9 16H3zM12 10v4M12 17h.01"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              /></svg
+            >Gap: no h2</span
+          >
+        </li>
+        <li class="o m2"><span class="tg">h2</span> Paid invoices</li>
+        <li class="o m3">
+          <span class="tg">h5</span> This month
+          <span class="gp"
+            ><svg
+              viewBox="0 0 24 24"
+              width="14"
+              height="14"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M12 4l9 16H3zM12 10v4M12 17h.01"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              /></svg
+            >Gap: no h3 or h4</span
+          >
+        </li>
+      </ul>
+      <p class="verdict no">
+        <svg
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M6 6l12 12M18 6L6 18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          /></svg
+        >Fails: a level jumps down by more than one
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp fieldset,
+  .sp legend {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .btn:hover,
+  .sp .btn.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .btn.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .says {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #f5f5f5;
+  }
+  .sp .verdict {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  .sp .verdict svg {
+    flex: none;
+  }
+  .sp .ok {
+    color: #6fdc8c;
+  }
+  .sp .no {
+    color: #ff8a8a;
+  }
+  .sp .wn {
+    color: #fbbf24;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+  }
+
+  .sp .o {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+  }
+  .sp .tg {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    height: 22px;
+    padding: 0 6px;
+    border: 1px solid #7a7a7a;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    line-height: 1;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .sz1 {
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp .sz2 {
+    font-size: 1.25rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .sp .sz3 {
+    font-size: 1.0625rem;
+    line-height: 1.35;
+    font-weight: 600;
+  }
+  .sp .tree {
+    display: grid;
+    gap: 8px;
+  }
+  .sp .sub {
+    display: grid;
+    gap: 4px;
+    margin: 8px 0 0 16px;
+  }
+  .sp .m2 {
+    margin-left: 16px;
+  }
+  .sp .m3 {
+    margin-left: 32px;
+  }
+  .sp .gp {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #fbbf24;
+  }
+
+  .sp .dt summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .sp .dt summary:hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .dt[open] .chev {
+    transform: rotate(180deg);
+  }
+  .sp .chev {
+    margin-left: auto;
+    flex: none;
+  }
+</style>

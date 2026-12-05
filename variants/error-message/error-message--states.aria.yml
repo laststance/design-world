@@ -1,0 +1,55 @@
+- main:
+  - heading "Error message" [level=1]
+  - paragraph: One email field in five situations, and one to try. A good message says what is wrong and how to fix it, and it never relies on red alone.
+  - heading "Hidden" [level=2]
+  - paragraph: Nothing is wrong yet, so only the hint shows.
+  - text: Email
+  - textbox "Email"
+  - paragraph: Use the address you sign in with.
+  - heading "Shown" [level=2]
+  - paragraph: The message replaces the hint. It starts with the word Error, so red is not the only cue.
+  - text: Email
+  - textbox "Email": mira@example
+  - paragraph:
+    - strong: "Error:"
+    - text: Enter an email like name@example.com
+  - heading "With error border" [level=2]
+  - paragraph: A 2 px border joins the message, so the eye finds the field at once.
+  - text: Email
+  - textbox "Email" [invalid]: mira@example
+  - paragraph:
+    - strong: "Error:"
+    - text: Enter an email like name@example.com
+  - heading "Fixed" [level=2]
+  - paragraph: The value is valid, so the border and the error text are gone.
+  - text: Email
+  - textbox "Email": mira@example.com
+  - paragraph:
+    - strong: "Fixed:"
+    - text: The address looks right.
+  - heading "Several errors" [level=2]
+  - paragraph: A summary at the top links to each field. Each field also keeps its own message.
+  - heading "There are 2 problems" [level=3]
+  - list:
+    - listitem:
+      - link "Enter a project name.":
+        - /url: "#sp-e5a"
+    - listitem:
+      - link "Enter an email like name@example.com":
+        - /url: "#sp-e5b"
+  - text: Project name
+  - textbox "Project name" [invalid]
+  - paragraph:
+    - strong: "Error:"
+    - text: Enter a project name.
+  - text: Email
+  - textbox "Email" [invalid]: mira@example
+  - paragraph:
+    - strong: "Error:"
+    - text: Enter an email like name@example.com
+  - heading "Try it" [level=2]
+  - paragraph: Type a wrong address, then press Tab. The message and border appear. Make the address valid and they go.
+  - text: Email
+  - textbox "Email":
+    - /placeholder: name@example.com
+  - paragraph: Use the address you sign in with.

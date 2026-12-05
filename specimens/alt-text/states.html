@@ -1,0 +1,328 @@
+<main class="sp" id="sp-top">
+  <h1>Alt text</h1>
+  <p class="lead">
+    The words that stand in for a picture. A screen reader says them aloud, and
+    they show where the picture fails to load.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Informative</h2>
+      <div class="pic" aria-hidden="true">
+        <span class="bar b1">12</span><span class="bar b2">20</span
+        ><span class="bar b3">31</span>
+      </div>
+      <p>
+        <code
+          >alt="Bar chart: paid invoices rose from 12 in May to 31 in
+          July"</code
+        >
+      </p>
+      <p class="note">
+        <span class="cap">Heard:</span> Image, bar chart: paid invoices rose
+        from 12 in May to 31 in July.
+      </p>
+      <p class="note">The text gives the facts that the picture gives.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Decorative (empty alt)</h2>
+      <div class="pic mid" aria-hidden="true">
+        <span class="line"></span><span class="dia"></span
+        ><span class="line"></span>
+      </div>
+      <p><code>alt=""</code></p>
+      <p class="note">
+        <span class="cap">Heard:</span> Nothing. The reader skips the picture.
+      </p>
+      <p class="note">
+        A flourish adds no facts. The attribute stays, with an empty value.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Missing</h2>
+      <div class="pic mid broken" aria-hidden="true">
+        <svg
+          class="big"
+          viewBox="0 0 32 32"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <rect x="4" y="6" width="24" height="20" rx="3" />
+          <path d="M4 20l7-6 5 5M18 17l3-3 7 6M14 10l4 6-3 4" />
+        </svg>
+      </div>
+      <p><code>no alt attribute at all</code></p>
+      <p class="note">
+        <span class="cap">Heard:</span> Image, chart-final-2.png. Some readers
+        say the file name.
+      </p>
+      <p class="note">
+        The reader has nothing real to say. Always write the attribute.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Try it: the picture fails to load</h2>
+      <fieldset class="seg">
+        <legend>Which alt value does the picture have?</legend>
+        <div class="row">
+          <label class="pick"
+            ><input
+              type="radio"
+              name="at-kind"
+              id="at-i"
+              checked
+            />Informative</label
+          >
+          <label class="pick"
+            ><input type="radio" name="at-kind" id="at-d" />Empty alt</label
+          >
+          <label class="pick"
+            ><input type="radio" name="at-kind" id="at-m" />Missing</label
+          >
+        </div>
+      </fieldset>
+      <p class="out out-i">
+        The page shows these words where the picture was:
+        <strong
+          >Bar chart: paid invoices rose from 12 in May to 31 in July</strong
+        >
+      </p>
+      <p class="out out-d">
+        The page shows <strong>nothing</strong> there. The gap closes and the
+        reader hears no extra words.
+      </p>
+      <p class="out out-m">
+        The page shows a broken-picture mark, and a screen reader may say the
+        file name <strong>chart-final-2.png</strong>.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp code,
+  .sp kbd {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+  .sp kbd {
+    display: inline-block;
+    padding: 1px 8px;
+    border: 1px solid #8a8a8a;
+    border-bottom-width: 3px;
+    border-radius: 6px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .ic {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-top: 3px;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+  }
+  .sp .opt,
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input,
+  .sp .pick input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .pick:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #1d2b3d;
+  }
+  .sp .seg {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp .seg legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+
+  .sp .pic {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 88px;
+    padding: 12px;
+    border: 1px solid #4a4a4a;
+    border-radius: 8px;
+    background: #0a0a0a;
+  }
+  .sp .pic.mid {
+    align-items: center;
+    justify-content: center;
+  }
+  .sp .bar {
+    display: flex;
+    justify-content: center;
+    flex: 1;
+    min-width: 0;
+    padding-top: 2px;
+    border-radius: 4px 4px 0 0;
+    background: #7cb7ff;
+    color: #0a0a0a;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .sp .b1 {
+    height: 24px;
+  }
+  .sp .b2 {
+    height: 40px;
+  }
+  .sp .b3 {
+    height: 62px;
+  }
+  .sp .line {
+    flex: 1;
+    height: 2px;
+    background: #7a7a7a;
+  }
+  .sp .dia {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    background: #7cb7ff;
+    transform: rotate(45deg);
+  }
+  .sp .broken {
+    border-style: dashed;
+    color: #b3b3b3;
+  }
+  .sp .big {
+    width: 40px;
+    height: 40px;
+  }
+  .sp strong {
+    font-weight: 600;
+    color: #f5f5f5;
+  }
+  .sp .out {
+    display: none;
+    padding: 12px;
+    border: 1px dashed #7a7a7a;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+  }
+  .sp:has(#at-i:checked) .out-i,
+  .sp:has(#at-d:checked) .out-d,
+  .sp:has(#at-m:checked) .out-m {
+    display: block;
+  }
+</style>

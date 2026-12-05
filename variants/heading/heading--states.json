@@ -1,0 +1,12 @@
+{
+  "id": "heading--states",
+  "entry": "heading",
+  "title": "Heading levels and anchors",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Three heading levels, an anchor link at rest and held on, and a truncated heading with a switch to show it whole.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "heading/states.html"
+}

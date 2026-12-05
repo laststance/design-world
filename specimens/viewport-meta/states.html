@@ -1,0 +1,383 @@
+<main class="sp" id="sp-top">
+  <h1>Viewport meta tag</h1>
+  <p class="lead">
+    One line in the page head decides whether a phone shows the page at its real
+    width or as a shrunk copy of a wide page. The two phones are drawings.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">With tag</h2>
+      <p class="note">
+        The head holds the tag. The page uses the phone’s real width, so text
+        stays readable.
+      </p>
+      <code class="src"
+        >&lt;meta name="viewport" content="width=device-width,
+        initial-scale=1"&gt;</code
+      >
+      <div class="ph2" aria-hidden="true">
+        <p class="tt">Invoices</p>
+        <p class="tx">Invoice 1041 is paid.</p>
+        <p class="tx">Invoice 1042 is due soon.</p>
+        <span class="bt">New invoice</span>
+      </div>
+      <p class="says">Page width used: 390 px. Text looks 16 px.</p>
+      <p class="verdict ok">
+        <svg
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M5 12l5 5 9-10"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          /></svg
+        >Passes: the layout fits the screen
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Without tag</h2>
+      <p class="note">
+        The head has no viewport meta tag. The phone lays the page out wide,
+        then shrinks it.
+      </p>
+      <p class="says">No viewport meta tag in the head.</p>
+      <div class="ph2" aria-hidden="true">
+        <div class="nv"><i></i><i></i><i></i><i></i></div>
+        <p class="tiny">Invoices</p>
+        <div class="cols">
+          <div class="cl"><i></i><i></i><i></i><i></i></div>
+          <div class="cl"><i></i><i></i><i></i><i></i></div>
+          <div class="cl"><i></i><i></i><i></i><i></i></div>
+        </div>
+        <span class="bt s">New invoice</span>
+      </div>
+      <p class="says">
+        Page width used: about 980 px, shrunk to fit. Text looks about 6 px.
+      </p>
+      <p class="verdict no">
+        <svg
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M6 6l12 12M18 6L6 18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          /></svg
+        >Fails: a tiny copy of the page
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Try it</h2>
+      <p class="note">Tick or clear the box to add or remove the tag.</p>
+      <label class="opt"
+        ><input type="checkbox" id="vm-on" checked />Tag in the head</label
+      >
+      <div class="ph2 on" aria-hidden="true">
+        <p class="tt">Invoices</p>
+        <p class="tx">Invoice 1041 is paid.</p>
+        <p class="tx">Invoice 1042 is due soon.</p>
+        <span class="bt">New invoice</span>
+      </div>
+      <div class="ph2 off" aria-hidden="true">
+        <div class="nv"><i></i><i></i><i></i><i></i></div>
+        <p class="tiny">Invoices</p>
+        <div class="cols">
+          <div class="cl"><i></i><i></i><i></i><i></i></div>
+          <div class="cl"><i></i><i></i><i></i><i></i></div>
+          <div class="cl"><i></i><i></i><i></i><i></i></div>
+        </div>
+        <span class="bt s">New invoice</span>
+      </div>
+      <p class="says">
+        <span class="on">Page width used: 390 px. Text looks 16 px.</span
+        ><span class="off"
+          >Page width used: about 980 px. Text looks about 6 px.</span
+        >
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp fieldset,
+  .sp legend {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .btn:hover,
+  .sp .btn.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .btn.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .says {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #f5f5f5;
+  }
+  .sp .verdict {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  .sp .verdict svg {
+    flex: none;
+  }
+  .sp .ok {
+    color: #6fdc8c;
+  }
+  .sp .no {
+    color: #ff8a8a;
+  }
+  .sp .wn {
+    color: #fbbf24;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+  }
+
+  .sp .src {
+    display: block;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #0a0a0a;
+    color: #f5f5f5;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+  .sp .ph2 {
+    width: 100%;
+    max-width: 9.5rem;
+    height: 14rem;
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    padding: 12px 10px;
+    border: 2px solid #4a4a4a;
+    border-radius: 18px;
+    background: #0a0a0a;
+    overflow: hidden;
+  }
+  .sp .ph2 .tt {
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    font-weight: 700;
+  }
+  .sp .ph2 .tx {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+  }
+  .sp .bt {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: 0 12px;
+    border-radius: 16px;
+    background: #7cb7ff;
+    color: #0a0a0a;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    justify-self: start;
+  }
+  .sp .bt.s {
+    min-height: 6px;
+    padding: 0 4px;
+    border-radius: 3px;
+    font-size: 0.25rem;
+    line-height: 1;
+  }
+  .sp .nv {
+    display: flex;
+    gap: 2px;
+  }
+  .sp .nv i {
+    flex: 1;
+    height: 3px;
+    background: #7a7a7a;
+  }
+  .sp .tiny {
+    font-size: 0.3125rem;
+    line-height: 1.2;
+    font-weight: 700;
+    color: #d4d4d4;
+  }
+  .sp .cols {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .sp .cl {
+    display: grid;
+    gap: 2px;
+  }
+  .sp .cl i {
+    height: 2px;
+    background: #7a7a7a;
+  }
+  .sp .off {
+    display: none;
+  }
+  .sp:has(#vm-on:not(:checked)) .off {
+    display: grid;
+  }
+  .sp:has(#vm-on:not(:checked)) .on {
+    display: none;
+  }
+  .sp .says span.off {
+    display: none;
+  }
+  .sp:has(#vm-on:not(:checked)) .says span.off {
+    display: inline;
+  }
+  .sp code,
+  .sp pre {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+  }
+</style>

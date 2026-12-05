@@ -1,0 +1,63 @@
+- main:
+  - heading "Checkout page" [level=1]
+  - paragraph: Four steps of one made-up order. Each step asks for one kind of detail and keeps the total in view.
+  - heading "Address" [level=2]
+  - paragraph: "Step 1 of 4: where the order goes."
+  - list:
+    - listitem: Address
+    - listitem: Shipping
+    - listitem: Payment
+    - listitem: Review
+  - text: Street address
+  - textbox "Street address"
+  - text: City
+  - textbox "City"
+  - text: Postcode
+  - textbox "Postcode"
+  - paragraph: Subtotal, 2 items 24.00
+  - button "Continue to shipping"
+  - heading "Shipping" [level=2]
+  - paragraph: "Step 2 of 4: pick a delivery. The total changes with the choice."
+  - list:
+    - listitem: Address
+    - listitem: Shipping
+    - listitem: Payment
+    - listitem: Review
+  - group "Delivery":
+    - text: Delivery
+    - radio "Standard, 3 to 5 days, free" [checked]
+    - text: Standard, 3 to 5 days, free
+    - radio "Express, next day, 4.00"
+    - text: Express, next day, 4.00
+  - paragraph: Total 24.00
+  - button "Continue to payment"
+  - heading "Payment" [level=2]
+  - paragraph: "Step 3 of 4: how the buyer pays."
+  - list:
+    - listitem: Address
+    - listitem: Shipping
+    - listitem: Payment
+    - listitem: Review
+  - text: Card number
+  - textbox "Card number"
+  - text: Expiry date
+  - textbox "Expiry date"
+  - text: Security code
+  - textbox "Security code"
+  - paragraph: Total 24.00
+  - button "Review order"
+  - heading "Review" [level=2]
+  - paragraph: "Step 4 of 4: everything in one place before paying."
+  - list:
+    - listitem: Address
+    - listitem: Shipping
+    - listitem: Payment
+    - listitem: Review
+  - term: Ship to
+  - definition: 12 Birch Lane, Fairview
+  - term: Method
+  - definition: Standard
+  - term: Pay with
+  - definition: Card ending 0000
+  - paragraph: Total 24.00
+  - button "Place order"

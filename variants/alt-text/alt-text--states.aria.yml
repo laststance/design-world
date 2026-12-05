@@ -1,0 +1,30 @@
+- main:
+  - heading "Alt text" [level=1]
+  - paragraph: The words that stand in for a picture. A screen reader says them aloud, and they show where the picture fails to load.
+  - heading "Informative" [level=2]
+  - paragraph:
+    - code: "alt=\"Bar chart: paid invoices rose from 12 in May to 31 in July\""
+  - paragraph: "Heard: Image, bar chart: paid invoices rose from 12 in May to 31 in July."
+  - paragraph: The text gives the facts that the picture gives.
+  - heading "Decorative (empty alt)" [level=2]
+  - paragraph:
+    - code: alt=""
+  - paragraph: "Heard: Nothing. The reader skips the picture."
+  - paragraph: A flourish adds no facts. The attribute stays, with an empty value.
+  - heading "Missing" [level=2]
+  - paragraph:
+    - code: no alt attribute at all
+  - paragraph: "Heard: Image, chart-final-2.png. Some readers say the file name."
+  - paragraph: The reader has nothing real to say. Always write the attribute.
+  - 'heading "Try it: the picture fails to load" [level=2]'
+  - group "Which alt value does the picture have?":
+    - text: Which alt value does the picture have?
+    - radio "Informative" [checked]
+    - text: Informative
+    - radio "Empty alt"
+    - text: Empty alt
+    - radio "Missing"
+    - text: Missing
+  - paragraph:
+    - text: "The page shows these words where the picture was:"
+    - strong: "Bar chart: paid invoices rose from 12 in May to 31 in July"

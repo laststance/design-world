@@ -1,0 +1,475 @@
+<main class="sp" id="sp-top">
+  <h1>Error message</h1>
+  <p class="lead">
+    One email field in five situations, and one to try. A good message says what
+    is wrong and how to fix it, and it never relies on red alone.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Hidden</h2>
+      <p class="note">Nothing is wrong yet, so only the hint shows.</p>
+      <div class="fld">
+        <label for="sp-e1">Email</label
+        ><input
+          class="input"
+          id="sp-e1"
+          type="email"
+          value=""
+          aria-describedby="sp-e1h"
+        />
+        <p class="hint" id="sp-e1h">Use the address you sign in with.</p>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Shown</h2>
+      <p class="note">
+        The message replaces the hint. It starts with the word Error, so red is
+        not the only cue.
+      </p>
+      <div class="fld">
+        <label for="sp-e2">Email</label
+        ><input
+          class="input"
+          id="sp-e2"
+          type="email"
+          value="mira@example"
+          aria-describedby="sp-e2m"
+        />
+        <p class="err" id="sp-e2m">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+            <circle
+              cx="8"
+              cy="8"
+              r="7"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            />
+            <path
+              d="M8 4v5M8 11v1"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            /></svg
+          ><span
+            ><strong>Error:</strong> Enter an email like name@example.com</span
+          >
+        </p>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">With error border</h2>
+      <p class="note">
+        A 2 px border joins the message, so the eye finds the field at once.
+      </p>
+      <div class="fld">
+        <label for="sp-e3">Email</label
+        ><input
+          class="input bad"
+          id="sp-e3"
+          type="email"
+          value="mira@example"
+          aria-describedby="sp-e3m"
+          aria-invalid="true"
+        />
+        <p class="err" id="sp-e3m">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+            <circle
+              cx="8"
+              cy="8"
+              r="7"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            />
+            <path
+              d="M8 4v5M8 11v1"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            /></svg
+          ><span
+            ><strong>Error:</strong> Enter an email like name@example.com</span
+          >
+        </p>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Fixed</h2>
+      <p class="note">
+        The value is valid, so the border and the error text are gone.
+      </p>
+      <div class="fld">
+        <label for="sp-e4">Email</label
+        ><input
+          class="input"
+          id="sp-e4"
+          type="email"
+          value="mira@example.com"
+          aria-describedby="sp-e4o"
+        />
+        <p class="err okmsg" id="sp-e4o">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+            <circle
+              cx="8"
+              cy="8"
+              r="7"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            />
+            <path
+              d="M5 8l2 2 4-4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            /></svg
+          ><span><strong>Fixed:</strong> The address looks right.</span>
+        </p>
+      </div>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Several errors</h2>
+      <p class="note">
+        A summary at the top links to each field. Each field also keeps its own
+        message.
+      </p>
+      <div class="sum">
+        <h3 class="sumt">There are 2 problems</h3>
+        <ul>
+          <li><a class="link" href="#sp-e5a">Enter a project name.</a></li>
+          <li>
+            <a class="link" href="#sp-e5b"
+              >Enter an email like name@example.com</a
+            >
+          </li>
+        </ul>
+      </div>
+      <div class="two">
+        <div class="fld">
+          <label for="sp-e5a">Project name</label
+          ><input
+            class="input bad"
+            id="sp-e5a"
+            type="text"
+            value=""
+            aria-invalid="true"
+            aria-describedby="sp-e5am"
+          />
+          <p class="err" id="sp-e5am">
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+              <circle
+                cx="8"
+                cy="8"
+                r="7"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              />
+              <path
+                d="M8 4v5M8 11v1"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              /></svg
+            ><span><strong>Error:</strong> Enter a project name.</span>
+          </p>
+        </div>
+        <div class="fld">
+          <label for="sp-e5b">Email</label
+          ><input
+            class="input bad"
+            id="sp-e5b"
+            type="email"
+            value="mira@example"
+            aria-describedby="sp-e5bm"
+            aria-invalid="true"
+          />
+          <p class="err" id="sp-e5bm">
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+              <circle
+                cx="8"
+                cy="8"
+                r="7"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              />
+              <path
+                d="M8 4v5M8 11v1"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              /></svg
+            ><span
+              ><strong>Error:</strong> Enter an email like
+              name@example.com</span
+            >
+          </p>
+        </div>
+      </div>
+    </section>
+    <section class="cell wide try">
+      <h2 class="state">Try it</h2>
+      <p class="note">
+        Type a wrong address, then press Tab. The message and border appear.
+        Make the address valid and they go.
+      </p>
+      <div class="fld">
+        <label for="sp-e6">Email</label
+        ><input
+          class="input"
+          id="sp-e6"
+          type="email"
+          required
+          placeholder="name@example.com"
+          aria-describedby="sp-e6h sp-e6m"
+        />
+        <p class="hint" id="sp-e6h">Use the address you sign in with.</p>
+        <p class="err" id="sp-e6m">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+            <circle
+              cx="8"
+              cy="8"
+              r="7"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            />
+            <path
+              d="M8 4v5M8 11v1"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            /></svg
+          ><span
+            ><strong>Error:</strong> Enter an email like name@example.com</span
+          >
+        </p>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .grid.one {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .cell.wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .tag {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+  .sp .stack {
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+  }
+  .sp :focus-visible,
+  .sp .is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+
+  .sp .fld {
+    display: grid;
+    gap: 4px;
+    width: 100%;
+    min-width: 0;
+  }
+  .sp .fld label {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    font-weight: 500;
+    color: #d4d4d4;
+  }
+  .sp .input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #8a8a8a;
+    border-radius: 8px;
+    background: #0a0a0a;
+    color: #f5f5f5;
+    font: inherit;
+  }
+  .sp .input::placeholder {
+    color: #a3a3a3;
+  }
+  .sp .input:focus-visible,
+  .sp .input.is-focus {
+    border-color: #7cb7ff;
+  }
+  .sp .input.bad {
+    border: 2px solid #ff6b6b;
+    padding: 0 11px;
+  }
+  .sp .hint {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .err {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #ff9a9a;
+  }
+  .sp .err svg {
+    flex: none;
+    margin-top: 2px;
+  }
+
+  .sp .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 4px;
+    color: #7cb7ff;
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+  .sp .link:hover,
+  .sp .link.is-hover {
+    color: #b5d6ff;
+    text-decoration-thickness: 3px;
+  }
+  .sp .link:focus-visible,
+  .sp .link.is-focus {
+    border-radius: 4px;
+  }
+  .sp .link:active,
+  .sp .link.is-active {
+    color: #fff;
+    background: #2c2c2c;
+    border-radius: 4px;
+  }
+  .sp .link.is-visited {
+    color: #c8b0ff;
+  }
+  .sp .link[aria-disabled='true'] {
+    color: #8a8a8a;
+    text-decoration-line: line-through;
+    cursor: not-allowed;
+  }
+
+  .sp .okmsg {
+    color: #7ee0a0;
+  }
+  .sp .sum {
+    display: grid;
+    gap: 4px;
+    padding: 12px;
+    border: 2px solid #ff6b6b;
+    border-radius: 8px;
+    background: #0a0a0a;
+  }
+  .sp .sumt {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.5;
+    font-weight: 600;
+  }
+  .sp .two {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .try .err {
+    display: none;
+  }
+  .sp .try .input:user-invalid {
+    border: 2px solid #ff6b6b;
+    padding: 0 11px;
+  }
+  .sp .try .input:user-invalid ~ .err {
+    display: flex;
+  }
+  .sp .try .input:user-invalid ~ .hint {
+    display: none;
+  }
+</style>
