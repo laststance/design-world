@@ -642,6 +642,156 @@ for (const { width, height } of [
   })
 }
 
+// One test for each width the columns stand side by side at
+for (const { width, height } of [
+  { width: 768, height: 1024 },
+  { width: 1280, height: 800 },
+]) {
+  test(`at ${String(width)} px the three columns are one height, with their bottom edges on one line, at rest and after a card moves`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width, height })
+    await openBoard(page)
+    const heightsOfColumns = async (): Promise<number[]> =>
+      page
+        .locator('[data-column-id]')
+        .evaluateAll((columns) =>
+          columns.map((column) => column.getBoundingClientRect().height),
+        )
+    const bottomsOfColumns = async (): Promise<number[]> =>
+      page
+        .locator('[data-column-id]')
+        .evaluateAll((columns) =>
+          columns.map((column) => column.getBoundingClientRect().bottom),
+        )
+
+    // Act
+    const heightsAtRest = await heightsOfColumns()
+    const bottomsAtRest = await bottomsOfColumns()
+    // Moving the last card of the first column to the empty one leaves two and two and one: the tallest changes
+    await page.getByRole('button', { name: 'Draft the checklist' }).focus()
+    await page.keyboard.press('Space')
+    await page.keyboard.press('ArrowRight')
+    await page.keyboard.press('ArrowRight')
+    await page.keyboard.press('Space')
+    const heightsAfterMove = await heightsOfColumns()
+    const bottomsAfterMove = await bottomsOfColumns()
+
+    // Assert
+    expect(heightsAtRest).toEqual([250, 250, 250])
+    expect(bottomsAtRest[1]).toBe(bottomsAtRest[0])
+    expect(bottomsAtRest[2]).toBe(bottomsAtRest[0])
+    expect(heightsAfterMove).toEqual([224, 224, 224])
+    expect(bottomsAfterMove[1]).toBe(bottomsAfterMove[0])
+    expect(bottomsAfterMove[2]).toBe(bottomsAfterMove[0])
+  })
+}
+
+/**
+ * Reads the State panel and the first column, as the reader sees them: the room that the panel leaves empty under the
+ * last line of its words (beyond its own padding), and where the first column starts.
+ *
+ * @param page - The board page.
+ * @returns The two numbers, in the page's pixels.
+ * @throws When the panel or a column is missing.
+ */
+async function readStatePanel(
+  page: Page,
+): Promise<{ emptyUnderWords: number; columnTop: number }> {
+  return page.evaluate(() => {
+    const panel = document
+      .querySelector('[data-board-phase]')
+      ?.closest('p')?.parentElement
+    const status = document.querySelector('[role="status"]')
+    const column = document.querySelector('[data-column-id]')
+    // A page without the panel or a column has nothing to read
+    if (!panel || !status || !column) {
+      throw new Error('The State panel or a column is missing.')
+    }
+    const style = getComputedStyle(panel)
+    return {
+      emptyUnderWords:
+        panel.getBoundingClientRect().bottom -
+        Number.parseFloat(style.paddingBottom) -
+        Number.parseFloat(style.borderBottomWidth) -
+        status.getBoundingClientRect().bottom,
+      columnTop: column.getBoundingClientRect().top,
+    }
+  })
+}
+
+// One test for each width the status panel has to hold at
+for (const { width, height } of [
+  { width: 390, height: 844 },
+  { width: 768, height: 1024 },
+  { width: 1280, height: 800 },
+]) {
+  test(`at ${String(width)} px no part of the State panel is empty, at rest and with the longest sentence the board says (a card picked up), and that sentence moves the columns by 0 px`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width, height })
+    await openBoard(page)
+    const atRest = await readStatePanel(page)
+
+    // Act
+    await page.getByRole('button', { name: 'Draft the checklist' }).focus()
+    await page.keyboard.press('Space')
+    await expect(page.getByRole('status')).toContainText(
+      'Picked up Draft the checklist, position 3 of 3 in To do.',
+    )
+    const withLongestSentence = await readStatePanel(page)
+
+    // Assert
+    expect(atRest.emptyUnderWords).toBeCloseTo(0, 1)
+    expect(withLongestSentence.emptyUnderWords).toBeCloseTo(0, 1)
+    expect(withLongestSentence.columnTop - atRest.columnTop).toBe(0)
+  })
+}
+
+test('the columns have concentric corners: the column is 21 px round (8 px of a card, 12 px of padding and 1 px of border), and so is the sample of a column on the key', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await openBoard(page)
+
+  // Act
+  const radii = await page.evaluate(() => {
+    const radiusOf = (selector: string): string => {
+      const element = document.querySelector(selector)
+      // A missing part has no radius to read
+      if (!element) {
+        throw new Error(`${selector} is missing.`)
+      }
+      return getComputedStyle(element).borderTopLeftRadius
+    }
+    const column = document.querySelector('[data-column-id="todo"]')
+    const style = column ? getComputedStyle(column) : null
+    return {
+      column: radiusOf('[data-column-id="todo"]'),
+      card: radiusOf('[data-column-id="todo"] [data-card-id]'),
+      emptySlot: radiusOf('[data-empty-column]'),
+      sampleColumn: radiusOf('[data-sample="drop-target"]'),
+      sampleCard: radiusOf('[data-sample="drop-target-card"]'),
+      inset:
+        Number.parseFloat(style?.paddingTop ?? '0') +
+        Number.parseFloat(style?.borderTopWidth ?? '0'),
+    }
+  })
+
+  // Assert
+  expect(radii).toEqual({
+    column: '21px',
+    card: '8px',
+    emptySlot: '8px',
+    sampleColumn: '21px',
+    sampleCard: '8px',
+    inset: 13,
+  })
+})
+
 test('the board page has no accessibility violations that axe finds, with a card in hand by keyboard', async ({
   page,
 }) => {

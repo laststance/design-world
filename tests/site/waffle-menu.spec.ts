@@ -125,6 +125,81 @@ test('a mouse press on the Apps button opens a panel of nine tiles under it, and
   await expect(page.getByRole('status')).toHaveText('Apps panel closed.')
 })
 
+/**
+ * Reads how a choice of the Network switch looks to the reader: how lit it is (its opacity and that of everything around
+ * it), the cursor it asks for, whether a pointer can reach it, and its fill.
+ *
+ * @param choice - The choice's radio, which stays in the page's tree but not in the accessibility tree while it is inert.
+ * @returns The computed values.
+ */
+async function choiceLookOf(choice: Locator): Promise<{
+  opacity: number
+  cursor: string
+  pointerEvents: string
+  background: string
+}> {
+  return choice.evaluate((element) => {
+    let opacity = 1
+    // The opacity of a parent dims everything in it, so the choice's own is multiplied by each parent's
+    for (let node: Element | null = element; node; node = node.parentElement) {
+      opacity *= Number(getComputedStyle(node).opacity)
+    }
+    const style = getComputedStyle(element)
+    return {
+      opacity: Math.round(opacity * 100) / 100,
+      cursor: style.cursor,
+      pointerEvents: style.pointerEvents,
+      background: style.backgroundColor,
+    }
+  })
+}
+
+test('while the panel is open the Network choice under it is dimmed to 0.6, asks for the default cursor and shows no hover, a press on it only closes the panel, and once the panel is closed it is as lit as before', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await openPage(page)
+  const slow = page.locator('[role="radio"]', { hasText: 'Slow network' })
+  const atRest = await choiceLookOf(slow)
+
+  // Act
+  await appsButton(page).click()
+  await expect(page.getByRole('dialog', { name: 'Apps' })).toBeVisible()
+  await settle(page)
+  const middle = await slow.boundingBox()
+  await page.mouse.move(
+    (middle?.x ?? 0) + (middle?.width ?? 0) / 2,
+    (middle?.y ?? 0) + (middle?.height ?? 0) / 2,
+  )
+  await settle(page)
+  const whilePanelIsOpen = await choiceLookOf(slow)
+  await page.mouse.down()
+  await page.mouse.up()
+  await expect(page.getByRole('dialog', { name: 'Apps' })).toBeHidden()
+  await settle(page)
+  await page.mouse.move(0, 0)
+  await settle(page)
+  const afterPanelCloses = await choiceLookOf(slow)
+
+  // Assert
+  expect(atRest).toEqual({
+    opacity: 1,
+    cursor: 'pointer',
+    pointerEvents: 'auto',
+    background: 'rgba(0, 0, 0, 0)',
+  })
+  expect(whilePanelIsOpen).toEqual({
+    opacity: 0.6,
+    cursor: 'default',
+    pointerEvents: 'none',
+    background: 'rgba(0, 0, 0, 0)',
+  })
+  expect(afterPanelCloses).toEqual(atRest)
+  // The press only closed the panel: the choice did not change
+  await expect(page.getByRole('radio', { name: 'Apps load' })).toBeChecked()
+})
+
 test('the panel is a dialog of buttons and not a menu, three tiles to a row, each an icon over its name', async ({
   page,
 }) => {

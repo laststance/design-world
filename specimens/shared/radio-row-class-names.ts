@@ -17,3 +17,13 @@ export const RADIO_GROUP_CLASS =
 /** One choice: a pill 44 px tall, filled when it is the one chosen, with a ring for the keyboard. */
 export const RADIO_CHOICE_CLASS =
   'inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full px-4 text-sm font-medium text-neutral-300 select-none hover:bg-white/10 hover:text-neutral-50 active:bg-white/20 data-checked:bg-neutral-100 data-checked:text-neutral-950 data-checked:hover:bg-neutral-100 data-checked:active:bg-neutral-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,color] motion-safe:duration-150'
+
+/**
+ * The look of a {@link RadioRow} that the page has made `inert` while a menu or a panel lies open over it: dimmed to
+ * 0.6, as a locked item of these specimens is, with the default cursor on every part of it and no hover or press (a
+ * press on it is the page's, which closes what is open, and the choice does not change). It stands on the element that
+ * carries the `inert` attribute and does nothing to a row that is not inert; the dim fades in and out where motion is
+ * welcome.
+ */
+export const INERT_RADIO_ROW_CLASS =
+  'inert:pointer-events-none inert:opacity-60 inert:**:cursor-default motion-safe:transition-opacity motion-safe:duration-150'

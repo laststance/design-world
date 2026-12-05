@@ -57,15 +57,20 @@ export const BULK_BAR_CLASS =
 
 /**
  * The region that holds the table: a focusable region with a name, which scrolls sideways where the table does not fit
- * (a phone) and leaves the page itself still. It keeps 16 px of room under the last row: WebKit paints the sideways scroll
- * bar over the bottom edge of what it holds, and the bar took the press on the lower part of the last row's check box
- * (a target of 44 by 26 px on a phone).
+ * (a phone) and leaves the page itself still. It is a container, so that {@link TABLE_CLASS} can ask how wide the
+ * region is and keep room under the last row only where a sideways scroll bar can stand.
  */
-export const REGION_CLASS = `overflow-x-auto pb-4 rounded-xl border border-white/10 bg-neutral-900/50 ${FOCUS_RING_CLASS}`
+export const REGION_CLASS = `@container overflow-x-auto rounded-xl border border-white/10 bg-neutral-900/50 ${FOCUS_RING_CLASS}`
 
-/** The table: columns that keep their width as rows come and go, and no narrower than a phone's width can hold. */
+/**
+ * The table: columns that keep their width as rows come and go, and no narrower than a phone's width can hold (40 rem).
+ * In a region narrower than that, which scrolls sideways, it keeps 16 px of room under the last row: WebKit paints the
+ * sideways scroll bar over the bottom edge of what the region holds, and the bar took the press on the lower part of the
+ * last row's check box (a target of 44 by 26 px on a phone). In a region as wide as the table there is no bar and no
+ * room. The two 40 rem are one number: the table's own minimum width is where the bar begins.
+ */
 export const TABLE_CLASS =
-  'w-full min-w-[40rem] table-fixed border-collapse text-left text-sm'
+  'w-full min-w-[40rem] table-fixed border-collapse text-left text-sm @max-[40rem]:mb-4'
 
 /** The caption of the table, a line of words that says what the table lists and how to sort it. */
 export const CAPTION_CLASS = 'px-3 py-2 text-left text-sm text-neutral-300'

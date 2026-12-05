@@ -1192,6 +1192,79 @@ test(
   },
 )
 
+/**
+ * Finds the point of a node's title that a press can land on while the node is half outside the sideways scroller: the
+ * middle of the title, or the last few pixels the scroller shows when the middle lies outside it.
+ *
+ * @param page - The graph page at a phone's width.
+ * @param nodeId - The node's id.
+ * @returns The point in the page's pixels.
+ * @throws When the title has no box on the screen.
+ */
+async function pointOnPartlyHiddenNode(
+  page: Page,
+  nodeId: string,
+): Promise<{ x: number; y: number }> {
+  const title = await centerOf(titleOf(page, nodeId))
+  const scrollerRight = await page
+    .locator('[data-specimen-overlay]')
+    .evaluate((element) => element.getBoundingClientRect().right)
+  return { x: Math.min(title.x, scrollerRight - 6), y: title.y }
+}
+
+test('a mouse press on a node that is half outside the sideways scroller at 390 px selects it and leaves the canvas where it is', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openGraph(page)
+  const scroller = page.locator('[data-specimen-overlay]')
+  const press = await pointOnPartlyHiddenNode(page, 'mix-1')
+
+  // Act
+  await page.mouse.move(press.x, press.y)
+  await page.mouse.down()
+  await page.mouse.up()
+  // The canvas would slide in the few hundred milliseconds after a press, if the press moved it
+  await page.waitForTimeout(500)
+
+  // Assert
+  expect(await scroller.evaluate((element) => element.scrollLeft)).toBe(0)
+  await expect(titleOf(page, 'mix-1')).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('Tab to a node that is half outside the sideways scroller at 390 px slides the canvas until the whole node shows', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openGraph(page)
+  const scroller = page.locator('[data-specimen-overlay]')
+
+  // Act
+  // Tab walks the first stops of the page until it comes to Mix 1's title
+  for (let stop = 0; stop < 12; stop += 1) {
+    await pressTab(page)
+    const isMix = await titleOf(page, 'mix-1').evaluate(
+      (element) => element === document.activeElement,
+    )
+    if (isMix) {
+      break
+    }
+  }
+  await expect(titleOf(page, 'mix-1')).toBeFocused()
+  const title = await titleOf(page, 'mix-1').boundingBox()
+  const scrollerRight = await scroller.evaluate(
+    (element) => element.getBoundingClientRect().right,
+  )
+
+  // Assert
+  expect(await scroller.evaluate((element) => element.scrollLeft)).toBe(98)
+  expect((title?.x ?? 0) + (title?.width ?? 0)).toBeLessThanOrEqual(
+    scrollerRight,
+  )
+})
+
 test.describe('with a touch screen', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })
 
@@ -1325,6 +1398,24 @@ test.describe('with a touch screen', () => {
     await expect
       .poll(async () => scroller.evaluate((element) => element.scrollLeft))
       .toBeGreaterThan(50)
+  })
+
+  test('a tap on a node that is half outside the sideways scroller selects it and leaves the canvas where it is', async ({
+    page,
+  }) => {
+    // Arrange
+    await openGraph(page)
+    const scroller = page.locator('[data-specimen-overlay]')
+    const tap = await pointOnPartlyHiddenNode(page, 'mix-1')
+
+    // Act
+    await page.touchscreen.tap(tap.x, tap.y)
+    // The canvas would slide in the few hundred milliseconds after a tap, if the tap moved it
+    await page.waitForTimeout(500)
+
+    // Assert
+    expect(await scroller.evaluate((element) => element.scrollLeft)).toBe(0)
+    await expect(titleOf(page, 'mix-1')).toHaveAttribute('aria-pressed', 'true')
   })
 
   test('ports, line handles and titles are targets that a finger presses over 44 by 44 px, as it lands on them', async ({
