@@ -35,6 +35,7 @@
     "specimens/drawer/Overlay.tsx",
     "specimens/drawer/Push.tsx",
     "specimens/drawer/Inline.tsx",
+    "specimens/file-upload/DropAndPaste.tsx",
     "specimens/kanban-board/Columns.tsx",
     "specimens/modal/Confirmation.tsx",
     "specimens/StaticSpecimen.tsx"
