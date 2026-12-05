@@ -750,6 +750,33 @@ characters (`DW1112`).
     (`calc(var(--u) * 3)`). Forty-nine `cqw` in eight containers took a third of a second to lay out on one machine and
     a second on another, and the page was not ready for two (`specimens/top-shelf/home-screen-band.html`).
 
+### Motion and place in a specimen
+
+The rules a specimen keeps in how it moves and where its controls stand. Each is held by the specs of the specimens that
+state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.spec.ts`, `applied-filters.spec.ts`).
+
+- **Every state change moves, and only under `prefers-reduced-motion: no-preference`:** a switch's knob and track, a tab,
+  a tile, a row, a check mark, a swapped word or glyph, and the entrance and the exit of a popup, card, tray or column.
+  Under `reduce` each shows at once. A transition names its properties (`transform`, `opacity`, a colour, a grid track),
+  never `all`, never `width`, `height` or `margin`, and takes 150 to 300ms so that a press can interrupt it.
+- **A popup leaves as it enters.** A popup that fades in from 95% over 150ms fades out the same way and is out of reach of
+  a press from its first leaving frame. A popup that is not Base UI's stays in the page, marked closed (`data-closed`),
+  and goes `invisible` through a transition on `visibility`, never through `display`. A list that fades out keeps the
+  rows it showed.
+- **A state glyph that is swapped cross-fades.** Every drawing a state can take stays in the page in one cell, and the
+  state's own is at full opacity; the box that carries it is one element in every state, so that its colour fades too.
+- **A control that is pressed again and again keeps its place.** A name that changes with each press (a month, a phase)
+  has one fixed width for every name it takes, centred, with tabular figures; a control that appears with a phase takes
+  free room at the end of a right-aligned row. A surface that opens above or beside a control is always laid out and
+  hidden with `visibility`, `opacity` and `pointer-events: none` while closed, so that opening it moves neither the
+  control nor the page.
+- **Hover stands under `@media (hover: hover)`, and a press state differs from hover.**
+- **A static specimen that must answer a press with no script** uses a `<button popovertarget>` that opens a hidden
+  `popover="manual"` element and reads `:popover-open` through `:has()`: it answers a mouse, a finger, Enter and Space
+  (a hidden check box answers no Enter).
+- **A bar keeps what it says on a phone.** Under 640px a bar's controls stand together on one row, and the status line
+  takes the row above and ends in an ellipsis: it is never hidden (`menu-bar-extra.spec.ts`).
+
 ## Patterns
 
 The named solutions that the code holds today. Each has a name, the places that use it and the rule an implementer
