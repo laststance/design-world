@@ -1,0 +1,14 @@
+{
+  "id": "fixed-positioning--corner-link-mark",
+  "entry": "fixed-positioning",
+  "title": "Corner link mark",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A link drawn as a triangle cut from the top-right corner of the window: it costs no layout, never covers the page's controls, and its colours decide how loud it is.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "fixed-positioning/corner-link-mark.html",
+  "sourceHash": "36c18970a16b9f0c4a3d602262e50f6c512975e51d62563ecf136afb7bef4ecb"
+}

@@ -1,0 +1,20 @@
+- main:
+  - link "View the source on the code host":
+    - /url: "#sp-top"
+  - text: Alder docs
+  - button "Open menu"
+  - heading "A page with a corner link" [level=1]
+  - paragraph: "The mark in the top right corner is a link to the source. It is fixed to the window: scroll this page and it stays where it is, while the header keeps its own controls clear of it."
+  - list:
+    - listitem: No room It is out of the flow, so nothing on the page moves to make space.
+    - listitem: Clear The menu button stands left of the corner's footprint, never under it.
+    - listitem: Whole triangle The link area is the triangle, at least 44 by 44 px inside it.
+  - paragraph: Scroll on. The corner stays in the same place on screen, whatever is under it.
+  - region "States and treatments":
+    - heading "States and treatments" [level=2]
+    - list:
+      - listitem: "Dark mark on bright triangle Loud: for a quiet dark page."
+      - listitem: Light mark on dark triangle Stays legible over a busy picture.
+      - listitem: Hover The fill brightens and the mark leans out.
+      - listitem: Focus A blue ring runs inside the cut edge.
+      - listitem: Press The fill darkens and the mark gives a little.

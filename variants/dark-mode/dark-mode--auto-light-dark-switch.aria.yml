@@ -1,0 +1,52 @@
+- main:
+  - heading "Theme of a docs page" [level=1]
+  - region "Preview of a docs page":
+    - paragraph: Alder docs
+    - radiogroup "Colour theme":
+      - radio "Auto" [checked]
+      - radio "Light"
+      - radio "Dark"
+    - article:
+      - heading "Keeping a list fresh" [level=2]
+      - paragraph: A list that is read again when the window comes back to the front never shows stale rows.
+      - code: const rows = useRows(id) rows.refresh()
+    - complementary:
+      - paragraph: Note
+      - paragraph: "Refreshing is quiet: the old rows stay until the new ones arrive."
+  - status: "Auto follows the system setting, which is dark: the page is dark."
+  - checkbox "Pretend the system setting is dark" [checked]
+  - text: Pretend the system setting is dark
+  - region "Paint the root":
+    - heading "Paint the root" [level=2]
+    - paragraph: A pull past the top edge shows the root element, so it takes the theme's page colour too.
+    - code: ":root[data-theme=\"dark\"] { color-scheme: dark; background: #0d0d12; color: #ececf2; }"
+    - 'figure "Root left as it was: the other theme shows"'
+    - 'figure "Root painted: the pull shows the theme"'
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every look of the page and of the switch, held still and named. Press an option above to see the page cross-fade.
+    - list:
+      - listitem:
+        - heading "Auto, system dark" [level=3]
+        - paragraph: "The first visit: no choice is made, so the page follows the system, which is dark."
+      - listitem:
+        - heading "Auto, system light" [level=3]
+        - paragraph: "The same choice on a light system: the page is light, and nobody had to press anything."
+      - listitem:
+        - heading "Light chosen" [level=3]
+        - paragraph: "The reader pressed Light: the page stays light even when the system is dark."
+      - listitem:
+        - heading "Dark chosen" [level=3]
+        - paragraph: "The reader pressed Dark: the page stays dark even when the system is light."
+      - listitem:
+        - heading "Halfway through the fade" [level=3]
+        - paragraph: Every surface and text crosses over at once, so for a moment the text reads at only 1.1 to 1 on its card. That is why the fade is a quarter of a second and no longer.
+      - listitem:
+        - heading "Option, hover" [level=3]
+        - paragraph: "The pointer is over an option: it brightens a little. A touch screen has no hover."
+      - listitem:
+        - heading "Option, focus" [level=3]
+        - paragraph: "The keyboard is on the switch: a ring in the page accent stands off the option. The arrow keys move between options."
+      - listitem:
+        - heading "Option, press" [level=3]
+        - paragraph: "A mouse button or a finger is down on an option: it turns darker while it is held."

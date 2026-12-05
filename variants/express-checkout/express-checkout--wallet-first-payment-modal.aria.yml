@@ -1,0 +1,14 @@
+- dialog "Support Thistle Works":
+  - button "Close"
+  - heading "Support Thistle Works" [level=2]
+  - paragraph: You will be charged £5.00.
+  - button "Quillmere Wallet Card 0000 , pay £5.00"
+  - button "See more"
+  - text: Pay with Email
+  - textbox "Email"
+  - radiogroup "Saved way to pay":
+    - radio "Saved card ending 0000" [checked]
+    - radio "Bank transfer"
+  - status
+  - button "Pay £5.00"
+  - paragraph: Payment is handled by Quillmere Payments. After paying you will see a thank-you page.
