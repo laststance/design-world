@@ -1,0 +1,473 @@
+<main class="sp" id="sp-top">
+  <h1>Shades and contrast</h1>
+  <p class="lead">
+    A palette role is more than one colour: a light shade, a base, a dark shade
+    and a text colour that reads on the base. Pick a role and check every pair
+    against the contrast minimum. The four roles are made up for this page.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Role and text size</h2>
+      <div class="ctl">
+        <fieldset>
+          <legend class="cap">Role</legend>
+          <div class="row">
+            <label class="pick"
+              ><input
+                class="vh"
+                type="radio"
+                name="sp-role"
+                id="r-ocean"
+                checked
+              />Ocean</label
+            >
+            <label class="pick"
+              ><input
+                class="vh"
+                type="radio"
+                name="sp-role"
+                id="r-moss"
+              />Moss</label
+            >
+            <label class="pick"
+              ><input
+                class="vh"
+                type="radio"
+                name="sp-role"
+                id="r-ember"
+              />Ember</label
+            >
+            <label class="pick"
+              ><input
+                class="vh"
+                type="radio"
+                name="sp-role"
+                id="r-sand"
+              />Sand</label
+            >
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend class="cap">Text size</legend>
+          <div class="row">
+            <label class="pick"
+              ><input
+                class="vh"
+                type="radio"
+                name="sp-size"
+                id="z-n"
+                checked
+              />Normal, 4.5 : 1</label
+            >
+            <label class="pick"
+              ><input class="vh" type="radio" name="sp-size" id="z-l" />Large, 3
+              : 1</label
+            >
+          </div>
+        </fieldset>
+      </div>
+    </section>
+
+    <section class="cell wide role role-ocean">
+      <h2 class="state">Ocean: light, base and dark shades</h2>
+      <div class="pairs">
+        <figure class="pair">
+          <div class="swatch" style="background: #d6e4fb; color: #123d7d">
+            Dark text on the light shade
+          </div>
+          <figcaption>
+            <code>#123d7d on #d6e4fb</code><b>8.22 : 1</b
+            ><span class="ok">Pass</span>
+          </figcaption>
+        </figure>
+        <figure class="pair">
+          <div class="swatch" style="background: #1d5fbf; color: #ffffff">
+            White text on the base
+          </div>
+          <figcaption>
+            <code>#ffffff on #1d5fbf</code><b>6.1 : 1</b
+            ><span class="ok">Pass</span>
+          </figcaption>
+        </figure>
+        <figure class="pair">
+          <div class="swatch" style="background: #123d7d; color: #ffffff">
+            White text on the dark shade
+          </div>
+          <figcaption>
+            <code>#ffffff on #123d7d</code><b>10.56 : 1</b
+            ><span class="ok">Pass</span>
+          </figcaption>
+        </figure>
+        <figure class="pair">
+          <div class="swatch" style="background: #d6e4fb; color: #1d5fbf">
+            The base used as text
+          </div>
+          <figcaption>
+            <code>#1d5fbf on #d6e4fb</code><b>4.75 : 1</b
+            ><span class="ok">Pass</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="cell wide role role-moss">
+      <h2 class="state">Moss: light, base and dark shades</h2>
+      <div class="pairs">
+        <figure class="pair">
+          <div class="swatch" style="background: #d8eddc; color: #1b4a24">
+            Dark text on the light shade
+          </div>
+          <figcaption>
+            <code>#1b4a24 on #d8eddc</code><b>8.32 : 1</b
+            ><span class="ok">Pass</span>
+          </figcaption>
+        </figure>
+        <figure class="pair">
+          <div class="swatch" style="background: #2f7a3d; color: #ffffff">
+            White text on the base
+          </div>
+          <figcaption>
+            <code>#ffffff on #2f7a3d</code><b>5.29 : 1</b
+            ><span class="ok">Pass</span>
+          </figcaption>
+        </figure>
+        <figure class="pair">
+          <div class="swatch" style="background: #1b4a24; color: #ffffff">
+            White text on the dark shade
+          </div>
+          <figcaption>
+            <code>#ffffff on #1b4a24</code><b>10.24 : 1</b
+            ><span class="ok">Pass</span>
+          </figcaption>
+        </figure>
+        <figure class="pair">
+          <div
+            aria-hidden="true"
+            class="swatch"
+            style="background: #d8eddc; color: #2f7a3d"
+          >
+            The base used as text
+          </div>
+          <figcaption>
+            <code>#2f7a3d on #d8eddc</code><b>4.3 : 1</b
+            ><span class="bad vn">Fail</span><span class="ok vl">Pass</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="cell wide role role-ember">
+      <h2 class="state">Ember: light, base and dark shades</h2>
+      <div class="pairs">
+        <figure class="pair">
+          <div class="swatch" style="background: #f8dcd6; color: #7a2313">
+            Dark text on the light shade
+          </div>
+          <figcaption>
+            <code>#7a2313 on #f8dcd6</code><b>7.8 : 1</b
+            ><span class="ok">Pass</span>
+          </figcaption>
+        </figure>
+        <figure class="pair">
+          <div class="swatch" style="background: #b3361f; color: #ffffff">
+            White text on the base
+          </div>
+          <figcaption>
+            <code>#ffffff on #b3361f</code><b>6.06 : 1</b
+            ><span class="ok">Pass</span>
+          </figcaption>
+        </figure>
+        <figure class="pair">
+          <div class="swatch" style="background: #7a2313; color: #ffffff">
+            White text on the dark shade
+          </div>
+          <figcaption>
+            <code>#ffffff on #7a2313</code><b>10.11 : 1</b
+            ><span class="ok">Pass</span>
+          </figcaption>
+        </figure>
+        <figure class="pair">
+          <div class="swatch" style="background: #f8dcd6; color: #b3361f">
+            The base used as text
+          </div>
+          <figcaption>
+            <code>#b3361f on #f8dcd6</code><b>4.68 : 1</b
+            ><span class="ok">Pass</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="cell wide role role-sand">
+      <h2 class="state">Sand: this base needs dark text</h2>
+      <div class="pairs">
+        <figure class="pair">
+          <div class="swatch" style="background: #f4e8c8; color: #7a5f08">
+            Dark text on the light shade
+          </div>
+          <figcaption>
+            <code>#7a5f08 on #f4e8c8</code><b>4.97 : 1</b
+            ><span class="ok">Pass</span>
+          </figcaption>
+        </figure>
+        <figure class="pair">
+          <div
+            aria-hidden="true"
+            class="swatch"
+            style="background: #c9a227; color: #ffffff"
+          >
+            White text on the base
+          </div>
+          <figcaption>
+            <code>#ffffff on #c9a227</code><b>2.42 : 1</b
+            ><span class="bad">Fail</span>
+          </figcaption>
+        </figure>
+        <figure class="pair">
+          <div class="swatch" style="background: #c9a227; color: #111111">
+            Near-black text on the base
+          </div>
+          <figcaption>
+            <code>#111111 on #c9a227</code><b>7.81 : 1</b
+            ><span class="ok">Pass</span>
+          </figcaption>
+        </figure>
+        <figure class="pair">
+          <div class="swatch" style="background: #7a5f08; color: #ffffff">
+            White text on the dark shade
+          </div>
+          <figcaption>
+            <code>#ffffff on #7a5f08</code><b>6.06 : 1</b
+            ><span class="ok">Pass</span>
+          </figcaption>
+        </figure>
+      </div>
+      <p class="note">
+        The role's text-on-base colour is near-black, not white. A role carries
+        that choice with it, so nobody guesses it at each use.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp fieldset,
+  .sp legend,
+  .sp figure {
+    margin: 0;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    padding: 0;
+    margin-bottom: 8px;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp .cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp .ctl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 32px;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .pick:hover {
+    box-shadow: inset 0 0 0 1px #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #7cb7ff;
+    background: #1d3350;
+    color: #fff;
+  }
+  .sp .pick:has(input:checked)::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #7cb7ff;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .role {
+    display: none;
+  }
+  .sp:has(#r-ocean:checked) .role-ocean,
+  .sp:has(#r-moss:checked) .role-moss,
+  .sp:has(#r-ember:checked) .role-ember,
+  .sp:has(#r-sand:checked) .role-sand {
+    display: grid;
+  }
+  .sp .pairs {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  }
+  .sp .pair {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+  }
+  .sp .swatch {
+    display: grid;
+    align-content: center;
+    min-height: 84px;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 1rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .sp figcaption {
+    display: grid;
+    gap: 2px;
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+  .sp figcaption b {
+    font-weight: 600;
+  }
+  .sp .ok,
+  .sp .bad {
+    justify-self: start;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .sp .ok {
+    background: #17381f;
+    color: #8be0a0;
+    box-shadow: inset 0 0 0 1px #8be0a0;
+  }
+  .sp .bad {
+    background: #46201a;
+    color: #ffb4a6;
+    box-shadow: inset 0 0 0 1px #ffb4a6;
+  }
+  .sp .vl {
+    display: none;
+  }
+  .sp:has(#z-l:checked) .vn {
+    display: none;
+  }
+  .sp:has(#z-l:checked) .vl {
+    display: inline-block;
+  }
+</style>
