@@ -4,6 +4,7 @@
   "title": "Page follows the device",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "The same report panel under a light and a dark system setting, a radio group that pretends the setting, and the two CSS features the page reads.",
   "platform": "web",
   "movesByItself": false,

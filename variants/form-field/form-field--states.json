@@ -4,6 +4,7 @@
   "title": "Text field states",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-04",
   "keptBecause": "One native text input shown in all seven states, with the helper and error text tied to it.",
   "platform": "web",
   "movesByItself": false,

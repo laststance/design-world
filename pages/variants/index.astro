@@ -1,0 +1,33 @@
+---
+/**
+ * The Variants index, at `/variants`: every variant as a tile, the newest first, with filters by origin, platform and
+ * area that the page keeps in its address. It stands in the site's frame at the whole width, with no page tree beside
+ * it, and writes its own first heading ({@link VariantsIndex}).
+ *
+ * Blume mounts it in every build, and the top bar links to it while a variant is published
+ * ({@link isLive}); the variants' own files (`/variants/<id>.json`) stand beside it at the same path.
+ *
+ * @example
+ * ```text
+ * /variants
+ * /variants?origin=original&platform=web&area=components
+ * ```
+ */
+import SiteLayout from '../../components/SiteLayout.astro'
+import VariantsIndex from '../../features/variants-index/VariantsIndex.astro'
+import {
+  VARIANTS_INDEX_LEAD,
+  VARIANTS_INDEX_TITLE,
+} from '../../features/variants-index/variants-index-view.ts'
+import { VARIANTS_ADDRESS } from '../../lib/catalog.ts'
+---
+
+<SiteLayout
+  description={VARIANTS_INDEX_LEAD}
+  frame="whole-width"
+  isListed={true}
+  route={VARIANTS_ADDRESS}
+  title={VARIANTS_INDEX_TITLE}
+>
+  <VariantsIndex />
+</SiteLayout>
