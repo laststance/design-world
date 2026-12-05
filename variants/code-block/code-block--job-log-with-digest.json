@@ -1,0 +1,14 @@
+{
+  "id": "code-block--job-log-with-digest",
+  "entry": "code-block",
+  "title": "Job log with a failure digest",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A long job log whose last lines answer what broke: the failed count, one line for each failure with its full name path, then the counts and the exit code, under a step header that keeps its status and folds.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "code-block/job-log.html",
+  "sourceHash": "981059079b402c56b7a479f642004d0389c9d14157ec06f23f6225efc996f61c"
+}

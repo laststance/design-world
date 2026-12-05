@@ -1,0 +1,15 @@
+{
+  "id": "scheduler--week-grid-with-suggestion",
+  "entry": "scheduler",
+  "title": "Week grid with suggestion card",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A week grid whose event blocks take the colour of their calendar, a list that shows or hides each calendar, and a small card at the corner that offers an action with two plain answers.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "scheduler/WeekGrid.tsx",
+  "sourceHash": "8858eb4f26f7975437088aa21c18cb5b32ae918648fe347e05e386cd55f2e8fc",
+  "position": 1
+}

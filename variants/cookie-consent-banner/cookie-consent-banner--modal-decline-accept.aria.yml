@@ -1,0 +1,9 @@
+- dialog "Cookies on Pellwick Bakery":
+  - heading "Cookies on Pellwick Bakery" [level=2]
+  - paragraph: We store small files on your device to keep your basket, to count visits and to learn which pages are slow. You can allow all of that or only what the basket needs.
+  - paragraph: If you decline, nothing is tracked while you browse. We keep one small cookie that remembers you said no, so that we do not ask again on every page.
+  - link "Read the cookie policy":
+    - /url: "#cookie-policy"
+  - paragraph: Escape declines.
+  - button "Decline"
+  - button "Accept"

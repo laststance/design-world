@@ -1,0 +1,15 @@
+{
+  "id": "diff-viewer--unified-diff-gutters",
+  "entry": "diff-viewer",
+  "title": "Unified diff with two gutters",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Added and removed lines say so in three places at once, a stronger tint on two number gutters, a lighter tint across the line and a sign in a column of its own, and a plus button hangs over the gutter of the line under the pointer.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "diff-viewer/unified.html",
+  "position": 1,
+  "sourceHash": "811cd7c9ff49e7d4af65e67eafe5ae89c4252a28bf69e66fa96fdb1518b36b18"
+}
