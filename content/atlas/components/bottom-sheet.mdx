@@ -1,0 +1,112 @@
+---
+title: 'Bottom sheet'
+description: 'A bottom sheet is a surface fixed to the bottom edge that slides up over the screen, rests at one or more heights, and is sent away by dragging it down or by a button.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Half sheet'
+  - 'Modal sheet'
+describedAs:
+  - 'a panel that slides up from the bottom of the phone with a little grey bar on top that I can drag'
+  - 'the card that shows details of the place I tapped and can be pulled up to full height or flicked away'
+  - 'a drawer from the bottom edge that covers half the screen while the dimmed page waits behind it'
+  - 'the list at the bottom of a map or a music app that stays on screen while I keep using the page above it'
+  - 'a pull-up panel with a rounded top, a grab handle and a close button'
+describedAsJa:
+  - '携帯の画面の下から上がってくる、上に小さな灰色の棒がついた引っぱれる板'
+  - '地図でタップした場所の詳細が出て、上に引くと広がり、下に払うと消えるカード'
+  - '画面の下端から出て半分だけ覆い、後ろのページを暗くして待たせる引き出し'
+  - '地図や音楽アプリの下に出たままで、その上のページも触り続けられる一覧'
+  - '上の角が丸く、つまみと閉じるボタンがある、引き上げ式のパネル'
+notTheSameAs:
+  - entry: action-sheet
+    difference: 'a list of choices about an action just taken, with a Cancel row; a bottom sheet holds any content and can rest at several heights'
+  - entry: drawer
+    difference: 'slides in from a side edge; a bottom sheet comes up from the bottom and rests at heights between a peek and full'
+  - entry: modal
+    difference: 'a window in the middle of the screen; a bottom sheet is anchored to the bottom edge, and the standard kind leaves the page usable'
+  - entry: sheet
+    difference: 'a panel that hangs from the title bar of one desktop window; a bottom sheet rises from the bottom of a phone screen'
+usedFor: 'Phone and tablet apps bring up a bottom sheet for secondary content near the thumb: the details of a tapped place, a short form, a list of options, a mini player. A modal sheet dims the screen and must be dealt with, while a standard sheet sits beside the main content and leaves it usable. The reader drags it between heights, or sends it away with a swipe down, a button or Escape.'
+checks:
+  - 'The drag handle is at least 44 px tall, and a visible button does with a press what a drag does, so a keyboard reader loses nothing.'
+  - 'Dragging down dismisses the sheet with a mouse and with a finger, and a visible Close button and Escape do the same.'
+  - 'A modal sheet dims the page and holds focus inside; a standard sheet leaves the page behind usable and does not close on a press outside.'
+  - 'The sheet rests at named heights such as half and full, never between them, and long content scrolls inside the sheet.'
+  - 'Motion shows only for a reader who has not asked for less, and a reader who has asked gets the sheet at its height at once.'
+read:
+  - title: 'Bottom sheets'
+    url: 'https://m3.material.io/components/bottom-sheets/overview'
+    publisher: 'Material Design 3'
+    kind: 'Guidelines'
+    lookFor: 'the standard and the modal kind, the optional drag handle with a 48dp hit target, and where compact widths use them'
+  - title: 'Bottom sheet (sheet)'
+    url: 'https://vocab.design/bottom-sheet'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heights called detents, the grabber, and why a swipe, an Escape and a press on the scrim should all close it'
+  - title: 'Sheets'
+    url: 'https://developer.apple.com/design/human-interface-guidelines/sheets'
+    publisher: 'Apple Human Interface Guidelines'
+    kind: 'Guidelines'
+    lookFor: 'the resizable sheet with its grabber and its medium and large detents, and the sheet that is not modal'
+see: []
+platform: mobile
+tier: 2
+siteKinds:
+  - product-app
+search:
+  keywords:
+    - half sheet
+    - modal sheet
+    - panel
+    - slides
+    - bottom
+    - phone
+    - little
+    - grey
+    - bar
+    - top
+    - i
+    - can
+    - drag
+    - card
+    - shows
+    - details
+    - place
+    - tapped
+    - pulled
+    - full
+    - height
+    - flicked
+    - away
+    - drawer
+    - edge
+    - covers
+    - screen
+    - dimmed
+    - page
+    - waits
+    - list
+    - map
+    - music
+    - app
+    - stays
+    - keep
+    - using
+    - above
+    - pull-up
+    - rounded
+    - grab
+    - handle
+    - close
+    - button
+    - 携帯の画面の下から上がってくる、上に小さな灰色の棒がついた引っぱれる板
+    - 地図でタップした場所の詳細が出て、上に引くと広がり、下に払うと消えるカード
+    - 画面の下端から出て半分だけ覆い、後ろのページを暗くして待たせる引き出し
+    - 地図や音楽アプリの下に出たままで、その上のページも触り続けられる一覧
+    - 上の角が丸く、つまみと閉じるボタンがある、引き上げ式のパネル
+---
+
+<EntryPage />

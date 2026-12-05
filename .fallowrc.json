@@ -84,7 +84,12 @@
     "specimens/inline-edit/ProjectDetails.tsx",
     "specimens/navigation-rail/NavigationRail.tsx",
     "specimens/virtual-keyboard/OnScreenKeyboard.tsx",
-    "specimens/copy-button/CodeAndLinks.tsx"
+    "specimens/copy-button/CodeAndLinks.tsx",
+    "specimens/alert-dialog/ErrorAndDiscard.tsx",
+    "specimens/confirmation-dialog/ProjectSettings.tsx",
+    "specimens/action-sheet/NoteActions.tsx",
+    "specimens/bottom-sheet/Modal.tsx",
+    "specimens/bottom-sheet/Standard.tsx"
   ],
   "boundaries": {
     "zones": [

@@ -1,0 +1,117 @@
+---
+title: 'Alert dialog'
+description: 'An alert dialog is a modal window that interrupts the work with one urgent message, an error to acknowledge or a question that costs something, and holds the page until the reader answers.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'alertdialog'
+  - 'Alert modal'
+describedAs:
+  - 'a box that pops up with a warning and will not go away until I press one of its buttons'
+  - 'an error window in the middle of the screen with a single button that says it was understood'
+  - 'the "throw this away?" box that stays put even when I click on the dimmed page outside it'
+  - 'a scary message that darkens everything and that my screen reader reads out the moment it appears'
+  - 'a warning popup whose safe button already has the focus ring, so Enter does not destroy anything'
+describedAsJa:
+  - '警告が出て、ボタンを押すまで消えない、画面の真ん中の箱'
+  - 'エラーを知らせて「わかりました」のボタンが一つだけある窓'
+  - '「本当に破棄しますか」と聞いてきて、暗くなった外側をクリックしても閉じない箱'
+  - '後ろの画面が暗くなり、スクリーンリーダーがすぐに内容を読み上げる緊急のお知らせ'
+  - '間違って押さないように、安全な側のボタンに最初から枠が付いている警告の窓'
+notTheSameAs:
+  - entry: modal
+    difference: 'any window that blocks the page; an alert dialog is the urgent kind, announced at once, that needs an answer and cannot be waved away'
+  - entry: alert
+    difference: 'a message that is announced and stays beside the content with no buttons to answer; an alert dialog takes the page over and needs a reply'
+  - entry: confirmation-dialog
+    difference: 'the wording pattern of a question that names its consequence and a confirm verb; an alert dialog is the role and the behaviour, and also carries errors with one button'
+  - entry: toast
+    difference: 'a short message that fades by itself and blocks nothing; an alert dialog waits for an answer'
+usedFor: 'Editors and forms raise an alert dialog when something has gone wrong or is about to be lost and carrying on would be a mistake: a failed save, an expiring session, a draft about to be thrown away. A screen reader announces it at once, the page behind waits, and the reader answers first. It is kept for urgent moments, because a reader interrupted all day stops hearing the interruption.'
+checks:
+  - 'The dialog has the role alertdialog with a title that names it and a description, and a screen reader says both as soon as it opens.'
+  - 'Focus starts on the safest control, such as Keep editing or Got it, and never on the button that cannot be taken back.'
+  - 'Tab and Shift+Tab go round inside the dialog, Escape gives the safe answer, and a press on the dimmed page does not close it.'
+  - 'The page behind is inert while the dialog is open, and focus goes back to the control that opened it once it closes.'
+  - 'While an answer is being worked on the buttons are off and the label says what is happening, so a second press does nothing.'
+read:
+  - title: 'Alert and Message Dialogs Pattern'
+    url: 'https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/'
+    publisher: 'W3C APG'
+    kind: 'Pattern'
+    lookFor: 'the roles and properties of an alert dialog: aria-modal, the label and the description, and why the role differs from a plain dialog'
+  - title: 'ARIA: alertdialog role'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/alertdialog_role'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'that the role is a mix of dialog and alert, that it needs a control to take focus when it appears, and that it is no stand-in for other dialogs'
+  - title: 'Alert dialog (alertdialog)'
+    url: 'https://vocab.design/alert-dialog'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the line between role alertdialog and role dialog, and why the urgent announcement is kept for moments that carry a consequence'
+see: []
+platform: any
+tier: 2
+siteKinds:
+  - product-app
+search:
+  keywords:
+    - alertdialog
+    - alert modal
+    - box
+    - pops
+    - warning
+    - will
+    - go
+    - away
+    - i
+    - press
+    - one
+    - buttons
+    - error
+    - window
+    - middle
+    - screen
+    - single
+    - button
+    - says
+    - was
+    - understood
+    - throw
+    - stays
+    - put
+    - even
+    - click
+    - dimmed
+    - page
+    - outside
+    - scary
+    - message
+    - darkens
+    - everything
+    - my
+    - reader
+    - reads
+    - moment
+    - appears
+    - popup
+    - whose
+    - safe
+    - already
+    - has
+    - focus
+    - ring
+    - enter
+    - does
+    - destroy
+    - anything
+    - 警告が出て、ボタンを押すまで消えない、画面の真ん中の箱
+    - エラーを知らせて「わかりました」のボタンが一つだけある窓
+    - 「本当に破棄しますか」と聞いてきて、暗くなった外側をクリックしても閉じない箱
+    - 後ろの画面が暗くなり、スクリーンリーダーがすぐに内容を読み上げる緊急のお知らせ
+    - 間違って押さないように、安全な側のボタンに最初から枠が付いている警告の窓
+---
+
+<EntryPage />
