@@ -1,0 +1,711 @@
+<main class="sp" id="sp-top">
+  <h1>Adaptive layout: medium window</h1>
+  <p class="lead">
+    The same Bench Notes app drawn for a medium window, a tablet held upright.
+    The bottom bar becomes a navigation rail, and the list and the note stand
+    side by side, so opening a note no longer hides the list.
+  </p>
+
+  <section class="cell wide">
+    <h2 class="state">Try it: open a note</h2>
+    <fieldset class="seg">
+      <legend>Open note</legend>
+      <div class="row">
+        <label class="pick"
+          ><input type="radio" name="n" id="n0" checked />None</label
+        >
+        <label class="pick"
+          ><input type="radio" name="n" id="n1" />Note 1</label
+        >
+        <label class="pick"
+          ><input type="radio" name="n" id="n2" />Note 2</label
+        >
+        <label class="pick"
+          ><input type="radio" name="n" id="n3" />Note 3</label
+        >
+      </div>
+    </fieldset>
+    <div class="stage">
+      <div class="fr tablet live" aria-hidden="true">
+        <div class="nav rail"><i class="on"></i><i></i><i></i></div>
+        <div class="pn list">
+          <i class="rw r1"></i><i class="rw r2"></i><i class="rw r3"></i>
+        </div>
+        <div class="pn detail">
+          <div class="empty">Pick a note</div>
+          <div class="note">
+            <span class="nbadge"
+              ><em class="nb1">Note 1</em><em class="nb2">Note 2</em
+              ><em class="nb3">Note 3</em></span
+            >
+            <i class="ln w90"></i><i class="ln w80"></i><i class="ln w60"></i
+            ><i class="ln w85"></i>
+          </div>
+        </div>
+      </div>
+      <ul class="legend">
+        <li>
+          <span class="chip k-nav" aria-hidden="true"></span>Navigation: a rail
+        </li>
+        <li><span class="chip k-list" aria-hidden="true"></span>List pane</li>
+        <li><span class="chip k-note" aria-hidden="true"></span>Note pane</li>
+      </ul>
+      <div class="says">
+        <p class="c0">
+          Two panes: the list, and an empty note pane that says to pick a note.
+        </p>
+        <p class="c1">
+          Two panes: the list with Note 1 marked, and Note 1 beside it.
+        </p>
+        <p class="c2">
+          Two panes: the list with Note 2 marked, and Note 2 beside it.
+        </p>
+        <p class="c3">
+          Two panes: the list with Note 3 marked, and Note 3 beside it.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cell wide">
+    <h2 class="state">What stays and what swaps</h2>
+    <div class="two">
+      <div>
+        <p class="cap">Stays</p>
+        <ul>
+          <li>The same three notes, in the same order.</li>
+          <li>The open note stays marked in the list.</li>
+          <li>
+            The destinations of the rail, in the same order as in the bottom
+            bar.
+          </li>
+        </ul>
+      </div>
+      <div>
+        <p class="cap">Swaps</p>
+        <ul>
+          <li>Navigation is a rail down the left edge, not a bottom bar.</li>
+          <li>Two panes: the list stays while a note is open.</li>
+          <li>There is no Back arrow, since the list is already on screen.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="states">
+    <section class="cell">
+      <h2 class="state">Nothing open</h2>
+      <p class="note">
+        The note pane is an empty state that says to pick a note.
+      </p>
+      <div class="stage">
+        <div class="fr tablet o0" aria-hidden="true">
+          <div class="nav rail"><i class="on"></i><i></i><i></i></div>
+          <div class="pn list">
+            <i class="rw r1"></i><i class="rw r2"></i><i class="rw r3"></i>
+          </div>
+          <div class="pn detail">
+            <div class="empty">Pick a note</div>
+            <div class="note">
+              <span class="nbadge"
+                ><em class="nb1">Note 1</em><em class="nb2">Note 2</em
+                ><em class="nb3">Note 3</em></span
+              >
+              <i class="ln w90"></i><i class="ln w80"></i><i class="ln w60"></i
+              ><i class="ln w85"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Note open</h2>
+      <p class="note">
+        The list marks the open note and the note pane shows it.
+      </p>
+      <div class="stage">
+        <div class="fr tablet o2" aria-hidden="true">
+          <div class="nav rail"><i class="on"></i><i></i><i></i></div>
+          <div class="pn list">
+            <i class="rw r1"></i><i class="rw r2"></i><i class="rw r3"></i>
+          </div>
+          <div class="pn detail">
+            <div class="empty">Pick a note</div>
+            <div class="note">
+              <span class="nbadge"
+                ><em class="nb1">Note 1</em><em class="nb2">Note 2</em
+                ><em class="nb3">Note 3</em></span
+              >
+              <i class="ln w90"></i><i class="ln w80"></i><i class="ln w60"></i
+              ><i class="ln w85"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="cell wide">
+    <h2 class="state">A choice, not a law</h2>
+    <p class="note">
+      Android's own list-detail scaffold shows two panes only from the expanded
+      class, and one pane in compact and medium. This made-up app chose two
+      panes for medium. Each size class is a design decision of the team, which
+      is what separates an adaptive layout from one that only stretches.
+    </p>
+  </section>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .pick input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .pick:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #1d2b3d;
+  }
+  .sp .seg {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp .seg legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .two {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  }
+  .sp .two ul {
+    display: grid;
+    gap: 8px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+  }
+  .sp .two li {
+    padding: 10px 12px;
+    border: 1px solid #4a4a4a;
+    border-radius: 8px;
+  }
+
+  /* The drawn app: colours name the parts */
+  .sp .fr {
+    --c-nav: #5b5bd6;
+    --c-list: #bcd4f6;
+    --c-note: #ffffff;
+    --c-sup: #f6dd8f;
+    --c-ink: #20233a;
+    position: relative;
+    display: flex;
+    overflow: hidden;
+    border: 2px solid #8a8a8a;
+    border-radius: 14px;
+    background: #eef1f6;
+    color: var(--c-ink);
+  }
+  .sp .fr.phone {
+    flex-direction: column;
+    width: min(100%, 15rem);
+    height: 21rem;
+  }
+  .sp .fr.tablet,
+  .sp .fr.desktop {
+    width: 100%;
+    height: 15rem;
+  }
+  .sp .fr.tablet {
+    max-width: 34rem;
+  }
+  .sp .fr.desktop {
+    max-width: 46rem;
+  }
+  .sp .fr i,
+  .sp .fr b,
+  .sp .fr em {
+    display: block;
+    font-style: normal;
+  }
+  .sp .bar-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 2.4rem;
+    padding: 0 12px;
+    background: #dfe4ee;
+  }
+  .sp .bar-top .back {
+    display: none;
+    width: 1rem;
+    height: 1rem;
+    border-left: 3px solid var(--c-ink);
+    border-bottom: 3px solid var(--c-ink);
+    transform: rotate(45deg);
+  }
+  .sp .bar-top .ttl {
+    width: 40%;
+    height: 0.7rem;
+    border-radius: 4px;
+    background: var(--c-ink);
+    opacity: 0.55;
+  }
+  .sp .pn {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+    padding: 12px;
+  }
+  .sp .phone .pn {
+    flex: 1;
+  }
+  .sp .pn-list,
+  .sp .list {
+    background: var(--c-list);
+  }
+  .sp .pn-note,
+  .sp .detail {
+    background: var(--c-note);
+  }
+  .sp .support {
+    background: var(--c-sup);
+  }
+  .sp .rw {
+    height: 2.6rem;
+    border-radius: 8px;
+    background: rgb(255 255 255 / 0.75);
+  }
+  .sp .support .rw {
+    height: 2rem;
+  }
+  .sp .ln {
+    height: 0.6rem;
+    border-radius: 4px;
+    background: var(--c-ink);
+    opacity: 0.35;
+  }
+  .sp .w90 {
+    width: 90%;
+  }
+  .sp .w85 {
+    width: 85%;
+  }
+  .sp .w80 {
+    width: 80%;
+  }
+  .sp .w60 {
+    width: 60%;
+  }
+  .sp .nbadge {
+    display: inline-grid;
+    justify-self: start;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--c-nav);
+    color: #fff;
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+  .sp .nbadge em {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+  .sp .empty {
+    display: grid;
+    place-items: center;
+    min-height: 5rem;
+    border: 2px dashed rgb(32 35 58 / 0.45);
+    border-radius: 10px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-align: center;
+  }
+  .sp .nav {
+    display: flex;
+    background: var(--c-nav);
+  }
+  .sp .nav i {
+    border-radius: 6px;
+    background: rgb(255 255 255 / 0.4);
+  }
+  .sp .nav i.on {
+    background: #fff;
+  }
+  .sp .nav.bottom {
+    justify-content: space-around;
+    align-items: center;
+    height: 3.2rem;
+  }
+  .sp .nav.bottom i {
+    width: 2rem;
+    height: 1.4rem;
+  }
+  .sp .nav.rail {
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    width: 3.4rem;
+    padding: 14px 0;
+  }
+  .sp .nav.rail i {
+    width: 1.7rem;
+    height: 1.7rem;
+  }
+  .sp .nav.side {
+    flex-direction: column;
+    gap: 10px;
+    width: 8.5rem;
+    padding: 14px 10px;
+  }
+  .sp .nav.side i {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 8px;
+    height: 2rem;
+  }
+  .sp .nav.side i u {
+    display: block;
+    width: 70%;
+    height: 0.55rem;
+    border-radius: 4px;
+    background: var(--c-ink);
+    opacity: 0.5;
+  }
+  .sp .tablet .list {
+    flex: 0 0 34%;
+  }
+  .sp .tablet .detail {
+    flex: 1;
+  }
+  .sp .desktop .list {
+    flex: 0 0 27%;
+  }
+  .sp .desktop .detail {
+    flex: 1;
+  }
+  .sp .desktop .support {
+    flex: 0 0 22%;
+  }
+
+  /* The open note: one set of rules for the live picture and for the held ones */
+  .sp .fr .empty {
+    display: none;
+  }
+  .sp .fr .note {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+  }
+  .sp .fr .note,
+  .sp .fr.phone .pn-note {
+    display: none;
+  }
+  .sp .fr.phone .back {
+    display: none;
+  }
+  .sp:has(#n1:checked) .live .r1,
+  .sp .fr.o1 .r1 {
+    background: #ffffff;
+    box-shadow: inset 4px 0 0 #5b5bd6;
+  }
+  .sp:has(#n1:checked) .live .nb1,
+  .sp .fr.o1 .nb1 {
+    visibility: visible;
+  }
+  .sp:has(#n2:checked) .live .r2,
+  .sp .fr.o2 .r2 {
+    background: #ffffff;
+    box-shadow: inset 4px 0 0 #5b5bd6;
+  }
+  .sp:has(#n2:checked) .live .nb2,
+  .sp .fr.o2 .nb2 {
+    visibility: visible;
+  }
+  .sp:has(#n3:checked) .live .r3,
+  .sp .fr.o3 .r3 {
+    background: #ffffff;
+    box-shadow: inset 4px 0 0 #5b5bd6;
+  }
+  .sp:has(#n3:checked) .live .nb3,
+  .sp .fr.o3 .nb3 {
+    visibility: visible;
+  }
+  .sp:has(#n1:checked) .live .note,
+  .sp .fr.o1 .note {
+    display: grid;
+  }
+  .sp:has(#n2:checked) .live .note,
+  .sp .fr.o2 .note {
+    display: grid;
+  }
+  .sp:has(#n3:checked) .live .note,
+  .sp .fr.o3 .note {
+    display: grid;
+  }
+  .sp:has(#n0:checked) .live .empty,
+  .sp .fr.o0 .empty {
+    display: grid;
+  }
+  .sp:has(#n1:checked) .live .empty,
+  .sp .fr.o1 .empty {
+    display: none;
+  }
+  .sp:has(#n2:checked) .live .empty,
+  .sp .fr.o2 .empty {
+    display: none;
+  }
+  .sp:has(#n3:checked) .live .empty,
+  .sp .fr.o3 .empty {
+    display: none;
+  }
+  .sp:has(#n0:checked) .says .c0 {
+    display: block;
+  }
+  .sp:has(#n1:checked) .says .c1 {
+    display: block;
+  }
+  .sp:has(#n2:checked) .says .c2 {
+    display: block;
+  }
+  .sp:has(#n3:checked) .says .c3 {
+    display: block;
+  }
+
+  .sp .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    font-size: 0.875rem;
+    color: #d4d4d4;
+  }
+  .sp .legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .chip {
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    border: 1px solid #8a8a8a;
+    border-radius: 4px;
+  }
+  .sp .chip.k-nav {
+    background: #5b5bd6;
+  }
+  .sp .chip.k-list {
+    background: #bcd4f6;
+  }
+  .sp .chip.k-note {
+    background: #ffffff;
+  }
+  .sp .chip.k-sup {
+    background: #f6dd8f;
+  }
+  .sp .says {
+    display: grid;
+  }
+  .sp .says p {
+    display: none;
+    font-size: 0.9375rem;
+    color: #e5e5e5;
+  }
+  .sp .stage {
+    display: grid;
+    gap: 14px;
+    justify-items: start;
+    padding: 14px;
+    border-radius: 10px;
+    background: #0a0a0a;
+  }
+  .sp .states {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .states .stage {
+    justify-items: stretch;
+  }
+
+  /* Between thresholds: a drawn strip of five widths, in two ways */
+  .sp .thr {
+    display: grid;
+    gap: 10px;
+  }
+  .sp .strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px;
+  }
+  .sp .m {
+    display: flex;
+    gap: 3px;
+    width: var(--w);
+    height: 3.4rem;
+    padding: 3px;
+    border: 1px solid #8a8a8a;
+    border-radius: 5px;
+    background: #eef1f6;
+  }
+  .sp .m i,
+  .sp .m u,
+  .sp .m b {
+    display: block;
+    border-radius: 3px;
+    text-decoration: none;
+  }
+  .sp .m i {
+    flex: 1;
+    background: #bcd4f6;
+  }
+  .sp .m u {
+    flex: 0 0 12%;
+    background: #5b5bd6;
+  }
+  .sp .m.resp i:nth-child(2) {
+    background: #fff;
+  }
+  .sp .m.resp i:nth-child(3) {
+    background: #f6dd8f;
+  }
+  .sp .m.ad1 {
+    flex-direction: column;
+  }
+  .sp .m.ad1 i {
+    flex: 1;
+  }
+  .sp .m.ad1 b {
+    flex: 0 0 20%;
+    background: #5b5bd6;
+  }
+  .sp .m.ad2 i:nth-of-type(2),
+  .sp .m.ad3 i:nth-of-type(2) {
+    background: #fff;
+  }
+  .sp .m.ad3 i:nth-of-type(3) {
+    background: #f6dd8f;
+  }
+  .sp .widths {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+  }
+  .sp .widths li {
+    display: grid;
+    gap: 2px;
+    padding: 10px 12px;
+    border: 1px solid #4a4a4a;
+    border-radius: 8px;
+  }
+</style>

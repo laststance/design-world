@@ -1,0 +1,14 @@
+{
+  "id": "acid-graphics--page",
+  "entry": "acid-graphics",
+  "title": "A club night page",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "A whole made-up club night page in the style, with warped headline, turning chrome, a perspective floor and plain controls, and each control state named below it.",
+  "platform": "web",
+  "movesByItself": true,
+  "stillState": "closed",
+  "specimen": "acid-graphics/page.html",
+  "position": 1
+}
