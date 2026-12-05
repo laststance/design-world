@@ -79,6 +79,45 @@ time out instead of taking its token.
 - **Sidebar**: Blume's page tree. "You are here" is a 2px white bar beside the row and heavier type, on top of the
   row's shade.
 
+## Search
+
+The search dialog is Blume's (Orama), worded and drawn for this site (`components/search-dialog.ts`,
+`components/search-dialog.css`, `components/SearchMissPanel.astro`, `components/SearchClose.astro`) with the small
+patch of Blume in `scripts/patches/` that gives it a slot for each of the last two and marks whole words. The top bar's
+field keeps its name, "Search".
+
+- **Words.** The dialog names itself "Search Design World" and asks "Search or describe a UI"; Blume's words for
+  documentation ("Search docs", "Search documentation…", "Popular") are not heard. Before a word is typed it lists the
+  areas that have an entry, under "Browse by area", and nothing else: it links to no area with nothing published
+  (`isLive`, through `liveAreas`).
+- **Ground.** The dialog is a panel: the second surface (`--s2`), the panel's corners (`--r-panel`) and no blur. The
+  row the keys or the pointer are on is the fourth surface (`--s4`), a key cap the third (`--s3`). What lies behind is
+  dimmed by black (`--bg`) at 0.72, so that no row of the page stays legible beside the dialog on a phone.
+- **Marks.** A mark stands on a whole word that the index matched, in white (`--fg`) on `--line-2` (11.4:1): never on
+  a little word of a question ("the", "a", "in", "that") nor on the letters inside another word. The last word of the
+  query, still being typed, marks the word it begins; every other word marks that word alone, a plural folded to its
+  singular as the index folds it. A window of text shown under a result's title or in the preview begins and ends
+  between words. The count in a filter chip is `--fg-3` on an unselected chip and the chip's own black on the selected
+  one, with no opacity: Blume's count, the chip's grey at 0.6 of its strength, was 4.05:1.
+- **Preview.** The preview shows each part of an entry (its definition, its other names, its near entries, what it is
+  used for, its variants) on a line of its own: the search index ends each heading, paragraph and list item with a
+  line break. It does not scroll: what does not fit fades out at its foot, since a region that scrolls and holds
+  nothing the keyboard reaches fails axe (`scrollable-region-focusable`), and the arrow keys belong to the results.
+- **A search that finds nothing** puts a panel in the place of the results, at the dialog's whole width: "0 results
+  for “the query”" (the lead step, 17px, white; a long query wraps), "Nothing in the atlas is described with these
+  words yet. Try other words, or browse instead." (the compact step, `--fg-2`), "Browse by area" (the UI step,
+  `--fg-3`) and the areas that have an entry as links, each a card (`--r-card`, a border of `--line-2`) at least 44px
+  high and 14rem wide, with its name and its number of entries. With no area published the advice reads "Try other
+  words." and neither the label nor a list stands. It is a status, so a screen reader hears it.
+- **Touch.** On a device with a touch screen (`any-pointer: coarse`) every control of the dialog is a 44px target: the
+  field, the filter chips, the rows of results and of areas, and a "Close" pill (the pill's rule), which stands where
+  the "Esc" key cap stood. Where the main pointer is a finger (`pointer: coarse`) the strip of key hints is gone as well:
+  it names keys that a finger has not.
+- **Proof.** `tests/site/search-dialog.spec.ts` opens the dialog with a mouse, with the keyboard and by touch, on a
+  word with results, a long question and a query that finds nothing, and asks axe for nothing at 390, 768 and 1280
+  px; it measures where a finger lands on every control of the dialog; and it reads the dialog's ground, its corners,
+  its scrim and its marks. `lib/blume-search.test.ts` holds the rules of the marks.
+
 ## The decision page
 
 A decision page stands in the site's frame at the whole width (`components/SiteLayout.astro`, frame `whole-width`):

@@ -1,0 +1,37 @@
+---
+/**
+ * The search dialog's close control for a reader whose pointer is a finger: a pill that closes the dialog. The
+ * dialog's "Esc" key cap names a key that no finger can press, and a press on the dimmed page behind the dialog is
+ * no control a reader can find.
+ *
+ * Rendered by {@link SiteHeader} into the `close` slot of Blume's search dialog (the site's patch of Blume gives it
+ * one), once for every page. It is a `<form method="dialog">`, which closes the dialog it stands in with no script of
+ * its own, so that Blume's own `close` handling (scroll unlock, the search's analytics) runs as for Escape. It shows
+ * only on a device with a touch screen (`any-pointer: coarse`, which `search-dialog.css` also uses to hide "Esc").
+ *
+ * @example
+ * ```astro
+ * <Search><SearchClose slot="close" /></Search>
+ * ```
+ */
+---
+
+<form class="search-close" method="dialog">
+  <button class="pill" type="submit">
+    Close
+  </button>
+</form>
+
+<style>
+  .search-close {
+    display: none;
+    flex-shrink: 0;
+    margin: 0;
+  }
+
+  @media (any-pointer: coarse) {
+    .search-close {
+      display: block;
+    }
+  }
+</style>
