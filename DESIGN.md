@@ -9,8 +9,8 @@ time out instead of taking its token.
 ## Rules
 
 - One dark scheme: there is no light scheme and no theme toggle.
-- Pills are for controls only. Names (an entry's other names, its near entries) are plain text. One rule draws the
-  pill ("The pill", below); a control's own rule adds only what sets it apart.
+- Pills are for controls only. An entry's other names are plain text. One rule draws the pill ("The pill", below); a
+  control's own rule adds only what sets it apart.
 - One white control on a screen at most, for the page's main action. The top bar has no white pill, and an entry page
   has none, since it has no main action of its own.
 - No text is set on key art or any other picture. No announcement banner, no floating button.
@@ -26,17 +26,23 @@ time out instead of taking its token.
   stand only where the reader can reach that page: the home page's directions, "On an entry page, read what the thing is used for and
   its checks.", show only while its list links an area; with nothing published the home page says so and no more.
 - The site's own frame moves, and shows it: a page arrives block by block, a title travels between an index row and
-  its page, the stage slides from one variant to the next, a control answers the press. All of it only under
+  its page, the stage slides from one variant to the next (a press that can be repeated quickly, such as a tab or a
+  held arrow key, takes 240ms at most), a control answers the press. All of it only under
   `prefers-reduced-motion: no-preference`, on one easing (`--ease-out`, fast away from the start, then a long
   settle); a single movement takes 150 to 620ms and a page has arrived within a second. Under reduced motion nothing
   of it animates, but a press still shows: its shade is a state, not a movement ("Feedback: hover, press and focus").
   A specimen keeps its own motion: it is the thing shown.
-- Text to read is 16px or more, and no label is under 13px.
+- Text to read is 17px (16px in Geist Mono), and no label is under 13px.
+- A run of text to read stands at most 75 characters to a line: its measure is `--measure` ("Measure", below). Rules,
+  rows and blocks go to the column's right edge; the words inside them stop at the measure.
+- A page says each thing once: what the first screen holds (the checks) is not set again lower, and why a variant was
+  kept is said in its row of Variants, not under the stage as well.
 - Text contrast is at least 4.5:1; marks of state are at least 3:1 and never colour alone.
 - Controls are at least 44px high and 44px wide on a device with a touch screen (`any-pointer: coarse`, so a laptop
   with a touch screen counts): the site's own, Blume's rows and links, and the buttons inside a specimen. A specimen
   keeps that size in its own window; where the stage scales the window (a fine primary pointer, as on such a laptop)
-  its controls are drawn scaled with it, never under 26px, and "Open in a new tab" shows them at full size.
+  its controls are drawn scaled with it, never under 0.85 of their size (37px), and "Open in a new tab" shows them at
+  full size.
 - The size is the area where a finger lands on the control (`tests/site/hit-area.ts`), not the control's box. A row
   link may stretch its `::after` over the whole row, and the row is then its target; a control that another element
   lies over (a bar, a pill) has only what is left of it; the corners that a round border cuts from a button's box are
@@ -78,17 +84,19 @@ A decision page stands in the site's frame at the whole width (`components/SiteL
 the same top bar, no page tree beside it and no path above it, a body up to 1180px wide in the middle of the window,
 and the site's footer. Its opening is set in the middle: "Decision" (14px, the second grey), the title as the page's
 one headline (the display step from 64rem, the documentation title step below), the decision in one sentence (17px,
-at most 640px wide), how much there is to compare, read and check (14px, the third grey), then "Copy page" and
+at the measure), how much there is to compare, read and check (14px, the third grey), then "Copy page" and
 "Report a problem". Under it, at the left edge of the body: the question (the sub-heading step) and a table of two
-columns, "Choose" and "When", one row to a variant (16px; hairlines between the rows). Then the entry page's first
-screen with the decision's variants and checks (below), 40px under the table.
+columns, "Choose" and "When", one row to a variant (17px; hairlines between the rows; the table is as wide as a
+quarter for "Choose" and the measure for "When", so that no line of "When" is over 75 characters). Then the entry
+page's first screen with the decision's variants and all of its checks (below), 40px under the table. The checks stand
+there and nowhere else on the page.
 
 The reading part follows 64px lower: from 64rem the contents ("On this page", 14px links, the second grey) stand in a
-column 200px wide beside a column of text at most 760px wide, and stay in view while the page scrolls, 24px under the
-top bar; below 64rem they stand above the text. The text is the article as Blume sets any article, then the entry
-page's sections: Read, Used for (each entry the variants belong to, once, with its name, which leads to the entry, and
-what it is used for) and Check, where each check is a card (14px corners, the first surface, 16px text) in a grid of
-columns at least 220px wide.
+column 200px wide beside a column of text 760px wide, and stay in view while the page scrolls, 24px under the top bar;
+below 64rem they stand above the text. The text is the article as Blume sets any article (its paragraphs and lists at
+the measure; its tables, whose words stand in columns, at the column's width, their cells at 17px like any text to
+read), then the entry page's sections: Read and Used for (each entry the variants belong to, once, with its name,
+which leads to the entry, and what it is used for).
 
 ## The Galleries page and a pick page
 
@@ -156,38 +164,50 @@ from 64rem) and one sentence under it (17px, the second grey, at most 640px wide
 ## The entry page
 
 An entry page uses Blume's `wide` mode (sidebar and title, no contents column). From the top: the entry's name (the
-documentation title step), its one-sentence definition (17px, white), "Also called" with the other names as plain
-text, "Not the same as" with one to three near entries, each linked with its difference in a few words, and the
-page's actions at the right ("Copy page", a dark grey pill, and a "Report a problem" link). Then the first screen
-(below), then the section Variants (one row per variant: its name linking to `?variant=<id>`, its credit, why it was
-kept), then the sections Read, See (left out when empty) and Check, each under a 26px heading with its count beside
-it. What the entry is used for is set in the first screen, under its label "Used for" (14px, the second grey), at the
-compact 16px step in the text colour: 2 to 4 sentences of 200 to 400 characters (`DW1112`).
+documentation title step), its one-sentence definition (17px, white, at the measure), then the first screen (below),
+which holds what the entry is used for and its checks. Under the first screen, in one block: "Also called" with the
+other names as plain text (each name one unit: a line breaks between names, never inside one), "Not the same as" with
+one to three near entries, each a row (its title, which leads to the entry, and its difference in a few words; the
+whole row is the target), and the page's actions at the right ("Copy page", a dark grey pill, and a "Report a
+problem" link). The facts stand under the first screen because their length is not bounded (up to five names and
+three rows), and the specimen must start high on a phone whatever they are. A label stands 4px from its own words
+and at least twice that from the pair above it (24px), so that a pair reads as one thing. Then the section Variants (one row per
+variant: its name linking to `?variant=<id>`, its credit, why it was kept), then the sections Read and See (left out
+when empty), each under a 26px heading with its count beside it. The sections' rules go to the column's right edge,
+the edge of the first screen and of the pager; the words in a row stop at the measure. There is no Check section: the
+checks stand once, on the first screen, all of them. What the entry is used for is set there, under its label "Used
+for" (14px, the second grey), at the reading step (17px) in the text colour: 2 to 4 sentences of 200 to 400
+characters (`DW1112`).
 
 ### The first screen
 
-- The stage at the left; at the right what the entry is used for and the entry's checks, one per line (from six
-  checks on, the first five and an "n more" link to Check). In a window under 1264px (a phone, a tablet, a small
-  laptop) they stack: the stage, then Used for and the checks. Nothing on the first screen is fixed to the screen. The
-  words are the entry's, whichever variant is on the stage, so nothing in the column moves at a switch. A decision's
-  first screen has the checks only: it is no thing with a use, and the entries it compares say theirs lower on the
-  page.
-- With a variant's 1024 by 576 window: at 1280 by 720 and above, the definition, the whole stage and the start of Used
-  for are in the first screen, and the stage is at least 614px wide. On a laptop with a touch screen (a fine primary
-  pointer) the 44px targets above the stage and the label's strip on it take 117px more, so there the whole stage is
-  in the first screen from 837px high. On a wide, short window the first screen is narrowed so that the stage's scaled
-  picture still shows whole, on such a laptop too. Under a coarse primary pointer (a tablet) the window is not scaled
-  and keeps its height at any width, so a narrower stage would be no shorter and would only lay the specimen out
-  narrower: the first screen keeps its width, the view is 636px high (the 576px window under the label's strip), and
-  the whole stage is in the first screen from 1067px high.
-- A mobile variant's 390 by 844 window fits no such first screen, since the stage never shows it shorter: beside the
-  side column the stage is wider than the window, which the scale of a fine primary pointer leaves at its own size and a
-  tablet lays out unscaled. Without a touch screen the view is 844px high, and the whole stage is in the first screen
-  from 1218px high; with one, on a laptop or a tablet, the view is 904px high (the 844px window under the label's
-  strip), and the whole stage is in the first screen from 1335px high, more than the 1024px of a large tablet on its
-  side (1366 by 1024). There the specimen runs on below the first screen; the layout does not shrink it to fit.
-- The sections below the first screen (Variants, Read, See, Check) keep the definition's measure, 760px,
-  whatever the width of the first screen.
+- The stage, and with it what the entry is used for and the entry's checks, all of them, as a numbered list (a numeral
+  is no control; a ring beside each check looked like one). The stage and the side column stand beside each other
+  only where the page's column is at least 1156px wide: 872px for a stage that keeps 0.85 of a 1024px window (870.4px,
+  and a little more, so that no rounding takes it under), 260px for
+  the side column and 24px between (a window of 1516px beside the entry page's sidebar, 1220px on a decision page,
+  which has none). The page's column is what is asked, not the window (a container query on the first screen's
+  frame). Narrower, the stage takes the whole column and Used for and the checks stand under it, side by side from a
+  column of 640px. Nothing on the first screen is fixed to the screen. The words are the entry's, whichever variant is
+  on the stage, so nothing in the column moves at a switch. A decision's first screen has the checks only: it is no
+  thing with a use, and the entries it compares say theirs lower on the page.
+- On a phone the stage comes straight after the definition: at 390 by 844 the stage's view starts no lower than 560px
+  for every entry, so that at least 284px of it, a third of the window, is on the first screen. That is why the facts
+  (other names, near entries) and the page's actions stand under the first screen: their length is not bounded, and
+  the definition's is bounded by the measure (five lines at most). A device with a touch screen puts the label's
+  strip (60px) at the top of the view; the strip counts in the 560px.
+- The stage is as wide as the page's column allows and is never drawn smaller than 0.85 of its window, so a
+  specimen's text is read in place. Without a touch screen at 1280 by 800 the stage is 920px wide (0.898 of its
+  window), its view starts at 300px and is 517px high: the whole stage is in the first screen from 818px high, and at
+  720px high the top 82% of it is. The page scrolls to the rest: the first screen is not narrowed to fit a short
+  window, since a narrower stage would draw the specimen's text smaller. Under a coarse primary pointer (a tablet) the
+  window is not scaled and keeps its height at any width: the view is 636px high (the 576px window under the label's
+  strip), and the whole stage is in the first screen from 977px high at 768 wide.
+- A mobile variant's 390 by 844 window is 844px high at any width (904px under a touch screen's label strip), and
+  stands in the middle of the stage at its own size, which the scale of a fine primary pointer leaves and a tablet lays
+  out unscaled. The specimen runs on below the first screen; the layout does not shrink it to fit.
+- The sections below the first screen (Variants, Read, See) go to the column's right edge, as the first screen does;
+  the words in their rows keep the measure, whatever the width of the first screen.
 - When the page's script does not come, and from the start where scripts are off, one line above the first screen says
   so: its controls look as if they answered. It asks the reader to load the page again. A specimen's own page says the same of itself.
 - Every variant's still is in the page's HTML; `?variant=<id>` names the one shown, and one line
@@ -200,12 +220,13 @@ compact 16px step in the text colour: 2 to 4 sentences of 200 to 400 characters 
 - A bar on top: the variants as tabs (Left, Right, Home and End move between them, once while a key is held; with a
   modifier they are the browser's), "Accessibility tree" (the committed tree in
   place of the specimen) and "Open in a new tab" (the specimen page). The selected tab is the raised segment with a
-  white line under its name, as the top bar marks the current section. Under the stage: the variant's credit and
-  why it was kept, at the compact reading size.
+  white line under its name, as the top bar marks the current section. The stage has no caption: the variant's credit
+  and why it was kept are in its row of Variants, once.
 - The stage shows the variant's window: 1024 by 576 for web and desktop, 390 by 844 for mobile. Under a fine primary
   pointer (a mouse or a trackpad, also on a laptop with a touch screen) the window is scaled to the stage's width (never
-  above 1, never below 0.6) and the stage takes the scaled height; otherwise the specimen lays out at the stage's own
-  width, unscaled, so no control is ever shrunk. The scale follows the window.
+  above 1, never below 0.85) and the stage takes the scaled height; otherwise, and where the stage is narrower than
+  870.4px (0.85 of 1024px), the specimen lays out at the stage's own width, unscaled, so that no text of it is ever
+  drawn under 0.85 of its size: a specimen's 12px text is drawn at 10.2px at the least. The scale follows the window.
 - The still shows first, and the whole pattern is in it at every screen, never cropped: the one at the variant's
   window, or the one taken at a phone's stage (342 by 576) on a screen under 663px. The running specimen replaces it
   once its frame reports ready (fading in over 200ms where motion is welcome). After 8 seconds without a ready frame:
@@ -241,6 +262,9 @@ compact 16px step in the text colour: 2 to 4 sentences of 200 to 400 characters 
   Escape does. Without a touch screen there is no strip: nothing lies over the specimen, and the control is not in the
   accessibility tree either. While the accessibility tree shows, the label is gone with its strip: the tree fills the
   stage from its top.
+- The accessibility tree is Geist Mono text at the compact step. Its lines wrap at the box's edge, a wrapped part
+  hanging two characters further in than the line's own words, so that nothing is cut and nothing scrolls sideways
+  (the box scrolls downwards only, and the keyboard reaches it).
 
 ### Specimens
 
@@ -298,7 +322,7 @@ Black text on the white control: 21.00:1.
 | `--type-heading-4` | `22px` | Heading 4 | 1.3                                                    | -0.015em                                 | 500    | Sub-headings; a section in the menu         |
 | `--type-site-name` | `20px` | Site name | The page's, 1.5                                        | -0.035em                                 | 600    | The site's name in the top bar              |
 | `--type-lead`      | `17px` | Lead      | 1.65 for reading, 1.4 for a small heading              | -0.01em on an entry page, none elsewhere | 400    | Text to read; small headings (500)          |
-| `--type-compact`   | `16px` | Compact   | 1.45 to 1.65                                           | The page's; none in Geist Mono           | 400    | Text to read beside the stage               |
+| `--type-compact`   | `16px` | Compact   | 1.45 to 1.65                                           | None: Geist Mono only                    | 400    | Code and the accessibility tree             |
 | `--type-ui`        | `14px` | UI        | 1.4; 1.5 to 1.6 for labels and meta lines; 1 in a pill | The page's                               | 400    | Labels, links, meta lines; 500 in a control |
 | `--type-label`     | `13px` | Label     | 1.5                                                    | The page's                               | 400    | The smallest label: tags, keys              |
 
@@ -308,9 +332,11 @@ entry page sets its words 0.17px tighter (-0.01em of the 17px step, a length eve
 its size), Geist Mono there is set with none, and a page that is no entry page (an index, the licence, the top bar)
 sets none.
 
-Text to read is set at the 17px step, and at the compact 16px step where it stands beside or under the stage (the
-checks, what the entry is used for, the near entries, the stage's caption and the accessibility tree, which is set in
-Geist Mono).
+Text to read is set at the 17px step, wherever it stands: the definition, what the entry is used for, the checks, the
+near entries, the other names, the rows of Variants and of Read, the cells of a table. A page of the entry kind has no
+second size for reading (16px next to 17px read as a mistake, not as a rank): the sizes of text on an entry page are
+13, 14, 17, 20, 22, 26 and 40px, and `tests/site/entry-layout.spec.ts` fails on another. The compact 16px step is
+for Geist Mono: the accessibility tree and code.
 Code inside a sentence is text to read as well: Geist Mono at the compact 16px step, never the 0.875em of the words
 around it that Blume gives it.
 The 14px step is for labels, controls and meta lines only; nothing goes below 13px.
@@ -395,6 +421,20 @@ that is narrower than the page (a centred column, the column beside the sidebar)
 and 1280px on a page of each kind, and `style-tokens.test.ts` fails when a rule other than `--page-side` sets the
 bar's, the page's or the footer's sides.
 
+## Measure
+
+A run of text to read stands at most 75 characters to a line. The width that gives it is one token of `theme.css`,
+and `tests/site/entry-layout.spec.ts` counts the characters of every line of the definition, Used for, the rows of
+Variants and Read, and the decision's article and table.
+
+| Token       | Value   | Use                                                                         |
+| ----------- | ------- | --------------------------------------------------------------------------- |
+| `--measure` | `540px` | The widest a paragraph, a definition or a table cell of words is set (17px) |
+
+Rules, rows, cards and tables go to the column's right edge, which is the edge of the first screen and of the pager; the
+words inside them stop at the measure. A table of several columns stands at the column's width, its cells each
+narrower than the measure.
+
 ## The pill
 
 The pill is the site's control: dark grey (`--s4`) with white words at the UI step (14px, weight 500), 36px high with
@@ -403,6 +443,10 @@ with a touch screen it is 44px high. One rule in `theme.css` draws it, for every
 the three controls Blume renders (its search button, "Copy page" and "Skip to content", which Blume draws white), and
 a control's own rule adds only what sets it apart: the search field its width and its darker ground, a tab of the stage its bare ground inside the tabs' track, and a
 pill of the stage its closer sides. `style-tokens.test.ts` fails when another rule gives a control the pill's radius.
+
+A pill with an icon at its start has 14px before the icon and 16px after its words: the icon is a mark, not text, so
+its side is a little lighter (an optical 2px). A pill whose words change in place ("Copy page" to "Copied!") keeps
+one width, so that nothing beside it moves.
 
 ## Radii
 
@@ -461,7 +505,7 @@ pill on a touch screen.
 ## Focus and motion
 
 Every time a transition or an animation of the site's own style sheets takes is one of these tokens, named for what
-the movement is; the stage's switch, which a script runs, keeps its own time (360ms, below).
+the movement is; the stage's switch, which a script runs, keeps its own time (240ms, below).
 
 | Token            | Value    | Use                                                                                                                |
 | ---------------- | -------- | ------------------------------------------------------------------------------------------------------------------ |
@@ -469,7 +513,7 @@ the movement is; the stage's switch, which a script runs, keeps its own time (36
 | `--dur-leave`    | `160ms`  | What goes: the page the reader leaves, the menu as it closes                                                       |
 | `--dur-answer`   | `180ms`  | What answers the reader: the menu as it opens, the next page's column fading in                                    |
 | `--dur-fade`     | `200ms`  | The running specimen fading in over its still                                                                      |
-| `--dur-switch`   | `440ms`  | The stage's strip moving from one variant to the next                                                              |
+| `--dur-switch`   | `240ms`  | The stage's strip moving from one variant to the next                                                              |
 | `--dur-move`     | `480ms`  | What two pages share, moving from its place to its place                                                           |
 | `--dur-arrive`   | `620ms`  | A block of a page rising into place                                                                                |
 | `--dur-none`     | `0.01ms` | Under reduced motion: no time to speak of, yet an end to wait for                                                  |
@@ -510,8 +554,9 @@ the movement is; the stage's switch, which a script runs, keeps its own time (36
   moves (Components, then Drawer), shows the picture of the row it leaves until it is half way and the picture of the
   row it opens from then on, never both.
 - A switch of variant (`entry-page.css`, `live-switch.ts`): the stage is a strip, and the picture on it leaves to the
-  side the reader came from as the next one comes in from the side they went to (440ms), inside the stage's corners;
-  the mark of the selected tab slides to the tab pressed (360ms). A press made while a switch is on its way
+  side the reader came from as the next one comes in from the side they went to (240ms), inside the stage's corners;
+  the mark of the selected tab slides to the tab pressed (240ms): a tab is pressed again and again, and a held arrow
+  key runs the switch over and over, so the whole of it is one short movement. A press made while a switch is on its way
   starts from the variant asked for last.
 - An index row under the pointer (where a pointer hovers) or the keyboard takes a lighter shade with a ring and shows
   an arrow at its end, which fades in sliding 6px into place; all of it over 150ms. The row stays where it is: a list

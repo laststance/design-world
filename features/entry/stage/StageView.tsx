@@ -3,6 +3,7 @@ import type { ReactElement, RefObject } from 'react'
 import type { FirstScreenView, StageVariantView } from './first-screen-view.ts'
 import { giveFrameItsAddress } from './frame-address.ts'
 import type { FrameLayout } from './frame-layout.ts'
+import { treeLinesOf } from './tree-lines.ts'
 import type { useStageFrame } from './use-stage-frame.ts'
 
 /** What {@link StageView} shows. */
@@ -359,7 +360,8 @@ function LeaveStrip({
  * One variant's recorded accessibility tree, shown in place of the picture while the lens is on, under a line that
  * says where and in which state it was recorded: in the variant's own window and in the still's state, so that a
  * reader who has closed the drawer in the running specimen, or reads on a phone whose narrower stage hides some of it,
- * knows why the tree says otherwise. It scrolls, so the keyboard can reach it. It fills the view from its top: the
+ * knows why the tree says otherwise. A line too long for the view wraps (nothing is cut and nothing scrolls sideways);
+ * the box still scrolls downwards, so the keyboard can reach it. It fills the view from its top: the
  * label's strip of a touch screen is gone with the label while it shows.
  *
  * @param props - The variant, and whether the lens is on.
@@ -386,7 +388,19 @@ function StageTree({
       <span className="stage-tree-note">
         {`Chromium’s computed tree: other browsers and screen readers can differ. Recorded in a window of ${String(variant.window.widthPx)} by ${String(variant.window.heightPx)} pixels, in the still's state: ${variant.stillDescription}. It does not follow the running specimen.`}
       </span>
-      {variant.accessibilityTree}
+      {treeLinesOf(variant.accessibilityTree).map((line, index) => (
+        <span
+          className="stage-tree-line"
+          // A line wraps with its wrapped part two characters in from its own words, as a node's text stands after "- "
+          key={index}
+          style={{
+            paddingLeft: `${String(line.indentCharacters + 2)}ch`,
+            textIndent: `-${String(line.indentCharacters + 2)}ch`,
+          }}
+        >
+          {line.text === '' ? ' ' : line.text}
+        </span>
+      ))}
     </pre>
   )
 }

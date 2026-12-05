@@ -274,7 +274,9 @@ test.describe('for a reader who welcomes motion', () => {
         // From the press on, each frame notes the page it shows, whether a control of its content would take a
         // press, and whether a picture of the transition is still on its way
         if (pressedAt > 0) {
-          const control = document.querySelector('#blume-content .entry-near a')
+          const control = document.querySelector(
+            '#blume-content .stage-bar .stage-tool',
+          )
           const box = control?.getBoundingClientRect()
           const hit =
             box === undefined
@@ -539,27 +541,27 @@ test.describe('for a reader who welcomes motion', () => {
     await page.getByRole('tab', { name: 'Push' }).click()
     await expect
       .poll(async () => recordedAnimations(page))
-      .toContain('entry-stage-in:440')
+      .toContain('entry-stage-in:240')
     await animationsEnded(page)
     const forward = await recordedAnimations(page)
     await page.getByRole('tab', { name: 'Overlay' }).click()
     await expect
       .poll(async () => recordedAnimations(page))
-      .toContain('entry-stage-in-back:440')
+      .toContain('entry-stage-in-back:240')
     await animationsEnded(page)
     const both = await recordedAnimations(page)
 
     // Assert
     expect(forward).toEqual(
-      expect.arrayContaining(['entry-stage-out:440', 'entry-stage-in:440']),
+      expect.arrayContaining(['entry-stage-out:240', 'entry-stage-in:240']),
     )
     expect(
       forward.some((animation) => animation.includes('entry-stage-out-back')),
     ).toBe(false)
     expect(both).toEqual(
       expect.arrayContaining([
-        'entry-stage-out-back:440',
-        'entry-stage-in-back:440',
+        'entry-stage-out-back:240',
+        'entry-stage-in-back:240',
       ]),
     )
   })
@@ -581,12 +583,12 @@ test.describe('for a reader who welcomes motion', () => {
     await page.getByRole('tab', { name: 'Push' }).click()
     await expect
       .poll(async () => recordedAnimations(page))
-      .toContain('entry-stage-in:440')
+      .toContain('entry-stage-in:240')
     await animationsEnded(page)
     const animations = await recordedAnimations(page)
 
     // Assert
-    expect(animations).toEqual(expect.arrayContaining(['entry-stage-tab:360']))
+    expect(animations).toEqual(expect.arrayContaining(['entry-stage-tab:240']))
     expect(
       animations.filter((animation) =>
         /^entry-stage-(?:copy|prompt)/u.test(animation),

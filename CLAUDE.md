@@ -208,7 +208,10 @@ no-preference`.
 - `theme.css` holds the tokens, and `DESIGN.md` lists each with its value (`design-document.test.ts` fails when the
   two differ): the palette, the radii by role (`--r-media`, `--r-card`, `--r-panel`, `--r-pill`), `--header-height`
   (the top bar, what sticks under it and where a heading stops all follow it), the sizes of type (`--type-*`), the
-  spacing scale (`--space-*`), the durations and delays (`--dur-*`, `--delay-*`).
+  spacing scale (`--space-*`), the durations and delays (`--dur-*`, `--delay-*`), and the measure (`--measure`).
+- Running text stops at `--measure` (at most 75 characters to a line); rules, rows and blocks go to the column's right
+  edge. Text to read on an entry page is 17px only (16px is Geist Mono's): `tests/site/entry-layout.spec.ts` counts the
+  characters of each line and lists the sizes of type.
 - In the site's own style sheets a margin, a padding or a gap takes its lengths from the spacing scale, a font size
   is a step of the type scale, and a time of a transition or an animation is a duration or a delay of the theme: none
   is written out (`style-tokens.test.ts`). A heading set at a step of the type scale takes that step's line height
@@ -257,6 +260,11 @@ no-preference`.
   ring, is a picture (`aria-hidden`, nothing focusable), never a Tab stop. A check box hidden with `.vh` fills its
   container (`.sp input.vh`), because a browser scrolls to the box and not to what draws it, and `SpecimenDocument.astro`
   gives every scroller a `scroll-padding` so that a browser reveals a focused control whole.
+- The entry's first screen holds the stage, Used for and all of the checks (the one place a page says them: there is no
+  Check section and no caption under the stage). The stage and the side column stand beside each other only where the
+  frame (`.first-screen-frame`, a container) is 1156px wide, and the stage is never drawn under 0.85 of its window
+  (`MIN_FRAME_SCALE`). The facts (other names, near entries) and the page's actions stand under the first screen, so
+  that the stage starts at 560px or above on a 390 by 844 phone for every entry (`entry-layout.spec.ts`).
 - The entry's first screen is rendered on the server for every variant at once. CSS shows the one that the `<html>`
   attribute `data-entry-variant` names. An inline head line sets it from `?variant=` before the first paint
   (`markVariantFromAddress`), and the stage's own store reads it. The other head line (`markPageMoves`) marks `<html>`

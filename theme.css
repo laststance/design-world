@@ -41,6 +41,10 @@
   --type-ui: 14px;
   --type-label: 13px;
 
+  /* The measure: the widest a run of text to read is set, about 75 characters at the reading size (17px). Rules, rows and
+     blocks go to the column's edge; the words inside them stop here. */
+  --measure: 540px;
+
   /* Spacing: the lengths a margin, a padding or a gap of the site's own styles may take. Up to 16px they rise by 2,
      for the inside of a control; above it by wider steps, for the room between blocks. */
   --space-2: 2px;
@@ -64,7 +68,7 @@
   --dur-leave: 160ms;
   --dur-answer: 180ms;
   --dur-fade: 200ms;
-  --dur-switch: 440ms;
+  --dur-switch: 240ms;
   --dur-move: 480ms;
   --dur-arrive: 620ms;
   /* No time to speak of, for a reader who asked for less motion: the animation still ends, so that code waiting for
@@ -219,6 +223,20 @@ body > a[href='#blume-content'] {
   }
 }
 
+/* A pill with an icon at its start has 14px before the icon and 16px after its words: the icon's own side is lighter,
+   so that the pill looks balanced (an optical 2px). */
+.pill:has(> svg:first-child),
+[data-entry-page] .entry-actions [data-blume-copy-page]:has(> svg:first-child) {
+  padding-inline-start: var(--space-14);
+}
+
+/* "Copy page" keeps one width while its words change to "Copied!" and back: its label is as wide as the longer words
+   always, so that nothing beside it moves. */
+[data-entry-page] .entry-actions [data-blume-copy-label] {
+  min-inline-size: 5.2em;
+  text-align: start;
+}
+
 /* On a device with a touch screen a pill is a 44px target. */
 @media (any-pointer: coarse) {
   .pill,
@@ -239,7 +257,7 @@ body > a[href='#blume-content'] {
   border-radius: var(--r-card);
   background: var(--s2);
   color: var(--fg);
-  font-size: var(--type-compact);
+  font-size: var(--type-lead);
   line-height: 1.5;
 }
 
@@ -408,6 +426,26 @@ body > a[href='#blume-content']:focus {
 .prose :where(p, dd, td, figcaption),
 [data-entry-page] :where(p, li, dd, td, figcaption) {
   text-wrap: pretty;
+}
+
+/* Blume's pager (previous and next page): its arrows never shrink beside a long title (they were 8 to 15px wide at 390
+   instead of 16), a title is text to read (17px) and is never cut: it wraps instead of ending in "Recognition rather
+   than". */
+a[class*='max-w-[48%]'] > svg {
+  flex-shrink: 0;
+}
+
+a[class*='max-w-[48%]'] span.font-medium {
+  font-size: var(--type-lead);
+}
+
+@media (width < 48rem) {
+  a[class*='max-w-[48%]'] span.font-medium {
+    display: block;
+    overflow: visible;
+    -webkit-line-clamp: unset;
+    line-clamp: none;
+  }
 }
 
 /* A page of the site's own stands in a frame (SiteLayout.astro), which is no box of its own: the page's blocks are

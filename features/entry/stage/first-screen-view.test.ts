@@ -64,8 +64,6 @@ test('puts each variant on the stage with its still, its specimen and the words 
     {
       id: 'drawer--overlay',
       title: 'Overlay',
-      credit: 'Made for this site, November 2026',
-      keptBecause: 'The page stays in view but dimmed.',
       stillAddress: '/stills/drawer--overlay.png',
       narrowStill: {
         address: '/stills/drawer--overlay.narrow.png',
@@ -110,39 +108,28 @@ test('shows what an entry is used for, with or without a shown variant', () => {
   ])
 })
 
-test('lists every check of an entry with five or fewer, and no link to more', () => {
+test('lists every check of an entry, five of five and seven of seven, since the first screen is the one place a page says them', () => {
   // Arrange
   const fiveChecks = {
     ...DRAWER,
     checks: ['One.', 'Two.', 'Three.', 'Four.', 'Five.'],
   }
-
-  // Act
-  const view = firstScreenView(fiveChecks, [OVERLAY])
-
-  // Assert
-  expect([view.checks, view.checkCount, view.moreChecks]).toEqual([
-    ['One.', 'Two.', 'Three.', 'Four.', 'Five.'],
-    '5 checks',
-    null,
-  ])
-})
-
-test('lists the first five checks of an entry with six or more, and links the rest in the Check section', () => {
-  // Arrange
   const sevenChecks = {
     ...DRAWER,
     checks: ['One.', 'Two.', 'Three.', 'Four.', 'Five.', 'Six.', 'Seven.'],
   }
 
   // Act
-  const view = firstScreenView(sevenChecks, [OVERLAY])
+  const five = firstScreenView(fiveChecks, [OVERLAY])
+  const seven = firstScreenView(sevenChecks, [OVERLAY])
 
   // Assert
-  expect([view.checks, view.moreChecks, view.checksAddress]).toEqual([
-    ['One.', 'Two.', 'Three.', 'Four.', 'Five.'],
-    '2 more',
-    '#check',
+  expect([
+    [five.checks.length, five.checkCount],
+    [seven.checks.length, seven.checkCount],
+  ]).toEqual([
+    [5, '5 checks'],
+    [7, '7 checks'],
   ])
 })
 

@@ -36,8 +36,10 @@
   text-wrap: balance;
 }
 
+/* The table's words stop at the measure: the first column is a quarter of the table, the second the rest less its gap. */
 [data-decision-page] .decision-choose table {
   width: 100%;
+  max-width: calc((var(--measure) + 24px) / 0.75);
   margin-top: var(--space-16);
   border-collapse: collapse;
   text-align: left;
@@ -61,15 +63,15 @@
 [data-decision-page] .decision-choose tbody th {
   width: 25%;
   color: var(--fg);
-  font-size: var(--type-compact);
+  font-size: var(--type-lead);
   font-weight: 500;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
 [data-decision-page] .decision-choose tbody td {
   color: var(--fg-2);
-  font-size: var(--type-compact);
-  line-height: 1.45;
+  font-size: var(--type-lead);
+  line-height: 1.5;
 }
 
 /* The first screen follows the table. */
@@ -131,9 +133,20 @@
   }
 }
 
-/* The article is text to read at the measure of a section; its first block starts where the contents do. */
+/* The article is text to read at the measure; its first block starts where the contents do. A table stands at the
+   column's width, wider than the measure, since its words stand in columns. Its cells are text to read too: Blume's
+   13px small print is no size for a comparison. */
 [data-decision-page] .decision-main {
   min-width: 0;
+}
+
+[data-decision-page] .decision-article > :where(p, ul, ol, h2, h3, blockquote) {
+  max-width: var(--measure);
+}
+
+[data-decision-page] .decision-article :where(tbody) :is(th, td) {
+  font-size: var(--type-lead);
+  line-height: 1.5;
 }
 
 [data-decision-page] .decision-article > :first-child {
@@ -141,24 +154,6 @@
 }
 
 /* The first of the closing sections follows the article at a section's distance; the entry page's rule gives it. */
-
-/* The checks, each a card: a sentence that is true or false of the result. */
-[data-decision-page] .decision-checks {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: var(--space-12);
-  margin-top: var(--space-20);
-}
-
-[data-decision-page] .decision-checks li {
-  padding: var(--space-16) var(--space-20);
-  border: 1px solid var(--line);
-  border-radius: var(--r-card);
-  background: var(--s1);
-  color: var(--fg);
-  font-size: var(--type-compact);
-  line-height: 1.45;
-}
 
 /* On a touch screen a link of the contents is a 44px target (the link to an entry is one by the entry page's rule). */
 @media (any-pointer: coarse) {

@@ -241,11 +241,7 @@ test('the stage of a decision page holds the variants it compares, beside the de
       variant.specimenAddress,
     ]),
     usedFor: firstScreen.usedFor,
-    checks: [
-      firstScreen.checks.length,
-      firstScreen.checkCount,
-      firstScreen.moreChecks,
-    ],
+    checks: [firstScreen.checks.length, firstScreen.checkCount],
     stylesNameBothVariants: ['drawer--overlay', 'drawer--push'].map((id) =>
       firstScreenStyles.includes(id),
     ),
@@ -264,7 +260,7 @@ test('the stage of a decision page holds the variants it compares, beside the de
       ],
     ],
     usedFor: null,
-    checks: [5, '6 checks', '1 more'],
+    checks: [6, '6 checks'],
     stylesNameBothVariants: [true, true],
   })
 })

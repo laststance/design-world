@@ -6,10 +6,11 @@ import { useSelectedVariant } from './stage-hooks.ts'
 import { Stage } from './Stage.tsx'
 
 /**
- * The first screen of an entry page, as one island rendered on the server in place: the stage at the left (the
- * variants running, one at a time) and, at the right, what the entry is used for and its checks. On a narrow screen
- * they stack in reading order: stage, then Used for and checks. An entry whose build shows no variant gets no stage,
- * only its Used for and checks.
+ * The first screen of an entry page, as one island rendered on the server in place: the stage (the variants running,
+ * one at a time) and what the entry is used for and its checks. They stand beside each other only where the page's
+ * column is wide enough for a stage that is never drawn under 0.85 of its window (the frame's container asks, not the
+ * window); otherwise the stage takes the column and they stand under it, in reading order. An entry whose build shows
+ * no variant gets no stage, only its Used for and checks.
  *
  * The first screen (`EntryFirstScreen.astro`) renders it with `client:load`. The server renders every variant's
  * still; the page's CSS shows the one the address names until the island hydrates and after.
@@ -32,9 +33,14 @@ export function EntryStage({
   )
   const selected = view.variants.find((variant) => variant.id === selectedId)
   return (
-    <div className="entry-first-screen" data-entry-stage="">
-      {selected && <Stage onSelect={select} selected={selected} view={view} />}
-      <SidePanel view={view} />
+    // The frame is what the page's CSS asks the width of: a grid cannot ask its own
+    <div className="first-screen-frame">
+      <div className="entry-first-screen" data-entry-stage="">
+        {selected && (
+          <Stage onSelect={select} selected={selected} view={view} />
+        )}
+        <SidePanel view={view} />
+      </div>
     </div>
   )
 }
