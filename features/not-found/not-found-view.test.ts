@@ -70,7 +70,7 @@ test('leads into the row of pills with "Start from a section." while a section i
   expect(view.sectionsLead).toBe('Start from a section.')
 })
 
-test('says why the address may fail and offers the search field the same words as the dialog’s own field', () => {
+test('says why the address may fail and points to the search under it', () => {
   // Arrange
   const catalog = buildCatalog({ contentFiles: [], variantFiles: [] })
 
@@ -82,7 +82,6 @@ test('says why the address may fail and offers the search field the same words a
   expect(view.lead).toBe(
     'The address may have changed when a page was renamed or moved. Search for what you were looking for.',
   )
-  expect(view.searchWords).toBe('Search or describe a UI')
 })
 
 test('has no pill and no words above the pills while none of the sections it is asked about is live', () => {

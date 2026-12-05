@@ -303,8 +303,8 @@ door for a reader who is lost, so it offers two ways on, a search and the sectio
   changed when a page was renamed or moved. Search for what you were looking for."
 - **The search field** stands 32px under the opening, in the middle. It is a button (`pill`, `type="button"`), not a
   text field: a press, Enter or Space, or a tap opens the site's search dialog, which Blume draws in the top bar, by
-  pressing Blume's own search button (`features/not-found/search-opener.ts`, one listener on the document, so it
-  works after a move by the client router too). It takes the pill's shape and size (36px high, 44px on a touch screen,
+  pressing Blume's own search button (`features/page-opening/SearchField.astro` and `search-opener.ts`, one listener on the
+  document, so it works after a move by the client router too; the home page uses the same field). It takes the pill's shape and size (36px high, 44px on a touch screen,
   fully round) and adds what sets it apart, as the top bar's field does: the third surface (`--s3`) for its ground, the
   second grey for its words, weight 400, left-aligned, at most 36rem wide (the column between the page's sides on a
   phone). From its start: a magnifier (18px), the words the dialog's own field asks, "Search or describe a UI"
@@ -320,8 +320,8 @@ door for a reader who is lost, so it offers two ways on, a search and the sectio
   section that is live (`liveSections`, which asks `isLive`, in the top bar's order), 12px apart, wrapping in the
   middle. They are the dark pill of "The pill"; a section with nothing published has none.
 - **Room.** 32px above the opening's own 32px and 64px under the last row, before the footer.
-- **Proof.** `features/not-found/not-found-view.test.ts` and `search-opener.test.ts` hold the words, the pills and the
-  opener; `tests/site/not-found.spec.ts` opens a missing address at 390, 768 and 1280px and holds the answer, the one
+- **Proof.** `features/not-found/not-found-view.test.ts` and `features/page-opening/search-opener.test.ts` hold the words, the
+  pills and the opener; `tests/site/not-found.spec.ts` opens a missing address at 390, 768 and 1280px and holds the answer, the one
   headline, the search field by mouse, keyboard and touch, the pills against the footer's Browse column, that every
   link answers 200, no white control, axe and no sideways scroll; `tests/site/page-sides.spec.ts` holds the field's
   place on a phone, and `tests/site/touch.spec.ts` the 44px targets.

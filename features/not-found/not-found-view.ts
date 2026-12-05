@@ -1,6 +1,6 @@
 import { isLive } from '../../lib/catalog.ts'
 import type { Catalog } from '../../lib/catalog.ts'
-import { liveSections, SEARCH_PROMPT, SECTIONS } from '../../lib/site.ts'
+import { liveSections, SECTIONS } from '../../lib/site.ts'
 import type { Section } from '../../lib/site.ts'
 
 /** The small word over the headline: what the page answers with. */
@@ -29,8 +29,6 @@ interface SectionPill {
 interface NotFoundView {
   readonly eyebrow: string
   readonly lead: string
-  /** What the search field says before the reader presses it. */
-  readonly searchWords: string
   /** The words above the pills; `null` when there is no pill, and then no words stand there. */
   readonly sectionsLead: string | null
   /** The live sections, in the top bar's order. */
@@ -65,7 +63,6 @@ export function notFoundView(
   return {
     eyebrow: NOT_FOUND_EYEBROW,
     lead: NOT_FOUND_LEAD,
-    searchWords: SEARCH_PROMPT,
     // Words that lead into a row stand only above a row that holds something
     sectionsLead: sections.length > 0 ? START_FROM_A_SECTION : null,
     sections,
