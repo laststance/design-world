@@ -15,12 +15,22 @@ describedAs:
   - 'the search-as-you-type field that offers matching names right under it'
   - 'the country or city box on a form where you start typing and pick from what appears'
   - 'on a phone, start typing and a list of matching options appears above the keyboard'
+  - assign a task by typing the first letters of a teammate's name
+  - suggestion list says nothing matched instead of staying blank
+  - field that allows free text or insists on a listed value
+  - pressing Down opens the suggestions while the cursor stays in the field
+  - picked option gets a tick and its value stays afterwards
 describedAsJa:
   - '入力すると候補の一覧が下に出てくる入力欄'
   - '長い一覧から、文字を打って絞り込める選択欄'
   - '住所や国名を入れるとき、頭の数文字を打つだけで選べるようになる欄'
   - 'スマホで数文字打つと、キーボードの上に当てはまる候補が出てきて、タップして決める欄'
   - '選択式なのに、自分で文字を打って探せる、検索つきの選び方の欄'
+  - 担当者を決めるとき、名前の最初の数文字を打つと候補が絞られる欄
+  - 該当なしのときは、空白のままではなく「見つかりません」と出る候補の一覧
+  - リスト以外の文字も入れてよいのか、一覧からしか選べないのかを示す入力欄
+  - 下矢印キーを押すと候補が開き、カーソルは入力欄に残ったまま
+  - 二百行もある国の一覧をスクロールせず、数文字で目的の項目に着く
 notTheSameAs:
   - entry: select
     difference: 'cannot be typed into, where a combobox filters its list by typing'
@@ -101,11 +111,43 @@ search:
     - options
     - above
     - keyboard
+    - assign
+    - task
+    - first
+    - teammate's
+    - name
+    - suggestion
+    - says
+    - nothing
+    - matched
+    - instead
+    - staying
+    - blank
+    - allows
+    - free
+    - text
+    - insists
+    - listed
+    - value
+    - pressing
+    - opens
+    - cursor
+    - stays
+    - picked
+    - option
+    - gets
+    - tick
+    - afterwards
     - 入力すると候補の一覧が下に出てくる入力欄
     - 長い一覧から、文字を打って絞り込める選択欄
     - 住所や国名を入れるとき、頭の数文字を打つだけで選べるようになる欄
     - スマホで数文字打つと、キーボードの上に当てはまる候補が出てきて、タップして決める欄
     - 選択式なのに、自分で文字を打って探せる、検索つきの選び方の欄
+    - 担当者を決めるとき、名前の最初の数文字を打つと候補が絞られる欄
+    - 該当なしのときは、空白のままではなく「見つかりません」と出る候補の一覧
+    - リスト以外の文字も入れてよいのか、一覧からしか選べないのかを示す入力欄
+    - 下矢印キーを押すと候補が開き、カーソルは入力欄に残ったまま
+    - 二百行もある国の一覧をスクロールせず、数文字で目的の項目に着く
 ---
 
 <EntryPage />

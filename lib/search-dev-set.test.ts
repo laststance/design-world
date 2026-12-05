@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 
 import { expect, test } from 'vitest'
 
-import { entryById, loadCatalog } from './catalog.ts'
+import { entryById, loadCatalog, shownVariantsOf } from './catalog.ts'
 import {
   copiedRun,
   formatReport,
@@ -10,6 +10,7 @@ import {
   parseDevQuestions,
   rankQuestions,
   rateWithin,
+  textsOfEntry,
 } from './search-dev-set.ts'
 
 test('reports a question that repeats four words in a row of the entry text as a copy', () => {
@@ -183,70 +184,197 @@ test('prints each miss of the first three with the place of its entry and the ro
   )
 })
 
+test('lists every text of an entry that a question must not copy: its page, its sources, its variants and its phrases', () => {
+  // Arrange
+  const entry = {
+    title: 'Drawer',
+    definition: 'A drawer is a panel.',
+    otherNames: ['side panel'],
+    describedAs: ['panel that slides in'],
+    describedAsJa: ['右から出てくるパネル'],
+    usedFor: 'A list of orders opens a panel.',
+    checks: ['Escape closes the drawer.'],
+    notTheSameAs: [{ entry: 'modal', difference: 'always blocks the page' }],
+    read: [
+      {
+        title: 'Side sheets',
+        url: 'https://example.com/a',
+        publisher: 'A',
+        kind: 'Guidelines',
+        lookFor: 'standard and modal sheets',
+      },
+    ],
+    see: [
+      {
+        title: 'A settings screen',
+        url: 'https://example.com/b',
+        publisher: 'B',
+        kind: 'Example',
+        lookFor: 'a drawer beside a list',
+      },
+    ],
+  }
+  const variants = [
+    { title: 'Overlay', keptBecause: 'The page stays in view but dimmed.' },
+  ]
+
+  // Act
+  const texts = textsOfEntry(entry, variants)
+
+  // Assert
+  expect(texts).toEqual([
+    'Drawer',
+    'A drawer is a panel.',
+    'side panel',
+    'panel that slides in',
+    '右から出てくるパネル',
+    'A list of orders opens a panel.',
+    'Escape closes the drawer.',
+    'always blocks the page',
+    'Side sheets',
+    'standard and modal sheets',
+    'A settings screen',
+    'a drawer beside a list',
+    'Overlay',
+    'The page stays in view but dimmed.',
+  ])
+})
+
+test('a report of a held-aside set holds counts and no question, and a report with areas counts the first three for each area', () => {
+  // Arrange
+  const questions = parseDevQuestions([
+    {
+      id: 'en-h001',
+      language: 'en',
+      question: 'secret words',
+      entry: 'drawer',
+    },
+    { id: 'ja-h001', language: 'ja', question: '秘密の言葉', entry: 'badge' },
+  ])
+  const ranked = rankQuestions(questions, (id) => `/atlas/${id}`, [
+    ['/atlas/alert', '/atlas/card', '/atlas/banner', '/atlas/drawer'],
+    ['/atlas/badge'],
+  ])
+  const areas = new Map([
+    ['drawer', 'components'],
+    ['badge', 'ux'],
+  ])
+
+  // Act
+  const report = formatReport(ranked, { areas, listsMisses: false })
+
+  // Assert
+  expect(report).toContain('components   0 of 1')
+  expect(report).toContain('ux           1 of 1')
+  expect(report).toContain('Misses of the first 3 (1):')
+  expect(report).not.toContain('secret words')
+  expect(report).not.toContain('en-h001')
+})
+
 // The development set is read while tuning, so its own rules are held by a test: a question that copies the entry or
 // names it measures nothing about a reader who does not know the name
 
-/** The questions of the development set, as the file holds them. */
-function developmentSet() {
+/** The three files of questions: the first set, the fresh questions read while tuning, and the held-aside ones. */
+const QUESTION_FILES = {
+  first: 'search-dev-questions.json',
+  fresh: 'search-fresh-questions.json',
+  held: 'search-held-questions.json',
+  reviewers: 'search-reviewers-questions.json',
+} as const
+
+/** The questions of one file of the development set, as the file holds them. */
+function questionsOf(
+  file: (typeof QUESTION_FILES)[keyof typeof QUESTION_FILES],
+) {
   return parseDevQuestions(
-    JSON.parse(
-      readFileSync(
-        new URL('./search-dev-questions.json', import.meta.url),
-        'utf8',
-      ),
-    ),
+    JSON.parse(readFileSync(new URL(`./${file}`, import.meta.url), 'utf8')),
   )
 }
 
-test('the development set has 243 English and 243 Japanese questions, each about an entry that exists', () => {
+test('the first set has 243 English and 243 Japanese questions, the fresh set 183 and 183, the held-aside set 206 and 206, the reviewers group 39 and 38, each about an entry that exists', () => {
   // Arrange
   const catalog = loadCatalog()
 
   // Act
-  const questions = developmentSet()
-  const withoutEntry = questions.filter(
-    (question) => entryById(catalog, question.entry) === undefined,
-  )
+  const counts = Object.entries(QUESTION_FILES).map(([name, file]) => {
+    const questions = questionsOf(file)
+    return {
+      name,
+      english: questions.filter((question) => question.language === 'en')
+        .length,
+      japanese: questions.filter((question) => question.language === 'ja')
+        .length,
+      withoutEntry: questions
+        .filter((question) => entryById(catalog, question.entry) === undefined)
+        .map((question) => question.id),
+    }
+  })
+
+  // Assert
+  expect(counts).toEqual([
+    { name: 'first', english: 243, japanese: 243, withoutEntry: [] },
+    { name: 'fresh', english: 183, japanese: 183, withoutEntry: [] },
+    { name: 'held', english: 206, japanese: 206, withoutEntry: [] },
+    { name: 'reviewers', english: 39, japanese: 38, withoutEntry: [] },
+  ])
+})
+
+test('the fresh questions stand for every entry once in each language, split between the set read while tuning and the set held aside', () => {
+  // Arrange
+  const fresh = questionsOf(QUESTION_FILES.fresh)
+  const held = questionsOf(QUESTION_FILES.held)
+
+  // Act
+  const entriesOf = (language: 'en' | 'ja') =>
+    [...fresh, ...held]
+      .filter((question) => question.language === language)
+      .map((question) => question.entry)
+  const english = entriesOf('en')
+  const japanese = entriesOf('ja')
+  const entriesInBoth = fresh
+    .map((question) => question.entry)
+    .filter((entry) => held.some((question) => question.entry === entry))
 
   // Assert
   expect({
-    english: questions.filter((question) => question.language === 'en').length,
-    japanese: questions.filter((question) => question.language === 'ja').length,
-    withoutEntry: withoutEntry.map((question) => question.id),
-  }).toEqual({ english: 243, japanese: 243, withoutEntry: [] })
+    englishEntries: new Set(english).size,
+    englishRepeats: english.length - new Set(english).size,
+    japaneseEntries: new Set(japanese).size,
+    japaneseRepeats: japanese.length - new Set(japanese).size,
+    entriesInBothSets: entriesInBoth,
+  }).toEqual({
+    englishEntries: 389,
+    englishRepeats: 0,
+    japaneseEntries: 389,
+    japaneseRepeats: 0,
+    entriesInBothSets: [],
+  })
 })
 
-test('no question of the development set repeats four words or eight Japanese characters of its entry text or is only a name of it', () => {
+test('no question of the development set repeats four words or eight Japanese characters of any text of its entry, or is only a name of it', () => {
   // Arrange
   const catalog = loadCatalog()
 
   // Act
-  const breaches = developmentSet().flatMap((question) => {
-    const entry = entryById(catalog, question.entry)
-    // A question without an entry is reported by the test above
-    if (entry === undefined) {
-      return []
-    }
-    const texts = [
-      entry.title,
-      entry.definition,
-      ...entry.otherNames,
-      ...entry.describedAs,
-      ...entry.describedAsJa,
-      entry.usedFor,
-      ...entry.checks,
-      ...entry.notTheSameAs.map((near) => near.difference),
-    ]
-    const names = [entry.title, entry.id, ...entry.otherNames]
-    return [
-      ...(copiedRun(question.question, question.language, texts) === undefined
-        ? []
-        : [`${question.id} copies ${entry.id}`]),
-      ...(isOnlyAName(question.question, names)
-        ? [`${question.id} is only a name of ${entry.id}`]
-        : []),
-    ]
-  })
+  const breaches = Object.values(QUESTION_FILES)
+    .flatMap((file) => questionsOf(file))
+    .flatMap((question) => {
+      const entry = entryById(catalog, question.entry)
+      // A question without an entry is reported by the test above
+      if (entry === undefined) {
+        return []
+      }
+      const texts = textsOfEntry(entry, shownVariantsOf(catalog, entry))
+      const names = [entry.title, entry.id, ...entry.otherNames]
+      return [
+        ...(copiedRun(question.question, question.language, texts) === undefined
+          ? []
+          : [`${question.id} copies ${entry.id}`]),
+        ...(isOnlyAName(question.question, names)
+          ? [`${question.id} is only a name of ${entry.id}`]
+          : []),
+      ]
+    })
 
   // Assert
   expect(breaches).toEqual([])

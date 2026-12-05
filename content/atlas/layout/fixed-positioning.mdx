@@ -12,12 +12,22 @@ describedAs:
   - 'something that stays put while the rest of the page slides underneath'
   - 'a strip glued to the bottom of the browser window'
   - 'an element that leaves its place in the layout and hovers over the content'
+  - cookie banner that stays visible however far down the page I scroll
+  - chat bubble in the lower right that follows me down the page
+  - header hides my first lines because nothing makes room for it
+  - pinned strip moves with the page once a parent is transformed
+  - bottom action bar hides the form field I just tabbed into
 describedAsJa:
   - 'スクロールしても動かず、画面の上に貼りついたままの帯'
   - 'ウィンドウの隅に残り続ける浮いたボタン'
   - 'ページを下へ動かしても、画面の決まった位置に張り付いたまま動かない部品'
   - 'ブラウザの窓の下端に貼られた細い帯'
   - '元の場所を離れて、内容の上に浮かんでいる要素'
+  - Cookieの同意バーが、どこまで読み進めても同じ位置に出続ける作り方
+  - 追従するチャットボタンが、親にtransformを付けた途端に動き出す原因
+  - ヘッダーが本文の最初の数行を隠してしまうので、上に余白を空けたい
+  - 画面の端に居座る操作バーのせいで、Tabで選んだ入力欄が見えなくなる
+  - ページ本体ではなくブラウザの表示領域を基準にして、部品を置く指定
 notTheSameAs:
   - entry: sticky-positioning
     difference: 'scrolls with its container until it reaches an offset and then holds inside that container; fixed is anchored to the viewport from the start and keeps no room in the flow'
@@ -74,11 +84,47 @@ search:
     - layout
     - hovers
     - content
+    - cookie
+    - banner
+    - visible
+    - however
+    - far
+    - down
+    - chat
+    - bubble
+    - lower
+    - right
+    - follows
+    - me
+    - header
+    - hides
+    - my
+    - first
+    - lines
+    - because
+    - nothing
+    - makes
+    - room
+    - pinned
+    - moves
+    - once
+    - parent
+    - transformed
+    - action
+    - form
+    - field
+    - just
+    - tabbed
     - スクロールしても動かず、画面の上に貼りついたままの帯
     - ウィンドウの隅に残り続ける浮いたボタン
     - ページを下へ動かしても、画面の決まった位置に張り付いたまま動かない部品
     - ブラウザの窓の下端に貼られた細い帯
     - 元の場所を離れて、内容の上に浮かんでいる要素
+    - Cookieの同意バーが、どこまで読み進めても同じ位置に出続ける作り方
+    - 追従するチャットボタンが、親にtransformを付けた途端に動き出す原因
+    - ヘッダーが本文の最初の数行を隠してしまうので、上に余白を空けたい
+    - 画面の端に居座る操作バーのせいで、Tabで選んだ入力欄が見えなくなる
+    - ページ本体ではなくブラウザの表示領域を基準にして、部品を置く指定
 ---
 
 <EntryPage />

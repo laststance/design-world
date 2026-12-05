@@ -1,10 +1,18 @@
 /**
  * Asks the site's search box the questions of the development set and prints how often the right entry stands in the
- * first three results (the goal of `PRODUCT_GOAL.md` is 95 %), for all questions and for each language, and each miss.
+ * first three results (the goal of `PRODUCT_GOAL.md` is 95 %), for all questions, for each language and for each area,
+ * and each miss.
  *
  * Run it with `pnpm search:dev` after `pnpm build`: it reads the `dist/blume-search.json` that build writes, builds the
  * index with Blume's own functions (`lib/blume-search.ts`) and ranks each question as a reader's browser does. It
- * changes no file. The questions are in `lib/search-dev-questions.json`; their rules are in `lib/search-dev-set.ts`.
+ * changes no file. The questions are in `lib/search-dev-questions.json` (the first set, tuned on),
+ * `lib/search-fresh-questions.json` (fresh questions, written from the title and the area of each entry alone, read
+ * while tuning) and `lib/search-reviewers-questions.json` (what four reviewers typed into the deployed search box);
+ * their rules are in `lib/search-dev-set.ts`.
+ *
+ * `pnpm search:dev --held` asks the held-aside questions of `lib/search-held-questions.json` instead and prints counts
+ * alone, with no question and no miss: that set is never read while tuning, and is asked once, at the end of a piece
+ * of work, for the number that forecasts a frozen proof.
  *
  * It exits with 1 when the first-three rate of all questions is under 95 %, so that a run can serve as a gate once the
  * ranking reaches it.
@@ -26,18 +34,29 @@ const SEARCH_INDEX = 'dist/blume-search.json'
 /** The share of questions, in percent, that must find their entry in the first three results. */
 const GOAL_PERCENT = 95
 
+/** The files of the questions read while tuning. */
+const TUNED_FILES = [
+  'lib/search-dev-questions.json',
+  'lib/search-fresh-questions.json',
+  'lib/search-reviewers-questions.json',
+]
+
+/** The file of the questions held aside. */
+const HELD_FILE = 'lib/search-held-questions.json'
+
 // Without a build there is no index to ask
 if (!existsSync(SEARCH_INDEX)) {
   console.error(`${SEARCH_INDEX} is missing: run pnpm build first.`)
   process.exit(2)
 }
 
+const isHeld = process.argv.includes('--held')
 const catalog = loadCatalog()
 const documents: Parameters<typeof searchRoutes>[0] = JSON.parse(
   readFileSync(SEARCH_INDEX, 'utf8'),
 )
-const questions = parseDevQuestions(
-  JSON.parse(readFileSync('lib/search-dev-questions.json', 'utf8')),
+const questions = (isHeld ? [HELD_FILE] : TUNED_FILES).flatMap((file) =>
+  parseDevQuestions(JSON.parse(readFileSync(file, 'utf8'))),
 )
 const results = await searchRoutes(
   documents,
@@ -57,7 +76,8 @@ const ranked = rankQuestions(
   },
   results,
 )
+const areas = new Map(catalog.entries.map((entry) => [entry.id, entry.area]))
 
-console.log(formatReport(ranked))
+console.log(formatReport(ranked, { areas, listsMisses: !isHeld }))
 const { found, total } = rateWithin(ranked, 3)
 process.exit((100 * found) / total >= GOAL_PERCENT ? 0 : 1)

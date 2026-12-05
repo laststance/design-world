@@ -15,12 +15,22 @@ describedAs:
   - a set of filter boxes that also shows up as one line of search text I can edit, and the boxes change to match
   - little pills under a search, one for each rule I chose, each with an x, and a button to clear everything
   - a search form that asks for a minimum number of likes and replies and for which days to look in
+  - narrow a long inbox by sender, language and number of reposts
+  - copy a whole search as one line to share with a colleague
+  - remove one condition from a search without clearing the others
+  - advanced search where every condition has a named field and a value
+  - one plain box is too weak for detailed archive searches
 describedAsJa:
   - 一語一句そのままの言葉や入れたくない言葉、日付の範囲まで枠で細かく決められる大きな検索画面
   - 検索欄に「from:だれそれ」や、言葉の前にマイナスを付けるような決まりを打って絞り込む箱
   - 入力した条件が一行の検索文字にもなって、その文字を直すと条件の枠も合わせて変わるしくみ
   - 検索の下に、選んだ条件ごとに×付きの小さな丸い札が並んで、「全部消す」ボタンもある表示
   - いいねや返信の最低数、探す日の範囲まで入れられる縦に長い検索フォーム
+  - メールの受信箱を、差出人や言語や日付でまとめて絞りたい
+  - 検索条件を一本の文字列にして、仲間にそのまま共有したい
+  - 条件を一つだけ取り消して、ほかの条件は残したまま探し直す
+  - 項目名と値の組み合わせを足していく、詳しい検索の作り方
+  - ふつうの入力欄一つでは、細かい条件を表しきれず検索が当たらない
 notTheSameAs:
   - entry: search-field
     difference: one box for words typed freely; a property filter asks for named properties and writes each one into a query that can be edited back
@@ -121,11 +131,42 @@ search:
     - replies
     - days
     - look
+    - narrow
+    - long
+    - inbox
+    - sender
+    - language
+    - reposts
+    - copy
+    - whole
+    - share
+    - colleague
+    - remove
+    - condition
+    - without
+    - clearing
+    - others
+    - advanced
+    - every
+    - has
+    - named
+    - value
+    - plain
+    - too
+    - weak
+    - detailed
+    - archive
+    - searches
     - 一語一句そのままの言葉や入れたくない言葉、日付の範囲まで枠で細かく決められる大きな検索画面
     - 検索欄に「from:だれそれ」や、言葉の前にマイナスを付けるような決まりを打って絞り込む箱
     - 入力した条件が一行の検索文字にもなって、その文字を直すと条件の枠も合わせて変わるしくみ
     - 検索の下に、選んだ条件ごとに×付きの小さな丸い札が並んで、「全部消す」ボタンもある表示
     - いいねや返信の最低数、探す日の範囲まで入れられる縦に長い検索フォーム
+    - メールの受信箱を、差出人や言語や日付でまとめて絞りたい
+    - 検索条件を一本の文字列にして、仲間にそのまま共有したい
+    - 条件を一つだけ取り消して、ほかの条件は残したまま探し直す
+    - 項目名と値の組み合わせを足していく、詳しい検索の作り方
+    - ふつうの入力欄一つでは、細かい条件を表しきれず検索が当たらない
 ---
 
 <EntryPage />

@@ -14,12 +14,22 @@ describedAs:
   - 'an image and its note kept together as one block that moves as a unit'
   - 'a screenshot in a guide with a short description underneath'
   - 'a code listing or a diagram in a paper with a numbered title above it'
+  - html tags that wrap an image together with its explanatory text
+  - explanatory line left behind when the page blocks are rearranged
+  - body text pointing at 'Plate 3' keeps making sense after a reflow
+  - table or diagram in a report with a title bound to it
+  - image that never arrived still shows its note underneath
 describedAsJa:
   - '画像の下に、何が写っているかを説明する小さな文が付いたもの'
   - '記事の中のグラフに「図2」という名札が付いているもの'
   - '絵とその説明文がひとまとまりになっていて、一緒に動くブロック'
   - '手順書のスクリーンショットに短い解説が添えられているもの'
   - '論文で番号付きの題が上に付いたコードや図'
+  - 画像と説明文をひとかたまりに包む、HTMLのタグの使い方
+  - レイアウトを変えたら、写真だけ動いて説明文が置いていかれる
+  - 本文の「図3を参照」が、ブロックを並べ替えてもずれないようにする仕組み
+  - 報告書の表や図に、それぞれ専用の題名を結び付けておく書き方
+  - 画像が表示できなかったときも、下の注釈だけは残っている状態
 notTheSameAs:
   - entry: image
     difference: 'the picture alone with its alt text; a figure wraps a picture, chart, table or listing together with a caption that the text can refer to'
@@ -94,11 +104,38 @@ search:
     - numbered
     - title
     - above
+    - html
+    - tags
+    - wrap
+    - explanatory
+    - left
+    - page
+    - blocks
+    - rearranged
+    - body
+    - pointing
+    - plate
+    - '3'
+    - keeps
+    - making
+    - sense
+    - reflow
+    - table
+    - report
+    - bound
+    - never
+    - arrived
+    - still
     - 画像の下に、何が写っているかを説明する小さな文が付いたもの
     - 記事の中のグラフに「図2」という名札が付いているもの
     - 絵とその説明文がひとまとまりになっていて、一緒に動くブロック
     - 手順書のスクリーンショットに短い解説が添えられているもの
     - 論文で番号付きの題が上に付いたコードや図
+    - 画像と説明文をひとかたまりに包む、HTMLのタグの使い方
+    - レイアウトを変えたら、写真だけ動いて説明文が置いていかれる
+    - 本文の「図3を参照」が、ブロックを並べ替えてもずれないようにする仕組み
+    - 報告書の表や図に、それぞれ専用の題名を結び付けておく書き方
+    - 画像が表示できなかったときも、下の注釈だけは残っている状態
 ---
 
 <EntryPage />

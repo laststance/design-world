@@ -14,12 +14,22 @@ describedAs:
   - 'a status line that is read as one sentence, not in loose fragments'
   - 'the setting that stops a screen reader announcing just the number that changed with no context'
   - 'an alert box that always reads out in full, even when only a word inside it changes'
+  - timer that speaks the full sentence when only the seconds change
+  - lone figure spoken after an update with no hint of its meaning
+  - basket total refreshing and the speech output restating the summary in full
+  - setting that speaks a changed cell together with its neighbours
+  - validation summary spoken from the top when one item changes
 describedAsJa:
   - '一部が変わるたびに、スクリーンリーダーがメッセージ全体を最初から読み直す領域'
   - '搭乗口を変えると、便名と搭乗口と時刻をまとめて読み上げる出発案内の行'
   - 'ばらばらの断片ではなく、ひとつの文として読み上げられる状況表示'
   - '変わった数字だけが前後の説明なしで読まれるのを防ぐ設定'
   - '中の一語だけが変わっても、いつも全文を読み上げる警告ボックス'
+  - タイマーの秒数だけが変わっても、残り時間を一文まるごと音声で伝え直す指定
+  - 表の一マスを更新したとき、数字だけ聞こえて何の値か分からないという苦情
+  - 買い物かごの合計金額が変わったら、内訳も含めて丸ごと読み上げさせたい
+  - 電光掲示板のように、一か所の書き換えでも一行ぶんをまとめて聞かせる指定
+  - エラーの一覧に項目が追加されたとき、一覧ぜんぶを続けて音声で聞かせたい
 notTheSameAs:
   - entry: log-role
     difference: 'a log role is a polite live region for a stream of lines where each new line stands alone; an atomic live region is read whole each time'
@@ -101,11 +111,38 @@ search:
     - only
     - word
     - inside
+    - timer
+    - speaks
+    - seconds
+    - change
+    - lone
+    - figure
+    - spoken
+    - update
+    - hint
+    - meaning
+    - basket
+    - total
+    - refreshing
+    - speech
+    - output
+    - restating
+    - summary
+    - cell
+    - neighbours
+    - validation
+    - top
+    - item
     - 一部が変わるたびに、スクリーンリーダーがメッセージ全体を最初から読み直す領域
     - 搭乗口を変えると、便名と搭乗口と時刻をまとめて読み上げる出発案内の行
     - ばらばらの断片ではなく、ひとつの文として読み上げられる状況表示
     - 変わった数字だけが前後の説明なしで読まれるのを防ぐ設定
     - 中の一語だけが変わっても、いつも全文を読み上げる警告ボックス
+    - タイマーの秒数だけが変わっても、残り時間を一文まるごと音声で伝え直す指定
+    - 表の一マスを更新したとき、数字だけ聞こえて何の値か分からないという苦情
+    - 買い物かごの合計金額が変わったら、内訳も含めて丸ごと読み上げさせたい
+    - 電光掲示板のように、一か所の書き換えでも一行ぶんをまとめて聞かせる指定
+    - エラーの一覧に項目が追加されたとき、一覧ぜんぶを続けて音声で聞かせたい
 ---
 
 <EntryPage />
