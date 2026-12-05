@@ -63,7 +63,7 @@ const SITE_URL = `http://127.0.0.1:${SITE_PORT}`
 // End-to-end tests in five projects against the one build, which `pnpm test:e2e` makes first: Chrome (`chromium`),
 // Firefox (`firefox`), Safari (`webkit`), an iPhone (`iphone`) and an iPad (`ipad`). What is written is published, so the
 // build the tests read is the site as it is deployed. Playwright starts the server and stops it itself. The files of a
-// project's run are `pnpm exec playwright test --project=<name>`; CI runs each project in shards (`.github/workflows/e2e.yml`).
+// project's run are `pnpm exec playwright test --project=<name>`; CI runs each project in eight jobs, six lanes and two blocks of the rest (`.github/workflows/e2e.yml`).
 export default defineConfig({
   testDir: './tests/site',
   outputDir: './test-results',
@@ -73,9 +73,9 @@ export default defineConfig({
   // On a developer's machine every core takes a worker; CI keeps Playwright's default, half the cores of its runner.
   // Measured on 16 cores with the 968 tests of `chromium`: 218 to 228 s with half the cores, 157 s with three quarters
   // and 134 s with all of them. Two or four `--shard` processes side by side took 211 to 383 s and failed tests, so a
-  // shard is for CI alone, where each one has a machine of its own (README, "How the run is split").
+  // slice of the run is for CI alone, where each one has a machine of its own (README, "How the run is split").
   workers: process.env.CI === undefined ? '100%' : '50%',
-  // CI passes `--reporter=blob` for each shard and merges the blobs into one HTML report (`.github/workflows/e2e.yml`)
+  // CI passes `--reporter=blob` for each job and merges the blobs into one HTML report (`.github/workflows/e2e.yml`)
   reporter: [
     ['list'],
     ['html', { open: 'never', outputFolder: 'playwright-report' }],

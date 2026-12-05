@@ -1,5 +1,7 @@
 import { readdirSync } from 'node:fs'
 
+import { laneTagOf } from '../../lib/e2e-lanes.ts'
+
 /** The folder the review build writes its files into (`pnpm build:review`). */
 const REVIEW_OUTPUT = new URL('../../dist/', import.meta.url)
 
@@ -62,22 +64,29 @@ export function builtAddresses(ending: '.html' | '.json' | '.md'): string[] {
  * The specs of the rules that stand on every page call it as they are read, once for each rule.
  *
  * @param addresses - The pages the rule reads, in the build's order.
- * @returns The parts in that order, each with the name its test bears and its ten pages (the last part has the rest).
+ * @returns The parts in that order, each with the name its test bears, its ten pages (the last part has the rest) and
+ * the tag of the lane its test carries (`@lane-1` to the last lane, one after the other: see `lib/e2e-lanes.ts`).
  *
  * @example
  * ```ts
- * pagesInParts(builtAddresses('.html'))[1] // => { name: 'pages 11 to 20 of 284', addresses: ['/atlas/…', …] }
+ * pagesInParts(builtAddresses('.html'))[1]
+ * // => { name: 'pages 11 to 20 of 284', lane: '@lane-2', addresses: ['/atlas/…', …] }
  * ```
  */
-export function pagesInParts(
-  addresses: readonly string[],
-): { readonly name: string; readonly addresses: readonly string[] }[] {
-  const parts: { name: string; addresses: readonly string[] }[] = []
+export function pagesInParts(addresses: readonly string[]): {
+  readonly name: string
+  readonly lane: string
+  readonly addresses: readonly string[]
+}[] {
+  const parts: { name: string; lane: string; addresses: readonly string[] }[] =
+    []
   // Each part takes the next ten pages; the last one takes what is left
   for (let first = 0; first < addresses.length; first += PAGES_PER_PART) {
     const part = addresses.slice(first, first + PAGES_PER_PART)
     parts.push({
       name: `pages ${String(first + 1)} to ${String(first + part.length)} of ${String(addresses.length)}`,
+      // The parts of a rule are dealt into the lanes one after the other, so that every lane holds a share of each rule
+      lane: laneTagOf(first / PAGES_PER_PART),
       addresses: part,
     })
   }

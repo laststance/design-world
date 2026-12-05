@@ -228,21 +228,20 @@ the site names.
 | The same in four `--shard` processes at once, 2 workers each          | 968   | 383 s        | 17      |
 
 A local run takes every core and no shard (`workers` in `playwright.config.ts`). A shard pays where it is a machine of
-its own, so CI runs the suite in shards. One test that opened every page alone set the time of the whole run,
+its own, so CI runs the suite in eight jobs for each project. One test that opened every page alone set the time of the whole run,
 whatever the workers: a rule of every page is one test for each ten pages (`pagesInParts` in `tests/site/built-pages.ts`).
 
-CI shards by weights (`PWTEST_SHARD_WEIGHTS` in `.github/workflows/e2e.yml`; Playwright 1.65 has no round-robin
-sharding). Playwright gives each shard an equal block of the ordered test list, balanced by the number of tests and not by
-their time. Measured in CI (run 47432968108, three shards for each project, Playwright's time): the 175 or 176 parts of
-the rules of `site-rules.spec.ts` (up to 51 s each for the focus mark in `ipad`, about 25 s for axe) all stood in shard 2,
-which ran 677 s in `chromium`, 883 s in `firefox`, 998 s in `ipad` and 1101 s in `webkit`. Shard 3 held none of them and
-ran 116, 64, 53 and 55 s; shard 1 ran 195 to 317 s. The weights are the sizes of three blocks that cut the test list
-(`playwright test --list`) where the measured times add up evenly, as the shard's test count: `chromium` 396:92:480,
-`firefox` 292:95:295, `webkit` 303:85:294, `iphone` and `ipad` 283:102:291. Predicted test time of the three shards:
-615 to 627 s in `chromium`, 746 to 761 s in `firefox`, 878 to 895 s in `webkit` and 842 to 873 s in `iphone` and `ipad`,
-which is half that in Playwright's time on two workers. Playwright reads a weight as a share of the project's test count,
-so a build with more pages keeps the blocks in proportion; cut them anew from a CI run's blob reports when the shares
-drift.
+CI deals the tests out by lanes (`lib/e2e-lanes.ts`). Playwright 1.65 cuts the ordered test list into equal blocks by
+the number of tests, not by their time, and the parts of one rule of every page stand together in their file: a
+shard of three held the 175 parts of `site-rules.spec.ts` and ran 677 to 1101 s of Playwright's time in the four
+slowest projects, against 53 to 116 s for the shard without them (run 47432968108), and on a build of 146 entries one
+shard ran past its limit (issue #45). The cost of the focus mark grows with the pages and with the stops of each page,
+since the page tree lists every entry. So every test that takes one part of a rule of every page (`pagesInParts` in
+`tests/site/built-pages.ts`: `site-rules`, `shell`, `touch` and `specimen-keyboard`) carries the tag of a lane, dealt out
+one part after the other, and CI runs each lane as a job of its own (`--grep "@lane-3\b"`). Every lane then holds an
+equal share of every rule, whatever the build holds. A build that grows asks for more lanes (`E2E_LANES`, and a slice for
+each in the matrix of `.github/workflows/e2e.yml`, which `ci-workflows.test.ts` holds together), never for a longer limit.
+The tests with no lane are each short, and run in two blocks of equal count (`--grep-invert @lane- --shard=i/2`).
 
 The fallow checks fail on any finding at fallow's default thresholds. There are no baseline files and no suppression
 comments. The zones of `.fallowrc.json` let only the specimen route import `specimens/`, and only through its public
@@ -261,39 +260,9 @@ suppressions) that writes to the job summary. The Live and Rebuild workflows are
 
 The end-to-end tests run in five Playwright projects: `chromium` (Desktop Chrome), `firefox` (Desktop Firefox), `webkit`
 (Desktop Safari), `iphone` (iPhone 15) and `ipad` (iPad Pro 11). To run one after the builds exist: `pnpm
-test:e2e:built --project=firefox`. In CI the E2E workflow makes the builds once, then runs each project in 3 shards as
-a matrix (`--shard=i/3`, a blob report for each), and a report job merges the blob reports into one HTML report. The
-Walk workflow runs each of the walker's three engines as a job of its own.
-
-**How the run is split.** Measured on a machine of 16 cores with the `chromium` project, each row once or twice:
-
-| Set-up                                                                | Tests | Time         | Failed  |
-| --------------------------------------------------------------------- | ----- | ------------ | ------- |
-| A rule of every page as one test, `fullyParallel` off, half the cores | 785   | 811 to 830 s | 0 to 1  |
-| The same with `fullyParallel` on                                      | 785   | 298 to 299 s | 0       |
-| The same with three quarters of the cores, or all of them             | 785   | 279 to 333 s | 7 to 8  |
-| A rule of every page as one test for each ten pages, half the cores   | 968   | 218 to 228 s | 0       |
-| The same with three quarters of the cores                             | 968   | 157 s        | 0       |
-| The same with every core: the local setting                           | 968   | 134 s        | 0       |
-| The same in two `--shard` processes at once, 4 or 8 workers each      | 968   | 211 to 235 s | 8 to 16 |
-| The same in four `--shard` processes at once, 2 workers each          | 968   | 383 s        | 17      |
-
-A local run takes every core and no shard (`workers` in `playwright.config.ts`). A shard pays where it is a machine of
-its own, so CI runs each project in shards. One test that opened every page alone set the time of the whole run,
-whatever the workers: a rule of every page is one test for each ten pages (`pagesInParts` in `tests/site/built-pages.ts`).
-
-CI shards by weights (`PWTEST_SHARD_WEIGHTS` in `.github/workflows/e2e.yml`; Playwright 1.65 has no round-robin
-sharding). Playwright gives each shard an equal block of the ordered test list, balanced by the number of tests and not by
-their time. Measured in CI (run 47432968108, three shards for each project, Playwright's time): the 175 or 176 parts of
-the rules of `site-rules.spec.ts` (up to 51 s each for the focus mark in `ipad`, about 25 s for axe) all stood in shard 2,
-which ran 677 s in `chromium`, 883 s in `firefox`, 998 s in `ipad` and 1101 s in `webkit`. Shard 3 held none of them and
-ran 116, 64, 53 and 55 s; shard 1 ran 195 to 317 s. The weights are the sizes of three blocks that cut the test list
-(`playwright test --list`) where the measured times add up evenly, as the shard's test count: `chromium` 396:92:480,
-`firefox` 292:95:295, `webkit` 303:85:294, `iphone` and `ipad` 283:102:291. Predicted test time of the three shards:
-615 to 627 s in `chromium`, 746 to 761 s in `firefox`, 878 to 895 s in `webkit` and 842 to 873 s in `iphone` and `ipad`,
-which is half that in Playwright's time on two workers. Playwright reads a weight as a share of the project's test count,
-so a build with more pages keeps the blocks in proportion; cut them anew from a CI run's blob reports when the shares
-drift.
+test:e2e:built --project=firefox`. In CI the E2E workflow makes the builds once, then runs each project as a matrix of
+eight jobs (six lanes and two blocks of the rest, a blob report for each), and a report job merges the blob reports into
+one HTML report. The Walk workflow runs each of the walker's three engines as a job of its own.
 
 On a new machine, `pnpm test:e2e` and `pnpm walk` need the browsers once: `pnpm exec playwright install chromium
 firefox webkit`.

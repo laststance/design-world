@@ -94,34 +94,36 @@ for (const screen of SCREENS) {
 
     // Each part of the build's pages
     for (const part of pagesInParts(builtAddresses('.html'))) {
-      test(`on ${screen.name} every link and control of ${part.name} takes a press of a finger over 44 by 44 px`, async ({
-        page,
-      }) => {
-        // Arrange
-        // The test opens each page of its part once, so the time it has grows with the part
-        test.setTimeout(MS_PER_PAGE * part.addresses.length)
-        await page.emulateMedia({ reducedMotion: 'reduce' })
-        const smallTargets: string[] = []
+      test(
+        `on ${screen.name} every link and control of ${part.name} takes a press of a finger over 44 by 44 px`,
+        { tag: part.lane },
+        async ({ page }) => {
+          // Arrange
+          // The test opens each page of its part once, so the time it has grows with the part
+          test.setTimeout(MS_PER_PAGE * part.addresses.length)
+          await page.emulateMedia({ reducedMotion: 'reduce' })
+          const smallTargets: string[] = []
 
-        // Act
-        // Each page: where a finger lands on every target, the stretched ::after of a row counted and what covers
-        // a target taken away
-        for (const address of part.addresses) {
-          await openWhole(page, address)
-          const areas = await measureHitAreas(page.locator('html'))
-          smallTargets.push(
-            ...areas
-              .filter((area) => !area.isEnough)
-              .map(
-                (area) =>
-                  `${address} ${area.target}: box ${String(area.box.width)}x${String(area.box.height)}, hit ${String(area.hit.width)}x${String(area.hit.height)}`,
-              ),
-          )
-        }
+          // Act
+          // Each page: where a finger lands on every target, the stretched ::after of a row counted and what covers
+          // a target taken away
+          for (const address of part.addresses) {
+            await openWhole(page, address)
+            const areas = await measureHitAreas(page.locator('html'))
+            smallTargets.push(
+              ...areas
+                .filter((area) => !area.isEnough)
+                .map(
+                  (area) =>
+                    `${address} ${area.target}: box ${String(area.box.width)}x${String(area.box.height)}, hit ${String(area.hit.width)}x${String(area.hit.height)}`,
+                ),
+            )
+          }
 
-        // Assert
-        expect(smallTargets).toEqual([])
-      })
+          // Assert
+          expect(smallTargets).toEqual([])
+        },
+      )
     }
   })
 }

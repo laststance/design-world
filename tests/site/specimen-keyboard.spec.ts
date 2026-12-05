@@ -436,42 +436,44 @@ async function openSpecimen(page: Page, address: string): Promise<void> {
 for (const viewport of WINDOWS) {
   // One test for each part of the specimens, so that the parts run side by side
   for (const part of pagesInParts(SPECIMEN_PAGES)) {
-    test(`every Tab stop of a specimen page shows the focus, lies in the viewport and is not covered, in a ${viewport.name} window (${part.name})`, async ({
-      page,
-    }) => {
-      // Arrange
-      test.setTimeout(part.addresses.length * MS_PER_PAGE)
-      // The marks are read as they stand: for this reader nothing eases in or moves
-      await page.emulateMedia({ reducedMotion: 'reduce' })
-      await page.setViewportSize({
-        width: viewport.width,
-        height: viewport.height,
-      })
-      const found: string[] = []
-      let stopsOfPart = 0
+    test(
+      `every Tab stop of a specimen page shows the focus, lies in the viewport and is not covered, in a ${viewport.name} window (${part.name})`,
+      { tag: part.lane },
+      async ({ page }) => {
+        // Arrange
+        test.setTimeout(part.addresses.length * MS_PER_PAGE)
+        // The marks are read as they stand: for this reader nothing eases in or moves
+        await page.emulateMedia({ reducedMotion: 'reduce' })
+        await page.setViewportSize({
+          width: viewport.width,
+          height: viewport.height,
+        })
+        const found: string[] = []
+        let stopsOfPart = 0
 
-      // Act
-      for (const address of part.addresses) {
-        await openSpecimen(page, address)
-        const walked = await walkTabStops(page)
-        stopsOfPart += walked.stops
-        found.push(
-          ...walked.problems.map((problem) => `${address}, ${problem}`),
+        // Act
+        for (const address of part.addresses) {
+          await openSpecimen(page, address)
+          const walked = await walkTabStops(page)
+          stopsOfPart += walked.stops
+          found.push(
+            ...walked.problems.map((problem) => `${address}, ${problem}`),
+          )
+        }
+
+        // Assert
+        expect(SPECIMEN_PAGES).toEqual(
+          expect.arrayContaining([
+            '/specimens/checkbox--states',
+            '/specimens/focus-ring--states',
+            '/specimens/modal--confirm',
+          ]),
         )
-      }
-
-      // Assert
-      expect(SPECIMEN_PAGES).toEqual(
-        expect.arrayContaining([
-          '/specimens/checkbox--states',
-          '/specimens/focus-ring--states',
-          '/specimens/modal--confirm',
-        ]),
-      )
-      // A walk that reached no stop would pass on every page
-      expect(stopsOfPart).toBeGreaterThan(0)
-      expect(found).toEqual([])
-    })
+        // A walk that reached no stop would pass on every page
+        expect(stopsOfPart).toBeGreaterThan(0)
+        expect(found).toEqual([])
+      },
+    )
   }
 }
 

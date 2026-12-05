@@ -226,9 +226,12 @@ A reference site about interface design for developers who build UI with a codin
   (`pnpm test:e2e:built`) in five projects, all of them in parallel (`fullyParallel`): `chromium` (Desktop Chrome),
   `firefox` (Desktop Firefox), `webkit` (Desktop Safari), `iphone` (iPhone 15) and `ipad` (iPad Pro 11)
   (`playwright.config.ts`, specs in `tests/site/`). One project: `pnpm test:e2e:built --project=firefox` (after the
-  builds). CI (`.github/workflows/e2e.yml`) makes the builds once in a `build` job, then runs each project in 3 shards
-  as a matrix (`fail-fast: false`, one blob report for each), and a `report` job merges the blobs into one HTML report
-  and fails the run when a shard failed. The scripts clear `SITE_URL` and `VERCEL` for every build the tests
+  builds). CI (`.github/workflows/e2e.yml`) makes the builds once in a `build` job, then runs each project as a matrix
+  of eight jobs (`fail-fast: false`, one blob report for each): six lanes, and two blocks of the tests that carry no lane.
+  Every test that takes one part of a rule of every page (`pagesInParts`) is tagged with its lane (`part.lane`, from
+  `lib/e2e-lanes.ts`), so a new such test carries `{ tag: part.lane }` (`ci-workflows.test.ts` fails without it); a
+  slower build asks for more lanes (`E2E_LANES` and a slice in the matrix), never for a longer limit of 30 minutes. A
+  `report` job merges the blobs into one HTML report and fails the run when a job failed. The scripts clear `SITE_URL` and `VERCEL` for every build the tests
   read, which would otherwise give the files a host's addresses (`package-scripts.test.ts`). The build is served by
   `blume preview` on 127.0.0.1:8821: the suite adds `--host 127.0.0.1 --port 8821` to `pnpm preview`; run by hand, it
   serves at http://localhost:4321, which answers on `localhost` and not on `127.0.0.1`. Nothing else may hold the port

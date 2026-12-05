@@ -48,30 +48,40 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  # The suite in five projects (Chrome, Firefox, Safari, an iPhone and an iPad), each project in shards, all at once.
-  # Playwright 1.65 gives each shard an equal block of the ordered test list, balanced by the number of tests and not by
-  # time, and the 175 parts of the rules of site-rules.spec.ts (up to 51 s each) all stood in shard 2: it ran 677 s in
-  # chromium, 998 s in ipad and 1101 s in webkit, against 116, 53 and 55 s in shard 3 (run 47432968108). The weights
-  # below (PWTEST_SHARD_WEIGHTS, read by Playwright) give the shard that holds the rules about a fifth of the tests of
-  # the others (README, "How the run is split").
+  # The suite in five projects (Chrome, Firefox, Safari, an iPhone and an iPad), each project in eight jobs, all at once.
+  # Playwright 1.65 cuts the ordered test list into equal blocks by the number of tests, not by time, and the parts of
+  # one rule of every page (up to 125 s each for the focus mark, which grows with the pages and with the stops of each
+  # page) stand together, so a shard of such blocks took 23 minutes (issue #45). The parts are dealt into six lanes
+  # instead, one after the other, as a tag on each test (`lib/e2e-lanes.ts`): a lane job runs one tag, so each holds an
+  # equal share of every rule whatever the build holds. The tests with no lane (everything else, each under 10 s) run
+  # in two blocks of equal count (README, "How the run is split").
   e2e:
-    name: ${{ matrix.project }} ${{ matrix.shard }}/3
+    name: ${{ matrix.project }} ${{ matrix.slice }}
     needs: build
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
-      # Every project and shard reports on its own, also when another fails
+      # Every project and slice reports on its own, also when another fails
       fail-fast: false
       matrix:
         project: [chromium, firefox, webkit, iphone, ipad]
-        shard: [1, 2, 3]
+        slice: [lane-1, lane-2, lane-3, lane-4, lane-5, lane-6, rest-1, rest-2]
         include:
           # The browser that runs the project; the iPhone and the iPad are WebKit with a device's window and touch
-          - { project: chromium, browser: chromium, weights: '396:92:480' }
-          - { project: firefox, browser: firefox, weights: '292:95:295' }
-          - { project: webkit, browser: webkit, weights: '303:85:294' }
-          - { project: iphone, browser: webkit, weights: '283:102:291' }
-          - { project: ipad, browser: webkit, weights: '283:102:291' }
+          - { project: chromium, browser: chromium }
+          - { project: firefox, browser: firefox }
+          - { project: webkit, browser: webkit }
+          - { project: iphone, browser: webkit }
+          - { project: ipad, browser: webkit }
+          # What each slice runs: the tests of one lane, or one of two halves of the tests that have no lane
+          - { slice: lane-1, selection: '--grep "@lane-1\b"' }
+          - { slice: lane-2, selection: '--grep "@lane-2\b"' }
+          - { slice: lane-3, selection: '--grep "@lane-3\b"' }
+          - { slice: lane-4, selection: '--grep "@lane-4\b"' }
+          - { slice: lane-5, selection: '--grep "@lane-5\b"' }
+          - { slice: lane-6, selection: '--grep "@lane-6\b"' }
+          - { slice: rest-1, selection: '--grep-invert @lane- --shard=1/2' }
+          - { slice: rest-2, selection: '--grep-invert @lane- --shard=2/2' }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -93,23 +103,21 @@ jobs:
       - name: Install the browser for Playwright
         run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
 
-      # Serves the build on 127.0.0.1 and runs the project's share of tests/site/ against it. Each shard writes a blob
+      # Serves the build on 127.0.0.1 and runs the slice's share of tests/site/ against it. Each job writes a blob
       # report, which the report job merges.
       - name: Run end-to-end tests
-        env:
-          PWTEST_SHARD_WEIGHTS: ${{ matrix.weights }}
-        run: pnpm test:e2e:built --project=${{ matrix.project }} --shard=${{ matrix.shard }}/3 --reporter=blob
+        run: pnpm test:e2e:built --project=${{ matrix.project }} ${{ matrix.selection }} --reporter=blob
 
       - name: Keep the blob report
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: blob-report-${{ matrix.project }}-${{ matrix.shard }}
+          name: blob-report-${{ matrix.project }}-${{ matrix.slice }}
           path: blob-report
           if-no-files-found: ignore
           retention-days: 7
 
-  # One report of every project and shard; the run fails here when a shard (or the build) did.
+  # One report of every project and slice; the run fails here when a job (or the build) did.
   report:
     name: Report
     if: ${{ always() }}
@@ -144,7 +152,7 @@ jobs:
           path: playwright-report
           retention-days: 7
 
-      - name: Fail when the build or a shard failed
+      - name: Fail when the build or a job failed
         if: ${{ needs.build.result != 'success' || needs.e2e.result != 'success' }}
         run: |
           echo "build: ${{ needs.build.result }}, end-to-end tests: ${{ needs.e2e.result }}"
