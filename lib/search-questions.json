@@ -373,5 +373,325 @@
     "entry": "web-font",
     "language": "ja",
     "text": "ページを開いたときにダウンロードされて、好きな書体で表示させるファイル"
+  },
+  {
+    "entry": "accessible-name",
+    "language": "en",
+    "text": "the text a screen reader speaks aloud for a button that only shows an icon"
+  },
+  {
+    "entry": "landmark-regions",
+    "language": "ja",
+    "text": "画面を読み上げる道具を使う人が、ヘッダーや本文やナビへ一気に飛べるように、ページを大きな区画に分けておくこと"
+  },
+  {
+    "entry": "form-labels",
+    "language": "en",
+    "text": "making sure each text box has a caption that a screen reader reads out when you land in it"
+  },
+  {
+    "entry": "use-of-color",
+    "language": "ja",
+    "text": "色が見えない人にも伝わるように、赤と緑の違いだけで意味を示さないこと"
+  },
+  {
+    "entry": "accent-color",
+    "language": "en",
+    "text": "the highlight colour you choose in system settings that tints buttons and selected rows"
+  },
+  {
+    "entry": "neutral-colors",
+    "language": "ja",
+    "text": "グレーや白や黒のように、赤や青の気配がない色の仲間。背景や文字に使う"
+  },
+  {
+    "entry": "primary-color",
+    "language": "en",
+    "text": "the main brand colour that shows up on the most important buttons and links of a design"
+  },
+  {
+    "entry": "hover-card",
+    "language": "ja",
+    "text": "リンクの上にカーソルを重ねている間だけ、ふわっと出てきて、その人の簡単な紹介を見せる四角いカード"
+  },
+  {
+    "entry": "disclosure",
+    "language": "en",
+    "text": "a heading you click to show or hide the paragraph underneath it"
+  },
+  {
+    "entry": "navigation-bar",
+    "language": "ja",
+    "text": "スマホの画面の一番上にある、戻るボタンと題名が並んだ帯"
+  },
+  {
+    "entry": "steps",
+    "language": "en",
+    "text": "a row of numbered circles joined by a line that shows which page of a multi-page signup you are on"
+  },
+  {
+    "entry": "outline-view",
+    "language": "ja",
+    "text": "フォルダの中にフォルダが入っていて、三角を押すと下の階層が開いていく、字下げされた一覧"
+  },
+  {
+    "entry": "radio-button",
+    "language": "en",
+    "text": "a round dot choice where picking one automatically unpicks the others in the group"
+  },
+  {
+    "entry": "scrim",
+    "language": "ja",
+    "text": "ダイアログを出したとき、後ろのページ全体にかかる半透明の暗いベール"
+  },
+  {
+    "entry": "chat-bubble",
+    "language": "en",
+    "text": "the rounded speech-shaped box that wraps every line of a messaging conversation, leaning left or right"
+  },
+  {
+    "entry": "property-filter",
+    "language": "ja",
+    "text": "「ステータス が 完了」のように項目と条件と値を選んで、小さな絞り込みの札を足していく検索ボックス"
+  },
+  {
+    "entry": "toast",
+    "language": "en",
+    "text": "a brief note that slides up near the corner for a few seconds and disappears by itself"
+  },
+  {
+    "entry": "file-upload",
+    "language": "ja",
+    "text": "手元のデータを枠へ放り込むか、ボタンで選んで送るところ"
+  },
+  {
+    "entry": "combobox",
+    "language": "en",
+    "text": "a text box that drops down a list of suggestions as you type and lets you pick one"
+  },
+  {
+    "entry": "token-field",
+    "language": "ja",
+    "text": "メールの宛先を入れると、名前が丸い小さな札になって並んで、一つずつ消せる入力欄"
+  },
+  {
+    "entry": "banner",
+    "language": "en",
+    "text": "a wide strip across the upper edge with an announcement and a close button"
+  },
+  {
+    "entry": "icon",
+    "language": "ja",
+    "text": "ボタンや一覧の横に置いて、意味を一目で伝える小さな絵"
+  },
+  {
+    "entry": "inline-alert",
+    "language": "en",
+    "text": "a coloured message box that sits within the page content next to the thing it warns about, rather than hovering above the page"
+  },
+  {
+    "entry": "status-dot",
+    "language": "ja",
+    "text": "名前の横についている、緑や赤の小さな丸で、今つながっているか離席中かを示すもの"
+  },
+  {
+    "entry": "image",
+    "language": "en",
+    "text": "a picture embedded in a page that keeps its shape as the window gets narrower"
+  },
+  {
+    "entry": "hamburger-menu",
+    "language": "ja",
+    "text": "横線が三本重なった形のボタンで、押すとメニューが開く"
+  },
+  {
+    "entry": "disclosure-triangle",
+    "language": "en",
+    "text": "a tiny arrow that turns from sideways to pointing down when you open a row of a list"
+  },
+  {
+    "entry": "segmented-control",
+    "language": "ja",
+    "text": "角の丸い横長の帯が区切られていて、そのうち一つだけが選ばれて白く浮き上がる切り替え"
+  },
+  {
+    "entry": "color-well",
+    "language": "en",
+    "text": "a small swatch box; press it and a picker opens for choosing a colour"
+  },
+  {
+    "entry": "button",
+    "language": "ja",
+    "text": "押すと動作が始まる、長方形で文字の入った、クリックするためのパーツ"
+  },
+  {
+    "entry": "date-picker",
+    "language": "en",
+    "text": "a little calendar that opens so you can click a day rather than keying in the numbers"
+  },
+  {
+    "entry": "floating-action-button",
+    "language": "ja",
+    "text": "画面の右下に浮かんでいる、丸くて大きなボタン。新規作成などに使う"
+  },
+  {
+    "entry": "form-label",
+    "language": "en",
+    "text": "the short words next to or above a text box that say what to type in it"
+  },
+  {
+    "entry": "traffic-lights",
+    "language": "ja",
+    "text": "赤と黄色と緑の丸いボタンが左上に三つ並んでいる、パソコンのウィンドウの角"
+  },
+  {
+    "entry": "placeholder",
+    "language": "en",
+    "text": "the faint grey hint text shown before you type anything; it vanishes when you start"
+  },
+  {
+    "entry": "toggle-group",
+    "language": "ja",
+    "text": "横一列の四角いボタンで、文字を太くしたり傾けたりする系のように、いくつも押し込んだままにしておけるもの"
+  },
+  {
+    "entry": "multi-select",
+    "language": "en",
+    "text": "a drop-down where you can tick several options and they all show up together in the box"
+  },
+  {
+    "entry": "hud-panel",
+    "language": "ja",
+    "text": "動画の上に浮かぶ、黒くて半透明の小さなパネルで、情報や操作をまとめて出すもの"
+  },
+  {
+    "entry": "media-queries",
+    "language": "en",
+    "text": "CSS rules that only apply when the screen is narrower than some width"
+  },
+  {
+    "entry": "scroll-edge-fade",
+    "language": "ja",
+    "text": "スクロールする一覧の上と下の縁が、くっきり切れずに背景へ溶けていくところ"
+  },
+  {
+    "entry": "drag-and-drop",
+    "language": "en",
+    "text": "grab something with the mouse, carry it across the screen and let go over another spot to put it there"
+  },
+  {
+    "entry": "card-grid",
+    "language": "ja",
+    "text": "同じ大きさのカードが縦横に整然と並んだ一覧"
+  },
+  {
+    "entry": "twelve-column-grid",
+    "language": "en",
+    "text": "splitting a layout into a dozen equal vertical strips so items can span some of them"
+  },
+  {
+    "entry": "visual-hierarchy",
+    "language": "ja",
+    "text": "大きさや色や太さで、ページの中でどこから先に目が行くかを決めること"
+  },
+  {
+    "entry": "bento-grid",
+    "language": "en",
+    "text": "a collage of boxes in different sizes fitted tightly together, each holding one feature"
+  },
+  {
+    "entry": "flexbox-layout",
+    "language": "ja",
+    "text": "CSSで子の要素を一列に並べ、余ったすき間を割り振って伸び縮みさせる並べ方"
+  },
+  {
+    "entry": "layout-grid",
+    "language": "en",
+    "text": "the faint columns and rows drawn behind a design to line everything up"
+  },
+  {
+    "entry": "spring-animation",
+    "language": "ja",
+    "text": "動きが目標を通り越してから、ぷるんと揺れて落ち着く動き"
+  },
+  {
+    "entry": "parallax-scrolling",
+    "language": "en",
+    "text": "when you scroll and the background moves slower than the front so the page feels deep"
+  },
+  {
+    "entry": "marquee",
+    "language": "ja",
+    "text": "文字が横に流れ続けて右から左へ消えていく、ニュース速報みたいな帯"
+  },
+  {
+    "entry": "product-listing-page",
+    "language": "en",
+    "text": "a screen showing lots of items for sale in a grid, plus filter controls beside it and a sort option"
+  },
+  {
+    "entry": "landing-page",
+    "language": "ja",
+    "text": "広告のリンクを押した先に出る、大きな見出しと登録ボタンで一つの行動をうながす一枚のページ"
+  },
+  {
+    "entry": "command-palette",
+    "language": "en",
+    "text": "press a shortcut, a search box pops up in the middle and you type the action you want to run"
+  },
+  {
+    "entry": "material-design",
+    "language": "ja",
+    "text": "紙を重ねたような影、鮮やかな色、押すと波紋が広がる反応が特徴の設計ルール"
+  },
+  {
+    "entry": "skeuomorphism",
+    "language": "en",
+    "text": "interface elements dressed up as real objects, with leather textures, wooden shelves and glossy knobs"
+  },
+  {
+    "entry": "neumorphism",
+    "language": "ja",
+    "text": "背景と同じ色のボタンが、光と影で押し出したように浮かんでいる、柔らかくて立体的な見た目"
+  },
+  {
+    "entry": "aqua",
+    "language": "en",
+    "text": "shiny, translucent, water-droplet buttons with pinstripes from the early two-thousands"
+  },
+  {
+    "entry": "claymorphism",
+    "language": "ja",
+    "text": "粘土をこねたような、ぷっくり丸くてパステルカラーの立体的な部品"
+  },
+  {
+    "entry": "font-weight",
+    "language": "en",
+    "text": "how thick or thin each letter's lines look, the light to bold range"
+  },
+  {
+    "entry": "body-text",
+    "language": "ja",
+    "text": "記事の本文に使う、長く読んでも疲れない、目立たない標準の文字"
+  },
+  {
+    "entry": "sans-serif-typeface",
+    "language": "en",
+    "text": "letters with no little feet at the ends of the strokes"
+  },
+  {
+    "entry": "type-scale",
+    "language": "ja",
+    "text": "見出しから注釈までの文字の大きさを、一定の倍率で順番に決めておいた表"
+  },
+  {
+    "entry": "visibility-of-system-status",
+    "language": "en",
+    "text": "an app should always tell you what it's doing, like showing that a file is still saving"
+  },
+  {
+    "entry": "placeholder-text",
+    "language": "ja",
+    "text": "入力欄の中に薄く出ている、何を書けばよいかの例"
   }
 ]
