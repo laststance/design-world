@@ -1,0 +1,775 @@
+<main class="sp" id="sp-top">
+  <h1>Live activity</h1>
+  <p class="lead">
+    A persistent view of something that is still happening, drawn outside the
+    app that owns it: on the lock screen, and as a compact, expanded or minimal
+    island near the top of the display. One made-up bread delivery runs through
+    every form. Each form is a real link that opens the app.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Lock screen banner</h2>
+      <p class="note">
+        The full form: what, when, one sentence of status and the stops. The
+        stop in progress says so with aria-current.
+      </p>
+      <a class="la banner" href="#sp-top">
+        <span class="top"
+          ><span class="badge" aria-hidden="true"
+            ><svg
+              class="ic"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 016 0v2" /></svg></span
+          ><span class="ttl"><span class="trunc">Bread order</span></span
+          ><span class="when">Arrives 12:40</span></span
+        >
+        <span class="status"><span>Courier is 2 stops away</span></span>
+        <ol class="steps">
+          <li class="done">
+            <span class="dot" aria-hidden="true"></span
+            ><span class="sn">Packed<span class="vh"> (done)</span></span>
+          </li>
+          <li class="done">
+            <span class="dot" aria-hidden="true"></span
+            ><span class="sn">Picked up<span class="vh"> (done)</span></span>
+          </li>
+          <li class="now" aria-current="step">
+            <span class="dot" aria-hidden="true"></span
+            ><span class="sn">On the way</span>
+          </li>
+          <li class="">
+            <span class="dot" aria-hidden="true"></span
+            ><span class="sn">Delivered</span>
+          </li>
+        </ol>
+      </a>
+    </section>
+    <section class="cell">
+      <h2 class="state">Island: compact</h2>
+      <p class="note">
+        The one activity in the island: a glyph at the leading side and the one
+        figure that matters at the trailing side.
+      </p>
+      <div class="island">
+        <a class="la pill" href="#sp-top"
+          ><span class="badge" aria-hidden="true"
+            ><svg
+              class="ic"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 016 0v2" /></svg></span
+          ><span class="vh">Bread order, arriving in</span
+          ><span class="fig">9 min</span></a
+        >
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Island: minimal</h2>
+      <p class="note">
+        With two activities running each gets a small circle: one attached to
+        the island, one detached beside it. A circle holds a glyph and no words.
+      </p>
+      <div class="island two">
+        <a class="la min" href="#sp-top"
+          ><span class="badge" aria-hidden="true"
+            ><svg
+              class="ic"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 016 0v2" /></svg></span
+          ><span class="vh">Bread order, 9 minutes away</span></a
+        >
+        <a class="la min alt" href="#sp-top"
+          ><span class="badge amber" aria-hidden="true"
+            ><svg
+              class="ic"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M12 4a8 8 0 100 16 8 8 0 000-16zM12 8v4l3 2"
+              /></svg></span
+          ><span class="vh">Kitchen timer, 4 minutes left</span></a
+        >
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Island: expanded</h2>
+      <p class="note">
+        Shown while a reader presses and holds the compact form: room for a line
+        of status and the stops, and the same single link into the app.
+      </p>
+      <div class="island">
+        <a class="la exp" href="#sp-top">
+          <span class="top"
+            ><span class="badge" aria-hidden="true"
+              ><svg
+                class="ic"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 016 0v2" /></svg></span
+            ><span class="ttl"><span class="trunc">Bread order</span></span
+            ><span class="when">12:40</span></span
+          >
+          <span class="status"><span>Courier is 2 stops away</span></span>
+          <ol class="steps">
+            <li class="done">
+              <span class="dot" aria-hidden="true"></span
+              ><span class="sn">Packed<span class="vh"> (done)</span></span>
+            </li>
+            <li class="done">
+              <span class="dot" aria-hidden="true"></span
+              ><span class="sn">Picked up<span class="vh"> (done)</span></span>
+            </li>
+            <li class="now" aria-current="step">
+              <span class="dot" aria-hidden="true"></span
+              ><span class="sn">On the way</span>
+            </li>
+            <li class="">
+              <span class="dot" aria-hidden="true"></span
+              ><span class="sn">Delivered</span>
+            </li>
+          </ol>
+        </a>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Rewritten in place</h2>
+      <p class="note">
+        There is one activity and its number is always the current one. A
+        notification would be a second message that only gets older.
+      </p>
+      <div class="row">
+        <div class="held">
+          <a class="la pill" href="#sp-top"
+            ><span class="badge" aria-hidden="true"
+              ><svg
+                class="ic"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 016 0v2" /></svg></span
+            ><span class="vh">Bread order at 12:31, arriving in</span
+            ><span class="fig">9 min</span></a
+          ><span class="note">12:31</span>
+        </div>
+        <span class="arrow" aria-hidden="true"
+          ><svg
+            class="ic"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M17 5v14M5 5l9 7-9 7z" /></svg
+        ></span>
+        <div class="held">
+          <a class="la pill" href="#sp-top"
+            ><span class="badge" aria-hidden="true"
+              ><svg
+                class="ic"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 016 0v2" /></svg></span
+            ><span class="vh">Bread order at 12:36, arriving in</span
+            ><span class="fig">4 min</span></a
+          ><span class="note">12:36</span>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Ended</h2>
+      <p class="note">
+        When the delivery ends the banner says so in words and stops changing.
+        The island lets go of the slot, and the banner soon leaves the lock
+        screen.
+      </p>
+      <a class="la banner ended" href="#sp-top">
+        <span class="top"
+          ><span class="badge" aria-hidden="true"
+            ><svg
+              class="ic"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 016 0v2" /></svg></span
+          ><span class="ttl"><span class="trunc">Bread order</span></span
+          ><span class="when">Delivered 12:38</span></span
+        >
+        <span class="status"
+          ><svg
+            class="ic"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M5 12.5l4.5 4.5L19 7" /></svg
+          ><span>Left at the door</span></span
+        >
+        <ol class="steps">
+          <li class="done">
+            <span class="dot" aria-hidden="true"></span
+            ><span class="sn">Packed<span class="vh"> (done)</span></span>
+          </li>
+          <li class="done">
+            <span class="dot" aria-hidden="true"></span
+            ><span class="sn">Picked up<span class="vh"> (done)</span></span>
+          </li>
+          <li class="done">
+            <span class="dot" aria-hidden="true"></span
+            ><span class="sn">On the way<span class="vh"> (done)</span></span>
+          </li>
+          <li class="now" aria-current="step">
+            <span class="dot" aria-hidden="true"></span
+            ><span class="sn">Delivered</span>
+          </li>
+        </ol>
+      </a>
+      <div class="island gone" aria-hidden="true">
+        <span class="ghost">Island: no longer shown</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Out of date</h2>
+      <p class="note">
+        No update has come for a while. The banner keeps the last known state,
+        dimmed, and says when it was last true, so that it never passes for
+        live.
+      </p>
+      <a class="la banner stale" href="#sp-top">
+        <span class="top"
+          ><span class="badge" aria-hidden="true"
+            ><svg
+              class="ic"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 016 0v2" /></svg></span
+          ><span class="ttl"><span class="trunc">Bread order</span></span
+          ><span class="when">Arrives 12:40</span></span
+        >
+        <span class="status"
+          ><svg
+            class="ic"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M12 4l9 16H3zM12 10v4M12 17v.01" /></svg
+          ><span>Last update 12:31. May be out of date.</span></span
+        >
+        <ol class="steps">
+          <li class="done">
+            <span class="dot" aria-hidden="true"></span
+            ><span class="sn">Packed<span class="vh"> (done)</span></span>
+          </li>
+          <li class="done">
+            <span class="dot" aria-hidden="true"></span
+            ><span class="sn">Picked up<span class="vh"> (done)</span></span>
+          </li>
+          <li class="now" aria-current="step">
+            <span class="dot" aria-hidden="true"></span
+            ><span class="sn">On the way</span>
+          </li>
+          <li class="">
+            <span class="dot" aria-hidden="true"></span
+            ><span class="sn">Delivered</span>
+          </li>
+        </ol>
+      </a>
+    </section>
+    <section class="cell">
+      <h2 class="state">Long text</h2>
+      <p class="note">
+        A long title stops at the edge of the card with an ellipsis, and the
+        time at the right never moves.
+      </p>
+      <a class="la banner" href="#sp-top">
+        <span class="top"
+          ><span class="badge" aria-hidden="true"
+            ><svg
+              class="ic"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 016 0v2" /></svg></span
+          ><span class="ttl"
+            ><span class="trunc"
+              >Bread order from the Marlow Quay bakery on Harbour Street</span
+            ></span
+          ><span class="when">Arrives 12:40</span></span
+        >
+        <span class="status"><span>Courier is 2 stops away</span></span>
+        <ol class="steps">
+          <li class="done">
+            <span class="dot" aria-hidden="true"></span
+            ><span class="sn">Packed<span class="vh"> (done)</span></span>
+          </li>
+          <li class="done">
+            <span class="dot" aria-hidden="true"></span
+            ><span class="sn">Picked up<span class="vh"> (done)</span></span>
+          </li>
+          <li class="now" aria-current="step">
+            <span class="dot" aria-hidden="true"></span
+            ><span class="sn">On the way</span>
+          </li>
+          <li class="">
+            <span class="dot" aria-hidden="true"></span
+            ><span class="sn">Delivered</span>
+          </li>
+        </ol>
+      </a>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover, focus and press</h2>
+      <p class="note">
+        The pointer lightens the form, Tab draws a ring and a press sinks it.
+        Each state is held on here.
+      </p>
+      <div class="held-list">
+        <div class="held">
+          <a class="la pill is-hover" href="#sp-top"
+            ><span class="badge" aria-hidden="true"
+              ><svg
+                class="ic"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 016 0v2" /></svg></span
+            ><span class="vh">Bread order, hover held, arriving in</span
+            ><span class="fig">9 min</span></a
+          ><span class="note">Hover held</span>
+        </div>
+        <div class="held">
+          <a class="la pill is-focus" href="#sp-top"
+            ><span class="badge" aria-hidden="true"
+              ><svg
+                class="ic"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 016 0v2" /></svg></span
+            ><span class="vh">Bread order, focus held, arriving in</span
+            ><span class="fig">9 min</span></a
+          ><span class="note">Focus held</span>
+        </div>
+        <div class="held">
+          <a class="la pill is-active" href="#sp-top"
+            ><span class="badge" aria-hidden="true"
+              ><svg
+                class="ic"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 016 0v2" /></svg></span
+            ><span class="vh">Bread order, press held, arriving in</span
+            ><span class="fig">9 min</span></a
+          ><span class="note">Press held</span>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp dl,
+  .sp dd,
+  .sp figure,
+  .sp fieldset,
+  .sp legend {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp .opts legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .held {
+    display: grid;
+    gap: 4px;
+    justify-items: start;
+    align-content: start;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 16px;
+    min-width: 0;
+  }
+  .sp .ic {
+    width: 24px;
+    height: 24px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .sp .la {
+    position: relative;
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+    color: #f5f5f5;
+    text-decoration: none;
+  }
+  .sp .la .badge {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #1f6f4a;
+    color: #eafff3;
+  }
+  .sp .la .badge.amber {
+    background: #7a5a10;
+    color: #fff4d6;
+  }
+  .sp .la .badge .ic {
+    width: 16px;
+    height: 16px;
+  }
+  .sp .la .top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .sp .la .ttl {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+  .sp .la .trunc {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sp .la .when {
+    flex: none;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .la .status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.875rem;
+    line-height: 1.35;
+    color: #ececec;
+  }
+  .sp .la .status .ic {
+    width: 16px;
+    height: 16px;
+    flex: none;
+  }
+  .sp .la .steps {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .sp .la .steps li {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    font-size: 0.6875rem;
+    line-height: 1.25;
+    color: #b3b3b3;
+  }
+  .sp .la .steps .dot {
+    display: block;
+    height: 6px;
+    border-radius: 3px;
+    background: #4a4d55;
+  }
+  .sp .la .steps .done .dot,
+  .sp .la .steps .now .dot {
+    background: #4ade80;
+  }
+  .sp .la .steps .now {
+    font-weight: 700;
+    color: #f5f5f5;
+  }
+  .sp .la .steps .now .dot {
+    background: #4ade80;
+    box-shadow:
+      0 0 0 2px #26282e,
+      0 0 0 3px #4ade80;
+  }
+  .sp .la .sn {
+    overflow-wrap: normal;
+    hyphens: none;
+  }
+  .sp .la.banner {
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid #3b3e46;
+    border-radius: 22px;
+    background: #26282e;
+  }
+  .sp .la.banner.ended {
+    background: #1d2a23;
+    border-color: #2f5a44;
+  }
+  .sp .la.banner.ended .status {
+    color: #bff0d3;
+    font-weight: 600;
+  }
+  .sp .la.banner.stale {
+    background: #26241a;
+    border-color: #6b5a2a;
+    color: #d8d2b8;
+  }
+  .sp .la.banner.stale .status {
+    color: #f5c04a;
+    font-weight: 600;
+  }
+  .sp .la.banner.stale .steps .now .dot,
+  .sp .la.banner.stale .steps .done .dot {
+    background: #8a8466;
+  }
+  .sp .la.banner.stale .steps .now .dot {
+    box-shadow:
+      0 0 0 2px #26241a,
+      0 0 0 3px #8a8466;
+  }
+  .sp .island {
+    display: grid;
+    justify-items: center;
+    align-items: center;
+    min-height: 68px;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 30px;
+    background: #050505;
+  }
+  .sp .island.two {
+    grid-auto-flow: column;
+    justify-content: center;
+    gap: 12px;
+  }
+  .sp .island.gone {
+    border-style: dashed;
+    color: #b3b3b3;
+  }
+  .sp .island .ghost {
+    font-size: 0.875rem;
+  }
+  .sp .la.pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    max-width: 14rem;
+    min-height: 44px;
+    padding: 0 8px 0 8px;
+    border: 1px solid #3a3a3c;
+    border-radius: 22px;
+    background: #000;
+  }
+  .sp .la.pill .fig {
+    padding-right: 10px;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: #4ade80;
+  }
+  .sp .la.min {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid #3a3a3c;
+    border-radius: 50%;
+    background: #000;
+  }
+  .sp .la.exp {
+    gap: 10px;
+    width: 100%;
+    max-width: 20rem;
+    padding: 14px;
+    border: 1px solid #3a3a3c;
+    border-radius: 32px;
+    background: #000;
+  }
+  .sp .la.exp .steps li {
+    color: #b3b3b3;
+  }
+  .sp .la:hover,
+  .sp .la.is-hover {
+    border-color: #7a7a7a;
+    background-color: #1b1b1d;
+  }
+  .sp .la.banner:hover,
+  .sp .la.banner.is-hover {
+    background-color: #30333b;
+  }
+  .sp .la:active,
+  .sp .la.is-active {
+    border-color: #b3b3b3;
+    background-color: #2a2a2d;
+  }
+  .sp .la.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .arrow {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    color: #b3b3b3;
+  }
+  .sp .held-list {
+    display: grid;
+    gap: 12px;
+  }
+  .sp .held-list .held {
+    width: 100%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .la {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+    }
+  }
+</style>
