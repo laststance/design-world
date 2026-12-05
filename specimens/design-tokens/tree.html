@@ -1,0 +1,460 @@
+<main class="sp" id="sp-top">
+  <h1>A tree of tokens</h1>
+  <p class="lead">
+    Tokens live in groups that follow their names:
+    <code>color.action.primary</code>
+    sits in colour, in action. Open a group to read its tokens, and follow an
+    arrow from a token to the one it points at. The names and values are made up
+    for this page.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Show</h2>
+      <fieldset>
+        <legend class="cap">Group</legend>
+        <div class="row">
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-grp"
+              id="f-all"
+              checked
+            />All</label
+          >
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-grp"
+              id="f-color"
+            />Colour</label
+          >
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-grp"
+              id="f-space"
+            />Space</label
+          >
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-grp"
+              id="f-type"
+            />Type</label
+          >
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-grp"
+              id="f-motion"
+            />Motion</label
+          >
+        </div>
+      </fieldset>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Token tree</h2>
+      <ul class="tree">
+        <li class="g g-color">
+          <details open>
+            <summary>color</summary>
+            <ul>
+              <li>
+                <details open>
+                  <summary>action</summary>
+                  <ul class="leaves">
+                    <li>
+                      <code class="nm">color.blue.600</code
+                      ><span class="tier">reference</span
+                      ><span class="val"
+                        ><i class="sw" style="background: #1d5fbf"></i
+                        >#1d5fbf</span
+                      >
+                    </li>
+                    <li>
+                      <code class="nm">color.blue.100</code
+                      ><span class="tier">reference</span
+                      ><span class="val"
+                        ><i class="sw" style="background: #d6e4fb"></i
+                        >#d6e4fb</span
+                      >
+                    </li>
+                    <li>
+                      <code class="nm">color.action.primary</code
+                      ><span class="tier">system</span
+                      ><span class="val"
+                        >&rarr; color.blue.600 &rarr;
+                        <i class="sw" style="background: #1d5fbf"></i
+                        >#1d5fbf</span
+                      >
+                    </li>
+                    <li>
+                      <code class="nm">color.action.subtle</code
+                      ><span class="tier">system</span
+                      ><span class="val"
+                        >&rarr; color.blue.100 &rarr;
+                        <i class="sw" style="background: #d6e4fb"></i
+                        >#d6e4fb</span
+                      >
+                    </li>
+                    <li>
+                      <code class="nm">button.fill</code
+                      ><span class="tier">component</span
+                      ><span class="val"
+                        >&rarr; color.action.primary &rarr;
+                        <i class="sw" style="background: #1d5fbf"></i
+                        >#1d5fbf</span
+                      >
+                    </li>
+                  </ul>
+                </details>
+              </li>
+              <li>
+                <details>
+                  <summary>text</summary>
+                  <ul class="leaves">
+                    <li>
+                      <code class="nm">color.text.body</code
+                      ><span class="tier">system</span
+                      ><span class="val"
+                        >&rarr; color.gray.900 &rarr;
+                        <i class="sw" style="background: #1b2430"></i
+                        >#1b2430</span
+                      >
+                    </li>
+                    <li>
+                      <code class="nm">color.text.muted</code
+                      ><span class="tier">system</span
+                      ><span class="val"
+                        >&rarr; color.gray.600 &rarr;
+                        <i class="sw" style="background: #5a6677"></i
+                        >#5a6677</span
+                      >
+                    </li>
+                  </ul>
+                </details>
+              </li>
+            </ul>
+          </details>
+        </li>
+        <li class="g g-space">
+          <details open>
+            <summary>space</summary>
+            <ul class="leaves">
+              <li>
+                <code class="nm">space.2</code
+                ><span class="tier">reference</span><span class="val">8px</span>
+              </li>
+              <li>
+                <code class="nm">space.4</code
+                ><span class="tier">reference</span
+                ><span class="val">16px</span>
+              </li>
+              <li>
+                <code class="nm">space.inset.card</code
+                ><span class="tier">system</span
+                ><span class="val">&rarr; space.4 &rarr; 16px</span>
+              </li>
+              <li>
+                <code class="nm">card.padding</code
+                ><span class="tier">component</span
+                ><span class="val">&rarr; space.inset.card &rarr; 16px</span>
+              </li>
+            </ul>
+          </details>
+        </li>
+        <li class="g g-type">
+          <details>
+            <summary>type</summary>
+            <ul class="leaves">
+              <li>
+                <code class="nm">type.body.size</code
+                ><span class="tier">reference</span
+                ><span class="val">16px</span>
+              </li>
+              <li>
+                <code class="nm">type.body.leading</code
+                ><span class="tier">reference</span
+                ><span class="val">24px</span>
+              </li>
+              <li>
+                <code class="nm">type.title.size</code
+                ><span class="tier">reference</span
+                ><span class="val">20px</span>
+              </li>
+            </ul>
+          </details>
+        </li>
+        <li class="g g-motion">
+          <details>
+            <summary>motion</summary>
+            <ul class="leaves">
+              <li>
+                <code class="nm">motion.duration.enter</code
+                ><span class="tier">reference</span
+                ><span class="val">225ms</span>
+              </li>
+              <li>
+                <code class="nm">motion.easing.decelerate</code
+                ><span class="tier">reference</span
+                ><span class="val">cubic-bezier(0.05, 0.7, 0.1, 1)</span>
+              </li>
+              <li>
+                <code class="nm">panel.open</code
+                ><span class="tier">component</span
+                ><span class="val"
+                  >&rarr; enter + decelerate &rarr; 225ms, decelerate</span
+                >
+              </li>
+            </ul>
+          </details>
+        </li>
+      </ul>
+      <p class="note">
+        Nothing matches? A group that is filtered out is hidden whole; choose
+        All to see every group again. Press Enter or Space on a group name to
+        open or close it.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp fieldset,
+  .sp legend {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    padding: 0;
+    margin-bottom: 8px;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp .cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .pick:hover {
+    box-shadow: inset 0 0 0 1px #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #7cb7ff;
+    background: #1d3350;
+    color: #fff;
+  }
+  .sp .pick:has(input:checked)::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #7cb7ff;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .tree {
+    display: grid;
+    gap: 4px;
+  }
+  .sp .tree ul:not(.leaves) {
+    margin-left: 12px;
+    padding-left: 10px;
+    border-left: 1px solid #3a3a3a;
+  }
+  .sp summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 10px;
+    border-radius: 8px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sp summary:hover {
+    background: #2c2c2c;
+  }
+  .sp summary:focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp summary::marker {
+    color: #7cb7ff;
+  }
+  .sp .leaves {
+    display: grid;
+    gap: 6px;
+    margin: 4px 0 8px 12px;
+  }
+  .sp .leaves li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'nm tier' 'val val';
+    gap: 2px 8px;
+    padding: 8px 10px;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #0f0f0f;
+  }
+  .sp .nm {
+    grid-area: nm;
+    color: #f5f5f5;
+  }
+  .sp .tier {
+    grid-area: tier;
+    align-self: start;
+    padding: 0 8px;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    color: #d4d4d4;
+    font-size: 0.75rem;
+    line-height: 1.6;
+  }
+  .sp .val {
+    grid-area: val;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    color: #b3b3b3;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+  }
+  .sp .sw {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    box-shadow: 0 0 0 1px #8a8a8a;
+  }
+  .sp:has(#f-color:checked) .g:not(.g-color),
+  .sp:has(#f-space:checked) .g:not(.g-space),
+  .sp:has(#f-type:checked) .g:not(.g-type),
+  .sp:has(#f-motion:checked) .g:not(.g-motion) {
+    display: none;
+  }
+</style>

@@ -1,0 +1,361 @@
+<main class="sp" id="sp-top">
+  <h1>Which use takes which step</h1>
+  <p class="lead">
+    An elevation scale is a short list of numbered steps. Each kind of surface
+    takes one step by the job it does: the higher it floats above the page, the
+    higher the step. The steps and the shadows are this page's own.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">The ladder</h2>
+      <fieldset>
+        <legend class="cap">Ground</legend>
+        <div class="row">
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-ground"
+              id="gl"
+              checked
+            />Light ground</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-ground" id="gd" />Dark
+            ground</label
+          >
+        </div>
+      </fieldset>
+      <ol class="ground">
+        <li class="use st0">
+          <span class="face">Page surface</span
+          ><span class="meta"><b>Step 0</b><code>none</code></span>
+        </li>
+        <li class="use st1">
+          <span class="face">Card at rest</span
+          ><span class="meta"><b>Step 1</b><code>0 1px 2px</code></span>
+        </li>
+        <li class="use st2">
+          <span class="face">Raised button</span
+          ><span class="meta"><b>Step 2</b><code>0 2px 4px</code></span>
+        </li>
+        <li class="use st4">
+          <span class="face">Top bar</span
+          ><span class="meta"><b>Step 4</b><code>0 4px 8px</code></span>
+        </li>
+        <li class="use st8">
+          <span class="face">Menu</span
+          ><span class="meta"><b>Step 8</b><code>0 8px 16px</code></span>
+        </li>
+        <li class="use st16">
+          <span class="face">Side panel</span
+          ><span class="meta"><b>Step 16</b><code>0 16px 32px</code></span>
+        </li>
+        <li class="use st24">
+          <span class="face">Dialog</span
+          ><span class="meta"><b>Step 24</b><code>0 24px 48px</code></span>
+        </li>
+      </ol>
+      <p class="note">
+        Light ground: the shadow does the work. Dark ground: a shadow is hard to
+        see, so each step also gets a lighter surface.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover and focus lift one use</h2>
+      <p class="note">
+        A card at step 1 rises to step 4 when pointed at or focused. Point at
+        the first card, Tab to it, and compare with the two held-on states.
+      </p>
+      <div class="lifts">
+        <a class="lift" href="#sp-top">Open card</a>
+        <a class="lift is-hover" href="#sp-top">Hover held on</a>
+        <a class="lift is-focus" href="#sp-top">Focus held on</a>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">A rule that holds at every step</h2>
+      <ul class="rules">
+        <li>The number goes up only when the surface floats higher.</li>
+        <li>Two surfaces at one height share one step.</li>
+        <li>
+          A surface that moves changes step; it never gets a one-off shadow.
+        </li>
+      </ul>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ol,
+  .sp ul,
+  .sp fieldset,
+  .sp legend {
+    margin: 0;
+  }
+  .sp ol,
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    padding: 0;
+    margin-bottom: 8px;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .pick:hover {
+    box-shadow: inset 0 0 0 1px #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #7cb7ff;
+    background: #1d3350;
+    color: #fff;
+  }
+  .sp .pick:has(input:checked)::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #7cb7ff;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .ground {
+    display: grid;
+    gap: 18px;
+    padding: 20px 16px 28px;
+    border-radius: 10px;
+    background: #e9edf3;
+    color: #1b2430;
+    --ink: #1b2430;
+    --alpha: 0.2;
+  }
+  .sp:has(#gd:checked) .ground {
+    background: #101113;
+    color: #f2f4f8;
+    --alpha: 0.7;
+  }
+  .sp .use {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    min-height: 56px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #1b2430;
+    font-size: 0.875rem;
+    box-shadow: var(--sh, none);
+  }
+  .sp:has(#gd:checked) .use {
+    background: color-mix(in srgb, #ffffff calc(var(--lift) * 0.5%), #17181b);
+    color: #f2f4f8;
+  }
+  .sp .face {
+    font-weight: 600;
+  }
+  .sp .meta {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .sp .st0 {
+    --lift: 0;
+    --sh: none;
+  }
+  .sp .st1 {
+    --lift: 1;
+    --sh: 0 1px 2px rgb(16 24 40 / var(--alpha));
+  }
+  .sp .st2 {
+    --lift: 2;
+    --sh: 0 2px 4px rgb(16 24 40 / var(--alpha));
+  }
+  .sp .st4 {
+    --lift: 4;
+    --sh: 0 4px 8px rgb(16 24 40 / var(--alpha));
+  }
+  .sp .st8 {
+    --lift: 8;
+    --sh: 0 8px 16px rgb(16 24 40 / var(--alpha));
+  }
+  .sp .st16 {
+    --lift: 16;
+    --sh: 0 16px 32px rgb(16 24 40 / var(--alpha));
+  }
+  .sp .st24 {
+    --lift: 24;
+    --sh: 0 24px 48px rgb(16 24 40 / var(--alpha));
+  }
+  .sp .lifts {
+    display: grid;
+    gap: 14px;
+    padding: 16px;
+    border-radius: 10px;
+    background: #e9edf3;
+  }
+  .sp .lift {
+    display: flex;
+    align-items: center;
+    min-height: 56px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #1b2430;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 1px 2px rgb(16 24 40 / 0.2);
+  }
+  .sp .lift:hover,
+  .sp .lift.is-hover {
+    box-shadow: 0 4px 8px rgb(16 24 40 / 0.22);
+  }
+  .sp .lift:focus-visible,
+  .sp .lift.is-focus {
+    box-shadow: 0 4px 8px rgb(16 24 40 / 0.22);
+    outline: 3px solid #1d5fbf;
+    outline-offset: 2px;
+  }
+  .sp .rules {
+    display: grid;
+    gap: 8px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+  }
+  .sp .rules li {
+    padding-left: 14px;
+    border-left: 3px solid #7cb7ff;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .lift {
+      transition: box-shadow var(--dur-fast, 150ms) ease-out;
+    }
+  }
+</style>

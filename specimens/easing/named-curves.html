@@ -1,0 +1,253 @@
+<main class="sp" id="sp-top">
+  <h1>Curves named by their job</h1>
+  <p class="lead">
+    An easing token gives a curve a role: arriving, leaving, moving in place or
+    answering a press. Each curve is drawn with time across and distance up, and
+    one dot runs it. The names and numbers are this page's own.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Run all curves</h2>
+      <label class="pick"
+        ><input class="vh" type="checkbox" id="sp-run" />Run all dots</label
+      >
+      <p class="note">
+        Check it and the four dots travel at once. Uncheck it and they come
+        back. Every dot takes the same 700 ms, so only the shape differs.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">decelerate, for arriving</h2>
+      <svg class="curve" viewBox="0 0 100 100" aria-hidden="true">
+        <path class="gl" d="M0 100H100M0 0H100M0 50H100M50 0V100" />
+        <path class="line" d="M0 100C5 30 10 0 100 0" />
+      </svg>
+      <code>cubic-bezier(0.05, 0.7, 0.1, 1)</code>
+      <div class="track" aria-hidden="true"><span class="dot dec"></span></div>
+      <p class="note">Starts fast and settles. A thing that comes into view.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">accelerate, for leaving</h2>
+      <svg class="curve" viewBox="0 0 100 100" aria-hidden="true">
+        <path class="gl" d="M0 100H100M0 0H100M0 50H100M50 0V100" />
+        <path class="line" d="M0 100C30 100 80 85 100 0" />
+      </svg>
+      <code>cubic-bezier(0.3, 0, 0.8, 0.15)</code>
+      <div class="track" aria-hidden="true"><span class="dot acc"></span></div>
+      <p class="note">Starts slow and speeds up. A thing that goes away.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">standard, for moving in place</h2>
+      <svg class="curve" viewBox="0 0 100 100" aria-hidden="true">
+        <path class="gl" d="M0 100H100M0 0H100M0 50H100M50 0V100" />
+        <path class="line" d="M0 100C40 100 20 0 100 0" />
+      </svg>
+      <code>cubic-bezier(0.4, 0, 0.2, 1)</code>
+      <div class="track" aria-hidden="true"><span class="dot std"></span></div>
+      <p class="note">Eases out of rest and into rest. A thing that shifts.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">sharp, for answering a press</h2>
+      <svg class="curve" viewBox="0 0 100 100" aria-hidden="true">
+        <path class="gl" d="M0 100H100M0 0H100M0 50H100M50 0V100" />
+        <path class="line" d="M0 100C40 100 60 0 100 0" />
+      </svg>
+      <code>cubic-bezier(0.4, 0, 0.6, 1)</code>
+      <div class="track" aria-hidden="true"><span class="dot shp"></span></div>
+      <p class="note">Symmetric and brisk. A control that answers a press.</p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Reduced motion</h2>
+      <p class="note">
+        If your system asks for reduced motion, every dot jumps to its end at
+        once. The curve names still stand; there is just no travel to shape.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #f5f5f5;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp .pick {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .pick:hover {
+    box-shadow: inset 0 0 0 1px #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #7cb7ff;
+    background: #1d3350;
+    color: #fff;
+  }
+  .sp .pick:has(input:checked)::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #7cb7ff;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .curve {
+    width: 120px;
+    height: 120px;
+    padding: 6px;
+    border: 1px solid #4a4a4a;
+    border-radius: 8px;
+    background: #0f0f0f;
+    overflow: visible;
+  }
+  .sp .curve .gl {
+    fill: none;
+    stroke: #3a3a3a;
+    stroke-width: 1;
+  }
+  .sp .curve .line {
+    fill: none;
+    stroke: #7cb7ff;
+    stroke-width: 3;
+  }
+  .sp .track {
+    position: relative;
+    height: 28px;
+    border-radius: 14px;
+    background: #0f0f0f;
+    box-shadow: inset 0 0 0 1px #4a4a4a;
+  }
+  .sp .dot {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #7cb7ff;
+  }
+  .sp:has(#sp-run:checked) .dot {
+    left: calc(100% - 24px);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .dot {
+      transition: left 700ms;
+    }
+    .sp .dot.dec {
+      transition-timing-function: cubic-bezier(0.05, 0.7, 0.1, 1);
+    }
+    .sp .dot.acc {
+      transition-timing-function: cubic-bezier(0.3, 0, 0.8, 0.15);
+    }
+    .sp .dot.std {
+      transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .sp .dot.shp {
+      transition-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+    }
+  }
+</style>
