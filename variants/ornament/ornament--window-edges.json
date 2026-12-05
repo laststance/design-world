@@ -1,0 +1,13 @@
+{
+  "id": "ornament--window-edges",
+  "entry": "ornament",
+  "title": "Bottom and leading edge",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A flat drawing of a window with a playback ornament under it and a strip of sections beside it, widening when held, travelling with the window and stepping back, plus the wider-than-the-window mistake.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "ornament/window-edges.html",
+  "position": 1
+}

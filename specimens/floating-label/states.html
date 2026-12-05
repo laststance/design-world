@@ -1,0 +1,352 @@
+<main class="sp" id="sp-top">
+  <h1>Floating label</h1>
+  <p class="lead">
+    The label rests inside an empty field and rises to its top edge when the
+    field takes focus or holds a value. Pure CSS: the field keeps a blank
+    placeholder, and the rule reads whether it is shown. A made-up lending desk,
+    nothing is sent.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Empty</h2>
+      <p class="note">
+        The label sits where the text will go. Click the field or press Tab and
+        it rises.
+      </p>
+      <div class="fl">
+        <input
+          id="fl-empty"
+          type="text"
+          placeholder=" "
+          autocomplete="off"
+          aria-describedby="fl-empty-hint"
+        />
+        <label for="fl-empty">Full name</label>
+      </div>
+      <p class="hint" id="fl-empty-hint">
+        Instructions stay below the field. They do not hide when the label
+        moves.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">
+        Tab to the first field for the real ring. The second holds the focus on,
+        with its label already risen.
+      </p>
+      <div class="fl">
+        <input
+          id="fl-focus-real"
+          type="text"
+          placeholder=" "
+          autocomplete="off"
+        />
+        <label for="fl-focus-real">Library card number</label>
+      </div>
+      <div class="fl is-focus">
+        <input
+          id="fl-focus-held"
+          type="text"
+          placeholder=" "
+          autocomplete="off"
+        />
+        <label for="fl-focus-held">Library card number, focus held</label>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <p class="note">
+        Real hover on the first field. The second holds the hover on.
+      </p>
+      <div class="fl">
+        <input
+          id="fl-hover-real"
+          type="text"
+          placeholder=" "
+          autocomplete="off"
+        />
+        <label for="fl-hover-real">Town</label>
+      </div>
+      <div class="fl is-hover">
+        <input
+          id="fl-hover-held"
+          type="text"
+          placeholder=" "
+          autocomplete="off"
+        />
+        <label for="fl-hover-held">Town, hover held</label>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Filled</h2>
+      <p class="note">
+        A value keeps the label risen after the focus has gone, so the field is
+        never mistaken for an empty one.
+      </p>
+      <div class="fl">
+        <input
+          id="fl-filled"
+          type="text"
+          placeholder=" "
+          autocomplete="off"
+          value="Mira Okafor"
+        />
+        <label for="fl-filled">Full name</label>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Error</h2>
+      <p class="note">
+        A red edge, a red label and a message that starts with the word Error.
+      </p>
+      <div class="fl is-error">
+        <input
+          id="fl-error"
+          type="text"
+          placeholder=" "
+          autocomplete="off"
+          value="mira@"
+          aria-invalid="true"
+          aria-describedby="fl-error-text"
+        />
+        <label for="fl-error">Email</label>
+      </div>
+      <p class="msg" id="fl-error-text">
+        <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="10" cy="10" r="8" />
+          <path d="M7 7l6 6M13 7l-6 6" /></svg
+        ><span><strong>Error:</strong> Write it like name@example.com.</span>
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Disabled</h2>
+      <p class="note">
+        Locked, with the label risen over the value. It takes no focus.
+      </p>
+      <div class="fl">
+        <input
+          id="fl-off"
+          type="text"
+          placeholder=" "
+          autocomplete="off"
+          value="Harbour Reads"
+          disabled
+        />
+        <label for="fl-off">Home branch</label>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Textarea</h2>
+      <p class="note">
+        The risen label keeps a strip of its own, so a long note scrolls under
+        it and never through it.
+      </p>
+      <div class="fl is-area">
+        <textarea id="fl-note" rows="4" placeholder=" "></textarea>
+        <label for="fl-note">Note for the librarian</label>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Select</h2>
+      <p class="note">
+        A select always shows an option, so its label is always risen. There is
+        no empty select to rest in.
+      </p>
+      <div class="fl is-select">
+        <select id="fl-branch">
+          <option>Harbour Reads</option>
+          <option>Mill Lane</option>
+          <option>Ashby Reach</option>
+        </select>
+        <label for="fl-branch">Pick-up branch</label>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note,
+  .sp .hint {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .fl {
+    position: relative;
+    display: grid;
+  }
+  .sp .fl input,
+  .sp .fl select,
+  .sp .fl textarea {
+    width: 100%;
+    min-height: 56px;
+    padding: 22px 12px 6px;
+    border: 1px solid #6b6b6b;
+    border-radius: 10px;
+    background: #0f0f0f;
+    color: #f5f5f5;
+    font: inherit;
+  }
+  .sp .fl textarea {
+    min-height: 112px;
+    resize: vertical;
+  }
+  .sp .fl input::placeholder,
+  .sp .fl textarea::placeholder {
+    color: transparent;
+  }
+  .sp .fl input:hover,
+  .sp .fl select:hover,
+  .sp .fl textarea:hover,
+  .sp .fl.is-hover input {
+    border-color: #b3b3b3;
+  }
+  .sp .fl input:focus-visible,
+  .sp .fl select:focus-visible,
+  .sp .fl textarea:focus-visible,
+  .sp .fl.is-focus input {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+    border-color: #7cb7ff;
+  }
+  .sp .fl label {
+    position: absolute;
+    top: 16px;
+    left: 13px;
+    max-width: calc(100% - 26px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #b3b3b3;
+    font-size: 1rem;
+    line-height: 1.25;
+    pointer-events: none;
+  }
+  .sp .fl input:focus ~ label,
+  .sp .fl input:not(:placeholder-shown) ~ label,
+  .sp .fl textarea:focus ~ label,
+  .sp .fl textarea:not(:placeholder-shown) ~ label,
+  .sp .fl select ~ label,
+  .sp .fl.is-focus label {
+    top: 6px;
+    font-size: 0.8125rem;
+  }
+  .sp .fl input:focus ~ label,
+  .sp .fl textarea:focus ~ label,
+  .sp .fl.is-focus label {
+    color: #9fcbff;
+  }
+  .sp .fl.is-area label {
+    right: 13px;
+    max-width: none;
+  }
+  .sp .fl textarea:focus ~ label,
+  .sp .fl textarea:not(:placeholder-shown) ~ label {
+    right: 17px;
+    left: 1px;
+    max-width: none;
+    padding: 5px 12px 3px;
+    border-radius: 9px 0 0;
+    background: #0f0f0f;
+  }
+  .sp .fl.is-error input {
+    border-color: #ff8a80;
+  }
+  .sp .fl.is-error input ~ label {
+    color: #ffb4ac;
+  }
+  .sp .fl input:disabled {
+    border-color: #4a4a4a;
+    background: #181818;
+    color: #9a9a9a;
+    cursor: not-allowed;
+  }
+  .sp .fl input:disabled ~ label {
+    color: #9a9a9a;
+  }
+  .sp .msg {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #ffb4ac;
+  }
+  .sp .ic {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    margin-top: 1px;
+    fill: none;
+    stroke: #ff8a80;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .fl label {
+      transition:
+        top 0.15s ease,
+        font-size 0.15s ease,
+        color 0.15s ease;
+    }
+    .sp .fl input,
+    .sp .fl select,
+    .sp .fl textarea {
+      transition: border-color 0.15s ease;
+    }
+  }
+</style>

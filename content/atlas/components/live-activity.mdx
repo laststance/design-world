@@ -1,6 +1,6 @@
 ---
 title: 'Live activity'
-description: 'A live activity is a persistent view of something still in progress that rewrites itself in place outside the app that owns it, so a reader can follow it without opening the app.'
+description: 'A live activity is a persistent, updating view of something that is still happening, shown outside its app, for example on the lock screen, so that a person can follow it without opening the app.'
 type: term
 mode: wide
 area: components
@@ -8,118 +8,104 @@ otherNames:
   - 'Ongoing activity'
   - 'Live notification'
 describedAs:
-  - 'a small updating tile on the lock screen that shows how far my delivery has come without opening the app'
-  - 'the little black pill at the top of a phone that keeps showing a timer or a score while I do something else'
-  - 'a status that stays on screen and rewrites itself, instead of sending me a new message every time it changes'
-  - 'a tiny version of a running task that grows into a bigger panel with buttons when I touch or hover it'
-  - 'the thing at the edge of the screen that tells me a recording or a task is still going and lets me stop it'
+  - 'the card on my lock screen that counts down my food delivery and changes on its own'
+  - 'a little pill at the top of the phone that shows a timer or the score of a match while I use other apps'
+  - 'a notification that does not pile up but keeps updating in the same place'
+  - 'the progress of a ride or a flight pinned where I can see it without unlocking the phone'
+  - 'one live message that rewrites itself as the courier gets closer and goes away when the order arrives'
 describedAsJa:
-  - 'アプリを開かなくても、配達があとどれくらいかをロック画面で見せ続けてくれる小さな表示'
-  - '別のことをしている間も、タイマーや試合の経過を出し続けるスマホ上端の小さな黒い楕円'
-  - '変わるたびに新しい通知を送るのではなく、同じ場所で書き換わり続ける状況表示'
-  - '動いている作業を小さく見せていて、触ったりポインターを乗せたりすると大きなパネルに広がるもの'
-  - '録画や作業がまだ続いていることを画面の端で知らせ、そこから止められる表示'
+  - 'ロック画面にあって、届くまでの時間が自動で変わっていく出前のカード'
+  - '他のアプリを使っていても、画面の上のほうの小さな丸い枠にタイマーや試合の得点が出ているもの'
+  - '積み重ならずに、同じ場所で中身だけが更新され続ける通知のようなもの'
+  - 'ロックを解除しなくても、配車や飛行機の進み具合が見えるように留めてある表示'
+  - '配達員が近づくたびに書き換わり、届いたら消える、ひとつだけの生きた知らせ'
 notTheSameAs:
   - entry: toast
-    difference: 'a toast announces one event and goes; a live activity is one state that is rewritten in place for as long as the thing lasts'
-  - entry: status-bar
-    difference: 'a status bar is the strip of the window that holds facts about the whole app; a live activity follows one task and can appear outside the app'
-  - entry: menu-bar-extra
-    difference: 'a menu bar extra is a standing icon of an app in the menu bar; a live activity exists only while its task does'
-usedFor: 'Phones, watches and desktops use live activities for things still happening, such as a delivery on its way, a match, a recording or a task an assistant is carrying out. The compact form sits near the top of the screen or in a bar and holds one figure or one mark. The expanded form opens from it with a title, a progress indicator and an action or two, such as Stop.'
+    difference: 'announces one event and fades; a live activity is one state that is rewritten in place until the thing it follows ends'
+  - entry: widget
+    difference: 'stays on its surface and is redrawn when the system allows; a live activity exists for the length of one event and is updated by the app as it happens'
+usedFor: 'Deliveries, rides, flights, timers and match scores use a live activity for something that changes on its own over minutes or hours. The system lends it a card on the lock screen and a compact, expanded or minimal form near the top of the display, and the app rewrites it in place. When the event ends it says so and then leaves, rather than staying behind as a stale card.'
 checks:
-  - 'The compact form carries the one most useful figure or mark and no more, and the expanded form carries the words and names every control.'
-  - 'Nothing beside the activity moves when its state changes: its slot keeps one width and its numbers are set in tabular figures.'
-  - 'The state is always said in words, as visible text or as an announcement in a live region, so that a colour, a ring or an icon never stands alone.'
-  - 'A stop is one press away, is at least 44 by 44 px and works from the keyboard as well as the pointer.'
-  - 'When the thing ends, the activity retires or turns into an ordinary entry in the notification list, and never stays on screen with a stale number.'
+  - 'There is one activity for one event and it is rewritten in place; a change never adds a second message.'
+  - 'It has a compact and a minimal form as well as the lock screen card, and each keeps the one figure that matters, with words only where there is room.'
+  - 'The progress is written as words (stops, minutes) and the current step is marked, so that it never rests on colour or a bar alone.'
+  - 'An ended activity says it has ended, with the time, stops changing and then goes; one that has had no update says it may be out of date.'
+  - 'Each form is one target at least 44 px each way that opens the app at the thing it shows.'
 read:
-  - title: 'Live activity'
+  - title: 'Live activity (ongoing activity)'
     url: 'https://vocab.design/live-activity'
     publisher: 'vocab.design'
     kind: 'Glossary'
-    lookFor: 'the heading "Live activity" with "also called ongoing activity, live notification" and the two presentations, compact and expanded'
+    lookFor: 'why a live activity is a state and not an event, and how it differs from a push notification'
   - title: 'Live Activities'
     url: 'https://developer.apple.com/design/human-interface-guidelines/live-activities'
     publisher: 'Apple Developer'
     kind: 'Guidelines'
-    lookFor: 'the heading "Live Activities" and its guidance on the compact, minimal and expanded presentations'
-  - title: 'The menu bar'
-    url: 'https://developer.apple.com/design/human-interface-guidelines/the-menu-bar'
+    lookFor: 'the compact, expanded and minimal presentations and where a live activity appears across devices'
+  - title: 'Displaying live data with Live Activities'
+    url: 'https://developer.apple.com/documentation/activitykit/displaying-live-data-with-live-activities'
     publisher: 'Apple Developer'
-    kind: 'Guidelines'
-    lookFor: 'the heading "The menu bar", where a status item of a desktop app stands'
+    kind: 'Documentation'
+    lookFor: 'how an app starts, updates and ends a live activity that shows up-to-date data in highly visible places'
 see: []
-platform: any
-tier: 2
-siteKinds:
-  - product-app
+platform: mobile
+tier: 3
 search:
   keywords:
     - ongoing activity
     - live notification
-    - small
-    - updating
-    - tile
+    - card
+    - my
     - lock
     - screen
-    - shows
-    - far
-    - my
+    - counts
+    - down
+    - food
     - delivery
-    - has
-    - come
-    - without
-    - opening
-    - app
+    - changes
+    - own
     - little
-    - black
     - pill
     - top
     - phone
-    - keeps
-    - showing
+    - shows
     - timer
     - score
+    - match
     - i
-    - do
-    - something
-    - else
-    - status
-    - stays
+    - use
+    - other
+    - apps
+    - does
+    - pile
+    - keeps
+    - updating
+    - same
+    - place
+    - progress
+    - ride
+    - flight
+    - pinned
+    - can
+    - see
+    - without
+    - unlocking
+    - one
+    - message
     - rewrites
     - itself
-    - instead
-    - sending
-    - me
-    - new
-    - message
-    - every
-    - time
-    - changes
-    - tiny
-    - version
-    - running
-    - task
-    - grows
-    - bigger
-    - panel
-    - buttons
-    - touch
-    - hover
-    - thing
-    - edge
-    - tells
-    - recording
-    - still
-    - going
-    - lets
-    - stop
-    - アプリを開かなくても、配達があとどれくらいかをロック画面で見せ続けてくれる小さな表示
-    - 別のことをしている間も、タイマーや試合の経過を出し続けるスマホ上端の小さな黒い楕円
-    - 変わるたびに新しい通知を送るのではなく、同じ場所で書き換わり続ける状況表示
-    - 動いている作業を小さく見せていて、触ったりポインターを乗せたりすると大きなパネルに広がるもの
-    - 録画や作業がまだ続いていることを画面の端で知らせ、そこから止められる表示
+    - courier
+    - gets
+    - closer
+    - goes
+    - away
+    - order
+    - arrives
+    - ロック画面にあって、届くまでの時間が自動で変わっていく出前のカード
+    - 他のアプリを使っていても、画面の上のほうの小さな丸い枠にタイマーや試合の得点が出ているもの
+    - 積み重ならずに、同じ場所で中身だけが更新され続ける通知のようなもの
+    - ロックを解除しなくても、配車や飛行機の進み具合が見えるように留めてある表示
+    - 配達員が近づくたびに書き換わり、届いたら消える、ひとつだけの生きた知らせ
 ---
 
 <EntryPage />

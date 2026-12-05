@@ -1,0 +1,14 @@
+{
+  "id": "listbox--choices",
+  "entry": "listbox",
+  "title": "Choices",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Two always-open lists in a made-up settings page: one choice that follows the focus, and several choices in two groups with a range, an option that is off and one that is always on.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "listbox/Choices.tsx",
+  "position": 1,
+  "siteKinds": ["product-app"]
+}

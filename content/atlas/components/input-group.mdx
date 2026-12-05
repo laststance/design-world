@@ -1,0 +1,109 @@
+---
+title: 'Input group'
+description: 'An input group fuses one field with a prefix, a suffix, an icon, a button or a select at its edges, inside a single outline, so that the pieces answer as one control.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Input addon'
+  - 'Field addon'
+  - 'Prefix and suffix'
+  - 'Input group text'
+describedAs:
+  - 'a box with a dollar sign stuck to its left side'
+  - 'a text field with a small grey tab at its end that says ".example"'
+  - 'a search box where the magnifying glass and the button sit inside the same outline'
+  - 'a phone number box with the country code picker glued to its front'
+  - 'one rounded border around a field and a Clear button, which glows around the pair when I click in'
+describedAsJa:
+  - '左側にドルの記号がくっついた入力欄'
+  - '右端に「.example」と書かれた小さな灰色の札が付いた入力欄'
+  - '虫眼鏡も検索ボタンも同じ枠の中に収まっている検索の入力欄'
+  - '電話番号の欄の手前に、国番号の選択がくっついているもの'
+  - '入力欄と「クリア」ボタンを一本の丸い枠で囲み、クリックすると二つまとめて光るもの'
+notTheSameAs:
+  - entry: text-input
+    difference: 'the box alone; the group adds what has to travel with the value, such as a unit, a protocol or a button'
+  - entry: form-field
+    difference: 'the label, helper line and error around any control; the group is part of the control itself'
+  - entry: search-field
+    difference: 'a field for a query with its own clear button inside; an input group can weld any addon to any field'
+usedFor: 'Amounts with a currency symbol, web addresses with a protocol in front, phone numbers with a country code and search boxes with a button on the end are written as input groups. The addon is part of the answer: a prefix says what the number is, a suffix its unit, and a button acts on the value beside it. One outline and one focus ring make the pieces read as a single control.'
+checks:
+  - 'One shared outline holds the field and its addons, with square corners where they meet and round corners at the two ends.'
+  - 'Focus draws the ring around the whole group, not only around the field inside it.'
+  - 'A text addon that changes what the reader types is read with the field, for example through aria-describedby, and an icon that only decorates is hidden from assistive technology.'
+  - 'A button or select addon is at least 44 by 44 px and shows its own hover and press state.'
+  - 'An error or a disabled state takes the whole group, and the message below it names the problem.'
+read:
+  - title: 'Input group (input addon)'
+    url: 'https://vocab.design/input-group'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the weld, one outline with collapsed borders and the ring round the group, and how an addon differs from an icon inside the field'
+  - title: 'Input group'
+    url: 'https://getbootstrap.com/docs/5.3/forms/input-group/'
+    publisher: 'Bootstrap'
+    kind: 'Documentation'
+    lookFor: 'text, buttons and button groups on either side of a textual input, a select or a file input'
+  - title: 'Text input'
+    url: 'https://design-system.service.gov.uk/components/text-input/'
+    publisher: 'GOV.UK Design System'
+    kind: 'Documentation'
+    lookFor: 'the section on prefixes and suffixes for currencies and measurements'
+see: []
+platform: any
+tier: 2
+siteKinds:
+  - product-app
+  - shop
+search:
+  keywords:
+    - input addon
+    - field addon
+    - prefix and suffix
+    - input group text
+    - box
+    - dollar
+    - sign
+    - stuck
+    - left
+    - side
+    - small
+    - grey
+    - tab
+    - end
+    - says
+    - example
+    - search
+    - magnifying
+    - glass
+    - button
+    - sit
+    - inside
+    - same
+    - outline
+    - phone
+    - number
+    - country
+    - code
+    - picker
+    - glued
+    - front
+    - one
+    - rounded
+    - border
+    - around
+    - clear
+    - glows
+    - pair
+    - i
+    - click
+    - 左側にドルの記号がくっついた入力欄
+    - 右端に「.example」と書かれた小さな灰色の札が付いた入力欄
+    - 虫眼鏡も検索ボタンも同じ枠の中に収まっている検索の入力欄
+    - 電話番号の欄の手前に、国番号の選択がくっついているもの
+    - 入力欄と「クリア」ボタンを一本の丸い枠で囲み、クリックすると二つまとめて光るもの
+---
+
+<EntryPage />

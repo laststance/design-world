@@ -1,0 +1,13 @@
+{
+  "id": "live-activity--delivery",
+  "entry": "live-activity",
+  "title": "A bread delivery",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "One made-up delivery as a lock screen banner and as the compact, minimal and expanded island, rewritten in place, ended, out of date and in long text.",
+  "platform": "mobile",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "live-activity/delivery.html",
+  "position": 1
+}

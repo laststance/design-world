@@ -1,0 +1,111 @@
+---
+title: 'Confirmation dialog'
+description: 'A confirmation dialog is a modal question asked after a press and before its effect: it says what will change, offers a confirm button named for that change, and keeps a way back out.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Confirm dialog'
+  - 'Are you sure modal'
+  - 'Destructive confirmation'
+describedAs:
+  - 'the box that asks "Are you sure?" after I press Delete, with a Cancel button and a red button'
+  - 'a popup where I have to type the name of the project before the delete button turns on'
+  - 'a question that says what will be lost and has a button named after the action instead of a plain OK'
+  - 'a window that will not let me go on until I tick a box saying I understand'
+  - 'a last-chance window whose red button goes busy for a moment after I press it and then tells me it is done'
+describedAsJa:
+  - '「削除」を押したあとに「本当によろしいですか」と出てくる、キャンセルと赤いボタンのある箱'
+  - '削除ボタンが押せるようになる前に、プロジェクト名を打ち込まされる確認の窓'
+  - '「OK」ではなく「所有者を移す」のように、することがそのままボタンに書いてある確認'
+  - '大事なものを消す前に、チェックを入れないと先へ進めない確認の窓'
+  - '赤いボタンを押すと少しのあいだ処理中になり、終わると結果が表示される最後の確認'
+notTheSameAs:
+  - entry: modal
+    difference: 'any window that blocks the page; a confirmation dialog is the one that asks a single question about an action already pressed'
+  - entry: alert-dialog
+    difference: 'the role and the behaviour of an urgent interruption, errors included; a confirmation dialog is the wording of a question with a named consequence and a confirm verb'
+  - entry: action-sheet
+    difference: 'a list of several choices about one action, rising from the bottom of a phone; a confirmation dialog asks one confirm-or-cancel question'
+  - entry: toast
+    difference: 'tells afterwards and may offer Undo; a confirmation dialog asks before anything happens'
+usedFor: 'Settings pages and file managers ask before an action that is hard to undo: deleting a project, handing over ownership, removing a team. The title names what will change and the confirm button repeats the verb. Where a slip costs a lot, the confirm waits for a typed name or a ticked box. It is kept for those moments, since a question asked every time gets pressed through.'
+checks:
+  - 'The title states the consequence and the confirm button repeats the verb of the action, such as Transfer ownership, never a bare OK or Yes.'
+  - 'Cancel stands beside the confirm button as the safe way out, and Escape does the same as Cancel.'
+  - 'A confirm that waits for a typed name or a ticked box stays off until the gate is met, and a line says what to type or tick.'
+  - 'After the confirm is pressed it shows that it is working, cannot be pressed twice, and a result line says what changed.'
+  - 'The danger variant is red, focus never starts on it, and on a touch screen both buttons are at least 44 px tall.'
+read:
+  - title: 'ConfirmationDialog'
+    url: 'https://primer.style/product/components/confirmation-dialog/'
+    publisher: 'GitHub Primer'
+    kind: 'Documentation'
+    lookFor: 'its one-line job, asking to confirm or cancel an important or destructive action, and the title, confirm and cancel content it takes'
+  - title: 'Confirmation dialog'
+    url: 'https://vocab.design/confirmation-dialog'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the other names, why the title states the consequence and the confirm button repeats the verb, and when an undo is the better answer'
+  - title: 'Alerts'
+    url: 'https://developer.apple.com/design/human-interface-guidelines/alerts'
+    publisher: 'Apple Human Interface Guidelines'
+    kind: 'Guidelines'
+    lookFor: 'the advice to give a button a specific title such as Delete in place of OK, and to include Cancel beside a destructive action'
+see: []
+platform: any
+tier: 2
+siteKinds:
+  - product-app
+search:
+  keywords:
+    - confirm dialog
+    - are you sure modal
+    - destructive confirmation
+    - box
+    - asks
+    - i
+    - press
+    - delete
+    - cancel
+    - button
+    - red
+    - popup
+    - have
+    - type
+    - name
+    - project
+    - turns
+    - question
+    - says
+    - what
+    - will
+    - lost
+    - has
+    - named
+    - action
+    - instead
+    - plain
+    - ok
+    - window
+    - let
+    - me
+    - go
+    - tick
+    - saying
+    - understand
+    - last-chance
+    - whose
+    - goes
+    - busy
+    - moment
+    - tells
+    - done
+    - 「削除」を押したあとに「本当によろしいですか」と出てくる、キャンセルと赤いボタンのある箱
+    - 削除ボタンが押せるようになる前に、プロジェクト名を打ち込まされる確認の窓
+    - 「OK」ではなく「所有者を移す」のように、することがそのままボタンに書いてある確認
+    - 大事なものを消す前に、チェックを入れないと先へ進めない確認の窓
+    - 赤いボタンを押すと少しのあいだ処理中になり、終わると結果が表示される最後の確認
+---
+
+<EntryPage />
