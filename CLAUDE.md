@@ -230,16 +230,18 @@ no-preference`.
   `changelog-draft.ts` (`pnpm changelog:draft`, git through `changelog-git.ts`) prints the next version's section of
   `CHANGELOG.md`: the counts of the catalog and the names added since the last tag.
   `search-dev-set.ts` (`pnpm search:dev`, after `pnpm build`) ranks the development questions with the search box's own
-  engine and prints the top-3 rate (by language and by area) and the misses. The questions are in four files of `lib/`:
+  engine and prints the top-3 rate (by language and by area) and the misses. The questions are in six files of `lib/`:
   `search-dev-questions.json` (the first set, tuned on), `search-fresh-questions.json` (one English and one Japanese
-  question for each of 183 entries, written by subagents that saw only the title and the area), `search-reviewers-
-questions.json` (what four reviewers typed into the deployed box) and `search-held-questions.json` (the same kind of
-  fresh questions for the other 206 entries, held aside: `pnpm search:dev --held` prints counts alone, is asked once at
-  the end of a piece of work and its file is never read while tuning). No question repeats four words or eight
-  Japanese characters of any text of its entry, its sources and its variants, or is only a name of it
-  (`lib/search-dev-set.test.ts`). The sets are read while tuning the ranking: never add a question's words to an
-  entry, never let a rule name one entry, and write the phrases of an entry (`describedAs`, up to ten of each language)
-  without opening any of the four files.
+  question for each of 183 entries, written by subagents that saw only the title and the area),
+  `search-spent-questions.json` (round 3's held half: asked at the end of round 3, so read like the others since),
+  `search-meaning-questions.json` (round 4: the same kind of questions for 216 of the 404 entries of that day, the half
+  that a hash of the entry id, `sha256("round4:<id>")`, sends to reading), `search-reviewers-questions.json` (what four
+  reviewers typed into the deployed box) and `search-held-questions.json` (round 4's other 188 entries, held aside:
+  `pnpm search:dev --held` prints counts alone, is asked once at the end of a piece of work and its file is never read
+  while tuning; the next round needs a new held half). No question repeats four words or eight Japanese characters
+  of any text of its entry, its sources and its variants, or is only a name of it (`lib/search-dev-set.test.ts`). The
+  sets are read while tuning the ranking: never add a question's words to an entry, never let a rule name one entry, and
+  write the phrases of an entry (`describedAs`, up to ten of each language) without opening any of the question files.
   `check-live-site.ts` (`pnpm live production` or `pnpm live preview <branch>`; its rules in `live-site.ts`) asks the
   deployed site what it answers. `daily-rebuild.ts` (`pnpm rebuild:daily`) asks Vercel for a new production build.
   `.fallowrc.json` names each script as an entry point, one by one.
