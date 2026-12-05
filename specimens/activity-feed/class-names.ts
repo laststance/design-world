@@ -98,8 +98,25 @@ export const SKELETON_PULSE_CLASS = 'motion-safe:animate-pulse'
 /** A bar of the skeleton, which stands where a line of text will be. */
 export const SKELETON_BAR_CLASS = 'block h-3 rounded-full bg-white/15'
 
-/** The banner of new items: one full-width button above the list. */
-export const BANNER_CLASS = `flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-sky-300/60 bg-sky-950/60 px-4 text-sm font-medium text-sky-100 hover:bg-sky-900/70 active:bg-sky-950 ${FOCUS_RING_CLASS} motion-safe:transition-colors motion-safe:duration-150`
+/**
+ * The slot that holds the banner's place above the list: one box 44 px tall (`h-11`) in every state of the feed, so that
+ * the list under it does not move when new items arrive or are shown. What stands in it takes the whole box.
+ */
+export const NEW_ITEMS_SLOT_CLASS = 'h-11'
+
+/**
+ * The banner of new items: one full-width button that fills its slot. It is dashed and dim while a load is on its way
+ * (`aria-disabled`), as Load earlier is, and keeps its place and the keyboard.
+ */
+export const BANNER_CLASS = `group flex h-full w-full items-center justify-center gap-2 rounded-lg border border-sky-300/60 bg-sky-950/60 px-4 text-sm font-medium text-sky-100 hover:bg-sky-900/70 active:bg-sky-950 aria-disabled:cursor-not-allowed aria-disabled:border-dashed aria-disabled:border-white/15 aria-disabled:bg-white/5 aria-disabled:text-neutral-400 aria-disabled:hover:bg-white/5 aria-disabled:active:bg-white/5 ${FOCUS_RING_CLASS} motion-safe:transition-colors motion-safe:duration-150`
+
+/** The words after the count on the banner: sky while the banner can be pressed, as dim as the rest while it cannot. */
+export const BANNER_ACTION_CLASS =
+  'font-normal text-sky-200 group-aria-disabled:text-neutral-400'
+
+/** The line that stands in the slot while nothing waits: a quiet dashed box that says the feed is up to date. */
+export const QUIET_LINE_CLASS =
+  'flex h-full w-full items-center justify-center rounded-lg border border-dashed border-white/15 px-4 text-sm text-neutral-300'
 
 /** The panel that says what a filter matched, a dashed box with a sentence. */
 export const EMPTY_PANEL_CLASS =
@@ -118,6 +135,10 @@ export const LOAD_ROW_CLASS = 'flex justify-center'
 /** The banner's shape in the narrow cell of the state key: the same look with less padding and smaller type. */
 export const SAMPLE_BANNER_CLASS =
   'flex min-h-11 w-full items-center justify-center gap-1 rounded-lg border border-sky-300/60 bg-sky-950/60 px-2 text-xs font-medium text-sky-100'
+
+/** The quiet line of the empty slot in the narrow cell of the state key: the same look with less padding and smaller type. */
+export const SAMPLE_QUIET_LINE_CLASS =
+  'flex min-h-11 w-full items-center justify-center rounded-lg border border-dashed border-white/15 px-2 text-xs text-neutral-300'
 
 /** A button that is waiting, in the narrow cell of the state key: dashed and dim, as `aria-disabled` makes the real one. */
 export const SAMPLE_WAITING_BUTTON_CLASS =

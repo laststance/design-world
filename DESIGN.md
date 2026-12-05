@@ -455,6 +455,17 @@ characters (`DW1112`).
   pattern itself.
 - A specimen's overlay animates under `motion-safe` only, as the pattern would in a product.
 - A specimen that cannot load says so on its page. What a reader writes in one stays with the file it was written on.
+- **A press moves nothing under the pointer.** A press that opens, adds or inserts something (a menu, a banner of new
+  items, a form) leaves in place what the reader is on and what lies below it: the room is reserved (a slot of its own
+  height that holds a quiet dashed line while nothing is there, a document as tall as the tallest menu) or the new thing
+  lies over what is under it (a menu over a document). A press that starts a run puts what the run brings under the
+  control, never above it, so that the button just pressed is still in its window. Measured as the top of what lies
+  below, before and after the press, at 342, 390, 768 and 1280px: `tests/site/access-key.spec.ts`,
+  `tests/site/activity-feed.spec.ts` and `tests/site/aesthetic-usability.spec.ts`.
+- **Focus never falls to the page body.** A control that takes itself away or goes inactive when it is pressed (a Close
+  that empties a strip) hands the focus to the control that opened the thing, or to the heading that takes its place. A
+  control with nothing to do stays on the Tab path as `aria-disabled`, not `disabled`, which would drop the focus.
+  Measured as `document.activeElement` after the keyboard press: `tests/site/ten-foot-ui.spec.ts`.
 - Read without scripts, a specimen's page says that the specimen runs only as a script, and shows the variant's still
   in its place once the variant has one; until then it promises no picture.
 

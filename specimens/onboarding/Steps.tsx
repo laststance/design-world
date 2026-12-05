@@ -13,6 +13,7 @@ import {
   tourReducer,
 } from './steps-model.ts'
 import { StepsKey } from './StepsKey.tsx'
+import { TourCard } from './TourCard.tsx'
 import { TourNotice } from './TourNotice.tsx'
 import { TourPanel } from './TourPanel.tsx'
 import { useFocusRequest } from './use-focus-request.ts'
@@ -28,8 +29,9 @@ const SAMPLE_NOTES: readonly string[] = [
  * Onboarding, Step by step: a welcome in a made-up notes application, in four steps with a count and progress segments,
  * Back, Next and Done, a Skip tour button that works on every step, and Close for now, which keeps the step so that Resume
  * welcome picks it up again. Each press moves focus to the new step's heading, and a live region says in words what
- * happened. Skipping or finishing leaves a notice instead of a gap, with the one press that brings the welcome back. A key
- * under the panel names every state.
+ * happened. The card, its count, its progress segments and its buttons stay on the page from step to step: only the
+ * step's words are new, and they fade in under no-preference. Skipping or finishing leaves a notice in the same card
+ * instead of a gap, with the one press that brings the welcome back. A key under the panel names every state.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of `onboarding--steps`. The state a
  * specimen starts in makes no difference here, so it takes no props.
@@ -63,16 +65,14 @@ export default function Steps(): ReactElement {
           message={state.message}
           phaseName={PHASE_NAMES[phase]}
         />
-        {state.status === 'open' ? (
-          // A new step is a new panel, so that it fades in when motion is allowed
-          <TourPanel
-            dispatch={dispatch}
-            key={String(state.stepIndex)}
-            state={state}
-          />
-        ) : (
-          <TourNotice dispatch={dispatch} key={state.status} state={state} />
-        )}
+        {/* One card from step to step; only its words and buttons change, so a press never blinks the card */}
+        <TourCard state={state}>
+          {state.status === 'open' ? (
+            <TourPanel dispatch={dispatch} state={state} />
+          ) : (
+            <TourNotice dispatch={dispatch} state={state} />
+          )}
+        </TourCard>
         <section
           aria-labelledby="notes-heading"
           className="flex flex-col gap-2"

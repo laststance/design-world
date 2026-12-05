@@ -527,6 +527,138 @@ test('with less motion asked for Play is off, a note says how to look at the fra
   expect(playheadLine()).toBe('At 100 ms: position 18%, opacity 0.85')
 })
 
+/**
+ * Reads the times of the in-between boxes that the stage draws, left to right.
+ *
+ * @returns The times, in milliseconds.
+ */
+function ghostTimesDrawn(): number[] {
+  return Array.from(
+    container.querySelectorAll<HTMLElement>('[data-ghost]'),
+  ).map((box) => Number(box.dataset.ghost))
+}
+
+/**
+ * Makes the lane report a width, and the resize observer a test can fire.
+ *
+ * happy-dom lays nothing out, so a lane has no width until a test gives it one; the observer is the browser's, which
+ * calls its callback when the lane's size changes.
+ *
+ * @param widthOf - Reads the width the lane has now, so that a test can change it.
+ * @returns A function that tells every observer that the lane was resized.
+ */
+function giveLaneWidth(widthOf: () => number): () => void {
+  const callbacks: (() => void)[] = []
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(
+    widthOf,
+  )
+  vi.stubGlobal(
+    'ResizeObserver',
+    class FakeResizeObserver {
+      constructor(callback: () => void) {
+        callbacks.push(callback)
+      }
+      observe = (): void => undefined
+      unobserve = (): void => undefined
+      disconnect = (): void => undefined
+    },
+  )
+  return (): void => {
+    act(() => {
+      callbacks.forEach((callback) => {
+        callback()
+      })
+    })
+  }
+}
+
+test('the stage draws only the in-between boxes that fit the lane, and draws them again when the lane is resized', async () => {
+  // Arrange
+  let laneWidth = 330
+  const resize = giveLaneWidth(() => laneWidth)
+  await drawSpecimen()
+  const onNarrowLane = ghostTimesDrawn()
+
+  // Act
+  laneWidth = 282
+  resize()
+  const onNarrowerLane = ghostTimesDrawn()
+  laneWidth = 1280
+  resize()
+  const onWideLane = ghostTimesDrawn()
+
+  // Assert
+  expect(onNarrowLane).toEqual([0, 100, 200, 300, 400, 700, 1000])
+  expect(onNarrowerLane).toEqual([0, 100, 200, 300, 400, 1000])
+  expect(onWideLane).toEqual([
+    0, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000,
+  ])
+})
+
+test('a lane that has no width yet draws all eleven boxes, and the lane keeps its height', async () => {
+  // Arrange
+  giveLaneWidth(() => 0)
+
+  // Act
+  await drawSpecimen()
+
+  // Assert
+  expect(ghostTimesDrawn()).toHaveLength(11)
+  expect(
+    container.querySelector('[data-lane]')?.className.includes('h-14'),
+  ).toBe(true)
+})
+
+test('the grip of the playhead and its line are children of the same track, so that one percentage places both', async () => {
+  // Arrange
+  await drawSpecimen()
+
+  // Act
+  const track = container.querySelector('[data-timeline] > div')
+  const grip = container.querySelector('[data-playhead-grip]')
+  const line = container.querySelector('[data-playhead-line]')
+
+  // Assert
+  expect(grip?.parentElement).toBe(track)
+  expect(line?.parentElement).toBe(track)
+})
+
+test('with no preference about motion the status line and the lead tell the reader to press Play', async () => {
+  // Arrange (nothing to build: the inputs are written in the calls below)
+  // Act
+  await drawSpecimen(false)
+
+  // Assert
+  expect(container.querySelector('[role="status"]')?.textContent).toContain(
+    'or press Play.',
+  )
+  expect(container.querySelector('header p')?.textContent).toContain(
+    'or press Play:',
+  )
+})
+
+test('with less motion asked for the status line, the lead and the note name the arrow keys and never tell the reader to press Play', async () => {
+  // Arrange (nothing to build: the inputs are written in the calls below)
+  // Act
+  await drawSpecimen(true)
+  const words = [
+    container.querySelector('[role="status"]')?.textContent ?? '',
+    container.querySelector('header p')?.textContent ?? '',
+    container.querySelector('[data-reduced-note]')?.textContent ?? '',
+    container.textContent,
+  ]
+
+  // Assert
+  expect(words.map((text) => text.includes('press Play'))).toEqual([
+    false,
+    false,
+    false,
+    false,
+  ])
+  expect(words[0]).toContain('arrow keys')
+  expect(words[1]).toContain('arrow keys')
+})
+
 test('Reset brings the three keyframes back after the reader moved one', async () => {
   // Arrange
   await drawSpecimen()
