@@ -1025,7 +1025,9 @@ test('a page that comes back through history by a full load runs its specimen, h
   // Arrange
   await page.goto('/atlas/components/drawer')
   await stageReady(page)
-  await page.goto('/atlas')
+  // A page with no still of its own: the Atlas index draws stills that the hold below would keep from loading, and the
+  // reload would wait for them for ever
+  await page.goto('/licence')
   // The entry's page goes on loading until its stills are there, which a browser asks for again after a reload
   const letTheStillsCome = await holdBack(page, '**/stills/**')
   await page.reload()
