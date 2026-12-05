@@ -5,6 +5,14 @@
    group out of the page and fetches them when the group opens, so a page carries the rows of the area it is in and no
    others. Blume's utilities are in a cascade layer, and these rules are not: they win without a selector's weight. */
 
+/* The height of a row of the tree, which the names that stay in view stack by: 40px with a mouse (`--hit-mouse`), 48px
+   under a finger (below). The panel scrolls the tree, and scrolls a row into view below the two names it keeps stuck at its
+   top. */
+[data-blume-nav-drawer] {
+  --tree-row: var(--hit-mouse);
+  scroll-padding-block-start: calc(2 * var(--tree-row));
+}
+
 /* A row and a group's summary are one height: 40px with a mouse (`--hit-mouse`), where a finger has 48px below. A row is
    no more than its words and this height. A link stays a block, with padding for the height, so that Blume's `truncate`
    still ends a long name in an ellipsis (it does nothing to the text of a flex box); a summary is a flex box whose label
@@ -34,6 +42,26 @@
   font-weight: 500;
 }
 
+/* A group's name stays in view while its rows scroll under it: the group of the first level (the Atlas) at the top of
+   the panel, an area under it, so that deep in a list of 178 entries the reader still sees which area they are in and
+   can close it with a press on its name. The names take the panel's own ground, which the rows scroll under. A group of
+   a third level would stack a third name: none exists, and none sticks. */
+[data-blume-nav-tree] summary.blume-nav-summary {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  background: var(--bg);
+}
+
+[data-blume-nav-tree] details details > summary.blume-nav-summary {
+  z-index: 1;
+  top: var(--tree-row);
+}
+
+[data-blume-nav-tree] details details details > summary.blume-nav-summary {
+  position: static;
+}
+
 /* The row that holds the page on screen keeps its words white and heavy at every level. */
 [data-blume-nav-tree] a[aria-current='page'] {
   color: var(--fg);
@@ -47,6 +75,10 @@
 /* On a device with a touch screen a row is 48px, above the 44px a finger asks for: the menu rises as it opens, so a row
    lies between whole pixels, and the two edges of a box of exactly 44px, read as floats, can come out a hair under 44. */
 @media (any-pointer: coarse) {
+  [data-blume-nav-drawer] {
+    --tree-row: var(--space-48);
+  }
+
   [data-blume-nav-tree] a.blume-nav-link {
     padding-block: var(--space-14);
   }

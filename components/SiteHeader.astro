@@ -12,7 +12,7 @@
  * inside it (the drawer reports `aria-expanded` on it and returns focus to it), and Blume's search with its dialog.
  * The dialog speaks the site's words ({@link searchDialogStrings}), is drawn in the palette (search-dialog.css), and
  * gets a close control for a finger ({@link SearchClose}) and a miss state ({@link SearchMissPanel}) through the two
- * slots that the site's patch of Blume gives it. The Menu button's behaviour lives in menu-toggle.ts. There is no
+ * slots that the site's patch of Blume gives it. The Menu button's behaviour lives in menu-toggle.ts, and the page tree's scrolling to the page's row in tree-scroll.ts. There is no
  * theme toggle: the site has one dark scheme.
  *
  * @example
@@ -105,8 +105,10 @@ const sectionLinks = liveSectionLinks(loadCatalog(), route)
 
 <script>
   import { installMenuToggle } from './menu-toggle.ts'
+  import { installTreeScroll } from './tree-scroll.ts'
 
   installMenuToggle(window)
+  installTreeScroll(window)
 </script>
 
 <style>
