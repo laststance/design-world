@@ -4,6 +4,7 @@
   "title": "Search field states",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "One native search input in seven states, with a clear control that shows only while the field holds text.",
   "platform": "web",
   "movesByItself": false,

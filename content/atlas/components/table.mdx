@@ -20,7 +20,9 @@ describedAsJa:
   - '列ごとに項目名が付いた小さな一覧'
   - 'プランが上、機能が左に並び、交差する所にチェックが入った比較'
   - '出発ごとに1行ずつ時刻が並んでいる、電車の案内'
-notTheSameAs: []
+notTheSameAs:
+  - entry: data-table
+    difference: 'a data table adds sorting, filtering, row selection and paging so that the records can be worked on; a table only lays them out for reading'
 usedFor: 'Specifications, price lists, timetables, reports and admin screens use tables when readers compare values across several attributes: this plan against that one, one day against the next. Each row holds one thing and each column one kind of fact, so the eye can run down a column or across a row. Header cells say what the figures mean. A plain table suits modest amounts of data.'
 checks:
   - 'Each column has a th with scope="col" in the first row.'

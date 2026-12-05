@@ -132,7 +132,9 @@ test("writes the Atlas index's live areas with their number of entries", () => {
   const markdown = atlasAreasList(catalog)
 
   // Assert
-  expect(markdown).toBe('- [Components](/atlas/components): 2 entries')
+  expect(markdown).toBe(
+    '- [Components](/atlas/components): 2 entries\n\n[Browse all entries](/atlas/a-z)',
+  )
 })
 
 test('writes the empty state on the Atlas index while the site has no entry', () => {
@@ -186,7 +188,7 @@ test('once the site has a base address every list links absolute addresses', () 
   // Assert
   expect(lists).toEqual([
     'Choose an area to find a pattern.\n\n- [Components](https://design-world.example/atlas/components), in the Atlas: 2 entries',
-    '- [Components](https://design-world.example/atlas/components): 2 entries',
+    '- [Components](https://design-world.example/atlas/components): 2 entries\n\n[Browse all entries](https://design-world.example/atlas/a-z)',
     '- [Drawer](https://design-world.example/atlas/components/drawer): A drawer is a panel anchored to an edge of the screen.',
   ])
 })

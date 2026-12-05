@@ -4,6 +4,7 @@
   "title": "Margin as amber space",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A real box with margin 0, 16 px and auto, whose margin shows as an amber area, plus radios that change the margin of a live box.",
   "platform": "web",
   "movesByItself": false,

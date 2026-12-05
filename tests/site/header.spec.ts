@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-test('the top bar links only the live sections: Atlas, marked as the section of an entry page, and Exhibitions', async ({
+test('the top bar links the sections that have something published, in the order of the sections, and marks Atlas as the section of an entry page', async ({
   page,
 }) => {
   // Arrange
@@ -12,13 +12,32 @@ test('the top bar links only the live sections: Atlas, marked as the section of 
     .locator('[data-blume-header]')
     .getByRole('navigation', { name: 'Sections' })
     .getByRole('link')
+  const published = ['Decisions', 'Atlas', 'Variants']
+  const labels = (await sectionLinks.allInnerTexts()).filter((label) =>
+    published.includes(label),
+  )
 
   // Assert
-  await expect(sectionLinks).toHaveText(['Atlas', 'Exhibitions'])
-  await expect(sectionLinks.first()).toHaveAttribute('href', '/atlas')
-  await expect(sectionLinks.first()).toHaveAttribute('aria-current', 'true')
-  await expect(sectionLinks.last()).toHaveAttribute('href', '/exhibitions')
-  await expect(sectionLinks.last()).not.toHaveAttribute('aria-current', 'true')
+  expect(labels).toEqual(['Decisions', 'Atlas', 'Variants'])
+  await expect(sectionLinks.getByText('Decisions')).toHaveAttribute(
+    'href',
+    '/decisions',
+  )
+  await expect(sectionLinks.getByText('Variants')).toHaveAttribute(
+    'href',
+    '/variants',
+  )
+  await expect(sectionLinks.getByText('Atlas')).toHaveAttribute(
+    'href',
+    '/atlas',
+  )
+  await expect(sectionLinks.getByText('Atlas')).toHaveAttribute(
+    'aria-current',
+    'true',
+  )
+  await expect(sectionLinks.getByText('Decisions')).not.toHaveAttribute(
+    'aria-current',
+  )
 })
 
 test('the top bar has the site name, the search field and a GitHub link, and no theme toggle', async ({

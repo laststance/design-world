@@ -352,10 +352,25 @@ export const TERM_PAGE = z.looseObject({
 })
 
 /** Where a variant came from: found in the wild, kept from a trial, or made for this site. */
-const ORIGINS = ['found', 'trial', 'original'] as const
+export const ORIGINS = ['found', 'trial', 'original'] as const
 
 /** What a variant runs on. */
-const PLATFORMS = ['web', 'desktop', 'mobile', 'terminal'] as const
+export const PLATFORMS = ['web', 'desktop', 'mobile', 'terminal'] as const
+
+/** The characters of a day in `YYYY-MM-DD` form, the start of a date's ISO text. */
+const ISO_DAY_LENGTH = 10
+
+/**
+ * A calendar day as a page or a variant file writes it, `2026-12-05`, and as the site keeps it: that text. YAML reads
+ * an unquoted day as a date (a decision's `date`), which is taken too and turned back into the same text.
+ */
+const DAY = z.union(
+  [
+    z.iso.date(),
+    z.date().transform((day) => day.toISOString().slice(0, ISO_DAY_LENGTH)),
+  ],
+  { error: 'Write the day as YYYY-MM-DD, such as 2026-12-05.' },
+)
 
 /**
  * A variant's specimen: the path of its file under `specimens/`, a folder or more and a file name. A React component
@@ -379,6 +394,11 @@ export const VARIANT = z
     title: TEXT,
     origin: z.enum(ORIGINS),
     credit: TEXT,
+    /**
+     * The day the variant was added. The Variants page lists the newest first; a variant that names no day was added
+     * after the days were written down, so it comes before every one that names one.
+     */
+    added: DAY.optional(),
     keptBecause: ONE_LINE,
     platform: z.enum(PLATFORMS),
     movesByItself: z.boolean(),
@@ -490,6 +510,11 @@ export const DECISION_KEYS = {
 export const DECISION_PAGE = z.looseObject({
   title: TEXT,
   description: TEXT,
+  /**
+   * The day the decision was published: Blume's own `date` key, which is why it is no part of {@link DECISION_KEYS}.
+   * The Decisions page lists the newest first; a decision that names no day comes before every one that names one.
+   */
+  date: DAY.optional(),
   ...DECISION_KEYS,
 })
 
