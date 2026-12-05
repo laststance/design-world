@@ -26,8 +26,8 @@ export const BUTTON_CLASS = `inline-flex h-11 min-w-11 items-center justify-cent
 
 /** The grid of tiles: two columns or four, which the reader picks. */
 export const GRID_CLASS = {
-  2: 'grid max-w-3xl grid-cols-2 gap-3',
-  4: 'grid max-w-3xl grid-cols-4 gap-2',
+  '2': 'grid max-w-3xl grid-cols-2 gap-3',
+  '4': 'grid max-w-3xl grid-cols-4 gap-2',
 } as const
 
 /** A tile: a square picture that opens the viewer, its caption laid over its foot. */
