@@ -14,6 +14,7 @@ import {
   SAMPLE_BUTTON_BASE_CLASS,
   SAMPLE_DOT_SLOT_CLASS,
   SAMPLE_ERROR_PANEL_CLASS,
+  SAMPLE_QUIET_LINE_CLASS,
   SAMPLE_ROW_CLASS,
   SAMPLE_WAITING_BUTTON_CLASS,
   UNREAD_WORD_CLASS,
@@ -183,6 +184,17 @@ const NAMED_STATES: readonly NamedState[] = [
       <span className={SAMPLE_BANNER_CLASS} data-sample="new-items">
         2 new items
         <span className="font-normal text-sky-200">· Show</span>
+      </span>
+    ),
+  },
+  {
+    id: 'up-to-date',
+    name: 'Up to date',
+    description:
+      'Nothing waits. A dashed line holds the place of the banner, so that when new events arrive the list stays where it is.',
+    sample: (
+      <span className={SAMPLE_QUIET_LINE_CLASS} data-sample="up-to-date">
+        Up to date
       </span>
     ),
   },

@@ -93,6 +93,34 @@ function focusedWords(): string {
 }
 
 /**
+ * Finds the card that holds the welcome: the panel while a step is open, the notice after the welcome was left.
+ *
+ * @returns The card's element.
+ * @throws When the page has none.
+ */
+function welcomeCard(): HTMLElement {
+  const card = container.querySelector<HTMLElement>(
+    'section[aria-label^="Welcome"]',
+  )
+  // A page without its card is a mistake of the test, or the fault the test is there to find
+  if (card === null) {
+    throw new Error('The page has no welcome card.')
+  }
+  return card
+}
+
+/**
+ * Finds the progress segments of the welcome card, in the order of the steps.
+ *
+ * @returns The four segment elements.
+ */
+function progressSegments(): HTMLElement[] {
+  return Array.from(
+    welcomeCard().querySelectorAll<HTMLElement>('[aria-hidden="true"] > span'),
+  )
+}
+
+/**
  * Reads the live region.
  *
  * @returns The sentence the live region says.
@@ -230,6 +258,133 @@ test('Start over after Close for now returns to step 1', async () => {
 
   // Assert
   expect(panelHeading()).toBe('Welcome to Quillmark')
+})
+
+test('the welcome card stays one element across Next, Back and Skip tour, so that it never blinks out and back', async () => {
+  // Arrange
+  await drawSpecimen()
+  const cardAtStart = welcomeCard()
+
+  // Act
+  press('Next')
+  const cardAfterNext = welcomeCard()
+  press('Back')
+  const cardAfterBack = welcomeCard()
+  press('Skip tour')
+  const cardAfterSkip = welcomeCard()
+
+  // Assert
+  expect(cardAfterNext).toBe(cardAtStart)
+  expect(cardAfterBack).toBe(cardAtStart)
+  expect(cardAfterSkip).toBe(cardAtStart)
+  expect(cardAfterSkip.getAttribute('aria-label')).toBe('Welcome status')
+})
+
+test('the welcome card stays one element across Close for now, Resume welcome, Done and Replay welcome', async () => {
+  // Arrange
+  await drawSpecimen()
+  const cardAtStart = welcomeCard()
+
+  // Act
+  press('Close for now')
+  const cardWhileClosed = welcomeCard()
+  press('Resume welcome')
+  const cardAfterResume = welcomeCard()
+  press('Next')
+  press('Next')
+  press('Next')
+  press('Done')
+  const cardWhenDone = welcomeCard()
+  press('Replay welcome')
+  const cardAfterReplay = welcomeCard()
+
+  // Assert
+  expect(cardWhileClosed).toBe(cardAtStart)
+  expect(cardAfterResume).toBe(cardAtStart)
+  expect(cardWhenDone).toBe(cardAtStart)
+  expect(cardAfterReplay).toBe(cardAtStart)
+  expect(cardAfterReplay.getAttribute('aria-label')).toBe(
+    'Welcome to Quillmark',
+  )
+})
+
+test('Next keeps the progress segments and the buttons as they are, so that the colour of a segment can change instead of arrive', async () => {
+  // Arrange
+  await drawSpecimen()
+  const segmentsAtStart = progressSegments()
+  const nextAtStart = buttonNamed('Next')
+  const backAtStart = buttonNamed('Back')
+  const skipAtStart = buttonNamed('Skip tour')
+
+  // Act
+  press('Next')
+
+  // Assert
+  expect(progressSegments()).toHaveLength(4)
+  expect(
+    progressSegments().map(
+      (segment, index) => segment === segmentsAtStart[index],
+    ),
+  ).toEqual([true, true, true, true])
+  expect(
+    progressSegments().map((segment) => segment.hasAttribute('data-reached')),
+  ).toEqual([true, true, false, false])
+  expect(buttonNamed('Next')).toBe(nextAtStart)
+  expect(buttonNamed('Back')).toBe(backAtStart)
+  expect(buttonNamed('Skip tour')).toBe(skipAtStart)
+  expect(welcomeCard().textContent).toContain('Step 2 of 4')
+})
+
+test('only the words of a step are new elements after Next, so that they alone fade in', async () => {
+  // Arrange
+  await drawSpecimen()
+  const headingBefore = container.querySelector('[data-onboarding-focus]')
+  const wordsBefore = headingBefore?.closest('[data-tour-words]')
+
+  // Act
+  press('Next')
+  const headingAfter = container.querySelector('[data-onboarding-focus]')
+  const wordsAfter = headingAfter?.closest('[data-tour-words]')
+
+  // Assert
+  expect(wordsBefore).not.toBeNull()
+  expect(wordsAfter).not.toBeNull()
+  expect(wordsAfter).not.toBe(wordsBefore)
+  expect(wordsAfter?.parentElement).toBe(welcomeCard())
+  expect(wordsAfter?.textContent).toContain('Write a note in one move')
+})
+
+test('each press asks for one focus: the heading of the card takes it once, whatever the press', async () => {
+  // Arrange
+  await drawSpecimen()
+  const focusedHeadings: string[] = []
+  const stopListening = new AbortController()
+  document.addEventListener(
+    'focusin',
+    (event) => {
+      // Only a move of focus to a heading is counted
+      if (
+        event.target instanceof HTMLElement &&
+        event.target.hasAttribute('data-onboarding-focus')
+      ) {
+        focusedHeadings.push(event.target.textContent)
+      }
+    },
+    { signal: stopListening.signal },
+  )
+
+  // Act
+  press('Next')
+  press('Back')
+  press('Skip tour')
+  stopListening.abort()
+
+  // Assert
+  expect(focusedHeadings).toEqual([
+    'Write a note in one move',
+    'Welcome to Quillmark',
+    'Welcome skipped',
+  ])
 })
 
 test('the status panel names the state and reports reduced motion when the system asks for it', async () => {

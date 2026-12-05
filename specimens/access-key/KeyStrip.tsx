@@ -5,6 +5,8 @@ import {
   KEYCAPS_CLASS,
   STRIP_CLASS,
   STRIP_LABEL_CLASS,
+  STRIP_MESSAGE_CLASS,
+  STRIP_SEEN_CLASS,
 } from './class-names.ts'
 import { PHASE_NAMES } from './mnemonic-model.ts'
 import type { KeySeen, MnemonicState } from './mnemonic-model.ts'
@@ -49,7 +51,8 @@ interface KeyStripProps {
 
 /**
  * The strip under the window: the key seen, the control it reached, the state's name, and a live region that says in a
- * sentence what the key did.
+ * sentence what the key did. The key seen and the sentence keep the room of the most they ever hold, so that no key moves
+ * the on-screen keys under the strip.
  *
  * The specimen draws it under the window, where a reader's eyes stay after a key.
  *
@@ -66,7 +69,7 @@ export function KeyStrip({ state }: KeyStripProps): ReactElement {
     <section aria-label="Key and control reached" className={STRIP_CLASS}>
       <div className="flex flex-col gap-1">
         <p className={STRIP_LABEL_CLASS}>Key seen</p>
-        <div data-seen="">
+        <div className={STRIP_SEEN_CLASS} data-seen="">
           <KeyCaps seen={state.seen} />
         </div>
       </div>
@@ -82,11 +85,7 @@ export function KeyStrip({ state }: KeyStripProps): ReactElement {
           {PHASE_NAMES[state.phase]}
         </p>
       </div>
-      <p
-        className="text-sm text-neutral-100 sm:col-span-3"
-        data-message=""
-        role="status"
-      >
+      <p className={STRIP_MESSAGE_CLASS} data-message="" role="status">
         {state.message}
       </p>
     </section>

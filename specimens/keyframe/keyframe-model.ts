@@ -16,6 +16,18 @@ export const MAX_KEYFRAMES = 4
 /** How far apart the in-between frames drawn on the stage are, in milliseconds. */
 const GHOST_STEP_MS = 100
 
+/** The room kept at each end of the lane, in pixels: half of the widest thing drawn on it (a keyframe's 48 px outline). */
+export const LANE_PADDING_PX = 24
+
+/** How wide an in-between box is, in pixels: `size-8` in `class-names.ts`. */
+const GHOST_BOX_PX = 32
+
+/** The air kept between two in-between boxes that are drawn, in pixels. */
+const GHOST_GAP_PX = 4
+
+/** The nearest two in-between boxes may stand to each other on the lane, in pixels: a box and the air beside it. */
+const GHOST_MIN_STEP_PX = GHOST_BOX_PX + GHOST_GAP_PX
+
 /** The finest step of the opacity, so that the numbers stay short. */
 export const OPACITY_STEP = 0.05
 
@@ -92,6 +104,65 @@ export const PHASE_NAMES: Readonly<Record<Phase, string>> = {
 /** The sentence an animation that nobody has touched shows. */
 const FIRST_MESSAGE =
   'Drag the playhead to see the frames between the keyframes, drag a diamond to move a keyframe in time, or press Play.'
+
+/** The same sentence for a reader whose system asks for less motion: Play is off, so it names what still works. */
+const FIRST_MESSAGE_REDUCED =
+  'Drag the playhead to see the frames between the keyframes, or drag a diamond to move a keyframe in time. Focus either one and press the arrow keys to do the same from the keyboard.'
+
+/** The page's lead sentence, which opens with what a diamond is. */
+const LEAD_START =
+  "Each diamond pins the box's position and opacity at one time."
+
+/** The opening of the key of states, before it says how to see them. */
+const KEY_INTRO_START = 'Every state of the animation, held still and named.'
+
+/** The three places where the page says how to move the animation, in the words for one motion setting. */
+interface Wording {
+  /** The sentence of the status line. */
+  readonly message: string
+  /** The lead paragraph under the title. */
+  readonly lead: string
+  /** The introduction of the key of states. */
+  readonly keyIntro: string
+}
+
+/**
+ * Chooses the words of the status line, the lead and the key's introduction for the reader's motion setting. With less
+ * motion asked for, Play is off, so none of them tells the reader to press it: they say to drag the playhead or a diamond,
+ * or to use the arrow keys.
+ *
+ * Only the animation's first sentence changes with the setting. Every other message the state holds is said as it is, and
+ * the state keeps the first sentence as it was written, so a reader who changes the setting while the page is open is
+ * obeyed by the next draw.
+ *
+ * The specimen calls it on every render with the state's message and the setting it reads.
+ *
+ * @param message - The message the state holds.
+ * @param isMotionReduced - Whether the reader's system asks for less motion.
+ * @returns The status line's sentence, the lead and the key's introduction.
+ *
+ * @example
+ * ```ts
+ * wordingFor(initialKeyframeState().message, false).message.endsWith('or press Play.') // => true
+ * wordingFor(initialKeyframeState().message, true).message.includes('press Play') // => false
+ * ```
+ */
+export function wordingFor(message: string, isMotionReduced: boolean): Wording {
+  // Play is on: the words say so
+  if (!isMotionReduced) {
+    return {
+      message,
+      lead: `${LEAD_START} Drag a diamond, drag the playhead, or press Play: the frames between the diamonds are worked out for you.`,
+      keyIntro: `${KEY_INTRO_START} Drag the playhead or a diamond above, or press Play, to see each one as it happens.`,
+    }
+  }
+  return {
+    // Only the first sentence tells the reader to press Play
+    message: message === FIRST_MESSAGE ? FIRST_MESSAGE_REDUCED : message,
+    lead: `${LEAD_START} Drag a diamond or the playhead, or focus one and use the arrow keys: the frames between the diamonds are worked out for you.`,
+    keyIntro: `${KEY_INTRO_START} Drag the playhead or a diamond above, or focus one and use the arrow keys, to see each one as it happens.`,
+  }
+}
 
 /** The keyframes the animation starts with: a quick move that slows into its end, and a dip in opacity on the way. */
 const FIRST_KEYFRAMES: readonly TimelineKeyframe[] = [
@@ -281,6 +352,58 @@ export function ghostTimes(): readonly number[] {
     { length: DURATION_MS / GHOST_STEP_MS + 1 },
     (_value, index) => index * GHOST_STEP_MS,
   )
+}
+
+/**
+ * Chooses which in-between boxes the lane has room for. A box is drawn only when it stands at least
+ * {@link GHOST_MIN_STEP_PX} from the last box drawn, so that boxes never overlap each other or the outline of a keyframe;
+ * on a narrow lane the boxes are fewer, and on a wide one all of them stay. The first box and the last are always drawn: a
+ * box that stands too close before the last one gives way to it.
+ *
+ * A lane that is not measured yet (`null`) keeps every box. A lane with no width, or less than its two paddings, puts every
+ * box at one place and keeps the first and the last.
+ *
+ * The stage calls it on every draw with the lane's measured width.
+ *
+ * @param frames - The in-between frames in time order, each with its place `x` along the lane (0 to 100).
+ * @param laneWidthPx - The lane's drawn width in pixels, or `null` before it is measured.
+ * @returns The frames to draw, in the same order, each exactly as it came in.
+ *
+ * @example
+ * ```ts
+ * thinGhosts(ghostTimes().map((ms) => ({ ms, x: poseAt(FIRST_KEYFRAMES, ms).x })), 282).map((frame) => frame.ms)
+ * // => [0, 100, 200, 300, 400, 1000]
+ * ```
+ */
+export function thinGhosts<Frame extends { readonly x: number }>(
+  frames: readonly Frame[],
+  laneWidthPx: number | null,
+): readonly Frame[] {
+  const first = frames[0]
+  const last = frames.at(-1)
+  // A lane not measured yet draws every box, and fewer than three boxes need no thinning
+  if (
+    laneWidthPx === null ||
+    first === undefined ||
+    last === undefined ||
+    frames.length < 3
+  ) {
+    return frames
+  }
+  const roomPx = Math.max(0, laneWidthPx - LANE_PADDING_PX * 2)
+  const isClear = (frame: Frame, other: Frame): boolean =>
+    Math.abs(((frame.x - other.x) * roomPx) / 100) >= GHOST_MIN_STEP_PX
+  // Walk the boxes between the ends and keep each one that clears the last box kept
+  const keptBetweenEnds = frames.slice(1, -1).reduce<Frame[]>((kept, frame) => {
+    const previous = kept.at(-1) ?? first
+    return isClear(frame, previous) ? [...kept, frame] : kept
+  }, [])
+  // The last box stays: the kept ones too close before it give way, back to the first one that stands clear of it
+  const clearOfLast = keptBetweenEnds.slice(
+    0,
+    keptBetweenEnds.findLastIndex((frame) => isClear(frame, last)) + 1,
+  )
+  return [first, ...clearOfLast, last]
 }
 
 /**

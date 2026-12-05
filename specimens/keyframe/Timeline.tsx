@@ -53,6 +53,8 @@ function leftOfTime(ms: number): string {
 
 /**
  * The timeline: a scrubber bar on top, a row of keyframe handles under it, a white playhead line through both, and a ruler.
+ * The playhead's grip on the bar and its line are drawn on the track itself, so that both stand at the same share of the
+ * same width (the bar reaches 22 px past the track at each end, so a grip drawn inside the bar stood off the line).
  * The scrubber is a slider: the pointer sets the playhead anywhere on it and drags it, and Left and Right (with Shift for the
  * big step) move it from the keyboard. Each keyframe handle is a slider too: drag it along the row, or focus it and use the
  * arrow keys, to move the keyframe in time. The first and last keyframes are pinned to the ends and only select. A handle that
@@ -131,13 +133,16 @@ export function Timeline({ state, dispatch }: TimelineProps): ReactElement {
           <span aria-hidden="true" className={SCRUBBER_LABEL_CLASS}>
             Drag to scrub
           </span>
-          <span
-            className={PLAYHEAD_GRIP_CLASS}
-            style={{ left: leftOfTime(state.playheadMs) }}
-          />
         </div>
+        {/* The grip is a child of the track, as the line is, so that one percentage of one width places both */}
+        <span
+          className={PLAYHEAD_GRIP_CLASS}
+          data-playhead-grip=""
+          style={{ left: leftOfTime(state.playheadMs) }}
+        />
         <span
           className={PLAYHEAD_LINE_CLASS}
+          data-playhead-line=""
           style={{ left: leftOfTime(state.playheadMs) }}
         />
         <div className={HANDLE_ROW_CLASS}>

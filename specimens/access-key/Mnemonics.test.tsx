@@ -402,3 +402,59 @@ test('the page says that the accesskey attribute has a chord the browser picks, 
     'the browser and the platform pick its chord, and MDN lists Alt, Alt+Shift, Control+Option, Control+Alt and Control+Option+Shift as the ones in use.',
   )
 })
+
+/**
+ * Lists which menus' panels the page leaves reachable: neither inert nor hidden from assistive technology.
+ *
+ * @returns The ids of those menus, in the order of the bar.
+ */
+function reachablePanels(): string[] {
+  return Array.from(container.querySelectorAll('[data-menu-panel]'))
+    .filter(
+      (panel) =>
+        !panel.hasAttribute('inert') &&
+        panel.getAttribute('aria-hidden') !== 'true',
+    )
+    .map((panel) => panel.getAttribute('data-menu-panel') ?? '')
+}
+
+test('with no menu open every panel is inert and hidden from assistive technology, so that none holds a Tab stop', async () => {
+  // Arrange
+  await drawSpecimen()
+
+  // Act
+  const panels = container.querySelectorAll('[data-menu-panel]')
+
+  // Assert
+  expect(panels).toHaveLength(4)
+  expect(reachablePanels()).toEqual([])
+})
+
+test('only the open menu keeps its panel reachable, and a click on another menu hands the panel over', async () => {
+  // Arrange
+  await drawSpecimen('open')
+  const whileEditIsOpen = reachablePanels()
+
+  // Act
+  await press('File')
+
+  // Assert
+  expect(whileEditIsOpen).toEqual(['edit'])
+  expect(reachablePanels()).toEqual(['file'])
+})
+
+test('each menu name controls a list that exists whether or not the menu is open, and every list id is used once', async () => {
+  // Arrange
+  await drawSpecimen()
+
+  // Act
+  const controlled = Array.from(container.querySelectorAll('[data-menu]')).map(
+    (button) => {
+      const id = button.getAttribute('aria-controls') ?? ''
+      return container.querySelectorAll(`ul#${id}`).length
+    },
+  )
+
+  // Assert
+  expect(controlled).toEqual([1, 1, 1, 1])
+})
