@@ -1,0 +1,22 @@
+- main:
+  - img "A drawing of a tortoise with a clock on its shell"
+  - heading "Alder is taking a while to answer." [level=1]
+  - paragraph: Your request did not finish in time. Load the page again in a minute, and write to us if it keeps happening.
+  - list "Ways to get help":
+    - listitem:
+      - link "Contact support":
+        - /url: "#sp-top"
+    - listitem:
+      - link "Service status":
+        - /url: "#sp-top"
+    - listitem:
+      - link "Updates":
+        - /url: "#sp-top"
+  - region "States":
+    - heading "States" [level=2]
+    - list:
+      - listitem: Link at rest Blue words on the page, no box around them.
+      - listitem: Link hover A line stands under the words where a pointer hovers.
+      - listitem: Link focus A ring stands off the link for the keyboard.
+      - listitem: Link press The link darkens while it is held.
+      - listitem: Narrow window The three links wrap to a row each.

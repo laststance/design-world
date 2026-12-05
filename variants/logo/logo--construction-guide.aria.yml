@@ -1,0 +1,27 @@
+- main:
+  - heading "Mark construction sheet" [level=1]
+  - checkbox "Guides" [checked]
+  - text: Guides
+  - checkbox "Radii" [checked]
+  - text: Radii
+  - figure "One stroke width of 40, one angle of 45° and two radii, 20 and 60.":
+    - img "A two-part mark and the measures it is built from A tall stem with a rising arm and a falling leg, beside a square ring with one rounded corner at its top right and a smaller one at its bottom left. Every bar is 40 units wide, the arm and the leg lie at 45 degrees, and the two corners have radii of 60 and 20."
+    - text: One stroke width of 40, one angle of 45° and two radii, 20 and 60.
+  - list "Measures of the mark":
+    - listitem: Stroke 40 units, on every bar
+    - listitem: Angle 45°, for the arm and the leg
+    - listitem: Radius A 20 units, bottom left of the ring
+    - listitem: Radius B 60 units, top right of the ring
+  - region "At the sizes it is used":
+    - heading "At the sizes it is used" [level=2]
+    - img "The mark at 48, 32 and 20 pixels high":
+      - img
+      - img
+      - img
+  - region "States":
+    - heading "States" [level=2]
+    - list:
+      - listitem: "Mark only Both switches off: the finished mark."
+      - listitem: Guides on Pink lines show the bands and the angle.
+      - listitem: Radii on Two discs show the corner radii.
+      - listitem: Switch focus A double ring stands off the switch.

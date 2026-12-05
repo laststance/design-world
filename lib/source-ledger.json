@@ -82,6 +82,13 @@
       }
     },
     {
+      "hash": "028580c16accff8d7592cc3901a1afb1709c6d7e1a9007ef9006bb4c59eec2d2",
+      "to": {
+        "kind": "variant",
+        "variant": "express-checkout--wallet-first-payment-modal"
+      }
+    },
+    {
       "hash": "02e91e428250a649611888b6a2512df9e5bd7c9fa31830b9b3a9fcc4420d58aa",
       "to": {
         "kind": "not-brought-in",
@@ -777,6 +784,13 @@
       }
     },
     {
+      "hash": "31e5cf24b5df7f6b6df34ec4d3b18696f31b58f856311914bfe5a788e5d6e741",
+      "to": {
+        "kind": "variant",
+        "variant": "fixed-positioning--corner-link-mark"
+      }
+    },
+    {
       "hash": "32057904a28a5766e54dc4d64dca316d89870cdafa51236ed2400d5a86c5a200",
       "to": {
         "kind": "not-brought-in",
@@ -837,6 +851,13 @@
       "to": {
         "kind": "variant",
         "variant": "applied-filters--preset-bar"
+      }
+    },
+    {
+      "hash": "36c18970a16b9f0c4a3d602262e50f6c512975e51d62563ecf136afb7bef4ecb",
+      "to": {
+        "kind": "variant",
+        "variant": "fixed-positioning--corner-link-mark"
       }
     },
     {
@@ -1458,6 +1479,13 @@
       }
     },
     {
+      "hash": "5d7f532cb570b6fae7b8da7d4a72579ee7eeb33270eaeccef461550f27c6a8a0",
+      "to": {
+        "kind": "variant",
+        "variant": "color-palette--role-swatch-row"
+      }
+    },
+    {
       "hash": "5e0359647b299532667149c401e7187d2f6fb458b2fb34098b4e0c1a8f6479f3",
       "to": {
         "kind": "not-brought-in",
@@ -1504,6 +1532,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "build-output"
+      }
+    },
+    {
+      "hash": "63e44974fa3d2db15c32925ce866ddcc37fe10816b2040343765d40f46da66f7",
+      "to": {
+        "kind": "variant",
+        "variant": "dark-mode--auto-light-dark-switch"
       }
     },
     {
@@ -1899,6 +1934,13 @@
       }
     },
     {
+      "hash": "7d913fd81ae367c5a457d4d85b8c25ea8a8b93e78734f7ca11af6f6ef3a10f42",
+      "to": {
+        "kind": "variant",
+        "variant": "logo--construction-guide"
+      }
+    },
+    {
       "hash": "7db8e3741eb23c57d0d5daea025282cb7b85029e94c17be3660f7b46292eab92",
       "to": {
         "kind": "not-brought-in",
@@ -2015,6 +2057,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "8858eb4f26f7975437088aa21c18cb5b32ae918648fe347e05e386cd55f2e8fc",
+      "to": {
+        "kind": "variant",
+        "variant": "scheduler--week-grid-with-suggestion"
       }
     },
     {
@@ -2314,6 +2363,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "shared-code"
+      }
+    },
+    {
+      "hash": "9a727c2be305dc6dc4581453f39bacba26127be5842987b14acdd3680ff6cf02",
+      "to": {
+        "kind": "variant",
+        "variant": "opacity--glow-behind-transparent-shell"
       }
     },
     {
@@ -2665,6 +2721,13 @@
       "to": {
         "kind": "variant",
         "variant": "combobox--picker-footer"
+      }
+    },
+    {
+      "hash": "b046ecf328f99940dc52d169a60a1d227c67becaee75af8b8482a352fd3da71f",
+      "to": {
+        "kind": "variant",
+        "variant": "three-d-tilt--keepsake-card-tilt"
       }
     },
     {
@@ -3727,6 +3790,13 @@
       }
     },
     {
+      "hash": "ee1291bbae5c81ba69c92faf7e29368e758790f1026ace3da10874b1c3b38711",
+      "to": {
+        "kind": "variant",
+        "variant": "error-page--phone-alert-box"
+      }
+    },
+    {
       "hash": "eeed2ef4af91bd29491d3637a817197a36312bdcc4036a5d84c761737cfef31c",
       "to": {
         "kind": "not-brought-in",
@@ -3794,6 +3864,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "f0cf63176d10895fbd989a3fc7987ae7f44eef8b6c4bcdb17e6e6cd351a2c59d",
+      "to": {
+        "kind": "variant",
+        "variant": "error-page--timeout-mascot-links"
       }
     },
     {
