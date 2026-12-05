@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import type { Entry, Variant } from './catalog.ts'
+
 /**
  * The questions the search box is tuned on, and what a run of them over the search box's ranking reports.
  *
@@ -18,8 +20,12 @@ const LANGUAGES = ['en', 'ja'] as const
 
 /** One vague question and the entry a reader means by it. */
 const DEV_QUESTION = z.strictObject({
-  /** The question's id: its language and its number. */
-  id: z.string().regex(/^(?:en|ja)-\d{3}$/u),
+  /**
+   * The question's id: its language, then its number. An `f` before the number marks a fresh question (written from
+   * the title and the area of its entry alone, and read while tuning); an `h` marks a held-aside one (measured once,
+   * never read while tuning).
+   */
+  id: z.string().regex(/^(?:en|ja)-[fh]?\d{3}$/u),
   language: z.enum(LANGUAGES),
   /** The words typed into the search box. */
   question: z.string().min(1),
@@ -45,6 +51,60 @@ const JAPANESE_CHARACTER =
 
 /** Anything that is no letter and no digit. */
 const NOT_LETTER_OR_DIGIT = /[^\p{L}\p{N}]/gu
+
+/**
+ * Lists every text of an entry that a question must not copy: all the words its page holds, and the phrases that only
+ * the search reads.
+ *
+ * The goal's rule is that a question copies no sentence of its entry. The entry's page says its name, its definition,
+ * the near entries it is not (`Not the same as`), its Used for, each variant's title and the reason it is kept, the
+ * sources it names with what to look for in each, and its checks; the phrases of `describedAs` and `describedAsJa`
+ * are what the search reads besides. `lib/search-dev-set.test.ts` hands the list to {@link copiedRun} for each
+ * question.
+ *
+ * @param entry - The entry, as the catalog reads it.
+ * @param variants - The entry's variants.
+ * @returns Every text, each as it is written.
+ *
+ * @example
+ * ```ts
+ * textsOfEntry(drawer, shownVariantsOf(catalog, drawer)).includes('Escape closes the drawer.') // => true
+ * ```
+ */
+export function textsOfEntry(
+  entry: Pick<
+    Entry,
+    | 'title'
+    | 'definition'
+    | 'otherNames'
+    | 'describedAs'
+    | 'describedAsJa'
+    | 'usedFor'
+    | 'checks'
+    | 'notTheSameAs'
+    | 'read'
+    | 'see'
+  >,
+  variants: readonly Pick<Variant, 'title' | 'keptBecause'>[],
+): string[] {
+  return [
+    entry.title,
+    entry.definition,
+    ...entry.otherNames,
+    ...entry.describedAs,
+    ...entry.describedAsJa,
+    entry.usedFor,
+    ...entry.checks,
+    ...entry.notTheSameAs.map((near) => near.difference),
+    // A source's title and what to look for in it are on the page
+    ...[...entry.read, ...entry.see].flatMap((source) => [
+      source.title,
+      source.lookFor,
+    ]),
+    // Each variant's title and the reason it is kept are on the page
+    ...variants.flatMap((variant) => [variant.title, variant.keptBecause]),
+  ]
+}
 
 /**
  * Reads the question file's JSON and checks its shape.
@@ -246,15 +306,31 @@ export function rateWithin(
  */
 function rateLine(label: string, rate: Rate): string {
   const share = rate.total === 0 ? 0 : (100 * rate.found) / rate.total
-  return `${label.padEnd(4)} ${`${rate.found} of ${rate.total}`.padEnd(10)} (${share.toFixed(1)} %)`
+  return `${label.padEnd(12)} ${`${rate.found} of ${rate.total}`.padEnd(10)} (${share.toFixed(1)} %)`
+}
+
+/** What {@link formatReport} adds to its report or leaves out. */
+interface ReportOptions {
+  /**
+   * The area of each entry, by the entry's id. With it the report counts the first three by area as well, which shows
+   * where the misses are.
+   */
+  readonly areas?: ReadonlyMap<string, string>
+  /**
+   * Whether the report lists each miss with its question. A set that is held aside lists none: its questions are
+   * never read while tuning, so a report of it holds counts alone. `true` unless given.
+   */
+  readonly listsMisses?: boolean
 }
 
 /**
  * Writes the report `pnpm search:dev` prints: the top-three rate for all questions and for each language (the number
- * the goal is about), the top-one and top-twelve rates (what the dialog shows first and in all), and each miss with the
- * place its entry took and the three routes that stood above it.
+ * the goal is about), the top-one and top-twelve rates (what the dialog shows first and in all), the top-three rate
+ * for each area when the areas are given, and each miss with the place its entry took and the three routes that stood
+ * above it.
  *
  * @param ranked - The ranked questions.
+ * @param options - The areas of the entries, and whether to list the misses.
  * @returns The report's text.
  *
  * @example
@@ -262,7 +338,11 @@ function rateLine(label: string, rate: Rate): string {
  * formatReport(ranked).split('\n')[0] // => 'In the first 3:'
  * ```
  */
-export function formatReport(ranked: readonly RankedQuestion[]): string {
+export function formatReport(
+  ranked: readonly RankedQuestion[],
+  options: ReportOptions = {},
+): string {
+  const { areas, listsMisses = true } = options
   const lines: string[] = []
   // Three windows of the results: the goal's, the one the reader sees first, and all the dialog shows
   for (const places of [3, 1, 12]) {
@@ -275,12 +355,26 @@ export function formatReport(ranked: readonly RankedQuestion[]): string {
       )
     }
   }
+  // The areas the questions are about, so that a weak area shows
+  if (areas !== undefined) {
+    lines.push('In the first 3, by area:')
+    const names = [
+      ...new Set(ranked.map((question) => areas.get(question.entry) ?? '?')),
+    ].toSorted()
+    // One line for each area
+    for (const name of names) {
+      const inArea = ranked.filter(
+        (question) => (areas.get(question.entry) ?? '?') === name,
+      )
+      lines.push(`  ${rateLine(name.slice(0, 12), rateWithin(inArea, 3))}`)
+    }
+  }
   const misses = ranked.filter(
     (question) => question.rank === undefined || question.rank > 3,
   )
   lines.push('', `Misses of the first 3 (${misses.length}):`)
-  // Each miss says what the reader saw instead
-  for (const miss of misses) {
+  // Each miss says what the reader saw instead, unless the set is held aside
+  for (const miss of listsMisses ? misses : []) {
     lines.push(
       `  ${miss.id} [${miss.rank === undefined ? 'not found' : `place ${miss.rank}`}] ${miss.question}`,
       `      wanted ${miss.entry}; first three: ${miss.topThree.join(', ') || 'none'}`,

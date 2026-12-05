@@ -1046,7 +1046,7 @@
   {
     "id": "en-175",
     "language": "en",
-    "question": "digits that roll up and down like the mileage counter of a car",
+    "question": "numbers that spin upwards like the trip meter on a car dashboard",
     "entry": "odometer"
   },
   {
@@ -1190,7 +1190,7 @@
   {
     "id": "en-199",
     "language": "en",
-    "question": "circular dial where I swing a pointer around to pick a time of day",
+    "question": "round face where I swing a hand around to choose the hour and minute",
     "entry": "clock-dial"
   },
   {
