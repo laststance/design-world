@@ -35,8 +35,13 @@ A reference site about interface design for developers who build UI with a codin
   the keywords as one string each, matches a finished word as that word (a plural folds to its singular) and the word
   still being typed by its first letters, counts the length of a field at 0.25 (`LENGTH_NORMALIZATION`; Orama's
   default of 0.75 let an entry with few keywords outrank the entry a question was about), and ranks again by the
-  share of the question's weight a page holds, a term weighing what its rarity in the index gives it. An upgrade of
-  Blume needs it made anew; `lib/blume-search.test.ts` and `scripts/blume-search-patch.test.ts` fail without it.
+  share of the question's weight a page holds, a term weighing what its rarity in the index gives it. It also indexes
+  each English word as the name of the group of words that stand for it (`SYNONYM_GROUPS` in `src/search/words.ts`:
+  "photo" and "picture"), and asks a question typed in Japanese in English as well, through `JAPANESE_VOCABULARY` (the
+  text of a page is English, and its Japanese phrases are five short lines). A group never holds two parts a reader
+  tells apart (tag, badge, chip); a new keyword of the vocabulary is written as the question holds it. The dialog's
+  marks stay on the query's own words. An upgrade of Blume needs it made anew; `lib/blume-search.test.ts` and
+  `scripts/blume-search-patch.test.ts` fail without it.
 - The same patch also changes what a reader sees of a search, and none of how it ranks (the little words, the plural
   fold and the separator moved from `orama-index.ts` to `src/search/words.ts`, which the dialog's marks read too):
   the dialog's `highlight` marks whole words the way the index matches them, and its windows of text begin and end
