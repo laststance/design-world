@@ -59,6 +59,37 @@ const MOUSE_WINDOWS = [
 ]
 
 /**
+ * Measures how far a box stands inside a window.
+ *
+ * @param box - The box a locator reports, `null` when the element is not drawn.
+ * @param screen - The window's size.
+ * @returns The box's height, and the room between each of its edges and the window's: negative where the box leaves it.
+ * @throws When the element has no box, which means the dialog is not open.
+ */
+function roomInside(
+  box: { x: number; y: number; width: number; height: number } | null,
+  screen: { width: number; height: number },
+): {
+  height: number
+  left: number
+  top: number
+  right: number
+  bottom: number
+} {
+  // A dialog that is not open has no box to measure
+  if (box === null) {
+    throw new Error('the dialog has no box')
+  }
+  return {
+    height: box.height,
+    left: box.x,
+    top: box.y,
+    right: screen.width - (box.x + box.width),
+    bottom: screen.height - (box.y + box.height),
+  }
+}
+
+/**
  * Lists the chips of the dialog that a box of filter chips shows cut: a chip that the box's top edge crosses, or that
  * the start of the box's fade crosses. A chip that lies wholly above the fade is whole, one that lies wholly inside
  * the fade is the faded top of the next row, and one scrolled out of the box is not shown.
@@ -858,13 +889,20 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
       const withResults = await dialog.boundingBox()
 
       // Assert
-      for (const box of [beforeAWord, withResults]) {
-        expect(box).not.toBeNull()
-        expect(box?.x).toBeGreaterThanOrEqual(0)
-        expect(box?.y).toBeGreaterThanOrEqual(0)
-        expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width)
-        expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(height)
-      }
+      const roomBefore = roomInside(beforeAWord, { width, height })
+      const roomWith = roomInside(withResults, { width, height })
+      expect(
+        Math.min(
+          roomBefore.left,
+          roomBefore.top,
+          roomBefore.right,
+          roomBefore.bottom,
+          roomWith.left,
+          roomWith.top,
+          roomWith.right,
+          roomWith.bottom,
+        ),
+      ).toBeGreaterThanOrEqual(0)
     })
   }
 
@@ -1694,15 +1732,12 @@ for (const screen of [
       const box = await dialog.boundingBox()
 
       // Assert
+      const room = roomInside(box, screen)
       // Firefox lays the 480px out as 479.99999
-      expect(Math.round(box?.height ?? 0)).toBe(480)
-      expect(box?.y).toBeGreaterThanOrEqual(0)
-      expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(
-        screen.height,
-      )
-      expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(
-        screen.width,
-      )
+      expect(Math.round(room.height)).toBe(480)
+      expect(
+        Math.min(room.left, room.top, room.right, room.bottom),
+      ).toBeGreaterThanOrEqual(0)
     })
 
     test(`on ${screen.name} the dialog shows no key cap or key hint, which name keys that a finger has not`, async ({
