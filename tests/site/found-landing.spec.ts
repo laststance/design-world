@@ -200,7 +200,15 @@ test('a mouse over Product opens the dropdown, stays open while the pointer cros
   // Act
   await product.hover()
   await expect(pages).toBeVisible()
-  await page.getByRole('link', { name: /^Watch/u }).hover()
+  // The pointer is moved to the link's place by hand: a hover action of the other engines scrolls a link of a sticky bar
+  // into view first, which moves the page and puts the panel away
+  const watchBox = await page
+    .getByRole('link', { name: /^Watch/u })
+    .boundingBox()
+  await page.mouse.move(
+    (watchBox?.x ?? 0) + (watchBox?.width ?? 0) / 2,
+    (watchBox?.y ?? 0) + (watchBox?.height ?? 0) / 2,
+  )
   const openInsidePanel = await pages.isVisible()
   await page.mouse.move(1100, 500)
 
