@@ -604,3 +604,189 @@ test('the Working sample of the key shows both builds as two small forms, hidden
   expect(sample?.textContent).toBe('PlainPolished')
   expect(sample?.closest('[aria-hidden="true"]')).not.toBeNull()
 })
+
+/**
+ * Tells whether one element comes before another in the page's reading order.
+ *
+ * @param first - The element that should come first.
+ * @param second - The element that should come after it.
+ * @returns Whether `first` precedes `second` in the document.
+ */
+function comesBefore(first: Element | null, second: Element | null): boolean {
+  // An element the page does not have comes before nothing
+  if (first === null || second === null) {
+    return false
+  }
+  return Boolean(
+    first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING,
+  )
+}
+
+test('in Ready the task and the run heading come before Start run, and the words that tell the reader to start come after it', async () => {
+  // Arrange
+  await drawSpecimen()
+
+  // Act
+  const start = marked('data-aue-start')
+  const heading = container.querySelector('[data-aue-stage] h2')
+  const hint = Array.from(container.querySelectorAll('p')).find(
+    (paragraph) =>
+      paragraph.textContent ===
+      'Press Start run when you have read the task. The clock starts then.',
+  )
+
+  // Assert
+  expect(comesBefore(heading ?? null, start)).toBe(true)
+  expect(comesBefore(marked('data-aue-task'), start)).toBe(true)
+  expect(comesBefore(start, hint ?? null)).toBe(true)
+})
+
+test('Start run is put after the task and before the form, so that the form which Start run brings lies under the button just pressed', async () => {
+  // Arrange
+  await drawSpecimen()
+
+  // Act
+  pressStart(0)
+
+  // Assert
+  expect(comesBefore(marked('data-aue-task'), marked('data-aue-start'))).toBe(
+    true,
+  )
+  expect(
+    comesBefore(marked('data-aue-start'), container.querySelector('form')),
+  ).toBe(true)
+  expect(marked('data-aue-task')?.textContent).toContain('Ayla Rowe')
+})
+
+test('the task and the run heading stay above Start run and Reset in every state of the run: ready, working, rating, revealed and finished', async () => {
+  // Arrange
+  await drawSpecimen()
+  const stages: Array<{
+    readonly phase: string
+    readonly isTaskAboveButtons: boolean
+    readonly isHeadingAboveButtons: boolean
+  }> = []
+  const noteStage = (): void => {
+    const task = marked('data-aue-task')
+    const heading = container.querySelector('[data-aue-stage] h2')
+    stages.push({
+      phase: marked('data-aue-stage')?.getAttribute('data-aue-stage') ?? '',
+      isTaskAboveButtons:
+        comesBefore(task, marked('data-aue-start')) &&
+        comesBefore(task, buttonNamed('Reset')),
+      isHeadingAboveButtons:
+        comesBefore(heading, marked('data-aue-start')) &&
+        comesBefore(heading, buttonNamed('Reset')),
+    })
+  }
+
+  // Act
+  noteStage()
+  pressStart(0)
+  noteStage()
+  pressSend(100)
+  noteStage()
+  tapRating(3)
+  noteStage()
+  pressNext()
+  // Runs 2 to 4 go by with the same answers
+  for (let run = 2; run <= 4; run += 1) {
+    pressStart(0)
+    pressSend(100)
+    tapRating(3)
+    pressNext()
+  }
+  noteStage()
+
+  // Assert
+  expect(stages).toEqual([
+    { phase: 'ready', isTaskAboveButtons: true, isHeadingAboveButtons: true },
+    { phase: 'working', isTaskAboveButtons: true, isHeadingAboveButtons: true },
+    { phase: 'rating', isTaskAboveButtons: true, isHeadingAboveButtons: true },
+    {
+      phase: 'revealed',
+      isTaskAboveButtons: true,
+      isHeadingAboveButtons: true,
+    },
+    {
+      phase: 'finished',
+      isTaskAboveButtons: true,
+      isHeadingAboveButtons: true,
+    },
+  ])
+})
+
+test('what each state brings (the form, the question, the result and the summary) comes after Reset, never before it', async () => {
+  // Arrange
+  await drawSpecimen()
+  const reset = (): HTMLButtonElement | null => buttonNamed('Reset')
+
+  // Act
+  pressStart(0)
+  const formUnderButtons = comesBefore(reset(), container.querySelector('form'))
+  pressSend(100)
+  const questionUnderButtons = comesBefore(reset(), marked('data-aue-rating'))
+  tapRating(3)
+  const resultUnderButtons = comesBefore(reset(), marked('data-aue-result'))
+  pressNext()
+  // Runs 2 to 4 go by with the same answers
+  for (let run = 2; run <= 4; run += 1) {
+    pressStart(0)
+    pressSend(100)
+    tapRating(3)
+    pressNext()
+  }
+  const summaryUnderButtons = comesBefore(reset(), marked('data-aue-summary'))
+
+  // Assert
+  expect(formUnderButtons).toBe(true)
+  expect(questionUnderButtons).toBe(true)
+  expect(resultUnderButtons).toBe(true)
+  expect(summaryUnderButtons).toBe(true)
+})
+
+test('the task box holds the room of all four tasks, so that a run with a longer task does not push the buttons down: one task is read and three are hidden from assistive technology', async () => {
+  // Arrange
+  await drawSpecimen()
+
+  // Act
+  const box = marked('data-aue-task')?.parentElement
+  const lines = Array.from(box?.children ?? [])
+
+  // Assert
+  expect(lines).toHaveLength(4)
+  expect(
+    lines.filter((line) => line.getAttribute('aria-hidden') === 'true'),
+  ).toHaveLength(3)
+  expect(lines.map((line) => line.textContent)).toEqual([
+    'Task: Ask for a callback on Thursday morning. Name: Ayla Rowe. Phone: 555 0142.',
+    'Task: Ask for a callback on Monday afternoon. Name: Tomas Vell. Phone: 555 0177.',
+    'Task: Ask for a callback on Wednesday afternoon. Name: Priya Sandoval. Phone: 555 0113.',
+    'Task: Ask for a callback on Friday morning. Name: Jonas Eke. Phone: 555 0168.',
+  ])
+})
+
+test('the task of the next run is the one that is read after Next run, and the other three are the ones that hold room', async () => {
+  // Arrange
+  await drawSpecimen()
+  pressStart(0)
+  pressSend(100)
+  tapRating(3)
+
+  // Act
+  pressNext()
+  const box = marked('data-aue-task')?.parentElement
+  const hidden = Array.from(box?.children ?? [])
+    .filter((line) => line.getAttribute('aria-hidden') === 'true')
+    .map((line) => line.textContent)
+
+  // Assert
+  expect(marked('data-aue-task')?.textContent).toBe(
+    'Task: Ask for a callback on Monday afternoon. Name: Tomas Vell. Phone: 555 0177.',
+  )
+  expect(hidden).toEqual([
+    'Task: Ask for a callback on Thursday morning. Name: Ayla Rowe. Phone: 555 0142.',
+    'Task: Ask for a callback on Wednesday afternoon. Name: Priya Sandoval. Phone: 555 0113.',
+    'Task: Ask for a callback on Friday morning. Name: Jonas Eke. Phone: 555 0168.',
+  ])
+})

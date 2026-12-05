@@ -1,3 +1,4 @@
+import { Button } from '@base-ui/react/button'
 import { useReducer } from 'react'
 import type { ReactElement } from 'react'
 
@@ -8,6 +9,7 @@ import {
   EYEBROW_CLASS,
   PAGE_COLUMN_CLASS,
 } from '../shared/transport-class-names.ts'
+import { useRovingRefs } from '../shared/use-roving-refs.ts'
 import type { SpecimenProps } from '../specimen-state.ts'
 
 import {
@@ -83,7 +85,9 @@ const CHANGES: readonly Change[] = [
  * 10-foot UI, touched: the same made-up TV app as the remote variant, drawn for a handheld. The posters become buttons of
  * 144 by 96 px in rows that a swipe scrolls, the featured actions and the tab bar are 44 px or more tall, there is no safe
  * margin and no large focus ring, a mouse lifts a poster on hover, a finger sinks it on press, and a visible Close button
- * stands where the remote's Back was. A table names what changes, and a key names the states.
+ * stands where the remote's Back was. Close hands the focus back to the control that opened the screen (a poster, Play,
+ * My list or a tab), and while nothing shows it stays on the Tab path as a dashed, `aria-disabled` control. A table names
+ * what changes, and a key names the states.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of `ten-foot-ui--pointer-touch`.
  *
@@ -104,6 +108,8 @@ export default function TouchScreen({
     startingTouchState,
   )
   const buttonClass = `${CONTROL_BASE_CLASS} ${CONTROL_CLASS}`
+  // Each control that opens a tile is kept by the tile's id, so that Close can give the focus back to the one that did
+  const { register, focusItem } = useRovingRefs()
 
   return (
     <AppScreen>
@@ -138,6 +144,7 @@ export default function TouchScreen({
                   onClick={() => {
                     dispatch({ type: 'select', id: 'hero-0' })
                   }}
+                  ref={register('hero-0')}
                   type="button"
                 >
                   Play
@@ -147,6 +154,7 @@ export default function TouchScreen({
                   onClick={() => {
                     dispatch({ type: 'select', id: 'hero-1' })
                   }}
+                  ref={register('hero-1')}
                   type="button"
                 >
                   My list
@@ -171,6 +179,7 @@ export default function TouchScreen({
                       onClick={() => {
                         dispatch({ type: 'select', id: tile.id })
                       }}
+                      ref={register(tile.id)}
                       style={{ background: posterBackground(tile.hue) }}
                       type="button"
                     >
@@ -192,16 +201,23 @@ export default function TouchScreen({
                   ? 'Nothing is showing'
                   : `Now showing: ${tileOf(state.openedId).title}`}
               </span>
-              <button
+              {/* Close is `aria-disabled` while nothing shows, so that it stays on the Tab path and keeps the focus a key press gave it */}
+              <Button
                 className={`${buttonClass} h-11`}
                 disabled={state.openedId === null}
+                focusableWhenDisabled
                 onClick={() => {
+                  // With nothing showing there is nothing to close
+                  if (state.openedId === null) {
+                    return
+                  }
                   dispatch({ type: 'close' })
+                  // The control that opened the screen takes the focus back, so that it does not fall to the page
+                  focusItem(state.openedId)
                 }}
-                type="button"
               >
                 Close
-              </button>
+              </Button>
             </div>
             <nav aria-label="Tabs" className={TAB_BAR_CLASS}>
               {tilesOfRow('nav').map((tile) => (
@@ -212,6 +228,7 @@ export default function TouchScreen({
                   onClick={() => {
                     dispatch({ type: 'select', id: tile.id })
                   }}
+                  ref={register(tile.id)}
                   type="button"
                 >
                   {tile.title}

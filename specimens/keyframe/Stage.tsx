@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import type { ReactElement } from 'react'
 
 import {
@@ -6,14 +7,17 @@ import {
   LIVE_BOX_CLASS,
   POSE_MARK_CLASS,
 } from './class-names.ts'
-import { ghostTimes, poseAt } from './keyframe-model.ts'
+import {
+  LANE_PADDING_PX,
+  ghostTimes,
+  poseAt,
+  thinGhosts,
+} from './keyframe-model.ts'
 import type { TimelineKeyframe } from './keyframe-model.ts'
+import { useElementWidth } from './use-element-width.ts'
 
 /** The colour of the box as red, green and blue, so that the opacity can be written as the alpha of its fill. */
 const BOX_RGB = '56 189 248'
-
-/** The room kept at each end of the lane, in pixels: half of the widest thing drawn on it. */
-const LANE_PADDING_PX = 24
 
 /**
  * Writes the CSS `left` of something drawn on the lane, centred on the place of a pose. The lane keeps room at both ends, so
@@ -41,8 +45,9 @@ interface StageProps {
 
 /**
  * The stage: one lane with the animation drawn on it. The frames between the keyframes are faint dashed boxes every 100 ms,
- * the keyframes are outlined poses numbered under the lane, and the solid box with the white edge is where the animation is at
- * the playhead. Dragging the playhead moves the solid box through the faint ones.
+ * as many as the lane has room for (the lane is measured, and a box is left out when it would stand closer than 36 px to the
+ * one before it), the keyframes are outlined poses numbered under the lane, and the solid box with the white edge is where
+ * the animation is at the playhead. Dragging the playhead moves the solid box through the faint ones.
  *
  * It is a drawing, so it is hidden from assistive technology: the readout under it says the same in words.
  *
@@ -58,24 +63,28 @@ interface StageProps {
  */
 export function Stage({ keyframes, playheadMs }: StageProps): ReactElement {
   const live = poseAt(keyframes, playheadMs)
+  const laneRef = useRef<HTMLDivElement>(null)
+  const laneWidthPx = useElementWidth(laneRef)
+  // The in-between frames the lane has room for: each with the time, the place and the opacity of the box
+  const ghosts = thinGhosts(
+    ghostTimes().map((ms) => ({ ms, ...poseAt(keyframes, ms) })),
+    laneWidthPx,
+  )
   return (
     <div aria-hidden="true" className="relative pb-5" data-stage="">
-      <div className={LANE_CLASS}>
+      <div className={LANE_CLASS} data-lane="" ref={laneRef}>
         {/* The in-between frames: nobody set these, the keyframes' values were worked out for each */}
-        {ghostTimes().map((ms) => {
-          const pose = poseAt(keyframes, ms)
-          return (
-            <span
-              className={`${GHOST_BOX_CLASS} -translate-x-1/2`}
-              data-ghost={ms}
-              key={ms}
-              style={{
-                left: leftOf(pose.x),
-                backgroundColor: `rgb(${BOX_RGB} / ${String(pose.opacity)})`,
-              }}
-            />
-          )
-        })}
+        {ghosts.map((ghost) => (
+          <span
+            className={`${GHOST_BOX_CLASS} -translate-x-1/2`}
+            data-ghost={ghost.ms}
+            key={ghost.ms}
+            style={{
+              left: leftOf(ghost.x),
+              backgroundColor: `rgb(${BOX_RGB} / ${String(ghost.opacity)})`,
+            }}
+          />
+        ))}
         {/* The poses the keyframes pin: an outline round the box at each */}
         {keyframes.map((keyframe) => (
           <span
