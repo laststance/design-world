@@ -188,8 +188,14 @@ Chromium, Firefox and WebKit at 390, 768 and 1280 px. It fails on any of:
 
 - an answer that is not 200;
 - an axe violation;
-- horizontal overflow of the page;
+- horizontal overflow of the page, with the element that reaches furthest named;
 - a console error or a page error.
+
+The 390 px width is opened as a phone: Chromium and WebKit with `isMobile` and `hasTouch` (a touch screen, so the
+pointer is coarse, as a phone's is), Firefox with `hasTouch` alone, since Playwright's Firefox has no mobile mode (its
+pointer is coarse, its layout viewport is not a phone's). A desktop window of that width has a fine pointer and read a
+page as sound that was wider than a phone's window (`DESIGN.md`, "Text and controls fit a phone"). The 768 and 1280 px
+widths stay desktop windows: a tablet's coarse pointer is read by `tests/site/touch.spec.ts` only.
 
 A page with a problem is opened a second time. A fault that is there again fails the run. One that is gone (a
 deployment swapped the page's files while it loaded) is listed as flaky, and fails nothing.

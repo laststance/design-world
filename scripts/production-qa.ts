@@ -10,11 +10,69 @@ const QA_ENGINES = ['chromium', 'firefox', 'webkit'] as const
 /** One of the engines of the production QA. */
 export type QaEngine = (typeof QA_ENGINES)[number]
 
+/** The width of a phone's window that the production QA opens every address at, in pixels. */
+const QA_PHONE_WIDTH_PX = 390
+
 /** The three widths the production QA opens every address at, in pixels: a phone, a tablet and a laptop. */
-export const QA_WIDTHS = [390, 768, 1280] as const
+export const QA_WIDTHS = [QA_PHONE_WIDTH_PX, 768, 1280] as const
 
 /** The height of the window the production QA opens a page in, in pixels. */
-export const QA_WINDOW_HEIGHT_PX = 844
+const QA_WINDOW_HEIGHT_PX = 844
+
+/** The pixels of a phone's screen for each CSS pixel: an iPhone 15's. */
+const QA_PHONE_DEVICE_SCALE_FACTOR = 3
+
+/** The options of the window one engine opens the pages of one width in. */
+interface QaContextOptions {
+  readonly viewport: { readonly width: number; readonly height: number }
+  /** A phone's layout viewport and meta viewport handling; Firefox has none. */
+  readonly isMobile?: boolean
+  /** A touch screen: its pointer is coarse, and the site's links and tabs take their touch layout. */
+  readonly hasTouch?: boolean
+  readonly deviceScaleFactor?: number
+}
+
+/**
+ * Says how the production QA opens a window of one width in one engine. The phone's width is opened as a phone: a
+ * desktop window 390 px wide has a fine pointer, and a page that is wider only on a touch screen (a link that is made
+ * a 44 px target and cannot break a long word, found on 2026-12-06) reads as sound in it. Chromium and WebKit get a
+ * mobile window with a touch screen; Firefox, whose Playwright build has no mobile mode, gets the touch screen alone,
+ * which is the coarse pointer that causes the fault but not a phone's layout viewport. The other widths stay desktop
+ * windows.
+ *
+ * The runner calls it once for each engine and width.
+ *
+ * @param engine - The engine.
+ * @param width - The window's width in pixels.
+ * @returns The options to open the window with.
+ *
+ * @example
+ * ```ts
+ * contextOptionsOf('chromium', 390) // => { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 }
+ * contextOptionsOf('firefox', 390) // => { viewport: { width: 390, height: 844 }, hasTouch: true }
+ * contextOptionsOf('webkit', 1280) // => { viewport: { width: 1280, height: 844 } }
+ * ```
+ */
+export function contextOptionsOf(
+  engine: QaEngine,
+  width: number,
+): QaContextOptions {
+  const viewport = { width, height: QA_WINDOW_HEIGHT_PX }
+  // A width that is no phone's is a desktop window
+  if (width !== QA_PHONE_WIDTH_PX) {
+    return { viewport }
+  }
+  // Firefox has no mobile mode: it takes the touch screen alone
+  if (engine === 'firefox') {
+    return { viewport, hasTouch: true }
+  }
+  return {
+    viewport,
+    isMobile: true,
+    hasTouch: true,
+    deviceScaleFactor: QA_PHONE_DEVICE_SCALE_FACTOR,
+  }
+}
 
 /**
  * What the production QA read from one page at one width in one engine: the answer's status, what axe found, how far
@@ -27,6 +85,8 @@ export interface PageObservation {
   readonly axe: readonly string[]
   /** How many pixels wider than the window the page is; 0 or less when it fits. */
   readonly overflowPx: number
+  /** The element that reaches furthest past the window, as a line to read; `null` when none does. */
+  readonly furthest: string | null
   /** The text of each console error and each page error. */
   readonly errors: readonly string[]
 }
@@ -390,6 +450,7 @@ export function unreadablePage(
     status: null,
     axe: [],
     overflowPx: 0,
+    furthest: null,
     errors: [...errors, `The page could not be read: ${errorSentence(error)}`],
   }
 }
@@ -513,7 +574,7 @@ export function judgeSecondLook(
 
 /**
  * Says what is wrong with one page as the QA read it: an answer that is not 200, an axe violation, a page wider than
- * the window, a console error or a page error.
+ * the window (with the element that reaches furthest), a console error or a page error.
  *
  * The runner calls it for each page at each width in each engine.
  *
@@ -522,18 +583,20 @@ export function judgeSecondLook(
  *
  * @example
  * ```ts
- * observationProblems({ status: 200, axe: [], overflowPx: 0, errors: [] }) // => []
+ * observationProblems({ status: 200, axe: [], overflowPx: 0, furthest: null, errors: [] }) // => []
  * ```
  */
 export function observationProblems(observation: PageObservation): string[] {
-  const { status, axe, overflowPx, errors } = observation
+  const { status, axe, overflowPx, furthest, errors } = observation
   return [
     ...(status === 200
       ? []
       : [`The page answered ${status ?? 'nothing'}, not 200.`]),
     ...axe.map((violation) => `axe: ${violation}`),
     ...(overflowPx > 0
-      ? [`The page is ${overflowPx}px wider than the window.`]
+      ? [
+          `The page is ${overflowPx}px wider than the window${furthest === null ? '' : `, furthest ${furthest}`}.`,
+        ]
       : []),
     ...errors.map((error) => `Error in the page: ${error}`),
   ]

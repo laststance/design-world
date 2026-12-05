@@ -1,7 +1,8 @@
 /**
  * The mechanical production QA: opens every address of the deployed site's sitemap and every specimen page in
  * Chromium, Firefox and WebKit at 390, 768 and 1280 px, and fails on an answer that is not 200, an axe violation,
- * horizontal overflow, a console error or a page error. It writes its result as JSON.
+ * horizontal overflow, a console error or a page error. It writes its result as JSON. The 390 px width is opened as a
+ * phone, with a touch screen (`contextOptionsOf`); the other two are desktop windows.
  *
  * Run it with `pnpm qa:production` (all three engines at once, in one process) or, as the Production QA workflow does,
  * one engine and one share of the addresses at a time (`--engine chromium --shard 2/4`). The rules it judges by are in
@@ -21,18 +22,19 @@ import {
   shownVariants,
   specimenAddress,
 } from '../lib/catalog.ts'
+import { readPageOverflow } from '../lib/page-overflow.ts'
 
 import { addressesOf, parseQaPlan } from './production-plan.ts'
 import type { QaPlan } from './production-plan.ts'
 import {
   askForSitemap,
   axeSentences,
+  contextOptionsOf,
   inParallel,
   judgeSecondLook,
   observationProblems,
   parseQaOptions,
   QA_WIDTHS,
-  QA_WINDOW_HEIGHT_PX,
   runVerdict,
   shardOf,
   sitemapReading,
@@ -216,12 +218,8 @@ async function observeOnce(
     await waitForSpecimen(page, target, errors)
     await settle(page)
     const axe = await axeOf(page, axeSource)
-    const overflowPx = await page.evaluate(
-      () =>
-        document.documentElement.scrollWidth -
-        document.documentElement.clientWidth,
-    )
-    return { status: statusOf(response), axe, overflowPx, errors }
+    const { overflowPx, furthest } = await page.evaluate(readPageOverflow)
+    return { status: statusOf(response), axe, overflowPx, furthest, errors }
   } catch (error) {
     return unreadablePage(errors, error)
   } finally {
@@ -279,11 +277,9 @@ async function runEngine(
   const flaky: QaFailure[] = []
   let checked = 0
   try {
-    // One window for each width, whose pages are opened a few at a time
+    // One window for each width, whose pages are opened a few at a time; the phone's width is a phone's window
     for (const width of QA_WIDTHS) {
-      const context = await browser.newContext({
-        viewport: { width, height: QA_WINDOW_HEIGHT_PX },
-      })
+      const context = await browser.newContext(contextOptionsOf(engine, width))
       await inParallel(targets, options.concurrency, async (target) => {
         const seen = await observe(context, target, options.origin, axeSource)
         const { address } = target
