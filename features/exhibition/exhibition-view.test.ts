@@ -218,7 +218,7 @@ test('refuses the exhibition tag on a page that is no exhibition’s, naming the
 
   // Assert
   expect(read).toThrow(
-    '<ExhibitionPage> is on /atlas/components/spinner, which is no exhibition’s page.',
+    "<ExhibitionPage> is on /atlas/components/spinner, which is no exhibition's page.",
   )
 })
 
@@ -263,6 +263,6 @@ test('refuses the piece tag on a page that is no exhibition’s', () => {
 
   // Assert
   expect(read).toThrow(
-    '<ExhibitionPiece> is on /decisions/anything, which is no exhibition’s page.',
+    "<ExhibitionPiece> is on /decisions/anything, which is no exhibition's page.",
   )
 })

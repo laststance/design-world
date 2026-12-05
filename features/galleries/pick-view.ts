@@ -65,7 +65,7 @@ export function pickPageView(
   // The tag belongs on a pick's page only
   if (!pick) {
     throw new Error(
-      `<PickPage /> is on ${pageAddress}, which is no pick’s page. It belongs in the files under content/galleries/picks/ with type: pick.`,
+      `<PickPage /> is on ${pageAddress}, which is no pick's page. It belongs in the files under content/galleries/picks/ with type: pick.`,
     )
   }
   const parts = partsOf(catalog, pick)

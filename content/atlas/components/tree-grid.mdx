@@ -27,7 +27,7 @@ notTheSameAs:
     difference: 'has flat rows that sort and filter, where a tree grid has rows inside rows that open and close'
   - entry: data-grid
     difference: 'is a grid of cells that are edited in place, where a tree grid is about the hierarchy of its rows'
-usedFor: 'Project plans, file managers with sizes and dates, budgets that roll up and build logs whose steps hold steps use a tree grid when data is both nested and tabular. A child’s figures stand in the same columns as its parent’s, so they can be compared down the page. Opening a row reveals more rows in place, not a panel, so the table grows downward and the reader keeps their place.'
+usedFor: "Project plans, file managers with sizes and dates, budgets that roll up and build logs whose steps hold steps use a tree grid when data is both nested and tabular. A child's figures stand in the same columns as its parent's, so they can be compared down the page. Opening a row reveals more rows in place, not a panel, so the table grows downward and the reader keeps their place."
 checks:
   - 'The element has the role treegrid and a name, each row has the role row with aria-level, aria-posinset and aria-setsize, and its cells are a rowheader or gridcells.'
   - 'A parent row says aria-expanded true or false, and a row with no children has no aria-expanded at all.'

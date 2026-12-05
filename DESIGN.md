@@ -16,6 +16,7 @@ time out instead of taking its token.
   front door").
 - No text is set on key art or any other picture. No announcement banner, no floating button.
 - The word is "Used for": it is what an entry says of where the thing is usually used and the job it does there.
+- The site's own words follow three rules, which the catalog holds every page and variant file to ("The site's words"): a title in sentence case, the straight marks of quotation, British spelling in a sentence.
 - Links, lists and chips show only what is live: nothing links to a section or an area with nothing published. A list
   with nothing published reads "Nothing is published yet.", and no words above it invite the reader in: the home
   page's list stands under "Pattern library", a name that holds with rows and without. Words that lead into a list
@@ -142,7 +143,7 @@ field keeps its name, "Search".
   line break. It does not scroll: what does not fit fades out at its foot, since a region that scrolls and holds
   nothing the keyboard reaches fails axe (`scrollable-region-focusable`), and the arrow keys belong to the results.
 - **A search that finds nothing** puts a panel in the place of the results, at the dialog's whole width: "0 results
-  for “the query”" (the lead step, 17px, white; a long query wraps), "Nothing in the atlas is described with these
+  for" and the query between straight double quotes (the lead step, 17px, white; a long query wraps), "Nothing in the atlas is described with these
   words yet. Try other words, or browse instead." (the compact step, `--fg-2`), "Browse by area" (the UI step,
   `--fg-3`) and the areas that have an entry as links, each a card (`--r-card`, a border of `--line-2`) at least 44px
   high and 14rem wide, with its name and its number of entries. With no area published the advice reads "Try other
@@ -632,6 +633,45 @@ the package's `LICENSE` file and its `metadata.json`):
 
 The OFL lets the site use, bundle and serve both fonts. The fonts may not be sold by themselves, and a copy that is
 passed on keeps its copyright notice and the licence.
+
+## The site's words
+
+Three rules for the words that a reader sees. Each is the form the site already used most, with the reason it was chosen.
+The catalog fails every command on a file that breaks one (`DW3101` to `DW3103`, `ERRORS.md`), naming the file, the key
+and the fix, and `pnpm writing:fix` writes the fix. `lib/writing-rules.ts` holds the rules, `lib/page-words.ts` says which
+text each judges, and `lib/writing-rules.test.ts`, `lib/page-words.test.ts`, `lib/writing-fixes.test.ts` and
+`site-marks.test.ts` fail without them. They were found as a class of fault by the first review of the deployed site
+(findings E1, E2 and E3 of version 1, round 1) and are written here so that the next entry is held to them.
+
+- **A title is in sentence case** (`DW3101`): `Bar chart`, `Hide-on-scroll header`, `Focus visible`. The first word starts
+  with a capital, and no other word does, unless it is an initialism (`CSS`, `HUD`), holds a digit (`Y2K`), holds a capital
+  after its first letter (`iOS`) or is part of a proper name. A colon starts no sentence (`Easing drawn: twelve curves`).
+  Why: 144 of the 236 titles of more than one word were in sentence case when the rule was made, 92 in Title Case, and
+  the title of every decision, pick and exhibition is. Changing the case of a common noun changes no name, since the case
+  is no part of the name a source holds, and the inventory compares names without it. A proper name (a person, a product,
+  a design language) keeps its capitals: it stands in `PROPER_NAMES` of `lib/writing-rules.ts` with the reason it is one
+  (`Material Design`, `Liquid Glass`, `Windows Aero`, `Frutiger Aero`), never a common noun. Judged: the titles of entries,
+  decisions, picks and exhibitions. Not judged: the title of a system (the name its maker gives it), of a gallery, of an
+  area, of a source, and of a variant.
+- **The marks of quotation are straight** (`DW3102`): `'` and `"`, never `‘`, `’`, `“` or `”`, in every text of a page and
+  of a variant file (the definition, Used for, the checks, a source's title and what to look for, a body, a decision's
+  article) and in the strings of the site's own chrome (`components/`, `features/`, `pages/`). Why: 83 pages held a
+  straight apostrophe and 9 a curly one, 1,604 straight double quotes against 9 curly ones; a keyboard gives only the
+  straight ones; and the search keeps `person's` as one word and splits `person’s` at the mark (`LATIN_SEPARATOR` in the
+  patch of Blume's search), so a curly mark would hide a word from a searcher who types it. The phrases a searcher types
+  (`describedAs`, `describedAsJa`) and the keywords made from them follow the same rule, for the same reason. Code in a
+  fence or between backticks is left as written.
+- **A sentence is in British spelling** (`DW3103`): `colour`, `centre`, `grey`, `behaviour`, `labelled`, `neighbour`. The
+  site's own sentences are the definition, Used for, the checks, a source's `lookFor`, a variant's title and its reason,
+  and a page's body. Why: `CLAUDE.md`, this document, the README, the route `/licence` and the inventory's categories
+  (`colour`, `device-optimisation`) already are, and so are about 233 of the 370 sentences that said colour. What keeps the
+  spelling of its source, because it is a name and no sentence: a title, an other name, a source's title and publisher, the
+  name a system gives a part (the rule is never asked of them); a CSS name written with hyphens (`accent-color`,
+  `prefers-color-scheme`, `color-mix()`) or in code; a term the page quotes between double quotes (the heading it tells
+  the reader to look for); and an address. So `Accent color` may be a title while its definition says `An accent colour is
+a single prominent colour`: a sentence is in one spelling, and a name is the source's. The area's label is a sentence of
+  the site's own, so it reads "Colour" (its address, `/atlas/color`, is the folder's id). The verbs ending in `-ize` are
+  British too and are left alone. A spelling the list lacks is added to `lib/writing-rules.ts` with its British form.
 
 ## Spacing
 

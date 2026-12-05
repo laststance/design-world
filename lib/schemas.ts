@@ -34,7 +34,7 @@ export const AREA_LABELS: Readonly<Record<AreaId, string>> = {
   interactions: 'Interactions',
   layout: 'Layout',
   typography: 'Typography',
-  color: 'Color',
+  color: 'Colour',
   motion: 'Motion',
   effects: 'Effects',
   styles: 'Styles',
