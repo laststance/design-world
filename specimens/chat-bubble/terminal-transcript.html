@@ -1,0 +1,432 @@
+<main class="sp" id="sp-top">
+  <h1>Garden helper session</h1>
+  <label class="opt"
+    ><input id="tt-names" type="checkbox" />Name each speaker in words</label
+  >
+  <div class="term">
+    <div class="tr" role="log" aria-label="Session transcript">
+      <div class="turn ai">
+        <span class="g" aria-hidden="true"><span class="gdot"></span></span>
+        <div class="bd">
+          <span class="who">Assistant</span>
+          <p class="lead">Three screens are ready to try.</p>
+          <ol class="names">
+            <li><b>Plots</b> - a grid of beds with the sowing dates on each</li>
+            <li><b>Seeds</b> - a shelf of packets sorted by season</li>
+            <li><b>Journal</b> - a dated list of what was watered</li>
+          </ol>
+          <p>Each screen keeps to the same rules:</p>
+          <ul class="dash">
+            <li>Works with the keyboard alone</li>
+            <li>Holds down to a 320 px window</li>
+            <li>Saves on this device only</li>
+          </ul>
+          <p>
+            The one thing left is the sync between devices, which would need an
+            account. The three screens are ready to open in the preview.
+          </p>
+        </div>
+      </div>
+      <div class="turn me">
+        <span class="g" aria-hidden="true"><span class="gchev"></span></span>
+        <div class="bd">
+          <span class="who">You</span>
+          <p>
+            Thanks, that is a big step. Walk me through the Plots screen with
+            the preview open.
+          </p>
+        </div>
+      </div>
+      <div class="turn ai">
+        <span class="g" aria-hidden="true"><span class="gdot"></span></span>
+        <div class="bd">
+          <span class="who">Assistant</span>
+          <p class="lead">Good idea, let's walk through Plots.</p>
+          <p>
+            I'll open the preview in a window you can see and move through the
+            beds one at a time, then list what each one says about<span
+              class="caret"
+              aria-hidden="true"
+            ></span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="cells">
+    <section class="cell">
+      <h2 class="state">Person line</h2>
+      <p class="note">
+        A chevron and a dimmer tone. Nothing is boxed or pushed to the side.
+      </p>
+      <div class="pic term" aria-hidden="true">
+        <div class="tr">
+          <div class="turn me">
+            <span class="g"><span class="gchev"></span></span>
+            <div class="bd"><p>Open the Seeds screen next.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Assistant line</h2>
+      <p class="note">
+        A dot, then a bold coloured lead sentence, then plain body text.
+      </p>
+      <div class="pic term" aria-hidden="true">
+        <div class="tr">
+          <div class="turn ai">
+            <span class="g"><span class="gdot"></span></span>
+            <div class="bd">
+              <p class="lead">Seeds is open.</p>
+              <p>It lists nine packets, four of them for spring.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">List reply</h2>
+      <p class="note">
+        Names in the accent colour make a reply scan like a table of contents.
+      </p>
+      <div class="pic term" aria-hidden="true">
+        <div class="tr">
+          <div class="turn ai">
+            <span class="g"><span class="gdot"></span></span>
+            <div class="bd">
+              <ol class="names">
+                <li><b>Plots</b> - beds and sowing dates</li>
+                <li><b>Seeds</b> - packets by season</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Streaming caret</h2>
+      <p class="note">
+        While the reply is still being written, a block caret stands at its end.
+      </p>
+      <div class="pic term" aria-hidden="true">
+        <div class="tr">
+          <div class="turn ai">
+            <span class="g"><span class="gdot"></span></span>
+            <div class="bd">
+              <p>Reading the journal<span class="caret"></span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Long line</h2>
+      <p class="note">
+        A line that does not fit wraps under its own words, never under the
+        glyph.
+      </p>
+      <div class="pic term" aria-hidden="true">
+        <div class="tr">
+          <div class="turn me">
+            <span class="g"><span class="gchev"></span></span>
+            <div class="bd">
+              <p>
+                Compare garden/plots/north-bed/2026/spring/sowing-dates.json
+                with last year.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Speaker words</h2>
+      <p class="note">
+        Tick the box above to print "You" and "Assistant" before each turn. A
+        screen reader hears them either way. The toggle's own states, held on:
+      </p>
+      <div class="picks" aria-hidden="true">
+        <span class="opt is-hover"><span class="bx"></span>Hover</span>
+        <span class="opt is-focus"><span class="bx"></span>Focus</span>
+        <span class="opt is-pressed"><span class="bx"></span>Pressed</span>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 20px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.25rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ol,
+  .sp ul {
+    margin: 0;
+  }
+  .sp ol,
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .cells {
+    display: grid;
+    gap: 16px;
+    align-items: start;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 16px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :focus-visible,
+  .sp .is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    justify-self: start;
+    min-width: 16rem;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .opt .bx {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    border: 2px solid #b3b3b3;
+    border-radius: 4px;
+  }
+  .sp .opt:active,
+  .sp .opt.is-pressed {
+    filter: brightness(0.82);
+  }
+  .sp .opt.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .picks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .term {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #2e2e2e;
+    border-radius: 4px;
+    background:
+      linear-gradient(rgba(6, 10, 8, 0.86), rgba(6, 10, 8, 0.9)),
+      radial-gradient(circle at 18% 12%, #3f6b4a 0 18%, transparent 46%),
+      radial-gradient(circle at 86% 78%, #2a4a63 0 20%, transparent 50%),
+      linear-gradient(160deg, #274a33, #1b2b3a);
+  }
+  .sp .tr {
+    display: grid;
+    gap: 14px;
+    padding: 14px 12px;
+    color: #d7ddd9;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.875rem;
+    line-height: 1.65;
+  }
+  .sp .turn {
+    display: grid;
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    column-gap: 4px;
+  }
+  .sp .g {
+    display: block;
+    padding-top: 0.5em;
+    color: #d7ddd9;
+  }
+  .sp .gdot {
+    display: block;
+    width: 0.6em;
+    height: 0.6em;
+    margin-left: 0.15em;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .sp .gchev {
+    display: block;
+    width: 0.5em;
+    height: 0.5em;
+    margin-left: 0.05em;
+    border-top: 2px solid currentColor;
+    border-right: 2px solid currentColor;
+    transform: rotate(45deg);
+  }
+  .sp .me .g,
+  .sp .me .bd {
+    color: #a9b3ad;
+  }
+  .sp .ai .g {
+    color: #8cf29a;
+  }
+  .sp .bd {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .sp .lead {
+    color: #8cf29a;
+    font-style: italic;
+    font-weight: 500;
+  }
+  .sp .names {
+    display: grid;
+    gap: 2px;
+    counter-reset: name;
+  }
+  .sp .names li::before {
+    content: counter(name) '. ';
+    counter-increment: name;
+    color: #8cf29a;
+  }
+  .sp .names b {
+    color: #8cf29a;
+    font-weight: 500;
+  }
+  .sp .dash li::before {
+    content: '- ';
+  }
+  .sp .caret {
+    display: inline-block;
+    width: 0.6em;
+    height: 1.1em;
+    margin-left: 2px;
+    vertical-align: text-bottom;
+    background: #8cf29a;
+  }
+  .sp .who {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .sp:has(#tt-names:checked) .who {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    color: #9aa8a0;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .sp .opt:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt input:focus-visible {
+    outline: none;
+  }
+  @media (hover: hover) {
+    .sp .opt:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .opt {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        filter 0.15s ease;
+    }
+    .sp .opt input,
+    .sp .opt .bx {
+      transition: scale 0.15s ease;
+    }
+    .sp .opt:active input,
+    .sp .opt.is-pressed .bx {
+      scale: 0.96;
+    }
+  }
+</style>

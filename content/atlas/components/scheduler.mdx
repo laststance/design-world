@@ -1,0 +1,99 @@
+---
+title: Scheduler
+description: A scheduler is a grid with days across and hours down in which each event is a block at its own time, so that the busy and the free hours of a week show as shapes.
+type: term
+mode: wide
+area: components
+otherNames:
+  - event calendar
+  - time grid
+  - week view
+  - day view
+notTheSameAs:
+  - entry: calendar
+    difference: a month of dates to pick one from; a scheduler gives each day an hours axis, so an event has a height
+  - entry: agenda-view
+    difference: events as a list in order, with the next one first; a scheduler shows time as space
+describedAs:
+  - a week with the hours down the side and a coloured box for each meeting
+  - 'a calendar where I can see which hours are free on Thursday'
+  - the diary view with blocks of different heights for each appointment
+  - 'a timetable of the week that I can switch between day, week and month'
+  - 'colour-coded events with a short list of my calendars and a Today button at the top'
+describedAsJa:
+  - 左に時間が並んで、予定が色のついた四角で置かれている一週間の表
+  - 木曜日の空いている時間がひと目でわかるカレンダー
+  - 予定の長さに合わせて箱の高さが変わるスケジュール表
+  - '日、週、月に切り替えられて、「今日」のボタンがある予定表'
+  - 'マイカレンダーの一覧に色の点がついていて、予定が同じ色で並ぶもの'
+usedFor: 'Work diaries, room bookings and appointment tools draw the week as days across and hours down. Each event is a block as tall as it lasts, tinted with the colour of its calendar, so a person sees where a free hour is and whose meeting is whose. A list of calendars with colour dots shows or hides each one, and a small card at the corner may offer a next step.'
+checks:
+  - Each event is a block placed by its start time and as tall as it lasts, and its name holds its title, its time and its calendar in words, never colour alone.
+  - Today is marked in the header and the current view is named, each with more than colour.
+  - Each calendar can be shown or hidden from its list, and the events of a hidden calendar leave the grid.
+  - Every event can be reached and opened with the keyboard alone.
+  - A suggestion that the page offers can be answered or dismissed with the keyboard, and it never hides the only way to an event.
+read:
+  - title: Scheduler (event calendar) · component · vocab.design
+    url: https://vocab.design/scheduler
+    publisher: vocab.design
+    kind: Glossary
+    lookFor: the heading "Scheduler", the other names it lists and how it differs from a calendar and an agenda view
+  - title: React Scheduler component
+    url: https://mui.com/x/react-scheduler/
+    publisher: MUI X
+    kind: Documentation
+    lookFor: the Event Calendar, which shows days and hours with events as blocks
+  - title: TimeGrid View
+    url: https://fullcalendar.io/docs/timegrid-view
+    publisher: FullCalendar
+    kind: Documentation
+    lookFor: the week and day views with a time axis, and the options for the hours that show
+see: []
+platform: web
+tier: 2
+siteKinds:
+  - product-app
+search:
+  keywords:
+    - event calendar
+    - time grid
+    - week view
+    - day view
+    - hours
+    - down
+    - side
+    - coloured
+    - box
+    - each
+    - meeting
+    - i
+    - can
+    - see
+    - free
+    - thursday
+    - diary
+    - blocks
+    - different
+    - heights
+    - appointment
+    - timetable
+    - switch
+    - month
+    - colour-coded
+    - events
+    - short
+    - list
+    - my
+    - calendars
+    - today
+    - button
+    - top
+    - 左に時間が並んで、予定が色のついた四角で置かれている一週間の表
+    - 木曜日の空いている時間がひと目でわかるカレンダー
+    - 予定の長さに合わせて箱の高さが変わるスケジュール表
+    - 日、週、月に切り替えられて、「今日」のボタンがある予定表
+    - マイカレンダーの一覧に色の点がついていて、予定が同じ色で並ぶもの
+---
+
+<EntryPage />
