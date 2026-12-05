@@ -1,0 +1,14 @@
+{
+  "id": "floating-action-button--app-screens",
+  "entry": "floating-action-button",
+  "title": "Button on app screens",
+  "origin": "original",
+  "credit": "Made for this site, December 2026, from the idea of a layout story in laststance/mui-storybook",
+  "added": "2026-12-06",
+  "keptBecause": "The button on three made-up app screens, corner positions chosen by radio, small, medium and large sizes, and the extended form.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "position": 2,
+  "specimen": "floating-action-button/app-screens.html"
+}

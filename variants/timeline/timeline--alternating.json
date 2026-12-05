@@ -1,0 +1,14 @@
+{
+  "id": "timeline--alternating",
+  "entry": "timeline",
+  "title": "Alternating timeline",
+  "origin": "original",
+  "credit": "Made for this site, December 2026, from the idea of a layout story in laststance/mui-storybook",
+  "added": "2026-12-06",
+  "keptBecause": "Events alternating left and right of a centre line, status colours that carry a text label too, elevated cards, a left-aligned form and rich content.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "position": 2,
+  "specimen": "timeline/alternating.html"
+}

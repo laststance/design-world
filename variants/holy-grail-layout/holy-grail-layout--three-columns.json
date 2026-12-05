@@ -1,0 +1,13 @@
+{
+  "id": "holy-grail-layout--three-columns",
+  "entry": "holy-grail-layout",
+  "title": "Three columns",
+  "origin": "original",
+  "credit": "Made for this site, December 2026, from the idea of a layout story in laststance/mui-storybook",
+  "added": "2026-12-06",
+  "keptBecause": "A header, a left navigation, the main text, a right side column and a footer, with the main text first in the source and width presets.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "holy-grail-layout/three-columns.html"
+}
