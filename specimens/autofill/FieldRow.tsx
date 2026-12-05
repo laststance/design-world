@@ -12,6 +12,7 @@ import {
   ERROR_CLASS,
   FIELD_ROW_CLASS,
   INPUT_CLASS,
+  SELECT_CLASS,
   LABEL_CLASS,
   LABEL_LINE_CLASS,
   NOTE_CLASS,
@@ -167,7 +168,7 @@ function FieldControl({
       return <textarea {...shared} rows={2} />
     case 'select':
       return (
-        <select {...shared}>
+        <select {...shared} className={SELECT_CLASS}>
           <option value="">Choose a country</option>
           {COUNTRIES.map((country) => (
             <option key={country} value={country}>

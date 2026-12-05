@@ -49,6 +49,14 @@ export const TOKEN_CLASS =
 export const INPUT_CLASS =
   'block min-h-11 w-full rounded-md border border-white/20 bg-neutral-950 px-3 py-2 text-sm text-neutral-50 hover:border-white/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-autofilled:border-sky-300 data-autofilled:bg-sky-100 data-autofilled:text-neutral-950 data-invalid:border-dashed data-invalid:border-rose-400 data-invalid:bg-rose-950/40 disabled:border-dashed disabled:border-white/15 disabled:bg-neutral-900/40 disabled:text-neutral-400 motion-safe:transition-colors motion-safe:duration-150'
 
+/**
+ * The look of the country select: {@link INPUT_CLASS} with the browser's own drawing of a select taken off and a chevron
+ * of the form's own put at the right. Safari draws a select it has not restyled at its own height and ignores
+ * `min-height`, which left the control 22 px tall; a restyled select takes the 44 px of {@link INPUT_CLASS} in every
+ * browser.
+ */
+export const SELECT_CLASS = `${INPUT_CLASS} appearance-none bg-no-repeat pr-9 bg-[length:1rem_1rem] bg-[position:right_0.75rem_center] bg-[url(data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%3E%3Cpath%20d%3D%27M4%206l4%204%204-4%27%20fill%3D%27none%27%20stroke%3D%27%2394a3b8%27%20stroke-width%3D%271.5%27%2F%3E%3C%2Fsvg%3E)]`
+
 /** The look of a sample of a control in a state that follows the keyboard, for the state key. */
 export const PINNED_FOCUS_CLASS = 'outline-2 outline-offset-2 outline-white'
 
