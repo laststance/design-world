@@ -597,32 +597,21 @@ test('the words of a page are set by the type scale: its title at 40 px and its 
 // document is taller than the window, or the footer ends anywhere but at the window's foot; no_claim = a long page,
 // which scrolls by its own words.
 for (const { width, height, shortPages } of [
-  // A page with the sidebar alone, and a page with no page tree
-  {
-    width: 1280,
-    height: 1000,
-    shortPages: ['/changelog', '/decisions'],
-  },
-  {
-    width: 1440,
-    height: 900,
-    shortPages: ['/changelog', '/decisions'],
-  },
+  // A page with no page tree and no contents column
+  { width: 1280, height: 1000, shortPages: ['/decisions'] },
+  { width: 1440, height: 1100, shortPages: ['/decisions'] },
+  { width: 1920, height: 1080, shortPages: ['/decisions'] },
+  // A page with the sidebar alone, and a page with the sidebar and the contents column beside it (from 80rem): a window
+  // as high as the footer and the page's words together are, so that the page is the shorter
   {
     width: 1920,
-    height: 1080,
-    shortPages: ['/changelog', '/decisions'],
-  },
-  // A page with the sidebar and the contents column beside it (from 80rem): an area with four entries
-  {
-    width: 1280,
-    height: 1200,
-    shortPages: ['/atlas/interactions'],
+    height: 2200,
+    shortPages: ['/changelog', '/atlas/interactions'],
   },
   {
     width: 1440,
-    height: 1400,
-    shortPages: ['/atlas/interactions'],
+    height: 2600,
+    shortPages: ['/changelog', '/atlas/interactions'],
   },
 ]) {
   test(
@@ -669,10 +658,10 @@ for (const { width, height, shortPages } of [
 }
 
 // A card: protects = no empty "On this page" disclosure above the title of a page with no headings, and the page's
-// action still reachable (the review's C8: a 46px disclosure that held only "Copy as Markdown" pushed the title down);
+// action still reachable (the review's C8: a 46px disclosure that held only "Copy page" pushed the title down);
 // fails_when = the disclosure comes back, or the action has no place once it is gone; no_claim = the look of the action.
 for (const width of [390, 768, 1100]) {
-  test(`at ${String(width)}px a page with no headings has no "On this page" disclosure above its title, and its "Copy as Markdown" stands at the end of the page`, async ({
+  test(`at ${String(width)}px a page with no headings has no "On this page" disclosure above its title, and its "Copy page" stands at the end of the page`, async ({
     page,
   }) => {
     // Arrange
@@ -680,7 +669,8 @@ for (const width of [390, 768, 1100]) {
     await page.setViewportSize({ width, height: 900 })
 
     // Act
-    await page.goto('/atlas')
+    // An area's index: a title, one sentence and its entries, with no heading between
+    await page.goto('/atlas/interactions')
     const summaries = await page
       .locator('#blume-content details > summary')
       .allInnerTexts()
@@ -693,10 +683,10 @@ for (const width of [390, 768, 1100]) {
       [],
     )
     await expect(action).toBeVisible()
-    await expect(action).toHaveText(/Copy as Markdown/u)
-    // The page's end holds it: it stands under the list of areas, which comes after the title
+    await expect(action).toHaveText(/Copy page/u)
+    // The page's end holds it: it stands under the list of entries, which comes after the title
     const titleBottom = await page
-      .getByRole('heading', { level: 1, name: 'Atlas' })
+      .getByRole('heading', { level: 1, name: 'Interactions' })
       .evaluate((heading) => heading.getBoundingClientRect().bottom)
     const actionTop = await action.evaluate(
       (element) => element.getBoundingClientRect().top,

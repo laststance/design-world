@@ -42,7 +42,7 @@ test('never leaves out the rail of a wide window: it lists headings only when th
   expect(isLeftOut).toBe(false)
 })
 
-// A card: protects = "Copy as Markdown" stays reachable below 1280 px on a page with no headings;
+// A card: protects = "Copy page" stays reachable below 1280 px on a page with no headings;
 // fails_when = the actions have no mount once their disclosure is gone; no_claim = the look of the actions.
 test('gives the end of a documentation page with no headings the mount the page’s actions move into', () => {
   // Arrange

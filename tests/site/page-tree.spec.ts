@@ -146,8 +146,9 @@ test(
     // Arrange
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/atlas')
+    // The Atlas index names each area once, in a tile, in the order of the areas
     const rowsOfTheAtlasIndex = await page
-      .locator('#blume-content .link-rows li a')
+      .locator('#blume-content a.atlas-tile-link')
       .allInnerTexts()
     await page.goto('/atlas/layout/flexbox-layout')
 
@@ -195,7 +196,7 @@ test(
 )
 
 test(
-  'the Atlas is open on every page and an area is open only where the page is in it: on an entry of Layout the Atlas and Layout are open, on the home page the Atlas alone',
+  'the Atlas is open on every page and an area is open only where the page is in it: on an entry of Layout the Atlas and Layout are open, on the licence page the Atlas alone',
   { tag: '@desktop' },
   async ({ page }) => {
     // Arrange
@@ -204,12 +205,12 @@ test(
     // Act
     await page.goto('/atlas/layout/flexbox-layout')
     const openOnAnEntry = await openGroupsOf(page)
-    await page.goto('/')
-    const openOnTheHomePage = await openGroupsOf(page)
+    await page.goto('/licence')
+    const openOnTheLicencePage = await openGroupsOf(page)
 
     // Assert
     expect(openOnAnEntry).toEqual([ATLAS, 'Layout'])
-    expect(openOnTheHomePage).toEqual([ATLAS])
+    expect(openOnTheLicencePage).toEqual([ATLAS])
   },
 )
 
@@ -277,7 +278,7 @@ test('a group’s summary holds no link, and the page’s axe run, with an area 
   // Arrange
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.setViewportSize({ width: 1280, height: 800 })
-  await page.goto('/')
+  await page.goto('/licence')
   await groupLabelled(page, 'Patterns').locator('> summary').click()
   await expect(
     groupLabelled(page, 'Patterns')
@@ -300,7 +301,7 @@ test(
   async ({ page }) => {
     // Arrange
     await page.setViewportSize({ width: 1280, height: 800 })
-    await page.goto('/')
+    await page.goto('/licence')
     // An entry link is in the page only for the area on screen: open an area from its row
     await groupLabelled(page, 'Patterns').locator('> summary').click()
     const entry = visibleTreeOf(page)
@@ -350,7 +351,7 @@ test(
   async ({ page }) => {
     // Arrange
     await page.setViewportSize({ width: 1280, height: 800 })
-    await page.goto('/')
+    await page.goto('/licence')
     const chevron = visibleTreeOf(page)
       .locator('summary > span:last-child')
       .first()

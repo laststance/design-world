@@ -35,7 +35,7 @@ export function dropsDisclosure(
 }
 
 /**
- * Says whether a page's actions ("Copy as Markdown") get their place at the end of the page below 1280 px: they do
+ * Says whether a page's actions ("Copy page") get their place at the end of the page below 1280 px: they do
  * when the page is a documentation page with no headings, since the disclosure that Blume moves them into is left out
  * for such a page ({@link dropsDisclosure}) and they would have nowhere to stand. A page with headings keeps them in
  * its disclosure. A page with a layout of its own (an entry, a decision, a pick, an exhibition, a system) draws its
