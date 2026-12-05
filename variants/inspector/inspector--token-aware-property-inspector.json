@@ -1,0 +1,14 @@
+{
+  "id": "inspector--token-aware-property-inspector",
+  "entry": "inspector",
+  "title": "Token-aware property inspector",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Properties stand in titled sections in a fixed order, and a fill that is bound to a token shows the token's name and not a hex value, so that selecting another layer rebuilds the panel and a token edit reaches every layer bound to it.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "inspector/TokenInspector.tsx",
+  "sourceHash": "ef449c7fc3fdaca16f30b311d0cdacf468f8d39cd2c96462f3282646044e599f"
+}

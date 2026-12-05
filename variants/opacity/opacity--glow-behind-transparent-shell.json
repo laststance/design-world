@@ -1,0 +1,14 @@
+{
+  "id": "opacity--glow-behind-transparent-shell",
+  "entry": "opacity",
+  "title": "Glow behind a transparent shell",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "One soft glow lies behind the whole window and the sidebar, top bar and composer are see-through over it; a switch gives solid panels for a reader who asks for less transparency.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "opacity/glow-shell.html",
+  "sourceHash": "9a727c2be305dc6dc4581453f39bacba26127be5842987b14acdd3680ff6cf02"
+}

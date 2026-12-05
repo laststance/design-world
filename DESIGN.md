@@ -721,6 +721,17 @@ characters (`DW1112`).
 - Sibling variants share one fake application (`specimens/shared/`) and its sample data, so they differ only in the
   pattern itself.
 - A specimen's overlay animates under `motion-safe` only, as the pattern would in a product.
+- **A Tab stop lies whole inside the window.** The specimen's document keeps a band of 240px above and below the middle
+  of its window (`SpecimenDocument.astro`: `scroll-padding-block: min(240px, 35vh)`), so that a control at an edge is
+  revealed whole; a stop up to 224px high comes in whole, and a taller one (a table's scrolling region of 553px, a
+  phone's screen of 544px) could only have its top put at the band's edge, with its foot below a laptop's window. A
+  specimen with such a stop sets `html { scroll-padding-block: 64px }` in its own style, the 64px every element has, which
+  Chromium, Firefox and WebKit all honour. `tests/site/specimen-keyboard.spec.ts` holds it: every stop lies inside the
+  window.
+- **What scrolls into view never takes away the control that has the focus.** A specimen that loads or changes its
+  content when something comes into view (an infinite list's end, a lazy region) lets a control that holds the focus
+  decide: the Tab key brings a button at the list's end into view, and a load that started by itself would remove that
+  button and drop the focus to the page (`specimens/infinite-scroll/LoadMore.tsx`). The reader's press loads.
 - A control's name holds the words it shows, so that voice control can say them and axe's `label-content-name-mismatch`
   finds nothing: the Filter button with a count is "Filter 2 applied" (its words, then one more), never an `aria-label`
   that rewords them ("Filter, 2 applied" broke the words apart). A control that shows no words (an icon) takes any name.
