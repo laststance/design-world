@@ -392,6 +392,122 @@ test('the keyboard chooses an area: a letter typed on the list picks the area th
   )
 })
 
+test('the list of areas is a pill in every engine: 999px corners, no native look, a chevron of its own and the pill’s height', async ({
+  page,
+}) => {
+  // Arrange
+  await openVariants(page)
+  const areas = page.getByRole('combobox', { name: 'Area' })
+
+  // Act
+  const look = await areas.evaluate((element) => {
+    const style = getComputedStyle(element)
+    return {
+      radius: style.borderTopLeftRadius,
+      appearance: style.appearance,
+      hasChevron: style.backgroundImage.startsWith('url('),
+      height: element.getBoundingClientRect().height,
+      isTouch: matchMedia('(any-pointer: coarse)').matches,
+    }
+  })
+
+  // Assert
+  expect(look.radius).toBe('999px')
+  expect(look.appearance).toBe('none')
+  expect(look.hasChevron).toBe(true)
+  // 36px for a pointer, 44px on a screen a finger presses
+  expect(look.height).toBe(look.isTouch ? 44 : 36)
+})
+
+test('the longest area name ends before the chevron begins, so that words and chevron never overlap', async ({
+  page,
+}) => {
+  // Arrange
+  await openVariants(page)
+  const areas = page.getByRole('combobox', { name: 'Area' })
+
+  // Act
+  const room = await areas.evaluate(async (element) => {
+    await document.fonts.ready
+    // The list as wide as its words need: its own `min-width` would leave room that hides a padding too small
+    element.style.minWidth = '0'
+    element.style.width = 'auto'
+    const style = getComputedStyle(element)
+    const canvas = document.createElement('canvas').getContext('2d')
+    if (canvas === null || !(element instanceof HTMLSelectElement)) {
+      throw new Error('no canvas, or the Area list is no select')
+    }
+    canvas.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
+    const widestWords = Math.max(
+      ...[...element.options].map(
+        (option) => canvas.measureText(option.text).width,
+      ),
+    )
+    return {
+      wordsEnd: parseFloat(style.paddingLeft) + widestWords,
+      // The chevron is 12px wide and stands 16px in from the pill's end (`select.pill` of `theme.css`)
+      chevronStart: element.getBoundingClientRect().width - 16 - 12,
+    }
+  })
+
+  // Assert
+  expect(room.wordsEnd).toBeLessThanOrEqual(room.chevronStart)
+})
+
+test('the chevron stays on the list of areas under the pointer, where a pointer hovers, and the list takes a shade lighter', async ({
+  page,
+}) => {
+  // Arrange
+  await openVariants(page)
+  const areas = page.getByRole('combobox', { name: 'Area' })
+  const canHover = await page.evaluate(
+    () => matchMedia('(hover: hover)').matches,
+  )
+
+  // Act
+  await areas.hover()
+
+  // Assert
+  // The shade eases in over a moment, so the colour is read until it has arrived: `--line-2` under a hovering pointer,
+  // `--s4` on a touch screen, which keeps no hover
+  await expect
+    .poll(() =>
+      areas.evaluate((element) => getComputedStyle(element).backgroundColor),
+    )
+    .toBe(canHover ? 'rgb(58, 58, 58)' : 'rgb(46, 46, 46)')
+  expect(
+    await areas.evaluate((element) =>
+      getComputedStyle(element).backgroundImage.startsWith('url('),
+    ),
+  ).toBe(true)
+})
+
+test('the list of areas keeps the double ring of the focus mark when the keyboard reaches it: a 2px black shadow inside a 2px white outline', async ({
+  page,
+}) => {
+  // Arrange
+  await openVariants(page)
+  await page.getByRole('button', { name: /^Mobile/u }).focus()
+
+  // Act
+  await pressTab(page)
+
+  // Assert
+  const areas = page.getByRole('combobox', { name: 'Area' })
+  await expect(areas).toBeFocused()
+  const ring = await areas.evaluate((element) => {
+    const style = getComputedStyle(element)
+    return {
+      shadow: style.boxShadow,
+      outline: `${style.outlineWidth} ${style.outlineStyle} ${style.outlineColor}`,
+    }
+  })
+  expect(ring).toEqual({
+    shadow: 'rgb(0, 0, 0) 0px 0px 0px 2px',
+    outline: '2px solid rgb(255, 255, 255)',
+  })
+})
+
 test.describe('on a touch screen', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })
 
