@@ -34,6 +34,9 @@ A reference site about interface design for developers who build UI with a codin
   the keywords as one string each, matches a finished word as that word (a plural folds to its singular) and the word
   still being typed by its first letters, and ranks again by the share of the question's terms a page holds. An upgrade
   of Blume needs it made anew; `lib/blume-search.test.ts` and `scripts/blume-search-patch.test.ts` fail without it.
+- The home page, the Atlas index and every area index carry `search: boost: 0.5` in their frontmatter, so that a
+  question lands on an entry and not on a list of entries (`list-pages-search.test.ts` fails on one without it). A
+  new area's index page takes the same two lines.
 - Two more patches stand in `scripts/patches/`. Astro's router: a navigation that a newer one called off before its page
   came changes nothing (no swap, no history entry of its own), and a transition the browser skips is no error. An
   upgrade of Astro needs that patch made anew; `tests/walk/moves.spec.ts` fails without it. Astro's React renderer:

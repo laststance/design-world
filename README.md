@@ -61,8 +61,8 @@ file.
 
 - **Area**: the Atlas has 14 areas (`AREA_IDS`): `components`, `patterns`, `interactions`, `layout`, `typography`,
   `color`, `motion`, `effects`, `styles`, `pages`, `ux`, `accessibility`, `devices` and `systems`. Each has an index
-  page, `content/atlas/<area>/index.mdx`, with the body `<AreaEntries area="<area>" />`. The Atlas itself has
-  `content/atlas/index.mdx`.
+  page, `content/atlas/<area>/index.mdx`, with the body `<AreaEntries area="<area>" />` and `search: boost: 0.5` (a
+  list ranks below the entries it lists). The Atlas itself has `content/atlas/index.mdx`.
 - **Entry**: one MDX file per pattern, `content/atlas/<area>/<entry-id>.mdx`, with `type: term`, `mode: wide` and a
   body of `<EntryPage />` only. The page is rendered from the frontmatter. The title is the entry's name and the
   description its one-sentence definition. The other keys:
