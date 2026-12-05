@@ -32,15 +32,25 @@ export const POSTER_PINNED_CLASS = {
   disabled: 'border-dashed border-white/40 opacity-60',
 } as const
 
-/** A button of the featured title: 44 px tall, in the page's control look. */
+/**
+ * A button of the featured title: 44 px tall, in the page's control look. A mouse over it takes the hover shade, a press
+ * takes the press shade (both are written with the paint, below, and stand outside the motion block, so a reader who asks
+ * for less motion sees them too), and only the give of 0.96 stands under no preference for reduced motion. The shade and
+ * the give ease over 150ms, and the transition names its properties.
+ */
 export const FEATURED_BUTTON_CLASS =
-  'inline-flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white hover:brightness-110 active:brightness-90 motion-safe:active:scale-95 motion-safe:transition-[scale,filter] motion-safe:duration-150'
+  'inline-flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,border-color,scale] motion-safe:duration-150 motion-safe:active:scale-[0.96]'
 
-/** The play button's paint, and the quieter paint of My list. */
-export const FEATURED_PRIMARY_CLASS = 'border-white bg-white text-neutral-950'
+/**
+ * The play button's paint: white, a shade darker under the mouse, and darker still while pressed. White cannot get lighter,
+ * so the hover is the first step down.
+ */
+export const FEATURED_PRIMARY_CLASS =
+  'border-white bg-white text-neutral-950 hover:bg-neutral-200 active:bg-neutral-400'
 
-/** The paint of the quieter featured button. */
-export const FEATURED_SECONDARY_CLASS = 'border-white/40 bg-white/10 text-white'
+/** The paint of the quieter featured button: a pane of light that the mouse brightens and a press sinks into the ground. */
+export const FEATURED_SECONDARY_CLASS =
+  'border-white/40 bg-white/10 text-white hover:border-white/60 hover:bg-white/20 active:border-white/70 active:bg-black/40'
 
 /** The tab bar at the foot of the phone: four 44 px tall tabs. */
 export const TAB_BAR_CLASS =

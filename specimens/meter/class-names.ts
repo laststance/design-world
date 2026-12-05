@@ -9,7 +9,7 @@ export const CARD_CLASS =
 
 /** The line above the track: the label on the left and the value on the right. */
 export const HEAD_CLASS =
-  'flex items-baseline justify-between gap-3 text-sm text-neutral-100'
+  'flex items-center justify-between gap-3 text-sm text-neutral-100'
 
 /** The label of the meter. */
 export const LABEL_CLASS = 'font-medium text-neutral-50'

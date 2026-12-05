@@ -71,9 +71,13 @@ export const LEVEL_TITLE_CLASS =
 export const SAMPLE_PANEL_CLASS =
   'flex w-max max-w-full overflow-hidden rounded-lg border border-white/15 bg-neutral-900'
 
-/** A sample field pinned for the state key: the look of the field without its button. */
+/**
+ * A sample field pinned for the state key: the look of the field without its button. The key's cell gives it 9.5rem
+ * (152 px), and "Choose a place" (about 100 px) with the chevron (14 px) must stand on one line there, as it does in the
+ * live field: a gap of 8 px and a padding of 10 px leave 8 px to spare, where 12 and 12 left 4.
+ */
 export const SAMPLE_FIELD_CLASS =
-  'flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border border-white/20 bg-neutral-900 px-3 py-2 text-left text-[15px] text-neutral-50'
+  'flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border border-white/20 bg-neutral-900 px-2.5 py-2 text-left text-[15px] text-neutral-50'
 
 /** The face of an option in the state key: the same size, type and padding as a real one, with no look of its own. */
 export const SAMPLE_OPTION_CLASS =

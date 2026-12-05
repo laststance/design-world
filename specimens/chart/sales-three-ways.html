@@ -935,9 +935,9 @@
             <text class="cat" x="211.2" y="205" text-anchor="middle">Thu</text>
             <text class="cat" x="259.5" y="205" text-anchor="middle">Fri</text>
             <text class="cat" x="307.8" y="205" text-anchor="middle">Sat</text>
-            <text class="none" x="187" y="121" text-anchor="middle">
-              No sales yet
-            </text>
+            <foreignObject x="127" y="111" width="120" height="16">
+              <div class="none">No sales yet</div>
+            </foreignObject>
           </svg>
         </div>
         <p class="msg">
@@ -1222,9 +1222,13 @@
     line-height: 1.4;
     color: #d4d4d4;
   }
+  /* The words are HTML in a box of the drawing's own units (the box of SVG text is the machine's own height): 120 wide,
+     centred on x = 187, and a 16 unit line that stands where the words' baseline did (y = 121) */
   .sp .none {
     font-size: 13px;
-    fill: #b3b3b3;
+    line-height: 16px;
+    text-align: center;
+    color: #b3b3b3;
   }
   .sp .empty .grid-line {
     stroke-dasharray: 3 4;

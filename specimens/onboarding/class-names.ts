@@ -14,6 +14,22 @@
 export const PANEL_CLASS =
   'flex flex-col gap-4 rounded-xl border border-white/15 bg-neutral-900 p-4 sm:p-5 starting:opacity-0 motion-safe:transition-opacity motion-safe:duration-200'
 
+/**
+ * The card of the step-by-step welcome: the same look and place as {@link PANEL_CLASS}, and it stays on the page from step
+ * to step, through Skip, Close for now and Done. It has no fade of its own, so a press never takes the whole card out
+ * and back: only its words arrive ({@link STEP_WORDS_CLASS}).
+ */
+export const STEP_CARD_CLASS =
+  'flex flex-col gap-4 rounded-xl border border-white/15 bg-neutral-900 p-4 sm:p-5'
+
+/**
+ * The words of the welcome card (the heading, the sentence and the hint of a step, or of a notice). They are keyed by
+ * the step, so a new step is a new element that arrives from `starting:opacity-0` under no-preference, and appears at
+ * once under reduce, where there is no transition. They lay out as the card does, so the gaps are the card's.
+ */
+export const STEP_WORDS_CLASS =
+  'flex flex-col gap-4 starting:opacity-0 motion-safe:transition-opacity motion-safe:duration-200'
+
 /** The heading of a step, of a notice and of the checklist: it takes focus when the panel changes, and wears no ring. */
 export const HEADING_CLASS =
   'text-lg font-semibold text-neutral-50 outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white'

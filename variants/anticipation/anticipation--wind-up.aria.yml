@@ -1,13 +1,15 @@
 - main:
   - heading "Anticipation" [level=1]
-  - paragraph: A small move the other way, just before the main move, tells the eye what is about to happen. Choose Go to play both icons, then compare.
+  - paragraph: A small move the other way, just before the main move, tells the eye what is about to happen. Press Go to play both icons, then compare.
   - group "Icon":
     - text: Icon
-    - radio "At rest" [checked]
-    - text: At rest
-    - radio "Go"
-    - text: Go
-  - paragraph: "Your system asks for reduced motion: Go puts the icon at the end at once, with no wind-up and no travel. The three poses below still show the move."
+    - button "At rest" [pressed]
+    - button "Go"
+  - paragraph:
+    - text: "State:"
+    - strong: At rest
+  - status: "Nothing pressed yet: both icons are at the start."
+  - paragraph: "Your system asks for reduced motion: Go puts both icons at the end at once, with no wind-up and no travel. The three poses below still show the move."
   - heading "With a wind-up" [level=2]
   - paragraph: "back 14 px, then forward, then settle: 900 ms"
   - paragraph: The icon leans away from where it is going, so you see the move coming.
@@ -25,3 +27,28 @@
     - strong: 3 Settle.
     - text: A small overshoot, then rest, 180 ms.
   - paragraph: A wind-up adds delay, so it suits a move seen once, not a control that is pressed all day. The change itself should count from the first instant of the press, not after the wind-up.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the two icons, held still and named. Press At rest and Go above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "At rest" [level=3]
+        - paragraph: Both icons stand at the start of their tracks. At rest is the button that is pressed.
+      - listitem:
+        - heading "Playing" [level=3]
+        - paragraph: Go was pressed. The icon with a wind-up leans back 14 px first, then both travel for 900 ms. Press Go again and the move starts over from the start.
+      - listitem:
+        - heading "At the end" [level=3]
+        - paragraph: The move is over. Both icons rest at the line, and Go is the button that is pressed.
+      - listitem:
+        - heading "Reduced motion" [level=3]
+        - paragraph: "Your system asks for less motion: Go puts both icons at the end at once, with no wind-up and no travel."
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over a button: its border and its surface get lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: "A mouse button or a finger is down on a button: it turns darker and its border brighter."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is on a button: a white outline stands off its edge."

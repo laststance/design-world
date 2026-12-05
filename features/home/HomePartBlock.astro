@@ -1,0 +1,47 @@
+---
+/**
+ * One part of the home page's stage: the made-up form's label for the part at the left, the part's name in the Atlas as a
+ * link to its entry at the right, and under them the control itself (the slot).
+ *
+ * Rendered six times by {@link HomeParts}, once for each part whose entry is published. The name and the address come
+ * from the entry ({@link HomePart}), the label is the form's own word. The block carries the marks that
+ * {@link installHomeParts} reads: `data-part` names it, and `data-active` marks it while it is the one being named.
+ *
+ * @example
+ * ```astro
+ * <HomePartBlock part={part} controlId="home-water">
+ *   <input id="home-water" type="range" />
+ * </HomePartBlock>
+ * ```
+ */
+import type { HomePart } from './home-parts-view.ts'
+
+interface Props {
+  /** The part, as the stage's view gives it. */
+  part: HomePart
+  /** The id of the control the label names, when it is one field; none for a group, which the label names by `aria-labelledby`. */
+  controlId?: string
+  /** Whether the label is the words of the count, which the script rewrites and a screen reader hears as a status. */
+  isCount?: boolean
+}
+
+const { part, controlId, isCount = false } = Astro.props
+---
+
+<div class="home-part" data-part={part.id}>
+  <div class="home-part-head">
+    <label class="home-part-label" for={controlId} id={`home-label-${part.id}`}>
+      {isCount ? (
+        <span data-tried-words role="status">
+          {part.label}
+        </span>
+      ) : (
+        part.label
+      )}
+    </label>
+    <a class="home-part-name" href={part.address}>
+      {part.name}
+    </a>
+  </div>
+  <slot />
+</div>

@@ -6,14 +6,14 @@ import { expect, test } from 'vitest'
 import { buildCatalog, readFrontmatter } from '../../lib/catalog.ts'
 import type { ContentFile, VariantFile } from '../../lib/catalog.ts'
 import { deriveSearchKeywords } from '../../lib/search-keywords.ts'
+import { SECTIONS } from '../../lib/site.ts'
 
 import {
+  HOME_ATLAS_HEADING,
   HOME_LEAD,
-  HOME_STILL_IDS,
   HOME_TITLE,
   homeFacts,
   homeOpening,
-  homeStills,
 } from './home-view.ts'
 
 // The test files sit in features/home/, two levels under the project root
@@ -90,7 +90,7 @@ test('the home page says the description of content/index.mdx under its headline
 
   // Assert
   expect(frontmatter.description).toBe(
-    'Interface patterns for developers who build UI with a coding agent. Each entry names a pattern, says what it is used for and runs the variants it has.',
+    'Interface patterns for developers who build UI with a coding agent. Each entry names a pattern and says what it is used for.',
   )
   expect(HOME_LEAD).toBe(frontmatter.description)
   expect([frontmatter.title, HOME_TITLE]).toEqual([
@@ -166,54 +166,13 @@ test('offers only the Atlas while no variant is published, since the Variants in
   expect(labels).toEqual(['Browse the Atlas'])
 })
 
-test('shows the stills of the named variants in their order, each leading to its entry on that variant', () => {
+test('heads the home page\'s list of areas with the name the top bar gives the Atlas, "Atlas", so that one list of areas has one name', () => {
   // Arrange
-  expect(HOME_STILL_IDS).toHaveLength(3)
-  const catalog = buildCatalog({
-    contentFiles: [
-      ...INDEX_FILES,
-      entryFile('image-cropper', 'Image cropper'),
-      entryFile('liquid-glass', 'Liquid glass'),
-    ],
-    variantFiles: [
-      variantFile('liquid-glass--states', 'liquid-glass', 'Floating glass'),
-      variantFile('image-cropper--crop-box', 'image-cropper', 'Crop box'),
-    ],
-  })
+  const sectionOfTheTopBar = SECTIONS.find(({ path }) => path === '/atlas')
 
   // Act
-  const tiles = homeStills(catalog).map((tile) => [tile.title, tile.address])
+  const names = [HOME_ATLAS_HEADING, sectionOfTheTopBar?.label]
 
   // Assert
-  expect(tiles).toEqual([
-    [
-      'Image cropper · Crop box',
-      '/atlas/components/image-cropper?variant=image-cropper--crop-box',
-    ],
-    [
-      'Liquid glass · Floating glass',
-      '/atlas/components/liquid-glass?variant=liquid-glass--states',
-    ],
-  ])
-})
-
-test('leaves a variant without a still out of the picture, so that no tile is an empty ground', () => {
-  // Arrange
-  const catalog = buildCatalog({
-    contentFiles: [...INDEX_FILES, entryFile('image-cropper', 'Image cropper')],
-    variantFiles: [
-      variantFile(
-        'image-cropper--crop-box',
-        'image-cropper',
-        'Crop box',
-        false,
-      ),
-    ],
-  })
-
-  // Act
-  const tiles = homeStills(catalog)
-
-  // Assert
-  expect(tiles).toEqual([])
+  expect(names).toEqual(['Atlas', 'Atlas'])
 })

@@ -287,3 +287,84 @@ test('new items wait behind a banner, and pressing it puts them at the top', asy
   expect(container.querySelector('[data-new-items-banner]')).toBeNull()
   expect(document.activeElement?.getAttribute('data-event-id')).toBe('n1-1')
 })
+
+test('the slot above the list holds "Up to date" while nothing waits and the banner, in the same 44px box, once new items arrive', async () => {
+  // Arrange
+  await drawSpecimen()
+  const slotBefore = container.querySelector('[data-new-items-slot]')
+  const wordsBefore = slotBefore?.textContent
+
+  // Act
+  press('Simulate 2 new items')
+  const slotWaiting = container.querySelector('[data-new-items-slot]')
+
+  // Assert
+  expect(wordsBefore).toBe('Up to date')
+  expect(slotWaiting).toBe(slotBefore)
+  expect(slotWaiting?.className).toBe('h-11')
+  expect(slotWaiting?.textContent).toBe('2 new items· Show')
+  expect(
+    slotWaiting?.querySelector('[data-new-items-banner]')?.className,
+  ).toContain('h-full')
+})
+
+test('the slot goes back to "Up to date" once the new items are shown, in the same box', async () => {
+  // Arrange
+  await drawSpecimen()
+  const slotBefore = container.querySelector('[data-new-items-slot]')
+  press('Simulate 2 new items')
+
+  // Act
+  press('2 new items· Show')
+
+  // Assert
+  expect(container.querySelector('[data-new-items-slot]')).toBe(slotBefore)
+  expect(slotBefore?.textContent).toBe('Up to date')
+  expect(statusText()).toBe('Showed 2 new items at the top of the feed.')
+})
+
+test('the slot holds "Up to date" while the feed reloads, with the skeleton under it', async () => {
+  // Arrange
+  await drawSpecimen()
+
+  // Act
+  press('Reload feed')
+
+  // Assert
+  expect(container.querySelector('[data-new-items-slot]')?.textContent).toBe(
+    'Up to date',
+  )
+  expect(container.querySelector(`${FEED_CARD} [data-skeleton]`)).not.toBeNull()
+})
+
+test('while Load earlier is on its way the banner keeps its slot, dimmed, and pressing it shows nothing until the load ends', async () => {
+  // Arrange
+  await drawSpecimen()
+  press('Simulate 2 new items')
+
+  // Act
+  press('Load earlier events')
+  const dimmed = buttonNamed('2 new items· Show').getAttribute('aria-disabled')
+  press('2 new items· Show')
+  const rowsWhileLoading = rowIds().length
+  wait(700)
+
+  // Assert
+  expect(dimmed).toBe('true')
+  expect(rowsWhileLoading).toBe(6)
+  expect(rowIds()).toHaveLength(9)
+  expect(buttonNamed('2 new items· Show').getAttribute('aria-disabled')).toBe(
+    'false',
+  )
+})
+
+test('the live region does not say the slot\'s "Up to date": it says only what each press did', async () => {
+  // Arrange
+  await drawSpecimen()
+
+  // Act
+  const words = statusText()
+
+  // Assert
+  expect(words).not.toContain('Up to date')
+})

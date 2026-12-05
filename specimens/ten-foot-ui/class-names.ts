@@ -2,22 +2,30 @@
  * The Tailwind classes of the two 10-foot UI specimens. Only those specimens load this file, so a build that shows none
  * of them holds no rule of these classes (`../shared/class-names.ts` says why).
  *
- * The TV screen is drawn in `em`: its frame sets `font-size` to a 192nd of its own width (one unit of the 192 by 108
- * screen, which is ten pixels of a 1920 by 1080 TV), so every size inside it scales with the frame, and a ring written as
- * `0.5em` is the same share of the screen at every width. The look of a tile in each state is written once, whole, in a
- * record: the live tile and the pinned sample of the state key draw from the same record.
+ * The TV screen is drawn in `em`: its frame sets `font-size` to a 192nd of the window's width (one unit of the 192 by 108
+ * screen, which is ten pixels of a 1920 by 1080 TV), so every size inside it scales with the screen, and a ring written as
+ * `0.5em` is the same share of the screen at every width. A unit is never under 5 px, so that the smallest word is 12 px:
+ * where the window is narrower than the 960 px that this takes, the frame keeps its size and the window scrolls. The look
+ * of a tile in each state is written once, whole, in a record: the live tile and the pinned sample of the state key draw
+ * from the same record.
  */
 
-/** The wrapper that gives the frame something to measure: a container the frame's `cqw` unit reads. */
-export const FRAME_WRAPPER_CLASS = '@container w-full max-w-5xl'
+/**
+ * The window the screen is seen through, and the grid that takes the keyboard. It is the container the frame's `cqw` unit
+ * reads (so it never takes its width from the frame), it scrolls sideways when the frame is wider (`overflow-x-auto`; a
+ * swipe or a wheel moves it, and a press of the remote pans it, smoothly when motion is allowed), it holds the rounded
+ * corners and the border so that they stay while the frame moves under them, and it draws the focus ring on its own edge so
+ * that the ring is in view at every pan.
+ */
+export const SCREEN_WINDOW_CLASS =
+  '@container w-full max-w-5xl overflow-x-auto overflow-y-hidden overscroll-x-contain rounded-xl border border-white/20 outline-none [scrollbar-width:thin] focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-sky-300 focus-visible:outline-offset-[-3px] motion-safe:scroll-smooth'
 
-/** The frame: a 16 by 9 screen with the TV's dark ground, clipping what runs past its edge. */
+/**
+ * The frame: a 16 by 9 screen with the TV's dark ground, clipping what runs past its edge. The screen sets its width (as
+ * wide as the window from 960 px up, 960 px below that) and its `font-size` (one unit), and `aspect-video` gives its height.
+ */
 export const FRAME_CLASS =
-  'relative aspect-video w-full overflow-hidden rounded-xl border border-white/20 bg-[radial-gradient(ellipse_at_30%_20%,#1f2a44_0%,#0b0f1a_70%)] text-white'
-
-/** The grid that holds the focusable tiles: it fills the frame, takes the keyboard, and rings the whole screen on focus. */
-export const GRID_CLASS =
-  'absolute inset-0 outline-none focus-visible:outline-solid focus-visible:outline-[0.5em] focus-visible:outline-sky-300 focus-visible:outline-offset-[-0.5em]'
+  'relative aspect-video overflow-hidden bg-[radial-gradient(ellipse_at_30%_20%,#1f2a44_0%,#0b0f1a_70%)] text-white'
 
 /** A row of the grid: it draws nothing, only groups its tiles for assistive technology. */
 export const ROW_CLASS = 'contents'
@@ -68,9 +76,15 @@ export const TILE_TEXT_CLASS = {
 export const ACTION_SECONDARY_CLASS =
   'items-center justify-center bg-white/15 text-white'
 
-/** The small tag on a tile that was selected. */
-export const SELECTED_TAG_CLASS =
-  'absolute top-[1.2em] left-[1.2em] rounded-[0.8em] bg-emerald-300 px-[1.2em] py-[0.4em] text-[2.2em] leading-none font-bold text-neutral-950'
+/** What the small tag on a selected tile shares at every size: its place, its shape and its paint. */
+const SELECTED_TAG_SHAPE_CLASS =
+  'absolute top-[1.2em] left-[1.2em] rounded-[0.8em] bg-emerald-300 px-[1.2em] py-[0.4em] leading-none font-bold text-neutral-950'
+
+/** The small tag on a tile that was selected: 2.4 units, which is 12 px at the smallest unit the screen is drawn at. */
+export const SELECTED_TAG_CLASS = `${SELECTED_TAG_SHAPE_CLASS} text-[2.4em]`
+
+/** The same tag on a sample of the state key, kept at the 2.2 units it was drawn at, so that the sample's look stays as it was. */
+export const SAMPLE_SELECTED_TAG_CLASS = `${SELECTED_TAG_SHAPE_CLASS} text-[2.2em]`
 
 /** The line along the safe margin. */
 export const SAFE_AREA_CLASS =
@@ -78,7 +92,7 @@ export const SAFE_AREA_CLASS =
 
 /** The caption on the safe margin's line. */
 export const SAFE_AREA_CAPTION_CLASS =
-  'absolute -top-[0.2em] right-[1em] -translate-y-full rounded-[0.5em] bg-amber-300 px-[0.8em] py-[0.3em] text-[2.2em] font-semibold text-neutral-950'
+  'absolute -top-[0.2em] right-[1em] -translate-y-full rounded-[0.5em] bg-amber-300 px-[0.8em] py-[0.3em] text-[2.4em] font-semibold text-neutral-950'
 
 /** The screen that the selected tile opens, over the home screen. */
 export const NOW_SHOWING_CLASS =

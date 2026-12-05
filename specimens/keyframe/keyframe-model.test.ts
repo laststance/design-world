@@ -14,8 +14,10 @@ import {
   placeOf,
   poseAt,
   snapTime,
+  thinGhosts,
   timeForKey,
   timeFromPointer,
+  wordingFor,
 } from './keyframe-model.ts'
 import type {
   KeyframeAction,
@@ -413,4 +415,219 @@ test('less motion asked for makes the state Reduced motion unless the reader is 
 
   // Assert
   expect(names).toEqual(['reduced', 'scrubbing', 'dragging'])
+})
+
+/**
+ * Makes the in-between frames of the first three keyframes the way the stage does: one every 100 ms with the place of the
+ * box at that time.
+ *
+ * @returns The eleven frames, each with its time and its place along the lane.
+ */
+function framesOfThree(): { ms: number; x: number }[] {
+  return ghostTimes().map((ms) => ({ ms, x: poseAt(THREE, ms).x }))
+}
+
+test('a lane 282 px wide keeps six of the eleven in-between boxes, the first and the last among them', () => {
+  // Arrange
+  const frames = framesOfThree()
+
+  // Act
+  const drawn = thinGhosts(frames, 282)
+
+  // Assert
+  expect(drawn.map((frame) => frame.ms)).toEqual([0, 100, 200, 300, 400, 1000])
+})
+
+test('a lane 330 px wide keeps seven boxes: the first five, the one at 700 ms and the last', () => {
+  // Arrange
+  const frames = framesOfThree()
+
+  // Act
+  const drawn = thinGhosts(frames, 330)
+
+  // Assert
+  expect(drawn.map((frame) => frame.ms)).toEqual([
+    0, 100, 200, 300, 400, 700, 1000,
+  ])
+})
+
+test('a wide lane keeps all eleven in-between boxes', () => {
+  // Arrange
+  const frames = framesOfThree()
+
+  // Act
+  const drawn = [1280, 1000, 960].map(
+    (laneWidth) => thinGhosts(frames, laneWidth).length,
+  )
+
+  // Assert
+  expect(drawn).toEqual([11, 11, 11])
+})
+
+test('a lane that is not measured yet keeps every box, so that the first paint draws all of them', () => {
+  // Arrange
+  const frames = framesOfThree()
+
+  // Act
+  const drawn = thinGhosts(frames, null)
+
+  // Assert
+  expect(drawn).toHaveLength(11)
+})
+
+test('a lane with no width, or a negative one, keeps the first and the last box and does not throw', () => {
+  // Arrange
+  const frames = framesOfThree()
+
+  // Act
+  const none = thinGhosts(frames, 0)
+  const negative = thinGhosts(frames, -20)
+
+  // Assert
+  expect(none.map((frame) => frame.ms)).toEqual([0, 1000])
+  expect(negative.map((frame) => frame.ms)).toEqual([0, 1000])
+})
+
+test('a last box that stands 1 px from the one before it keeps its place and the one before it gives way', () => {
+  // Arrange: on a lane 148 px wide a place of 1 % is 1 px, so the boxes stand at 24, 74, 123 and 124 px
+  const frames = [
+    { ms: 0, x: 0 },
+    { ms: 500, x: 50 },
+    { ms: 900, x: 99 },
+    { ms: 1000, x: 100 },
+  ]
+
+  // Act
+  const drawn = thinGhosts(frames, 148)
+
+  // Assert
+  expect(drawn.map((frame) => frame.ms)).toEqual([0, 500, 1000])
+})
+
+test('a motion that goes back along the lane keeps a box only when it stands 36 px or more from the last one drawn', () => {
+  // Arrange: on a lane 148 px wide the boxes stand at 24, 124, 74, 90 and 24 px
+  const frames = [
+    { ms: 0, x: 0 },
+    { ms: 250, x: 100 },
+    { ms: 500, x: 50 },
+    { ms: 750, x: 66 },
+    { ms: 1000, x: 0 },
+  ]
+
+  // Act
+  const drawn = thinGhosts(frames, 148)
+
+  // Assert
+  expect(drawn.map((frame) => frame.ms)).toEqual([0, 250, 500, 1000])
+})
+
+test('fewer than three boxes are all kept and an empty list stays empty', () => {
+  // Arrange
+  const two = [
+    { ms: 0, x: 10 },
+    { ms: 1000, x: 10 },
+  ]
+
+  // Act
+  const keptTwo = thinGhosts(two, 100)
+  const keptNone = thinGhosts([], 100)
+
+  // Assert
+  expect(keptTwo).toEqual(two)
+  expect(keptNone).toEqual([])
+})
+
+test('a box keeps its other fields when the boxes are thinned', () => {
+  // Arrange
+  const frames = [
+    { ms: 0, x: 0, opacity: 1 },
+    { ms: 500, x: 0.5, opacity: 0.5 },
+    { ms: 1000, x: 100, opacity: 0.2 },
+  ]
+
+  // Act
+  const drawn = thinGhosts(frames, 300)
+
+  // Assert
+  expect(drawn).toEqual([
+    { ms: 0, x: 0, opacity: 1 },
+    { ms: 1000, x: 100, opacity: 0.2 },
+  ])
+})
+
+test('with the system at no preference the first sentence, the lead and the key tell the reader to press Play', () => {
+  // Arrange
+  const first = initialKeyframeState().message
+
+  // Act
+  const words = wordingFor(first, false)
+
+  // Assert
+  expect(words.message).toBe(
+    'Drag the playhead to see the frames between the keyframes, drag a diamond to move a keyframe in time, or press Play.',
+  )
+  expect(words.lead).toBe(
+    "Each diamond pins the box's position and opacity at one time. Drag a diamond, drag the playhead, or press Play: the frames between the diamonds are worked out for you.",
+  )
+  expect(words.keyIntro).toBe(
+    'Every state of the animation, held still and named. Drag the playhead or a diamond above, or press Play, to see each one as it happens.',
+  )
+})
+
+test('with less motion asked for the first sentence, the lead and the key name the arrow keys and never say press Play', () => {
+  // Arrange
+  const first = initialKeyframeState().message
+
+  // Act
+  const words = wordingFor(first, true)
+
+  // Assert
+  expect(words.message).toBe(
+    'Drag the playhead to see the frames between the keyframes, or drag a diamond to move a keyframe in time. Focus either one and press the arrow keys to do the same from the keyboard.',
+  )
+  expect(words.lead).toBe(
+    "Each diamond pins the box's position and opacity at one time. Drag a diamond or the playhead, or focus one and use the arrow keys: the frames between the diamonds are worked out for you.",
+  )
+  expect(words.keyIntro).toBe(
+    'Every state of the animation, held still and named. Drag the playhead or a diamond above, or focus one and use the arrow keys, to see each one as it happens.',
+  )
+})
+
+test('a message that is not the first sentence is said as it is, under either setting', () => {
+  // Arrange
+  const message = 'Paused at 300 ms.'
+
+  // Act
+  const noPreference = wordingFor(message, false).message
+  const reduced = wordingFor(message, true).message
+
+  // Assert
+  expect(noPreference).toBe('Paused at 300 ms.')
+  expect(reduced).toBe('Paused at 300 ms.')
+})
+
+test('no message the reducer writes tells a reader of less motion to press Play, however the reader got there', () => {
+  // Arrange: the first sentence comes back when a keyframe nobody has is selected, and after Reset
+  const states = [
+    initialKeyframeState(),
+    run([{ type: 'select', id: 2 }]),
+    run([{ type: 'select', id: 99 }]),
+    run([{ type: 'select', id: null }]),
+    run([{ type: 'grab', target: 'playhead' }]),
+    run([{ type: 'grab', target: 'playhead' }, { type: 'release' }]),
+    run([{ type: 'add' }]),
+    run([{ type: 'add' }, { type: 'remove' }]),
+    run([{ type: 'scrub', ms: 300 }, { type: 'reset' }]),
+  ]
+
+  // Act
+  const messages = states.map(
+    (state) => wordingFor(state.message, true).message,
+  )
+
+  // Assert
+  expect(states[0]?.message).toContain('press Play')
+  expect(messages.filter((message) => message.includes('press Play'))).toEqual(
+    [],
+  )
 })
