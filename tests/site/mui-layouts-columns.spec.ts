@@ -108,11 +108,102 @@ async function measureFrame(page: Page): Promise<FrameMeasure> {
   })
 }
 
+/** The box of one letter of the text: where its top and its left edge stand. */
+interface LetterBox {
+  /** The letter's top edge, in CSS pixels. */
+  readonly top: number
+  /** The letter's left edge, in CSS pixels. */
+  readonly left: number
+}
+
+/** What one paragraph of the text shows: its letters and where each stands, and the lines each word touches. */
+interface ParagraphBoxes {
+  /** The paragraph's plain text. */
+  readonly text: string
+  /** The box of each letter, `null` where a letter has none (a space that ends a line). */
+  readonly boxes: readonly (LetterBox | null)[]
+  /** For each word, how many different lines (tops) its letters stand on. */
+  readonly linesOfWords: readonly number[]
+}
+
+/**
+ * Reads where every letter of the text stands, so that the lines can be counted outside the page.
+ *
+ * @param page - The page.
+ * @returns One entry for each paragraph of the text.
+ */
+async function readParagraphBoxes(page: Page): Promise<ParagraphBoxes[]> {
+  return page.evaluate(() => {
+    const read: ParagraphBoxes[] = []
+    // Each paragraph of the text, in the order a reader reads
+    for (const paragraph of document.querySelectorAll('.mc p')) {
+      const text = paragraph.firstChild
+      // A paragraph that holds no plain text has no lines to count
+      if (text?.nodeType !== Node.TEXT_NODE) {
+        continue
+      }
+      const data = text.textContent ?? ''
+      const boxAt = (start: number, end: number): DOMRect[] => {
+        const range = document.createRange()
+        range.setStart(text, start)
+        range.setEnd(text, end)
+        return [...range.getClientRects()]
+      }
+      read.push({
+        text: data,
+        boxes: [...data].map((_, index) => {
+          const [box] = boxAt(index, index + 1)
+          return box ? { top: box.top, left: box.left } : null
+        }),
+        linesOfWords: [...data.matchAll(/\S+/gu)].map(
+          (match) =>
+            new Set(
+              boxAt(match.index, match.index + match[0].length).map((box) =>
+                Math.round(box.top),
+              ),
+            ).size,
+        ),
+      })
+    }
+    return read
+  })
+}
+
+/**
+ * Cuts a paragraph into the lines the browser drew: a new line starts where the top changes or the letters jump to
+ * another column.
+ *
+ * @param paragraph - What {@link readParagraphBoxes} read of one paragraph.
+ * @returns The text of each line, in reading order.
+ */
+function linesOf(paragraph: ParagraphBoxes): string[] {
+  const lines: string[] = []
+  let previous: LetterBox | null = null
+  // Each letter that has a box, in reading order
+  for (const [index, box] of paragraph.boxes.entries()) {
+    // A letter with no box (a space that ends a line) starts no line
+    if (box === null) {
+      continue
+    }
+    const isNewLine =
+      previous === null ||
+      Math.abs(box.top - previous.top) > 3 ||
+      box.left < previous.left - 1 ||
+      box.left - previous.left > 40
+    // A new line opens a new string of letters
+    if (isNewLine) {
+      lines.push('')
+    }
+    lines[lines.length - 1] += paragraph.text.charAt(index)
+    previous = box
+  }
+  return lines
+}
+
 /**
  * Reads how many characters each line of the text holds, and how many words are broken across two lines.
  *
- * A line is a run of letters that share one top and follow each other; a new column starts a new line. The last line of
- * a paragraph is short by nature, so it is left out.
+ * The last line of a paragraph is short by nature, so it is left out.
  *
  * @param page - The page.
  * @returns The characters of every line but the last of each paragraph, and the number of words split over two lines.
@@ -120,59 +211,17 @@ async function measureFrame(page: Page): Promise<FrameMeasure> {
 async function measureLines(
   page: Page,
 ): Promise<{ readonly lengths: number[]; readonly brokenWords: number }> {
-  return page.evaluate(() => {
-    const lengths: number[] = []
-    let brokenWords = 0
-    // Each paragraph of the text, in the order a reader reads
-    for (const paragraph of document.querySelectorAll('.mc p')) {
-      const text = paragraph.firstChild
-      // A paragraph that holds no plain text has no lines to count
-      if (!text || text.nodeType !== Node.TEXT_NODE) {
-        continue
-      }
-      const data = text.textContent ?? ''
-      const lines: string[] = []
-      let previous: DOMRect | null = null
-      // Each letter, in reading order
-      for (let index = 0; index < data.length; index += 1) {
-        const range = document.createRange()
-        range.setStart(text, index)
-        range.setEnd(text, index + 1)
-        const rect = range.getClientRects()[0]
-        // A letter with no box (a space that ends a line) starts no line
-        if (!rect) {
-          continue
-        }
-        // A new line starts where the top changes or the letters jump to another column
-        const startsLine =
-          previous === null ||
-          Math.abs(rect.top - previous.top) > 3 ||
-          rect.left < previous.left - 1 ||
-          rect.left - previous.left > 40
-        // A new line opens a new string of letters
-        if (startsLine) {
-          lines.push('')
-        }
-        lines[lines.length - 1] += data.charAt(index)
-        previous = rect
-      }
-      lengths.push(...lines.slice(0, -1).map((line) => line.trim().length))
-      // A word that stands on two lines was broken inside
-      for (const match of data.matchAll(/\S+/gu)) {
-        const range = document.createRange()
-        range.setStart(text, match.index)
-        range.setEnd(text, match.index + match[0].length)
-        const tops = new Set(
-          [...range.getClientRects()].map((rect) => Math.round(rect.top)),
-        )
-        // A word that stands on two lines has two tops
-        if (tops.size > 1) {
-          brokenWords += 1
-        }
-      }
-    }
-    return { lengths, brokenWords }
-  })
+  const paragraphs = await readParagraphBoxes(page)
+  return {
+    lengths: paragraphs.flatMap((paragraph) =>
+      linesOf(paragraph)
+        .slice(0, -1)
+        .map((line) => line.trim().length),
+    ),
+    brokenWords: paragraphs
+      .flatMap((paragraph) => paragraph.linesOfWords)
+      .filter((lineCount) => lineCount > 1).length,
+  }
 }
 
 // Each window gets its own tests, which run in every browser of the matrix
