@@ -1,7 +1,7 @@
 - main:
   - heading "Stop pill" [level=1]
-  - paragraph: One pill says the state in words and is the stop. The panel buttons stay at its left, without plates.
-  - region "A screen with a bar along its top":
+  - paragraph: One pill in the menu bar says the state in words and is the stop. The panel buttons stay at its left, without plates.
+  - region "A screen with a menu bar along its top":
     - paragraph: Step 3 of 8 · Renaming invoices
     - button "Steps panel"
     - button "Log panel"

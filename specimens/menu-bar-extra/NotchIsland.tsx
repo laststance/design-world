@@ -2,7 +2,7 @@ import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
 
-import { ROUND_BUTTON_CLASS } from './class-names.ts'
+import { POPUP_MOTION_CLASS, ROUND_BUTTON_CLASS } from './class-names.ts'
 import { Desk } from './Desk.tsx'
 import type { BarControls, DeskState } from './Desk.tsx'
 import { Glyph } from './Glyph.tsx'
@@ -44,13 +44,15 @@ const STATES: readonly DeskState[] = [
  * Draws the island: a black capsule at the right end of the bar that holds the state's mark and the stop. It opens into
  * a panel below the bar with the state in words and every control labelled; it opens under the mouse pointer, on a press
  * and on the keyboard, and closes when the pointer or the focus leaves it and on Escape, which hands the focus back to
- * the capsule's own button.
+ * the capsule's own button. The panel is always in the page and closed by a mark (`data-closed`): it fades in from 95 % of
+ * its size and fades out to it, as the Base UI popups of the other entries do, and under reduced motion it shows and
+ * goes at once.
  *
  * @param bar - The desk's controls.
  * @returns The island with its panel.
  */
 function Island({ bar }: { readonly bar: BarControls }): ReactElement {
-  const { isOpen, setIsOpen, triggerRef, handlers } = useFlyout()
+  const { isOpen, onTriggerPress, triggerRef, handlers } = useFlyout()
   return (
     <div className="relative flex justify-end" {...handlers}>
       <div className="flex items-center gap-1 rounded-full bg-neutral-950 p-0.5 ring-1 ring-white/25">
@@ -59,9 +61,7 @@ function Island({ bar }: { readonly bar: BarControls }): ReactElement {
           aria-expanded={isOpen}
           aria-label={`${PHASE_WORDS[bar.phase]}. Open the controls`}
           className={ROUND_BUTTON_CLASS}
-          onClick={() => {
-            setIsOpen((wasOpen) => !wasOpen)
-          }}
+          onClick={onTriggerPress}
           ref={triggerRef}
           type="button"
         >
@@ -69,50 +69,49 @@ function Island({ bar }: { readonly bar: BarControls }): ReactElement {
         </button>
         <StopControls bar={bar} />
       </div>
-      {isOpen ? (
-        <div
-          aria-label="Macro controls"
-          className="absolute top-full right-0 z-20 mt-2 grid w-72 max-w-[calc(100vw-1.5rem)] gap-3 rounded-3xl bg-neutral-950 p-4 shadow-xl ring-1 ring-white/25"
-          id="island-panel"
-          role="group"
-        >
-          <p className="text-sm font-semibold">{PHASE_WORDS[bar.phase]}</p>
-          <div className="flex flex-wrap gap-2">
-            {bar.phase === 'waiting' ? (
-              <button
-                className="inline-flex min-h-11 items-center rounded-full bg-amber-400 px-4 text-sm font-semibold text-neutral-950 hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                onClick={bar.onAnswer}
-                type="button"
-              >
-                Answer
-              </button>
-            ) : null}
-            {isStoppable(bar.phase) ? (
-              <button
-                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-red-600 px-4 text-sm font-semibold text-white hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                onClick={bar.onStop}
-                type="button"
-              >
-                <Glyph name="stop" />
-                Stop
-              </button>
-            ) : null}
-            {bar.phase === 'stopped' ? (
-              <button
-                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-red-300 px-4 text-sm font-semibold text-red-100 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                onClick={bar.onClear}
-                type="button"
-              >
-                <Glyph name="clear" />
-                Clear stop
-              </button>
-            ) : null}
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <PanelButtons bar={bar} isLabelled />
-          </div>
+      <div
+        aria-label="Macro controls"
+        className={`absolute top-full right-0 z-20 mt-2 grid w-72 max-w-[calc(100vw-1.5rem)] origin-top-right gap-3 rounded-3xl bg-neutral-950 p-4 shadow-xl ring-1 ring-white/25 ${POPUP_MOTION_CLASS}`}
+        data-closed={isOpen ? undefined : ''}
+        id="island-panel"
+        role="group"
+      >
+        <p className="text-sm font-semibold">{PHASE_WORDS[bar.phase]}</p>
+        <div className="flex flex-wrap gap-2">
+          {bar.phase === 'waiting' ? (
+            <button
+              className="inline-flex min-h-11 items-center rounded-full bg-amber-400 px-4 text-sm font-semibold text-neutral-950 hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              onClick={bar.onAnswer}
+              type="button"
+            >
+              Answer
+            </button>
+          ) : null}
+          {isStoppable(bar.phase) ? (
+            <button
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-red-600 px-4 text-sm font-semibold text-white hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              onClick={bar.onStop}
+              type="button"
+            >
+              <Glyph name="stop" />
+              Stop
+            </button>
+          ) : null}
+          {bar.phase === 'stopped' ? (
+            <button
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-red-300 px-4 text-sm font-semibold text-red-100 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              onClick={bar.onClear}
+              type="button"
+            >
+              <Glyph name="clear" />
+              Clear stop
+            </button>
+          ) : null}
         </div>
-      ) : null}
+        <div className="flex flex-wrap gap-2">
+          <PanelButtons bar={bar} isLabelled />
+        </div>
+      </div>
     </div>
   )
 }

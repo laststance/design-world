@@ -14,7 +14,7 @@ interface MenuItem {
 }
 
 /** One menu of the bar. */
-interface Menu {
+export interface Menu {
   readonly id: MenuId
   /** The menu's name on the bar. */
   readonly label: string

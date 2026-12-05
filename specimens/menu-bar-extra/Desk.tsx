@@ -65,6 +65,12 @@ const PANEL_WORDS: Readonly<Record<PanelId, string>> = {
  * The five layouts (notch island, stop pill, icon ring, overflow and leading chip) render it and draw only the part of
  * the bar that differs.
  *
+ * The bar is one row from 640 px up: the chip when the layout has one, the status line (which takes the room that is
+ * left and ends in an ellipsis where it is too long) and the macro's controls at the right end. Under 640 px, where the
+ * controls alone fill most of a phone's width (292 px in the stage's window), the status line keeps its place at the
+ * start of a row of its own, and the controls stand together on the row under it, at the right end: a phase that adds
+ * a control (Answer) takes room at their left and moves none of the others.
+ *
  * @param props - The layout's title, its sentence, its named states and the function that draws its part of the bar.
  * @returns The desk.
  *
@@ -112,7 +118,7 @@ export function Desk({
         aria-label="A screen with a menu bar along its top"
         className="rounded-xl border border-white/15 bg-neutral-900"
       >
-        <div className="flex min-h-14 items-center gap-3 rounded-t-xl bg-slate-800 px-3 py-1">
+        <div className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 rounded-t-xl bg-slate-800 px-3 py-2 sm:flex-nowrap sm:py-1">
           <span
             aria-hidden="true"
             className="hidden shrink-0 gap-4 text-sm text-neutral-300 lg:flex"
@@ -122,10 +128,12 @@ export function Desk({
             <span>View</span>
           </span>
           {lead === undefined ? null : lead(bar)}
-          <p className="hidden min-w-0 flex-1 truncate text-sm text-neutral-200 sm:block">
+          <p className="min-w-0 flex-1 truncate text-sm text-neutral-200">
             {PHASE_STATUS_LINE[phase]}
           </p>
-          <div className="ml-auto min-w-0">{children(bar)}</div>
+          <div className="min-w-0 basis-full sm:ml-auto sm:basis-auto">
+            {children(bar)}
+          </div>
         </div>
         <div
           aria-hidden="true"

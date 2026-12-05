@@ -3,17 +3,15 @@ import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
 
-import {
-  BAR_ROW_CLASS,
-  ROUND_BUTTON_CLASS,
-  STOP_DISC_CLASS,
-} from './class-names.ts'
+import { BAR_ROW_CLASS } from './class-names.ts'
 import { Desk } from './Desk.tsx'
 import type { BarControls, DeskState } from './Desk.tsx'
+import { FadeStack } from './FadeStack.tsx'
+import type { FadeLayer } from './FadeStack.tsx'
 import { Glyph } from './Glyph.tsx'
 import { PHASE_WORDS } from './macro-model.ts'
+import type { MacroPhase } from './macro-model.ts'
 import { PanelButtons } from './PanelButtons.tsx'
-import { PhaseMark } from './PhaseMark.tsx'
 
 /** How long the words stay under the ring after the phase changes, in milliseconds. */
 const WORDS_MS = 5000
@@ -47,9 +45,108 @@ const STATES: readonly DeskState[] = [
 ]
 
 /**
+ * The five drawings of the ring, laid on each other: the arc that runs round the disc while the macro plays, the stop
+ * square it surrounds, the pause mark of a waiting macro, the return arrow of a stopped one and the grey dot of an idle
+ * one. A phase shows the layers {@link RING_LAYERS_OF} names, and a change of phase cross-fades them.
+ */
+const RING_LAYERS: readonly FadeLayer[] = [
+  {
+    id: 'arc',
+    node: (
+      <svg
+        aria-hidden="true"
+        className="absolute -inset-px size-11 motion-safe:animate-spin"
+        viewBox="0 0 44 44"
+      >
+        <circle
+          cx="22"
+          cy="22"
+          fill="none"
+          r="20"
+          stroke="#fb923c"
+          strokeDasharray="36 90"
+          strokeLinecap="round"
+          strokeWidth="3"
+        />
+      </svg>
+    ),
+  },
+  { id: 'stop', node: <Glyph name="stop" /> },
+  {
+    id: 'pause',
+    node: (
+      <span className="text-amber-300">
+        <Glyph name="pause" />
+      </span>
+    ),
+  },
+  { id: 'clear', node: <Glyph name="clear" /> },
+  {
+    id: 'dot',
+    node: (
+      <span className="text-neutral-400">
+        <Glyph name="dot" />
+      </span>
+    ),
+  },
+]
+
+/** The layers each phase shows. */
+const RING_LAYERS_OF: Readonly<Record<MacroPhase, readonly string[]>> = {
+  playing: ['arc', 'stop'],
+  waiting: ['pause'],
+  stopped: ['clear'],
+  idle: ['dot'],
+}
+
+/**
+ * The disc of the ring in each phase, as classes: a red ground while the macro plays, an amber line while it waits, a
+ * red line once it is stopped and a faint line while it is idle. Every phase has a line (clear where the disc is
+ * filled), and the disc is one box in all of them, so the ground and the line fade into the next phase's.
+ */
+const RING_LOOK: Readonly<Record<MacroPhase, string>> = {
+  playing: 'border-transparent bg-red-600 text-white hover:bg-red-700',
+  waiting: 'border-amber-300 bg-transparent text-neutral-100 hover:bg-white/15',
+  stopped: 'border-red-300 bg-transparent text-neutral-100 hover:bg-white/15',
+  idle: 'border-white/20 bg-transparent text-neutral-100',
+}
+
+/**
+ * Finds what pressing the ring does in the phase the macro is in.
+ *
+ * @param bar - The desk's controls.
+ * @returns The press's accessible name (which starts with the words the ring's own say) and what it runs; `null` while
+ * the macro is idle, when the ring holds no press.
+ */
+function ringActionOf(
+  bar: BarControls,
+): { readonly label: string; readonly onPress: () => void } | null {
+  // Each phase has its own press: playing stops, waiting answers, stopped clears and idle holds none
+  if (bar.phase === 'playing') {
+    return { label: 'Playing. Stop the macro', onPress: bar.onStop }
+  }
+  // Waiting: the ring answers the question
+  if (bar.phase === 'waiting') {
+    return {
+      label: 'Waiting for you. Answer the question',
+      onPress: bar.onAnswer,
+    }
+  }
+  // Stopped: the ring clears the stop
+  if (bar.phase === 'stopped') {
+    return { label: 'Clear the stop', onPress: bar.onClear }
+  }
+  return null
+}
+
+/**
  * Draws the ring, the one 44 px control that carries the state and the stop, and the words that open under it for a few
  * seconds after a change and while it is hovered or focused. The words are a picture of what a live region says in text,
  * so the visible words are hidden from assistive technology.
+ *
+ * The disc is one box in every phase and the press is a transparent button laid over it while the phase has one, so
+ * that a change of phase fades the disc's ground and line into the next ones and cross-fades the old drawing into the
+ * new ({@link FadeStack}), where it used to swap one button for another in a frame.
  *
  * @param props - The desk's controls.
  * @param props.bar - The desk's controls.
@@ -79,71 +176,32 @@ function Ring({ bar }: { readonly bar: BarControls }): ReactElement {
   const wordsClass = isRecent
     ? 'translate-y-0 opacity-100'
     : '-translate-y-1 opacity-0 group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:translate-y-0 group-hover:opacity-100'
-  let ring: ReactElement
-  // Each phase has its own ring: playing stops, waiting answers, stopped clears and idle is plain
-  if (bar.phase === 'playing') {
-    ring = (
-      <button
-        aria-label="Playing. Stop the macro"
-        className={STOP_DISC_CLASS}
-        onClick={bar.onStop}
-        type="button"
-      >
-        <svg
-          aria-hidden="true"
-          className="absolute inset-0 size-11 motion-safe:animate-spin"
-          viewBox="0 0 44 44"
-        >
-          <circle
-            cx="22"
-            cy="22"
-            fill="none"
-            r="20"
-            stroke="#fb923c"
-            strokeDasharray="36 90"
-            strokeLinecap="round"
-            strokeWidth="3"
-          />
-        </svg>
-        <Glyph name="stop" />
-      </button>
-    )
-  } else if (bar.phase === 'waiting') {
-    ring = (
-      <button
-        aria-label="Waiting for you. Answer the question"
-        className={`${ROUND_BUTTON_CLASS} border-amber-300`}
-        onClick={bar.onAnswer}
-        type="button"
-      >
-        <PhaseMark phase="waiting" />
-      </button>
-    )
-  } else if (bar.phase === 'stopped') {
-    ring = (
-      <button
-        aria-label="Clear the stop"
-        className={`${ROUND_BUTTON_CLASS} border-red-300`}
-        onClick={bar.onClear}
-        type="button"
-      >
-        <Glyph name="clear" />
-      </button>
-    )
-  } else {
-    ring = (
-      <span
-        aria-label="Idle"
-        className="inline-grid size-11 shrink-0 place-items-center rounded-full border border-white/20"
-        role="img"
-      >
-        <PhaseMark phase="idle" />
-      </span>
-    )
-  }
+  const action = ringActionOf(bar)
   return (
     <div className="group relative">
-      {ring}
+      <span
+        className={`relative inline-grid size-11 shrink-0 place-items-center rounded-full border motion-safe:transition-colors motion-safe:duration-150 ${RING_LOOK[bar.phase]}`}
+      >
+        <FadeStack
+          active={RING_LAYERS_OF[bar.phase]}
+          className="size-5"
+          layers={RING_LAYERS}
+        />
+        {action === null ? (
+          <span
+            aria-label="Idle"
+            className="absolute -inset-px rounded-full"
+            role="img"
+          />
+        ) : (
+          <button
+            aria-label={action.label}
+            className="absolute -inset-px cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            onClick={action.onPress}
+            type="button"
+          />
+        )}
+      </span>
       <span
         aria-hidden="true"
         className={`pointer-events-none absolute top-full right-0 z-20 mt-1 rounded-full bg-black px-3 py-1.5 text-sm font-medium whitespace-nowrap ring-1 ring-white/25 motion-safe:transition motion-safe:duration-200 ${wordsClass}`}

@@ -7,13 +7,17 @@
 export const ROUND_BUTTON_CLASS =
   'relative inline-grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border border-transparent text-neutral-100 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
-/** The stop control drawn as a red disc. */
+/** The stop control drawn as a red disc. Its line is clear, so that the outlined clear-stop disc takes its place without a change of size. */
 export const STOP_DISC_CLASS =
-  'relative inline-grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-red-600 text-white hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'relative inline-grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border border-transparent bg-red-600 text-white hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
-/** A pill-shaped control of the bar, 44 px high. */
-export const PILL_BUTTON_CLASS =
-  'relative inline-flex min-h-11 min-w-36 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+/**
+ * The box of the pill that is the state and the stop at once, 44 px high. Its width is the same in every phase: 136 px
+ * on a phone, where the three panel buttons and the pill fill the 342 px window of the stage in one row, and 144 px
+ * from 640 px up, and wider than the words of any phase ("Waiting for you"). The colours of a phase come with it.
+ */
+export const PILL_CLASS =
+  'relative inline-flex min-h-11 min-w-34 shrink-0 items-center justify-center rounded-full border px-3 text-sm font-semibold whitespace-nowrap sm:min-w-36 sm:px-4 motion-safe:transition-colors motion-safe:duration-150'
 
 /** A labelled button of an opened panel: an icon and its name, 44 px high. */
 export const LABELLED_BUTTON_CLASS =
@@ -22,3 +26,22 @@ export const LABELLED_BUTTON_CLASS =
 /** The row of the bar: the three panel buttons and the macro's own part. */
 export const BAR_ROW_CLASS =
   'flex min-w-0 flex-wrap items-center justify-end gap-1.5'
+
+/**
+ * What a small popup of the bar (the island's panel, the fan of the panel buttons) has in common with a Base UI popup next
+ * to it: it fades in from 95 % of its size and fades out to it over 150 ms. The popup is always in the page and is closed
+ * by the `data-closed` mark, which makes it `invisible` (a `visibility` change waits for the transition, so the popup is
+ * drawn until its fade has ended, and takes no press, no focus and no place in the accessibility tree once it has) and
+ * takes it out of reach of a press at once. Under reduced motion there is no transition: it shows and goes at once.
+ */
+export const POPUP_MOTION_CLASS =
+  'motion-safe:transition-[opacity,scale,visibility] motion-safe:duration-150 data-closed:pointer-events-none data-closed:invisible data-closed:scale-95 data-closed:opacity-0'
+
+/**
+ * The same fade for the name that stands under a control while the pointer rests on it or the keyboard is on it. The name
+ * is `invisible`, without opacity and at 95 % of its size at rest, and its group's hover and focus show it, so the
+ * leaving fade is the entering one run back. The name is in the page all the while and a press goes through it. It has
+ * no `data-closed` mark ({@link POPUP_MOTION_CLASS} has one): the group decides when it is open.
+ */
+export const TIP_MOTION_CLASS =
+  'invisible scale-95 opacity-0 motion-safe:transition-[opacity,scale,visibility] motion-safe:duration-150 group-focus-within:visible group-focus-within:scale-100 group-focus-within:opacity-100 group-hover:visible group-hover:scale-100 group-hover:opacity-100'
