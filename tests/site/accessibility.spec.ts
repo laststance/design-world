@@ -232,6 +232,87 @@ test('the Drawer page with the accessibility tree on the stage has no accessibil
   expect(results.violations).toEqual([])
 })
 
+test('the Principles page has no accessibility violations that axe finds', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/about')
+  // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
+  await page.evaluate(async () => {
+    await Promise.allSettled(
+      document.getAnimations().map(async (animation) => animation.finished),
+    )
+  })
+
+  // Act
+  const results = await new AxeBuilder({ page }).analyze()
+
+  // Assert
+  expect(results.violations).toEqual([])
+})
+
+test('the For agents page has no accessibility violations that axe finds', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/agents')
+  // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
+  await page.evaluate(async () => {
+    await Promise.allSettled(
+      document.getAnimations().map(async (animation) => animation.finished),
+    )
+  })
+
+  // Act
+  const results = await new AxeBuilder({ page }).analyze()
+
+  // Assert
+  expect(results.violations).toEqual([])
+})
+
+test('the Changelog page has no accessibility violations that axe finds', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/changelog')
+  // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
+  await page.evaluate(async () => {
+    await Promise.allSettled(
+      document.getAnimations().map(async (animation) => animation.finished),
+    )
+  })
+
+  // Act
+  const results = await new AxeBuilder({ page }).analyze()
+
+  // Assert
+  expect(results.violations).toEqual([])
+})
+
+test('the Changelog page with its filter in use has no accessibility violations that axe finds', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/changelog')
+  await page.getByRole('button', { name: 'Components', exact: true }).click()
+  await page.getByLabel('Name').fill('dra')
+  await expect(page.locator('[data-changelog-status]')).toHaveText(
+    'Showing 1 name in 1 version.',
+  )
+  // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
+  await page.evaluate(async () => {
+    await Promise.allSettled(
+      document.getAnimations().map(async (animation) => animation.finished),
+    )
+  })
+
+  // Act
+  const results = await new AxeBuilder({ page }).analyze()
+
+  // Assert
+  expect(results.violations).toEqual([])
+})
+
 // Every variant that has a file
 for (const { id: specimenId } of recordedVariants()) {
   test(`the specimen page of ${specimenId} has no accessibility violations that axe finds`, async ({

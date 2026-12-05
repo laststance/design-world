@@ -2,6 +2,8 @@ import { defineComponents } from 'blume'
 
 import MobileNav from './components/MobileNav.astro'
 import SiteHeader from './components/SiteHeader.astro'
+import AgentAddresses from './features/agents/AgentAddresses.astro'
+import Changelog from './features/changelog/Changelog.astro'
 import DecisionPage from './features/decision/DecisionPage.astro'
 import EntryPage from './features/entry/EntryPage.astro'
 import GalleryRows from './features/galleries/GalleryRows.astro'
@@ -32,5 +34,7 @@ export default defineComponents({
     GalleryRows,
     PickRows,
     PickPage,
+    AgentAddresses,
+    Changelog,
   },
 })

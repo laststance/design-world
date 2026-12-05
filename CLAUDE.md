@@ -52,7 +52,10 @@ A reference site about interface design for developers who build UI with a codin
 
 ## Layout
 
-- `content/`: Blume's content root. `index.mdx` is the home page and `licence.mdx` the licence page. `atlas/index.mdx`
+- `content/`: Blume's content root. `index.mdx` is the home page and `licence.mdx` the licence page. `about.mdx`
+  (Principles, `/about`), `agents.mdx` (For agents, `/agents`) and `changelog.mdx` (`/changelog`) are the pages of the
+  About section, written by hand and live in every build (`ABOUT_PAGES` in `lib/site.ts`). `CHANGELOG.md` at the root
+  holds the versions of the site (format in its opening lines, codes DW2201 to DW2206). `atlas/index.mdx`
   is the Atlas index. `atlas/<area>/index.mdx` is the index of one of the 14 areas (`AREA_IDS` in `lib/schemas.ts`):
   body `<AreaEntries area="<area>" />`. `atlas/<area>/<entry-id>.mdx` is an entry (`type: term`, body
   `<EntryPage />`). `decisions/<slug>.mdx` is a decision (`type: decision`, body the article inside `<DecisionPage>`).
@@ -89,6 +92,8 @@ A reference site about interface design for developers who build UI with a codin
   - `galleries/`: the Galleries page's two lists and the pick page (`gallery-lists.ts`, `pick-view.ts`,
     `gallery-markdown.ts`, `GalleryRows.astro`, `PickRows.astro`, `PickPage.astro`).
   - `licence/`: the licence page's links. `page-actions/`: "Copy page" and "Report a problem".
+  - `agents/`: the list of addresses of "For agents" (`agent-addresses.ts`, written from the catalog). `changelog/`:
+    the changelog page's rows and filter (`changelog-view.ts`, `changelog-filter.ts`, `changelog-markdown.ts`).
   - A link inside a sentence is no 44px target on a touch screen (`tests/site/touch.spec.ts` fails on one), so a page's
     links stand as rows or controls.
 - `specimens/`: the running variants (React, Base UI, Tailwind). `specimens/<entry-id>/` holds an entry's specimens,
@@ -118,6 +123,8 @@ A reference site about interface design for developers who build UI with a codin
   (`specimen-recording.ts`); it never removes a file, and every file it writes can be made again from the code.
   `check-content.ts` (`pnpm check`) runs Blume's check and fails on any diagnostic and any warning.
   `fix-keywords.ts` with `entry-keywords.ts` (`pnpm keywords:fix`) writes the derived search keywords into the entries.
+  `changelog-draft.ts` (`pnpm changelog:draft`, git through `changelog-git.ts`) prints the next version's section of
+  `CHANGELOG.md`: the counts of the catalog and the names added since the last tag.
   `search-dev-set.ts` (`pnpm search:dev`, after `pnpm build`) ranks the development questions of
   `lib/search-dev-questions.json` with the search box's own engine and prints the top-3 rate and the misses. The set is
   read while tuning the ranking: never add a question's words to an entry, and never let a rule name one entry.
@@ -150,6 +157,9 @@ A reference site about interface design for developers who build UI with a codin
     names). Those names list the ways the hosts' documentation names today, and a new way needs its name added.
   - `section-llms.ts` writes `<section>/llms-full.txt` for each live section and gives llms.txt the sentence that names
     them.
+  - `changelog.ts` reads `CHANGELOG.md` (one reader, with its own codes DW2201 to DW2206; `blume.config.ts` reads it
+    at load, so a wrong line fails every command), and `changelog-draft.ts` makes the next version's section from the
+    catalog.
   - `inventory.ts` is the one reader of `inventory.json`, the list of the world's interface names in the order of how
     many sources hold them (`PRODUCT_GOAL.md`, "載せるもの 3"). A row has a name, its other spellings, one of the goal's
     thirteen categories and the pages of the sources that hold it: names and addresses only, never a definition or a

@@ -49,6 +49,14 @@ export const CONTENT_PROBLEMS = {
   DW1806: 'Two picks have one title',
   DW1807: "A page in the galleries' folder is no galleries page and no pick",
   DW1808: 'A pick gives one address twice',
+  DW2201: 'A line of CHANGELOG.md is not in the format of a version',
+  DW2202:
+    'A version of CHANGELOG.md lacks a field or a section, or has one twice',
+  DW2203: 'A number or a date of CHANGELOG.md is not valid',
+  DW2204: 'The versions of CHANGELOG.md are repeated or out of order',
+  DW2205:
+    'A version of CHANGELOG.md names an area that does not exist, or one twice',
+  DW2206: 'The numbers of a version of CHANGELOG.md do not add up',
 } as const
 
 /**

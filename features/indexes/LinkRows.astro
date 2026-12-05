@@ -8,7 +8,8 @@
  * Rendered by {@link LiveContents}, {@link AtlasAreas} and {@link AreaEntries} while their pages render; they only
  * ever pass live areas and entries the build publishes. {@link LicenceLinks} renders it too, for the licence page's
  * links, which lead out of the site, and so do the Galleries page's two lists and a pick's list of parts (`details`
- * give a gallery's row its two further lines).
+ * give a gallery's row its two further lines). {@link AgentAddresses} uses it for the files an agent reads, which a
+ * row marks `isFile` so that the client router leaves them to the browser.
  *
  * @example
  * ```astro
@@ -32,6 +33,8 @@ interface Props {
       readonly label: string
       readonly text: string
     }[]
+    /** Whether the row leads to a file (Markdown, JSON, plain text) that the client router must not try to swap in. */
+    readonly isFile?: boolean
   }[]
 }
 
@@ -46,7 +49,10 @@ const { rows } = Astro.props
         {rows.map((row) => (
           <li>
             {/* The words alone are shared with the page: the link, whose target is the whole row, takes a press always */}
-            <a href={row.address}>
+            <a
+              href={row.address}
+              data-astro-reload={row.isFile ? '' : undefined}
+            >
               <span class="row-title" style={row.titleStyle}>
                 {row.title}
               </span>
@@ -147,6 +153,8 @@ const { rows } = Astro.props
   .row-title {
     display: inline-block;
     text-decoration: inherit;
+    /* An address has no space to break at: it breaks anywhere rather than reach past the row */
+    overflow-wrap: anywhere;
   }
 
   /* The whole row is the link's target, as its shade suggests; it reaches below the row by its 1px line and as much as

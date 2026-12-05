@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-test('the top bar links the sections that have something published, in the order of the sections, and marks Atlas as the section of an entry page', async ({
+test('the top bar links the sections that have something published, in the order of the sections, About among them, and marks Atlas as the section of an entry page', async ({
   page,
 }) => {
   // Arrange
@@ -12,13 +12,19 @@ test('the top bar links the sections that have something published, in the order
     .locator('[data-blume-header]')
     .getByRole('navigation', { name: 'Sections' })
     .getByRole('link')
-  const published = ['Decisions', 'Atlas', 'Variants', 'Galleries']
+  const published = ['Decisions', 'Atlas', 'Variants', 'Galleries', 'About']
   const labels = (await sectionLinks.allInnerTexts()).filter((label) =>
     published.includes(label),
   )
 
   // Assert
-  expect(labels).toEqual(['Decisions', 'Atlas', 'Variants', 'Galleries'])
+  expect(labels).toEqual([
+    'Decisions',
+    'Atlas',
+    'Variants',
+    'Galleries',
+    'About',
+  ])
   await expect(sectionLinks.getByText('Decisions')).toHaveAttribute(
     'href',
     '/decisions',
@@ -43,6 +49,13 @@ test('the top bar links the sections that have something published, in the order
     'aria-current',
   )
   await expect(sectionLinks.getByText('Galleries')).not.toHaveAttribute(
+    'aria-current',
+  )
+  await expect(sectionLinks.getByText('About')).toHaveAttribute(
+    'href',
+    '/about',
+  )
+  await expect(sectionLinks.getByText('About')).not.toHaveAttribute(
     'aria-current',
   )
 })

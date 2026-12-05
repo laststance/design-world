@@ -27,6 +27,7 @@ import type {
   VariantData,
 } from './schemas.ts'
 import { deriveSearchKeywords } from './search-keywords.ts'
+import { ABOUT_PAGES } from './site.ts'
 
 /** The folder Blume reads pages from (`content.root` in blume.config.ts). */
 export const CONTENT_FOLDER = 'content'
@@ -1609,6 +1610,11 @@ const PLACE_HOLDS_SOMETHING: ReadonlyMap<
   [VARIANTS_ADDRESS, (catalog) => catalog.variants.length > 0],
   // The Galleries page lists the galleries
   [GALLERIES_ADDRESS, (catalog) => catalog.galleries.length > 0],
+  // The pages of the About section are written by hand, so they stand in every build
+  ...ABOUT_PAGES.map((page): [string, (catalog: Catalog) => boolean] => [
+    page.path,
+    () => true,
+  ]),
 ])
 
 /**
@@ -1617,7 +1623,8 @@ const PLACE_HOLDS_SOMETHING: ReadonlyMap<
  * place. An area is live while it holds an entry; any other place is live while what it lists is published
  * ({@link PLACE_HOLDS_SOMETHING}): the Atlas while one of its areas is, the A to Z index while an entry is, the
  * Decisions index while a decision is, the Variants index while a variant is, the Galleries while its page lists a
- * gallery. A section that has no landing page yet is not live.
+ * gallery, and the pages of the About section ({@link ABOUT_PAGES}) always. A section that has no landing page yet is
+ * not live.
  *
  * {@link liveAreas} and {@link unpublishedIndexPages} ask it for the areas, and the top bar and the menu for the
  * sections ({@link liveSectionLinks}).

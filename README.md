@@ -21,6 +21,7 @@ pnpm build:hosted     # the same build with a base address, moved to .hosted-bui
 pnpm preview          # serve the build at http://localhost:4321
 pnpm specimens:record # build, then record each variant's still and accessibility tree
 pnpm keywords:fix     # write each entry's derived search keywords
+pnpm changelog:draft  # print the next version's section for CHANGELOG.md, from the catalog and git
 pnpm search:dev       # after pnpm build: rank the development questions with the search box's engine, print the top-3 rate
 pnpm live production  # ask the deployed site what it answers (the Live workflow runs it after each deployment)
 ```
@@ -125,6 +126,33 @@ file.
   React component. An `.html` specimen is markup with an optional `<style>` block and no script, which
   `specimens/StaticSpecimen.tsx` renders. A page loads the code of its own specimen only. A variant file whose
   `specimen` names no file fails the build (DW1308).
+
+## The About pages and the changelog
+
+Three pages of the About section are written by hand and stand in every build (`ABOUT_PAGES` in `lib/site.ts`, which
+`isLive` judges live): Principles at `/about`, For agents at `/agents` and the Changelog at `/changelog`. The top bar
+links About, the footer of every page links the three and the licence, and the page tree lists them.
+
+- **Principles** (`content/about.mdx`) says what the site is for, how an entry is made, what is published and what
+  never goes in, in plain prose.
+- **For agents** (`content/agents.mdx`) is a quickstart and a list of the addresses an agent can read. It describes
+  only what the site answers: `llms.txt`, `llms-full.txt` and each section's file, a page as Markdown, the JSON API
+  under `/api/docs` with `openapi.json`, and a variant's JSON file, specimen page and still. There is no MCP server.
+  `features/agents/agent-addresses.ts` writes the list from the catalog, and `tests/site/agents.spec.ts` asks the
+  build for every address on it.
+- **Changelog** (`content/changelog.mdx`) lists each version of the site from `CHANGELOG.md` as a row, newest first,
+  with filters by area and by the words of a name (`features/changelog/`). `lib/changelog.ts` parses the file and
+  fails every command, with a code from `ERRORS.md` (DW2201 to DW2206), on a line that is not in its format.
+
+`CHANGELOG.md` holds one section for each version, newest first. A section's heading is `## v1 (2026-12-06)`, and the
+oldest, the state the goal started from, is `## Baseline (2026-12-03)`. Under it stand the fields Commit, Entries,
+Variants, Areas (`1 of 12`) and Findings (a whole number or `not run` for each of `/design-review`, `/visual-lint`, the
+web-designer agent and `/make-interfaces-feel-better`), then `### Entries by area` (`- components: 12`) and
+`### Names added` (`- components: Drawer; Modal`, names split by `;`). `pnpm changelog:draft` prints the section of the
+next version: the next number, the commit checked out, the counts of the catalog, and the names added since the last
+tag (the newest `v1`, `v2` and so on; without one, since the commit of the newest version in the file), with the four
+reviews as `not run` for whoever runs them to replace. It writes no file: the section goes to standard output (run it as
+`pnpm -s changelog:draft` to keep pnpm's own line out of it) and what it counted from to standard error.
 
 ## The inventory
 
