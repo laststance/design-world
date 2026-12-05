@@ -151,6 +151,8 @@ test('the give of a press, what is on the control drawn at 0.96 of its size, mov
     const page = await context.newPage()
     await page.goto('/atlas/components/drawer')
     const copyPage = page.getByRole('button', { name: 'Copy page' })
+    // The page's actions stand under the first screen: the pointer presses what is in view
+    await copyPage.scrollIntoViewIfNeeded()
     const box = await copyPage.boundingBox()
     // A control the page does not show cannot be pressed
     if (box === null) {

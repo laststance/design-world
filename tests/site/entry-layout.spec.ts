@@ -127,7 +127,7 @@ test('at 1024, 1280, 1440 and 1920 px the stage draws the window at 0.85 of its 
   // A test for each width, so that the width that fails names itself
   for (const { width, scale } of [
     { width: 1024, scale: 1 },
-    { width: 1280, scale: 0.898 },
+    { width: 1280, scale: 0.914 },
     { width: 1440, scale: 1 },
     { width: 1920, scale: 1 },
   ]) {
@@ -142,7 +142,7 @@ test('at 1024, 1280, 1440 and 1920 px the stage draws the window at 0.85 of its 
   // Assert
   expect(found).toEqual([
     '1024: unscaled 1',
-    '1280: scaled 0.898',
+    '1280: scaled 0.914',
     '1440: scaled 1',
     '1920: scaled 1',
   ])
@@ -293,7 +293,7 @@ test('no line of the decision page is over 75 characters at 1280: its sentence, 
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/decisions/drawer-over-or-beside')
   const selectors = [
-    '.decision-lead',
+    '.page-lead',
     '.decision-choose td',
     '.decision-article p',
     '.decision-article td',

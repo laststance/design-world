@@ -244,9 +244,9 @@ characters (`DW1112`).
   the definition's is bounded by the measure (five lines at most). A device with a touch screen puts the label's
   strip (60px) at the top of the view; the strip counts in the 560px.
 - The stage is as wide as the page's column allows and is never drawn smaller than 0.85 of its window, so a
-  specimen's text is read in place. Without a touch screen at 1280 by 800 the stage is 920px wide (0.898 of its
-  window), its view starts at 300px and is 517px high: the whole stage is in the first screen from 818px high, and at
-  720px high the top 82% of it is. The page scrolls to the rest: the first screen is not narrowed to fit a short
+  specimen's text is read in place. Without a touch screen at 1280 by 800 the stage is 936px wide (0.914 of its
+  window), its view starts at 300px and is 527px high: the whole stage is in the first screen from 827px high, and at
+  720px high the top 80% of it is. The page scrolls to the rest: the first screen is not narrowed to fit a short
   window, since a narrower stage would draw the specimen's text smaller. Under a coarse primary pointer (a tablet) the
   window is not scaled and keeps its height at any width: the view is 636px high (the 576px window under the label's
   strip), and the whole stage is in the first screen from 977px high at 768 wide.
