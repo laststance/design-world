@@ -10,9 +10,14 @@ export const RADIO_ROW_CLASS = 'flex flex-wrap items-center gap-x-3 gap-y-2'
 /** The setting's name. */
 export const RADIO_LABEL_CLASS = 'text-sm font-medium text-neutral-300'
 
-/** The group of choices: one pill that holds them side by side. */
+/**
+ * The group of choices: one track that holds them side by side. Its corners are 27px, half of the 54px of a row (a
+ * choice of 44px, 4px of padding and a border on each side), so that a single row is a capsule and a second row, where a
+ * phone's window has no room for the choices side by side, makes a rounded box and never an oval. The choices' own
+ * round edge is concentric with it: 22px and 4px of padding and 1px of border.
+ */
 export const RADIO_GROUP_CLASS =
-  'inline-flex flex-wrap gap-1 rounded-full border border-white/10 bg-neutral-900 p-1'
+  'inline-flex flex-wrap gap-1 rounded-[27px] border border-white/10 bg-neutral-900 p-1'
 
 /** One choice: a pill 44 px tall, filled when it is the one chosen, with a ring for the keyboard. */
 export const RADIO_CHOICE_CLASS =
