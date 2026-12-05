@@ -62,7 +62,7 @@ jobs:
           name: site-builds
 
       - name: Install the browser for Playwright
-        run: pnpm exec playwright install --with-deps chromium
+        run: pnpm exec playwright install --with-deps chromium webkit
 
       - name: Link the build to its modules
         run: ln -s "$(dirname "$(realpath node_modules/blume)")" .blume/node_modules
@@ -83,9 +83,10 @@ jobs:
           pnpm exec playwright test --project=chromium --reporter=list \
             tests/site/pointer-targets.spec.ts tests/site/specimen-keyboard.spec.ts tests/site/stills.spec.ts \
             tests/site/lens.spec.ts tests/site/ten-foot-ui.spec.ts tests/site/variants-index.spec.ts \
+            tests/site/touch.spec.ts tests/site/entry-layout.spec.ts \
             -g "$GREP"
         env:
-          GREP: (with a mouse, every link and control of / takes a press over 40 by 40 px at 1280)|(every Tab stop of a specimen page .*${{ env.SCHEDULER_PART }})|(chat-bubble--terminal-transcript)|(a swipe on the screen scrolls it sideways)|(keeps the double ring of the focus mark)
+          GREP: (with a mouse, every link and control of / takes a press over 40 by 40 px at 1280)|(every Tab stop of a specimen page .*${{ env.SCHEDULER_PART }})|(chat-bubble--terminal-transcript)|(a swipe on the screen scrolls it sideways)|(keeps the double ring of the focus mark)|(on a phone the top bar and the entry page offer targets)|(on a phone "Kept because" stays on one line)
 
       - name: The two swipes of the remote's screen on this machine
         if: ${{ always() }}
@@ -97,3 +98,12 @@ jobs:
           pnpm exec playwright test --project=chromium --reporter=list \
             tests/site/home-parts.spec.ts tests/site/front-doors.spec.ts tests/site/pointer-targets.spec.ts \
             tests/site/found-colour-misc.spec.ts tests/site/variants-index.spec.ts
+
+      # The stage test that flaked in WebKit (#237): main's test and this branch's, ten times each, one worker
+      - name: The stage test in WebKit, main's version and this branch's, ten times each
+        if: ${{ always() }}
+        run: |
+          pnpm exec playwright test --project=webkit --reporter=list --workers=1 --repeat-each=10 \
+            tests/site/zz-stage-old.spec.ts -g "there is no strip to say how to leave" || true
+          pnpm exec playwright test --project=webkit --reporter=list --workers=1 --repeat-each=10 \
+            tests/site/stage.spec.ts -g "there is no strip to say how to leave"
