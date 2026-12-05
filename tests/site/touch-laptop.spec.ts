@@ -49,13 +49,14 @@ test('on a laptop with a touch screen the label that lets the reader into the sp
           Math.round(labelBox.y + labelBox.height - view.y),
           Math.round(specimen.y - view.y),
           Math.round(specimen.width),
-          Math.round(specimen.height),
+          // 920 by 517.5 (0.898 of 1024 by 576): rounded down, so that a hair of drift cannot tip it
+          Math.floor(specimen.height),
           Math.round(operateBox.y - view.y),
           Math.round(operateBox.height - view.height),
           // A difference a hair under 0 rounds to -0, which toEqual tells from 0: adding 0 makes it 0
         ].map((px) => px + 0)
       : null,
-  ).toEqual([8, 52, 60, 920, 518, 0, 0])
+  ).toEqual([8, 52, 60, 920, 517, 0, 0])
 })
 
 test('on a laptop with a touch screen the strip offers "Leave the specimen" while the reader is inside the specimen, a target at least 44 px each way in the place of the label, which leaves the specimen with focus on "Operate the specimen"', async ({

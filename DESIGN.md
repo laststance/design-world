@@ -133,7 +133,8 @@ other names as plain text (each name one unit: a line breaks between names, neve
 one to three near entries, each a row (its title, which leads to the entry, and its difference in a few words; the
 whole row is the target), and the page's actions at the right ("Copy page", a dark grey pill, and a "Report a
 problem" link). The facts stand under the first screen because their length is not bounded (up to five names and
-three rows), and the specimen must start high on a phone whatever they are. Then the section Variants (one row per
+three rows), and the specimen must start high on a phone whatever they are. A label stands 4px from its own words
+and at least twice that from the pair above it (24px), so that a pair reads as one thing. Then the section Variants (one row per
 variant: its name linking to `?variant=<id>`, its credit, why it was kept), then the sections Read and See (left out
 when empty), each under a 26px heading with its count beside it. The sections' rules go to the column's right edge,
 the edge of the first screen and of the pager; the words in a row stop at the measure. There is no Check section: the

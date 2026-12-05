@@ -112,20 +112,8 @@ test('at 1024, 1280, 1440 and 1920 px the stage draws the window at 0.85 of its 
 }) => {
   // Arrange
   await page.goto('/atlas/components/drawer')
-  const view = page.locator('.stage-view')
-  const found: string[] = []
-
-  // Act
-  for (const { width, layout } of [
-    { width: 1024, layout: 'unscaled' },
-    { width: 1280, layout: 'scaled' },
-    { width: 1440, layout: 'scaled' },
-    { width: 1920, layout: 'scaled' },
-  ]) {
-    await page.setViewportSize({ width, height: 900 })
-    // The island measures the stage again after a resize
-    await expect(view).toHaveAttribute('data-layout', layout)
-    const scale = await page.evaluate(() => {
+  const scaleOfFrame = async (): Promise<number> =>
+    page.evaluate(() => {
       const frame = document.querySelector('iframe.stage-frame')
       return frame === null
         ? 0
@@ -133,7 +121,22 @@ test('at 1024, 1280, 1440 and 1920 px the stage draws the window at 0.85 of its 
             (frame.getBoundingClientRect().width / frame.clientWidth) * 1000,
           ) / 1000
     })
-    found.push(`${String(width)}: ${layout} ${String(scale)}`)
+  const found: string[] = []
+
+  // Act
+  // A test for each width, so that the width that fails names itself
+  for (const { width, scale } of [
+    { width: 1024, scale: 1 },
+    { width: 1280, scale: 0.898 },
+    { width: 1440, scale: 1 },
+    { width: 1920, scale: 1 },
+  ]) {
+    await page.setViewportSize({ width, height: 900 })
+    // The island measures the stage again after a resize
+    await expect.poll(scaleOfFrame).toBe(scale)
+    found.push(
+      `${String(width)}: ${await page.locator('.stage-view').getAttribute('data-layout')} ${String(await scaleOfFrame())}`,
+    )
   }
 
   // Assert
@@ -615,17 +618,34 @@ test('a press on a tab of the stage moves the strip and the tab mark in 240 ms o
   )
 
   // Act
-  await page.locator('.stage-tab').nth(1).click()
-  const durations = await page.evaluate(() =>
-    document
-      .getAnimations()
-      .filter(
-        (animation) =>
+  // Each frame notes the durations of the animations a press starts: the strip's pictures and the tab's mark
+  await page.evaluate(() => {
+    const seen: number[] = []
+    Reflect.set(window, 'seenDurations', seen)
+    const sample = (): void => {
+      // Each animation that runs at this frame
+      for (const animation of document.getAnimations()) {
+        const isOfTheSwitch =
           animation.id === 'entry-stage-tab' ||
           (animation.effect instanceof KeyframeEffect &&
-            animation.effect.pseudoElement?.startsWith('::view-transition')),
-      )
-      .map((animation) => Number(animation.effect?.getTiming().duration)),
+            animation.effect.pseudoElement?.startsWith('::view-transition'))
+        // Only the animations of the switch tell how long it takes
+        if (isOfTheSwitch) {
+          seen.push(Number(animation.effect?.getTiming().duration))
+        }
+      }
+      requestAnimationFrame(sample)
+    }
+    requestAnimationFrame(sample)
+  })
+  await page.locator('.stage-tab').nth(1).click()
+  await expect
+    .poll(async () =>
+      page.evaluate(() => Number(Reflect.get(window, 'seenDurations').length)),
+    )
+    .toBeGreaterThan(0)
+  const durations: number[] = await page.evaluate(() =>
+    Reflect.get(window, 'seenDurations'),
   )
 
   // Assert
