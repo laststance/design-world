@@ -554,6 +554,41 @@ test.describe(
         ).toBeVisible()
       })
 
+      // protects=a category never riding on colour alone; fails_when=a bar of either palette has no name or no figure beside it; no_claim=the contrast of the words
+      test('writes the name and the share of every bar of both palettes beside it, so that colour is never the only sign', async ({
+        page,
+      }) => {
+        // Arrange
+        await page.setViewportSize({ width: 1280, height: 800 })
+        await openSpecimen(page, VARIANT)
+
+        // Act
+        const rows = await page
+          .locator('.chart li')
+          .evaluateAll((items) =>
+            items.map(
+              (item) =>
+                `${item.querySelector('.name')?.textContent ?? ''} ${item.querySelector('.num')?.textContent ?? ''}`,
+            ),
+          )
+
+        // Assert
+        expect(rows).toEqual([
+          'Bike 28%',
+          'Bus 22%',
+          'Tram 17%',
+          'Walk 15%',
+          'Car 12%',
+          'Ferry 6%',
+          'Bike 28%',
+          'Bus 22%',
+          'Tram 17%',
+          'Walk 15%',
+          'Car 12%',
+          'Ferry 6%',
+        ])
+      })
+
       // protects=the four views by mouse and keyboard; fails_when=a view cannot be chosen or its note does not show; no_claim=touch (the next test)
       test('lets a reader choose each of the four views with the mouse and with the arrow keys, and each shows its own note', async ({
         page,

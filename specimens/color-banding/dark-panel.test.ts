@@ -9,7 +9,6 @@ import {
 } from '../../lib/banding-levels.ts'
 import { toHex } from '../../lib/colour-vision.ts'
 
-
 /** The text of the specimen: the page and the style block that draws its panel. */
 const SPECIMEN = readFileSync(
   new URL('./dark-panel.html', import.meta.url),

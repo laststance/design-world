@@ -106,7 +106,7 @@ test('keeps the six bars between lightness 0.72 and 0.78 and at least 48 degrees
   // Assert
   expect(lowest.toFixed(2)).toBe('0.72')
   expect(highest.toFixed(2)).toBe('0.78')
-  expect(SPECIMEN).toContain('data-fig="lightness">0.72 to 0.78<')
+  expect(SPECIMEN).toMatch(/data-fig="lightness"\s*>0\.72 to 0\.78</u)
   expect(hueGap).toBeGreaterThanOrEqual(48)
   expect(SPECIMEN).toContain('at least 48 degrees apart')
 })
