@@ -2,6 +2,7 @@ import { realpathSync } from 'node:fs'
 import { join, posix, resolve } from 'node:path'
 
 import { INVENTORY_FILE } from '../lib/inventory.ts'
+import { REVIEWS_FOLDER } from '../lib/review-record.ts'
 
 /**
  * The specimen route, as a path from the project's folder. The integration in `blume.config.ts` mounts it while the
@@ -43,12 +44,13 @@ const ROOT_DOCUMENTS = [
   'DESIGN.md',
   'ERRORS.md',
   'PRODUCT_GOAL.md',
+  'PR_CYCLE.md',
   'README.md',
 ]
 
 /**
  * Lists the paths a build's style sheets must not read for classes, beside what Blume has them read (the whole
- * project): the tests, the scripts, every test file, the documents at the root and the inventory of names. None of
+ * project): the tests, the scripts, every test file, the documents at the root, the inventory of names and the version files of the reviews. None of
  * them is a source of the site's styles, and they name classes in prose, in expected values and in a list of the
  * world's interface names (`container`, `table`, `grid`), for which Tailwind would otherwise write rules. Every specimen is part of every build, so nothing of `specimens/` is left out.
  *
@@ -72,6 +74,7 @@ export function sourcesLeftOutOfStyles(projectRoot: string): string[] {
     join(projectRoot, '**', '*.test.{ts,tsx}'),
     ...ROOT_DOCUMENTS.map((document) => join(projectRoot, document)),
     join(projectRoot, INVENTORY_FILE),
+    join(projectRoot, REVIEWS_FOLDER),
   ].map((path) => toVitePath(path))
 }
 

@@ -1,0 +1,635 @@
+import { parseArgs } from 'node:util'
+
+import { z } from 'zod'
+
+import { PRODUCTION_ADDRESS } from './live-site.ts'
+
+/** The three engines the production QA opens every address in. */
+const QA_ENGINES = ['chromium', 'firefox', 'webkit'] as const
+
+/** One of the engines of the production QA. */
+export type QaEngine = (typeof QA_ENGINES)[number]
+
+/** The three widths the production QA opens every address at, in pixels: a phone, a tablet and a laptop. */
+export const QA_WIDTHS = [390, 768, 1280] as const
+
+/** The height of the window the production QA opens a page in, in pixels. */
+export const QA_WINDOW_HEIGHT_PX = 844
+
+/**
+ * What the production QA read from one page at one width in one engine: the answer's status, what axe found, how far
+ * the page reaches past the window, and every console error and page error.
+ */
+export interface PageObservation {
+  /** The status of the page's answer; `null` when the page never answered. */
+  readonly status: number | null
+  /** One sentence for each rule axe found broken: its id, its impact and its first place. */
+  readonly axe: readonly string[]
+  /** How many pixels wider than the window the page is; 0 or less when it fits. */
+  readonly overflowPx: number
+  /** The text of each console error and each page error. */
+  readonly errors: readonly string[]
+}
+
+/** One page that failed, in one engine at one width, and why. */
+const QA_FAILURE = z.strictObject({
+  engine: z.enum(QA_ENGINES),
+  width: z.int().positive(),
+  address: z.string().min(1),
+  problems: z.array(z.string().min(1)).min(1),
+})
+
+/** What one run of the production QA wrote: a whole run, or one shard of one engine. */
+const QA_RESULT = z.strictObject({
+  origin: z.string().min(1),
+  commit: z.string().nullable(),
+  shard: z.strictObject({
+    index: z.int().positive(),
+    count: z.int().positive(),
+  }),
+  engines: z.array(z.enum(QA_ENGINES)).min(1),
+  widths: z.array(z.int().positive()).min(1),
+  addresses: z.int().min(0),
+  checked: z.int().min(0),
+  seconds: z.number().min(0),
+  problems: z.array(z.string()),
+  failures: z.array(QA_FAILURE),
+})
+
+/** One page that failed, in one engine at one width. */
+export type QaFailure = z.infer<typeof QA_FAILURE>
+
+/** The result of the production QA, as the JSON file holds it. */
+export type QaResult = z.infer<typeof QA_RESULT>
+
+/**
+ * Checks the text of a result file against its schema.
+ *
+ * The report step calls it on each file a page job uploaded: an artifact is read from the disk, not trusted.
+ *
+ * @param text - The file's JSON text.
+ * @returns The result.
+ * @throws When the text is no JSON or does not have the shape of a result.
+ *
+ * @example
+ * ```ts
+ * parseQaResult(text).failures.length // => 0
+ * ```
+ */
+export function parseQaResult(text: string): QaResult {
+  const parsed = QA_RESULT.safeParse(JSON.parse(text))
+  // A file of another shape is no result: the run that wrote it did not finish
+  if (!parsed.success) {
+    throw new Error(`A QA result file:\n${z.prettifyError(parsed.error)}`)
+  }
+  return parsed.data
+}
+
+/**
+ * Lists the paths a sitemap names.
+ *
+ * The runner calls it on the deployed site's `sitemap.xml`. Each address is read as a path on the site that is
+ * checked, whichever host the sitemap writes into it.
+ *
+ * @param xml - The sitemap's text.
+ * @returns Each address as its path with its query, in the order the sitemap has them.
+ *
+ * @example
+ * ```ts
+ * sitemapPaths('<urlset><url><loc>https://example.org/atlas</loc></url></urlset>') // => ['/atlas']
+ * ```
+ */
+export function sitemapPaths(xml: string): string[] {
+  return [...xml.matchAll(/<loc>\s*(?<address>[^<]+?)\s*<\/loc>/gu)].flatMap(
+    (match) => {
+      // A character reference in an address (`&amp;`) is the character itself
+      const decoded = (match.groups?.address ?? '').replaceAll('&amp;', '&')
+      const url = URL.canParse(decoded) ? new URL(decoded) : undefined
+      return url === undefined ? [] : [`${url.pathname}${url.search}`]
+    },
+  )
+}
+
+/**
+ * Makes the list of every address the QA opens: the sitemap's and the specimen pages', each once, in one fixed order,
+ * so that every shard of a run sees the same list.
+ *
+ * @param sitemap - The paths the deployed sitemap names.
+ * @param specimens - The paths of the specimen pages of the commit's variants.
+ * @returns The addresses, sorted.
+ *
+ * @example
+ * ```ts
+ * qaAddresses(['/b', '/a'], ['/specimens/x', '/a']) // => ['/a', '/b', '/specimens/x']
+ * ```
+ */
+export function qaAddresses(
+  sitemap: readonly string[],
+  specimens: readonly string[],
+): string[] {
+  return [...new Set([...sitemap, ...specimens])].toSorted()
+}
+
+/**
+ * Takes one shard's share of the addresses: every `count`th address, from the one at the shard's index. Neighbours in
+ * the sorted list (the pages of one area) are spread over the shards, so that no shard holds all the heavy ones.
+ *
+ * @param addresses - Every address of the run.
+ * @param index - The shard's number, from 1.
+ * @param count - How many shards the run has.
+ * @returns The shard's addresses.
+ * @throws When the index is not from 1 to the count.
+ *
+ * @example
+ * ```ts
+ * shardOf(['/a', '/b', '/c', '/d', '/e'], 2, 2) // => ['/b', '/d']
+ * ```
+ */
+export function shardOf(
+  addresses: readonly string[],
+  index: number,
+  count: number,
+): string[] {
+  // A shard outside the run would silently open nothing
+  if (
+    !Number.isInteger(index) ||
+    !Number.isInteger(count) ||
+    index < 1 ||
+    index > count
+  ) {
+    throw new Error(
+      `Shard ${index} of ${count} is no shard: give n/m with 1 <= n <= m.`,
+    )
+  }
+  return addresses.filter(
+    (_address, position) => position % count === index - 1,
+  )
+}
+
+/**
+ * Reads a shard written as `n/m`.
+ *
+ * @param text - The text of the option, such as `2/4`.
+ * @returns The shard's index and the count of shards.
+ * @throws When the text is not two whole numbers around a slash.
+ *
+ * @example
+ * ```ts
+ * parseShard('2/4') // => { index: 2, count: 4 }
+ * ```
+ */
+export function parseShard(text: string): { index: number; count: number } {
+  const match = /^(?<index>[1-9]\d*)\/(?<count>[1-9]\d*)$/u.exec(text)
+  // Anything but two whole numbers around a slash names no shard
+  if (match?.groups === undefined) {
+    throw new Error(`"${text}" is no shard: give n/m, such as 1/4.`)
+  }
+  return {
+    index: Number(match.groups.index),
+    count: Number(match.groups.count),
+  }
+}
+
+/** What a run of the production QA was asked: where, which engines, which share, where to write, how fast. */
+export interface QaOptions {
+  /** The site to open, without a closing slash. */
+  readonly origin: string
+  /** The engines to open every address in. */
+  readonly engines: readonly QaEngine[]
+  /** The share of the addresses this run opens. */
+  readonly shard: { readonly index: number; readonly count: number }
+  /** The file the result is written to. */
+  readonly out: string
+  /** How many pages one engine has open at once. */
+  readonly concurrency: number
+  /** How long the run waits for the deployed site to hold every page of the commit, in minutes. */
+  readonly waitMinutes: number
+  /** The commit the deployment is of, or `null` when not told. */
+  readonly commit: string | null
+}
+
+/**
+ * Reads the command line of `pnpm qa:production`: `--engine` (once for each engine; all three without it), `--shard
+ * n/m` (1/1), `--origin` (the production site), `--out` (`.qa-production/result.json`), `--concurrency` (2),
+ * `--wait-minutes` (0) and `--commit`.
+ *
+ * @param argv - The arguments after the script's name.
+ * @returns The options.
+ * @throws When an option is unknown, an engine is none of the three, or a number is not a whole number.
+ *
+ * @example
+ * ```ts
+ * parseQaOptions(['--engine', 'webkit', '--shard', '2/4']).shard // => { index: 2, count: 4 }
+ * ```
+ */
+export function parseQaOptions(argv: readonly string[]): QaOptions {
+  const { values } = parseArgs({
+    args: [...argv],
+    options: {
+      engine: { type: 'string', multiple: true },
+      shard: { type: 'string', default: '1/1' },
+      origin: { type: 'string', default: PRODUCTION_ADDRESS },
+      out: { type: 'string', default: '.qa-production/result.json' },
+      concurrency: { type: 'string', default: '2' },
+      'wait-minutes': { type: 'string', default: '0' },
+      commit: { type: 'string' },
+    },
+    strict: true,
+  })
+  const engines = z
+    .array(z.enum(QA_ENGINES))
+    .min(1)
+    .parse(values.engine ?? [...QA_ENGINES])
+  return {
+    origin: values.origin.replace(/\/+$/u, ''),
+    engines,
+    shard: parseShard(values.shard),
+    out: values.out,
+    concurrency: z.coerce.number().int().positive().parse(values.concurrency),
+    waitMinutes: z.coerce.number().int().min(0).parse(values['wait-minutes']),
+    commit: values.commit ?? null,
+  }
+}
+
+/**
+ * Lists the pages of a commit that the deployed site does not have in its sitemap: a deployment older than the commit.
+ *
+ * The runner waits and asks again while it finds any, and fails the run when the time is out.
+ *
+ * @param deployed - The paths the deployed sitemap names.
+ * @param expected - The paths of the commit's entries and decisions.
+ * @returns The expected paths the sitemap lacks, sorted.
+ *
+ * @example
+ * ```ts
+ * pagesMissingFromDeploy(['/a'], ['/a', '/b']) // => ['/b']
+ * ```
+ */
+export function pagesMissingFromDeploy(
+  deployed: readonly string[],
+  expected: readonly string[],
+): string[] {
+  const known = new Set(deployed)
+  return expected.filter((path) => !known.has(path)).toSorted()
+}
+
+/**
+ * Says what is wrong with a deployed site that lacks pages of the commit it should serve.
+ *
+ * @param missing - The paths {@link pagesMissingFromDeploy} found.
+ * @returns One sentence, or none when nothing is missing.
+ *
+ * @example
+ * ```ts
+ * staleDeployProblems(['/atlas/color/hue']) // => ['The deployed site lacks 1 page of this commit (/atlas/color/hue): it is older than the commit.']
+ * ```
+ */
+export function staleDeployProblems(missing: readonly string[]): string[] {
+  // A deployment with every page of the commit is the commit's
+  if (missing.length === 0) {
+    return []
+  }
+  const shown = missing.slice(0, 5).join(', ')
+  const rest = missing.length > 5 ? ` and ${missing.length - 5} more` : ''
+  return [
+    `The deployed site lacks ${missing.length} ${missing.length === 1 ? 'page' : 'pages'} of this commit (${shown}${rest}): it is older than the commit.`,
+  ]
+}
+
+/** The violations that axe left in the page, as the script that runs it writes them. */
+const AXE_VIOLATIONS = z.array(
+  z.object({
+    id: z.string(),
+    impact: z.string().nullable(),
+    nodes: z.int(),
+    target: z.string(),
+  }),
+)
+
+/**
+ * Turns the JSON that the script run in the page left (axe's violations, cut down to what the QA names) into one
+ * sentence for each rule that is broken.
+ *
+ * The runner calls it with the text it read from the page.
+ *
+ * @param answer - The JSON text.
+ * @returns One sentence for each violation; none when axe found none.
+ * @throws When the text is no JSON or not a list of violations.
+ *
+ * @example
+ * ```ts
+ * axeSentences('[{"id":"color-contrast","impact":"serious","nodes":2,"target":".hint"}]')
+ * // => ['color-contrast (serious) on 2 nodes, first .hint']
+ * ```
+ */
+export function axeSentences(answer: string): string[] {
+  return AXE_VIOLATIONS.parse(JSON.parse(answer)).map(
+    (violation) =>
+      `${violation.id} (${violation.impact ?? 'no impact'}) on ${violation.nodes} ${violation.nodes === 1 ? 'node' : 'nodes'}, first ${violation.target}`,
+  )
+}
+
+/**
+ * Writes what an error says on its first line, for the sentence of a page that could not be read.
+ *
+ * @param error - What was thrown.
+ * @returns The first line of its message, or the thrown value as text.
+ *
+ * @example
+ * ```ts
+ * errorSentence(new Error('Timeout 45000ms exceeded.\nCall log: …')) // => 'Timeout 45000ms exceeded.'
+ * ```
+ */
+export function errorSentence(error: unknown): string {
+  return error instanceof Error
+    ? (error.message.split('\n')[0] ?? '')
+    : String(error)
+}
+
+/**
+ * Gives the status of a page's answer.
+ *
+ * @param response - What the browser got for the page, or `null` when it got nothing.
+ * @returns The status, or `null` for no answer.
+ *
+ * @example
+ * ```ts
+ * statusOf({ status: () => 200 }) // => 200
+ * statusOf(null) // => null
+ * ```
+ */
+export function statusOf(
+  response: { readonly status: () => number } | null,
+): number | null {
+  return response === null ? null : response.status()
+}
+
+/**
+ * Describes a page that could not be read at all (it timed out, or its script never came to rest): no answer, and the
+ * errors the page had until then, with the reason.
+ *
+ * @param errors - The console errors and page errors the page had until then.
+ * @param error - What was thrown when the page was read.
+ * @returns What the QA has of the page.
+ *
+ * @example
+ * ```ts
+ * unreadablePage([], new Error('Timeout 45000ms exceeded.')).errors // => ['The page could not be read: Timeout 45000ms exceeded.']
+ * ```
+ */
+export function unreadablePage(
+  errors: readonly string[],
+  error: unknown,
+): PageObservation {
+  return {
+    status: null,
+    axe: [],
+    overflowPx: 0,
+    errors: [...errors, `The page could not be read: ${errorSentence(error)}`],
+  }
+}
+
+/** What the deployed site answered when its sitemap was asked for. */
+export interface SitemapAnswer {
+  /** The answer's status; `null` when nothing answered. */
+  readonly status: number | null
+  /** The answer's text. */
+  readonly text: string
+}
+
+/**
+ * Reads the deployed site's answer for its sitemap: the paths it names, and what is wrong with a sitemap that is
+ * missing or lacks pages of the commit.
+ *
+ * @param answer - What the site answered.
+ * @param expected - The paths of the commit's entries and decisions.
+ * @returns The sitemap's paths, and the problems; none when the deployment holds every page of the commit.
+ *
+ * @example
+ * ```ts
+ * sitemapReading({ status: 200, text: '<loc>https://example.org/a</loc>' }, ['/a']) // => { paths: ['/a'], problems: [] }
+ * ```
+ */
+export function sitemapReading(
+  answer: SitemapAnswer,
+  expected: readonly string[],
+): { paths: string[]; problems: string[] } {
+  // A sitemap that is not there lists nothing to open
+  if (answer.status !== 200) {
+    return {
+      paths: [],
+      problems: [
+        `The sitemap answered ${answer.status ?? 'nothing'}, not 200.`,
+      ],
+    }
+  }
+  const paths = sitemapPaths(answer.text)
+  return {
+    paths,
+    problems: staleDeployProblems(pagesMissingFromDeploy(paths, expected)),
+  }
+}
+
+/**
+ * Says whether a run is sound and what to print of it: one line for a sound run, each problem for any other.
+ *
+ * @param result - The run's result.
+ * @returns Whether the run found nothing wrong, and the text for the console.
+ *
+ * @example
+ * ```ts
+ * runVerdict(result) // => { isSound: true, text: 'Every page is sound: 18 page loads in 61 s.' }
+ * ```
+ */
+export function runVerdict(result: QaResult): {
+  isSound: boolean
+  text: string
+} {
+  const problems = resultProblems(result)
+  return {
+    isSound: problems.length === 0,
+    text:
+      problems.length === 0
+        ? `Every page is sound: ${result.checked} page loads in ${Math.round(result.seconds)} s.`
+        : problems.join('\n'),
+  }
+}
+
+/**
+ * Says what is wrong with one page as the QA read it: an answer that is not 200, an axe violation, a page wider than
+ * the window, a console error or a page error.
+ *
+ * The runner calls it for each page at each width in each engine.
+ *
+ * @param observation - What was read from the page.
+ * @returns One sentence for each fault; none when the page is sound.
+ *
+ * @example
+ * ```ts
+ * observationProblems({ status: 200, axe: [], overflowPx: 0, errors: [] }) // => []
+ * ```
+ */
+export function observationProblems(observation: PageObservation): string[] {
+  const { status, axe, overflowPx, errors } = observation
+  return [
+    ...(status === 200
+      ? []
+      : [`The page answered ${status ?? 'nothing'}, not 200.`]),
+    ...axe.map((violation) => `axe: ${violation}`),
+    ...(overflowPx > 0
+      ? [`The page is ${overflowPx}px wider than the window.`]
+      : []),
+    ...errors.map((error) => `Error in the page: ${error}`),
+  ]
+}
+
+/**
+ * Counts the page loads a result should hold: each address in each engine at each width.
+ *
+ * @param result - A result.
+ * @returns The number of loads.
+ *
+ * @example
+ * ```ts
+ * expectedLoads({ addresses: 10, engines: ['chromium'], widths: [390, 768, 1280] }) // => 30
+ * ```
+ */
+export function expectedLoads(result: {
+  readonly addresses: number
+  readonly engines: readonly QaEngine[]
+  readonly widths: readonly number[]
+}): number {
+  return result.addresses * result.engines.length * result.widths.length
+}
+
+/**
+ * Lists everything that fails a result: the problems of the run itself, loads that were never made, and each failing
+ * page.
+ *
+ * @param result - A result, of one shard or merged.
+ * @returns One sentence for each; none when the run passes.
+ *
+ * @example
+ * ```ts
+ * resultProblems(result) // => []
+ * ```
+ */
+export function resultProblems(result: QaResult): string[] {
+  const expected = expectedLoads(result)
+  return [
+    ...result.problems,
+    ...(result.checked === expected
+      ? []
+      : [`${result.checked} of ${expected} page loads were made.`]),
+    ...result.failures.flatMap((failure) =>
+      failure.problems.map(
+        (problem) =>
+          `${failure.engine} ${failure.width} ${failure.address}: ${problem}`,
+      ),
+    ),
+  ]
+}
+
+/**
+ * Puts the results of the shards of a run together: one result of the whole run, which also says which shards did not
+ * report.
+ *
+ * The report step calls it on the files the page jobs uploaded. A job that failed before it wrote its file is a hole,
+ * and a hole fails the run.
+ *
+ * @param results - The results of the shards that reported.
+ * @param fallback - The origin and the commit to name when no shard reported at all.
+ * @returns The merged result.
+ *
+ * @example
+ * ```ts
+ * mergeQaResults([chromiumOne, firefoxOne], { origin: 'https://example.org', commit: null }).shard // => { index: 1, count: 1 }
+ * ```
+ */
+export function mergeQaResults(
+  results: readonly QaResult[],
+  fallback: { readonly origin: string; readonly commit: string | null },
+): QaResult {
+  const [first] = results
+  // No shard reported: the run is a hole, and says so
+  if (first === undefined) {
+    return {
+      ...fallback,
+      shard: { index: 1, count: 1 },
+      engines: [...QA_ENGINES],
+      widths: [...QA_WIDTHS],
+      addresses: 0,
+      checked: 0,
+      seconds: 0,
+      problems: ['No page job reported a result.'],
+      failures: [],
+    }
+  }
+  const shardCount = first.shard.count
+  const shardsOf = (engine: QaEngine): QaResult[] =>
+    results.filter(
+      (result) =>
+        result.engines.includes(engine) && result.shard.count === shardCount,
+    )
+  // A shard of an engine that no result holds did not report
+  const missing = QA_ENGINES.flatMap((engine) =>
+    Array.from({ length: shardCount }, (_unused, position) => position + 1)
+      .filter(
+        (index) =>
+          !shardsOf(engine).some((result) => result.shard.index === index),
+      )
+      .map((index) => `${engine} shard ${index}/${shardCount} did not report.`),
+  )
+  return {
+    origin: first.origin,
+    commit: first.commit,
+    shard: { index: 1, count: 1 },
+    engines: [...new Set(results.flatMap((result) => result.engines))],
+    widths: first.widths,
+    // Every engine opens the same addresses: the most any engine's shards add up to is the run's whole list
+    addresses: Math.max(
+      ...QA_ENGINES.map((engine) =>
+        shardsOf(engine).reduce((sum, result) => sum + result.addresses, 0),
+      ),
+    ),
+    checked: results.reduce((sum, result) => sum + result.checked, 0),
+    seconds: Math.max(...results.map((result) => result.seconds)),
+    problems: [
+      ...new Set([...results.flatMap((result) => result.problems), ...missing]),
+    ],
+    failures: results.flatMap((result) => result.failures),
+  }
+}
+
+/**
+ * Runs a function over items with at most `limit` of them in flight at once.
+ *
+ * The runner opens the pages of one engine through it, a few at a time.
+ *
+ * @param items - What to run over.
+ * @param limit - How many runs at most are in flight.
+ * @param run - The function, called for each item.
+ * @returns Nothing, once every item is done.
+ * @throws What the first failing run throws.
+ *
+ * @example
+ * ```ts
+ * await inParallel(['/a', '/b'], 4, async (address) => { await open(address) })
+ * ```
+ */
+export async function inParallel<Item>(
+  items: readonly Item[],
+  limit: number,
+  run: (item: Item) => Promise<void>,
+): Promise<void> {
+  const queue = items[Symbol.iterator]()
+  const worker = async (): Promise<void> => {
+    // Each worker takes the next item until none is left
+    for (let step = queue.next(); step.done !== true; step = queue.next()) {
+      await run(step.value)
+    }
+  }
+  await Promise.all(
+    Array.from({ length: Math.min(limit, items.length) }, worker),
+  )
+}

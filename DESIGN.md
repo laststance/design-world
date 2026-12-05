@@ -42,6 +42,14 @@ time out instead of taking its token.
   its press. A word that is shorter than 44px (a breadcrumb, a section of the top bar) reaches 44px with `min-width` or
   an `::before` that draws nothing. A link inside a sentence is never a target: links stand as rows or controls.
 - The focus mark is a double ring: 2px of black against the element, then 2px of white.
+- A review finding becomes a rule in one of three ways (`PR_CYCLE.md`, step 7). This document is what the next
+  implementer builds from, so a lesson that is not written here is learnt again:
+  - `fixed`: a one-off fault. A pull request fixes the code, and this document stays as it is.
+  - `fixed-with-rule`: a class of fault. The pull request that fixes it also changes this document: a token in its
+    table, a rule under the section it belongs to, or a pattern under "Patterns". Where the rule can be measured, the
+    pull request adds a test, as `style-tokens.test.ts` measures the scales. The record of the finding names the heading
+    and the test.
+  - `declined`: the finding stays as it is, with the reason written in its record.
 
 ## The frame
 
@@ -190,6 +198,79 @@ compact 16px step in the text colour: 2 to 4 sentences of 200 to 400 characters 
 - A specimen that cannot load says so on its page. What a reader writes in one stays with the file it was written on.
 - Read without scripts, a specimen's page says that the specimen runs only as a script, and shows the variant's still
   in its place once the variant has one; until then it promises no picture.
+
+## Patterns
+
+The named solutions that the code holds today. Each has a name, the places that use it and the rule an implementer
+follows. A page or a specimen that needs one uses the same component and the same classes and makes no second. A new
+pattern is written here in the pull request that adds it. "The pill", "The first screen" and "The stage" above are
+patterns too, each with a section of its own.
+
+### Link rows
+
+Used by: the home page's list of areas (`features/indexes/LiveContents.astro`), the Atlas index (`AtlasAreas.astro`),
+each area's index (`AreaEntries.astro`) and the licence page's links (`features/licence/LicenceLinks.astro`). All four
+draw their rows with `features/indexes/LinkRows.astro`.
+
+- A list of rows, not of cards: a 1px `--line` rule above the list and under every row. The list reaches 12px
+  (`--space-12`) past the text on both sides, so that a lifted row's shade frames the words; a row has 20px
+  (`--space-20`) above and below and 12px at its sides.
+- The title is the row's one link, at the lead step (`--type-lead`, weight 500, underlined 3px under its words). The
+  link's `::after` stretches over the whole row, so the row is the target. Under the title stands one line at the lead
+  step in `--fg-2`: the entry's definition, or a count.
+- Under the pointer or the keyboard the row lifts, as "Focus and motion" says: a lighter shade with a ring, an arrow at
+  its end, a rise of 3px. All of it only under `prefers-reduced-motion: no-preference`.
+- Words that lead into the list carry the class `list-lead`, which has them arrive before the rows, and show only while
+  the list has rows. An empty list reads "Nothing is published yet." (see "Rules").
+- Only the words of the title carry the name that the page they open shares (`lib/shared-transitions.ts`), never the
+  link, which takes a press while they move.
+
+### Section head with its count
+
+Used by: the sections below the first screen of an entry page (Variants, Read, See and Check) and of a decision page
+(Read, Used for and Check): `features/entry/EntrySection.astro`, `EntryVariants.astro` and `EntrySources.astro`.
+
+- A `<section>` named by its heading (`aria-labelledby`). The heading is an `h2` at the doc part step (`--type-doc-part`,
+  26px), and its count stands beside it at the UI step in `--fg-2`, on the same baseline, as words ("4 checks").
+- A 1px `--line` rule runs under both, 14px (`--space-14`) below them. A section is at most 760px wide and stands 56px
+  (`--space-56`) below what came before it.
+
+### State key
+
+Used by: the specimens that show states a reader can only reach by acting: the Kanban board, the file upload and the
+property filter (`specimens/<entry>/StateKey.tsx`). All three draw their key with `specimens/shared/StateKeyList.tsx`
+and its classes (`state-key-class-names.ts`).
+
+- A section headed "States", a sentence under it that says what the key is of and where the live thing is, then a list
+  with one item for each state of the thing: a pinned sample beside its name (an `h3`) and one sentence about how the
+  state looks. The list is one column on a phone, two from 768px and three from 1024px; an item puts the sample above
+  its words on a phone and beside them (a 9.5rem column) from 640px.
+- The live specimen is the real thing, and the key is the page naming what each look is. A sample is held in its state
+  by plain classes, not by the pointer, the keyboard or the board.
+- A sample is a picture: `aria-hidden`, with nothing in it that takes focus, so that it is never a Tab stop
+  (`tests/site/specimen-keyboard.spec.ts`).
+
+### Check cards
+
+Used by: the Check section of a decision page (`features/decision/decision-page.css`, `.decision-checks`). An entry page
+sets its checks as rows, one to a line with a hairline between (`.entry-checks`).
+
+- A grid of columns at least 220px wide that share the width (`repeat(auto-fit, minmax(220px, 1fr))`), 12px
+  (`--space-12`) apart.
+- Each card is the first surface (`--s1`) with a 1px `--line` border and the card radius (`--r-card`), 16px above and
+  below and 20px at its sides, and its text at the compact step (16px) in `--fg`: one sentence that is true or false of
+  the result. A card holds no link and no control.
+
+### The entry's first screen
+
+Used by: every entry page (`features/entry/EntryPage.astro`) and every decision page (`features/decision/DecisionPage.astro`),
+both through `features/entry/EntryFirstScreen.astro`.
+
+- One component draws the first screen: the stage with the variants running, and beside it what the entry is used for and
+  the checks. A page that shows variants uses it with its own view (`FirstScreenView`), and builds no second stage.
+- The first screen is rendered on the server for every variant at once; CSS shows the one that `data-entry-variant`
+  names, which the inline head line sets from `?variant=` before the first paint.
+- The measures of "The first screen" and "The stage" hold on every page that uses it.
 
 ## Colours
 

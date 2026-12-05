@@ -1,0 +1,637 @@
+import { expect, test } from 'vitest'
+
+import {
+  axeSentences,
+  errorSentence,
+  expectedLoads,
+  inParallel,
+  mergeQaResults,
+  observationProblems,
+  pagesMissingFromDeploy,
+  parseQaOptions,
+  parseQaResult,
+  parseShard,
+  qaAddresses,
+  resultProblems,
+  runVerdict,
+  shardOf,
+  sitemapPaths,
+  sitemapReading,
+  staleDeployProblems,
+  statusOf,
+  unreadablePage,
+} from './production-qa.ts'
+import type { QaResult } from './production-qa.ts'
+
+/** The result of one shard of one engine that found nothing wrong: 2 addresses at 3 widths in 1 engine. */
+const CLEAN_CHROMIUM_SHARD: QaResult = {
+  origin: 'https://example.org',
+  commit: 'c'.repeat(40),
+  shard: { index: 1, count: 2 },
+  engines: ['chromium'],
+  widths: [390, 768, 1280],
+  addresses: 2,
+  checked: 6,
+  seconds: 40,
+  problems: [],
+  failures: [],
+}
+
+/**
+ * Makes the result of one shard of one engine that found nothing wrong.
+ *
+ * @param engine - The shard's engine.
+ * @param index - The shard's number.
+ * @returns The result.
+ */
+function cleanShard(
+  engine: 'chromium' | 'firefox' | 'webkit',
+  index: number,
+): QaResult {
+  return {
+    ...CLEAN_CHROMIUM_SHARD,
+    engines: [engine],
+    shard: { index, count: 2 },
+    seconds: 10 * index,
+  }
+}
+
+test('reads the paths of a sitemap whatever host it writes into them, with their queries and character references', () => {
+  // Arrange
+  const xml = [
+    '<?xml version="1.0"?><urlset>',
+    '<url><loc>https://design-world.example/</loc></url>',
+    '<url><loc> https://design-world.example/atlas/color/hue </loc></url>',
+    '<url><loc>https://other.example/specimens/a?state=open&amp;x=1</loc></url>',
+    '<url><loc>not an address</loc></url>',
+    '</urlset>',
+  ].join('\n')
+
+  // Act
+  const paths = sitemapPaths(xml)
+
+  // Assert
+  expect(paths).toEqual([
+    '/',
+    '/atlas/color/hue',
+    '/specimens/a?state=open&x=1',
+  ])
+})
+
+test('lists each address once, the sitemap’s and the specimen pages’, in one order that every shard sees', () => {
+  // Arrange
+  const sitemap = ['/b', '/a', '/a']
+  const specimens = ['/specimens/x', '/b']
+
+  // Act
+  const addresses = qaAddresses(sitemap, specimens)
+
+  // Assert
+  expect(addresses).toEqual(['/a', '/b', '/specimens/x'])
+})
+
+test('shares the addresses between the shards so that every address is opened by exactly one of them', () => {
+  // Arrange
+  const addresses = ['/a', '/b', '/c', '/d', '/e']
+
+  // Act
+  const first = shardOf(addresses, 1, 3)
+  const second = shardOf(addresses, 2, 3)
+  const third = shardOf(addresses, 3, 3)
+
+  // Assert
+  expect(first).toEqual(['/a', '/d'])
+  expect(second).toEqual(['/b', '/e'])
+  expect(third).toEqual(['/c'])
+})
+
+test('refuses a shard outside the run, which would open nothing without a word', () => {
+  // Arrange
+  const addresses = ['/a', '/b']
+
+  // Act
+  const zero = (): unknown => shardOf(addresses, 0, 2)
+  const past = (): unknown => shardOf(addresses, 3, 2)
+  const fraction = (): unknown => shardOf(addresses, 1.5, 2)
+
+  // Assert
+  expect(zero).toThrow('Shard 0 of 2 is no shard')
+  expect(past).toThrow('Shard 3 of 2 is no shard')
+  expect(fraction).toThrow('Shard 1.5 of 2 is no shard')
+})
+
+test('reads a shard written n/m and refuses any other writing', () => {
+  // Arrange
+  const written = '2/4'
+  const wrong = ['0/4', '2', '2/', 'a/b', '2/4/6']
+
+  // Act
+  const shard = parseShard(written)
+  const refusals = wrong.map((text) => {
+    try {
+      return parseShard(text)
+    } catch (error) {
+      return error instanceof Error ? error.message : null
+    }
+  })
+
+  // Assert
+  expect(shard).toEqual({ index: 2, count: 4 })
+  expect(refusals).toEqual([
+    '"0/4" is no shard: give n/m, such as 1/4.',
+    '"2" is no shard: give n/m, such as 1/4.',
+    '"2/" is no shard: give n/m, such as 1/4.',
+    '"a/b" is no shard: give n/m, such as 1/4.',
+    '"2/4/6" is no shard: give n/m, such as 1/4.',
+  ])
+})
+
+test('finds the pages of the commit that the deployed sitemap lacks, which means the deployment is older than the commit', () => {
+  // Arrange
+  const deployed = ['/', '/atlas/color/hue']
+  const expected = ['/atlas/color/hue', '/atlas/color/tint', '/atlas/ux/hick']
+
+  // Act
+  const missing = pagesMissingFromDeploy(deployed, expected)
+  const problems = staleDeployProblems(missing)
+
+  // Assert
+  expect(missing).toEqual(['/atlas/color/tint', '/atlas/ux/hick'])
+  expect(problems).toEqual([
+    'The deployed site lacks 2 pages of this commit (/atlas/color/tint, /atlas/ux/hick): it is older than the commit.',
+  ])
+})
+
+test('names five missing pages and counts the rest, and says nothing of a deployment that has every page', () => {
+  // Arrange
+  const missing = ['/1', '/2', '/3', '/4', '/5', '/6', '/7']
+
+  // Act
+  const problems = staleDeployProblems(missing)
+  const none = staleDeployProblems([])
+  const one = staleDeployProblems(['/1'])
+
+  // Assert
+  expect(problems).toEqual([
+    'The deployed site lacks 7 pages of this commit (/1, /2, /3, /4, /5 and 2 more): it is older than the commit.',
+  ])
+  expect(none).toEqual([])
+  expect(one).toEqual([
+    'The deployed site lacks 1 page of this commit (/1): it is older than the commit.',
+  ])
+})
+
+test('finds no fault in a page that answers 200 and fits the window, with no axe violation and no error', () => {
+  // Arrange
+  const observation = { status: 200, axe: [], overflowPx: 0, errors: [] }
+
+  // Act
+  const problems = observationProblems(observation)
+
+  // Assert
+  expect(problems).toEqual([])
+})
+
+test('finds every fault of a page that answers 404, breaks an axe rule, is wider than the window and logs errors', () => {
+  // Arrange
+  const observation = {
+    status: 404,
+    axe: ['color-contrast (serious) on 2 nodes, first .hint'],
+    overflowPx: 13,
+    errors: ['Failed to load resource', 'TypeError: x is undefined'],
+  }
+
+  // Act
+  const problems = observationProblems(observation)
+
+  // Assert
+  expect(problems).toEqual([
+    'The page answered 404, not 200.',
+    'axe: color-contrast (serious) on 2 nodes, first .hint',
+    'The page is 13px wider than the window.',
+    'Error in the page: Failed to load resource',
+    'Error in the page: TypeError: x is undefined',
+  ])
+})
+
+test('says that a page that never answered answered nothing', () => {
+  // Arrange
+  const observation = { status: null, axe: [], overflowPx: 0, errors: [] }
+
+  // Act
+  const problems = observationProblems(observation)
+
+  // Assert
+  expect(problems).toEqual(['The page answered nothing, not 200.'])
+})
+
+test('counts the loads of a result as its addresses in each engine at each width', () => {
+  // Arrange
+  const result = {
+    addresses: 10,
+    engines: ['chromium', 'webkit'],
+    widths: [390, 1280],
+  } as const
+
+  // Act
+  const loads = expectedLoads(result)
+
+  // Assert
+  expect(loads).toBe(40)
+})
+
+test('fails a run that made fewer page loads than it should, and names each failing page with its engine and width', () => {
+  // Arrange
+  const result: QaResult = {
+    ...CLEAN_CHROMIUM_SHARD,
+    checked: 4,
+    problems: [
+      'The deployed site lacks 1 page of this commit (/x): it is older than the commit.',
+    ],
+    failures: [
+      {
+        engine: 'chromium',
+        width: 390,
+        address: '/atlas',
+        problems: ['The page is 13px wider than the window.'],
+      },
+    ],
+  }
+
+  // Act
+  const problems = resultProblems(result)
+
+  // Assert
+  expect(problems).toEqual([
+    'The deployed site lacks 1 page of this commit (/x): it is older than the commit.',
+    '4 of 6 page loads were made.',
+    'chromium 390 /atlas: The page is 13px wider than the window.',
+  ])
+})
+
+test('passes a run that made every load and found nothing', () => {
+  // Arrange
+  const result = CLEAN_CHROMIUM_SHARD
+
+  // Act
+  const problems = resultProblems(result)
+
+  // Assert
+  expect(problems).toEqual([])
+})
+
+test('puts the shards of all three engines together into one run that adds up their addresses, their loads and their failures', () => {
+  // Arrange
+  const failing: QaResult = {
+    ...cleanShard('firefox', 2),
+    failures: [
+      {
+        engine: 'firefox',
+        width: 768,
+        address: '/licence',
+        problems: ['The page answered 500, not 200.'],
+      },
+    ],
+  }
+  const results = [
+    cleanShard('chromium', 1),
+    cleanShard('chromium', 2),
+    cleanShard('firefox', 1),
+    failing,
+    cleanShard('webkit', 1),
+    cleanShard('webkit', 2),
+  ]
+
+  // Act
+  const merged = mergeQaResults(results, {
+    origin: 'https://example.org',
+    commit: null,
+  })
+
+  // Assert
+  expect(merged.shard).toEqual({ index: 1, count: 1 })
+  expect(merged.engines).toEqual(['chromium', 'firefox', 'webkit'])
+  expect(merged.addresses).toBe(4)
+  expect(merged.checked).toBe(36)
+  expect(merged.seconds).toBe(20)
+  expect(merged.failures).toHaveLength(1)
+  expect(merged.problems).toEqual([])
+  expect(resultProblems(merged)).toEqual([
+    'firefox 768 /licence: The page answered 500, not 200.',
+  ])
+})
+
+test('names each shard of each engine that never reported, so that a job that died cannot pass for a clean run', () => {
+  // Arrange
+  const results = [
+    cleanShard('chromium', 1),
+    cleanShard('chromium', 2),
+    cleanShard('firefox', 1),
+    cleanShard('webkit', 1),
+    cleanShard('webkit', 2),
+  ]
+
+  // Act
+  const merged = mergeQaResults(results, {
+    origin: 'https://example.org',
+    commit: null,
+  })
+
+  // Assert
+  expect(merged.problems).toEqual(['firefox shard 2/2 did not report.'])
+  expect(resultProblems(merged)).toContain('firefox shard 2/2 did not report.')
+})
+
+test('takes a whole run of three engines in one result as covering every shard', () => {
+  // Arrange
+  const whole: QaResult = {
+    ...CLEAN_CHROMIUM_SHARD,
+    engines: ['chromium', 'firefox', 'webkit'],
+    shard: { index: 1, count: 1 },
+    checked: 18,
+  }
+
+  // Act
+  const merged = mergeQaResults([whole], {
+    origin: 'https://example.org',
+    commit: null,
+  })
+
+  // Assert
+  expect(merged.problems).toEqual([])
+  expect(merged.addresses).toBe(2)
+  expect(resultProblems(merged)).toEqual([])
+})
+
+test('reports a run with no result file at all as a hole', () => {
+  // Arrange
+  const fallback = { origin: 'https://example.org', commit: 'd'.repeat(40) }
+
+  // Act
+  const merged = mergeQaResults([], fallback)
+
+  // Assert
+  expect(merged.problems).toEqual(['No page job reported a result.'])
+  expect(merged.commit).toBe('d'.repeat(40))
+  expect(merged.checked).toBe(0)
+})
+
+test('reads a result file back, and refuses a file of another shape', () => {
+  // Arrange
+  const text = JSON.stringify(CLEAN_CHROMIUM_SHARD)
+  const wrong = JSON.stringify({ ...CLEAN_CHROMIUM_SHARD, engines: ['opera'] })
+
+  // Act
+  const result = parseQaResult(text)
+  const readWrong = (): unknown => parseQaResult(wrong)
+
+  // Assert
+  expect(result.shard).toEqual({ index: 1, count: 2 })
+  expect(readWrong).toThrow('A QA result file:')
+})
+
+test('runs every item with no more than the limit in flight at once', async () => {
+  // Arrange
+  const items = [1, 2, 3, 4, 5, 6, 7]
+  let inFlight = 0
+  let mostInFlight = 0
+  const seen: number[] = []
+
+  // Act
+  await inParallel(items, 3, async (item) => {
+    inFlight += 1
+    mostInFlight = Math.max(mostInFlight, inFlight)
+    await new Promise((resolve) => {
+      setTimeout(resolve, 5)
+    })
+    seen.push(item)
+    inFlight -= 1
+  })
+
+  // Assert
+  expect(mostInFlight).toBe(3)
+  expect(seen.toSorted()).toEqual([1, 2, 3, 4, 5, 6, 7])
+})
+
+test('turns what axe left in the page into one sentence for each broken rule, and none when it found nothing', () => {
+  // Arrange
+  const found = JSON.stringify([
+    { id: 'color-contrast', impact: 'serious', nodes: 2, target: '.hint' },
+    { id: 'region', impact: null, nodes: 1, target: 'main' },
+  ])
+
+  // Act
+  const sentences = axeSentences(found)
+  const none = axeSentences('[]')
+
+  // Assert
+  expect(sentences).toEqual([
+    'color-contrast (serious) on 2 nodes, first .hint',
+    'region (no impact) on 1 node, first main',
+  ])
+  expect(none).toEqual([])
+})
+
+test('refuses an axe answer that is not a list of violations', () => {
+  // Arrange
+  const wrong = '{"id": "color-contrast"}'
+
+  // Act
+  const read = (): unknown => axeSentences(wrong)
+
+  // Assert
+  expect(read).toThrow()
+})
+
+test('writes an error as the first line of its message, and anything else thrown as its text', () => {
+  // Arrange
+  const error = new Error(
+    'Timeout 45000ms exceeded.\nCall log:\n  - navigating',
+  )
+
+  // Act
+  const fromError = errorSentence(error)
+  const fromText = errorSentence('boom')
+
+  // Assert
+  expect(fromError).toBe('Timeout 45000ms exceeded.')
+  expect(fromText).toBe('boom')
+})
+
+test('reads the status of an answer, and no status for a page that got none', () => {
+  // Arrange
+  const answer = { status: () => 404 }
+
+  // Act
+  const status = statusOf(answer)
+  const none = statusOf(null)
+
+  // Assert
+  expect(status).toBe(404)
+  expect(none).toBeNull()
+})
+
+test('describes a page that could not be read as no answer, with the errors it had and the reason', () => {
+  // Arrange
+  const errors = ['Failed to load resource']
+
+  // Act
+  const observation = unreadablePage(
+    errors,
+    new Error('Timeout 45000ms exceeded.'),
+  )
+
+  // Assert
+  expect(observation).toEqual({
+    status: null,
+    axe: [],
+    overflowPx: 0,
+    errors: [
+      'Failed to load resource',
+      'The page could not be read: Timeout 45000ms exceeded.',
+    ],
+  })
+})
+
+test('reads the paths of a deployed sitemap that holds every page of the commit as sound', () => {
+  // Arrange
+  const answer = {
+    status: 200,
+    text: '<loc>https://example.org/a</loc><loc>https://example.org/b</loc>',
+  }
+
+  // Act
+  const reading = sitemapReading(answer, ['/a'])
+
+  // Assert
+  expect(reading).toEqual({ paths: ['/a', '/b'], problems: [] })
+})
+
+test('names a sitemap that is missing, whether it answered or nothing did, and a sitemap that lacks a page of the commit', () => {
+  // Arrange
+  const missing = { status: 404, text: 'Not found' }
+  const unreachable = { status: null, text: '' }
+  const stale = { status: 200, text: '<loc>https://example.org/a</loc>' }
+
+  // Act
+  const readingOfMissing = sitemapReading(missing, ['/a'])
+  const readingOfUnreachable = sitemapReading(unreachable, ['/a'])
+  const readingOfStale = sitemapReading(stale, ['/a', '/b'])
+
+  // Assert
+  expect(readingOfMissing).toEqual({
+    paths: [],
+    problems: ['The sitemap answered 404, not 200.'],
+  })
+  expect(readingOfUnreachable.problems).toEqual([
+    'The sitemap answered nothing, not 200.',
+  ])
+  expect(readingOfStale.problems).toEqual([
+    'The deployed site lacks 1 page of this commit (/b): it is older than the commit.',
+  ])
+})
+
+test('says a sound run in one line and names every problem of any other', () => {
+  // Arrange
+  const failing: QaResult = {
+    ...CLEAN_CHROMIUM_SHARD,
+    failures: [
+      {
+        engine: 'webkit',
+        width: 768,
+        address: '/atlas',
+        problems: ['The page answered 500, not 200.'],
+      },
+    ],
+  }
+
+  // Act
+  const sound = runVerdict(CLEAN_CHROMIUM_SHARD)
+  const unsound = runVerdict(failing)
+
+  // Assert
+  expect(sound).toEqual({
+    isSound: true,
+    text: 'Every page is sound: 6 page loads in 40 s.',
+  })
+  expect(unsound).toEqual({
+    isSound: false,
+    text: 'webkit 768 /atlas: The page answered 500, not 200.',
+  })
+})
+
+test('reads the command line of the QA with its defaults, and with every option given', () => {
+  // Arrange
+  const given = [
+    '--engine',
+    'webkit',
+    '--engine',
+    'firefox',
+    '--shard',
+    '2/4',
+    '--origin',
+    'https://example.org/',
+    '--out',
+    'result.json',
+    '--concurrency',
+    '2',
+    '--wait-minutes',
+    '10',
+    '--commit',
+    'abc',
+  ]
+
+  // Act
+  const defaults = parseQaOptions([])
+  const options = parseQaOptions(given)
+
+  // Assert
+  expect(defaults).toEqual({
+    origin: 'https://design-world-two.vercel.app',
+    engines: ['chromium', 'firefox', 'webkit'],
+    shard: { index: 1, count: 1 },
+    out: '.qa-production/result.json',
+    concurrency: 2,
+    waitMinutes: 0,
+    commit: null,
+  })
+  expect(options).toEqual({
+    origin: 'https://example.org',
+    engines: ['webkit', 'firefox'],
+    shard: { index: 2, count: 4 },
+    out: 'result.json',
+    concurrency: 2,
+    waitMinutes: 10,
+    commit: 'abc',
+  })
+})
+
+test('refuses an engine that is none of the three, an option it does not know and a count that is no whole number', () => {
+  // Arrange
+  const wrongEngine = ['--engine', 'opera']
+  const unknownOption = ['--browser', 'chromium']
+  const wrongCount = ['--concurrency', 'many']
+
+  // Act
+  const readWrongEngine = (): unknown => parseQaOptions(wrongEngine)
+  const readUnknownOption = (): unknown => parseQaOptions(unknownOption)
+  const readWrongCount = (): unknown => parseQaOptions(wrongCount)
+
+  // Assert
+  expect(readWrongEngine).toThrow()
+  expect(readUnknownOption).toThrow()
+  expect(readWrongCount).toThrow()
+})
+
+test('runs nothing and ends for no items', async () => {
+  // Arrange
+  const seen: string[] = []
+
+  // Act
+  await inParallel([], 4, async (item: string) => {
+    seen.push(item)
+  })
+
+  // Assert
+  expect(seen).toEqual([])
+})

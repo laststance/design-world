@@ -22,6 +22,9 @@ pnpm preview          # serve the build at http://localhost:4321
 pnpm specimens:record # build, then record each variant's still and accessibility tree
 pnpm keywords:fix     # write each entry's derived search keywords
 pnpm live production  # ask the deployed site what it answers (the Live workflow runs it after each deployment)
+pnpm qa:production    # open every page of the deployed site in three engines at three widths (a workflow runs it after each production deploy)
+pnpm qa:record 73 review.json  # record the visual review of merged pull request 73
+pnpm qa:release 3     # the gate before version 3's tag: no merged pull request still waits for its visual review
 ```
 
 Run by hand, `pnpm preview` serves at `http://localhost:4321`, which answers on `localhost` and not on `127.0.0.1`.
@@ -248,6 +251,21 @@ suppressions) that writes to the job summary. The Live and Rebuild workflows are
 
 On a new machine, `pnpm test:e2e` and `pnpm walk` need the browsers once: `pnpm exec playwright install chromium
 firefox webkit`.
+
+## The PR cycle
+
+Every pull request follows `PR_CYCLE.md`: `/spec` files the issue, `/pstack:poteto-mode` implements it from
+`DESIGN.md`, `/gstack-ship` opens the pull request that closes the issue, with its checklist
+(`.github/pull_request_template.md`) and screenshots at 390, 768 and 1280 px; then merge, then the production QA after
+the deploy. It has two halves. The mechanical half is `pnpm qa:production`: it opens every address of the deployed sitemap
+and every specimen page in Chromium, Firefox and WebKit at the three widths, and fails on an answer that is not 200, an
+axe violation, horizontal overflow, a console error or a page error. The Production QA workflow
+(`.github/workflows/production-qa.yml`) runs it after each production deploy, comments the result on the pull request
+that was merged and labels it `qa: visual pending` when the merge changed what a page shows. The visual half is the four
+reviews of the deployed pages, recorded as one comment on the pull request (`pnpm qa:record`), which takes the label
+off. A finding that is a class of fault changes `DESIGN.md` in the pull request that fixes it. Before a version's tag,
+`pnpm qa:release <version>` fails while a merged pull request still carries the label or the version's file
+`reviews/v<N>.json` has an open finding.
 
 ## Hosting
 

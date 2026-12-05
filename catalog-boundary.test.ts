@@ -265,12 +265,20 @@ test('the content comes from its files through the catalog alone: of the modules
     'lib/host-headers.ts',
     // The inventory of the world's interface names (lib/inventory.json), which is no content of the site: it checks the file with its schema
     'lib/inventory.ts',
+    // The version files of the reviews (reviews/v<N>.json), DESIGN.md and CHANGELOG.md, which are no content of the site: it checks the files with their schemas
+    'lib/review-record.ts',
     // The Markdown twins a build has written, and the full file of each section it writes from them
     'lib/section-llms.ts',
     // The entries' files, whose search keywords it writes anew (pnpm keywords:fix)
     'scripts/fix-keywords.ts',
     // The proof file by which a script knows the server of the build it started
     'scripts/own-build-server.ts',
+    // The result files of the production QA that its page jobs wrote, the merged result and the summary it writes, and the code of the folders a page is made from, to find the files of lib/ it is rendered from
+    'scripts/pull-request-qa.ts',
+    // The result file of a run of the production QA, and axe's script from its package
+    'scripts/qa-production.ts',
+    // The file that holds a visual review to record
+    'scripts/qa-record.ts',
     // The stills and trees it writes beside the variants' files
     'scripts/specimen-recording.ts',
     // The code under specimens/ and what it imports, for the style sheets' scan

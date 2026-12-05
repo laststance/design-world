@@ -3,6 +3,7 @@
 A reference site about interface design for developers who build UI with a coding agent, on Blume 2.2.7 (Astro 7).
 `README.md` lists the commands, the one build and the content model. `DESIGN.md` holds the design values and rules.
 `ERRORS.md` explains each content problem code. `PRODUCT_GOAL.md` is the goal the owner set on 2026-12-04.
+`PR_CYCLE.md` is the procedure every pull request follows.
 
 ## Never
 
@@ -39,6 +40,23 @@ A reference site about interface design for developers who build UI with a codin
   (`LICENSE-CONTENT`). `content/licence.mdx` (`/licence`), the footer's line (`LICENCE_LINE` in `lib/site.ts`),
   `package.json` and the README say the same, and `licence.test.ts` fails when one of them does not. Never change a
   licence.
+
+## The PR cycle
+
+- Every pull request follows `PR_CYCLE.md`. It starts with three skills, in this order: `/spec` files the GitHub issue,
+  `/pstack:poteto-mode` implements it (the Skill tool does not run it: read its `SKILL.md` in the `pstack` plugin and
+  follow it) and `/gstack-ship` opens the pull request, which closes the issue (`Closes #n`). Then: merge, the
+  production QA (CI's mechanical half and the four reviews of the deployed pages), the record, the closing of every
+  finding, and a version's gate. A fix for a review finding follows the same steps, and its issue names the finding's id.
+  The procedure lives there, not here.
+- Nobody answers a question in any of the three skills: take the recommended option, write the choice down, and never
+  take a destructive or irreversible option on your own.
+- The ship step leaves the version and the changelog alone (there is no `VERSION`, and a version's row in `CHANGELOG.md`
+  is written once, at its release), and never makes a `TODOS.md`: follow-up work and deferred findings go into GitHub
+  issues. A new root file or top-level folder is added to `.gstack/pregate.json` in the same pull request.
+- A review finding that is a class of fault changes `DESIGN.md` in the pull request that fixes it: a token, a rule or a
+  pattern, and a test where it can be measured (`PR_CYCLE.md`, step 7; `DESIGN.md`, "Rules"). What `DESIGN.md` lacks
+  comes back in the next pull request.
 
 ## Layout
 
@@ -98,6 +116,14 @@ A reference site about interface design for developers who build UI with a codin
   `check-live-site.ts` (`pnpm live production` or `pnpm live preview <branch>`; its rules in `live-site.ts`) asks the
   deployed site what it answers. `daily-rebuild.ts` (`pnpm rebuild:daily`) asks Vercel for a new production build.
   `.fallowrc.json` names each script as an entry point, one by one.
+  - The PR cycle's scripts. `qa-production.ts` (`pnpm qa:production`; its rules in `production-qa.ts`) opens every
+    address of the deployed sitemap and every specimen page in three engines at three widths. `qa-report.ts`
+    (`pnpm qa:report`, run by the Production QA workflow) comments on the merged pull request and labels it
+    `qa: visual pending` (its rules in `pull-request-qa.ts`: which merges change what a page shows, and
+    `pageRenderingLibFiles`, which finds the files of `lib/` a page is rendered from by their imports). `qa-record.ts`
+    (`pnpm qa:record`) records a visual review as the one comment of a merged pull request and takes the label off.
+    `qa-release.ts` (`pnpm qa:release`, its rules in `release-gate.ts`) fails while a merged pull request carries the
+    label. Each GitHub call goes through `github-cli.ts` as a function the tests replace.
 - `lib/`: pure TypeScript shared across features.
   - `catalog.ts` is the one reader of content and the one builder of addresses. No other module reads content or builds
     a site address. `catalog-boundary.test.ts` lists the few modules that do, each with its reason: add one there only
@@ -131,6 +157,13 @@ A reference site about interface design for developers who build UI with a codin
     name that is no row. The file stands among the paths Tailwind leaves out (`sourcesLeftOutOfStyles`): its names
     (`container`, `table`) would write rules. A new row is a new line of the file made from the sources, never a name
     thought up.
+  - `review-record.ts` is the one reader of `reviews/v<N>.json`, the file a version gets at its release: the round's
+    date and commit, the four reviews' counts, and every finding with its status (`open`, `fixed`, `fixed-with-rule`,
+    `declined`) and its closing fields. It holds the Zod schemas of that file and of the visual-review comment
+    (`pnpm qa:record`), and fails on a wrong shape, an id used twice, a `fixed-with-rule` whose `DESIGN.md` heading or
+    test file is missing, a `declined` with no reason, and an `open` finding in a version `CHANGELOG.md` lists
+    (`review-record.test.ts`). The folder stands among the paths Tailwind leaves out, as the inventory does. No file is
+    written for a version that has not been released.
 - Root: `blume.config.ts` (with the integration that injects the variant files' routes, the specimen route and the two
   head lines, serves the specimen host its registry, and hands Tailwind the paths to leave out), `components.ts`,
   `theme.css`, `astro-components.d.ts`, `vercel.json` (the specimen pages' `frame-ancestors 'self'` beside the header
@@ -138,7 +171,10 @@ A reference site about interface design for developers who build UI with a codin
   lacks a rule the build writes), `DESIGN.md` with `design-document.test.ts`, `style-sheets.ts` with
   `style-tokens.test.ts`, and the root guard tests (`package-scripts.test.ts`, `build-dependencies.test.ts`,
   `blume-config.test.ts`, `content-errors.test.ts`, `ci-workflows.test.ts`, `fallow-config.test.ts`, and the others
-  beside them).
+  beside them), `PR_CYCLE.md` with `pr-cycle-document.test.ts` (a new root document goes in `ROOT_DOCUMENTS`),
+  `.github/pull_request_template.md` (the cycle's checklist) and `.github/workflows/production-qa.yml` (the Production
+  QA workflow: after each production deploy it runs `pnpm qa:production` in three engines, split in shares, and the last
+  job reports to the pull request).
 - Every source file must be in a zone of `.fallowrc.json` (`coverage.requireAllFiles` fails on any file outside one): a
   new folder needs a zone and a rule before fallow passes.
 
