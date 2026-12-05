@@ -383,6 +383,8 @@
     color: #0a0a0a;
     font-weight: 600;
     transform: translateY(-130%);
+    /* Out of sight it lies over the bar's edge: it takes no press there */
+    pointer-events: none;
   }
   .sp .bar .skip:hover {
     background: #fff;
@@ -391,6 +393,7 @@
   .sp .bar .skip:focus-visible,
   .sp .bar .skip.is-focus {
     transform: none;
+    pointer-events: auto;
   }
   .sp .bar::-webkit-scrollbar,
   .sp .page::-webkit-scrollbar {
