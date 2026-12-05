@@ -1,0 +1,97 @@
+- main:
+  - heading "Quillmark" [level=1]
+  - paragraph: A pretend notes app, with a first-run checklist. Nothing is saved or sent.
+  - paragraph:
+    - text: "State:"
+    - strong: Nothing done yet
+    - text: "· Motion:"
+    - strong: reduced
+  - status: "Setup checklist: 0 of 4 done. Each item is done by using the app, not by ticking a box."
+  - region "Set up Quillmark":
+    - paragraph: 0 of 4 done
+    - progressbar "Setup progress"
+    - heading "Set up Quillmark" [level=2]
+    - paragraph: "Each item ticks itself when you do it in the cards. Skip any of them: Dismiss closes the checklist at any time."
+    - list:
+      - listitem:
+        - paragraph: Name your notebook
+        - paragraph: Type a name in the Notebook card and save it.
+        - paragraph: To do
+        - 'button "Show me: Name your notebook"': Show me
+      - listitem:
+        - paragraph: Write your first note
+        - paragraph: Choose New note in the Notes card.
+        - paragraph: To do
+        - 'button "Show me: Write your first note"': Show me
+      - listitem:
+        - paragraph: Invite a teammate
+        - paragraph: Send an invite from the Team card.
+        - paragraph: To do
+        - 'button "Show me: Invite a teammate"': Show me
+      - listitem:
+        - paragraph: Turn on the daily reminder
+        - paragraph: Switch the reminder on in the Reminders card.
+        - paragraph: To do
+        - 'button "Show me: Turn on the daily reminder"': Show me
+    - button "Dismiss checklist"
+  - 'region "Notebook: Untitled notebook"':
+    - 'heading "Notebook: Untitled notebook" [level=2]'
+    - text: Notebook name
+    - textbox "Notebook name":
+      - /placeholder: Allotment ideas
+    - button "Save name"
+  - region "Notes (0)":
+    - heading "Notes (0)" [level=2]
+    - paragraph: No notes yet. The first one ticks an item.
+    - button "New note"
+  - region "Team (0 invited)":
+    - heading "Team (0 invited)" [level=2]
+    - text: Teammate email
+    - textbox "Teammate email":
+      - /placeholder: name@example.org
+    - button "Send invite"
+  - region "Reminders":
+    - heading "Reminders" [level=2]
+    - switch "Daily reminder at 9:00"
+    - text: Daily reminder at 9:00
+  - button "Start the demo again"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the checklist, held still and named. Use the cards above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Nothing done yet" [level=3]
+        - paragraph: Every item is to do and no segment is filled. The checklist is there, and nothing makes the reader start.
+      - listitem:
+        - heading "Item to do" [level=3]
+        - paragraph: An empty ring, the word To do, and a Show me button that moves focus to the control that does it.
+      - listitem:
+        - heading "Item done" [level=3]
+        - paragraph: A green disc with a tick, the word Done and a green border. The row ticks itself when the reader does the real thing.
+      - listitem:
+        - heading "In progress" [level=3]
+        - paragraph: "Some items are done: the count and the filled segments say how many, and the live region says it in words."
+      - listitem:
+        - heading "All set" [level=3]
+        - paragraph: Every item is done. The heading says the reader is all set, and Dismiss becomes Hide checklist.
+      - listitem:
+        - heading "Set aside" [level=3]
+        - paragraph: Dismiss checklist closes it at any time. A line and a Show checklist button stay, and the count keeps growing behind them.
+      - listitem:
+        - heading "Error" [level=3]
+        - paragraph: An address that is not one is refused in words under its field, in rose, and the invite item stays to do.
+      - listitem:
+        - heading "Nothing to do" [level=3]
+        - paragraph: "New note after the third note: it goes dashed and dim, keeps its place in the tab order, and says why in the live region."
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over a button: its border and surface get lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is on a button, a field or the switch: a white outline stands off its edge."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: "A mouse button or a finger is down on a button: its border turns brighter."
+      - listitem:
+        - heading "Reduced motion" [level=3]
+        - paragraph: With less motion asked for, the segments, the ticks and the switch change at once. Nothing fades or slides.

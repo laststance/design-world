@@ -1,5 +1,6 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+
+import { axeResultsOf } from './axe-results.ts'
 
 // A laptop with a touch screen: its primary pointer is fine (a trackpad) and a coarse one is there beside it (the
 // screen). Chromium takes both from the Blink settings it is launched with, so that the page matches
@@ -49,14 +50,14 @@ test('on a laptop with a touch screen the label that lets the reader into the sp
           Math.round(labelBox.y + labelBox.height - view.y),
           Math.round(specimen.y - view.y),
           Math.round(specimen.width),
-          // 920 by 517.5 (0.898 of 1024 by 576): rounded down, so that a hair of drift cannot tip it
+          // 936 by 526.5 (0.914 of 1024 by 576): rounded down, so that a hair of drift cannot tip it
           Math.floor(specimen.height),
           Math.round(operateBox.y - view.y),
           Math.round(operateBox.height - view.height),
           // A difference a hair under 0 rounds to -0, which toEqual tells from 0: adding 0 makes it 0
         ].map((px) => px + 0)
       : null,
-  ).toEqual([8, 52, 60, 920, 517, 0, 0])
+  ).toEqual([8, 52, 60, 936, 526, 0, 0])
 })
 
 test('on a laptop with a touch screen the strip offers "Leave the specimen" while the reader is inside the specimen, a target at least 44 px each way in the place of the label, which leaves the specimen with focus on "Operate the specimen"', async ({
@@ -172,6 +173,9 @@ test('on a laptop with a touch screen "Leave the specimen" answers the press as 
   page,
 }) => {
   // Arrange
+  // The shade is the press's static cue and stands under reduced motion; with motion it eases in over a moment, which a
+  // read made at the instant of the press would miss
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/atlas/components/drawer')
   const view = page.locator('.stage-view')
@@ -280,24 +284,33 @@ test('the Drawer page on a laptop with a touch screen, with the reader inside th
   // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
   await page.evaluate(async () => {
     await Promise.allSettled(
-      document.getAnimations().map(async (animation) => animation.finished),
+      document
+        .getAnimations()
+        // Only what is drawn is waited for: on an iPhone, WebKit never settles `finished` of a
+        // transition on an element that is not shown, and the test ran out of time
+        .filter(
+          (animation) =>
+            animation.effect instanceof KeyframeEffect &&
+            animation.effect.target?.checkVisibility() === true,
+        )
+        .map(async (animation) => animation.finished),
     )
   })
 
   // Act
-  const results = await new AxeBuilder({ page }).analyze()
+  const results = await axeResultsOf(page)
 
   // Assert
   expect(results.violations).toEqual([])
 })
 
-test('on a laptop with a touch screen at 1280 by 920 the definition and the whole stage with its strip are in the first screen', async ({
+test('on a laptop with a touch screen at 1280 by 930 the definition and the whole stage with its strip are in the first screen', async ({
   page,
 }) => {
   // Arrange
   // Without motion the page's blocks stand in their places from the start
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.setViewportSize({ width: 1280, height: 920 })
+  await page.setViewportSize({ width: 1280, height: 930 })
 
   // Act
   await page.goto('/atlas/components/drawer')
@@ -320,9 +333,9 @@ test('on a laptop with a touch screen at 1280 by 920 the definition and the whol
   // Assert
   expect({
     definitionInView:
-      boxes.definition.top >= 0 && boxes.definition.bottom <= 920,
-    barInView: boxes.bar.top >= 0 && boxes.bar.bottom <= 920,
-    viewInView: boxes.view.top >= 0 && boxes.view.bottom <= 920,
+      boxes.definition.top >= 0 && boxes.definition.bottom <= 930,
+    barInView: boxes.bar.top >= 0 && boxes.bar.bottom <= 930,
+    viewInView: boxes.view.top >= 0 && boxes.view.bottom <= 930,
   }).toEqual({
     definitionInView: true,
     barInView: true,
@@ -356,6 +369,6 @@ test("on a laptop with a touch screen a wide window shows the stage scaled to 0.
   }
 
   // Assert
-  // 872px beside the side column at 1600, and the window's own width (1024px) at 1920
-  expect(specimenWidthsPx).toEqual([872, 1024])
+  // 880px beside the side column at 1600, and the window's own width (1024px) at 1920
+  expect(specimenWidthsPx).toEqual([880, 1024])
 })

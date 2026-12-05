@@ -74,7 +74,7 @@ time out instead of taking its token.
   sub-heading step (22px), then the page tree. While the menu is open the pill reads "Close" (its name is then "Close
   menu"), the page behind it is out of reach and does not scroll, and "Close" or Escape puts the menu away. It is
   Blume's navigation drawer, laid out anew in `theme.css`; nothing is left of the page for a press outside it to land
-  on. Where a system keeps room for the window's scrollbar (Linux, Windows), that room stays, empty, while the menu is
+  on. Where the window keeps room for its scrollbar, that room stays, empty, while the menu is
   open, so that nothing moves: the menu reaches as far as a page can draw.
 - **Below 400px** the bar's parts sit closer (8px apart, 12px from the edges), and no part is ever squeezed.
   **Below 360px** the "GitHub" pill leaves the bar and is the last row of the menu, so that the bar fits a 320px

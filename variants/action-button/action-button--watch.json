@@ -1,0 +1,14 @@
+{
+  "id": "action-button--watch",
+  "entry": "action-button",
+  "title": "A watch's keys",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "A made-up watch with an Action button and a side key: the first press starts the chosen workout, later presses do a secondary function, both keys pause, and the workout ends from the screen.",
+  "platform": "mobile",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "action-button/Watch.tsx",
+  "position": 2
+}

@@ -1,7 +1,7 @@
-import AxeBuilder from '@axe-core/playwright'
 import { chromium, expect, test } from '@playwright/test'
 import type { Browser, Locator, Page } from '@playwright/test'
 
+import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
 import { pressTab } from './tab-key.ts'
 
@@ -90,18 +90,14 @@ async function openOnPhone(
 }
 
 /**
- * Runs axe over the page. Base UI's own focus guards (the empty spans round an open dialog) are left out: in WebKit the
- * library gives them `role="button"` for VoiceOver and no name, which is the library's markup and not the specimen's.
+ * Runs axe over the page with every rule and no part of the page left out.
  *
  * @param page - The page.
  * @returns The violations axe found.
  */
 async function violationsOf(page: Page): Promise<unknown[]> {
-  return (
-    await new AxeBuilder({ page })
-      .exclude('[data-base-ui-focus-guard]')
-      .analyze()
-  ).violations
+  // The focus guards of Base UI carry a name (a patch of the dependency), so no part of the page is left out
+  return (await axeResultsOf(page)).violations
 }
 
 /**

@@ -1,8 +1,9 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import type { JSHandle, Locator, Page } from '@playwright/test'
 
+import { axeResultsOf } from './axe-results.ts'
 import { hitAreaOf, measureHitAreas } from './hit-area.ts'
+import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The page of the file upload specimen, which the tests open on its own. */
 const UPLOAD_PAGE = '/specimens/file-upload--drop-and-paste'
@@ -113,6 +114,9 @@ async function pasteFiles(
       cancelable: true,
       clipboardData: data,
     })
+    // Firefox's constructor copies no file of the data it is given (its event holds none), so the event answers with
+    // the data of the test, as the browser's own paste does with the files on the clipboard
+    Object.defineProperty(event, 'clipboardData', { value: data })
     ;(document.activeElement ?? document.body).dispatchEvent(event)
     return event.defaultPrevented
   }, files)
@@ -341,10 +345,8 @@ test('a paste works while a control has focus too, and a paste of text says that
 
 test('Control or Command and V with an image on the system clipboard adds it, through the browser’s own paste', async ({
   page,
-  context,
 }) => {
   // Arrange
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.setViewportSize({ width: 1280, height: 800 })
   await openUpload(page)
   await page.evaluate(async () => {
@@ -375,7 +377,7 @@ test('Control or Command and V with an image on the system clipboard adds it, th
   await expect(page.getByRole('status')).toContainText('Pasted')
 })
 
-test('a keyboard alone reaches the file input first, opens the picker with Enter and with Space, and removes a file with Enter', async ({
+test('a keyboard alone reaches the file input first and opens the picker with Enter', async ({
   page,
 }) => {
   // Arrange
@@ -384,27 +386,63 @@ test('a keyboard alone reaches the file input first, opens the picker with Enter
   const input = page.getByLabel('Choose files')
 
   // Act
-  await page.keyboard.press('Tab')
+  await pressTabToControl(page)
   const inputHadFocus = await input.evaluate(
     (element) => element === document.activeElement,
   )
-  const [byEnter] = await Promise.all([
+  const [chooser] = await Promise.all([
     page.waitForEvent('filechooser'),
     page.keyboard.press('Enter'),
   ])
-  await byEnter.setFiles([sampleFile('a.png', 'image/png')])
-  await expect(page.getByRole('status')).toHaveText('Chose a.png. Uploading.')
-  const [bySpace] = await Promise.all([
-    page.waitForEvent('filechooser'),
-    page.keyboard.press('Space'),
-  ])
-  await bySpace.setFiles([sampleFile('b.png', 'image/png')])
-  await expect(page.getByRole('status')).toHaveText('Chose b.png. Uploading.')
-  await page.keyboard.press('Tab')
-  await page.keyboard.press('Enter')
+  await chooser.setFiles([sampleFile('a.png', 'image/png')])
 
   // Assert
   expect(inputHadFocus).toBe(true)
+  await expect(page.getByRole('status')).toHaveText('Chose a.png. Uploading.')
+})
+
+// One picker for each test: Playwright's Firefox, when a test opens a second picker after it answered the first, now and
+// then takes the key's click and opens none, with the input focused and enabled and nothing else different on the page
+test('a keyboard alone opens the picker of the focused file input with Space', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await openUpload(page)
+  await pressTabToControl(page)
+
+  // Act
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    page.keyboard.press('Space'),
+  ])
+  await chooser.setFiles([sampleFile('b.png', 'image/png')])
+
+  // Assert
+  await expect(page.getByRole('status')).toHaveText('Chose b.png. Uploading.')
+})
+
+test('a keyboard alone goes from the file input to the Remove of the first file, and Enter removes that file and moves the focus to the next Remove', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.clock.install()
+  await openUpload(page)
+  // The page's timers stand still from here, so that neither upload, which takes a second and three quarters, ends while
+  // a loaded machine presses the keys: the live region would then say that b.png uploaded, in place of what Remove says
+  await page.clock.pauseAt(Date.now() + 1_000)
+  await choose(page, [
+    sampleFile('a.png', 'image/png'),
+    sampleFile('b.png', 'image/png'),
+  ])
+  await page.getByLabel('Choose files').focus()
+
+  // Act
+  await pressTab(page)
+  await page.keyboard.press('Enter')
+
+  // Assert
   expect(await rowNames(page)).toEqual(['b.png'])
   await expect(page.getByRole('status')).toHaveText(
     'Removed a.png. Its upload stopped.',
@@ -445,7 +483,7 @@ test('the focused file input shows a white outline on its button, which the pinn
 
   // Act
   const before = await paintOf(label)
-  await page.keyboard.press('Tab')
+  await pressTabToControl(page)
   const after = await paintOf(label)
 
   // Assert
@@ -470,7 +508,7 @@ for (const { width, height } of [
     const button = page.locator('label', { hasText: 'Choose files' })
 
     // Act
-    await page.keyboard.press('Tab')
+    await pressTabToControl(page)
     const inputBox = await input.boundingBox()
     const buttonBox = await button.boundingBox()
     const opacity = await input.evaluate(
@@ -674,7 +712,27 @@ test('the page names all eleven states under it, each as a heading', async ({
   await expect(page.getByRole('heading', { name: 'Drag over' })).toBeVisible()
 })
 
-test('the pinned samples of rest, hover and press look like the real button in the same state', async ({
+test(
+  'the pinned sample of hover looks like the real button under the mouse pointer',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await openUpload(page)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const label = page.locator('label', { hasText: 'Choose files' })
+
+    // Act
+    await page.mouse.move(0, 0)
+    await label.hover()
+    const hover = await paintOf(label)
+
+    // Assert
+    expect(await paintOf(page.locator('[data-sample="hover"]'))).toEqual(hover)
+  },
+)
+
+test('the pinned samples of rest and press look like the real button in the same state', async ({
   page,
 }) => {
   // Arrange
@@ -683,12 +741,15 @@ test('the pinned samples of rest, hover and press look like the real button in t
   await page.emulateMedia({ reducedMotion: 'reduce' })
   const label = page.locator('label', { hasText: 'Choose files' })
   const sample = (id: string): Locator => page.locator(`[data-sample="${id}"]`)
+  const box = await label.boundingBox()
 
   // Act
   await page.mouse.move(0, 0)
   const rest = await paintOf(label)
-  await label.hover()
-  const hover = await paintOf(label)
+  await page.mouse.move(
+    (box?.x ?? 0) + (box?.width ?? 0) / 2,
+    (box?.y ?? 0) + (box?.height ?? 0) / 2,
+  )
   await page.mouse.down()
   const press = await paintOf(label)
   // The button is let go away from the label, so that no click follows and no picker opens
@@ -697,7 +758,6 @@ test('the pinned samples of rest, hover and press look like the real button in t
 
   // Assert
   expect(await paintOf(sample('rest'))).toEqual(rest)
-  expect(await paintOf(sample('hover'))).toEqual(hover)
   expect(await paintOf(sample('press'))).toEqual(press)
 })
 
@@ -880,12 +940,12 @@ test('the page has no accessibility violations that axe finds, empty and with ro
   await openUpload(page)
 
   // Act
-  const empty = await new AxeBuilder({ page }).analyze()
+  const empty = await axeResultsOf(page)
   await choose(page, [
     sampleFile('floor-plan.png', 'image/png', 3 * 1024 * 1024),
     sampleFile('wireframe.png', 'image/png'),
   ])
-  const withRows = await new AxeBuilder({ page }).analyze()
+  const withRows = await axeResultsOf(page)
 
   // Assert
   expect(empty.violations).toEqual([])
@@ -907,7 +967,7 @@ test('the page has no accessibility violations that axe finds while files are dr
   await expect(page.locator('[data-upload-phase]')).toHaveText('Drag over')
 
   // Act
-  const dragging = await new AxeBuilder({ page }).analyze()
+  const dragging = await axeResultsOf(page)
   await page
     .locator('[data-drop-zone]')
     .dispatchEvent('dragleave', { dataTransfer })
@@ -918,7 +978,7 @@ test('the page has no accessibility violations that axe finds while files are dr
     sampleFile('d.png', 'image/png'),
     sampleFile('e.png', 'image/png'),
   ])
-  const full = await new AxeBuilder({ page }).analyze()
+  const full = await axeResultsOf(page)
 
   // Assert
   expect(dragging.violations).toEqual([])

@@ -1,0 +1,110 @@
+---
+title: 'Reading order'
+description: 'Reading order is the sequence in which a screen reader reads a page and a keyboard moves through it, which follows the order of the source and should match the order the eye follows on screen.'
+type: term
+mode: wide
+area: accessibility
+otherNames:
+  - 'Meaningful sequence'
+  - 'DOM order'
+  - 'Source order'
+  - 'Visual order mismatch'
+describedAs:
+  - 'when I press Tab and the highlight hops around the page in a way that does not match how it looks'
+  - 'a blind visitor hears the booking button after the footer even though it sits at the top of the screen'
+  - 'the page looks neat but the arrangement behind the scenes is jumbled'
+  - 'what you hear or tab through when the layout tricks of a page are ignored'
+  - 'why a page stripped of its styling reads in a different arrangement than the pretty version'
+describedAsJa:
+  - 'Tabキーを押すと、見た目の並びとは違う場所へ枠が飛んでいく現象'
+  - '画面の上にあるボタンが、読み上げではずっと後で出てくること'
+  - '見た目はきれいなのに、裏側の並びがばらばらになっている状態'
+  - 'スタイルを外したときに現れる、ページ本来の並び'
+  - '見ている順番と、キーボードや読み上げが進む順番がずれていないかという点'
+notTheSameAs:
+  - entry: focus-order
+    difference: 'the order of the Tab stops only; reading order also covers what a screen reader reads, and a mismatch of it is what makes a focus order jump'
+  - entry: reading-flow
+    difference: 'the CSS property that lines the focus and reading order up with the visual order; reading order is the problem it works on'
+  - entry: heading-structure
+    difference: 'the outline of headings a reader jumps between, where reading order is the sequence of all the content'
+usedFor: 'Page and layout work, from product grids to dashboards, has to keep the order of the source and the order of the picture together. Wherever CSS moves a card, a sidebar or a button to a new place, a keyboard user and a screen reader user still get the old order. Checking it means pressing Tab through the page and reading it with the styles off.'
+checks:
+  - 'The content is written in the source in the order it should be read.'
+  - 'The focus ring never leaps backward or sideways against the layout when Tab is pressed.'
+  - 'With the styles turned off the page still reads in a meaningful order.'
+  - 'CSS order, grid placement and absolute positioning put nothing in a different place from the source where the order changes the meaning.'
+  - 'No tabindex above 0 is used to repair the order.'
+  - 'A screen reader reaches the main action at the point where it stands on the screen.'
+read:
+  - title: 'Reading order'
+    url: 'https://vocab.design/reading-order'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Reading order" and the other names "meaningful sequence", "DOM order" and "source order"'
+  - title: 'Understanding Success Criterion 1.3.2: Meaningful Sequence'
+    url: 'https://www.w3.org/WAI/WCAG22/Understanding/meaningful-sequence.html'
+    publisher: 'W3C WAI'
+    kind: 'Guidelines'
+    lookFor: 'the heading "Understanding SC 1.3.2 Meaningful Sequence (Level A)" and the text under it'
+  - title: 'Technique C27: Making the DOM order match the visual order'
+    url: 'https://www.w3.org/WAI/WCAG22/Techniques/css/C27'
+    publisher: 'W3C WAI'
+    kind: 'Guidelines'
+    lookFor: 'the heading "Technique C27: Making the DOM order match the visual order" and the newspaper example'
+see: []
+platform: web
+tier: 1
+search:
+  keywords:
+    - meaningful sequence
+    - dom order
+    - source order
+    - visual order mismatch
+    - i
+    - press
+    - tab
+    - highlight
+    - hops
+    - around
+    - page
+    - way
+    - does
+    - match
+    - looks
+    - blind
+    - visitor
+    - hears
+    - booking
+    - button
+    - footer
+    - even
+    - though
+    - sits
+    - top
+    - screen
+    - neat
+    - arrangement
+    - scenes
+    - jumbled
+    - what
+    - you
+    - hear
+    - layout
+    - tricks
+    - ignored
+    - why
+    - stripped
+    - styling
+    - reads
+    - different
+    - pretty
+    - version
+    - Tabキーを押すと、見た目の並びとは違う場所へ枠が飛んでいく現象
+    - 画面の上にあるボタンが、読み上げではずっと後で出てくること
+    - 見た目はきれいなのに、裏側の並びがばらばらになっている状態
+    - スタイルを外したときに現れる、ページ本来の並び
+    - 見ている順番と、キーボードや読み上げが進む順番がずれていないかという点
+---
+
+<EntryPage />

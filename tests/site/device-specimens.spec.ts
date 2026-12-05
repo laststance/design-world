@@ -1,7 +1,7 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
+import { axeResultsOf } from './axe-results.ts'
 import { hitAreaOf, measureHitAreas } from './hit-area.ts'
 import { pressTab } from './tab-key.ts'
 
@@ -103,9 +103,7 @@ for (const address of [RAIL_PAGE, KEYBOARD_PAGE, ...STATIC_PAGES]) {
           (scroller?.scrollWidth ?? 0) - (scroller?.clientWidth ?? 0),
         )
       })
-      const results = await new AxeBuilder({ page })
-        .exclude('[data-base-ui-focus-guard]')
-        .analyze()
+      const results = await axeResultsOf(page)
 
       // Assert
       expect(overflowPx).toBeLessThanOrEqual(0)
@@ -735,7 +733,7 @@ test('the raised letter keyboard has no accessibility violation that axe finds',
   await page.getByRole('textbox', { name: 'Email' }).click()
 
   // Act
-  const results = await new AxeBuilder({ page }).analyze()
+  const results = await axeResultsOf(page)
 
   // Assert
   expect(results.violations).toEqual([])

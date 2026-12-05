@@ -1,7 +1,7 @@
-import AxeBuilder from '@axe-core/playwright'
 import { chromium, expect, test } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 
+import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
 import { pressTab } from './tab-key.ts'
 
@@ -121,9 +121,7 @@ for (const address of [
           (scroller?.scrollWidth ?? 0) - (scroller?.clientWidth ?? 0),
         )
       })
-      const results = await new AxeBuilder({ page })
-        .exclude('[data-base-ui-focus-guard]')
-        .analyze()
+      const results = await axeResultsOf(page)
 
       // Assert
       expect(overflowPx).toBeLessThanOrEqual(0)
@@ -166,12 +164,8 @@ for (const address of [
 
 test('pressing the icon copy button by mouse puts the command on the clipboard, says Copied once, and goes back to idle by itself', async ({
   page,
-  baseURL,
 }) => {
   // Arrange
-  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], {
-    origin: baseURL,
-  })
   await openSpecimen(page, COPY_PAGE)
   const button = page.getByRole('button', { name: 'Copy install command' })
   const result = page.getByRole('status').first()
@@ -195,12 +189,8 @@ test('pressing the icon copy button by mouse puts the command on the clipboard, 
 
 test('the labelled copy button keeps its width and its place while its words change from Copy invite link to Copied', async ({
   page,
-  baseURL,
 }) => {
   // Arrange
-  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], {
-    origin: baseURL,
-  })
   await openSpecimen(page, COPY_PAGE)
   const button = page
     .getByRole('region', { name: 'Link field, button with words' })
@@ -224,12 +214,8 @@ test('the labelled copy button keeps its width and its place while its words cha
 
 test('Tab reaches the copy buttons in order, Enter and Space press them, and the focus stays on the button after the press', async ({
   page,
-  baseURL,
 }) => {
   // Arrange
-  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], {
-    origin: baseURL,
-  })
   await openSpecimen(page, COPY_PAGE)
   const copyCommand = page.getByRole('button', { name: 'Copy install command' })
   const copyLink = page
@@ -306,12 +292,8 @@ test('a blocked copy of the link field selects the whole link in the field', asy
 
 test('Copy code is off and takes no Tab stop until Make a code fills the field, and then it copies the code', async ({
   page,
-  baseURL,
 }) => {
   // Arrange
-  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], {
-    origin: baseURL,
-  })
   await openSpecimen(page, COPY_PAGE)
   const copyCode = page
     .getByRole('region', { name: 'Nothing to copy yet, disabled' })

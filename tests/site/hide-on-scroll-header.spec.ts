@@ -1,6 +1,9 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
+
+import { axeResultsOf } from './axe-results.ts'
+import { swipe } from './swipe.ts'
+import { pressTab } from './tab-key.ts'
 
 /** The page of the hide-on-scroll header specimen, which the tests open on its own. */
 const HEADER_PAGE = '/specimens/hide-on-scroll-header--almanac'
@@ -209,7 +212,7 @@ test('Tab from the page into a hidden header brings the header back and pins it 
   await almanac(page).focus()
 
   // Act
-  await page.keyboard.press('Tab')
+  await pressTab(page)
 
   // Assert
   await expect(
@@ -414,30 +417,34 @@ test('the key names every state of the header, with a picture of each that is hi
   expect(visibleSamples).toBe(0)
 })
 
-test('the page has no accessibility violations that axe finds, at the top, with the header hidden, and with the menu open', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 800 })
-  await openSpecimen(page)
+test(
+  'the page has no accessibility violations that axe finds, at the top, with the header hidden, and with the menu open',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await openSpecimen(page)
 
-  // Act
-  const atTop = await new AxeBuilder({ page }).analyze()
-  await pointAtAlmanac(page)
-  await page.mouse.wheel(0, 500)
-  await expect(page.locator('[data-header-phase]')).toHaveText('Hidden')
-  const hidden = await new AxeBuilder({ page }).analyze()
-  await page.mouse.wheel(0, -60)
-  await expect(page.locator('[data-header-phase]')).toHaveText('Shown')
-  await page.getByRole('button', { name: /^Sections/u }).click()
-  await expect(page.getByRole('menuitemradio', { name: 'Saved' })).toBeVisible()
-  const menuOpen = await new AxeBuilder({ page }).analyze()
+    // Act
+    const atTop = await axeResultsOf(page)
+    await pointAtAlmanac(page)
+    await page.mouse.wheel(0, 500)
+    await expect(page.locator('[data-header-phase]')).toHaveText('Hidden')
+    const hidden = await axeResultsOf(page)
+    await page.mouse.wheel(0, -60)
+    await expect(page.locator('[data-header-phase]')).toHaveText('Shown')
+    await page.getByRole('button', { name: /^Sections/u }).click()
+    await expect(
+      page.getByRole('menuitemradio', { name: 'Saved' }),
+    ).toBeVisible()
+    const menuOpen = await axeResultsOf(page)
 
-  // Assert
-  expect(atTop.violations).toEqual([])
-  expect(hidden.violations).toEqual([])
-  expect(menuOpen.violations).toEqual([])
-})
+    // Assert
+    expect(atTop.violations).toEqual([])
+    expect(hidden.violations).toEqual([])
+    expect(menuOpen.violations).toEqual([])
+  },
+)
 
 test.describe('with a touch screen', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })
@@ -449,45 +456,44 @@ test.describe('with a touch screen', () => {
    * @param page - The page.
    * @param distance - How far the content moves in px: negative scrolls down the page, positive up it.
    */
-  async function swipe(page: Page, distance: number): Promise<void> {
-    const session = await page.context().newCDPSession(page)
+  async function swipeOverPage(page: Page, distance: number): Promise<void> {
     const box = await almanac(page).boundingBox()
     // A page that is not on the screen has nothing to swipe
     if (box === null) {
       throw new Error('The almanac page has no box on the screen.')
     }
-    await session.send('Input.synthesizeScrollGesture', {
-      x: box.x + box.width / 2,
-      y: box.y + box.height / 2,
-      yDistance: distance,
-      gestureSourceType: 'touch',
-      speed: 1200,
-    })
+    await swipe(
+      page,
+      { x: box.x + box.width / 2, y: box.y + box.height / 2 },
+      { x: 0, y: distance },
+    )
   }
 
-  test('a finger that sweeps up the page sends the header away, and a short sweep back down brings it back', async ({
-    page,
-  }) => {
-    // Arrange
-    await openSpecimen(page)
-    await recordPhases(page)
+  test(
+    'a finger that sweeps up the page sends the header away, and a short sweep back down brings it back',
+    { tag: '@chromium' },
+    async ({ page }) => {
+      // Arrange
+      await openSpecimen(page)
+      await recordPhases(page)
 
-    // Act
-    await swipe(page, -300)
-    await expect(page.locator('[data-header-phase]')).toHaveText('Hidden')
-    await swipe(page, 80)
-    await expect(page.locator('[data-header-phase]')).toHaveText('Shown')
+      // Act
+      await swipeOverPage(page, -300)
+      await expect(page.locator('[data-header-phase]')).toHaveText('Hidden')
+      await swipeOverPage(page, 80)
+      await expect(page.locator('[data-header-phase]')).toHaveText('Shown')
 
-    // Assert
-    expect(await phasesSeen(page)).toEqual([
-      'At the top',
-      'Shown',
-      'Hiding',
-      'Hidden',
-      'Returning',
-      'Shown',
-    ])
-  })
+      // Assert
+      expect(await phasesSeen(page)).toEqual([
+        'At the top',
+        'Shown',
+        'Hiding',
+        'Hidden',
+        'Returning',
+        'Shown',
+      ])
+    },
+  )
 
   test('a tap on Scroll down scrolls the page and a tap on Back to top returns it', async ({
     page,

@@ -1,7 +1,7 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
+import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
 
 /**
@@ -57,11 +57,9 @@ for (const variant of VARIANTS) {
       await openSpecimen(page, variant)
 
       // Act
-      const violations = (
-        await new AxeBuilder({ page })
-          .exclude('[data-base-ui-focus-guard]')
-          .analyze()
-      ).violations.map((violation) => violation.id)
+      const violations = (await axeResultsOf(page)).violations.map(
+        (violation) => violation.id,
+      )
       const overflow = await page.evaluate(
         () =>
           document.documentElement.scrollWidth -

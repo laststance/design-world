@@ -1,0 +1,34 @@
+- main:
+  - 'heading "Action button: a watch" [level=1]'
+  - paragraph: Choose the workout, then press the orange key. Press again for the secondary function, or press both keys together to pause.
+  - text: Action button is set to
+  - radiogroup "Action button is set to":
+    - radio "Start run" [checked]
+    - radio "Start swim"
+    - radio "Start hike"
+  - paragraph: Start run
+  - paragraph: Ready
+  - status: Press the Action button to start the workout you chose.
+  - button "End workout" [disabled]
+  - button "Action button, press once": Action
+  - paragraph: The orange key is the Action button. The grey key is the side key, which only counts together with the Action button.
+  - button "Press both keys together"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the watch's key, held still and named. Press the orange key above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Ready" [level=3]
+        - paragraph: No workout runs. One press of the Action button starts the one that is chosen.
+      - listitem:
+        - heading "Running" [level=3]
+        - paragraph: The first press started the workout. The End button on the screen is now live.
+      - listitem:
+        - heading "Secondary function" [level=3]
+        - paragraph: A later press does the secondary function, here a mark. It supports the workout and does not stop it.
+      - listitem:
+        - heading "Paused" [level=3]
+        - paragraph: Both keys together pause the workout. A press of the Action button alone does nothing now, and both again carry on.
+      - listitem:
+        - heading "Ended from the screen" [level=3]
+        - paragraph: The workout is stopped with the End button on the screen, not with the key.

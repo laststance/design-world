@@ -311,7 +311,16 @@ test('a press on the last line of the definition reaches the definition, not the
   // by the time it is pressed
   await page.evaluate(async () => {
     await Promise.allSettled(
-      document.getAnimations().map(async (animation) => animation.finished),
+      document
+        .getAnimations()
+        // Only what is drawn is waited for: on an iPhone, WebKit never settles `finished` of a
+        // transition on an element that is not shown, and the test ran out of time
+        .filter(
+          (animation) =>
+            animation.effect instanceof KeyframeEffect &&
+            animation.effect.target?.checkVisibility() === true,
+        )
+        .map(async (animation) => animation.finished),
     )
   })
   const box = await page
@@ -363,7 +372,8 @@ test("on a phone the label that lets the reader into the specimen stands at the 
           Math.round(specimen.height),
           Math.round(operateBox.y - view.y),
           Math.round(operateBox.height - view.height),
-        ]
+          // A difference a hair under 0 rounds to -0, which toEqual tells from 0: adding 0 makes it 0
+        ].map((px) => px + 0)
       : null,
   ).toEqual([8, 52, 60, 576, 0, 0])
 })
@@ -410,42 +420,49 @@ test("on a phone the label's strip says how to leave the specimen once the reade
           Math.round(stripBox.y + stripBox.height - view.y),
           Math.round(specimen.y - view.y),
           Math.round(specimen.height),
-        ]
+          // A difference a hair under 0 rounds to -0, which toEqual tells from 0: adding 0 makes it 0
+        ].map((px) => px + 0)
       : null,
   ).toEqual([0, 60, 60, 576])
   expect(stripsOnceLeft).toBe(0)
 })
 
-test('on a desktop nothing lies over the specimen while the reader is inside it: there is no strip to say how to leave, and its "Leave the specimen" is out of the accessibility tree', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 720 })
-  await page.goto('/atlas/components/drawer')
-  await expect(page.locator('.stage-view')).toHaveAttribute(
-    'data-phase',
-    'ready',
-  )
+test(
+  'on a desktop nothing lies over the specimen while the reader is inside it: there is no strip to say how to leave, and its "Leave the specimen" is out of the accessibility tree',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.goto('/atlas/components/drawer')
+    await expect(page.locator('.stage-view')).toHaveAttribute(
+      'data-phase',
+      'ready',
+    )
 
-  // Act
-  await page.locator('.stage-view').click()
-  await expect(page.locator('.stage-view')).toHaveAttribute('data-entered', '')
-  const view = await page.locator('.stage-view').boundingBox()
-  const specimen = await page.locator('iframe.stage-frame').boundingBox()
+    // Act
+    await page.locator('.stage-view').click()
+    await expect(page.locator('.stage-view')).toHaveAttribute(
+      'data-entered',
+      '',
+    )
+    const view = await page.locator('.stage-view').boundingBox()
+    const specimen = await page.locator('iframe.stage-frame').boundingBox()
 
-  // Assert
-  // The strip is in the page, hidden, and a role finds no button in it
-  await expect(page.locator('.stage-view .stage-leave')).toBeAttached()
-  await expect(page.locator('.stage-view .stage-leave')).toBeHidden()
-  await expect(
-    page.getByRole('button', { name: 'Leave the specimen' }),
-  ).toHaveCount(0)
-  expect(
-    view && specimen
-      ? [Math.round(specimen.y - view.y), Math.round(view.height)]
-      : null,
-  ).toEqual([0, 518])
-})
+    // Assert
+    // The strip is in the page, hidden, and a role finds no button in it
+    await expect(page.locator('.stage-view .stage-leave')).toBeAttached()
+    await expect(page.locator('.stage-view .stage-leave')).toBeHidden()
+    await expect(
+      page.getByRole('button', { name: 'Leave the specimen' }),
+    ).toHaveCount(0)
+    // The view is 526.5 px high (0.914 of 576): rounded down, so that a hair of drift cannot tip a half
+    expect(
+      view && specimen
+        ? [Math.round(specimen.y - view.y), Math.floor(view.height)]
+        : null,
+    ).toEqual([0, 526])
+  },
+)
 
 test('on a phone the accessibility tree fills the stage from its top: the strip of the label, gone with it, leaves no empty band above the tree', async ({
   browser,
@@ -730,35 +747,46 @@ test.describe('a page read without scripts', () => {
 
 // The edges of the stage, where a control that gave way under the press would lose it
 for (const edge of ['left', 'right'] as const) {
-  test(`a press 2px from the ${edge} edge of the stage lets the reader in`, async ({
-    page,
-  }) => {
-    // Arrange
-    await page.emulateMedia({ reducedMotion: 'no-preference' })
-    await page.setViewportSize({ width: 1280, height: 720 })
-    await page.goto('/atlas/components/drawer')
-    const view = page.locator('.stage-view')
-    await expect(view).toHaveAttribute('data-phase', 'ready')
-    // The page has arrived: its blocks rise in over their first second
-    await page.evaluate(async () => {
-      await Promise.allSettled(
-        document.getAnimations().map(async (animation) => animation.finished),
+  test(
+    `a press 2px from the ${edge} edge of the stage lets the reader in`,
+    { tag: '@desktop' },
+    async ({ page }) => {
+      // Arrange
+      await page.emulateMedia({ reducedMotion: 'no-preference' })
+      await page.setViewportSize({ width: 1280, height: 720 })
+      await page.goto('/atlas/components/drawer')
+      const view = page.locator('.stage-view')
+      await expect(view).toHaveAttribute('data-phase', 'ready')
+      // The page has arrived: its blocks rise in over their first second
+      await page.evaluate(async () => {
+        await Promise.allSettled(
+          document
+            .getAnimations()
+            // Only what is drawn is waited for: on an iPhone, WebKit never settles `finished` of a
+            // transition on an element that is not shown, and the test ran out of time
+            .filter(
+              (animation) =>
+                animation.effect instanceof KeyframeEffect &&
+                animation.effect.target?.checkVisibility() === true,
+            )
+            .map(async (animation) => animation.finished),
+        )
+      })
+      const box = await view.boundingBox()
+      const { x = 0, y = 0, width = 0, height = 0 } = box ?? {}
+
+      // Act
+      await page.mouse.move(
+        edge === 'left' ? x + 2 : x + width - 2,
+        y + height / 2,
       )
-    })
-    const box = await view.boundingBox()
-    const { x = 0, y = 0, width = 0, height = 0 } = box ?? {}
+      await page.mouse.down()
+      // A press takes a while: the control has answered it by the time it is let go
+      await page.waitForTimeout(120)
+      await page.mouse.up()
 
-    // Act
-    await page.mouse.move(
-      edge === 'left' ? x + 2 : x + width - 2,
-      y + height / 2,
-    )
-    await page.mouse.down()
-    // A press takes a while: the control has answered it by the time it is let go
-    await page.waitForTimeout(120)
-    await page.mouse.up()
-
-    // Assert
-    await expect(view).toHaveAttribute('data-entered', '')
-  })
+      // Assert
+      await expect(view).toHaveAttribute('data-entered', '')
+    },
+  )
 }

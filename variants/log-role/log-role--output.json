@@ -1,0 +1,14 @@
+{
+  "id": "log-role--output",
+  "entry": "log-role",
+  "title": "Packing run output with a switch to a plain container",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "A real box with the log role that takes lines at the end, a burst and a clear, a switch to a plain container that announces nothing, a strip of what a screen reader says, and a view that stops following when the reader scrolls up.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "log-role/Log.tsx",
+  "position": 1
+}

@@ -1,7 +1,7 @@
-import AxeBuilder from '@axe-core/playwright'
 import { chromium, expect, test } from '@playwright/test'
 import type { Browser, Locator, Page } from '@playwright/test'
 
+import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
 import { pressTab } from './tab-key.ts'
 
@@ -122,7 +122,7 @@ for (const address of [
           (scroller?.scrollWidth ?? 0) - (scroller?.clientWidth ?? 0),
         )
       })
-      const results = await new AxeBuilder({ page }).analyze()
+      const results = await axeResultsOf(page)
 
       // Assert
       expect(overflowPx).toBeLessThanOrEqual(0)
@@ -323,10 +323,8 @@ test.describe('the character counter, Note to the crew', () => {
 
   test('a real paste past the limit goes in whole, marks the box invalid, shows an error line and says how many characters came in', async ({
     page,
-    context,
   }) => {
     // Arrange
-    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await openSpecimen(page, COUNTER_PAGE)
     const note = page.getByRole('textbox', { name: 'Note to the crew' })
     await page.evaluate(

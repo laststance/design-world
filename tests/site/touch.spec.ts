@@ -1,23 +1,16 @@
-import { expect, test } from '@playwright/test'
+import { expect } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 import { builtAddresses, pagesInParts } from './built-pages.ts'
 import { hitAreaOf, measureHitAreas } from './hit-area.ts'
+import { touchScreenTest as test } from './touch-screen.ts'
 
-/** The Blink settings that make a browser's one pointer a touch screen: `(any-pointer: coarse)` and no hover. */
-const TOUCH_SCREEN = {
-  args: [
-    '--blink-settings=primaryPointerType=2,availablePointerTypes=2,primaryHoverType=1,availableHoverTypes=1',
-  ],
-}
-
-// A browser is launched once for the file with a touch screen as its one pointer, as a tablet's is; a phone is a
-// mobile browser on top of that. A describe group cannot launch its own browser.
+// A browser is launched once for the file with a touch screen as its one pointer, as a tablet's is (`touch-screen.ts`); a
+// phone is a mobile browser on top of that. A describe group cannot launch its own browser.
 test.use({
   viewport: { width: 390, height: 844 },
   hasTouch: true,
   isMobile: true,
-  launchOptions: TOUCH_SCREEN,
 })
 
 /** The time a test that opens a part of the build's pages allows for each page: its load, its islands and its scan. */
@@ -46,6 +39,10 @@ const SCREENS = [
 async function openWhole(page: Page, address: string): Promise<void> {
   await page.goto(address)
   await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+  // An exhibition's pieces load once their islands have hydrated: a piece that is not there yet is no piece to scan
+  await expect(
+    page.locator('[data-exhibition-piece]:not(:has([data-piece]))'),
+  ).toHaveCount(0)
   // A specimen's page says when its specimen runs
   if (SPECIMEN_PAGE.test(address)) {
     await expect(page.locator('html')).toHaveAttribute(
@@ -164,6 +161,9 @@ test('on a phone a reader who leaves the specimen by its strip keeps their place
 }) => {
   // Arrange
   await page.emulateMedia({ reducedMotion: 'reduce' })
+  // The specimen starts at 420 px on a phone, high on the page: a window of 520 px is where its strip is low on the
+  // screen and most of the stage lies below the edge
+  await page.setViewportSize({ width: 390, height: 520 })
   await page.goto('/atlas/components/drawer')
   const view = page.locator('.stage-view')
   await expect(view).toHaveAttribute('data-phase', 'ready')
@@ -173,7 +173,8 @@ test('on a phone a reader who leaves the specimen by its strip keeps their place
   // The strip, at the view's top, low on the screen, and most of the stage
   // below the screen's edge, as a reader who scrolled the page up to the specimen's top sees it
   const before = await view.evaluate((element) => {
-    scrollTo(0, element.getBoundingClientRect().top + scrollY - 560)
+    // A whole pixel: WebKit scrolls to whole pixels only, and Chromium to a part of one
+    scrollTo(0, Math.round(element.getBoundingClientRect().top + scrollY - 420))
     const box = element.getBoundingClientRect()
     return {
       scrollY,
@@ -193,7 +194,7 @@ test('on a phone a reader who leaves the specimen by its strip keeps their place
     before.stripTop,
     before.isMostBelowTheEdge,
     scrollAfter - before.scrollY,
-  ]).toEqual([560, true, 0])
+  ]).toEqual([420, true, 0])
   await expect(view).not.toHaveAttribute('data-entered')
 })
 
@@ -415,6 +416,29 @@ test('on a phone the scan passes a round button of 44 by 44 px: the corners of i
   expect(
     areas.map((area) => [area.hit.width, area.hit.height, area.isEnough]),
   ).toEqual([[44, 44, true]])
+})
+
+test('on a phone the scan names a round button of 42 by 44 px and one of 44 by 42 px: the corners of a round box are a press, a box short of 44 px is not made 44', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setContent(`
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <body style="margin: 0">
+      <button style="display: block; width: 42px; height: 44px; padding: 0; border: 0; border-radius: 50%">Go</button>
+      <button style="display: block; width: 44px; height: 42px; padding: 0; border: 0; border-radius: 12px">Go</button>
+    </body>`)
+
+  // Act
+  const areas = await measureHitAreas(page.locator('html'))
+
+  // Assert
+  expect(
+    areas.map((area) => [area.hit.width, area.hit.height, area.isEnough]),
+  ).toEqual([
+    [42, 44, false],
+    [44, 42, false],
+  ])
 })
 
 test('on a phone the scan measures a hidden checkbox by its label: a label 20 px high fails and one 44 px high passes', async ({

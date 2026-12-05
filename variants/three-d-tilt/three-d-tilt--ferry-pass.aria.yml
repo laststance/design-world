@@ -1,0 +1,56 @@
+- main:
+  - heading "3D tilt" [level=1]
+  - paragraph: Move over the card, drag it with a finger, or focus it and press the arrow keys. It turns toward you, up to 12°.
+  - paragraph:
+    - text: "State:"
+    - strong: Reduced motion
+    - text: · The card stays flat; the angles still show
+  - status: Less motion is asked for, so the card stays flat. The numbers and the two diagrams show the pose it would take.
+  - region "Tilt card":
+    - group "Ferry pass card. Arrow keys turn it, Escape lays it flat.":
+      - paragraph: Ferry pass
+      - paragraph: Pier 4 to Lantern Bay
+      - paragraph: Sat 09:40 · Seat 12B
+    - paragraph: rotateX 0.0° · rotateY 0.0°
+    - paragraph: "perspective: 700px on the parent; transform: none (not applied) on the card"
+    - 'figure "From above: rotateY 0.0°"'
+    - 'figure "From the side: rotateX 0.0°"'
+    - text: rotateX 6.0°, rotateY 7.5°
+    - paragraph: "Example pose: a pointer at the upper right of the card turns it to this. With motion allowed, the card takes the pose by itself."
+  - paragraph: Turn the card without a pointer (the arrow keys do the same on the card)
+  - button "Face left"
+  - button "Face up"
+  - button "Face down"
+  - button "Face right"
+  - button "Lay flat" [disabled]
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the card, held still and named. Move over the card above, drag it, or press its arrow keys to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Rest" [level=3]
+        - paragraph: Nothing is on the card. It lies flat, and the glare sits in the middle.
+      - listitem:
+        - heading "Tilting" [level=3]
+        - paragraph: "A pointer is over the card, or a finger is dragging it. The card faces the pointer: the edge nearest it goes away, and the glare slides to it."
+      - listitem:
+        - heading "Max tilt" [level=3]
+        - paragraph: The pointer is in a corner. The card stops at 12° on each axis, so that the text stays readable.
+      - listitem:
+        - heading "Keyboard tilt" [level=3]
+        - paragraph: An arrow key, or a Face button, turns the card one step of 4° and it stays turned. Escape or Lay flat puts it back.
+      - listitem:
+        - heading "Reduced motion" [level=3]
+        - paragraph: The reader asked their system for less motion. The card stays flat, and the pose it would take is drawn instead, here and in the two diagrams under the card.
+      - listitem:
+        - heading "At the limit" [level=3]
+        - paragraph: The card is turned as far as it goes that way, so the button turns dashed and dim and keeps its place in the tab order.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over a button: its border and its surface get lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is on the card or on a button: a white outline stands off its edge."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: "A mouse button or a finger is down on a button: it turns darker and its border brighter."

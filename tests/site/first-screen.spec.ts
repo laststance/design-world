@@ -1,74 +1,82 @@
 import { expect, test } from '@playwright/test'
 
-test('at 1280 by 800 the definition and the stage are in the first screen, the stage 920 px wide and its view starting under the definition', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 800 })
+import { waitForScrollToSettle } from './scroll-settled.ts'
+import { pressTab } from './tab-key.ts'
 
-  // Act
-  await page.goto('/atlas/components/drawer')
-  await expect(page.locator('.stage-view')).toHaveAttribute(
-    'data-phase',
-    'ready',
-  )
-  const boxes = await page.evaluate(() => {
-    const box = (
-      selector: string,
-    ): { top: number; bottom: number; width: number } => {
-      const rect = document.querySelector(selector)?.getBoundingClientRect()
-      return {
-        top: rect?.top ?? -1,
-        bottom: rect?.bottom ?? 9999,
-        width: rect?.width ?? 0,
+test(
+  'at 1280 by 800 the definition and the stage are in the first screen, the stage 936 px wide and its view starting under the definition',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 800 })
+
+    // Act
+    await page.goto('/atlas/components/drawer')
+    await expect(page.locator('.stage-view')).toHaveAttribute(
+      'data-phase',
+      'ready',
+    )
+    const boxes = await page.evaluate(() => {
+      const box = (
+        selector: string,
+      ): { top: number; bottom: number; width: number } => {
+        const rect = document.querySelector(selector)?.getBoundingClientRect()
+        return {
+          top: rect?.top ?? -1,
+          bottom: rect?.bottom ?? 9999,
+          width: rect?.width ?? 0,
+        }
       }
-    }
-    return {
-      definition: box('#blume-content article > h1 + p'),
-      bar: box('.stage-bar'),
-      view: box('.stage-view'),
-    }
-  })
+      return {
+        definition: box('#blume-content article > h1 + p'),
+        bar: box('.stage-bar'),
+        view: box('.stage-view'),
+      }
+    })
 
-  // Assert
-  expect({
-    definitionInView:
-      boxes.definition.top >= 0 && boxes.definition.bottom <= 800,
-    barInView: boxes.bar.top >= 0 && boxes.bar.bottom <= 800,
-    viewStartsUnderDefinition: boxes.view.top > boxes.definition.bottom,
-    viewTopAtMost: boxes.view.top <= 320,
-    viewWidth: Math.round(boxes.view.width),
-  }).toEqual({
-    definitionInView: true,
-    barInView: true,
-    viewStartsUnderDefinition: true,
-    viewTopAtMost: true,
-    viewWidth: 920,
-  })
-})
+    // Assert
+    expect({
+      definitionInView:
+        boxes.definition.top >= 0 && boxes.definition.bottom <= 800,
+      barInView: boxes.bar.top >= 0 && boxes.bar.bottom <= 800,
+      viewStartsUnderDefinition: boxes.view.top > boxes.definition.bottom,
+      viewTopAtMost: boxes.view.top <= 320,
+      viewWidth: Math.round(boxes.view.width),
+    }).toEqual({
+      definitionInView: true,
+      barInView: true,
+      viewStartsUnderDefinition: true,
+      viewTopAtMost: true,
+      viewWidth: 936,
+    })
+  },
+)
 
-test('at 1280 by 800 the stage scales the 1024 by 576 window to its width, which is the whole column', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 800 })
+test(
+  'at 1280 by 800 the stage scales the 1024 by 576 window to its width, which is the whole column',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 800 })
 
-  // Act
-  await page.goto('/atlas/components/drawer')
-  await expect(page.locator('.stage-view')).toHaveAttribute(
-    'data-layout',
-    'scaled',
-  )
-  const frameBox = await page.locator('iframe.stage-frame').boundingBox()
-  const viewBox = await page.locator('.stage-view').boundingBox()
+    // Act
+    await page.goto('/atlas/components/drawer')
+    await expect(page.locator('.stage-view')).toHaveAttribute(
+      'data-layout',
+      'scaled',
+    )
+    const frameBox = await page.locator('iframe.stage-frame').boundingBox()
+    const viewBox = await page.locator('.stage-view').boundingBox()
 
-  // Assert
-  expect([
-    Math.round(frameBox?.width ?? 0),
-    Math.round(frameBox?.height ?? 0),
-    Math.round(viewBox?.height ?? 0),
-  ]).toEqual([920, 518, 518])
-})
+    // Assert
+    // 936 by 526.5 (0.914 of 1024 by 576): the heights rounded down, so that a hair of drift cannot tip a half
+    expect([
+      Math.round(frameBox?.width ?? 0),
+      Math.floor(frameBox?.height ?? 0),
+      Math.floor(viewBox?.height ?? 0),
+    ]).toEqual([936, 526, 526])
+  },
+)
 
 test('the scale follows the stage when the window is resized, and stops at 1: the stage is never wider than its window', async ({
   page,
@@ -107,7 +115,10 @@ for (const windowSize of [
     await page.goto('/atlas/components/drawer')
 
     // Act
-    await page.mouse.wheel(0, 1200)
+    // The page scrolls by its own call: an iPhone and an iPad have no mouse wheel (mobile WebKit takes none)
+    await page.evaluate(() => {
+      scrollBy(0, 1200)
+    })
     const fixedElements = await page.evaluate(() =>
       [...document.querySelectorAll('[data-entry-page], [data-entry-page] *')]
         .filter((element) => getComputedStyle(element).position === 'fixed')
@@ -167,7 +178,9 @@ for (const windowSize of [
 
     // Act
     for (let press = 0; press < 45; press += 1) {
-      await page.keyboard.press('Tab')
+      await pressTab(page)
+      // The control is judged where the page comes to rest: WebKit on Linux eases the scroll to it
+      await waitForScrollToSettle(page)
       const stop = await page.evaluate(() => {
         const element = document.activeElement
         // Focus on the page itself, or on nothing, has left the controls: there is no stop to judge
@@ -199,7 +212,7 @@ for (const windowSize of [
   })
 }
 
-test('between a tablet and a wide window the stage and Used for stand below each other, from a column of 1156 px on (a window of 1516 px) beside each other', async ({
+test('between a tablet and a wide window the stage and Used for stand below each other, from a column of 1156 px on (a window of 1500 px) beside each other', async ({
   page,
 }) => {
   // Arrange
@@ -207,7 +220,7 @@ test('between a tablet and a wide window the stage and Used for stand below each
   await page.goto('/atlas/components/drawer')
 
   // Act
-  for (const width of [1000, 1100, 1263, 1280, 1515, 1516, 1600]) {
+  for (const width of [1000, 1100, 1263, 1280, 1499, 1500, 1600]) {
     await page.setViewportSize({ width, height: 800 })
     const stage = await page.locator('.stage').boundingBox()
     const usedFor = await page
@@ -224,8 +237,8 @@ test('between a tablet and a wide window the stage and Used for stand below each
     '1100: below',
     '1263: below',
     '1280: below',
-    '1515: below',
-    '1516: beside',
+    '1499: below',
+    '1500: beside',
     '1600: beside',
   ])
 })

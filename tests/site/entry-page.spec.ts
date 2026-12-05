@@ -230,10 +230,8 @@ test('the Drawer page offers "Copy page" and a "Report a problem" link that open
 
 test('"Copy page" copies the Markdown copy of the Drawer page', async ({
   page,
-  context,
 }) => {
   // Arrange
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/atlas/components/drawer')
   const markdownCopy = await (
     await page.request.get('/atlas/components/drawer.md')

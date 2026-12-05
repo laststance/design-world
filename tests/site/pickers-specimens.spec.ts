@@ -1,7 +1,7 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
+import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
 
 /** The pages of the four picker specimens, which the tests open on their own. */
@@ -70,11 +70,8 @@ async function pointOnFace(
  * @returns The violations axe found.
  */
 async function violationsOf(page: Page): Promise<unknown[]> {
-  return (
-    await new AxeBuilder({ page })
-      .exclude('[data-base-ui-focus-guard]')
-      .analyze()
-  ).violations
+  // The focus guards of Base UI carry a name (a patch of the dependency), so no part of the page is left out
+  return (await axeResultsOf(page)).violations
 }
 
 /**

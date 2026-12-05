@@ -1,6 +1,9 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
+
+import { axeResultsOf } from './axe-results.ts'
+import { swipe } from './swipe.ts'
+import { pressTab } from './tab-key.ts'
 
 /** The page of the scroll reveal specimen, which the tests open on its own. */
 const REVEAL_PAGE = '/specimens/scroll-reveal--trail-guide'
@@ -303,7 +306,7 @@ test('the switch works by keyboard: Space turns Reveal once off and on again, an
   const revealOnce = page.getByRole('switch', { name: 'Reveal once' })
 
   // Act
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   await expect(revealOnce).toBeFocused()
   const ring = await revealOnce.evaluate((element) => ({
     style: getComputedStyle(element).outlineStyle,
@@ -481,11 +484,11 @@ test('the page has no accessibility violations that axe finds, with blocks waiti
   await openSpecimen(page)
 
   // Act
-  const waiting = await new AxeBuilder({ page }).analyze()
+  const waiting = await axeResultsOf(page)
   await pointAtPage(page)
   await page.mouse.wheel(0, 2000)
   await expect(blockOf(page, 'dawn')).toHaveAttribute('data-reveal', 'revealed')
-  const shown = await new AxeBuilder({ page }).analyze()
+  const shown = await axeResultsOf(page)
 
   // Assert
   expect(waiting.violations).toEqual([])
@@ -495,34 +498,33 @@ test('the page has no accessibility violations that axe finds, with blocks waiti
 test.describe('with a touch screen', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })
 
-  test('a finger that sweeps up the page fades the blocks below the fold up as they come in', async ({
-    page,
-  }) => {
-    // Arrange
-    await openSpecimen(page)
-    const session = await page.context().newCDPSession(page)
-    const box = await trailGuide(page).boundingBox()
-    // A page that is not on the screen has nothing to swipe
-    if (box === null) {
-      throw new Error('The trail guide page has no box on the screen.')
-    }
+  test(
+    'a finger that sweeps up the page fades the blocks below the fold up as they come in',
+    { tag: '@chromium' },
+    async ({ page }) => {
+      // Arrange
+      await openSpecimen(page)
+      const box = await trailGuide(page).boundingBox()
+      // A page that is not on the screen has nothing to swipe
+      if (box === null) {
+        throw new Error('The trail guide page has no box on the screen.')
+      }
 
-    // Act
-    await session.send('Input.synthesizeScrollGesture', {
-      x: box.x + box.width / 2,
-      y: box.y + box.height / 2,
-      yDistance: -400,
-      gestureSourceType: 'touch',
-      speed: 1200,
-    })
+      // Act
+      await swipe(
+        page,
+        { x: box.x + box.width / 2, y: box.y + box.height / 2 },
+        { x: 0, y: -400 },
+      )
 
-    // Assert
-    await expect(blockOf(page, 'bridge')).toHaveAttribute(
-      'data-reveal',
-      'revealed',
-    )
-    expect(await offsetOf(page)).toBeGreaterThan(300)
-  })
+      // Assert
+      await expect(blockOf(page, 'bridge')).toHaveAttribute(
+        'data-reveal',
+        'revealed',
+      )
+      expect(await offsetOf(page)).toBeGreaterThan(300)
+    },
+  )
 
   test('a tap on Replay and a tap on the switch work', async ({ page }) => {
     // Arrange

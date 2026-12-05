@@ -66,15 +66,15 @@ test('finds an item by its id at any depth, and none for an id the menu lacks', 
   expect(missing).toBeUndefined()
 })
 
-test('keeps the frame as tall as the tallest level: six rows of 44 px', () => {
+test('keeps the frame as tall as the tallest level, six rows of 44 px, and its two 1 px borders, so that the last row is not cut', () => {
   // Arrange
-  const rows = 6
+  const sixRowsAndTwoBorders = 'calc(16.5rem + 2px)'
 
   // Act
   const height = frameHeight()
 
   // Assert
-  expect(height).toBe(`${String(rows * 2.75)}rem`)
+  expect(height).toBe(sixRowsAndTwoBorders)
 })
 
 test('names the panel that shows and sets each panel to show, to wait at the left or to wait at the right', () => {

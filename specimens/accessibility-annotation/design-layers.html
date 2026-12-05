@@ -1,0 +1,692 @@
+<main class="sp" id="sp-top">
+  <h1>Accessibility annotation</h1>
+  <p class="lead">
+    A picture of a screen cannot show its landmarks, heading levels, focus order
+    or alternative text. Annotations are notes on the design that say them. Turn
+    each layer on and off on the made-up booking screen.
+  </p>
+  <fieldset class="choice">
+    <legend>Layers of notes</legend>
+    <div class="opts">
+      <label class="opt chk"
+        ><input class="vh" type="checkbox" id="an-land" checked /><span
+          >Landmarks</span
+        ></label
+      >
+      <label class="opt chk"
+        ><input class="vh" type="checkbox" id="an-head" checked /><span
+          >Heading levels</span
+        ></label
+      >
+      <label class="opt chk"
+        ><input class="vh" type="checkbox" id="an-focus" /><span
+          >Focus order</span
+        ></label
+      >
+      <label class="opt chk"
+        ><input class="vh" type="checkbox" id="an-alt" /><span
+          >Alternative text</span
+        ></label
+      >
+      <label class="opt chk"
+        ><input class="vh" type="checkbox" id="an-read" /><span
+          >Reading order</span
+        ></label
+      >
+    </div>
+  </fieldset>
+
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">The design with its notes</h2>
+      <div class="design" aria-hidden="true">
+        <div class="rg">
+          <span class="mk m-land lm">banner</span>
+          <div class="blk topbar">
+            <span class="mk m-read rd">R1</span>
+            <span class="logo">Tidewell</span>
+            <span class="ctl menu"
+              >Menu<span class="mk m-focus fo">1</span></span
+            >
+          </div>
+        </div>
+        <div class="rg">
+          <span class="mk m-land lm">complementary</span>
+          <div class="blk help">
+            <span class="mk m-read rd">R5</span>
+            Need help?
+            <span class="ctl link"
+              >Call the harbour desk<span class="mk m-focus fo">8</span></span
+            >
+          </div>
+        </div>
+        <div class="rg">
+          <span class="mk m-land lm">main</span>
+          <div class="blk">
+            <span class="mk m-read rd">R2</span>
+            <div class="hero">
+              <span class="mk m-alt alt"
+                >ALT: Two boats at a pier at sunrise</span
+              >
+            </div>
+            <div class="h1">
+              <span class="mk m-head hd">H1</span>Book a boat tour
+            </div>
+            <div class="wave">
+              <span class="mk m-alt alt">ALT: empty, decorative</span>
+            </div>
+          </div>
+          <div class="blk">
+            <span class="mk m-read rd">R3</span>
+            <div class="h2"><span class="mk m-head hd">H2</span>Pick a day</div>
+            <div class="chips">
+              <span class="ctl chip"
+                >Sat<span class="mk m-focus fo">2</span></span
+              >
+              <span class="ctl chip"
+                >Sun<span class="mk m-focus fo">3</span></span
+              >
+              <span class="ctl chip"
+                >Mon<span class="mk m-focus fo">4</span></span
+              >
+            </div>
+          </div>
+          <div class="blk">
+            <span class="mk m-read rd">R4</span>
+            <div class="h2">
+              <span class="mk m-head hd">H2</span>Your details
+            </div>
+            <div class="ctl field">
+              Name<span class="mk m-focus fo">5</span>
+            </div>
+            <div class="ctl field">
+              Email<span class="mk m-focus fo">6</span>
+            </div>
+            <div class="ctl cbtn">
+              Reserve<span class="mk m-focus fo">7</span>
+            </div>
+          </div>
+        </div>
+        <div class="rg">
+          <span class="mk m-land lm">contentinfo</span>
+          <div class="blk foot">
+            <span class="mk m-read rd">R6</span>
+            <span class="ctl link"
+              >Terms<span class="mk m-focus fo">9</span></span
+            >
+            <span class="ctl link"
+              >Privacy<span class="mk m-focus fo">10</span></span
+            >
+          </div>
+        </div>
+      </div>
+      <p class="note none-note">
+        No layer is on. The picture shows what the eye sees and none of what a
+        screen reader needs.
+      </p>
+    </section>
+
+    <section class="cell">
+      <h2 class="state">The notes, as text</h2>
+      <ul class="notes">
+        <li class="nl nl-land">
+          <h3 class="trait">Landmarks</h3>
+          <p class="note">
+            banner: top bar. complementary: Need help. main: the booking.
+            contentinfo: footer links.
+          </p>
+        </li>
+        <li class="nl nl-head">
+          <h3 class="trait">Heading levels</h3>
+          <p class="note">
+            H1: Book a boat tour. H2: Pick a day. H2: Your details. The Need
+            help line is no heading.
+          </p>
+        </li>
+        <li class="nl nl-focus">
+          <h3 class="trait">Focus order</h3>
+          <p class="note">
+            1 Menu, 2 Sat, 3 Sun, 4 Mon, 5 Name, 6 Email, 7 Reserve, 8 Call the
+            harbour desk, 9 Terms, 10 Privacy.
+          </p>
+        </li>
+        <li class="nl nl-alt">
+          <h3 class="trait">Alternative text</h3>
+          <p class="note">
+            Hero picture: "Two boats at a pier at sunrise". The wave line: empty
+            text, because it only decorates.
+          </p>
+        </li>
+        <li class="nl nl-read">
+          <h3 class="trait">Reading order</h3>
+          <p class="note">
+            R1 top bar, R2 title and picture, R3 days, R4 details, R5 Need help,
+            R6 footer. The Need help line sits near the top but is read fifth.
+          </p>
+        </li>
+      </ul>
+      <p class="note none-note">Turn a layer on to read what it says.</p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp fieldset,
+  .sp legend,
+  .sp pre {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #f5f5f5;
+  }
+
+  /* The toggle: a fieldset of radio buttons or check boxes drawn as pills */
+  .sp .choice {
+    min-width: 0;
+    border: 0;
+    padding: 0;
+  }
+  .sp .choice legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid #767676;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .opt:hover,
+  .sp .opt.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .opt:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #14243a;
+  }
+  .sp .opt:has(input:focus-visible),
+  .sp .opt.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt span::before {
+    content: '' / '\25CB  ';
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 8px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    vertical-align: -1px;
+  }
+  .sp .opt input:checked + span::before {
+    content: '' / '\25CF  ';
+    background: currentColor;
+  }
+  .sp .opt.chk span::before {
+    content: '' / '\25A1  ';
+    border-radius: 2px;
+  }
+  .sp .opt.chk input:checked + span::before {
+    content: '' / '\25A0  ';
+    background: currentColor;
+  }
+
+  /* Markup and tree listings */
+  .sp .code {
+    margin: 0;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #0f0f0f;
+    color: #d4d4d4;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .sp .code .bad {
+    color: #ff8a8a;
+    text-decoration: underline wavy;
+    text-underline-offset: 3px;
+  }
+  .sp .code .good {
+    color: #6fdc8c;
+  }
+  .sp .tree {
+    display: grid;
+    gap: 4px;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+  .sp .tree ul {
+    display: grid;
+    gap: 4px;
+    margin-top: 4px;
+    margin-left: 6px;
+    padding-left: 12px;
+    border-left: 1px solid #4a4a4a;
+  }
+  .sp .tree .role {
+    color: #7cb7ff;
+    font-weight: 600;
+  }
+  .sp .tree .nm {
+    color: #f5f5f5;
+  }
+  .sp .tree .st {
+    color: #fbbf24;
+  }
+  .sp .tree .miss {
+    color: #ff8a8a;
+    font-weight: 600;
+  }
+
+  /* The announcement strip: what a screen reader says, part by part */
+  .sp .strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .seg {
+    display: grid;
+    gap: 2px;
+    padding: 6px 10px;
+    border: 1px solid #4a4a4a;
+    border-radius: 8px;
+    background: #0f0f0f;
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+  .sp .seg small {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #b3b3b3;
+  }
+  .sp .seg.miss {
+    border-style: dashed;
+    border-color: #ff8a8a;
+    color: #ff8a8a;
+  }
+  .sp .seg.dsc {
+    border-color: #7cb7ff;
+  }
+  .sp .says {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #f5f5f5;
+  }
+  .sp .verdict {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  .sp .verdict svg {
+    flex: none;
+    margin-top: 2px;
+  }
+  .sp .ok {
+    color: #6fdc8c;
+  }
+  .sp .no {
+    color: #ff8a8a;
+  }
+  .sp .wn {
+    color: #fbbf24;
+  }
+  .sp .num {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #7cb7ff;
+    color: #0a0a0a;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  /* A layer is on when its check box is checked; its marks and its text show only then */
+  .sp .mk,
+  .sp .nl,
+  .sp .none-note {
+    display: none;
+  }
+  .sp:has(#an-land:checked) .m-land,
+  .sp:has(#an-head:checked) .m-head,
+  .sp:has(#an-focus:checked) .m-focus,
+  .sp:has(#an-alt:checked) .m-alt,
+  .sp:has(#an-read:checked) .m-read {
+    display: inline-flex;
+  }
+  .sp:has(#an-land:checked) .nl-land,
+  .sp:has(#an-head:checked) .nl-head,
+  .sp:has(#an-focus:checked) .nl-focus,
+  .sp:has(#an-alt:checked) .nl-alt,
+  .sp:has(#an-read:checked) .nl-read {
+    display: grid;
+  }
+  .sp:not(:has(.opts input:checked)) .none-note {
+    display: block;
+  }
+  .sp .notes {
+    display: grid;
+    gap: 14px;
+  }
+  .sp .nl {
+    gap: 4px;
+  }
+  .sp .trait {
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+
+  /* The made-up screen, drawn as a picture */
+  .sp .design {
+    display: grid;
+    gap: 14px;
+    width: 100%;
+    max-width: 21rem;
+    padding: 18px 14px 14px 30px;
+    border: 1px solid #4a4a4a;
+    border-radius: 12px;
+    background: #0f0f0f;
+    font-size: 0.875rem;
+  }
+  .sp .rg {
+    position: relative;
+    display: grid;
+    gap: 10px;
+    padding: 8px;
+    border: 2px solid transparent;
+    border-radius: 8px;
+  }
+  .sp:has(#an-land:checked) .rg {
+    border: 2px dashed #7cb7ff;
+    padding-top: 14px;
+  }
+  .sp .lm {
+    position: absolute;
+    top: -11px;
+    left: 8px;
+    padding: 1px 8px;
+    border-radius: 4px;
+    background: #14243a;
+    border: 1px solid #7cb7ff;
+    color: #ffffff;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .sp .blk {
+    position: relative;
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+  }
+  .sp .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sp .logo {
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+  .sp .help {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    padding-top: 8px;
+    color: #d4d4d4;
+  }
+  .sp .ctl {
+    position: relative;
+    display: inline-block;
+  }
+  .sp .menu,
+  .sp .chip,
+  .sp .field,
+  .sp .cbtn {
+    padding: 8px 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 8px;
+    background: #1f1f1f;
+  }
+  .sp .link {
+    color: #7cb7ff;
+    text-decoration: underline;
+  }
+  .sp .field {
+    width: 100%;
+    background: #0a0a0a;
+    color: #b3b3b3;
+  }
+  .sp .chips {
+    display: flex;
+    gap: 8px;
+  }
+  .sp .foot {
+    display: flex;
+    gap: 24px;
+    padding-top: 12px;
+  }
+  .sp .foot .fo,
+  .sp .help .fo {
+    top: -14px;
+  }
+  .sp .hero {
+    position: relative;
+    width: 100%;
+    min-height: 84px;
+    border-radius: 8px;
+    background: linear-gradient(160deg, #1c3a4a, #3a2a2a 70%);
+  }
+  .sp .wave {
+    position: relative;
+    width: 100%;
+    height: 14px;
+    border-radius: 7px;
+    background: repeating-linear-gradient(
+      90deg,
+      #2b4a5a 0 10px,
+      #1c2530 10px 20px
+    );
+  }
+  .sp .h1 {
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+  .sp .h2 {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  /* The marks: each layer has its own shape and its own words, never colour alone */
+  .sp .hd {
+    align-items: center;
+    margin-right: 8px;
+    padding: 0 6px;
+    border: 1px solid #a78bfa;
+    border-radius: 6px;
+    background: #2a2145;
+    color: #ffffff;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    vertical-align: 2px;
+  }
+  .sp .fo {
+    position: absolute;
+    top: -12px;
+    right: -10px;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 4px;
+    border-radius: 50%;
+    background: #fbbf24;
+    color: #0a0a0a;
+    font-size: 0.6875rem;
+    font-weight: 700;
+  }
+  .sp .alt {
+    position: absolute;
+    left: 6px;
+    bottom: 6px;
+    right: 6px;
+    align-items: center;
+    padding: 3px 8px;
+    border: 1px solid #6fdc8c;
+    border-radius: 2px 8px 8px 2px;
+    background: #0f2a1a;
+    color: #ffffff;
+    font-size: 0.6875rem;
+    font-weight: 600;
+  }
+  .sp .wave .alt {
+    position: relative;
+    inset: auto;
+    top: 18px;
+    width: max-content;
+    max-width: 100%;
+  }
+  .sp:has(#an-alt:checked) .wave {
+    margin-bottom: 24px;
+  }
+  .sp .rd {
+    position: absolute;
+    top: 0;
+    left: -28px;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 22px;
+    padding: 0 3px;
+    border-radius: 3px;
+    background: #5eead4;
+    color: #0a0a0a;
+    font-size: 0.6875rem;
+    font-weight: 700;
+  }
+</style>

@@ -118,14 +118,17 @@ export default function WaffleMenu({
       </header>
       <div className="flex flex-col gap-5 px-4 py-5 md:px-6">
         <StatusPanel message={state.message} phaseName={phaseOf(state)} />
-        <RadioRow
-          choices={SCENARIO_CHOICES}
-          label="Network"
-          onChange={(scenario) => {
-            dispatch({ type: 'scenario', scenario })
-          }}
-          value={state.scenario}
-        />
+        {/* The open panel lies over the page, and the choice under it waits, as the page behind a dialog does */}
+        <div inert={isOpen}>
+          <RadioRow
+            choices={SCENARIO_CHOICES}
+            label="Network"
+            onChange={(scenario) => {
+              dispatch({ type: 'scenario', scenario })
+            }}
+            value={state.scenario}
+          />
+        </div>
         <StateKey />
       </div>
     </AppScreen>

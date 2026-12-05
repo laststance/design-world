@@ -2,6 +2,7 @@ import { Suspense, useEffect, useLayoutEffect } from 'react'
 import type { ReactElement } from 'react'
 import { SPECIMENS } from 'virtual:design-world/specimen-registry'
 
+import { revealFocusedElements } from './focus-reveal.ts'
 import { connectSpecimenFrame, holdFramedPage } from './frame-bridge.ts'
 import { readSpecimenAddress } from './specimen-state.ts'
 import { SpecimenBoundary } from './SpecimenBoundary.tsx'
@@ -100,7 +101,7 @@ function SpecimenWaiting(): ReactElement {
 
 /**
  * Connects the page to its stage once the specimen beside it has mounted (both resolve in the same Suspense
- * boundary), and disconnects it when the host unmounts.
+ * boundary), brings whatever takes the focus wholly into the window, and disconnects both when the host unmounts.
  *
  * @param props - The variant and the frame's token.
  * @returns Nothing: it renders no element.
@@ -122,5 +123,7 @@ function FrameBridge({
       }),
     [variantId, token],
   )
+  // Whatever takes the focus is shown whole, in every browser
+  useEffect(() => revealFocusedElements(window), [])
   return null
 }

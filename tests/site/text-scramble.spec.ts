@@ -1,6 +1,8 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
+
+import { axeResultsOf } from './axe-results.ts'
+import { pressTab } from './tab-key.ts'
 
 /** The page of the Text scramble specimen, which the tests open on its own. */
 const SCRAMBLE_PAGE = '/specimens/text-scramble--decode'
@@ -165,7 +167,7 @@ test('a mouse resting on Decode starts a run without a press, and the keyboard a
   const afterHover = await stateName(page).textContent()
   await expect(stateName(page)).toHaveText('Resolved', { timeout: RUN_MS })
   await page.mouse.move(5, 5)
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   const afterTab = await stateName(page).textContent()
 
   // Assert
@@ -215,7 +217,7 @@ test('a reader who asked for less motion gets a chosen phrase at once, with no c
   // Act
   await page.getByRole('radio', { name: 'Vault' }).click()
   const justAfter = await drawnLine(page)
-  await page.keyboard.press('Shift+Tab')
+  await pressTab(page, 'back')
 
   // Assert
   expect(justAfter).toBe('Vault unlocked')
@@ -334,7 +336,7 @@ test('each pinned sample of the key looks like the real control in the same stat
   await page.mouse.up()
   await page.mouse.move(5, 5)
   await signal.focus()
-  await page.keyboard.press('Shift+Tab')
+  await pressTab(page, 'back')
   const focus = await paintOf(decode)
   const chosen = await paintOf(access)
   const unchosen = await paintOf(signal)
@@ -437,12 +439,12 @@ test('the page has no accessibility violations that axe finds: resolved, in the 
   await openScramble(page)
 
   // Act
-  const resolved = await new AxeBuilder({ page }).analyze()
+  const resolved = await axeResultsOf(page)
   await decodeControl(page).click()
-  const midRun = await new AxeBuilder({ page }).analyze()
+  const midRun = await axeResultsOf(page)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect(stateName(page)).toHaveText('Reduced motion')
-  const reduced = await new AxeBuilder({ page }).analyze()
+  const reduced = await axeResultsOf(page)
 
   // Assert
   expect(resolved.violations).toEqual([])

@@ -1,0 +1,14 @@
+{
+  "id": "accessibility-overlay--widget-and-tree",
+  "entry": "accessibility-overlay",
+  "title": "A widget and the tree under it",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "A made-up widget that changes text size, contrast and spacing of a made-up page, beside the page tree that does not change: unnamed controls stay unnamed.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "accessibility-overlay/widget-and-tree.html",
+  "position": 1
+}

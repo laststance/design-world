@@ -82,16 +82,12 @@ const AXE_RUN = `;axe.run(document).then(
 )`
 
 /**
- * Reads the source of axe-core that the project's `@axe-core/playwright` brings, so that the run needs no second
- * install of it.
+ * Reads the source of axe-core that the project depends on, so that the run needs no second install of it.
  *
  * @returns The minified script.
  */
 function readAxeSource(): string {
-  const playwrightAxe = createRequire(import.meta.url).resolve(
-    '@axe-core/playwright',
-  )
-  const axeEntry = createRequire(playwrightAxe).resolve('axe-core')
+  const axeEntry = createRequire(import.meta.url).resolve('axe-core')
   return readFileSync(join(dirname(axeEntry), 'axe.min.js'), 'utf8')
 }
 

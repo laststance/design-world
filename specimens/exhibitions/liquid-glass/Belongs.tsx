@@ -111,9 +111,10 @@ export default function Belongs(): ReactElement {
     >
       <div className="relative mx-auto h-[420px] w-full max-w-[340px] overflow-hidden rounded-[28px] border border-[var(--line-2)]">
         <Backdrop id="vivid" />
+        {/* The page is a Tab stop and the frame clips: its box stands 8 px inside the frame, so that the focus mark's 4 px of ring is not cut */}
         <div
           aria-label="Sample page. Scroll it to see what passes under the bar."
-          className="absolute inset-0 overflow-y-auto px-4 pb-28 pt-5"
+          className="absolute inset-2 overflow-y-auto px-2 pb-28 pt-3"
           role="region"
           tabIndex={0}
         >

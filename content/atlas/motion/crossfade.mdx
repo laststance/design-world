@@ -1,0 +1,105 @@
+---
+title: 'Crossfade'
+description: 'A crossfade swaps content in one place by fading the old content out while the new content fades in over the same period, so the two show together for a moment.'
+type: term
+mode: wide
+area: motion
+otherNames:
+  - 'Cross dissolve'
+  - 'Cross-fade'
+describedAs:
+  - 'one picture melting into the next, with both showing faintly for a moment in the middle'
+  - 'the soft swap when a photo in a frame is replaced and the old one slowly turns into the new one'
+  - 'a chart that switches range, where the old bars dim away while the new ones appear'
+  - 'two screens that blend into each other during the change instead of one cutting to the other'
+  - 'a gentle transition where nothing jumps and nothing goes blank'
+describedAsJa:
+  - '絵が次の絵へ溶けるように変わり、途中は両方がうっすら見えている変化'
+  - '額の中の写真が入れ替わるとき、古い方がゆっくり新しい方に変わっていく動き'
+  - 'グラフの期間を切り替えると、前の棒が薄れて新しい棒が現れる動き'
+  - '画面が一瞬で切り替わらず、二つが混ざり合いながら入れ替わる様子'
+  - '何も跳ばず、空白にもならない、やわらかい切り替わり'
+notTheSameAs:
+  - entry: css-transition
+    difference: 'a crossfade is one particular look, two layers trading opacity; a transition is the mechanism that can drive it or any other change'
+  - entry: view-transition
+    difference: 'a view transition animates a whole change of state and can move a shared element; the crossfade is the blend of old and new that it does by default'
+usedFor: 'A chart that changes its range, a photo replaced inside a frame and a tab panel whose text changes use it. Nothing slides, so it says that one thing became another without suggesting a direction. It suits content of the same shape; content with different layouts looks cluttered while both show. Browser view transitions play it by default.'
+checks:
+  - 'The old content fades out while the new content fades in over the same period, not one after the other.'
+  - 'Halfway through, both contents are visible, each at about half strength.'
+  - 'The two contents sit in the same place, so the layout does not jump while they overlap.'
+  - 'Both layers use the same duration and a linear curve for opacity.'
+  - 'With less motion asked for, the content changes at once and nothing fades.'
+read:
+  - title: 'Crossfade'
+    url: 'https://vocab.design/crossfade'
+    publisher: 'vocab.design'
+    kind: 'Reference'
+    lookFor: 'how a crossfade differs from fading out, pausing and fading in, and which changes it suits'
+  - title: 'Same-document view transitions for single-page applications'
+    url: 'https://developer.chrome.com/docs/web-platform/view-transitions/same-document'
+    publisher: 'Chrome for Developers'
+    kind: 'Article'
+    lookFor: 'the default cross-fade of a view transition and the long cross-fade example with its timing'
+  - title: 'cross-fade() CSS function'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/cross-fade'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'how a CSS function blends two images at set percentages, the still-picture relative of the effect'
+see: []
+platform: web
+tier: 2
+search:
+  keywords:
+    - cross dissolve
+    - cross-fade
+    - one
+    - picture
+    - melting
+    - next
+    - both
+    - showing
+    - faintly
+    - moment
+    - middle
+    - soft
+    - swap
+    - photo
+    - frame
+    - replaced
+    - old
+    - slowly
+    - turns
+    - new
+    - chart
+    - switches
+    - range
+    - bars
+    - dim
+    - away
+    - ones
+    - appear
+    - two
+    - screens
+    - blend
+    - each
+    - other
+    - during
+    - change
+    - instead
+    - cutting
+    - gentle
+    - transition
+    - nothing
+    - jumps
+    - goes
+    - blank
+    - 絵が次の絵へ溶けるように変わり、途中は両方がうっすら見えている変化
+    - 額の中の写真が入れ替わるとき、古い方がゆっくり新しい方に変わっていく動き
+    - グラフの期間を切り替えると、前の棒が薄れて新しい棒が現れる動き
+    - 画面が一瞬で切り替わらず、二つが混ざり合いながら入れ替わる様子
+    - 何も跳ばず、空白にもならない、やわらかい切り替わり
+---
+
+<EntryPage />
