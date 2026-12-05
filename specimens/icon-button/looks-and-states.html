@@ -258,7 +258,7 @@
           aria-busy="true"
           aria-label="Saving note"
         >
-          <span class="ring" aria-hidden="true"></span>
+          <span class="spin" aria-hidden="true"></span>
         </button>
         <span class="cap">Saving note</span>
       </div>
@@ -621,7 +621,7 @@
   }
 
   /* The loading ring: still by default, turning only when Play is ticked and motion is allowed. */
-  .sp .ring {
+  .sp .spin {
     display: block;
     width: 20px;
     height: 20px;
@@ -640,7 +640,7 @@
         background-color 0.15s ease,
         border-color 0.15s ease;
     }
-    .sp:has(#sp-ib-play:checked) .ring {
+    .sp:has(#sp-ib-play:checked) .spin {
       animation: sp-ib-turn 0.9s linear infinite;
     }
   }
