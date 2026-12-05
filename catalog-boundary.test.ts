@@ -269,10 +269,10 @@ test('the content comes from its files through the catalog alone: of the modules
     'lib/host-headers.ts',
     // The inventory of the world's interface names (lib/inventory.json), which is no content of the site: it checks the file with its schema
     'lib/inventory.ts',
-    // The search proof's own data, no content of the site: the questions and the results it keeps in lib/
-    'lib/search-proof.ts',
     // The version files of the reviews (reviews/v<N>.json), DESIGN.md and CHANGELOG.md, which are no content of the site: it checks the files with their schemas
     'lib/review-record.ts',
+    // The search proof's own data, no content of the site: the questions and the results it keeps in lib/
+    'lib/search-proof.ts',
     // The Markdown twins a build has written, and the full file of each section it writes from them
     'lib/section-llms.ts',
     // The entries' files, whose search keywords it writes anew (pnpm keywords:fix)
