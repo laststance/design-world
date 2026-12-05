@@ -1,0 +1,108 @@
+---
+title: 'Z-index'
+description: 'Z-index is the CSS property that sets the stacking order of overlapping elements along the depth axis: inside one stacking context a higher value is drawn over a lower one, and a context keeps its contents from competing with outsiders.'
+type: term
+mode: wide
+area: layout
+otherNames: []
+describedAs:
+  - 'which of two boxes that overlap ends up in front and which one is hidden behind'
+  - 'the number you raise when a dropdown menu is hidden under the content below it'
+  - 'why a popup with a huge number still sits underneath something that has a small one'
+  - 'the front-to-back order of layers on a page, like sheets of paper laid on a table'
+  - 'a way to put a modal and its dark backdrop above the header and everything else'
+describedAsJa:
+  - '重なった二つの箱のうち、どちらが手前に来てどちらが後ろに隠れるかを決める数値'
+  - 'ドロップダウンメニューが下のコンテンツに隠れてしまうときに大きくする値'
+  - '大きな数字を付けたポップアップが、小さな数字の要素の下に潜ってしまう理由'
+  - '机に置いた紙の束のように、ページ上の層を手前から奥へ並べる順序'
+  - 'モーダルとその暗い背景を、ヘッダーなどすべての要素より前に出すための指定'
+notTheSameAs:
+  - entry: fixed-positioning
+    difference: 'pins an element to the viewport and takes it out of the flow; z-index only says which of the elements that overlap is in front'
+  - entry: elevation
+    difference: 'the look of depth, made with shadow and tone; z-index is the real drawing order, which does not have to match how high a surface looks'
+  - entry: scrim
+    difference: 'the dimming layer behind a dialog; it is one of the layers that z-index puts in order'
+usedFor: 'Dropdown menus, sticky headers, modals, toasts and tooltips all overlap the page and need an agreed order. A z-index scale gives each kind of layer a named step, so a new overlay finds its place without a race to the biggest number. Most bugs come from stacking contexts: a layer inside a lower context cannot rise above a layer outside it, whatever its number.'
+checks:
+  - 'Every overlapping layer takes its value from one named scale, and no value is a loose number such as 9999 chosen only to win a fight.'
+  - 'A dropdown, a tooltip or a dialog opened inside a card or a transformed container still appears above the page header, because it is not trapped in a lower stacking context.'
+  - 'Wherever z-index is set the element is positioned or is a flex or grid item, so the value has an effect.'
+  - 'A box that must stay behind the text of its parent uses a negative value only inside a stacking context that the parent creates on purpose.'
+  - 'The order of overlapping layers matches the order of focus, so keyboard focus never lands on something that is covered.'
+read:
+  - title: 'z-index'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/z-index'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'the property with live examples, and the rule that an overlapping element with a larger value covers one with a smaller value'
+  - title: 'Stacking context'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Positioned_layout/Stacking_context'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'what creates a stacking context and why elements in different contexts are stacked on their own'
+  - title: 'Z-index'
+    url: 'https://getbootstrap.com/docs/5.3/layout/z-index/'
+    publisher: 'Bootstrap'
+    kind: 'Documentation'
+    lookFor: 'one default scale of values for dropdowns, tooltips, popovers, modals and the other layered components of a framework'
+  - title: 'Z-index'
+    url: 'https://getbootstrap.com/docs/5.3/utilities/z-index/'
+    publisher: 'Bootstrap'
+    kind: 'Documentation'
+    lookFor: 'low-level utility classes for the layout of overlapping parts, which need a position other than static'
+see: []
+platform: web
+tier: 2
+search:
+  keywords:
+    - two
+    - boxes
+    - overlap
+    - ends
+    - front
+    - one
+    - hidden
+    - number
+    - you
+    - raise
+    - dropdown
+    - menu
+    - content
+    - below
+    - why
+    - popup
+    - huge
+    - still
+    - sits
+    - underneath
+    - something
+    - has
+    - small
+    - front-to-back
+    - order
+    - layers
+    - page
+    - like
+    - sheets
+    - paper
+    - laid
+    - table
+    - way
+    - put
+    - modal
+    - dark
+    - backdrop
+    - above
+    - header
+    - everything
+    - else
+    - 重なった二つの箱のうち、どちらが手前に来てどちらが後ろに隠れるかを決める数値
+    - ドロップダウンメニューが下のコンテンツに隠れてしまうときに大きくする値
+    - 大きな数字を付けたポップアップが、小さな数字の要素の下に潜ってしまう理由
+    - 机に置いた紙の束のように、ページ上の層を手前から奥へ並べる順序
+    - モーダルとその暗い背景を、ヘッダーなどすべての要素より前に出すための指定
+---
+
+<EntryPage />

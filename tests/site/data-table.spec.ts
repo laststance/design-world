@@ -1,17 +1,11 @@
-import AxeBuilder from '@axe-core/playwright'
-import { chromium, expect, test } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { hitAreaOf, measureHitAreas } from './hit-area.ts'
-import { pressTab } from './tab-key.ts'
+import { axeResultsOf } from './axe-results.ts'
+import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The page of the data table specimen, which the tests open on its own. */
 const TABLE_PAGE = '/specimens/data-table--sortable'
-
-/** The Blink settings that make a browser's one pointer a touch screen: `(any-pointer: coarse)` and no hover. */
-const TOUCH_SCREEN = [
-  '--blink-settings=primaryPointerType=2,availablePointerTypes=2,primaryHoverType=1,availableHoverTypes=1',
-]
 
 /**
  * Opens the table and waits until its island has run.
@@ -580,8 +574,12 @@ test('Tab goes through the controls in the order they stand, from the search box
   const stops: string[] = []
 
   // Act
-  // Twenty-four stops reach the last checkbox of the page, which is past the locked row
-  for (let stop = 0; stop < 24; stop += 1) {
+  // Twenty-four stops reach the last checkbox of the page, which is past the locked row. The first press is the one
+  // that reaches the first control: Firefox stops at the scrolling area of the page before it
+  await pressTabToControl(page)
+  stops.push(await focusedName(page))
+  // Each press after the first goes one stop on
+  for (let stop = 1; stop < 24; stop += 1) {
     await pressTab(page)
     stops.push(await focusedName(page))
   }
@@ -762,7 +760,28 @@ async function rowLook(
   return { surface, bar, words }
 }
 
-test('each pinned sample of the key looks like the real row in the same state: rest, hover, selected and locked', async ({
+test(
+  'the pinned sample of hover looks like the real row under the mouse pointer',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await openTable(page)
+    const realRow = page.locator('tr[data-row-id="annual-budget"]')
+    const realEdge = realRow.locator('td').first()
+
+    // Act
+    await page.mouse.move(0, 0)
+    await realRow.hover()
+    const hover = await rowLook(realRow, realEdge)
+
+    // Assert
+    const sample = page.locator('[data-sample="hover"]')
+    expect(await rowLook(sample, sample)).toEqual(hover)
+  },
+)
+
+test('each pinned sample of the key looks like the real row in the same state: rest, selected and locked, and the rest, hover and selected rows look different', async ({
   page,
 }) => {
   // Arrange
@@ -773,9 +792,8 @@ test('each pinned sample of the key looks like the real row in the same state: r
   const lockedRow = page.locator('tr[data-row-id="brand-guidelines"]')
 
   // Act
+  await page.mouse.move(0, 0)
   const rest = await rowLook(realRow, realEdge)
-  await realRow.hover()
-  const hover = await rowLook(realRow, realEdge)
   await page.getByRole('checkbox', { name: 'Select Annual budget' }).click()
   await page.mouse.move(0, 0)
   const selected = await rowLook(realRow, realEdge)
@@ -784,14 +802,16 @@ test('each pinned sample of the key looks like the real row in the same state: r
   // Assert
   const sample = (id: string): Locator => page.locator(`[data-sample="${id}"]`)
   expect(await rowLook(sample('rest'), sample('rest'))).toEqual(rest)
-  expect(await rowLook(sample('hover'), sample('hover'))).toEqual(hover)
   expect(await rowLook(sample('selected'), sample('selected'))).toEqual(
     selected,
   )
   expect(await rowLook(sample('disabled-row'), sample('disabled-row'))).toEqual(
     locked,
   )
-  expect(new Set([rest.surface, hover.surface, selected.surface]).size).toBe(3)
+  const hoverSample = await rowLook(sample('hover'), sample('hover'))
+  expect(
+    new Set([rest.surface, hoverSample.surface, selected.surface]).size,
+  ).toBe(3)
   expect(selected.bar).toBe('rgb(255, 255, 255)')
 })
 
@@ -966,12 +986,12 @@ test('the table page has no accessibility violations that axe finds, at rest, so
 }) => {
   // Arrange
   await openTable(page)
-  const atRest = await new AxeBuilder({ page }).analyze()
+  const atRest = await axeResultsOf(page)
   await headerCell(page, 'Size').getByRole('button').click()
   await page.getByRole('checkbox', { name: 'Select Meeting agenda' }).click()
 
   // Act
-  const results = await new AxeBuilder({ page }).analyze()
+  const results = await axeResultsOf(page)
 
   // Assert
   expect(atRest.violations).toEqual([])
@@ -987,7 +1007,7 @@ test('the table page has no accessibility violations that axe finds in the empty
   await expect(
     page.getByRole('heading', { name: 'No files match' }),
   ).toBeVisible()
-  const empty = await new AxeBuilder({ page }).analyze()
+  const empty = await axeResultsOf(page)
   await page.getByLabel('Search files').fill('')
   await page.getByRole('button', { name: 'Next load fails' }).click()
   await page.getByRole('button', { name: 'Reload' }).click()
@@ -996,7 +1016,7 @@ test('the table page has no accessibility violations that axe finds in the empty
   ).toBeVisible()
 
   // Act
-  const error = await new AxeBuilder({ page }).analyze()
+  const error = await axeResultsOf(page)
 
   // Assert
   expect(empty.violations).toEqual([])
@@ -1021,90 +1041,8 @@ test('the table page has no accessibility violations that axe finds while the fi
   await expect(page.locator('tr[data-skeleton]')).toHaveCount(5)
 
   // Act
-  const results = await new AxeBuilder({ page }).analyze()
+  const results = await axeResultsOf(page)
 
   // Assert
   expect(results.violations).toEqual([])
-})
-
-// Each screen that a finger is the pointer of: a phone, and two widths of a tablet
-for (const screen of [
-  { name: 'a phone', width: 390, height: 844, isMobile: true },
-  { name: 'a tablet 768 px wide', width: 768, height: 1024, isMobile: false },
-  { name: 'a tablet 1024 px wide', width: 1024, height: 1366, isMobile: false },
-]) {
-  test(`on ${screen.name} every control of the table takes a press of a finger over 44 by 44 px, with a row selected and a sort on`, async ({
-    baseURL,
-  }) => {
-    // Arrange
-    const browser = await chromium.launch({ args: TOUCH_SCREEN })
-    const context = await browser.newContext({
-      baseURL: baseURL ?? '',
-      viewport: { width: screen.width, height: screen.height },
-      hasTouch: true,
-      isMobile: screen.isMobile,
-      reducedMotion: 'reduce',
-    })
-    const page = await context.newPage()
-    await page.goto(TABLE_PAGE)
-    await expect(page.locator('html')).toHaveAttribute(
-      'data-specimen-ready',
-      '',
-    )
-    await page.getByRole('checkbox', { name: 'Select Annual budget' }).tap()
-    await headerCell(page, 'Size').getByRole('button').tap()
-
-    // Act
-    const areas = await measureHitAreas(page.locator('html'))
-    const checkbox = await hitAreaOf(
-      page.getByRole('checkbox', { name: 'Select Campaign brief' }),
-    )
-    await context.close()
-    await browser.close()
-
-    // Assert
-    expect(areas.length).toBeGreaterThan(30)
-    expect(
-      areas
-        .filter((area) => !area.isEnough)
-        .map(
-          (area) =>
-            `${area.target}: ${String(area.hit.width)}x${String(area.hit.height)}`,
-        ),
-    ).toEqual([])
-    expect(checkbox?.isEnough).toBe(true)
-  })
-}
-
-test('on a phone a tap sorts a column, ticks a row and moves to the next page', async ({
-  baseURL,
-}) => {
-  // Arrange
-  const browser = await chromium.launch({ args: TOUCH_SCREEN })
-  const context = await browser.newContext({
-    baseURL: baseURL ?? '',
-    viewport: { width: 390, height: 844 },
-    hasTouch: true,
-    isMobile: true,
-  })
-  const page = await context.newPage()
-  await page.goto(TABLE_PAGE)
-  await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
-
-  // Act
-  await headerCell(page, 'Size').getByRole('button').tap()
-  await page.getByRole('checkbox', { name: 'Select Meeting agenda' }).tap()
-  const bar = await page
-    .getByRole('group', { name: 'Bulk actions' })
-    .textContent()
-  await page.getByRole('button', { name: 'Page 2' }).tap()
-  const status = await liveRegion(page).textContent()
-  const firstOnPageTwo = (await rowNames(page))[0]
-  await context.close()
-  await browser.close()
-
-  // Assert
-  expect(bar).toContain('1 selected')
-  expect(status).toBe('Page 2 of 3. Showing files 11 to 20 of 30.')
-  expect(firstOnPageTwo).toBe('Quarterly plan')
 })

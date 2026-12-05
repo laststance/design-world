@@ -1,0 +1,540 @@
+<main class="sp" id="sp-top">
+  <h1>60-30-10 rule</h1>
+  <p class="lead">
+    A guideline for how much of a layout each colour takes: about sixty percent
+    for a dominant colour, thirty for a secondary one and ten for an accent. It
+    says how much to spend, not which colours are allowed. Every colour below is
+    made for this page.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">The three shares</h2>
+      <div
+        class="bar"
+        role="img"
+        aria-label="A bar split into sixty, thirty and ten percent"
+      >
+        <span class="seg dom g60">60</span>
+        <span class="seg sec g30">30</span>
+        <span class="seg acc g10">10</span>
+      </div>
+      <div class="legend">
+        <div class="lg">
+          <span class="chip dom" aria-hidden="true"></span>
+          <p>
+            <strong>Dominant, about 60</strong> The quiet neutral base: page
+            background, cards, table rows.
+          </p>
+        </div>
+        <div class="lg">
+          <span class="chip sec" aria-hidden="true"></span>
+          <p>
+            <strong>Secondary, about 30</strong> A supporting tone that gives
+            structure: sidebar, header.
+          </p>
+        </div>
+        <div class="lg">
+          <span class="chip acc" aria-hidden="true"></span>
+          <p>
+            <strong>Accent, about 10</strong> The colour that points: the main
+            action, the current item.
+          </p>
+        </div>
+      </div>
+      <p class="note">
+        An accent works by being rare, so the ten is not a limit placed on it
+        but the way it works. A brand colour usually lives in that ten.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">On a screen: the accent points</h2>
+      <div
+        class="ui"
+        role="img"
+        aria-label="A small app screen with a neutral body, a blue sidebar and header, and one amber button"
+      >
+        <div class="side">
+          <span class="logo"></span>
+          <span class="nav"></span>
+          <span class="nav on"></span>
+          <span class="nav"></span>
+        </div>
+        <div class="top"><span class="crumb"></span></div>
+        <div class="main">
+          <span class="h"></span>
+          <span class="p"></span>
+          <span class="p short"></span>
+          <span class="btn">Save</span>
+        </div>
+      </div>
+      <p class="note">
+        Neutral body, blue structure about a third of the area, and amber on one
+        button and the current item. The eye has one place to go.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Accent on half the screen</h2>
+      <div
+        class="ui loud"
+        role="img"
+        aria-label="The same screen with amber filling the body and the header"
+      >
+        <div class="side">
+          <span class="logo"></span>
+          <span class="nav"></span>
+          <span class="nav on"></span>
+          <span class="nav"></span>
+        </div>
+        <div class="top"><span class="crumb"></span></div>
+        <div class="main">
+          <span class="h"></span>
+          <span class="p"></span>
+          <span class="p short"></span>
+          <span class="btn">Save</span>
+        </div>
+      </div>
+      <p class="note">
+        The same layout with the accent in the header and the whole body. It no
+        longer points at anything: the button is one more amber thing, and the
+        fix is subtraction, not a new colour.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Squint test: the same two screens in greyscale</h2>
+      <div class="pair">
+        <div class="fig">
+          <div
+            class="ui grey"
+            role="img"
+            aria-label="The screen with the accent kept rare, in greyscale"
+          >
+            <div class="side">
+              <span class="logo"></span>
+              <span class="nav"></span>
+              <span class="nav on"></span>
+              <span class="nav"></span>
+            </div>
+            <div class="top"><span class="crumb"></span></div>
+            <div class="main">
+              <span class="h"></span>
+              <span class="p"></span>
+              <span class="p short"></span>
+              <span class="btn">Save</span>
+            </div>
+          </div>
+          <p class="cap">
+            Accent rare: the button is still the first thing found
+          </p>
+        </div>
+        <div class="fig">
+          <div
+            class="ui loud grey"
+            role="img"
+            aria-label="The screen with the accent on half of it, in greyscale"
+          >
+            <div class="side">
+              <span class="logo"></span>
+              <span class="nav"></span>
+              <span class="nav on"></span>
+              <span class="nav"></span>
+            </div>
+            <div class="top"><span class="crumb"></span></div>
+            <div class="main">
+              <span class="h"></span>
+              <span class="p"></span>
+              <span class="p short"></span>
+              <span class="btn">Save</span>
+            </div>
+          </div>
+          <p class="cap">
+            Accent everywhere: the button is lost in the light grey
+          </p>
+        </div>
+      </div>
+      <p class="note">
+        Squint at a screen, or drop it to greyscale, and see whether the thing
+        you want looked at is still found first. That is visual hierarchy,
+        answered in paint.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Count elements, not area</h2>
+      <div
+        class="rows"
+        role="group"
+        aria-label="Two rows of ten coloured elements"
+      >
+        <div class="fig">
+          <div class="dots" aria-hidden="true">
+            <span class="dot"></span><span class="dot"></span
+            ><span class="dot"></span> <span class="dot"></span
+            ><span class="dot hot"></span><span class="dot"></span>
+            <span class="dot"></span><span class="dot"></span
+            ><span class="dot"></span>
+            <span class="dot"></span>
+          </div>
+          <p class="cap">1 of 10 wears the accent</p>
+        </div>
+        <div class="fig">
+          <div class="dots" aria-hidden="true">
+            <span class="dot hot"></span><span class="dot"></span
+            ><span class="dot hot"></span> <span class="dot hot"></span
+            ><span class="dot"></span><span class="dot"></span>
+            <span class="dot hot"></span><span class="dot"></span
+            ><span class="dot hot"></span>
+            <span class="dot"></span>
+          </div>
+          <p class="cap">5 of 10 wear the accent</p>
+        </div>
+      </div>
+      <p class="note">
+        Nobody measures pixels. If more than one in ten of the coloured things
+        on a screen wears the accent, the ratio is already lost.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">A heuristic, not a law</h2>
+      <div class="rows" role="group" aria-label="Three example splits">
+        <div class="fig">
+          <p class="cap">Application screen</p>
+          <div class="bar thin" role="img" aria-label="Sixty, thirty and ten">
+            <span class="seg dom g60">60</span>
+            <span class="seg sec g30">30</span>
+            <span class="seg acc g10">10</span>
+          </div>
+        </div>
+        <div class="fig">
+          <p class="cap">Marketing page, loud on purpose</p>
+          <div
+            class="bar thin"
+            role="img"
+            aria-label="Thirty, twenty and fifty"
+          >
+            <span class="seg dom g30">30</span>
+            <span class="seg sec g20">20</span>
+            <span class="seg acc g50">50</span>
+          </div>
+        </div>
+        <div class="fig">
+          <p class="cap">Illustration-led product</p>
+          <div
+            class="bar thin"
+            role="img"
+            aria-label="Thirty-four, thirty-three and thirty-three"
+          >
+            <span class="seg dom g34">34</span>
+            <span class="seg sec g33">33</span>
+            <span class="seg acc g33">33</span>
+          </div>
+        </div>
+      </div>
+      <p class="note">
+        Example splits, not measurements. Good work breaks the ratio on purpose;
+        the rule earns its keep on ordinary application screens.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+    --dom: #1c2230;
+    --sec: #3b5280;
+    --acc: #ffb347;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .cell.wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .cap {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+
+  /* The proportion bar: flex-grow carries the share. */
+  .sp .bar {
+    display: flex;
+    height: 3rem;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .sp .bar.thin {
+    height: 2rem;
+  }
+  .sp .seg {
+    flex-basis: 0;
+    min-width: 0;
+    display: grid;
+    place-items: center;
+    font-size: 0.875rem;
+    line-height: 1;
+    font-weight: 600;
+  }
+  .sp .g60 {
+    flex-grow: 60;
+  }
+  .sp .g50 {
+    flex-grow: 50;
+  }
+  .sp .g34 {
+    flex-grow: 34;
+  }
+  .sp .g33 {
+    flex-grow: 33;
+  }
+  .sp .g30 {
+    flex-grow: 30;
+  }
+  .sp .g20 {
+    flex-grow: 20;
+  }
+  .sp .g10 {
+    flex-grow: 10;
+  }
+  .sp .seg.dom {
+    background: var(--dom);
+    color: #f5f5f5;
+    box-shadow: inset 0 0 0 1px #3a4152;
+  }
+  .sp .seg.sec {
+    background: var(--sec);
+    color: #ffffff;
+  }
+  .sp .seg.acc {
+    background: var(--acc);
+    color: #1a1200;
+  }
+
+  /* What each share holds. */
+  .sp .legend {
+    display: grid;
+    gap: 8px;
+  }
+  .sp .lg {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .lg p {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .sp .lg strong {
+    display: block;
+    font-weight: 600;
+    color: #f5f5f5;
+  }
+  .sp .chip {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 2px;
+    border-radius: 6px;
+  }
+  .sp .chip.dom {
+    background: var(--dom);
+    box-shadow: inset 0 0 0 1px #4a5468;
+  }
+  .sp .chip.sec {
+    background: var(--sec);
+  }
+  .sp .chip.acc {
+    background: var(--acc);
+  }
+
+  /* A small app screen: a side column, a header strip and a body. */
+  .sp .ui {
+    display: grid;
+    grid-template-columns: 24% 1fr;
+    grid-template-rows: 12% 1fr;
+    height: 11rem;
+    border: 1px solid #3a4152;
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--dom);
+  }
+  .sp .ui.grey {
+    filter: grayscale(1);
+  }
+  .sp .ui .side {
+    grid-row: 1 / -1;
+    display: grid;
+    gap: 6px;
+    align-content: start;
+    padding: 10px 8px;
+    background: var(--sec);
+  }
+  .sp .ui .logo {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin-bottom: 6px;
+    border-radius: 5px;
+    background: #ffffff;
+    opacity: 0.85;
+  }
+  .sp .ui .nav {
+    height: 0.5rem;
+    border-radius: 4px;
+    background: #8fa3c9;
+  }
+  .sp .ui .nav.on {
+    background: var(--acc);
+  }
+  .sp .ui .top {
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    background: var(--sec);
+  }
+  .sp .ui .crumb {
+    width: 40%;
+    height: 0.4rem;
+    border-radius: 3px;
+    background: #8fa3c9;
+  }
+  .sp .ui .main {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    justify-items: start;
+    padding: 12px;
+    background: var(--dom);
+  }
+  .sp .ui .h {
+    width: 55%;
+    height: 0.75rem;
+    border-radius: 4px;
+    background: #f5f5f5;
+  }
+  .sp .ui .p {
+    width: 90%;
+    height: 0.5rem;
+    border-radius: 3px;
+    background: #4a5468;
+  }
+  .sp .ui .p.short {
+    width: 60%;
+  }
+  .sp .ui .btn {
+    margin-top: 6px;
+    padding: 4px 14px;
+    border: 2px solid var(--acc);
+    border-radius: 6px;
+    background: var(--acc);
+    color: #1a1200;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+
+  /* The loud version: the accent fills the header and the body. */
+  .sp .ui.loud .top,
+  .sp .ui.loud .main {
+    background: var(--acc);
+  }
+  .sp .ui.loud .crumb {
+    background: #1a1200;
+  }
+  .sp .ui.loud .h {
+    background: #1a1200;
+  }
+  .sp .ui.loud .p {
+    background: #6b4a12;
+  }
+  .sp .ui.loud .btn {
+    border-color: #1a1200;
+  }
+
+  /* Two pictures side by side, and rows of captioned drawings. */
+  .sp .pair {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  }
+  .sp .rows {
+    display: grid;
+    gap: 14px;
+  }
+  .sp .fig {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+  }
+
+  /* Ten coloured elements, one or five of them in the accent. */
+  .sp .dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .sp .dot {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 6px;
+    background: var(--sec);
+  }
+  .sp .dot.hot {
+    background: var(--acc);
+  }
+</style>

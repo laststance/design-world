@@ -1,6 +1,6 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
+import { axeResultsOf } from './axe-results.ts'
 import { entryStates } from './content-state.ts'
 import { hitAreaOf, measureHitAreas } from './hit-area.ts'
 import { pressTab } from './tab-key.ts'
@@ -347,7 +347,7 @@ test.describe('with a mouse and a keyboard', () => {
         ).toBeVisible()
 
         // Act
-        const results = await new AxeBuilder({ page }).analyze()
+        const results = await axeResultsOf(page)
 
         // Assert
         expect(results.violations).toEqual([])

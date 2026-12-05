@@ -1,0 +1,67 @@
+- main:
+  - heading "App shell" [level=1]
+  - paragraph: "The frame of an application that is built once and kept: the header, the navigation and the footer. When the reader opens another destination, only the content region is swapped, so the frame is never drawn again."
+  - 'heading "Without a shell: the whole page is replaced" [level=2]'
+  - group "Invoices page, first page of the pair, nothing kept":
+    - text: Header · drawn again
+    - list:
+      - listitem: Inbox
+      - listitem: Invoices
+      - listitem: Reports
+      - listitem: Monthly
+      - listitem: Yearly
+    - text: Invoices Now playing · 1:12
+  - group "Inbox page, second page of the pair, everything drawn again":
+    - text: Header · drawn again
+    - list:
+      - listitem: Inbox
+      - listitem: Invoices
+      - listitem: Reports
+    - text: Inbox Now playing · 0:00
+  - paragraph: Every part is replaced. The Reports group the reader had opened has folded shut again, and the player has gone back to 0:00.
+  - 'heading "App shell: the frame stays, the content swaps" [level=2]'
+  - group "Invoices page inside a shell":
+    - text: Header · kept
+    - list:
+      - listitem: Inbox
+      - listitem: Invoices
+      - listitem: Reports
+      - listitem: Monthly
+      - listitem: Yearly
+    - text: Invoices Now playing · 1:12
+  - group "Inbox page inside the same shell":
+    - text: Header · kept
+    - list:
+      - listitem: Inbox
+      - listitem: Invoices
+      - listitem: Reports
+      - listitem: Monthly
+      - listitem: Yearly
+    - text: Inbox Now playing · 1:12
+  - paragraph: Header, navigation and footer are the same nodes on both pages. The open Reports group and the playing 1:12 survive the move. Only the content region (amber) is swapped.
+  - heading "What counts as shell" [level=2]
+  - group "One screen with its parts named":
+    - text: Header · shell
+    - list:
+      - listitem: Inbox
+      - listitem: Invoices
+      - listitem: Reports
+    - text: Invoices Filter panel · content Footer · shell
+  - paragraph: What every destination needs is in the frame. A filter panel that two screens use belongs in the content region, because a thing in the shell is promised to every screen.
+  - heading "Shell on a phone" [level=2]
+  - group "Phone showing Invoices inside a shell": Header Invoices Inbox Bills More
+  - group "The same phone showing Inbox inside the same shell": Header Inbox Inbox Bills More
+  - paragraph: The navigation becomes a bottom bar, and the shell still stands around a content region that changes.
+  - heading "Shell painted before the content" [level=2]
+  - group "A shell whose content region is still loading":
+    - text: Header · kept
+    - list:
+      - listitem: Inbox
+      - listitem: Invoices
+      - listitem: Reports
+    - text: Reports Footer · kept
+  - paragraph: The frame appears at once and the navigation can already be used, while placeholders hold the place of the content. It earns its keep only when the frame is useful on its own.
+  - heading "State that outlives its page" [level=2]
+  - group "Settings page with a search left over from the previous page": "Search: overdue Settings"
+  - group "Settings page with the search cleared on the move": "Search: empty Settings"
+  - paragraph: Nothing redraws the shell, so nothing clears it. The left box still shows a search for the old page. The right box is cleared on purpose.

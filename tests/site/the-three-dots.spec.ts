@@ -1,6 +1,8 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
+
+import { axeResultsOf } from './axe-results.ts'
+import { pressTab } from './tab-key.ts'
 
 /** The page of The Three Dots specimen, which the tests open on its own, with every menu closed. */
 const DOTS_PAGE = '/specimens/the-three-dots--overflow-menu?state=closed'
@@ -290,8 +292,8 @@ test('the three dots at rest, under the pointer, pressed, open and focused look 
   await expect(page.getByRole('menu')).toBeHidden()
   await page.getByRole('radio', { name: 'Vertical' }).focus()
   await dots.focus()
-  await page.keyboard.press('Shift+Tab')
-  await page.keyboard.press('Tab')
+  await pressTab(page, 'back')
+  await pressTab(page)
   const focus = await lookOf(dots)
 
   // Assert
@@ -619,11 +621,11 @@ test('the page has no accessibility violations that axe finds, at rest, with a m
   await openPage(page)
 
   // Act
-  const rest = await new AxeBuilder({ page }).analyze()
+  const rest = await axeResultsOf(page)
   await dotsOf(page, 'Budget sheet').click()
   await expect(page.getByRole('menu')).toBeVisible()
   await settle(page)
-  const open = await new AxeBuilder({ page }).analyze()
+  const open = await axeResultsOf(page)
   await page.keyboard.press('Escape')
   await expect(page.getByRole('menu')).toBeHidden()
   // Every document has its own dots
@@ -635,7 +637,7 @@ test('the page has no accessibility violations that axe finds, at rest, with a m
     await page.keyboard.press('Enter')
     await expect(dotsOf(page, name)).toHaveCount(0)
   }
-  const empty = await new AxeBuilder({ page }).analyze()
+  const empty = await axeResultsOf(page)
 
   // Assert
   expect(rest.violations).toEqual([])

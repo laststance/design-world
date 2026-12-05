@@ -67,6 +67,14 @@
   padding-right: var(--space-32);
 }
 
+/* On a device with a touch screen the list is a 44px target. WebKit sets the `min-height` of a native list back to the
+   18px of its own look whatever the pill rule asks for, and keeps the `height`, so the height is asked for here. */
+@media (any-pointer: coarse) {
+  [data-variants-page] .variants-select {
+    height: 44px;
+  }
+}
+
 [data-variants-page] .variants-status {
   display: flex;
   flex-wrap: wrap;

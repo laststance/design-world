@@ -1,0 +1,13 @@
+{
+  "id": "word-break--breaking",
+  "entry": "word-break",
+  "title": "A long string that bursts its box, and the ways to break it",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "An invented identifier overflowing its box, then overflow-wrap break-word and anywhere, the flex row where only anywhere shrinks the bubble, break-all chopping ordinary words and keep-all for Korean.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "word-break/breaking.html"
+}

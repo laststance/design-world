@@ -1,0 +1,100 @@
+---
+title: 'Columns'
+description: 'Columns are the vertical strips a space is divided into: either the tracks of a layout that hold separate pieces of content side by side, or the strips of a multi-column box that one run of text flows through in turn.'
+type: term
+mode: wide
+area: layout
+otherNames: []
+describedAs:
+  - 'content split into side-by-side vertical strips, like a newspaper page'
+  - 'a long article that wraps to the top of a second strip instead of running very wide'
+  - 'the page divided so that a sidebar and the main area sit next to each other'
+  - 'text that fills the left strip from top to bottom and then carries on in the next one'
+  - 'the equal vertical divisions that a row of cards or panels is laid onto'
+describedAsJa:
+  - '新聞の紙面のように、内容が縦長の帯に分かれて横に並んでいる状態'
+  - '長い文章が横に伸びきらず、下まで読むと次の帯の上へ続いていく組み方'
+  - '画面を縦に区切って、サイドバーと本文を隣り合わせに置くための分け方'
+  - '左の帯を上から下まで埋めてから、右の帯へ文章が流れていく並び'
+  - 'カードやパネルの並びを載せる、等しい幅の縦の区切り'
+notTheSameAs:
+  - entry: twelve-column-grid
+    difference: 'one particular layout of twelve equal tracks; columns are the general idea, in a layout or in a run of text'
+  - entry: layout-grid
+    difference: 'the agreed skeleton of columns, gutters and margins that a design is built on; a column is one strip of it'
+  - entry: column-view
+    difference: 'a browser that shows each level of a hierarchy in a pane of its own; a pane is a control, not a strip of a layout'
+usedFor: 'Page layouts divide a width into columns so that a sidebar, a main area and a set of cards share the same vertical edges and can rearrange at narrow widths. Long lists of short items, such as a glossary or a footer index, are set in text columns so that each line stays short. The two read differently: layout columns fill a row first, while text columns fill one strip before the next.'
+checks:
+  - 'Pieces of content in layout columns share the same vertical edges in every row, and the spans in a row never add up to more than the number of columns.'
+  - 'Text columns are narrow enough for short lines, and a narrow screen shows fewer of them, down to one, rather than strips too thin to read.'
+  - 'The reading order of text columns, down one strip and then down the next, matches the order of the words in the source.'
+  - 'A heading or a figure that is meant to cross every strip spans them all, so that it is not squeezed into one.'
+  - 'Layout columns move to the next row when room runs out instead of shrinking below a readable width.'
+read:
+  - title: 'Columns'
+    url: 'https://getbootstrap.com/docs/5.3/layout/columns/'
+    publisher: 'Bootstrap'
+    kind: 'Documentation'
+    lookFor: 'layout columns built on a flexbox grid, with options for alignment, ordering, offsetting and widths that change with the screen'
+  - title: 'columns'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/columns'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'the shorthand that sets the number and the width of the columns a text flows through, with live examples'
+  - title: '::column'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/::column'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'the pseudo-element that stands for each generated column of a multi-column box, and its limited browser support'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - content
+    - split
+    - side-by-side
+    - vertical
+    - strips
+    - like
+    - newspaper
+    - page
+    - long
+    - article
+    - wraps
+    - top
+    - second
+    - strip
+    - instead
+    - running
+    - very
+    - wide
+    - divided
+    - sidebar
+    - main
+    - area
+    - sit
+    - next
+    - each
+    - other
+    - text
+    - fills
+    - left
+    - bottom
+    - carries
+    - one
+    - equal
+    - divisions
+    - row
+    - cards
+    - panels
+    - laid
+    - 新聞の紙面のように、内容が縦長の帯に分かれて横に並んでいる状態
+    - 長い文章が横に伸びきらず、下まで読むと次の帯の上へ続いていく組み方
+    - 画面を縦に区切って、サイドバーと本文を隣り合わせに置くための分け方
+    - 左の帯を上から下まで埋めてから、右の帯へ文章が流れていく並び
+    - カードやパネルの並びを載せる、等しい幅の縦の区切り
+---
+
+<EntryPage />

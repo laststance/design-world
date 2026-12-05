@@ -23,6 +23,29 @@ const ALLOWED_CONFIGURATION_KEYS = [
   'boundaries',
 ]
 
+/** The folders of the Atlas's own pages, variants and specimens: files there are named after the things they show. */
+const ENTRY_FOLDERS = /^(?:content\/atlas|variants|specimens)\//u
+
+/**
+ * Tells whether a file is a baseline for fallow: a file whose path holds the word "baseline", anywhere but in the
+ * Atlas's pages, variants and specimens, where the typographic baseline is an entry's name (`baseline-grid.mdx`).
+ *
+ * The guard test of fallow's defaults calls it for every file of the project, so that a saved list of known findings
+ * (`fallow-baseline.json`) stays impossible while an entry about the baseline of a line of text stays possible.
+ *
+ * @param file - The path of a file of the project, from the project root.
+ * @returns Whether the file is a baseline of fallow's findings.
+ *
+ * @example
+ * ```ts
+ * isFallowBaselineFile('.fallow/baseline.json') // => true
+ * isFallowBaselineFile('content/atlas/typography/baseline.mdx') // => false
+ * ```
+ */
+function isFallowBaselineFile(file: string): boolean {
+  return /baseline/iu.test(file) && !ENTRY_FOLDERS.test(file)
+}
+
 /** The parts of `.fallowrc.json` that these tests read. */
 interface FallowConfiguration {
   readonly framework: readonly {
@@ -95,7 +118,7 @@ test('holds fallow at its defaults: .fallowrc.json sets no threshold, no ignored
   const keysBeyondTheAllowedOnes = configurationKeys.filter(
     (key) => !ALLOWED_CONFIGURATION_KEYS.includes(key),
   )
-  const baselineFiles = files.filter((file) => /baseline/iu.test(file))
+  const baselineFiles = files.filter(isFallowBaselineFile)
   const filesWithABaselineFlag = commandFiles.filter((file) =>
     baselineFlag.test(readFileSync(file, 'utf8')),
   )
@@ -112,6 +135,30 @@ test('holds fallow at its defaults: .fallowrc.json sets no threshold, no ignored
   expect(filesWithABaselineFlag).toEqual([])
   expect(filesWithAMarker).toEqual([])
   expect(inventory.summary.total).toBe(0)
+})
+
+test('names a baseline of fallow by its path but not an entry about the baseline of a line of text: a file of fallow findings is one, a page, a variant and a specimen of the Atlas are not', () => {
+  // Arrange
+  const baselinesOfFallow = [
+    'fallow-baseline.json',
+    '.fallow/baseline.json',
+    'scripts/save-baseline.ts',
+    'tests/site/Baseline.json',
+  ]
+  const filesOfTheAtlas = [
+    'content/atlas/typography/baseline.mdx',
+    'content/atlas/layout/baseline-grid.mdx',
+    'variants/baseline/baseline--alignment.json',
+    'specimens/baseline-grid/states.html',
+  ]
+
+  // Act
+  const flaggedBaselines = baselinesOfFallow.filter(isFallowBaselineFile)
+  const flaggedAtlasFiles = filesOfTheAtlas.filter(isFallowBaselineFile)
+
+  // Assert
+  expect(flaggedBaselines).toEqual(baselinesOfFallow)
+  expect(flaggedAtlasFiles).toEqual([])
 })
 
 test("names Blume's folders as fallow entry points (content, pages and the variant files' endpoints) and ignores the astro:* and blume:* virtual modules, each entry-point pattern matching a file", () => {

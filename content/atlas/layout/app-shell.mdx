@@ -1,0 +1,107 @@
+---
+title: 'App shell'
+description: 'An app shell is the part of an application interface that is built once and kept as it is, such as the top bar, the navigation and the footer, while the area between them is swapped for each destination the reader opens.'
+type: term
+mode: wide
+area: layout
+otherNames:
+  - 'Application shell'
+  - 'App frame'
+  - 'Shell layout'
+  - 'App layout'
+describedAs:
+  - 'the top bar and the side menu that never go away while the middle of the screen changes to the next page'
+  - 'the part of an app that shows up at once on opening, before the real content has arrived'
+  - 'a fixed frame around a changing picture, where the frame is the header, the menu and the footer'
+  - 'the reason an opened menu stays open and the music keeps playing when you move to another screen'
+  - 'the outer structure of a web app that is loaded once and from then on only has its middle replaced'
+describedAsJa:
+  - 'どのページへ移っても動かずに残る、上の帯と横のメニューと下の帯でできた枠'
+  - 'アプリを開いた瞬間に先に出てくる、中身がまだ届く前の外側の部分'
+  - '中央だけが入れ替わり、まわりのメニューや見出しはそのままの画面の作り'
+  - '別の画面へ進んでも、開いたメニューや再生中の音楽が途切れない土台になる枠'
+  - '一度だけ読み込んで使い続ける外側と、そのつど差し替わる内側とに分けた構成'
+notTheSameAs:
+  - entry: site-header
+    difference: 'one strip at the top of a page; the shell is the whole persistent frame around the content, with the navigation and the footer as well, and it survives a move to another destination'
+  - entry: sidebar-layout
+    difference: 'one arrangement of a narrow column beside a wide one that can sit inside a single page; the shell is what stays when the pages change, and a sidebar is only one part of it'
+  - entry: app-silhouette
+    difference: 'the arrangement of bars and panes that makes one app look like another; the shell is the persistent frame itself and the promise that it is not redrawn'
+usedFor: 'Dashboards, mail clients, admin consoles and documentation sites keep one header, one navigation and often one footer around every screen, and swap only the content region when the reader picks another destination. The frame can be drawn first, and it keeps a playing media player or an open menu while the content changes. A filter that two screens use stays in the content, not in the frame.'
+checks:
+  - 'The header, the navigation and the footer are the same elements before and after the reader opens another destination, with no redraw of the frame.'
+  - 'Only the content region changes between destinations; a panel that only some screens use sits inside that region and not in the frame.'
+  - 'The frame is useful before the content arrives: the navigation can be used while the content region shows a placeholder.'
+  - 'State that the frame holds, such as a search text or a playing player, is cleared on purpose when it no longer belongs to the page that set it.'
+  - 'The reader can move past the frame to the content with one action, such as a skip link, on every destination.'
+read:
+  - title: 'App shell'
+    url: 'https://vocab.design/app-shell'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the line between what is shell and what is content, the move of the word from a loading idea to a layout idea, and the other names for it'
+  - title: 'Instant Loading Web Apps with an Application Shell Architecture'
+    url: 'https://developer.chrome.com/blog/app-shell'
+    publisher: 'Chrome for Developers'
+    kind: 'Article'
+    lookFor: 'the first sense of the name: the minimal markup, style and script that draw the interface, kept in a cache so that it appears at once while the content is fetched'
+see: []
+platform: any
+tier: 2
+search:
+  keywords:
+    - application shell
+    - app frame
+    - shell layout
+    - app layout
+    - top
+    - bar
+    - side
+    - menu
+    - never
+    - go
+    - away
+    - middle
+    - screen
+    - changes
+    - next
+    - page
+    - part
+    - shows
+    - once
+    - opening
+    - real
+    - content
+    - has
+    - arrived
+    - fixed
+    - around
+    - changing
+    - picture
+    - header
+    - footer
+    - reason
+    - opened
+    - stays
+    - open
+    - music
+    - keeps
+    - playing
+    - you
+    - move
+    - another
+    - outer
+    - structure
+    - web
+    - loaded
+    - only
+    - replaced
+    - どのページへ移っても動かずに残る、上の帯と横のメニューと下の帯でできた枠
+    - アプリを開いた瞬間に先に出てくる、中身がまだ届く前の外側の部分
+    - 中央だけが入れ替わり、まわりのメニューや見出しはそのままの画面の作り
+    - 別の画面へ進んでも、開いたメニューや再生中の音楽が途切れない土台になる枠
+    - 一度だけ読み込んで使い続ける外側と、そのつど差し替わる内側とに分けた構成
+---
+
+<EntryPage />

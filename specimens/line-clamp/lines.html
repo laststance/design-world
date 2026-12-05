@@ -1,0 +1,374 @@
+<main class="sp" id="sp-top">
+  <h1>Line clamp</h1>
+  <p class="lead">
+    Text cut off after a fixed number of lines, with an ellipsis at the end of
+    the last one. It counts lines, not characters, so a block keeps the same
+    height at any width. The whole text stays in the page.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">No clamp: the whole text</h2>
+      <div class="card">
+        <p class="desc">
+          Field notes from a week of small repairs: a hinge that no longer
+          squeaks, a drawer that closes on the first push, and a window latch
+          rebuilt from parts that were already in the box. Nothing here is
+          dramatic, which is the point, and most of it took less than an hour.
+        </p>
+      </div>
+      <p class="note">
+        The block is as tall as its text, so in a list or a grid every item has
+        its own height.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Clamped to 1 line</h2>
+      <div class="card">
+        <p class="desc clamp-1">
+          Field notes from a week of small repairs: a hinge that no longer
+          squeaks, a drawer that closes on the first push, and a window latch
+          rebuilt from parts that were already in the box. Nothing here is
+          dramatic, which is the point, and most of it took less than an hour.
+        </p>
+      </div>
+      <p class="note">
+        One line and an ellipsis. For this case alone <code>text-overflow</code>
+        also works, but it needs the text held on one line first.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Clamped to 2 lines</h2>
+      <div class="card">
+        <p class="desc clamp-2">
+          Field notes from a week of small repairs: a hinge that no longer
+          squeaks, a drawer that closes on the first push, and a window latch
+          rebuilt from parts that were already in the box. Nothing here is
+          dramatic, which is the point, and most of it took less than an hour.
+        </p>
+      </div>
+      <p class="note">
+        The text wraps as usual and is cut after the second line. The ellipsis
+        lands wherever that line ends.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Clamped to 3 lines</h2>
+      <div class="card">
+        <p class="desc clamp-3">
+          Field notes from a week of small repairs: a hinge that no longer
+          squeaks, a drawer that closes on the first push, and a window latch
+          rebuilt from parts that were already in the box. Nothing here is
+          dramatic, which is the point, and most of it took less than an hour.
+        </p>
+      </div>
+      <p class="note">
+        Three lines is the usual cap for a card description. A text that is
+        shorter than the cap is left alone.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Cut by characters or by lines</h2>
+      <p class="val">Cut at 88 characters, in a wide and a narrow card</p>
+      <div class="duo">
+        <div class="card">
+          <p class="desc small">
+            Field notes from a week of small repairs: a hinge that no longer
+            squeaks, a drawer that…
+          </p>
+        </div>
+        <div class="card">
+          <p class="desc small">
+            Field notes from a week of small repairs: a hinge that no longer
+            squeaks, a drawer that…
+          </p>
+        </div>
+      </div>
+      <p class="val">Cut at 3 lines, in the same two widths</p>
+      <div class="duo">
+        <div class="card">
+          <p class="desc small clamp-3">
+            Field notes from a week of small repairs: a hinge that no longer
+            squeaks, a drawer that closes on the first push, and a window latch
+            rebuilt from parts that were already in the box. Nothing here is
+            dramatic, which is the point, and most of it took less than an hour.
+          </p>
+        </div>
+        <div class="card">
+          <p class="desc small clamp-3">
+            Field notes from a week of small repairs: a hinge that no longer
+            squeaks, a drawer that closes on the first push, and a window latch
+            rebuilt from parts that were already in the box. Nothing here is
+            dramatic, which is the point, and most of it took less than an hour.
+          </p>
+        </div>
+      </div>
+      <p class="note">
+        A character cut gives a different number of lines at each width. A line
+        cut gives three lines at both, so a row of cards keeps even heights.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">A clamp keeps a row of cards even</h2>
+      <p class="val">No clamp: the footers sit at different heights</p>
+      <div class="duo even start">
+        <div class="card">
+          <p class="title">Hinge</p>
+          <p class="desc small">A short description.</p>
+          <p class="foot">Open</p>
+        </div>
+        <div class="card">
+          <p class="title">Drawer</p>
+          <p class="desc small">
+            A much longer description that runs on for several lines because
+            nobody limited it.
+          </p>
+          <p class="foot">Open</p>
+        </div>
+      </div>
+      <p class="val">Clamped to 2 lines with the height of 2 lines reserved</p>
+      <div class="duo even">
+        <div class="card">
+          <p class="title">Hinge</p>
+          <p class="desc small clamp-2 reserve">A short description.</p>
+          <p class="foot">Open</p>
+        </div>
+        <div class="card">
+          <p class="title">Drawer</p>
+          <p class="desc small clamp-2 reserve">
+            A much longer description that runs on for several lines because
+            nobody limited it.
+          </p>
+          <p class="foot">Open</p>
+        </div>
+      </div>
+      <p class="note">
+        Reserving the height of the maximum keeps a short description from
+        pulling its footer up, so nothing jumps when the text arrives.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">The cut text must stay reachable</h2>
+      <div class="pair">
+        <div class="stack">
+          <p class="val">Collapsed: 3 lines</p>
+          <div class="card">
+            <p class="desc small clamp-3">
+              Field notes from a week of small repairs: a hinge that no longer
+              squeaks, a drawer that closes on the first push, and a window
+              latch rebuilt from parts that were already in the box. Nothing
+              here is dramatic, which is the point.
+            </p>
+            <p class="toggle" aria-hidden="true">Show more</p>
+          </div>
+        </div>
+        <div class="stack">
+          <p class="val">Expanded: the clamp removed</p>
+          <div class="card">
+            <p class="desc small">
+              Field notes from a week of small repairs: a hinge that no longer
+              squeaks, a drawer that closes on the first push, and a window
+              latch rebuilt from parts that were already in the box. Nothing
+              here is dramatic, which is the point.
+            </p>
+            <p class="toggle" aria-hidden="true">Show less</p>
+          </div>
+        </div>
+      </div>
+      <p class="note">
+        The cut is only visual. The whole string stays in the page for
+        find-in-page, a screen reader and copying, but a sighted reader needs a
+        way to see it: a button that toggles the clamp. It is drawn here, not
+        operable, so the two states can be shown side by side.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Both declarations</h2>
+      <code class="markup"
+        >display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp:
+        3; overflow: hidden; /* the newer property, for when support is safe */
+        line-clamp: 3;</code
+      >
+      <p class="note">
+        The prefixed form works in every current engine and is what the samples
+        above use. The unprefixed <code>line-clamp</code> is newer and does not
+        need the old box.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .cell.wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .val {
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+    overflow-wrap: anywhere;
+  }
+  .sp .markup {
+    display: block;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #0a0a0a;
+    white-space: pre-wrap;
+    line-height: 1.5;
+  }
+
+  /* A card holds the text that gets clamped. */
+  .sp .card {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #1c1c1c;
+  }
+  .sp .title {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .sp .desc {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #e0e0e0;
+    overflow-wrap: anywhere;
+  }
+  .sp .desc.small {
+    font-size: 0.8125rem;
+  }
+  .sp .foot {
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: #8fb0f5;
+  }
+
+  /* The clamp: the prefixed form, which every current engine reads. */
+  .sp .clamp-1,
+  .sp .clamp-2,
+  .sp .clamp-3 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .sp .clamp-1 {
+    -webkit-line-clamp: 1;
+  }
+  .sp .clamp-2 {
+    -webkit-line-clamp: 2;
+  }
+  .sp .clamp-3 {
+    -webkit-line-clamp: 3;
+  }
+  /* The height that two lines take, kept even when the text is shorter. */
+  .sp .reserve {
+    min-height: 2.8em;
+  }
+
+  .sp .duo {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: 3fr 2fr;
+    align-items: start;
+  }
+  .sp .duo.even {
+    grid-template-columns: 1fr 1fr;
+    align-items: stretch;
+  }
+  .sp .duo.even.start {
+    align-items: start;
+  }
+  .sp .duo > * {
+    min-width: 0;
+  }
+  .sp .pair {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    align-items: start;
+  }
+  .sp .pair > * {
+    min-width: 0;
+  }
+  .sp .stack {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+  }
+  /* A drawn control: the real one is a button, which is not the point of this cell. */
+  .sp .toggle {
+    font-size: 0.75rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #8fb0f5;
+  }
+</style>

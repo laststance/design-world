@@ -1,0 +1,118 @@
+---
+title: 'Alpha compositing'
+description: 'Alpha compositing is the per-pixel arithmetic that merges a partly transparent layer with whatever lies beneath it, producing both a new colour and a new coverage.'
+type: term
+mode: wide
+area: color
+otherNames:
+  - 'Compositing'
+  - 'Premultiplied alpha'
+  - 'Source-over'
+  - 'Straight alpha'
+describedAs:
+  - 'the sum behind why two half-see-through sheets stacked together do not block all the light'
+  - 'the calculation a screen runs for every pixel where a translucent layer sits on another picture'
+  - 'why a pile of faint overlays creeps towards solid but never quite gets there'
+  - 'the rule for working out the colour you see when a tinted glass pane lies over a photo'
+  - 'the step that decides how much of each layer survives where they overlap'
+describedAsJa:
+  - '半透明の板を二枚重ねても光を完全にはさえぎらない理由になっている計算'
+  - '半透明の層が別の画像に重なる画素ごとに、画面が行っている計算'
+  - '薄い重ねを何枚足しても、完全な不透明には近づくだけで届かない理由'
+  - '色付きの透明な板を写真の上に置いたとき、見える色を割り出す決まり'
+  - '重なった場所で、それぞれの層がどれだけ残るかを決める手順'
+notTheSameAs:
+  - entry: blend-mode
+    difference: 'decides what colour comes out where two layers are both present; compositing decides how much of each layer survives'
+  - entry: opacity
+    difference: 'the property that fades a whole element; compositing is the arithmetic the browser then runs to lay it over the backdrop'
+  - entry: alpha-channel
+    difference: 'the number stored in a colour; compositing is what is done with that number'
+usedFor: 'Every scrim, frosted panel, shadow, fade and smoothed edge is this arithmetic running for each pixel, so knowing it explains what stacking translucent layers does. Browsers and canvases rely on it, and its family of operators also covers tricks such as tinting only the covered part of a shape. It matters whenever a contrast figure or a colour has to be checked on the composited result.'
+checks:
+  - 'Two layers at 50 percent leave a combined alpha of 0.75 and three leave 0.875, never 1.'
+  - 'The result of one layer over a backdrop is the layer colour times its alpha plus the backdrop colour times one minus that alpha, channel by channel.'
+  - 'The same translucent layer gives a different colour over each different backdrop.'
+  - 'Overlapping children inside a faded group do not show through each other, because the group is flattened first, while children with their own alpha fills do.'
+  - 'A contrast ratio for text or lines drawn with alpha is computed on the composited colour, not on the written value.'
+read:
+  - title: 'Alpha compositing'
+    url: 'https://vocab.design/alpha-compositing'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the source-over formula for colour and for the resulting alpha, the named operators of the Porter and Duff family, and straight against premultiplied storage'
+  - title: 'Alpha compositing'
+    url: 'https://en.wikipedia.org/wiki/Alpha_compositing'
+    publisher: 'Wikipedia'
+    kind: 'Reference'
+    lookFor: 'the definition of alpha blending and compositing, the over operator and the premultiplied form with worked arithmetic'
+  - title: 'Alpha Compositing'
+    url: 'https://ciechanow.ski/alpha-compositing/'
+    publisher: 'Bartosz Ciechanowski'
+    kind: 'Article'
+    lookFor: 'an explorable walk through transparency in digital images, for building intuition for the arithmetic'
+see: []
+platform: any
+tier: 3
+search:
+  keywords:
+    - compositing
+    - premultiplied alpha
+    - source-over
+    - straight alpha
+    - sum
+    - why
+    - two
+    - half-see-through
+    - sheets
+    - stacked
+    - together
+    - do
+    - block
+    - all
+    - light
+    - calculation
+    - screen
+    - runs
+    - every
+    - pixel
+    - translucent
+    - layer
+    - sits
+    - another
+    - picture
+    - pile
+    - faint
+    - overlays
+    - creeps
+    - towards
+    - solid
+    - never
+    - quite
+    - gets
+    - there
+    - rule
+    - working
+    - colour
+    - you
+    - see
+    - tinted
+    - glass
+    - pane
+    - lies
+    - photo
+    - step
+    - decides
+    - much
+    - each
+    - survives
+    - they
+    - overlap
+    - 半透明の板を二枚重ねても光を完全にはさえぎらない理由になっている計算
+    - 半透明の層が別の画像に重なる画素ごとに、画面が行っている計算
+    - 薄い重ねを何枚足しても、完全な不透明には近づくだけで届かない理由
+    - 色付きの透明な板を写真の上に置いたとき、見える色を割り出す決まり
+    - 重なった場所で、それぞれの層がどれだけ残るかを決める手順
+---
+
+<EntryPage />

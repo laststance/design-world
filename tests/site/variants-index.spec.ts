@@ -329,6 +329,10 @@ test('Back from an entry that a tile opened returns to the list with its filters
 
   // Assert
   await expect(page).toHaveURL('/variants?platform=desktop')
+  // The list takes its filters from the address once the page is back and its island has run
+  await expect(page.locator('[data-variant-tile]:visible')).toHaveCount(
+    desktop.length,
+  )
   expect((await shownIds(page)).toSorted()).toEqual(
     desktop.map(({ id }) => id).toSorted(),
   )

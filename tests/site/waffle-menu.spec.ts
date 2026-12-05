@@ -1,6 +1,8 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
+
+import { axeResultsOf } from './axe-results.ts'
+import { pressTab } from './tab-key.ts'
 
 /** The page of the Waffle menu specimen, which the tests open on its own, with the panel closed. */
 const WAFFLE_PAGE = '/specimens/waffle-menu--app-launcher?state=closed'
@@ -195,7 +197,7 @@ test('the keyboard reaches the Apps button with a ring that matches the sample, 
   await openPage(page)
 
   // Act
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   const ring = await lookOf(appsButton(page))
   await page.keyboard.press('Enter')
 
@@ -261,7 +263,7 @@ test('only the focused tile is a Tab stop, and a Tab from the grid leaves the pa
         .filter((found) => found instanceof HTMLElement && found.tabIndex === 0)
         .map((found) => found.getAttribute('data-tile')),
     )
-  await page.keyboard.press('Tab')
+  await pressTab(page)
 
   // Assert
   expect(tabStops).toEqual(['calendar'])
@@ -561,23 +563,23 @@ test('the page has no accessibility violations that axe finds, with the panel cl
   await openPage(page)
 
   // Act
-  const closed = await new AxeBuilder({ page }).analyze()
+  const closed = await axeResultsOf(page)
   await appsButton(page).click()
   await expect(page.getByRole('dialog', { name: 'Apps' })).toBeVisible()
   await settle(page)
-  const open = await new AxeBuilder({ page }).analyze()
+  const open = await axeResultsOf(page)
   await page.keyboard.press('Escape')
   await page.getByRole('radio', { name: 'Slow network' }).click()
   await appsButton(page).click()
   await expect(page.locator('[aria-busy="true"]')).toBeVisible()
   await settle(page)
-  const loading = await new AxeBuilder({ page }).analyze()
+  const loading = await axeResultsOf(page)
   await page.keyboard.press('Escape')
   await page.getByRole('radio', { name: 'No apps' }).click()
   await appsButton(page).click()
   await expect(page.getByText('No apps yet').first()).toBeVisible()
   await settle(page)
-  const empty = await new AxeBuilder({ page }).analyze()
+  const empty = await axeResultsOf(page)
 
   // Assert
   expect(closed.violations).toEqual([])

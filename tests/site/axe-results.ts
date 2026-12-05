@@ -1,0 +1,147 @@
+import { expect } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import axe from 'axe-core'
+import type { AxeResults } from 'axe-core'
+import { z } from 'zod'
+
+/** The id of the element that the page's own script writes axe's answer into. */
+const ANSWER_ID = 'design-world-axe-answer'
+
+/**
+ * How long axe has to answer. Its own longest wait is the 60 s it gives a frame that took the job (`frameWaitTime`),
+ * so the wait here ends only after that one, and the test's own timeout still comes first.
+ */
+const ANSWER_TIMEOUT_MS = 90_000
+
+/**
+ * The reflected ARIA properties that hold elements (`ariaLabelledByElements` for `aria-labelledby`, and so on): the ones
+ * axe reads, beside the attribute, for every element that has the attribute.
+ */
+const ELEMENT_REFLECTION_PROPERTIES = [
+  'ariaActiveDescendantElement',
+  'ariaControlsElements',
+  'ariaDescribedByElements',
+  'ariaDetailsElements',
+  'ariaErrorMessageElements',
+  'ariaFlowToElements',
+  'ariaLabelledByElements',
+  'ariaOwnsElements',
+] as const
+
+/**
+ * The script that makes {@link ELEMENT_REFLECTION_PROPERTIES} read as `null` in the page's own world, so that axe falls
+ * back to the attributes, which it reads the same way in a browser that has no such properties. It runs in every frame
+ * before axe does.
+ */
+const HIDE_ELEMENT_REFLECTION_SCRIPT = `for (const property of ${JSON.stringify(ELEMENT_REFLECTION_PROPERTIES)}) {
+  Object.defineProperty(Element.prototype, property, { configurable: true, get: () => null })
+}`
+
+/**
+ * The script that starts the run, as the page's own script: it asks axe for the whole document, frames included, and
+ * writes the answer as JSON into a `<script type="application/json">` element of the head, which the test then reads
+ * with a locator. A rejected run is written as `{ error }`.
+ */
+const START_SCRIPT = `(() => {
+  document.getElementById('${ANSWER_ID}')?.remove()
+  const write = (answer) => {
+    const element = document.createElement('script')
+    element.type = 'application/json'
+    element.id = '${ANSWER_ID}'
+    element.textContent = JSON.stringify(answer)
+    document.head.append(element)
+  }
+  window.axe.run(document).then(
+    (results) => write({ results }),
+    (error) => write({ error: String(error) }),
+  )
+})()`
+
+/** What the page's script writes: axe's results, or the reason the run was rejected. */
+const ANSWER = z.union([
+  z.object({ error: z.string() }),
+  z.object({
+    results: z.custom<AxeResults>(
+      (value) =>
+        typeof value === 'object' &&
+        value !== null &&
+        'violations' in value &&
+        'incomplete' in value,
+    ),
+  }),
+])
+
+/**
+ * Runs axe-core on the whole page, frames included, and gives its results. The rules are axe's defaults: none is
+ * disabled and no part of the document is left out. axe runs as the page's own script, in every frame of the page's
+ * origin, and the answer comes back through the DOM.
+ *
+ * It exists because Firefox's Playwright build (1.65.x, Firefox 159) crashes the content process (SIGSEGV, "Page
+ * crashed") when one element's `ariaLabelledByElements`, or another reflected ARIA property that holds elements, is read
+ * from two JS worlds: Mozilla bug 2090055, fixed in Firefox 163 and in Playwright's Firefox build from r1575 (Playwright
+ * issue 43967 and pull request 43982). axe 4.14 reads these properties in the page's world (`node[prop]`), and
+ * Playwright's own world reads them too once a test resolves a locator, so `AxeBuilder` crashed the pages that have a
+ * dialog named by `aria-labelledby` (6 of 6 runs on `/specimens/drawer--overlay` of the production site). Measured
+ * 2026-12-05 on `/specimens/drawer--overlay`, Playwright 1.65.1 Firefox: a read of `ariaLabelledByElements` after one locator call
+ * crashed 0 of 6 at once, 2 of 6 after 300 ms, 4 of 6 after 1 s and 6 of 6 after 3 s (the earlier it runs, the less
+ * often it crashes, which is why axe run as an early page script looked safe: 0 of 6 once, 5 of 6 on a rerun); with no
+ * locator call at all it crashed 0 of 6; axe's `aria-dialog-name` rule alone crashed 4 of 4, and all 105 rules after 2 s
+ * crashed 6 of 6, against 0 of 8 here (`/specimens/modal--confirm` too: 0 of 8). Playwright 1.66's Firefox (r1584) crashed
+ * 0 of 6 in each of the three flows that crashed 3 of 6, 6 of 6 and 6 of 6 on 1.65.1.
+ *
+ * So the properties read as `null` in the page's world for the run: axe then takes the references from the attributes,
+ * as it does in a browser that lacks the properties, and the world that Gecko trips over is never read. The results
+ * are the same for this site, which never reads or sets such a property (`axe-results.spec.ts` scans the build for
+ * them); a reference set only from script would not be seen, so a page that sets one would show more violations, not
+ * fewer. Every browser takes the same path. Drop {@link HIDE_ELEMENT_REFLECTION_SCRIPT} when Playwright moves to a
+ * Firefox with the fix.
+ *
+ * Only frames of the page's own origin are reached (the answer travels between frames by `postMessage`, which axe
+ * limits to `<same_origin>`; `AxeBuilder` reached other origins by a partial run in each frame). The site loads no
+ * frame of another origin, and a frame that axe cannot reach fails the run (its `frame-tested` result is incomplete)
+ * instead of passing as clean.
+ *
+ * Called by the accessibility tests of the site, for each page they cover.
+ *
+ * @param page - The page to check, in the state to check: arrived, and with the open menus and panels it shows.
+ * @returns axe's results for the page.
+ * @throws When axe rejects the run, when a frame cannot be reached by it, or when no answer comes in time.
+ *
+ * @example
+ * ```ts
+ * const results = await axeResultsOf(page)
+ * expect(results.violations).toEqual([])
+ * ```
+ */
+export async function axeResultsOf(page: Page): Promise<AxeResults> {
+  // A frame that still loads would lose the script when its document arrives
+  await Promise.all(
+    page.frames().map(async (frame) => frame.waitForLoadState('load')),
+  )
+  // Each frame needs axe of its own, which answers the top frame's questions about it
+  await Promise.all(
+    page.frames().map(async (frame) =>
+      frame.addScriptTag({
+        content: `${HIDE_ELEMENT_REFLECTION_SCRIPT}\n${axe.source}`,
+      }),
+    ),
+  )
+  await page.mainFrame().addScriptTag({ content: START_SCRIPT })
+  const answerElement = page.locator(`script#${ANSWER_ID}`)
+  await expect(answerElement).toBeAttached({ timeout: ANSWER_TIMEOUT_MS })
+  const answer = ANSWER.parse(
+    JSON.parse((await answerElement.textContent()) ?? ''),
+  )
+  // A rejected run has no results to give
+  if ('error' in answer) {
+    throw new Error(`axe rejected the run: ${answer.error}`)
+  }
+  const unreached = answer.results.incomplete
+    .filter(({ id }) => id === 'frame-tested')
+    .flatMap(({ nodes }) => nodes.map(({ target }) => target.join(' >> ')))
+  // A frame that axe could not ask would pass as clean: it fails the run
+  if (unreached.length > 0) {
+    throw new Error(`axe could not reach the frames ${unreached.join(', ')}`)
+  }
+  return answer.results
+}

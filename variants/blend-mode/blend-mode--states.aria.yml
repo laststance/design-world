@@ -1,0 +1,56 @@
+- main:
+  - heading "Blend mode" [level=1]
+  - paragraph: Where one layer sits on another, the browser can cover the lower one or run arithmetic on the two colours. Every sample below uses the same orange circle and the same blue circle on one slate surface; only the blue circle's mode changes.
+  - heading "Normal" [level=2]
+  - 'img "An orange circle with a blue circle laid over it: the blue circle covers the orange one where they meet"'
+  - paragraph:
+    - code: "mix-blend-mode: normal"
+  - paragraph: The default. The top circle simply covers what is under it. The only way to let the backdrop through is to lower the opacity.
+  - heading "Multiply" [level=2]
+  - 'img "The same circles with the blue one multiplied: it turns dark navy and the place where the circles meet is a dark olive"'
+  - paragraph:
+    - code: "mix-blend-mode: multiply"
+  - paragraph: Each channel is multiplied by the one behind it, so the result is never lighter than either layer, and a white layer changes nothing. Where the circles meet it is darkest.
+  - heading "Screen" [level=2]
+  - 'img "The same circles with the blue one screened: it turns a light blue and the place where the circles meet is a pale pink"'
+  - paragraph:
+    - code: "mix-blend-mode: screen"
+  - paragraph: Both layers are inverted, multiplied and inverted again, so the result is never darker than either layer, and a black layer changes nothing. Where the circles meet it is lightest.
+  - heading "Overlay" [level=2]
+  - 'img "The same circles with the blue one in overlay: it becomes a deeper blue and the place where the circles meet is a coral"'
+  - paragraph:
+    - code: "mix-blend-mode: overlay"
+  - paragraph: Dark parts of the backdrop get darker and light parts get lighter, which steepens contrast. Grain and texture layers are often laid on in this mode.
+  - heading "Difference" [level=2]
+  - 'img "The same circles with the blue one in difference: it turns a dark blue and the place where the circles meet is a vivid magenta"'
+  - paragraph:
+    - code: "mix-blend-mode: difference"
+  - paragraph: Each channel becomes the gap between the two layers' values, so equal colours give black. The result is computed, not chosen, and can land on any colour.
+  - heading "Luminosity" [level=2]
+  - 'img "The same circles with the blue one in luminosity: it turns a grey on the slate surface and a dark orange where it meets the orange circle"'
+  - paragraph:
+    - code: "mix-blend-mode: luminosity"
+  - paragraph: "A mode that works on the whole colour rather than channel by channel: the brightness comes from the top layer, and the hue and saturation from what is behind it."
+  - heading "Isolation keeps a blend inside its card" [level=2]
+  - 'figure "Without isolation mix-blend-mode: multiply"':
+    - 'img "An orange shape inside a card on a striped page, multiplied with no isolation: the stripes of the page show through the shape"'
+    - text: Without isolation
+    - code: "mix-blend-mode: multiply"
+  - 'figure "With isolation isolation: isolate"':
+    - 'img "The same orange shape in a card with isolation: the shape stays one flat orange"'
+    - text: With isolation
+    - code: "isolation: isolate"
+  - paragraph:
+    - text: A blend reaches back as far as the nearest stacking context. The card on the left makes none, so its shape multiplies with the striped page behind the card.
+    - code: "isolation: isolate"
+    - text: makes the card the floor on purpose, and the shape blends only with what is inside it.
+  - heading "background-blend-mode stays on one element" [level=2]
+  - 'figure "Normal background-blend-mode: normal"':
+    - 'img "A box with an orange background colour and a black to white gradient over it, normal: the gradient covers the colour and shows as a grey ramp"'
+    - text: Normal
+    - code: "background-blend-mode: normal"
+  - 'figure "Multiply background-blend-mode: multiply"':
+    - 'img "The same box with the gradient multiplied into the orange: the ramp runs from black to orange"'
+    - text: Multiply
+    - code: "background-blend-mode: multiply"
+  - paragraph: This property blends only the layers of one element's own background with each other, and never touches the page behind. Here a gradient image blends with the orange background colour of the same box.

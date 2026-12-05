@@ -9,7 +9,7 @@ import {
   NODE_TITLE_CLASS,
   NODE_WORD_CLASS,
 } from './class-names.ts'
-import { NODE_HINT_ID, revealWhole } from './graph-dom.ts'
+import { NODE_HINT_ID } from './graph-dom.ts'
 import type { GraphHandlers } from './graph-handlers.ts'
 import { NODE_STATUS_WORDS, nodeStatusOf } from './graph-model.ts'
 import type { GraphState, NodeStatus } from './graph-model.ts'
@@ -133,8 +133,13 @@ export function GraphNodeView({
           onClick={() => {
             handlers.onNodeClick(node)
           }}
+          // A node that Tab reaches is brought wholly into the sideways scroller: a browser leaves it where it is when
+          // most of it shows, so on a phone the focus ring of a node at the edge would be cut off
           onFocus={(event) => {
-            revealWhole(event.currentTarget)
+            event.currentTarget.scrollIntoView({
+              block: 'nearest',
+              inline: 'nearest',
+            })
           }}
           onKeyDown={(event) => {
             handlers.onNodeKeyDown(event, node)

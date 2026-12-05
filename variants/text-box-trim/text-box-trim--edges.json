@@ -1,0 +1,13 @@
+{
+  "id": "text-box-trim--edges",
+  "entry": "text-box-trim",
+  "title": "The box before and after the cut",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "A tinted line box with its empty space shown, the same box trimmed with margins and by text-box where the browser has it, three edges, a button's visible padding and a trimmed paragraph.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "text-box-trim/edges.html"
+}

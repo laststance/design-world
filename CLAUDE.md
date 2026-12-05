@@ -296,7 +296,7 @@ no-preference`.
   (`node-version.test.ts`).
 - There is one build. `pnpm build` is `blume build`, into `dist/`. It holds every page, variant and specimen the content
   has. `pnpm build:hosted` is the same build with a base address, moved to `.hosted-build/dist`: only a build with a
-  base address writes a sitemap and the social cards. `pnpm test:e2e` and `pnpm walk` make the builds they read.
+  base address writes a sitemap and the social cards. `pnpm test:e2e` (`pnpm build:e2e`) and `pnpm walk` make the builds they read.
 - `blume.config.ts` loads the catalog when Blume loads the configuration: a wrong file fails every command at once,
   naming the file and the key, with its code from `ERRORS.md`. It leaves out the index pages that would list nothing
   (`content.exclude`, from `unpublishedIndexPages`).
@@ -318,7 +318,10 @@ no-preference`.
   judged by its class), lie inside the viewport, and show at its own centre. So a bad example, such as a button with no
   ring, is a picture (`aria-hidden`, nothing focusable), never a Tab stop. A check box hidden with `.vh` fills its
   container (`.sp input.vh`), because a browser scrolls to the box and not to what draws it, and `SpecimenDocument.astro`
-  gives every scroller a `scroll-padding` so that a browser reveals a focused control whole.
+  gives every scroller a `scroll-padding` so that a browser reveals a focused control whole. The document's own block
+  padding is `min(240px, 35vh)`: Firefox reveals a control only when none of it lies inside the padded scroller, so the
+  padding must clear the tallest stop (a 224 px scroll area). `AppScreen`'s `main` draws a focus ring, because Firefox
+  makes a scrolling `main` a Tab stop of its own.
 - The entry's first screen holds the stage, Used for and all of the checks (the one place a page says them: there is no
   Check section and no caption under the stage). The stage and the side column stand beside each other only where the
   frame (`.first-screen-frame`, a container) is 1156px wide, and the stage is never drawn under 0.85 of its window
@@ -344,8 +347,16 @@ no-preference`.
   `specimens/`) beside the code they test. DOM tests run in happy-dom (`// @vitest-environment happy-dom`). The run
   writes `coverage/coverage-final.json`, which `pnpm health` scores from: a component with branches needs a test, or
   its CRAP score fails `pnpm health`.
-- End-to-end tests: `pnpm test:e2e` makes the hosted build and the build, then runs Playwright in Chromium
-  (`playwright.config.ts`, specs in `tests/site/`). The scripts clear `SITE_URL` and `VERCEL` for every build the tests
+- End-to-end tests: `pnpm test:e2e` makes the hosted build and the build (`pnpm build:e2e`), then runs Playwright
+  (`pnpm test:e2e:built`) in five projects, all of them in parallel (`fullyParallel`): `chromium` (Desktop Chrome),
+  `firefox` (Desktop Firefox), `webkit` (Desktop Safari), `iphone` (iPhone 15) and `ipad` (iPad Pro 11)
+  (`playwright.config.ts`, specs in `tests/site/`). One project: `pnpm test:e2e:built --project=firefox` (after the
+  builds). CI (`.github/workflows/e2e.yml`: Chromium alone on every push to `main`, all five projects on a daily schedule and on
+  demand, no project on a pull request) makes the builds once in a `build`
+  job, then runs each project as a matrix of jobs of about ten minutes (`fail-fast: false`, one blob report for each):
+  the shard reporter (`tests/site/shard-reporter.ts`) deals the project's tests out to its jobs one by one
+  (`E2E_SHARD=3/13`), and a slower build asks for more jobs of a project (raise its `total`, add its jobs), never for
+  a longer limit. A `report` job merges the blobs into one HTML report and fails the run when a job failed. The scripts clear `SITE_URL` and `VERCEL` for every build the tests
   read, which would otherwise give the files a host's addresses (`package-scripts.test.ts`). The build is served by
   `blume preview` on 127.0.0.1:8821: the suite adds `--host 127.0.0.1 --port 8821` to `pnpm preview`; run by hand, it
   serves at http://localhost:4321, which answers on `localhost` and not on `127.0.0.1`. Nothing else may hold the port
@@ -368,6 +379,14 @@ no-preference`.
 - The walker names an element by its tag and its whole class list (`button.stage-tab.pill`), and
   `tests/site/stage.spec.ts` reads the class list of what has the focus: a class added to a control, or taken from
   one, changes the names those tests expect (`tests/walk/rules.spec.ts`, `tests/walk/stillness.spec.ts`).
+- Every axe run in `tests/site/` goes through `axeResultsOf` (`tests/site/axe-results.ts`), in every browser alike: never
+  `AxeBuilder`. Playwright 1.65's Firefox build (Firefox 159) crashes the page ("Page crashed") when one element's
+  reflected ARIA property (`ariaLabelledByElements`) is read from two JS worlds: Mozilla bug 2090055, fixed in Firefox
+  163 and in Playwright's Firefox from r1575 (Playwright 1.66). axe reads it in the page's world, and Playwright reads it
+  in its own once a test has resolved a locator. The helper makes these properties read as `null` in the page's world,
+  so axe takes the references from the attributes (the site never reads or sets such a property: a test scans the build
+  for them). `tests/site/axe-results.spec.ts` holds what the helper must find, frames included. Drop the hiding when
+  Playwright is on a Firefox with the fix.
 - Touch targets: `tests/site/touch.spec.ts` asks the browser where a finger lands (`tests/site/hit-area.ts`, with
   `document.elementFromPoint` over a lattice) for every link and control of every built page, the specimens' pages too,
   on a phone (390 px) and on a tablet (768 and 1024 px), and wants 44 by 44 px. A stretched `::after` counts, an element

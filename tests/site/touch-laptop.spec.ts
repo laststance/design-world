@@ -1,5 +1,6 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+
+import { axeResultsOf } from './axe-results.ts'
 
 // A laptop with a touch screen: its primary pointer is fine (a trackpad) and a coarse one is there beside it (the
 // screen). Chromium takes both from the Blink settings it is launched with, so that the page matches
@@ -283,12 +284,21 @@ test('the Drawer page on a laptop with a touch screen, with the reader inside th
   // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
   await page.evaluate(async () => {
     await Promise.allSettled(
-      document.getAnimations().map(async (animation) => animation.finished),
+      document
+        .getAnimations()
+        // Only what is drawn is waited for: on an iPhone, WebKit never settles `finished` of a
+        // transition on an element that is not shown, and the test ran out of time
+        .filter(
+          (animation) =>
+            animation.effect instanceof KeyframeEffect &&
+            animation.effect.target?.checkVisibility() === true,
+        )
+        .map(async (animation) => animation.finished),
     )
   })
 
   // Act
-  const results = await new AxeBuilder({ page }).analyze()
+  const results = await axeResultsOf(page)
 
   // Assert
   expect(results.violations).toEqual([])

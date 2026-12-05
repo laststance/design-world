@@ -1,0 +1,13 @@
+{
+  "id": "eight-point-grid--states",
+  "entry": "eight-point-grid",
+  "title": "Multiples of eight over a lattice",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "One card off the grid and on it over an 8 px lattice, the 4 px half step, boxes that snap while type does not, whole pixels at each density and a grid that is no scale.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "eight-point-grid/states.html"
+}

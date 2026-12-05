@@ -1,6 +1,8 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
+
+import { axeResultsOf } from './axe-results.ts'
+import { pressTab } from './tab-key.ts'
 
 /** The page of the spreadsheet specimen, which the tests open on its own. */
 const SHEET_PAGE = '/specimens/spreadsheet--cells-and-formulas'
@@ -244,9 +246,9 @@ test('Tab reaches the grid as one stop, and the next Tab leaves it, because the 
   await page.getByLabel('Formula bar').focus()
 
   // Act
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   const first = await focusedCell(page)
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   const second = await focusedCell(page)
 
   // Assert
@@ -318,11 +320,11 @@ test('Tab and Shift and Tab move between cells once the reader has started, and 
   await cellOf(page, 'B2').click()
 
   // Act
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   const afterTab = await focusedCell(page)
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   const afterSecondTab = await focusedCell(page)
-  await page.keyboard.press('Shift+Tab')
+  await pressTab(page, 'back')
   const afterShiftTab = await focusedCell(page)
   await page.keyboard.press('Enter')
   const afterEnter = await focusedCell(page)
@@ -348,7 +350,7 @@ test('Tab at the last cell leaves the grid, so that the grid is never a trap', a
   await page.keyboard.press('Control+End')
 
   // Act
-  await page.keyboard.press('Tab')
+  await pressTab(page)
 
   // Assert
   expect(await focusedCell(page)).toBe('')
@@ -545,7 +547,7 @@ test('after typing over a cell an arrow key commits and moves on, and Tab commit
   await page.keyboard.press('ArrowRight')
   const afterArrow = await focusedCell(page)
   await page.keyboard.type('2')
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   const afterTab = await focusedCell(page)
 
   // Assert
@@ -946,10 +948,8 @@ test('Control or Command with C, X and V copy, cut and paste through the browser
 
 test('the Copy and Paste buttons do what the keys do, through the system clipboard', async ({
   page,
-  context,
 }) => {
   // Arrange
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await openSheet(page)
   await cellOf(page, 'C2').click()
   await page.keyboard.press('Shift+ArrowDown')
@@ -1292,7 +1292,7 @@ test('the page has no accessibility violations that axe finds, at rest', async (
   await openSheet(page)
 
   // Act
-  const results = await new AxeBuilder({ page }).analyze()
+  const results = await axeResultsOf(page)
 
   // Assert
   expect(results.violations).toEqual([])
@@ -1310,7 +1310,7 @@ test('the page has no accessibility violations that axe finds, with a block sele
   await page.keyboard.press('F2')
 
   // Act
-  const results = await new AxeBuilder({ page }).analyze()
+  const results = await axeResultsOf(page)
 
   // Assert
   expect(results.violations).toEqual([])
@@ -1325,7 +1325,7 @@ test('the page has no accessibility violations that axe finds, right after a pas
   await fireClipboardEvent(page, 'paste', 'Gym\t45\nBooks\t12')
 
   // Act
-  const results = await new AxeBuilder({ page }).analyze()
+  const results = await axeResultsOf(page)
 
   // Assert
   expect(results.violations).toEqual([])
@@ -1337,15 +1337,15 @@ test('after the reader has worked in the grid and left it, Tab passes through th
   // Arrange
   await openSheet(page)
   await cellOf(page, 'B2').click()
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   await expect(cellOf(page, 'C2')).toBeFocused()
   await page.getByLabel('Formula bar').focus()
   await expect(page.locator('[data-sheet-phase]')).toHaveText('Idle')
 
   // Act
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   const arrived = await focusedCell(page)
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   const afterSecondTab = await focusedCell(page)
 
   // Assert

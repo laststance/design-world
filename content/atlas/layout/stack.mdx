@@ -1,0 +1,115 @@
+---
+title: 'Stack'
+description: 'A stack is a layout primitive that puts one consistent gap between every child in a run, so the space between items belongs to the parent and not to each item.'
+type: term
+mode: wide
+area: layout
+otherNames:
+  - 'The stack'
+  - 'Vertical stack'
+  - 'Owl selector'
+  - 'VStack'
+describedAs:
+  - 'a column of blocks with the same space between each one, with no extra gap under the last'
+  - 'a way to space things out by telling the parent once instead of giving every child a margin'
+  - 'the list of form fields that sit one under another with an even gap'
+  - 'a rule that adds space between neighbours only, never above the first or below the last'
+  - 'a container that lines its children up in a run and keeps them evenly apart'
+describedAsJa:
+  - '同じ間隔で縦に並んだ箱の列で、いちばん下には余白が余らないもの'
+  - '子の一つ一つに余白を付けず、親に一度だけ間隔を決めさせるやり方'
+  - '入力欄が上から順に、均等なすき間で積み重なっている並び'
+  - '隣り合うもの同士の間だけに余白を入れて、先頭の上や末尾の下には入れない決まり'
+  - '中身を一列に並べて、互いの距離をそろえて保つ入れ物'
+notTheSameAs:
+  - entry: css-grid-layout
+    difference: 'places items on two axes so that they line up in rows and columns; a stack has one axis and each item keeps its own size'
+  - entry: flexbox-layout
+    difference: 'the general tool for laying items along an axis, with many options; a stack is one habit of using it, a single gap set by the parent'
+usedFor: 'Forms, cards, settings panels and article bodies are made of parts that follow one another with the same space between them. A stack gives that space to the container, so a part can be moved into another place without carrying a margin that fights its new neighbours. The gap is chosen once from a spacing scale and exceptions are declared by the parent that wants them.'
+checks:
+  - 'The gap between every pair of neighbouring items is the same value, taken from the spacing scale.'
+  - 'No space is left above the first item or below the last item of the stack.'
+  - 'An item moved to another stack takes that stack gap, with no margin of its own to remove.'
+  - 'A group of items inside a stack has its own smaller gap, and the gap between groups stays wider than the gap inside them.'
+  - 'Reading order and Tab order follow the order in which the items are stacked.'
+read:
+  - title: 'Stack'
+    url: 'https://vocab.design/stack'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the claim that the space between things belongs to their container, and the other names such as owl selector and VStack'
+  - title: 'The Stack'
+    url: 'https://every-layout.dev/layouts/stack/'
+    publisher: 'Every Layout'
+    kind: 'Article'
+    lookFor: 'why spacing set on items fails when a component moves to another context, and the owl selector as the fix'
+  - title: 'Stack'
+    url: 'https://primer.style/product/components/stack/'
+    publisher: 'GitHub Primer'
+    kind: 'Documentation'
+    lookFor: 'the stack as a component with a direction, a gap and a way to align its children'
+  - title: 'Stacks'
+    url: 'https://getbootstrap.com/docs/5.3/helpers/stacks/'
+    publisher: 'Bootstrap'
+    kind: 'Documentation'
+    lookFor: 'vertical and horizontal stacks built on flexbox with a gap utility'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - the stack
+    - vertical stack
+    - owl selector
+    - vstack
+    - column
+    - blocks
+    - same
+    - space
+    - each
+    - one
+    - no
+    - extra
+    - gap
+    - last
+    - way
+    - things
+    - telling
+    - parent
+    - once
+    - instead
+    - giving
+    - every
+    - child
+    - margin
+    - list
+    - form
+    - fields
+    - sit
+    - another
+    - even
+    - rule
+    - adds
+    - neighbours
+    - only
+    - never
+    - above
+    - first
+    - below
+    - container
+    - lines
+    - children
+    - run
+    - keeps
+    - them
+    - evenly
+    - apart
+    - 同じ間隔で縦に並んだ箱の列で、いちばん下には余白が余らないもの
+    - 子の一つ一つに余白を付けず、親に一度だけ間隔を決めさせるやり方
+    - 入力欄が上から順に、均等なすき間で積み重なっている並び
+    - 隣り合うもの同士の間だけに余白を入れて、先頭の上や末尾の下には入れない決まり
+    - 中身を一列に並べて、互いの距離をそろえて保つ入れ物
+---
+
+<EntryPage />

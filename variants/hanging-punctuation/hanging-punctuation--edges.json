@@ -1,0 +1,13 @@
+{
+  "id": "hanging-punctuation--edges",
+  "entry": "hanging-punctuation",
+  "title": "Marks hung outside the column edge",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "A quoted paragraph with the quote inside the edge against hung by a negative text-indent, the property gated with @supports, bullets outside the text and hyphens and commas hung at a justified right edge.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "hanging-punctuation/edges.html"
+}

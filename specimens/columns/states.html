@@ -1,0 +1,419 @@
+<main class="sp" id="sp-top">
+  <h1>Columns</h1>
+  <p class="lead">
+    Vertical strips that divide a space. The columns of a layout hold separate
+    pieces of content side by side, and the columns of a text let one run of
+    words flow down each strip before moving on to the next.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Without columns: one wide block of text</h2>
+      <div class="paper">
+        <p>
+          The ferry crosses the bay twice an hour. On the upper deck a woman
+          sorts postcards into small piles, one for each island, while a boy
+          counts the gulls that follow the wake. By the time the harbour lights
+          come on, the postcards are addressed and the gulls have lost interest.
+          Nobody on board says much, and the water does most of the talking all
+          the way to the far pier.
+        </p>
+      </div>
+      <p class="note">
+        On a wide box the lines run far too long. The eye loses its place when
+        it goes back to the start of the next line.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Text columns: the words flow through them</h2>
+      <div class="paper text-columns">
+        <p>
+          The ferry crosses the bay twice an hour. On the upper deck a woman
+          sorts postcards into small piles, one for each island, while a boy
+          counts the gulls that follow the wake. By the time the harbour lights
+          come on, the postcards are addressed and the gulls have lost interest.
+          Nobody on board says much, and the water does most of the talking all
+          the way to the far pier.
+        </p>
+      </div>
+      <code class="decl">columns: 3 7rem</code>
+      <p class="note">
+        The same text runs down the first column and on into the next. There are
+        three at most and none is narrower than 7rem, so a phone gets two
+        columns and a wide screen gets three, with a gap and a rule between.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">The count follows the width</h2>
+      <div class="sizes">
+        <figure class="sized">
+          <div class="paper small by-width" style="width: 18rem">
+            <p>
+              The ferry crosses the bay twice an hour. A boy counts the gulls
+              that follow the wake, and a woman sorts postcards into piles, one
+              for each island.
+            </p>
+          </div>
+          <figcaption>box 18rem wide</figcaption>
+        </figure>
+        <figure class="sized">
+          <div class="paper small by-width" style="width: 12rem">
+            <p>
+              The ferry crosses the bay twice an hour. A boy counts the gulls
+              that follow the wake, and a woman sorts postcards into piles, one
+              for each island.
+            </p>
+          </div>
+          <figcaption>box 12rem wide</figcaption>
+        </figure>
+        <figure class="sized">
+          <div class="paper small by-width" style="width: 6rem">
+            <p>
+              The ferry crosses the bay twice an hour. A boy counts the gulls
+              that follow the wake, and a woman sorts postcards into piles, one
+              for each island.
+            </p>
+          </div>
+          <figcaption>box 6rem wide</figcaption>
+        </figure>
+      </div>
+      <code class="decl">columns: 5rem</code>
+      <p class="note">
+        Only a column width is given. The browser fits as many columns of that
+        width as the box allows: three, two and one in these boxes.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">A heading across every column</h2>
+      <div class="paper span-demo">
+        <h3>Ferry notes</h3>
+        <p>
+          The ferry crosses the bay twice an hour. On the upper deck a woman
+          sorts postcards into small piles, one for each island, while a boy
+          counts the gulls that follow the wake.
+        </p>
+        <p>
+          By the time the harbour lights come on, the postcards are addressed
+          and the gulls have lost interest. Nobody on board says much, and the
+          water does most of the talking all the way to the far pier.
+        </p>
+      </div>
+      <code class="decl">column-span: all</code>
+      <p class="note">
+        A heading can break out of the flow and stretch over every column. The
+        text after it starts again in a fresh set of columns, side by side.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Layout columns: twelve tracks, pieces side by side</h2>
+      <div class="layout-rows">
+        <div class="tracks" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
+          ><i></i><i></i>
+        </div>
+        <div class="layout-row">
+          <div class="piece s4">span 4</div>
+          <div class="piece s8">span 8</div>
+        </div>
+        <div class="layout-row">
+          <div class="piece s6">span 6</div>
+          <div class="piece s6">span 6</div>
+        </div>
+        <div class="layout-row">
+          <div class="piece s3">span 3</div>
+          <div class="piece s3">span 3</div>
+          <div class="piece s3">span 3</div>
+          <div class="piece s3">span 3</div>
+        </div>
+      </div>
+      <code class="decl">grid-template-columns: repeat(12, 1fr)</code>
+      <p class="note">
+        This kind of column holds separate pieces of content, not one flow of
+        text. Each piece takes some tracks of the twelve, so the sums of a row
+        stay at twelve and every edge lands on the same lines.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Layout columns wrap when room runs out</h2>
+      <div class="wrap-demo">
+        <div class="piece">One</div>
+        <div class="piece">Two</div>
+        <div class="piece">Three</div>
+        <div class="piece">Four</div>
+        <div class="piece">Five</div>
+      </div>
+      <code class="decl">repeat(auto-fit, minmax(5rem, 1fr))</code>
+      <p class="note">
+        No column is narrower than 5rem. When another one would not fit, it
+        drops to the next row and the rest share the width.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Reading order: across or down</h2>
+      <div class="order">
+        <figure class="sized">
+          <div
+            class="across"
+            role="group"
+            aria-label="Six tiles in layout columns, numbered across the rows"
+          >
+            <div class="tile">1</div>
+            <div class="tile">2</div>
+            <div class="tile">3</div>
+            <div class="tile">4</div>
+            <div class="tile">5</div>
+            <div class="tile">6</div>
+          </div>
+          <figcaption>layout columns</figcaption>
+        </figure>
+        <figure class="sized">
+          <div
+            class="down"
+            role="group"
+            aria-label="Six tiles in text columns, numbered down the columns"
+          >
+            <div class="tile">1</div>
+            <div class="tile">2</div>
+            <div class="tile">3</div>
+            <div class="tile">4</div>
+            <div class="tile">5</div>
+            <div class="tile">6</div>
+          </div>
+          <figcaption>text columns</figcaption>
+        </figure>
+      </div>
+      <p class="note">
+        The two kinds of column read in different directions. Layout columns
+        fill a row before the next one. Text columns fill a whole column before
+        the next one.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp figure {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .cell.wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+  }
+  .sp .decl {
+    justify-self: start;
+    max-width: 100%;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: #2b3a55;
+    color: #e6eeff;
+    overflow-wrap: anywhere;
+  }
+
+  /* The page of text: a plain box, so the columns inside it are what shows. */
+  .sp .paper {
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #0f0f0f;
+    color: #d4d4d4;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    hyphens: auto;
+  }
+  .sp .paper.small {
+    padding: 8px;
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+
+  /* Text columns: at most three, none narrower than 9rem, with a gap and a rule between. */
+  .sp .text-columns {
+    columns: 3 7rem;
+    column-gap: 20px;
+    column-rule: 1px solid #3a3a3a;
+  }
+  .sp .text-columns p {
+    margin: 0;
+  }
+
+  /* Column width only: the count follows the width of the box. */
+  .sp .sizes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .sp .sized {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .sp .sized .paper {
+    max-width: 100%;
+  }
+  .sp .sized figcaption {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+  }
+  .sp .by-width {
+    columns: 5rem;
+    column-gap: 12px;
+    column-rule: 1px solid #3a3a3a;
+  }
+
+  /* A heading that spans all the columns of its box. */
+  .sp .span-demo {
+    columns: 3 7rem;
+    column-gap: 20px;
+    column-rule: 1px solid #3a3a3a;
+  }
+  .sp .span-demo h3 {
+    column-span: all;
+    margin-bottom: 6px;
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #f5f5f5;
+  }
+  .sp .span-demo p + p {
+    margin-top: 6px;
+  }
+
+  /* Layout columns: twelve tracks with the guides drawn above the rows. */
+  .sp .layout-rows {
+    display: grid;
+    gap: 6px;
+  }
+  .sp .tracks,
+  .sp .layout-row {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .sp .tracks i {
+    height: 12px;
+    border-radius: 3px;
+    background: #1f2a40;
+  }
+  .sp .piece {
+    min-width: 0;
+    padding: 8px 4px;
+    border-radius: 6px;
+    background: #2b3a55;
+    color: #e6eeff;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .sp .piece.s3 {
+    grid-column: span 3;
+  }
+  .sp .piece.s4 {
+    grid-column: span 4;
+  }
+  .sp .piece.s6 {
+    grid-column: span 6;
+  }
+  .sp .piece.s8 {
+    grid-column: span 8;
+  }
+  .sp .wrap-demo {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr));
+  }
+
+  /* Reading order: a grid fills across, a multi-column box fills down. */
+  .sp .order {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  }
+  .sp .across {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .sp .down {
+    columns: 2;
+    column-gap: 6px;
+    margin-bottom: -6px;
+  }
+  .sp .tile {
+    margin-bottom: 6px;
+    padding: 6px 0;
+    border-radius: 6px;
+    background: #2b3a55;
+    color: #e6eeff;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    text-align: center;
+    break-inside: avoid;
+  }
+  .sp .across .tile {
+    margin-bottom: 0;
+  }
+</style>

@@ -1,6 +1,8 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
+
+import { axeResultsOf } from './axe-results.ts'
+import { pressTab } from './tab-key.ts'
 
 /** The page of the odometer specimen, which the tests open on its own. */
 const ODOMETER_PAGE = '/specimens/odometer--counter'
@@ -490,7 +492,7 @@ test('every control takes the keyboard in order, and each shows a ring while the
   // Act
   // Six controls hold the focus one after another
   for (let tab = 0; tab < 6; tab += 1) {
-    await page.keyboard.press('Tab')
+    await pressTab(page)
     stops.push(
       await page.evaluate(() => {
         const active = document.activeElement
@@ -594,16 +596,16 @@ test('the page has no accessibility violations that axe finds, at rest, in the m
   await openSpecimen(page)
 
   // Act
-  const atRest = await new AxeBuilder({ page }).analyze()
+  const atRest = await axeResultsOf(page)
   await buttonNamed(page, '+10').click()
-  const rolling = await new AxeBuilder({ page }).analyze()
+  const rolling = await axeResultsOf(page)
   await waitForRest(page)
   await buttonNamed(page, 'Reset to 0').click()
   await waitForRest(page)
-  const atZero = await new AxeBuilder({ page }).analyze()
+  const atZero = await axeResultsOf(page)
   await typeValue(page, '99999999')
   await waitForRest(page)
-  const atMaximum = await new AxeBuilder({ page }).analyze()
+  const atMaximum = await axeResultsOf(page)
 
   // Assert
   expect(atRest.violations).toEqual([])

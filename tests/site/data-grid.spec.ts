@@ -1,7 +1,7 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
+import { axeResultsOf } from './axe-results.ts'
 import { hitAreaOf, measureHitAreas } from './hit-area.ts'
 import { pressTab } from './tab-key.ts'
 
@@ -1182,7 +1182,30 @@ test('the page names all thirteen states under the grid, each as a heading', asy
   ])
 })
 
-test('the pinned samples of idle, hover and selected look like the real rows in the same state, and no two of them look alike', async ({
+test(
+  'the pinned sample of hover looks like the real row under the mouse pointer, and not like the idle row',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await openGrid(page)
+    const row = page.locator('[role="row"][data-row-id="PT-0003"]')
+    await page.mouse.move(0, 0)
+    const idleReal = await paintOf(row)
+
+    // Act
+    await row.hover()
+    const hoverReal = await paintOf(row)
+    const hoverSample = await paintOf(page.locator('[data-sample="hover"]'))
+
+    // Assert
+    expect(hoverSample.background).toBe(hoverReal.background)
+    expect(hoverReal.background).not.toBe(idleReal.background)
+  },
+)
+
+test('the pinned samples of idle and selected look like the real rows in the same state, and the three samples of a row look different from each other', async ({
   page,
 }) => {
   // Arrange
@@ -1196,9 +1219,6 @@ test('the pinned samples of idle, hover and selected look like the real rows in 
   const idleReal = await paintOf(row)
 
   // Act
-  await row.hover()
-  const hoverReal = await paintOf(row)
-  await page.mouse.move(0, 0)
   const selectedReal = await paintOf(selectedRow)
   const idleSample = await paintOf(page.locator('[data-sample="idle"]'))
   const hoverSample = await paintOf(page.locator('[data-sample="hover"]'))
@@ -1208,13 +1228,12 @@ test('the pinned samples of idle, hover and selected look like the real rows in 
 
   // Assert
   expect(idleSample.background).toBe(idleReal.background)
-  expect(hoverSample.background).toBe(hoverReal.background)
   expect(selectedSample.background).toBe(selectedReal.background)
   expect(
     new Set([
-      idleReal.background,
-      hoverReal.background,
-      selectedReal.background,
+      idleSample.background,
+      hoverSample.background,
+      selectedSample.background,
     ]).size,
   ).toBe(3)
 })
@@ -1425,12 +1444,12 @@ test('the page has no accessibility violations that axe finds, at rest and with 
   await openGrid(page)
 
   // Act
-  const atRest = await new AxeBuilder({ page }).analyze()
+  const atRest = await axeResultsOf(page)
   await cellOf(page, 'PT-0002', 'item').focus()
   await page.getByRole('checkbox', { name: 'Select Brass hinge' }).click()
   await headerOf(page, 'quantity').click()
   await page.getByRole('button', { name: /^Columns/u }).click()
-  const busy = await new AxeBuilder({ page }).analyze()
+  const busy = await axeResultsOf(page)
 
   // Assert
   expect(atRest.violations).toEqual([])
@@ -1447,16 +1466,16 @@ test('the page has no accessibility violations that axe finds while a cell is ed
 
   // Act
   await page.keyboard.press('Enter')
-  const editing = await new AxeBuilder({ page }).analyze()
+  const editing = await axeResultsOf(page)
   await page.keyboard.type('x')
   await page.keyboard.press('Enter')
-  const refused = await new AxeBuilder({ page }).analyze()
+  const refused = await axeResultsOf(page)
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Reload' }).click()
-  const loading = await new AxeBuilder({ page }).analyze()
+  const loading = await axeResultsOf(page)
   await expect(gridOf(page)).toHaveAttribute('aria-busy', 'false')
   await page.getByRole('searchbox', { name: 'Filter records' }).fill('zzz')
-  const empty = await new AxeBuilder({ page }).analyze()
+  const empty = await axeResultsOf(page)
 
   // Assert
   expect(editing.violations).toEqual([])
@@ -1475,11 +1494,11 @@ test('the page has no accessibility violations that axe finds while the editors 
   // Act
   await cellOf(page, 'PT-0001', 'category').focus()
   await page.keyboard.press('Enter')
-  const choice = await new AxeBuilder({ page }).analyze()
+  const choice = await axeResultsOf(page)
   await page.keyboard.press('Escape')
   await cellOf(page, 'PT-0001', 'inStock').focus()
   await page.keyboard.press('Enter')
-  const box = await new AxeBuilder({ page }).analyze()
+  const box = await axeResultsOf(page)
 
   // Assert
   expect(choice.violations).toEqual([])
@@ -1530,43 +1549,46 @@ test.describe('with a touch screen', () => {
     )
   })
 
-  test('a finger resizes a column by its handle, which has a hit area of 44 by 44 px or more', async ({
-    page,
-  }) => {
-    // Arrange
-    await openGrid(page)
-    const handle = page.locator('[data-resize-handle="item"]')
-    const area = await hitAreaOf(handle)
-    const before = (await boxOf(headerOf(page, 'item'))).width
-    const handleBox = await boxOf(handle)
-    const x = handleBox.x + handleBox.width / 2
-    const y = handleBox.y + handleBox.height / 2
-    const client = await page.context().newCDPSession(page)
+  // A finger's drag is sent through Chromium's DevTools protocol, which the other browsers lack
+  test(
+    'a finger resizes a column by its handle, which has a hit area of 44 by 44 px or more',
+    { tag: '@chromium' },
+    async ({ page }) => {
+      // Arrange
+      await openGrid(page)
+      const handle = page.locator('[data-resize-handle="item"]')
+      const area = await hitAreaOf(handle)
+      const before = (await boxOf(headerOf(page, 'item'))).width
+      const handleBox = await boxOf(handle)
+      const x = handleBox.x + handleBox.width / 2
+      const y = handleBox.y + handleBox.height / 2
+      const client = await page.context().newCDPSession(page)
 
-    // Act
-    await client.send('Input.dispatchTouchEvent', {
-      type: 'touchStart',
-      touchPoints: [{ x, y }],
-    })
-    // The finger moves 60 px to the right in three steps
-    for (const step of [20, 40, 60]) {
+      // Act
       await client.send('Input.dispatchTouchEvent', {
-        type: 'touchMove',
-        touchPoints: [{ x: x + step, y }],
+        type: 'touchStart',
+        touchPoints: [{ x, y }],
       })
-    }
-    await client.send('Input.dispatchTouchEvent', {
-      type: 'touchEnd',
-      touchPoints: [],
-    })
+      // The finger moves 60 px to the right in three steps
+      for (const step of [20, 40, 60]) {
+        await client.send('Input.dispatchTouchEvent', {
+          type: 'touchMove',
+          touchPoints: [{ x: x + step, y }],
+        })
+      }
+      await client.send('Input.dispatchTouchEvent', {
+        type: 'touchEnd',
+        touchPoints: [],
+      })
 
-    // Assert
-    expect(area?.hit.width).toBeGreaterThanOrEqual(44)
-    expect(area?.hit.height).toBeGreaterThanOrEqual(44)
-    expect(before).toBe(168)
-    await expect(statusOf(page)).toHaveText('Item column is 228 px wide.')
-    expect((await boxOf(headerOf(page, 'item'))).width).toBe(228)
-  })
+      // Assert
+      expect(area?.hit.width).toBeGreaterThanOrEqual(44)
+      expect(area?.hit.height).toBeGreaterThanOrEqual(44)
+      expect(before).toBe(168)
+      await expect(statusOf(page)).toHaveText('Item column is 228 px wide.')
+      expect((await boxOf(headerOf(page, 'item'))).width).toBe(228)
+    },
+  )
 })
 
 // One test for each screen the touch rule walks: a phone, a tablet and a small laptop

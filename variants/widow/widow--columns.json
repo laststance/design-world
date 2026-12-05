@@ -1,0 +1,13 @@
+{
+  "id": "widow--columns",
+  "entry": "widow",
+  "title": "A last line stranded at the top of a column",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "Two-column pages drawn with widows of 1, 2 and 3, the web sense of a one-word last line beside a no-break space that fixes it, and the fixes from cheapest to most declarative.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "widow/columns.html"
+}

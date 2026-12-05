@@ -1,7 +1,7 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
+import { axeResultsOf } from './axe-results.ts'
 import { hitAreaOf, measureHitAreas } from './hit-area.ts'
 import { pressTab } from './tab-key.ts'
 
@@ -1119,15 +1119,15 @@ test('the graph page has no accessibility violations that axe finds, at rest, wi
   await openGraph(page)
 
   // Act
-  const atRest = await new AxeBuilder({ page }).analyze()
+  const atRest = await axeResultsOf(page)
   await titleOf(page, 'tone-2').click()
-  const selected = await new AxeBuilder({ page }).analyze()
+  const selected = await axeResultsOf(page)
   await portOf(page, 'tone-2:out').click()
-  const drawing = await new AxeBuilder({ page }).analyze()
+  const drawing = await axeResultsOf(page)
   await page.keyboard.press('Escape')
   await titleOf(page, 'mix-1').focus()
   await page.keyboard.press('Enter')
-  const renaming = await new AxeBuilder({ page }).analyze()
+  const renaming = await axeResultsOf(page)
 
   // Assert
   expect(atRest.violations).toEqual([])
@@ -1151,44 +1151,46 @@ test('the graph page has no accessibility violations that axe finds in the middl
   await expect(page.locator('[data-rubber-line]')).toBeVisible()
 
   // Act
-  const results = await new AxeBuilder({ page }).analyze()
+  const results = await axeResultsOf(page)
   await page.mouse.up()
 
   // Assert
   expect(results.violations).toEqual([])
 })
 
-test('on the entry page a line in progress keeps Escape for itself: the stage stays open, and a second Escape leaves it', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 720 })
-  await page.goto(ENTRY_PAGE)
-  const view = page.locator('.stage-view')
-  await expect(view).toHaveAttribute('data-phase', 'ready')
-  await page.getByRole('button', { name: 'Operate the specimen' }).click()
-  await expect(view).toHaveAttribute('data-entered', '')
-  const specimen = page.locator('iframe.stage-frame').contentFrame()
-  await expect(
-    specimen.getByRole('button', { name: 'Tone 1 Source' }),
-  ).toBeFocused()
-  await specimen.locator('[data-port="tone-2:out"]').focus()
-  await page.keyboard.press('Enter')
-  await expect(specimen.getByRole('status')).toHaveText(
-    'Line started at Tone 2 output. Choose another port with Enter, a click or a tap, or press Escape to cancel.',
-  )
+test(
+  'on the entry page a line in progress keeps Escape for itself: the stage stays open, and a second Escape leaves it',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.goto(ENTRY_PAGE)
+    const view = page.locator('.stage-view')
+    await expect(view).toHaveAttribute('data-phase', 'ready')
+    await page.getByRole('button', { name: 'Operate the specimen' }).click()
+    await expect(view).toHaveAttribute('data-entered', '')
+    const specimen = page.locator('iframe.stage-frame').contentFrame()
+    await expect(
+      specimen.getByRole('button', { name: 'Tone 1 Source' }),
+    ).toBeFocused()
+    await specimen.locator('[data-port="tone-2:out"]').focus()
+    await page.keyboard.press('Enter')
+    await expect(specimen.getByRole('status')).toHaveText(
+      'Line started at Tone 2 output. Choose another port with Enter, a click or a tap, or press Escape to cancel.',
+    )
 
-  // Act
-  await page.keyboard.press('Escape')
+    // Act
+    await page.keyboard.press('Escape')
 
-  // Assert
-  await expect(specimen.getByRole('status')).toHaveText(
-    'Cancelled. No line was drawn.',
-  )
-  await expect(view).toHaveAttribute('data-entered', '')
-  await page.keyboard.press('Escape')
-  await expect(view).not.toHaveAttribute('data-entered')
-})
+    // Assert
+    await expect(specimen.getByRole('status')).toHaveText(
+      'Cancelled. No line was drawn.',
+    )
+    await expect(view).toHaveAttribute('data-entered', '')
+    await page.keyboard.press('Escape')
+    await expect(view).not.toHaveAttribute('data-entered')
+  },
+)
 
 test.describe('with a touch screen', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })

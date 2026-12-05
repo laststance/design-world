@@ -510,7 +510,10 @@ test('the walk reports a Tab stop that something covers, a stop outside the view
 }) => {
   // Arrange
   await page.setViewportSize({ width: 800, height: 600 })
+  // The viewport line makes a phone's browser lay the page out 800 px wide, as a desktop's does: with none a phone
+  // lays it out 980 px wide and the walk names that width
   await page.setContent(`
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <style>
       button:focus-visible, input:focus-visible { outline: 3px solid #7cb7ff; outline-offset: 2px; }
       #covered { position: absolute; top: 200px; left: 200px; }

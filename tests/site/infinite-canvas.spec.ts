@@ -1,9 +1,9 @@
 import { readdirSync, readFileSync } from 'node:fs'
 
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
+import { axeResultsOf } from './axe-results.ts'
 import { pressTab } from './tab-key.ts'
 
 /** The page of the whiteboard specimen, which the tests open on their own. */
@@ -1058,13 +1058,13 @@ test('the board page has no accessibility violations that axe finds, at rest and
   // Arrange
   await page.setViewportSize({ width: 1280, height: 800 })
   await openBoard(page)
-  const atRest = await new AxeBuilder({ page }).analyze()
+  const atRest = await axeResultsOf(page)
   await canvasOf(page).focus()
   await page.keyboard.press('Shift+=')
   await page.keyboard.press('ArrowRight')
 
   // Act
-  const zoomed = await new AxeBuilder({ page }).analyze()
+  const zoomed = await axeResultsOf(page)
 
   // Assert
   expect(atRest.violations).toEqual([])
@@ -1079,9 +1079,9 @@ test('the board page has no accessibility violations that axe finds with an obje
   await openBoard(page)
   const note = shipNoteOf(page)
   await note.click()
-  const selected = await new AxeBuilder({ page }).analyze()
+  const selected = await axeResultsOf(page)
   await page.keyboard.press('Enter')
-  const editing = await new AxeBuilder({ page }).analyze()
+  const editing = await axeResultsOf(page)
   await page.keyboard.press('Escape')
   const start = await centerOf(note)
   await page.mouse.move(start.x, start.y)
@@ -1089,7 +1089,7 @@ test('the board page has no accessibility violations that axe finds with an obje
   await page.mouse.move(start.x + 80, start.y + 80, { steps: 6 })
 
   // Act
-  const dragging = await new AxeBuilder({ page }).analyze()
+  const dragging = await axeResultsOf(page)
   await page.mouse.up()
 
   // Assert
@@ -1113,54 +1113,62 @@ test('the board page has no accessibility violations that axe finds on an empty 
   await expect(page.locator('[data-empty-hint]')).toBeVisible()
 
   // Act
-  const results = await new AxeBuilder({ page }).analyze()
+  const results = await axeResultsOf(page)
 
   // Assert
   expect(results.violations).toEqual([])
 })
 
-test('the whiteboard page loads the script of its own specimen and of no other specimen', async ({
-  page,
-}) => {
-  // Arrange
-  const scripts: string[] = []
-  page.on('request', (request) => {
-    // Only the page's scripts say which specimens it loads
-    if (request.resourceType() === 'script') {
-      scripts.push(new URL(request.url()).pathname)
-    }
-  })
-  const otherSpecimens = readdirSync('variants', { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && entry.name !== 'infinite-canvas')
-    .flatMap((entry) =>
-      readdirSync(`variants/${entry.name}`)
-        .filter((file) => file.endsWith('.json'))
-        .flatMap((file) => {
-          const variant: { specimen: string } = JSON.parse(
-            readFileSync(`variants/${entry.name}/${file}`, 'utf8'),
-          )
-          // A static specimen (.html) has no script of its own, and its name can be a chunk of the framework's, such as
-          // page.<hash>.js, which every page loads
-          return variant.specimen.endsWith('.tsx')
-            ? [variant.specimen.replace(/^.*\//u, '').replace(/\.\w+$/u, '')]
-            : []
-        }),
+test(
+  'the whiteboard page loads the script of its own specimen and of no other specimen',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    const scripts: string[] = []
+    page.on('request', (request) => {
+      // Only the page's scripts say which specimens it loads
+      if (request.resourceType() === 'script') {
+        scripts.push(new URL(request.url()).pathname)
+      }
+    })
+    const otherSpecimens = readdirSync('variants', { withFileTypes: true })
+      .filter(
+        (entry) => entry.isDirectory() && entry.name !== 'infinite-canvas',
+      )
+      .flatMap((entry) =>
+        readdirSync(`variants/${entry.name}`)
+          .filter((file) => file.endsWith('.json'))
+          .flatMap((file) => {
+            const variant: { specimen: string } = JSON.parse(
+              readFileSync(`variants/${entry.name}/${file}`, 'utf8'),
+            )
+            // A static specimen (.html) has no script of its own, and its name can be a chunk of the framework's, such
+            // as page.<hash>.js, which every page loads
+            return variant.specimen.endsWith('.tsx')
+              ? [
+                  variant.specimen
+                    .replace(/^.*\//u, '')
+                    .replace(/\.\w+$/u, ''),
+                ]
+              : []
+          }),
+      )
+
+    // Act
+    await openBoard(page)
+    const loadedOthers = scripts.filter((path) =>
+      otherSpecimens.some((name) =>
+        new RegExp(`/${name}\\.[\\w-]+\\.js$`, 'u').test(path),
+      ),
     )
 
-  // Act
-  await openBoard(page)
-  const loadedOthers = scripts.filter((path) =>
-    otherSpecimens.some((name) =>
-      new RegExp(`/${name}\\.[\\w-]+\\.js$`, 'u').test(path),
-    ),
-  )
-
-  // Assert
-  expect(scripts.some((path) => /\/Whiteboard\.[\w-]+\.js$/u.test(path))).toBe(
-    true,
-  )
-  expect(loadedOthers).toEqual([])
-})
+    // Assert
+    expect(
+      scripts.some((path) => /\/Whiteboard\.[\w-]+\.js$/u.test(path)),
+    ).toBe(true)
+    expect(loadedOthers).toEqual([])
+  },
+)
 
 test.describe('with a touch screen', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })

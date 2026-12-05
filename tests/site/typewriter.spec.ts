@@ -1,6 +1,8 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
+
+import { axeResultsOf } from './axe-results.ts'
+import { pressTab } from './tab-key.ts'
 
 /** The page of the Typewriter specimen, which the tests open on its own. */
 const TYPEWRITER_PAGE = '/specimens/typewriter--headline'
@@ -184,13 +186,13 @@ test('the keyboard reaches Pause, Replay and Skip to end in turn, and Space on P
   await openTypewriter(page)
 
   // Act
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   await expect(page.getByRole('button', { name: 'Pause' })).toBeFocused()
   await page.keyboard.press('Space')
   await expect(stateName(page)).toHaveText('Paused')
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   await expect(page.getByRole('button', { name: 'Replay' })).toBeFocused()
-  await page.keyboard.press('Tab')
+  await pressTab(page)
 
   // Assert
   await expect(page.getByRole('button', { name: 'Skip to end' })).toBeFocused()
@@ -363,7 +365,7 @@ test('each pinned sample of the key looks like the real control in the same stat
   await page.mouse.up()
   await page.mouse.move(5, 5)
   await pause.focus()
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   const focus = await paintOf(replay)
   await page.getByRole('button', { name: 'Skip to end' }).click()
   await page.mouse.move(5, 5)
@@ -441,14 +443,14 @@ test('the page has no accessibility violations that axe finds: typing, paused, f
   await openTypewriter(page)
 
   // Act
-  const typing = await new AxeBuilder({ page }).analyze()
+  const typing = await axeResultsOf(page)
   await page.getByRole('button', { name: 'Pause' }).click()
-  const paused = await new AxeBuilder({ page }).analyze()
+  const paused = await axeResultsOf(page)
   await page.getByRole('button', { name: 'Skip to end' }).click()
-  const finished = await new AxeBuilder({ page }).analyze()
+  const finished = await axeResultsOf(page)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect(stateName(page)).toHaveText('Reduced motion')
-  const reduced = await new AxeBuilder({ page }).analyze()
+  const reduced = await axeResultsOf(page)
 
   // Assert
   expect(typing.violations).toEqual([])

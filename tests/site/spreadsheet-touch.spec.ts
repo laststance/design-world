@@ -1,15 +1,9 @@
-import { expect, test } from '@playwright/test'
+import { expect } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { measureHitAreas } from './hit-area.ts'
 import { swipe } from './swipe.ts'
-
-/** The Blink settings that make a browser's one pointer a touch screen: `(any-pointer: coarse)` and no hover. */
-const TOUCH_SCREEN = {
-  args: [
-    '--blink-settings=primaryPointerType=2,availablePointerTypes=2,primaryHoverType=1,availableHoverTypes=1',
-  ],
-}
+import { touchScreenTest as test } from './touch-screen.ts'
 
 // A browser is launched once for the file with a touch screen as its one pointer, as a phone's or a tablet's is: a cell
 // is 44 px tall there, and nothing answers to hover. A describe group cannot launch its own browser.
@@ -17,7 +11,6 @@ test.use({
   viewport: { width: 390, height: 844 },
   hasTouch: true,
   isMobile: true,
-  launchOptions: TOUCH_SCREEN,
 })
 
 /** The page of the spreadsheet specimen. */
@@ -186,60 +179,66 @@ test('Select range turns a tap into an extension of the selection from the activ
   await expect(page.getByLabel('Name box')).toHaveValue('F8')
 })
 
-test('with Select range on, a finger dragged across cells selects the block between them, and the grid does not scroll under it', async ({
-  page,
-}) => {
-  // Arrange
-  await openSheet(page)
-  await page.getByRole('button', { name: 'Select range' }).tap()
-  const touch = await finger(page)
-  const start = await centerOf(cellOf(page, 'A2'))
-  const end = await centerOf(cellOf(page, 'C4'))
-  const scrollBefore = await page
-    .locator('[data-specimen-overlay]')
-    .evaluate((strip) => strip.scrollLeft)
-
-  // Act
-  await touch.down(start.x, start.y)
-  // The finger travels in eight small steps, as a hand does
-  for (let step = 1; step <= 8; step += 1) {
-    await touch.move(
-      start.x + ((end.x - start.x) * step) / 8,
-      start.y + ((end.y - start.y) * step) / 8,
-    )
-  }
-  await touch.up()
-
-  // Assert
-  await expect(page.getByLabel('Name box')).toHaveValue('A2:C4')
-  expect(
-    await page
+test(
+  'with Select range on, a finger dragged across cells selects the block between them, and the grid does not scroll under it',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    await openSheet(page)
+    await page.getByRole('button', { name: 'Select range' }).tap()
+    const touch = await finger(page)
+    const start = await centerOf(cellOf(page, 'A2'))
+    const end = await centerOf(cellOf(page, 'C4'))
+    const scrollBefore = await page
       .locator('[data-specimen-overlay]')
-      .evaluate((strip) => strip.scrollLeft),
-  ).toBe(scrollBefore)
-  await expect(page.locator('[data-sheet-phase]')).toHaveText('Selected range')
-})
+      .evaluate((strip) => strip.scrollLeft)
 
-test('a swipe along the grid scrolls it sideways and selects nothing', async ({
-  page,
-}) => {
-  // Arrange
-  await openSheet(page)
-  const start = await centerOf(cellOf(page, 'B5'))
+    // Act
+    await touch.down(start.x, start.y)
+    // The finger travels in eight small steps, as a hand does
+    for (let step = 1; step <= 8; step += 1) {
+      await touch.move(
+        start.x + ((end.x - start.x) * step) / 8,
+        start.y + ((end.y - start.y) * step) / 8,
+      )
+    }
+    await touch.up()
 
-  // Act
-  await swipe(page, start, { x: -160, y: 0 })
-
-  // Assert
-  await expect
-    .poll(async () =>
-      page
+    // Assert
+    await expect(page.getByLabel('Name box')).toHaveValue('A2:C4')
+    expect(
+      await page
         .locator('[data-specimen-overlay]')
         .evaluate((strip) => strip.scrollLeft),
+    ).toBe(scrollBefore)
+    await expect(page.locator('[data-sheet-phase]')).toHaveText(
+      'Selected range',
     )
-    .toBeGreaterThan(40)
-  await expect(page.getByLabel('Name box')).toHaveValue('A1')
-})
+  },
+)
+
+test(
+  'a swipe along the grid scrolls it sideways and selects nothing',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    await openSheet(page)
+    const start = await centerOf(cellOf(page, 'B5'))
+
+    // Act
+    await swipe(page, start, { x: -160, y: 0 })
+
+    // Assert
+    await expect
+      .poll(async () =>
+        page
+          .locator('[data-specimen-overlay]')
+          .evaluate((strip) => strip.scrollLeft),
+      )
+      .toBeGreaterThan(40)
+    await expect(page.getByLabel('Name box')).toHaveValue('A1')
+  },
+)
 
 test('a tap on a column letter selects the column, and on a row number the row', async ({
   page,
@@ -259,10 +258,8 @@ test('a tap on a column letter selects the column, and on a row number the row',
 
 test('Copy and Paste by tap move a block of cells, the pasted block is named, and the formulas come across', async ({
   page,
-  context,
 }) => {
   // Arrange
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await openSheet(page)
   await cellOf(page, 'E2').tap()
   await page.getByRole('button', { name: 'Select range' }).tap()

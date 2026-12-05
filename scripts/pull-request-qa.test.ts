@@ -487,21 +487,27 @@ test('writes over the comment under the heading, so that a rerun does not stack 
   ])
 })
 
-test('makes the label with its colour and its words, and takes a label that is there already as made', () => {
+test('makes the label with its colour and its words when GitHub has none, and makes nothing when it has the label already', () => {
   // Arrange
-  const made = fakeGitHub(() => '')
-  const there = fakeGitHub(() => {
-    throw new Error('gh: Validation Failed (HTTP 422) already_exists')
+  const missing = fakeGitHub((args) => {
+    // The question for the label is answered as gh answers a missing one
+    if (
+      args[1] ===
+      'repos/laststance/design-world/labels/qa%3A%20visual%20pending'
+    ) {
+      throw new Error('gh api failed: gh: Not Found (HTTP 404)')
+    }
+    return ''
   })
+  const there = fakeGitHub(() => '{"name":"qa: visual pending"}')
 
   // Act
-  ensureVisualPendingLabel(made.gh, 'laststance/design-world')
-  const takesItAsMade = (): void => {
-    ensureVisualPendingLabel(there.gh, 'laststance/design-world')
-  }
+  ensureVisualPendingLabel(missing.gh, 'laststance/design-world')
+  ensureVisualPendingLabel(there.gh, 'laststance/design-world')
 
   // Assert
-  expect(made.calls).toEqual([
+  expect(missing.calls).toEqual([
+    ['api', 'repos/laststance/design-world/labels/qa%3A%20visual%20pending'],
     [
       'api',
       'repos/laststance/design-world/labels',
@@ -513,22 +519,37 @@ test('makes the label with its colour and its words, and takes a label that is t
       'description=Merged and deployed; its visual review is not recorded yet (PR_CYCLE.md, steps 5 and 6)',
     ],
   ])
-  expect(takesItAsMade).not.toThrow()
+  expect(there.calls).toEqual([
+    ['api', 'repos/laststance/design-world/labels/qa%3A%20visual%20pending'],
+  ])
 })
 
-test('lets any other refusal of GitHub through when it makes the label', () => {
+test('lets any other refusal of GitHub through, whether it asks for the label or makes it', () => {
   // Arrange
-  const { gh } = fakeGitHub(() => {
-    throw new Error('gh: Resource not accessible by integration (HTTP 403)')
+  const refusedQuestion = fakeGitHub(() => {
+    throw new Error(
+      'gh api failed: gh: Resource not accessible by integration (HTTP 403)',
+    )
+  })
+  const refusedCreation = fakeGitHub((args) => {
+    // The label is missing, and GitHub refuses to make it
+    if (args.length === 2) {
+      throw new Error('gh api failed: gh: Not Found (HTTP 404)')
+    }
+    throw new Error('gh api failed: gh: Validation Failed (HTTP 422)')
   })
 
   // Act
-  const makeLabel = (): void => {
-    ensureVisualPendingLabel(gh, 'laststance/design-world')
+  const ask = (): void => {
+    ensureVisualPendingLabel(refusedQuestion.gh, 'laststance/design-world')
+  }
+  const make = (): void => {
+    ensureVisualPendingLabel(refusedCreation.gh, 'laststance/design-world')
   }
 
   // Assert
-  expect(makeLabel).toThrow('Resource not accessible by integration')
+  expect(ask).toThrow('Resource not accessible by integration')
+  expect(make).toThrow('Validation Failed (HTTP 422)')
 })
 
 /**

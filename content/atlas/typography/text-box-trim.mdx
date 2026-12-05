@@ -1,0 +1,122 @@
+---
+title: 'Text box trim'
+description: 'Text box trim cuts the empty space that a line box keeps above the capitals and below the baseline, so the box of a piece of text ends where its letters end.'
+type: term
+mode: wide
+area: typography
+otherNames:
+  - 'leading-trim'
+  - 'capsize'
+  - 'cap height trimming'
+describedAs:
+  - 'cutting away the blank band above and below a line of text so that its box fits the letters tightly'
+  - 'the fix for a button label that looks a little too high or too low even though the padding numbers are equal'
+  - 'making the space around a heading equal the gap you typed, with no hidden air over the capitals'
+  - 'a way to remove the mystery empty strip that sits above the first line of a paragraph'
+  - 'a box that starts exactly at the top of the capital letters and ends exactly at the line they stand on'
+describedAsJa:
+  - '文字の上下に残る余白の帯を切り落として、箱を文字にぴったり合わせること'
+  - '余白の数字は同じなのに、ボタンのラベルが少し上や下に寄って見えるのを直す方法'
+  - '見出しのまわりの余白を、書いた数値どおりの見た目にして、大文字の上に隠れた空きをなくすこと'
+  - '段落の最初の行の上に勝手にある、正体不明の空きを取り除くやり方'
+  - '大文字の上端から始まり、文字が立つ線で終わる箱'
+notTheSameAs:
+  - entry: line-height
+    difference: 'sets the distance from one baseline to the next; text box trim cuts the space that the box keeps outside the first and last lines and leaves the spacing between lines alone'
+  - entry: cap-height
+    difference: 'the measurement of how tall capitals stand above the baseline; text box trim is the cut that uses it as an edge'
+usedFor: 'Buttons, chips, badges and headings are boxes whose padding has to look equal on every side, yet a line of text carries empty space above its capitals and below its baseline. Cutting that space lets a label sit in the middle of its box and a heading keep the gap that was designed. Design systems once did this with negative margins worked out for each font, and CSS now does it from the metrics.'
+checks:
+  - 'The box of a trimmed line ends at the top of its capitals and at its baseline, so the padding measured in the browser is the padding that shows.'
+  - 'A label centred in a button has the same visible space above its capitals as below its baseline.'
+  - 'A trimmed paragraph keeps the full spacing between its lines; only the space above its first line and below its last line is cut.'
+  - 'In a browser that does not read the property, the same box is still drawn, by a fallback such as negative margins worked out from the font metrics.'
+  - 'No letter is clipped by the trim: the tails of descenders hang below the trimmed box and nothing is hidden.'
+read:
+  - title: 'Text box trim'
+    url: 'https://vocab.design/text-box-trim'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'why a line of text keeps space the designer did not ask for, and how cutting it makes spacing mean what it says'
+  - title: 'text-box-trim'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/text-box-trim'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'the keywords that choose which end of the text to trim, and the note on support in current browsers'
+  - title: 'CSS text-box-trim'
+    url: 'https://developer.chrome.com/blog/css-text-box-trim'
+    publisher: 'Chrome for Developers'
+    kind: 'Article'
+    lookFor: 'how text-box-trim and text-box-edge cut the space around text, with a button padding example and the cap alphabetic pair'
+  - title: 'text-box-trim'
+    url: 'https://css-tricks.com/almanac/properties/t/text-box-trim/'
+    publisher: 'CSS-Tricks'
+    kind: 'Reference'
+    lookFor: 'a short almanac entry that pairs the property with text-box-edge and the text-box shorthand'
+see: []
+platform: web
+tier: 3
+search:
+  keywords:
+    - leading-trim
+    - capsize
+    - cap height trimming
+    - cutting
+    - away
+    - blank
+    - band
+    - above
+    - below
+    - line
+    - text
+    - box
+    - fits
+    - letters
+    - tightly
+    - fix
+    - button
+    - label
+    - looks
+    - little
+    - too
+    - high
+    - low
+    - even
+    - though
+    - padding
+    - numbers
+    - equal
+    - making
+    - space
+    - around
+    - heading
+    - gap
+    - you
+    - typed
+    - no
+    - hidden
+    - air
+    - capitals
+    - way
+    - remove
+    - mystery
+    - empty
+    - strip
+    - sits
+    - first
+    - paragraph
+    - starts
+    - exactly
+    - top
+    - capital
+    - ends
+    - they
+    - stand
+    - 文字の上下に残る余白の帯を切り落として、箱を文字にぴったり合わせること
+    - 余白の数字は同じなのに、ボタンのラベルが少し上や下に寄って見えるのを直す方法
+    - 見出しのまわりの余白を、書いた数値どおりの見た目にして、大文字の上に隠れた空きをなくすこと
+    - 段落の最初の行の上に勝手にある、正体不明の空きを取り除くやり方
+    - 大文字の上端から始まり、文字が立つ線で終わる箱
+---
+
+<EntryPage />

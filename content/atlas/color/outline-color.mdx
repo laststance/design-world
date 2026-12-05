@@ -1,0 +1,117 @@
+---
+title: 'Outline color'
+description: 'Outline color is the named colour role that draws the edges of cards, fields and rows, held as a strong value for edges that must be seen and a weak value for dividers; it is the role of a design system, not the CSS property of the same name.'
+type: term
+mode: wide
+area: color
+otherNames:
+  - 'Outline variant'
+  - 'Border token'
+  - 'Divider color'
+describedAs:
+  - 'the thin line round a card or a field that makes its edge show against the background'
+  - 'two shades of line colour, one bold enough to find a box and one so faint it only hints where a row ends'
+  - 'the reason a card seems to vanish when a page is switched to its dark look'
+  - 'a named setting that every box edge and every rule between list rows takes its colour from'
+  - 'the grey that separates things in a layout, picked once for each look and reused everywhere'
+describedAsJa:
+  - '背景の上で、カードや入力欄の縁をはっきり見せる細い線の色'
+  - '箱を見つけやすくする濃いめの線と、行の区切りをうっすら示すだけの薄い線という二段構えの色'
+  - 'ダークな見た目に切り替えたとたんにカードの輪郭が消えて見えなくなる原因になる線の色'
+  - '枠線や行と行の間の線がすべて同じ名前の設定から色を受け取る仕組み'
+  - 'レイアウトの中でものを区切るグレーを、見た目ごとに一度だけ決めて使い回すもの'
+notTheSameAs:
+  - entry: focus-visible
+    difference: 'the rule that a keyboard focus indicator must show; the strong outline value is often the colour the ring is drawn in, but the role also draws every field and card edge'
+  - entry: contrast-minimum-aa
+    difference: 'asks 4.5 to 1 for text; the edge of a control is a graphic and is held to 3 to 1 instead'
+usedFor: 'Design systems with a light and a dark theme name the colour of boundaries, so each theme picks its own value and cards, fields and menus read their edges from it. The strong value marks edges that identify a control, such as a text field, and the weak value marks dividers and cards whose text already makes them clear. A named role replaces a translucent line that shifts with its surroundings.'
+checks:
+  - 'The edge of a card and the line between two rows take their colour from named tokens, never from black or white at low opacity.'
+  - 'A boundary that is the only thing marking a text field or a check box reaches 3:1 against the colour next to it.'
+  - 'Dividers and the edges of cards that hold several elements use the weak value, and the edges of single controls use the strong value.'
+  - 'The same card keeps an edge of the right strength when it moves to another surface or to the other theme.'
+  - 'A divider drawn in the weak value is never the only thing that tells two items apart.'
+read:
+  - title: 'Outline color (outline variant)'
+    url: 'https://vocab.design/outline-color'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the role split into a strong and a weak value, its other names, and why a translucent line is a recipe and not a colour'
+  - title: 'Color roles'
+    url: 'https://m3.material.io/styles/color/roles'
+    publisher: 'Material Design 3'
+    kind: 'Guidelines'
+    lookFor: 'the Outline section, where outline is for important boundaries such as a text field and outline variant is for dividers and for cards'
+  - title: 'outline-color'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/outline-color'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the CSS property of the same name, which sets the colour of an element outline and can take a token of this role as its value'
+  - title: 'Understanding Success Criterion 1.4.11: Non-text Contrast'
+    url: 'https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html'
+    publisher: 'W3C WAI'
+    kind: 'Guidelines'
+    lookFor: 'the 3:1 ratio asked of the visual information that identifies a control, such as the edge of a field'
+see: []
+platform: any
+tier: 2
+search:
+  keywords:
+    - outline variant
+    - border token
+    - divider color
+    - thin
+    - line
+    - round
+    - card
+    - field
+    - makes
+    - edge
+    - show
+    - against
+    - background
+    - two
+    - shades
+    - colour
+    - one
+    - bold
+    - enough
+    - find
+    - box
+    - faint
+    - only
+    - hints
+    - row
+    - ends
+    - reason
+    - seems
+    - vanish
+    - page
+    - switched
+    - dark
+    - look
+    - named
+    - setting
+    - every
+    - rule
+    - list
+    - rows
+    - takes
+    - grey
+    - separates
+    - things
+    - layout
+    - picked
+    - once
+    - each
+    - reused
+    - everywhere
+    - 背景の上で、カードや入力欄の縁をはっきり見せる細い線の色
+    - 箱を見つけやすくする濃いめの線と、行の区切りをうっすら示すだけの薄い線という二段構えの色
+    - ダークな見た目に切り替えたとたんにカードの輪郭が消えて見えなくなる原因になる線の色
+    - 枠線や行と行の間の線がすべて同じ名前の設定から色を受け取る仕組み
+    - レイアウトの中でものを区切るグレーを、見た目ごとに一度だけ決めて使い回すもの
+---
+
+<EntryPage />

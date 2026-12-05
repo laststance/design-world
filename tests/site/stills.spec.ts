@@ -13,8 +13,8 @@ import {
 import { recordedVariants, stillRecordings } from './recorded-variants.ts'
 
 /**
- * The share of a still's pixels that may differ from the specimen: the edges of letters, which another operating
- * system draws a little differently (the stills are taken on macOS, CI runs on Linux, both without LCD text, as
+ * The share of a still's pixels that may differ from the specimen: the edges of letters, which the machine that
+ * compares draws a little differently from the machine that recorded (both without LCD text, as
  * {@link STILL_BROWSER_ARGS} says; the still that differs most, the narrow one of sans-serif-typeface, differs by
  * 2.14%). What such a tolerance hides shows in the look, compared
  * exactly, where it is a computed style, size or place the look reads from an element (a corner, a border, an icon's
@@ -30,7 +30,7 @@ const LOOKS: unknown = JSON.parse(
 /** Every still of every variant that has a file. */
 const STILLS = recordedVariants().flatMap(stillRecordings)
 
-// Letters without LCD edges, as the recording takes them: Linux would colour them and macOS would not
+// Letters drawn in grey, without the coloured edges an LCD setting adds, as the recording takes them
 test.use({
   reducedMotion: 'reduce',
   launchOptions: { args: [...STILL_BROWSER_ARGS] },

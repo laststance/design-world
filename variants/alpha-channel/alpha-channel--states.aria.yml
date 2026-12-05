@@ -1,0 +1,59 @@
+- main:
+  - heading "Alpha channel" [level=1]
+  - paragraph: Next to the red, green and blue numbers a colour can carry a fourth one, running from 0 for nothing to 1 for fully solid. Because the paint is only part strength, one written value looks different on every surface.
+  - heading "One colour, four alphas, two surfaces" [level=2]
+  - paragraph: Over a light surface
+  - 'img "A pink swatch at alpha 1, 0.75, 0.5 and 0.25 over a light surface: it fades towards the surface"'
+  - paragraph: Over a dark surface
+  - 'img "The same pink swatch at the same four alphas over a dark surface: it fades towards the dark and lands on other colours"'
+  - list:
+    - listitem:
+      - code: / 1
+    - listitem:
+      - code: / 0.75
+    - listitem:
+      - code: / 0.5
+    - listitem:
+      - code: / 0.25
+  - paragraph:
+    - text: The colour is
+    - code: rgb(214 51 132 / alpha)
+    - text: in all eight swatches. Only the surface changed, and the same value lands on different colours.
+  - heading "Three spellings of one alpha" [level=2]
+  - list:
+    - listitem:
+      - code: rgb(214 51 132 / 0.5)
+    - listitem:
+      - code: rgba(214, 51, 132, 0.5)
+    - listitem:
+      - code: "#D6338480"
+  - paragraph:
+    - text: The slash form, the older
+    - code: rgba()
+    - text: "alias and eight-digit hex all describe the same half-transparent pink. In hex the fourth pair is the alpha:"
+    - code: "80"
+    - text: is 128 of 255, a hair over a half.
+  - heading "A hover wash is one alpha on any row" [level=2]
+  - img "A blue row and a green row, each at rest and with the same white wash laid on at low alpha; both rows get lighter by the same wash": Rest Wash Rest Wash
+  - paragraph:
+    - text: The wash is white at 14 percent,
+    - code: rgb(255 255 255 / 0.14)
+    - text: ", laid over the row colour. A hover state does not need its own palette: this one wash suits every row."
+  - heading "A hairline that follows the surface" [level=2]
+  - img "Three surfaces, white, tinted blue and dark. On each, a box with a fixed grey border stands beside a box with an alpha border; the fixed grey looks dull on the tint and harsh on the dark, while the alpha border stays a shade of each surface.": grey alpha grey alpha grey alpha
+  - paragraph:
+    - text: "Left of each pair: an opaque grey border,"
+    - code: "#d4d4d8"
+    - text: ". Right: black at 18 percent on the light surfaces and white at 18 percent on the dark one. Whatever the surface, the alpha line comes out as a darker or lighter version of that surface."
+  - heading "Text that carries alpha has no fixed contrast" [level=2]
+  - list:
+    - listitem:
+      - paragraph: "Over white: 5.74 to 1, passes AA (4.5 to 1)"
+    - listitem:
+      - paragraph: "Over light blue: 4.68 to 1, passes AA by a hair"
+    - listitem:
+      - paragraph: "Over dark slate: 2.11 to 1, fails AA"
+  - paragraph:
+    - text: The colour is
+    - code: rgb(0 0 0 / 0.6)
+    - text: ", and each ratio is computed from the WCAG formula on the composited colour. No ratio can be stated until the surface is known. Text is safer in a solid colour, and alpha belongs on lines, fills and washes."
