@@ -24,6 +24,7 @@ interface Step {
   readonly name?: string
   readonly uses?: string
   readonly run?: string
+  readonly env?: Readonly<Record<string, string>>
   readonly with?: Readonly<Record<string, unknown>>
   readonly 'continue-on-error'?: boolean
   readonly if?: string
@@ -423,11 +424,11 @@ test('runs the end-to-end matrix over the five projects of the config in three s
   expect(matrix?.shard).toEqual([1, 2, 3])
   // The iPhone and the iPad run in WebKit, so each job installs the one browser of its project
   expect(matrix?.include).toEqual([
-    { project: 'chromium', browser: 'chromium' },
-    { project: 'firefox', browser: 'firefox' },
-    { project: 'webkit', browser: 'webkit' },
-    { project: 'iphone', browser: 'webkit' },
-    { project: 'ipad', browser: 'webkit' },
+    { project: 'chromium', browser: 'chromium', weights: '396:92:480' },
+    { project: 'firefox', browser: 'firefox', weights: '292:95:295' },
+    { project: 'webkit', browser: 'webkit', weights: '303:85:294' },
+    { project: 'iphone', browser: 'webkit', weights: '283:102:291' },
+    { project: 'ipad', browser: 'webkit', weights: '283:102:291' },
   ])
 })
 
@@ -447,6 +448,9 @@ test('makes the builds once in a job of their own, hands them to every job of th
   const blobUpload = steps.find((step) =>
     String(step.with?.name).startsWith('blob-report-'),
   )
+  const testStep = steps.find((step) =>
+    step.run?.startsWith('pnpm test:e2e:built'),
+  )
 
   // Assert
   expect(runCommandsOf(workflow.jobs.build)).toEqual(['pnpm build:e2e'])
@@ -462,6 +466,11 @@ test('makes the builds once in a job of their own, hands them to every job of th
     'pnpm exec playwright install --with-deps ${{ matrix.browser }}',
     'pnpm test:e2e:built --project=${{ matrix.project }} --shard=${{ matrix.shard }}/3 --reporter=blob',
   ])
+  // The shards are cut by weights, since the rules of every page (175 parts, up to 51 s each) would all stand in one
+  // shard of an equal split
+  expect(testStep?.env).toEqual({
+    PWTEST_SHARD_WEIGHTS: '${{ matrix.weights }}',
+  })
   expect(blobUpload?.if).toBe('${{ always() }}')
 })
 
