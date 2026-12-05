@@ -275,29 +275,10 @@
   color: var(--fg);
 }
 
-/* Said when an island of the page could not start, and from the start where scripts are off: its controls look as if
-   they answered, and do not. */
-[data-entry-page] .entry-failed {
-  display: none;
+/* The line that says an island of the page could not start (`.island-failed`, theme.css) stands 16px under what is above
+   it. */
+[data-entry-page] .island-failed {
   margin-top: var(--space-16);
-  padding: var(--space-10) var(--space-14);
-  border: 1px solid var(--line-2);
-  border-radius: var(--r-card);
-  background: var(--s2);
-  color: var(--fg);
-  font-size: var(--type-compact);
-  line-height: 1.5;
-}
-
-:root[data-island-failed] [data-entry-page] .entry-failed {
-  display: block;
-}
-
-/* No island starts where scripts are off, and no script could say so */
-@media (scripting: none) {
-  [data-entry-page] .entry-failed {
-    display: block;
-  }
 }
 
 /* ---------- The first screen: the stage at the left; what the thing is used for and the checks at the right ---------- */

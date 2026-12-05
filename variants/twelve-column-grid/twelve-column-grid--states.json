@@ -4,6 +4,7 @@
   "title": "Twelve numbered columns",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "Twelve numbered columns with named spans, three widths drawn, and a live row that follows its box.",
   "platform": "web",
   "movesByItself": false,

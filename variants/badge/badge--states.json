@@ -4,6 +4,7 @@
   "title": "Badges on buttons",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-04",
   "keptBecause": "Each badge sits on a real button, and its count is part of the button's name.",
   "platform": "web",
   "movesByItself": false,

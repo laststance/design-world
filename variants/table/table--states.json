@@ -4,6 +4,7 @@
   "title": "Seven table forms",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "The same small table as default, striped, bordered, with caption, with a hover row, compact and scrolling.",
   "platform": "web",
   "movesByItself": false,

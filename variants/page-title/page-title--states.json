@@ -4,6 +4,7 @@
   "title": "Page title in tabs",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A browser tab that follows the page you pick, then a kept case with unique titles and two broken cases.",
   "platform": "web",
   "movesByItself": false,
