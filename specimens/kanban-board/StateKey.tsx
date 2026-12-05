@@ -1,6 +1,9 @@
 import { memo } from 'react'
 import type { ReactElement } from 'react'
 
+import { StateKeyList } from '../shared/StateKeyList.tsx'
+import type { NamedState } from '../shared/StateKeyList.tsx'
+
 import { CardFace } from './BoardCard.tsx'
 import {
   EMPTY_SLOT_CLASS,
@@ -8,8 +11,6 @@ import {
   PINNED_TARGET_COLUMN_CLASS,
   SAMPLE_CARD_BASE_CLASS,
   SAMPLE_COLUMN_BASE_CLASS,
-  STATE_ITEM_CLASS,
-  STATE_LIST_CLASS,
 } from './class-names.ts'
 
 /** What {@link SampleCard} draws. */
@@ -45,14 +46,6 @@ function SampleCard({
       <CardFace hasGrip={hasGrip} statusWord={statusWord} title="Sample card" />
     </div>
   )
-}
-
-/** One named state: its name, one sentence about it and a pinned sample of it. */
-interface NamedState {
-  readonly id: string
-  readonly name: string
-  readonly description: string
-  readonly sample: ReactElement
 }
 
 /**
@@ -166,32 +159,9 @@ const NAMED_STATES: readonly NamedState[] = [
  */
 export const StateKey = memo(function StateKey(): ReactElement {
   return (
-    <section aria-labelledby="states-heading">
-      <h2
-        className="text-base font-semibold text-neutral-50"
-        id="states-heading"
-      >
-        States
-      </h2>
-      <p className="mt-1 mb-3 text-sm text-neutral-300">
-        Every state of the board, held still and named. Use the board above to
-        see each one as it happens.
-      </p>
-      <ul className={STATE_LIST_CLASS}>
-        {NAMED_STATES.map((state) => (
-          <li className={STATE_ITEM_CLASS} key={state.id}>
-            <div aria-hidden="true">{state.sample}</div>
-            <div>
-              <h3 className="text-sm font-semibold text-neutral-50">
-                {state.name}
-              </h3>
-              <p className="mt-1 text-sm text-neutral-300">
-                {state.description}
-              </p>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <StateKeyList
+      intro="Every state of the board, held still and named. Use the board above to see each one as it happens."
+      states={NAMED_STATES}
+    />
   )
 })
