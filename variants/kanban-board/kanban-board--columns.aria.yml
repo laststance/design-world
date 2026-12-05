@@ -1,0 +1,60 @@
+- main:
+  - heading "Launch board" [level=1]
+  - paragraph: Drag a card by its grip, or focus a card and press Space or Enter to pick it up. Arrow keys move it, Space or Enter drops it, Escape cancels.
+  - paragraph:
+    - text: "State:"
+    - strong: Rest
+  - status: Ready. Drag a card by its grip, or press Space or Enter on a card to pick it up.
+  - region "To do":
+    - heading "To do" [level=2]
+    - text: 3 cards
+    - list:
+      - listitem:
+        - button "Write the outline"
+      - listitem:
+        - button "Pick the palette"
+      - listitem:
+        - button "Draft the checklist"
+  - region "In progress":
+    - heading "In progress" [level=2]
+    - text: 2 cards
+    - list:
+      - listitem:
+        - button "Sketch the layout"
+      - listitem:
+        - button "Wait for sign-off Locked" [disabled]
+  - region "Done":
+    - heading "Done" [level=2]
+    - text: 0 cards
+    - paragraph: No cards. Drop one here.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the board, held still and named. Use the board above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Rest" [level=3]
+        - paragraph: A card nobody is touching.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over the card: its border and its surface get lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is on the card: a white outline stands off its edge."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: "A mouse button or a finger is down on the card: it turns darker and its border brighter."
+      - listitem:
+        - heading "Disabled" [level=3]
+        - paragraph: A locked card cannot be picked up. It says Locked in words and has a dashed border.
+      - listitem:
+        - heading "Drag in progress" [level=3]
+        - paragraph: The card dragged by a pointer stays in its place, dimmed and dashed, while a copy follows the pointer. By keyboard the card in hand has a white border and says In hand.
+      - listitem:
+        - heading "Drop target" [level=3]
+        - paragraph: The column under the pointer lights up, and a line shows where the card would land.
+      - listitem:
+        - heading "After drop" [level=3]
+        - paragraph: The card just dropped keeps a green border and the word Dropped until the next pick up.
+      - listitem:
+        - heading "Empty column" [level=3]
+        - paragraph: A column with no cards shows a dashed place to drop one.
