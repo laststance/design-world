@@ -39,6 +39,7 @@ test('keeps every code with the meaning it was given: none is renumbered or reus
       DW1107: 'A variant that is no trial says whether it was chosen',
       DW1108: 'A find or a trial lacks the hash of its source',
       DW1109: 'A variant made for this site has the hash of a source',
+      DW1112: 'The Used for of an entry breaks its writing rule',
       DW1201: 'An entry is not at content/atlas/<area>/<entry-id>.mdx',
       DW1202: 'An entry names another area than its folder',
       DW1203: 'A page whose address comes from its file sets a slug',
@@ -99,13 +100,13 @@ test('a failed command lists each problem with its file, its key and its code, t
     {
       code: 'DW1101',
       file: 'content/atlas/components/drawer.mdx',
-      key: 'prompt',
+      key: 'usedFor',
       message: 'is missing: add it (expected string).',
     },
     {
       code: 'DW1101',
       file: 'content/atlas/components/modal.mdx',
-      key: 'prompt',
+      key: 'usedFor',
       message: 'is missing: add it (expected string).',
     },
   ] as const
@@ -118,8 +119,8 @@ test('a failed command lists each problem with its file, its key and its code, t
     [
       'The content has 3 problems:',
       '- variants/popover/popover--anchored.json, entry: no entry "popover" exists. (DW1304)',
-      '- content/atlas/components/drawer.mdx, prompt: is missing: add it (expected string). (DW1101)',
-      '- content/atlas/components/modal.mdx, prompt: is missing: add it (expected string). (DW1101)',
+      '- content/atlas/components/drawer.mdx, usedFor: is missing: add it (expected string). (DW1101)',
+      '- content/atlas/components/modal.mdx, usedFor: is missing: add it (expected string). (DW1101)',
       'ERRORS.md explains each code under a heading of its own: ERRORS.md#dw1101, ERRORS.md#dw1304',
     ].join('\n'),
   )
@@ -161,7 +162,7 @@ test('a problem with the file as a whole says so, where it has no key to name', 
 test('a key the file does not have is reported as missing, with what belongs there', () => {
   // Arrange
   const schema = z.strictObject({
-    prompt: z.string(),
+    usedFor: z.string(),
     platform: z.enum(['web', 'desktop']),
   })
   const data = {}
@@ -178,7 +179,7 @@ test('a key the file does not have is reported as missing, with what belongs the
     {
       code: 'DW1101',
       file: 'variants/drawer/drawer--push.json',
-      key: 'prompt',
+      key: 'usedFor',
       message: 'is missing: add it (expected string).',
     },
     {

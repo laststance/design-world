@@ -51,7 +51,7 @@ a comma after the last key, a comment, and single quotes.
 
 The file lacks a key that its schema requires (`lib/schemas.ts`). The message says what belongs there: `expected
 string`, or the values to choose from. Add the key. An entry needs `area`, `otherNames`, `describedAs`,
-`describedAsJa`, `prompt`, `checks` and `read`. A variant file needs every key of `VARIANT` except `position`,
+`describedAsJa`, `usedFor`, `checks` and `read`. A variant file needs every key of `VARIANT` except `position`,
 `chosen`, `sourceHash` and `siteKinds`.
 
 ### DW1102
@@ -74,8 +74,8 @@ list of values, a longer or a shorter list, a full web address, a text of one li
 
 **A check is written twice.**
 
-The `checks` of an entry or of a decision are sentences that are true or false of the result. The copied Prompt lists
-every check, and the page knows each one by its words, so each is written once. Remove the one the key names:
+The `checks` of an entry or of a decision are sentences that are true or false of the result. The page knows each one
+by its words, so each is written once. Remove the one the key names:
 `checks[3]` is the fourth.
 
 ### DW1106
@@ -107,6 +107,15 @@ and never its name, its path or anything taken from it. Add the hash, or correct
 A variant whose `origin` is `original` came from no capture and no session. Remove `sourceHash`, or correct `origin`.
 
 ## Entries
+
+### DW1112
+
+**The Used for of an entry breaks its writing rule.**
+
+An entry's `usedFor` says where the thing is usually used and the job it does there (feedback, choice, navigation,
+waiting and so on), in the site's own words. It has 2 to 4 sentences and 200 to 400 characters, and it never holds the
+word the site retired on 2026-12-05 (the message names it as the text writes it). The message says which of the three
+rules the text breaks, and a text can break more than one. Rewrite the text. A missing key is `DW1101`.
 
 ### DW1201
 

@@ -44,15 +44,8 @@ beforeEach(() => {
         <button class="stage-tab" aria-selected="true" data-variant-tab="drawer--overlay">Overlay</button>
         <button class="stage-tab" aria-selected="false" data-variant-tab="drawer--push">Push</button>
       </div>
-      <div class="first-screen-prompt">
-        <div class="copy-control">
-          <button class="copy-button">
-            <span class="words-of-overlay" data-variant-part="drawer--overlay">Copy prompt for Overlay</span>
-            <span class="words-of-push" data-variant-part="drawer--push">Copy prompt for Push</span>
-          </button>
-        </div>
-        <p class="first-screen-prompt-text overlay" data-variant-part="drawer--overlay">Dim the rest.</p>
-        <p class="first-screen-prompt-text push" data-variant-part="drawer--push">Push the list.</p>
+      <div class="first-screen-side">
+        <p class="entry-used-for">Holds the details of one item.</p>
       </div>
     </div>`
 })
@@ -74,7 +67,7 @@ function selectPush(): void {
   }
 }
 
-test('moves the mark, the copy control with its words, and the Prompt of the variant the stage goes to', () => {
+test('moves only the mark of the tab, and nothing of the side column, when the stage goes to another variant', () => {
   // Arrange
   const parts = document
 
@@ -89,15 +82,10 @@ test('moves the mark, the copy control with its words, and the Prompt of the var
       pseudoElement ?? null,
       durationMs,
     ]),
-  ).toEqual([
-    ['stage-tab', 'entry-stage-tab', '::before', 360],
-    ['copy-button', 'entry-stage-copy', null, 360],
-    ['words-of-push', 'entry-stage-copy-words', null, 200],
-    ['first-screen-prompt-text push', 'entry-stage-prompt', null, 460],
-  ])
+  ).toEqual([['stage-tab', 'entry-stage-tab', '::before', 360]])
 })
 
-test("slides the mark from the tab the reader left, and takes the copy control from its old width to its new one's", () => {
+test('slides the mark from the tab the reader left to the tab pressed', () => {
   // Arrange
   const boxes: Readonly<Record<string, readonly [number, number]>> = {
     Overlay: [10, 90],
@@ -105,14 +93,7 @@ test("slides the mark from the tab the reader left, and takes the copy control f
   }
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
     function boxOf(this: Element) {
-      const isPushSelected =
-        document
-          .querySelector('[data-variant-tab="drawer--push"]')
-          ?.getAttribute('aria-selected') === 'true'
-      const [left, right] = boxes[this.textContent] ?? [
-        0,
-        isPushSelected ? 190 : 220,
-      ]
+      const [left, right] = boxes[this.textContent] ?? [0, 0]
       return new DOMRect(left, 0, right - left, 30)
     },
   )
@@ -121,12 +102,8 @@ test("slides the mark from the tab the reader left, and takes the copy control f
   switchLiveParts(document, selectPush)
 
   // Assert
-  expect(asked.slice(0, 2).map(({ keyframes }) => keyframes)).toEqual([
+  expect(asked.map(({ keyframes }) => keyframes)).toEqual([
     [{ inset: '0 60px 0 -82px' }, { inset: '0' }],
-    [
-      { width: '220px', whiteSpace: 'nowrap' },
-      { width: '190px', whiteSpace: 'nowrap' },
-    ],
   ])
 })
 

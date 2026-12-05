@@ -15,7 +15,7 @@ describedAsJa:
   - '行が左から始まる、中央に並ぶ、両端がそろう文章'
   - '右端がそろっている段落とそろっていない段落'
 notTheSameAs: []
-prompt: 'Align long reading text at the start of its line, so that each line begins at the same edge and the other edge stays ragged. Centre only short pieces such as a heading, a caption or one line of a card, and avoid justified text unless hyphenation is on and the column is wide. Use the start and end values, not left and right, so that the layout flips in right-to-left languages. On a small screen, keep paragraphs aligned to the start and never centre a long paragraph.'
+usedFor: 'Alignment decides where the eye comes to rest as each line ends. A shared start edge gives paragraphs, lists and forms a steady place to begin, while centred text suits short headings, hero lines and empty-state messages. Justified text appears in newspapers and print-like layouts, but it can open uneven gaps between words.'
 checks:
   - 'Paragraphs of body text start at the same edge on every line.'
   - 'Only short pieces of text, such as headings, are centred.'

@@ -9,6 +9,14 @@ import {
   variantRecordPaths,
 } from './variant-record.ts'
 
+/** What Drawer is used for, as its file writes it. */
+const DRAWER_USED_FOR =
+  'A list of orders or a set of filters opens a panel from the screen edge while the page stays in sight behind it. The person reads or edits one row in context without losing their place. A drawer suits a quick look better than a decision that must be answered first.'
+
+/** What Modal is used for, as its file writes it. */
+const MODAL_USED_FOR =
+  'Some questions must be answered before anything else happens: delete this file for good, discard unsaved work, finish this step to continue. A modal puts that single question in front of everything and holds the page until the person answers. Lighter matters belong in a drawer.'
+
 /** Drawer as its file reads: a draft entry with three checks. */
 const DRAWER_FILE: ContentFile = {
   path: 'content/atlas/components/drawer.mdx',
@@ -25,7 +33,7 @@ const DRAWER_FILE: ContentFile = {
     ],
     describedAsJa: ['画面に出る部品', '名前を知らない部品'],
     notTheSameAs: [{ entry: 'modal', difference: 'blocks the page behind it' }],
-    prompt: 'Open the details in a drawer anchored to the right edge.',
+    usedFor: DRAWER_USED_FOR,
     checks: [
       'Escape closes the drawer.',
       'Focus returns to the control that opened the drawer.',
@@ -58,7 +66,7 @@ const MODAL_FILE: ContentFile = {
     describedAs: ['popup that blocks the page', 'blocks the page'],
     describedAsJa: ['画面に出る部品', '名前を知らない部品'],
     notTheSameAs: [{ entry: 'drawer', difference: 'is anchored to an edge' }],
-    prompt: 'Ask for the confirmation in a modal dialog.',
+    usedFor: MODAL_USED_FOR,
     checks: [
       'Escape closes the dialog.',
       'Focus returns.',
@@ -97,7 +105,6 @@ const PUSH_FILE: VariantFile = {
     origin: 'original',
     credit: 'Made for this site, November 2026',
     keptBecause: 'The list stays readable and usable while one row is edited.',
-    prompt: 'Open the details in a drawer that pushes the list narrower.',
     platform: 'web',
     movesByItself: false,
     stillState: 'open',
@@ -117,7 +124,6 @@ const CONFIRM_FILE: VariantFile = {
     origin: 'original',
     credit: 'Made for this site, November 2026',
     keptBecause: 'One question, two answers.',
-    prompt: 'Ask for the confirmation in a modal dialog with two buttons.',
     platform: 'web',
     movesByItself: false,
     stillState: 'open',
@@ -125,7 +131,7 @@ const CONFIRM_FILE: VariantFile = {
   },
 }
 
-test("gives an agent a variant's facts, its Prompt, its entry's checks and its two addresses", () => {
+test("gives an agent a variant's facts, what its entry is used for, its entry's checks and its two addresses", () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
@@ -146,7 +152,8 @@ test("gives an agent a variant's facts, its Prompt, its entry's checks and its t
     origin: 'original',
     credit: 'Made for this site, November 2026',
     keptBecause: 'The list stays readable and usable while one row is edited.',
-    prompt: 'Open the details in a drawer that pushes the list narrower.',
+    usedFor:
+      'A list of orders or a set of filters opens a panel from the screen edge while the page stays in sight behind it. The person reads or edits one row in context without losing their place. A drawer suits a quick look better than a decision that must be answered first.',
     platform: 'web',
     checks: [
       'Escape closes the drawer.',

@@ -15,7 +15,7 @@ describedAsJa:
   - '長い行が途中で切れて、最後に「…」が付いたもの'
   - '折り返さず、切れた所に「…」が出る題名'
 notTheSameAs: []
-prompt: 'Cut text that does not fit its box at one line or a fixed number of lines, and mark the cut with an ellipsis. Make the full text available through a tooltip, a link, an expand control or a detail view, because text with an ellipsis and no way to read the rest is not accessible. Keep the whole text in the markup so that a screen reader reads all of it, and never truncate key information such as a price or a status. On a small screen, allow more lines or wrap the text, and keep the way to read the rest reachable by touch and by keyboard.'
+usedFor: 'A table cell, a list row or a notification header has a fixed amount of space and unpredictable text. Cutting a long title with an ellipsis keeps rows even and the layout intact, at the cost of hiding the end. So the full text should stay reachable on hover, by a link or behind a control that expands it. Key facts like prices and statuses never get cut.'
 checks:
   - 'A line that is too long ends with an ellipsis.'
   - 'The full text can be read through a tooltip, a link or an expand control.'

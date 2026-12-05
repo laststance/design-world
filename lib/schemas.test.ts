@@ -13,6 +13,10 @@ import {
   VARIANT_ID,
 } from './schemas.ts'
 
+/** What a Drawer is used for, as the entry fixtures give it: 3 sentences, 265 characters. */
+const USED_FOR =
+  'A list of orders or a set of filters opens a panel from the screen edge while the page stays in sight behind it. The person reads or edits one row in context without losing their place. A drawer suits a quick look better than a decision that must be answered first.'
+
 test('accepts an entry frontmatter with every key', () => {
   // Arrange
   const frontmatter = {
@@ -28,7 +32,7 @@ test('accepts an entry frontmatter with every key', () => {
     ],
     describedAsJa: ['右から出てくるパネル', '横から開く板'],
     notTheSameAs: [{ entry: 'modal', difference: 'blocks the page' }],
-    prompt: 'Open the details in a drawer.',
+    usedFor: USED_FOR,
     checks: ['Escape closes it.', 'Focus returns.', 'It has a close button.'],
     read: [
       {
@@ -61,7 +65,7 @@ test('accepts an entry frontmatter with every key', () => {
   expect(result.success).toBe(true)
 })
 
-test('refuses an entry frontmatter without a Prompt, naming the key', () => {
+test('refuses an entry frontmatter without a Used for, naming the key', () => {
   // Arrange
   const frontmatter = {
     title: 'Drawer',
@@ -83,7 +87,7 @@ test('refuses an entry frontmatter without a Prompt, naming the key', () => {
   const result = TERM_PAGE.safeParse(frontmatter)
 
   // Assert
-  expect(result.error?.issues.map((issue) => issue.path)).toEqual([['prompt']])
+  expect(result.error?.issues.map((issue) => issue.path)).toEqual([['usedFor']])
 })
 
 test('refuses an entry with fewer than three checks', () => {
@@ -99,7 +103,7 @@ test('refuses an entry with fewer than three checks', () => {
     ],
     describedAsJa: ['右から出てくるパネル', '横から開く板'],
     notTheSameAs: [{ entry: 'modal', difference: 'blocks the page' }],
-    prompt: 'Open the details in a drawer.',
+    usedFor: USED_FOR,
     checks: ['Escape closes it.', 'Focus returns.'],
     read: [],
     see: [],
@@ -125,7 +129,7 @@ test('refuses an entry that writes the same check twice, naming the place of the
     ],
     describedAsJa: ['右から出てくるパネル', '横から開く板'],
     notTheSameAs: [{ entry: 'modal', difference: 'blocks the page' }],
-    prompt: 'Open the details in a drawer.',
+    usedFor: USED_FOR,
     checks: [
       'Escape closes it.',
       'Focus returns.',
@@ -150,6 +154,185 @@ test('refuses an entry that writes the same check twice, naming the place of the
   ])
 })
 
+test('refuses a Used for of one sentence, naming how many it has and how many belong there', () => {
+  // Arrange
+  const frontmatter = {
+    title: 'Drawer',
+    description: 'A drawer is a panel anchored to an edge of the screen.',
+    area: 'components',
+    otherNames: [],
+    describedAs: [
+      'panel that slides in from the right',
+      'slides in from the right',
+    ],
+    describedAsJa: ['右から出てくるパネル', '横から開く板'],
+    notTheSameAs: [{ entry: 'modal', difference: 'blocks the page' }],
+    usedFor:
+      'A list of orders or a set of filters opens a panel from the screen edge while the page stays in sight behind it, and the person reads or edits one row in context without losing their place in the list or having to answer anything first.',
+    checks: ['Escape closes it.', 'Focus returns.', 'It has a close button.'],
+    read: [],
+    see: [],
+  }
+
+  // Act
+  const result = TERM_PAGE.safeParse(frontmatter)
+
+  // Assert
+  expect(
+    result.error?.issues.map((issue) => [issue.path, issue.message]),
+  ).toEqual([[['usedFor'], 'has 1 sentence: write 2 to 4.']])
+})
+
+test('refuses a Used for of five sentences, however short each is', () => {
+  // Arrange
+  const frontmatter = {
+    title: 'Drawer',
+    description: 'A drawer is a panel anchored to an edge of the screen.',
+    area: 'components',
+    otherNames: [],
+    describedAs: [
+      'panel that slides in from the right',
+      'slides in from the right',
+    ],
+    describedAsJa: ['右から出てくるパネル', '横から開く板'],
+    notTheSameAs: [{ entry: 'modal', difference: 'blocks the page' }],
+    usedFor:
+      'A panel opens from the screen edge over a list of orders. The page stays in sight behind it. The person reads one row. They edit it in context without losing their place. Then they close the panel and go on scanning the list they were on before.',
+    checks: ['Escape closes it.', 'Focus returns.', 'It has a close button.'],
+    read: [],
+    see: [],
+  }
+
+  // Act
+  const result = TERM_PAGE.safeParse(frontmatter)
+
+  // Assert
+  expect(
+    result.error?.issues.map((issue) => [issue.path, issue.message]),
+  ).toEqual([[['usedFor'], 'has 5 sentences: write 2 to 4.']])
+})
+
+test('refuses a Used for under 200 characters, naming how long it is', () => {
+  // Arrange
+  const frontmatter = {
+    title: 'Drawer',
+    description: 'A drawer is a panel anchored to an edge of the screen.',
+    area: 'components',
+    otherNames: [],
+    describedAs: [
+      'panel that slides in from the right',
+      'slides in from the right',
+    ],
+    describedAsJa: ['右から出てくるパネル', '横から開く板'],
+    notTheSameAs: [{ entry: 'modal', difference: 'blocks the page' }],
+    usedFor: 'Opens a panel. Keeps the page.',
+    checks: ['Escape closes it.', 'Focus returns.', 'It has a close button.'],
+    read: [],
+    see: [],
+  }
+
+  // Act
+  const result = TERM_PAGE.safeParse(frontmatter)
+
+  // Assert
+  expect(
+    result.error?.issues.map((issue) => [issue.path, issue.message]),
+  ).toEqual([[['usedFor'], 'has 30 characters: write 200 to 400.']])
+})
+
+test('refuses a Used for over 400 characters, naming how long it is', () => {
+  // Arrange
+  const frontmatter = {
+    title: 'Drawer',
+    description: 'A drawer is a panel anchored to an edge of the screen.',
+    area: 'components',
+    otherNames: [],
+    describedAs: [
+      'panel that slides in from the right',
+      'slides in from the right',
+    ],
+    describedAsJa: ['右から出てくるパネル', '横から開く板'],
+    notTheSameAs: [{ entry: 'modal', difference: 'blocks the page' }],
+    usedFor:
+      'A list of orders or a set of filters opens a panel from the screen edge while the page stays in sight behind it. The person reads or edits one row in context without losing their place, and the panel can hold the whole form of an item, its history, its notes and its attachments, so that nothing has to open in a second window. A drawer suits a quick look better than a decision that must be answered first.',
+    checks: ['Escape closes it.', 'Focus returns.', 'It has a close button.'],
+    read: [],
+    see: [],
+  }
+
+  // Act
+  const result = TERM_PAGE.safeParse(frontmatter)
+
+  // Assert
+  expect(
+    result.error?.issues.map((issue) => [issue.path, issue.message]),
+  ).toEqual([[['usedFor'], 'has 407 characters: write 200 to 400.']])
+})
+
+test('refuses a Used for that holds the retired word in any case, naming the word as the text writes it', () => {
+  // Arrange
+  const frontmatter = {
+    title: 'Drawer',
+    description: 'A drawer is a panel anchored to an edge of the screen.',
+    area: 'components',
+    otherNames: [],
+    describedAs: [
+      'panel that slides in from the right',
+      'slides in from the right',
+    ],
+    describedAsJa: ['右から出てくるパネル', '横から開く板'],
+    notTheSameAs: [{ entry: 'modal', difference: 'blocks the page' }],
+    usedFor:
+      'A list of orders opens a panel from the screen edge while the page stays in sight behind it. The person writes a prompt for the row, or reads the Prompts already there, and then closes the panel to go on with the list. A drawer suits a quick look better than a decision that must be answered first.',
+    checks: ['Escape closes it.', 'Focus returns.', 'It has a close button.'],
+    read: [],
+    see: [],
+  }
+
+  // Act
+  const result = TERM_PAGE.safeParse(frontmatter)
+
+  // Assert
+  expect(
+    result.error?.issues.map((issue) => [issue.path, issue.message]),
+  ).toEqual([
+    [
+      ['usedFor'],
+      'holds the retired word "prompt": say where the thing is usually used and what job it does there.',
+    ],
+  ])
+})
+
+test('accepts a Used for of exactly 200 characters and one of exactly 400, each of two sentences', () => {
+  // Arrange
+  const entryWith = (usedFor: string): unknown => ({
+    title: 'Drawer',
+    description: 'A drawer is a panel anchored to an edge of the screen.',
+    area: 'components',
+    otherNames: [],
+    describedAs: [
+      'panel that slides in from the right',
+      'slides in from the right',
+    ],
+    describedAsJa: ['右から出てくるパネル', '横から開く板'],
+    notTheSameAs: [{ entry: 'modal', difference: 'blocks the page' }],
+    usedFor,
+    checks: ['Escape closes it.', 'Focus returns.', 'It has a close button.'],
+    read: [],
+    see: [],
+  })
+  const at200 = `A${'a'.repeat(98)}. B${'b'.repeat(97)}.`
+  const at400 = `A${'a'.repeat(198)}. B${'b'.repeat(197)}.`
+
+  // Act
+  const results = [at200, at400].map(
+    (usedFor) => TERM_PAGE.safeParse(entryWith(usedFor)).success,
+  )
+
+  // Assert
+  expect(results).toEqual([true, true])
+})
+
 test('refuses an entry described by one phrase, or by six, naming the key and how many belong there: two to five ways people describe the thing before they know its name', () => {
   // Arrange
   const describedByTwo = {
@@ -163,7 +346,7 @@ test('refuses an entry described by one phrase, or by six, naming the key and ho
     ],
     describedAsJa: ['右から出てくるパネル', '横から開く板'],
     notTheSameAs: [{ entry: 'modal', difference: 'blocks the page' }],
-    prompt: 'Open the details in a drawer.',
+    usedFor: USED_FOR,
     checks: ['Escape closes it.', 'Focus returns.', 'It has a close button.'],
     read: [],
     see: [],
@@ -259,7 +442,7 @@ test('refuses an area outside the fourteen', () => {
     ],
     describedAsJa: ['右から出てくるパネル', '横から開く板'],
     notTheSameAs: [{ entry: 'modal', difference: 'blocks the page' }],
-    prompt: 'Open the details in a drawer.',
+    usedFor: USED_FOR,
     checks: ['Escape closes it.', 'Focus returns.', 'It has a close button.'],
     read: [],
     see: [],
@@ -308,7 +491,6 @@ test('accepts a variant with every key', () => {
     origin: 'original',
     credit: 'Made for this site, November 2026',
     keptBecause: 'The page stays in view but dimmed.',
-    prompt: 'Open the details in a drawer from the right.',
     platform: 'web',
     movesByItself: false,
     stillState: 'open',
@@ -331,7 +513,6 @@ test('refuses an unknown key in a variant', () => {
     origin: 'original',
     credit: 'Made for this site, November 2026',
     keptBecause: 'The page stays in view but dimmed.',
-    prompt: 'Open the details in a drawer from the right.',
     platform: 'web',
     movesByItself: false,
     stillState: 'open',
@@ -357,7 +538,6 @@ test('refuses a still state that no specimen can start in, naming the two it can
     origin: 'original',
     credit: 'Made for this site, November 2026',
     keptBecause: 'The page stays in view but dimmed.',
-    prompt: 'Open the details in a drawer from the right.',
     platform: 'web',
     movesByItself: false,
     stillState: 'Closed',
@@ -387,7 +567,6 @@ test('accepts chosen on a variant from a trial', () => {
     origin: 'trial',
     credit: 'Trial, November 2026',
     keptBecause: 'The list stays readable.',
-    prompt: 'Open the details in a drawer that pushes the list.',
     platform: 'web',
     movesByItself: false,
     stillState: 'open',
@@ -412,7 +591,6 @@ test('a find or a trial names the capture or the session it came from by its has
     title: 'Push',
     credit: 'Seen in a mail application, November 2026',
     keptBecause: 'The list stays readable.',
-    prompt: 'Open the details in a drawer that pushes the list.',
     platform: 'web',
     movesByItself: false,
     stillState: 'open',
@@ -453,7 +631,6 @@ test('refuses the hash of a source on a variant made for this site, which came f
     origin: 'original',
     credit: 'Made for this site, November 2026',
     keptBecause: 'The list stays readable.',
-    prompt: 'Open the details in a drawer that pushes the list.',
     platform: 'web',
     movesByItself: false,
     stillState: 'open',
@@ -485,7 +662,6 @@ test('refuses a hash of a source that is no SHA-256, saying how one is written',
     origin: 'found',
     credit: 'Seen in a mail application, November 2026',
     keptBecause: 'The list stays readable.',
-    prompt: 'Open the details in a drawer that pushes the list.',
     platform: 'web',
     movesByItself: false,
     stillState: 'open',
@@ -516,7 +692,6 @@ test('refuses chosen on a variant that is not from a trial', () => {
     origin: 'original',
     credit: 'Made for this site, November 2026',
     keptBecause: 'The list stays readable.',
-    prompt: 'Open the details in a drawer that pushes the list.',
     platform: 'web',
     movesByItself: false,
     stillState: 'open',
@@ -547,7 +722,6 @@ test('refuses a variant id that does not start with its entry id', () => {
     origin: 'original',
     credit: 'Made for this site, November 2026',
     keptBecause: 'The list stays readable.',
-    prompt: 'Open the details in a drawer that pushes the list.',
     platform: 'web',
     movesByItself: false,
     stillState: 'open',
@@ -570,7 +744,6 @@ test('quotes both the id and the entry when a variant id does not start with its
     origin: 'original',
     credit: 'Made for this site, November 2026',
     keptBecause: 'The list stays readable.',
-    prompt: 'Open the details in a drawer that pushes the list.',
     platform: 'web',
     movesByItself: false,
     stillState: 'open',
@@ -595,7 +768,6 @@ test('refuses a reason for keeping a variant that runs over one line', () => {
     origin: 'original',
     credit: 'Made for this site, November 2026',
     keptBecause: 'The list stays readable.\nAnd usable.',
-    prompt: 'Open the details in a drawer that pushes the list.',
     platform: 'web',
     movesByItself: false,
     stillState: 'open',
@@ -843,7 +1015,7 @@ test('an entry and a variant may say which kinds of site they are for, each one 
     ],
     describedAsJa: ['右から出てくるパネル', '横から開く板'],
     notTheSameAs: [{ entry: 'modal', difference: 'blocks the page' }],
-    prompt: 'Open the details in a drawer.',
+    usedFor: USED_FOR,
     checks: ['Escape closes it.', 'Focus returns.', 'It has a close button.'],
     read: [],
     see: [],
@@ -855,7 +1027,6 @@ test('an entry and a variant may say which kinds of site they are for, each one 
     origin: 'original',
     credit: 'Made for this site, November 2026',
     keptBecause: 'The page stays in view but dimmed.',
-    prompt: 'Open the details in a drawer from the right.',
     platform: 'web',
     movesByItself: false,
     stillState: 'open',
@@ -929,7 +1100,7 @@ test('an entry is described in Japanese too, by two to five phrases that hold Ja
       'panel that slides in from the right',
       'slides in from the right',
     ],
-    prompt: 'Open the details in a drawer.',
+    usedFor: USED_FOR,
     checks: ['Escape closes it.', 'Focus returns.', 'It has a close button.'],
     read: [],
   }
@@ -973,7 +1144,7 @@ test('an entry may leave out its near entries and its places to see, and may say
       'slides in from the right',
     ],
     describedAsJa: ['右から出てくるパネル', '横から開く板'],
-    prompt: 'Open the details in a drawer.',
+    usedFor: USED_FOR,
     checks: ['Escape closes it.', 'Focus returns.', 'It has a close button.'],
     read: [],
   }
@@ -1006,7 +1177,6 @@ test('a variant names the file of its specimen under specimens/, a React compone
     origin: 'original',
     credit: 'Made for this site, November 2026',
     keptBecause: 'The page stays in view but dimmed.',
-    prompt: 'Open the details in a drawer from the right.',
     platform: 'web',
     movesByItself: false,
     stillState: 'open',
@@ -1062,7 +1232,6 @@ test('a variant’s file says nothing of a review: a status or the hash of a rev
     origin: 'original',
     credit: 'Made for this site, November 2026',
     keptBecause: 'The page stays in view but dimmed.',
-    prompt: 'Open the details in a drawer from the right.',
     platform: 'web',
     movesByItself: false,
     stillState: 'open',

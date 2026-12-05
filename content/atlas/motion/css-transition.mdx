@@ -18,7 +18,7 @@ notTheSameAs:
     difference: 'runs through set steps with no change of state to start it'
   - entry: hover-effect
     difference: 'the visual change itself; a transition only smooths it'
-prompt: 'Animate a change of state with a CSS transition on the exact properties that change, such as background-color, opacity and transform, and never on all properties. Give each transition a duration of about 150 to 300 ms and an explicit easing curve, and put the transition on the base state so that it also plays when the state changes back. Run the same change on keyboard focus as on hover, and drop the movement when the user asks for reduced motion. On a touch screen, do not hide content or actions behind a hover change.'
+usedFor: 'When a button changes color under the pointer, a switch slides to its new position, or a panel grows after a click, a transition carries the interface from one state to the next. The short in-between moment tells the person that their action registered and what changed. Without it, states snap into place, which feels abrupt and makes changes harder to follow.'
 checks:
   - 'Hovering the control changes its colour over about 200 ms instead of at once.'
   - 'Moving the pointer away plays the change back smoothly to the start.'

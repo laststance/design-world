@@ -18,7 +18,7 @@ notTheSameAs:
     difference: 'space inside the border, between the border and the content'
   - entry: gutter
     difference: 'space between the columns of a grid'
-prompt: "Use margin to put space outside an element's border so that it keeps neighbours at a distance, and take the lengths from the spacing scale instead of one-off numbers. Prefer a margin on one side only, usually the bottom or the start of a block, so that the spacing rule is easy to follow, and remember that vertical margins of neighbouring blocks can merge into one. Use automatic side margins to centre a block of fixed width, and use logical sides so that the layout also works for right-to-left text. Keep the outer margins of the page smaller on a phone than on a wide screen."
+usedFor: "Margins decide how far a block stands from the things around it, such as a heading from the paragraph above, a card from its neighbour or a page from the window edge. Good use groups related items closely and sets unrelated ones apart. It is the usual tool for separating the items of a stack, where the gap between two blocks matters more than either block's own size."
 checks:
   - 'A block with automatic side margins sits in the middle of its container.'
   - 'Two stacked blocks are separated by their larger margin and not by the sum.'

@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "Six-digit, three-digit, case, transparency and a live valid or invalid check of a typed code.",
-  "prompt": "Accept a color written as a hash sign followed by three, four, six or eight hexadecimal digits, and read it without regard to letter case. Show the code in a text field beside a swatch, validate as the person types, and reject any character that is not 0 to 9 or a to f. Expand a three-digit code by doubling each digit, read the last pair as transparency when it is present, and keep the stored value in one fixed form.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

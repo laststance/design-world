@@ -19,7 +19,7 @@ describedAsJa:
 notTheSameAs:
   - entry: insertion-caret
     difference: 'the blinking line inside text, not the shape that follows the mouse'
-prompt: 'Show a pointer shape that matches what lies under it: an arrow by default, a pointing hand over links and buttons, a text beam over editable text, a resize shape on edges that can be dragged, a grabbing hand during a drag, and a busy shape while the app works. Change the shape on hover only, and never rely on it alone, since keyboard and touch users never see it. Do not hide the pointer or swap it for a custom image unless the image is as clear and follows the mouse without lag. On a touch screen there is no pointer, so give every one of these states a visible focus or pressed style as well.'
+usedFor: 'Aiming happens through the pointer on any computer with a mouse or trackpad, and its shape is a quiet signal. An arrow means an ordinary area, a hand means a link, a text beam means typing is possible, and a busy shape means the app is working. It tells the person in advance what pressing or dragging will do. The blinking line inside text is a different thing, the insertion caret.'
 checks:
   - 'Over a link the pointer becomes a pointing hand.'
   - 'Over editable text the pointer becomes a text beam.'

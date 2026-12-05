@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "4, 8 and 12 column grids drawn as amber stripes with blocks spanning them, and radios that move one page between the three grids.",
-  "prompt": "Divide the page into a fixed number of columns with gutters and outer margins, such as four on a phone, eight on a tablet and twelve on a wide screen, and align every block of content to its columns. Let blocks span a whole number of columns, take gutter and margin sizes from the spacing scale, and change the column count at set breakpoints so that the structure stays clear at each width. Add a development switch that overlays the columns on the page so that misaligned items are easy to spot, and do not let content cross a gutter by accident.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

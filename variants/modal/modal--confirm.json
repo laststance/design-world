@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, November 2026",
   "keptBecause": "One question, two answers, nothing else on the screen.",
-  "prompt": "Ask for the confirmation in a modal dialog centred on the screen with a title, one sentence and two buttons. Make the page behind it inert, put focus on the safe answer when it opens, close it on Escape, and return focus to the control that opened it.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "open",

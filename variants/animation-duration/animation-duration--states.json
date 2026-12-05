@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "Four dots with 100, 200, 300 and 500 ms, all started by one checkbox so the reader compares the travel time.",
-  "prompt": "Set the duration of each interface animation by its distance and purpose: about 100 ms for small feedback such as a press or a toggle, 200 to 300 ms for menus and small panels, and up to 500 ms for large changes that cover much of the screen. Make an exit shorter than the matching entrance. Keep the durations in one set of named tokens, not as numbers spread through the styles. When the user asks for reduced motion, shorten or remove the movement but show the end state and move focus at once, and never make a keyboard action wait while an animation plays.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

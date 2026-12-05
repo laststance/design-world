@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "Success, warning, error and info messages in light and dark values, each with an icon and a word.",
-  "prompt": "Define a small set of named colors by meaning: success, warning, danger and info, each with a background, a border and a text value. Use them for messages, form states and status labels, and use each one only for its own meaning in every part of the product. Always pair the color with an icon or a word so that meaning never depends on color alone, and test every pair for contrast in the light and the dark theme.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

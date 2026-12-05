@@ -22,7 +22,7 @@ notTheSameAs:
     difference: 'shows measured progress, not the shape of coming content'
   - entry: empty-state
     difference: 'shows when there is nothing to show, not while loading'
-prompt: 'While content loads, show grey blocks with the same size, position and rounded shape as the text, images and cards that will replace them, so that the layout does not jump when the real content arrives. Add a slow shimmer that sweeps across the blocks, and make the blocks still when the person has asked for reduced motion. Hide the blocks from screen readers, give the loading region a polite status such as "Loading", and swap in the real content without moving focus. Use it where the layout of the result is known, replace it with an error message and a retry action if the load fails, and use a spinner when the shape of the result is unknown.'
+usedFor: 'While data is still on its way, feeds, dashboards and profile screens show grey blocks where the text lines, pictures and cards will go. That keeps the wait steady: the person sees the layout early and nothing jumps when the content arrives. Unlike a spinner, the blocks hint at what is coming. Unlike an empty state, they say that content exists and is only late.'
 checks:
   - 'The placeholder blocks have the same size and position as the content that replaces them.'
   - 'The page layout does not shift when the real content arrives.'

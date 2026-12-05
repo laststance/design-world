@@ -15,7 +15,7 @@ describedAsJa:
   - 'ホーム、店、靴のように並ぶ現在地のリンク'
   - 'ページの位置を示す上部の道すじ'
 notTheSameAs: []
-prompt: 'Show a row of links from the home page down to the parent of the current page, separated by a chevron or a slash, with the current page last as plain text. Wrap them in a navigation landmark named breadcrumb, mark the last item as the current page, and keep the row above the page title. When the trail is too long, collapse the middle items into a menu that keeps the first and the last, and on a small screen show only the link back to the parent.'
+usedFor: 'Documentation sets, catalogues and admin areas have many levels, and a person who arrives deep inside one from a search result needs to see how it fits. Breadcrumbs under the header give that orientation and a quick way up to any parent level, with no repeated presses of Back. The last item also confirms which page the person has reached.'
 checks:
   - 'Every item but the last is a link to the page at that level.'
   - 'The current page is plain text and is marked as the current page.'

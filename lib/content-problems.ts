@@ -18,6 +18,7 @@ export const CONTENT_PROBLEMS = {
   DW1107: 'A variant that is no trial says whether it was chosen',
   DW1108: 'A find or a trial lacks the hash of its source',
   DW1109: 'A variant made for this site has the hash of a source',
+  DW1112: 'The Used for of an entry breaks its writing rule',
   DW1201: 'An entry is not at content/atlas/<area>/<entry-id>.mdx',
   DW1202: 'An entry names another area than its folder',
   DW1203: 'A page whose address comes from its file sets a slug',

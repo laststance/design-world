@@ -18,7 +18,7 @@ notTheSameAs:
     difference: 'space outside the border, between neighbouring elements, not inside it'
   - entry: gutter
     difference: 'the gap between columns or cards, set by the layout'
-prompt: "Add padding inside the element, between its content and its border, and take every value from the spacing scale (for example 8 px, 16 px and 24 px) instead of one-off numbers. Let the element's background and border enclose the padded area, and do not use padding to separate one element from the next; use margin or a gap for that. Give a control such as a button more padding on its sides than at its top and bottom, and keep the whole padded area clickable. On a small screen, reduce the padding by one step, but keep each touch target at least 44 px tall."
+usedFor: 'A button label pressed against its border looks cramped and is hard to hit, which is why buttons, form fields, cards and menu rows all carry padding. It makes a control feel solid and big enough for a finger, because the whole padded area answers a tap. Too little leaves content jammed against the edge, and too much wastes the screen.'
 checks:
   - "The element's background colour fills the padded area."
   - 'Setting the padding to 0 puts the content flush against the border.'

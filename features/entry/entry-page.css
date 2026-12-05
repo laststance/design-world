@@ -12,23 +12,13 @@
 }
 
 /* An entry page's top is tighter than Blume's article top, so that at 1280 by 720 the definition, the whole stage
-   and the copy control are inside the first screen. */
+   and the side column are inside the first screen. */
 #blume-content:has([data-entry-page]) {
   padding-top: var(--space-12);
 }
 
 #blume-content article:has([data-entry-page]) > h1 + p.text-lg {
   margin-top: var(--space-8);
-}
-
-/* Text hidden from sight but read out: the live regions of the copy controls. */
-[data-entry-page] .entry-visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 /* The resets come first; each class rule below has the same weight and so wins by coming later. */
@@ -186,24 +176,6 @@
   border-bottom: 1px solid var(--line);
 }
 
-[data-entry-page] .entry-prompt-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-12);
-  margin-top: var(--space-16);
-  margin-bottom: var(--space-8);
-}
-
-[data-entry-page] .entry-prompt-head .entry-label {
-  margin: 0;
-}
-
-/* The section heads with a control beside the heading (Prompt and its "Copy") keep it at the right. */
-[data-entry-page] .entry-section-head .copy-control {
-  margin-left: auto;
-}
-
 [data-entry-page] .entry-variant h3 {
   color: var(--fg);
   font-size: var(--type-heading-4);
@@ -241,22 +213,15 @@
   margin-top: 0;
 }
 
-/* A Prompt is set in the mono face, at the size of text to read, in a block of its own to copy from. */
-[data-entry-page] .entry-prompt {
-  padding: var(--space-16) var(--space-20);
-  border: 1px solid var(--line);
-  border-radius: var(--r-card);
-  background: var(--s1);
+/* What the thing is used for is text to read, at the compact reading size, in the text colour. */
+[data-entry-page] .entry-used-for {
   color: var(--fg);
-  font-family: var(--blume-font-mono);
   font-size: var(--type-compact);
   line-height: 1.65;
-  letter-spacing: 0;
-  white-space: pre-wrap;
 }
 
-[data-entry-page] .entry-section > .entry-prompt {
-  margin-top: var(--space-20);
+[data-entry-page] .entry-variant .entry-used-for {
+  margin-top: var(--space-8);
 }
 
 /* Read and See: publisher and kind, then the title and what to look for, then the state. */
@@ -335,14 +300,13 @@
   }
 }
 
-/* ---------- The first screen: the stage at the left; the Prompt, the checks and the copy control at the right ---------- */
+/* ---------- The first screen: the stage at the left; what the thing is used for and the checks at the right ---------- */
 
-/* One column (stage, then Prompt and checks) until the page is wide enough for the stage to keep at least 0.6 of a
-   1024px window (615px) beside a column of the Prompt; then two. That takes 900px, which the page has beside the
-   sidebar from a window of 1264px on; the width in rem follows the sidebar, which grows with the reader's text. It is
-   the window that is asked, not a container: the copy control is fixed to the screen where the two stack, and before
-   Safari 18.4, Chrome 129 and Firefox 133 a size container holds what is fixed inside it. Beside the Prompt, where the
-   window is scaled (a fine primary pointer, a laptop with a touch screen too), the first screen is never wider than
+/* One column (stage, then Used for and checks) until the page is wide enough for the stage to keep at least 0.6 of a
+   1024px window (615px) beside a side column; then two. That takes 900px, which the page has beside the sidebar from
+   a window of 1264px on; the width in rem follows the sidebar, which grows with the reader's text. It is the window
+   that is asked, not a container. Beside the side column, where the window is scaled (a fine primary pointer, a
+   laptop with a touch screen too), the first screen is never wider than
    lets the stage's whole picture show under the title and the definition: the stage takes 68% of it less the gap,
    --first-screen-top is where the stage's view starts, with 8px to spare (lower on a device with a touch screen, whose
    targets above the stage are taller), and on such a device the picture starts below the label's strip
@@ -773,8 +737,8 @@
   font-weight: 500;
 }
 
-/* The right column: the copy control, the Prompt of the variant on the stage, and the checks. */
-[data-entry-page] .first-screen-prompt {
+/* The right column: what the thing is used for, and the checks. */
+[data-entry-page] .first-screen-side {
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
@@ -792,10 +756,6 @@
 [data-entry-page] .first-screen-count {
   margin-left: var(--space-6);
   font-weight: 400;
-}
-
-[data-entry-page] .first-screen-prompt-text {
-  padding: var(--space-12) var(--space-14);
 }
 
 [data-entry-page] .first-screen-checks {
@@ -830,61 +790,6 @@
   font-size: var(--type-ui);
 }
 
-/* ---------- The copy controls ---------- */
-
-[data-entry-page] .copy-control {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-10);
-}
-
-/* The copy control's pill may run to two lines: its label names the variant and counts the checks. */
-[data-entry-page] .copy-button {
-  display: inline-grid;
-  height: auto;
-  line-height: 1.2;
-  text-wrap: balance;
-  white-space: normal;
-}
-
-/* The label and "Copied" share one cell: the control is as wide as the wider of the two, and never changes width. */
-[data-entry-page] .copy-face {
-  display: inline-flex;
-  grid-area: 1 / 1;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-8);
-}
-
-[data-entry-page]
-  .copy-control[data-outcome='copied']
-  .copy-face[data-face='label'],
-[data-entry-page]
-  .copy-control:not([data-outcome='copied'])
-  .copy-face[data-face='copied'] {
-  visibility: hidden;
-}
-
-/* The page's one white control: the Prompt of the variant on the stage and every check. */
-[data-entry-page] .copy-control[data-tone='primary'] .copy-button {
-  min-height: 44px;
-  padding: var(--space-10) var(--space-20);
-  background: var(--fg);
-  color: var(--bg);
-  text-align: center;
-}
-
-[data-entry-page] .copy-control[data-tone='primary'] .copy-button:hover {
-  background: color-mix(in srgb, var(--fg) 90%, var(--bg));
-}
-
-/* The small dark "Copy" beside a single Prompt. */
-[data-entry-page] .copy-control[data-tone='quiet'] .copy-button {
-  height: 32px;
-  padding: 0 var(--space-12);
-}
-
 /* On a touch screen a pill is a 44px target by the pill's own rule (theme.css); these links are made one here. */
 @media (any-pointer: coarse) {
   .entry-page[data-entry-page] .first-screen-more,
@@ -894,101 +799,6 @@
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-  }
-}
-
-/* When the browser refuses the clipboard: the text, selected, with one line to copy it by hand. */
-[data-entry-page] .copy-by-hand {
-  display: grid;
-  gap: var(--space-8);
-  width: 100%;
-  padding: var(--space-12);
-  border: 1px solid var(--line-2);
-  border-radius: var(--r-card);
-  background: var(--s2);
-}
-
-[data-entry-page] .copy-by-hand-line {
-  color: var(--fg);
-  font-size: var(--type-compact);
-  line-height: 1.5;
-}
-
-[data-entry-page] .copy-by-hand-text {
-  width: 100%;
-  padding: var(--space-10) var(--space-12);
-  border: 1px solid var(--line-2);
-  border-radius: var(--r-card);
-  background: var(--s1);
-  color: var(--fg);
-  font-family: var(--blume-font-mono);
-  font-size: var(--type-compact);
-  line-height: 1.6;
-  resize: vertical;
-  /* Two lines of it at least, also in a window that is too short for the box */
-  min-height: 72px;
-}
-
-[data-entry-page] .copy-by-hand-close {
-  justify-self: start;
-  height: 32px;
-  padding: 0 var(--space-12);
-}
-
-/* Where the stage and the Prompt stack (a window under 1264px: a phone, a tablet, a small laptop), the copy control is
-   fixed to the bottom of the screen, so that it can always be pressed; it is never wider than 448px. The page keeps
-   room for it under everything else it holds, and a control the keyboard goes to comes to rest above it. */
-@media (max-width: 1263.98px), (max-width: 78.99rem) {
-  :root:has([data-entry-page]) {
-    scroll-padding-block-end: var(--space-96);
-  }
-
-  #blume-content:has([data-entry-page]) {
-    padding-bottom: var(--space-96);
-  }
-
-  [data-entry-page] .copy-control[data-tone='primary'] {
-    position: fixed;
-    right: 16px;
-    bottom: max(16px, env(safe-area-inset-bottom));
-    left: 16px;
-    z-index: 30;
-    flex-direction: column-reverse;
-    align-items: stretch;
-    max-width: 448px;
-    max-height: calc(100dvh - 32px);
-    margin-inline: auto;
-  }
-
-  /* The text to copy by hand scrolls inside the window, however short it is (a phone on its side, a page zoomed to
-     400%), and lies over the top bar, so that its line and its button can always be reached. */
-  [data-entry-page] .copy-control[data-tone='primary']:has(.copy-by-hand) {
-    z-index: 41;
-  }
-
-  [data-entry-page] .copy-control[data-tone='primary'] .copy-by-hand {
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-
-  [data-entry-page] .copy-control[data-tone='primary'] .copy-button {
-    flex: none;
-    box-shadow:
-      0 0 0 1px rgb(0 0 0 / 0.6),
-      0 10px 30px rgb(0 0 0 / 0.7);
-  }
-
-  .entry-page[data-entry-page]
-    .copy-control[data-tone='primary']
-    .copy-button:focus-visible {
-    box-shadow:
-      0 0 0 2px var(--bg),
-      0 10px 30px rgb(0 0 0 / 0.7);
-  }
-
-  [data-entry-page] .copy-control[data-tone='primary'] .copy-by-hand-text {
-    max-height: 40vh;
   }
 }
 
@@ -1008,22 +818,9 @@
     transition: opacity var(--dur-hint) ease-out;
   }
 
-  /* "Copied": the control pulses once and its tick draws itself. */
-  [data-entry-page] .copy-control[data-outcome='copied'] .copy-button {
-    animation: entry-copy-confirm var(--dur-pulse) ease-out;
-  }
-
-  /* The tick is always there, hidden: it draws itself each time the control reads "Copied". */
-  [data-entry-page] .copy-control[data-outcome='copied'] .copy-tick path {
-    stroke-dasharray: 16;
-    stroke-dashoffset: 16;
-    animation: entry-copy-tick var(--dur-draw) ease-out var(--delay-tick)
-      forwards;
-  }
-
   /* A switch of variant (variant-switch.ts says which way the reader went). The stage is a strip: the picture on it
      leaves to the side the reader came from as the next one comes in from the side they went to, both inside the
-     stage's own corners. The rest of the first screen moves as itself (live-switch.ts). */
+     stage's own corners. The tab's mark moves as itself (live-switch.ts). */
   ::view-transition-group(entry-stage-view) {
     overflow: clip;
     border-radius: var(--r-panel);
@@ -1048,7 +845,7 @@
   }
 
   /* Arrival (theme.css says how): after the title and the definition come the names and the page's actions, the
-     stage, the Prompt and the checks, then each section, none of them later than 380ms. */
+     stage, what the thing is used for and the checks, then each section, none of them later than 380ms. */
   [data-entry-page] > :is(.entry-top, section),
   [data-entry-page] .entry-first-screen > * {
     animation: var(--dur-arrive) var(--ease-out)
@@ -1067,16 +864,8 @@
     --arrive-step: 3;
   }
 
-  [data-entry-page] .entry-first-screen > .first-screen-prompt {
+  [data-entry-page] .entry-first-screen > .first-screen-side {
     --arrive-step: 4;
-  }
-
-  /* Stacked, the Prompt's column holds the copy control that is fixed to the screen: a block that moves would carry
-     the control with it, so this one only fades in. */
-  @media (max-width: 1263.98px), (max-width: 78.99rem) {
-    [data-entry-page] .entry-first-screen > .first-screen-prompt {
-      animation-name: site-content-in;
-    }
   }
 
   [data-entry-page] > section {
@@ -1093,18 +882,6 @@
 
   [data-entry-page] > section ~ section ~ section ~ section {
     --arrive-step: 8;
-  }
-}
-
-@keyframes entry-copy-confirm {
-  40% {
-    scale: 1.06;
-  }
-}
-
-@keyframes entry-copy-tick {
-  to {
-    stroke-dashoffset: 0;
   }
 }
 

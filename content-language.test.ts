@@ -62,8 +62,8 @@ const MINIMUM_WORDS_TO_JUDGE = 30
 const PAGE = /^---\n(?<head>[\s\S]*?)\n---\n(?<body>[\s\S]*)$/u
 
 /**
- * Reads what a file says to readers in English: a variant file by the values of its keys (the Prompt, the reason it
- * is kept and the other texts, never the keys' own names), and a page as it is written but for two keys of its
+ * Reads what a file says to readers in English: a variant file by the values of its keys (the reason it is kept and
+ * the other texts, never the keys' own names), and a page as it is written but for two keys of its
  * frontmatter: `describedAsJa`, an entry's descriptions in Japanese, which are Japanese by rule, and `search`, whose
  * keywords are made from the entry's other keys (the build fails when they differ) and so say nothing of their own.
  *

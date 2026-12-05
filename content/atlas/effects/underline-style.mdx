@@ -15,7 +15,7 @@ describedAsJa:
   - 'リンクの下の線で、実線・点線・波線があり、少し離して引くこともできる'
   - 'つづりの間違いの下に出る赤い波線'
 notTheSameAs: []
-prompt: 'Draw a line under text with a chosen style: solid for links, dotted or dashed for hints, and wavy for errors such as a misspelled word, and set its colour, thickness and distance from the text on purpose. Move the line a little lower than the default and make it skip over the descending parts of letters where it would touch them. Keep links recognisable by more than colour, which usually means keeping the underline, and let hover and focus change its thickness or colour. Do not underline text that is not a link, since people will try to click it.'
+usedFor: 'Underlines tell readers that a piece of text can be followed, and the style of the line adds meaning. A solid line marks a link, a wavy red one flags a spelling mistake, and a line set a little lower stays clear of the letters so a paragraph stays easy to read. Because color alone fails some readers, the line is often what makes a link recognizable.'
 checks:
   - 'Each underline style is clearly different from the others at normal reading size.'
   - 'The line sits clear of the descending parts of letters.'

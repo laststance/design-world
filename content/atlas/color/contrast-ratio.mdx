@@ -15,7 +15,7 @@ describedAsJa:
   - '文字が背景の色からどれだけはっきり浮き出るか'
   - '白地に薄い灰色で読みにくい文字'
 notTheSameAs: []
-prompt: 'Check every pair of text color and background color against the AA minimum: 4.5:1 for normal text, and 3:1 for large text and for the borders and icons of controls. Choose the colors of the light and dark themes separately and re-test each theme. Never use a lighter grey for placeholder, disabled or secondary text without measuring it first.'
+usedFor: 'Anyone reading in bright sunlight, on a cheap monitor or with weak eyesight depends on the gap between a color and the one behind it. Teams measure that gap for body text, placeholder text, icons and input borders and compare it with an accessibility minimum before a color pair ships. It decides whether pale gray captions are readable or only stylish, and every theme gets its own check.'
 checks:
   - 'Normal body text meets the AA minimum against its background.'
   - 'Large text meets the lower AA minimum against its background.'

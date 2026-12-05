@@ -20,7 +20,7 @@ notTheSameAs:
     difference: 'grey blocks in the shape of the coming content, not a ring'
   - entry: progress-bar
     difference: 'a bar that fills to show real progress'
-prompt: 'Show a small turning ring or another looping animation where the result will appear, or inside the button that started the work, for waits of unknown length. Give it an accessible name and a polite "Loading" status, and do not move focus. Show it only after a short delay so that quick loads show nothing, keep it long enough that it does not flash, and stop it the moment the work ends or replace it with an error message and a retry action if the work fails. With reduced motion turned on, turn the ring slowly or swap it for a still icon with the word "Loading", and use a progress bar instead when the share done is known.'
+usedFor: 'A press of a button, a page load or a payment in progress can leave the person wondering whether anything happened, and a small turning ring answers that. It offers reassurance during a wait of unknown length: the request was received, and pressing again is not needed. When the work can be measured, a progress bar says more. When the content has a known shape, a skeleton says more.'
 checks:
   - 'The spinner appears only after a short delay so that very fast loads show none.'
   - 'A screen reader announces a loading status when the spinner appears.'

@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "The browser's own details element: it opens, closes and takes focus with no script.",
-  "prompt": "Build one button, with a text label and a small arrow, that shows or hides a single block of related content under it. Report the expanded or collapsed state on the button for screen readers, toggle on Enter and Space, and turn the arrow to match the state. Keep the content in the page order right after the button, start collapsed unless the content is needed at once, and keep the target at least 44 pixels high on a touch screen.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

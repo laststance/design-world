@@ -18,7 +18,7 @@ const TAG = /<[^>]+>/gu
 /** The parts every decision page ends with, after its article, in their order. */
 const CLOSING_SECTIONS: readonly PageSection[] = [
   { id: 'read', titleHtml: 'Read' },
-  { id: 'prompt', titleHtml: 'Prompt' },
+  { id: 'used-for', titleHtml: 'Used for' },
   { id: 'check', titleHtml: 'Check' },
 ]
 
@@ -47,7 +47,7 @@ export function articleSectionsOf(articleHtml: string): PageSection[] {
 
 /**
  * Lists what the contents of a decision page link: the sections of its article, then the parts every decision ends
- * with (Read, Prompt, Check).
+ * with (Read, Used for, Check).
  *
  * `DecisionPage.astro` calls it with the article it rendered.
  *
@@ -56,7 +56,7 @@ export function articleSectionsOf(articleHtml: string): PageSection[] {
  *
  * @example
  * ```ts
- * decisionContents('<p>No heading.</p>').map((section) => section.id) // => ['read', 'prompt', 'check']
+ * decisionContents('<p>No heading.</p>').map((section) => section.id) // => ['read', 'used-for', 'check']
  * ```
  */
 export function decisionContents(articleHtml: string): PageSection[] {

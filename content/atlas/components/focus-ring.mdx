@@ -16,7 +16,7 @@ describedAsJa:
   - 'キーボードで選んだ部品を囲む線'
   - 'タブで移ると光る枠'
 notTheSameAs: []
-prompt: 'Show a clear outline around whichever control has keyboard focus, at least 2 pixels thick and offset a little from the edge, in a color that stands out from both the control and the page. Show it for keyboard navigation and hide it for mouse clicks on buttons, but always show it in text fields. Never remove the outline without a replacement, keep it visible in the dark theme and in forced colors mode, and make sure it is not clipped by a parent with hidden overflow.'
+usedFor: 'A person who moves through a page with the Tab key needs a sign of where they are among many buttons, links and fields. The ring marks the one control that will react to the next key press. That is orientation for keyboard users, and also protection against mistakes: Enter on the wrong control does the wrong thing. Mouse users rarely see it on buttons, so the page stays calm for them.'
 checks:
   - 'Pressing Tab shows an outline around each control in turn.'
   - 'A mouse click on a button does not show the outline and a text field always does.'

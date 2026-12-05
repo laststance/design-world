@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "Information, success, warning and error boxes, each with its own icon and word, plus a close control that removes one with no script.",
-  "prompt": "Show a short message in a colored box with an icon, a title or one line of text and, when needed, a link or a close button. Pick the tone by meaning: info, success, warning or error, and never rely on color alone. Announce the message to screen readers as a live message without moving focus, give any close button an accessible name, and on a small screen let the text wrap inside a full-width box.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",
