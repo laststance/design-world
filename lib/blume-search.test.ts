@@ -527,24 +527,13 @@ test('finds a page by the English word of a Japanese word of the question and th
   expect(routes?.[0]).toBe('/things/frame')
 })
 
-test('marks a word of the result that stands for a word of the question', () => {
+test('marks only the words of the question, not the words that stand for them', () => {
   // Arrange
-  const text = 'A big picture and a small one.'
+  const text = 'A big picture and a large photo.'
 
   // Act
   const marked = markedWords(text, 'large photo')
 
   // Assert
-  expect(marked).toEqual(['big', 'picture'])
-})
-
-test('marks the English word of the result that a Japanese word of the question stands for', () => {
-  // Arrange
-  const text = 'A button that opens a menu.'
-
-  // Act
-  const marked = markedWords(text, 'ボタン')
-
-  // Assert
-  expect(marked).toEqual(['button'])
+  expect(marked).toEqual(['large', 'photo'])
 })

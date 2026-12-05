@@ -163,7 +163,7 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
 diff --git a/src/components/layout/search/types.ts b/src/components/layout/search/types.ts
 --- a/src/components/layout/search/types.ts
 +++ b/src/components/layout/search/types.ts
-@@ -1,6 +1,14 @@
+@@ -1,6 +1,12 @@
  import { escape } from "html-escaper";
  
 -import { accentInsensitive } from "../../../search/fold.ts";
@@ -172,14 +172,12 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
 +  CJK_RUN,
 +  LATIN_SEPARATOR,
 +  STOP_WORDS,
-+  englishWordsOfJapanese,
 +  foldPlural,
-+  synonymGroupsOf,
 +} from "../../../search/words.ts";
  
  /** A single result rendered in the search dialog. */
  export interface SearchHit {
-@@ -98,38 +106,107 @@
+@@ -98,38 +104,92 @@
   */
  export const RESULT_POOL = 48;
  
@@ -209,8 +207,6 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
 +  term: string;
 +  /** The last word of a query, which matches by its start; every other word matches whole. */
 +  isTyped: boolean;
-+  /** The groups of words that stand for this one (`synonymGroupsOf`): a word of a text in one of them matches too. */
-+  groups: readonly string[];
 +}
 +
 +/**
@@ -227,19 +223,10 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
 +    if (piece === "" || STOP_WORDS.has(piece)) {
 +      continue;
 +    }
-+    const term = foldPlural(piece);
 +    words.push({
-+      groups: synonymGroupsOf(term),
 +      isTyped: position === pieces.length - 1,
-+      term,
++      term: foldPlural(piece),
 +    });
-+  }
-+  // A question typed in Japanese is also asked in English, as the index asks it
-+  for (const english of englishWordsOfJapanese(query.normalize("NFC"))) {
-+    if (!STOP_WORDS.has(english)) {
-+      const term = foldPlural(english);
-+      words.push({ groups: synonymGroupsOf(term), isTyped: false, term });
-+    }
 +  }
 +  return words;
 +};
@@ -256,12 +243,8 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
 +  if (words.length > 0) {
 +    for (const match of text.matchAll(TEXT_WORD)) {
 +      const folded = foldPlural(foldLatin(match[0].toLowerCase()));
-+      const foldedGroups = synonymGroupsOf(folded);
-+      const isMatch = words.some(
-+        ({ groups, isTyped, term }) =>
-+          (isTyped ? folded.startsWith(term) : folded === term) ||
-+          // A word that stands for the query's word marks as the word itself does
-+          groups.some((group) => foldedGroups.includes(group))
++      const isMatch = words.some(({ isTyped, term }) =>
++        isTyped ? folded.startsWith(term) : folded === term
 +      );
 +      if (isMatch) {
 +        ranges.push([match.index, match.index + match[0].length]);
@@ -311,7 +294,7 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
  };
  
  // Either a tag-shaped run — an opening `<` with a letter or `/` after it,
-@@ -165,33 +242,40 @@
+@@ -165,33 +225,40 @@
      .join("");
  
  /**
@@ -745,7 +728,7 @@ diff --git a/src/search/words.ts b/src/search/words.ts
 new file mode 100644
 --- /dev/null
 +++ b/src/search/words.ts
-@@ -0,0 +1,584 @@
+@@ -0,0 +1,747 @@
 +/**
 + * What the search index and the search dialog both read in a text: where a
 + * Latin word ends, which little words carry no meaning, where a run of Han,
@@ -889,7 +872,6 @@ new file mode 100644
 +  ["move", "shift", "relocate", "travel"],
 +  ["repeat", "loop", "endless", "continuous", "continuously", "forever"],
 +  ["truncate", "truncated", "chop", "chopped", "clipped", "cutoff", "cut-off", "shortened"],
-+  ["toggle", "flip"],
 +  ["tick", "check", "checkmark", "check-mark"],
 +  ["stack", "pile", "overlap", "overlapping"],
 +];
@@ -1309,6 +1291,170 @@ new file mode 100644
 +  ["前へ", "previous"],
 +  ["上側", "top above"],
 +  ["下側", "bottom below"],
++  ["目次", "table-of-contents outline"],
++  ["注釈", "note annotation"],
++  ["脚注", "footnote"],
++  ["箇条書き", "bullet list"],
++  ["番号", "number"],
++  ["並べ替え", "sort order"],
++  ["絞り込み", "filter narrow"],
++  ["検索窓", "search box field"],
++  ["候補", "suggestion option"],
++  ["補完", "autocomplete suggestion"],
++  ["予測", "suggestion predict"],
++  ["履歴", "history"],
++  ["進み具合", "progress"],
++  ["読み込み中", "loading"],
++  ["くるくる", "spinner loading rotate"],
++  ["回るマーク", "spinner loading"],
++  ["スケルトン", "skeleton placeholder"],
++  ["骨組み", "skeleton structure"],
++  ["ツアー", "tour"],
++  ["ヘルプ", "help"],
++  ["問い合わせ", "contact support"],
++  ["チャット", "chat conversation"],
++  ["会話", "conversation chat"],
++  ["絵文字", "emoji"],
++  ["リアクション", "reaction"],
++  ["評価", "rating"],
++  ["ハート", "heart like"],
++  ["ブックマーク", "bookmark"],
++  ["お気に入り", "favorite"],
++  ["設定画面", "settings"],
++  ["カルーセル", "carousel slider"],
++  ["ギャラリー", "gallery"],
++  ["サムネイル", "thumbnail"],
++  ["プレビュー", "preview"],
++  ["拡大表示", "zoom enlarge large"],
++  ["ズーム", "zoom"],
++  ["ライトボックス", "lightbox"],
++  ["プレイヤー", "player"],
++  ["再生", "play"],
++  ["一時停止", "pause"],
++  ["音量", "volume"],
++  ["目盛り", "tick scale"],
++  ["範囲", "range"],
++  ["日付選択", "date picker calendar"],
++  ["色選択", "color picker"],
++  ["スポイト", "eyedropper picker"],
++  ["ファイル選択", "file picker"],
++  ["アコーディオン", "accordion"],
++  ["ステップ", "step"],
++  ["ウィザード", "wizard step"],
++  ["進行状況", "progress status"],
++  ["パンくず", "breadcrumb trail"],
++  ["ページ送り", "pagination"],
++  ["無限スクロール", "infinite scroll"],
++  ["もっと読み込", "load more"],
++  ["トップへ", "top"],
++  ["段組み", "columns"],
++  ["格子", "grid"],
++  ["中央揃え", "center align"],
++  ["左揃え", "left align"],
++  ["右揃え", "right align"],
++  ["均等", "even equal"],
++  ["最大幅", "max-width"],
++  ["固定幅", "fixed width"],
++  ["可変", "fluid flexible"],
++  ["画面幅", "viewport width"],
++  ["狭い", "narrow"],
++  ["広い", "wide"],
++  ["レスポンシブ", "responsive"],
++  ["折り返し", "wrap"],
++  ["字下げ", "indent"],
++  ["行の高さ", "line height"],
++  ["太さ", "weight thickness"],
++  ["下線", "underline"],
++  ["取り消し線", "strikethrough"],
++  ["大文字", "uppercase capital"],
++  ["小文字", "lowercase"],
++  ["等幅", "monospace fixed-width"],
++  ["手書き", "handwriting"],
++  ["装飾", "decorative ornament"],
++  ["色味", "color tint"],
++  ["グラデーション", "gradient"],
++  ["光沢", "gloss shine"],
++  ["つや", "gloss shine"],
++  ["内側の影", "inner shadow inset"],
++  ["すりガラス", "frosted glass blur"],
++  ["縁取り", "outline border"],
++  ["点線", "dotted dashed"],
++  ["破線", "dashed"],
++  ["実線", "solid"],
++  ["ふわっと", "gently soft fade"],
++  ["すっと", "smoothly quickly"],
++  ["ぱっと", "instantly quickly"],
++  ["じわっと", "gradually slowly"],
++  ["ぱたん", "flip"],
++  ["くるっと", "spin rotate"],
++  ["ぶるぶる", "shake vibrate"],
++  ["伸び縮み", "stretch shrink"],
++  ["流れる", "flow scroll marquee"],
++  ["脈打つ", "pulse"],
++  ["きらきら", "sparkle shine"],
++  ["揺れる", "shake wobble"],
++  ["波打つ", "wave ripple"],
++  ["出現", "appear"],
++  ["退場", "exit"],
++  ["遷移", "transition"],
++  ["フェード", "fade"],
++  ["スライドイン", "slide"],
++  ["迷わな", "clear obvious"],
++  ["使いやすさ", "usability"],
++  ["操作", "operate action"],
++  ["手間", "effort"],
++  ["負担", "load burden"],
++  ["記憶", "memory remember"],
++  ["覚え", "remember memory"],
++  ["忘れ", "forget"],
++  ["思い出", "recall remember"],
++  ["認知", "cognitive"],
++  ["注意を", "attention"],
++  ["優先順位", "priority"],
++  ["まとまり", "group chunk"],
++  ["近い", "near close proximity"],
++  ["離れ", "far apart"],
++  ["似て", "similar"],
++  ["区別", "distinguish"],
++  ["色だけ", "color only"],
++  ["色覚", "color blind"],
++  ["視覚障害", "blind visually impaired"],
++  ["聴覚", "hearing deaf"],
++  ["代替テキスト", "alt text alternative"],
++  ["役割", "role"],
++  ["ランドマーク", "landmark"],
++  ["スキップ", "skip"],
++  ["フォーカス", "focus"],
++  ["音声操作", "voice control"],
++  ["動きを減らす", "reduced motion"],
++  ["アクセシビリティ", "accessibility"],
++  ["ユーザビリティ", "usability"],
++  ["インターフェース", "interface"],
++  ["デザイン", "design"],
++  ["スタイル", "style"],
++  ["見た目", "appearance look"],
++  ["外観", "appearance look"],
++  ["質感", "texture material"],
++  ["素材", "material"],
++  ["重さ", "weight"],
++  ["軽い", "light"],
++  ["遅い", "slow"],
++  ["早い", "fast quick"],
++  ["速い", "fast quick"],
++  ["突然", "sudden instantly"],
++  ["勝手に", "automatically"],
++  ["自動的", "automatic"],
++  ["手動", "manual"],
++  ["常に", "always"],
++  ["いつも", "always"],
++  ["ずっと", "always continuously"],
++  ["たまに", "sometimes"],
++  ["一度だけ", "once"],
++  ["最初", "first initial"],
++  ["最後", "last final"],
++  ["途中", "middle progress"],
++  ["始め", "start begin"],
++  ["終わり", "end finish"],
 +];
 +
 +/**
