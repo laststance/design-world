@@ -89,7 +89,12 @@
     "specimens/confirmation-dialog/ProjectSettings.tsx",
     "specimens/action-sheet/NoteActions.tsx",
     "specimens/bottom-sheet/Modal.tsx",
-    "specimens/bottom-sheet/Standard.tsx"
+    "specimens/bottom-sheet/Standard.tsx",
+    "specimens/listbox/Choices.tsx",
+    "specimens/tree-grid/ProjectTasks.tsx",
+    "specimens/action-list/WorkspaceActions.tsx",
+    "specimens/menu/EditMenu.tsx",
+    "specimens/app-shortcut/HomeScreen.tsx"
   ],
   "boundaries": {
     "zones": [
