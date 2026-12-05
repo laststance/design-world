@@ -1,0 +1,110 @@
+import { Button } from '@base-ui/react/button'
+import type { ReactElement, Ref } from 'react'
+
+import {
+  ACTION_BASE_CLASS,
+  ACTION_CLASS,
+  ERROR_CLASS,
+  HINT_CLASS,
+  LINE_CLASS,
+} from './class-names.ts'
+
+/** What {@link QueryLine} draws. */
+interface QueryLineProps {
+  /** The line's text. */
+  readonly value: string
+  /** The sentence that says why the line cannot be read; `null` while it can. */
+  readonly error: string | null
+  /** The line's field, which the specimen focuses when a chip or the whole form is cleared. */
+  readonly fieldRef: Ref<HTMLTextAreaElement>
+  /** Called with the line's text on every change. */
+  readonly onChange: (text: string) => void
+  /** Called when the person leaves the line, or presses Enter in it. */
+  readonly onLeave: () => void
+  /** Called when "Try an example" is pressed. */
+  readonly onExample: () => void
+}
+
+/**
+ * The query line: the search written as one line of code that the form builds as it is filled in, and that the person
+ * can edit to fill the form in turn. A line that cannot be read says why under the field and leaves the form as it
+ * was. Enter does not add a line break: it writes the line in its canonical form.
+ *
+ * The specimen draws it above the applied filters. It is the control the stage focuses first.
+ *
+ * @param props - The line's text, its error and the handlers.
+ * @returns The line's section.
+ *
+ * @example
+ * ```tsx
+ * <QueryLine error={null} fieldRef={ref} onChange={edit} onExample={fill} onLeave={leave} value="design -modal" />
+ * ```
+ */
+export function QueryLine({
+  value,
+  error,
+  fieldRef,
+  onChange,
+  onLeave,
+  onExample,
+}: QueryLineProps): ReactElement {
+  return (
+    <section
+      aria-labelledby="query-line-heading"
+      className="flex flex-col gap-2"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2
+          className="text-base font-semibold text-neutral-50"
+          id="query-line-heading"
+        >
+          <label htmlFor="query-line">Query line</label>
+        </h2>
+        <Button
+          className={`${ACTION_BASE_CLASS} ${ACTION_CLASS}`}
+          onClick={onExample}
+        >
+          Try an example
+        </Button>
+      </div>
+      <textarea
+        aria-describedby={`query-line-hint${error === null ? '' : ' query-line-error'}`}
+        aria-invalid={error !== null}
+        autoCapitalize="off"
+        autoComplete="off"
+        autoCorrect="off"
+        className={LINE_CLASS}
+        data-specimen-start=""
+        id="query-line"
+        onBlur={onLeave}
+        onChange={(event) => {
+          onChange(event.currentTarget.value)
+        }}
+        onKeyDown={(event) => {
+          // Enter writes the line in its canonical form and adds no break to it
+          if (event.key === 'Enter') {
+            event.preventDefault()
+            onLeave()
+          }
+        }}
+        placeholder='design system "focus ring" (button OR link) -modal from:@ana since:2026-01-01'
+        ref={fieldRef}
+        rows={3}
+        spellCheck={false}
+        value={value}
+      />
+      <p className={HINT_CLASS} id="query-line-hint">
+        Edit the line and the form follows. Words are all needed, a quoted
+        phrase is kept whole, (a OR b) wants one of them, -word leaves a word
+        out, #tag, @name, from:@name, to:@name, lang:en, min-replies:5,
+        min-likes:20, min-shares:3, since:2026-01-01 and until:2026-06-30 are
+        the rest.
+      </p>
+      {error === null ? null : (
+        <p className={ERROR_CLASS} id="query-line-error">
+          {error} The form keeps the last line that could be read.
+        </p>
+      )}
+    </section>
+  )
+}

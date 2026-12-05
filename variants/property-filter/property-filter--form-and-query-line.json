@@ -1,0 +1,14 @@
+{
+  "id": "property-filter--form-and-query-line",
+  "entry": "property-filter",
+  "title": "Form and query line",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A form that asks for words, a phrase, accounts, counts and days writes its query line as it is filled in, and the line edited back fills the form, with every state named under the results.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "property-filter/FormAndQueryLine.tsx",
+  "position": 1,
+  "siteKinds": ["product-app"]
+}
