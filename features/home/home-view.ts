@@ -20,7 +20,7 @@ export const HOME_HEADLINE = 'The right name for every interface part'
  * (`content/index.mdx` says the same words, and `home-view.test.ts` fails when the two differ).
  */
 export const HOME_LEAD =
-  'Interface patterns for developers who build UI with a coding agent. Each entry names a pattern, says what it is used for and runs the variants it has.'
+  'Interface patterns for developers who build UI with a coding agent. Each entry names a pattern and says what it is used for.'
 
 /**
  * The heading of the home page's list of areas: the one name the top bar, the footer, the 404 and the Atlas index give

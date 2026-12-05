@@ -507,7 +507,7 @@ door for a reader who is lost, so it offers two ways on, a search and the sectio
   ground. Its name is its words (a name that holds the visible words, so that voice control can say them), and it
   names its shortcuts (`aria-keyshortcuts`). Where no script runs it would look as if it answered and would not, so it
   is not drawn (`scripting: none`) and the pills stay.
-- **The sections** stand 32px under the field: the words "Start from a section." (14px, the second grey; they name
+- **The sections** stand 32px under the field: the words "Start from a section." (17px, the second grey: a sentence is read at the reading step; they name
   the step the pills lead to, and stand only above a row that holds a pill), 12px lower the pills, one for each
   section that is live (`browseSections` of `lib/site.ts`, which asks `isLive`, in the top bar's order: the footer's
   Browse column, so About, whose pages the footer lists, has none), 12px apart. They are the dark pill of "The pill"; a

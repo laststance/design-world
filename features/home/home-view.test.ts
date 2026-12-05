@@ -90,7 +90,7 @@ test('the home page says the description of content/index.mdx under its headline
 
   // Assert
   expect(frontmatter.description).toBe(
-    'Interface patterns for developers who build UI with a coding agent. Each entry names a pattern, says what it is used for and runs the variants it has.',
+    'Interface patterns for developers who build UI with a coding agent. Each entry names a pattern and says what it is used for.',
   )
   expect(HOME_LEAD).toBe(frontmatter.description)
   expect([frontmatter.title, HOME_TITLE]).toEqual([

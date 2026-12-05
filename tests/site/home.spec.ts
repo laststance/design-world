@@ -73,14 +73,14 @@ test('the production home page and its Markdown copy give directions about an en
   ]).toEqual([IS_ANYTHING_PUBLISHED, IS_ANYTHING_PUBLISHED, false, false])
 })
 
-test('the production home page, its Markdown copy and llms.txt describe each entry by what every entry gives, what it is used for and the variants it has, and promise no running variant to an entry that shows none', async ({
+test('the production home page, its Markdown copy and llms.txt describe each entry by what every entry gives, its name and what it is used for, and promise no running variant to an entry that shows none', async ({
   page,
   request,
 }) => {
   // Arrange
   // The home page's own description, and the site's, which llms.txt and every page without a description carry
   const pageDescription =
-    'Each entry names a pattern, says what it is used for and runs the variants it has.'
+    'Each entry names a pattern and says what it is used for.'
   const siteDescription =
     'Interface patterns for developers who build UI with a coding agent: each entry names a pattern and says what it is used for.'
 

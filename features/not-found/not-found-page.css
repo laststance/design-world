@@ -24,8 +24,8 @@
 [data-not-found-page] .not-found-sections-lead {
   margin-top: var(--space-32);
   color: var(--fg-2);
-  font-size: var(--type-ui);
-  line-height: 1.5;
+  font-size: var(--type-lead);
+  line-height: 1.65;
   text-align: center;
 }
 
