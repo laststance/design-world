@@ -220,10 +220,12 @@ test('the contents of the decision page list the article’s sections and then R
   await page.evaluate(() => {
     scrollBy(0, 300)
   })
-  // One resolve of the nav reads everything: Playwright's Firefox (Juggler) crashes the page ("Page crashed") when a
-  // role+name locator, named by aria-labelledby, is resolved again after a child locator ran
+  // One resolve of the nav reads everything. Playwright 1.65's Firefox (Firefox 159) crashes the page ("Page crashed")
+  // when an element's reflected ARIA property (`ariaLabelledByElements`) is read from two JS worlds: Mozilla bug 2090055,
+  // Playwright issue 43967, fixed in Playwright 1.66. A role+name locator that the nav's `aria-labelledby` names reads it
+  // in Playwright's world each time it resolves, and a second resolve after a child locator ran crashed the page.
   const read = await contents.evaluate(async (nav) => {
-    // Wait for the sticky contents to settle at their place, as long as a poll of five seconds would
+    // Wait for the sticky contents to settle at their place, as long as `expect.poll` waits (five seconds)
     const deadline = Date.now() + 5000
     // One frame at a time, until the contents stand at their place or the time is out
     while (
@@ -232,23 +234,28 @@ test('the contents of the decision page list the article’s sections and then R
     ) {
       await new Promise((resolve) => requestAnimationFrame(resolve))
     }
-    const box = nav.getBoundingClientRect()
+    // The ratio of the contents that shows in the viewport, as `toBeInViewport` reads it: an IntersectionObserver
+    // counts what an ancestor clips, which a bounding box does not
+    const ratio = await new Promise<number>((resolve) => {
+      const observer = new IntersectionObserver((entries) => {
+        resolve(entries[0]?.intersectionRatio ?? 0)
+        observer.disconnect()
+      })
+      observer.observe(nav)
+      // Firefox calls the observer back only when a frame is drawn
+      requestAnimationFrame(() => undefined)
+    })
     return {
-      links: [...nav.querySelectorAll('a')].map((anchor) => [
+      // Every link of the contents: an anchor, or what an author gave the role of one, as `getByRole('link')` found them
+      links: [...nav.querySelectorAll('a, [role="link"]')].map((anchor) => [
         anchor.textContent.trim(),
         anchor.getAttribute('href'),
         document
           .querySelector(anchor.getAttribute('href') ?? ':not(*)')
           ?.tagName.toLowerCase() ?? null,
       ]),
-      top: Math.round(box.top),
-      inViewport:
-        box.width > 0 &&
-        box.height > 0 &&
-        box.top < innerHeight &&
-        box.bottom > 0 &&
-        box.left < innerWidth &&
-        box.right > 0,
+      top: Math.round(nav.getBoundingClientRect().top),
+      ratio,
     }
   })
 
@@ -263,7 +270,7 @@ test('the contents of the decision page list the article’s sections and then R
     ['Check', '#check', 'h2'],
   ])
   expect(read.top).toBe(88)
-  expect(read.inViewport).toBe(true)
+  expect(read.ratio).toBeGreaterThan(0)
 })
 
 test('the decision page compares its variants in two tables: when to choose each, above the stage, and aspect by aspect in the article', async ({
