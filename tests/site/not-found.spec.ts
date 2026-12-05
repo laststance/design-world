@@ -374,6 +374,7 @@ test.describe('on a phone', () => {
       }),
     )
     const pillsInRow = new Map<number, number>()
+    // Each pill counts toward the row it stands in
     for (const { top } of places) {
       pillsInRow.set(top, (pillsInRow.get(top) ?? 0) + 1)
     }

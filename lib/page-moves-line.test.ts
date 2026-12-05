@@ -310,13 +310,19 @@ test('marks the page a move has reached when the page tree is new to the window,
     document.documentElement.removeAttribute('data-tree-opens')
     document.body.replaceChildren()
   })
-  const wholeWidthPage =
-    '<aside data-blume-nav-drawer class="lg:hidden"></aside>'
-  const pageWithTree = '<aside data-blume-nav-drawer class="lg:sticky"></aside>'
+  /** Blume's navigation aside as a page has it: hidden from 64rem on a page at the whole width (`lg:hidden`). */
+  const treeOf = (page: Document, className: string): HTMLElement => {
+    const aside = page.createElement('aside')
+    aside.setAttribute('data-blume-nav-drawer', '')
+    aside.className = className
+    return aside
+  }
+  const wholeWidth = 'lg:hidden'
+  const withTree = 'lg:sticky'
   const marksAfterMove = (from: string, to: string): string => {
-    document.body.innerHTML = from
+    document.body.replaceChildren(treeOf(document, from))
     const nextDocument = document.implementation.createHTMLDocument('')
-    nextDocument.body.innerHTML = to
+    nextDocument.body.replaceChildren(treeOf(nextDocument, to))
     document.dispatchEvent(
       Object.assign(new Event('astro:before-swap'), {
         to: new URL('/atlas/components/drawer', window.location.href),
@@ -331,10 +337,10 @@ test('marks the page a move has reached when the page tree is new to the window,
   }
 
   // Act
-  const fromAFrontDoor = marksAfterMove(wholeWidthPage, pageWithTree)
-  const betweenTwoPagesWithTheTree = marksAfterMove(pageWithTree, pageWithTree)
-  const toAFrontDoor = marksAfterMove(pageWithTree, wholeWidthPage)
-  const betweenTwoFrontDoors = marksAfterMove(wholeWidthPage, wholeWidthPage)
+  const fromAFrontDoor = marksAfterMove(wholeWidth, withTree)
+  const betweenTwoPagesWithTheTree = marksAfterMove(withTree, withTree)
+  const toAFrontDoor = marksAfterMove(withTree, wholeWidth)
+  const betweenTwoFrontDoors = marksAfterMove(wholeWidth, wholeWidth)
 
   // Assert
   expect([
