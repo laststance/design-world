@@ -175,6 +175,65 @@ function monospaceOfTheMachine(): string[] {
 }
 
 /**
+ * Lists the characters of the page that the face it asks for lacks, so that the machine's own face draws them: a tick,
+ * a cross, an arrow, a caret, a menu mark. A machine's fallback has another weight, size and baseline on each machine
+ * (the Mac's and the runner's differ), so an icon is drawn, never a character that the served faces lack.
+ *
+ * It runs in the page. A face lacks a character when the character's width follows the font that stands after it in the
+ * stack: the same text measured with a serif and with a monospace behind the face has two widths only then.
+ *
+ * @returns One line for each element and character: the element, the character and its code point.
+ *
+ * @example
+ * ```ts
+ * await page.evaluate(charactersTheFaceLacks) // => ['span.ic "✓" U+2713']
+ * ```
+ */
+function charactersTheFaceLacks(): string[] {
+  const canvas = document.createElement('canvas').getContext('2d')
+  // A page that cannot measure has nothing to judge
+  if (canvas === null) {
+    return []
+  }
+  const found = new Set<string>()
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  // Each text node of the page that is drawn
+  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+    const holder = node.parentElement
+    // Text that is not drawn, a script and a style have no characters to judge
+    if (
+      holder === null ||
+      ['SCRIPT', 'STYLE', 'NOSCRIPT'].includes(holder.tagName) ||
+      !holder.checkVisibility()
+    ) {
+      continue
+    }
+    const style = getComputedStyle(holder)
+    const [first = ''] = style.fontFamily.split(',')
+    // Each different character beyond the ASCII
+    for (const character of new Set([...(node.textContent ?? '')])) {
+      const code = character.codePointAt(0) ?? 0
+      // ASCII, white space and the marks that no face draws (zero width) are no icons
+      if (code < 0x80 || /[\s\u200b-\u200f\ufe0f]/u.test(character)) {
+        continue
+      }
+      const measure = (fallback: string): number => {
+        canvas.font = `${style.fontStyle} ${style.fontWeight} 40px ${first}, ${fallback}`
+        return canvas.measureText(character).width
+      }
+      // Two fallbacks that differ in the width of the character: the face did not draw it
+      if (Math.abs(measure('serif') - measure('monospace')) > 0.01) {
+        const classes = [...holder.classList].slice(0, 3).join('.')
+        found.add(
+          `${holder.localName}${classes === '' ? '' : `.${classes}`} "${character}" U+${code.toString(16).toUpperCase()}`,
+        )
+      }
+    }
+  }
+  return [...found]
+}
+
+/**
  * Reads how the document sets its type: the smoothing of the letters and how the lines of a heading and of a block
  * of words break. A specimen's document is no part of the site's frame, so it sets them itself.
  *
@@ -261,6 +320,7 @@ for (const part of pagesInParts(SPECIMEN_PAGES)) {
             ...(await page.evaluate(textUnderTheLimit, TEXT_LIMITS)),
             ...(await page.evaluate(textWithNoLineHeight)),
             ...(await page.evaluate(monospaceOfTheMachine)),
+            ...(await page.evaluate(charactersTheFaceLacks)),
             // The type is set by the document, the same at every width
             ...(width === WIDTHS_PX[0]
               ? await page.evaluate(typeRendering)
@@ -323,5 +383,31 @@ test(
         /^p\.key ui-monospace, "SF Mono", Menlo, monospace "Ctrl K"$/u,
       ),
     ])
+  },
+)
+
+test(
+  'the character scan names a tick that the served face lacks, and passes a letter with an accent and a multiplication sign that it has',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    await page.goto('/specimens/button--states')
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-specimen-ready',
+      '',
+      { timeout: SPECIMEN_READY_MS },
+    )
+    await page.evaluate(() => {
+      const probe = document.createElement('p')
+      probe.className = 'probe'
+      probe.textContent = '\u2713 \u00e9 \u00d7'
+      document.querySelector('.static-specimen')?.append(probe)
+    })
+
+    // Act
+    const found = await page.evaluate(charactersTheFaceLacks)
+
+    // Assert
+    expect(found).toEqual(['p.probe "\u2713" U+2713'])
   },
 )
