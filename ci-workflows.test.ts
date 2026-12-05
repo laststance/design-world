@@ -1299,16 +1299,23 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'header.spec.ts': ['@chromium'],
     'hide-on-scroll-header.spec.ts': ['@chromium', '@chromium'],
     'image-cropper.spec.ts': Array.from({ length: 6 }, () => '@chromium'),
-    'infinite-canvas.spec.ts': ['@chromium'],
+    'infinite-canvas.spec.ts': [
+      '@desktop',
+      ...Array.from({ length: 5 }, () => '@chromium'),
+    ],
     'kanban-board.spec.ts': ['@desktop', '@chromium', '@chromium', '@chromium'],
     'menus-specimens.spec.ts': Array.from({ length: 5 }, () => '@chromium'),
     'motion.spec.ts': ['@chromium'],
-    'node-graph.spec.ts': ['@chromium'],
+    'node-graph.spec.ts': ['@desktop', '@chromium', '@chromium', '@chromium'],
     'scroll-reveal.spec.ts': ['@chromium'],
     'specimens.spec.ts': ['@chromium'],
     'spreadsheet-touch.spec.ts': ['@chromium', '@chromium'],
+    'spreadsheet.spec.ts': ['@desktop'],
     'stage-keyboard.spec.ts': ['@desktop'],
     'stage.spec.ts': ['@desktop', '@desktop'],
+    'time-field.spec.ts': ['@desktop'],
+    'typewriter.spec.ts': ['@desktop'],
+    'waffle-menu.spec.ts': ['@desktop', '@desktop'],
   })
 })
 

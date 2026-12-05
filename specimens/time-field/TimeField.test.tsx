@@ -311,6 +311,39 @@ test('leaving a segment with digits typed in it gives the pending digits up and 
   expect(visitTexts()[0]).toBe('03')
 })
 
+test('a segment is marked pressed while a pointer is down on it, and the mark goes when the pointer is lifted, leaves or is cancelled', async () => {
+  // Arrange
+  await drawField()
+  const minute = segmentNamed('Visit time minute')
+  const hour = segmentNamed('Visit time hour')
+  const press = async (type: string): Promise<void> => {
+    await act(async () => {
+      minute.dispatchEvent(new PointerEvent(type, { bubbles: true }))
+    })
+  }
+
+  // Act
+  await press('pointerdown')
+  const whileDown = [minute, hour].map((segment) =>
+    segment.hasAttribute('data-pressed'),
+  )
+  await press('pointerup')
+  const afterLift = minute.hasAttribute('data-pressed')
+  await press('pointerdown')
+  // React hears a pointer leave as a pointer out that goes to no element of the segment
+  await press('pointerout')
+  const afterLeave = minute.hasAttribute('data-pressed')
+  await press('pointerdown')
+  await press('pointercancel')
+  const afterCancel = minute.hasAttribute('data-pressed')
+
+  // Assert
+  expect(whileDown).toEqual([true, false])
+  expect(afterLift).toBe(false)
+  expect(afterLeave).toBe(false)
+  expect(afterCancel).toBe(false)
+})
+
 test('ArrowUp and ArrowDown step the focused segment, wrap round and do not touch the others', async () => {
   // Arrange
   await drawField()

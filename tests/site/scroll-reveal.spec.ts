@@ -2,7 +2,8 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
-import { pressTab } from './tab-key.ts'
+import { waitForScrollToSettle } from './scroll-settled.ts'
+import { pressTabToControl } from './tab-key.ts'
 
 /** The page of the scroll reveal specimen, which the tests open on its own. */
 const REVEAL_PAGE = '/specimens/scroll-reveal--trail-guide'
@@ -37,6 +38,19 @@ async function openSpecimen(page: Page): Promise<void> {
  */
 function trailGuide(page: Page): Locator {
   return page.getByRole('region', { name: 'Trail guide page, scrolls' })
+}
+
+/**
+ * Scrolls the trail guide's page by a distance, by the page's own call: the wheel is the way a reader asks for it, which
+ * an iPhone and an iPad do not have (mobile WebKit takes no mouse wheel), and the scroll is what the specimen answers.
+ *
+ * @param page - The specimen page.
+ * @param distance - How far down to scroll, in CSS px; a negative distance scrolls up.
+ */
+async function scrollTrailGuide(page: Page, distance: number): Promise<void> {
+  await trailGuide(page).evaluate((element, by) => {
+    element.scrollBy(0, by)
+  }, distance)
 }
 
 /**
@@ -186,7 +200,7 @@ test('scrolling with the wheel fades a block up when it crosses the line near th
   await pointAtPage(page)
 
   // Act
-  await page.mouse.wheel(0, 250)
+  await scrollTrailGuide(page, 250)
   await expect(blockOf(page, 'lamp')).toHaveAttribute('data-reveal', 'revealed')
 
   // Assert
@@ -248,11 +262,11 @@ test('with Reveal once on, blocks that have come in stay shown after they leave 
   await pointAtPage(page)
 
   // Act
-  await page.mouse.wheel(0, 300)
+  await scrollTrailGuide(page, 300)
   await expect(blockOf(page, 'lamp')).toHaveAttribute('data-reveal', 'revealed')
-  await page.mouse.wheel(0, 2000)
+  await scrollTrailGuide(page, 2000)
   await expect(blockOf(page, 'dawn')).toHaveAttribute('data-reveal', 'revealed')
-  await page.mouse.wheel(0, -2000)
+  await scrollTrailGuide(page, -2000)
   await expect.poll(async () => offsetOf(page)).toBe(0)
 
   // Assert
@@ -279,9 +293,9 @@ test('with Reveal once off, a block that leaves the view waits again and fades u
   await pointAtPage(page)
 
   // Act
-  await page.mouse.wheel(0, 1000)
+  await scrollTrailGuide(page, 1000)
   await expect(blockOf(page, 'route')).toHaveAttribute('data-reveal', 'waiting')
-  await page.mouse.wheel(0, -1000)
+  await scrollTrailGuide(page, -1000)
   await expect(blockOf(page, 'route')).toHaveAttribute(
     'data-reveal',
     'revealed',
@@ -305,7 +319,7 @@ test('the switch works by keyboard: Space turns Reveal once off and on again, an
   const revealOnce = page.getByRole('switch', { name: 'Reveal once' })
 
   // Act
-  await pressTab(page)
+  await pressTabToControl(page)
   await expect(revealOnce).toBeFocused()
   const ring = await revealOnce.evaluate((element) => ({
     style: getComputedStyle(element).outlineStyle,
@@ -329,7 +343,7 @@ test('Replay makes every block wait, goes back to the top, and fades the first b
   await page.setViewportSize({ width: 1280, height: 800 })
   await openSpecimen(page)
   await pointAtPage(page)
-  await page.mouse.wheel(0, 700)
+  await scrollTrailGuide(page, 700)
   await expect.poll(async () => offsetOf(page)).toBeGreaterThan(600)
   await recordStatuses(page, 'route')
 
@@ -370,6 +384,9 @@ test('the keyboard scrolls the page and the blocks that come in fade up: Page Do
 
   // Act
   await page.keyboard.press('PageDown')
+  // WebKit eases a scroll that a key asks for, and a second key pressed in the middle of it is lost
+  await expect.poll(async () => offsetOf(page)).toBeGreaterThan(0)
+  await waitForScrollToSettle(page)
   await page.keyboard.press('PageDown')
 
   // Assert
@@ -485,7 +502,7 @@ test('the page has no accessibility violations that axe finds, with blocks waiti
   // Act
   const waiting = await axeResultsOf(page)
   await pointAtPage(page)
-  await page.mouse.wheel(0, 2000)
+  await scrollTrailGuide(page, 2000)
   await expect(blockOf(page, 'dawn')).toHaveAttribute('data-reveal', 'revealed')
   const shown = await axeResultsOf(page)
 

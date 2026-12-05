@@ -2,7 +2,8 @@
  * The Tailwind classes of the Time field specimen. Only that specimen loads this file, so a build that shows none of it
  * holds no rule of these classes (`../shared/class-names.ts` says why).
  *
- * A look that follows the pointer or the keyboard (`hover:`, `active:`, `focus-visible:`) is written twice on purpose:
+ * A look that follows the pointer or the keyboard (`hover:`, `focus-visible:`, and the press of a segment, `data-pressed:`) is
+ * written twice on purpose:
  * once behind its own selector on the real segment, and once pinned as plain classes on the sample of the state key. A
  * Tailwind class has to appear whole in a source file, so the two cannot be built from one string; the end-to-end spec
  * compares the colours of each sample with those of a real segment in the same state. A look that an `aria-` or
@@ -33,7 +34,7 @@ export const FIELD_CLASS =
  * of an invalid field is rose. A read-only or disabled one answers no pointer, and a disabled one is dim.
  */
 export const SEGMENT_CLASS =
-  'inline-flex h-11 min-w-11 cursor-text items-center justify-center rounded-md px-2 text-center text-base font-medium text-neutral-50 tabular-nums caret-transparent outline-0 select-none hover:bg-white/10 active:bg-white/20 active:text-neutral-50 focus-visible:bg-white focus-visible:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white not-focus-visible:data-empty:text-neutral-400 not-focus-visible:aria-invalid:text-rose-200 aria-readonly:cursor-default aria-readonly:hover:bg-transparent aria-readonly:active:bg-transparent aria-disabled:cursor-not-allowed aria-disabled:text-neutral-400 aria-disabled:hover:bg-transparent aria-disabled:active:bg-transparent motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex h-11 min-w-11 cursor-text items-center justify-center rounded-md px-2 text-center text-base font-medium text-neutral-50 tabular-nums caret-transparent outline-0 select-none hover:bg-white/10 data-pressed:bg-white/20 data-pressed:text-neutral-50 focus-visible:bg-white focus-visible:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white not-focus-visible:data-empty:text-neutral-400 not-focus-visible:aria-invalid:text-rose-200 aria-readonly:cursor-default aria-readonly:hover:bg-transparent aria-readonly:data-pressed:bg-transparent aria-disabled:cursor-not-allowed aria-disabled:text-neutral-400 aria-disabled:hover:bg-transparent aria-disabled:data-pressed:bg-transparent motion-safe:transition-colors motion-safe:duration-150'
 
 /** The colon between the hour and the minute. */
 export const COLON_CLASS = 'px-0.5 text-base font-medium text-neutral-300'
