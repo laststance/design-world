@@ -58,6 +58,12 @@ const { title } = Astro.props
     text-rendering: geometricPrecision;
   }
 
+  /* The monospace face of every specimen is Geist Mono, which the page serves: Tailwind's `font-mono` is the machine's
+     own face (SF Mono, DejaVu Sans Mono), whose width and height differ from one machine to the next. */
+  :root {
+    --font-mono: 'Geist Mono', ui-monospace, monospace;
+  }
+
   /* A button, a field and the rest of the controls take `text-rendering: auto` from the browser's own sheet, not the
      page's: on Linux their letters then have whole-pixel advances (a button's width of 45.00 where macOS has 45.72)
      while the page's own text has the font's, so a row of buttons, and every box that stands after them, came out
