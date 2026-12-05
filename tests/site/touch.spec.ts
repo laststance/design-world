@@ -1,32 +1,16 @@
-import { expect, test } from '@playwright/test'
+import { expect } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 import { builtAddresses, pagesInParts } from './built-pages.ts'
 import { hitAreaOf, measureHitAreas } from './hit-area.ts'
+import { test } from './touch-screen.ts'
 
-/**
- * The settings that make a browser's one pointer a touch screen: `(any-pointer: coarse)` and no hover. Chromium takes
- * its Blink settings, Firefox the preferences of its look and feel (Playwright's Firefox has no `isMobile`, so a
- * context alone leaves it a mouse), and WebKit takes the touch screen from `isMobile`. Each browser reads its own and
- * leaves the others' alone.
- */
-const TOUCH_SCREEN = {
-  args: [
-    '--blink-settings=primaryPointerType=2,availablePointerTypes=2,primaryHoverType=1,availableHoverTypes=1',
-  ],
-  firefoxUserPrefs: {
-    'ui.primaryPointerCapabilities': 1,
-    'ui.allPointerCapabilities': 1,
-  },
-}
-
-// A browser is launched once for the file with a touch screen as its one pointer, as a tablet's is; a phone is a
-// mobile browser on top of that. A describe group cannot launch its own browser.
+// A browser is launched once for the file with a touch screen as its one pointer, as a tablet's is (`touch-screen.ts`); a
+// phone is a mobile browser on top of that. A describe group cannot launch its own browser.
 test.use({
   viewport: { width: 390, height: 844 },
   hasTouch: true,
   isMobile: true,
-  launchOptions: TOUCH_SCREEN,
 })
 
 /** The time a test that opens a part of the build's pages allows for each page: its load, its islands and its scan. */
