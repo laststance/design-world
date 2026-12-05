@@ -26,6 +26,9 @@ A reference site about interface design for developers who build UI with a codin
   `*.mdx` (to detect React and math) and no setting of its own excludes a folder: `scripts/patches/` patches it to leave
   `reference/` out (`patchedDependencies` in `pnpm-workspace.yaml`). An upgrade of Blume needs the patch made anew;
   `scripts/blume-patch.test.ts` fails without it.
+- The same patch holds a second change, to Blume's search (`src/search/orama-index.ts`): Japanese keywords were not
+  indexed at all, and the little words of a question ranked pages by their first letters. An upgrade of Blume needs it
+  made anew; `lib/blume-search.test.ts` and `scripts/blume-search-patch.test.ts` fail without it.
 - Two more patches stand in `scripts/patches/`. Astro's router: a navigation that a newer one called off before its page
   came changes nothing (no swap, no history entry of its own), and a transition the browser skips is no error. An
   upgrade of Astro needs that patch made anew; `tests/walk/moves.spec.ts` fails without it. Astro's React renderer:
