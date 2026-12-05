@@ -51,6 +51,7 @@
     "specimens/file-upload/DropAndPaste.tsx",
     "specimens/hide-on-scroll-header/HideOnScrollHeader.tsx",
     "specimens/infinite-canvas/Whiteboard.tsx",
+    "specimens/infinite-scroll/LoadMore.tsx",
     "specimens/image-cropper/CropBox.tsx",
     "specimens/kanban-board/Columns.tsx",
     "specimens/node-graph/Canvas.tsx",
