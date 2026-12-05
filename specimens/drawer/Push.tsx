@@ -7,14 +7,17 @@ import { PANEL_SURFACE_CLASS } from '../shared/class-names.ts'
 import { useFileNotes } from '../shared/file-notes.ts'
 import type { SpecimenProps } from '../specimen-state.ts'
 
+import { DRAWER_EASE_CLASS } from './class-names.ts'
 import { PanelDetails, PanelFileList } from './PanelParts.tsx'
 import { useRowPanel } from './row-panel.ts'
+import { StateKey } from './StateKey.tsx'
 
 /**
  * Drawer, Push: a drawer from the right that pushes the list narrower instead of covering it. It is not modal: the
  * list stays usable while it is open (another row shows that file's details), the keyboard goes from the list into it
  * and out of it in the order of the page, and Escape or its close button close it, focus returning to the row that
  * opened it. Below 768 px it opens under the list, at the full width.
+ * Under the list stands the key of its states, in the same scrolling area, so that it never moves the drawer.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of `drawer--push`.
  *
@@ -50,7 +53,7 @@ export default function Push({ initialState }: SpecimenProps): ReactElement {
         // Closed it keeps its place in the page, hidden and without a width, so that it can push and give way
         <div
           aria-labelledby={headingId}
-          className={`${PANEL_SURFACE_CLASS} invisible max-h-[60dvh] w-full shrink-0 overflow-y-auto border-t border-white/10 outline-none not-data-open:max-md:hidden data-open:visible md:h-full md:max-h-none md:w-0 md:overflow-hidden md:border-t-0 md:data-open:w-[360px] md:data-open:border-l motion-safe:md:transition-[width,visibility] motion-safe:md:duration-300 motion-safe:md:ease-out motion-safe:md:data-open:transition-[width]`}
+          className={`${PANEL_SURFACE_CLASS} invisible max-h-[60dvh] w-full shrink-0 overflow-y-auto border-t border-white/10 outline-none not-data-open:max-md:hidden data-open:visible md:h-full md:max-h-none md:w-0 md:overflow-hidden md:border-t-0 md:data-open:w-[360px] md:data-open:border-l motion-safe:md:transition-[width,visibility] motion-safe:md:duration-150 motion-safe:md:data-open:transition-[width] motion-safe:md:data-open:duration-300 ${DRAWER_EASE_CLASS}`}
           data-layout-motion="width"
           data-open={panel.isOpen ? '' : undefined}
           data-specimen-overlay=""
@@ -75,6 +78,7 @@ export default function Push({ initialState }: SpecimenProps): ReactElement {
         panel={panel}
         panelId={panelId}
       />
+      <StateKey kind="push" />
     </AppScreen>
   )
 }
