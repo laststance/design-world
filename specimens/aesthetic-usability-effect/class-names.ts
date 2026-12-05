@@ -9,17 +9,30 @@
  * has to appear whole in a source file, so the two cannot be built from one string.
  */
 
-/** The panel that names the state and says what to do next. It keeps room for its longest sentence. */
+/**
+ * The panel that names the state and says what to do next. It keeps room for its longest sentence (three lines in a
+ * 320 px window, 98 px), so that it is as tall in every state and nothing under it moves when the state changes.
+ */
 export const STATUS_PANEL_CLASS =
-  'min-h-24 rounded-lg border border-white/10 bg-neutral-900 px-3 py-2'
+  'min-h-26 rounded-lg border border-white/10 bg-neutral-900 px-3 py-2'
 
 /** The stage: the one place where the task, the form, the question, the result or the summary stands. */
 export const STAGE_CLASS =
   'flex min-w-0 flex-col gap-4 rounded-xl border border-white/10 bg-neutral-900/60 p-4 md:p-5'
 
-/** The task, written out above the form so that the reader never has to remember it. */
+/**
+ * The box of the task, written out above the buttons so that the reader never has to remember it. It is a grid with one
+ * cell, in which the four tasks lie over each other ({@link TASK_LINE_CLASS}), so that the box is as tall as the tallest
+ * of them in a window of any width and a press that changes the run moves nothing under it.
+ */
 export const TASK_CLASS =
-  'rounded-lg border border-dashed border-white/25 px-3 py-2 text-sm text-neutral-100'
+  'grid rounded-lg border border-dashed border-white/25 px-3 py-2 text-sm text-neutral-100'
+
+/** One task in the box of {@link TASK_CLASS}: every task takes the one cell. */
+export const TASK_LINE_CLASS = 'col-start-1 row-start-1'
+
+/** A task of another run: it holds its room in the box and is neither seen nor read. */
+export const TASK_RESERVED_CLASS = `${TASK_LINE_CLASS} invisible`
 
 /** The row of buttons under the stage. */
 export const CONTROLS_CLASS = 'flex flex-wrap items-center gap-3'
