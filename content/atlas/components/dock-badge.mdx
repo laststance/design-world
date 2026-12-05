@@ -1,0 +1,88 @@
+---
+title: 'Dock Badge'
+description: "A dock badge is the small label on the corner of an app's icon in the macOS Dock, usually a red count of what is waiting, which the app sets on its dock tile."
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Dock tile badge'
+describedAs:
+  - 'the red circle with a number on an app icon at the bottom of the Mac screen'
+  - 'a small count stuck to the corner of an icon in the row of apps'
+  - 'the red dot that tells you mail is waiting before you even open the app'
+  - "a number on the app's picture in the strip of icons that clears when you have read things"
+  - 'a tiny word or number riding on an icon in the app strip at the screen edge'
+describedAsJa:
+  - 'Mac の画面の端にあるアプリの列で、アイコンの角に付く数字入りの赤い丸'
+  - 'アプリのアイコンの隅に貼られた、待っている件数の小さな表示'
+  - 'アプリを開く前に、メールが届いていると教えてくれる赤い印'
+  - 'アプリ一覧の絵の上に載っていて、読み終えると消える数字'
+  - 'アイコン列の中で、アイコンの肩に乗った短い文字や数字'
+notTheSameAs:
+  - entry: badge
+    difference: "a mark that a page fixes to any element of its own; a dock badge is drawn by the system on an app's icon and belongs to the app's tile"
+usedFor: "Mail, chat and task apps put a count on their icon in the Dock so that a person sees what is waiting without switching to the app. The app sets one short string on its dock tile and the system draws it at the icon's corner. Clearing the string removes it, and a bounce of the icon stays a separate, louder signal that is kept for what cannot wait."
+checks:
+  - 'The badge shows the exact string the app set, and the app, not the system, decides how a large count is written, such as 99+.'
+  - 'When nothing is waiting the badge is removed by clearing the label, and a zero is never shown.'
+  - "The count is also written as text in the app's own window or menu, so that a person who cannot see the Dock still reads it."
+  - 'The badge sits at the same corner of the icon at every Dock size, and its text stays readable on the icon.'
+  - 'A count is shown by the badge alone: the bounce of the icon is kept for what cannot wait.'
+read:
+  - title: 'Dock Badge'
+    url: 'https://namethatui.com/macos/dock-badge'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'the badge as the label on an app icon in the Dock, its other names, and how it differs from the bounce'
+  - title: 'badgeLabel'
+    url: 'https://developer.apple.com/documentation/appkit/nsdocktile/badgelabel'
+    publisher: 'Apple Developer Documentation'
+    kind: 'Documentation'
+    lookFor: "the string drawn in the tile's badging area, and how setting it empty removes the badge"
+see: []
+platform: desktop
+tier: 2
+search:
+  keywords:
+    - dock tile badge
+    - red
+    - circle
+    - number
+    - app
+    - icon
+    - bottom
+    - mac
+    - screen
+    - small
+    - count
+    - stuck
+    - corner
+    - row
+    - apps
+    - dot
+    - tells
+    - you
+    - mail
+    - waiting
+    - even
+    - open
+    - app's
+    - picture
+    - strip
+    - icons
+    - clears
+    - have
+    - read
+    - things
+    - tiny
+    - word
+    - riding
+    - edge
+    - Mac の画面の端にあるアプリの列で、アイコンの角に付く数字入りの赤い丸
+    - アプリのアイコンの隅に貼られた、待っている件数の小さな表示
+    - アプリを開く前に、メールが届いていると教えてくれる赤い印
+    - アプリ一覧の絵の上に載っていて、読み終えると消える数字
+    - アイコン列の中で、アイコンの肩に乗った短い文字や数字
+---
+
+<EntryPage />
