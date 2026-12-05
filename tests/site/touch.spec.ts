@@ -16,9 +16,6 @@ test.use({
 /** The time a test that opens a part of the build's pages allows for each page: its load, its islands and its scan. */
 const MS_PER_PAGE = 8_000
 
-/** The time a specimen has to start running: its script comes from the build, and a loaded machine is slow to run it. */
-const SPECIMEN_READY_MS = 15_000
-
 /** The specimens' pages: bare documents of a fake application, without the site's top bar. */
 const SPECIMEN_PAGE = /^\/specimens\//u
 
@@ -51,7 +48,6 @@ async function openWhole(page: Page, address: string): Promise<void> {
     await expect(page.locator('html')).toHaveAttribute(
       'data-specimen-ready',
       '',
-      { timeout: SPECIMEN_READY_MS },
     )
   }
 }

@@ -38,7 +38,7 @@
   - paragraph: The caption lines up with the start, the centre or the end of the picture. One page keeps one choice.
   - heading "A chart" [level=2]
   - figure "Figure 2. Ferry crossings per day in week 49 (made-up numbers).":
-    - 'img "Bar chart of ferry crossings per day, Monday to Friday: 14, 18, 17, 22 and 9"': Mon Tue Wed Thu Fri 0 15 30
+    - 'img "Bar chart of ferry crossings per day, Monday to Friday: 14, 18, 17, 22 and 9"'
     - text: Figure 2. Ferry crossings per day in week 49 (made-up numbers).
   - paragraph: The figure points at its caption with aria-labelledby. The chart has its own text alternative that lists the values.
   - heading "A code listing, with focus" [level=2]

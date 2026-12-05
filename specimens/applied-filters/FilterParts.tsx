@@ -6,6 +6,7 @@ import {
   NATIVE_SELECT_CLASS,
 } from '../shared/native-select.ts'
 import { PickerPage } from '../shared/PickerPage.tsx'
+import { CheckIcon } from '../shared/popup-icons.tsx'
 import { StateKeyList } from '../shared/StateKeyList.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
@@ -277,7 +278,8 @@ export function DonePanel({
               <ul className="mt-2 flex flex-col gap-2">
                 {group.jobs.map((job) => (
                   <li className={JOB_CLASS} key={job.id}>
-                    <span aria-hidden="true">✓</span>
+                    {/* A drawn check, never a typed one: the machine's own face draws the character at its own width, which moved the words after it */}
+                    <CheckIcon className="size-4 shrink-0" />
                     <span className="flex min-w-0 flex-col">
                       <span className="text-sm text-neutral-50">
                         {job.title}
