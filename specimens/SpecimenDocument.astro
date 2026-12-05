@@ -98,6 +98,10 @@ const { title } = Astro.props
        machine's own face (SF Mono, DejaVu Sans Mono), whose width and height differ from one machine to the next. It is
        set on the body: the theme sheet declares its own `--font-mono` on the root, which a rule on the root lost to. */
     --font-mono: 'Geist Mono', ui-monospace, monospace;
+    /* Tailwind's smallest step is 12px, and no text of a specimen is under 13px (`DESIGN.md`, "Specimens: feedback,
+       motion and states"): the step the utility `text-xs` reads is the label step, as `theme.css` does for the site. */
+    --text-xs: 0.8125rem;
+    --text-xs--line-height: calc(1.25 / 0.8125);
   }
 
   /* A heading breaks its lines in balance, and a block of words with no line that ends on one word alone, as the
