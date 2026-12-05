@@ -1,0 +1,627 @@
+<main class="sp" id="av-top">
+  <h1>Agenda view</h1>
+  <p class="lead">
+    The events of a calendar as a list, grouped by day, with the next thing as
+    the first row. Day headings stick to the top while their events pass. Each
+    row opens for its details. The week, the people and the events are made up;
+    the week is shown as if it were Monday 7 December 2026, 10:42.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">A week as an agenda</h2>
+      <div
+        class="scroller"
+        id="av-scroller"
+        tabindex="0"
+        role="region"
+        aria-label="Agenda for the week of 7 December 2026: scroll to see every day"
+      >
+        <div class="day" id="av-day-mon">
+          <h3 class="dayhead">
+            <time datetime="2026-12-07">Monday 7 December</time>
+            <span class="tag today">Today</span>
+          </h3>
+          <ol class="events">
+            <li class="ev past" style="--cal: #5a5a5a">
+              <details>
+                <summary>
+                  <span class="time"
+                    ><time datetime="2026-12-07T09:00">9:00</time
+                    ><span class="vh"> to </span
+                    ><time class="end" datetime="2026-12-07T09:30"
+                      >9:30</time
+                    ></span
+                  >
+                  <span class="title">Morning stand-up</span>
+                </summary>
+                <div class="more">
+                  <p>Quay office, second floor.</p>
+                  <p>With Noor Haddad and Tomas Reyes.</p>
+                </div>
+              </details>
+            </li>
+            <li class="ev past" style="--cal: #5a5a5a">
+              <details>
+                <summary>
+                  <span class="time"
+                    ><time datetime="2026-12-07T10:00">10:00</time
+                    ><span class="vh"> to </span
+                    ><time class="end" datetime="2026-12-07T10:30"
+                      >10:30</time
+                    ></span
+                  >
+                  <span class="title">Colour review with Aino</span>
+                </summary>
+                <div class="more">
+                  <p>Video call.</p>
+                  <p>Bring the three palette drafts.</p>
+                </div>
+              </details>
+            </li>
+            <li class="now" aria-current="time">
+              <span class="nowdot" aria-hidden="true"></span>
+              <time datetime="2026-12-07T10:42">Now, 10:42</time>
+            </li>
+            <li class="ev" style="--cal: #7cb7ff">
+              <details>
+                <summary>
+                  <span class="time"
+                    ><time datetime="2026-12-07T11:00">11:00</time
+                    ><span class="vh"> to </span
+                    ><time class="end" datetime="2026-12-07T12:00"
+                      >12:00</time
+                    ></span
+                  >
+                  <span class="title"
+                    >Timetable proofreading
+                    <span class="tag next">Next</span></span
+                  >
+                </summary>
+                <div class="more">
+                  <p>Reading room.</p>
+                  <p>Two people read the winter table aloud, line by line.</p>
+                </div>
+              </details>
+            </li>
+            <li class="ev" style="--cal: #5fd08a">
+              <details>
+                <summary>
+                  <span class="time"
+                    ><time datetime="2026-12-07T13:00">13:00</time
+                    ><span class="vh"> to </span
+                    ><time class="end" datetime="2026-12-07T14:00"
+                      >14:00</time
+                    ></span
+                  >
+                  <span class="title">Lunch with the print shop</span>
+                </summary>
+                <div class="more"><p>Corner cafe on Quay Road.</p></div>
+              </details>
+            </li>
+          </ol>
+        </div>
+        <div class="day" id="av-day-tue">
+          <h3 class="dayhead">
+            <time datetime="2026-12-08">Tuesday 8 December</time>
+          </h3>
+          <ol class="events">
+            <li class="ev allday" style="--cal: #c4a1ff">
+              <details>
+                <summary>
+                  <span class="time"
+                    ><time datetime="2026-12-08">All day</time></span
+                  >
+                  <span class="title">Printer maintenance</span>
+                </summary>
+                <div class="more">
+                  <p>The big printer is off from the morning.</p>
+                </div>
+              </details>
+            </li>
+            <li class="ev" style="--cal: #7cb7ff">
+              <details>
+                <summary>
+                  <span class="time"
+                    ><time datetime="2026-12-08T10:00">10:00</time
+                    ><span class="vh"> to </span
+                    ><time class="end" datetime="2026-12-08T11:30"
+                      >11:30</time
+                    ></span
+                  >
+                  <span class="title">Quay walk-through</span>
+                </summary>
+                <div class="more"><p>Meet at the north quay gate.</p></div>
+              </details>
+            </li>
+            <li class="ev" style="--cal: #7cb7ff">
+              <details>
+                <summary>
+                  <span class="time"
+                    ><time datetime="2026-12-08T15:00">15:00</time
+                    ><span class="vh"> to </span
+                    ><time class="end" datetime="2026-12-08T16:00"
+                      >16:00</time
+                    ></span
+                  >
+                  <span class="title">Fare table check</span>
+                </summary>
+                <div class="more"><p>Reading room.</p></div>
+              </details>
+            </li>
+          </ol>
+        </div>
+        <div class="day" id="av-day-wed">
+          <h3 class="dayhead">
+            <time datetime="2026-12-09">Wednesday 9 December</time>
+          </h3>
+          <ol class="events">
+            <li class="empty">Nothing planned</li>
+          </ol>
+        </div>
+        <div class="day" id="av-day-thu">
+          <h3 class="dayhead">
+            <time datetime="2026-12-10">Thursday 10 December</time>
+          </h3>
+          <ol class="events">
+            <li class="ev allday" style="--cal: #f5c04a">
+              <details>
+                <summary>
+                  <span class="time"
+                    ><time datetime="2026-12-10">All day</time></span
+                  >
+                  <span class="title">Offsite, day 1 of 2</span>
+                </summary>
+                <div class="more"><p>The whole team, at the old mill.</p></div>
+              </details>
+            </li>
+            <li class="ev cancelled" style="--cal: #ff8a80">
+              <details>
+                <summary>
+                  <span class="time"
+                    ><time datetime="2026-12-10T09:30">9:30</time
+                    ><span class="vh"> to </span
+                    ><time class="end" datetime="2026-12-10T10:00"
+                      >10:00</time
+                    ></span
+                  >
+                  <span class="title"
+                    ><s>Harbour walk</s>
+                    <span class="tag cancel">Cancelled</span></span
+                  >
+                </summary>
+                <div class="more">
+                  <p>Cancelled because of the tide table. No new time yet.</p>
+                </div>
+              </details>
+            </li>
+            <li class="ev" style="--cal: #7cb7ff">
+              <details>
+                <summary>
+                  <span class="time"
+                    ><time datetime="2026-12-10T13:00">13:00</time
+                    ><span class="vh"> to </span
+                    ><time class="end" datetime="2026-12-10T15:30"
+                      >15:30</time
+                    ></span
+                  >
+                  <span class="title"
+                    >Quarterly review of the winter timetable, the fare table
+                    and the accessibility notes for every quay</span
+                  >
+                </summary>
+                <div class="more"><p>Meeting room by the water.</p></div>
+              </details>
+            </li>
+          </ol>
+        </div>
+        <div class="day" id="av-day-fri">
+          <h3 class="dayhead">
+            <time datetime="2026-12-11">Friday 11 December</time>
+          </h3>
+          <ol class="events">
+            <li class="ev allday" style="--cal: #f5c04a">
+              <details>
+                <summary>
+                  <span class="time"
+                    ><time datetime="2026-12-11">All day</time></span
+                  >
+                  <span class="title"
+                    >Offsite, day 2 of 2
+                    <span class="tag">Continues</span></span
+                  >
+                </summary>
+                <div class="more">
+                  <p>The offsite goes on from yesterday.</p>
+                </div>
+              </details>
+            </li>
+            <li class="ev" style="--cal: #5fd08a">
+              <details>
+                <summary>
+                  <span class="time"
+                    ><time datetime="2026-12-11T16:00">16:00</time
+                    ><span class="vh"> to </span
+                    ><time class="end" datetime="2026-12-11T17:00"
+                      >17:00</time
+                    ></span
+                  >
+                  <span class="title">Week wrap-up</span>
+                </summary>
+                <div class="more"><p>Quay office, second floor.</p></div>
+              </details>
+            </li>
+          </ol>
+        </div>
+      </div>
+      <p class="note">
+        Tab to the list, scroll it with the arrow keys or a finger, and press
+        Enter or Space on a row to open it.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">State key</h2>
+      <ul class="key">
+        <li>
+          <b>Sticky day heading</b> Each day heading stays at the top of the
+          list while its events are on screen.
+        </li>
+        <li>
+          <b>All day</b> First in its day, with the words All day in place of a
+          time: Tuesday, Thursday and Friday.
+        </li>
+        <li>
+          <b>Now marker</b> A line between the events that are over and the next
+          one: Monday.
+        </li>
+        <li>
+          <b>Empty day</b> Says Nothing planned instead of leaving the day out:
+          Wednesday.
+        </li>
+        <li><b>Cancelled</b> Struck out, and labelled in words: Thursday.</li>
+        <li><b>Long title</b> Wraps inside its row: Thursday.</li>
+        <li>
+          <b>Continued</b> A two-day event shows on both days: Thursday and
+          Friday.
+        </li>
+      </ul>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Row states</h2>
+      <ol class="events solo">
+        <li class="ev" style="--cal: #7cb7ff">
+          <details>
+            <summary class="is-hover">
+              <span class="time"
+                ><time datetime="2026-12-07T11:00">11:00</time
+                ><span class="vh"> to </span
+                ><time class="end" datetime="2026-12-07T12:00"
+                  >12:00</time
+                ></span
+              >
+              <span class="title">Hover held</span>
+            </summary>
+          </details>
+        </li>
+        <li class="ev" style="--cal: #7cb7ff">
+          <details>
+            <summary class="is-focus">
+              <span class="time"
+                ><time datetime="2026-12-07T11:00">11:00</time
+                ><span class="vh"> to </span
+                ><time class="end" datetime="2026-12-07T12:00"
+                  >12:00</time
+                ></span
+              >
+              <span class="title">Focus held</span>
+            </summary>
+          </details>
+        </li>
+        <li class="ev" style="--cal: #7cb7ff">
+          <details>
+            <summary class="is-active">
+              <span class="time"
+                ><time datetime="2026-12-07T11:00">11:00</time
+                ><span class="vh"> to </span
+                ><time class="end" datetime="2026-12-07T12:00"
+                  >12:00</time
+                ></span
+              >
+              <span class="title">Press held</span>
+            </summary>
+          </details>
+        </li>
+        <li class="ev" style="--cal: #7cb7ff">
+          <details open>
+            <summary>
+              <span class="time"
+                ><time datetime="2026-12-07T11:00">11:00</time
+                ><span class="vh"> to </span
+                ><time class="end" datetime="2026-12-07T12:00"
+                  >12:00</time
+                ></span
+              >
+              <span class="title">Open</span>
+            </summary>
+            <div class="more">
+              <p>Reading room.</p>
+              <p>The details sit under the row.</p>
+            </div>
+          </details>
+        </li>
+      </ol>
+      <p class="note">
+        Real hover, focus and press are on the rows of the week above. These
+        copies hold each state on, and the last row is held open.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul,
+  .sp ol {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* The list: a window of its own that scrolls, with room under the sticky day heading for a focused row. */
+  .sp .scroller {
+    max-height: 26rem;
+    overflow-y: auto;
+    border: 1px solid #3a3a3a;
+    border-radius: 10px;
+    background: #0c0c0c;
+    scroll-padding-top: 64px;
+    scroll-padding-bottom: 16px;
+  }
+  .sp .dayhead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    min-height: 44px;
+    padding: 6px 16px;
+    border-bottom: 1px solid #3a3a3a;
+    background: #1c1c1c;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #f5f5f5;
+  }
+  .sp .events {
+    display: grid;
+  }
+  .sp .events > li {
+    border-bottom: 1px solid #1f1f1f;
+  }
+
+  /* An event row: a bar in the colour of its calendar, the times, the title, and a chevron for its details. */
+  .sp .ev {
+    border-left: 4px solid var(--cal, #5a5a5a);
+  }
+  .sp .ev summary {
+    display: grid;
+    grid-template-columns: 5.25rem minmax(0, 1fr) 1rem;
+    align-items: start;
+    gap: 12px;
+    min-height: 48px;
+    padding: 8px 12px;
+    color: #f5f5f5;
+    cursor: pointer;
+    list-style: none;
+  }
+  .sp .ev summary::-webkit-details-marker {
+    display: none;
+  }
+  .sp .ev summary::after {
+    content: '+';
+    content: '+' / '';
+    align-self: center;
+    font-weight: 700;
+    color: #b3b3b3;
+  }
+  .sp .ev details[open] > summary::after {
+    content: '\2212';
+    content: '\2212' / '';
+  }
+  .sp .time {
+    display: grid;
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+    color: #f5f5f5;
+  }
+  .sp .time .end {
+    color: #b3b3b3;
+  }
+  .sp .title {
+    min-width: 0;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .sp .ev.past .title,
+  .sp .ev.past .time {
+    color: #b3b3b3;
+  }
+  .sp .ev.allday .time {
+    color: #d4d4d4;
+    font-weight: 600;
+  }
+  .sp .ev.cancelled s {
+    color: #b3b3b3;
+    text-decoration-thickness: 2px;
+  }
+  .sp .tag {
+    display: inline-block;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: #262626;
+    color: #d4d4d4;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.5;
+    vertical-align: 1px;
+  }
+  .sp .tag.today {
+    background: #10243a;
+    color: #7cb7ff;
+  }
+  .sp .tag.next {
+    background: #0f2a1b;
+    color: #5fd08a;
+  }
+  .sp .tag.cancel {
+    background: #331715;
+    color: #ff8a80;
+  }
+  .sp .more {
+    display: grid;
+    gap: 4px;
+    padding: 0 12px 12px 6.75rem;
+    font-size: 0.875rem;
+    color: #d4d4d4;
+  }
+
+  /* The rows answer the pointer and the keyboard as a whole row. */
+  .sp .ev summary:hover,
+  .sp .ev summary.is-hover {
+    background: #1f2a36;
+  }
+  .sp .ev summary:active,
+  .sp .ev summary.is-active {
+    background: #2a3a4c;
+  }
+  .sp .ev summary:focus-visible,
+  .sp .ev summary.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: -3px;
+  }
+
+  /* The marker for now: a line with a dot, between what is over and what is next. */
+  .sp .now {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 28px;
+    padding: 0 12px;
+    border-bottom: 0;
+    color: #ff8a80;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .sp .nowdot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: #ff8a80;
+  }
+  .sp .now::after {
+    content: '';
+    flex: 1;
+    height: 2px;
+    background: #ff8a80;
+  }
+
+  /* An empty day says so. */
+  .sp .empty {
+    padding: 12px 16px;
+    font-size: 0.9375rem;
+    font-style: italic;
+    color: #b3b3b3;
+  }
+
+  /* The state key and the held rows. */
+  .sp .key {
+    display: grid;
+    gap: 8px;
+    font-size: 0.9375rem;
+    color: #d4d4d4;
+  }
+  .sp .key b {
+    margin-right: 6px;
+    color: #f5f5f5;
+  }
+  .sp .events.solo {
+    border: 1px solid #3a3a3a;
+    border-radius: 10px;
+    background: #0c0c0c;
+    overflow: hidden;
+  }
+</style>

@@ -1,0 +1,14 @@
+{
+  "id": "quote--forms",
+  "entry": "quote",
+  "title": "Four forms of quote",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A block quotation with a named source, a pull quote that is hidden from screen readers, a testimonial card and a short inline quote with marks by language.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "quote/forms.html",
+  "position": 1,
+  "siteKinds": ["editorial", "marketing-site"]
+}
