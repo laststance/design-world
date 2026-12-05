@@ -1,0 +1,99 @@
+/**
+ * The Tailwind classes of the five applied-filters variants (preset bar, two selects, filter chips, single view menu,
+ * period navigator). Only those specimens load this file, so a build that shows none of them holds no rule of these
+ * classes (`../shared/class-names.ts` says why).
+ */
+
+import type { CategoryId } from './filter-model.ts'
+
+/** The dot beside a category's name: the name stands beside it, so the colour is never alone. */
+export const CATEGORY_DOT_CLASS: Readonly<Record<CategoryId, string>> = {
+  garden: 'bg-emerald-400',
+  studio: 'bg-orange-400',
+  home: 'bg-sky-400',
+  learning: 'bg-violet-400',
+}
+
+/** The size and shape of a dot. */
+export const DOT_SHAPE_CLASS = 'inline-block size-3 shrink-0 rounded-full'
+
+/** The panel of the done list: a heading with its count, the toolbar and the days. */
+export const PANEL_CLASS =
+  'flex max-w-3xl flex-col gap-4 rounded-xl border border-white/10 bg-neutral-900 p-4'
+
+/** The count of wins in the heading: a quiet pill with a monospaced number. */
+export const COUNT_CLASS =
+  'rounded-full border border-white/20 px-3 py-1 font-mono text-xs tabular-nums text-neutral-100'
+
+/** The toolbar of filters: controls that wrap onto a second row rather than overflow. */
+export const TOOLBAR_CLASS = 'flex flex-wrap items-center gap-2'
+
+/** A native select, 44 px tall, with a visible ring for the keyboard. */
+export const SELECT_CLASS =
+  'h-11 min-w-0 rounded-md border border-white/20 bg-neutral-950 px-2 text-sm text-neutral-50 hover:border-white/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+
+/** A control with its name beside it: the name in quiet text, the select in the same box. */
+export const LABELLED_CLASS =
+  'inline-flex h-11 items-center gap-2 rounded-md border border-white/20 bg-neutral-950 pl-3 text-sm text-neutral-300 hover:border-white/50 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-white'
+
+/** The select inside a labelled control: it carries no border of its own. */
+export const LABELLED_SELECT_CLASS =
+  'h-full min-w-0 rounded-md bg-transparent pr-1 pl-1 text-sm font-medium text-neutral-50 outline-none'
+
+/** A button of the toolbar: 44 px tall. */
+export const BUTTON_CLASS =
+  'inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md border border-white/20 bg-neutral-950 px-3 text-sm font-medium text-neutral-50 hover:border-white/50 active:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-popup-open:border-white disabled:cursor-not-allowed disabled:text-neutral-500'
+
+/** The text button that clears every filter: it stands only while a filter is in force. */
+export const CLEAR_CLASS =
+  'inline-flex h-11 shrink-0 cursor-pointer items-center gap-1 rounded-md px-3 text-sm text-neutral-200 underline underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+
+/** A removable chip: the words and a cross, in one box. */
+export const CHIP_CLASS =
+  'inline-flex h-9 items-center gap-1 rounded-md border border-white/25 bg-neutral-800 pl-3 text-sm text-neutral-50'
+
+/** The cross of a chip: a small glyph with a 44 px target stretched round it. */
+export const CHIP_REMOVE_CLASS =
+  'relative inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md text-neutral-200 after:absolute after:-inset-1 after:content-[""] hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+
+/** The count on the Filter button. */
+export const BADGE_CLASS =
+  'inline-flex min-w-5 items-center justify-center rounded-full bg-white px-1.5 text-xs font-semibold text-neutral-950'
+
+/** The popup of a popover: a panel under its button that never outgrows the window. */
+export const POPUP_CLASS =
+  'flex max-h-[min(32rem,var(--available-height))] w-[min(22rem,calc(100vw-1.5rem))] origin-(--transform-origin) flex-col gap-3 overflow-y-auto rounded-xl border border-white/10 bg-neutral-900 p-3 text-sm text-neutral-100 shadow-[0_16px_48px_rgb(0_0_0/0.55)] outline-none motion-safe:transition-[opacity,scale] motion-safe:duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0'
+
+/** The heading of a group of choices in a popup. */
+export const GROUP_HEADING_CLASS =
+  'text-xs font-medium tracking-wide text-neutral-300'
+
+/** A choice of a popup's group: a row with its mark, 44 px tall, lighter when it is the one chosen. */
+export const CHOICE_CLASS =
+  'flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-transparent px-3 text-left text-sm text-neutral-100 hover:bg-white/10 data-checked:border-white/60 data-checked:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+
+/** The grid of period choices in the chips popup: two to a row. */
+export const CHOICE_GRID_CLASS = 'grid grid-cols-2 gap-2'
+
+/** A day's heading in the list. */
+export const DAY_CLASS = 'text-xs font-medium tracking-wide text-neutral-300'
+
+/** A finished job's row: the mark, the title with its category, and the time. */
+export const JOB_CLASS =
+  'flex min-h-14 items-center gap-3 rounded-lg border border-white/10 bg-neutral-950 px-3'
+
+/** The time of a job: monospaced, so that the digits line up. */
+export const TIME_CLASS =
+  'ml-auto font-mono text-xs tabular-nums text-neutral-300'
+
+/** The words of a list with nothing in it: a dashed box and a way out. */
+export const EMPTY_CLASS =
+  'flex min-h-28 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-white/25 px-3 text-center text-sm text-neutral-300'
+
+/** The group of the navigator's two arrows and its label: one bordered box. */
+export const STEPPER_CLASS =
+  'inline-flex h-11 items-center rounded-md border border-white/20 bg-neutral-950'
+
+/** An arrow of the navigator: 44 px wide. */
+export const ARROW_CLASS =
+  'inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-neutral-50 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
