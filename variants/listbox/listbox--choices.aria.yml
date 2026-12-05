@@ -1,0 +1,83 @@
+- main:
+  - 'heading "Settings: Fernlight" [level=1]'
+  - paragraph: "Tab into a list, then use the arrow keys, Home, End or a letter. Nothing is saved: the line under the lists says what changed."
+  - region "Try it":
+    - heading "Reminder sound" [level=2]
+    - listbox "Reminder sound":
+      - option "Chime" [selected]
+      - option "Dewdrop"
+      - option "Ember"
+      - option "Fern"
+      - option "Gust"
+      - option "Harp Not downloaded" [disabled]
+      - option "Lantern"
+      - option "Marimba"
+    - heading "Notify me about" [level=2]
+    - listbox "Notify me about":
+      - group "Activity":
+        - text: Activity
+        - option "Mentions" [selected]
+        - option "Replies"
+        - option "Shared files"
+        - option "Reminders"
+      - group "Account":
+        - text: Account
+        - option "Weekly summary"
+        - option "Billing notices"
+        - option "Security alerts Always on" [disabled] [selected]
+    - status: "Last change: Nothing changed yet."
+    - region "Keys":
+      - heading "Keys" [level=2]
+      - term: Up, Down
+      - definition: Move the focus one option, and stop at the ends.
+      - term: Home, End
+      - definition: Move the focus to the first or the last option.
+      - term: A letter
+      - definition: Jump to the next option that starts with it; type on to narrow.
+      - term: Space
+      - definition: Choose the focused option. In Notify me about it flips the option on or off.
+      - term: Shift + Up, Down
+      - definition: "Notify me about: move, and flip the option you land on."
+      - term: Shift + Space
+      - definition: "Notify me about: choose every option from the last choice to the focus."
+      - term: Ctrl + Shift + Home, End
+      - definition: "Notify me about: choose from the focus to the first or last option."
+      - term: Ctrl + A
+      - definition: "Notify me about: choose every option, or none when all are chosen."
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the listbox, held still and named. Use the two lists above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Option at rest" [level=3]
+        - paragraph: "Every option is on the screen at once, with nothing opened: the list is the control. The one Tab stop is on a single option."
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over an option: its surface gets lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Keyboard focus" [level=3]
+        - paragraph: "Tab into the list, then the arrow keys: a white outline stands inside the option that has the focus, whether or not it is chosen."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: While a finger or a mouse button is down on an option, its surface is a step lighter still.
+      - listitem:
+        - heading "Chosen" [level=3]
+        - paragraph: The chosen option has a lighter surface and a check, and says aria-selected. In the first list the focus alone chooses.
+      - listitem:
+        - heading "Chosen and focused" [level=3]
+        - paragraph: "The two marks add up: the lighter surface says what is chosen, the outline says where the keyboard is."
+      - listitem:
+        - heading "Several chosen" [level=3]
+        - paragraph: In a list of several choices every option has a box, and Space flips the focused one. The choice stays when the focus moves away.
+      - listitem:
+        - heading "Range chosen" [level=3]
+        - paragraph: Shift+Space, Ctrl+Shift+Home or End, or a press with Shift held, chooses every option between the last choice and the focus in one step.
+      - listitem:
+        - heading "Option disabled" [level=3]
+        - paragraph: An option that cannot be chosen is dim and says aria-disabled. The arrow keys still stop on it, so a keyboard reader learns that it exists and why it is off.
+      - listitem:
+        - heading "Typeahead" [level=3]
+        - paragraph: A typed letter moves the focus to the next option that starts with it. G lands on Gust; a second G would wrap to the next option that starts with G.
+      - listitem:
+        - heading "Longer than the box" [level=3]
+        - paragraph: Past about six options the list scrolls inside its own box, and the focus scrolls the option it lands on into view.

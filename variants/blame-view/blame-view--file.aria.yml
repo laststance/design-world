@@ -1,0 +1,228 @@
+- main:
+  - heading "Blame view" [level=1]
+  - paragraph: Each line of a file labelled with the change that last touched it. The gutter holds who, a short message, how long ago and an abbreviated hash; lines of one commit share one cell, and the cell is shaded by age. The file, the people and the commits are made up.
+  - heading "The file with its gutter" [level=2]
+  - 'region "Blame view of timetable.js: scroll to read every line"':
+    - table "timetable.js":
+      - caption: timetable.js
+      - rowgroup:
+        - row "Last change Line Code":
+          - columnheader "Last change"
+          - columnheader "Line"
+          - columnheader "Code"
+      - rowgroup:
+        - row "Noor Haddad Add timetable reader 3 years ago a41f9c2 1 // Reads the winter timetable and answers \"what leaves next?\".":
+          - rowheader "Noor Haddad Add timetable reader 3 years ago a41f9c2":
+            - text: Noor Haddad
+            - link "Add timetable reader":
+              - /url: "#bv-g1"
+            - time: 3 years ago
+            - code: a41f9c2
+          - rowheader "1"
+          - cell "// Reads the winter timetable and answers \"what leaves next?\".":
+            - code: // Reads the winter timetable and answers "what leaves next?".
+        - 'row "2 import { readFile } from ''node:fs/promises''"':
+          - rowheader "2"
+          - 'cell "import { readFile } from ''node:fs/promises''"':
+            - code: "import { readFile } from 'node:fs/promises'"
+        - row "3":
+          - rowheader "3"
+          - cell:
+            - code
+        - row "4 const FILE = new URL('./winter.json', import.meta.url)":
+          - rowheader "4"
+          - cell "const FILE = new URL('./winter.json', import.meta.url)":
+            - code: const FILE = new URL('./winter.json', import.meta.url)
+        - row "5 const MINUTES_PER_DAY = 24 * 60":
+          - rowheader "5"
+          - cell "const MINUTES_PER_DAY = 24 * 60":
+            - code: const MINUTES_PER_DAY = 24 * 60
+      - rowgroup:
+        - 'row "Tomas Reyes Add a clock helper 14 months ago 7be03d1 6 function toMinutes(clock) {"':
+          - rowheader "Tomas Reyes Add a clock helper 14 months ago 7be03d1":
+            - text: Tomas Reyes
+            - link "Add a clock helper":
+              - /url: "#bv-g2"
+            - time: 14 months ago
+            - code: 7be03d1
+          - rowheader "6"
+          - 'cell "function toMinutes(clock) {"':
+            - code: "function toMinutes(clock) {"
+        - row "7 const [hours, minutes] = clock.split(':').map(Number)":
+          - rowheader "7"
+          - cell "const [hours, minutes] = clock.split(':').map(Number)":
+            - code: const [hours, minutes] = clock.split(':').map(Number)
+        - row "8 return hours * 60 + minutes":
+          - rowheader "8"
+          - cell "return hours * 60 + minutes":
+            - code: return hours * 60 + minutes
+        - 'row "9 }"':
+          - rowheader "9"
+          - 'cell "}"':
+            - code: "}"
+      - rowgroup:
+        - 'row "Tomas Reyes Read the file inside the function 8 months ago 5d77a0b 10 export async function nextCrossings(now, count = 3) {"':
+          - rowheader "Tomas Reyes Read the file inside the function 8 months ago 5d77a0b":
+            - text: Tomas Reyes
+            - link "Read the file inside the function":
+              - /url: "#bv-g3"
+            - time: 8 months ago
+            - code: 5d77a0b
+          - rowheader "10"
+          - 'cell "export async function nextCrossings(now, count = 3) {"':
+            - code: "export async function nextCrossings(now, count = 3) {"
+        - row "11 const table = JSON.parse(await readFile(FILE, 'utf8'))":
+          - rowheader "11"
+          - cell "const table = JSON.parse(await readFile(FILE, 'utf8'))":
+            - code: const table = JSON.parse(await readFile(FILE, 'utf8'))
+      - rowgroup:
+        - row "Yuki Aalto Fix the Friday off-by-one 3 weeks ago e5902aa 12 const dayIndex = (now.getDay() + 6) % 7 // Monday is 0":
+          - rowheader "Yuki Aalto Fix the Friday off-by-one 3 weeks ago e5902aa":
+            - text: Yuki Aalto
+            - link "Fix the Friday off-by-one":
+              - /url: "#bv-g4"
+            - time: 3 weeks ago
+            - code: e5902aa
+          - rowheader "12"
+          - cell "const dayIndex = (now.getDay() + 6) % 7 // Monday is 0":
+            - code: const dayIndex = (now.getDay() + 6) % 7 // Monday is 0
+        - row "13 const today = table.days[dayIndex] ?? []":
+          - rowheader "13"
+          - cell "const today = table.days[dayIndex] ?? []":
+            - code: const today = table.days[dayIndex] ?? []
+      - rowgroup:
+        - row "Noor Haddad Sort by departure time 2 days ago c30a8e6 14 const nowMinutes = now.getHours() * 60 + now.getMinutes()":
+          - rowheader "Noor Haddad Sort by departure time 2 days ago c30a8e6":
+            - text: Noor Haddad
+            - link "Sort by departure time":
+              - /url: "#bv-g5"
+            - time: 2 days ago
+            - code: c30a8e6
+          - rowheader "14"
+          - cell "const nowMinutes = now.getHours() * 60 + now.getMinutes()":
+            - code: const nowMinutes = now.getHours() * 60 + now.getMinutes()
+        - row "15 return today":
+          - rowheader "15"
+          - cell "return today":
+            - code: return today
+        - row "16 .filter((trip) => toMinutes(trip.leaves) >= nowMinutes && !trip.notes?.includes('cancelled by the harbour office because of the tide table revision'))":
+          - rowheader "16"
+          - cell ".filter((trip) => toMinutes(trip.leaves) >= nowMinutes && !trip.notes?.includes('cancelled by the harbour office because of the tide table revision'))":
+            - code: .filter((trip) => toMinutes(trip.leaves) >= nowMinutes && !trip.notes?.includes('cancelled by the harbour office because of the tide table revision'))
+        - row "17 .sort((first, second) => toMinutes(first.leaves) - toMinutes(second.leaves))":
+          - rowheader "17"
+          - cell ".sort((first, second) => toMinutes(first.leaves) - toMinutes(second.leaves))":
+            - code: .sort((first, second) => toMinutes(first.leaves) - toMinutes(second.leaves))
+        - row "18 .slice(0, count)":
+          - rowheader "18"
+          - cell ".slice(0, count)":
+            - code: .slice(0, count)
+        - 'row "19 }"':
+          - rowheader "19"
+          - 'cell "}"':
+            - code: "}"
+      - rowgroup:
+        - row "Noor Haddad Add timetable reader 3 years ago a41f9c2 20":
+          - rowheader "Noor Haddad Add timetable reader 3 years ago a41f9c2":
+            - text: Noor Haddad
+            - link "Add timetable reader":
+              - /url: "#bv-g6"
+            - time: 3 years ago
+            - code: a41f9c2
+          - rowheader "20"
+          - cell:
+            - code
+        - 'row "21 export { toMinutes }"':
+          - rowheader "21"
+          - 'cell "export { toMinutes }"':
+            - code: "export { toMinutes }"
+      - rowgroup:
+        - 'row "Not committed yet Changes in your working copy 22 // TODO: skip crossings that are cancelled"':
+          - rowheader "Not committed yet Changes in your working copy"
+          - rowheader "22"
+          - 'cell "// TODO: skip crossings that are cancelled"':
+            - code: "// TODO: skip crossings that are cancelled"
+        - row "23 export const CANCELLED = new Set()":
+          - rowheader "23"
+          - cell "export const CANCELLED = new Set()":
+            - code: export const CANCELLED = new Set()
+  - paragraph: "Press Tab to reach the file, then scroll it with the arrow keys: down through the lines, and sideways to line 16, which is longer than the window. Hover a group to light all of its lines; the gutter message is a link that selects the group. Lines 1 to 5 and lines 20 and 21 come from one commit but sit in two cells, because other commits come between them."
+  - heading "Heat by age" [level=2]
+  - list:
+    - listitem: This week
+    - listitem: Under 2 months
+    - listitem: Under a year
+    - listitem: Under 2 years
+    - listitem: Older
+    - listitem: Not committed
+  - paragraph: The shade follows the age, from bright amber for a fresh change to almost nothing for lines nobody has touched in years. The age is also written in words in every cell, so colour is never the only sign.
+  - heading "States of a group" [level=2]
+  - region "States of a group of lines, shown one after another":
+    - table "Four groups of two lines each":
+      - caption: Four groups of two lines each
+      - rowgroup:
+        - row "Last change Line Code":
+          - columnheader "Last change"
+          - columnheader "Line"
+          - columnheader "Code"
+      - rowgroup:
+        - row "Tomas Reyes Resting 14 months ago 7be03d1 1 const a = 1":
+          - rowheader "Tomas Reyes Resting 14 months ago 7be03d1":
+            - text: Tomas Reyes
+            - link "Resting":
+              - /url: "#bv-s-rest"
+            - time: 14 months ago
+            - code: 7be03d1
+          - rowheader "1"
+          - cell "const a = 1":
+            - code: const a = 1
+        - row "2 const b = 2":
+          - rowheader "2"
+          - cell "const b = 2":
+            - code: const b = 2
+      - rowgroup:
+        - row "Tomas Reyes Hover held 14 months ago 7be03d1 3 const c = 3":
+          - rowheader "Tomas Reyes Hover held 14 months ago 7be03d1":
+            - text: Tomas Reyes
+            - link "Hover held":
+              - /url: "#bv-s-hover"
+            - time: 14 months ago
+            - code: 7be03d1
+          - rowheader "3"
+          - cell "const c = 3":
+            - code: const c = 3
+        - row "4 const d = 4":
+          - rowheader "4"
+          - cell "const d = 4":
+            - code: const d = 4
+      - rowgroup:
+        - row "Tomas Reyes Selected held 14 months ago 7be03d1 5 const e = 5":
+          - rowheader "Tomas Reyes Selected held 14 months ago 7be03d1":
+            - text: Tomas Reyes
+            - link "Selected held":
+              - /url: "#bv-s-selected"
+            - time: 14 months ago
+            - code: 7be03d1
+          - rowheader "5"
+          - cell "const e = 5":
+            - code: const e = 5
+        - row "6 const f = 6":
+          - rowheader "6"
+          - cell "const f = 6":
+            - code: const f = 6
+      - rowgroup:
+        - row "Tomas Reyes Focus held 14 months ago 7be03d1 7 const g = 7":
+          - rowheader "Tomas Reyes Focus held 14 months ago 7be03d1":
+            - text: Tomas Reyes
+            - link "Focus held":
+              - /url: "#bv-s-focus"
+            - time: 14 months ago
+            - code: 7be03d1
+          - rowheader "7"
+          - cell "const g = 7":
+            - code: const g = 7
+        - row "8 const h = 8":
+          - rowheader "8"
+          - cell "const h = 8":
+            - code: const h = 8
+  - paragraph: Resting, hover, selected (a press on the message selects its group) and keyboard focus. The real states are on the groups of the file above.

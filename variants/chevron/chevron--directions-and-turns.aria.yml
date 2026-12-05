@@ -1,0 +1,70 @@
+- main:
+  - heading "Chevron" [level=1]
+  - paragraph: Two strokes that meet at a point, and the only thing they carry is a direction. A chevron rides inside a control; the row or the button around it is what you press.
+  - heading "Four directions" [level=2]
+  - paragraph: One glyph turned four ways. These are pictures, not controls.
+  - list:
+    - listitem:
+      - strong: Down
+      - text: Opens below
+    - listitem:
+      - strong: Right
+      - text: Goes deeper, or is next
+    - listitem:
+      - strong: Up
+      - text: Closes, or back to the top
+    - listitem:
+      - strong: Left
+      - text: Goes back, or is previous
+  - heading "Turns with the state" [level=2]
+  - paragraph: A native details element. The chevron points right while a section is closed and turns a quarter turn to point down when it opens. The state is the details element's, not the glyph's.
+  - group:
+    - text: Delivery
+    - paragraph: Orders leave the warehouse on weekdays before noon.
+  - group: Returns
+  - heading "Trailing a list row" [level=2]
+  - paragraph: A chevron at the end of a row says that it goes deeper. The row below with no chevron runs an action instead. The name is the row's text.
+  - list:
+    - listitem:
+      - link "Account":
+        - /url: "#sp-top"
+    - listitem:
+      - link "Notifications":
+        - /url: "#sp-top"
+    - listitem:
+      - button "Sign out"
+  - heading "Between breadcrumbs" [level=2]
+  - paragraph: The chevron separates the levels of a trail and means the next level down. It is drawn by the page, so it adds nothing for a screen reader; the list does the work.
+  - navigation "Breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Recipes":
+          - /url: "#sp-top"
+      - listitem:
+        - link "Soups":
+          - /url: "#sp-top"
+      - listitem: Lentil stew
+  - heading "Right to left" [level=2]
+  - paragraph: In right-to-left text, next points left. The same row, set right to left, mirrors its chevron.
+  - list:
+    - listitem:
+      - link "Privacy settings":
+        - /url: "#sp-top"
+  - heading "Hover, focus and pressed" [level=2]
+  - paragraph: The row answers, not the glyph. Hover lightens the row, focus draws a ring and a press darkens it. Each is held on.
+  - list:
+    - listitem:
+      - link "Hover held":
+        - /url: "#sp-top"
+    - listitem:
+      - link "Focus held":
+        - /url: "#sp-top"
+    - listitem:
+      - link "Pressed held":
+        - /url: "#sp-top"
+  - heading "Unavailable row" [level=2]
+  - paragraph: A row that cannot open is dim, and its chevron is dim with it. It is text, not a link, so it takes no focus. The words say why.
+  - text: Billing Owner only

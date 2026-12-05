@@ -1,0 +1,5 @@
+- alertdialog "Discard this draft?":
+  - heading "Discard this draft?" [level=2]
+  - paragraph: Trip ideas has 214 unsaved words. If you discard it, they cannot be brought back.
+  - button "Keep editing"
+  - button "Discard draft"

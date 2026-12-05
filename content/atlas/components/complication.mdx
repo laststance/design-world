@@ -1,0 +1,107 @@
+---
+title: 'Complication'
+description: 'A complication is a slot on a watch face that an app fills with one live figure, drawn in a shape the face chooses, so that the figure can be read in the second a wrist is raised.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Accessory'
+  - 'Watch face widget'
+describedAs:
+  - 'the little dials on my watch face that show the weather, my steps or the next meeting'
+  - 'a tiny readout in the corner of a smartwatch that I tap to open an app'
+  - 'a ring or a line of text on the watch face next to the time that tells me one thing at a glance'
+  - 'the extras on a watch face, like the date, the battery or the temperature, each in its own small spot'
+  - 'one number or short phrase from an app, squeezed into a round, corner or strip slot on the wrist display'
+describedAsJa:
+  - '腕時計の文字盤にある、天気や歩数や次の予定を出す小さな丸い表示'
+  - 'スマートウォッチの角にある小さな表示で、タップするとアプリが開く'
+  - '時刻のすぐ隣に出る、一つのことだけを一目で教えてくれるリングや短い文字'
+  - '日付や電池残量や気温が、それぞれ決まった小さな枠に出ている文字盤の部品'
+  - 'アプリの数字や短い言葉を、丸や角や細長い枠に押し込んだ、手首の画面の一部'
+notTheSameAs:
+  - entry: widget
+    difference: 'owns a rectangle on a screen, picks one of a few sizes and lays out what it likes inside it; a complication fills a slot the face already shaped, in the form the face allows'
+  - entry: progress-ring
+    difference: 'is one ring that fills toward a known value; a complication may use a ring as one of its forms, but the complication is the slot and the figure in it'
+usedFor: 'Watch faces are read in about two seconds, so each slot carries one figure: the next meeting, the steps of the day, the temperature. An app supplies the same figure in every shape the face offers (circular, corner, rectangular, inline) and the face picks one, so the app writes a family of forms and not one small view. A press on the slot opens the app.'
+checks:
+  - 'The same figure is supplied in every shape the face offers (circular, corner, rectangular and inline), and each smaller shape drops its words before it drops its number.'
+  - 'The figure reads in about two seconds: one value, one unit, and a label only where the slot has room for one.'
+  - 'In a tinted look every shape still says its figure by its form and its words, without leaning on the colours of the full-colour look.'
+  - 'A slot with no data says so in words and still opens the app; a bare dash is never left in it.'
+  - 'Every slot has an accessible name that holds the app, the figure and its unit, and a press opens the app at the thing the slot shows.'
+read:
+  - title: 'Complication (accessory)'
+    url: 'https://vocab.design/complication'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the watchmaking origin of the word and why an app supplies a family of forms for one slot'
+  - title: 'Complications'
+    url: 'https://developer.apple.com/design/human-interface-guidelines/complications'
+    publisher: 'Apple Developer'
+    kind: 'Guidelines'
+    lookFor: 'the families of complications, also known as accessories, and the advice to show dynamic content that feels up to date'
+  - title: 'Complications'
+    url: 'https://developer.android.com/design/ui/wear/guides/surfaces/complications'
+    publisher: 'Android Developers'
+    kind: 'Guidelines'
+    lookFor: 'the definition of a complication on a watch face and the principles of glanceable, content-forward design'
+see: []
+platform: mobile
+tier: 3
+search:
+  keywords:
+    - accessory
+    - watch face widget
+    - little
+    - dials
+    - my
+    - show
+    - weather
+    - steps
+    - next
+    - meeting
+    - tiny
+    - readout
+    - corner
+    - smartwatch
+    - i
+    - tap
+    - open
+    - app
+    - ring
+    - line
+    - text
+    - time
+    - tells
+    - me
+    - one
+    - thing
+    - glance
+    - extras
+    - like
+    - date
+    - battery
+    - temperature
+    - each
+    - own
+    - small
+    - spot
+    - number
+    - short
+    - phrase
+    - squeezed
+    - round
+    - strip
+    - slot
+    - wrist
+    - display
+    - 腕時計の文字盤にある、天気や歩数や次の予定を出す小さな丸い表示
+    - スマートウォッチの角にある小さな表示で、タップするとアプリが開く
+    - 時刻のすぐ隣に出る、一つのことだけを一目で教えてくれるリングや短い文字
+    - 日付や電池残量や気温が、それぞれ決まった小さな枠に出ている文字盤の部品
+    - アプリの数字や短い言葉を、丸や角や細長い枠に押し込んだ、手首の画面の一部
+---
+
+<EntryPage />

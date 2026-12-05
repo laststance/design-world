@@ -1,0 +1,13 @@
+{
+  "id": "app-bar--forms",
+  "entry": "app-bar",
+  "title": "Small, medium, large and contextual",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "The small bar, the medium and large bars that collapse as the content scrolls, three actions with an overflow, the contextual bar for a selection and every action state, in 44 px targets.",
+  "platform": "mobile",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "app-bar/forms.html",
+  "position": 1
+}

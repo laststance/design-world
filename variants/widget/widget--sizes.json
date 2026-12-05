@@ -1,0 +1,13 @@
+{
+  "id": "widget--sizes",
+  "entry": "widget",
+  "title": "Small, medium and large",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "One made-up tide widget in its three sizes, with its whole-widget tap target, hover, focus, press, placeholder, empty, out-of-date and refresh-time states.",
+  "platform": "mobile",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "widget/sizes.html",
+  "position": 1
+}

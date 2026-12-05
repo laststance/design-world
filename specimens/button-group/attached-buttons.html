@@ -1,0 +1,347 @@
+<main class="sp" id="sp-top">
+  <h1>Button group</h1>
+  <p class="lead">
+    Related buttons set flush against each other: shared edges, rounded outer
+    corners only. Nothing stays pressed, and each button keeps its own Tab stop.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Rest, horizontal</h2>
+      <p class="note">
+        Three actions on one file. The group has a name and every member is a
+        native button.
+      </p>
+      <div class="bg" role="group" aria-label="File actions">
+        <button type="button" class="m">Copy</button
+        ><button type="button" class="m">Duplicate</button
+        ><button type="button" class="m">Archive</button>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Destructive action set apart</h2>
+      <p class="note">
+        Delete stands outside the joined row with a gap, because edges that
+        touch make a slip cheap.
+      </p>
+      <div class="row">
+        <div class="bg" role="group" aria-label="Safe file actions">
+          <button type="button" class="m">Copy</button
+          ><button type="button" class="m">Duplicate</button
+          ><button type="button" class="m">Archive</button>
+        </div>
+        <button type="button" class="m solo danger">Delete</button>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Vertical</h2>
+      <p class="note">
+        Rounded at the top and the bottom only. The members have no words, so
+        each has a name.
+      </p>
+      <div class="bg v" role="group" aria-label="Map view">
+        <button type="button" class="m" aria-label="Zoom in">
+          <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M10 4v12M4 10h12" />
+          </svg>
+        </button>
+        <button type="button" class="m" aria-label="Zoom out">
+          <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M4 10h12" />
+          </svg>
+        </button>
+        <button type="button" class="m" aria-label="Fit to screen">
+          <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M4 8V4h4M16 8V4h-4M4 12v4h4M16 12v4h-4" />
+          </svg>
+        </button>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Equal height</h2>
+      <p class="note">
+        The middle label wraps onto two lines, so its neighbours grow to the
+        same height instead of leaving a ragged edge.
+      </p>
+      <div class="bg tall" role="group" aria-label="Project actions">
+        <button type="button" class="m">Share</button
+        ><button type="button" class="m long">
+          Move to another project folder</button
+        ><button type="button" class="m">Archive</button>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <p class="note">
+        The pointer lightens one member. The middle one holds it on.
+      </p>
+      <div class="bg" role="group" aria-label="Hover example">
+        <button type="button" class="m">Copy</button
+        ><button type="button" class="m is-hover">Hover held</button
+        ><button type="button" class="m">Archive</button>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">
+        Tab to a member for the real ring. The ring is drawn whole and above its
+        neighbours. The middle one holds it on.
+      </p>
+      <div class="bg" role="group" aria-label="Focus example">
+        <button type="button" class="m">Copy</button
+        ><button type="button" class="m is-focus">Focus held</button
+        ><button type="button" class="m">Archive</button>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Pressed</h2>
+      <p class="note">
+        While a member is held down it darkens and sinks. It springs back when
+        let go: nothing stays pressed. The middle one holds it on.
+      </p>
+      <div class="bg" role="group" aria-label="Pressed example">
+        <button type="button" class="m">Copy</button
+        ><button type="button" class="m is-active">Pressed held</button
+        ><button type="button" class="m">Archive</button>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Disabled member</h2>
+      <p class="note">
+        Duplicate is dimmed and takes no Tab stop, but it keeps its place and
+        its edges, so the row does not shift. Duplicate is off until a file is
+        open.
+      </p>
+      <div class="bg" role="group" aria-label="Export actions">
+        <button type="button" class="m">Copy</button
+        ><button type="button" class="m" disabled>Duplicate</button
+        ><button type="button" class="m">Archive</button>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Narrow stage</h2>
+      <p class="note">
+        In a container under 24rem the group stacks into a column and moves its
+        rounded ends to the top and the bottom. Wider, the same group is one
+        row. The dashed box is 15rem wide.
+      </p>
+      <div class="frame">
+        <div class="bg wrap" role="group" aria-label="Page actions">
+          <button type="button" class="m">Copy</button
+          ><button type="button" class="m">Duplicate</button
+          ><button type="button" class="m">Archive</button
+          ><button type="button" class="m">Move</button
+          ><button type="button" class="m">Share</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .sp .ic {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* One member: a native button, at least 44 px each way. */
+  .sp .m {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 600;
+    text-align: center;
+    overflow-wrap: normal;
+    cursor: pointer;
+  }
+
+  /* The group: members sit flush, one shared edge between neighbours, rounded outer corners only. */
+  .sp .bg {
+    display: inline-flex;
+    max-width: 100%;
+  }
+  .sp .bg > .m {
+    flex: 1 1 auto;
+    border-radius: 0;
+  }
+  .sp .bg > .m + .m {
+    border-left-width: 0;
+  }
+  .sp .bg > .m:first-child {
+    border-radius: 10px 0 0 10px;
+  }
+  .sp .bg > .m:last-child {
+    border-radius: 0 10px 10px 0;
+  }
+  .sp .bg.v {
+    flex-direction: column;
+    align-self: start;
+    justify-self: start;
+  }
+  .sp .bg.v > .m + .m {
+    border-left-width: 1px;
+    border-top-width: 0;
+  }
+  .sp .bg.v > .m:first-child {
+    border-radius: 10px 10px 0 0;
+  }
+  .sp .bg.v > .m:last-child {
+    border-radius: 0 0 10px 10px;
+  }
+  .sp .bg.tall {
+    width: min(100%, 22rem);
+  }
+  .sp .bg.tall > .m {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  .sp .bg.tall > .m.long {
+    flex: 1 1 8rem;
+    white-space: normal;
+  }
+  .sp .m.solo {
+    border-radius: 10px;
+  }
+  .sp .m.danger {
+    border-color: #c25d55;
+    color: #ff9c94;
+  }
+  .sp .m.danger:hover:not(:disabled),
+  .sp .m.danger.is-hover {
+    background: #3a1b19;
+  }
+
+  /* A container of its own, so the group answers to the width of its stage and not of the window. */
+  .sp .frame {
+    width: 15rem;
+    max-width: 100%;
+    padding: 8px;
+    border: 1px dashed #6a6a6a;
+    border-radius: 12px;
+    container-type: inline-size;
+  }
+  .sp .bg.wrap {
+    display: flex;
+    width: 100%;
+  }
+  @container (max-width: 24rem) {
+    .sp .bg.wrap {
+      flex-direction: column;
+    }
+    .sp .bg.wrap > .m + .m {
+      border-left-width: 1px;
+      border-top-width: 0;
+    }
+    .sp .bg.wrap > .m:first-child {
+      border-radius: 10px 10px 0 0;
+    }
+    .sp .bg.wrap > .m:last-child {
+      border-radius: 0 0 10px 10px;
+    }
+  }
+
+  /* States: real, and held on by a class so that a phone can see them. */
+  .sp .m:hover:not(:disabled),
+  .sp .m.is-hover {
+    background: #333;
+  }
+  .sp .m:active:not(:disabled),
+  .sp .m.is-active {
+    background: #101010;
+    box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.6);
+  }
+  .sp .m:focus-visible,
+  .sp .m.is-focus {
+    position: relative;
+    z-index: 1;
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .m:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .m {
+      transition: background-color 0.15s ease;
+    }
+  }
+</style>
