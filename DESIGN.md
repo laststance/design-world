@@ -334,6 +334,23 @@ door for a reader who is lost, so it offers two ways on, a search and the sectio
   link answers 200, no white control, axe and no sideways scroll; `tests/site/page-sides.spec.ts` holds the field's
   place on a phone, and `tests/site/touch.spec.ts` the 44px targets.
 
+## Social cards
+
+A link to the site shows a card: the page's title and, under it, one sentence (`/og/<page>.png`, which Blume draws at
+build time, with `SITE_URL` set). Blume cuts that sentence at 140 characters and ends it with "…" wherever the cut falls,
+inside a word too, so a sentence of the site's own is written to fit.
+
+- **The sentence fits.** The site's sentence (`SITE_DESCRIPTION` of `lib/site.ts`, the card's subtitle where a page has
+  none, and the line under the site's name in `llms.txt`), the home page's lead and the Atlas index's description are each
+  at most 139 characters, so that Blume has nothing to cut. `social-cards.test.ts` holds the three.
+- **Each front door has its own sentence on its card.** Blume draws the card of a page it finds under `pages/` from the
+  site's one subtitle (such a page has no frontmatter to read), and the card of a content page from the page's own
+  sentence. The home page and the Atlas index are content pages (`content/index.mdx`, `content/atlas/index.mdx`) whose
+  routes are mounted by the integration of `blume.config.ts` (`pages/_front-doors/`; the `_` keeps Blume from mounting
+  them itself), so the Atlas's card says the Atlas's sentence and the home page's says the home page's.
+- **Not covered yet:** an entry's definition is longer than 140 characters on many entries, and its card is cut with "…"
+  (the entry's own `description` is the card's sentence). A cut at a word is Blume's to give; it is filed as an issue.
+
 ## The entry page
 
 An entry page uses Blume's `wide` mode (sidebar and title, no contents column). From the top: the entry's name (the

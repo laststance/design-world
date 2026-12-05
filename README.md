@@ -265,7 +265,7 @@ is live while its page lists a gallery (`isLive`), which is what puts Galleries 
 The home page (`/`) and the Atlas index (`/atlas`) are the first pages a reader meets. Each is a content page for Blume
 (`content/index.mdx`, `content/atlas/index.mdx`, whose body is one tag, `<HomePage />` or `<AtlasAreas />`, so that the
 page's Markdown copy, search record and `llms.txt` line are written) and a route under `pages/` that outranks it
-(`pages/index.astro`, `pages/atlas/index.astro`) and renders the same tag in the site's frame at the whole width. Each opens
+(`pages/_front-doors/index.astro` and `atlas.astro`, mounted by the integration of `blume.config.ts`) and renders the same tag in the site's frame at the whole width. Each opens
 with the shared opening (`features/page-opening/`): a headline, a lead, the facts (counts from the catalog) and one white
 main action. The home page shows a picture of three recorded stills of the site's own variants (`features/home/`), the
 areas as rows with a sentence each, and the newest decisions; the Atlas shows one tile for each area (a still, its name,
