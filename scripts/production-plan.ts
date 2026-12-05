@@ -65,7 +65,7 @@ export function parseQaPlan(text: string): QaPlan {
 }
 
 /**
- * Names the page a file of `content/` makes: its path from `content/`, without `.mdx`, and without a closing `index`.
+ * Names the page a file of `content/` makes: its path from `content/`, without `.mdx`, and without a closing index segment.
  *
  * @param file - A path from the project's root.
  * @returns The page's path, or `undefined` for a file that is no page of `content/`.
