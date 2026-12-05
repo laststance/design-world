@@ -4,6 +4,7 @@
   "title": "Visible and hidden text",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "The same delete button with visible words, with visually hidden words that a check box reveals, and with display none that removes them.",
   "platform": "web",
   "movesByItself": false,

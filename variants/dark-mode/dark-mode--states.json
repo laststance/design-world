@@ -4,6 +4,7 @@
   "title": "Light and dark panel",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "The same invoice panel on a light ground and a dark ground, plus a native radio switch for a third panel.",
   "platform": "web",
   "movesByItself": false,

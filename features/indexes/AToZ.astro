@@ -1,0 +1,71 @@
+---
+/**
+ * The A to Z index: every published entry by name in alphabetical order, with its other names listed as pointers to
+ * it ("slide-over", then "→ Drawer"), under the letter each begins with. The letters that have a name stand at the top as
+ * links to their groups. Each row is one link, the whole row its target. While nothing is published the page says
+ * "Nothing is published yet."
+ *
+ * Rendered by `pages/atlas/a-z.astro` while the page builds, in the frame of the whole width.
+ *
+ * @example
+ * ```astro
+ * <AToZ />
+ * ```
+ */
+import { loadCatalog } from '../../lib/catalog.ts'
+import './a-to-z.css'
+import { A_TO_Z_TITLE, aToZView } from './a-to-z.ts'
+import './index-page.css'
+import { NOTHING_PUBLISHED } from './index-lists.ts'
+
+const view = aToZView(loadCatalog())
+---
+
+<div class="index-page a-to-z-page" data-a-to-z-page data-index-page>
+  <div class="index-opening not-prose">
+    <h1 class="index-title">{A_TO_Z_TITLE}</h1>
+    <p class="index-lead">{view.lead}</p>
+  </div>
+  {view.groups.length > 0 ? (
+    <>
+      <nav aria-label="Jump to a letter" class="a-to-z-letters not-prose">
+        <ul>
+          {view.groups.map((group) => (
+            <li>
+              <a
+                aria-label={group.name}
+                class="pill a-to-z-letter"
+                href={`#${group.id}`}
+              >
+                {group.letter}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div class="a-to-z-groups not-prose">
+        {view.groups.map((group) => (
+          <section aria-labelledby={group.id} class="a-to-z-group">
+            <h2 aria-label={group.name} id={group.id}>
+              {group.letter}
+            </h2>
+            <ul>
+              {group.rows.map((row) => (
+                <li class="a-to-z-row" data-kind={row.kind}>
+                  <a class="a-to-z-link" href={row.address}>
+                    <span class="a-to-z-name">{row.name}</span>
+                    <span class="a-to-z-note">
+                      {row.kind === 'pointer' ? `→ ${row.note}` : row.note}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </>
+  ) : (
+    <p class="index-empty not-prose">{NOTHING_PUBLISHED}</p>
+  )}
+</div>

@@ -4,6 +4,7 @@
   "title": "Underline looks",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "Solid, dotted, dashed and wavy underlines with hover and focus, and a switch for line position and skip ink.",
   "platform": "web",
   "movesByItself": false,
