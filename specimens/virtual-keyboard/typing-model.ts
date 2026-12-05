@@ -146,6 +146,7 @@ export function autoShift(inputMode: InputMode, text: string): ShiftState {
  * ```
  */
 export function nextShift(shift: ShiftState): ShiftState {
+  // Off turns on for one letter
   if (shift === 'off') {
     return 'once'
   }

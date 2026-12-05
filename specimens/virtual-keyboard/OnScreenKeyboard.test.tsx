@@ -276,6 +276,7 @@ test('stops the PIN at six digits and ends with the done key putting the keyboar
   // Arrange
   await drawSpecimen('closed')
   await focusField('pin')
+  // One more digit than the PIN holds
   for (const digit of ['1', '2', '3', '4', '5', '6', '7']) {
     await pressKey(digit)
   }

@@ -475,6 +475,7 @@ export function layoutFor(spec: LayoutSpec): Layout {
   if (spec.inputMode === 'numeric') {
     return numericPad(spec)
   }
+  // The telephone pad adds star, pound and plus to the digits
   if (spec.inputMode === 'tel') {
     return phonePad(spec)
   }

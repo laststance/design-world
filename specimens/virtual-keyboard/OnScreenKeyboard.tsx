@@ -123,6 +123,7 @@ export default function OnScreenKeyboard({
     // A return key that says next moves to the next field, which raises its own keyboard when it takes the focus
     if (key.action.type === 'return') {
       const outcome = returnOutcome(activeField, text)
+      // Next takes the focus to the field after this one
       if (outcome.kind === 'next') {
         inputs.current.get(outcome.nextField)?.focus()
       }

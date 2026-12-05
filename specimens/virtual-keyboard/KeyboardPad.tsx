@@ -55,6 +55,7 @@ function faceClassOf(key: Key, isHeldDown: boolean): string {
   if (isHeldDown && key.isToggled !== true) {
     return PINNED_FACE_CLASS.press
   }
+  // A toggle that is on is the light face
   if (key.isToggled === true) {
     return TOGGLED_FACE_CLASS
   }

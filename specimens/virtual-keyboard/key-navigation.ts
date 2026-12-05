@@ -55,6 +55,7 @@ export function firstEnabledPosition(layout: Layout): KeyPosition {
   // Rows from the top, keys from the left
   for (const [row, keys] of layout.entries()) {
     const column = keys.findIndex((key) => !key.isDisabled)
+    // The first row that has a key that is on gives the place
     if (column >= 0) {
       return { row, column }
     }
@@ -140,6 +141,7 @@ function stepAlongRow(
     column >= 0 && column < keys.length;
     column += step
   ) {
+    // A key that is on takes the focus
     if (keys[column]?.isDisabled === false) {
       return { row: from.row, column }
     }
