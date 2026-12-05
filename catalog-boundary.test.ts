@@ -275,6 +275,8 @@ test('the content comes from its files through the catalog alone: of the modules
     'lib/source-ledger.ts',
     // The entries' files, whose search keywords it writes anew (pnpm keywords:fix)
     'scripts/fix-keywords.ts',
+    // The pages' and the variants' files, whose titles, marks and spelling it writes anew (pnpm writing:fix)
+    'scripts/fix-writing.ts',
     // The proof file by which a script knows the server of the build it started
     'scripts/own-build-server.ts',
     // The result files of the production QA that its page jobs wrote, the merged result and the summary it writes, and the code of the folders a page is made from, to find the files of lib/ it is rendered from

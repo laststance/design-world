@@ -21,6 +21,7 @@ pnpm build:hosted     # the same build with a base address, moved to .hosted-bui
 pnpm preview          # serve the build at http://localhost:4321
 pnpm specimens:record # build, then record each variant's still and accessibility tree
 pnpm keywords:fix     # write each entry's derived search keywords
+pnpm writing:fix      # write the sentence-case titles, the straight marks and the British spelling the catalog asks for (DW3101 to DW3103)
 pnpm changelog:draft  # print the next version's section for CHANGELOG.md, from the catalog and git
 pnpm search:dev       # after pnpm build: rank the development questions with the search box's engine, print the top-3 rate
 pnpm sources:ledger   # on the owner's machine: walk the tried ideas, hash every file, and check each file and session has a row in the ledger
@@ -303,7 +304,8 @@ switch keeps the address in step. `DESIGN.md` has the rules.
    one of `AREA_IDS`, and the area has its index page (`content/atlas/<area>/index.mdx`).
 2. Write each variant as `variants/<entry-id>/<entry-id>--<slug>.json`, with the keys above.
 3. Write the specimen file of each variant under `specimens/` (below).
-4. Run `pnpm keywords:fix`, which writes `search.keywords` into the entry.
+4. Run `pnpm keywords:fix`, which writes `search.keywords` into the entry, and `pnpm writing:fix`, which writes the
+   title in sentence case, the straight marks and the British spelling (`DESIGN.md`, "The site's words").
 5. Run `pnpm build`. Run `pnpm specimens:record` for the stills and the trees, look at them, and commit them with the
    rest.
 
