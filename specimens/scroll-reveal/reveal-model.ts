@@ -28,8 +28,7 @@ export interface BlockState {
 }
 
 /** The named states of the whole page, which the panel and the key say in words. */
-type RevealPhase =
-  'reduced-motion' | 'revealing' | 'waiting' | 'revealed'
+type RevealPhase = 'reduced-motion' | 'revealing' | 'waiting' | 'revealed'
 
 /** The name of each state of the page, as it is shown. */
 export const PHASE_NAMES: Readonly<Record<RevealPhase, string>> = {

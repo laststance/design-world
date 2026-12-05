@@ -25,8 +25,7 @@ const REST_MS = 1600
 const GAP_MS = 450
 
 /** Where the typewriter is in its cycle: typing, a line resting whole, deleting, an empty line resting, or finished. */
-type TypewriterMode =
-  'typing' | 'resting' | 'deleting' | 'gap' | 'finished'
+type TypewriterMode = 'typing' | 'resting' | 'deleting' | 'gap' | 'finished'
 
 /** What the typewriter is doing, in the words the page names the state with. */
 type TypewriterPhase =

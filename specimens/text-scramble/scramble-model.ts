@@ -42,8 +42,7 @@ export const LEAD_STEPS = 6
 const STAGGER_STEPS = 2
 
 /** What the churn is doing, in the words the page names the state with. */
-type ScramblePhase =
-  'resolved' | 'scrambling' | 'settling' | 'reduced-motion'
+type ScramblePhase = 'resolved' | 'scrambling' | 'settling' | 'reduced-motion'
 
 /** The name the page gives each {@link ScramblePhase}. */
 export const PHASE_NAMES: Readonly<Record<ScramblePhase, string>> = {
