@@ -379,7 +379,7 @@ test('says above the accessibility tree, in one line, that it is Chromium’s co
 
   // Assert
   expect(note?.split('. ')[0]).toBe(
-    'Chromium’s computed tree: other browsers and screen readers can differ',
+    'Chromium&#x27;s computed tree: other browsers and screen readers can differ',
   )
 })
 

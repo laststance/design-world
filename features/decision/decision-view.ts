@@ -80,7 +80,7 @@ export function decisionPageView(
   // The tag belongs on a decision's page only
   if (!decision) {
     throw new Error(
-      `<DecisionPage> is on ${pageAddress}, which is no decision’s page. It belongs in the files under content/decisions/ with type: decision.`,
+      `<DecisionPage> is on ${pageAddress}, which is no decision's page. It belongs in the files under content/decisions/ with type: decision.`,
     )
   }
   const compared = comparedVariantsOf(catalog, decision)

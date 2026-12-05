@@ -386,7 +386,7 @@ function StageTree({
       tabIndex={0}
     >
       <span className="stage-tree-note">
-        {`Chromium’s computed tree: other browsers and screen readers can differ. Recorded in a window of ${String(variant.window.widthPx)} by ${String(variant.window.heightPx)} pixels, in the still's state: ${variant.stillDescription}. It does not follow the running specimen.`}
+        {`Chromium's computed tree: other browsers and screen readers can differ. Recorded in a window of ${String(variant.window.widthPx)} by ${String(variant.window.heightPx)} pixels, in the still's state: ${variant.stillDescription}. It does not follow the running specimen.`}
       </span>
       {treeLinesOf(variant.accessibilityTree).map((line, index) => (
         <span
