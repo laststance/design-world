@@ -281,9 +281,11 @@
     font-size: 0.875rem;
     font-weight: 500;
   }
-  .sp .chip:hover span {
-    border-color: #8a8a8a;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .chip:hover span {
+      border-color: #8a8a8a;
+      background: #2c2c2c;
+    }
   }
   .sp .chip input:checked + span {
     border-color: #7cb7ff;
@@ -353,7 +355,10 @@
   }
   .sp .bar span {
     flex: none;
-    width: calc((100% - 3.5rem) * var(--p) / 100);
+    /* The bar is as long as it can be, and a clip shows the share of it that the ink covers: a fill that grows by its
+       width would lay the page out on every frame. */
+    width: calc(100% - 3.5rem);
+    clip-path: inset(0 calc(100% - var(--p) * 1%) 0 0 round 999px);
   }
   .sp .bar b {
     counter-reset: ink var(--p);
@@ -426,11 +431,11 @@
     }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .sp .bar span,
+    .sp .bar span {
+      transition: clip-path 0.2s ease;
+    }
     .sp .sample {
-      transition:
-        width 0.2s ease,
-        background-color 0.2s ease;
+      transition: background-color 0.2s ease;
     }
   }
 </style>

@@ -234,10 +234,15 @@ oklch(0.524 0.185 259.8)</pre>
     font-size: 0.875rem;
     cursor: pointer;
   }
-  .sp .opt:hover,
   .sp .opt.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .opt:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .opt:has(input:checked) {
     border-color: #7cb7ff;
@@ -249,7 +254,7 @@ oklch(0.524 0.185 259.8)</pre>
     outline-offset: 2px;
   }
   .sp .opt span::before {
-    content: '' / '\25CB  ';
+    content: '' / '';
     display: inline-block;
     width: 12px;
     height: 12px;
@@ -259,15 +264,15 @@ oklch(0.524 0.185 259.8)</pre>
     vertical-align: -1px;
   }
   .sp .opt input:checked + span::before {
-    content: '' / '\25CF  ';
+    content: '' / '';
     background: currentColor;
   }
   .sp .opt.chk span::before {
-    content: '' / '\25A1  ';
+    content: '' / '';
     border-radius: 2px;
   }
   .sp .opt.chk input:checked + span::before {
-    content: '' / '\25A0  ';
+    content: '' / '';
     background: currentColor;
   }
 

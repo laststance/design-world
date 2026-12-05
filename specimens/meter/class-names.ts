@@ -23,7 +23,7 @@ export const TRACK_CLASS =
 
 /** The filled part of the track. Its colour follows the region the value is in. */
 export const INDICATOR_CLASS =
-  'h-full rounded-full data-[region=even-less-good]:bg-rose-400 data-[region=optimum]:bg-emerald-400 data-[region=suboptimal]:bg-amber-300 motion-safe:transition-[width,background-color] motion-safe:duration-200'
+  'h-full rounded-full data-[region=even-less-good]:bg-rose-400 data-[region=optimum]:bg-emerald-400 data-[region=suboptimal]:bg-amber-300 motion-safe:transition-[translate,background-color] motion-safe:duration-200'
 
 /** The thin lines on the track that mark where the low and the high part of the range end. */
 export const TICK_CLASS = 'absolute inset-y-0 w-0.5 bg-neutral-950'

@@ -353,10 +353,12 @@
     min-width: 44px;
     padding: 0 16px;
   }
-  .sp .pick:hover span,
-  .sp .chip:hover span {
-    border-color: #8a8a8a;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .pick:hover span,
+    .sp .chip:hover span {
+      border-color: #8a8a8a;
+      background: #2c2c2c;
+    }
   }
   .sp .pick input:checked + span,
   .sp .chip input:checked + span {

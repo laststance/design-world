@@ -181,7 +181,10 @@ function layoutPropertiesShown(text: string): string[] {
     ...new Set(
       [
         ...text.matchAll(
-          new RegExp(`${SUBJECT_ATTRIBUTE}=["'{]+(?<list>[^"'}]+)`, 'gu'),
+          new RegExp(
+            `${SUBJECT_ATTRIBUTE}["']?\\s*[=:]\\s*["'{]+(?<list>[^"'}]+)`,
+            'gu',
+          ),
         ),
       ].flatMap((found) =>
         (found.groups?.list ?? '').split(/[\s,]+/u).filter(Boolean),
@@ -377,6 +380,23 @@ test('no specimen animates a layout property unless it says that property is its
   // A scan that read no source would pass on nothing
   expect(sources.length).toBeGreaterThan(300)
   expect([...staticFindings, ...reactFindings]).toEqual([])
+})
+
+test("a layout property that a constant of the source names as its subject counts, as `data-layout-motion=\"width\"` and as the key `'data-layout-motion': 'height'` do", () => {
+  // Arrange
+  const markup = '<div data-layout-motion="width"></div>'
+  const source =
+    "export const PANEL_SUBJECT = { 'data-layout-motion': 'height' } as const"
+
+  // Act
+  const fromMarkup = layoutMotionWithoutSubject(['width'], markup, 'a.html')
+  const fromSource = layoutMotionWithoutSubject(['height'], source, 'a.ts')
+  const other = layoutMotionWithoutSubject(['left'], source, 'a.ts')
+
+  // Assert
+  expect(fromMarkup).toEqual([])
+  expect(fromSource).toEqual([])
+  expect(other).toEqual(['a.ts: left'])
 })
 
 test('the scan of layout motion names a transition of left, a keyframe of width, a Tailwind transition of height and one of all, and passes colour, transform, opacity and a layout property the specimen names as its subject', () => {

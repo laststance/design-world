@@ -102,6 +102,7 @@
     <section class="cell">
       <h2 class="state">Focus (held on)</h2>
       <div
+        inert
         class="pane is-focus"
         role="region"
         aria-label="Packing notes, focus shown"
@@ -234,8 +235,10 @@
     font-weight: 600;
     scroll-snap-align: start;
   }
-  .sp .pane[tabindex]:hover {
-    border-color: #8a8a8a;
+  @media (hover: hover) {
+    .sp .pane[tabindex]:hover {
+      border-color: #8a8a8a;
+    }
   }
   .sp .pane:focus-visible,
   .sp .pane.is-focus {

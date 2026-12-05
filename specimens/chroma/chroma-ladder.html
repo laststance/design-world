@@ -237,9 +237,11 @@
     font-size: 0.875rem;
     font-weight: 500;
   }
-  .sp .chip:hover span {
-    border-color: #8a8a8a;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .chip:hover span {
+      border-color: #8a8a8a;
+      background: #2c2c2c;
+    }
   }
   .sp .chip input:checked + span {
     border-color: #7cb7ff;

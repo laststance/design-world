@@ -118,7 +118,7 @@ background: conic-gradient(
     <section class="cell">
       <h2 class="state">A ring: the same hard stop with the middle cut out</h2>
       <div
-        class="ring"
+        class="spin-ring"
         role="img"
         aria-label="A progress ring, 72 percent complete"
       >
@@ -263,10 +263,15 @@ background: conic-gradient(
     font-size: 0.875rem;
     cursor: pointer;
   }
-  .sp .opt:hover,
   .sp .opt.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .opt:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .opt:has(input:checked) {
     border-color: #7cb7ff;
@@ -278,7 +283,7 @@ background: conic-gradient(
     outline-offset: 2px;
   }
   .sp .opt span::before {
-    content: '' / '\25CB  ';
+    content: '' / '';
     display: inline-block;
     width: 12px;
     height: 12px;
@@ -288,15 +293,15 @@ background: conic-gradient(
     vertical-align: -1px;
   }
   .sp .opt input:checked + span::before {
-    content: '' / '\25CF  ';
+    content: '' / '';
     background: currentColor;
   }
   .sp .opt.chk span::before {
-    content: '' / '\25A1  ';
+    content: '' / '';
     border-radius: 2px;
   }
   .sp .opt.chk input:checked + span::before {
-    content: '' / '\25A0  ';
+    content: '' / '';
     background: currentColor;
   }
 
@@ -436,13 +441,13 @@ background: conic-gradient(
   }
 
   /* A progress ring: a hard stop and a mask that cuts out the middle. */
-  .sp .ring {
+  .sp .spin-ring {
     position: relative;
     width: 8rem;
     height: 8rem;
     margin: 4px auto;
   }
-  .sp .ring::before {
+  .sp .spin-ring::before {
     content: '';
     position: absolute;
     inset: 0;
