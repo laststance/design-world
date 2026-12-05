@@ -19,7 +19,7 @@ export const OPTION_CLASS =
 
 /** The box of a check box: a square with a tick, and the ring of the site's controls on focus. */
 export const CHECKBOX_CLASS =
-  'grid size-6 shrink-0 place-items-center rounded border border-white/40 bg-neutral-950 text-neutral-950 data-checked:border-sky-300 data-checked:bg-sky-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+  'relative grid size-6 shrink-0 place-items-center rounded border border-white/40 after:absolute after:-inset-[11px] after:content-[""] bg-neutral-950 text-neutral-950 data-checked:border-sky-300 data-checked:bg-sky-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
 
 /** The row of applied filters: it keeps the height of a chip, so that the results do not slide when it empties. */
 export const APPLIED_ROW_CLASS = 'flex min-h-11 flex-wrap items-center gap-2'
