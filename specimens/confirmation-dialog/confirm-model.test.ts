@@ -2,7 +2,6 @@ import { expect, test } from 'vitest'
 
 import {
   CONFIRM_CASES,
-  CONFIRM_INITIAL_MESSAGE,
   caseById,
   caseIdOfTrigger,
   confirmReducer,
@@ -41,7 +40,7 @@ test('the open state starts with the delete confirmation open and its field empt
   expect(opened.openCase).toBe('delete')
   expect(opened.typed).toBe('')
   expect(closed.openCase).toBeNull()
-  expect(closed.message).toBe(CONFIRM_INITIAL_MESSAGE)
+  expect(closed.message).toBe('Nothing has been confirmed yet.')
 })
 
 test('an opener id leads to its confirmation and back, and an id of something else leads to none', () => {

@@ -135,7 +135,7 @@ type ConfirmAction =
   | { readonly type: 'cancel' }
 
 /** The words of the status line before any confirmation is answered. */
-export const CONFIRM_INITIAL_MESSAGE = 'Nothing has been confirmed yet.'
+const CONFIRM_INITIAL_MESSAGE = 'Nothing has been confirmed yet.'
 
 /**
  * Finds the confirmation with an id.
@@ -210,6 +210,7 @@ export function isGateMet(
   typed: string,
   isTicked: boolean,
 ): boolean {
+  // Each kind of gate has its own test of whether it is met
   switch (confirmCase.gate.kind) {
     case 'none':
       return true
@@ -325,6 +326,7 @@ export function confirmReducer(
   state: ConfirmState,
   action: ConfirmAction,
 ): ConfirmState {
+  // One branch for each kind of action
   switch (action.type) {
     case 'open':
       return {

@@ -124,7 +124,7 @@ type ActionSheetAction =
   | { readonly type: 'cancel'; readonly via: CancelWay }
 
 /** The words of the status line before any sheet is answered. */
-export const SHEET_INITIAL_MESSAGE = 'Nothing has been chosen yet.'
+const SHEET_INITIAL_MESSAGE = 'Nothing has been chosen yet.'
 
 /** What the status line says for each way of cancelling. */
 const CANCEL_LINES: Readonly<Record<CancelWay, string>> = {
@@ -150,6 +150,7 @@ const CANCEL_LINES: Readonly<Record<CancelWay, string>> = {
  * ```
  */
 export function cancelWayOf(reason: string): CancelWay {
+  // Each reason Base UI gives maps to one way of cancelling
   switch (reason) {
     case 'escape-key':
       return 'escape'
@@ -308,6 +309,7 @@ export function sheetReducer(
   state: ActionSheetState,
   action: ActionSheetAction,
 ): ActionSheetState {
+  // One branch for each kind of action
   switch (action.type) {
     case 'open':
       return { ...state, openSheet: action.sheetId, lastSheet: action.sheetId }
@@ -319,6 +321,7 @@ export function sheetReducer(
       const chosen = sheetById(state.openSheet).actions.find(
         (candidate) => candidate.id === action.actionId,
       )
+      // A choice no row has, or one that is off, does nothing
       if (chosen === undefined || chosen.disabledReason !== null) {
         return state
       }

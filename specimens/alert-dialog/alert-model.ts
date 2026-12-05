@@ -114,7 +114,7 @@ type AlertAction =
   | { readonly type: 'outside-press' }
 
 /** The words of the status line before any dialog is answered. */
-export const ALERT_INITIAL_MESSAGE = 'No dialog has been answered yet.'
+const ALERT_INITIAL_MESSAGE = 'No dialog has been answered yet.'
 
 /**
  * Finds the interruption with an id.
@@ -213,6 +213,7 @@ export function alertReducer(
   state: AlertState,
   action: AlertAction,
 ): AlertState {
+  // One branch for each kind of action
   switch (action.type) {
     case 'open':
       return {

@@ -2,7 +2,6 @@ import { expect, test } from 'vitest'
 
 import {
   ACTION_SHEETS,
-  SHEET_INITIAL_MESSAGE,
   cancelWayOf,
   initialRowDomIdOf,
   initialSheetState,
@@ -108,7 +107,7 @@ test('the closed state starts with no sheet open and the open state with the uns
 
   // Assert
   expect(closed.openSheet).toBeNull()
-  expect(closed.message).toBe(SHEET_INITIAL_MESSAGE)
+  expect(closed.message).toBe('Nothing has been chosen yet.')
   expect(opened.openSheet).toBe('close-note')
 })
 
@@ -139,7 +138,7 @@ test('choosing the row that is off keeps the sheet open and says nothing new', (
 
   // Assert
   expect(state.openSheet).toBe('more')
-  expect(state.message).toBe(SHEET_INITIAL_MESSAGE)
+  expect(state.message).toBe('Nothing has been chosen yet.')
 })
 
 test('each way of cancelling closes the sheet and the status line says which way it was', () => {

@@ -118,7 +118,7 @@ type BottomSheetAction =
   | { readonly type: 'step'; readonly direction: 'up' | 'down' }
 
 /** What the status line says before anything happened. */
-export const BOTTOM_SHEET_INITIAL_MESSAGE = 'Nothing has happened yet.'
+const BOTTOM_SHEET_INITIAL_MESSAGE = 'Nothing has happened yet.'
 
 /** What the status line says for each way of closing. */
 const CLOSE_LINES: Readonly<Record<CloseWay, string>> = {
@@ -193,6 +193,7 @@ export function trailIdOfTrigger(triggerId: string | undefined): string | null {
  * ```
  */
 export function closeWayOf(reason: string): CloseWay {
+  // Each reason Base UI gives maps to one way of closing
   switch (reason) {
     case 'swipe':
       return 'swipe'
@@ -338,6 +339,7 @@ export function bottomSheetReducer(
   state: BottomSheetState,
   action: BottomSheetAction,
 ): BottomSheetState {
+  // One branch for each kind of action
   switch (action.type) {
     case 'open':
       return {

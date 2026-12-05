@@ -1,7 +1,6 @@
 import { expect, test } from 'vitest'
 
 import {
-  BOTTOM_SHEET_INITIAL_MESSAGE,
   TRAILS,
   bottomSheetReducer,
   closeWayOf,
@@ -121,7 +120,7 @@ test('the closed state starts with the first trail at half height and nothing sa
   expect(closed.isOpen).toBe(false)
   expect(closed.trailId).toBe('cedar-loop')
   expect(closed.detent).toBe('half')
-  expect(closed.message).toBe(BOTTOM_SHEET_INITIAL_MESSAGE)
+  expect(closed.message).toBe('Nothing has happened yet.')
   expect(opened.isOpen).toBe(true)
 })
 

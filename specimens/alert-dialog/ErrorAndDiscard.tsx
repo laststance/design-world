@@ -84,6 +84,7 @@ export default function ErrorAndDiscard({
 
   // The words a screen reader hears in the card's live region: the work that runs, else the ignored press outside
   let statusWords = ''
+  // The danger answer's work shows its own line while it runs
   if (state.isWorking) {
     statusWords = alertCase.workingLine
   } else if (state.isNudged) {

@@ -2,7 +2,6 @@ import { expect, test } from 'vitest'
 
 import {
   ALERT_CASES,
-  ALERT_INITIAL_MESSAGE,
   alertReducer,
   caseById,
   caseIdOfTrigger,
@@ -22,7 +21,7 @@ test('the open state starts with the discard question raised, and the closed sta
   // Assert
   expect(opened.openCase).toBe('discard-draft')
   expect(closed.openCase).toBeNull()
-  expect(closed.message).toBe(ALERT_INITIAL_MESSAGE)
+  expect(closed.message).toBe('No dialog has been answered yet.')
 })
 
 test('the error has one button and the two questions have a safe answer and an answer that cannot be taken back', () => {
