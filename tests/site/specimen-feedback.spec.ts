@@ -82,6 +82,7 @@ function findControls(limit: number): ControlFound[] {
   const pictures =
     '[inert], [aria-hidden="true"], .is-hover, .is-focus, .is-active, .is-pressed, .is-drag'
   const found: ControlFound[] = []
+  // Each element a reader could press, in the order of the page
   for (const control of document.querySelectorAll(operable)) {
     // A picture, a disabled control, or one that takes no pointer is no control of the reader's
     if (
@@ -248,9 +249,11 @@ async function feedbackProblemsOf(page: Page): Promise<string[]> {
   const problems: string[] = []
   // With motion welcome each control's eases are read, and each way a control answers wrongly is a line of its own
   for (const { control, hasHover, hasPress } of answers) {
+    // A hover that shows nothing is the first way to answer wrongly
     if (!hasHover) {
       problems.push(`${control.name}: it shows no hover`)
     }
+    // A press that looks like the hover, or like rest, is the second
     if (!hasPress) {
       problems.push(
         `${control.name}: its press looks like its hover or like rest`,
@@ -283,42 +286,45 @@ async function openSpecimen(page: Page, address: string): Promise<void> {
 
 // One test for each part of the specimens, so that the parts run side by side
 for (const part of pagesInParts(SPECIMEN_PAGES)) {
-  test(`@chromium every operable control of a specimen shows a hover, a press unlike it and an ease, with a mouse (${part.name})`, async ({
-    page,
-  }) => {
-    // Arrange
-    test.setTimeout(part.addresses.length * MS_PER_PAGE)
-    await page.setViewportSize({ width: 1280, height: 800 })
-    const found: string[] = []
+  test(
+    `every operable control of a specimen shows a hover, a press unlike it and an ease, with a mouse (${part.name})`,
+    { tag: '@chromium' },
+    async ({ page }) => {
+      // Arrange
+      test.setTimeout(part.addresses.length * MS_PER_PAGE)
+      await page.setViewportSize({ width: 1280, height: 800 })
+      const found: string[] = []
 
-    // Act
-    for (const address of part.addresses) {
-      await openSpecimen(page, address)
-      found.push(
-        ...(await feedbackProblemsOf(page)).map(
-          (problem) => `${address}, ${problem}`,
-        ),
+      // Act
+      for (const address of part.addresses) {
+        await openSpecimen(page, address)
+        found.push(
+          ...(await feedbackProblemsOf(page)).map(
+            (problem) => `${address}, ${problem}`,
+          ),
+        )
+      }
+
+      // Assert
+      expect(SPECIMEN_PAGES).toEqual(
+        expect.arrayContaining([
+          '/specimens/button--states',
+          '/specimens/drawer--overlay',
+          '/specimens/modal--confirm',
+        ]),
       )
-    }
-
-    // Assert
-    expect(SPECIMEN_PAGES).toEqual(
-      expect.arrayContaining([
-        '/specimens/button--states',
-        '/specimens/drawer--overlay',
-        '/specimens/modal--confirm',
-      ]),
-    )
-    expect(found).toEqual([])
-  })
+      expect(found).toEqual([])
+    },
+  )
 }
 
-test('@chromium the feedback walk reports a control with no hover, a press that looks like its hover and a hover that snaps, and passes one that answers in all three', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 800, height: 600 })
-  await page.setContent(`
+test(
+  'the feedback walk reports a control with no hover, a press that looks like its hover and a hover that snaps, and passes one that answers in all three',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 800, height: 600 })
+    await page.setContent(`
     <style>
       body { margin: 24px; font: 16px sans-serif; background: #111; color: #eee; }
       button { margin: 8px; padding: 12px 20px; border: 1px solid #555; background: #222; color: #eee; }
@@ -337,15 +343,16 @@ test('@chromium the feedback walk reports a control with no hover, a press that 
     <button class="is-focus" inert id="held">Held on</button>
   `)
 
-  // Act
-  const problems = await feedbackProblemsOf(page)
+    // Act
+    const problems = await feedbackProblemsOf(page)
 
-  // Assert
-  expect(problems).toEqual([
-    'button#mute "Mute": it shows no hover',
-    'button#mute "Mute": its press looks like its hover or like rest',
-    'button#nopress "No press": its press looks like its hover or like rest',
-    'button#snaps "Snaps": its press looks like its hover or like rest',
-    'button#snaps "Snaps": its hover snaps, with no transition for a reader who welcomes motion',
-  ])
-})
+    // Assert
+    expect(problems).toEqual([
+      'button#mute "Mute": it shows no hover',
+      'button#mute "Mute": its press looks like its hover or like rest',
+      'button#nopress "No press": its press looks like its hover or like rest',
+      'button#snaps "Snaps": its press looks like its hover or like rest',
+      'button#snaps "Snaps": its hover snaps, with no transition for a reader who welcomes motion',
+    ])
+  },
+)

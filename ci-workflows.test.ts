@@ -1349,6 +1349,8 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'motion.spec.ts': ['@chromium'],
     'node-graph.spec.ts': ['@chromium'],
     'scroll-reveal.spec.ts': ['@chromium'],
+    'specimen-controls.spec.ts': ['@chromium', '@chromium'],
+    'specimen-feedback.spec.ts': ['@chromium', '@chromium'],
     'specimens.spec.ts': ['@chromium'],
     'spreadsheet-touch.spec.ts': ['@chromium', '@chromium'],
     'stage-keyboard.spec.ts': ['@desktop'],

@@ -54,6 +54,7 @@ function equalInsets(limits: typeof INSET_LIMITS): string[] {
   const pictures =
     '[inert], [aria-hidden="true"], .is-hover, .is-focus, .is-active, .is-pressed, .is-drag'
   const found: string[] = []
+  // Each control that a reader presses
   for (const control of document.querySelectorAll(
     'button, a[href], summary, [role="button"]',
   )) {
@@ -91,6 +92,7 @@ function equalInsets(limits: typeof INSET_LIMITS): string[] {
       node = walker.nextNode()
     ) {
       const holder = node.parentElement
+      // Empty text, the icon's own text, a hidden word and a positioned badge are no words of the cluster
       if (
         (node.textContent ?? '').trim() === '' ||
         icon.contains(node) ||
@@ -166,35 +168,38 @@ async function openSpecimen(page: Page, address: string): Promise<void> {
 
 // One test for each part of the specimens, so that the parts run side by side
 for (const part of pagesInParts(SPECIMEN_PAGES)) {
-  test(`@chromium a button that holds an icon beside its words has less room on the icon's side than on the words' side, in every specimen (${part.name})`, async ({
-    page,
-  }) => {
-    // Arrange
-    test.setTimeout(part.addresses.length * MS_PER_PAGE)
-    await page.setViewportSize({ width: 1280, height: 800 })
-    const found: string[] = []
+  test(
+    `a button that holds an icon beside its words has less room on the icon's side than on the words' side, in every specimen (${part.name})`,
+    { tag: '@chromium' },
+    async ({ page }) => {
+      // Arrange
+      test.setTimeout(part.addresses.length * MS_PER_PAGE)
+      await page.setViewportSize({ width: 1280, height: 800 })
+      const found: string[] = []
 
-    // Act
-    for (const address of part.addresses) {
-      await openSpecimen(page, address)
-      found.push(
-        ...(await page.evaluate(equalInsets, INSET_LIMITS)).map(
-          (control) => `${address}, ${control}`,
-        ),
-      )
-    }
+      // Act
+      for (const address of part.addresses) {
+        await openSpecimen(page, address)
+        found.push(
+          ...(await page.evaluate(equalInsets, INSET_LIMITS)).map(
+            (control) => `${address}, ${control}`,
+          ),
+        )
+      }
 
-    // Assert
-    expect(SPECIMEN_PAGES.length).toBeGreaterThan(300)
-    expect(found).toEqual([])
-  })
+      // Assert
+      expect(SPECIMEN_PAGES.length).toBeGreaterThan(300)
+      expect(found).toEqual([])
+    },
+  )
 }
 
-test('@chromium the scan of insets names an icon button whose two sides are equal, and passes one with 2px less on the icon, an icon after the words, a row spread across its width and an icon alone', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setContent(`
+test(
+  'the scan of insets names an icon button whose two sides are equal, and passes one with 2px less on the icon, an icon after the words, a row spread across its width and an icon alone',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    await page.setContent(`
     <style>
       body { margin: 24px; font: 16px sans-serif; }
       button { display: inline-flex; align-items: center; gap: 8px; margin: 8px; border: 0; background: #222; color: #eee; }
@@ -214,12 +219,13 @@ test('@chromium the scan of insets names an icon button whose two sides are equa
     <button id="alone" aria-label="Alone"><svg viewBox="0 0 16 16"><path d="M2 8h12"/></svg></button>
   `)
 
-  // Act
-  const found = await page.evaluate(equalInsets, INSET_LIMITS)
+    // Act
+    const found = await page.evaluate(equalInsets, INSET_LIMITS)
 
-  // Assert
-  expect(found).toEqual([
-    'button "Equal": the icon stands 16.0px from its edge and the words 16.0px',
-    'button "Words": the icon stands 16.0px from its edge and the words 16.0px',
-  ])
-})
+    // Assert
+    expect(found).toEqual([
+      'button "Equal": the icon stands 16.0px from its edge and the words 16.0px',
+      'button "Words": the icon stands 16.0px from its edge and the words 16.0px',
+    ])
+  },
+)
