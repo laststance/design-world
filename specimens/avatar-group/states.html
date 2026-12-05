@@ -18,7 +18,7 @@
         ><span class="av a4" aria-hidden="true">NA</span>
         <details class="more">
           <summary class="chip">
-            +3<span class="vh"> more collaborators</span>
+            <span>+3</span><span class="vh"> more collaborators</span>
           </summary>
           <ul class="names">
             <li><b>Ivo O.</b> Review</li>
@@ -37,7 +37,7 @@
         <li>
           <details class="more">
             <summary class="chip">
-              +3<span class="vh"> more collaborators</span>
+              <span>+3</span><span class="vh"> more collaborators</span>
             </summary>
             <ul class="names">
               <li><b>Ivo O.</b> Review</li>
@@ -50,7 +50,7 @@
         <li>
           <details class="more is-hover">
             <summary class="chip">
-              +3<span class="vh"> more collaborators</span>
+              <span>+3</span><span class="vh"> more collaborators</span>
             </summary>
             <ul class="names">
               <li><b>Ivo O.</b> Review</li>
@@ -63,7 +63,7 @@
         <li>
           <details inert class="more is-focus">
             <summary class="chip">
-              +3<span class="vh"> more collaborators</span>
+              <span>+3</span><span class="vh"> more collaborators</span>
             </summary>
             <ul class="names">
               <li><b>Ivo O.</b> Review</li>
@@ -76,7 +76,7 @@
         <li>
           <details class="more is-pressed">
             <summary class="chip">
-              +3<span class="vh"> more collaborators</span>
+              <span>+3</span><span class="vh"> more collaborators</span>
             </summary>
             <ul class="names">
               <li><b>Ivo O.</b> Review</li>
@@ -99,7 +99,7 @@
         ><span class="av a3" aria-hidden="true">IO</span>
         <details class="more" open>
           <summary class="chip">
-            +3<span class="vh"> more collaborators</span>
+            <span>+3</span><span class="vh"> more collaborators</span>
           </summary>
           <ul class="names">
             <li><b>Ivo O.</b> Review</li>
@@ -369,6 +369,8 @@
   .sp .stack .chip {
     margin-left: -14px;
   }
+  /* The label stands in a span of its own: as a bare text node beside the absolutely placed `.vh` span it sat 5px above
+     the middle of its circle. */
   .sp .chip {
     display: grid;
     place-items: center;

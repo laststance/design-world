@@ -78,8 +78,7 @@
       </fieldset>
       <p class="big wfp">
         The team sent the March invoice on Friday. The client paid it three days
-        later, and the file moved to the archive. Each task in the project now
-        shows a clear owner and a due date.
+        later, and the file moved to the archive.
       </p>
       <p class="note">
         The two faces differ a lot, so the lines move when you swap. A fallback
@@ -342,22 +341,21 @@
     font-family: system-ui, sans-serif;
   }
   /* A machine face (`ui-serif`, `system-ui`) gives a text the width of the machine's own font, so the text wraps at
-     another word on another machine: each such paragraph stands in a box of a set height that clips the rest, so that
-     no width of the text decides a place. */
+     another word on another machine. A one-line sample stands in a box of a set height that clips what does not fit,
+     so that no width of the text decides a place; its words are short enough to fit at every width. The paragraph is
+     never clipped: its box is at least four lines high, which the paragraph fills with a line to spare at 390, 768 and
+     1280, so the box has the same size on every machine, and a face that is wider still makes it taller, so that the
+     reader always has the whole paragraph. */
   .sp .face {
     height: 1.75rem;
     overflow: hidden;
   }
   .sp .wfp {
-    height: 6rem;
-    overflow: hidden;
+    min-height: 6rem;
   }
   @media (max-width: 40rem) {
     .sp .face {
       height: 3.5rem;
-    }
-    .sp .wfp {
-      height: 9rem;
     }
   }
 </style>

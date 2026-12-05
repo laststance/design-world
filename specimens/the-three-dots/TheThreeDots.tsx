@@ -2,6 +2,7 @@ import { useEffect, useReducer, useState } from 'react'
 import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
+import { INERT_RADIO_ROW_CLASS } from '../shared/radio-row-class-names.ts'
 import { RadioRow } from '../shared/RadioRow.tsx'
 import type { SpecimenProps } from '../specimen-state.ts'
 
@@ -74,7 +75,8 @@ export default function TheThreeDots({
           message={state.message}
           phaseName={phaseOf(state)}
         />
-        <div inert={isMenuOpen}>
+        {/* The choice under an open menu waits, and looks as if it does: dimmed, with the default cursor */}
+        <div className={INERT_RADIO_ROW_CLASS} inert={isMenuOpen}>
           <RadioRow
             choices={ORIENTATION_CHOICES}
             label="Dots"
