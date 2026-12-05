@@ -1,0 +1,57 @@
+- main:
+  - heading "Bubble menu" [level=1]
+  - paragraph: A small strip of formatting buttons that floats just above selected text and goes when the selection does. In a live editor the arrow keys move between its buttons. Here each button is its own Tab stop, because a page with no script cannot move the focus for you.
+  - heading "Text selected" [level=2]
+  - toolbar "Format selection":
+    - button "Bold"
+    - button "Italic"
+    - button "Link"
+  - paragraph:
+    - mark: Pick these words
+    - text: and the strip appears above them. The rest of the line stays plain.
+  - paragraph: The strip sits above the selection and covers none of it.
+  - heading "A format already applied" [level=2]
+  - toolbar "Format selection, bold applied":
+    - button "Bold" [pressed]
+    - button "Italic"
+    - button "Link"
+  - paragraph:
+    - mark:
+      - strong: Already bold words
+    - text: sit under the pointer. The first button shows pressed.
+  - paragraph: Pressed is a light fill and a bar under the letter, set with aria-pressed.
+  - heading "Hover (held)" [level=2]
+  - toolbar "Format selection, hover held":
+    - button "Bold"
+    - button "Italic"
+    - button "Link"
+  - paragraph:
+    - mark: Pick these words
+    - text: and the strip appears above them.
+  - paragraph: Under a pointer the button gets a lighter surface.
+  - heading "Focus (held)" [level=2]
+  - toolbar "Format selection, focus held":
+    - button "Bold"
+    - button "Italic"
+    - button "Link"
+  - paragraph:
+    - mark: Pick these words
+    - text: and the strip appears above them.
+  - paragraph: The selection stays where it is while the focus moves into the strip.
+  - heading "A button that cannot apply" [level=2]
+  - toolbar "Format selection across two paragraphs":
+    - button "Bold"
+    - button "Italic"
+    - button "Link, unavailable across two paragraphs" [disabled]
+  - paragraph:
+    - text: The first paragraph ends with
+    - mark: two selected words.
+  - paragraph:
+    - mark: The second begins
+    - text: the same selection.
+  - paragraph: Link is disabled, and still named, while the selection crosses two paragraphs.
+  - heading "Nothing selected" [level=2]
+  - paragraph: Only a caret stands in the line. No strip is drawn, because there is nothing to format.
+  - paragraph: The strip appears with a selection and goes without one.
+  - heading "Not these two" [level=2]
+  - paragraph: A floating menu waits on an empty line for a new block. A context menu opens where a button is pressed, and holds commands of the whole page. The bubble menu acts on the selected words only.

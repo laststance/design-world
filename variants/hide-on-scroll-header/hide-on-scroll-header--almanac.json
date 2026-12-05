@@ -1,0 +1,13 @@
+{
+  "id": "hide-on-scroll-header--almanac",
+  "entry": "hide-on-scroll-header",
+  "title": "Almanac page",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A real scroll container with a sticky header that leaves on the way down, returns at the first scroll up, and stays while focus or a menu holds it.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "hide-on-scroll-header/HideOnScrollHeader.tsx",
+  "position": 1
+}

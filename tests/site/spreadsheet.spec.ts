@@ -948,10 +948,8 @@ test('Control or Command with C, X and V copy, cut and paste through the browser
 
 test('the Copy and Paste buttons do what the keys do, through the system clipboard', async ({
   page,
-  context,
 }) => {
   // Arrange
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await openSheet(page)
   await cellOf(page, 'C2').click()
   await page.keyboard.press('Shift+ArrowDown')

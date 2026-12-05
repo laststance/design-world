@@ -1,20 +1,13 @@
-import { expect, test } from '@playwright/test'
+import { expect } from '@playwright/test'
 
 import { hitAreaOf } from './hit-area.ts'
-
-/** The Blink settings that make a browser's one pointer a touch screen: `(any-pointer: coarse)` and no hover. */
-const TOUCH_SCREEN = {
-  args: [
-    '--blink-settings=primaryPointerType=2,availablePointerTypes=2,primaryHoverType=1,availableHoverTypes=1',
-  ],
-}
+import { touchScreenTest as test } from './touch-screen.ts'
 
 // A phone: a mobile browser whose one pointer is the screen
 test.use({
   viewport: { width: 390, height: 844 },
   hasTouch: true,
   isMobile: true,
-  launchOptions: TOUCH_SCREEN,
 })
 
 test('on a phone every pill of a system page’s floating navigation and of its opening takes a press of a finger over 44 by 44 px', async ({

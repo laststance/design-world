@@ -1,0 +1,95 @@
+---
+title: 'Odometer'
+description: 'An odometer is a number whose digits are separate reels that roll to the new digit when the value changes, instead of the whole number swapping at once.'
+type: term
+mode: wide
+area: motion
+otherNames:
+  - 'Rolling numbers'
+  - 'Rolling digits'
+  - 'Odometer animation'
+describedAs:
+  - 'a counter where each digit turns over like the mileage display of a car'
+  - 'the numbers that roll when a total goes up'
+  - 'digits that slide up or down inside a little window, one by one, when the figure changes'
+  - 'a number on a dashboard that does not just change but spins like a slot machine'
+  - 'the price or score that ticks over, with small wheels inside a box'
+describedAsJa:
+  - '車の走行距離計みたいに、桁ごとにくるっと回って数字が変わる表示'
+  - '合計が増えるたびに、数字がころころ転がっていくところ'
+  - '数字が変わるとき、桁ごとに縦へスクロールして入れ替わる表示'
+  - 'ダッシュボードの数値が、いきなり変わらずスロットマシンのように回る動き'
+  - '小さな窓の中で車輪が回って、値段や点数が切り替わっていくもの'
+notTheSameAs: []
+usedFor: 'Dashboards, scoreboards, price boards and sign-up counters use it to show that a figure has just changed, and which way. Each digit rolls up when the value rises and down when it falls, so the change catches the eye even when the reader is looking elsewhere. It suits a value that really moved, set in digits that are all the same width so the number never jitters.'
+checks:
+  - Each digit sits in its own window and rolls up when the value rises and down when it falls.
+  - A carry such as 1,999 to 2,000 rolls every digit that changes, not only the last one.
+  - A digit is added when the number grows by a place and removed when it shrinks, and the width of the number follows.
+  - A screen reader gets the whole value once as text, and the rolling reels are hidden from it.
+  - With less motion asked for, the digits change at once and nothing rolls.
+read:
+  - title: 'Count-Up vs. Odometer vs. Flip Clock'
+    url: 'https://namethatui.com/web/number-animations'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'how an odometer differs from a count-up and from a flip clock, and what the digit window is'
+  - title: 'Count-up animation'
+    url: 'https://vocab.design/count-up-animation'
+    publisher: 'vocab.design'
+    kind: 'Reference'
+    lookFor: 'why the digits roll, how long the roll should last and what to do under reduced motion'
+  - title: 'Odometer'
+    url: 'https://github.hubspot.com/odometer/docs/welcome/'
+    publisher: 'HubSpot'
+    kind: 'Documentation'
+    lookFor: 'how an element with the odometer class turns into rolling digits when its value is set'
+see: []
+platform: web
+tier: 2
+search:
+  keywords:
+    - rolling numbers
+    - rolling digits
+    - odometer animation
+    - counter
+    - each
+    - digit
+    - turns
+    - like
+    - mileage
+    - display
+    - car
+    - roll
+    - total
+    - goes
+    - slide
+    - down
+    - inside
+    - little
+    - window
+    - one
+    - figure
+    - changes
+    - number
+    - dashboard
+    - does
+    - just
+    - change
+    - spins
+    - slot
+    - machine
+    - price
+    - score
+    - ticks
+    - small
+    - wheels
+    - box
+    - 車の走行距離計みたいに、桁ごとにくるっと回って数字が変わる表示
+    - 合計が増えるたびに、数字がころころ転がっていくところ
+    - 数字が変わるとき、桁ごとに縦へスクロールして入れ替わる表示
+    - ダッシュボードの数値が、いきなり変わらずスロットマシンのように回る動き
+    - 小さな窓の中で車輪が回って、値段や点数が切り替わっていくもの
+---
+
+<EntryPage />

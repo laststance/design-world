@@ -1,0 +1,13 @@
+{
+  "id": "odometer--counter",
+  "entry": "odometer",
+  "title": "Rolling counter",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Real reels that roll up and down to the new digit, add and remove a digit as the number grows or shrinks, and hand the value to a screen reader once as text.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "odometer/Odometer.tsx",
+  "position": 1
+}

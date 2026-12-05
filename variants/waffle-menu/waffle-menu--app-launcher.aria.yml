@@ -1,0 +1,68 @@
+- main:
+  - paragraph: Current app
+  - heading "Notes" [level=1]
+  - button "Apps" [expanded]
+  - dialog "Apps":
+    - heading "Apps" [level=2]
+    - paragraph: Arrows move, Enter opens
+    - list:
+      - listitem:
+        - button "Notes Current"
+      - listitem:
+        - button "Calendar"
+      - listitem:
+        - button "Files"
+      - listitem:
+        - button "Chat"
+      - listitem:
+        - button "Tables"
+      - listitem:
+        - button "Forms"
+      - listitem:
+        - button "Tasks"
+      - listitem:
+        - button "Photos"
+      - listitem:
+        - button "Vault Locked" [disabled]
+  - region "Status":
+    - paragraph: The nine dots at the top right open the panel of apps. Arrow keys move over the tiles, Home and End jump to the first and the last, Enter opens the tile, and Escape or a press outside closes the panel and puts the focus back on the button.
+    - paragraph:
+      - text: "State:"
+      - strong: Open
+    - status: Apps panel open.
+  - text: Network
+  - radiogroup "Network":
+    - radio "Apps load" [checked]
+    - radio "Slow network"
+    - radio "No apps"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the Apps button and of its panel, held still and named. Use the page above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Closed" [level=3]
+        - paragraph: Nine small dots in a 44 px circle with no fill. The panel is not on the page at all.
+      - listitem:
+        - heading "Open" [level=3]
+        - paragraph: The panel is open under the button, and the circle keeps a pale fill for as long as it stays.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over the button: the circle fills with a faint wash. A touch screen has no hover."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is on the button: a white ring stands off the circle. Inside the panel, the tile with the focus has the ring."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: "A mouse button or a finger is down on the button: the circle turns brighter than it does under the pointer."
+      - listitem:
+        - heading "Current" [level=3]
+        - paragraph: The tile of the app on screen has a pale fill and a border, says Current in a word, and is marked aria-current.
+      - listitem:
+        - heading "Locked" [level=3]
+        - paragraph: A tile for an app the plan lacks has a dashed border and dimmer words. It still takes focus, and pressing it says why it does not open.
+      - listitem:
+        - heading "Loading" [level=3]
+        - paragraph: While a slow network brings the apps, the panel holds placeholders of the same size, so that nothing moves when the tiles arrive.
+      - listitem:
+        - heading "Empty" [level=3]
+        - paragraph: A workspace with no apps shows "No apps yet" in a dashed box, and the panel still closes with Escape.

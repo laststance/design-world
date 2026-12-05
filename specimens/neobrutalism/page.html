@@ -1,0 +1,593 @@
+<main class="sp" id="sp-top">
+  <h1>Neobrutalism</h1>
+  <p class="lead">
+    Flat, saturated blocks outlined in thick black, with hard offset shadows
+    that never blur. A made-up seed swap club page wears the style, and each
+    control state is named below it.
+  </p>
+  <section class="cell wide">
+    <h2 class="state">The page</h2>
+    <p class="note">
+      Every element has the same black outline and the same hard shadow. Hover,
+      press and focus all act on that shadow. Try the controls.
+    </p>
+    <div class="nb">
+      <header class="nb-top">
+        <a class="nb-logo" href="#sp-top">Seed Swap Club</a>
+        <nav class="nb-nav" aria-label="Club pages">
+          <a class="nb-link" href="#sp-top" aria-current="page">Swaps</a>
+          <a class="nb-link" href="#sp-top">Trays</a>
+          <a class="nb-link" href="#sp-top">Join</a>
+        </nav>
+      </header>
+      <div class="nb-hero">
+        <h3 class="nb-h">Swap seeds. Grow more.</h3>
+        <p class="nb-p">
+          Bring a packet, take a packet. Every first Saturday, outside the bike
+          shed, rain or shine.
+        </p>
+        <div class="nb-actions">
+          <button type="button" class="nb-btn pink">Join the next swap</button>
+          <a class="nb-btn" href="#sp-top">See the calendar</a>
+        </div>
+        <span class="nb-sticker" aria-hidden="true">Free!</span>
+      </div>
+      <ul class="nb-cards">
+        <li>
+          <a class="nb-card lime" href="#sp-top"
+            ><span class="nb-chip">12 left</span
+            ><span class="nb-ct">Basil trays</span
+            ><span class="nb-cb">Sweet, lemon and a purple one.</span></a
+          >
+        </li>
+        <li>
+          <a class="nb-card cyan" href="#sp-top"
+            ><span class="nb-chip">5 left</span
+            ><span class="nb-ct">Bean packs</span
+            ><span class="nb-cb">Runner beans, climbing, easy.</span></a
+          >
+        </li>
+        <li>
+          <a class="nb-card violet" href="#sp-top"
+            ><span class="nb-chip">30 left</span
+            ><span class="nb-ct">Pea starts</span
+            ><span class="nb-cb">Snap peas, ready to plant out.</span></a
+          >
+        </li>
+      </ul>
+      <div class="nb-join">
+        <label class="nb-field" for="sp-nb-mail"
+          ><span class="nb-lbl">Your email for the reminder</span></label
+        >
+        <div class="nb-row">
+          <input
+            class="nb-in"
+            id="sp-nb-mail"
+            type="email"
+            placeholder="you@example.test"
+            autocomplete="off"
+            aria-describedby="sp-nb-err"
+          />
+          <button type="button" class="nb-btn yellow">Remind me</button>
+        </div>
+        <p class="nb-err" id="sp-nb-err">
+          <span class="nb-bang" aria-hidden="true">!</span>That email needs an @
+          sign, like name@example.test.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Rest</h2>
+      <p class="note">
+        Black outline, flat fill, shadow four pixels down and right.
+      </p>
+      <div class="nb-stage" aria-hidden="true">
+        <span class="nb-btn pink">Join</span>
+        <span class="nb-card lime mini"
+          ><span class="nb-ct">Basil trays</span></span
+        >
+        <span class="nb-in ph">you@example.test</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover (held on)</h2>
+      <p class="note">
+        The element moves two pixels toward its shadow, and the shadow shrinks.
+      </p>
+      <div class="nb-stage" aria-hidden="true">
+        <span class="nb-btn pink is-hover">Join</span>
+        <span class="nb-card lime mini is-hover"
+          ><span class="nb-ct">Basil trays</span></span
+        >
+        <span class="nb-in ph is-hover">you@example.test</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Press (held on)</h2>
+      <p class="note">
+        The element drops fully into its shadow, which is gone.
+      </p>
+      <div class="nb-stage" aria-hidden="true">
+        <span class="nb-btn pink is-active">Join</span>
+        <span class="nb-card lime mini is-active"
+          ><span class="nb-ct">Basil trays</span></span
+        >
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus (held on)</h2>
+      <p class="note">
+        A blue ring set apart from the black outline, so it never reads as
+        decoration. Tab through the page for the real one.
+      </p>
+      <div class="nb-stage" aria-hidden="true">
+        <span class="nb-btn pink is-focus">Join</span>
+        <span class="nb-card lime mini is-focus"
+          ><span class="nb-ct">Basil trays</span></span
+        >
+        <span class="nb-in ph is-focus">you@example.test</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Disabled</h2>
+      <p class="note">
+        The colour drains to a flat grey, the outline goes dashed and the shadow
+        disappears. It also leaves the Tab order.
+      </p>
+      <div class="nb-stage">
+        <button type="button" class="nb-btn" disabled>Sold out</button>
+        <input
+          class="nb-in"
+          type="email"
+          placeholder="Winter break"
+          aria-label="Email, closed for the winter"
+          disabled
+        />
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Error</h2>
+      <p class="note">
+        A red outline and red shadow, plus a message that says what to fix. Type
+        text with no @ sign in the page's email box and leave it to see the real
+        one.
+      </p>
+      <div class="nb-stage" aria-hidden="true">
+        <span class="nb-in is-bad">maya.example</span>
+        <p class="nb-err is-shown">
+          <span class="nb-bang">!</span>That email needs an @ sign.
+        </p>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+
+  /* The style: ink outlines, flat fills, hard shadows. Nothing here blurs, fades or rounds */
+  .sp .nb,
+  .sp .nb-stage {
+    --ink: #111111;
+    --cream: #fff4d6;
+    --shadow: 4px 4px 0 var(--ink);
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .sp .nb {
+    display: grid;
+    gap: 28px;
+    padding: 16px;
+    border: 3px solid var(--ink);
+    background: var(--cream);
+  }
+  .sp .nb :focus-visible,
+  .sp .nb-stage :focus-visible,
+  .sp .nb-stage .is-focus {
+    outline: 4px solid #2742ff;
+    outline-offset: 3px;
+  }
+  .sp .nb-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 16px;
+  }
+  .sp .nb-logo {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 3px solid var(--ink);
+    background: var(--ink);
+    color: #ffd93d;
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    text-transform: uppercase;
+    -webkit-text-stroke: 0.6px currentColor;
+  }
+  .sp .nb-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .nb-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 3px solid var(--ink);
+    background: #fff;
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .sp .nb-link[aria-current='page'] {
+    background: #ffd93d;
+  }
+  .sp .nb-link:hover {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--ink);
+  }
+  .sp .nb-link:active {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 var(--ink);
+  }
+  .sp .nb-hero {
+    position: relative;
+    display: grid;
+    gap: 14px;
+    justify-items: start;
+    padding: 20px 16px 24px;
+    border: 3px solid var(--ink);
+    background:
+      radial-gradient(var(--ink) 1.4px, transparent 1.6px) 0 0 / 14px 14px,
+      #ffd93d;
+    box-shadow: 8px 8px 0 var(--ink);
+  }
+  .sp .nb-h {
+    max-width: 14ch;
+    padding: 4px 8px;
+    border: 3px solid var(--ink);
+    background: #fff;
+    font-size: 2.2rem;
+    line-height: 1.02;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    -webkit-text-stroke: 1.2px var(--ink);
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+  .sp .nb-p {
+    max-width: 30rem;
+    padding: 6px 8px;
+    border: 3px solid var(--ink);
+    background: var(--cream);
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  .sp .nb-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .sp .nb-sticker {
+    position: absolute;
+    top: -14px;
+    right: 12px;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border: 3px solid var(--ink);
+    border-radius: 50%;
+    background: #ff7eb6;
+    font-size: 1rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    transform: rotate(10deg);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .sp .nb-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 48px;
+    padding: 0 18px;
+    border: 3px solid var(--ink);
+    border-radius: 0;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+  }
+  .sp .nb-btn.pink {
+    background: #ff7eb6;
+  }
+  .sp .nb-btn.yellow {
+    background: #ffd93d;
+  }
+  .sp .nb-btn:hover,
+  .sp .nb-btn.is-hover {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .sp .nb-btn:active,
+  .sp .nb-btn.is-active {
+    transform: translate(4px, 4px);
+    box-shadow: 0 0 0 var(--ink);
+  }
+  .sp .nb-btn:disabled {
+    border-style: dashed;
+    background: #dcd6c2;
+    color: #5a5648;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+  .sp .nb-cards {
+    display: grid;
+    gap: 18px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  }
+  .sp .nb-card {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+    min-height: 100%;
+    padding: 14px;
+    border: 3px solid var(--ink);
+    background: #fff;
+    color: var(--ink);
+    text-decoration: none;
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+  .sp .nb-cards li {
+    display: grid;
+  }
+  .sp .nb-card.lime {
+    background: #a8f06b;
+  }
+  .sp .nb-card.cyan {
+    background: #62e0f0;
+  }
+  .sp .nb-card.violet {
+    background: #b9a2ff;
+  }
+  .sp .nb-card:hover,
+  .sp .nb-card.is-hover {
+    transform: translate(3px, 3px);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .sp .nb-card:active,
+  .sp .nb-card.is-active {
+    transform: translate(6px, 6px);
+    box-shadow: 0 0 0 var(--ink);
+  }
+  .sp .nb-chip {
+    justify-self: start;
+    padding: 2px 8px;
+    border: 2px solid var(--ink);
+    background: #fff;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+  }
+  .sp .nb-ct {
+    font-size: 1.25rem;
+    line-height: 1.15;
+    font-weight: 600;
+    text-transform: uppercase;
+    -webkit-text-stroke: 0.6px var(--ink);
+  }
+  .sp .nb-cb {
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+  .sp .nb-join {
+    display: grid;
+    gap: 8px;
+    padding: 16px;
+    border: 3px solid var(--ink);
+    background: #fff;
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+  .sp .nb-lbl {
+    font-size: 1rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    -webkit-text-stroke: 0.5px var(--ink);
+  }
+  .sp .nb-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .sp .nb-in {
+    flex: 1 1 12rem;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0 12px;
+    border: 3px solid var(--ink);
+    border-radius: 0;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-weight: 500;
+    box-shadow: var(--shadow);
+  }
+  .sp .nb-in::placeholder,
+  .sp .nb-in.ph {
+    color: #5a5648;
+  }
+  .sp .nb-in:hover,
+  .sp .nb-in.is-hover {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .sp .nb-in:disabled {
+    border-style: dashed;
+    background: #dcd6c2;
+    color: #5a5648;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+  .sp .nb-in:user-invalid,
+  .sp .nb-in.is-bad {
+    border-color: #c4002b;
+    background: #ffe3e8;
+    box-shadow: 4px 4px 0 #c4002b;
+  }
+  .sp .nb-err {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    color: #a30023;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .sp .nb-join:has(.nb-in:user-invalid) .nb-err,
+  .sp .nb-err.is-shown {
+    display: flex;
+  }
+  .sp .nb-bang {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 3px solid #c4002b;
+    background: #c4002b;
+    color: #fff;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .sp .nb-stage {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px;
+    padding: 16px;
+    border: 3px solid var(--ink);
+    background: var(--cream);
+  }
+  .sp .nb-stage .nb-in {
+    flex: 1 1 10rem;
+  }
+  .sp .nb-card.mini {
+    min-height: 0;
+    padding: 10px 12px;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  .sp .nb-card.mini.is-hover {
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .sp .nb-card.mini.is-active {
+    box-shadow: 0 0 0 var(--ink);
+  }
+  .sp .nb-card.mini .nb-ct {
+    font-size: 1rem;
+  }
+
+  @media (min-width: 40rem) {
+    .sp .nb {
+      padding: 24px;
+    }
+    .sp .nb-hero {
+      padding: 28px 24px 32px;
+    }
+    .sp .nb-h {
+      font-size: 3.1rem;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .nb-btn,
+    .sp .nb-link,
+    .sp .nb-card,
+    .sp .nb-in {
+      transition:
+        transform 0.08s steps(2, end),
+        box-shadow 0.08s steps(2, end);
+    }
+  }
+</style>

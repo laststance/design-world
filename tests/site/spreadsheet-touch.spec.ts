@@ -264,10 +264,8 @@ test('a tap on a column letter selects the column, and on a row number the row',
 
 test('Copy and Paste by tap move a block of cells, the pasted block is named, and the formulas come across', async ({
   page,
-  context,
 }) => {
   // Arrange
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await openSheet(page)
   await cellOf(page, 'E2').tap()
   await page.getByRole('button', { name: 'Select range' }).tap()

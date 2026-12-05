@@ -1,4 +1,6 @@
 import {
+  highlight,
+  matchSnippet,
   RESULT_POOL,
   type IndexedDocument,
 } from 'blume/components/layout/search/types.ts'
@@ -41,4 +43,53 @@ export async function searchRoutes(
     answers.push(pages.map((page) => page.route))
   }
   return answers
+}
+
+/** A `<mark>` of the dialog's highlight, with the words it holds. */
+const MARK = /<mark>(?<word>.*?)<\/mark>/gu
+
+/**
+ * Lists the words of a text that Blume's search dialog marks for a query: the words the index matched, whole, and no
+ * little word of a question nor letters inside another word.
+ *
+ * The dialog marks the title and the excerpt of each result, and the preview pane, with Blume's `highlight`, which the
+ * site's patch of Blume makes read a query as the index reads it. This function calls that same `highlight`, so that
+ * a test sees what a reader sees marked. `lib/blume-search.test.ts` calls it.
+ *
+ * @param text - The text a result shows, as `blume-search.json` holds it.
+ * @param query - The words typed into the search box.
+ * @returns The marked words, in the order they stand in the text, as written there.
+ *
+ * @example
+ * ```ts
+ * markedWords('A status dot shows a number.', 'little dot on a number')
+ * // => ['dot', 'number']
+ * ```
+ */
+export function markedWords(text: string, query: string): string[] {
+  return [...highlight(text, query).matchAll(MARK)].map(
+    ({ groups }) => groups?.word ?? '',
+  )
+}
+
+/**
+ * Gives the window of a result's text that Blume's search dialog shows around the first match of a query: under a
+ * result's title (a short window) and in the preview pane (a long one).
+ *
+ * It calls Blume's `matchSnippet`, so that a test sees the text a reader sees. `lib/blume-search.test.ts` calls it.
+ *
+ * @param text - The text a result shows, as `blume-search.json` holds it.
+ * @param query - The words typed into the search box.
+ * @param radius - How many characters the window holds, at most.
+ * @returns The window, cut between words and fenced with `…` where the text goes on; the head of the text when the
+ * query matches nowhere in it.
+ *
+ * @example
+ * ```ts
+ * snippetOf('A drawer slides over the page behind it.', 'page', 24)
+ * // => '…the page behind it.'
+ * ```
+ */
+export function snippetOf(text: string, query: string, radius: number): string {
+  return matchSnippet(text, query, radius)
 }

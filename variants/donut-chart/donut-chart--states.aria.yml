@@ -1,0 +1,53 @@
+- main:
+  - 'heading "Donut chart: visits by source" [level=1]'
+  - paragraph: One ring, four slices, thin gaps between them. The total sits in the hole, and every slice is named and valued in text, so colour never carries the meaning alone.
+  - heading "Four slices, total in the hole" [level=2]
+  - 'img "Visits by source, 1,240 in total: Search 42 percent, Direct 28 percent, Referral 18 percent, Social 12 percent."': 1,240 visits
+  - list:
+    - listitem: Search 42%
+    - listitem: Direct 28%
+    - listitem: Referral 18%
+    - listitem: Social 12%
+  - paragraph: The legend lists the slices in the order they are drawn.
+  - heading "One slice in focus" [level=2]
+  - 'img "Search in focus: 42 percent of 1,240 visits."': 42% Search
+  - list:
+    - listitem: Search 42%
+    - listitem: Direct 28%
+    - listitem: Referral 18%
+    - listitem: Social 12%
+  - paragraph: Under a pointer or a focus the others dim, and the hole names the slice and its value.
+  - heading "The same data as a table" [level=2]
+  - table "Visits by source":
+    - caption: Visits by source
+    - rowgroup:
+      - row "Source Visits Share":
+        - columnheader "Source"
+        - columnheader "Visits"
+        - columnheader "Share"
+    - rowgroup:
+      - row "Search 520 42%":
+        - rowheader "Search"
+        - cell "520"
+        - cell "42%"
+      - row "Direct 347 28%":
+        - rowheader "Direct"
+        - cell "347"
+        - cell "28%"
+      - row "Referral 223 18%":
+        - rowheader "Referral"
+        - cell "223"
+        - cell "18%"
+      - row "Social 150 12%":
+        - rowheader "Social"
+        - cell "150"
+        - cell "12%"
+  - paragraph: "A table is the accessible twin of the ring: the same numbers, in words."
+  - heading "Empty" [level=2]
+  - 'img "Visits by source: no data yet."': No data
+  - paragraph: Nothing to show yet. Visits appear here once a page is live.
+  - paragraph: An empty ring in words, never a full one.
+  - heading "Pie, for comparison" [level=2]
+  - paragraph: A pie fills its middle. A donut cuts the hole, and the hole is where the total goes.
+  - heading "Too many slices (wrong)" [level=2]
+  - paragraph: A picture of the mistake, with the bars that read better. Past five or six slices the colours run out and the sizes cannot be compared.

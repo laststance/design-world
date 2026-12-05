@@ -1,0 +1,785 @@
+<main class="sp" id="sp-top">
+  <h1>Y2K digital aesthetic</h1>
+  <p class="lead">
+    The look of the turn of the millennium: chrome type, glossy gel buttons,
+    translucent plastic panels and a blue-silver palette, with orbs and stars
+    drawn in CSS. A made-up web radio page wears it, and each control state is
+    named below.
+  </p>
+  <section class="cell wide">
+    <h2 class="state">The page</h2>
+    <p class="note">
+      Gloss is the control's affordance here: only things you can press have the
+      bright top highlight. Hover, press and focus change that gloss.
+    </p>
+    <div class="y2">
+      <span class="y2-star s1" aria-hidden="true"></span>
+      <span class="y2-star s2" aria-hidden="true"></span>
+      <span class="y2-star s3" aria-hidden="true"></span>
+      <header class="y2-top">
+        <span class="y2-orb" aria-hidden="true"></span>
+        <p class="y2-brand">Zephyrion</p>
+        <nav class="y2-nav" aria-label="Station">
+          <a class="y2-tab" href="#sp-top" aria-current="page">Radio</a>
+          <a class="y2-tab" href="#sp-top">Charts</a>
+          <a class="y2-tab" href="#sp-top">Chat</a>
+        </nav>
+      </header>
+      <h3 class="y2-title">Web radio for the year 2000</h3>
+      <div class="y2-pane">
+        <div class="y2-now">
+          <span class="y2-disc" aria-hidden="true"></span>
+          <div class="y2-meta">
+            <span class="y2-tag">Now playing</span>
+            <p class="y2-song">Aluminium Sky</p>
+            <p class="y2-by">The Silver Hours · 128k stereo</p>
+          </div>
+        </div>
+        <div
+          class="y2-tube"
+          role="img"
+          aria-label="Track progress, 62 percent played"
+        >
+          <span class="y2-fill"></span>
+        </div>
+        <div class="y2-ctl">
+          <button type="button" class="y2-btn">Tune in</button>
+          <button type="button" class="y2-btn silver">Next</button>
+        </div>
+      </div>
+      <ul class="y2-tracks" aria-label="Up next">
+        <li>
+          <button type="button" class="y2-trk" aria-current="true">
+            <span>01</span>Aluminium Sky
+          </button>
+        </li>
+        <li>
+          <button type="button" class="y2-trk">
+            <span>02</span>Static Bloom
+          </button>
+        </li>
+        <li>
+          <button type="button" class="y2-trk">
+            <span>03</span>Orbit Lounge
+          </button>
+        </li>
+      </ul>
+      <div class="y2-pane">
+        <label class="y2-lbl" for="sp-y2-name">Name for the guest book</label>
+        <div class="y2-row">
+          <input
+            class="y2-in"
+            id="sp-y2-name"
+            type="text"
+            placeholder="Your handle"
+            autocomplete="off"
+          />
+          <button type="button" class="y2-btn">Sign</button>
+        </div>
+        <button type="button" class="y2-btn" disabled>Guest book full</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Rest</h2>
+      <p class="note">
+        Gel button with a bright highlight on its top half, a plastic row, an
+        inset pill field.
+      </p>
+      <div class="y2-stage" aria-hidden="true">
+        <span class="y2-btn">Tune in</span>
+        <span class="y2-trk"><span>02</span>Static Bloom</span>
+        <span class="y2-in ph">Your handle</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover (held on)</h2>
+      <p class="note">
+        The gloss brightens and a pale glow spreads round the edge.
+      </p>
+      <div class="y2-stage" aria-hidden="true">
+        <span class="y2-btn is-hover">Tune in</span>
+        <span class="y2-trk is-hover"><span>02</span>Static Bloom</span>
+        <span class="y2-in ph is-hover">Your handle</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Press (held on)</h2>
+      <p class="note">
+        The gel sinks: the highlight dims, the shadow turns inward and the
+        control drops a pixel.
+      </p>
+      <div class="y2-stage" aria-hidden="true">
+        <span class="y2-btn is-active">Tune in</span>
+        <span class="y2-trk is-active"><span>02</span>Static Bloom</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus (held on)</h2>
+      <p class="note">
+        A dark inner ring with a white ring around it, readable on blue and on
+        silver. Tab through the page for the real one.
+      </p>
+      <div class="y2-stage" aria-hidden="true">
+        <span class="y2-btn is-focus">Tune in</span>
+        <span class="y2-trk is-focus"><span>02</span>Static Bloom</span>
+        <span class="y2-in ph is-focus">Your handle</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Disabled</h2>
+      <p class="note">
+        The colour drains to flat grey metal: no gloss, no glow, no shadow. It
+        also leaves the Tab order.
+      </p>
+      <div class="y2-stage">
+        <button type="button" class="y2-btn" disabled>Tune in</button>
+        <input
+          class="y2-in"
+          type="text"
+          placeholder="Guest book closed"
+          aria-label="Handle, guest book closed"
+          disabled
+        />
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+
+  /* The page: layered gradients for chrome, gel and plastic. No picture anywhere; every shape is CSS */
+  .sp .y2,
+  .sp .y2-stage {
+    --navy: #07194d;
+    --ring: 0 0 0 2px #0a1f66;
+    position: relative;
+    overflow: hidden;
+    color: #ffffff;
+    background:
+      radial-gradient(
+        70% 45% at 85% 0%,
+        rgba(255, 255, 255, 0.5),
+        transparent 72%
+      ),
+      radial-gradient(
+        45% 35% at 8% 100%,
+        rgba(150, 200, 255, 0.55),
+        transparent 72%
+      ),
+      linear-gradient(
+        165deg,
+        #0a1a5c 0%,
+        #1a47c8 42%,
+        #5b8cf0 78%,
+        #c9dcff 100%
+      );
+  }
+  .sp .y2 {
+    display: grid;
+    gap: 20px;
+    padding: 16px;
+    border: 1px solid #0a2f8a;
+    border-radius: 20px;
+  }
+  .sp .y2-stage {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid #0a2f8a;
+    border-radius: 16px;
+  }
+  .sp .y2 :focus-visible,
+  .sp .y2-stage :focus-visible,
+  .sp .y2-stage .is-focus {
+    outline: 3px solid #ffffff;
+    outline-offset: 2px;
+    box-shadow: var(--sh, 0 0 #0000), var(--ring);
+  }
+  .sp .y2-star {
+    position: absolute;
+    z-index: 0;
+    width: 56px;
+    height: 56px;
+    background: radial-gradient(
+      circle,
+      rgba(255, 255, 255, 0.6),
+      transparent 66%
+    );
+    pointer-events: none;
+  }
+  .sp .y2-star::before {
+    content: '';
+    position: absolute;
+    inset: 14px;
+    background: #ffffff;
+    clip-path: polygon(
+      50% 0,
+      59% 41%,
+      100% 50%,
+      59% 59%,
+      50% 100%,
+      41% 59%,
+      0 50%,
+      41% 41%
+    );
+  }
+  .sp .y2-star.s1 {
+    top: 76px;
+    right: 6px;
+    transform: scale(1.15);
+  }
+  .sp .y2-star.s2 {
+    top: 120px;
+    left: -10px;
+    transform: scale(0.8);
+  }
+  .sp .y2-star.s3 {
+    right: 10px;
+    bottom: 40%;
+    transform: scale(0.65);
+  }
+  .sp .y2 > * {
+    position: relative;
+    z-index: 1;
+  }
+  .sp .y2 > .y2-star {
+    position: absolute;
+    z-index: 0;
+  }
+  .sp .y2-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+  }
+  .sp .y2-orb {
+    position: relative;
+    flex: none;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 32% 26%,
+      #ffffff 0,
+      rgba(255, 255, 255, 0.95) 6%,
+      #a9d6ff 20%,
+      #2f74f0 58%,
+      #0a2a86 100%
+    );
+    box-shadow:
+      inset -6px -8px 14px rgba(0, 20, 100, 0.55),
+      0 6px 14px rgba(0, 20, 100, 0.55);
+  }
+  .sp .y2-orb::after {
+    content: '';
+    position: absolute;
+    top: 6%;
+    left: 16%;
+    width: 52%;
+    height: 34%;
+    border-radius: 50%;
+    background: linear-gradient(
+      rgba(255, 255, 255, 0.9),
+      rgba(255, 255, 255, 0)
+    );
+  }
+  .sp .y2-brand {
+    flex: 1 1 auto;
+    color: #ffffff;
+    font-size: 1.75rem;
+    line-height: 1.1;
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  @supports (background-clip: text) or (-webkit-background-clip: text) {
+    .sp .y2-brand {
+      background: linear-gradient(
+        180deg,
+        #ffffff 0%,
+        #eef3ff 30%,
+        #8da2d6 47%,
+        #1d3c94 52%,
+        #9fb6ee 72%,
+        #ffffff 100%
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      -webkit-text-stroke: 0.6px #0a1f66;
+      filter: drop-shadow(0 2px 0 #0a1f66)
+        drop-shadow(0 0 8px rgba(170, 210, 255, 0.85));
+    }
+  }
+  .sp .y2-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .y2-tab {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #0a2f8a;
+    border-radius: 999px;
+    background: linear-gradient(
+      180deg,
+      #ffffff 0%,
+      #dfe6f5 46%,
+      #aab6d3 50%,
+      #e6ecf8 100%
+    );
+    color: var(--navy);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-decoration: none;
+    text-transform: uppercase;
+    --sh: inset 0 1px 1px #ffffff, 0 2px 6px rgba(0, 20, 100, 0.5);
+    box-shadow: var(--sh);
+  }
+  .sp .y2-tab[aria-current='page'] {
+    background: linear-gradient(
+      180deg,
+      #4a97ff 0%,
+      #1f66e6 46%,
+      #0a3fae 50%,
+      #2a73ea 100%
+    );
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(0, 20, 100, 0.9);
+  }
+  .sp .y2-tab:hover {
+    filter: brightness(1.08);
+  }
+  .sp .y2-title {
+    color: #ffffff;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    font-weight: 600;
+    font-style: italic;
+    letter-spacing: 0.04em;
+    text-shadow: 0 2px 6px rgba(0, 10, 70, 0.7);
+  }
+  .sp .y2-pane {
+    display: grid;
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    border-radius: 22px;
+    background:
+      linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.55) 0,
+        rgba(255, 255, 255, 0) 38%
+      ),
+      linear-gradient(
+        160deg,
+        rgba(255, 255, 255, 0.92),
+        rgba(214, 228, 255, 0.84) 55%,
+        rgba(176, 204, 255, 0.8)
+      );
+    box-shadow:
+      inset 0 1px 2px #ffffff,
+      inset 0 -8px 16px rgba(80, 130, 240, 0.35),
+      0 10px 24px rgba(0, 15, 90, 0.5);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    color: var(--navy);
+  }
+  .sp .y2-now {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .sp .y2-disc {
+    flex: none;
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle, #dbe6ff 0 7%, #1d3c94 7% 9%, transparent 9%),
+      radial-gradient(
+        circle,
+        transparent 0 12%,
+        rgba(255, 255, 255, 0.85) 12% 14%,
+        transparent 14%
+      ),
+      conic-gradient(
+        from 20deg,
+        #f4f8ff,
+        #8ea3d8,
+        #ffffff,
+        #aab8dc,
+        #f4f8ff,
+        #7f95cf,
+        #ffffff,
+        #b6c4e6,
+        #f4f8ff
+      );
+    box-shadow:
+      inset 0 0 0 2px rgba(255, 255, 255, 0.9),
+      0 4px 10px rgba(0, 20, 100, 0.45);
+  }
+  .sp .y2-meta {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  .sp .y2-tag {
+    justify-self: start;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: #07194d;
+    color: #dbe7ff;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .sp .y2-song {
+    font-size: 1.25rem;
+    line-height: 1.2;
+    font-weight: 600;
+    font-style: italic;
+    letter-spacing: 0.03em;
+  }
+  .sp .y2-by {
+    color: #2b3d78;
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+  .sp .y2-tube {
+    position: relative;
+    height: 18px;
+    border: 1px solid #5d78c4;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #a8b8de, #eef3ff);
+    box-shadow: inset 0 2px 4px rgba(10, 40, 120, 0.45);
+    overflow: hidden;
+  }
+  .sp .y2-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 62%;
+    border-radius: 999px;
+    background: linear-gradient(
+      180deg,
+      #bfe6ff 0%,
+      #2a7bf0 46%,
+      #0b46b8 52%,
+      #3b8bff 100%
+    );
+    box-shadow: 0 0 8px rgba(120, 190, 255, 0.9);
+  }
+  .sp .y2-fill::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    right: 8px;
+    left: 8px;
+    height: 35%;
+    border-radius: 999px;
+    background: linear-gradient(
+      rgba(255, 255, 255, 0.9),
+      rgba(255, 255, 255, 0.15)
+    );
+  }
+  .sp .y2-ctl,
+  .sp .y2-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .sp .y2-btn {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 48px;
+    padding: 0 26px;
+    border: 1px solid #0a2f8a;
+    border-radius: 999px;
+    background: linear-gradient(
+      180deg,
+      #4a97ff 0%,
+      #1f66e6 46%,
+      #0a3fae 50%,
+      #2a73ea 100%
+    );
+    color: #ffffff;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-shadow: 0 1px 2px rgba(0, 20, 100, 0.9);
+    text-transform: uppercase;
+    cursor: pointer;
+    --sh:
+      inset 0 1px 1px rgba(255, 255, 255, 0.9),
+      inset 0 -4px 8px rgba(120, 200, 255, 0.6),
+      0 4px 10px rgba(0, 20, 100, 0.55);
+    box-shadow: var(--sh);
+  }
+  .sp .y2-btn::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    right: 10px;
+    left: 10px;
+    height: 36%;
+    border-radius: 999px;
+    background: linear-gradient(
+      rgba(255, 255, 255, 0.85),
+      rgba(255, 255, 255, 0.1)
+    );
+    pointer-events: none;
+  }
+  .sp .y2-btn.silver {
+    border-color: #5d78c4;
+    background: linear-gradient(
+      180deg,
+      #ffffff 0%,
+      #dfe6f5 46%,
+      #aab6d3 50%,
+      #e6ecf8 100%
+    );
+    color: var(--navy);
+    text-shadow: none;
+  }
+  .sp .y2-btn:hover,
+  .sp .y2-btn.is-hover {
+    filter: brightness(1.1) saturate(1.1);
+    --sh:
+      inset 0 1px 1px #ffffff, inset 0 -4px 8px rgba(150, 215, 255, 0.8),
+      0 0 18px 4px rgba(150, 215, 255, 0.85), 0 4px 10px rgba(0, 20, 100, 0.55);
+  }
+  .sp .y2-btn:active,
+  .sp .y2-btn.is-active {
+    transform: translateY(1px);
+    filter: brightness(0.92);
+    --sh:
+      inset 0 4px 8px rgba(0, 20, 100, 0.7), 0 1px 2px rgba(0, 20, 100, 0.5);
+  }
+  .sp .y2-btn:active::before,
+  .sp .y2-btn.is-active::before {
+    opacity: 0.4;
+  }
+  .sp .y2-btn:disabled {
+    border-color: #7e879d;
+    background: linear-gradient(180deg, #d9deea, #aeb6c9);
+    color: #4b5365;
+    text-shadow: none;
+    box-shadow: none;
+    filter: none;
+    cursor: not-allowed;
+  }
+  .sp .y2-btn:disabled::before {
+    display: none;
+  }
+  .sp .y2-lbl {
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .sp .y2-in {
+    flex: 1 1 10rem;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0 18px;
+    border: 2px solid #3d63c9;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #d4e1ff, #ffffff 45%);
+    color: var(--navy);
+    font: inherit;
+    --sh:
+      inset 0 3px 6px rgba(10, 40, 120, 0.45), 0 1px 0 rgba(255, 255, 255, 0.8);
+    box-shadow: var(--sh);
+  }
+  .sp .y2-in::placeholder,
+  .sp .y2-in.ph {
+    color: #44558a;
+  }
+  .sp .y2-in:hover,
+  .sp .y2-in.is-hover {
+    border-color: #6f93f2;
+    --sh:
+      inset 0 3px 6px rgba(10, 40, 120, 0.45),
+      0 0 14px 2px rgba(150, 215, 255, 0.85);
+  }
+  .sp .y2-in:disabled {
+    border-color: #7e879d;
+    background: linear-gradient(180deg, #c8cedb, #e1e5ee);
+    color: #4b5365;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+  .sp .y2-tracks {
+    display: grid;
+    gap: 8px;
+  }
+  .sp .y2-trk {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 18px;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: 999px;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.95),
+      rgba(205, 222, 255, 0.85)
+    );
+    color: var(--navy);
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    --sh: inset 0 1px 1px #ffffff, 0 3px 8px rgba(0, 15, 90, 0.4);
+    box-shadow: var(--sh);
+  }
+  .sp .y2-trk span {
+    color: #2b3d78;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+  .sp .y2-trk[aria-current='true'] {
+    border-color: #0a2f8a;
+    background: linear-gradient(
+      180deg,
+      #4a97ff 0%,
+      #1f66e6 46%,
+      #0a3fae 50%,
+      #2a73ea 100%
+    );
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(0, 20, 100, 0.9);
+  }
+  .sp .y2-trk[aria-current='true'] span {
+    color: #dbe7ff;
+  }
+  .sp .y2-trk:hover,
+  .sp .y2-trk.is-hover {
+    --sh:
+      inset 0 1px 1px #ffffff, 0 0 16px 3px rgba(150, 215, 255, 0.9),
+      0 3px 8px rgba(0, 15, 90, 0.4);
+  }
+  .sp .y2-trk:active,
+  .sp .y2-trk.is-active {
+    transform: translateY(1px);
+    background: linear-gradient(180deg, #c8d8fb, #b0c6f4);
+    --sh:
+      inset 0 3px 6px rgba(10, 40, 120, 0.5), 0 1px 2px rgba(0, 15, 90, 0.4);
+  }
+  .sp .y2-stage .y2-trk {
+    width: auto;
+  }
+
+  @media (min-width: 40rem) {
+    .sp .y2 {
+      padding: 24px;
+    }
+    .sp .y2-brand {
+      font-size: 2.25rem;
+    }
+    .sp .y2-title {
+      font-size: 2rem;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .y2-btn,
+    .sp .y2-trk,
+    .sp .y2-in,
+    .sp .y2-tab {
+      transition:
+        filter 0.15s ease,
+        box-shadow 0.15s ease,
+        transform 0.08s ease;
+    }
+    .sp .y2-btn::before {
+      transition: opacity 0.15s ease;
+    }
+  }
+</style>
