@@ -1,7 +1,7 @@
 import { memo } from 'react'
 import type { ReactElement } from 'react'
 
-import { ChevronDownIcon, ChevronRightIcon } from '../shared/popup-icons.tsx'
+import { ChevronDownIcon, NextLevelIcon } from '../shared/popup-icons.tsx'
 import { StateKeyList } from '../shared/StateKeyList.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
@@ -51,7 +51,7 @@ function SampleOption({
         <span className={UNAVAILABLE_WORD_CLASS}>Unavailable</span>
       ) : hasArrow ? (
         <span className={NEXT_ARROW_CLASS}>
-          <ChevronRightIcon />
+          <NextLevelIcon />
         </span>
       ) : null}
     </div>

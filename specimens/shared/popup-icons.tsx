@@ -84,10 +84,10 @@ export function ChevronDownIcon({
  *
  * @example
  * ```tsx
- * <ChevronRightIcon className="size-3.5" />
+ * <NextLevelIcon className="size-3.5" />
  * ```
  */
-export function ChevronRightIcon({
+export function NextLevelIcon({
   className = 'size-3.5',
 }: IconProps): ReactElement {
   return (
@@ -110,7 +110,7 @@ export function ChevronRightIcon({
  * A small chevron that points left: it tells that a button goes back a level. It is hidden from assistive technology,
  * because the button's own words say it.
  *
- * It is drawn, not typed as a character, for the reason {@link ChevronRightIcon} gives.
+ * It is drawn, not typed as a character, for the reason {@link NextLevelIcon} gives.
  *
  * The cascader draws it.
  *
@@ -119,10 +119,10 @@ export function ChevronRightIcon({
  *
  * @example
  * ```tsx
- * <ChevronLeftIcon className="size-3.5" />
+ * <PreviousLevelIcon className="size-3.5" />
  * ```
  */
-export function ChevronLeftIcon({
+export function PreviousLevelIcon({
   className = 'size-3.5',
 }: IconProps): ReactElement {
   return (
@@ -145,7 +145,7 @@ export function ChevronLeftIcon({
  * An arrow that points up, down or right: it tells the way a page moves or what comes next. It is hidden from
  * assistive technology, because the words beside it say it.
  *
- * It is drawn, not typed as a character, for the reason {@link ChevronRightIcon} gives.
+ * It is drawn, not typed as a character, for the reason {@link NextLevelIcon} gives.
  *
  * The hide-on-scroll header and the odometer draw it.
  *
