@@ -21,11 +21,11 @@
   - list:
     - listitem:
       - group:
-        - text: color
+        - code: color
         - list:
           - listitem:
             - group:
-              - text: action
+              - code: action
               - list:
                 - listitem:
                   - code: color.blue.600
@@ -35,18 +35,25 @@
                   - text: "reference #d6e4fb"
                 - listitem:
                   - code: color.action.primary
-                  - text: "system → color.blue.600 → #1d5fbf"
+                  - text: system →
+                  - code: color.blue.600
+                  - text: "→ #1d5fbf"
                 - listitem:
                   - code: color.action.subtle
-                  - text: "system → color.blue.100 → #d6e4fb"
+                  - text: system →
+                  - code: color.blue.100
+                  - text: "→ #d6e4fb"
                 - listitem:
                   - code: button.fill
-                  - text: "component → color.action.primary → #1d5fbf"
+                  - text: component →
+                  - code: color.action.primary
+                  - text: "→ #1d5fbf"
           - listitem:
-            - group: text
+            - group:
+              - code: text
     - listitem:
       - group:
-        - text: space
+        - code: space
         - list:
           - listitem:
             - code: space.2
@@ -56,12 +63,18 @@
             - text: reference 16px
           - listitem:
             - code: space.inset.card
-            - text: system → space.4 → 16px
+            - text: system →
+            - code: space.4
+            - text: → 16px
           - listitem:
             - code: card.padding
-            - text: component → space.inset.card → 16px
+            - text: component →
+            - code: space.inset.card
+            - text: → 16px
     - listitem:
-      - group: type
+      - group:
+        - code: type
     - listitem:
-      - group: motion
+      - group:
+        - code: motion
   - paragraph: Nothing matches? A group that is filtered out is hidden whole; choose All to see every group again. Press Enter or Space on a group name to open or close it.
