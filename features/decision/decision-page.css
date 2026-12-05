@@ -72,6 +72,10 @@
   color: var(--fg-2);
   font-size: var(--type-lead);
   line-height: 1.5;
+  /* A word that cannot break (a property, a function's name) breaks where it must instead of widening the table: with
+     Blume's `break-word` a cell is as wide as its longest word. Only this column: the first holds the variant's name,
+     whose width is a quarter of the table, and a long ordinary word in it must stay whole. */
+  overflow-wrap: anywhere;
 }
 
 /* The first screen follows the table. */
