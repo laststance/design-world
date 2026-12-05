@@ -1,0 +1,348 @@
+<main class="sp" id="sp-top">
+  <h1>Status bar: a phone's top strip</h1>
+  <p class="lead">
+    The system draws this strip: the time on one side, the signal and the
+    battery on the other. An app cannot edit it. It only leaves room for it.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Normal</h2>
+      <div class="phone">
+        <div class="sys">
+          <p class="time">10:08</p>
+          <p class="icons">
+            <svg class="sig" viewBox="0 0 20 14" aria-hidden="true">
+              <path d="M2 11v2M7 8v5M12 5v8M17 1v12" /></svg
+            ><svg class="bat" viewBox="0 0 28 14" aria-hidden="true">
+              <rect x="1" y="1" width="22" height="12" rx="3" />
+              <rect class="fill" x="3" y="3" width="15" height="8" rx="1.5" />
+              <path d="M25 5v4" /></svg
+            ><span class="vh">Signal 4 of 4 bars. Battery 80 percent.</span>
+          </p>
+        </div>
+        <div class="app">
+          <h3>Inbox</h3>
+          <p>Welcome note</p>
+        </div>
+      </div>
+      <p class="note">Time at one end, signal and battery at the other.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Low battery</h2>
+      <div class="phone">
+        <div class="sys">
+          <p class="time">10:08</p>
+          <p class="icons">
+            <svg class="sig" viewBox="0 0 20 14" aria-hidden="true">
+              <path d="M2 11v2M7 8v5M12 5v8M17 1v12" /></svg
+            ><span class="pct warnc">12%</span
+            ><svg class="bat warnc" viewBox="0 0 28 14" aria-hidden="true">
+              <rect x="1" y="1" width="22" height="12" rx="3" />
+              <rect class="fill" x="3" y="3" width="3" height="8" rx="1.5" />
+              <path d="M25 5v4" /></svg
+            ><span class="vh">Battery 12 percent, low.</span>
+          </p>
+        </div>
+        <div class="app">
+          <h3>Inbox</h3>
+          <p>Welcome note</p>
+        </div>
+      </div>
+      <p class="note">
+        The colour changes and the number appears: both say it.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Charging</h2>
+      <div class="phone">
+        <div class="sys">
+          <p class="time">10:08</p>
+          <p class="icons">
+            <svg class="sig" viewBox="0 0 20 14" aria-hidden="true">
+              <path d="M2 11v2M7 8v5M12 5v8M17 1v12" /></svg
+            ><svg class="bat okc" viewBox="0 0 28 14" aria-hidden="true">
+              <rect x="1" y="1" width="22" height="12" rx="3" />
+              <rect class="fill" x="3" y="3" width="9" height="8" rx="1.5" />
+              <path d="M25 5v4" />
+              <path class="bolt" d="M13 3l-3 5h4l-3 5" /></svg
+            ><span class="vh">Battery 45 percent, charging.</span>
+          </p>
+        </div>
+        <div class="app">
+          <h3>Inbox</h3>
+          <p>Welcome note</p>
+        </div>
+      </div>
+      <p class="note">A bolt on the battery says it is charging.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">No service</h2>
+      <div class="phone">
+        <div class="sys">
+          <p class="time">10:08</p>
+          <p class="icons">
+            <span class="pct">No service</span
+            ><svg class="bat" viewBox="0 0 28 14" aria-hidden="true">
+              <rect x="1" y="1" width="22" height="12" rx="3" />
+              <rect class="fill" x="3" y="3" width="15" height="8" rx="1.5" />
+              <path d="M25 5v4" /></svg
+            ><span class="vh">Battery 80 percent.</span>
+          </p>
+        </div>
+        <div class="app">
+          <h3>Inbox</h3>
+          <p>Welcome note</p>
+        </div>
+      </div>
+      <p class="note">The bars give way to words.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Content below the strip</h2>
+      <div class="phone">
+        <div class="sys">
+          <p class="time">10:08</p>
+          <p class="icons">
+            <svg class="sig" viewBox="0 0 20 14" aria-hidden="true">
+              <path d="M2 11v2M7 8v5M12 5v8M17 1v12" /></svg
+            ><svg class="bat" viewBox="0 0 28 14" aria-hidden="true">
+              <rect x="1" y="1" width="22" height="12" rx="3" />
+              <rect class="fill" x="3" y="3" width="15" height="8" rx="1.5" />
+              <path d="M25 5v4" /></svg
+            ><span class="vh">Signal 4 of 4 bars. Battery 80 percent.</span>
+          </p>
+        </div>
+        <div class="app safe">
+          <h3>Inbox</h3>
+          <p>The app's own header starts under the strip.</p>
+        </div>
+      </div>
+      <p class="note">
+        The dashed line marks the room the app keeps for itself.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Content drawn under it (wrong)</h2>
+      <div class="phone" aria-hidden="true">
+        <div class="sys under">
+          <p class="time">10:08</p>
+          <p class="icons">
+            <svg class="sig" viewBox="0 0 20 14">
+              <path d="M2 11v2M7 8v5M12 5v8M17 1v12" /></svg
+            ><svg class="bat" viewBox="0 0 28 14">
+              <rect x="1" y="1" width="22" height="12" rx="3" />
+              <rect class="fill" x="3" y="3" width="15" height="8" rx="1.5" />
+              <path d="M25 5v4" />
+            </svg>
+          </p>
+        </div>
+        <div class="app clash">
+          <h3>Inbox</h3>
+          <p>Welcome note</p>
+        </div>
+      </div>
+      <p class="note">
+        A picture of the mistake: the header runs into the time and the battery.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hidden</h2>
+      <div class="phone full">
+        <div class="app film">
+          <p class="cap">Full-screen video</p>
+        </div>
+      </div>
+      <p class="note">
+        Video, camera and games may hide the strip. A swipe from the edge brings
+        it back.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* The made-up phone: a screen with rounded corners, the system's strip at its top, the app under it. */
+  .sp .phone {
+    width: min(100%, 14rem);
+    min-width: 0;
+    margin-inline: auto;
+    overflow: hidden;
+    border: 2px solid #4a4a4a;
+    border-radius: 28px;
+    background: #0a0a0a;
+  }
+  .sp .sys {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    height: 44px;
+    padding: 0 20px;
+    color: #f5f5f5;
+  }
+  .sp .time {
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .sp .icons {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sp .sig {
+    width: 18px;
+    height: 12px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+  }
+  .sp .bat {
+    width: 26px;
+    height: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+  }
+  .sp .bat .fill {
+    fill: currentColor;
+    stroke: none;
+  }
+  .sp .bat .bolt {
+    fill: #0a0a0a;
+    stroke: #0a0a0a;
+    stroke-width: 1;
+    stroke-linejoin: round;
+  }
+  .sp .pct {
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .sp .warnc {
+    color: #ff8a80;
+  }
+  .sp .okc {
+    color: #5fd08a;
+  }
+  .sp .app {
+    display: grid;
+    gap: 4px;
+    min-height: 7.5rem;
+    padding: 12px 20px 20px;
+    align-content: start;
+  }
+  .sp .app h3 {
+    font-size: 1.25rem;
+    line-height: 1.3;
+    font-weight: 700;
+  }
+  .sp .app p {
+    font-size: 0.875rem;
+    color: #d4d4d4;
+  }
+  .sp .app.safe {
+    margin: 0 8px 8px;
+    border: 1px dashed #808080;
+    border-radius: 12px;
+    padding: 12px 12px 16px;
+  }
+  .sp .sys.under {
+    position: relative;
+    z-index: 0;
+  }
+  .sp .app.clash {
+    margin-top: -44px;
+    padding-top: 12px;
+    position: relative;
+    z-index: 1;
+    background: transparent;
+  }
+  .sp .app.clash h3 {
+    color: #ff8a80;
+  }
+  .sp .phone.full {
+    background: #1b2a3a;
+  }
+  .sp .app.film {
+    min-height: 11.5rem;
+    place-content: center;
+    text-align: center;
+  }
+  .sp .app.film .cap {
+    font-size: 0.875rem;
+    color: #d4d4d4;
+  }
+</style>

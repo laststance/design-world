@@ -1,0 +1,14 @@
+{
+  "id": "cursor-spotlight--card-grid",
+  "entry": "cursor-spotlight",
+  "title": "Card grid",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Three cards whose light follows a mouse and brightens the nearest border, while a finger and a keyboard get the same words and a ring, with every state named under them.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "cursor-spotlight/CardGrid.tsx",
+  "position": 1,
+  "siteKinds": ["marketing-site"]
+}

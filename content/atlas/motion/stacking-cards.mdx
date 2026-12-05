@@ -1,0 +1,96 @@
+---
+title: 'Stacking Cards'
+description: 'Stacking cards is a scrolling layout in which each card sticks near the top of its scroll area while the next card slides over it, so that the earlier cards build into a pile.'
+type: term
+mode: wide
+area: motion
+otherNames:
+  - 'Stacked cards on scroll'
+  - 'Card stack scroll'
+  - 'Sticky stacking sections'
+  - 'Deck scroll'
+describedAs:
+  - 'cards that pile on top of each other as I scroll down'
+  - 'sections that stop at the top while the next one slides over them'
+  - 'a deck of panels dealt one over another as the page moves'
+  - 'each box leaves a thin strip showing under the next one'
+  - 'a scroll where the new card covers the old card like papers laid on a desk'
+describedAsJa:
+  - 'スクロールすると重なっていくカード'
+  - '上で止まり、次のセクションがその上にかぶさってくる並び'
+  - 'ページを動かすと一枚ずつ配られるように積み重なるパネル'
+  - '次の箱の下に、前の箱の上の細い帯が見えたまま残るもの'
+  - '新しいカードが古いカードに重なっていく、机に紙を重ねるようなスクロール'
+notTheSameAs:
+  - entry: sticky-positioning
+    difference: 'is the CSS behaviour that stacking cards is made from; one sticky header is not a pile of cards that cover each other'
+  - entry: parallax-scrolling
+    difference: 'moves layers at different speeds to give depth; stacking cards keeps the speed and lets each card cover the one before'
+usedFor: 'Step-by-step stories, process sections and feature tours use a pile of cards to show a sequence one step at a time: each card has its moment at the top and then gives way, while its title stays in view as a step of the pile. It suits only a few short, ordered cards, because the pile takes screen height and a card taller than the room under the pile cannot be read in full once it has stuck.'
+checks:
+  - 'Each card sticks at a slightly larger offset than the one before it, so that the top strip of every covered card stays in view.'
+  - 'A later card is drawn over an earlier one, and every card has an opaque background, so that nothing of the card below shows through.'
+  - 'The scroll area can be scrolled by keyboard, with a visible focus, and by touch.'
+  - 'The cards are in the page in reading order, so a screen reader reads them one after the other and none is hidden.'
+  - 'No card is taller than the room left under the pile, so that its words are never cut off once it has stuck.'
+read:
+  - title: 'Scroll Reveal vs. Stacking Cards vs. Hide-on-Scroll Header'
+    url: 'https://namethatui.com/web/scroll-effects'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'stacking cards against scroll reveal and the hide-on-scroll header, and the larger top value each card gets'
+  - title: 'Stacking cards'
+    url: 'https://vocab.design/stacking-cards'
+    publisher: 'vocab.design'
+    kind: 'Reference'
+    lookFor: 'the names the pattern goes by, the offsets that leave a strip of every card, and its costs in screen height'
+  - title: 'position CSS property'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/position'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'the sticky value, its offsets and how a later element is drawn over an earlier one'
+see: []
+platform: web
+tier: 3
+search:
+  keywords:
+    - stacked cards on scroll
+    - card stack scroll
+    - sticky stacking sections
+    - deck scroll
+    - pile
+    - top
+    - each
+    - other
+    - i
+    - down
+    - stop
+    - next
+    - one
+    - slides
+    - them
+    - panels
+    - dealt
+    - another
+    - page
+    - moves
+    - box
+    - leaves
+    - thin
+    - strip
+    - showing
+    - new
+    - covers
+    - old
+    - like
+    - papers
+    - laid
+    - desk
+    - スクロールすると重なっていくカード
+    - 上で止まり、次のセクションがその上にかぶさってくる並び
+    - ページを動かすと一枚ずつ配られるように積み重なるパネル
+    - 次の箱の下に、前の箱の上の細い帯が見えたまま残るもの
+    - 新しいカードが古いカードに重なっていく、机に紙を重ねるようなスクロール
+---
+
+<EntryPage />

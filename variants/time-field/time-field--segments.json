@@ -1,0 +1,13 @@
+{
+  "id": "time-field--segments",
+  "entry": "time-field",
+  "title": "Segments",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Each part of the time is its own spinbutton that takes digits and arrows, a range marks a wrong time invalid in words, and the value is always written as 24-hour text.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "time-field/TimeField.tsx",
+  "position": 1
+}

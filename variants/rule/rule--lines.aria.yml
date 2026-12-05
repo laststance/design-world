@@ -1,0 +1,40 @@
+- main:
+  - heading "Rule" [level=1]
+  - paragraph: A horizontal line that marks a change of topic. In HTML it is the hr element, a thematic break. A line drawn only for looks is a border and says nothing to a screen reader.
+  - heading "Plain rule" [level=2]
+  - paragraph: The first scene ends when the lights go out in the hall.
+  - separator
+  - paragraph: Morning comes, and the house is quiet again.
+  - paragraph: One hr, one line, one change of topic.
+  - heading "Spaced as a break" [level=2]
+  - paragraph: The invoice was paid on the third of the month.
+  - separator
+  - paragraph: Notes for the next quarter start here.
+  - paragraph: The room above equals the room below, and both are larger than the gap between paragraphs.
+  - heading "Cramped (wrong)" [level=2]
+  - paragraph: "A picture of the mistake: with no room the line reads as an underline."
+  - heading "Hairline and thick" [level=2]
+  - paragraph: "Hairline: a quiet break."
+  - separator
+  - paragraph: "Thick: a strong break, such as the end of a part."
+  - separator
+  - paragraph: Next part.
+  - heading "Ornament" [level=2]
+  - paragraph: The last page of the chapter closes on a sigh.
+  - separator
+  - paragraph: The next chapter opens in the garden.
+  - paragraph: A row of dots in the place of a line. Its role still says a break.
+  - heading "With a word" [level=2]
+  - paragraph: Continue with a code
+  - separator "or"
+  - paragraph: Continue with a password
+  - paragraph: The word is text on the page and the lines are drawn on both sides of it.
+  - heading "A border, not a rule" [level=2]
+  - heading "Rule" [level=3]
+  - paragraph: "Meaning: the subject changes here."
+  - separator
+  - paragraph: A screen reader can say a break.
+  - heading "Border" [level=3]
+  - paragraph: "Meaning: none. It only frames the heading."
+  - paragraph: A screen reader says nothing for the line.
+  - paragraph: Use a rule where the break means something. Use a border where the line is only for looks.

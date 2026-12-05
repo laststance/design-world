@@ -1,0 +1,887 @@
+<main class="sp" id="sp-top">
+  <h1>Floating navbar</h1>
+  <p class="lead">
+    A pill of links set in from the top edge, floating over the page. Scroll the
+    sample page, Tab through the bar, or switch Reduce transparency.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Live bar over a scrolling page</h2>
+      <p class="note">
+        Scroll inside the frame and the page slides under the bar. The bar stays
+        12 px from the top, blurs what is behind it and tightens once the page
+        has moved. Tab into the frame to scroll it with the arrow keys.
+      </p>
+      <div class="demo">
+        <label class="opt"
+          ><input class="vh" type="checkbox" id="fn-solid" /><span
+            class="box"
+            aria-hidden="true"
+          ></span
+          >Reduce transparency</label
+        >
+        <div
+          class="stage"
+          tabindex="0"
+          role="region"
+          aria-label="Sample page with a floating bar, scrollable"
+        >
+          <nav class="fn" aria-label="Main">
+            <a class="brand" href="#sp-top">Alder &amp; Finch</a>
+            <ul class="links">
+              <li>
+                <a class="lk" href="#sp-top" aria-current="page">Home</a>
+              </li>
+              <li><a class="lk" href="#sp-top">Shop</a></li>
+              <li><a class="lk" href="#sp-top">Blog</a></li>
+              <li><a class="lk" href="#sp-top">About</a></li>
+            </ul>
+            <a class="lk cta" href="#sp-top">Visit</a>
+            <details class="menu">
+              <summary><i></i>Menu</summary>
+              <ul class="sheet">
+                <li>
+                  <a class="lk" href="#sp-top" aria-current="page">Home</a>
+                </li>
+                <li><a class="lk" href="#sp-top">Shop</a></li>
+                <li><a class="lk" href="#sp-top">Blog</a></li>
+                <li><a class="lk" href="#sp-top">About</a></li>
+                <li><a class="lk cta" href="#sp-top">Visit</a></li>
+              </ul>
+            </details>
+          </nav>
+          <div class="page">
+            <div class="hero">
+              <p class="kicker">Spring batch</p>
+              <p class="big">Bowls, cups and plates, thrown slowly by hand.</p>
+            </div>
+            <div class="pgbody">
+              <p class="ph">New this week</p>
+              <div class="tiles">
+                <span class="tile t1"></span><span class="tile t2"></span
+                ><span class="tile t3"></span>
+              </div>
+              <p class="para">
+                Every piece is thrown, trimmed and glazed in one small studio.
+                Glazes are mixed in batches of six, so no two bowls match.
+              </p>
+              <div class="stripes"></div>
+              <p class="ph">Studio hours</p>
+              <p class="para">
+                Open Thursday to Saturday, ten until four. Ring the bell by the
+                blue door and someone will let you in.
+              </p>
+              <div class="stripes s2"></div>
+              <p class="para">
+                Orders placed before the first of the month ship with the next
+                kiln load.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Rest</h2>
+      <p class="note">
+        A pill of links with space on both sides, floating over a quiet page.
+        The fill is see-through, so the page shows faintly through it.
+      </p>
+      <div class="pic calm" aria-hidden="true">
+        <div class="fn">
+          <span class="lk">Home</span><span class="lk">Shop</span
+          ><span class="lk">Blog</span><span class="lk">About</span>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover (held on)</h2>
+      <p class="note">
+        The link under the pointer gets a lighter capsule. Point at a link in
+        the live bar for the real thing.
+      </p>
+      <div class="pic calm" aria-hidden="true">
+        <div class="fn">
+          <span class="lk">Home</span><span class="lk is-hover">Shop</span
+          ><span class="lk">Blog</span><span class="lk">About</span>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus (held on)</h2>
+      <p class="note">
+        A blue ring, 3 px wide, marks the link that holds the keyboard focus.
+        Tab into the live bar for the real ring.
+      </p>
+      <div class="pic calm" aria-hidden="true">
+        <div class="fn">
+          <span class="lk">Home</span><span class="lk">Shop</span
+          ><span class="lk is-focus">Blog</span><span class="lk">About</span>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Pressed (held on)</h2>
+      <p class="note">
+        The capsule fills brighter and shows an inset shadow while the press is
+        down.
+      </p>
+      <div class="pic calm" aria-hidden="true">
+        <div class="fn">
+          <span class="lk">Home</span><span class="lk">Shop</span
+          ><span class="lk">Blog</span><span class="lk is-pressed">About</span>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Current page</h2>
+      <p class="note">
+        The link of the page you are on is tinted blue with a dot under it, and
+        carries <code>aria-current="page"</code> for a screen reader.
+      </p>
+      <div class="pic calm" aria-hidden="true">
+        <div class="fn">
+          <span class="lk">Home</span><span class="lk">Shop</span
+          ><span class="lk cur">Blog</span><span class="lk">About</span>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Over busy content (blur)</h2>
+      <p class="note">
+        Stripes stay sharp outside the bar and smear behind it, so the labels
+        stay readable.
+      </p>
+      <div class="pic busy" aria-hidden="true">
+        <div class="fn">
+          <span class="lk cur">Home</span><span class="lk">Shop</span
+          ><span class="lk">Blog</span><span class="lk">About</span>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Reduced transparency (solid)</h2>
+      <p class="note">
+        With Reduce transparency on, the fill is solid and nothing blurs. The
+        system setting does this by itself; the switch above does it for the
+        live bar.
+      </p>
+      <div class="pic busy solid" aria-hidden="true">
+        <div class="fn">
+          <span class="lk cur">Home</span><span class="lk">Shop</span
+          ><span class="lk">Blog</span><span class="lk">About</span>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Scrolled (shrunk)</h2>
+      <p class="note">
+        Once the page has moved under it, the bar tightens, gets more opaque and
+        casts a deeper shadow. The live bar does this on its own in browsers
+        that can tell a bar is stuck to the top.
+      </p>
+      <div class="pic busy" aria-hidden="true">
+        <div class="fn is-shrunk">
+          <span class="lk cur">Home</span><span class="lk">Shop</span
+          ><span class="lk">Blog</span><span class="lk">About</span>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Narrow screen: Menu closed</h2>
+      <p class="note">
+        Below about 30 rem of width the links fold into one Menu button. Press
+        it, or Tab to it and press Enter.
+      </p>
+      <div class="stage small">
+        <nav class="fn" aria-label="Main, narrow screen">
+          <a class="brand" href="#sp-top">Alder &amp; Finch</a>
+          <ul class="links">
+            <li><a class="lk" href="#sp-top" aria-current="page">Home</a></li>
+            <li><a class="lk" href="#sp-top">Shop</a></li>
+            <li><a class="lk" href="#sp-top">Blog</a></li>
+            <li><a class="lk" href="#sp-top">About</a></li>
+          </ul>
+          <a class="lk cta" href="#sp-top">Visit</a>
+          <details class="menu">
+            <summary><i></i>Menu</summary>
+            <ul class="sheet">
+              <li>
+                <a class="lk" href="#sp-top" aria-current="page">Home</a>
+              </li>
+              <li><a class="lk" href="#sp-top">Shop</a></li>
+              <li><a class="lk" href="#sp-top">Blog</a></li>
+              <li><a class="lk" href="#sp-top">About</a></li>
+              <li><a class="lk cta" href="#sp-top">Visit</a></li>
+            </ul>
+          </details>
+        </nav>
+        <div class="page">
+          <div class="hero">
+            <p class="kicker">Spring batch</p>
+            <p class="big">Bowls, cups and plates, thrown by hand.</p>
+          </div>
+          <div class="pgbody"><div class="stripes"></div></div>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Narrow screen: Menu open (held on)</h2>
+      <p class="note">
+        The button turns into a cross and the links drop into a panel of rows,
+        each 44 px tall, under the bar.
+      </p>
+      <div class="pic busy tall" aria-hidden="true">
+        <div class="fn mini">
+          <span class="brand">Alder &amp; Finch</span
+          ><span class="mbtn open"><i></i>Menu</span>
+          <span class="sheet">
+            <span class="lk cur">Home</span><span class="lk">Shop</span
+            ><span class="lk">Blog</span><span class="lk">About</span
+            ><span class="lk cta">Visit</span>
+          </span>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp table,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cn {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+  }
+  .sp .it {
+    display: grid;
+    gap: 4px;
+    justify-items: start;
+    min-width: 0;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible,
+  .sp .is-focus,
+  .sp :has(> input.vh:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp input.vh:focus-visible {
+    outline: none;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .btn:hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .btn:active {
+    background: #3a3a3a;
+  }
+
+  .sp {
+    --bar-bg: rgba(22, 22, 22, 0.58);
+    --bar-blur: blur(14px) saturate(1.5);
+    --bar-edge: rgba(255, 255, 255, 0.16);
+  }
+  .sp .solid,
+  .sp .demo:has(#fn-solid:checked) {
+    --bar-bg: #1c1c1c;
+    --bar-blur: none;
+    --bar-edge: #3d3d3d;
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .sp {
+      --bar-bg: #1c1c1c;
+      --bar-blur: none;
+      --bar-edge: #3d3d3d;
+    }
+  }
+
+  .sp .demo {
+    display: grid;
+    gap: 12px;
+  }
+  .sp .opt > input.vh {
+    inset: -1px;
+    width: calc(100% + 2px);
+    height: calc(100% + 2px);
+  }
+  .sp .opt .box {
+    position: relative;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    border: 2px solid #b3b3b3;
+    border-radius: 5px;
+  }
+  .sp .opt:has(input:checked) .box {
+    border-color: #7cb7ff;
+    background: #7cb7ff;
+  }
+  .sp .opt:has(input:checked) .box::after {
+    content: '';
+    position: absolute;
+    top: 1px;
+    left: 4px;
+    width: 5px;
+    height: 9px;
+    border: solid #0a0a0a;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  /* The sample page: a scroller that the bar floats over */
+  .sp .stage {
+    container: fnbox / inline-size;
+    position: relative;
+    height: 24rem;
+    overflow: auto;
+    border: 1px solid #2e2e2e;
+    border-radius: 16px;
+    background: #101010;
+  }
+  .sp .stage.small {
+    height: 22rem;
+    max-width: 19rem;
+  }
+  .sp .page {
+    position: relative;
+    margin-top: -68px;
+  }
+  .sp .hero {
+    display: grid;
+    align-content: end;
+    gap: 6px;
+    min-height: 17rem;
+    padding: 96px 20px 22px;
+    background:
+      radial-gradient(circle at 14% 26%, #ff7a59 0 17%, transparent 18%),
+      radial-gradient(circle at 86% 16%, #4f8cff 0 21%, transparent 22%),
+      radial-gradient(circle at 62% 88%, #34c98f 0 19%, transparent 20%),
+      linear-gradient(180deg, #2a2230, #15151c);
+  }
+  .sp .kicker {
+    font-size: 0.75rem;
+    line-height: 1.3;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #f1d9ff;
+  }
+  .sp .big {
+    max-width: 18ch;
+    font-size: 1.625rem;
+    line-height: 1.15;
+    font-weight: 700;
+    text-shadow: 0 1px 14px rgba(0, 0, 0, 0.55);
+  }
+  .sp .pgbody {
+    display: grid;
+    gap: 14px;
+    padding: 20px;
+  }
+  .sp .ph {
+    font-size: 1.0625rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .sp .para {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: #cfcfcf;
+  }
+  .sp .tiles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .sp .tile {
+    aspect-ratio: 1;
+    border-radius: 14px;
+  }
+  .sp .t1 {
+    background:
+      radial-gradient(
+        circle at 50% 55%,
+        #f3e3c8 0 36%,
+        #c9a97a 37% 45%,
+        transparent 46%
+      ),
+      #c4553a;
+  }
+  .sp .t2 {
+    background:
+      radial-gradient(
+        circle at 50% 55%,
+        #e8eef7 0 36%,
+        #8aa3c4 37% 45%,
+        transparent 46%
+      ),
+      #3a5fa8;
+  }
+  .sp .t3 {
+    background:
+      radial-gradient(
+        circle at 50% 55%,
+        #f6efe0 0 36%,
+        #b6b28a 37% 45%,
+        transparent 46%
+      ),
+      #2f8f6b;
+  }
+  .sp .stripes {
+    height: 84px;
+    border-radius: 14px;
+    background: repeating-linear-gradient(
+      90deg,
+      #f5f5f5 0 8px,
+      #1b1b1b 8px 18px
+    );
+  }
+  .sp .stripes.s2 {
+    background:
+      radial-gradient(circle at 30% 50%, #ff7a59 0 30%, transparent 31%),
+      repeating-linear-gradient(90deg, #4f8cff 0 8px, #1b1b1b 8px 18px);
+  }
+
+  /* Pictures of one state: a made-up strip of busy content with the bar on it */
+  .sp .pic {
+    position: relative;
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    min-height: 124px;
+    padding: 34px 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .sp .pic.tall {
+    min-height: 23rem;
+    padding-block: 18px;
+  }
+  .sp .calm {
+    background:
+      repeating-linear-gradient(180deg, #2c2c2c 0 7px, transparent 7px 18px),
+      #161616;
+  }
+  .sp .busy {
+    background:
+      radial-gradient(circle at 14% 34%, #ff7a59 0 24%, transparent 25%),
+      radial-gradient(circle at 90% 72%, #4f8cff 0 26%, transparent 27%),
+      repeating-linear-gradient(90deg, #ececec 0 7px, #1b1b1b 7px 15px);
+  }
+
+  /* The bar: a pill made of a frosted layer behind its links */
+  .sp .fn {
+    position: sticky;
+    top: 12px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: fit-content;
+    max-width: calc(100% - 24px);
+    margin: 12px auto 0;
+    padding: 6px;
+    border-radius: 999px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  }
+  .sp .pic .fn {
+    position: relative;
+    top: auto;
+    max-width: 100%;
+    margin: 0;
+  }
+  .sp .fn::before,
+  .sp .fn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+  }
+  .sp .fn::before {
+    border: 1px solid var(--bar-edge);
+    background: var(--bar-bg);
+    -webkit-backdrop-filter: var(--bar-blur);
+    backdrop-filter: var(--bar-blur);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  .sp .fn::after {
+    background: #161616;
+    opacity: 0;
+  }
+  .sp .fn.is-shrunk {
+    padding-block: 3px;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6);
+  }
+  .sp .fn.is-shrunk::after {
+    opacity: 0.55;
+  }
+  .sp .fn .links {
+    display: flex;
+    gap: 2px;
+  }
+  .sp .fn .brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin: 0 4px 0 12px;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .sp .fn .lk {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 999px;
+    color: #ececec;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .sp .fn .lk:hover,
+  .sp .fn .lk.is-hover {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+  }
+  .sp .fn .lk:active,
+  .sp .fn .lk.is-pressed {
+    background: rgba(255, 255, 255, 0.26);
+    color: #fff;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
+  }
+  .sp .fn .lk[aria-current='page'],
+  .sp .fn .lk.cur {
+    background: rgba(124, 183, 255, 0.22);
+    color: #d6e9ff;
+  }
+  .sp .fn .lk[aria-current='page']::after,
+  .sp .fn .lk.cur::after {
+    content: '';
+    position: absolute;
+    bottom: 5px;
+    left: 50%;
+    width: 4px;
+    height: 4px;
+    margin-left: -2px;
+    border-radius: 50%;
+    background: #7cb7ff;
+  }
+  .sp .fn .lk.cta {
+    margin-left: 4px;
+    background: #f5f5f5;
+    color: #0a0a0a;
+    font-weight: 600;
+  }
+  .sp .fn .lk.cta:hover {
+    background: #ffffff;
+  }
+  .sp .fn .lk.cta:active {
+    background: #cfcfcf;
+  }
+
+  /* The Menu button: a disclosure of the links, for a narrow screen */
+  .sp .fn .menu {
+    display: none;
+  }
+  .sp .fn .menu summary,
+  .sp .fn .mbtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px 0 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #f5f5f5;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    list-style: none;
+    cursor: pointer;
+  }
+  .sp .fn .menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .sp .fn .menu summary:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+  .sp .fn .menu summary i,
+  .sp .fn .mbtn i {
+    position: relative;
+    flex: none;
+    width: 16px;
+    height: 12px;
+  }
+  .sp .fn .menu summary i::before,
+  .sp .fn .menu summary i::after,
+  .sp .fn .mbtn i::before,
+  .sp .fn .mbtn i::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    left: 0;
+    height: 2px;
+    border-radius: 1px;
+    background: currentColor;
+  }
+  .sp .fn .menu summary i::before,
+  .sp .fn .mbtn i::before {
+    top: 2px;
+  }
+  .sp .fn .menu summary i::after,
+  .sp .fn .mbtn i::after {
+    bottom: 2px;
+  }
+  .sp .fn .menu[open] summary i::before,
+  .sp .fn .mbtn.open i::before {
+    top: 5px;
+    transform: rotate(45deg);
+  }
+  .sp .fn .menu[open] summary i::after,
+  .sp .fn .mbtn.open i::after {
+    bottom: 5px;
+    transform: rotate(-45deg);
+  }
+  .sp .fn .sheet {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    left: 0;
+    z-index: 4;
+    display: grid;
+    gap: 2px;
+    padding: 8px;
+    border: 1px solid var(--bar-edge);
+    border-radius: 28px;
+    background: var(--bar-bg);
+    -webkit-backdrop-filter: var(--bar-blur);
+    backdrop-filter: var(--bar-blur);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+  }
+  .sp .fn .sheet .lk {
+    justify-content: flex-start;
+    padding: 0 16px;
+    border-radius: 20px;
+  }
+  .sp .fn .sheet .lk.cta {
+    margin: 4px 0 0;
+    justify-content: center;
+  }
+  .sp .fn .sheet .lk[aria-current='page']::after,
+  .sp .fn .sheet .lk.cur::after {
+    top: 50%;
+    right: 16px;
+    bottom: auto;
+    left: auto;
+    margin: -2px 0 0;
+  }
+  .sp .fn.mini {
+    justify-content: space-between;
+    width: 100%;
+  }
+  .sp .fn.mini .brand {
+    margin-left: 12px;
+  }
+  .sp .fn.mini .sheet {
+    justify-items: stretch;
+  }
+
+  /* Below 30rem of width the links fold into the Menu button */
+  @container fnbox (max-width: 30rem) {
+    .sp .fn {
+      justify-content: space-between;
+      width: calc(100% - 24px);
+    }
+    .sp .fn .links,
+    .sp .fn > .lk.cta {
+      display: none;
+    }
+    .sp .fn .menu {
+      display: block;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .fn .lk,
+    .sp .fn .menu summary {
+      transition:
+        background-color 0.15s ease,
+        color 0.15s ease;
+    }
+    .sp .fn .menu summary i::before,
+    .sp .fn .menu summary i::after {
+      transition:
+        top 0.18s ease,
+        bottom 0.18s ease,
+        transform 0.18s ease;
+    }
+    .sp .fn .menu[open] .sheet {
+      animation: fn-sheet-in 0.18s ease-out;
+    }
+    @keyframes fn-sheet-in {
+      from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.98);
+      }
+    }
+    .sp .stage .fn > *,
+    .sp .stage .fn::after {
+      transition:
+        margin 0.18s ease,
+        opacity 0.18s ease,
+        box-shadow 0.18s ease;
+    }
+  }
+
+  /* Once the page has moved under the bar it is stuck to the top: the bar tightens, darkens and casts a deeper shadow */
+  .sp .stage .fn {
+    container-type: scroll-state;
+  }
+  @container scroll-state(stuck: top) {
+    .sp .stage .fn > * {
+      margin-block: -3px;
+    }
+    .sp .stage .fn::after {
+      opacity: 0.55;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6);
+    }
+  }
+</style>

@@ -1,0 +1,46 @@
+- main:
+  - heading "Note toolbar" [level=1]
+  - paragraph: Hover a button, or Tab to it, to read its tooltip. Nothing is saved or sent.
+  - region "Try it":
+    - group "Note formatting":
+      - button "Bold"
+      - button "Italic"
+      - button "Add link"
+      - button "Share" [disabled]
+    - button "Save note"
+    - button "Reset"
+    - paragraph: The dashed box is the edge. A tooltip that would cross it opens on the other side.
+    - button "Archive"
+    - button "Trash"
+    - status: "Last press: Nothing pressed yet. A touch screen shows no tooltip: this line says what each tap did."
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the tooltip, held still and named. Use the toolbar above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Rest" [level=3]
+        - paragraph: An icon button with no text of its own and nothing around it. Its name is in its accessible name.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer rests on the button for about a third of a second: the tooltip appears above it. Moving away hides it."
+      - listitem:
+        - heading "Keyboard focus" [level=3]
+        - paragraph: "Tab onto the button: a white outline and the tooltip at once, with no delay. The focus stays on the button."
+      - listitem:
+        - heading "Dismissed with Escape" [level=3]
+        - paragraph: Escape hides the tooltip and leaves the focus where it was, so the button can still be pressed.
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: Pressing the button does its job and hides the tooltip at once, so it never covers the result.
+      - listitem:
+        - heading "On" [level=3]
+        - paragraph: A toggle that is on is filled and says aria-pressed. The tooltip is the same words as when it is off.
+      - listitem:
+        - heading "Off, with a reason" [level=3]
+        - paragraph: A button that cannot be used yet stays focusable (aria-disabled), so its tooltip can say why. A real disabled button shows no tooltip at all.
+      - listitem:
+        - heading "Flipped at an edge" [level=3]
+        - paragraph: Where there is no room above, the tooltip opens below the button instead. It never leaves its box.
+      - listitem:
+        - heading "Touch" [level=3]
+        - paragraph: A tap does the job and shows no tooltip, because a finger does not hover. The status line says in words what the tap did.
