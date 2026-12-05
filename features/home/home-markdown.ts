@@ -2,18 +2,50 @@ import { absoluteAddress, loadCatalog } from '../../lib/catalog.ts'
 import type { Catalog } from '../../lib/catalog.ts'
 import { markdownLink } from '../../lib/markdown.ts'
 import { siteUrlFrom } from '../../lib/site.ts'
-import { entryPageDirections } from '../indexes/index-lists.ts'
 import {
   decisionLinksList,
   liveContentsList,
 } from '../indexes/index-markdown.ts'
 
-import { HOME_STILLS_LABEL, homeOpening, homeStills } from './home-view.ts'
+import { HOME_PARTS_LABEL, homePartsView } from './home-parts-view.ts'
+import { HOME_ATLAS_HEADING, homeOpening } from './home-view.ts'
 
 /**
- * Writes the home page as Markdown, in the order the page shows it: the facts, the places its pills lead to, the stills'
- * entries, the directions about an entry page, the "Pattern library" of areas with their sentences and the newest
- * decisions. Every block stands only where the page shows it, so that the copy says what the page says and holds no
+ * Writes the home page's stage as Markdown: the stage's label, then each part linked to its entry by name, with its
+ * definition, which are the words the page's caption shows as the reader reaches the part. Nothing stands while no part
+ * is published, as the page draws no stage.
+ *
+ * {@link homePageList} calls it; tests call it with plain catalogs.
+ *
+ * @param catalog - The catalog.
+ * @param siteUrl - The site's base address, or nothing while no domain is chosen.
+ * @returns The label and a Markdown list of the parts; an empty string while no part is published.
+ *
+ * @example
+ * ```ts
+ * homePartsList(catalog).split('\n')[2]
+ * // => '- [Segmented control](/atlas/components/segmented-control): A segmented control is one connected bar of ...'
+ * ```
+ */
+export function homePartsList(catalog: Catalog, siteUrl?: string): string {
+  const view = homePartsView(catalog)
+  // A page that draws no stage has no words about it
+  if (view === null) {
+    return ''
+  }
+  const items = view.parts
+    .map(
+      (part) =>
+        `- ${markdownLink(part.name, absoluteAddress(part.address, siteUrl))}: ${part.definition}`,
+    )
+    .join('\n')
+  return `${HOME_PARTS_LABEL}:\n\n${items}`
+}
+
+/**
+ * Writes the home page as Markdown, in the order the page shows it: the facts, the places its pills lead to, the stage's
+ * parts with their definitions, the "Atlas" list of areas with their sentences (led into by the directions about an
+ * entry page) and the newest decisions. Every block stands only where the page shows it, so that the copy says what the page says and holds no
  * component tag, and its addresses are absolute once the site has a base address.
  *
  * {@link homePageMarkdown} calls it for the `.md` copy Blume writes beside the page (and for `llms-full.txt` and the
@@ -25,13 +57,11 @@ import { HOME_STILLS_LABEL, homeOpening, homeStills } from './home-view.ts'
  *
  * @example
  * ```ts
- * homePageList(catalog).includes('## Pattern library') // => true
+ * homePageList(catalog).includes('## Atlas') // => true
  * ```
  */
 export function homePageList(catalog: Catalog, siteUrl?: string): string {
   const { facts, actions } = homeOpening(catalog)
-  const stills = homeStills(catalog)
-  const directions = entryPageDirections(catalog)
   const blocks = [
     facts.join(' · '),
     actions
@@ -40,18 +70,8 @@ export function homePageList(catalog: Catalog, siteUrl?: string): string {
           `- ${markdownLink(action.label, absoluteAddress(action.address, siteUrl))}`,
       )
       .join('\n'),
-    stills.length === 0
-      ? ''
-      : [
-          `${HOME_STILLS_LABEL}:`,
-          '',
-          ...stills.map(
-            (tile) =>
-              `- ${markdownLink(tile.title, absoluteAddress(tile.address, siteUrl))} (${tile.meta})`,
-          ),
-        ].join('\n'),
-    directions ?? '',
-    `## Pattern library\n\n${liveContentsList(catalog, siteUrl)}`,
+    homePartsList(catalog, siteUrl),
+    `## ${HOME_ATLAS_HEADING}\n\n${liveContentsList(catalog, siteUrl)}`,
     decisionLinksList(catalog, siteUrl),
   ]
   // A block the page does not show leaves no blank lines behind

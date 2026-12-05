@@ -1,0 +1,204 @@
+---
+/**
+ * The home page's stage: "Try the parts", a made-up form of seed packets whose six parts run on the page (a Segmented
+ * control, a Stepper, a Slider, a Switch, a Checkbox and a Progress bar), each a native control that answers the mouse,
+ * the keyboard and a finger. As the reader reaches a part its name and its one-sentence definition, both read from its
+ * Atlas entry, stand in the caption under the parts, and the Progress bar fills by the number of different parts tried.
+ *
+ * The piece belongs to the home page: it is plain markup with one small bundled script ({@link installHomeParts}),
+ * loads no React and nothing from `specimens/`, and draws no part whose entry is not published. Without a script the
+ * native controls still work and the caption stays at its intro; the two parts that need the script (the Stepper and
+ * the count) are not drawn. Nothing at all is drawn while no part is published.
+ *
+ * Rendered by {@link HomePage} under the opening; its Markdown copy is written from {@link homePartsList}.
+ *
+ * @example
+ * ```astro
+ * <HomeParts />
+ * ```
+ */
+import { loadCatalog } from '../../lib/catalog.ts'
+import HomePartBlock from './HomePartBlock.astro'
+import './home-parts.css'
+import {
+  HOME_FORM_NAME,
+  HOME_PACKET_SIZES,
+  HOME_PARTS_INTRO,
+  HOME_PARTS_LABEL,
+  homePartsView,
+} from './home-parts-view.ts'
+
+const view = homePartsView(loadCatalog())
+const byId = view?.byId ?? {}
+const {
+  'segmented-control': segmented,
+  stepper,
+  slider,
+  switch: toggle,
+  checkbox,
+  'progress-bar': progress,
+} = byId
+---
+
+{view !== null && (
+  <section
+    aria-label={HOME_PARTS_LABEL}
+    class="home-parts not-prose"
+    data-home-parts
+  >
+    <p class="home-form-name">{HOME_FORM_NAME}</p>
+    <div class="home-form">
+      {segmented && (
+        <HomePartBlock part={segmented}>
+          <div
+            aria-labelledby={`home-label-${segmented.id}`}
+            class="home-segments"
+            role="radiogroup"
+          >
+            {HOME_PACKET_SIZES.map((size, position) => (
+              <label class="home-choice">
+                <input
+                  checked={position === 0}
+                  name="home-packet-size"
+                  type="radio"
+                  value={size.toLowerCase()}
+                />
+                <span class="home-face">{size}</span>
+              </label>
+            ))}
+          </div>
+        </HomePartBlock>
+      )}
+      {stepper && (
+        <HomePartBlock part={stepper}>
+          <div
+            aria-labelledby={`home-label-${stepper.id}`}
+            class="home-stepper"
+            data-max="9"
+            data-min="1"
+            data-stepper
+            role="group"
+          >
+            <button
+              aria-label="Fewer packets"
+              data-step="-1"
+              disabled
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                height="16"
+                viewBox="0 0 16 16"
+                width="16"
+              >
+                <path
+                  d="M3 8h10"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-width="2"
+                ></path>
+              </svg>
+            </button>
+            <output class="home-stepper-value" data-numerals>
+              1
+            </output>
+            <button aria-label="More packets" data-step="1" type="button">
+              <svg
+                aria-hidden="true"
+                height="16"
+                viewBox="0 0 16 16"
+                width="16"
+              >
+                <path
+                  d="M3 8h10M8 3v10"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-width="2"
+                ></path>
+              </svg>
+            </button>
+          </div>
+        </HomePartBlock>
+      )}
+      {slider && (
+        <HomePartBlock controlId="home-water" part={slider}>
+          <input
+            class="home-range"
+            id="home-water"
+            max="10"
+            min="0"
+            step="1"
+            type="range"
+            value="4"
+          />
+        </HomePartBlock>
+      )}
+      {toggle && (
+        <HomePartBlock controlId="home-reminders" part={toggle}>
+          <div class="home-choice home-switch">
+            <input id="home-reminders" role="switch" type="checkbox" />
+            <span aria-hidden="true" class="home-face home-track">
+              <span class="home-knob"></span>
+            </span>
+            <span aria-hidden="true" class="home-state">
+              <span class="home-state-on">On</span>
+              <span class="home-state-off">Off</span>
+            </span>
+          </div>
+        </HomePartBlock>
+      )}
+      {checkbox && (
+        <HomePartBlock controlId="home-gift" part={checkbox}>
+          <div class="home-choice home-check">
+            <input id="home-gift" type="checkbox" />
+            <span aria-hidden="true" class="home-face home-box">
+              <svg height="16" viewBox="0 0 16 16" width="16">
+                <path
+                  d="m3 8.5 3.2 3.2L13 4.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                ></path>
+              </svg>
+            </span>
+            <span aria-hidden="true" class="home-state">
+              <span class="home-state-on">Added</span>
+              <span class="home-state-off">None</span>
+            </span>
+          </div>
+        </HomePartBlock>
+      )}
+      {progress && (
+        <HomePartBlock isCount part={progress}>
+          <progress
+            aria-labelledby={`home-label-${progress.id}`}
+            class="home-progress"
+            max={view.countable}
+            value="0"
+          ></progress>
+        </HomePartBlock>
+      )}
+    </div>
+    <div class="home-caption">
+      <div class="home-caption-item" data-active data-caption="intro">
+        <p class="home-caption-intro">{HOME_PARTS_INTRO}</p>
+      </div>
+      {view.parts.map((part) => (
+        <div class="home-caption-item" data-caption={part.id}>
+          <p class="home-caption-name">{part.name}</p>
+          <p class="home-caption-definition">{part.definition}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+)}
+
+<script>
+  import { installHomeParts } from './home-parts.ts'
+
+  installHomeParts(document)
+</script>

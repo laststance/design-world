@@ -8,7 +8,7 @@ import { siteUrlFrom } from '../../lib/site.ts'
 import { ATLAS_LEAD, atlasOpening } from './atlas-view.ts'
 import {
   areaEntryLinks,
-  CHOOSE_AN_AREA,
+  areaListLead,
   DECISIONS_HEADING,
   DECISIONS_LEAD,
   decisionLinks,
@@ -43,9 +43,9 @@ function areaItems(links: readonly AreaLink[], siteUrl?: string): string {
 }
 
 /**
- * Writes the home page's "Pattern library" list as Markdown, as the page shows it: the words that send the reader
- * to an area ({@link CHOOSE_AN_AREA}), then each live area linked, with its number of entries and its sentence; or the
- * empty state alone.
+ * Writes the home page's list of areas as Markdown, as the page shows it: the one paragraph that leads into it
+ * ({@link areaListLead}: the words that send the reader to an area, then the directions about an entry page), then each
+ * live area linked, with its number of entries and its sentence; or the empty state alone.
  *
  * {@link homePageMarkdown} calls it for the home page's Markdown copy; tests call it with plain catalogs.
  *
@@ -56,16 +56,17 @@ function areaItems(links: readonly AreaLink[], siteUrl?: string): string {
  * @example
  * ```ts
  * liveContentsList(catalog)
- * // => 'Choose an area to find a pattern.\n\n- [Components](/atlas/components), 2 entries: The parts an interface is built from, ...'
+ * // => 'Choose an area to find a pattern. On an entry page, read what the thing is used for and its checks.\n\n- [Components](/atlas/components), 2 entries: The parts an interface is built from, ...'
  * ```
  */
 export function liveContentsList(catalog: Catalog, siteUrl?: string): string {
   const links = liveAreaLinks(catalog)
+  const lead = areaListLead(catalog)
   // The production site with nothing published shows that, links nowhere and sends the reader nowhere
-  if (links.length === 0) {
+  if (lead === null) {
     return NOTHING_PUBLISHED
   }
-  return `${CHOOSE_AN_AREA}\n\n${areaItems(links, siteUrl)}`
+  return `${lead}\n\n${areaItems(links, siteUrl)}`
 }
 
 /**

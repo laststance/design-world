@@ -717,6 +717,7 @@ test('a heading of the site’s own style sheets that is set at a step of the ty
     'features/exhibition/exhibition-page.css: [data-exhibition-page] .exhibition-piece-title at --type-heading-4',
     'features/exhibition/exhibition-page.css: [data-exhibition-page] .exhibition-title at --type-doc-title',
     'features/exhibition/exhibition-page.css: [data-exhibition-page] .exhibition-title at --type-heading-2',
+    'features/home/home-parts.css: [data-home-parts] .home-caption-name at --type-heading-4',
     'features/indexes/a-to-z.css: [data-a-to-z-page] .a-to-z-group h2 at --type-heading-3',
     'features/indexes/atlas.css: [data-atlas-page] .atlas-tile-link at --type-heading-4',
     'features/indexes/decisions-index.css: [data-decisions-page] .decisions-title at --type-heading-4',

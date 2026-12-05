@@ -1,0 +1,462 @@
+/* The home page's stage (`HomeParts.astro`): a panel that holds a made-up form of seed packets, whose six parts are native
+   controls, and under them the caption that names the part the reader has reached. Every length is a token of the
+   theme; the controls take the site's grey surfaces and no white ground (DESIGN.md, "Home's parts"). The rules carry the
+   stage's root to outrank Blume's article styles, which ignore `not-prose`. */
+
+/* The resets come first; each class rule below has the same weight and so wins by coming later. */
+.home-parts[data-home-parts] :where(p, output) {
+  margin: 0;
+}
+
+[data-home-parts] {
+  display: grid;
+  gap: var(--space-24);
+  padding: var(--space-24);
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  background: var(--s1);
+}
+
+@media (min-width: 40rem) {
+  [data-home-parts] {
+    padding: var(--space-32);
+  }
+}
+
+/* The name of the made-up form, in the corner of its panel. */
+[data-home-parts] .home-form-name {
+  color: var(--fg-3);
+  font-size: var(--type-ui);
+  line-height: 1.5;
+}
+
+/* The parts: one column on a phone, two from 40rem. */
+[data-home-parts] .home-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-24) var(--space-48);
+}
+
+@media (min-width: 40rem) {
+  [data-home-parts] .home-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* A part: its label row, then its control. */
+[data-home-parts] .home-part {
+  display: grid;
+  gap: var(--space-8);
+  align-content: start;
+  min-width: 0;
+}
+
+[data-home-parts] .home-part-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-12);
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* The form's own word for the part, which names the control. */
+[data-home-parts] .home-part-label {
+  color: var(--fg);
+  font-size: var(--type-ui);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* The part's name in the Atlas, a link to its entry: underlined, and lit while the part is the one being named. */
+[data-home-parts] .home-part-name {
+  color: var(--fg-3);
+  font-size: var(--type-ui);
+  line-height: 1.5;
+  text-decoration: underline;
+  text-decoration-color: var(--fg-3);
+  text-underline-offset: 3px;
+}
+
+[data-home-parts] .home-part[data-active] .home-part-name {
+  color: var(--fg);
+  text-decoration-color: var(--fg);
+}
+
+@media (hover: hover) {
+  [data-home-parts] .home-part-name:hover {
+    color: var(--fg);
+    text-decoration-color: var(--fg);
+  }
+}
+
+/* On a touch screen the link is a 44px target: its words are as wide as that, and the row grows to its height. */
+@media (any-pointer: coarse) {
+  [data-home-parts] .home-part-name {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+/* A choice (a segment, the switch, the checkbox): the native input covers the whole of it, unseen, so that a press, a
+   tap and a key all land on the input itself, and the face beside it is what the reader sees. */
+[data-home-parts] .home-choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+[data-home-parts] .home-choice > input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+[data-home-parts] .home-face {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* The keyboard's focus is the page's double ring, drawn on the face because the input is not seen. */
+[data-home-parts] .home-choice > input:focus-visible ~ .home-face {
+  z-index: 1;
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--bg);
+}
+
+/* A press darkens what is seen, the face or the slider; it shows to every reader, motion or none. */
+[data-home-parts] .home-choice > input:active ~ .home-face,
+[data-home-parts] .home-range:active {
+  filter: brightness(var(--press-brightness));
+}
+
+/* The Segmented control: one connected bar, the chosen segment lighter and underlined, never colour alone. */
+[data-home-parts] .home-segments {
+  display: inline-grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: var(--space-2);
+  justify-self: start;
+  max-width: 100%;
+  padding: var(--space-2);
+  border-radius: var(--r-card);
+  background: var(--s3);
+}
+
+[data-home-parts] .home-segments .home-face {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--space-16);
+  border-radius: var(--r-media);
+  color: var(--fg-2);
+  font-size: var(--type-ui);
+  font-weight: 500;
+  line-height: 1;
+}
+
+[data-home-parts] .home-segments input:checked ~ .home-face {
+  background: var(--line-2);
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (hover: hover) {
+  [data-home-parts]
+    .home-segments
+    .home-choice:hover
+    input:not(:checked)
+    ~ .home-face {
+    background: var(--s4);
+    color: var(--fg);
+  }
+}
+
+/* The Stepper: two buttons round a value that does not move as the number changes. */
+[data-home-parts] .home-stepper {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-self: start;
+  padding: var(--space-2);
+  border-radius: var(--r-card);
+  background: var(--s3);
+}
+
+[data-home-parts] .home-stepper button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-media);
+  background: var(--s4);
+  color: var(--fg);
+  cursor: pointer;
+}
+
+[data-home-parts] .home-stepper button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) {
+  [data-home-parts] .home-stepper button:enabled:hover {
+    background: var(--line-2);
+  }
+}
+
+[data-home-parts] .home-stepper-value {
+  min-width: 44px;
+  color: var(--fg);
+  font-size: var(--type-lead);
+  font-weight: 500;
+  line-height: 1;
+  text-align: center;
+}
+
+/* The Slider: the browser's own range input, drawn with the site's greys, a 44px row to put a finger on. */
+[data-home-parts] .home-range {
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+}
+
+[data-home-parts] .home-range::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: var(--r-media);
+  background: var(--s4);
+}
+
+[data-home-parts] .home-range::-moz-range-track {
+  height: 8px;
+  border-radius: var(--r-media);
+  background: var(--s4);
+}
+
+[data-home-parts] .home-range::-webkit-slider-thumb {
+  width: 24px;
+  height: 24px;
+  margin-top: calc(var(--space-8) * -1);
+  border: 0;
+  border-radius: var(--r-media);
+  background: var(--fg-2);
+  appearance: none;
+}
+
+[data-home-parts] .home-range::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: var(--r-media);
+  background: var(--fg-2);
+}
+
+@media (hover: hover) {
+  [data-home-parts] .home-range:hover::-webkit-slider-thumb {
+    box-shadow: 0 0 0 var(--space-4) var(--line-2);
+  }
+
+  [data-home-parts] .home-range:hover::-moz-range-thumb {
+    box-shadow: 0 0 0 var(--space-4) var(--line-2);
+  }
+}
+
+/* The Switch: a track and a knob that moves from one end to the other, and the word for the state beside it. */
+[data-home-parts] .home-switch {
+  gap: var(--space-12);
+  justify-self: start;
+}
+
+[data-home-parts] .home-track {
+  box-sizing: border-box;
+  justify-content: flex-start;
+  width: 52px;
+  height: 32px;
+  padding: var(--space-4);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-card);
+  background: var(--s3);
+}
+
+[data-home-parts] .home-knob {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--r-media);
+  background: var(--fg-2);
+}
+
+[data-home-parts] .home-switch input:checked ~ .home-track {
+  background: var(--fg-2);
+}
+
+[data-home-parts] .home-switch input:checked ~ .home-track .home-knob {
+  background: var(--s1);
+  translate: 20px 0;
+}
+
+/* The Checkbox: a box that holds a mark when it is checked, and the word for the state beside it. */
+[data-home-parts] .home-check {
+  gap: var(--space-12);
+  justify-self: start;
+}
+
+[data-home-parts] .home-box {
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-media);
+  background: var(--s3);
+  color: var(--s1);
+}
+
+[data-home-parts] .home-box svg {
+  visibility: hidden;
+}
+
+[data-home-parts] .home-check input:checked ~ .home-box {
+  background: var(--fg-2);
+}
+
+[data-home-parts] .home-check input:checked ~ .home-box svg {
+  visibility: visible;
+}
+
+/* The word of the state: one of the two is drawn, whichever the input says. */
+[data-home-parts] .home-state {
+  min-width: 3.5rem;
+  color: var(--fg-2);
+  font-size: var(--type-ui);
+  line-height: 1.5;
+}
+
+[data-home-parts] .home-choice input:checked ~ .home-state .home-state-off,
+[data-home-parts]
+  .home-choice
+  input:not(:checked)
+  ~ .home-state
+  .home-state-on {
+  display: none;
+}
+
+@media (hover: hover) {
+  [data-home-parts] .home-switch:hover input:not(:checked) ~ .home-track,
+  [data-home-parts] .home-check:hover input:not(:checked) ~ .home-box {
+    background: var(--s4);
+  }
+}
+
+/* The Progress bar: a track and a fill, and the words of the count in its label above. */
+[data-home-parts] .home-progress {
+  width: 100%;
+  height: 8px;
+  border: 0;
+  border-radius: var(--r-media);
+  background: var(--s4);
+  overflow: hidden;
+  appearance: none;
+}
+
+[data-home-parts] .home-progress::-webkit-progress-bar {
+  background: var(--s4);
+}
+
+[data-home-parts] .home-progress::-webkit-progress-value {
+  background: var(--fg-2);
+}
+
+[data-home-parts] .home-progress::-moz-progress-bar {
+  background: var(--fg-2);
+}
+
+/* The caption: the intro and the name and definition of each part, all in one cell of a grid, so that the tallest sets
+   the height and nothing moves as the caption changes. The one that is named is drawn; the others are not there. */
+[data-home-parts] .home-caption {
+  display: grid;
+  padding-top: var(--space-24);
+  border-top: 1px solid var(--line);
+}
+
+[data-home-parts] .home-caption-item {
+  display: grid;
+  grid-area: 1 / 1;
+  gap: var(--space-8);
+  align-content: start;
+  visibility: hidden;
+}
+
+[data-home-parts] .home-caption-item[data-active] {
+  visibility: visible;
+}
+
+[data-home-parts] .home-caption-name {
+  color: var(--fg);
+  font-size: var(--type-heading-4);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+[data-home-parts] :is(.home-caption-intro, .home-caption-definition) {
+  max-width: var(--measure);
+  color: var(--fg-2);
+  font-size: var(--type-lead);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+/* A script is what steps the Stepper and fills the count: where none runs, those two parts are not drawn. */
+@media (scripting: none) {
+  [data-home-parts] :is([data-part='stepper'], [data-part='progress-bar']) {
+    display: none;
+  }
+}
+
+/* Motion: the knob slides, the caption fades in and the bar fills; none of it for a reader who asked for less. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-home-parts] .home-knob {
+    transition: translate var(--dur-hint) var(--ease-out);
+  }
+
+  [data-home-parts] .home-face {
+    transition:
+      background-color var(--dur-hint) ease-out,
+      color var(--dur-hint) ease-out,
+      filter var(--dur-hint) ease-out;
+  }
+
+  [data-home-parts] .home-caption-item[data-active] {
+    animation: home-caption-in var(--dur-hint) ease-out both;
+  }
+
+  [data-home-parts] .home-progress::-webkit-progress-value {
+    transition: width var(--dur-answer) var(--ease-out);
+  }
+
+  [data-home-parts] .home-progress::-moz-progress-bar {
+    transition: width var(--dur-answer) var(--ease-out);
+  }
+
+  @keyframes home-caption-in {
+    from {
+      opacity: 0;
+    }
+  }
+}
