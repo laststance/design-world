@@ -772,6 +772,97 @@ test('fails on two entries with the same title', () => {
   )
 })
 
+test('fails on an entry whose title is in Title Case, naming the file, the key and the sentence case to write', () => {
+  // Arrange
+  const titleCaseFile: ContentFile = {
+    ...DRAWER_FILE,
+    frontmatter: { ...DRAWER_FILE.frontmatter, title: 'Side Drawer' },
+  }
+
+  // Act
+  const build = () =>
+    buildCatalog({
+      contentFiles: [...INDEX_FILES, titleCaseFile, MODAL_FILE],
+      variantFiles: [],
+    })
+
+  // Assert
+  expect(build).toThrow(
+    '- content/atlas/components/drawer.mdx, title: is "Side Drawer": write "Side drawer".',
+  )
+})
+
+test('fails on a curly apostrophe in a check and in the body of a page, naming the key and the line', () => {
+  // Arrange
+  const curlyFile: ContentFile = {
+    ...DRAWER_FILE,
+    frontmatter: {
+      ...DRAWER_FILE.frontmatter,
+      checks: [
+        'Escape closes the drawer.',
+        'Focus returns to the control that opened the drawer.',
+        'The person’s place is kept.',
+      ],
+    },
+    body: 'One line.\n\nThe drawer’s page.\n',
+  }
+
+  // Act
+  const build = () =>
+    buildCatalog({
+      contentFiles: [...INDEX_FILES, curlyFile, MODAL_FILE],
+      variantFiles: [],
+    })
+
+  // Assert
+  expect(build).toThrow(
+    /- content\/atlas\/components\/drawer\.mdx, checks\[2\]: holds ’ in "The person’s place is kept\."[^\n]*\(DW3102\)\n- content\/atlas\/components\/drawer\.mdx, body, line 3: holds ’ in "The drawer’s page\."/u,
+  )
+})
+
+test('fails on an American spelling in a check and in a variant of the entry, but not on the entry’s own title', () => {
+  // Arrange
+  const colorFile: ContentFile = {
+    ...DRAWER_FILE,
+    frontmatter: {
+      ...DRAWER_FILE.frontmatter,
+      title: 'Drawer color',
+      checks: [
+        'Escape closes the drawer.',
+        'Focus returns to the control that opened the drawer.',
+        'The panel color has enough contrast.',
+      ],
+    },
+  }
+  const variantFile: VariantFile = {
+    path: 'variants/drawer/drawer--overlay.json',
+    data: {
+      id: 'drawer--overlay',
+      entry: 'drawer',
+      title: 'Drawer color states',
+      origin: 'original',
+      credit: 'Made for this site, December 2026',
+      keptBecause: 'The panel is centered.',
+      platform: 'web',
+      movesByItself: false,
+      stillState: 'open',
+      specimen: 'drawer/Overlay.tsx',
+    },
+  }
+
+  // Act
+  const build = () =>
+    buildCatalog({
+      contentFiles: [...INDEX_FILES, colorFile, MODAL_FILE],
+      variantFiles: [variantFile],
+    })
+
+  // Assert
+  expect(build).toThrow(
+    /- content\/atlas\/components\/drawer\.mdx, checks\[2\]: holds "color" in "The panel color has enough contrast\."[^\n]*\(DW3103\)\n- variants\/drawer\/drawer--overlay\.json, keptBecause: holds "centered" in "The panel is centered\."/u,
+  )
+})
+
 test('fails on two entries with the same id in different areas', () => {
   // Arrange
   const layoutDrawerFile: ContentFile = {
