@@ -1,0 +1,33 @@
+- main:
+  - region "You are about to get Quarrow":
+    - paragraph: Quarrow
+    - heading "You are about to get Quarrow" [level=1]
+    - paragraph: Your download starts by itself. If it does not, use the link below.
+    - link "Download it by hand":
+      - /url: "#download-note"
+    - status
+  - 'figure "A silent demo of a made-up app. Scene 3 of 3: A change waits for approval."':
+    - text: "A silent demo of a made-up app. Scene 3 of 3: A change waits for approval."
+    - button "Play the demo"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: The page above is the real thing, and its demo makes no sound. Each look of the loop and of its control is held still here and named.
+    - list:
+      - listitem:
+        - heading "Playing" [level=3]
+        - paragraph: "Three scenes run in a loop: a request is typed, the agent answers, a change waits for approval. The control offers to pause it."
+      - listitem:
+        - heading "Paused" [level=3]
+        - paragraph: The demo stands on the frame it is on, and the control offers to play it again.
+      - listitem:
+        - heading "Reduced motion" [level=3]
+        - paragraph: For a reader who asked for less motion the demo stands on its last scene, the change waiting for approval, and plays only on request.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: The control under the pointer takes a lighter ground.
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: A white ring stands off the control for the keyboard.
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: The control darkens and its words give a little while it is held down.

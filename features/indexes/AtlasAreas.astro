@@ -2,8 +2,9 @@
 /**
  * The Atlas index's body, in the site's frame at the whole width: the opening (the eyebrow, the headline at the display
  * step, the lead, the counts and the main action, the white pill to every entry by name), one tile for each area with
- * something published (a still of one of its variants, its name as the tile's link, its number of entries and its
- * sentence), and the newest decisions. "Nothing is published yet." alone replaces the tiles while there is none, so
+ * something published (the centre of the still of the variant marked `areaCover`, enlarged by `--still-zoom` inside a
+ * box with the image outline, its name as the tile's link, its number of entries and its sentence), and the newest
+ * decisions. "Nothing is published yet." alone replaces the tiles while there is none, so
  * that the page links nowhere empty.
  *
  * Registered as an MDX component in components.ts and used as the only body of `content/atlas/index.mdx`, from which
@@ -57,7 +58,7 @@ const tiles = atlasTiles(catalog)
     <ul class="atlas-tiles not-prose">
       {tiles.map((tile) => (
         <li class="atlas-tile" data-area-id={tile.id}>
-          <span class="atlas-tile-art">
+          <span class="atlas-tile-art still-picture">
             {tile.cover !== null && tile.cover.still !== null && (
               <img
                 alt=""

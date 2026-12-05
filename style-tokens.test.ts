@@ -220,3 +220,29 @@ test('the stage’s tabs fade and keep room for a focus mark as wide as the marg
     [true, true, true],
   ])
 })
+
+test('the image outline is drawn by one rule: only the still picture’s rule in theme.css sets an outline of --image-outline, and no style sheet gives an image an outline of its own', () => {
+  // Arrange
+  const rules = ownStyleRules()
+
+  // Act
+  const rulesThatDrawTheOutline = rules
+    .filter(({ declarations }) =>
+      declarations.some(
+        ({ property, value }) =>
+          property === 'outline' && value.includes('var(--image-outline'),
+      ),
+    )
+    .map(({ file, selector }) => `${file}: ${selector}`)
+  const outlinesOnImages = rules
+    .filter(
+      ({ selector, declarations }) =>
+        /(?:^|[\s>+~,(])img\b/u.test(selector) &&
+        declarations.some(({ property }) => property.startsWith('outline')),
+    )
+    .map(({ file, selector }) => `${file}: ${selector}`)
+
+  // Assert
+  expect(rulesThatDrawTheOutline).toEqual(['theme.css: .still-picture'])
+  expect(outlinesOnImages).toEqual([])
+})

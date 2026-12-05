@@ -1,5 +1,8 @@
 import type { ReactElement } from 'react'
 
+/** The four ways an {@link ArrowIcon} points. */
+export type ArrowDirection = 'up' | 'down' | 'left' | 'right'
+
 /** What every icon of this file takes. */
 interface IconProps {
   /** The classes of the `<svg>`: its size, mostly. */
@@ -142,12 +145,12 @@ export function PreviousLevelIcon({
 }
 
 /**
- * An arrow that points up, down or right: it tells the way a page moves or what comes next. It is hidden from
- * assistive technology, because the words beside it say it.
+ * An arrow that points up, down, left or right: it tells the way a page moves, what comes next or which way a card
+ * turns. It is hidden from assistive technology, because the words beside it say it.
  *
  * It is drawn, not typed as a character, for the reason {@link NextLevelIcon} gives.
  *
- * The hide-on-scroll header and the odometer draw it.
+ * The hide-on-scroll header, the odometer and the 3D tilt's Face buttons draw it.
  *
  * @param props - The way the arrow points and the classes of the icon.
  * @returns The icon.
@@ -160,8 +163,8 @@ export function PreviousLevelIcon({
 export function ArrowIcon({
   direction,
   className = 'size-4',
-}: IconProps & { readonly direction: 'up' | 'down' | 'right' }): ReactElement {
-  const turn = { up: -90, down: 90, right: 0 }[direction]
+}: IconProps & { readonly direction: ArrowDirection }): ReactElement {
+  const turn = { up: -90, down: 90, left: 180, right: 0 }[direction]
   return (
     <svg
       aria-hidden="true"

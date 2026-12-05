@@ -10,5 +10,6 @@
   "movesByItself": false,
   "stillState": "closed",
   "position": 1,
-  "specimen": "product-listing-page/states.html"
+  "specimen": "product-listing-page/states.html",
+  "areaCover": true
 }

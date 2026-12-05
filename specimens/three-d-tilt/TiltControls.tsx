@@ -1,6 +1,8 @@
 import { Button } from '@base-ui/react/button'
 import type { ReactElement } from 'react'
 
+import { ArrowIcon } from '../shared/popup-icons.tsx'
+import type { ArrowDirection } from '../shared/popup-icons.tsx'
 import {
   CONTROL_BASE_CLASS,
   CONTROL_CLASS,
@@ -15,19 +17,19 @@ import type { Tilt, TiltKey } from './tilt-model.ts'
 interface TiltButton {
   /** The key the button does the work of. */
   readonly key: TiltKey
-  /** The arrow written before the name. */
-  readonly arrow: string
+  /** The way the arrow drawn before the name points, or `null` for a button with no arrow. */
+  readonly direction: ArrowDirection | null
   /** The words on the button. */
   readonly name: string
 }
 
 /** The buttons, in the order they stand. */
 const BUTTONS: readonly TiltButton[] = [
-  { key: 'ArrowLeft', arrow: '←', name: 'Face left' },
-  { key: 'ArrowUp', arrow: '↑', name: 'Face up' },
-  { key: 'ArrowDown', arrow: '↓', name: 'Face down' },
-  { key: 'ArrowRight', arrow: '→', name: 'Face right' },
-  { key: 'Escape', arrow: '', name: 'Lay flat' },
+  { key: 'ArrowLeft', direction: 'left', name: 'Face left' },
+  { key: 'ArrowUp', direction: 'up', name: 'Face up' },
+  { key: 'ArrowDown', direction: 'down', name: 'Face down' },
+  { key: 'ArrowRight', direction: 'right', name: 'Face right' },
+  { key: 'Escape', direction: null, name: 'Lay flat' },
 ]
 
 /** What {@link TiltControls} draws. */
@@ -72,8 +74,9 @@ export function TiltControls({ tilt, onKey }: TiltControlsProps): ReactElement {
               onKey(button.key)
             }}
           >
-            {button.arrow === '' ? null : (
-              <span aria-hidden="true">{button.arrow}</span>
+            {/* A drawn arrow, never a typed one: the machine's own face draws the character at its own width */}
+            {button.direction === null ? null : (
+              <ArrowIcon className="size-4" direction={button.direction} />
             )}
             {button.name}
           </Button>

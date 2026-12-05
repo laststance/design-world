@@ -21,6 +21,12 @@ A reference site about interface design for developers who build UI with a codin
 - Never commit, move, change or delete `reference/` (third-party screenshots, 7.6 GB) or `.gstack/` (private scratch).
   One file there is tracked: `.gstack/pregate.json`, the policy of gstack's pre-gate (which root files and folders
   `/gstack-ship` expects, and which findings of its secret scan are known to be harmless).
+- Never commit, move, change or delete `Web UI/`, the owner's found designs (their captures, recordings and the owner's
+  notes beside them, 132 MB). The owner copied them into the main checkout's root on 2026-12-06 and told every worker to
+  read that copy: it stands there only, in no worktree, and git ignores it (`.gitignore`; `ignored-files.test.ts` fails
+  without the line), so that ESLint, fallow, Prettier and Tailwind's scanner leave it out as they leave `reference/` out.
+  None of it goes into a commit, a pull request or a build: a variant made from a capture names it by `sourceHash` only.
+  Never run `git add` in the main checkout.
 - Never run a command that walks `reference/`. Name folders in every glob (Vitest, `tsconfig.json`), or exclude it as
   the scripts do (Prettier's `'!reference/**'`, ESLint's ignores read from `.gitignore`). Git, fallow and Tailwind's
   scanner skip what `.gitignore` lists. On every build Blume globs the project root for `*.tsx`, `*.jsx`, `*.md` and
@@ -110,9 +116,10 @@ A reference site about interface design for developers who build UI with a codin
 
 ## Layout
 
-- `content/`: Blume's content root. `index.mdx` is the home page (body `<HomePage />`, which `pages/index.astro` renders at
-  the whole width, as `pages/atlas/index.astro` renders the Atlas index's `<AtlasAreas />`: the two front doors,
-  `DESIGN.md`, "The opening of a front door") and `licence.mdx` the licence page. `about.mdx`
+- `content/`: Blume's content root. `index.mdx` is the home page (body `<HomePage />`, which `pages/_front-doors/index.astro` renders at
+  the whole width, as `pages/_front-doors/atlas.astro` renders the Atlas index's `<AtlasAreas />`: the two front doors,
+  mounted at `/` and `/atlas` by the integration of `blume.config.ts`, so that Blume draws their social cards from their
+  own sentences; `DESIGN.md`, "The opening of a front door") and `licence.mdx` the licence page. `about.mdx`
   (Principles, `/about`), `agents.mdx` (For agents, `/agents`) and `changelog.mdx` (`/changelog`) are the pages of the
   About section, written by hand and live in every build (`ABOUT_PAGES` in `lib/site.ts`). `CHANGELOG.md` at the root
   holds the versions of the site (format in its opening lines, codes DW2201 to DW2206). `atlas/index.mdx`
@@ -166,8 +173,10 @@ A reference site about interface design for developers who build UI with a codin
   - `indexes/`: the derived lists of the home page and the indexes, and their Markdown copies; also the Decisions index
     (`DecisionsIndex.astro`, `decisions-index.ts`) and the A to Z index (`AToZ.astro`, `a-to-z.ts`), whose opening
     (`index-page.css`) every index page of the whole width shares.
-  - `home/`: the home page's body (`HomePage.astro`, `home-view.ts`): the opening, a picture of three stills, the areas and
-    the decisions. The Atlas index's body is `indexes/AtlasAreas.astro` (one tile for each area, `atlas-view.ts`). Both
+  - `home/`: the home page's body (`HomePage.astro`, `home-view.ts`): the opening (with the search field of
+    `page-opening/`), the stage "Try the parts" (`HomeParts.astro`, `home-parts-view.ts`, `home-parts.ts`: six native
+    controls named from their entries, framework-free, nothing from `specimens/`; `DESIGN.md`, "Home's parts"), the areas
+    under "Atlas" and the decisions. The Atlas index's body is `indexes/AtlasAreas.astro` (one tile for each area, `atlas-view.ts`). Both
     stand at the whole width, open with `page-opening/` and have one white main action (`DESIGN.md`, "The opening of a
     front door"). `not-found/`: the "Page not found" page's body (a search field that presses Blume's search button, and
     a pill for each live section).
@@ -288,13 +297,16 @@ no-preference`.
     at load, so a wrong line fails every command), and `changelog-draft.ts` makes the next version's section from the
     catalog.
   - `source-ledger.ts` is the one reader of `source-ledger.json`, the ledger of destinations of the owner's tried ideas
-    (`PRODUCT_GOAL.md`, "載せるもの 2"): one row for each distinct file hash (into a variant, into a check of an entry,
-    or not brought in with a reason from a fixed list) and one for each session (its hash, its manifest's hash, the
-    entry it became). It holds hashes, ids and numbers only: never a path, a file name or a sentence of the owner's.
+    and found designs (`PRODUCT_GOAL.md`, "載せるもの 2"): one row for each distinct file hash (into a variant, into a
+    check of an entry, or not brought in with a reason from a fixed list) and one for each session (its hash, its
+    manifest's hash, the entry it became). A capture of the found designs is a file with a row of its own and no session.
+    It holds hashes, ids and numbers only: never a path, a file name or a sentence of the owner's.
     `pnpm sources:ledger` (`scripts/check-source-ledger.ts`, the walk in `scripts/source-ledger-walk.ts`) runs on the
-    owner's machine and fails on a file or a session with no row; CI runs `lib/source-ledger.test.ts` (every row's
+    owner's machine, walks the sessions and the found designs (the copy in `Web UI/` of the main checkout, else
+    `~/Pictures/Web UI`: the same hashes) and fails on a file, a capture or a session with no row, naming a capture by
+    the first characters of its hash; CI runs `lib/source-ledger.test.ts` (every row's
     variant, entry and check exists, every `sourceHash` of a variant has a row) and `copied-files.test.ts` (no tracked
-    file has a hash the ledger records). A variant of a trial names the file that stands for its idea, or its
+    file has a hash the ledger records). A variant of a trial or of a found design names the file that stands for its idea, or its
     session, by `sourceHash`, and a new idea's file gets its row before the variant is written.
   - `inventory.ts` is the one reader of `inventory.json`, the list of the world's interface names in the order of how
     many sources hold them (`PRODUCT_GOAL.md`, "載せるもの 3"). A row has a name, its other spellings, one of the goal's

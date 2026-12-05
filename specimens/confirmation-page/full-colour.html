@@ -1,0 +1,197 @@
+<main class="cp-root" id="cp-top">
+  <div class="cp-window">
+    <section class="cp-center" aria-labelledby="cp-title">
+      <svg class="cp-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <g fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round">
+          <path d="M32 26V8M32 26L18 14M32 26l14-12M32 26L12 24M32 26l20-2" />
+        </g>
+        <circle cx="32" cy="40" r="14" fill="#fff" />
+        <path
+          d="M22 56h20"
+          stroke="#fff"
+          stroke-width="3.5"
+          stroke-linecap="round"
+        />
+      </svg>
+      <h1 id="cp-title">Verified.</h1>
+      <p class="cp-text">
+        Your email address is confirmed, and the tab you signed up in has
+        already moved on.
+      </p>
+    </section>
+  </div>
+
+  <section class="cp-key" aria-labelledby="cp-key-title">
+    <h2 id="cp-key-title">States</h2>
+    <p class="cp-key-intro">
+      The page has one state. With no control on it there is no hover, focus or
+      press to show, and no click is asked. Here is where it stands in the
+      sign-up, from the link to the next screen.
+    </p>
+    <ol class="cp-flow">
+      <li class="cp-step">
+        <p class="cp-step-name">The email</p>
+        <p class="cp-step-words">The reader presses the link in the message.</p>
+      </li>
+      <li class="cp-step cp-current">
+        <p class="cp-step-name">This page</p>
+        <p class="cp-step-words">
+          It opens in a new tab, says what is now true and asks for nothing.
+        </p>
+      </li>
+      <li class="cp-step">
+        <p class="cp-step-name">The sign-up tab</p>
+        <p class="cp-step-words">
+          It learns of the confirmation by itself and shows the next screen.
+        </p>
+      </li>
+    </ol>
+  </section>
+</main>
+<style>
+  .cp-root,
+  .cp-root *,
+  .cp-root *::before,
+  .cp-root *::after {
+    box-sizing: border-box;
+  }
+  .cp-root {
+    display: grid;
+    gap: 32px;
+    align-self: start;
+    width: 100%;
+    max-width: 64rem;
+    min-width: 0;
+    text-align: left;
+    color: #f5f5f5;
+  }
+  :where(.cp-root) :is(h1, h2, h3, p, ul, ol) {
+    margin: 0;
+    padding: 0;
+  }
+  :where(.cp-root) :is(ul, ol) {
+    list-style: none;
+  }
+
+  /* One colour fills the window, with a fine grain laid over it that is drawn here */
+  .cp-window {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: calc(100vh - 48px);
+    padding: 40px 24px;
+    border-radius: 14px;
+    background: #0d6759;
+    color: #fff;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .cp-window::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 160px 160px;
+    opacity: 0.6;
+    pointer-events: none;
+  }
+  .cp-center {
+    display: grid;
+    justify-items: center;
+    gap: 16px;
+    width: 100%;
+    max-width: 30rem;
+    text-align: center;
+  }
+  .cp-mark {
+    width: 64px;
+    height: 64px;
+    margin-bottom: 24px;
+  }
+  .cp-center h1 {
+    font-size: clamp(3rem, 1.6rem + 6.5vw, 6rem);
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+  .cp-text {
+    max-width: 24rem;
+    font-size: 1.125rem;
+    line-height: 1.5;
+    text-wrap: balance;
+  }
+
+  /* The key: the three screens of the sign-up, the page among them */
+  .cp-key {
+    display: grid;
+    gap: 12px;
+  }
+  .cp-key h2 {
+    font-size: 1.125rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .cp-key-intro {
+    max-width: 40rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: #b3b3b3;
+    text-wrap: pretty;
+  }
+  .cp-flow {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    align-items: start;
+    counter-reset: cp-step;
+  }
+  .cp-step {
+    position: relative;
+    display: grid;
+    gap: 2px;
+    align-content: start;
+    min-width: 0;
+    padding: 12px 14px 14px 44px;
+    border: 1px solid #2e2e2e;
+    border-radius: 14px;
+    background: #141414;
+    counter-increment: cp-step;
+  }
+  .cp-step::before {
+    content: counter(cp-step);
+    position: absolute;
+    left: 12px;
+    top: 12px;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border: 1px solid #5a5a5a;
+    border-radius: 50%;
+    font-size: 0.8125rem;
+    line-height: 1;
+    color: #d4d4d4;
+  }
+  /* The page itself is marked by a ring and a word, never by its colour alone */
+  .cp-current {
+    border-color: #6fd1bd;
+  }
+  .cp-current .cp-step-name::after {
+    content: ' (shown above)';
+    font-weight: 400;
+    color: #b3b3b3;
+  }
+  .cp-step-name {
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .cp-step-words {
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: #b3b3b3;
+    text-wrap: pretty;
+  }
+</style>

@@ -23,13 +23,14 @@ import { decisionRows } from './decisions-index.ts'
 export const NOTHING_PUBLISHED = 'Nothing is published yet.'
 
 /**
- * The words above the home page's list of live areas, which name the step the list leads to: a row opens an area,
- * whose index lists its patterns. They stand only above a list that holds something, never above the empty state.
+ * The first words above the home page's list of live areas, which name the step the list leads to: a row opens an area,
+ * whose index lists its patterns. They stand only above a list that holds something, never above the empty state, and
+ * the directions about an entry page follow them in the same paragraph ({@link areaListLead}).
  */
-export const CHOOSE_AN_AREA = 'Choose an area to find a pattern.'
+const CHOOSE_AN_AREA = 'Choose an area to find a pattern.'
 
 /**
- * The home page's directions about an entry page: what every entry page gives, what the thing is used for and its
+ * The directions about an entry page that the home page's list of areas carries: what every entry page gives, what the thing is used for and its
  * checks, named by their parts (never by the side of the screen they stand on). Nothing more is promised: a stage comes only with a
  * variant, and Read only with sources. They begin with the page they are about, so that a reader knows
  * where to look.
@@ -61,7 +62,7 @@ interface EntryLink {
 }
 
 /**
- * Lists the live areas as links with their sentence and their entry counts, for the home page's "Pattern library"
+ * Lists the live areas as links with their sentence and their entry counts, for the home page's list of areas ("Atlas")
  * and the Atlas index, so that neither links to an area with nothing published and no area row is a name and a count
  * alone.
  *
@@ -85,6 +86,42 @@ export function liveAreaLinks(catalog: Catalog): AreaLink[] {
     description: AREA_DESCRIPTIONS[area.id],
     entryCount: countWords(area.entryCount, 'entry', 'entries'),
     titleStyle: sharedTitleStyle(sharedTitleName('area', area.id)),
+  }))
+}
+
+/** A row of the home page's list of areas, as {@link LinkRows} draws it. */
+interface HomeAreaRow {
+  readonly title: string
+  readonly address: string
+  readonly note: string
+  readonly meta: string
+  /** The inline style of the row's title: always empty, since the home page shares no title with the area's page. */
+  readonly titleStyle: ''
+}
+
+/**
+ * Lists the live areas as the rows of the home page's list of areas. A row carries no shared title name: the name
+ * `area-title-<id>` stands on the Atlas's tiles alone, where it travels to the area's own headline, so that a move from
+ * the home page to the Atlas shows no names travelling before the page arrives ("Focus and motion", DESIGN.md).
+ *
+ * {@link LiveContents} calls it while the home page renders.
+ *
+ * @param catalog - The catalog.
+ * @returns One row per live area, in the Atlas's order; none while the site has no entry.
+ *
+ * @example
+ * ```ts
+ * homeAreaRows(catalog)[0]
+ * // => { title: 'Components', address: '/atlas/components', note: 'The parts an interface is built from, ...', meta: '2 entries', titleStyle: '' }
+ * ```
+ */
+export function homeAreaRows(catalog: Catalog): HomeAreaRow[] {
+  return liveAreaLinks(catalog).map((link) => ({
+    title: link.label,
+    address: link.address,
+    note: link.description,
+    meta: link.entryCount,
+    titleStyle: '',
   }))
 }
 
@@ -118,8 +155,8 @@ export function browseAllEntriesLink(catalog: Catalog): BrowseLink | null {
  * Gives the home page's directions about an entry page, only while its list links an area: with nothing published
  * there is no entry page to go to, and the page says that and no more.
  *
- * {@link HomePage} calls it while it renders, above the list's heading, and {@link homePageList} while Blume writes the
- * home page's Markdown copy, so that the two say the same.
+ * {@link areaListLead} calls it, so that the words the home page's list of areas leads with and its Markdown copy say the
+ * same.
  *
  * @param catalog - The catalog.
  * @returns The directions while {@link liveAreaLinks} gives a link; `null` while it gives none.
@@ -133,6 +170,30 @@ export function browseAllEntriesLink(catalog: Catalog): BrowseLink | null {
 export function entryPageDirections(catalog: Catalog): string | null {
   // The directions lead to a page only a listed area can open
   return liveAreaLinks(catalog).length > 0 ? ENTRY_PAGE_DIRECTIONS : null
+}
+
+/**
+ * Gives the one paragraph of words that lead into the home page's list of areas: the step a row leads to
+ * ({@link CHOOSE_AN_AREA}) and the directions about an entry page ({@link entryPageDirections}), so that every sentence of
+ * the page stands under the heading of its section and none stands loose above it.
+ *
+ * {@link LiveContents} calls it while the home page renders, and {@link liveContentsList} while Blume writes the page's
+ * Markdown copy.
+ *
+ * @param catalog - The catalog.
+ * @returns The two sentences as one paragraph while an area is listed; `null` while none is, since the empty list is
+ * led into by no words.
+ *
+ * @example
+ * ```ts
+ * areaListLead(catalog)
+ * // => 'Choose an area to find a pattern. On an entry page, read what the thing is used for and its checks.'
+ * areaListLead(catalogWithoutEntries) // => null
+ * ```
+ */
+export function areaListLead(catalog: Catalog): string | null {
+  const directions = entryPageDirections(catalog)
+  return directions === null ? null : `${CHOOSE_AN_AREA} ${directions}`
 }
 
 /**

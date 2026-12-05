@@ -429,6 +429,12 @@
   .sp:has(#g-rec:checked) .t-rec {
     fill: #e879b9;
   }
+  /* Each key stands in a row with its words, centred by their boxes: on a baseline each machine put the swatch a pixel
+     from where another did */
+  .sp .legend li {
+    display: flex;
+    align-items: center;
+  }
   .sp .legend {
     display: flex;
     flex-wrap: wrap;
