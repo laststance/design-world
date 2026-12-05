@@ -1,18 +1,52 @@
-- dialog "Cedar Loop":
-  - heading "Cedar Loop" [level=2]
-  - paragraph: 5.2 km, easy, about 1 h 40 min
-  - button "Expand sheet"
-  - button "Close"
-  - region "Facts about Cedar Loop":
-    - term: Distance
-    - definition: 5.2 km round trip
-    - term: Climb
-    - definition: 120 m in total
-    - term: Surface
-    - definition: Packed earth and roots
-    - term: Best time
-    - definition: Early morning, in shade
-    - term: Dogs
-    - definition: Welcome on a lead
-    - term: Parking
-    - definition: 12 spaces at the east gate
+- main:
+  - heading "Trail finder" [level=1]
+  - paragraph: "Press Details. Drag the sheet by its handle: up to expand it, down to dismiss it. The Expand button, Close and Escape do the same without a pointer."
+  - region "Try it":
+    - list "Trails":
+      - listitem:
+        - paragraph: Cedar Loop
+        - paragraph: 5.2 km, easy, about 1 h 40 min
+        - button "Details of Cedar Loop": Details
+      - listitem:
+        - paragraph: Fox Ridge
+        - paragraph: 8.9 km, hard, about 3 h 10 min
+        - button "Details of Fox Ridge": Details
+      - listitem:
+        - paragraph: Salt Marsh Walk
+        - paragraph: 3.1 km, easy, about 55 min
+        - button "Details of Salt Marsh Walk": Details
+    - status: "Last event: Nothing has happened yet."
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the modal bottom sheet, held still and named. Use the Details buttons above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Closed" [level=3]
+        - paragraph: "Until a trail is chosen there is no sheet: the page is whole and nothing is dimmed."
+      - listitem:
+        - heading "Half height" [level=3]
+        - paragraph: The sheet opens at half height with the page dimmed behind it. Its rows scroll inside the part that shows.
+      - listitem:
+        - heading "Full height" [level=3]
+        - paragraph: Expanded, the sheet reaches almost to the top and leaves a strip of the page. The Expand button now says Collapse sheet.
+      - listitem:
+        - heading "Handle hover" [level=3]
+        - paragraph: "The pointer is over the handle: its bar gets lighter. The zone that takes the grab is 96 by 44 px, far larger than the bar."
+      - listitem:
+        - heading "Expand button focus" [level=3]
+        - paragraph: "The Expand button is the keyboard's way to do what a drag does: Tab onto it for a white ring, then Enter, Space or the Up arrow expand the sheet and the Down arrow collapses it."
+      - listitem:
+        - heading "Handle press" [level=3]
+        - paragraph: "A mouse button or a finger is down on the handle: its bar is at its lightest until it is let go."
+      - listitem:
+        - heading "Dragging" [level=3]
+        - paragraph: The sheet follows the finger or the pointer. Let go high and it rests at the nearest height; drag it below half height and it closes.
+      - listitem:
+        - heading "Press on the dimmed page" [level=3]
+        - paragraph: A press outside a modal sheet closes it, and the status line says it was the dimmed page. The page behind is inert while it is open.
+      - listitem:
+        - heading "Dismissed" [level=3]
+        - paragraph: A drag down, Escape and the Close button all close the sheet, and the status line says which. Focus goes back to where it was.
+      - listitem:
+        - heading "Reduced motion" [level=3]
+        - paragraph: "For a reader who asked their system for less motion the sheet does not slide: it is at its height at once, and a drag still follows the finger."

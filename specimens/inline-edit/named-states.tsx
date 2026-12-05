@@ -46,7 +46,7 @@ function ReadSample({
   isEmpty = false,
 }: ReadSampleProps): ReactElement {
   return (
-    <div className={PINNED_READ_CLASS[look]}>
+    <div className={`${PINNED_READ_CLASS[look]} flex-wrap gap-y-1`}>
       <span className={isEmpty ? 'italic text-neutral-300' : undefined}>
         {text}
       </span>

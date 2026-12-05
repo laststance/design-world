@@ -36,6 +36,9 @@ export const PINNED_DAY_CLASS = {
   press: 'bg-white/20 text-neutral-100',
 } as const
 
+/** The spare row under a month of five weeks: as tall as a row of days, so that every month has the height of six. */
+export const SPARE_WEEK_CLASS = 'h-10 any-pointer-coarse:h-11 p-0'
+
 /** A day of the month before or after, drawn for the sake of whole weeks: faint, and never a button. */
 export const OUTSIDE_DAY_CLASS = `${DAY_SHAPE_CLASS} text-neutral-400`
 
@@ -62,7 +65,7 @@ export const WEEKDAY_CLASS =
 export const CALENDAR_PANEL_CLASS =
   'flex w-full max-w-sm flex-col gap-3 rounded-xl border border-white/10 bg-neutral-950 p-1.5'
 
-/** The list of the focused day's events, the words that the dots stand for. */
+/** The list of the events of the day last stood on, the words that the dots stand for. */
 export const EVENT_LIST_CLASS =
   'divide-y divide-white/10 rounded-lg border border-white/10 text-sm text-neutral-100'
 

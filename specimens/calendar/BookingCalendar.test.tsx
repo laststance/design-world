@@ -287,6 +287,44 @@ test('the previous and next month buttons name the month they go to and keep the
   expect(dayButton('2027-01-09').getAttribute('tabindex')).toBe('0')
 })
 
+test('the events list keeps the day the reader chose when the month buttons turn the month, and names no day nobody went to', async () => {
+  // Arrange
+  await drawSpecimen()
+  await act(async () => {
+    dayButton('2026-12-16').click()
+  })
+
+  // Act
+  await act(async () => {
+    buttonNamed('Next month').click()
+  })
+
+  // Assert
+  expect(monthHeading()).toBe('January 2027')
+  expect(container.querySelector('h3')?.textContent).toBe(
+    'Wednesday 16 December 2026',
+  )
+})
+
+test('every month has the height of six weeks: a month of five weeks keeps a spare row under it', async () => {
+  // Arrange
+  await drawSpecimen()
+  const rowsOfDecember = container.querySelectorAll('tbody tr').length
+
+  // Act
+  await act(async () => {
+    buttonNamed('Next month').click()
+  })
+  const rowsOfJanuary = container.querySelectorAll('tbody tr').length
+
+  // Assert
+  expect(rowsOfDecember).toBe(6)
+  expect(rowsOfJanuary).toBe(6)
+  expect(
+    container.querySelectorAll('tbody tr[aria-hidden="true"]').length,
+  ).toBe(0)
+})
+
 test('the Today button brings back the month of the made-up today after the month was changed', async () => {
   // Arrange
   await drawSpecimen()
@@ -418,7 +456,7 @@ test('starting the week on Monday moves the headers and the first row of the gri
   expect(statusLine()).toBe('Last action: Weeks start on Monday.')
 })
 
-test('the events list names the events of the focused day, and says so when a day has none', async () => {
+test('the events list names the events of the day the reader stood on, and says so when a day has none', async () => {
   // Arrange
   await drawSpecimen()
   const todayEvents = Array.from(
