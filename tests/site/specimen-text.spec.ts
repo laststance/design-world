@@ -128,6 +128,53 @@ function textWithNoLineHeight(): string[] {
 }
 
 /**
+ * Lists the text that is set in monospace in a face that the page does not serve: a stack that names a monospace face
+ * (`ui-monospace`, `SF Mono`, `Menlo`, `Consolas`, `monospace`) and whose first family is not Geist Mono. The machine's
+ * own monospace has another width and height on each machine, so a box that the text sizes comes out differently.
+ *
+ * It runs in the page.
+ *
+ * @returns One line for each element that holds such text: the element, its stack and its first words.
+ *
+ * @example
+ * ```ts
+ * await page.evaluate(monospaceOfTheMachine) // => ['span.mono "ui-monospace, SF Mono" "Ctrl K"']
+ * ```
+ */
+function monospaceOfTheMachine(): string[] {
+  const found = new Map<string, string>()
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  // Each text node of the page that is drawn
+  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+    const holder = node.parentElement
+    const words = (node.textContent ?? '').replaceAll(/\s+/gu, ' ').trim()
+    // Empty text, a script or a style, and an element that is not drawn have no face
+    if (
+      words === '' ||
+      holder === null ||
+      ['SCRIPT', 'STYLE', 'NOSCRIPT'].includes(holder.tagName) ||
+      !holder.checkVisibility()
+    ) {
+      continue
+    }
+    const stack = getComputedStyle(holder).fontFamily
+    const [first = ''] = stack.split(',')
+    // A monospace stack that does not start with the face the page serves
+    if (
+      /monospace|SF ?Mono|Menlo|Consolas|Courier/iu.test(stack) &&
+      first.replaceAll(/["']/gu, '').trim() !== 'Geist Mono'
+    ) {
+      const classes = [...holder.classList].slice(0, 3).join('.')
+      found.set(
+        `${holder.localName}${classes === '' ? '' : `.${classes}`} ${stack.slice(0, 40)}`,
+        `"${words.slice(0, 24)}"`,
+      )
+    }
+  }
+  return [...found].map(([element, words]) => `${element} ${words}`)
+}
+
+/**
  * Reads how the document sets its type: the smoothing of the letters and how the lines of a heading and of a block
  * of words break. A specimen's document is no part of the site's frame, so it sets them itself.
  *
@@ -213,6 +260,7 @@ for (const part of pagesInParts(SPECIMEN_PAGES)) {
           const lines = [
             ...(await page.evaluate(textUnderTheLimit, TEXT_LIMITS)),
             ...(await page.evaluate(textWithNoLineHeight)),
+            ...(await page.evaluate(monospaceOfTheMachine)),
             // The type is set by the document, the same at every width
             ...(width === WIDTHS_PX[0]
               ? await page.evaluate(typeRendering)
@@ -234,7 +282,7 @@ for (const part of pagesInParts(SPECIMEN_PAGES)) {
 }
 
 test(
-  'the text scan names a 12px label, an SVG label drawn small and a block line of height 0, and passes 13px, a picture, an inline code of height 0 and words that are not drawn',
+  'the text scan names a 12px label, an SVG label drawn small, a block line of height 0 and a monospace stack of the machine, and passes 13px, a picture, an inline code of height 0, words that are not drawn and the served Geist Mono',
   { tag: '@chromium' },
   async ({ page }) => {
     // Arrange
@@ -245,7 +293,11 @@ test(
         .ok { font-size: 13px; }
         .chip { display: block; line-height: 0; }
         code { line-height: 0; }
+        .key { font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
+        .served { font-family: 'Geist Mono', ui-monospace, monospace; }
       </style>
+      <p class="key">Ctrl K</p>
+      <p class="served">Served</p>
       <p class="small">Twelve pixels</p>
       <p class="ok">Thirteen pixels</p>
       <div aria-hidden="true"><p class="small">A drawing of a phone</p></div>
@@ -258,6 +310,7 @@ test(
     // Act
     const small = await page.evaluate(textUnderTheLimit, TEXT_LIMITS)
     const collapsed = await page.evaluate(textWithNoLineHeight)
+    const machine = await page.evaluate(monospaceOfTheMachine)
 
     // Assert
     expect(small).toEqual([
@@ -265,5 +318,10 @@ test(
       'text 8.0px "Scaled to 8px"',
     ])
     expect(collapsed).toEqual(['span.chip "H1"'])
+    expect(machine).toEqual([
+      expect.stringMatching(
+        /^p\.key ui-monospace, "SF Mono", Menlo, monospace "Ctrl K"$/u,
+      ),
+    ])
   },
 )
