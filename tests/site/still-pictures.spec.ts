@@ -307,6 +307,7 @@ for (const width of WIDTHS_PX) {
           let insidePixelsThatDiffer = 0
           // Each row and column of the inside
           for (let row = 4 * ringPx; row < one.height - 4 * ringPx; row += 1) {
+            // Each pixel of the row
             for (
               let column = 4 * ringPx;
               column < one.width - 4 * ringPx;
