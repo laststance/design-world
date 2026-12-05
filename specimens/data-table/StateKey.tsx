@@ -1,8 +1,8 @@
 import { memo } from 'react'
 import type { ReactElement } from 'react'
 
-import { StateKeySection } from '../shared/StateKeySection.tsx'
-import type { NamedState } from '../shared/StateKeySection.tsx'
+import { StateKeyList } from '../shared/StateKeyList.tsx'
+import type { NamedState } from '../shared/StateKeyList.tsx'
 
 import {
   BUTTON_CLASS,
@@ -18,8 +18,6 @@ import {
   SAMPLE_ROW_CLASS,
   SAMPLE_SORT_CLASS,
   SKELETON_BAR_CLASS,
-  STATE_ITEM_CLASS,
-  STATE_LIST_CLASS,
 } from './class-names.ts'
 import { SortArrow } from './SortHeader.tsx'
 import type { AriaSort } from './table-model.ts'
@@ -62,7 +60,7 @@ function RowSample({
       data-selected={isSelected ? '' : undefined}
     >
       <CheckboxBox look={look} />
-      <span className={ROW_NAME_CLASS}>Annual budget</span>
+      <span className={ROW_NAME_CLASS}>Budget</span>
       {isLocked ? <span className={LOCKED_WORD_CLASS}>Locked</span> : null}
     </div>
   )
@@ -216,6 +214,15 @@ const NAMED_STATES: readonly NamedState[] = [
 ]
 
 /**
+ * The same states with each sample in a frame: a box of fixed height with its own surface, so that the samples line up
+ * in the key and a pinned row reads as a row.
+ */
+const FRAMED_STATES: readonly NamedState[] = NAMED_STATES.map((state) => ({
+  ...state,
+  sample: <div className={SAMPLE_FRAME_CLASS}>{state.sample}</div>,
+}))
+
+/**
  * The key of the table's states: a list with a pinned sample of each state beside its name and a sentence. The table
  * above it is the real thing; this is the page naming what each look is.
  *
@@ -231,12 +238,9 @@ const NAMED_STATES: readonly NamedState[] = [
  */
 export const StateKey = memo(function StateKey(): ReactElement {
   return (
-    <StateKeySection
+    <StateKeyList
       intro="Every state of the table, held still and named. Use the table above to see each one as it happens."
-      itemClass={STATE_ITEM_CLASS}
-      listClass={STATE_LIST_CLASS}
-      sampleClass={SAMPLE_FRAME_CLASS}
-      states={NAMED_STATES}
+      states={FRAMED_STATES}
     />
   )
 })

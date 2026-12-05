@@ -1,0 +1,14 @@
+{
+  "id": "file-upload--drop-and-paste",
+  "entry": "file-upload",
+  "title": "Drop and paste",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "One zone that takes files by the picker, by drop and by paste, with the states of the zone and of a file held still and named under it.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "file-upload/DropAndPaste.tsx",
+  "position": 1,
+  "siteKinds": ["product-app"]
+}

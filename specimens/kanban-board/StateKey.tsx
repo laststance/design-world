@@ -1,8 +1,8 @@
 import { memo } from 'react'
 import type { ReactElement } from 'react'
 
-import { StateKeySection } from '../shared/StateKeySection.tsx'
-import type { NamedState } from '../shared/StateKeySection.tsx'
+import { StateKeyList } from '../shared/StateKeyList.tsx'
+import type { NamedState } from '../shared/StateKeyList.tsx'
 
 import { CardFace } from './BoardCard.tsx'
 import {
@@ -11,8 +11,6 @@ import {
   PINNED_TARGET_COLUMN_CLASS,
   SAMPLE_CARD_BASE_CLASS,
   SAMPLE_COLUMN_BASE_CLASS,
-  STATE_ITEM_CLASS,
-  STATE_LIST_CLASS,
 } from './class-names.ts'
 
 /** What {@link SampleCard} draws. */
@@ -161,10 +159,8 @@ const NAMED_STATES: readonly NamedState[] = [
  */
 export const StateKey = memo(function StateKey(): ReactElement {
   return (
-    <StateKeySection
+    <StateKeyList
       intro="Every state of the board, held still and named. Use the board above to see each one as it happens."
-      itemClass={STATE_ITEM_CLASS}
-      listClass={STATE_LIST_CLASS}
       states={NAMED_STATES}
     />
   )

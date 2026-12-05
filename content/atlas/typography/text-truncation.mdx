@@ -11,9 +11,15 @@ otherNames:
 describedAs:
   - 'a long line cut off with three dots at the end'
   - 'a title that does not wrap but shows ... where it is cut'
+  - 'a long file name in a list that ends with dots so the row stays one line tall'
+  - 'a product title in a shop that is chopped after two lines with dots at the end'
+  - 'a "Read more" link after a preview that trails off mid-sentence'
 describedAsJa:
   - '長い行が途中で切れて、最後に「…」が付いたもの'
   - '折り返さず、切れた所に「…」が出る題名'
+  - '一覧の長いファイル名が、点々で終わって1行に収まっているもの'
+  - 'ショップの商品名が2行で切られ、終わりに「…」が添えられている表示'
+  - '文の途中で途切れる下書きのあとに「続きを読む」が続くもの'
 notTheSameAs: []
 usedFor: 'A table cell, a list row or a notification header has a fixed amount of space and unpredictable text. Cutting a long title with an ellipsis keeps rows even and the layout intact, at the cost of hiding the end. So the full text should stay reachable on hover, by a link or behind a control that expands it. Key facts like prices and statuses never get cut.'
 checks:
@@ -56,8 +62,30 @@ search:
     - does
     - wrap
     - shows
+    - file
+    - name
+    - list
+    - ends
+    - row
+    - stays
+    - one
+    - tall
+    - product
+    - shop
+    - chopped
+    - two
+    - lines
+    - read
+    - more
+    - link
+    - preview
+    - trails
+    - mid-sentence
     - 長い行が途中で切れて、最後に「…」が付いたもの
     - 折り返さず、切れた所に「…」が出る題名
+    - 一覧の長いファイル名が、点々で終わって1行に収まっているもの
+    - ショップの商品名が2行で切られ、終わりに「…」が添えられている表示
+    - 文の途中で途切れる下書きのあとに「続きを読む」が続くもの
 ---
 
 <EntryPage />

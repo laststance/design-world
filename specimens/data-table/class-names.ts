@@ -184,13 +184,6 @@ export const PAGE_BUTTON_CLASS = `inline-flex h-9 min-w-9 any-pointer-coarse:h-1
 export const STATUS_PANEL_CLASS =
   'min-h-24 rounded-lg border border-white/10 bg-neutral-900 px-3 py-2 sm:min-h-20'
 
-/** The key of the named states: a list of samples, each beside its name and a sentence. */
-export const STATE_LIST_CLASS = 'grid gap-3 md:grid-cols-2'
-
-/** One state of the key: its sample above its words on a phone, beside them from 640 px up. */
-export const STATE_ITEM_CLASS =
-  'grid gap-2 rounded-lg border border-white/10 bg-neutral-900/50 p-3 sm:grid-cols-[13rem_1fr] sm:items-start'
-
 /** The frame of a sample in the key: a box of fixed height, so that the samples line up. */
 export const SAMPLE_FRAME_CLASS =
   'flex min-h-14 items-center overflow-hidden rounded-md border border-white/10 bg-neutral-950'
