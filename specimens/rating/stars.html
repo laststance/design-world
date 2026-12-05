@@ -845,6 +845,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    /* A row that wraps keeps a gap, so that two targets never touch on a device that rounds a box to its pixels */
+    row-gap: 2px;
   }
   .sp .star,
   .sp .none {

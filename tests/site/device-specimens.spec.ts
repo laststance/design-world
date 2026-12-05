@@ -3,7 +3,7 @@ import type { Locator, Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
 import { hitAreaOf, measureHitAreas } from './hit-area.ts'
-import { pressTab } from './tab-key.ts'
+import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The two specimens of the device and platform entries that need script: the navigation rail and the virtual keyboard. */
 const RAIL_PAGE = '/specimens/navigation-rail--workspace'
@@ -151,7 +151,7 @@ test('Tab walks Menu, Compose and the five destinations in order, and Space choo
   const reached: string[] = []
   // One Tab for each stop, reading which control holds the focus after it
   for (let tab = 0; tab < stopCount; tab += 1) {
-    await pressTab(page)
+    await pressTabToControl(page)
     reached.push(
       await page.evaluate(
         () =>
@@ -555,12 +555,12 @@ test('the layer keys show the numbers and then the symbols and back, and a symbo
   await note.click()
 
   // Act
-  await keyNamed(page, 'Numbers').click()
+  await keyNamed(page, '123 numbers').click()
   const hasDigits = await keyNamed(page, '7').isVisible()
-  await keyNamed(page, 'Symbols').click()
+  await keyNamed(page, '#+= symbols').click()
   await keyNamed(page, 'euro sign').click()
-  await keyNamed(page, 'Numbers').click()
-  await keyNamed(page, 'Letters').click()
+  await keyNamed(page, '123 numbers').click()
+  await keyNamed(page, 'ABC letters').click()
 
   // Assert
   expect(hasDigits).toBe(true)
