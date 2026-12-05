@@ -1,0 +1,74 @@
+- main:
+  - button "Game details" [expanded]
+  - region "Marble Mill":
+    - heading "Marble Mill" [level=2]
+    - paragraph: Tinkerdock Studio
+    - list "Tags":
+      - listitem: Puzzle
+      - listitem: Match 3
+    - button "Close"
+    - text: Age 3+
+    - button "Install"
+    - region "My profile":
+      - heading "My profile" [level=3]
+      - paragraph: Best score
+      - paragraph: "38"
+      - paragraph: Rank 6,118
+      - img "Top 41 percent of players"
+      - paragraph: Score 76 more to reach the top 25%.
+    - button "Leaderboard"
+    - button "How to play"
+  - region "Thimblebox":
+    - heading "Thimblebox" [level=1]
+    - searchbox "Search games"
+    - group "Genres":
+      - button "puzzle"
+      - button "arcade"
+      - button "racing"
+    - region "Staff pick":
+      - heading "Staff pick" [level=2]
+      - button "Marble Mill Puzzle, Match 3, by Tinkerdock Studio" [expanded]
+      - paragraph: 1 of 3
+      - button "Next pick"
+    - region "Jump back in":
+      - heading "Jump back in" [level=2]
+      - button "Marble Mill" [expanded]
+    - region "Recommended for you":
+      - heading "Recommended for you" [level=2]
+      - list:
+        - listitem:
+          - button "Marble Mill" [expanded]
+        - listitem:
+          - button "Tile Tumble"
+        - listitem:
+          - button "Word Orchard"
+        - listitem:
+          - button "Cloud Hop"
+        - listitem:
+          - button "Bead Slide"
+        - listitem:
+          - button "Lantern Run"
+        - listitem:
+          - button "Kite Circuit"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: "The hub above is the real thing: press the handle or a tile. Each look below is held still beside its name."
+    - list:
+      - listitem:
+        - heading "Drawer back" [level=3]
+        - paragraph: The drawer waits behind the hub. Its handle stands on the hub edge with its chevron pointing at the stage.
+      - listitem:
+        - heading "Drawer out" [level=3]
+        - paragraph: The drawer has slid over the stage and the handle has travelled with its outer edge. The chevron has turned round, and the hub is still all there.
+      - listitem:
+        - heading "Handle, hover" [level=3]
+        - paragraph: A mouse over the handle lightens it. A touch screen has no hover.
+      - listitem:
+        - heading "Handle, focus" [level=3]
+        - paragraph: "The keyboard is on the handle: a white ring stands 2px off it, and Enter or Space flips the drawer."
+      - listitem:
+        - heading "Handle, press" [level=3]
+        - paragraph: A pressed handle darkens, which a hover does not do.
+      - listitem:
+        - heading "Section open" [level=3]
+        - paragraph: A row of the drawer opens on its own, and its chevron turns. The row below it stays shut until it is pressed.
