@@ -1,0 +1,466 @@
+<main class="sp" id="sp-top">
+  <h1>Color harmony</h1>
+  <p class="lead">
+    A harmony is a rule that picks colours by where they sit on the wheel, so a
+    palette holds together by construction. Take a blue lead at hue 250, pick a
+    rule, and see which hues it adds. The wheel here is drawn from
+    <code>oklch</code> hue angles.
+  </p>
+  <fieldset class="choice">
+    <legend>Rule</legend>
+    <div class="opts">
+      <label class="opt"
+        ><input class="vh" type="radio" name="rule" id="h-comp" checked /><span
+          >Complementary</span
+        ></label
+      >
+      <label class="opt"
+        ><input class="vh" type="radio" name="rule" id="h-ana" /><span
+          >Analogous</span
+        ></label
+      >
+      <label class="opt"
+        ><input class="vh" type="radio" name="rule" id="h-tri" /><span
+          >Triad</span
+        ></label
+      >
+      <label class="opt"
+        ><input class="vh" type="radio" name="rule" id="h-spl" /><span
+          >Split complementary</span
+        ></label
+      >
+      <label class="opt"
+        ><input class="vh" type="radio" name="rule" id="h-tet" /><span
+          >Tetrad</span
+        ></label
+      >
+      <label class="opt"
+        ><input class="vh" type="radio" name="rule" id="h-mono" /><span
+          >Monochromatic</span
+        ></label
+      >
+    </div>
+  </fieldset>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Where the rule puts its hues</h2>
+      <div
+        class="wheel-box"
+        role="img"
+        aria-label="A colour wheel with the lead hue 250 marked and the hues the chosen rule adds marked around it"
+      >
+        <span class="wheel"></span>
+        <span class="pt base" style="--h: 250"></span>
+        <span class="pt k-comp k-tet" style="--h: 70"></span>
+        <span class="pt k-ana" style="--h: 220"></span>
+        <span class="pt k-ana" style="--h: 280"></span>
+        <span class="pt k-tri" style="--h: 10"></span>
+        <span class="pt k-tri k-tet" style="--h: 130"></span>
+        <span class="pt k-spl" style="--h: 40"></span>
+        <span class="pt k-spl" style="--h: 100"></span>
+        <span class="pt k-tet" style="--h: 310"></span>
+      </div>
+      <p class="note mode m-comp">
+        Complementary: the lead and the hue directly opposite it, 250 and 70.
+        The strongest contrast of hue, best spent as a small accent on a large
+        field of the lead.
+      </p>
+      <p class="note mode m-ana">
+        Analogous: the lead and its neighbours either side, 220, 250 and 280. A
+        calm family with no tension of hue.
+      </p>
+      <p class="note mode m-tri">
+        Triad: three hues a third of the way round, 250, 10 and 130. Lively and
+        balanced, and hard to keep calm if all three are loud.
+      </p>
+      <p class="note mode m-spl">
+        Split complementary: the lead and the two hues either side of its
+        opposite, 250, 40 and 100. Nearly the contrast of a complement with less
+        vibration.
+      </p>
+      <p class="note mode m-tet">
+        Tetrad: two opposite pairs, 250, 310, 70 and 130. Rich, and the hardest
+        to balance, so one hue has to lead.
+      </p>
+      <p class="note mode m-mono">
+        Monochromatic: one hue, 250, and all the variety comes from lightness
+        and chroma.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">The colours the rule gives</h2>
+      <div class="chips mode m-comp" aria-hidden="true">
+        <span class="chip" style="--h: 250"></span
+        ><span class="chip" style="--h: 70"></span>
+      </div>
+      <div class="chips mode m-ana" aria-hidden="true">
+        <span class="chip" style="--h: 220"></span
+        ><span class="chip" style="--h: 250"></span
+        ><span class="chip" style="--h: 280"></span>
+      </div>
+      <div class="chips mode m-tri" aria-hidden="true">
+        <span class="chip" style="--h: 250"></span
+        ><span class="chip" style="--h: 10"></span
+        ><span class="chip" style="--h: 130"></span>
+      </div>
+      <div class="chips mode m-spl" aria-hidden="true">
+        <span class="chip" style="--h: 250"></span
+        ><span class="chip" style="--h: 40"></span
+        ><span class="chip" style="--h: 100"></span>
+      </div>
+      <div class="chips mode m-tet" aria-hidden="true">
+        <span class="chip" style="--h: 250"></span
+        ><span class="chip" style="--h: 310"></span
+        ><span class="chip" style="--h: 70"></span
+        ><span class="chip" style="--h: 130"></span>
+      </div>
+      <div class="chips mode m-mono" aria-hidden="true">
+        <span class="chip mono" style="--l: 0.9"></span
+        ><span class="chip mono" style="--l: 0.75"></span
+        ><span class="chip mono" style="--l: 0.6"></span
+        ><span class="chip mono" style="--l: 0.45"></span
+        ><span class="chip mono" style="--l: 0.3"></span>
+      </div>
+      <p class="note">
+        All chips share one lightness and one chroma, so the rule alone decides
+        the difference, except in the monochromatic set where lightness is the
+        only thing that varies.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">The rule does not decide how much of each</h2>
+      <div class="rows">
+        <div class="fig">
+          <div class="bar" aria-hidden="true">
+            <span class="b1" style="flex: 1"></span
+            ><span class="b2" style="flex: 1"></span
+            ><span class="b3" style="flex: 1"></span>
+          </div>
+          <p class="cap">
+            A triad in equal thirds: three decisions fighting for the eye
+          </p>
+        </div>
+        <div class="fig">
+          <div class="bar" aria-hidden="true">
+            <span class="b1" style="flex: 6"></span
+            ><span class="b2" style="flex: 3"></span
+            ><span class="b3" style="flex: 1"></span>
+          </div>
+          <p class="cap">
+            The same triad at sixty, thirty and ten: one hue carries the
+            surface, one supports, one is rare enough to mean something
+          </p>
+        </div>
+      </div>
+      <p class="note">
+        A harmony is a grammar and not a law. Wheels disagree, so treat what a
+        rule gives as a candidate set and adjust it by eye. In a product the
+        status colours keep hues set apart for meaning, whatever the rule says.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .cap {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+
+  /* The toggle: a fieldset of radio buttons or check boxes drawn as pills */
+  .sp .choice {
+    min-width: 0;
+    margin: 0;
+    border: 0;
+    padding: 0;
+  }
+  .sp .choice legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid #767676;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .opt:hover,
+  .sp .opt.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .opt:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #14243a;
+  }
+  .sp .opt:has(input:focus-visible),
+  .sp .opt.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt span::before {
+    content: '' / '\25CB  ';
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 8px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    vertical-align: -1px;
+  }
+  .sp .opt input:checked + span::before {
+    content: '' / '\25CF  ';
+    background: currentColor;
+  }
+  .sp .opt.chk span::before {
+    content: '' / '\25A1  ';
+    border-radius: 2px;
+  }
+  .sp .opt.chk input:checked + span::before {
+    content: '' / '\25A0  ';
+    background: currentColor;
+  }
+
+  /* A listing of made-up markup or values */
+  .sp .code {
+    margin: 0;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #0f0f0f;
+    color: #d4d4d4;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  /* The hue wheel and the dots of the chosen rule. */
+  .sp .wheel-box {
+    position: relative;
+    width: 12rem;
+    height: 12rem;
+    margin: 4px auto;
+  }
+  .sp .wheel {
+    position: absolute;
+    inset: 0.5rem;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle closest-side, #141414 0 52%, transparent 52.5%),
+      conic-gradient(
+        from 0deg,
+        oklch(0.78 0.12 0),
+        oklch(0.78 0.12 30),
+        oklch(0.78 0.12 60),
+        oklch(0.78 0.12 90),
+        oklch(0.78 0.12 120),
+        oklch(0.78 0.12 150),
+        oklch(0.78 0.12 180),
+        oklch(0.78 0.12 210),
+        oklch(0.78 0.12 240),
+        oklch(0.78 0.12 270),
+        oklch(0.78 0.12 300),
+        oklch(0.78 0.12 330),
+        oklch(0.78 0.12 360)
+      );
+  }
+  .sp .pt {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    display: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: -0.625rem 0 0 -0.625rem;
+    border: 2px solid #f5f5f5;
+    border-radius: 50%;
+    background: oklch(0.78 0.12 var(--h));
+    transform: rotate(calc(var(--h) * 1deg)) translateY(-4.1rem);
+  }
+  .sp .pt.base {
+    display: block;
+  }
+
+  /* Only the rule the radio group names is on the page. */
+  .sp .mode {
+    display: none;
+  }
+  .sp:has(#h-comp:checked) .m-comp,
+  .sp:has(#h-ana:checked) .m-ana,
+  .sp:has(#h-tri:checked) .m-tri,
+  .sp:has(#h-spl:checked) .m-spl,
+  .sp:has(#h-tet:checked) .m-tet,
+  .sp:has(#h-mono:checked) .m-mono {
+    display: block;
+  }
+  .sp:has(#h-comp:checked) .k-comp,
+  .sp:has(#h-ana:checked) .k-ana,
+  .sp:has(#h-tri:checked) .k-tri,
+  .sp:has(#h-spl:checked) .k-spl,
+  .sp:has(#h-tet:checked) .k-tet {
+    display: block;
+  }
+  .sp .chips.mode {
+    display: none;
+  }
+  .sp:has(#h-comp:checked) .chips.m-comp,
+  .sp:has(#h-ana:checked) .chips.m-ana,
+  .sp:has(#h-tri:checked) .chips.m-tri,
+  .sp:has(#h-spl:checked) .chips.m-spl,
+  .sp:has(#h-tet:checked) .chips.m-tet,
+  .sp:has(#h-mono:checked) .chips.m-mono {
+    display: flex;
+  }
+
+  /* Chips at one lightness and chroma, and a monochromatic run of lightness. */
+  .sp .chips {
+    gap: 6px;
+  }
+  .sp .chip {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 5rem;
+    height: 3.5rem;
+    border-radius: 8px;
+    background: oklch(0.74 0.12 var(--h));
+  }
+  .sp .chip.mono {
+    background: oklch(var(--l) 0.12 250);
+  }
+
+  /* Equal thirds against sixty, thirty and ten. */
+  .sp .rows {
+    display: grid;
+    gap: 14px;
+  }
+  .sp .fig {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+  }
+  .sp .bar {
+    display: flex;
+    height: 2.5rem;
+    overflow: hidden;
+    border-radius: 8px;
+  }
+  .sp .bar .b1 {
+    background: oklch(0.7 0.12 250);
+  }
+  .sp .bar .b2 {
+    background: oklch(0.74 0.12 10);
+  }
+  .sp .bar .b3 {
+    background: oklch(0.76 0.12 130);
+  }
+</style>

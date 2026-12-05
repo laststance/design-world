@@ -1,0 +1,110 @@
+---
+title: 'Color space'
+description: 'A colour space is a coordinate system for describing colour, whose axes decide whether arithmetic such as mixing two colours or stepping a ramp matches what the eye sees.'
+type: term
+mode: wide
+area: color
+otherNames:
+  - 'Color model'
+describedAs:
+  - 'the set of axes a colour is measured on, such as red, green and blue, or lightness, chroma and hue'
+  - 'the reason one colour code can look different in two apps or on two screens'
+  - 'the choice that decides whether a gradient from blue to yellow turns grey in the middle or stays colourful'
+  - 'what sRGB, Display P3 and oklch are: different ways of giving colours their numbers'
+  - 'the hidden setting in a design tool that says how its colour numbers are to be read'
+describedAsJa:
+  - '色を表すために使う軸の組み合わせで、赤・緑・青や、明るさ・鮮やかさ・色相などがある'
+  - '同じ色のコードなのに、アプリや画面によって見え方が変わることがある理由'
+  - '青から黄色へのグラデーションが、真ん中で灰色になるか鮮やかなままかを決める選び方'
+  - 'sRGB、Display P3、oklch のように、色に数字を割り当てる方法の違い'
+  - 'デザインツールの中にある、色の数字をどう読むかを決める隠れた設定'
+notTheSameAs:
+  - entry: color-gamut
+    difference: 'the set of colours a space or a screen can produce, where the space is the coordinate system that gives a colour its numbers'
+  - entry: rgb-color
+    difference: 'one family of spaces built on red, green and blue, where a colour space is the wider idea that also covers lightness, chroma and hue spaces'
+  - entry: hex-color-code
+    difference: 'one way of writing a value in sRGB, where the space says what the numbers mean'
+usedFor: 'Designers and developers meet colour spaces whenever a colour is converted, mixed or stepped: in a gradient, a hover shade, a tonal ramp or a dark theme. A perceptual space such as OKLCH makes a change in lightness mean what it says, while hex or sRGB suits values that must be identical everywhere. The space a blend runs in is named in the code, because the default may not be the one wanted.'
+checks:
+  - 'A colour written on the page names its space, or the page says which space bare numbers are read in.'
+  - 'A gradient or colour mix that matters names its interpolation space instead of inheriting the default.'
+  - 'Equal steps of lightness in a ramp look equal across hues, which is checked on screen and not assumed from the numbers.'
+  - 'A colour beyond the range of the screen is handled on purpose, because a space can describe colours a display cannot show.'
+  - 'Values that must be identical on every screen are kept in sRGB or hex.'
+read:
+  - title: 'Color space'
+    url: 'https://vocab.design/color-space'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Color space" with the other name "color model", the contrast between HSL lightness and the lightness of Oklab, and the passage that says a ramp or a mix has to name the space it walks in'
+  - title: 'Color space'
+    url: 'https://en.wikipedia.org/wiki/Color_space'
+    publisher: 'Wikipedia'
+    kind: 'Reference'
+    lookFor: 'the opening line that a color space is a specific organization of colors, and the families of RGB and CMYK color spaces'
+  - title: 'Color space'
+    url: 'https://developer.mozilla.org/en-US/docs/Glossary/Color_space'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the definition that color spaces are named organizations of colors for coordinate-based color arrangements, and that a color model defines how the components of a color relate to a color space'
+see: []
+platform: any
+tier: 3
+search:
+  keywords:
+    - color model
+    - set
+    - axes
+    - colour
+    - measured
+    - such
+    - red
+    - green
+    - blue
+    - lightness
+    - chroma
+    - hue
+    - reason
+    - one
+    - code
+    - can
+    - look
+    - different
+    - two
+    - apps
+    - screens
+    - choice
+    - decides
+    - whether
+    - gradient
+    - yellow
+    - turns
+    - grey
+    - middle
+    - stays
+    - colourful
+    - what
+    - srgb
+    - display
+    - p3
+    - oklch
+    - ways
+    - giving
+    - colours
+    - their
+    - numbers
+    - hidden
+    - setting
+    - design
+    - tool
+    - says
+    - read
+    - 色を表すために使う軸の組み合わせで、赤・緑・青や、明るさ・鮮やかさ・色相などがある
+    - 同じ色のコードなのに、アプリや画面によって見え方が変わることがある理由
+    - 青から黄色へのグラデーションが、真ん中で灰色になるか鮮やかなままかを決める選び方
+    - sRGB、Display P3、oklch のように、色に数字を割り当てる方法の違い
+    - デザインツールの中にある、色の数字をどう読むかを決める隠れた設定
+---
+
+<EntryPage />
