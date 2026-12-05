@@ -1,0 +1,1272 @@
+<main class="sp" id="sp-top">
+  <h1>Pie chart</h1>
+  <p class="lead">
+    One circle cut into slices, each slice the share of one answer. Point at a
+    slice or a row, press one to pull it out, and read the same numbers in the
+    table.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Live pie with a legend table</h2>
+      <p class="note">
+        Survey of 100 people: how did you get to the library today? Press a
+        slice, or a row of the table, or Tab to the table and use the arrow
+        keys. The values are also in the table, so the colours are never the
+        only way to read it.
+      </p>
+      <div class="chartbox">
+        <form class="chart">
+          <div class="side">
+            <fieldset class="legendset">
+              <legend class="vh">Pick a slice to pull it out of the pie</legend>
+              <table class="legend">
+                <caption>
+                  How people got to the library, out of 100 people asked
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Answer</th>
+                    <th scope="col" class="num">People</th>
+                    <th scope="col" class="num">Share</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="row r1">
+                    <th scope="row">
+                      <label class="pick"
+                        ><input
+                          class="vh"
+                          type="radio"
+                          name="slice"
+                          id="a1"
+                          value="1"
+                        /><span class="sw c1"></span
+                        ><span class="who">Walk</span></label
+                      >
+                    </th>
+                    <td class="num">38</td>
+                    <td class="num">38%</td>
+                  </tr>
+                  <tr class="row r2">
+                    <th scope="row">
+                      <label class="pick"
+                        ><input
+                          class="vh"
+                          type="radio"
+                          name="slice"
+                          id="a2"
+                          value="2"
+                        /><span class="sw c2"></span
+                        ><span class="who">Bike</span></label
+                      >
+                    </th>
+                    <td class="num">24</td>
+                    <td class="num">24%</td>
+                  </tr>
+                  <tr class="row r3">
+                    <th scope="row">
+                      <label class="pick"
+                        ><input
+                          class="vh"
+                          type="radio"
+                          name="slice"
+                          id="a3"
+                          value="3"
+                        /><span class="sw c3"></span
+                        ><span class="who">Bus</span></label
+                      >
+                    </th>
+                    <td class="num">17</td>
+                    <td class="num">17%</td>
+                  </tr>
+                  <tr class="row r4">
+                    <th scope="row">
+                      <label class="pick"
+                        ><input
+                          class="vh"
+                          type="radio"
+                          name="slice"
+                          id="a4"
+                          value="4"
+                        /><span class="sw c4"></span
+                        ><span class="who">Car</span></label
+                      >
+                    </th>
+                    <td class="num">12</td>
+                    <td class="num">12%</td>
+                  </tr>
+                  <tr class="row r5">
+                    <th scope="row">
+                      <label class="pick"
+                        ><input
+                          class="vh"
+                          type="radio"
+                          name="slice"
+                          id="a5"
+                          value="5"
+                        /><span class="sw c5"></span
+                        ><span class="who"
+                          >Other<span class="sub"
+                            >Train 4, Ferry 3, Scooter 2</span
+                          ></span
+                        ></label
+                      >
+                    </th>
+                    <td class="num">9</td>
+                    <td class="num">9%</td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <th scope="row">Total</th>
+                    <td class="num">100</td>
+                    <td class="num">100%</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </fieldset>
+            <p class="detail" aria-live="polite">
+              <span class="d0"
+                >Nothing picked. Point at a slice or a row to preview it.</span
+              ><span class="d1">Walk: 38 of 100 people, 38%.</span
+              ><span class="d2">Bike: 24 of 100 people, 24%.</span
+              ><span class="d3">Bus: 17 of 100 people, 17%.</span
+              ><span class="d4">Car: 12 of 100 people, 12%.</span
+              ><span class="d5">Other: 9 of 100 people, 9%.</span>
+            </p>
+            <button type="reset" class="btn">Clear selection</button>
+          </div>
+          <div class="pie live" aria-hidden="true">
+            <label class="hit h1" for="a1"
+              ><svg
+                viewBox="-34 -34 68 68"
+                focusable="false"
+                aria-hidden="true"
+              >
+                <path
+                  class="slice c1 s1"
+                  d="M0 0 L0.000 -32.000 A32 32 0 0 1 21.906 23.327 Z"
+                /></svg></label
+            ><label class="hit h2" for="a2"
+              ><svg
+                viewBox="-34 -34 68 68"
+                focusable="false"
+                aria-hidden="true"
+              >
+                <path
+                  class="slice c2 s2"
+                  d="M0 0 L21.906 23.327 A32 32 0 0 1 -21.906 23.327 Z"
+                /></svg></label
+            ><label class="hit h3" for="a3"
+              ><svg
+                viewBox="-34 -34 68 68"
+                focusable="false"
+                aria-hidden="true"
+              >
+                <path
+                  class="slice c3 s3"
+                  d="M0 0 L-21.906 23.327 A32 32 0 0 1 -30.995 -7.958 Z"
+                /></svg></label
+            ><label class="hit h4" for="a4"
+              ><svg
+                viewBox="-34 -34 68 68"
+                focusable="false"
+                aria-hidden="true"
+              >
+                <path
+                  class="slice c4 s4"
+                  d="M0 0 L-30.995 -7.958 A32 32 0 0 1 -17.146 -27.018 Z"
+                /></svg></label
+            ><label class="hit h5" for="a5"
+              ><svg
+                viewBox="-34 -34 68 68"
+                focusable="false"
+                aria-hidden="true"
+              >
+                <path
+                  class="slice c5 s5"
+                  d="M0 0 L-17.146 -27.018 A32 32 0 0 1 0.000 -32.000 Z"
+                /></svg></label
+            ><span class="lab lb1">38%</span><span class="lab lb2">24%</span
+            ><span class="lab lb3">17%</span><span class="lab lb4">12%</span>
+          </div>
+        </form>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Rest</h2>
+      <p class="note">
+        Five slices that start at twelve o'clock and run clockwise, largest
+        first, with a thin gap between neighbours. Each slice holds its share.
+      </p>
+      <div class="pairing">
+        <div class="pie small" aria-hidden="true">
+          <svg viewBox="-34 -34 68 68" focusable="false" aria-hidden="true">
+            <path
+              class="slice c1 s1"
+              d="M0 0 L0.000 -32.000 A32 32 0 0 1 21.906 23.327 Z"
+            />
+            <path
+              class="slice c2 s2"
+              d="M0 0 L21.906 23.327 A32 32 0 0 1 -21.906 23.327 Z"
+            />
+            <path
+              class="slice c3 s3"
+              d="M0 0 L-21.906 23.327 A32 32 0 0 1 -30.995 -7.958 Z"
+            />
+            <path
+              class="slice c4 s4"
+              d="M0 0 L-30.995 -7.958 A32 32 0 0 1 -17.146 -27.018 Z"
+            />
+            <path
+              class="slice c5 s5"
+              d="M0 0 L-17.146 -27.018 A32 32 0 0 1 0.000 -32.000 Z"
+            /></svg
+          ><span class="lab lb1">38%</span><span class="lab lb2">24%</span
+          ><span class="lab lb3">17%</span><span class="lab lb4">12%</span>
+        </div>
+        <ul class="mlist" aria-hidden="true">
+          <li class="mrow">
+            <span class="sw c1"></span><span class="who">Walk</span
+            ><span class="pv">38%</span>
+          </li>
+          <li class="mrow">
+            <span class="sw c2"></span><span class="who">Bike</span
+            ><span class="pv">24%</span>
+          </li>
+          <li class="mrow">
+            <span class="sw c3"></span><span class="who">Bus</span
+            ><span class="pv">17%</span>
+          </li>
+          <li class="mrow">
+            <span class="sw c4"></span><span class="who">Car</span
+            ><span class="pv">12%</span>
+          </li>
+          <li class="mrow">
+            <span class="sw c5"></span><span class="who">Other</span
+            ><span class="pv">9%</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover (held on)</h2>
+      <p class="note">
+        The slice under the pointer, or the pointed row, moves out a little and
+        the others fade.
+      </p>
+      <div class="pairing">
+        <div class="pie small" aria-hidden="true">
+          <svg viewBox="-34 -34 68 68" focusable="false" aria-hidden="true">
+            <path
+              class="slice c1 s1"
+              d="M0 0 L0.000 -32.000 A32 32 0 0 1 21.906 23.327 Z"
+            />
+            <path
+              class="slice c2 s2 is-hover"
+              d="M0 0 L21.906 23.327 A32 32 0 0 1 -21.906 23.327 Z"
+            />
+            <path
+              class="slice c3 s3"
+              d="M0 0 L-21.906 23.327 A32 32 0 0 1 -30.995 -7.958 Z"
+            />
+            <path
+              class="slice c4 s4"
+              d="M0 0 L-30.995 -7.958 A32 32 0 0 1 -17.146 -27.018 Z"
+            />
+            <path
+              class="slice c5 s5"
+              d="M0 0 L-17.146 -27.018 A32 32 0 0 1 0.000 -32.000 Z"
+            /></svg
+          ><span class="lab lb1">38%</span><span class="lab lb2">24%</span
+          ><span class="lab lb3">17%</span><span class="lab lb4">12%</span>
+        </div>
+        <ul class="mlist" aria-hidden="true">
+          <li class="mrow">
+            <span class="sw c1"></span><span class="who">Walk</span
+            ><span class="pv">38%</span>
+          </li>
+          <li class="mrow is-hovered">
+            <span class="sw c2"></span><span class="who">Bike</span
+            ><span class="pv">24%</span>
+          </li>
+          <li class="mrow">
+            <span class="sw c3"></span><span class="who">Bus</span
+            ><span class="pv">17%</span>
+          </li>
+          <li class="mrow">
+            <span class="sw c4"></span><span class="who">Car</span
+            ><span class="pv">12%</span>
+          </li>
+          <li class="mrow">
+            <span class="sw c5"></span><span class="who">Other</span
+            ><span class="pv">9%</span>
+          </li>
+        </ul>
+      </div>
+      <p class="cn">Bike: 24 people, 24%, pulled out.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus (held on)</h2>
+      <p class="note">
+        A 3 px blue ring marks the row that holds the keyboard focus, and its
+        slice moves out the same way.
+      </p>
+      <div class="pairing">
+        <div class="pie small" aria-hidden="true">
+          <svg viewBox="-34 -34 68 68" focusable="false" aria-hidden="true">
+            <path
+              class="slice c1 s1"
+              d="M0 0 L0.000 -32.000 A32 32 0 0 1 21.906 23.327 Z"
+            />
+            <path
+              class="slice c2 s2"
+              d="M0 0 L21.906 23.327 A32 32 0 0 1 -21.906 23.327 Z"
+            />
+            <path
+              class="slice c3 s3 is-hover"
+              d="M0 0 L-21.906 23.327 A32 32 0 0 1 -30.995 -7.958 Z"
+            />
+            <path
+              class="slice c4 s4"
+              d="M0 0 L-30.995 -7.958 A32 32 0 0 1 -17.146 -27.018 Z"
+            />
+            <path
+              class="slice c5 s5"
+              d="M0 0 L-17.146 -27.018 A32 32 0 0 1 0.000 -32.000 Z"
+            /></svg
+          ><span class="lab lb1">38%</span><span class="lab lb2">24%</span
+          ><span class="lab lb3">17%</span><span class="lab lb4">12%</span>
+        </div>
+        <ul class="mlist" aria-hidden="true">
+          <li class="mrow">
+            <span class="sw c1"></span><span class="who">Walk</span
+            ><span class="pv">38%</span>
+          </li>
+          <li class="mrow">
+            <span class="sw c2"></span><span class="who">Bike</span
+            ><span class="pv">24%</span>
+          </li>
+          <li class="mrow is-focus">
+            <span class="sw c3"></span><span class="who">Bus</span
+            ><span class="pv">17%</span>
+          </li>
+          <li class="mrow">
+            <span class="sw c4"></span><span class="who">Car</span
+            ><span class="pv">12%</span>
+          </li>
+          <li class="mrow">
+            <span class="sw c5"></span><span class="who">Other</span
+            ><span class="pv">9%</span>
+          </li>
+        </ul>
+      </div>
+      <p class="cn">Bus: 17 people, 17%, has the focus.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Selected (held on)</h2>
+      <p class="note">
+        A picked row is tinted and its slice stays out, with a white outline,
+        until you pick another or clear it.
+      </p>
+      <div class="pairing">
+        <div class="pie small" aria-hidden="true">
+          <svg viewBox="-34 -34 68 68" focusable="false" aria-hidden="true">
+            <path
+              class="slice c1 s1 is-selected"
+              d="M0 0 L0.000 -32.000 A32 32 0 0 1 21.906 23.327 Z"
+            />
+            <path
+              class="slice c2 s2"
+              d="M0 0 L21.906 23.327 A32 32 0 0 1 -21.906 23.327 Z"
+            />
+            <path
+              class="slice c3 s3"
+              d="M0 0 L-21.906 23.327 A32 32 0 0 1 -30.995 -7.958 Z"
+            />
+            <path
+              class="slice c4 s4"
+              d="M0 0 L-30.995 -7.958 A32 32 0 0 1 -17.146 -27.018 Z"
+            />
+            <path
+              class="slice c5 s5"
+              d="M0 0 L-17.146 -27.018 A32 32 0 0 1 0.000 -32.000 Z"
+            /></svg
+          ><span class="lab lb1">38%</span><span class="lab lb2">24%</span
+          ><span class="lab lb3">17%</span><span class="lab lb4">12%</span>
+        </div>
+        <ul class="mlist" aria-hidden="true">
+          <li class="mrow is-picked">
+            <span class="sw c1"></span><span class="who">Walk</span
+            ><span class="pv">38%</span>
+          </li>
+          <li class="mrow">
+            <span class="sw c2"></span><span class="who">Bike</span
+            ><span class="pv">24%</span>
+          </li>
+          <li class="mrow">
+            <span class="sw c3"></span><span class="who">Bus</span
+            ><span class="pv">17%</span>
+          </li>
+          <li class="mrow">
+            <span class="sw c4"></span><span class="who">Car</span
+            ><span class="pv">12%</span>
+          </li>
+          <li class="mrow">
+            <span class="sw c5"></span><span class="who">Other</span
+            ><span class="pv">9%</span>
+          </li>
+        </ul>
+      </div>
+      <p class="cn">Walk: 38 people, 38%, picked.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">"Other" grouping</h2>
+      <p class="note">
+        Three answers of 4, 3 and 2 people are too thin to read, so they join
+        into one Other slice of 9. Five slices or fewer stay readable.
+      </p>
+      <div class="duo">
+        <div class="it">
+          <div class="pie tiny" aria-hidden="true">
+            <svg viewBox="-34 -34 68 68" focusable="false" aria-hidden="true">
+              <path
+                class="slice c1"
+                d="M0 0 L0.000 -32.000 A32 32 0 0 1 21.906 23.327 Z"
+              />
+              <path
+                class="slice c2"
+                d="M0 0 L21.906 23.327 A32 32 0 0 1 -21.906 23.327 Z"
+              />
+              <path
+                class="slice c3"
+                d="M0 0 L-21.906 23.327 A32 32 0 0 1 -30.995 -7.958 Z"
+              />
+              <path
+                class="slice c4"
+                d="M0 0 L-30.995 -7.958 A32 32 0 0 1 -17.146 -27.018 Z"
+              />
+              <path
+                class="slice c6"
+                d="M0 0 L-17.146 -27.018 A32 32 0 0 1 -9.889 -30.434 Z"
+              />
+              <path
+                class="slice c7"
+                d="M0 0 L-9.889 -30.434 A32 32 0 0 1 -4.011 -31.748 Z"
+              />
+              <path
+                class="slice c8"
+                d="M0 0 L-4.011 -31.748 A32 32 0 0 1 0.000 -32.000 Z"
+              /></svg
+            ><span class="lab lb1">38%</span><span class="lab lb2">24%</span
+            ><span class="lab lb3">17%</span><span class="lab lb4">12%</span>
+          </div>
+          <p class="cn">Before: 7 slices.</p>
+        </div>
+        <div class="it">
+          <div class="pie tiny" aria-hidden="true">
+            <svg viewBox="-34 -34 68 68" focusable="false" aria-hidden="true">
+              <path
+                class="slice c1 s1"
+                d="M0 0 L0.000 -32.000 A32 32 0 0 1 21.906 23.327 Z"
+              />
+              <path
+                class="slice c2 s2"
+                d="M0 0 L21.906 23.327 A32 32 0 0 1 -21.906 23.327 Z"
+              />
+              <path
+                class="slice c3 s3"
+                d="M0 0 L-21.906 23.327 A32 32 0 0 1 -30.995 -7.958 Z"
+              />
+              <path
+                class="slice c4 s4"
+                d="M0 0 L-30.995 -7.958 A32 32 0 0 1 -17.146 -27.018 Z"
+              />
+              <path
+                class="slice c5 s5"
+                d="M0 0 L-17.146 -27.018 A32 32 0 0 1 0.000 -32.000 Z"
+              /></svg
+            ><span class="lab lb1">38%</span><span class="lab lb2">24%</span
+            ><span class="lab lb3">17%</span><span class="lab lb4">12%</span>
+          </div>
+          <p class="cn">After: 5 slices.</p>
+        </div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Empty (no data)</h2>
+      <p class="note">
+        With no answers there is nothing to cut. A dashed ring says so, in words
+        too, and the table shows dashes.
+      </p>
+      <div class="emptybox" aria-hidden="true">
+        <div class="pie small">
+          <svg viewBox="-34 -34 68 68" focusable="false" aria-hidden="true">
+            <circle class="void" r="31" />
+          </svg>
+          <span class="lab none">No data</span>
+        </div>
+      </div>
+      <table class="mini">
+        <caption>
+          Answers so far
+        </caption>
+        <tbody>
+          <tr>
+            <th scope="row">People asked</th>
+            <td class="num">0</td>
+          </tr>
+          <tr>
+            <th scope="row">Share of any answer</th>
+            <td class="num">&ndash;</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="cell">
+      <h2 class="state">Too many slices (bad example)</h2>
+      <p class="note">
+        Twelve slices of about the same size: no one can tell which is larger,
+        and the colours run out. Group the small ones as Other, or use a bar
+        chart.
+      </p>
+      <div class="pie small" aria-hidden="true">
+        <svg viewBox="-34 -34 68 68" focusable="false" aria-hidden="true">
+          <path
+            class="slice c1"
+            d="M0 0 L0.000 -32.000 A32 32 0 0 1 20.398 -24.656 Z"
+          />
+          <path
+            class="slice c2"
+            d="M0 0 L20.398 -24.656 A32 32 0 0 1 30.995 -7.958 Z"
+          />
+          <path
+            class="slice c3"
+            d="M0 0 L30.995 -7.958 A32 32 0 0 1 29.753 11.780 Z"
+          />
+          <path
+            class="slice c4"
+            d="M0 0 L29.753 11.780 A32 32 0 0 1 18.809 25.889 Z"
+          />
+          <path
+            class="slice c5"
+            d="M0 0 L18.809 25.889 A32 32 0 0 1 2.009 31.937 Z"
+          />
+          <path
+            class="slice c6"
+            d="M0 0 L2.009 31.937 A32 32 0 0 1 -13.625 28.954 Z"
+          />
+          <path
+            class="slice c7"
+            d="M0 0 L-13.625 28.954 A32 32 0 0 1 -25.889 18.809 Z"
+          />
+          <path
+            class="slice c8"
+            d="M0 0 L-25.889 18.809 A32 32 0 0 1 -31.748 4.011 Z"
+          />
+          <path
+            class="slice c9"
+            d="M0 0 L-31.748 4.011 A32 32 0 0 1 -30.434 -9.889 Z"
+          />
+          <path
+            class="slice c10"
+            d="M0 0 L-30.434 -9.889 A32 32 0 0 1 -23.327 -21.906 Z"
+          />
+          <path
+            class="slice c11"
+            d="M0 0 L-23.327 -21.906 A32 32 0 0 1 -11.780 -29.753 Z"
+          />
+          <path
+            class="slice c12"
+            d="M0 0 L-11.780 -29.753 A32 32 0 0 1 -0.000 -32.000 Z"
+          />
+        </svg>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp table,
+  .sp fieldset {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cn {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+  }
+  .sp .it {
+    display: grid;
+    gap: 4px;
+    justify-items: start;
+    min-width: 0;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible,
+  .sp .is-focus,
+  .sp :has(> input.vh:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp input.vh:focus-visible {
+    outline: none;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .btn:hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .btn:active {
+    background: #3a3a3a;
+  }
+
+  .sp .chartbox {
+    container: cb / inline-size;
+  }
+  .sp .chart {
+    display: grid;
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+    gap: 20px 28px;
+    align-items: center;
+  }
+  @container cb (max-width: 34rem) {
+    .sp .chart {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .sp .pie.live {
+      margin-inline: auto;
+    }
+  }
+  .sp .chart > .pie.live {
+    order: -1;
+  }
+  .sp .side {
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+    min-width: 0;
+  }
+
+  /* The pie: slices of one circle, drawn in an svg, with the value labels laid over them */
+  .sp .pie {
+    position: relative;
+    width: min(100%, 15rem);
+    aspect-ratio: 1;
+  }
+  .sp .pie.small {
+    width: min(100%, 9.5rem);
+  }
+  .sp .pie.tiny {
+    width: 7rem;
+  }
+  .sp .pie svg {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .sp .pie.live svg {
+    pointer-events: none;
+  }
+  .sp .hit {
+    position: absolute;
+    inset: 0;
+    display: block;
+    pointer-events: none;
+  }
+  .sp .hit .slice {
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  .sp .slice {
+    stroke: #141414;
+    stroke-width: 0.8px;
+    stroke-linejoin: round;
+  }
+  .sp .c1 {
+    fill: #7cb7ff;
+  }
+  .sp .c2 {
+    fill: #ffb86b;
+  }
+  .sp .c3 {
+    fill: #7ee0a3;
+  }
+  .sp .c4 {
+    fill: #f48fb1;
+  }
+  .sp .c5 {
+    fill: #b8b8b8;
+  }
+  .sp .sw {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+  }
+  .sp .sw.c1 {
+    background: #7cb7ff;
+  }
+  .sp .sw.c2 {
+    background: #ffb86b;
+  }
+  .sp .sw.c3 {
+    background: #7ee0a3;
+  }
+  .sp .sw.c4 {
+    background: #f48fb1;
+  }
+  .sp .sw.c5 {
+    background: #b8b8b8;
+  }
+  .sp .lab {
+    position: absolute;
+    z-index: 2;
+    transform: translate(-50%, -50%);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1;
+    color: #0a0a0a;
+    pointer-events: none;
+  }
+  .sp .pie.small .lab {
+    font-size: 0.75rem;
+  }
+  .sp .pie.tiny .lab {
+    font-size: 0.6875rem;
+  }
+  .sp .lab.none {
+    top: 50%;
+    left: 50%;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #b3b3b3;
+  }
+  .sp .void {
+    fill: none;
+    stroke: #5a5a5a;
+    stroke-width: 0.8px;
+    stroke-dasharray: 2.2 2.2;
+  }
+  .sp .slice.is-hover {
+    transform: translate(var(--dx), var(--dy));
+    filter: brightness(1.1);
+  }
+  .sp .pie:has(.is-hover) .slice:not(.is-hover) {
+    opacity: 0.5;
+  }
+  .sp .slice.is-selected {
+    transform: translate(var(--dx), var(--dy));
+    stroke: #ffffff;
+    stroke-width: 0.9px;
+  }
+
+  /* The legend table: one row for each slice, with a radio button inside the name */
+  .sp .legendset {
+    min-width: 0;
+    width: 100%;
+    padding: 0;
+    border: 0;
+  }
+  .sp .legend {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+  .sp .legend caption {
+    padding-bottom: 8px;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    text-align: left;
+    color: #b3b3b3;
+  }
+  .sp .legend th,
+  .sp .legend td {
+    padding: 0 8px;
+    border-bottom: 1px solid #2a2a2a;
+    font-weight: 400;
+    text-align: left;
+  }
+  .sp .legend thead th {
+    height: 32px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #a3a3a3;
+  }
+  .sp .legend tbody th {
+    padding: 0;
+  }
+  .sp .legend tfoot th,
+  .sp .legend tfoot td {
+    height: 44px;
+    font-weight: 600;
+    border-bottom: 0;
+  }
+  .sp .legend .num,
+  .sp .mini .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .sp .row:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .sp .row:has(input:checked) {
+    background: rgba(124, 183, 255, 0.16);
+  }
+  .sp .pick {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 8px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .sp .who {
+    display: grid;
+    line-height: 1.25;
+  }
+  .sp .sub {
+    font-size: 0.75rem;
+    color: #a3a3a3;
+  }
+  .sp .detail {
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    color: #e6e6e6;
+  }
+  .sp .detail span {
+    display: none;
+  }
+  .sp .detail .d0 {
+    display: inline;
+    color: #b3b3b3;
+  }
+
+  /* Pictures of one state */
+  .sp .pairing {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+  }
+  .sp .mlist {
+    display: grid;
+    flex: 1 1 8rem;
+    gap: 2px;
+    min-width: 0;
+  }
+  .sp .mrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 30px;
+    padding: 0 8px;
+    border-radius: 6px;
+    font-size: 0.8125rem;
+  }
+  .sp .mrow .pv {
+    margin-left: auto;
+    color: #b3b3b3;
+  }
+  .sp .mrow.is-hovered {
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .sp .mrow.is-picked {
+    background: rgba(124, 183, 255, 0.16);
+  }
+  .sp .pickpic {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 8px;
+    border-radius: 8px;
+    font-size: 0.875rem;
+  }
+  .sp .pickpic .pv {
+    margin-left: auto;
+    font-size: 0.8125rem;
+    color: #b3b3b3;
+  }
+  .sp .pickpic.is-selected {
+    background: rgba(124, 183, 255, 0.16);
+  }
+  .sp .duo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+  }
+  .sp .emptybox {
+    display: block;
+  }
+  .sp .mini {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+  .sp .mini caption {
+    padding-bottom: 4px;
+    font-size: 0.8125rem;
+    text-align: left;
+    color: #b3b3b3;
+  }
+  .sp .mini th,
+  .sp .mini td {
+    padding: 8px 0;
+    border-bottom: 1px solid #2a2a2a;
+    font-weight: 400;
+    text-align: left;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .slice {
+      transition:
+        transform 0.18s ease,
+        opacity 0.18s ease,
+        filter 0.18s ease;
+    }
+    .sp .row {
+      transition: background-color 0.12s ease;
+    }
+  }
+
+  .sp .lb1 {
+    left: 77.13%;
+    top: 39.26%;
+  }
+  .sp .s1 {
+    --dx: 2.23px;
+    --dy: -0.88px;
+  }
+  .sp .lb2 {
+    left: 50%;
+    top: 79.18%;
+  }
+  .sp .s2 {
+    --dx: 0px;
+    --dy: 2.4px;
+  }
+  .sp .lb3 {
+    left: 21.98%;
+    top: 58.14%;
+  }
+  .sp .s3 {
+    --dx: -2.3px;
+    --dy: 0.67px;
+  }
+  .sp .lb4 {
+    left: 26.4%;
+    top: 32.85%;
+  }
+  .sp .s4 {
+    --dx: -1.94px;
+    --dy: -1.41px;
+  }
+  .sp .lb5 {
+    left: 40.81%;
+    top: 18.37%;
+  }
+  .sp .s5 {
+    --dx: -0.67px;
+    --dy: -2.3px;
+  }
+  .sp .chart:has(.r1:hover) .s1,
+  .sp .chart:has(.h1:hover) .s1,
+  .sp .chart:has(#a1:focus-visible) .s1 {
+    transform: translate(var(--dx), var(--dy));
+    filter: brightness(1.1);
+  }
+  .sp .chart:has(.r1:hover) .slice:not(.s1),
+  .sp .chart:has(.h1:hover) .slice:not(.s1),
+  .sp .chart:has(#a1:focus-visible) .slice:not(.s1) {
+    opacity: 0.5;
+  }
+  .sp .chart:has(#a1:checked) .s1 {
+    transform: translate(var(--dx), var(--dy));
+    stroke: #ffffff;
+    stroke-width: 0.9px;
+  }
+  .sp .chart:has(.h1:hover) .r1 {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .sp .chart:has(#a1:checked) .d1 {
+    display: inline;
+  }
+  .sp .chart:has(#a1:checked) .d0 {
+    display: none;
+  }
+  .sp .chart:has(.r2:hover) .s2,
+  .sp .chart:has(.h2:hover) .s2,
+  .sp .chart:has(#a2:focus-visible) .s2 {
+    transform: translate(var(--dx), var(--dy));
+    filter: brightness(1.1);
+  }
+  .sp .chart:has(.r2:hover) .slice:not(.s2),
+  .sp .chart:has(.h2:hover) .slice:not(.s2),
+  .sp .chart:has(#a2:focus-visible) .slice:not(.s2) {
+    opacity: 0.5;
+  }
+  .sp .chart:has(#a2:checked) .s2 {
+    transform: translate(var(--dx), var(--dy));
+    stroke: #ffffff;
+    stroke-width: 0.9px;
+  }
+  .sp .chart:has(.h2:hover) .r2 {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .sp .chart:has(#a2:checked) .d2 {
+    display: inline;
+  }
+  .sp .chart:has(#a2:checked) .d0 {
+    display: none;
+  }
+  .sp .chart:has(.r3:hover) .s3,
+  .sp .chart:has(.h3:hover) .s3,
+  .sp .chart:has(#a3:focus-visible) .s3 {
+    transform: translate(var(--dx), var(--dy));
+    filter: brightness(1.1);
+  }
+  .sp .chart:has(.r3:hover) .slice:not(.s3),
+  .sp .chart:has(.h3:hover) .slice:not(.s3),
+  .sp .chart:has(#a3:focus-visible) .slice:not(.s3) {
+    opacity: 0.5;
+  }
+  .sp .chart:has(#a3:checked) .s3 {
+    transform: translate(var(--dx), var(--dy));
+    stroke: #ffffff;
+    stroke-width: 0.9px;
+  }
+  .sp .chart:has(.h3:hover) .r3 {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .sp .chart:has(#a3:checked) .d3 {
+    display: inline;
+  }
+  .sp .chart:has(#a3:checked) .d0 {
+    display: none;
+  }
+  .sp .chart:has(.r4:hover) .s4,
+  .sp .chart:has(.h4:hover) .s4,
+  .sp .chart:has(#a4:focus-visible) .s4 {
+    transform: translate(var(--dx), var(--dy));
+    filter: brightness(1.1);
+  }
+  .sp .chart:has(.r4:hover) .slice:not(.s4),
+  .sp .chart:has(.h4:hover) .slice:not(.s4),
+  .sp .chart:has(#a4:focus-visible) .slice:not(.s4) {
+    opacity: 0.5;
+  }
+  .sp .chart:has(#a4:checked) .s4 {
+    transform: translate(var(--dx), var(--dy));
+    stroke: #ffffff;
+    stroke-width: 0.9px;
+  }
+  .sp .chart:has(.h4:hover) .r4 {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .sp .chart:has(#a4:checked) .d4 {
+    display: inline;
+  }
+  .sp .chart:has(#a4:checked) .d0 {
+    display: none;
+  }
+  .sp .chart:has(.r5:hover) .s5,
+  .sp .chart:has(.h5:hover) .s5,
+  .sp .chart:has(#a5:focus-visible) .s5 {
+    transform: translate(var(--dx), var(--dy));
+    filter: brightness(1.1);
+  }
+  .sp .chart:has(.r5:hover) .slice:not(.s5),
+  .sp .chart:has(.h5:hover) .slice:not(.s5),
+  .sp .chart:has(#a5:focus-visible) .slice:not(.s5) {
+    opacity: 0.5;
+  }
+  .sp .chart:has(#a5:checked) .s5 {
+    transform: translate(var(--dx), var(--dy));
+    stroke: #ffffff;
+    stroke-width: 0.9px;
+  }
+  .sp .chart:has(.h5:hover) .r5 {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .sp .chart:has(#a5:checked) .d5 {
+    display: inline;
+  }
+  .sp .chart:has(#a5:checked) .d0 {
+    display: none;
+  }
+  .sp .c6 {
+    fill: #ffe066;
+  }
+  .sp .sw.c6 {
+    background: #ffe066;
+  }
+  .sp .c7 {
+    fill: #c3a6ff;
+  }
+  .sp .sw.c7 {
+    background: #c3a6ff;
+  }
+  .sp .c8 {
+    fill: #5eead4;
+  }
+  .sp .sw.c8 {
+    background: #5eead4;
+  }
+  .sp .c9 {
+    fill: #ff8a80;
+  }
+  .sp .sw.c9 {
+    background: #ff8a80;
+  }
+  .sp .c10 {
+    fill: #a3e635;
+  }
+  .sp .sw.c10 {
+    background: #a3e635;
+  }
+  .sp .c11 {
+    fill: #fb7185;
+  }
+  .sp .sw.c11 {
+    background: #fb7185;
+  }
+  .sp .c12 {
+    fill: #94a3b8;
+  }
+  .sp .sw.c12 {
+    background: #94a3b8;
+  }
+</style>

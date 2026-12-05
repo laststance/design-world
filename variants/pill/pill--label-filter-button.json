@@ -1,0 +1,13 @@
+{
+  "id": "pill--label-filter-button",
+  "entry": "pill",
+  "title": "Status, filter, removable and button pills",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "The four jobs of a pill, each working: a status label, a filter you toggle, a pill you remove, and a button, with every state named.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "pill/label-filter-button.html",
+  "position": 1
+}

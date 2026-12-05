@@ -1,0 +1,46 @@
+- main:
+  - region "Text scramble":
+    - paragraph: Incoming message
+    - heading "Access granted" [level=1]
+    - paragraph: Each letter churns through random glyphs, then locks onto its real character, from the left.
+    - paragraph:
+      - text: "State:"
+      - strong: Reduced motion
+    - status: The system asks for less motion, so Decode is off and a chosen phrase is swapped in at once.
+    - button "Decode" [disabled]
+    - paragraph: Phrase
+    - radiogroup "Phrase":
+      - radio "Access" [checked]
+      - radio "Signal"
+      - radio "Vault"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the text scramble, held still and named. Use the line above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Resolved" [level=3]
+        - paragraph: Every letter shows its real character in bright text. Decode is ready, and hovering or focusing it starts a run.
+      - listitem:
+        - heading "Scrambling" [level=3]
+        - paragraph: "No letter has settled yet: each one churns through random glyphs in dim text, and the spaces hold their place."
+      - listitem:
+        - heading "Settling" [level=3]
+        - paragraph: The letters lock onto their real characters one after another from the left, while the rest keep churning.
+      - listitem:
+        - heading "Replay" [level=3]
+        - paragraph: After the first run the control reads Replay. Pressing it starts over with other glyphs, even in the middle of a run.
+      - listitem:
+        - heading "Reduced motion" [level=3]
+        - paragraph: "When the system asks for less motion nothing churns: a phrase is swapped in at once and Decode is dashed and dim."
+      - listitem:
+        - heading "Phrase chosen" [level=3]
+        - paragraph: The chosen phrase of the picker is white with dark text; the others are outlined. Choosing one starts a run on it.
+      - listitem:
+        - heading "Button hover" [level=3]
+        - paragraph: "The pointer is over a control: its border and surface get lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Button press" [level=3]
+        - paragraph: "A mouse button or a finger is down on a control: its surface turns darker and its border brighter."
+      - listitem:
+        - heading "Button focus" [level=3]
+        - paragraph: "The keyboard is on a control: a white outline stands off its edge."

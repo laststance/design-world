@@ -1,0 +1,91 @@
+- main:
+  - heading "Level indicators" [level=1]
+  - paragraph: A bar, a row of segments, a row of stars or a strip of ticks that shows a value inside a known range. Capacity bars turn amber and red past their warning and critical marks. Only the rating can be changed.
+  - heading "Continuous capacity" [level=2]
+  - paragraph: "One smooth bar for how much of a space is used. Each row says its zone in words as well as in colour: green below the warning mark at 60, amber up to the critical mark at 85, red above it."
+  - text: Empty 0 of 100 GB used
+  - meter "Empty": 0 of 100 GB used
+  - text: Low 12 of 100 GB used, normal zone
+  - meter "Low": 12 of 100 GB used, normal zone
+  - text: Normal 42 of 100 GB used, normal zone
+  - meter "Normal": 42 of 100 GB used, normal zone
+  - text: High 78 of 100 GB used, warning zone
+  - meter "High": 78 of 100 GB used, warning zone
+  - text: Critical 96 of 100 GB used, critical zone
+  - meter "Critical": 96 of 100 GB used, critical zone
+  - text: Full 100 of 100 GB used, critical zone
+  - meter "Full": 100 of 100 GB used, critical zone
+  - heading "Discrete capacity" [level=2]
+  - paragraph: The same value in whole segments. A segment is lit only when the level has reached all of it. The warning mark is at 12 segments and the critical mark at 16.
+  - text: Empty 0 of 20 segments
+  - meter "Empty": 0 of 20 segments
+  - text: Normal 9 of 20 segments, normal zone
+  - meter "Normal": 9 of 20 segments, normal zone
+  - text: High 15 of 20 segments, warning zone
+  - meter "High": 15 of 20 segments, warning zone
+  - text: Critical 19 of 20 segments, critical zone
+  - meter "Critical": 19 of 20 segments, critical zone
+  - text: Full 20 of 20 segments, critical zone
+  - meter "Full": 20 of 20 segments, critical zone
+  - heading "Relevancy" [level=2]
+  - paragraph: "A small strip of ticks for how well a result matches. It has no warning or critical zone: more ticks always means a closer match."
+  - text: Best match 96 of 100, a close match
+  - meter "Best match": 96 of 100, a close match
+  - text: Good match 62 of 100, a fair match
+  - meter "Good match": 62 of 100, a fair match
+  - text: Weak match 18 of 100, a loose match
+  - meter "Weak match": 18 of 100, a loose match
+  - heading "Inactive capacity (disabled)" [level=2]
+  - paragraph: A capacity bar that is switched off drops its colours to grey, so no zone is shown.
+  - heading "Rating (editable)" [level=2]
+  - paragraph: Press a star to set the rating, or Tab in and use the arrow keys. Clear sets it back to none. Pointing at a star previews the rating it would give.
+  - group "Rate this swap table":
+    - text: Rate this swap table
+    - radio "1 star"
+    - text: 1 star
+    - radio "2 stars"
+    - text: 2 stars
+    - radio "3 stars" [checked]
+    - text: 3 stars
+    - radio "4 stars"
+    - text: 4 stars
+    - radio "5 stars"
+    - text: 5 stars
+    - radio "Clear"
+    - text: Clear
+  - paragraph: 3 of 5 stars.
+  - heading "Hover (held on)" [level=2]
+  - paragraph: The stars up to the one under the pointer fill in as a preview, before anything is chosen. Point at a star above for the real one.
+  - paragraph: Preview of 4 of 5 stars.
+  - heading "Focus (held on)" [level=2]
+  - paragraph: A blue ring around the star that holds the keyboard focus. Tab into the rating above for the real ring.
+  - paragraph: Focus on star 3 of 5.
+  - heading "Empty and full ratings" [level=2]
+  - paragraph: No star lit means no rating. All five lit is the top of the range. Both are read by a screen reader as text.
+  - text: Empty 0 of 5 stars
+  - img "0 of 5 stars"
+  - text: Full 5 of 5 stars
+  - img "5 of 5 stars"
+  - heading "Disabled (locked)" [level=2]
+  - paragraph: A locked rating keeps its value but dims, takes no press and is skipped by Tab.
+  - group "Rating, locked":
+    - text: Rating, locked
+    - radio "1 star" [disabled]
+    - text: 1 star
+    - radio "2 stars" [disabled]
+    - text: 2 stars
+    - radio "3 stars" [disabled]
+    - text: 3 stars
+    - radio "4 stars" [checked] [disabled]
+    - text: 4 stars
+    - radio "5 stars" [disabled]
+    - text: 5 stars
+    - radio "Clear" [disabled]
+    - text: Clear
+  - heading "Zones and thresholds" [level=2]
+  - paragraph: "The parts of a capacity bar: the filled level, the warning mark and the critical mark."
+  - list:
+    - listitem: "Normal zone: from 0 up to the warning mark"
+    - listitem: "Warning zone: from 60 up to the critical mark"
+    - listitem: "Critical zone: from 85 to the top"
+    - listitem: "Filled level: 42 here, in the normal zone"

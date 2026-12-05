@@ -1,0 +1,97 @@
+---
+title: 'Save Panel'
+description: 'A save panel is the sheet in a Mac app that asks for a name, a place and sometimes a format before a new file is written.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Save dialog'
+  - 'Save-As panel'
+  - 'NSSavePanel'
+describedAs:
+  - 'the window that comes down when I save a new document and asks what to call it'
+  - 'the small chevron beside the file name that unfolds a whole folder browser'
+  - 'the box where I type a name and choose which folder the file goes in'
+  - 'the dropdown under the name that picks whether I save it as text or as a table'
+  - 'the Mac screen with a list of places down the left that appears when I press Save As'
+describedAsJa:
+  - '書類を新しく保存するときに上から下りてきて、名前を聞いてくる画面'
+  - 'ファイル名の欄の横にある小さな矢印で、押すとフォルダの一覧が広がるもの'
+  - '名前を打ち込んで、どのフォルダに入れるかを選ぶ箱'
+  - '名前の下にあって、テキストか表かなど保存のしかたを選ぶプルダウン'
+  - '「別名で保存」を押すと出る、左に場所の一覧が並んだMacの画面'
+notTheSameAs:
+  - entry: file-upload
+    difference: 'picks a file to bring in, where a save panel names and places a file going out'
+usedFor: 'Any app that makes files asks here before it writes one: a text editor, a drawing tool, a spreadsheet. The panel gathers the three facts the app needs, a name, a folder and a format, in one place that people know from every other app. It also guards against overwriting, since saving under a name that is taken raises a Replace alert first.'
+checks:
+  - 'Save stays disabled while the name field is empty.'
+  - 'The chevron next to the name expands the panel into a file browser and folds it back.'
+  - 'Saving under a name that is already taken raises a Replace alert before anything is overwritten.'
+  - 'In the file browser, folders can be opened and files are dimmed.'
+  - 'Every field has a visible label that a screen reader reads with it.'
+read:
+  - title: 'Save Panel'
+    url: 'https://namethatui.com/macos/save-panel'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'the parts of the panel by name: the name field, the disclosure button and the format pop-up'
+  - title: 'NSSavePanel'
+    url: 'https://developer.apple.com/documentation/appkit/nssavepanel'
+    publisher: 'Apple Developer Documentation'
+    kind: 'Documentation'
+    lookFor: 'what the panel collects, when an app presents it, and how an app adds options of its own'
+  - title: 'Window: showSaveFilePicker() method'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/API/Window/showSaveFilePicker'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the web version of the same dialog and the options it takes, such as a suggested name and the allowed file types'
+see: []
+platform: desktop
+tier: 2
+search:
+  keywords:
+    - save dialog
+    - save-as panel
+    - nssavepanel
+    - window
+    - comes
+    - down
+    - i
+    - new
+    - document
+    - asks
+    - what
+    - call
+    - small
+    - chevron
+    - file
+    - name
+    - unfolds
+    - whole
+    - folder
+    - browser
+    - box
+    - type
+    - choose
+    - goes
+    - dropdown
+    - picks
+    - whether
+    - text
+    - table
+    - mac
+    - screen
+    - list
+    - places
+    - left
+    - appears
+    - press
+    - 書類を新しく保存するときに上から下りてきて、名前を聞いてくる画面
+    - ファイル名の欄の横にある小さな矢印で、押すとフォルダの一覧が広がるもの
+    - 名前を打ち込んで、どのフォルダに入れるかを選ぶ箱
+    - 名前の下にあって、テキストか表かなど保存のしかたを選ぶプルダウン
+    - 「別名で保存」を押すと出る、左に場所の一覧が並んだMacの画面
+---
+
+<EntryPage />

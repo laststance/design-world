@@ -1,0 +1,13 @@
+{
+  "id": "typewriter--headline",
+  "entry": "typewriter",
+  "title": "Typed headline",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A headline types, rests and deletes through three lines behind a caret that is solid while it works and blinks while it waits, with Pause, Replay and Skip to end and every state held still and named under it.",
+  "platform": "web",
+  "movesByItself": true,
+  "stillState": "open",
+  "specimen": "typewriter/Typewriter.tsx",
+  "position": 1
+}
