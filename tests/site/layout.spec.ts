@@ -4,100 +4,51 @@ import type { Locator } from '@playwright/test'
 /** The window height for the width checks; any height shows the same sideways overflow. */
 const WINDOW_HEIGHT_PX = 900
 
-test('no page scrolls sideways at 320, 360, 390, 720, 1280 and 1440 px wide', async ({
-  page,
-}) => {
-  // Arrange
-  const paths = [
-    '/',
-    '/atlas/components',
-    '/atlas/components/drawer',
-    '/decisions/drawer-over-or-beside',
-    '/licence',
-    '/systems',
-    '/systems/astryx',
-    '/systems/primer',
-    '/systems/airbnb',
-  ]
-  const windowWidthsPx = [320, 360, 390, 720, 1280, 1440]
-  const sidewaysOverflowPx: Record<string, number> = {}
+// One test for each page, so that the page that overflows names itself and a slow browser has time for its six windows
+for (const path of [
+  '/',
+  '/atlas/components',
+  '/atlas/components/drawer',
+  '/decisions/drawer-over-or-beside',
+  '/licence',
+  '/systems',
+  '/systems/astryx',
+  '/systems/primer',
+  '/systems/airbnb',
+]) {
+  test(`${path} does not scroll sideways at 320, 360, 390, 720, 1280 and 1440 px wide`, async ({
+    page,
+  }) => {
+    // Arrange
+    const sidewaysOverflowPx: Record<number, number> = {}
 
-  // Act
-  // Measure each page at each width: how far its content reaches past the window's right edge
-  for (const path of paths) {
+    // Act
     // A window of each width a reader may use, from a small phone's to a wide screen's
-    for (const windowWidthPx of windowWidthsPx) {
+    for (const windowWidthPx of [320, 360, 390, 720, 1280, 1440]) {
       await page.setViewportSize({
         width: windowWidthPx,
         height: WINDOW_HEIGHT_PX,
       })
       await page.goto(path)
-      sidewaysOverflowPx[`${path} at ${windowWidthPx}`] = await page.evaluate(
+      // How far the content reaches past the window's right edge
+      sidewaysOverflowPx[windowWidthPx] = await page.evaluate(
         () =>
           document.documentElement.scrollWidth -
           document.documentElement.clientWidth,
       )
     }
-  }
 
-  // Assert
-  expect(sidewaysOverflowPx).toEqual({
-    '/ at 320': 0,
-    '/ at 360': 0,
-    '/ at 390': 0,
-    '/ at 720': 0,
-    '/ at 1280': 0,
-    '/ at 1440': 0,
-    '/atlas/components at 320': 0,
-    '/atlas/components at 360': 0,
-    '/atlas/components at 390': 0,
-    '/atlas/components at 720': 0,
-    '/atlas/components at 1280': 0,
-    '/atlas/components at 1440': 0,
-    '/atlas/components/drawer at 320': 0,
-    '/atlas/components/drawer at 360': 0,
-    '/atlas/components/drawer at 390': 0,
-    '/atlas/components/drawer at 720': 0,
-    '/atlas/components/drawer at 1280': 0,
-    '/atlas/components/drawer at 1440': 0,
-    '/decisions/drawer-over-or-beside at 320': 0,
-    '/decisions/drawer-over-or-beside at 360': 0,
-    '/decisions/drawer-over-or-beside at 390': 0,
-    '/decisions/drawer-over-or-beside at 720': 0,
-    '/decisions/drawer-over-or-beside at 1280': 0,
-    '/decisions/drawer-over-or-beside at 1440': 0,
-    '/licence at 320': 0,
-    '/licence at 360': 0,
-    '/licence at 390': 0,
-    '/licence at 720': 0,
-    '/licence at 1280': 0,
-    '/licence at 1440': 0,
-    '/systems at 320': 0,
-    '/systems at 360': 0,
-    '/systems at 390': 0,
-    '/systems at 720': 0,
-    '/systems at 1280': 0,
-    '/systems at 1440': 0,
-    '/systems/astryx at 320': 0,
-    '/systems/astryx at 360': 0,
-    '/systems/astryx at 390': 0,
-    '/systems/astryx at 720': 0,
-    '/systems/astryx at 1280': 0,
-    '/systems/astryx at 1440': 0,
-    '/systems/primer at 320': 0,
-    '/systems/primer at 360': 0,
-    '/systems/primer at 390': 0,
-    '/systems/primer at 720': 0,
-    '/systems/primer at 1280': 0,
-    '/systems/primer at 1440': 0,
-    '/systems/airbnb at 320': 0,
-    '/systems/airbnb at 360': 0,
-    '/systems/airbnb at 390': 0,
-    '/systems/airbnb at 720': 0,
-    '/systems/airbnb at 1280': 0,
-    '/systems/airbnb at 1440': 0,
+    // Assert
+    expect(sidewaysOverflowPx).toEqual({
+      320: 0,
+      360: 0,
+      390: 0,
+      720: 0,
+      1280: 0,
+      1440: 0,
+    })
   })
-})
+}
 
 test('no text on the Drawer page is set smaller than the smallest label, 13 px', async ({
   page,
