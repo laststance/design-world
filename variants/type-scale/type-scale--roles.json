@@ -1,0 +1,14 @@
+{
+  "id": "type-scale--roles",
+  "entry": "type-scale",
+  "title": "Text roles",
+  "origin": "original",
+  "credit": "Made for this site, December 2026, from the idea of a token story in laststance/mui-storybook",
+  "added": "2026-12-06",
+  "keptBecause": "Eight text roles from display to overline, each drawn in its own style beside its size, line height, weight and letter spacing, a laptop and a phone form of the two largest, and one page made from five roles.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "type-scale/roles.html",
+  "position": 2
+}

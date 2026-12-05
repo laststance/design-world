@@ -1,0 +1,44 @@
+- main:
+  - heading "Two columns" [level=1]
+  - paragraph: A page split into two side-by-side columns, a main text and its companion. The split can be equal or lopsided, the gap can grow, and on a narrow window the two can stack in the order of the source.
+  - 'heading "Try it: ratio, gap and narrow window" [level=2]'
+  - group "Ratio":
+    - text: Ratio
+    - radio "Equal" [checked]
+    - text: Equal
+    - radio "Left-heavy"
+    - text: Left-heavy
+    - radio "Right-heavy"
+    - text: Right-heavy
+  - group "Gap":
+    - text: Gap
+    - radio "Normal" [checked]
+    - text: Normal
+    - radio "Large"
+    - text: Large
+  - group "When the frame is narrow":
+    - text: When the frame is narrow
+    - radio "Stack" [checked]
+    - text: Stack
+    - radio "Stay two columns"
+    - text: Stay two columns
+  - paragraph: "grid-template-columns: 1fr 1fr gap: 16px"
+  - paragraph: "Frame now: two columns side by side"
+  - article "Guide text":
+    - heading "Set up the harbour map" [level=3]
+    - paragraph: Start with the empty map and add one pier at a time. Each pier takes a name, a length and the side of the water it sits on.
+    - paragraph: Save after every pier. The map keeps the last ten saves, so a wrong pier is one step back.
+  - complementary "Key terms":
+    - heading "Key terms" [level=3]
+    - term: Pier
+    - definition: A walkway into the water.
+    - term: Berth
+    - definition: A place beside a pier for one boat.
+    - term: Save
+    - definition: One of the last ten states.
+  - heading "At 1280 px" [level=2]
+  - paragraph: 1fr 1fr Two columns, a wide measure for each.
+  - heading "At 768 px" [level=2]
+  - paragraph: 1fr 1fr Two columns, the gap kept small.
+  - heading "At 390 px" [level=2]
+  - paragraph: "1fr Stacked: the left text first, then the right."

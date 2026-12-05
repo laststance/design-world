@@ -1,0 +1,16 @@
+{
+  "id": "bulk-action-bar--smart-select",
+  "entry": "bulk-action-bar",
+  "title": "Smart select",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "keptBecause": "A menu beside the master check box selects by state or shelf with counts, and a banner offers every pack once a search has hidden some, so no one ticks fewer than they think.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "bulk-action-bar/SmartSelect.tsx",
+  "added": "2026-12-06",
+  "position": 6,
+  "chosen": false,
+  "sourceHash": "65c15323e3fcbe8672ba45eab14b746c3ecd83d066b0c8440ec3aa6d37c4d3a6"
+}

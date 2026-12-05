@@ -45,6 +45,40 @@ export const AREA_LABELS: Readonly<Record<AreaId, string>> = {
   systems: 'Systems',
 }
 
+/**
+ * One sentence for each area, in the site's own words: what the area holds, with a few of the things in it. Every
+ * list of areas (the home page's rows, the Atlas's tiles) shows it under the area's name, and so does the area's own
+ * index page, whose `description` says the same sentence (`lib/area-descriptions.test.ts` fails when the two differ).
+ * Written once here, because Blume reads a page's description from its frontmatter and never from this module.
+ */
+export const AREA_DESCRIPTIONS: Readonly<Record<AreaId, string>> = {
+  components:
+    'The parts an interface is built from, such as buttons, menus, dialogs and tables.',
+  patterns:
+    'Recurring solutions made of several parts, such as a command palette or an empty state.',
+  interactions:
+    'What happens at one moment of use: a hover, a press, a drag or a shortcut key.',
+  layout:
+    'How a page and its parts are arranged: grids, columns, containers and the space between them.',
+  typography:
+    'How text is set, sized and spaced: scale, weight, line length and the shapes of letters.',
+  color:
+    'How colour is chosen, named and combined, from contrast ratios to gradients.',
+  motion:
+    'How things move and how long they take: easing, durations and the animations built from them.',
+  effects:
+    'Visual effects drawn with CSS, such as shadows, blurs and rounded corners.',
+  styles: 'The named looks of interfaces, from flat design to liquid glass.',
+  pages:
+    'The kinds of page and screen, such as a sign-in page, a product page or a checkout.',
+  ux: 'The laws, principles and writing rules of user experience.',
+  accessibility:
+    'What makes an interface usable by everyone: names, focus, contrast and the tree a screen reader reads.',
+  devices:
+    'How an interface adapts to a device and its input: breakpoints, touch targets and layouts for a phone or a tablet.',
+  systems: 'The design systems, one page for each.',
+}
+
 /** An area id, as an entry's `area` key and the area index's `<AreaEntries area="...">` give it. */
 export const AREA = z.enum(AREA_IDS)
 

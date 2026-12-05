@@ -1,0 +1,16 @@
+{
+  "id": "applied-filters--filter-chips",
+  "entry": "applied-filters",
+  "title": "Filter chips",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "keptBecause": "One Filter button with a count opens the choices, and each filter in force stays in sight as a removable chip, which makes the state explicit at the price of more chrome.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "applied-filters/FilterChips.tsx",
+  "added": "2026-12-06",
+  "position": 3,
+  "chosen": false,
+  "sourceHash": "d37da5b70762ca60b4045da92b843e330001862e4159411cc565e59047f67ad7"
+}

@@ -1,10 +1,15 @@
 ---
 /**
- * The Atlas index's list: the areas with something published, each linked with its number of entries, and under it
- * the link to every entry by name ("Browse all entries", the A to Z index) while an entry is published.
+ * The Atlas index's body, in the site's frame at the whole width: the opening (the eyebrow, the headline at the display
+ * step, the lead, the counts and the main action, the white pill to every entry by name), one tile for each area with
+ * something published (a still of one of its variants, its name as the tile's link, its number of entries and its
+ * sentence), and the newest decisions. "Nothing is published yet." alone replaces the tiles while there is none, so
+ * that the page links nowhere empty.
  *
- * Registered as an MDX component in components.ts and used in content/atlas/index.mdx; Blume renders it at build
- * time. The page's Markdown copy comes from its serializer, {@link atlasAreasMarkdown}.
+ * Registered as an MDX component in components.ts and used as the only body of `content/atlas/index.mdx`, from which
+ * Blume writes the page's Markdown copy ({@link atlasAreasMarkdown}), search record and `llms.txt` line; the route
+ * `pages/atlas/index.astro` renders this component itself, in the frame of the whole width, where it outranks Blume's
+ * own page.
  *
  * @example
  * ```mdx
@@ -12,31 +17,70 @@
  * ```
  */
 import { loadCatalog } from '../../lib/catalog.ts'
-import { browseAllEntriesLink, liveAreaLinks } from './index-lists.ts'
-import LinkRows from './LinkRows.astro'
+import {
+  ATLAS_EYEBROW,
+  ATLAS_HEADLINE,
+  ATLAS_LEAD,
+  atlasOpening,
+  atlasTiles,
+} from './atlas-view.ts'
+import './atlas.css'
+import DecisionLinks from './DecisionLinks.astro'
+import { NOTHING_PUBLISHED } from './index-lists.ts'
+import '../page-opening/page-opening.css'
+import './index-page.css'
 
 const catalog = loadCatalog()
-const rows = liveAreaLinks(catalog).map((link) => ({
-  title: link.label,
-  address: link.address,
-  note: link.entryCount,
-  titleStyle: link.titleStyle,
-}))
-const browse = browseAllEntriesLink(catalog)
+const { counts, mainAction } = atlasOpening(catalog)
+const tiles = atlasTiles(catalog)
 ---
 
-<LinkRows rows={rows} />
-{browse !== null && (
-  <div class="atlas-browse not-prose">
-    <a class="pill" href={browse.address}>
-      {browse.label}
-    </a>
+<div class="index-page atlas-page" data-atlas-page data-index-page>
+  <div class="page-opening not-prose" data-page-opening>
+    <p class="page-kicker">{ATLAS_EYEBROW}</p>
+    <h1 class="page-title">{ATLAS_HEADLINE}</h1>
+    <p class="page-lead">{ATLAS_LEAD}</p>
+    {counts !== null && (
+      <ul class="page-facts">
+        <li>{counts}</li>
+      </ul>
+    )}
+    {mainAction !== null && (
+      <div class="page-actions">
+        <a class="pill pill-main" href={mainAction.address}>
+          {mainAction.label}
+        </a>
+      </div>
+    )}
   </div>
-)}
-
-<style>
-  /* The way to every entry by name stands under the areas, a control of its own and no row of the list. */
-  .atlas-browse {
-    margin-top: var(--space-24);
-  }
-</style>
+  {tiles.length > 0 ? (
+    <ul class="atlas-tiles not-prose">
+      {tiles.map((tile) => (
+        <li class="atlas-tile" data-area-id={tile.id}>
+          <span class="atlas-tile-art">
+            {tile.cover !== null && tile.cover.still !== null && (
+              <img
+                alt=""
+                decoding="async"
+                height={tile.cover.stillHeight}
+                loading={tile.cover.loading}
+                src={tile.cover.still}
+                width={tile.cover.stillWidth}
+              />
+            )}
+          </span>
+          <a class="atlas-tile-link" href={tile.address}>
+            <span class="atlas-tile-title" style={tile.titleStyle}>
+              {tile.label}
+            </span>
+          </a>
+          <p class="atlas-tile-count">{tile.entryCount}</p>
+          <p class="atlas-tile-description">{tile.description}</p>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p class="index-empty not-prose">{NOTHING_PUBLISHED}</p>
+  )}
+  <DecisionLinks />
+</div>

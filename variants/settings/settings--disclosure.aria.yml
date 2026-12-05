@@ -1,0 +1,74 @@
+- main:
+  - 'heading "Settings: collapsible sections" [level=1]'
+  - paragraph: The sections of a small settings window are headings that fold. Opening one folds the one that was open.
+  - heading "Rest" [level=2]
+  - paragraph: "Each section is a heading with an arrow. Press a heading, or Tab to it and press Enter or Space: it opens and the one that was open closes."
+  - group "Fernbook settings, collapsible sections":
+    - text: Settings
+    - group:
+      - text: Application Open at login Start Fernbook when you sign in.
+      - switch "Open at login Start Fernbook when you sign in."
+      - text: Show in menu bar Keep a small icon in the menu bar.
+      - switch "Show in menu bar Keep a small icon in the menu bar." [checked]
+      - text: Hide Dock icon Run without an icon in the Dock.
+      - switch "Hide Dock icon Run without an icon in the Dock."
+      - text: Keep on every desktop Stay visible when you switch desktops, full-screen ones too.
+      - switch "Keep on every desktop Stay visible when you switch desktops, full-screen ones too."
+      - text: Window size Drag an edge to resize, or go back to the first size.
+      - button "Restore default size"
+    - group: Writing
+    - group: Appearance
+    - group: Shortcuts
+  - heading "All collapsed" [level=2]
+  - paragraph: Every section closed shows the whole map of the window in four lines. These open one by one and stay open.
+  - group "All sections collapsed":
+    - group: Application
+    - group: Writing
+    - group: Appearance
+    - group: Shortcuts
+  - heading "Hover" [level=2]
+  - paragraph: The row under the pointer lightens and the switch gets a halo. The second window holds it on.
+  - group "Hover, live":
+    - text: Show in menu bar Keep a small icon in the menu bar.
+    - switch "Show in menu bar Keep a small icon in the menu bar." [checked]
+  - group "Hover, held on":
+    - text: Show in menu bar Keep a small icon in the menu bar.
+    - switch "Show in menu bar Keep a small icon in the menu bar." [checked]
+  - heading "Focus" [level=2]
+  - paragraph: Tab to a switch for the real ring. The second window holds the ring on.
+  - group "Focus, live":
+    - text: Check spelling Underline words that look wrong.
+    - switch "Check spelling Underline words that look wrong." [checked]
+  - group "Focus, held on":
+    - text: Check spelling Underline words that look wrong.
+    - switch "Check spelling Underline words that look wrong." [checked]
+  - heading "Press" [level=2]
+  - paragraph: While the switch is held down its knob stretches. The change applies when it is let go, with no Save button.
+  - group "Press, live":
+    - text: Roomy lines Add space between lines.
+    - switch "Roomy lines Add space between lines."
+  - group "Press, held on":
+    - text: Roomy lines Add space between lines.
+    - switch "Roomy lines Add space between lines."
+  - heading "Disabled" [level=2]
+  - paragraph: A setting that cannot change stays on screen and says why, so nobody hunts for it.
+  - group "Disabled":
+    - text: Keep on every desktop Not available while the window is full screen.
+    - switch "Keep on every desktop Not available while the window is full screen." [disabled]
+  - heading "Saving" [level=2]
+  - paragraph: A change that takes a moment shows the work and keeps the switch still until it ends.
+  - group "Saving":
+    - text: Open at login Start Fernbook when you sign in. Saving…
+    - switch "Open at login Start Fernbook when you sign in. Saving…" [checked] [disabled]
+  - heading "Error" [level=2]
+  - paragraph: A change that did not stick says so next to the setting and offers one way to try again.
+  - group "Error":
+    - text: Open at login Start Fernbook when you sign in.
+    - switch "Open at login Start Fernbook when you sign in."
+    - paragraph: Could not save. The change was not kept.
+    - button "Try again"
+  - heading "Long label" [level=2]
+  - paragraph: In a narrow window the words wrap under each other and the switch keeps its place.
+  - group "Long label":
+    - text: Keep on every desktop Stay visible when you switch desktops, full-screen ones too.
+    - switch "Keep on every desktop Stay visible when you switch desktops, full-screen ones too." [checked]

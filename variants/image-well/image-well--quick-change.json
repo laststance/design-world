@@ -1,0 +1,16 @@
+{
+  "id": "image-well--quick-change",
+  "entry": "image-well",
+  "title": "Quick change",
+  "origin": "trial",
+  "credit": "Made for this site, December 2026, from an idea tried in a product",
+  "keptBecause": "A Change image button on the picture opens a menu of the library, Upload and Remove, so the choice stays next to its result at the cost of one more step.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "image-well/QuickChange.tsx",
+  "added": "2026-12-06",
+  "position": 5,
+  "chosen": false,
+  "sourceHash": "bb5995dd8e6945575f8b3864d8ac49a997d7673be3956312a5a18cfa6c5adaa5"
+}

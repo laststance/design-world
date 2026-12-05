@@ -5,9 +5,10 @@
  * tree beside it and the footer under it. Blume's `PageLayout`, which its own custom pages use, renders Blume's
  * header instead: no page of the site uses it.
  *
- * A page under `pages/` wraps its body in it (`pages/404.astro` is the first). It hands Blume's `RootLayout` the two
- * parts `components.ts` registers for content pages, and the page's title and description as the first blocks of the
- * article, as Blume's own route writes them. The page has no contents column: its body takes the column's width.
+ * A page under `pages/` wraps its body in it (`pages/404.astro` is the first). It hands Blume's `RootLayout` the three
+ * parts `components.ts` registers for content pages (the top bar, the menu and the footer), and the page's title and
+ * description as the first blocks of the article, as Blume's own route writes them. The page has no contents column:
+ * its body takes the column's width.
  *
  * A page with a layout of its own (a decision) asks for the whole width: no page tree stands beside it, the body
  * spans the window under the top bar (`theme.css` widens Blume's centred column for it), and the page writes its own
@@ -25,7 +26,9 @@ import RootLayout from 'blume/components/layout/RootLayout.astro'
 import { blumeData } from '../lib/blume-data.ts'
 import MobileNav from './MobileNav.astro'
 import { frameLayoutOf, navFragmentBaseOf } from './site-frame.ts'
+import { socialCardOf } from './social-card.ts'
 import type { SiteFrame } from './site-frame.ts'
+import SiteFooter from './SiteFooter.astro'
 import SiteHeader from './SiteHeader.astro'
 
 interface Props {
@@ -39,6 +42,11 @@ interface Props {
   isListed: boolean
   /** The frame the page stands in; beside the page tree unless given. */
   frame?: SiteFrame
+  /**
+   * Whether Blume writes a social card for the page, because a content page stands at the same address (the home page
+   * and the Atlas index): the head then names the card and the page's canonical address.
+   */
+  hasSocialCard?: boolean
 }
 
 const {
@@ -47,17 +55,21 @@ const {
   route,
   isListed,
   frame = 'beside-the-page-tree',
+  hasSocialCard = false,
 } = Astro.props
 const { config, navigation, ui } = blumeData
 const { pageMode, isHeadingTheLayouts } = frameLayoutOf(frame)
 // The page tree's closed groups are fetched, as on every page Blume builds: a page that carried every row would poison
 // the build's cache of rendered groups for the pages after it
 const navFragmentBase = navFragmentBaseOf(import.meta.env.BASE_URL)
+// A page that has a card names it and its own address; the others, as before, name neither
+const socialCard = socialCardOf(route, config.site, hasSocialCard)
 ---
 
 <RootLayout
   analytics={config.analytics}
   appleIcon={config.appleIcon}
+  canonical={socialCard.canonical}
   banner={config.banner}
   codeWrap={config.codeWrap}
   discovery={config.discovery}
@@ -68,11 +80,13 @@ const navFragmentBase = navFragmentBaseOf(import.meta.env.BASE_URL)
   headings={[]}
   imageZoom={config.imageZoom}
   indexable={isListed}
-  layout={{ Header: SiteHeader, MobileNav }}
+  layout={{ Footer: SiteFooter, Header: SiteHeader, MobileNav }}
   logo={config.logo}
   navFragmentBase={navFragmentBase}
   navigation={navigation}
   noindex={!isListed}
+  ogGenerated={socialCard.isGenerated}
+  ogImage={socialCard.ogImage}
   page={{ title, description, route }}
   pageMode={pageMode}
   pagination={false}

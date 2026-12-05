@@ -238,7 +238,7 @@ test('Blume still has the part that renders a content page’s body inside a pag
   expect(propsBlumeNoLongerTakes).toEqual([])
 })
 
-test('Blume still has the layout the site’s own pages stand in, RootLayout.astro: it takes the props components/SiteLayout.astro passes it and the two parts the site replaces, Header and MobileNav', () => {
+test('Blume still has the layout the site’s own pages stand in, RootLayout.astro: it takes the props components/SiteLayout.astro passes it and the three parts the site replaces, Footer, Header and MobileNav', () => {
   // Arrange
   const propsThePageShellPasses = [
     'analytics',
@@ -280,6 +280,7 @@ test('Blume still has the layout the site’s own pages stand in, RootLayout.ast
     (prop) => !propsOfTheLayout.includes(prop),
   )
   const replacedPartsTheLayoutReads = [
+    'layout.Footer',
     'layout.Header',
     'layout.MobileNav',
   ].filter((part) => layoutSource.includes(part))
@@ -287,6 +288,7 @@ test('Blume still has the layout the site’s own pages stand in, RootLayout.ast
   // Assert
   expect(propsBlumeNoLongerTakes).toEqual([])
   expect(replacedPartsTheLayoutReads).toEqual([
+    'layout.Footer',
     'layout.Header',
     'layout.MobileNav',
   ])

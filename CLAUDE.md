@@ -99,7 +99,9 @@ A reference site about interface design for developers who build UI with a codin
 
 ## Layout
 
-- `content/`: Blume's content root. `index.mdx` is the home page and `licence.mdx` the licence page. `about.mdx`
+- `content/`: Blume's content root. `index.mdx` is the home page (body `<HomePage />`, which `pages/index.astro` renders at
+  the whole width, as `pages/atlas/index.astro` renders the Atlas index's `<AtlasAreas />`: the two front doors,
+  `DESIGN.md`, "The opening of a front door") and `licence.mdx` the licence page. `about.mdx`
   (Principles, `/about`), `agents.mdx` (For agents, `/agents`) and `changelog.mdx` (`/changelog`) are the pages of the
   About section, written by hand and live in every build (`ABOUT_PAGES` in `lib/site.ts`). `CHANGELOG.md` at the root
   holds the versions of the site (format in its opening lines, codes DW2201 to DW2206). `atlas/index.mdx`
@@ -115,13 +117,14 @@ A reference site about interface design for developers who build UI with a codin
   `mode: center`, body `<PickPage />`). The site holds a link and its own words for each gallery, never another site's
   picture, logo or sentence. A pick names the parts of its screen, and the page lists the entries that carry the names,
   found through the catalog (`partsOf`).
-- `components.ts`: Blume's component registry. `layout` replaces Blume's `Header` and `MobileNav`. `mdx` adds the tags
-  the content uses (`EntryPage`, `DecisionPage`, `EntryPageDirections`, `LiveContents`, `AtlasAreas`, `AreaEntries`,
+- `components.ts`: Blume's component registry. `layout` replaces Blume's `Header`, `MobileNav` and `Footer`. `mdx` adds the tags
+  the content uses (`EntryPage`, `DecisionPage`, `HomePage`, `AtlasAreas`, `AreaEntries`,
   `LicenceLinks`, `GalleryRows`, `PickRows`, `PickPage`). A file under `specimens/` never goes in it (`component-registry.test.ts` fails if one does).
 - `components/`: the site's chrome. `SiteHeader.astro` is the top bar. `MobileNav.astro` is the full-screen menu below
   64rem, the width at which Blume's drawer becomes the sidebar: use that width, never 1024px, for what goes with it.
-  `SiteLayout.astro` is the shell of a page under `pages/`: Blume's `RootLayout` with the site's `Header` and
-  `MobileNav`. Every page has this one top bar and no other (`tests/site/shell.spec.ts`), so a new page under `pages/`
+  `SiteFooter.astro` is the footer of every page (columns of links, then the licence line; `footer-view.ts`; `DESIGN.md`,
+  "The footer"). `SiteLayout.astro` is the shell of a page under `pages/`: Blume's `RootLayout` with the site's `Header`,
+  `MobileNav` and `Footer`. Every page has this one top bar and no other (`tests/site/shell.spec.ts`), so a new page under `pages/`
   stands in `SiteLayout`. It has two frames (`site-frame.ts`): `beside-the-page-tree` and `whole-width`. A page of
   the second frame writes its own first heading and has no second `<header>`. The search dialog is Blume's, in the
   top bar: `search-dialog.ts` words it and lists its live areas (`liveAreas`, so `isLive`), `search-dialog.css` draws
@@ -152,6 +155,11 @@ A reference site about interface design for developers who build UI with a codin
   - `indexes/`: the derived lists of the home page and the indexes, and their Markdown copies; also the Decisions index
     (`DecisionsIndex.astro`, `decisions-index.ts`) and the A to Z index (`AToZ.astro`, `a-to-z.ts`), whose opening
     (`index-page.css`) every index page of the whole width shares.
+  - `home/`: the home page's body (`HomePage.astro`, `home-view.ts`): the opening, a picture of three stills, the areas and
+    the decisions. The Atlas index's body is `indexes/AtlasAreas.astro` (one tile for each area, `atlas-view.ts`). Both
+    stand at the whole width, open with `page-opening/` and have one white main action (`DESIGN.md`, "The opening of a
+    front door"). `not-found/`: the "Page not found" page's body (a search field that presses Blume's search button, and
+    a pill for each live section).
   - `variants-index/`: the Variants index. The tiles are the page's own HTML (`VariantsIndex.astro`); the one island is
     `VariantFilters.tsx`, which keeps the filters in the address (`variants-filters.ts`, `variants-address.ts`) and hides
     the tiles that do not match (`variants-tiles.ts`). React runs in this folder as in the other islands'.
@@ -255,6 +263,15 @@ no-preference`.
   - `changelog.ts` reads `CHANGELOG.md` (one reader, with its own codes DW2201 to DW2206; `blume.config.ts` reads it
     at load, so a wrong line fails every command), and `changelog-draft.ts` makes the next version's section from the
     catalog.
+  - `source-ledger.ts` is the one reader of `source-ledger.json`, the ledger of destinations of the owner's tried ideas
+    (`PRODUCT_GOAL.md`, "載せるもの 2"): one row for each distinct file hash (into a variant, into a check of an entry,
+    or not brought in with a reason from a fixed list) and one for each session (its hash, its manifest's hash, the
+    entry it became). It holds hashes, ids and numbers only: never a path, a file name or a sentence of the owner's.
+    `pnpm sources:ledger` (`scripts/check-source-ledger.ts`, the walk in `scripts/source-ledger-walk.ts`) runs on the
+    owner's machine and fails on a file or a session with no row; CI runs `lib/source-ledger.test.ts` (every row's
+    variant, entry and check exists, every `sourceHash` of a variant has a row) and `copied-files.test.ts` (no tracked
+    file has a hash the ledger records). A variant of a trial names the file that stands for its idea, or its
+    session, by `sourceHash`, and a new idea's file gets its row before the variant is written.
   - `inventory.ts` is the one reader of `inventory.json`, the list of the world's interface names in the order of how
     many sources hold them (`PRODUCT_GOAL.md`, "載せるもの 3"). A row has a name, its other spellings, one of the goal's
     thirteen categories and the pages of the sources that hold it: names and addresses only, never a definition or a

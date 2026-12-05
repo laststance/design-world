@@ -1,0 +1,65 @@
+- main:
+  - heading "Orders overview" [level=1]
+  - paragraph: "An admin dashboard: independent panels on one grid, each with one readout, its unit and its period. Change the period and the density, and look at the three panels that cannot show their data. The shop and every number are made up."
+  - group "Period":
+    - text: Period
+    - radio "Today" [checked]
+    - text: Today
+    - radio "7 days"
+    - text: 7 days
+    - radio "30 days"
+    - text: 30 days
+  - group "Density":
+    - text: Density
+    - radio "Comfortable" [checked]
+    - text: Comfortable
+    - radio "Compact"
+    - text: Compact
+  - heading "Orders" [level=2]
+  - paragraph: "128"
+  - paragraph: orders, today
+  - heading "Revenue" [level=2]
+  - paragraph: 4,820
+  - paragraph: USD, today
+  - heading "Returns" [level=2]
+  - paragraph: 2.1%
+  - paragraph: of orders, today
+  - heading "Late deliveries" [level=2]
+  - paragraph: "7"
+  - paragraph: parcels, today
+  - heading "Orders per day, last 7 days" [level=2]
+  - 'img "Orders per day over seven days: 80, 110, 96, 140, 124, 160, 132"'
+  - paragraph: orders per day
+  - heading "Latest orders" [level=2]
+  - table "Latest orders":
+    - caption: Latest orders
+    - rowgroup:
+      - row "Order Total, USD Status":
+        - columnheader "Order"
+        - columnheader "Total, USD"
+        - columnheader "Status"
+    - rowgroup:
+      - row "#4821 36.00 Packed":
+        - cell "#4821"
+        - cell "36.00"
+        - cell "Packed"
+      - row "#4820 128.50 Shipped":
+        - cell "#4820"
+        - cell "128.50"
+        - cell "Shipped"
+      - row "#4819 12.00 Late":
+        - cell "#4819"
+        - cell "12.00"
+        - cell "Late"
+      - row "#4818 54.20 Delivered":
+        - cell "#4818"
+        - cell "54.20"
+        - cell "Delivered"
+  - heading "Top products" [level=2]
+  - paragraph: Loading
+  - heading "Returns this period" [level=2]
+  - paragraph: No returns in this period. Pick a longer period to look back.
+  - heading "Shipping partners" [level=2]
+  - paragraph: Could not load this panel. The others are unaffected.
+  - link "Try again":
+    - /url: "#sp-top"

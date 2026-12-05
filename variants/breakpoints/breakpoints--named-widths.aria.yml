@@ -1,0 +1,43 @@
+- main:
+  - heading "Named breakpoints" [level=1]
+  - paragraph: One list gives each width range a name and a minimum. Pick a window width and see which range it falls in, which queries apply and how a small page changes. Names and numbers here are this site's own.
+  - heading "The list, and the range a width falls in" [level=2]
+  - group "Window width":
+    - text: Window width
+    - radio "360 px" [checked]
+    - text: 360 px
+    - radio "640 px"
+    - text: 640 px
+    - radio "900 px"
+    - text: 900 px
+    - radio "1024 px"
+    - text: 1024 px
+    - radio "1200 px"
+    - text: 1200 px
+    - radio "1400 px"
+    - text: 1400 px
+  - list:
+    - listitem: phone from 0
+    - listitem: tablet from 640
+    - listitem: laptop from 1024
+    - listitem: desktop from 1360
+  - paragraph: A range starts at its minimum and ends where the next one starts, so every width belongs to exactly one range.
+  - heading "Which queries apply" [level=2]
+  - list:
+    - listitem:
+      - code: tablet and up
+      - text: does not apply
+    - listitem:
+      - code: below laptop
+      - text: applies
+    - listitem:
+      - code: tablet only
+      - text: does not apply
+    - listitem:
+      - code: desktop and up
+      - text: does not apply
+  - paragraph: "\"Up\" asks for a minimum, \"below\" for less than the next minimum, and \"only\" for both edges of one range."
+  - heading "The page at that width, drawn at one quarter" [level=2]
+  - paragraph: One column at this width.
+  - 'heading "Live: the window this page is in" [level=2]'
+  - paragraph: "Now in range: laptop. Resize the window and the name changes at the minimum of each range."

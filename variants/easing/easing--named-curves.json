@@ -1,0 +1,14 @@
+{
+  "id": "easing--named-curves",
+  "entry": "easing",
+  "title": "Curves named by their job",
+  "origin": "original",
+  "credit": "Made for this site, December 2026, from the idea of a token story in laststance/mui-storybook",
+  "added": "2026-12-06",
+  "keptBecause": "Four curves named for arriving, leaving, moving in place and answering a press, each drawn with its bezier numbers and run by a dot of the same duration, with the reduced-motion form stated.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "easing/named-curves.html",
+  "position": 2
+}

@@ -1,0 +1,46 @@
+- main:
+  - heading "Which use takes which step" [level=1]
+  - paragraph: "An elevation scale is a short list of numbered steps. Each kind of surface takes one step by the job it does: the higher it floats above the page, the higher the step. The steps and the shadows are this page's own."
+  - heading "The ladder" [level=2]
+  - group "Ground":
+    - text: Ground
+    - radio "Light ground" [checked]
+    - text: Light ground
+    - radio "Dark ground"
+    - text: Dark ground
+  - list:
+    - listitem:
+      - text: Page surface Step 0
+      - code: none
+    - listitem:
+      - text: Card at rest Step 1
+      - code: 0 1px 2px
+    - listitem:
+      - text: Raised button Step 2
+      - code: 0 2px 4px
+    - listitem:
+      - text: Top bar Step 4
+      - code: 0 4px 8px
+    - listitem:
+      - text: Menu Step 8
+      - code: 0 8px 16px
+    - listitem:
+      - text: Side panel Step 16
+      - code: 0 16px 32px
+    - listitem:
+      - text: Dialog Step 24
+      - code: 0 24px 48px
+  - paragraph: "Light ground: the shadow does the work. Dark ground: a shadow is hard to see, so each step also gets a lighter surface."
+  - heading "Hover and focus lift one use" [level=2]
+  - paragraph: A card at step 1 rises to step 4 when pointed at or focused. Point at the first card, Tab to it, and compare with the two held-on states.
+  - link "Open card":
+    - /url: "#sp-top"
+  - link "Hover held on":
+    - /url: "#sp-top"
+  - link "Focus held on":
+    - /url: "#sp-top"
+  - heading "A rule that holds at every step" [level=2]
+  - list:
+    - listitem: The number goes up only when the surface floats higher.
+    - listitem: Two surfaces at one height share one step.
+    - listitem: A surface that moves changes step; it never gets a one-off shadow.

@@ -1,0 +1,221 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+import { expect, test } from 'vitest'
+
+import {
+  buildCatalog,
+  readFrontmatter,
+  shownEntries,
+} from '../../lib/catalog.ts'
+import type { ContentFile, VariantFile } from '../../lib/catalog.ts'
+import { deriveSearchKeywords } from '../../lib/search-keywords.ts'
+
+import {
+  ATLAS_DESCRIPTION,
+  ATLAS_TITLE,
+  atlasOpening,
+  atlasTiles,
+  coverOf,
+} from './atlas-view.ts'
+
+// The test files sit in features/indexes/, two levels under the project root
+const PROJECT_ROOT = join(import.meta.dirname, '..', '..')
+
+/** An entry of an area as its file reads. */
+function entryFile(id: string, title: string, area: string): ContentFile {
+  const describedAs = [`${title} in plain words`, `${title} as someone says it`]
+  const describedAsJa = ['画面に出る部品', '名前を知らない部品']
+  return {
+    path: `content/atlas/${area}/${id}.mdx`,
+    frontmatter: {
+      title,
+      description: `A ${title.toLowerCase()} is a part of an interface.`,
+      type: 'term',
+      mode: 'wide',
+      area,
+      otherNames: [],
+      describedAs,
+      describedAsJa,
+      notTheSameAs: [],
+      usedFor:
+        'A list of orders or a set of filters opens a panel from the screen edge while the page stays in sight behind it. The person reads or edits one row in context without losing their place. A drawer suits a quick look better than a decision that must be answered first.',
+      checks: ['One.', 'Two.', 'Three.'],
+      read: [],
+      see: [],
+      search: {
+        keywords: deriveSearchKeywords([], describedAs, describedAsJa),
+      },
+    },
+  }
+}
+
+/** The index pages the two areas need. */
+const INDEX_FILES: readonly ContentFile[] = [
+  { path: 'content/atlas/index.mdx', frontmatter: { title: 'Atlas' } },
+  {
+    path: 'content/atlas/components/index.mdx',
+    frontmatter: { title: 'Components' },
+  },
+  { path: 'content/atlas/layout/index.mdx', frontmatter: { title: 'Layout' } },
+]
+
+/** A variant file of an entry, set apart by what the test names. */
+function variantFile(
+  id: string,
+  entry: string,
+  settings: Readonly<Record<string, unknown>> = {},
+  hasStill = true,
+): VariantFile {
+  return {
+    path: `variants/${entry}/${id}.json`,
+    hasStill,
+    data: {
+      id,
+      entry,
+      title: 'States',
+      origin: 'original',
+      credit: 'Made for this site, December 2026',
+      keptBecause: 'It shows the part in its states.',
+      platform: 'web',
+      movesByItself: false,
+      stillState: 'open',
+      specimen: `${entry}/States.tsx`,
+      ...settings,
+    },
+  }
+}
+
+test('the Atlas index says the title and the description of content/atlas/index.mdx, so that the page and its Markdown copy agree', () => {
+  // Arrange
+  const text = readFileSync(
+    join(PROJECT_ROOT, 'content', 'atlas', 'index.mdx'),
+    'utf8',
+  )
+
+  // Act
+  const frontmatter = readFrontmatter('content/atlas/index.mdx', text)
+
+  // Assert
+  expect(frontmatter.description).toBe(
+    'The patterns of interface design, one entry for each, grouped into areas.',
+  )
+  expect(ATLAS_DESCRIPTION).toBe(frontmatter.description)
+  expect([frontmatter.title, ATLAS_TITLE]).toEqual(['Atlas', 'Atlas'])
+})
+
+test('stands the area on the still of its entry with the most variants, the first of them that has a still', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [
+      ...INDEX_FILES,
+      entryFile('button', 'Button', 'components'),
+      entryFile('drawer', 'Drawer', 'components'),
+    ],
+    variantFiles: [
+      variantFile('button--only', 'button'),
+      variantFile('drawer--first', 'drawer', { position: 1 }, false),
+      variantFile('drawer--second', 'drawer', { position: 2 }),
+      variantFile('drawer--third', 'drawer', { position: 3 }),
+    ],
+  })
+
+  // Act
+  const cover = coverOf(catalog, shownEntries(catalog, 'components'))
+
+  // Assert
+  expect([cover?.entry.id, cover?.variant.id]).toEqual([
+    'drawer',
+    'drawer--second',
+  ])
+})
+
+test('prefers a wide still to a phone’s upright one, which would stand small in a wide tile', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, entryFile('drawer', 'Drawer', 'components')],
+    variantFiles: [
+      variantFile('drawer--phone', 'drawer', {
+        platform: 'mobile',
+        position: 1,
+      }),
+      variantFile('drawer--wide', 'drawer', { position: 2 }),
+    ],
+  })
+
+  // Act
+  const cover = coverOf(catalog, shownEntries(catalog, 'components'))
+
+  // Assert
+  expect(cover?.variant.id).toBe('drawer--wide')
+})
+
+test('gives an area whose entries have no still no picture, and still a tile with its name, count and sentence', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, entryFile('drawer', 'Drawer', 'components')],
+    variantFiles: [variantFile('drawer--states', 'drawer', {}, false)],
+  })
+
+  // Act
+  const [tile] = atlasTiles(catalog)
+
+  // Assert
+  expect(tile).toMatchObject({
+    id: 'components',
+    label: 'Components',
+    entryCount: '1 entry',
+    cover: null,
+  })
+})
+
+test('makes one tile for each live area in the Atlas order, the first ones loading their picture at once', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [
+      ...INDEX_FILES,
+      entryFile('grid', 'Grid', 'layout'),
+      entryFile('drawer', 'Drawer', 'components'),
+    ],
+    variantFiles: [
+      variantFile('grid--twelve', 'grid'),
+      variantFile('drawer--states', 'drawer'),
+    ],
+  })
+
+  // Act
+  const tiles = atlasTiles(catalog).map((tile) => [
+    tile.id,
+    tile.cover?.title,
+    tile.cover?.loading,
+  ])
+
+  // Assert
+  expect(tiles).toEqual([
+    ['components', 'Drawer · States', 'eager'],
+    ['layout', 'Grid · States', 'eager'],
+  ])
+})
+
+test('opens with the count of entries and areas and the link to every entry by name, which stands only while an entry is published', () => {
+  // Arrange
+  const withEntries = buildCatalog({
+    contentFiles: [...INDEX_FILES, entryFile('drawer', 'Drawer', 'components')],
+    variantFiles: [],
+  })
+  const withoutEntries = buildCatalog({
+    contentFiles: [...INDEX_FILES],
+    variantFiles: [],
+  })
+
+  // Act
+  const opened = atlasOpening(withEntries)
+  const empty = atlasOpening(withoutEntries)
+
+  // Assert
+  expect(opened).toEqual({
+    counts: '1 entry in 1 area',
+    mainAction: { label: 'Browse all entries', address: '/atlas/a-z' },
+  })
+  expect(empty).toEqual({ counts: null, mainAction: null })
+})

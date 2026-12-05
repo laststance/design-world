@@ -1,0 +1,28 @@
+- main:
+  - heading "Edit task" [level=1]
+  - text: Reading Name
+  - textbox "Name": Reading
+  - text: Category
+  - combobox "Category":
+    - option "Life" [selected]
+    - option "Work"
+    - option "Study"
+  - switch "Add every day, automatically" [checked]
+  - text: Add every day, automatically
+  - paragraph: From tomorrow the task is added to each day as not done. Turn it off to stop; what is already done stays.
+  - checkbox "Leave it out of today only"
+  - text: Leave it out of today only Reading
+  - paragraph: "Next added: tomorrow. Today’s choice is not undone by reopening the app."
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: The screen is live. Each state the idea has is named here.
+    - term: "Off"
+    - definition: The switch is empty and the note says the task is not added to a day by itself.
+    - term: "On"
+    - definition: "The switch is green and the note says what will happen from tomorrow: added as not done, never as done."
+    - term: Left out of today only
+    - definition: A second check box, shown while the switch is on, takes today’s copy off the list. The task stays on the routine and comes back tomorrow.
+    - term: Hover and focus
+    - definition: The switch’s edge brightens under the pointer, and a blue ring stands off it while the keyboard is on it.
+    - term: Press
+    - definition: Space or a tap flips the switch at once; there is no Save to forget.

@@ -1,0 +1,14 @@
+{
+  "id": "infinite-scroll--load-more",
+  "entry": "infinite-scroll",
+  "title": "Loads on view, with Load more",
+  "origin": "original",
+  "credit": "Made for this site, December 2026, from the idea of a layout story in laststance/mui-storybook",
+  "added": "2026-12-06",
+  "keptBecause": "A list that loads its next batch when its end comes into view, with a visible Load more button as the keyboard path, a loading row, an empty result, an error with retry, the end-of-results line, a search box, a live region and a reachable footer.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "position": 1,
+  "specimen": "infinite-scroll/LoadMore.tsx"
+}
