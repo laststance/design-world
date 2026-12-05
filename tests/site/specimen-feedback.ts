@@ -292,6 +292,11 @@ export async function feedbackProblemsOf(page: Page): Promise<string[]> {
  *
  * @param page - The browser's page.
  * @param address - The specimen's page, from the build's own files.
+ *
+ * @example
+ * ```ts
+ * await openSpecimen(page, '/specimens/button--states')
+ * ```
  */
 export async function openSpecimen(page: Page, address: string): Promise<void> {
   await page.goto(address)
