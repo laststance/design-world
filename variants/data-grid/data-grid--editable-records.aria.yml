@@ -1,0 +1,228 @@
+- main:
+  - heading "Stockroom records" [level=1]
+  - paragraph: Move between cells with the arrow keys. Press Enter or F2 to edit a cell, Enter to save and Escape to cancel. Press a column header to sort it, and drag the edge of a header to resize its column.
+  - paragraph:
+    - text: "State:"
+    - strong: Idle
+    - text: · No rows selected.
+  - status: Ready. Press Tab to reach the grid, then the arrow keys to move between cells.
+  - searchbox "Filter records"
+  - button "Columns (8 of 8)"
+  - button "Pin first column" [pressed]
+  - button "Reload"
+  - button "Clear selection" [disabled]
+  - grid "Stockroom records":
+    - rowgroup:
+      - row "Select rows Item Code Category Quantity Unit price In stock Shelf Note":
+        - columnheader "Select rows":
+          - checkbox "Select all rows"
+        - columnheader "Item"
+        - columnheader "Code"
+        - columnheader "Category"
+        - columnheader "Quantity"
+        - columnheader "Unit price"
+        - columnheader "In stock"
+        - columnheader "Shelf"
+        - columnheader "Note"
+    - rowgroup:
+      - row "Select Brass hinge Brass hinge PT-0001 Hardware 17 1.50 Yes A-01":
+        - gridcell "Select Brass hinge":
+          - checkbox "Select Brass hinge"
+        - rowheader "Brass hinge"
+        - gridcell "PT-0001"
+        - gridcell "Hardware"
+        - gridcell "17"
+        - gridcell "1.50"
+        - gridcell "Yes"
+        - gridcell "A-01"
+        - gridcell
+      - row "Select Brass latch Brass latch PT-0002 Hardware 70 11.27 Yes B-08":
+        - gridcell "Select Brass latch":
+          - checkbox "Select Brass latch"
+        - rowheader "Brass latch"
+        - gridcell "PT-0002"
+        - gridcell "Hardware"
+        - gridcell "70"
+        - gridcell "11.27"
+        - gridcell "Yes"
+        - gridcell "B-08"
+        - gridcell
+      - row "Select Brass drawer pull Brass drawer pull PT-0003 Hardware 123 21.04 Yes C-15 Reorder before spring":
+        - gridcell "Select Brass drawer pull":
+          - checkbox "Select Brass drawer pull"
+        - rowheader "Brass drawer pull"
+        - gridcell "PT-0003"
+        - gridcell "Hardware"
+        - gridcell "123"
+        - gridcell "21.04"
+        - gridcell "Yes"
+        - gridcell "C-15"
+        - gridcell "Reorder before spring"
+      - row "Select Brass shelf bracket Brass shelf bracket PT-0004 Hardware 176 30.81 Yes D-22":
+        - gridcell "Select Brass shelf bracket":
+          - checkbox "Select Brass shelf bracket"
+        - rowheader "Brass shelf bracket"
+        - gridcell "PT-0004"
+        - gridcell "Hardware"
+        - gridcell "176"
+        - gridcell "30.81"
+        - gridcell "Yes"
+        - gridcell "D-22"
+        - gridcell
+      - row "Select Brass wood screw Brass wood screw PT-0005 Fasteners 229 40.58 No E-29":
+        - gridcell "Select Brass wood screw":
+          - checkbox "Select Brass wood screw"
+        - rowheader "Brass wood screw"
+        - gridcell "PT-0005"
+        - gridcell "Fasteners"
+        - gridcell "229"
+        - gridcell "40.58"
+        - gridcell "No"
+        - gridcell "E-29"
+        - gridcell
+      - row "Select Brass hex bolt Brass hex bolt PT-0006 Fasteners 282 50.35 Yes F-36":
+        - gridcell "Select Brass hex bolt":
+          - checkbox "Select Brass hex bolt"
+        - rowheader "Brass hex bolt"
+        - gridcell "PT-0006"
+        - gridcell "Fasteners"
+        - gridcell "282"
+        - gridcell "50.35"
+        - gridcell "Yes"
+        - gridcell "F-36"
+        - gridcell
+      - row "Select Brass washer Brass washer PT-0007 Fasteners 0 60.12 Yes A-03":
+        - gridcell "Select Brass washer":
+          - checkbox "Select Brass washer"
+        - rowheader "Brass washer"
+        - gridcell "PT-0007"
+        - gridcell "Fasteners"
+        - gridcell "0"
+        - gridcell "60.12"
+        - gridcell "Yes"
+        - gridcell "A-03"
+        - gridcell
+      - row "Select Brass rivet Brass rivet PT-0008 Fasteners 388 69.89 Yes B-10 Box is dented":
+        - gridcell "Select Brass rivet":
+          - checkbox "Select Brass rivet"
+        - rowheader "Brass rivet"
+        - gridcell "PT-0008"
+        - gridcell "Fasteners"
+        - gridcell "388"
+        - gridcell "69.89"
+        - gridcell "Yes"
+        - gridcell "B-10"
+        - gridcell "Box is dented"
+      - row "Select Brass hand saw Brass hand saw PT-0009 Tools 441 79.66 Yes C-17":
+        - gridcell "Select Brass hand saw":
+          - checkbox "Select Brass hand saw"
+        - rowheader "Brass hand saw"
+        - gridcell "PT-0009"
+        - gridcell "Tools"
+        - gridcell "441"
+        - gridcell "79.66"
+        - gridcell "Yes"
+        - gridcell "C-17"
+        - gridcell
+      - row "Select Brass tape measure Brass tape measure PT-0010 Tools 14 89.43 Yes D-24":
+        - gridcell "Select Brass tape measure":
+          - checkbox "Select Brass tape measure"
+        - rowheader "Brass tape measure"
+        - gridcell "PT-0010"
+        - gridcell "Tools"
+        - gridcell "14"
+        - gridcell "89.43"
+        - gridcell "Yes"
+        - gridcell "D-24"
+        - gridcell
+      - row "Select Brass clamp Brass clamp PT-0011 Tools 67 9.20 Yes E-31":
+        - gridcell "Select Brass clamp":
+          - checkbox "Select Brass clamp"
+        - rowheader "Brass clamp"
+        - gridcell "PT-0011"
+        - gridcell "Tools"
+        - gridcell "67"
+        - gridcell "9.20"
+        - gridcell "Yes"
+        - gridcell "E-31"
+        - gridcell
+      - row "Select Brass mallet Brass mallet PT-0012 Tools 120 18.97 Yes F-38":
+        - gridcell "Select Brass mallet":
+          - checkbox "Select Brass mallet"
+        - rowheader "Brass mallet"
+        - gridcell "PT-0012"
+        - gridcell "Tools"
+        - gridcell "120"
+        - gridcell "18.97"
+        - gridcell "Yes"
+        - gridcell "F-38"
+        - gridcell
+      - row "Select Brass wall paint Brass wall paint PT-0013 Paint 173 28.74 Yes A-05 Counted twice":
+        - gridcell "Select Brass wall paint":
+          - checkbox "Select Brass wall paint"
+        - rowheader "Brass wall paint"
+        - gridcell "PT-0013"
+        - gridcell "Paint"
+        - gridcell "173"
+        - gridcell "28.74"
+        - gridcell "Yes"
+        - gridcell "A-05"
+        - gridcell "Counted twice"
+  - region "Keys":
+    - heading "Keys" [level=2]
+    - list:
+      - listitem: "Tab Moves into the grid, and out of it: the whole grid is one stop."
+      - listitem: Arrow keys Move the focus one cell; it stops at the edges.
+      - listitem: Home End Go to the first or the last cell of the row.
+      - listitem: Ctrl+Home Ctrl+End Go to the first or the last cell of the grid.
+      - listitem: Page Up Page Down Move a screenful of rows up or down.
+      - listitem: Enter F2 Open the editor of the cell. Enter saves, Escape cancels.
+      - listitem: Any letter or digit Opens the editor of a text or number cell with that character.
+      - listitem: Space Sorts a column from its header, and turns over a check box or a selection.
+      - listitem: Shift+Space Selects or clears the row of the focused cell.
+      - listitem: Shift+Up Shift+Down Select the rows the focus passes over.
+      - listitem: Ctrl+A Selects every row shown.
+      - listitem: "Shift+Left Shift+Right On a header: make its column 16 px narrower or wider."
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the grid, held still and named. The live grid above shows each of them as you use it.
+    - list:
+      - listitem:
+        - heading "Idle" [level=3]
+        - paragraph: "Nobody is touching the grid: rows sit on a dark surface with thin rules between them."
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over a row: its surface gets lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Focused cell" [level=3]
+        - paragraph: "The keyboard, a click or a tap is on one cell: a white line is drawn inside its edge. The grid has this one stop for the Tab key."
+      - listitem:
+        - heading "Editing" [level=3]
+        - paragraph: "Enter, F2 or a double click opened the cell: a field fills it with a white line round it. Enter saves and Escape cancels."
+      - listitem:
+        - heading "Cell error" [level=3]
+        - paragraph: "The value is not allowed: the line round the field turns dashed and rose, the word Not allowed marks the cell, and the status says why."
+      - listitem:
+        - heading "Selected row" [level=3]
+        - paragraph: The row’s check box is ticked and its surface is lighter; the page counts the selected rows in words.
+      - listitem:
+        - heading "Sorted ascending" [level=3]
+        - paragraph: The header of the sorted column carries an arrow that points up and says ascending to a screen reader; the smallest value is first.
+      - listitem:
+        - heading "Sorted descending" [level=3]
+        - paragraph: "The same header with an arrow that points down: the largest value is first. A third press clears the sort."
+      - listitem:
+        - heading "Resizing" [level=3]
+        - paragraph: "A handle at the edge of a header is being dragged: its line turns white and the status names the column. A finger has 44 px to take it by."
+      - listitem:
+        - heading "Loading" [level=3]
+        - paragraph: "The records are on their way: bars stand where the rows will be, and the grid says it is busy."
+      - listitem:
+        - heading "Empty" [level=3]
+        - paragraph: "The filter matches no record: a sentence stands in the room of the rows and says what to do."
+      - listitem:
+        - heading "Read-only cell" [level=3]
+        - paragraph: A cell of the Code column is grey and monospaced; Enter on it says it is read-only and opens nothing.
+      - listitem:
+        - heading "Pinned column" [level=3]
+        - paragraph: The first column stays in place while the others scroll sideways under it; a brighter line marks its edge.
