@@ -13,12 +13,22 @@ describedAs:
   - 'the setting that lets one edit turn every blue button in an app a different blue'
   - 'the layer behind a theme, where light, dark and compact looks give the same names other values'
   - 'the table of names and values that keeps a design file and the code saying the same thing'
+  - variables for brand colours and spacing, keeping designers and engineers in sync
+  - hard-coded hex values scattered across stylesheets make a rebrand painful
+  - one source of truth feeding design files, CSS and native apps
+  - button colour pointing to a role, which points to a raw value
+  - switching dark mode or compact density by remapping names, not rewriting components
 describedAsJa:
   - '色や大きさに付けた名前で、数字を毎回書く代わりに製品全体で使う値'
   - '主要な色、小さな余白、のような名前を、デザイナーと開発者のどちらも指す共通の一覧'
   - '一か所を直すと、アプリ中の青いボタンがそろって別の青になる仕組み'
   - '明るい、暗い、詰めた、といった見た目が、同じ名前に別の値を割り当てる、テーマの裏側の層'
   - 'デザインのファイルとコードが同じことを言うように保つ、名前と値の表'
+  - ブランドの色や余白を変数で持ち、デザイナーと開発者のずれを防ぐ決め方
+  - 16進数の色があちこちにあって、リブランドのたびに全部直すのが大変
+  - ボタンの色が役割の名前を指し、その名前が元の値を指す段階つきの名付け
+  - ダークモードや高密度表示を、部品を書き換えずに名前の割り当てだけで切り替える
+  - デザインファイルもCSSもアプリも同じ決定事項を見に行く唯一の出どころ
 notTheSameAs:
   - entry: color-palette
     difference: 'a chosen set of colours; tokens give names and roles to colours and also to sizes, spaces and type, and can point at a palette'
@@ -104,11 +114,48 @@ search:
     - code
     - saying
     - thing
+    - variables
+    - brand
+    - spacing
+    - keeping
+    - engineers
+    - sync
+    - hard-coded
+    - hex
+    - scattered
+    - across
+    - stylesheets
+    - make
+    - rebrand
+    - painful
+    - source
+    - truth
+    - feeding
+    - files
+    - css
+    - native
+    - apps
+    - pointing
+    - role
+    - points
+    - raw
+    - value
+    - switching
+    - mode
+    - density
+    - remapping
+    - rewriting
+    - components
     - 色や大きさに付けた名前で、数字を毎回書く代わりに製品全体で使う値
     - 主要な色、小さな余白、のような名前を、デザイナーと開発者のどちらも指す共通の一覧
     - 一か所を直すと、アプリ中の青いボタンがそろって別の青になる仕組み
     - 明るい、暗い、詰めた、といった見た目が、同じ名前に別の値を割り当てる、テーマの裏側の層
     - デザインのファイルとコードが同じことを言うように保つ、名前と値の表
+    - ブランドの色や余白を変数で持ち、デザイナーと開発者のずれを防ぐ決め方
+    - 16進数の色があちこちにあって、リブランドのたびに全部直すのが大変
+    - ボタンの色が役割の名前を指し、その名前が元の値を指す段階つきの名付け
+    - ダークモードや高密度表示を、部品を書き換えずに名前の割り当てだけで切り替える
+    - デザインファイルもCSSもアプリも同じ決定事項を見に行く唯一の出どころ
 ---
 
 <EntryPage />

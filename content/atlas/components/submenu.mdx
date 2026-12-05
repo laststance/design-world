@@ -14,12 +14,22 @@ describedAs:
   - 'a smaller menu that pops up next to one of the items of a bigger menu'
   - 'tap an item with a chevron and its own set of choices opens next to it'
   - 'the second level of a menu, where an item leads to more choices instead of running'
+  - fly-out list of options that appears beside a row when I hover
+  - park rare actions behind one row to keep the main list short
+  - extra options vanish when my mouse strays from the row
+  - right arrow key goes one level deeper from a highlighted row
+  - pick which program opens a file from a list beside the row
 describedAsJa:
   - '矢印のついた項目に合わせると、横にすっと開くもう一つの選択肢の一覧'
   - 'メニューの中の項目から出てくる、小さな二段目のメニュー'
   - '右クリックで出る一覧で「アプリで開く」などを選ぶと、さらに横に広がる行き先の一覧'
   - 'スマホでは項目をタップすると、画面が切り替わって、さらに下の階層の選択肢が出てくる'
   - '「メニューの中のメニュー」と言われる、項目の右端に「>」が付いた行から開くもの'
+  - 最初に見える一覧を短く保ち、使用頻度の低い選択肢だけを奥に回したい
+  - 奥の項目へ向かう途中で隣の行に触れてしまい、別の項目に切り替わって困る
+  - キーボードの右矢印で奥の選択肢に入り、左矢印で元の行に戻れる一覧
+  - デスクトップアプリの上部バーで、項目に乗せると階段状に広がるメニュー
+  - ホバーに頼らず、押すかタップするだけでも奥の選択肢を開ける行
 notTheSameAs:
   - entry: context-menu
     difference: 'is a whole menu opened by a secondary click, where a submenu is reached only from a row of another menu'
@@ -91,11 +101,41 @@ search:
     - more
     - instead
     - running
+    - fly-out
+    - options
+    - appears
+    - row
+    - i
+    - hover
+    - park
+    - rare
+    - actions
+    - keep
+    - main
+    - short
+    - extra
+    - vanish
+    - my
+    - mouse
+    - strays
+    - right
+    - key
+    - goes
+    - deeper
+    - highlighted
+    - pick
+    - program
+    - file
     - 矢印のついた項目に合わせると、横にすっと開くもう一つの選択肢の一覧
     - メニューの中の項目から出てくる、小さな二段目のメニュー
     - 右クリックで出る一覧で「アプリで開く」などを選ぶと、さらに横に広がる行き先の一覧
     - スマホでは項目をタップすると、画面が切り替わって、さらに下の階層の選択肢が出てくる
     - 「メニューの中のメニュー」と言われる、項目の右端に「>」が付いた行から開くもの
+    - 最初に見える一覧を短く保ち、使用頻度の低い選択肢だけを奥に回したい
+    - 奥の項目へ向かう途中で隣の行に触れてしまい、別の項目に切り替わって困る
+    - キーボードの右矢印で奥の選択肢に入り、左矢印で元の行に戻れる一覧
+    - デスクトップアプリの上部バーで、項目に乗せると階段状に広がるメニュー
+    - ホバーに頼らず、押すかタップするだけでも奥の選択肢を開ける行
 ---
 
 <EntryPage />

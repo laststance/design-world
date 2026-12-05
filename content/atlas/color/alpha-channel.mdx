@@ -15,12 +15,22 @@ describedAs:
   - 'how a hover tint can sit on any row colour without keeping a second set of colours'
   - 'a colour written so that part of what is underneath still shows through the paint'
   - 'a value from nothing at all up to fully solid, riding along inside a colour'
+  - eight-digit colour code where the last pair sets how faint it looks
+  - thin separator that works on any background without extra colours
+  - see-through fill behind sharp lettering that stays fully visible
+  - dimming layer behind a sheet made from black at low strength
+  - slash then a percentage inside a CSS colour to fade it
 describedAsJa:
   - '赤・緑・青のあとに付く四つ目の数字で、色がどれだけ濃く乗るかを決めるもの'
   - '白いカードの上でも色付きのカードの上でも自然に見える枠線を作れる設定'
   - 'どの行の色の上にも重ねられる、ホバー時の薄い色づけの仕組み'
   - '下にあるものがうっすら見えるように書かれた色'
   - '色の中に入っている、まったくない状態から完全に濃い状態までの数値'
+  - 8桁の色コードで、最後の2桁が薄さを決めている仕組み
+  - 明るい背景でも暗い背景でも、同じ色の指定で自然に馴染む細い区切り線
+  - すりガラスのような塗りの上で、文字だけははっきり見せる指定
+  - 背景を暗くする半透明の黒い幕を、色の値だけで作る方法
+  - スラッシュの後ろに数字を書いて、色の濃さを調整するCSSの記法
 notTheSameAs:
   - entry: opacity
     difference: 'fades a whole element and its children as one flattened picture; an alpha value belongs to a single colour, so text on a see-through fill stays solid'
@@ -102,11 +112,45 @@ search:
     - riding
     - along
     - inside
+    - eight-digit
+    - code
+    - last
+    - pair
+    - sets
+    - faint
+    - looks
+    - thin
+    - separator
+    - works
+    - background
+    - extra
+    - see-through
+    - fill
+    - sharp
+    - lettering
+    - stays
+    - visible
+    - dimming
+    - layer
+    - sheet
+    - made
+    - black
+    - low
+    - strength
+    - slash
+    - percentage
+    - css
+    - fade
     - 赤・緑・青のあとに付く四つ目の数字で、色がどれだけ濃く乗るかを決めるもの
     - 白いカードの上でも色付きのカードの上でも自然に見える枠線を作れる設定
     - どの行の色の上にも重ねられる、ホバー時の薄い色づけの仕組み
     - 下にあるものがうっすら見えるように書かれた色
     - 色の中に入っている、まったくない状態から完全に濃い状態までの数値
+    - 8桁の色コードで、最後の2桁が薄さを決めている仕組み
+    - 明るい背景でも暗い背景でも、同じ色の指定で自然に馴染む細い区切り線
+    - すりガラスのような塗りの上で、文字だけははっきり見せる指定
+    - 背景を暗くする半透明の黒い幕を、色の値だけで作る方法
+    - スラッシュの後ろに数字を書いて、色の濃さを調整するCSSの記法
 ---
 
 <EntryPage />

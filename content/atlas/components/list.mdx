@@ -15,12 +15,22 @@ describedAs:
   - 'plain column of short text rows'
   - 'items to bring on a trip written one per line with a dot or a number in front'
   - 'the steps in a recipe, one under another, numbered 1, 2, 3'
+  - what a subscription includes, set out in short lines with check marks
+  - cramming several short points into a paragraph makes them hard to scan
+  - numbered steps versus loose points with dots
+  - sub-points indented under a parent point
+  - assistive technology reads out the count of entries on arrival
 describedAsJa:
   - '先頭に点が付いて縦に並ぶ項目'
   - '番号が付いて順に並ぶ手順'
   - '短い文が縦に連なったもの'
   - '旅行の持ち物が1行ずつ、点や数字を先頭に付けて書かれたもの'
   - 'レシピの手順が、1、2、3と番号を付けて縦に並んでいるもの'
+  - チュートリアルの手順を、順序が大事なので番号を振って縦に並べたい
+  - プランの特長を、短い行にして一つずつ縦に並べて、ざっと見て分かるようにする
+  - 段落に詰め込むと読みにくい項目を、点を付けて一行ずつに分けたもの
+  - ある項目の下に、少し右へずらして小さな項目をぶら下げた階層の並び
+  - 区切り線で分けたり、状態の言葉を添えたりして、設定の行を縦に並べたもの
 notTheSameAs: []
 usedFor: 'Steps in a tutorial, features of a plan, rows in a settings panel and entries of a menu are all lists. Grouping is the job: a handful of related items, one under another, scans faster than the same items packed into a paragraph. A number says that the order matters, while a bullet says it does not. Screen readers also announce how many items there are.'
 checks:
@@ -82,11 +92,43 @@ search:
     - '1'
     - '2'
     - '3'
+    - what
+    - subscription
+    - includes
+    - set
+    - check
+    - marks
+    - cramming
+    - several
+    - points
+    - paragraph
+    - makes
+    - them
+    - hard
+    - scan
+    - versus
+    - loose
+    - dots
+    - sub-points
+    - indented
+    - parent
+    - point
+    - assistive
+    - technology
+    - reads
+    - count
+    - entries
+    - arrival
     - 先頭に点が付いて縦に並ぶ項目
     - 番号が付いて順に並ぶ手順
     - 短い文が縦に連なったもの
     - 旅行の持ち物が1行ずつ、点や数字を先頭に付けて書かれたもの
     - レシピの手順が、1、2、3と番号を付けて縦に並んでいるもの
+    - チュートリアルの手順を、順序が大事なので番号を振って縦に並べたい
+    - プランの特長を、短い行にして一つずつ縦に並べて、ざっと見て分かるようにする
+    - 段落に詰め込むと読みにくい項目を、点を付けて一行ずつに分けたもの
+    - ある項目の下に、少し右へずらして小さな項目をぶら下げた階層の並び
+    - 区切り線で分けたり、状態の言葉を添えたりして、設定の行を縦に並べたもの
 ---
 
 <EntryPage />

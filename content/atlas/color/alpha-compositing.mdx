@@ -15,12 +15,22 @@ describedAs:
   - 'why a pile of faint overlays creeps towards solid but never quite gets there'
   - 'the rule for working out the colour you see when a tinted glass pane lies over a photo'
   - 'the step that decides how much of each layer survives where they overlap'
+  - formula a canvas uses to place one picture above another
+  - text contrast ratio that must be judged on the final mixed colour
+  - storing colour channels already multiplied by coverage, versus stored plain
+  - group flattened before fading so inner pieces stay hidden behind one another
+  - frosted panel colour over a busy wallpaper, worked out pixel by pixel
 describedAsJa:
   - '半透明の板を二枚重ねても光を完全にはさえぎらない理由になっている計算'
   - '半透明の層が別の画像に重なる画素ごとに、画面が行っている計算'
   - '薄い重ねを何枚足しても、完全な不透明には近づくだけで届かない理由'
   - '色付きの透明な板を写真の上に置いたとき、見える色を割り出す決まり'
   - '重なった場所で、それぞれの層がどれだけ残るかを決める手順'
+  - キャンバスが一枚の絵を別の絵の上に重ねるときに、画素ごとに使う式
+  - 半透明の文字のコントラスト比を、重ねたあとの最終的な色で測るべき理由
+  - 色の値にあらかじめ濃さを掛けて保存する方法と、そのまま保存する方法の違い
+  - グループ全体をいったん一枚に平らにしてから薄めると、中の部品が重なって透けない
+  - すりガラス風のパネルが、背景の壁紙の上でどんな色になるかを求める計算
 notTheSameAs:
   - entry: blend-mode
     difference: 'decides what colour comes out where two layers are both present; compositing decides how much of each layer survives'
@@ -108,11 +118,49 @@ search:
     - survives
     - they
     - overlap
+    - formula
+    - canvas
+    - uses
+    - place
+    - one
+    - above
+    - text
+    - contrast
+    - ratio
+    - must
+    - judged
+    - final
+    - mixed
+    - storing
+    - channels
+    - already
+    - multiplied
+    - coverage
+    - versus
+    - stored
+    - plain
+    - group
+    - flattened
+    - fading
+    - inner
+    - pieces
+    - stay
+    - hidden
+    - frosted
+    - panel
+    - busy
+    - wallpaper
+    - worked
     - 半透明の板を二枚重ねても光を完全にはさえぎらない理由になっている計算
     - 半透明の層が別の画像に重なる画素ごとに、画面が行っている計算
     - 薄い重ねを何枚足しても、完全な不透明には近づくだけで届かない理由
     - 色付きの透明な板を写真の上に置いたとき、見える色を割り出す決まり
     - 重なった場所で、それぞれの層がどれだけ残るかを決める手順
+    - キャンバスが一枚の絵を別の絵の上に重ねるときに、画素ごとに使う式
+    - 半透明の文字のコントラスト比を、重ねたあとの最終的な色で測るべき理由
+    - 色の値にあらかじめ濃さを掛けて保存する方法と、そのまま保存する方法の違い
+    - グループ全体をいったん一枚に平らにしてから薄めると、中の部品が重なって透けない
+    - すりガラス風のパネルが、背景の壁紙の上でどんな色になるかを求める計算
 ---
 
 <EntryPage />

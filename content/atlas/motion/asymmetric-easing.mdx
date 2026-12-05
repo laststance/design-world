@@ -14,12 +14,22 @@ describedAs:
   - 'a menu that takes its time to arrive and leaves in a quick flick'
   - 'a popup whose exit is shorter and sharper than its entrance'
   - 'motion with a soft landing on the way in and a brisk departure on the way out'
+  - give the opening transition more time than the closing one
+  - close animation that drags on and feels laggy compared with how it opened
+  - notification that drifts on slowly yet whisks off when dismissed
+  - separate durations for enter and exit stored once as shared design values
+  - reverse transition that is not a mirror image of the forward one
 describedAsJa:
   - 'ゆっくり滑り込んできて、閉じるときはさっと消えるパネル'
   - '開くときと閉じるときで、同じアニメーションの逆再生には感じない動き'
   - '出てくるときは余裕があり、引っ込むときは素早いメニュー'
   - '出現より消えるほうが短くて鋭いポップアップ'
   - '入るときはふんわり着地して、出るときはきびきびと去っていく動き'
+  - 開く動きより閉じる動きを短くして、待たされる感じをなくしたい
+  - 通知が現れるときは落ち着いて、消すときは一気に退場する動き
+  - 表示と非表示で動きの速さと長さを別々に決める設計
+  - 閉じる操作のあとアニメーションが長引いて、もたつくと感じるのが不満
+  - 登場の動きは丁寧に、退場の動きは邪魔にならないよう手短にする考え方
 notTheSameAs:
   - entry: easing
     difference: 'easing is the speed curve of one move; asymmetric easing is the choice to give the move and its reverse different curves or times'
@@ -94,11 +104,43 @@ search:
     - way
     - brisk
     - departure
+    - give
+    - transition
+    - more
+    - one
+    - drags
+    - feels
+    - laggy
+    - compared
+    - opened
+    - notification
+    - drifts
+    - slowly
+    - yet
+    - whisks
+    - dismissed
+    - separate
+    - durations
+    - enter
+    - stored
+    - once
+    - shared
+    - design
+    - values
+    - reverse
+    - mirror
+    - image
+    - forward
     - ゆっくり滑り込んできて、閉じるときはさっと消えるパネル
     - 開くときと閉じるときで、同じアニメーションの逆再生には感じない動き
     - 出てくるときは余裕があり、引っ込むときは素早いメニュー
     - 出現より消えるほうが短くて鋭いポップアップ
     - 入るときはふんわり着地して、出るときはきびきびと去っていく動き
+    - 開く動きより閉じる動きを短くして、待たされる感じをなくしたい
+    - 通知が現れるときは落ち着いて、消すときは一気に退場する動き
+    - 表示と非表示で動きの速さと長さを別々に決める設計
+    - 閉じる操作のあとアニメーションが長引いて、もたつくと感じるのが不満
+    - 登場の動きは丁寧に、退場の動きは邪魔にならないよう手短にする考え方
 ---
 
 <EntryPage />

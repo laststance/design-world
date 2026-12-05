@@ -14,12 +14,22 @@ describedAs:
   - 'pressing Tab and the highlight leaps to the footer before the form I was filling'
   - 'the path the highlight takes as I hit Tab again and again through a page'
   - 'why the cursor jumps from the top menu down to the footer and back up again'
+  - stepping through checkout with the keyboard and landing somewhere unexpected
+  - logical sequence of stops for people who cannot use a mouse
+  - positive tabindex values making the cursor leap about unpredictably
+  - sidebar link that gets reached only after twenty other stops
+  - making keyboard movement match the way the eyes read left to right
 describedAsJa:
   - 'タブキーでボタンやリンクを巡る順番'
   - '変な順に飛ぶ強調の枠'
   - 'Tabを押すたびに、枠が飛んでいく道筋'
   - 'フォームを埋めている途中で、いきなりフッターに枠が飛ぶ現象'
   - 'キーだけで進むと、見た目の並びと違う所に移ってしまうこと'
+  - キーだけで申込み手続きを進めたら、予想外の場所へ移ってしまう問題
+  - マウスが使えない人のために、操作できる部品を自然な順にたどれるようにすること
+  - tabindexに正の数を付けたせいで、順番がめちゃくちゃになったページ
+  - 検索欄に行く前に、サイドバーのリンクを何十個も通らされる不満
+  - 目で読む左から右、上から下の流れと、キーの進み方を一致させる設計
 notTheSameAs:
   - entry: focus-ring
     difference: 'the mark that shows where focus is, not the order of the stops'
@@ -74,11 +84,47 @@ search:
     - menu
     - down
     - back
+    - stepping
+    - checkout
+    - landing
+    - somewhere
+    - unexpected
+    - logical
+    - stops
+    - people
+    - cannot
+    - use
+    - mouse
+    - positive
+    - tabindex
+    - values
+    - making
+    - leap
+    - unpredictably
+    - sidebar
+    - link
+    - gets
+    - reached
+    - only
+    - twenty
+    - other
+    - movement
+    - match
+    - way
+    - eyes
+    - read
+    - left
+    - right
     - タブキーでボタンやリンクを巡る順番
     - 変な順に飛ぶ強調の枠
     - Tabを押すたびに、枠が飛んでいく道筋
     - フォームを埋めている途中で、いきなりフッターに枠が飛ぶ現象
     - キーだけで進むと、見た目の並びと違う所に移ってしまうこと
+    - キーだけで申込み手続きを進めたら、予想外の場所へ移ってしまう問題
+    - マウスが使えない人のために、操作できる部品を自然な順にたどれるようにすること
+    - tabindexに正の数を付けたせいで、順番がめちゃくちゃになったページ
+    - 検索欄に行く前に、サイドバーのリンクを何十個も通らされる不満
+    - 目で読む左から右、上から下の流れと、キーの進み方を一致させる設計
 ---
 
 <EntryPage />

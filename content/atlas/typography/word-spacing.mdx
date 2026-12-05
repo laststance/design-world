@@ -13,12 +13,22 @@ describedAs:
   - 'a setting that makes the pauses between words wider without touching the letters'
   - 'the thin space between one word and the next, which the font designer chose'
   - 'the reason an evenly stretched paragraph looks patchy and full of holes'
+  - vertical streaks of blank through a narrow column of stretched text
+  - widening blanks for dyslexic readers while letters stay as they are
+  - accessibility test that adds 0.16em extra and checks nothing gets clipped
+  - number and unit staying on one line via a no-break gap
+  - CSS value stretching the blank between each pair of terms
 describedAsJa:
   - '文章の一行の中で、語と語のあいだに入る空白の幅'
   - '幅の狭い両端そろえの段で、隙間が引き伸ばされて白い筋が縦に走ること'
   - '文字そのものには触れずに、単語の切れ目だけを広げる設定'
   - 'フォントの作者があらかじめ決めておいた、語と語の間の空き'
   - '行をそろえるために間延びして、段落に穴があいたように見える状態'
+  - 両端そろえの狭い欄で、空白が縦につながって川のように見える現象
+  - 読むのが苦手な人のために、文字の形はそのままで単語の間隔だけ広げたい
+  - アクセシビリティの検査で、間隔を広げても文字が切れないか確かめる項目
+  - 数字と単位が行末で泣き別れしないよう、改行されない空白でつなぐこと
+  - 英文で、スペースの幅だけを調整するCSSの小さな指定
 notTheSameAs:
   - entry: letter-spacing
     difference: 'spaces the letters inside words and loosens the words themselves; word spacing only changes the gaps between them'
@@ -90,11 +100,44 @@ search:
     - patchy
     - full
     - holes
+    - vertical
+    - streaks
+    - widening
+    - dyslexic
+    - readers
+    - stay
+    - they
+    - accessibility
+    - test
+    - adds
+    - 0.16em
+    - extra
+    - checks
+    - nothing
+    - gets
+    - clipped
+    - number
+    - unit
+    - staying
+    - via
+    - no-break
+    - gap
+    - css
+    - value
+    - stretching
+    - each
+    - pair
+    - terms
     - 文章の一行の中で、語と語のあいだに入る空白の幅
     - 幅の狭い両端そろえの段で、隙間が引き伸ばされて白い筋が縦に走ること
     - 文字そのものには触れずに、単語の切れ目だけを広げる設定
     - フォントの作者があらかじめ決めておいた、語と語の間の空き
     - 行をそろえるために間延びして、段落に穴があいたように見える状態
+    - 両端そろえの狭い欄で、空白が縦につながって川のように見える現象
+    - 読むのが苦手な人のために、文字の形はそのままで単語の間隔だけ広げたい
+    - アクセシビリティの検査で、間隔を広げても文字が切れないか確かめる項目
+    - 数字と単位が行末で泣き別れしないよう、改行されない空白でつなぐこと
+    - 英文で、スペースの幅だけを調整するCSSの小さな指定
 ---
 
 <EntryPage />

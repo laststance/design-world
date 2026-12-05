@@ -50,7 +50,7 @@
   {
     "id": "en-009",
     "language": "en",
-    "question": "blue outline that appears when I press tab to move between buttons",
+    "question": "glowing ring drawn around whatever button the keyboard has landed on",
     "entry": "focus-ring"
   },
   {
@@ -242,7 +242,7 @@
   {
     "id": "en-041",
     "language": "en",
-    "question": "input with a magnifier symbol where I type what I want to find",
+    "question": "small box with a lens icon for looking things up on a page",
     "entry": "search-field"
   },
   {
@@ -626,7 +626,7 @@
   {
     "id": "en-105",
     "language": "en",
-    "question": "invisible horizontal lines that every line of text sits on so columns line up",
+    "question": "hidden rows of guide lines keeping text aligned over several vertical strips of a page",
     "entry": "baseline-grid"
   },
   {
@@ -758,7 +758,7 @@
   {
     "id": "en-127",
     "language": "en",
-    "question": "thick black borders, flat bright colours and hard offset shadows on every box",
+    "question": "chunky poster-like style with heavy dark outlines, loud solid colours and sharp drop shadows",
     "entry": "neobrutalism"
   },
   {
@@ -1004,7 +1004,7 @@
   {
     "id": "en-168",
     "language": "en",
-    "question": "when the pointer rests over something without pressing it and the look changes",
+    "question": "button changes colour as soon as my mouse cursor floats above it",
     "entry": "hover"
   },
   {
@@ -1046,7 +1046,7 @@
   {
     "id": "en-175",
     "language": "en",
-    "question": "digits that roll up and down like the mileage counter of a car",
+    "question": "numbers that spin upwards like the trip meter on a car dashboard",
     "entry": "odometer"
   },
   {
@@ -1190,7 +1190,7 @@
   {
     "id": "en-199",
     "language": "en",
-    "question": "circular dial where I swing a pointer around to pick a time of day",
+    "question": "round face where I swing a hand around to choose the hour and minute",
     "entry": "clock-dial"
   },
   {
@@ -1322,7 +1322,7 @@
   {
     "id": "en-221",
     "language": "en",
-    "question": "a length unit tied to the current type size",
+    "question": "css unit that scales along with whatever text size the surrounding element has",
     "entry": "em"
   },
   {
@@ -1484,7 +1484,7 @@
   {
     "id": "ja-005",
     "language": "ja",
-    "question": "見出しをクリックすると下に文章が開いたり閉じたりするやつ",
+    "question": "見出しの部分を押すと、中の説明が表示されたり隠れたりする箇所",
     "entry": "disclosure"
   },
   {
@@ -1778,7 +1778,7 @@
   {
     "id": "ja-054",
     "language": "ja",
-    "question": "記事の本文を読みやすく見せる文字の設定",
+    "question": "長い文章がストレスなく読めるようにする文字の大きさや行の間隔の決め方",
     "entry": "body-text"
   },
   {
@@ -1850,7 +1850,7 @@
   {
     "id": "ja-066",
     "language": "ja",
-    "question": "文字を打つと候補が下に出てきて、選ぶと入力欄に入るもの",
+    "question": "入力しながら、絞り込まれた一覧から項目を選んで埋められる欄",
     "entry": "combobox"
   },
   {
@@ -2174,7 +2174,7 @@
   {
     "id": "ja-120",
     "language": "ja",
-    "question": "選択肢を画面に見せておいて、覚えていなくても選べるようにする考え方",
+    "question": "操作の手がかりを目に見える形で置いて、記憶に頼らずに済ませる設計の考え方",
     "entry": "recognition-over-recall"
   },
   {
@@ -2204,13 +2204,13 @@
   {
     "id": "ja-125",
     "language": "ja",
-    "question": "スクロールすると、背景が手前より遅く動いて奥行きを感じる動き",
+    "question": "ページを下へ送ったとき、奥の絵が前の絵より少しゆっくり流れて立体的に見える演出",
     "entry": "parallax-scrolling"
   },
   {
     "id": "ja-126",
     "language": "ja",
-    "question": "背景と同じ色で、明るい影と暗い影によって盛り上がったように見える柔らかいボタン",
+    "question": "ぷっくりと浮き出たり凹んだりして見える、地色になじんだ優しい質感のボタン",
     "entry": "neumorphism"
   },
   {
@@ -2324,7 +2324,7 @@
   {
     "id": "ja-145",
     "language": "ja",
-    "question": "押したボタンのそばに矢印つきで出て、補足の内容を見せる小さな吹き出し",
+    "question": "ボタンを押すと隣にひょこっと現れて、ちょっとした追加情報が読める枠",
     "entry": "popover"
   },
   {
@@ -2636,7 +2636,7 @@
   {
     "id": "ja-197",
     "language": "ja",
-    "question": "何も入っていない入力欄に薄く出ている例で、書き始めると消える文字",
+    "question": "空っぽのフォーム欄にグレーで表示されたお手本で、打ち始めると見えなくなる文言",
     "entry": "placeholder-text"
   },
   {
@@ -2654,7 +2654,7 @@
   {
     "id": "ja-200",
     "language": "ja",
-    "question": "升目の一つ一つを選んで、そのまま上書きして直せる、表計算に似た表",
+    "question": "表計算のように、一つひとつのマスの数値を直接書き換えられる広い一覧",
     "entry": "data-grid"
   },
   {
@@ -2732,7 +2732,7 @@
   {
     "id": "ja-213",
     "language": "ja",
-    "question": "名前のような短い答えを一行で打ち込む欄",
+    "question": "氏名やメールなど一行ぶんだけ文字を入れる、フォームの基本の欄",
     "entry": "text-input"
   },
   {

@@ -14,12 +14,22 @@ describedAs:
   - 'a question that says what will be lost and has a button named after the action instead of a plain OK'
   - 'a window that will not let me go on until I tick a box saying I understand'
   - 'a last-chance window whose red button goes busy for a moment after I press it and then tells me it is done'
+  - pop-up that makes people stop and think before they wipe an account
+  - stop accidental clicks from removing a team without any warning
+  - second chance step before handing a workspace to somebody else
+  - wording answer buttons so users know what they are agreeing to
+  - warnings shown on every action until people tap past without reading
 describedAsJa:
   - '「削除」を押したあとに「本当によろしいですか」と出てくる、キャンセルと赤いボタンのある箱'
   - '削除ボタンが押せるようになる前に、プロジェクト名を打ち込まされる確認の窓'
   - '「OK」ではなく「所有者を移す」のように、することがそのままボタンに書いてある確認'
   - '大事なものを消す前に、チェックを入れないと先へ進めない確認の窓'
   - '赤いボタンを押すと少しのあいだ処理中になり、終わると結果が表示される最後の確認'
+  - うっかり押して取り返しがつかなくなるのを防ぐ、実行前のひと呼吸
+  - チームの削除やオーナーの譲渡の前に、念のためもう一度聞いてくる画面
+  - 毎回出すと誰も読まずに進めてしまうので、危ない操作のときだけ出す質問
+  - 何が変わるのかを書いたうえで、実行するかやめるかを選ばせる小窓
+  - 間違って消したと苦情が来るので、実行前に歯止めをかけたい
 notTheSameAs:
   - entry: modal
     difference: 'any window that blocks the page; a confirmation dialog is the one that asks a single question about an action already pressed'
@@ -101,11 +111,50 @@ search:
     - moment
     - tells
     - done
+    - pop-up
+    - makes
+    - people
+    - stop
+    - think
+    - they
+    - wipe
+    - account
+    - accidental
+    - clicks
+    - removing
+    - team
+    - without
+    - any
+    - warning
+    - second
+    - chance
+    - step
+    - handing
+    - workspace
+    - somebody
+    - else
+    - wording
+    - answer
+    - buttons
+    - users
+    - know
+    - agreeing
+    - warnings
+    - shown
+    - every
+    - tap
+    - past
+    - reading
     - 「削除」を押したあとに「本当によろしいですか」と出てくる、キャンセルと赤いボタンのある箱
     - 削除ボタンが押せるようになる前に、プロジェクト名を打ち込まされる確認の窓
     - 「OK」ではなく「所有者を移す」のように、することがそのままボタンに書いてある確認
     - 大事なものを消す前に、チェックを入れないと先へ進めない確認の窓
     - 赤いボタンを押すと少しのあいだ処理中になり、終わると結果が表示される最後の確認
+    - うっかり押して取り返しがつかなくなるのを防ぐ、実行前のひと呼吸
+    - チームの削除やオーナーの譲渡の前に、念のためもう一度聞いてくる画面
+    - 毎回出すと誰も読まずに進めてしまうので、危ない操作のときだけ出す質問
+    - 何が変わるのかを書いたうえで、実行するかやめるかを選ばせる小窓
+    - 間違って消したと苦情が来るので、実行前に歯止めをかけたい
 ---
 
 <EntryPage />

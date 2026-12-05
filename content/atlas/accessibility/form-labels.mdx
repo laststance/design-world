@@ -14,12 +14,22 @@ describedAs:
   - 'a sign-up form where a blank box with no words next to it leaves me wondering what to enter'
   - "the text a screen reader announces as I land in a box, like 'Email address, edit text'"
   - "forms a voice-control user can operate by saying 'click Email'"
+  - hint inside the box disappearing as soon as I start typing
+  - tick box that ignores taps on the words beside it
+  - putting the wording above a text box rather than beside it
+  - audit failing because boxes are identified only by their placeholder
+  - connecting the words beside a field to it using for and id
 describedAsJa:
   - '入力欄の横や上にあり、何を入れるかを示す文字で、押すと欄に移る'
   - '各欄にはっきりした名前がある入力フォーム'
   - '何を書く欄か書いていなくて、空の枠だけが並んでいるフォーム'
   - '欄に入ったとき「メールアドレス」と聞こえるよう、名札が欄と結び付けられていること'
   - '「メール」と声で言うだけで欄を選べるフォーム'
+  - 入力を始めると消えてしまう枠内のヒントのせいで、何を書く欄か忘れてしまう
+  - 四角い印の部分しか反応せず、横の文字を押しても切り替わらないチェック欄
+  - 欄の説明を上に置くか、左に置くかで、スマホでの使いやすさが変わる話
+  - プレースホルダーだけで欄を説明していて、診断ツールに指摘された
+  - for属性とidで、欄の隣の文字とinputをつなぐHTMLの書き方
 notTheSameAs:
   - entry: form-field
     difference: 'the whole field with its label, box, help and message; the label is only its name'
@@ -98,11 +108,39 @@ search:
     - operate
     - saying
     - click
+    - hint
+    - inside
+    - disappearing
+    - soon
+    - start
+    - typing
+    - tick
+    - ignores
+    - taps
+    - putting
+    - wording
+    - rather
+    - audit
+    - failing
+    - because
+    - boxes
+    - identified
+    - only
+    - their
+    - placeholder
+    - connecting
+    - using
+    - id
     - 入力欄の横や上にあり、何を入れるかを示す文字で、押すと欄に移る
     - 各欄にはっきりした名前がある入力フォーム
     - 何を書く欄か書いていなくて、空の枠だけが並んでいるフォーム
     - 欄に入ったとき「メールアドレス」と聞こえるよう、名札が欄と結び付けられていること
     - 「メール」と声で言うだけで欄を選べるフォーム
+    - 入力を始めると消えてしまう枠内のヒントのせいで、何を書く欄か忘れてしまう
+    - 四角い印の部分しか反応せず、横の文字を押しても切り替わらないチェック欄
+    - 欄の説明を上に置くか、左に置くかで、スマホでの使いやすさが変わる話
+    - プレースホルダーだけで欄を説明していて、診断ツールに指摘された
+    - for属性とidで、欄の隣の文字とinputをつなぐHTMLの書き方
 ---
 
 <EntryPage />

@@ -12,12 +12,22 @@ describedAs:
   - 'a template with named boxes for the header, the body, the sidebar and the footer'
   - 'the skeleton of an admin screen that stays the same on every page'
   - 'a layout where the side column can sit on the left or the right and can stick while you scroll'
+  - reusable wrapper with slots for top, left rail, centre and bottom
+  - aside that stays put while the article scrolls past it
+  - where the second column goes when the window gets narrow
+  - every docs or settings screen lines up its regions identically
+  - stop horizontal scrolling when a three-part arrangement shrinks to phone width
 describedAsJa:
   - 'ページを上の帯、横の列、本文、下の帯に分けた構成'
   - '横のパネルが本文の隣にあり、スマホでは下に落ちるページの枠'
   - 'ヘッダー、本文、サイドバー、フッターの名前付きの箱を持つひな形'
   - 'どの画面でも同じ場所に同じ部分が来る管理画面の骨組み'
   - '横の列を左右どちらにも置けて、スクロールしても貼り付くレイアウト'
+  - ページ共通の枠組みを部品にして、各画面で同じ位置に中身を差し込む
+  - 幅が狭くなると、脇の欄が本文の上か下に回り込む動き
+  - 設定画面やドキュメントで、見出し、本体、横の欄、足元が決まった場所に並ぶ
+  - スクロールしても横のナビが画面に残り続けるサイト構成
+  - スマホで横にはみ出さないように、三つの領域の並びを切り替える
 notTheSameAs:
   - entry: split-view
     difference: 'two panes of a window that the reader resizes, where a choice in the first fills the second; a page layout also has a header and a footer and sets the areas by a rule'
@@ -97,11 +107,43 @@ search:
     - stick
     - you
     - scroll
+    - reusable
+    - wrapper
+    - slots
+    - rail
+    - centre
+    - aside
+    - put
+    - article
+    - scrolls
+    - past
+    - second
+    - goes
+    - window
+    - gets
+    - narrow
+    - docs
+    - settings
+    - lines
+    - regions
+    - identically
+    - stop
+    - horizontal
+    - scrolling
+    - three-part
+    - arrangement
+    - shrinks
+    - width
     - ページを上の帯、横の列、本文、下の帯に分けた構成
     - 横のパネルが本文の隣にあり、スマホでは下に落ちるページの枠
     - ヘッダー、本文、サイドバー、フッターの名前付きの箱を持つひな形
     - どの画面でも同じ場所に同じ部分が来る管理画面の骨組み
     - 横の列を左右どちらにも置けて、スクロールしても貼り付くレイアウト
+    - ページ共通の枠組みを部品にして、各画面で同じ位置に中身を差し込む
+    - 幅が狭くなると、脇の欄が本文の上か下に回り込む動き
+    - 設定画面やドキュメントで、見出し、本体、横の欄、足元が決まった場所に並ぶ
+    - スクロールしても横のナビが画面に残り続けるサイト構成
+    - スマホで横にはみ出さないように、三つの領域の並びを切り替える
 ---
 
 <EntryPage />

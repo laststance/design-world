@@ -13,12 +13,22 @@ describedAs:
   - 'the "throw this away?" box that stays put even when I click on the dimmed page outside it'
   - 'a scary message that darkens everything and that my screen reader reads out the moment it appears'
   - 'a warning popup whose safe button already has the focus ring, so Enter does not destroy anything'
+  - expiring login that forces me to answer before I can carry on
+  - failed save that blocks the whole page until I acknowledge it
+  - pressing Escape picks the safe answer instead of the destructive one
+  - interruption that traps keyboard focus inside until answered, rest of page frozen
+  - too many forced interruptions make people stop paying attention to them
 describedAsJa:
   - '警告が出て、ボタンを押すまで消えない、画面の真ん中の箱'
   - 'エラーを知らせて「わかりました」のボタンが一つだけある窓'
   - '「本当に破棄しますか」と聞いてきて、暗くなった外側をクリックしても閉じない箱'
   - '後ろの画面が暗くなり、スクリーンリーダーがすぐに内容を読み上げる緊急のお知らせ'
   - '間違って押さないように、安全な側のボタンに最初から枠が付いている警告の窓'
+  - セッション切れが近いとき、先に答えないと作業を続けられない確認の窓
+  - 保存に失敗したと知らせ、了解するまで後ろの画面が触れなくなる表示
+  - Escapeを押すと安全な方の返事になる、危険な操作の確認
+  - タブキーを押しても窓の外に出られず、答えが出るまで閉じられない警告
+  - 多用すると利用者が慣れてしまって読まなくなる、緊急時専用の割り込み
 notTheSameAs:
   - entry: modal
     difference: 'any window that blocks the page; an alert dialog is the urgent kind, announced at once, that needs an answer and cannot be waved away'
@@ -107,11 +117,50 @@ search:
     - does
     - destroy
     - anything
+    - expiring
+    - login
+    - forces
+    - me
+    - answer
+    - can
+    - carry
+    - failed
+    - save
+    - blocks
+    - whole
+    - acknowledge
+    - pressing
+    - escape
+    - picks
+    - instead
+    - destructive
+    - interruption
+    - traps
+    - keyboard
+    - inside
+    - answered
+    - rest
+    - frozen
+    - too
+    - many
+    - forced
+    - interruptions
+    - make
+    - people
+    - stop
+    - paying
+    - attention
+    - them
     - 警告が出て、ボタンを押すまで消えない、画面の真ん中の箱
     - エラーを知らせて「わかりました」のボタンが一つだけある窓
     - 「本当に破棄しますか」と聞いてきて、暗くなった外側をクリックしても閉じない箱
     - 後ろの画面が暗くなり、スクリーンリーダーがすぐに内容を読み上げる緊急のお知らせ
     - 間違って押さないように、安全な側のボタンに最初から枠が付いている警告の窓
+    - セッション切れが近いとき、先に答えないと作業を続けられない確認の窓
+    - 保存に失敗したと知らせ、了解するまで後ろの画面が触れなくなる表示
+    - Escapeを押すと安全な方の返事になる、危険な操作の確認
+    - タブキーを押しても窓の外に出られず、答えが出るまで閉じられない警告
+    - 多用すると利用者が慣れてしまって読まなくなる、緊急時専用の割り込み
 ---
 
 <EntryPage />
