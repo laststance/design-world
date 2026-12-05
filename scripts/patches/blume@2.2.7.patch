@@ -543,7 +543,7 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
  };
  
  // Either a tag-shaped run — an opening `<` with a letter or `/` after it,
-@@ -165,37 +277,146 @@ export const sanitizeExcerpt = (html: string): string =>
+@@ -165,51 +277,197 @@ export const sanitizeExcerpt = (html: string): string =>
      .join("");
  
  /**
@@ -621,11 +621,7 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
 +  let end = Math.min(text.length, start + radius);
 +  while (start < keep && cutsAWord(text, start)) {
 +    start += 1;
-   }
--  const start = Math.max(0, index - Math.floor(radius / 3));
--  const end = Math.min(text.length, start + radius);
--  const slice = text.slice(start, end).trim();
--  return `${start > 0 ? "…" : ""}${slice}${end < text.length ? "…" : ""}`;
++  }
 +  // A window never opens on the mark that closes the sentence before it
 +  while (start < keep && CLOSING_MARK.test(text[start] ?? "")) {
 +    start += 1;
@@ -648,8 +644,8 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
 +    SENTENCE_END.test(slice) ||
 +    /^\s*\n/u.test(text.slice(end));
 +  return `${beginsASentence ? "" : "…"}${slice}${endsASentence ? "" : "…"}`;
- };
- 
++};
++
 +/**
 + * How the preview shows one line of a page's plain text: a label that stands
 + * alone ("Used for", "Not the same as:"), a label before its text ("Also
@@ -705,10 +701,70 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
 +    })
 +    .join("");
 +
- /** Build the excerpt shown under a result title. */
++/**
++ * Whether a line of a page's plain text is a label that stands alone
++ * ({@link PREVIEW_LABEL}): "Used for", which heads the line under it.
++ */
++const isLoneLabel = (line: string): boolean => {
++  const parts = PREVIEW_LABEL.exec(line.trim())?.groups;
++  return parts?.label !== undefined && parts.rest === undefined;
++};
++
++/**
++ * The part of a page's plain text that the character at `index` stands in: its
++ * line (the plain text ends each block, a heading, a paragraph or a list item,
++ * with a line break, so a line is one part of an entry), and the line under it
++ * when it is a label that stands alone, which a row would otherwise show bare.
++ * A window of a row's excerpt is cut from one part, so that it never runs the
++ * end of one part into the start of the next ("…sooner Used for Dialogs…").
++ */
++const partAt = (text: string, index: number): string => {
++  const start = text.lastIndexOf("\n", index - 1) + 1;
++  const lineEnd = text.indexOf("\n", index);
++  const end = lineEnd < 0 ? text.length : lineEnd;
++  const line = text.slice(start, end).trim();
++  // The last line, or a line that is text: the part is the line
++  if (lineEnd < 0 || !isLoneLabel(line)) {
++    return line;
+   }
+-  const start = Math.max(0, index - Math.floor(radius / 3));
+-  const end = Math.min(text.length, start + radius);
+-  const slice = text.slice(start, end).trim();
+-  return `${start > 0 ? "…" : ""}${slice}${end < text.length ? "…" : ""}`;
++  const nextEnd = text.indexOf("\n", end + 1);
++  const next = text.slice(end + 1, nextEnd < 0 ? text.length : nextEnd).trim();
++  return next === "" ? line : `${line} ${next}`;
+ };
+ 
+-/** Build the excerpt shown under a result title. */
++/**
++ * Build the excerpt shown under a result title: a window of the one part of
++ * the page where the query matches ({@link partAt}), or, when it matches
++ * nowhere in the text, the page's description or the head of its first part.
++ */
  export const excerptFor = (
    description: string,
-@@ -239,8 +460,11 @@ export const buildResult = (
+   content: string,
+   query?: string
+ ): string => {
+-  if (query && matchIndex(content, query) >= 0) {
+-    return matchSnippet(content, query, 160);
++  const matchAt = query ? matchIndex(content, query) : -1;
++  if (query && matchAt >= 0) {
++    return matchSnippet(partAt(content, matchAt), query, 160);
+   }
+   if (description) {
+     return description;
+   }
+-  const head = content.slice(0, 140);
+-  return head.length < content.length ? `${head}…` : head;
++  // The head of the first part, cut between words like every other window
++  const firstWord = Math.max(0, content.search(/\S/u));
++  return matchSnippet(partAt(content, firstWord), "", 140);
+ };
+ 
+ /** Tally how many matches fall into each section, in first-seen order. */
+@@ -239,8 +497,11 @@ export const buildResult = (
      : docs;
    const hits = filtered.slice(0, SEARCH_LIMIT).map((doc) => ({
      breadcrumb: doc.breadcrumb ?? [],

@@ -912,7 +912,101 @@ test('leaves out of the row and of the preview the two lines of an entry copy th
     'A drawer is a panel.\nVariants\nOverlay\nCredit: Made for this site, November 2026',
   )
   expect(shown.excerpt).toBe(
-    'A drawer is a panel.\nVariants\n<mark>Overlay</mark>\nCredit: Made for this site, November 2026',
+    '<mark>Overlay</mark> Credit: Made for this site, November 2026',
+  )
+})
+
+test('keeps the excerpt of a row inside the one part of the entry that holds the match, so that it never runs the end of a part into the start of the next', () => {
+  // Arrange
+  const document = {
+    route: '/atlas/components/modal',
+    title: 'Modal',
+    description: '',
+    content:
+      'A modal blocks the page until it is answered.\nA close button lets the reader dismiss it sooner\nUsed for\nDialogs, drawers, banners and toasts carry a close button in the corner.',
+  }
+
+  // Act
+  const shown = shownOf(document, 'dismiss')
+
+  // Assert
+  expect(shown.excerpt).toBe(
+    'A close button lets the reader <mark>dismiss</mark> it sooner',
+  )
+})
+
+test('puts the ellipsis of a row’s excerpt only where its part goes on, and none where the window reaches the start or the end of the part', () => {
+  // Arrange
+  const document = {
+    route: '/atlas/components/drawer',
+    title: 'Drawer',
+    description: '',
+    content:
+      'A drawer is a panel.\nUsed for\nA list of orders, a set of filters or the menu of a small screen opens a panel from the screen edge, and the page stays in sight behind it. The person reads or edits one row in context, without losing their place in the list. A drawer fits a quick look better than a decision that must be answered first.',
+  }
+
+  // Act
+  const inTheMiddle = shownOf(document, 'context')
+  const atTheStart = shownOf(document, 'panel')
+
+  // Assert
+  expect(inTheMiddle.excerpt).toBe(
+    '…behind it. The person reads or edits one row in <mark>context</mark>, without losing their place in the list. A drawer fits a quick look better than a decision that…',
+  )
+  expect(atTheStart.excerpt).toBe('A drawer is a <mark>panel</mark>.')
+})
+
+test('goes on from a label that stands alone into the line under it, so that a row never shows a bare label, and keeps the two lines after it apart', () => {
+  // Arrange
+  const document = {
+    route: '/atlas/components/drawer',
+    title: 'Drawer',
+    description: '',
+    content:
+      'A drawer is a panel.\nUsed for\nA list of orders opens a panel from the screen edge.\nVariants\nOverlay',
+  }
+
+  // Act
+  const shown = shownOf(document, 'used')
+
+  // Assert
+  expect(shown.excerpt).toBe(
+    '<mark>Used</mark> for A list of orders opens a panel from the screen edge.',
+  )
+})
+
+test('shows a label that stands alone and ends the page as it is, since no line stands under it', () => {
+  // Arrange
+  const document = {
+    route: '/atlas/components/drawer',
+    title: 'Drawer',
+    description: '',
+    content: 'A drawer is a panel.\nUsed for',
+  }
+
+  // Act
+  const shown = shownOf(document, 'used')
+
+  // Assert
+  expect(shown.excerpt).toBe('<mark>Used</mark> for')
+})
+
+test('shows the head of the first part, cut between words, for a query that matches nowhere in a page with no description', () => {
+  // Arrange
+  const document = {
+    route: '/atlas/components/drawer',
+    title: 'Drawer',
+    description: '',
+    content:
+      'A drawer is a panel anchored to an edge of the screen that slides in over or beside the page while the page behind it stays in view, and it can be pushed aside again.\nAlso called: side panel.',
+  }
+
+  // Act
+  const shown = shownOf(document, 'zzzz')
+
+  // Assert
+  expect(shown.excerpt).toBe(
+    'A drawer is a panel anchored to an edge of the screen that slides in over or beside the page while the page behind it stays in view, and it…',
   )
 })
 
