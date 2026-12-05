@@ -1,0 +1,13 @@
+{
+  "id": "close-button--in-corners",
+  "entry": "close-button",
+  "title": "In a dialog, a toast and a chip",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "The small X with a 44 px target in the corner of a dialog and a toast, the remove form on a chip, names that say what closes, and the hover, focus, press and disabled states.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "close-button/in-corners.html",
+  "position": 1
+}

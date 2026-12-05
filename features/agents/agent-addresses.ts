@@ -79,7 +79,7 @@ export function agentAddressRows(catalog: Catalog): AgentAddressRow[] {
     ...sectionFiles,
     [
       markdownCopyAddress(entry.address),
-      'One page as Markdown (add .md to any page’s address): for an entry its definition, what it is used for, its variants with their addresses, its sources and its checks',
+      "One page as Markdown (add .md to any page's address): for an entry its definition, what it is used for, its variants with their addresses, its sources and its checks",
     ],
     [
       '/api/docs/pages.json',
@@ -99,7 +99,7 @@ export function agentAddressRows(catalog: Catalog): AgentAddressRow[] {
     ],
     [
       '/agent-readability.json',
-      'A manifest of the agent-facing files the site has, with the pattern of a page’s Markdown address',
+      "A manifest of the agent-facing files the site has, with the pattern of a page's Markdown address",
     ],
     [
       variantDataAddress(variant.id),
@@ -107,7 +107,7 @@ export function agentAddressRows(catalog: Catalog): AgentAddressRow[] {
     ],
     [
       specimenAddress(variant.id),
-      'The variant running on a page of its own, without the site’s frame',
+      "The variant running on a page of its own, without the site's frame",
     ],
     [stillAddress(variant.id), 'The variant at rest, as a PNG picture'],
   ]

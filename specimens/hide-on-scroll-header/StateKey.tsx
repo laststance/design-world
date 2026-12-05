@@ -1,6 +1,7 @@
 import { memo } from 'react'
 import type { ReactElement } from 'react'
 
+import { ArrowIcon, ChevronDownIcon } from '../shared/popup-icons.tsx'
 import { StateKeyList } from '../shared/StateKeyList.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
@@ -29,7 +30,7 @@ interface SamplePageProps {
   /** Where the page is scrolled to: a key of {@link THUMB_CLASS}. */
   readonly thumb: keyof typeof THUMB_CLASS
   /** The way the page is moving, drawn as an arrow, or none. */
-  readonly arrow?: '↓' | '↑'
+  readonly arrow?: 'down' | 'up'
   /** Whether the search field of the bar has the focus ring. */
   readonly hasFocus?: boolean
   /** Whether the bar's menu is open. */
@@ -74,7 +75,9 @@ function SamplePage({
       ) : null}
       <span className={`${SAMPLE_THUMB_CLASS} ${THUMB_CLASS[thumb]}`} />
       {arrow === undefined ? null : (
-        <span className={SAMPLE_ARROW_CLASS}>{arrow}</span>
+        <span className={SAMPLE_ARROW_CLASS}>
+          <ArrowIcon className="size-5" direction={arrow} />
+        </span>
       )}
     </div>
   )
@@ -92,9 +95,14 @@ function SampleWithoutSlide(): ReactElement {
       <div className="w-1/2">
         <SamplePage id="reduced-motion-in" slide="in" thumb="top" />
       </div>
-      <span className="text-lg text-neutral-200">→</span>
+      <ArrowIcon className="size-5 text-neutral-200" direction="right" />
       <div className="w-1/2">
-        <SamplePage id="reduced-motion-out" slide="out" thumb="low" arrow="↓" />
+        <SamplePage
+          id="reduced-motion-out"
+          slide="out"
+          thumb="low"
+          arrow="down"
+        />
       </div>
     </div>
   )
@@ -117,28 +125,28 @@ const NAMED_STATES: readonly NamedState[] = [
     name: 'Shown',
     description:
       'The header has come back and the page stands somewhere in the middle. It stays until the next scroll down.',
-    sample: <SamplePage arrow="↑" id="shown" slide="in" thumb="middle" />,
+    sample: <SamplePage arrow="up" id="shown" slide="in" thumb="middle" />,
   },
   {
     id: 'hiding',
     name: 'Hiding',
     description:
       'The page went down past the first screen: the header slides up and out of the page in a fifth of a second.',
-    sample: <SamplePage arrow="↓" id="hiding" slide="half" thumb="middle" />,
+    sample: <SamplePage arrow="down" id="hiding" slide="half" thumb="middle" />,
   },
   {
     id: 'hidden',
     name: 'Hidden',
     description:
       'The header is out of view and the page has its room. The header keeps its place in the tab order, and focus brings it back.',
-    sample: <SamplePage arrow="↓" id="hidden" slide="out" thumb="low" />,
+    sample: <SamplePage arrow="down" id="hidden" slide="out" thumb="low" />,
   },
   {
     id: 'returning',
     name: 'Returning',
     description:
       'The first scroll up, even a short one, slides the header back in at once, wherever the page stands.',
-    sample: <SamplePage arrow="↑" id="returning" slide="half" thumb="low" />,
+    sample: <SamplePage arrow="up" id="returning" slide="half" thumb="low" />,
   },
   {
     id: 'pinned-by-focus',
@@ -164,7 +172,8 @@ const NAMED_STATES: readonly NamedState[] = [
         className={`${SAMPLE_CONTROL_CLASS} ${PINNED_CONTROL_CLASS.hover}`}
         data-sample="hover"
       >
-        Sections ▾
+        Sections
+        <ChevronDownIcon className="size-3.5" />
       </span>
     ),
   },
@@ -178,7 +187,8 @@ const NAMED_STATES: readonly NamedState[] = [
         className={`${SAMPLE_CONTROL_CLASS} ${PINNED_CONTROL_CLASS.press}`}
         data-sample="press"
       >
-        Sections ▾
+        Sections
+        <ChevronDownIcon className="size-3.5" />
       </span>
     ),
   },

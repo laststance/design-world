@@ -1,0 +1,82 @@
+- main:
+  - 'heading "Note: Harbour trip" [level=1]'
+  - paragraph: Open Edit with the mouse, a finger or the keyboard, and choose. The note below changes, so that the commands that are off change with it.
+  - region "Try it":
+    - heading "Harbour trip" [level=2]
+    - button "Edit" [expanded]
+    - menu "Edit":
+      - menuitem "Undo Ctrl+Z" [disabled]
+      - menuitem "Redo Ctrl+Shift+Z" [disabled]
+      - separator
+      - group "Clipboard":
+        - menuitem "Cut Ctrl+X"
+        - menuitem "Copy Ctrl+C"
+        - menuitem "Paste Ctrl+V" [disabled]
+      - separator
+      - menuitem "Find"
+      - menuitem "Text size"
+      - separator
+      - group "View":
+        - menuitemcheckbox "Word wrap" [checked]
+      - separator
+      - menuitem "Clear note"
+    - list "Lines of the note":
+      - listitem: Pack the lantern and the blue notebook.
+      - listitem: Call the harbour office about the 9:40 ferry, ask whether the dog may ride on the open deck, and book the return for Sunday evening.
+      - listitem: Water the ferns before leaving.
+    - status: "Last choice: Nothing chosen yet."
+    - region "Keys":
+      - heading "Keys" [level=2]
+      - term: Enter, Space, Down
+      - definition: "On the Edit button: open the menu with the first item that can be chosen highlighted."
+      - term: Up, Down
+      - definition: Move the highlight, one item at a time; the item that is off is included.
+      - term: Home, End
+      - definition: Highlight the first or the last item.
+      - term: A letter
+      - definition: Highlight the next item that starts with it.
+      - term: Right
+      - definition: "On Find or Text size: open its submenu."
+      - term: Left
+      - definition: "In a submenu: close it and give the highlight back to its item."
+      - term: Enter, Space
+      - definition: Choose the item. A command closes the menu; Word wrap and the sizes keep it open.
+      - term: Escape
+      - definition: Close the menu (a submenu first) and put the focus back on Edit.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the menu, held still and named. Use the menu above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Closed" [level=3]
+        - paragraph: Only the button shows, with a chevron that says it opens something. The commands are not in the page yet.
+      - listitem:
+        - heading "Open" [level=3]
+        - paragraph: The button stays lit while its menu is open, and the menu stands under it with its commands in a column. The first item that can be chosen takes the focus.
+      - listitem:
+        - heading "Item highlighted" [level=3]
+        - paragraph: "The arrow keys, a typed letter or the pointer move the highlight: the row lightens and an outline stands inside it."
+      - listitem:
+        - heading "Shortcut hint" [level=3]
+        - paragraph: "The keys that do the same thing without the menu stand at the end of the row. They are a hint: the item is what runs."
+      - listitem:
+        - heading "Item off" [level=3]
+        - paragraph: A command the note cannot take yet is dim and says aria-disabled. It stays in the menu, and the arrow keys still stop on it.
+      - listitem:
+        - heading "Submenu" [level=3]
+        - paragraph: An item with a chevron opens a second menu beside the menu. The Right arrow or a hover opens it, and the Left arrow or Escape closes it and gives the focus back to the item.
+      - listitem:
+        - heading "Item ticked" [level=3]
+        - paragraph: A checkbox item or a radio item shows a mark and keeps the menu open, so that several settings can be changed in one visit.
+      - listitem:
+        - heading "Group and separator" [level=3]
+        - paragraph: A line splits one group of items from the next, and a small label can name a group. Neither takes the focus.
+      - listitem:
+        - heading "Item that destroys" [level=3]
+        - paragraph: The one command that wipes something is written in rose, comes last and sits under a separator.
+      - listitem:
+        - heading "Typed letter" [level=3]
+        - paragraph: A letter typed in the open menu moves the highlight to the next item that starts with it. Typing C lands on Cut, and a second C moves on to Copy.
+      - listitem:
+        - heading "After a choice" [level=3]
+        - paragraph: The menu closes and the focus returns to the button. The status line under the note says what was chosen.

@@ -38,7 +38,7 @@ export const LABEL_CLASS = 'text-sm font-medium text-neutral-50'
 
 /** The `autocomplete` token a field carries, written as the attribute is. */
 export const TOKEN_CLASS =
-  'rounded-sm bg-white/10 px-1.5 py-0.5 font-mono text-xs text-neutral-200'
+  'rounded-sm bg-white/10 px-1.5 py-0.5 font-mono text-xs leading-[0] text-neutral-200'
 
 /**
  * The shape and the look every control of the form shares: 44 px tall, a quiet border that lightens under the pointer,

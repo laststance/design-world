@@ -1,0 +1,101 @@
+- main:
+  - 'heading "Chart: loaves sold" [level=1]'
+  - paragraph: Chart is the umbrella name for a drawing of data in which position, length, angle or colour carries the numbers. Here one made-up data set is drawn as a bar chart, as a line chart and as a table, with a title, axis names, a legend, direct labels and the finding in words.
+  - region "Bar chart":
+    - heading "Bar chart" [level=2]
+    - paragraph: "Length along one baseline: the easiest comparison. Point at a day, or Tab to the plot, to see its numbers. Each bar also carries its number."
+    - 'figure "Bar chart: loaves sold, Monday to Saturday Two made-up bakeries, whole loaves a day"':
+      - 'heading "Bar chart: loaves sold, Monday to Saturday" [level=3]'
+      - text: Two made-up bakeries, whole loaves a day
+      - list "Legend":
+        - listitem: Harbour bakery (solid, circles)
+        - listitem: Hill bakery (hatched, squares, dashed)
+      - 'group "Bar chart: loaves sold, Monday to Saturday"'
+      - paragraph: Both bakeries sell the most on Saturday, 88 and 61 loaves, and the fewest in midweek, 38 on Tuesday and 29 on Wednesday. Harbour sells more than Hill on every day.
+  - region "Line chart":
+    - heading "Line chart" [level=2]
+    - paragraph: The same numbers by position along the days. The lines are told apart by a dash, a marker shape and a name at the end of the line, not by colour alone.
+    - 'figure "Line chart: loaves sold, Monday to Saturday Two made-up bakeries, whole loaves a day"':
+      - 'heading "Line chart: loaves sold, Monday to Saturday" [level=3]'
+      - text: Two made-up bakeries, whole loaves a day
+      - list "Legend":
+        - listitem: Harbour bakery (solid, circles)
+        - listitem: Hill bakery (hatched, squares, dashed)
+      - 'group "Line chart: loaves sold, Monday to Saturday"'
+      - paragraph: Both bakeries sell the most on Saturday, 88 and 61 loaves, and the fewest in midweek, 38 on Tuesday and 29 on Wednesday. Harbour sells more than Hill on every day.
+  - region "Table":
+    - heading "Table" [level=2]
+    - paragraph: "The same numbers as a table: the fallback for a screen reader, for copying, and for a reader who wants one figure and not a comparison."
+    - table "Loaves sold, Monday to Saturday":
+      - caption: Loaves sold, Monday to Saturday
+      - rowgroup:
+        - row "Day Harbour Hill":
+          - columnheader "Day"
+          - columnheader "Harbour"
+          - columnheader "Hill"
+      - rowgroup:
+        - row "Monday 42 30":
+          - rowheader "Monday"
+          - cell "42"
+          - cell "30"
+        - row "Tuesday 38 33":
+          - rowheader "Tuesday"
+          - cell "38"
+          - cell "33"
+        - row "Wednesday 45 29":
+          - rowheader "Wednesday"
+          - cell "45"
+          - cell "29"
+        - row "Thursday 51 40":
+          - rowheader "Thursday"
+          - cell "51"
+          - cell "40"
+        - row "Friday 63 52":
+          - rowheader "Friday"
+          - cell "63"
+          - cell "52"
+        - row "Saturday 88 61":
+          - rowheader "Saturday"
+          - cell "88"
+          - cell "61"
+      - rowgroup:
+        - row "Total 327 245":
+          - rowheader "Total"
+          - cell "327"
+          - cell "245"
+  - region "Tooltip, hover held on":
+    - heading "Tooltip, hover held on" [level=2]
+    - paragraph: "Hover held on Saturday: the band lights and its tooltip shows."
+  - region "Plot focus, held on":
+    - heading "Plot focus, held on" [level=2]
+    - paragraph: "Focus held on the plot: a ring, and the tooltip of the peak stays shown, because a keyboard cannot point."
+  - region "Empty":
+    - heading "Empty" [level=2]
+    - paragraph: The frame stays and says there is no data, so nothing jumps when it arrives.
+    - 'figure "Bar chart: loaves sold, this week Two made-up bakeries, whole loaves a day"':
+      - 'heading "Bar chart: loaves sold, this week" [level=3]'
+      - text: Two made-up bakeries, whole loaves a day
+      - 'img "Chart of loaves sold: no data yet"'
+      - paragraph: No sales have been recorded yet. The bars appear after the first sale.
+  - region "Loading":
+    - heading "Loading" [level=2]
+    - paragraph: A skeleton in the place of the bars, with the words, while the numbers come.
+    - 'figure "Bar chart: loaves sold, this week Two made-up bakeries, whole loaves a day"':
+      - 'heading "Bar chart: loaves sold, this week" [level=3]'
+      - text: Two made-up bakeries, whole loaves a day
+      - status: Loading the sales numbers.
+  - region "Chart and its kinds":
+    - heading "Chart and its kinds" [level=2]
+    - list:
+      - listitem:
+        - strong: Chart
+        - text: ": the umbrella. It names any drawing that plots data against scales."
+      - listitem:
+        - strong: Bar chart
+        - text: ": one bar for each category, its length the value."
+      - listitem:
+        - strong: Line chart
+        - text: ": points joined in order, to follow a change."
+      - listitem:
+        - strong: Pie chart and donut chart
+        - text: ": a whole cut into angles, for a few shares."

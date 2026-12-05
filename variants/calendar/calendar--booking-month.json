@@ -1,0 +1,14 @@
+{
+  "id": "calendar--booking-month",
+  "entry": "calendar",
+  "title": "Booking month",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "One month of a made-up booking page as a grid: arrows, Home, End and Page keys, today, a chosen day or a range, closed days that refuse in words, event dots with their words, and a week that starts on Sunday or Monday.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "calendar/BookingCalendar.tsx",
+  "position": 1,
+  "siteKinds": ["product-app", "shop"]
+}

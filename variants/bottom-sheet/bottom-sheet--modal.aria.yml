@@ -1,0 +1,18 @@
+- dialog "Cedar Loop":
+  - heading "Cedar Loop" [level=2]
+  - paragraph: 5.2 km, easy, about 1 h 40 min
+  - button "Expand sheet"
+  - button "Close"
+  - region "Facts about Cedar Loop":
+    - term: Distance
+    - definition: 5.2 km round trip
+    - term: Climb
+    - definition: 120 m in total
+    - term: Surface
+    - definition: Packed earth and roots
+    - term: Best time
+    - definition: Early morning, in shade
+    - term: Dogs
+    - definition: Welcome on a lead
+    - term: Parking
+    - definition: 12 spaces at the east gate

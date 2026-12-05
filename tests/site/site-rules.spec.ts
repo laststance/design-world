@@ -16,11 +16,11 @@ test.use({ viewport: { width: 1280, height: 720 } })
 /** The time a test that opens a part of the build's pages allows for each page: its load, its islands and its checks. */
 const MS_PER_PAGE = 5_000
 
+/** The time a specimen has to start running: its script comes from the build, and a loaded machine is slow to run it. */
+const SPECIMEN_READY_MS = 15_000
+
 /** How long the axe rule waits for the animations of a page to end before it names the ones that have not. */
 const ANIMATION_END_MS = 2_000
-
-/** The most Tab stops a page of the site has: the page tree lists every entry, and the largest index adds its own rows. */
-const TAB_STOPS_PER_PAGE = 250
 
 /** The time one Tab stop of the focus test allows: the key, the browser's round trip and the read of the ring. */
 const MS_PER_TAB_STOP = 40
@@ -33,6 +33,17 @@ const PAGES = builtAddresses('.html')
 
 /** The site's own pages: every page of the build but the specimens' pages. */
 const SITE_PAGES = PAGES.filter((address) => !SPECIMEN_PAGE.test(address))
+
+/** The address of an entry's page: `/atlas/<area>/<entry>`. */
+const ENTRY_PAGE = /^\/atlas\/[^/]+\/[^/]+$/u
+
+/**
+ * The most Tab stops a page of the site has: the page tree lists every entry (one link each), and the largest index
+ * adds a row for each, with a hundred more for the top bar, the page's own links and the footer. It grows with the
+ * entries, so the time a test has for each page grows with them.
+ */
+const TAB_STOPS_PER_PAGE =
+  SITE_PAGES.filter((address) => ENTRY_PAGE.test(address)).length + 150
 
 /** The time a test that asks for every file of a kind allows for each file: the request and the read of its text. */
 const MS_PER_FILE = 1_000
@@ -56,6 +67,7 @@ async function openWhole(page: Page, address: string): Promise<void> {
     await expect(page.locator('html')).toHaveAttribute(
       'data-specimen-ready',
       '',
+      { timeout: SPECIMEN_READY_MS },
     )
   }
 }

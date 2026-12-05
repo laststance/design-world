@@ -48,7 +48,7 @@ export function systemMarkdown(
   )
   const atlasItems = atlasNamesOf(catalog, rows, system).map(
     ({ entryTitle, address, calledBy }) =>
-      `- ${markdownLink(entryTitle, absoluteAddress(address, siteUrl))}: ${system.title} calls it “${calledBy}”.`,
+      `- ${markdownLink(entryTitle, absoluteAddress(address, siteUrl))}: ${system.title} calls it "${calledBy}".`,
   )
   const sourceItems = system.read.map(
     (source) =>

@@ -74,7 +74,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     const miss = dialog.locator('[data-blume-search-miss]')
     await expect(miss).toBeVisible()
     await expect(miss.getByText('0 results for')).toHaveText(
-      '0 results for “zxqvj kwpf”',
+      '0 results for "zxqvj kwpf"',
     )
     await expect(
       miss.getByText(
@@ -151,7 +151,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
 
     // Assert
     await expect(miss.getByText('0 results for')).toHaveText(
-      '0 results for “zxqvj kwpf qwzxv”',
+      '0 results for "zxqvj kwpf qwzxv"',
     )
   })
 

@@ -54,7 +54,7 @@ export default function Habits({ initialState }: SpecimenProps): ReactElement {
         <header>
           <p className={EYEBROW_CLASS}>Habit log</p>
           <h1 className="text-2xl font-semibold text-neutral-50">Badges</h1>
-          <p className="mt-2 max-w-prose text-sm text-neutral-300">
+          <p className="mt-2 max-w-[572px] text-sm text-neutral-300">
             Do something real and a badge fills. Log walks and write notes: each
             press moves a bar, and a full bar unlocks its badge.
           </p>

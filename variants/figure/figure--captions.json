@@ -1,0 +1,14 @@
+{
+  "id": "figure--captions",
+  "entry": "figure",
+  "title": "Figures with their captions",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A picture, a chart, a code listing and a table each bound to a caption above or below, aligned three ways, with a long caption and a picture that failed to load.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "figure/captions.html",
+  "position": 1,
+  "siteKinds": ["editorial", "documentation"]
+}

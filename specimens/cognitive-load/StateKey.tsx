@@ -120,7 +120,7 @@ const NAMED_STATES: readonly NamedState[] = [
     id: 'compared',
     name: 'Compared',
     description:
-      'Both versions have a result. A table sets them in two columns, and a few sentences made of those numbers say what differs.',
+      'Both versions have a result. A table sets them in two columns, and a few sentences built from those numbers say what differs.',
     sample: (
       <SamplePanel id="compared">
         <span className={SAMPLE_COLUMNS_CLASS}>
@@ -142,7 +142,7 @@ const NAMED_STATES: readonly NamedState[] = [
     id: 'reset',
     name: 'Reset',
     description:
-      'Reset clears both results, and a run that was on is dropped. Nothing is measured until you try a version.',
+      'Reset clears both results, and a run that was on is dropped. No time is counted until you try a version.',
     sample: (
       <SamplePanel id="reset">
         <span className={SAMPLE_HEADING_CLASS}>Nothing measured</span>
