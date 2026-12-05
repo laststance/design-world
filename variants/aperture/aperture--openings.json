@@ -9,5 +9,6 @@
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",
-  "specimen": "aperture/openings.html"
+  "specimen": "aperture/openings.html",
+  "areaCover": true
 }

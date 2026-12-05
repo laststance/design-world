@@ -1,0 +1,464 @@
+[
+  {
+    "id": "en-r001",
+    "language": "en",
+    "question": "tiny red bubble with a count glued onto an app icon",
+    "entry": "badge"
+  },
+  {
+    "id": "en-r002",
+    "language": "en",
+    "question": "a short notice that appears briefly and then vanishes on its own",
+    "entry": "toast"
+  },
+  {
+    "id": "en-r003",
+    "language": "en",
+    "question": "small box of explanation that shows when the mouse rests on something",
+    "entry": "tooltip"
+  },
+  {
+    "id": "en-r004",
+    "language": "en",
+    "question": "a control with a sliding knob that enables or disables a feature",
+    "entry": "switch"
+  },
+  {
+    "id": "en-r005",
+    "language": "en",
+    "question": "grey boxes that shimmer where the content will appear",
+    "entry": "skeleton"
+  },
+  {
+    "id": "en-r006",
+    "language": "en",
+    "question": "a clickable path above the page title showing your location, such as home, products, shoes",
+    "entry": "breadcrumbs"
+  },
+  {
+    "id": "en-r007",
+    "language": "en",
+    "question": "page numbers 1 2 3 under the results so I can jump to another page",
+    "entry": "pagination"
+  },
+  {
+    "id": "en-r008",
+    "language": "en",
+    "question": "a circle that keeps spinning while you wait",
+    "entry": "spinner"
+  },
+  {
+    "id": "en-r009",
+    "language": "en",
+    "question": "actions that show up at my pointer after i click with the secondary button",
+    "entry": "context-menu"
+  },
+  {
+    "id": "en-r010",
+    "language": "en",
+    "question": "a round control that hovers above the content near a screen corner for adding something",
+    "entry": "floating-action-button"
+  },
+  {
+    "id": "en-r011",
+    "language": "en",
+    "question": "paragraph that gets cut off after two rows and finishes with an ellipsis",
+    "entry": "line-clamp"
+  },
+  {
+    "id": "en-r012",
+    "language": "en",
+    "question": "my last line of text is just one short word, all by itself",
+    "entry": "widow"
+  },
+  {
+    "id": "en-r013",
+    "language": "en",
+    "question": "little label that shows the purpose of a button when the pointer hovers over it",
+    "entry": "tooltip"
+  },
+  {
+    "id": "en-r014",
+    "language": "en",
+    "question": "grey placeholder shapes shown while content is loading",
+    "entry": "skeleton"
+  },
+  {
+    "id": "en-r015",
+    "language": "en",
+    "question": "a pill-shaped control you flip to make an option active or inactive",
+    "entry": "switch"
+  },
+  {
+    "id": "en-r016",
+    "language": "en",
+    "question": "dark layer behind a popup that blocks the page",
+    "entry": "scrim"
+  },
+  {
+    "id": "en-r017",
+    "language": "en",
+    "question": "numbered steps that show where I am in a checkout",
+    "entry": "steps"
+  },
+  {
+    "id": "en-r018",
+    "language": "en",
+    "question": "pictures that keep the same shape at every width",
+    "entry": "aspect-ratio-box"
+  },
+  {
+    "id": "en-r019",
+    "language": "en",
+    "question": "two colours that blend smoothly into each other",
+    "entry": "linear-gradient"
+  },
+  {
+    "id": "en-r020",
+    "language": "en",
+    "question": "a card that rises up from the screen bottom over the page",
+    "entry": "bottom-sheet"
+  },
+  {
+    "id": "en-r021",
+    "language": "en",
+    "question": "a small box that appears when you hover a button and says what it does",
+    "entry": "tooltip"
+  },
+  {
+    "id": "en-r022",
+    "language": "en",
+    "question": "the bar that shows how far along a download is",
+    "entry": "progress-bar"
+  },
+  {
+    "id": "en-r023",
+    "language": "en",
+    "question": "a switch you flip on and off",
+    "entry": "switch"
+  },
+  {
+    "id": "en-r024",
+    "language": "en",
+    "question": "the row of links at the top that shows where you are in the site",
+    "entry": "breadcrumbs"
+  },
+  {
+    "id": "en-r025",
+    "language": "en",
+    "question": "grey placeholder boxes shown while content loads",
+    "entry": "skeleton"
+  },
+  {
+    "id": "en-r026",
+    "language": "en",
+    "question": "a short notice shows on screen, then fades without me doing anything",
+    "entry": "toast"
+  },
+  {
+    "id": "en-r027",
+    "language": "en",
+    "question": "a stray word is left hanging alone beneath the final row of text",
+    "entry": "widow"
+  },
+  {
+    "id": "en-r028",
+    "language": "en",
+    "question": "which box is drawn on top when two overlap",
+    "entry": "z-index"
+  },
+  {
+    "id": "en-r029",
+    "language": "en",
+    "question": "a mini video player pinned to a screen corner while I use other apps",
+    "entry": "picture-in-picture"
+  },
+  {
+    "id": "en-r030",
+    "language": "en",
+    "question": "making a picture fill a box without stretching it",
+    "entry": "object-fit"
+  },
+  {
+    "id": "en-r031",
+    "language": "en",
+    "question": "tiny text bubble under a button when the mouse rests on it, explaining its job",
+    "entry": "tooltip"
+  },
+  {
+    "id": "en-r032",
+    "language": "en",
+    "question": "a row of small headings at the top that switch the content below",
+    "entry": "tabs"
+  },
+  {
+    "id": "en-r033",
+    "language": "en",
+    "question": "the spinning circle while a page loads",
+    "entry": "spinner"
+  },
+  {
+    "id": "en-r034",
+    "language": "en",
+    "question": "a popup that double-checks I really want to go ahead before deleting something",
+    "entry": "confirmation-dialog"
+  },
+  {
+    "id": "en-r035",
+    "language": "en",
+    "question": "the trail of pages at the top like home then products then shoes",
+    "entry": "breadcrumbs"
+  },
+  {
+    "id": "en-r036",
+    "language": "en",
+    "question": "a small message at the bottom that goes away by itself",
+    "entry": "toast"
+  },
+  {
+    "id": "en-r037",
+    "language": "en",
+    "question": "the red text under a form field when you typed it wrong",
+    "entry": "error-message"
+  },
+  {
+    "id": "en-r038",
+    "language": "en",
+    "question": "paragraph ending with a lone word stranded by itself in its final row",
+    "entry": "widow"
+  },
+  {
+    "id": "en-r039",
+    "language": "en",
+    "question": "grey boxes that stand in for content while it loads",
+    "entry": "skeleton"
+  },
+  {
+    "id": "ja-r001",
+    "language": "ja",
+    "question": "アイコンの右上についている数字入りの赤い丸",
+    "entry": "badge"
+  },
+  {
+    "id": "ja-r002",
+    "language": "ja",
+    "question": "少しの間だけ画面の下に出てきて消えるメッセージ",
+    "entry": "toast"
+  },
+  {
+    "id": "ja-r003",
+    "language": "ja",
+    "question": "マウスを乗せると出てくる説明の吹き出し",
+    "entry": "tooltip"
+  },
+  {
+    "id": "ja-r004",
+    "language": "ja",
+    "question": "丸い印が左右に動いて、設定を有効にしたり無効にしたりするやつ",
+    "entry": "switch"
+  },
+  {
+    "id": "ja-r005",
+    "language": "ja",
+    "question": "読み込み中に灰色の箱がちらちら光るやつ",
+    "entry": "skeleton"
+  },
+  {
+    "id": "ja-r006",
+    "language": "ja",
+    "question": "ホームから商品、靴のように今いる場所を示すリンクの列",
+    "entry": "breadcrumbs"
+  },
+  {
+    "id": "ja-r007",
+    "language": "ja",
+    "question": "ページ番号を並べて次のページに移るやつ",
+    "entry": "pagination"
+  },
+  {
+    "id": "ja-r008",
+    "language": "ja",
+    "question": "ぐるぐる回る待ち時間のマーク",
+    "entry": "spinner"
+  },
+  {
+    "id": "ja-r009",
+    "language": "ja",
+    "question": "右クリックで出るメニュー",
+    "entry": "context-menu"
+  },
+  {
+    "id": "ja-r010",
+    "language": "ja",
+    "question": "画面の端っこに重なって置かれた、新しく追加するための丸いボタン",
+    "entry": "floating-action-button"
+  },
+  {
+    "id": "ja-r011",
+    "language": "ja",
+    "question": "長い文章が二行で切れて最後に点々がつくもの",
+    "entry": "line-clamp"
+  },
+  {
+    "id": "ja-r012",
+    "language": "ja",
+    "question": "長い文章の最後が、たった一語だけの短い行になってしまうこと",
+    "entry": "widow"
+  },
+  {
+    "id": "ja-r013",
+    "language": "ja",
+    "question": "アイコンの右上についている赤い丸と数字",
+    "entry": "badge"
+  },
+  {
+    "id": "ja-r014",
+    "language": "ja",
+    "question": "ボタンにマウスを乗せると出る小さな説明",
+    "entry": "tooltip"
+  },
+  {
+    "id": "ja-r015",
+    "language": "ja",
+    "question": "読み込み中に出る灰色の四角",
+    "entry": "skeleton"
+  },
+  {
+    "id": "ja-r016",
+    "language": "ja",
+    "question": "タップで機能が入ったり切れたりする、横にすべる丸いつまみ",
+    "entry": "switch"
+  },
+  {
+    "id": "ja-r017",
+    "language": "ja",
+    "question": "ページの横から滑り出してきて、ページの手前に重なるメニュー",
+    "entry": "drawer"
+  },
+  {
+    "id": "ja-r018",
+    "language": "ja",
+    "question": "背景を暗くして前面のウィンドウを目立たせる",
+    "entry": "scrim"
+  },
+  {
+    "id": "ja-r019",
+    "language": "ja",
+    "question": "段落の最後に一語だけ残ってしまう",
+    "entry": "widow"
+  },
+  {
+    "id": "ja-r020",
+    "language": "ja",
+    "question": "ある色から別の色へ少しずつ移っていく帯",
+    "entry": "linear-gradient"
+  },
+  {
+    "id": "ja-r021",
+    "language": "ja",
+    "question": "アイコンの右上についている赤い丸の数字",
+    "entry": "badge"
+  },
+  {
+    "id": "ja-r022",
+    "language": "ja",
+    "question": "ボタンにマウスを乗せると出る小さな説明の吹き出し",
+    "entry": "tooltip"
+  },
+  {
+    "id": "ja-r023",
+    "language": "ja",
+    "question": "読み込み中に出る灰色の枠",
+    "entry": "skeleton"
+  },
+  {
+    "id": "ja-r024",
+    "language": "ja",
+    "question": "今どこにいるかを示すページ上部のリンクの列",
+    "entry": "breadcrumbs"
+  },
+  {
+    "id": "ja-r025",
+    "language": "ja",
+    "question": "段落の最後に一語だけ残ってしまう行",
+    "entry": "widow"
+  },
+  {
+    "id": "ja-r026",
+    "language": "ja",
+    "question": "画像を引き伸ばさずに枠いっぱいに収める",
+    "entry": "object-fit"
+  },
+  {
+    "id": "ja-r027",
+    "language": "ja",
+    "question": "重なった箱のどちらが上に来るかを決める数字",
+    "entry": "z-index"
+  },
+  {
+    "id": "ja-r028",
+    "language": "ja",
+    "question": "右から左に書く文字が混ざった文章",
+    "entry": "bidirectional-text"
+  },
+  {
+    "id": "ja-r029",
+    "language": "ja",
+    "question": "小さな動画を画面の隅に残しておく窓",
+    "entry": "picture-in-picture"
+  },
+  {
+    "id": "ja-r030",
+    "language": "ja",
+    "question": "画面の下に少しだけ出てすぐ消えるメッセージ",
+    "entry": "toast"
+  },
+  {
+    "id": "ja-r031",
+    "language": "ja",
+    "question": "ボタンの上にマウスを置くと出る説明",
+    "entry": "tooltip"
+  },
+  {
+    "id": "ja-r032",
+    "language": "ja",
+    "question": "読み込み中にくるくる回る円",
+    "entry": "spinner"
+  },
+  {
+    "id": "ja-r033",
+    "language": "ja",
+    "question": "ページの階層を示すパンくず",
+    "entry": "breadcrumbs"
+  },
+  {
+    "id": "ja-r034",
+    "language": "ja",
+    "question": "入力欄の下に出るエラーの文章",
+    "entry": "error-message"
+  },
+  {
+    "id": "ja-r035",
+    "language": "ja",
+    "question": "横に並んだ見出しで中身を切り替えるやつ",
+    "entry": "tabs"
+  },
+  {
+    "id": "ja-r036",
+    "language": "ja",
+    "question": "段落の終わりで、たった1文字だけが最終行にぽつんと残ること",
+    "entry": "widow"
+  },
+  {
+    "id": "ja-r037",
+    "language": "ja",
+    "question": "文字の上下の余白を切り落とす",
+    "entry": "text-box-trim"
+  },
+  {
+    "id": "ja-r038",
+    "language": "ja",
+    "question": "背景を暗くしてポップアップだけ目立たせる",
+    "entry": "scrim"
+  }
+]

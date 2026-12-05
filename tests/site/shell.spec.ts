@@ -22,7 +22,7 @@ const SITE_PAGES = PAGES.filter((address) => !SPECIMEN_PAGE.test(address))
 
 /** The footer's words, as every page of the site reads them: three columns of links under their headings, then the licence line. */
 const FOOTER_WORDS =
-  'Browse Decisions Atlas Variants Systems Galleries Exhibitions About About Principles For agents Changelog Licence Project GitHub Issues Design World · content CC BY 4.0 · code MIT'
+  'Browse Decisions Atlas Variants Systems Galleries Exhibitions About Principles For agents Changelog Licence Project GitHub Issues Design World · content CC BY 4.0 · code MIT'
 
 /** The two addresses outside the site that the footer's Project column links. */
 const PROJECT_ADDRESSES = [

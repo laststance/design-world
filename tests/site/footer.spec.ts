@@ -13,11 +13,11 @@ import { pressTab } from './tab-key.ts'
 
 /**
  * The screens the footer is judged on, with the left edge of each of its three columns there. A phone gives the page
- * 24px at its sides and two columns of 159px to a row, 24px apart, so the third column stands under the first; a
- * tablet and a laptop give it 32px and three columns 12rem (192px) wide, 48px apart, in one row.
+ * 24px at its sides and three columns of 103px, 16px apart, in one row, so that Project stands beside About; a tablet
+ * and a laptop give it 32px and three columns 12rem (192px) wide, 48px apart, in one row.
  */
 const SCREENS = [
-  { width: 390, columnLefts: [24, 207, 24], columnsPerRow: 2 },
+  { width: 390, columnLefts: [24, 143, 263], columnsPerRow: 3 },
   { width: 768, columnLefts: [32, 272, 512], columnsPerRow: 3 },
   { width: 1280, columnLefts: [32, 272, 512], columnsPerRow: 3 },
 ]
@@ -33,7 +33,6 @@ const COLUMNS = [
       { name: 'Systems', href: '/systems' },
       { name: 'Galleries', href: '/galleries' },
       { name: 'Exhibitions', href: '/exhibitions' },
-      { name: 'About', href: '/about' },
     ],
   },
   {
@@ -177,6 +176,37 @@ for (const { width, columnLefts, columnsPerRow } of SCREENS) {
       })
     })
 
+    // protects=a reader meets each address of the site once in the footer, with Project beside About on a phone;
+    // fails_when=the About section is listed in Browse and again as Principles, or Project drops under a column;
+    // no_claim=the words of the links are judged by a reader
+    test(`at ${String(width)}px no internal address stands twice in the footer and the columns share one row`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.goto('/')
+      const footer = page.locator('footer')
+
+      // Act
+      const addresses = await footer
+        .getByRole('link')
+        .evaluateAll((anchors) =>
+          anchors
+            .map((anchor) => anchor.getAttribute('href') ?? '')
+            .filter((href) => href.startsWith('/')),
+        )
+      const tops = await footer
+        .locator('.footer-column')
+        .evaluateAll((columns) =>
+          columns.map((column) =>
+            Math.round(column.getBoundingClientRect().top),
+          ),
+        )
+
+      // Assert
+      expect(new Set(addresses).size).toBe(addresses.length)
+      expect(new Set(tops).size).toBe(1)
+    })
+
     test(`at ${String(width)}px the footer ends the page, is no fixed bar, and the page does not scroll sideways`, async ({
       page,
     }) => {
@@ -287,5 +317,40 @@ test.describe('with a mouse and a keyboard, in a laptop window', () => {
     // Assert
     await expect(link).toBeFocused()
     expect(mark).toEqual(['solid', '2px', 'rgb(255, 255, 255)'])
+  })
+})
+
+test.describe('on a phone with a touch screen', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })
+
+  // protects=the footer of a phone stays a short block under the page (a fifth of the window's height and a half): its
+  // three columns share a row, so that no column stands alone in a row of its own; fails_when=the columns stack in rows
+  // again and the footer grows to 664px, as it did when Project stood under Browse; no_claim=the footer's look is judged
+  // by a reader, and a fine pointer's smaller rows are not measured
+  test('the footer is at most 480px high at 390px, with each column in the one row', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    const footer = page.locator('footer')
+
+    // Act
+    const height = await footer.evaluate((element) =>
+      Math.round(element.getBoundingClientRect().height),
+    )
+    const rows = await footer
+      .locator('.footer-column')
+      .evaluateAll(
+        (columns) =>
+          new Set(
+            columns.map((column) =>
+              Math.round(column.getBoundingClientRect().top),
+            ),
+          ).size,
+      )
+
+    // Assert
+    expect(height).toBeLessThanOrEqual(480)
+    expect(rows).toBe(1)
   })
 })

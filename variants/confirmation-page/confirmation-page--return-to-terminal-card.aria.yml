@@ -1,0 +1,14 @@
+- main:
+  - region "You are signed in":
+    - heading "You are signed in" [level=1]
+    - paragraph: Go back to your terminal to carry on.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: "The card has no button, because nothing here can be pressed to help: the next action is typed in another program. These two pictures show that program before the card and after it."
+    - list:
+      - listitem:
+        - heading "Terminal, waiting" [level=3]
+        - paragraph: The command is running and waits for the browser to finish. The reader has gone to the page.
+      - listitem:
+        - heading "Terminal, carrying on" [level=3]
+        - paragraph: The program learns of the sign-in by itself and prints the next command. The card never asks for a click.

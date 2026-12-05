@@ -13,12 +13,22 @@ describedAs:
   - 'the dimming of a disabled button so that its label, border and fill all turn pale together'
   - 'fading a picture in or out by turning one dial from solid down to invisible'
   - 'a single strength setting that thins out an element and every child inside it'
+  - CSS property taking a number from 0 to 1 that fades things
+  - notification fading out smoothly before being removed
+  - inactive list rows shown washed out compared with active ones
+  - child with full strength refusing to stay solid inside a faded parent
+  - hidden by fading but still pushing neighbours aside
 describedAsJa:
   - 'カードとその上の文字ぜんぶを、ひとまとめに透けさせるしくみ'
   - 'パネルの後ろのページが、中の文字や枠線ごと透けて見える薄い状態'
   - '使えないボタンの枠も文字も塗りも、そろって薄く見える状態'
   - '一つのつまみを動かして、画像を濃い状態から消える状態まで変えること'
   - '要素とその中身すべてを、同じ割合でうっすらさせる設定'
+  - 0から1の数字で、要素全体の濃さを下げるCSSのプロパティ
+  - 通知がすっと消えていくときの、少しずつ薄くなる動き
+  - 非アクティブな行を、有効な行より色あせて見せる表現
+  - 親を薄くしたのに、中の子要素だけ濃いままにはできない仕様
+  - 消えて見えるのに、レイアウト上の場所は空けたままになる状態
 notTheSameAs:
   - entry: alpha-channel
     difference: 'a number inside one colour value, so a fill can be see-through while the text on it stays solid; opacity fades the element and all of its parts together'
@@ -97,11 +107,46 @@ search:
     - every
     - child
     - inside
+    - css
+    - property
+    - taking
+    - number
+    - '0'
+    - '1'
+    - fades
+    - things
+    - notification
+    - smoothly
+    - being
+    - removed
+    - inactive
+    - list
+    - rows
+    - shown
+    - washed
+    - compared
+    - active
+    - ones
+    - full
+    - refusing
+    - stay
+    - faded
+    - parent
+    - hidden
+    - still
+    - pushing
+    - neighbours
+    - aside
     - カードとその上の文字ぜんぶを、ひとまとめに透けさせるしくみ
     - パネルの後ろのページが、中の文字や枠線ごと透けて見える薄い状態
     - 使えないボタンの枠も文字も塗りも、そろって薄く見える状態
     - 一つのつまみを動かして、画像を濃い状態から消える状態まで変えること
     - 要素とその中身すべてを、同じ割合でうっすらさせる設定
+    - 0から1の数字で、要素全体の濃さを下げるCSSのプロパティ
+    - 通知がすっと消えていくときの、少しずつ薄くなる動き
+    - 非アクティブな行を、有効な行より色あせて見せる表現
+    - 親を薄くしたのに、中の子要素だけ濃いままにはできない仕様
+    - 消えて見えるのに、レイアウト上の場所は空けたままになる状態
 ---
 
 <EntryPage />

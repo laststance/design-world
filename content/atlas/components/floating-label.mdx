@@ -14,12 +14,22 @@ describedAs:
   - 'a form box with its title tucked into the top-left corner after it has something in it'
   - 'a label that looks like a placeholder but stays on screen after I start typing'
   - 'a text box whose caption shrinks and floats up so it never disappears while I write'
+  - text box whose name hops onto the border when I start writing
+  - saving vertical room on a mobile sign-up by merging caption and box
+  - people forget what a filled field was for because the hint vanished
+  - a chooser that always holds a value keeps its name raised
+  - caption that rose and became too small for people with weak eyesight
 describedAsJa:
   - '空の欄の中にある言葉が、クリックすると小さくなって上へ滑る入力欄'
   - '文字を入れる場所にあった項目名が、打ち始めると上の縁へ移るもの'
   - '中身が入ったあと、左上の角に題名が小さく収まっているフォームの欄'
   - '入力例のように見えるのに、打ち始めても画面から消えない項目名'
   - '書いている間も消えないよう、見出しが縮んで上へ浮かぶ入力欄'
+  - 入力欄に文字を入れると、欄の名前が枠の上辺へふわっと移動する動き
+  - スマホの登録フォームで、項目名の行を省いて縦の幅を節約したい
+  - 入力後にヒントが消えてしまい、何を書く欄だったか分からなくなる問題を防ぎたい
+  - いつも値が入っている選択欄では、項目名が最初から上に出ている
+  - 書き方の注意は欄の下に置いたまま、名前だけが動くフォームの入力欄
 notTheSameAs:
   - entry: form-label
     difference: 'the label that names a control and stays put above it; floating is a treatment that moves it into the box and back out'
@@ -95,11 +105,45 @@ search:
     - never
     - disappears
     - write
+    - hops
+    - border
+    - writing
+    - saving
+    - vertical
+    - room
+    - mobile
+    - sign-up
+    - merging
+    - people
+    - forget
+    - what
+    - filled
+    - was
+    - because
+    - hint
+    - vanished
+    - chooser
+    - always
+    - holds
+    - value
+    - keeps
+    - raised
+    - rose
+    - became
+    - too
+    - small
+    - weak
+    - eyesight
     - 空の欄の中にある言葉が、クリックすると小さくなって上へ滑る入力欄
     - 文字を入れる場所にあった項目名が、打ち始めると上の縁へ移るもの
     - 中身が入ったあと、左上の角に題名が小さく収まっているフォームの欄
     - 入力例のように見えるのに、打ち始めても画面から消えない項目名
     - 書いている間も消えないよう、見出しが縮んで上へ浮かぶ入力欄
+    - 入力欄に文字を入れると、欄の名前が枠の上辺へふわっと移動する動き
+    - スマホの登録フォームで、項目名の行を省いて縦の幅を節約したい
+    - 入力後にヒントが消えてしまい、何を書く欄だったか分からなくなる問題を防ぎたい
+    - いつも値が入っている選択欄では、項目名が最初から上に出ている
+    - 書き方の注意は欄の下に置いたまま、名前だけが動くフォームの入力欄
 ---
 
 <EntryPage />

@@ -100,7 +100,7 @@ test('makes one tile for each variant, the newest first, each leading to its ent
   ])
 })
 
-test('names a tile by its entry and its variant, and gives it one meta line of the area, the origin and the platform', () => {
+test('names a tile by its entry and its variant, apart as two lines and together as one string, and gives it one meta line of the area, the origin and the platform', () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, entryFile('drawer', 'Drawer', 'components')],
@@ -111,10 +111,39 @@ test('names a tile by its entry and its variant, and gives it one meta line of t
   const [tile] = variantsIndexView(catalog).tiles
 
   // Assert
-  expect([tile?.title, tile?.meta]).toEqual([
+  expect([
+    tile?.title,
+    tile?.entryTitle,
+    tile?.variantTitle,
+    tile?.meta,
+  ]).toEqual([
     'Drawer · Overlay',
+    'Drawer',
+    'Overlay',
     'Components · original · web',
   ])
+})
+
+test('gives the meta line as its three parts, the area, the origin and the platform, so that the page can wrap it between parts', () => {
+  // Arrange
+  const trial = {
+    origin: 'trial',
+    sourceHash: 'a'.repeat(64),
+    credit: 'Tried in a session, November 2026',
+    chosen: true,
+    platform: 'mobile',
+  }
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, entryFile('drawer', 'Drawer', 'components')],
+    variantFiles: [variantFile('drawer--chosen', 'drawer', trial)],
+  })
+
+  // Act
+  const [tile] = variantsIndexView(catalog).tiles
+
+  // Assert
+  expect(tile?.metaParts).toEqual(['Components', 'trial, chosen', 'mobile'])
+  expect(tile?.meta).toBe('Components · trial, chosen · mobile')
 })
 
 test('marks a trial that was chosen on its meta line, and no other variant', () => {

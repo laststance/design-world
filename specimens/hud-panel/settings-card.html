@@ -942,9 +942,12 @@
     font: inherit;
     text-align: left;
   }
+  /* A line height of 13px, under the 21px line it stands in: where the two sizes share a baseline, a taller box makes the
+     line a pixel taller on one machine than on another */
   .sp .keys {
     color: #b3b3b3;
     font-size: 0.8125rem;
+    line-height: 1;
     white-space: nowrap;
   }
   .sp .row:has(input:focus-visible) {

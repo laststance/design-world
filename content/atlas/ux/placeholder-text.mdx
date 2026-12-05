@@ -15,12 +15,21 @@ describedAs:
   - 'when I click a box, the pale words vanish and I forget what I was supposed to enter'
   - 'a form where the pale guide words are gone once I type, so I cannot look back at what each box was for'
   - 'the example phone number format shown faintly so I know whether to type dashes'
+  - light grey 'Search...' wording sitting inside the empty box
+  - input with no visible name above it, only pale words inside
+  - HTML attribute showing sample text until I start typing
+  - pale hint wording failing the contrast check for people with weak eyesight
+  - sample date format like DD/MM/YYYY greyed out in the box
 describedAsJa:
   - '空の入力欄の中にある、入力すると消える薄い見本の言葉'
   - 'メール欄の薄い灰色の「name@example.com」'
   - '欄を押すと薄い文字が消えて、何を書くところだったか忘れてしまうこと'
   - '案内の薄い文字が入力したあとに消えて、見返せないフォーム'
   - '電話番号をハイフン付きで書くのかが、薄く示された例で分かること'
+  - 検索ボックスの中に薄い灰色で入っている「検索…」という文字
+  - 欄の上に名前がなく、薄い文字が中に入っているだけの入力欄
+  - inputタグの属性で、入力を始めるまで見本の文字を見せるもの
+  - 弱視の人には薄すぎて読めない、コントラスト不足のヒント文字
 notTheSameAs:
   - entry: form-field
     difference: 'the whole field with label, box and message; the placeholder is only the hint inside the box'
@@ -88,11 +97,40 @@ search:
     - know
     - whether
     - dashes
+    - light
+    - search
+    - wording
+    - sitting
+    - input
+    - no
+    - visible
+    - name
+    - above
+    - only
+    - html
+    - showing
+    - sample
+    - start
+    - typing
+    - failing
+    - contrast
+    - check
+    - people
+    - weak
+    - eyesight
+    - date
+    - like
+    - dd/mm/yyyy
+    - greyed
     - 空の入力欄の中にある、入力すると消える薄い見本の言葉
     - メール欄の薄い灰色の「name@example.com」
     - 欄を押すと薄い文字が消えて、何を書くところだったか忘れてしまうこと
     - 案内の薄い文字が入力したあとに消えて、見返せないフォーム
     - 電話番号をハイフン付きで書くのかが、薄く示された例で分かること
+    - 検索ボックスの中に薄い灰色で入っている「検索…」という文字
+    - 欄の上に名前がなく、薄い文字が中に入っているだけの入力欄
+    - inputタグの属性で、入力を始めるまで見本の文字を見せるもの
+    - 弱視の人には薄すぎて読めない、コントラスト不足のヒント文字
 ---
 
 <EntryPage />

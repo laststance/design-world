@@ -15,12 +15,22 @@ describedAs:
   - 'a search box where the magnifying glass and the button sit inside the same outline'
   - 'a phone number box with the country code picker glued to its front'
   - 'one rounded border around a field and a Clear button, which glows around the pair when I click in'
+  - unit like kg stuck to the end of a number box
+  - web address box with https:// fixed before what you type
+  - one highlight wraps both the field and its attached button
+  - text box with a currency chooser fused to its side
+  - error colour should cover the whole joined control, not just the input
 describedAsJa:
   - '左側にドルの記号がくっついた入力欄'
   - '右端に「.example」と書かれた小さな灰色の札が付いた入力欄'
   - '虫眼鏡も検索ボタンも同じ枠の中に収まっている検索の入力欄'
   - '電話番号の欄の手前に、国番号の選択がくっついているもの'
   - '入力欄と「クリア」ボタンを一本の丸い枠で囲み、クリックすると二つまとめて光るもの'
+  - 数字の欄の末尾に「kg」や「円」が一体になってくっついている入力部品
+  - 「https://」が最初から固定されていて、続きだけを打ち込むアドレス欄
+  - 入力欄とそこに溶接されたボタンが、一本の輪郭で囲まれ、全体が光る
+  - 通貨の選択が欄のすぐ横に付いて、金額と一緒に答えになる入力
+  - エラーのときは入力だけでなく、くっついた部分も含めて全体が赤くなる欄
 notTheSameAs:
   - entry: text-input
     difference: 'the box alone; the group adds what has to travel with the value, such as a unit, a protocol or a button'
@@ -99,11 +109,41 @@ search:
     - pair
     - i
     - click
+    - unit
+    - like
+    - kg
+    - web
+    - address
+    - https
+    - fixed
+    - what
+    - you
+    - type
+    - highlight
+    - wraps
+    - both
+    - attached
+    - currency
+    - chooser
+    - fused
+    - error
+    - colour
+    - should
+    - cover
+    - whole
+    - joined
+    - control
+    - just
     - 左側にドルの記号がくっついた入力欄
     - 右端に「.example」と書かれた小さな灰色の札が付いた入力欄
     - 虫眼鏡も検索ボタンも同じ枠の中に収まっている検索の入力欄
     - 電話番号の欄の手前に、国番号の選択がくっついているもの
     - 入力欄と「クリア」ボタンを一本の丸い枠で囲み、クリックすると二つまとめて光るもの
+    - 数字の欄の末尾に「kg」や「円」が一体になってくっついている入力部品
+    - 「https://」が最初から固定されていて、続きだけを打ち込むアドレス欄
+    - 入力欄とそこに溶接されたボタンが、一本の輪郭で囲まれ、全体が光る
+    - 通貨の選択が欄のすぐ横に付いて、金額と一緒に答えになる入力
+    - エラーのときは入力だけでなく、くっついた部分も含めて全体が赤くなる欄
 ---
 
 <EntryPage />

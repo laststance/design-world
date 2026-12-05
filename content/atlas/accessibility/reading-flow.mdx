@@ -14,12 +14,22 @@ describedAs:
   - 'telling the browser to follow the picture instead of the behind-the-scenes list'
   - 'a newer web setting so keyboard and speech move along rows rather than jumping around a re-sorted layout'
   - 'the way to stop the highlight from zig-zagging over a reordered grid without touching the markup'
+  - CSS rule so tabbing follows visual rows after cards are reordered
+  - highlighted card shown first yet reached last with the keyboard
+  - container property for flex and grid that syncs focus with display order
+  - browser support check for the new keyboard sequencing setting
+  - reordered dashboard tiles where the screen reader still reads the old arrangement
 describedAsJa:
   - '並べ替えたグリッドの上を、目で追うのと同じ順にTabの枠が進むようにする指定'
   - 'レイアウトの都合で並びが入れ替わったカードを、見たままの順に巡れるようにする設定'
   - '裏側のリストではなく、画面に見えている並びに従わせるようブラウザに伝えること'
   - 'マークアップを直さずに、枠が行ごとに進むようにできる新しいスタイルの項目'
   - '並び替えた画面でキー操作と読み上げがジグザグしないようにするためのCSS'
+  - CSSで並べ替えたカードの順に、Tabキーも同じ道筋で進ませる新しい指定
+  - おすすめのカードを先頭に表示したのに、キーボードでは最後に届く不具合
+  - フレックスやグリッドの親要素に付けて、フォーカスの移動を表示順と合わせる
+  - ダッシュボードのタイルを入れ替えても、読み上げの順番がずれないようにする
+  - 対応しているブラウザかどうか確かめてから使う、フォーカス順序の新しい機能
 notTheSameAs:
   - entry: reading-order
     difference: 'the problem of the source and the picture disagreeing, which exists with or without this CSS tool'
@@ -106,11 +116,44 @@ search:
     - without
     - touching
     - markup
+    - css
+    - tabbing
+    - follows
+    - visual
+    - highlighted
+    - card
+    - shown
+    - first
+    - yet
+    - reached
+    - last
+    - container
+    - property
+    - flex
+    - syncs
+    - focus
+    - display
+    - order
+    - support
+    - check
+    - new
+    - sequencing
+    - dashboard
+    - tiles
+    - screen
+    - reader
+    - reads
+    - arrangement
     - 並べ替えたグリッドの上を、目で追うのと同じ順にTabの枠が進むようにする指定
     - レイアウトの都合で並びが入れ替わったカードを、見たままの順に巡れるようにする設定
     - 裏側のリストではなく、画面に見えている並びに従わせるようブラウザに伝えること
     - マークアップを直さずに、枠が行ごとに進むようにできる新しいスタイルの項目
     - 並び替えた画面でキー操作と読み上げがジグザグしないようにするためのCSS
+    - CSSで並べ替えたカードの順に、Tabキーも同じ道筋で進ませる新しい指定
+    - おすすめのカードを先頭に表示したのに、キーボードでは最後に届く不具合
+    - フレックスやグリッドの親要素に付けて、フォーカスの移動を表示順と合わせる
+    - ダッシュボードのタイルを入れ替えても、読み上げの順番がずれないようにする
+    - 対応しているブラウザかどうか確かめてから使う、フォーカス順序の新しい機能
 ---
 
 <EntryPage />

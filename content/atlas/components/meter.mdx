@@ -14,12 +14,22 @@ describedAs:
   - 'the little bar under a password box that says how strong the password is'
   - 'a battery or fuel level that just sits there showing a reading and cannot be pressed'
   - 'a horizontal gauge with a fixed length, filled up to where the value stands'
+  - native HTML tag for a quantity between a minimum and a maximum
+  - disk nearly full warning that colour-blind people cannot see
+  - reading that stays put and is not part of any running task
+  - how much of the monthly allowance has been consumed
+  - bar the browser tints differently when its value is too high
 describedAsJa:
   - 'スマホの空き容量のように、どれくらい埋まっているかを見せる棒'
   - '数字が悪くなるにつれて緑から黄色、赤へ変わっていく細長い帯'
   - 'パスワード欄の下にある、強さを示す小さな棒'
   - '押すことはできず、電池や燃料の残りを読み取るだけの表示'
   - '長さが決まっていて、今の値のところまで塗られている横長のゲージ'
+  - データ通信量を、月の上限に対してどこまで使ったか見せる棒
+  - ディスクの残りが少ないことを、色の区別がつきにくい人にも伝える表示
+  - 進行中の作業ではなく、今の水準そのものを示すだけの棒状の表示
+  - HTMLで、最小値と最大値の間の量を表すための専用タグ
+  - しきい値を越えると色が変わる、ダッシュボードの使用率表示
 notTheSameAs:
   - entry: progress-bar
     difference: 'follows a task from its start to its end, where a meter reads a value that exists whether or not anyone is watching'
@@ -107,11 +117,45 @@ search:
     - filled
     - value
     - stands
+    - native
+    - html
+    - tag
+    - quantity
+    - minimum
+    - maximum
+    - disk
+    - nearly
+    - warning
+    - colour-blind
+    - people
+    - see
+    - stays
+    - put
+    - part
+    - any
+    - running
+    - task
+    - much
+    - monthly
+    - allowance
+    - has
+    - been
+    - consumed
+    - browser
+    - tints
+    - differently
+    - too
+    - high
     - スマホの空き容量のように、どれくらい埋まっているかを見せる棒
     - 数字が悪くなるにつれて緑から黄色、赤へ変わっていく細長い帯
     - パスワード欄の下にある、強さを示す小さな棒
     - 押すことはできず、電池や燃料の残りを読み取るだけの表示
     - 長さが決まっていて、今の値のところまで塗られている横長のゲージ
+    - データ通信量を、月の上限に対してどこまで使ったか見せる棒
+    - ディスクの残りが少ないことを、色の区別がつきにくい人にも伝える表示
+    - 進行中の作業ではなく、今の水準そのものを示すだけの棒状の表示
+    - HTMLで、最小値と最大値の間の量を表すための専用タグ
+    - しきい値を越えると色が変わる、ダッシュボードの使用率表示
 ---
 
 <EntryPage />

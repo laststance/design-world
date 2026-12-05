@@ -27,7 +27,7 @@ test('a plain swap runs the update at once and never asks the browser for a tran
   const update = vi.fn()
 
   // Act
-  await swapView(document, 'plain-reduced', update)
+  await swapView(document, 'plain-reduced', update, 'open')
 
   // Assert
   expect(update).toHaveBeenCalledTimes(1)
@@ -46,9 +46,11 @@ test('a change by the view transition hands the update to the browser and waits 
   let hasEnded = false
 
   // Act
-  const swapped = swapView(document, 'view-transition', update).then(() => {
-    hasEnded = true
-  })
+  const swapped = swapView(document, 'view-transition', update, 'open').then(
+    () => {
+      hasEnded = true
+    },
+  )
   await Promise.resolve()
   const endedBefore = hasEnded
   resolve(undefined)
@@ -69,8 +71,26 @@ test('a transition that is skipped still ends the swap without an error', async 
   Reflect.set(document, 'startViewTransition', startViewTransition)
 
   // Act
-  const swapped = swapView(document, 'view-transition', () => undefined)
+  const swapped = swapView(document, 'view-transition', () => undefined, 'back')
 
   // Assert
   await expect(swapped).resolves.toBeUndefined()
+})
+
+test('a view transition has its direction on the root while it runs, so that Back can take less time than opening, and none once it has ended', async () => {
+  // Arrange
+  const { promise, resolve } = Promise.withResolvers<undefined>()
+  const startViewTransition = vi.fn(() => ({ finished: promise }))
+  Reflect.set(document, 'startViewTransition', startViewTransition)
+
+  // Act
+  const swapped = swapView(document, 'view-transition', () => undefined, 'back')
+  await Promise.resolve()
+  const whileRunning = document.documentElement.dataset.vtDirection
+  resolve(undefined)
+  await swapped
+
+  // Assert
+  expect(whileRunning).toBe('back')
+  expect(document.documentElement.dataset.vtDirection).toBeUndefined()
 })
