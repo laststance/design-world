@@ -3,15 +3,13 @@ import type { Dispatch, ReactElement } from 'react'
 import {
   ACTIONS_CLASS,
   BODY_CLASS,
-  COUNT_CLASS,
   HEADING_CLASS,
-  PANEL_CLASS,
   PRIMARY_CLASS,
   QUIET_CLASS,
+  STEP_WORDS_CLASS,
 } from './class-names.ts'
 import { TOUR_STEPS, stepCountOf } from './steps-model.ts'
 import type { TourAction, TourState } from './steps-model.ts'
-import { ProgressSegments } from './TourPanel.tsx'
 
 /** What {@link TourNotice} draws. */
 interface TourNoticeProps {
@@ -77,14 +75,17 @@ function wordsOf(state: TourState): NoticeWords | null {
 }
 
 /**
- * The notice that takes the open panel's place when the reader closes the welcome for later, skips it or finishes it. It
- * says where things stand, and what one press brings the welcome back: the reader is never left with a gap where the
- * panel was. Its heading takes focus, so a keyboard and a screen reader user hear what happened.
+ * The notice that takes the open step's place in the welcome's card when the reader closes the welcome for later, skips
+ * it or finishes it. It says where things stand, and what one press brings the welcome back: the reader is never left
+ * with a gap where the panel was. Its heading takes focus, so a keyboard and a screen reader user hear what happened.
  *
- * The specimen draws it whenever the welcome is not open.
+ * The card, its count and its progress segments stay as they were, so a Skip does not take the card out and back: only
+ * the notice's words arrive.
+ *
+ * The specimen draws it inside {@link TourCard} whenever the welcome is not open.
  *
  * @param props - The welcome's state and the dispatch of its reducer.
- * @returns The notice, or nothing for an open welcome.
+ * @returns The notice's words and buttons, or nothing for an open welcome.
  *
  * @example
  * ```tsx
@@ -101,19 +102,14 @@ export function TourNotice({
     return null
   }
   return (
-    <section
-      aria-label="Welcome status"
-      className={PANEL_CLASS}
-      data-tour-notice={state.status}
-    >
-      <p className={COUNT_CLASS}>
-        {state.status === 'done' ? 'Finished' : stepCountOf(state.stepIndex)}
-      </p>
-      <ProgressSegments state={state} />
-      <h2 className={HEADING_CLASS} data-onboarding-focus="" tabIndex={-1}>
-        {words.title}
-      </h2>
-      <p className={BODY_CLASS}>{words.body}</p>
+    <>
+      {/* A notice's words are new elements, so that they fade in when motion is allowed */}
+      <div className={STEP_WORDS_CLASS} data-tour-words="" key={state.status}>
+        <h2 className={HEADING_CLASS} data-onboarding-focus="" tabIndex={-1}>
+          {words.title}
+        </h2>
+        <p className={BODY_CLASS}>{words.body}</p>
+      </div>
       <div className={ACTIONS_CLASS}>
         <button
           className={PRIMARY_CLASS}
@@ -136,6 +132,6 @@ export function TourNotice({
           </button>
         )}
       </div>
-    </section>
+    </>
   )
 }

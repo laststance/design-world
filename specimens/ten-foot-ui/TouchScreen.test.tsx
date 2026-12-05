@@ -68,18 +68,52 @@ function nowStrip(): string {
   return container.querySelector('[data-now-title]')?.textContent ?? ''
 }
 
-test('the screen starts with nothing showing and the Close button disabled', async () => {
+/**
+ * Finds a button of the page by its words.
+ *
+ * @param words - The button's text.
+ * @returns The button.
+ * @throws When the page has no such button.
+ */
+function buttonNamed(words: string): HTMLElement {
+  const found = Array.from(container.querySelectorAll('button')).find(
+    (button) => button.textContent === words,
+  )
+  // A button the page does not have is a mistake of the test
+  if (found === undefined) {
+    throw new Error(`The page has no button named ${words}.`)
+  }
+  return found
+}
+
+/**
+ * Presses a button of the page.
+ *
+ * @param words - The button's text.
+ */
+async function press(words: string): Promise<void> {
+  const button = buttonNamed(words)
+  await act(async () => {
+    button.click()
+  })
+}
+
+// Card of the focus tests below: protects=Close hands the focus back to the control that opened the screen and stays on the
+// Tab path; fails_when=the focus falls to the page, goes to a poster that opened nothing, or Close leaves the Tab path;
+// no_claim=the focus ring and the Tab order in a browser, which `tests/site/ten-foot-ui.spec.ts` measures
+
+test('the screen starts with nothing showing and Close dashed, aria-disabled and still focusable', async () => {
   // Arrange
   await drawSpecimen()
 
   // Act
-  const close = Array.from(container.querySelectorAll('button')).find(
-    (button) => button.textContent === 'Close',
-  )
+  const close = buttonNamed('Close')
 
   // Assert
   expect(nowStrip()).toBe('Nothing is showing')
-  expect(close?.hasAttribute('disabled')).toBe(true)
+  expect(close.getAttribute('aria-disabled')).toBe('true')
+  // A `disabled` button would leave the Tab path and drop the focus a key press gave it
+  expect(close.hasAttribute('disabled')).toBe(false)
 })
 
 test('tapping a poster tags it Selected, names it in the strip and says so in the live region', async () => {
@@ -214,4 +248,124 @@ test('the key under the screen names the five states', async () => {
     'Selected',
     'Disabled',
   ])
+})
+
+test('Close hands the focus back to Play when Play opened the screen, so that a keyboard reader is not dropped on the page', async () => {
+  // Arrange
+  await drawSpecimen()
+  await press('Play')
+
+  // Act
+  await press('Close')
+
+  // Assert
+  expect(document.activeElement).toBe(buttonNamed('Play'))
+})
+
+test('Close hands the focus back to My list when My list opened the screen', async () => {
+  // Arrange
+  await drawSpecimen()
+  await press('My list')
+
+  // Act
+  await press('Close')
+
+  // Assert
+  expect(document.activeElement).toBe(buttonNamed('My list'))
+})
+
+test('Close hands the focus back to the poster that was opened', async () => {
+  // Arrange
+  await drawSpecimen()
+  await tap('continue-2')
+
+  // Act
+  await press('Close')
+
+  // Assert
+  expect(document.activeElement).toBe(
+    container.querySelector('button[data-tile="continue-2"]'),
+  )
+})
+
+test('Close hands the focus back to the tab that was opened', async () => {
+  // Arrange
+  await drawSpecimen()
+  await press('Library')
+
+  // Act
+  await press('Close')
+
+  // Assert
+  expect(document.activeElement).toBe(buttonNamed('Library'))
+})
+
+test('Close hands the focus to the latest control when a second one opened the screen after the first', async () => {
+  // Arrange
+  await drawSpecimen()
+  await press('Play')
+  await tap('continue-0')
+
+  // Act
+  await press('Close')
+
+  // Assert
+  expect(document.activeElement).toBe(
+    container.querySelector('button[data-tile="continue-0"]'),
+  )
+})
+
+test('a poster that is not out yet never becomes the control that Close hands the focus to', async () => {
+  // Arrange
+  await drawSpecimen()
+  await press('Play')
+  await tap('fresh-7')
+
+  // Act
+  await press('Close')
+
+  // Assert
+  expect(document.activeElement).toBe(buttonNamed('Play'))
+})
+
+test('a screen that starts open gives the focus back to its own poster when Close is pressed', async () => {
+  // Arrange
+  await drawSpecimen('open')
+
+  // Act
+  await press('Close')
+
+  // Assert
+  expect(document.activeElement).toBe(
+    container.querySelector('button[data-tile="continue-1"]'),
+  )
+})
+
+test('Close pressed with nothing showing changes nothing: the words, the live region and the focus stay', async () => {
+  // Arrange
+  await drawSpecimen()
+  const close = buttonNamed('Close')
+  close.focus()
+  const messageBefore = container.querySelector('[role="status"]')?.textContent
+
+  // Act
+  await press('Close')
+
+  // Assert
+  expect(nowStrip()).toBe('Nothing is showing')
+  expect(container.querySelector('[role="status"]')?.textContent).toBe(
+    messageBefore,
+  )
+  expect(document.activeElement).toBe(close)
+})
+
+test('Close is no longer aria-disabled while a screen shows, so that a press of it closes the screen', async () => {
+  // Arrange
+  await drawSpecimen()
+
+  // Act
+  await press('Play')
+
+  // Assert
+  expect(buttonNamed('Close').getAttribute('aria-disabled')).not.toBe('true')
 })

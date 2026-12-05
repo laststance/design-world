@@ -269,3 +269,24 @@ test('finds a script element and an event-handler attribute in a fragment, and n
     withUpperCaseHandler: ['onerror on <img>'],
   })
 })
+
+/** A line height of 0 written as a class (`leading-[0]`) or as a style (`line-height: 0`, never `0.9`). */
+const ZERO_LINE_HEIGHT = /leading-\[0\]|line-height:\s*0(?![\d.])/u
+
+test('has no specimen with a line height of 0 but the time field, whose two words stand inside a line, and the activity rings, whose block holds nothing but a drawing: on any other block or flex item it collapses the box to its padding', () => {
+  // Arrange
+  const onDisk = specimenFilesOnDisk()
+
+  // Act
+  const withZeroLineHeight = onDisk.filter((path) =>
+    ZERO_LINE_HEIGHT.test(readFileSync(path, 'utf8')),
+  )
+
+  // Assert
+  // A scan that found no specimen file would pass on nothing
+  expect(onDisk).toContain('specimens/drawer/Overlay.tsx')
+  expect(withZeroLineHeight).toEqual([
+    'specimens/activity-rings/goals.html',
+    'specimens/time-field/class-names.ts',
+  ])
+})

@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 
 import { expect, test } from '@playwright/test'
 
-import { AREA, AREA_LABELS } from '../../lib/schemas.ts'
+import { AREA_IDS, AREA_LABELS } from '../../lib/schemas.ts'
 
 import { entryStates } from './content-state.ts'
 
@@ -57,17 +57,28 @@ const GALLERIES_PICK_PAGES = [
 
 /**
  * The outline of the Atlas below its index as llms.txt writes it: for each area that holds an entry its heading, its
- * index and its entries. llms.txt walks Blume's page tree, which orders the entries of an area by their titles
- * (`sortNodes` in `blume/src/core/navigation.ts`: equal `order`, then `label.localeCompare`), as the area's index does:
- * "12-column grid" comes before "Card grid", and "Typeface" before "Typographic hierarchy", whatever their file names.
+ * index and its entries. llms.txt walks Blume's page tree. The tree lists the areas in the order every list of the areas
+ * has ({@link AREA_IDS}: `content/atlas/meta.ts` hands Blume `pages`, so Components comes first and Accessibility near the
+ * end, where Blume would sort the folders by name), and orders the entries of an area by their titles (`sortNodes` in
+ * `blume/src/core/navigation.ts`: equal `order`, then `label.localeCompare`), as the area's index does: "12-column grid"
+ * comes before "Card grid", and "Typeface" before "Typographic hierarchy", whatever their file names.
  */
-const AREA_OUTLINE = [...ENTRIES_BY_AREA].flatMap(([area, entries]) => [
-  `### ${AREA_LABELS[AREA.parse(area)]}`,
-  `/atlas/${area}`,
-  ...entries
-    .toSorted((first, second) => first.title.localeCompare(second.title, 'en'))
-    .map(({ address }) => address),
-])
+const AREA_OUTLINE = AREA_IDS.flatMap((area) => {
+  const entries = ENTRIES_BY_AREA.get(area) ?? []
+  // An area with no entry has no folder in the tree, so llms.txt names it nowhere
+  if (entries.length === 0) {
+    return []
+  }
+  return [
+    `### ${AREA_LABELS[area]}`,
+    `/atlas/${area}`,
+    ...entries
+      .toSorted((first, second) =>
+        first.title.localeCompare(second.title, 'en'),
+      )
+      .map(({ address }) => address),
+  ]
+})
 
 /**
  * The systems' pages as llms.txt lists them below the Systems heading: the section's index, then each system by its
@@ -174,7 +185,7 @@ test('every page the sample publishes has a title and a description of its own: 
   expect(words).toEqual([
     [
       'Design World',
-      'Interface patterns for developers who build UI with a coding agent. Each entry names a pattern, says what it is used for and runs the variants it has.',
+      'Interface patterns for developers who build UI with a coding agent. Each entry names a pattern and says what it is used for.',
     ],
     [
       'Atlas - Design World',

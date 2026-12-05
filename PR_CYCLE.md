@@ -114,6 +114,12 @@ delegates are `pstack:poteto-agent` subagents.
   motion only under `prefers-reduced-motion: no-preference`, no horizontal overflow at 390, 768 and 1280.
 - `lib/inventory.json` holds a row that names the entry (`lib/inventory.test.ts`). If none does, add a row made from
   sources: the name, its spellings and the source addresses only. Update the counts in `lib/inventory.test.ts`.
+- No box of a specimen depends on a machine's own measure (`DESIGN.md`, "Specimens"; the stills are recorded on one
+  machine and compared on another): a field and a select have a `width`, no length is in `ch` or `ex`, no font family
+  starts with a face the page does not serve, no character is one that the served faces lack (`← → ↑ ↓ ▾ › ‹ ✓`: draw
+  an icon), no text sets a `text-rendering` of its own, no `line-height` is 0 on a block, and a row of different sizes
+  does not stand on its baseline. `specimens/machine-measures.test.ts` reads the specimens added from 7 December on for
+  the first five; the daily Linux run of `tests/site/stills.spec.ts` measures the rest.
 - After adding or changing a specimen: `pnpm specimens:record`, look at the stills, commit what it writes.
 
 ### Before you push

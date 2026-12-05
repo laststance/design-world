@@ -523,6 +523,14 @@ export const VARIANT = z
     /** For a variant kept from a trial: whether it was the one chosen. */
     chosen: z.boolean().optional(),
     /**
+     * Whether the variant's still stands for its area on the Atlas index: `true` marks the cover, the picture of the
+     * area's tile, which the Atlas shows as the centre of the still at 1.8 times (`DESIGN.md`, "A still in a tile").
+     * One variant of an area carries it, and the mark is chosen by looking at the stills; where none is marked the
+     * Atlas takes the first still of the entry with the most variants ({@link coverOf}). `lib/area-covers.test.ts` holds the
+     * marks of the real catalog: one for each live area, on a published variant of that area that has a still.
+     */
+    areaCover: z.boolean().optional(),
+    /**
      * For a find or a trial: the SHA-256 of the capture or the session it came from, which is kept outside the
      * repository. The hash names it without a file name, a path or anything taken from it.
      */

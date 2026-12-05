@@ -120,9 +120,10 @@ A reference site about interface design for developers who build UI with a codin
 
 ## Layout
 
-- `content/`: Blume's content root. `index.mdx` is the home page (body `<HomePage />`, which `pages/index.astro` renders at
-  the whole width, as `pages/atlas/index.astro` renders the Atlas index's `<AtlasAreas />`: the two front doors,
-  `DESIGN.md`, "The opening of a front door") and `licence.mdx` the licence page. `about.mdx`
+- `content/`: Blume's content root. `index.mdx` is the home page (body `<HomePage />`, which `pages/_front-doors/index.astro` renders at
+  the whole width, as `pages/_front-doors/atlas.astro` renders the Atlas index's `<AtlasAreas />`: the two front doors,
+  mounted at `/` and `/atlas` by the integration of `blume.config.ts`, so that Blume draws their social cards from their
+  own sentences; `DESIGN.md`, "The opening of a front door") and `licence.mdx` the licence page. `about.mdx`
   (Principles, `/about`), `agents.mdx` (For agents, `/agents`) and `changelog.mdx` (`/changelog`) are the pages of the
   About section, written by hand and live in every build (`ABOUT_PAGES` in `lib/site.ts`). `CHANGELOG.md` at the root
   holds the versions of the site (format in its opening lines, codes DW2201 to DW2206). `atlas/index.mdx`
@@ -176,8 +177,10 @@ A reference site about interface design for developers who build UI with a codin
   - `indexes/`: the derived lists of the home page and the indexes, and their Markdown copies; also the Decisions index
     (`DecisionsIndex.astro`, `decisions-index.ts`) and the A to Z index (`AToZ.astro`, `a-to-z.ts`), whose opening
     (`index-page.css`) every index page of the whole width shares.
-  - `home/`: the home page's body (`HomePage.astro`, `home-view.ts`): the opening, a picture of three stills, the areas and
-    the decisions. The Atlas index's body is `indexes/AtlasAreas.astro` (one tile for each area, `atlas-view.ts`). Both
+  - `home/`: the home page's body (`HomePage.astro`, `home-view.ts`): the opening (with the search field of
+    `page-opening/`), the stage "Try the parts" (`HomeParts.astro`, `home-parts-view.ts`, `home-parts.ts`: six native
+    controls named from their entries, framework-free, nothing from `specimens/`; `DESIGN.md`, "Home's parts"), the areas
+    under "Atlas" and the decisions. The Atlas index's body is `indexes/AtlasAreas.astro` (one tile for each area, `atlas-view.ts`). Both
     stand at the whole width, open with `page-opening/` and have one white main action (`DESIGN.md`, "The opening of a
     front door"). `not-found/`: the "Page not found" page's body (a search field that presses Blume's search button, and
     a pill for each live section).
@@ -408,8 +411,9 @@ no-preference`.
   container (`.sp input.vh`), because a browser scrolls to the box and not to what draws it, and `SpecimenDocument.astro`
   gives every scroller a `scroll-padding` so that a browser reveals a focused control whole. The document's own block
   padding is `min(240px, 35vh)`: Firefox reveals a control only when none of it lies inside the padded scroller, so the
-  padding must clear the tallest stop (a 224 px scroll area). `AppScreen`'s `main` draws a focus ring, because Firefox
-  makes a scrolling `main` a Tab stop of its own.
+  padding must clear the tallest stop (a 224 px scroll area). A taller stop (a table's region, a phone's screen) sets
+  `html { scroll-padding-block: 64px }` in its own style (`DESIGN.md`, "Specimens"). `AppScreen`'s `main` draws a focus
+  ring, because Firefox makes a scrolling `main` a Tab stop of its own.
 - The entry's first screen holds the stage, Used for and all of the checks (the one place a page says them: there is no
   Check section and no caption under the stage). The stage and the side column stand beside each other only where the
   frame (`.first-screen-frame`, a container) is 1156px wide, and the stage is never drawn under 0.85 of its window
