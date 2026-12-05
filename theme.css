@@ -486,7 +486,7 @@ a[class*='max-w-[48%]'] span.font-medium {
 }
 
 /* On a device with a touch screen Blume's own rows and links are 44px targets too: the page tree (the menu below
-   1024px), the path above a title, the page's actions, and the links of the footer. */
+   1024px), the path above a title and the page's actions. The footer's links are the site's own (SiteFooter.astro). */
 @media (any-pointer: coarse) {
   [data-blume-nav-tree] a,
   [data-blume-page-actions] :is(a, button, summary),
@@ -503,8 +503,7 @@ a[class*='max-w-[48%]'] span.font-medium {
   }
 
   #blume-content > nav:first-child a,
-  #blume-content .blume-heading-anchor,
-  [data-blume-footer] a {
+  #blume-content .blume-heading-anchor {
     display: inline-flex;
     align-items: center;
     min-height: 44px;

@@ -5,11 +5,20 @@ export const SITE_NAME = 'Design World'
 export const SITE_DESCRIPTION =
   'Interface patterns for developers who build UI with a coding agent: each entry names a pattern, says what it is used for and runs the variants it has.'
 
+/**
+ * What the search dialog asks for in its field, and what every control that opens the dialog says before the reader
+ * types: a name, or a description of what they are looking for.
+ *
+ * `components/search-dialog.ts` gives it to Blume's dialog as its placeholder, and the "Page not found" page's search
+ * field reads it as its words, so that the two say the same.
+ */
+export const SEARCH_PROMPT = 'Search or describe a UI'
+
 /** The site's source repository: the header's GitHub link and the place readers report a problem. */
 export const REPOSITORY_URL = 'https://github.com/laststance/design-world'
 
 /**
- * The footer's line on every page: the licences in short, as the licence page gives them in full.
+ * The footer's base line on every page: the licences in short, as the licence page gives them in full.
  *
  * The owner chose both on 2026-12-02; `LICENSE`, `LICENSE-CONTENT` and `content/licence.mdx` say the same
  * (`licence.test.ts` keeps them in step).
@@ -86,7 +95,8 @@ export function isRouteInSection(route: string, section: Section): boolean {
  * footer is one more list of links, so it asks whether a page is live as the top bar does and links no page that has
  * nothing published.
  *
- * `blume.config.ts` calls it when Blume loads the configuration, with the catalog's {@link isLive} as the question.
+ * {@link footerColumns} calls it for the footer's About column while a page renders, with the catalog's {@link isLive}
+ * as the question.
  *
  * @param isPageLive - Says whether the page at a path has anything this build shows.
  * @returns The links in the order they stand: the About pages as {@link ABOUT_PAGES} has them, then the licence.

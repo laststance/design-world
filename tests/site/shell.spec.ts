@@ -20,6 +20,16 @@ const PAGES = builtAddresses('.html')
 /** The site's own pages: every page of the build but the specimens' pages. A rule of every page reads them in parts. */
 const SITE_PAGES = PAGES.filter((address) => !SPECIMEN_PAGE.test(address))
 
+/** The footer's words, as every page of the site reads them: three columns of links under their headings, then the licence line. */
+const FOOTER_WORDS =
+  'Browse Decisions Atlas Variants Systems Galleries Exhibitions About About Principles For agents Changelog Licence Project GitHub Issues Design World · content CC BY 4.0 · code MIT'
+
+/** The two addresses outside the site that the footer's Project column links. */
+const PROJECT_ADDRESSES = [
+  'https://github.com/laststance/design-world',
+  'https://github.com/laststance/design-world/issues',
+]
+
 /** How far the focus mark reaches beyond its element: 2px of room, then a ring of 2px (theme.css). */
 const FOCUS_MARK_REACH_PX = 4
 
@@ -199,7 +209,7 @@ test('below 64rem the sections are behind "Menu", which opens the full-screen me
 
 // One test for each part of the build's pages, so that the parts run side by side
 for (const part of pagesInParts(SITE_PAGES)) {
-  test(`every page of the site ends with the shared footer: the links to Principles, For agents, the Changelog and the licence, the licence line, and links that each lead to a page the build has (${part.name})`, async ({
+  test(`every page of the site ends with the shared footer: the columns Browse, About and Project with their links, the licence line, and links that each lead to a page the build has or to the repository (${part.name})`, async ({
     page,
   }) => {
     // Arrange
@@ -214,10 +224,7 @@ for (const part of pagesInParts(SITE_PAGES)) {
         (words) => words.replaceAll(/\s+/gu, ' ').trim(),
       )
       // A page with no footer, with two, or with other words in it is named with what it has
-      if (
-        footers.join(' + ') !==
-        'Principles For agents Changelog Licence Design World · content CC BY 4.0 · code MIT'
-      ) {
+      if (footers.join(' + ') !== FOOTER_WORDS) {
         footersThatDiffer.push(`${address}: ${footers.join(' + ')}`)
       }
       const linkAddresses = await page
@@ -227,7 +234,12 @@ for (const part of pagesInParts(SITE_PAGES)) {
         )
       linksToNoPage.push(
         ...linkAddresses
-          .filter((linkAddress) => !PAGES.includes(linkAddress))
+          .filter((linkAddress) =>
+            // A link inside the site leads to a page of the build; any other is one of the two of the Project column
+            linkAddress.startsWith('/')
+              ? !PAGES.includes(linkAddress)
+              : !PROJECT_ADDRESSES.includes(linkAddress),
+          )
           .map((linkAddress) => `${address} links ${linkAddress}`),
       )
     }

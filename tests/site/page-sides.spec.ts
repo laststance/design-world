@@ -14,6 +14,9 @@ const PAGES = [
   '/no-such-page',
 ]
 
+/** The pages that stand at the whole width, with no page tree beside them: the decisions' pages and the 404. */
+const PAGES_WITHOUT_A_PAGE_TREE = /^\/(?:decisions\/|no-such-page$)/u
+
 /** The windows the rule is measured at, each with the side `DESIGN.md` gives it. */
 const WINDOWS = [
   { width: 360, side: 16 },
@@ -93,15 +96,15 @@ for (const { width, side } of WINDOWS) {
       expect(edges.contentLeft).toBeGreaterThanOrEqual(side)
       // The page tree's words start at the side, like the bar's name above them, where the sidebar shows them
       expect(edges.treeLeft).toBe(
-        width >= 1024 && !address.startsWith('/decisions/') ? side : null,
+        width >= 1024 && !PAGES_WITHOUT_A_PAGE_TREE.test(address) ? side : null,
       )
     })
   }
 }
 
-// Where no sidebar stands beside the page: the windows under 1024px
-for (const { width, side } of WINDOWS.filter(({ width }) => width <= 768)) {
-  test(`at ${width}px, where no sidebar stands beside it, a block of the 404 page that fills the page starts at the side, ${side}px`, async ({
+// Where the search field of the 404 page fills the column between the page's sides: the phone windows, under 640px
+for (const { width, side } of WINDOWS.filter(({ width }) => width < 640)) {
+  test(`at ${width}px a block of the 404 page that fills the page, its search field, starts at the side, ${side}px, and ends ${side}px from the window's other edge`, async ({
     page,
   }) => {
     // Arrange
@@ -109,11 +112,18 @@ for (const { width, side } of WINDOWS.filter(({ width }) => width <= 768)) {
 
     // Act
     await page.goto('/no-such-page')
-    const headingLeft = await page
-      .locator('#blume-content article h1')
-      .evaluate((heading) => heading.getBoundingClientRect().left)
+    const field = await page
+      .getByRole('button', { name: 'Search or describe a UI' })
+      .evaluate((button) => {
+        const box = button.getBoundingClientRect()
+        return {
+          left: box.left,
+          rightGap: document.documentElement.clientWidth - box.right,
+        }
+      })
 
     // Assert
-    expect(headingLeft).toBe(side)
+    expect(field.left).toBe(side)
+    expect(field.rightGap).toBe(side)
   })
 }
