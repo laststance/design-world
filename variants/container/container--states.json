@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "Three scaled drawings show the container edge at 1280, 768 and 390 px, plus a live band whose content stays in a capped, centred container.",
-  "prompt": "Wrap the page content in a block with a maximum width that is centred with equal side margins, so that lines of text never stretch across a wide screen. Let the block be fluid and fill the width on small screens with a side padding so that text never touches the edge, and step its maximum width up at set breakpoints if the design needs it. Let a section such as a hero image or a coloured band run the full width while its content stays inside the container, and use the same container width on every page of the site.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

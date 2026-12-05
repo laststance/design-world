@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "Display, headline, body and caption with their size and weight, and a switch between ranked and flat text.",
-  "prompt": "Rank text by importance with size, weight, colour and space, using a short set of levels such as display, headline, body and caption. Make each level clearly different from the next, use heading elements in the order of their level, and never skip a level just to get a size. Keep one first-level heading per page, and keep every level above the minimum contrast ratio. On a small screen, keep the same order of levels at smaller sizes, and keep the gap between the levels visible.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

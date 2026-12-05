@@ -11,6 +11,14 @@ import {
   liveAreaLinks,
 } from './index-lists.ts'
 
+/** What Drawer is used for, as its file writes it. */
+const DRAWER_USED_FOR =
+  'A list of orders or a set of filters opens a panel from the screen edge while the page stays in sight behind it. The person reads or edits one row in context without losing their place. A drawer suits a quick look better than a decision that must be answered first.'
+
+/** What Modal is used for, as its file writes it. */
+const MODAL_USED_FOR =
+  'Some questions must be answered before anything else happens: delete this file for good, discard unsaved work, finish this step to continue. A modal puts that single question in front of everything and holds the page until the person answers. Lighter matters belong in a drawer.'
+
 /** Drawer as its file reads: an entry of the Components area. */
 const DRAWER_FILE: ContentFile = {
   path: 'content/atlas/components/drawer.mdx',
@@ -27,7 +35,7 @@ const DRAWER_FILE: ContentFile = {
     ],
     describedAsJa: ['画面に出る部品', '名前を知らない部品'],
     notTheSameAs: [{ entry: 'modal', difference: 'blocks the page' }],
-    prompt: 'Open the details in a drawer anchored to the right edge.',
+    usedFor: DRAWER_USED_FOR,
     checks: ['Escape closes it.', 'Focus returns.', 'It has a close button.'],
     read: [],
     see: [],
@@ -56,7 +64,7 @@ const MODAL_FILE: ContentFile = {
     describedAs: ['popup that blocks the page', 'blocks the page'],
     describedAsJa: ['画面に出る部品', '名前を知らない部品'],
     notTheSameAs: [{ entry: 'drawer', difference: 'is anchored to an edge' }],
-    prompt: 'Ask for the confirmation in a modal dialog.',
+    usedFor: MODAL_USED_FOR,
     checks: ['Tab stays inside.', 'Escape closes it.', 'Focus returns.'],
     read: [],
     see: [],
@@ -118,7 +126,7 @@ test('links no area while the site has no entry, even with the index pages of it
   expect(links).toEqual([])
 })
 
-test('the home page gives its directions about an entry page, beginning "On an entry page", while its library lists an area, and promises only what every entry page gives, as an entry with no variant shown and no source to read: its Prompt and its checks', () => {
+test('the home page gives its directions about an entry page, beginning "On an entry page", while its library lists an area, and promises only what every entry page gives, as an entry with no variant shown and no source to read: what it is used for and its checks', () => {
   // Arrange
   // Entries that have no variant (no stage) and no source (no Read)
   const catalog = buildCatalog({
@@ -130,7 +138,9 @@ test('the home page gives its directions about an entry page, beginning "On an e
   const directions = entryPageDirections(catalog)
 
   // Assert
-  expect(directions).toBe('On an entry page, copy the Prompt and its checks.')
+  expect(directions).toBe(
+    'On an entry page, read what the thing is used for and its checks.',
+  )
 })
 
 test('the home page gives no directions about an entry page while the site has no entry: there is no entry page to go to', () => {

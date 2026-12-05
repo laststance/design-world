@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "One Move checkbox drives a sliding dot and a jumping dot side by side, and a chip whose meaning needs no motion.",
-  "prompt": "Read the user's reduced-motion setting through the prefers-reduced-motion media feature, and when it says reduce, remove or replace non-essential movement such as sliding, zooming, parallax and animation that starts by itself. Keep the meaning that the motion carried by using an instant change, a fade or a colour change instead, and keep only motion that explains a state change, made short and small. Never use motion alone to show a result, and give any animation that starts by itself a pause control. Test every screen that moves with the system setting turned on.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

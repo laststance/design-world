@@ -169,8 +169,8 @@ test('DESIGN.md gives the heights from which the whole stage is in the first scr
     [576, 844],
   ])
   // Each the stage's top, the strip where there is one, and the window: the 1024 by 576 one scaled to the narrowest
-  // stage beside the Prompt (615px wide, 346px high) under a fine primary pointer, at its own height under a coarse
-  // one; the 390 by 844 one, narrower than any stage beside the Prompt, at its own height under both
+  // stage beside the side column (615px wide, 346px high) under a fine primary pointer, at its own height under a
+  // coarse one; the 390 by 844 one, narrower than any stage beside the side column, at its own height under both
   expect(documentedHeightsPx).toEqual([
     374 + 346,
     431 + 60 + 346,
@@ -316,9 +316,7 @@ test("DESIGN.md names every time the site's own motion takes and the easings it 
   )
 
   // Assert
-  expect(timesMs).toEqual([
-    150, 160, 180, 200, 240, 260, 320, 360, 440, 460, 480, 620,
-  ])
+  expect(timesMs).toEqual([150, 160, 180, 200, 240, 360, 440, 480, 620])
   expect(unnamedTimesMs).toEqual([])
   expect(easings).toEqual(['ease-out', 'linear', 'var(--ease-out)'])
   expect(
@@ -368,8 +366,8 @@ test('DESIGN.md lists each size of type, each step of the spacing scale and each
   )
 
   // Assert
-  // Eleven sizes of type, sixteen steps of spacing, eleven durations and five delays
-  expect(declared).toHaveLength(43)
+  // Eleven sizes of type, fifteen steps of spacing, nine durations and four delays
+  expect(declared).toHaveLength(39)
   expect(declaredButNotDocumented).toEqual([])
   expect(documentedButNotDeclared).toEqual([])
 })
@@ -450,7 +448,6 @@ test('DESIGN.md lists exactly the tokens that the comparisons check', () => {
     '--space-48',
     '--space-56',
     '--space-64',
-    '--space-96',
     '--r-media',
     '--r-card',
     '--r-panel',
@@ -460,8 +457,6 @@ test('DESIGN.md lists exactly the tokens that the comparisons check', () => {
     '--dur-answer',
     '--dur-fade',
     '--dur-slide',
-    '--dur-draw',
-    '--dur-pulse',
     '--dur-switch',
     '--dur-move',
     '--dur-arrive',
@@ -470,7 +465,6 @@ test('DESIGN.md lists exactly the tokens that the comparisons check', () => {
     '--delay-step',
     '--delay-last',
     '--delay-behind',
-    '--delay-tick',
   ])
 })
 
@@ -529,16 +523,16 @@ test('DESIGN.md states the browser’s own surfaces as theme.css draws them: sel
   )
 })
 
-test('DESIGN.md describes each piece the design review added: the Prompt block, the "Not the same as" line, the fixed copy control, the full-screen menu, the double focus ring and the still with "Play" or "Try again"', () => {
+test('DESIGN.md describes each piece the design review added: the Used for text, the "Not the same as" line, the stacked side column, the full-screen menu, the double focus ring and the still with "Play" or "Try again"', () => {
   // Arrange
   const designDocument = readFileSync(
     new URL('./DESIGN.md', import.meta.url),
     'utf8',
   ).replaceAll(/\s+/gu, ' ')
   const descriptions = [
-    'A Prompt is set in Geist Mono at 16px in a block of its own, with a small dark "Copy"',
+    'What the entry is used for is set in the first screen, under its label "Used for" (14px, the second grey), at the compact 16px step in the text colour',
     '"Not the same as" with one to three near entries, each linked with its difference in a few words',
-    'the copy control is fixed 16px above the bottom of the screen, never wider than 448px',
+    'they stack: the stage, then Used for and the checks. Nothing on the first screen is fixed to the screen.',
     'which opens the full-screen menu: it covers the whole window under the top bar, edge to edge',
     'The focus mark is a double ring: 2px of black against the element, then 2px of white.',
     'The still shows first, and the whole pattern is in it at every screen, never cropped',
@@ -678,7 +672,7 @@ test('DESIGN.md records the terms of the two typefaces the site serves, the SIL 
   })
   const termsAsRecorded = [
     '| Text, headings | Albert Sans | 400, 400 italic, 500, 600, Latin | `@fontsource/albert-sans` 5.3.0 |',
-    '| Code, Prompts  | Geist Mono  | 400, 500, Latin                  | `@fontsource/geist-mono` 5.3.0  |',
+    '| Code           | Geist Mono  | 400, 500, Latin                  | `@fontsource/geist-mono` 5.3.0  |',
     '- **Albert Sans**: SIL Open Font License 1.1 (`OFL-1.1`).',
     '- **Geist Mono**: SIL Open Font License 1.1 (`OFL-1.1`).',
     'The OFL lets the site use, bundle and serve both fonts.',
@@ -691,7 +685,7 @@ test('DESIGN.md records the terms of the two typefaces the site serves, the SIL 
   ])
   expect(termsAsRecorded).toEqual([
     '| Text, headings | Albert Sans | 400, 400 italic, 500, 600, Latin | `@fontsource/albert-sans` 5.3.0 |',
-    '| Code, Prompts  | Geist Mono  | 400, 500, Latin                  | `@fontsource/geist-mono` 5.3.0  |',
+    '| Code           | Geist Mono  | 400, 500, Latin                  | `@fontsource/geist-mono` 5.3.0  |',
     '- **Albert Sans**: SIL Open Font License 1.1 (`OFL-1.1`).',
     '- **Geist Mono**: SIL Open Font License 1.1 (`OFL-1.1`).',
     'The OFL lets the site use, bundle and serve both fonts.',

@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "Seven real scroll areas show the default, thin, coloured, custom-thumb, hidden and focused bars and a stable gutter you can switch with a checkbox.",
-  "prompt": "Show a scrollbar along the edge of any area whose content is longer than its box, with a track and a thumb whose length matches the visible share of the content. Let people drag the thumb, click the track to move by a page, use the wheel or trackpad, and use the keyboard (arrow keys, Page Up, Page Down, Home and End), and keep the scroll position when the content updates. If the bar is styled, keep it wide enough to grab with clear contrast against its track, and never hide it for good, since people read it to see where they are. An overlay bar may fade out when idle and return on scroll or hover, and on a touch screen use the system bar.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

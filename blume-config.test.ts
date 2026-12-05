@@ -50,7 +50,7 @@ test('Blume checks an entry’s frontmatter with the schemas the catalog parses 
     'describedAs',
     'describedAsJa',
     'notTheSameAs',
-    'prompt',
+    'usedFor',
     'checks',
     'read',
     'see',

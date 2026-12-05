@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "Row, row wrap, column and space-between drawn with an amber container edge, plus radios that change direction and justify-content on a real flex box.",
-  "prompt": "Lay out the children of a container along one axis, a row or a column, and let them grow, shrink or keep a base size to share the free space between them. Set the direction, the gap between items, how they align across the axis and how the free space is spread along it, and allow the row to wrap onto new lines when it runs out of room. Give items a minimum size so that they never shrink to nothing, let long text wrap instead of pushing the layout wider, and keep the source order the same as the visual order. Switch a row to a column on a small screen where the items would be too narrow.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

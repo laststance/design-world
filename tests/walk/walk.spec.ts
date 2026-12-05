@@ -4,9 +4,9 @@ import type { Page } from '@playwright/test'
 import { ACTIONS } from './walk-actions.ts'
 import { arrival, observe, violations } from './walk-check.ts'
 import type { SeenFrame, VariantTexts } from './walk-check.ts'
-import { prepareWalkPage, refuseWaitingCopies } from './walk-page.ts'
+import { prepareWalkPage } from './walk-page.ts'
 import { seededChoices } from './walk-seed.ts'
-import { answerPending, PAGES, START } from './walk-state.ts'
+import { PAGES, START } from './walk-state.ts'
 import type { WalkState } from './walk-state.ts'
 
 /** How many actions a walk of the full enumeration has; every shorter sequence is checked on the way. */
@@ -162,7 +162,7 @@ async function counterexample(
     if (failure !== null) {
       return `${taken.join(' > ')} | could not be done: ${failure}`
     }
-    state = action.next({ ...state, isJustCopied: false })
+    state = action.next(state)
     await arrival(page, state)
     const seen = await observe(page)
     const broken = violations(seen, state, texts, last)
@@ -174,17 +174,6 @@ async function counterexample(
       stay: state.stay,
       address: seen.frameAddress,
       document: seen.frameDocument,
-    }
-  }
-  // Every copy that still waits is refused now, whatever the reader has done since: also one that a later copy has
-  // replaced, whose answer is an answer to nothing
-  if ((await refuseWaitingCopies(page)) > 0) {
-    state = answerPending({ ...state, isJustCopied: false })
-    await arrival(page, state)
-    const broken = violations(await observe(page), state, texts, last)
-    // A rule broken only by the late refusals is told as one more step of the walk
-    if (broken.length > 0) {
-      return `${taken.join(' > ')} > (the answer comes: refused) | ${broken.join('; ')}`
     }
   }
   return null
@@ -223,7 +212,7 @@ for (const { motion, reducedMotion } of [
 
     // One test per group of walks; a walk that finds the page wrong is reported with its actions, the shortest way there
     for (const [group, walks] of GROUPS.entries()) {
-      test(`whatever a reader does, the address, the stage, the copy control, focus and history agree (walks ${group * WALKS_PER_TEST + 1} to ${group * WALKS_PER_TEST + walks.length})`, async ({
+      test(`whatever a reader does, the address, the stage, Used for, focus and history agree (walks ${group * WALKS_PER_TEST + 1} to ${group * WALKS_PER_TEST + walks.length})`, async ({
         page,
       }) => {
         // Arrange

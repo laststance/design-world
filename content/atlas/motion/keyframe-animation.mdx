@@ -16,7 +16,7 @@ describedAsJa:
 notTheSameAs:
   - entry: css-transition
     difference: 'needs a state change to run and has only two steps'
-prompt: 'Define the animation with @keyframes, naming the styles at each step (for example 0%, 50% and 100%), and attach it to the element with an animation name, a duration and an easing curve. Animate transform and opacity where you can, and set the iteration count and the fill mode on purpose so that the element ends in the state you want. Let the user pause any animation that starts by itself and runs for more than five seconds, and do not flash more than three times in one second. With reduced motion on, replace the movement with a still state or a short fade.'
+usedFor: 'A logo that plays when a page opens, a loading indicator, an onboarding flourish: each moves by itself, with no click needed. A sequence of steps lets motion do what a single change of state cannot, such as bounce, pulse or loop. It adds life and pulls the eye, but anything that runs on its own for long needs a pause control and a calm version for people who asked for less motion.'
 checks:
   - 'The element passes through the styles set at 0%, 50% and 100%.'
   - 'The animation starts without a hover, a click or any other trigger.'

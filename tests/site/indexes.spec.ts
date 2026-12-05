@@ -200,7 +200,8 @@ test('the home page gives directions about an entry page while its list links an
   request,
 }) => {
   // Arrange
-  const directions = 'On an entry page, copy the Prompt and its checks.'
+  const directions =
+    'On an entry page, read what the thing is used for and its checks.'
 
   // Act
   await page.goto('/')

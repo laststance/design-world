@@ -91,11 +91,12 @@ reviews:
 
     - path: 'content/**'
       instructions: |
-        Check that a definition is one sentence, that a Prompt for an entry names
-        no library and describes behaviour, that every check can be judged true or
-        false by looking at the result or operating it, and that "Not the same as"
-        names entries that exist. The word for the sentence given to an agent is
-        "Prompt", never "Say".
+        Check that a definition is one sentence, that the Used for of an entry
+        says where the thing is usually used and the job it does there in the
+        site's own words (2 to 4 sentences, no sentence copied from a source),
+        that every check can be judged true or false by looking at the result or
+        operating it, and that "Not the same as" names entries that exist. The
+        word for what an entry says of its use is "Used for".
 
     - path: '**/*.{test,spec}.{ts,tsx}'
       instructions: |

@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "One line at 300, 400, 500 and 700, with a switch that changes a larger sample.",
-  "prompt": "Set the weight of text with the font-weight property, using numbers such as 400 for regular text, 500 or 600 for labels and 700 for headings and strong emphasis. Load only the weights that the design uses, or one variable font, and do not fake a weight that the typeface lacks. Use heavier weights for rank and emphasis, not for whole paragraphs, and keep enough difference between two weights that people can see it. Keep text legible at small sizes, where a light weight can become hard to read, and do not rely on weight alone to show meaning.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

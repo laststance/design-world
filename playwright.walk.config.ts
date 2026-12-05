@@ -12,7 +12,7 @@ const OTHER_SERVER = process.env.WALK_URL ?? ''
 /** Where the build is served for the walker. */
 const WALK_URL = OTHER_SERVER || `http://127.0.0.1:${WALK_PORT}`
 
-// The walker: every sequence of three of a reader's sixteen actions (`WALK_ALL=1`), or a seeded sample of them, in the
+// The walker: every sequence of three of a reader's thirteen actions (`WALK_ALL=1`), or a seeded sample of them, in the
 // three engines, on the build. `pnpm walk` makes the build first.
 export default defineConfig({
   testDir: './tests/walk',

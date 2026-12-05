@@ -17,7 +17,7 @@ describedAsJa:
   - 'ページと一緒に動き、上端に着くとそこで止まる要素'
   - 'スクロールすると上端に張り付く見出し'
 notTheSameAs: []
-prompt: 'Use position: sticky with an inset such as top: 0 (or the height of the bar above it) so that the element scrolls with the page until it reaches that offset in its scroll container, and then stays there. Check that no ancestor between it and the scroll container sets overflow, and that its parent is tall enough, because the element stays stuck only while its parent is in view. Give it an opaque background and a stacking order so content that scrolls beneath it does not show through. On a small screen, keep the stuck element short so it does not cover most of the viewport, and make sure a focused control that scrolls into view is not hidden behind it.'
+usedFor: 'While a long page scrolls past, a section heading, a table header or a top bar can stay in view. Readers keep their bearings, and the main controls stay within reach with no trip back to the top. Unlike a bar fixed to the window, a sticky element travels with the page until its moment comes, holds, and leaves when its section ends.'
 checks:
   - 'Before the offset is reached, the element scrolls with the page.'
   - 'After the offset is reached, the element stays at the same distance from the top edge.'

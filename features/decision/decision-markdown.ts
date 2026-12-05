@@ -2,6 +2,7 @@ import type { ComponentMarkdownContext } from 'blume'
 
 import {
   absoluteAddress,
+  comparedEntriesOf,
   comparedVariantsOf,
   decisionTitled,
   entryOnVariantAddress,
@@ -9,13 +10,13 @@ import {
   variantDataAddress,
 } from '../../lib/catalog.ts'
 import type { Catalog, Decision } from '../../lib/catalog.ts'
-import { markdownLink, markdownQuote } from '../../lib/markdown.ts'
+import { markdownLink } from '../../lib/markdown.ts'
 import { siteUrlFrom } from '../../lib/site.ts'
 
 /**
  * Writes a decision as Markdown for the page's copy: the decision in one sentence, its question, each variant with
- * when to choose it, its address on its entry's page, its JSON file and its Prompt, then the article as it is
- * written, the sources with what to look for in each, and the checks.
+ * when to choose it, its address on its entry's page and its JSON file, then the article as it is written, the
+ * sources with what to look for in each, what each entry the variants belong to is used for, and the checks.
  *
  * {@link decisionPageMarkdown} calls it while Blume writes a decision's Markdown copy.
  *
@@ -45,13 +46,15 @@ export function decisionMarkdown(
         `Address: ${absoluteAddress(entryOnVariantAddress(entry, variant.id), siteUrl)}`,
         `Data: ${absoluteAddress(variantDataAddress(variant.id), siteUrl)}`,
       ].join('\n\n'),
-      'Prompt:',
-      markdownQuote(variant.prompt),
     ],
   )
   const sourceItems = decision.read.map(
     (source) =>
       `- ${markdownLink(source.title, source.url)} (${source.publisher}, ${source.kind}). Look for: ${source.lookFor}.`,
+  )
+  const usedForItems = comparedEntriesOf(catalog, decision).map(
+    (entry) =>
+      `- ${markdownLink(entry.title, absoluteAddress(entry.address, siteUrl))}: ${entry.usedFor}`,
   )
   return [
     decision.description,
@@ -61,6 +64,8 @@ export function decisionMarkdown(
     article.trim(),
     '## Read',
     sourceItems.join('\n'),
+    '## Used for',
+    usedForItems.join('\n'),
     '## Check',
     decision.checks.map((check) => `- ${check}`).join('\n'),
   ].join('\n\n')

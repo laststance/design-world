@@ -3,7 +3,7 @@ export const SITE_NAME = 'Design World'
 
 /** What the site is, in one sentence: the default meta description and the social card's subtitle. */
 export const SITE_DESCRIPTION =
-  'Interface patterns for developers who build UI with a coding agent: each entry names a pattern, gives a Prompt to paste and runs the variants it has.'
+  'Interface patterns for developers who build UI with a coding agent: each entry names a pattern, says what it is used for and runs the variants it has.'
 
 /** The site's source repository: the header's GitHub link and the place readers report a problem. */
 export const REPOSITORY_URL = 'https://github.com/laststance/design-world'

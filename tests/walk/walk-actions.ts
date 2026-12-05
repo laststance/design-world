@@ -23,9 +23,6 @@ export interface WalkAction {
 /** The place "Skip to content" leads to, on every page. */
 const CONTENT_HASH = '#blume-content'
 
-/** The copy control of the first screen. */
-const COPY_CONTROL = '.first-screen-prompt > .copy-control > .copy-button'
-
 /** The key a keyboard press of the walker presses its control with. */
 const PRESS_KEY = 'Enter'
 
@@ -230,22 +227,7 @@ async function press(page: Page, selector: string): Promise<void> {
 }
 
 /**
- * Sets how the page's clipboard answers from now on (the walker's stand-in for `navigator.clipboard`).
- *
- * @param page - The page.
- * @param answer - Accepts, refuses, or keeps the answer until the walk is over.
- */
-async function answerCopies(
-  page: Page,
-  answer: 'accept' | 'refuse' | 'wait',
-): Promise<void> {
-  await page.evaluate((mode) => {
-    Reflect.set(window, 'walkClipboardAnswer', mode)
-  }, answer)
-}
-
-/**
- * Tells whether the walk is on an entry's page, which has a stage and a copy control.
+ * Tells whether the walk is on an entry's page, which has a stage and a side column.
  *
  * @param state - Where the walk stands.
  * @returns Whether it is.
@@ -310,29 +292,11 @@ function goToPlace(
  * @param state - Where the walk stands.
  * @returns The fragment.
  */
-function promptHash(state: WalkState): string {
-  return `#${entryOf(state).page}-first-screen-prompt`
+function sideHash(state: WalkState): string {
+  return `#${entryOf(state).page}-first-screen-side`
 }
 
-/**
- * Works out what a press on the copy control leads to.
- *
- * @param state - Where the walk stands.
- * @param outcome - What the press changes.
- * @returns Where the walk stands.
- */
-function copy(state: WalkState, outcome: Partial<WalkState>): WalkState {
-  return {
-    ...state,
-    isEntered: false,
-    pending: null,
-    mayFocusBeGone: false,
-    focus: 'copy',
-    ...outcome,
-  }
-}
-
-/** The sixteen actions. */
+/** The thirteen actions. */
 export const ACTIONS: readonly WalkAction[] = [
   pressTab('Overlay', 'drawer--overlay'),
   pressTab('Push', 'drawer--push'),
@@ -341,7 +305,7 @@ export const ACTIONS: readonly WalkAction[] = [
     name: 'skip the specimen',
     isPossible: isOnEntry,
     perform: async (page): Promise<void> => press(page, '.stage-skip'),
-    next: (state) => goToPlace(state, promptHash(state), 'prompt'),
+    next: (state) => goToPlace(state, sideHash(state), 'side'),
   },
   {
     name: 'skip to content',
@@ -387,44 +351,6 @@ export const ACTIONS: readonly WalkAction[] = [
     next: (state) => follow(state, { page: 'index', variant: null, hash: '' }),
   },
   {
-    name: 'copy, accepted',
-    isPossible: isOnEntry,
-    perform: async (page): Promise<void> => {
-      await answerCopies(page, 'accept')
-      await press(page, COPY_CONTROL)
-    },
-    next: (state) =>
-      copy(state, {
-        clipboard: variantAt(entryOf(state))?.id ?? null,
-        isJustCopied: true,
-        isBoxOpen: false,
-      }),
-  },
-  {
-    name: 'copy, refused',
-    isPossible: isOnEntry,
-    perform: async (page): Promise<void> => {
-      await answerCopies(page, 'refuse')
-      await press(page, COPY_CONTROL)
-    },
-    next: (state) => copy(state, { isBoxOpen: true, focus: 'box' }),
-  },
-  {
-    name: 'copy, answered late',
-    isPossible: isOnEntry,
-    perform: async (page): Promise<void> => {
-      await answerCopies(page, 'wait')
-      await press(page, COPY_CONTROL)
-    },
-    next: (state) =>
-      copy(state, {
-        pending: {
-          variant: variantAt(entryOf(state))?.id ?? '',
-          stay: state.stay,
-        },
-      }),
-  },
-  {
     name: 'operate the specimen',
     isPossible: (state) => isOnEntry(state) && !state.isEntered,
     perform: async (page): Promise<void> => press(page, '.stage-operate'),
@@ -435,13 +361,7 @@ export const ACTIONS: readonly WalkAction[] = [
     isPossible: () => true,
     perform: async (page): Promise<void> => page.keyboard.press('Escape'),
     next: (state) => {
-      const isInControl = state.focus === 'box' || state.focus === 'copy'
-      // In the copy control it puts the text to copy by hand away, with a copy that still waits, and the reader is on
-      // the control
-      if (state.isBoxOpen && isInControl) {
-        return focused({ ...state, isBoxOpen: false, pending: null }, 'copy')
-      }
-      // Anywhere else outside a specimen the key does nothing
+      // Outside a specimen the key does nothing
       if (!state.isEntered) {
         return state
       }

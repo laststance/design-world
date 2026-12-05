@@ -24,7 +24,27 @@ test('the Markdown copy of Drawer carries its definition, other names and near e
   )
 })
 
-test('the Markdown copy of Drawer carries each variant with its title, address, JSON file and Prompt', async ({
+test('the Markdown copy of Drawer says what it is used for, after its near entry and before its variants', async ({
+  request,
+}) => {
+  // Arrange
+  const copyPath = '/atlas/components/drawer.md'
+
+  // Act
+  const markdown = await (await request.get(copyPath)).text()
+
+  // Assert
+  expect(markdown).toContain(
+    [
+      '- [Modal](/atlas/components/modal): always blocks the page; a drawer need not',
+      '## Used for',
+      'A list of orders, a set of filters or the menu of a small screen opens a panel from the screen edge, and the page stays in sight behind it. The person reads or edits one row in context, without losing their place in the list. Because the page remains usable, a drawer fits a quick look better than a decision that must be answered first.',
+      '## Variants',
+    ].join('\n\n'),
+  )
+})
+
+test('the Markdown copy of Drawer carries each variant with its title, address, JSON file, credit and reason', async ({
   request,
 }) => {
   // Arrange
@@ -41,8 +61,6 @@ test('the Markdown copy of Drawer carries each variant with its title, address, 
       'Data: /variants/drawer--overlay.json',
       'Credit: Made for this site, November 2026',
       "Kept because: The page stays in view but dimmed, so the drawer has the reader's whole attention.",
-      'Prompt:',
-      '> Open the details in a drawer from the right that covers part of the page and dims the rest. Make the page behind it inert while the drawer is open, close it on Escape, on its close button and on a click outside, and return focus to the row that opened it.',
     ].join('\n\n'),
   )
   expect(markdown).toContain(
@@ -61,7 +79,7 @@ test('the Markdown copy of Drawer carries each variant with its title, address, 
   )
 })
 
-test('the Markdown copy of Drawer carries the sources with what to look for, the Prompt and the checks', async ({
+test('the Markdown copy of Drawer carries the sources with what to look for and the checks', async ({
   request,
 }) => {
   // Arrange
@@ -79,8 +97,6 @@ test('the Markdown copy of Drawer carries the sources with what to look for, the
         `- [Dialog (Modal) Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) (W3C APG, Pattern). Look for: what changes for focus when the page behind stays usable.`,
         `- [The Dialog element](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog) (MDN, Reference). Look for: show() against showModal().`,
       ].join('\n'),
-      '## Prompt',
-      '> Open the details in a drawer anchored to the right edge. Keep the page behind it in view, close it with Escape and with a visible close button, and return focus to the control that opened it.',
       '## Check',
       [
         '- Escape closes the drawer.',
@@ -92,7 +108,7 @@ test('the Markdown copy of Drawer carries the sources with what to look for, the
   )
 })
 
-test('the Markdown copy of Drawer holds no component tag and never the word "Say"', async ({
+test('the Markdown copy of Drawer holds no component tag and never the words "Say" or "Prompt"', async ({
   request,
 }) => {
   // Arrange
@@ -104,6 +120,7 @@ test('the Markdown copy of Drawer holds no component tag and never the word "Say
   // Assert
   expect(markdown).not.toMatch(COMPONENT_TAG)
   expect(markdown).not.toMatch(/\bsay\b/iu)
+  expect(markdown).not.toMatch(/prompt/iu)
 })
 
 test('the Markdown copies of the home page and the indexes list what is live, the home page under the words that send the reader to an area, without component tags', async ({

@@ -28,23 +28,3 @@ export function markdownLink(text: string, address: string): string {
     : address
   return `[${escapedText}](${destination})`
 }
-
-/**
- * Writes text as a Markdown block quote, each of its lines quoted, so that a Prompt reads as one block to copy.
- *
- * The entry page's Markdown copy calls it for the entry's Prompt and each variant's.
- *
- * @param text - The text to quote.
- * @returns The text with `> ` before every line.
- *
- * @example
- * ```ts
- * markdownQuote('Open it.\nClose it.') // => '> Open it.\n> Close it.'
- * ```
- */
-export function markdownQuote(text: string): string {
-  return text
-    .split('\n')
-    .map((line) => `> ${line}`)
-    .join('\n')
-}

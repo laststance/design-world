@@ -123,8 +123,8 @@ export interface Entry {
   /** The same plain phrases in Japanese. */
   readonly describedAsJa: readonly string[]
   readonly notTheSameAs: readonly NotTheSameAs[]
-  /** The entry's own Prompt. */
-  readonly prompt: string
+  /** Where the thing is usually used and the job it does there: 2 to 4 sentences. */
+  readonly usedFor: string
   readonly checks: readonly string[]
   readonly read: readonly Source[]
   readonly see: readonly Source[]
@@ -364,8 +364,8 @@ export function stillAddress(
 }
 
 /**
- * Builds the address of a variant's JSON file, the variant as data for an agent: its Prompt, its entry's checks and
- * its addresses.
+ * Builds the address of a variant's JSON file, the variant as data for an agent: what its entry is used for, its
+ * entry's checks and its addresses.
  *
  * The JSON route writes the file there for each variant; the entry's Markdown copy links it.
  *
@@ -618,7 +618,7 @@ function readEntry(
     describedAs: page.describedAs,
     describedAsJa: page.describedAsJa,
     notTheSameAs: page.notTheSameAs,
-    prompt: page.prompt,
+    usedFor: page.usedFor,
     checks: page.checks,
     read: page.read,
     see: page.see,
@@ -1407,6 +1407,31 @@ export function comparedVariantsOf(
     }
     return [{ variant, entry, chooseWhen: compared.chooseWhen }]
   })
+}
+
+/**
+ * Gives the entries whose variants a decision compares, each once, in the order their first variant comes in the
+ * decision.
+ *
+ * The decision page's Used for section and the decision's Markdown copy call it.
+ *
+ * @param catalog - The catalog.
+ * @param decision - A decision.
+ * @returns The entries.
+ *
+ * @example
+ * ```ts
+ * comparedEntriesOf(catalog, decision).map(({ id }) => id) // => ['drawer']
+ * ```
+ */
+export function comparedEntriesOf(
+  catalog: Catalog,
+  decision: Decision,
+): Entry[] {
+  const byId = new Map(
+    comparedVariantsOf(catalog, decision).map(({ entry }) => [entry.id, entry]),
+  )
+  return [...byId.values()]
 }
 
 /**

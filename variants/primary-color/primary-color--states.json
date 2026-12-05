@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "One shared set of values paints the primary button in a light panel and a dark one.",
-  "prompt": "Choose one primary color and use it for the main action of each screen, active links and the current item in navigation. Define it as a shared value with a hover, a pressed and a disabled version, plus a readable text color to place on top of it. Keep it to a small share of the page so it signals what matters most, and test it against both the light and the dark background.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

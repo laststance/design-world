@@ -58,7 +58,6 @@
   --space-48: 48px;
   --space-56: 56px;
   --space-64: 64px;
-  --space-96: 96px;
 
   /* Durations: how long each kind of movement takes (DESIGN.md, "Focus and motion", says what each is for). */
   --dur-hint: 150ms;
@@ -66,8 +65,6 @@
   --dur-answer: 180ms;
   --dur-fade: 200ms;
   --dur-slide: 240ms;
-  --dur-draw: 260ms;
-  --dur-pulse: 320ms;
   --dur-switch: 440ms;
   --dur-move: 480ms;
   --dur-arrive: 620ms;
@@ -75,13 +72,12 @@
      its end goes on. */
   --dur-none: 0.01ms;
 
-  /* Delays: the first block of an arrival, the step from one block to the next, the latest any block starts, the
-     column that comes in behind the one that leaves, and the tick that follows its control's pulse. */
+  /* Delays: the first block of an arrival, the step from one block to the next, the latest any block starts, and the
+     column that comes in behind the one that leaves. */
   --delay-first: 40ms;
   --delay-step: 45ms;
   --delay-last: 380ms;
   --delay-behind: 60ms;
-  --delay-tick: 80ms;
 
   /* Blume's one corner radius (cards, code blocks, callouts, inputs) is the card radius. */
   --blume-radius: var(--r-card);

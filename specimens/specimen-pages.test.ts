@@ -5,6 +5,10 @@ import type { ContentFile, VariantFile } from '../lib/catalog.ts'
 
 import { specimenPagePaths } from './specimen-pages.ts'
 
+/** What Modal is used for, as its file writes it. */
+const MODAL_USED_FOR =
+  'Some questions must be answered before anything else happens: delete this file for good, discard unsaved work, finish this step to continue. A modal puts that single question in front of everything and holds the page until the person answers. Lighter matters belong in a drawer.'
+
 /** Modal as its file reads: an entry of the Components area. */
 const MODAL_FILE: ContentFile = {
   path: 'content/atlas/components/modal.mdx',
@@ -18,7 +22,7 @@ const MODAL_FILE: ContentFile = {
     describedAs: ['popup that blocks the page', 'blocks the page'],
     describedAsJa: ['ページを止めるポップアップ', 'ページを止める'],
     notTheSameAs: [{ entry: 'drawer', difference: 'is anchored to an edge' }],
-    prompt: 'Ask for the confirmation in a modal dialog.',
+    usedFor: MODAL_USED_FOR,
     checks: [
       'Escape closes the dialog.',
       'Focus returns.',
@@ -82,7 +86,6 @@ const CONFIRM_FILE: VariantFile = {
     origin: 'original',
     credit: 'Made for this site, November 2026',
     keptBecause: 'One question, two answers.',
-    prompt: 'Ask for the confirmation in a modal dialog with two buttons.',
     platform: 'web',
     movesByItself: false,
     stillState: 'open',

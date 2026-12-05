@@ -17,7 +17,7 @@ describedAsJa:
 notTheSameAs:
   - entry: hex-color-code
     difference: 'writes the same three channels as hexadecimal digits'
-prompt: 'Describe each color as three channel values for red, green and blue, each from 0 to 255, and let the person edit every channel with a number field and a slider. Show a swatch that updates as the values change, next to a matching hexadecimal field for the same color. Clamp each value to the allowed range, label every channel in text, and announce the resulting color to screen readers when it changes.'
+usedFor: 'Color pickers, photo editors and theme settings let a person mix a shade from separate red, green and blue levels, nudging one channel at a time. This is how screens themselves make color, so it is the natural way to tune a value by feel. Other notations, such as hex codes, write the same three levels in another form.'
 checks:
   - 'Setting red to 255 and green and blue to 0 shows pure red.'
   - 'Each channel accepts whole numbers from 0 to 255 and clamps anything outside that range.'

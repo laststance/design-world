@@ -19,7 +19,7 @@ notTheSameAs:
     difference: 'space outside one element, not between the tracks of a grid'
   - entry: padding
     difference: 'space inside an element, between its content and its border'
-prompt: 'Leave an even empty channel between neighbouring columns, rows and cards in a grid, and take its size from the spacing scale, such as 16 pixels on a phone and 24 or 32 pixels on a wide screen. Set the space between items with a gap on the grid and not with a margin on each item, so that no extra space shows at the outer edges. Keep the outer margin of the page separate from the gutter, and keep the gutter large enough that neighbouring boxes and their focus rings never touch. Widen the gutter as the screen grows and narrow it on a small screen.'
+usedFor: 'Gutters sit between the cards of a gallery, the columns of a news page and the tiles of a dashboard. They keep neighbours from touching, so each item reads as its own unit and a focus ring has room to show. Unlike a margin, which belongs to one box, a gutter belongs to the pattern as a whole.'
 checks:
   - 'The space between neighbouring items is the same in every row and column.'
   - 'No extra space shows beside the first and last item in a row.'

@@ -28,7 +28,8 @@ test('the production home page and its Markdown copy give directions about an en
   request,
 }) => {
   // Arrange
-  const directions = 'On an entry page, copy the Prompt and its checks.'
+  const directions =
+    'On an entry page, read what the thing is used for and its checks.'
   // Any words of such directions, in these words or in others
   const aboutAnEntryPage = /\bentry page\b|\bstage\b|\bunder Read\b/u
 
@@ -46,8 +47,8 @@ test('the production home page and its Markdown copy give directions about an en
     IS_ANYTHING_PUBLISHED ? 1 : 0,
   )
   // The description under the title says what an entry gives; the words under it add what it does not
-  await expect(page.getByText('gives a Prompt to paste')).toHaveCount(1)
-  // The Prompt and the checks stand beside the stage only in a wide window: no words send the reader to a side
+  await expect(page.getByText('says what it is used for')).toHaveCount(1)
+  // Used for and the checks stand beside the stage only in a wide window: no words send the reader to a side
   await expect(article.getByText(/\bbeside\b/iu)).toHaveCount(0)
   expect([
     markdown.includes(directions),
@@ -57,16 +58,16 @@ test('the production home page and its Markdown copy give directions about an en
   ]).toEqual([IS_ANYTHING_PUBLISHED, IS_ANYTHING_PUBLISHED, false, false])
 })
 
-test('the production home page, its Markdown copy and llms.txt describe each entry by what every entry gives, a Prompt to paste and the variants it has, and promise no running variant to an entry that shows none', async ({
+test('the production home page, its Markdown copy and llms.txt describe each entry by what every entry gives, what it is used for and the variants it has, and promise no running variant to an entry that shows none', async ({
   page,
   request,
 }) => {
   // Arrange
   // The home page's own description, and the site's, which llms.txt and every page without a description carry
   const pageDescription =
-    'Each entry names a pattern, gives a Prompt to paste and runs the variants it has.'
+    'Each entry names a pattern, says what it is used for and runs the variants it has.'
   const siteDescription =
-    'Interface patterns for developers who build UI with a coding agent: each entry names a pattern, gives a Prompt to paste and runs the variants it has.'
+    'Interface patterns for developers who build UI with a coding agent: each entry names a pattern, says what it is used for and runs the variants it has.'
 
   // Act
   await page.goto('/')
