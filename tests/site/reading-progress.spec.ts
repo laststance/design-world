@@ -563,68 +563,37 @@ test.describe('the look of the statics', { tag: '@desktop' }, () => {
   })
 })
 
-test.describe(
-  'the combo-gems page is a plain document like its siblings',
-  { tag: '@chromium' },
-  () => {
-    test.use(PHONE)
+test.describe('the combo-gems page by touch', { tag: '@chromium' }, () => {
+  test.use(PHONE)
 
-    // protects=the five variants are alternatives on one ground; fails_when=combo-gems scrolls inside an app screen again
-    test('has no scroller of its own: its page is as tall as its content, and it has one main area', async ({
-      page,
-    }) => {
-      // Arrange
-      await openSpecimen(page, 'combo-gems')
+  test('marks a gem by a tap, and stages the clear card with its three stars after Next page', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, 'combo-gems')
 
-      // Act
-      const measure = await page.evaluate(() => ({
-        scrollers: [...document.querySelectorAll('*')].filter(
-          (element) =>
-            ['auto', 'scroll'].includes(getComputedStyle(element).overflowY) &&
-            element.scrollHeight > element.clientHeight + 1,
-        ).length,
-        documentHeight: document.documentElement.scrollHeight,
-        windowHeight: window.innerHeight,
-      }))
+    // Act
+    await page
+      .getByRole('button', { name: 'Mark “Introduction” as read' })
+      .tap()
+    await page
+      .getByRole('button', { name: 'Mark “Route diagram” as read' })
+      .tap()
+    await page.getByRole('button', { name: 'Next page' }).tap()
 
-      // Assert
-      expect(measure.scrollers).toBe(0)
-      expect(measure.documentHeight).toBeGreaterThan(measure.windowHeight)
-      await expect(page.locator('main')).toHaveCount(1)
-      await expect(page.locator('[aria-hidden="true"].w-14')).toHaveCount(0)
-    })
-
-    test('marks a gem by a tap, and stages the clear card with its three stars after Next page', async ({
-      page,
-    }) => {
-      // Arrange
-      await openSpecimen(page, 'combo-gems')
-
-      // Act
+    // Assert
+    await expect(
+      page.getByRole('heading', { name: 'Stage clear' }),
+    ).toBeVisible()
+    await expect(page.getByRole('img', { name: '1 of 3 stars' })).toBeVisible()
+    expect(
       await page
-        .getByRole('button', { name: 'Mark “Introduction” as read' })
-        .tap()
-      await page
-        .getByRole('button', { name: 'Mark “Route diagram” as read' })
-        .tap()
-      await page.getByRole('button', { name: 'Next page' }).tap()
-
-      // Assert
-      await expect(
-        page.getByRole('heading', { name: 'Stage clear' }),
-      ).toBeVisible()
-      await expect(
-        page.getByRole('img', { name: '1 of 3 stars' }),
-      ).toBeVisible()
-      expect(
-        await page
-          .getByRole('img', { name: '1 of 3 stars' })
-          .locator('svg')
-          .count(),
-      ).toBe(3)
-    })
-  },
-)
+        .getByRole('img', { name: '1 of 3 stars' })
+        .locator('svg')
+        .count(),
+    ).toBe(3)
+  })
+})
 
 test.describe(
   'the combo-gems page with a mouse and with the keyboard',

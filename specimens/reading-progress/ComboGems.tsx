@@ -1,6 +1,7 @@
 import { useEffect, useReducer, useState } from 'react'
 import type { ReactElement } from 'react'
 
+import { AppScreen } from '../shared/AppScreen.tsx'
 import { ArrowIcon } from '../shared/popup-icons.tsx'
 
 import { ARTICLE_BLOCKS } from './article.ts'
@@ -208,113 +209,116 @@ export default function ComboGems(): ReactElement {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-[49rem] min-w-0 flex-col gap-4 p-6 text-neutral-100">
-      <header>
-        <h1 className="text-lg font-semibold">
-          How a returned book finds its shelf
-        </h1>
-        <p className="mt-1 text-sm text-neutral-300">
-          Press the gem beside a block when you have read it. Marks within ten
-          seconds of each other build a combo.
-        </p>
-      </header>
-      <div className="sticky top-0 z-10 grid gap-2 rounded-xl border border-white/15 bg-neutral-900 px-3 py-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 font-semibold tabular-nums">
-          <span>Combo ×{state.combo}</span>
-          <span className="inline-flex items-center gap-2">
-            <span
-              aria-hidden="true"
-              className="size-2.5 rotate-45 rounded-[2px] bg-fuchsia-400"
-            />
-            {count} / {BLOCK_COUNT}
-          </span>
-        </div>
-        <div
-          aria-hidden="true"
-          className="h-1.5 overflow-hidden rounded-full bg-white/10"
-        >
+    <AppScreen>
+      <div className="mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-4 p-4 text-neutral-100">
+        <header>
+          <h1 className="text-lg font-semibold">
+            How a returned book finds its shelf
+          </h1>
+          <p className="mt-1 text-sm text-neutral-300">
+            Press the gem beside a block when you have read it. Marks within ten
+            seconds of each other build a combo.
+          </p>
+        </header>
+        <div className="sticky top-0 z-10 grid gap-2 rounded-xl border border-white/15 bg-neutral-900 px-3 py-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 font-semibold tabular-nums">
+            <span>Combo ×{state.combo}</span>
+            <span className="inline-flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="size-2.5 rotate-45 rounded-[2px] bg-fuchsia-400"
+              />
+              {count} / {BLOCK_COUNT}
+            </span>
+          </div>
           <div
-            className="h-full bg-fuchsia-400 motion-safe:transition-[width] motion-safe:duration-300"
-            style={{ width: `${percentLeft}%` }}
-          />
-        </div>
-      </div>
-      <ol className="grid gap-3">
-        {ARTICLE_BLOCKS.map((block, index) => {
-          const isMarked = state.marked[index] === true
-          return (
-            <li
-              className="grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-2"
-              key={block.title}
-            >
-              <button
-                aria-label={`Mark “${block.title}” as read`}
-                aria-pressed={isMarked}
-                className={GEM_BUTTON_CLASS}
-                disabled={state.isFinished}
-                onClick={() => {
-                  dispatch({ type: 'toggle', index, now: Date.now() })
-                }}
-                type="button"
-              >
-                {state.lastMarkedIndex === index ? (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-1.5 hidden rounded-full bg-fuchsia-400/60 motion-safe:block motion-safe:animate-ping"
-                  />
-                ) : null}
-                <span aria-hidden="true" className={GEM_CLASS} />
-              </button>
-              <div className="min-w-0 pt-2.5 wrap-anywhere">
-                <BlockBody block={block} />
-              </div>
-            </li>
-          )
-        })}
-      </ol>
-      <p className="text-sm font-medium text-fuchsia-200" role="status">
-        {statusLine}
-      </p>
-      {state.isFinished ? (
-        <section
-          aria-label="Stage clear"
-          className="grid justify-items-start gap-2 rounded-xl border border-fuchsia-300 bg-fuchsia-950 p-4"
-        >
-          <h2 className="text-lg font-semibold">Stage clear</h2>
-          <p
-            aria-label={`${stars} of 3 stars`}
-            className="flex gap-1"
-            role="img"
+            aria-hidden="true"
+            className="h-1.5 overflow-hidden rounded-full bg-white/10"
           >
-            {[0, 1, 2].map((star) => (
-              <StarIcon isFilled={star < stars} key={star} />
-            ))}
-          </p>
-          <p className="text-sm">
-            {count} of {BLOCK_COUNT} blocks read · best combo ×{state.maxCombo}
-          </p>
+            <div
+              className="h-full bg-fuchsia-400 motion-safe:transition-[width] motion-safe:duration-300"
+              style={{ width: `${percentLeft}%` }}
+            />
+          </div>
+        </div>
+        <ol className="grid gap-3">
+          {ARTICLE_BLOCKS.map((block, index) => {
+            const isMarked = state.marked[index] === true
+            return (
+              <li
+                className="grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-2"
+                key={block.title}
+              >
+                <button
+                  aria-label={`Mark “${block.title}” as read`}
+                  aria-pressed={isMarked}
+                  className={GEM_BUTTON_CLASS}
+                  disabled={state.isFinished}
+                  onClick={() => {
+                    dispatch({ type: 'toggle', index, now: Date.now() })
+                  }}
+                  type="button"
+                >
+                  {state.lastMarkedIndex === index ? (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-1.5 hidden rounded-full bg-fuchsia-400/60 motion-safe:block motion-safe:animate-ping"
+                    />
+                  ) : null}
+                  <span aria-hidden="true" className={GEM_CLASS} />
+                </button>
+                <div className="min-w-0 pt-2.5 wrap-anywhere">
+                  <BlockBody block={block} />
+                </div>
+              </li>
+            )
+          })}
+        </ol>
+        <p className="text-sm font-medium text-fuchsia-200" role="status">
+          {statusLine}
+        </p>
+        {state.isFinished ? (
+          <section
+            aria-label="Stage clear"
+            className="grid justify-items-start gap-2 rounded-xl border border-fuchsia-300 bg-fuchsia-950 p-4"
+          >
+            <h2 className="text-lg font-semibold">Stage clear</h2>
+            <p
+              aria-label={`${stars} of 3 stars`}
+              className="flex gap-1"
+              role="img"
+            >
+              {[0, 1, 2].map((star) => (
+                <StarIcon isFilled={star < stars} key={star} />
+              ))}
+            </p>
+            <p className="text-sm">
+              {count} of {BLOCK_COUNT} blocks read · best combo ×
+              {state.maxCombo}
+            </p>
+            <button
+              className="inline-flex min-h-11 items-center rounded-lg border border-white/40 bg-white/10 px-4 font-semibold hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              onClick={() => {
+                dispatch({ type: 'reset' })
+              }}
+              type="button"
+            >
+              Read again
+            </button>
+          </section>
+        ) : (
           <button
-            className="inline-flex min-h-11 items-center rounded-lg border border-white/40 bg-white/10 px-4 font-semibold hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="inline-flex min-h-11 items-center justify-self-start rounded-lg border border-white/40 bg-neutral-800 px-5 font-semibold hover:bg-neutral-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             onClick={() => {
-              dispatch({ type: 'reset' })
+              dispatch({ type: 'finish' })
             }}
             type="button"
           >
-            Read again
+            Next page
           </button>
-        </section>
-      ) : (
-        <button
-          className="inline-flex min-h-11 items-center justify-self-start rounded-lg border border-white/40 bg-neutral-800 px-5 font-semibold hover:bg-neutral-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-          onClick={() => {
-            dispatch({ type: 'finish' })
-          }}
-          type="button"
-        >
-          Next page
-        </button>
-      )}
-      <ComboKey />
-    </main>
+        )}
+        <ComboKey />
+      </div>
+    </AppScreen>
   )
 }
