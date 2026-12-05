@@ -6,6 +6,7 @@ import type { NamedState } from '../shared/StateKeyList.tsx'
 
 import { PHASE_NAMES } from './autoplay-model.ts'
 import {
+  KEY_TWO_COLUMNS_CLASS,
   SAMPLE_CLASS,
   SAMPLE_CLIP_CLASS,
   SAMPLE_CODE_CLASS,
@@ -96,9 +97,12 @@ const NAMED_STATES: readonly NamedState[] = [
  */
 export const StateKey = memo(function StateKey(): ReactElement {
   return (
-    <StateKeyList
-      intro="Every state of the clip, held still and named. Choose a request, then Pause, Play and Sound above to put the live clip in each of them."
-      states={NAMED_STATES}
-    />
+    // The shared list stands three in a row from 1024 px, which leaves the fourth state alone: two and two instead
+    <div className={KEY_TWO_COLUMNS_CLASS}>
+      <StateKeyList
+        intro="Every state of the clip, held still and named. Choose a request, then Pause, Play and Sound above to put the live clip in each of them."
+        states={NAMED_STATES}
+      />
+    </div>
   )
 })
