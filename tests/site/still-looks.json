@@ -182,6 +182,8 @@
   "variants/image/image--states.narrow.png": "00277a211191db56",
   "variants/infinite-canvas/infinite-canvas--whiteboard.png": "87f5ad13b90d4987",
   "variants/infinite-canvas/infinite-canvas--whiteboard.narrow.png": "e25bf2973be885f7",
+  "variants/image-cropper/image-cropper--crop-box.png": "ae572c222786dd73",
+  "variants/image-cropper/image-cropper--crop-box.narrow.png": "c0d05f76ca5021a0",
   "variants/inline-alert/inline-alert--states.png": "02ee123fd3cb89e4",
   "variants/inline-alert/inline-alert--states.narrow.png": "dda2ae91c421a09c",
   "variants/placeholder-text/placeholder-text--states.png": "9bb1524efbebd68c",

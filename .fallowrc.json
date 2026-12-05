@@ -39,6 +39,7 @@
     "specimens/drawer/Inline.tsx",
     "specimens/file-upload/DropAndPaste.tsx",
     "specimens/infinite-canvas/Whiteboard.tsx",
+    "specimens/image-cropper/CropBox.tsx",
     "specimens/kanban-board/Columns.tsx",
     "specimens/modal/Confirmation.tsx",
     "specimens/property-filter/FormAndQueryLine.tsx",
