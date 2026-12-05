@@ -152,7 +152,7 @@ file.
 
 Three pages of the About section are written by hand and stand in every build (`ABOUT_PAGES` in `lib/site.ts`, which
 `isLive` judges live): Principles at `/about`, For agents at `/agents` and the Changelog at `/changelog`. The top bar
-links About, the footer of every page links the three and the licence, and the page tree lists them.
+links About, the footer of every page links the three and the licence (its About column), and the page tree lists them.
 
 - **Principles** (`content/about.mdx`) says what the site is for, how an entry is made, what is published and what
   never goes in, in plain prose.
@@ -231,6 +231,18 @@ with the address of its page for that screen, and what to look at there) and In 
 names of its parts). No page of the section shows a picture, and none names a real product as an example. `/galleries`
 is live while its page lists a gallery (`isLive`), which is what puts Galleries in the top bar.
 
+## The front doors
+
+The home page (`/`) and the Atlas index (`/atlas`) are the first pages a reader meets. Each is a content page for Blume
+(`content/index.mdx`, `content/atlas/index.mdx`, whose body is one tag, `<HomePage />` or `<AtlasAreas />`, so that the
+page's Markdown copy, search record and `llms.txt` line are written) and a route under `pages/` that outranks it
+(`pages/index.astro`, `pages/atlas/index.astro`) and renders the same tag in the site's frame at the whole width. Each opens
+with the shared opening (`features/page-opening/`): a headline, a lead, the facts (counts from the catalog) and one white
+main action. The home page shows a picture of three recorded stills of the site's own variants (`features/home/`), the
+areas as rows with a sentence each, and the newest decisions; the Atlas shows one tile for each area (a still, its name,
+its count and its sentence). The sentence of each area is `AREA_DESCRIPTIONS` in `lib/schemas.ts`, which each area's index
+page repeats as its `description`. `DESIGN.md` ("The opening of a front door") has the rules.
+
 ## The index pages
 
 Three pages list what the content holds. Each is a page of the site's own, a route under `pages/`, in the site's frame
@@ -302,10 +314,12 @@ No registry file is edited: the catalog finds the entry and the variants, and `r
 ## The frame and the tokens
 
 Every page stands in one frame: the top bar (`components/SiteHeader.astro`), below 64rem the full-screen menu behind
-"Menu" (`components/MobileNav.astro`), and Blume's footer with the licence line. A documentation page gets it through
-Blume's layout, whose `Header` and `MobileNav` parts `components.ts` replaces. A page under `pages/` gets it through
-`components/SiteLayout.astro`. `pages/404.astro` is the "Page not found" page. `tests/site/shell.spec.ts` opens every
-page a build writes and fails on one with another bar, a second header, another footer or a second white control.
+"Menu" (`components/MobileNav.astro`), and the site's footer (`components/SiteFooter.astro`: columns of links to the
+live sections, the About pages and the repository, then the licence line). A documentation page gets it through
+Blume's layout, whose `Footer`, `Header` and `MobileNav` parts `components.ts` replaces. A page under `pages/` gets it
+through `components/SiteLayout.astro`. `pages/404.astro` is the "Page not found" page (`features/not-found/`): a search
+field that opens the search dialog and one pill for each live section. `tests/site/shell.spec.ts` opens every page a
+build writes and fails on one with another bar, a second header, another footer or a second white control.
 
 `theme.css` holds the tokens: the palette, the radii, `--header-height`, the sizes of type, the spacing scale, the
 durations and delays, and the one rule that draws a pill. `style-tokens.test.ts` fails on a margin, a padding, a gap, a

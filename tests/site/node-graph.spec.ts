@@ -910,101 +910,105 @@ test('the status line names the state the graph is in with the key’s own words
   ])
 })
 
-test('each pinned sample of the key looks like the real thing in the same state: a node at rest, under a pointer, pressed, selected and dragged, and a port that is the target and one that is refused', async ({
-  page,
-}) => {
-  // Arrange
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.setViewportSize({ width: 1280, height: 900 })
-  await openGraph(page)
-  /** What a state paints on a box: the surface, the shadow ring, the outline and the dimming. */
-  const paintOf = async (box: Locator): Promise<string[]> =>
-    box.evaluate((element) => {
-      const style = getComputedStyle(element)
-      return [
-        style.backgroundColor,
-        style.boxShadow,
-        style.outlineStyle,
-        style.outlineWidth,
-        style.outlineColor,
-        style.opacity,
-      ]
-    })
-  /** What a port's dot paints: its surface, its border and its ring. */
-  const dotPaintOf = async (dot: Locator): Promise<string[]> =>
-    dot.evaluate((element) => {
-      const style = getComputedStyle(element)
-      return [
-        style.backgroundColor,
-        style.borderTopColor,
-        style.borderTopStyle,
-        style.boxShadow,
-      ]
-    })
-  const sample = (name: string): Locator =>
-    page.locator(`[data-sample="${name}"]`)
-  const header = (name: string): Locator =>
-    page.locator(`[data-sample-header="${name}"]`)
-  const realNode = page.locator('[data-node-id="mix-1"]')
-  const realTitle = titleOf(page, 'mix-1')
+test(
+  'each pinned sample of the key looks like the real thing in the same state: a node at rest, under a pointer, pressed, selected and dragged, and a port that is the target and one that is refused',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await openGraph(page)
+    /** What a state paints on a box: the surface, the shadow ring, the outline and the dimming. */
+    const paintOf = async (box: Locator): Promise<string[]> =>
+      box.evaluate((element) => {
+        const style = getComputedStyle(element)
+        return [
+          style.backgroundColor,
+          style.boxShadow,
+          style.outlineStyle,
+          style.outlineWidth,
+          style.outlineColor,
+          style.opacity,
+        ]
+      })
+    /** What a port's dot paints: its surface, its border and its ring. */
+    const dotPaintOf = async (dot: Locator): Promise<string[]> =>
+      dot.evaluate((element) => {
+        const style = getComputedStyle(element)
+        return [
+          style.backgroundColor,
+          style.borderTopColor,
+          style.borderTopStyle,
+          style.boxShadow,
+        ]
+      })
+    const sample = (name: string): Locator =>
+      page.locator(`[data-sample="${name}"]`)
+    const header = (name: string): Locator =>
+      page.locator(`[data-sample-header="${name}"]`)
+    const realNode = page.locator('[data-node-id="mix-1"]')
+    const realTitle = titleOf(page, 'mix-1')
 
-  // Act
-  await page.mouse.move(5, 5)
-  const restNode = await paintOf(realNode)
-  const restTitle = await paintOf(realTitle)
-  await realTitle.hover()
-  const hoverTitle = await paintOf(realTitle)
-  await page.mouse.down()
-  const pressTitle = await paintOf(realTitle)
-  await page.mouse.up()
-  await page.mouse.move(5, 5)
-  const selectedNode = await paintOf(realNode)
-  const start = await centerOf(realTitle)
-  await page.mouse.move(start.x, start.y)
-  await page.mouse.down()
-  await page.mouse.move(start.x + 30, start.y + 10, { steps: 4 })
-  const draggedNode = await paintOf(realNode)
-  await page.mouse.up()
-  await page.mouse.move(5, 5)
-  await dragLine(
-    page,
-    portOf(page, 'tone-2:out'),
-    portOf(page, 'mix-1:b'),
-    true,
-  )
-  const targetDot = await dotPaintOf(
-    page.locator('[data-port="mix-1:b"] [data-port-dot]'),
-  )
-  const startDot = await dotPaintOf(
-    page.locator('[data-port="tone-2:out"] [data-port-dot]'),
-  )
-  await page.mouse.move(
-    (await centerOf(portOf(page, 'mix-1:a'))).x,
-    (await centerOf(portOf(page, 'mix-1:a'))).y,
-    { steps: 6 },
-  )
-  const refusedDot = await dotPaintOf(
-    page.locator('[data-port="mix-1:a"] [data-port-dot]'),
-  )
-  await page.mouse.up()
+    // Act
+    await page.mouse.move(5, 5)
+    const restNode = await paintOf(realNode)
+    const restTitle = await paintOf(realTitle)
+    await realTitle.hover()
+    const hoverTitle = await paintOf(realTitle)
+    await page.mouse.down()
+    const pressTitle = await paintOf(realTitle)
+    await page.mouse.up()
+    await page.mouse.move(5, 5)
+    const selectedNode = await paintOf(realNode)
+    const start = await centerOf(realTitle)
+    await page.mouse.move(start.x, start.y)
+    await page.mouse.down()
+    await page.mouse.move(start.x + 30, start.y + 10, { steps: 4 })
+    const draggedNode = await paintOf(realNode)
+    await page.mouse.up()
+    await page.mouse.move(5, 5)
+    await dragLine(
+      page,
+      portOf(page, 'tone-2:out'),
+      portOf(page, 'mix-1:b'),
+      true,
+    )
+    const targetDot = await dotPaintOf(
+      page.locator('[data-port="mix-1:b"] [data-port-dot]'),
+    )
+    const startDot = await dotPaintOf(
+      page.locator('[data-port="tone-2:out"] [data-port-dot]'),
+    )
+    await page.mouse.move(
+      (await centerOf(portOf(page, 'mix-1:a'))).x,
+      (await centerOf(portOf(page, 'mix-1:a'))).y,
+      { steps: 6 },
+    )
+    const refusedDot = await dotPaintOf(
+      page.locator('[data-port="mix-1:a"] [data-port-dot]'),
+    )
+    await page.mouse.up()
 
-  // Assert
-  expect(await paintOf(sample('idle'))).toEqual(restNode)
-  expect(await paintOf(header('idle'))).toEqual(restTitle)
-  expect(await paintOf(header('hover'))).toEqual(hoverTitle)
-  expect(await paintOf(header('press'))).toEqual(pressTitle)
-  expect(await paintOf(sample('selected'))).toEqual(selectedNode)
-  expect(await paintOf(sample('dragging-a-node'))).toEqual(draggedNode)
-  expect(
-    await dotPaintOf(sample('valid-drop-target').locator('[data-port-dot]')),
-  ).toEqual(targetDot)
-  expect(
-    await dotPaintOf(sample('refused-drop-target').locator('[data-port-dot]')),
-  ).toEqual(refusedDot)
-  expect(
-    await dotPaintOf(sample('drawing-a-line').locator('[data-port-dot]')),
-  ).toEqual(startDot)
-})
+    // Assert
+    expect(await paintOf(sample('idle'))).toEqual(restNode)
+    expect(await paintOf(header('idle'))).toEqual(restTitle)
+    expect(await paintOf(header('hover'))).toEqual(hoverTitle)
+    expect(await paintOf(header('press'))).toEqual(pressTitle)
+    expect(await paintOf(sample('selected'))).toEqual(selectedNode)
+    expect(await paintOf(sample('dragging-a-node'))).toEqual(draggedNode)
+    expect(
+      await dotPaintOf(sample('valid-drop-target').locator('[data-port-dot]')),
+    ).toEqual(targetDot)
+    expect(
+      await dotPaintOf(
+        sample('refused-drop-target').locator('[data-port-dot]'),
+      ),
+    ).toEqual(refusedDot)
+    expect(
+      await dotPaintOf(sample('drawing-a-line').locator('[data-port-dot]')),
+    ).toEqual(startDot)
+  },
+)
 
 test('no two states of the key look alike: each differs from the others in its words or its paint', async ({
   page,
@@ -1249,83 +1253,87 @@ test.describe('with a touch screen', () => {
     await expect(phaseOf(page)).toHaveText('Connected')
   })
 
-  test('a finger drags from an output port to an input port and joins them, and a drag onto a taken input is refused with the reason', async ({
-    page,
-  }) => {
-    // Arrange
-    await openGraph(page)
-    const touch = await finger(page)
-    const from = await centerOf(portOf(page, 'tone-2:out'))
-    const toFree = await centerOf(portOf(page, 'mix-1:b'))
-    const toTaken = await centerOf(portOf(page, 'mix-1:a'))
+  test(
+    'a finger drags from an output port to an input port and joins them, and a drag onto a taken input is refused with the reason',
+    { tag: '@chromium' },
+    async ({ page }) => {
+      // Arrange
+      await openGraph(page)
+      const touch = await finger(page)
+      const from = await centerOf(portOf(page, 'tone-2:out'))
+      const toFree = await centerOf(portOf(page, 'mix-1:b'))
+      const toTaken = await centerOf(portOf(page, 'mix-1:a'))
 
-    // Act
-    await touch.down(from.x, from.y)
-    // The finger travels to the taken input in ten small steps, as a hand does
-    for (let step = 1; step <= 10; step += 1) {
-      await touch.move(
-        from.x + ((toTaken.x - from.x) * step) / 10,
-        from.y + ((toTaken.y - from.y) * step) / 10,
+      // Act
+      await touch.down(from.x, from.y)
+      // The finger travels to the taken input in ten small steps, as a hand does
+      for (let step = 1; step <= 10; step += 1) {
+        await touch.move(
+          from.x + ((toTaken.x - from.x) * step) / 10,
+          from.y + ((toTaken.y - from.y) * step) / 10,
+        )
+      }
+      const phaseOverTaken = await phaseOf(page).textContent()
+      await touch.up()
+      const refusal = await statusOf(page).textContent()
+      await touch.down(from.x, from.y)
+      // Then to the free input
+      for (let step = 1; step <= 10; step += 1) {
+        await touch.move(
+          from.x + ((toFree.x - from.x) * step) / 10,
+          from.y + ((toFree.y - from.y) * step) / 10,
+        )
+      }
+      const phaseOverFree = await phaseOf(page).textContent()
+      await touch.up()
+
+      // Assert
+      expect(phaseOverTaken).toBe('Refused drop target')
+      expect(refusal).toBe(
+        'Refused. Mix 1 input A already has a line, and an input takes only one. Delete that line first.',
       )
-    }
-    const phaseOverTaken = await phaseOf(page).textContent()
-    await touch.up()
-    const refusal = await statusOf(page).textContent()
-    await touch.down(from.x, from.y)
-    // Then to the free input
-    for (let step = 1; step <= 10; step += 1) {
-      await touch.move(
-        from.x + ((toFree.x - from.x) * step) / 10,
-        from.y + ((toFree.y - from.y) * step) / 10,
+      expect(phaseOverFree).toBe('Valid drop target')
+      expect(await lineIds(page)).toEqual(['line-1', 'line-2', 'line-3'])
+      await expect(statusOf(page)).toHaveText(
+        'Joined Tone 2 output to Mix 1 input B.',
       )
-    }
-    const phaseOverFree = await phaseOf(page).textContent()
-    await touch.up()
+    },
+  )
 
-    // Assert
-    expect(phaseOverTaken).toBe('Refused drop target')
-    expect(refusal).toBe(
-      'Refused. Mix 1 input A already has a line, and an input takes only one. Delete that line first.',
-    )
-    expect(phaseOverFree).toBe('Valid drop target')
-    expect(await lineIds(page)).toEqual(['line-1', 'line-2', 'line-3'])
-    await expect(statusOf(page)).toHaveText(
-      'Joined Tone 2 output to Mix 1 input B.',
-    )
-  })
+  test(
+    'a finger drags a node by its title and the lines follow it, while a finger on the bare canvas scrolls the canvas and drags nothing',
+    { tag: '@chromium' },
+    async ({ page }) => {
+      // Arrange
+      await openGraph(page)
+      const touch = await finger(page)
+      const scroller = page.locator('[data-specimen-overlay]')
+      const title = await centerOf(titleOf(page, 'tone-2'))
+      const ground = await centerOf(page.locator('[data-node-id="tone-2"]'))
 
-  test('a finger drags a node by its title and the lines follow it, while a finger on the bare canvas scrolls the canvas and drags nothing', async ({
-    page,
-  }) => {
-    // Arrange
-    await openGraph(page)
-    const touch = await finger(page)
-    const scroller = page.locator('[data-specimen-overlay]')
-    const title = await centerOf(titleOf(page, 'tone-2'))
-    const ground = await centerOf(page.locator('[data-node-id="tone-2"]'))
+      // Act
+      await touch.down(title.x, title.y)
+      // The finger travels right and down in eight small steps
+      for (let step = 1; step <= 8; step += 1) {
+        await touch.move(title.x + step * 10, title.y - step * 5)
+      }
+      await touch.up()
+      const afterNodeDrag = (await nodePlaces(page))['tone-2']
+      await touch.down(300, ground.y + 60)
+      // A finger sweeps left along the empty ground
+      for (let step = 1; step <= 12; step += 1) {
+        await touch.move(300 - step * 20, ground.y + 60)
+      }
+      await touch.up()
 
-    // Act
-    await touch.down(title.x, title.y)
-    // The finger travels right and down in eight small steps
-    for (let step = 1; step <= 8; step += 1) {
-      await touch.move(title.x + step * 10, title.y - step * 5)
-    }
-    await touch.up()
-    const afterNodeDrag = (await nodePlaces(page))['tone-2']
-    await touch.down(300, ground.y + 60)
-    // A finger sweeps left along the empty ground
-    for (let step = 1; step <= 12; step += 1) {
-      await touch.move(300 - step * 20, ground.y + 60)
-    }
-    await touch.up()
-
-    // Assert
-    expect(afterNodeDrag).toEqual({ x: 102, y: 128 })
-    expect(Object.values(await nodePlaces(page)).length).toBe(4)
-    await expect
-      .poll(async () => scroller.evaluate((element) => element.scrollLeft))
-      .toBeGreaterThan(50)
-  })
+      // Assert
+      expect(afterNodeDrag).toEqual({ x: 102, y: 128 })
+      expect(Object.values(await nodePlaces(page)).length).toBe(4)
+      await expect
+        .poll(async () => scroller.evaluate((element) => element.scrollLeft))
+        .toBeGreaterThan(50)
+    },
+  )
 
   test('ports, line handles and titles are targets that a finger presses over 44 by 44 px, as it lands on them', async ({
     page,

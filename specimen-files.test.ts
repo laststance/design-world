@@ -142,6 +142,12 @@ function filesLoadedFrom(
 }
 
 /**
+ * The one window whose parser reads every fragment: a window of its own for each of the specimens' fragments cost more
+ * than reading the fragment, so the time of the scan grew by the window's cost with each static specimen.
+ */
+const PARSING_WINDOW = new Window()
+
+/**
  * Finds what a browser would run in a fragment of markup: a `<script>` element and an event-handler attribute
  * (`onclick`, `onerror`), read from the document the parser makes of it, as a browser does.
  *
@@ -149,9 +155,11 @@ function filesLoadedFrom(
  * @returns One line for each, such as `<script>` or `onclick on <button>`; none for markup and styles alone.
  */
 function runnableIn(markup: string): string[] {
-  const window = new Window()
   // The parser reads the markup as a browser does, and runs none of it
-  const document = new window.DOMParser().parseFromString(markup, 'text/html')
+  const document = new PARSING_WINDOW.DOMParser().parseFromString(
+    markup,
+    'text/html',
+  )
   return Array.from(document.querySelectorAll('*')).flatMap((element) => [
     // A script element runs its code when the fragment is put on a page
     ...(element.localName === 'script' ? ['<script>'] : []),

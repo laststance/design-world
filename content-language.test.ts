@@ -100,23 +100,27 @@ test('writes the pages and the variants in English first: no letter of another s
   )
 
   // Act
-  const filesInAnotherScript = writtenFiles.filter((file) =>
-    NON_LATIN_LETTER.test(wordsOf(file)),
-  )
-  const filesNotInEnglish = writtenFiles.filter((file) => {
-    const words =
-      wordsOf(file)
-        .toLowerCase()
-        .match(/[a-z]+/gu) ?? []
-    // A text too short to judge by its share of function words passes: only its script was read above
-    if (words.length < MINIMUM_WORDS_TO_JUDGE) {
-      return false
-    }
-    const functionWords = words.filter((word) =>
-      ENGLISH_FUNCTION_WORDS.has(word),
-    )
-    return functionWords.length / words.length < MINIMUM_FUNCTION_WORD_SHARE
-  })
+  // Each file is read and its frontmatter parsed once, since both rules judge the same words
+  const wordsOfEachFile = writtenFiles.map((file) => ({
+    file,
+    written: wordsOf(file),
+  }))
+  const filesInAnotherScript = wordsOfEachFile
+    .filter(({ written }) => NON_LATIN_LETTER.test(written))
+    .map(({ file }) => file)
+  const filesNotInEnglish = wordsOfEachFile
+    .filter(({ written }) => {
+      const words = written.toLowerCase().match(/[a-z]+/gu) ?? []
+      // A text too short to judge by its share of function words passes: only its script was read above
+      if (words.length < MINIMUM_WORDS_TO_JUDGE) {
+        return false
+      }
+      const functionWords = words.filter((word) =>
+        ENGLISH_FUNCTION_WORDS.has(word),
+      )
+      return functionWords.length / words.length < MINIMUM_FUNCTION_WORD_SHARE
+    })
+    .map(({ file }) => file)
 
   // Assert
   // A scan that found no page and no variant would pass on nothing
