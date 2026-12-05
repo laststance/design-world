@@ -1,0 +1,15 @@
+{
+  "id": "keyboard-shortcuts-dialog--two-column-keycaps",
+  "entry": "keyboard-shortcuts-dialog",
+  "title": "Two columns of key caps",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Every shortcut shows without scrolling: two columns of rows, each key a cap of its own at the end of its row, opened by the question-mark key from anywhere but a field.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "keyboard-shortcuts-dialog/TwoColumnKeycaps.tsx",
+  "position": 1,
+  "sourceHash": "24d7bd25fe9849f2c8fc6913a6e08e9bf46e1e655ff7ca12f281f430ba496e67"
+}

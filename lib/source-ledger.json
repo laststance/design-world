@@ -201,6 +201,13 @@
       }
     },
     {
+      "hash": "0a2bd418646a2a1f825d6d9fece6f9def84393c1b4925dccd2b4f77845a9d270",
+      "to": {
+        "kind": "variant",
+        "variant": "toggletip--tap-term-arrow"
+      }
+    },
+    {
       "hash": "0a5edc6c2de40ea828bf6914d2d6d235e624e0c6f2159fef2ad187a2e911a927",
       "to": {
         "kind": "not-brought-in",
@@ -622,6 +629,13 @@
       }
     },
     {
+      "hash": "21acc779fad07b0a001937b9ac91f9c105b4a0741722d12bdf8e73e3b5af0087",
+      "to": {
+        "kind": "variant",
+        "variant": "toast--undo-with-links"
+      }
+    },
+    {
       "hash": "21b30c029755428c17da721e162c9ec0def3432a52e6a6737d3a27b23670247e",
       "to": {
         "kind": "not-brought-in",
@@ -672,6 +686,13 @@
       }
     },
     {
+      "hash": "234678142da00b64c07799be92355aeae0990afb5c686f981833d0aca2e0a5e5",
+      "to": {
+        "kind": "variant",
+        "variant": "notification-center--bell-rail-panel"
+      }
+    },
+    {
       "hash": "23bc2e544a1d249ff2545978651adbf8c9366e090c05ec7486325cd5967ba2d3",
       "to": {
         "kind": "not-brought-in",
@@ -683,6 +704,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "capture-script"
+      }
+    },
+    {
+      "hash": "24d7bd25fe9849f2c8fc6913a6e08e9bf46e1e655ff7ca12f281f430ba496e67",
+      "to": {
+        "kind": "variant",
+        "variant": "keyboard-shortcuts-dialog--two-column-keycaps"
       }
     },
     {
@@ -725,6 +753,13 @@
       "to": {
         "kind": "variant",
         "variant": "bulk-action-bar--inspector"
+      }
+    },
+    {
+      "hash": "28e7dc31c6f8de31435621071454d6a7f9230dfdcdb69c6a21a31c4c2f58a277",
+      "to": {
+        "kind": "variant",
+        "variant": "offline-indicator--blurred-reconnect-overlay"
       }
     },
     {
@@ -921,6 +956,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "fixture"
+      }
+    },
+    {
+      "hash": "378118d8eab76f7d89ac00685bf47d7f1a53b8be1d97415d0e625e21e69959bb",
+      "to": {
+        "kind": "variant",
+        "variant": "modal--frosted-newsletter-dialog"
       }
     },
     {
@@ -1320,6 +1362,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "reference-material"
+      }
+    },
+    {
+      "hash": "4e5b0a9fab3f9f1a72e007adc29182199d61c4b7aaa8d32341ad32e6e1879dea",
+      "to": {
+        "kind": "variant",
+        "variant": "banner--legal-strip-dismiss"
       }
     },
     {
@@ -2187,6 +2236,13 @@
       }
     },
     {
+      "hash": "8666d49c797ede36d413e3315f262ff849765f574993b9ba25cf673278c4a6b0",
+      "to": {
+        "kind": "variant",
+        "variant": "toast--promo-card-corner-close"
+      }
+    },
+    {
       "hash": "866dfa3874b0bade8c06ccca741bb826b4d00c189bd61342c4d3e99aa2b993cd",
       "to": {
         "kind": "not-brought-in",
@@ -2869,6 +2925,13 @@
       "to": {
         "kind": "variant",
         "variant": "reading-progress--combo-gems"
+      }
+    },
+    {
+      "hash": "abea3a3d6bb102293598b4910e96d7f30e93fa7e817d528775ed02fca413fdf3",
+      "to": {
+        "kind": "variant",
+        "variant": "modal--yes-no-suggestion-card"
       }
     },
     {
@@ -3836,6 +3899,13 @@
       "to": {
         "kind": "variant",
         "variant": "visual-effect-material--translucent-rail"
+      }
+    },
+    {
+      "hash": "e18a50ee8a52f9a308fb1f050311375cc1d8863202bfaaa7330f57f7215ccd32",
+      "to": {
+        "kind": "variant",
+        "variant": "toast--outlined-success-badge"
       }
     },
     {
