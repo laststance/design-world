@@ -990,9 +990,106 @@ function blankFrames(frames: readonly TurnFrame[]): TurnFrame[] {
   })
 }
 
+/** The fill of the flashcard's front, as red, green and blue. */
+const FRONT_FILL: readonly number[] = [20, 36, 58]
+
+/** The fill of the flashcard's back, as red, green and blue. */
+const BACK_FILL: readonly number[] = [42, 31, 61]
+
+/** How far a channel may stand from a fill and still count as it: antialiasing and the screenshot's colour handling. */
+const FILL_TOLERANCE = 6
+
+/**
+ * Counts the distinct colours of a picture, read in the page with a canvas, so that no other tool decodes it. A pixel is
+ * one 32-bit number, red in its lowest byte (the byte order of every machine that runs these tests).
+ *
+ * @param page - The page.
+ * @param picture - A screenshot.
+ * @returns For each colour in the picture, how many pixels have it, by the colour's number.
+ */
+async function colourHistogramOf(
+  page: Page,
+  picture: Buffer,
+): Promise<Record<string, number>> {
+  return page.evaluate(async (base64) => {
+    const image = new Image()
+    image.src = `data:image/png;base64,${base64}`
+    await image.decode()
+    const canvas = document.createElement('canvas')
+    canvas.width = image.width
+    canvas.height = image.height
+    const context = canvas.getContext('2d')
+    // A page that cannot draw cannot read a picture
+    if (context === null) {
+      throw new Error('The page has no canvas.')
+    }
+    context.drawImage(image, 0, 0)
+    const pixels = new Uint32Array(
+      context.getImageData(0, 0, canvas.width, canvas.height).data.buffer,
+    )
+    const histogram: Record<string, number> = {}
+    // Each pixel adds one to the count of its colour
+    for (const colour of pixels) {
+      histogram[colour] = (histogram[colour] ?? 0) + 1
+    }
+    return histogram
+  }, picture.toString('base64'))
+}
+
+/**
+ * Tells whether a colour number is within {@link FILL_TOLERANCE} of a fill in each of its three channels.
+ *
+ * @param colour - The colour as {@link colourHistogramOf} numbers it: red in the lowest byte.
+ * @param fill - The fill: red, green and blue.
+ * @returns Whether the colour counts as the fill.
+ *
+ * @example
+ * ```ts
+ * isFill(0xff3a2414, [20, 36, 58]) // => true
+ * ```
+ */
+function isFill(colour: number, fill: readonly number[]): boolean {
+  const channels = [colour & 255, (colour >> 8) & 255, (colour >> 16) & 255]
+  return channels.every(
+    (channel, index) =>
+      Math.abs(channel - (fill[index] ?? Number.NaN)) < FILL_TOLERANCE,
+  )
+}
+
+/**
+ * Adds up the pixels of a histogram that count as a fill.
+ *
+ * @param histogram - The colours of a picture and their pixels.
+ * @param fill - The fill: red, green and blue.
+ * @returns The number of pixels of that fill.
+ */
+function pixelsOfFill(
+  histogram: Readonly<Record<string, number>>,
+  fill: readonly number[],
+): number {
+  return Object.entries(histogram)
+    .filter(([colour]) => isFill(Number(colour), fill))
+    .reduce((total, [, pixels]) => total + pixels, 0)
+}
+
+/**
+ * Reads the flashcard's angle in degrees from the card's transform: 0 for the front, 180 for the back.
+ *
+ * @param page - The page with the flashcard.
+ * @returns The angle, always positive.
+ */
+async function cardAngleOf(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const card = document.querySelector('.card') ?? document.body
+    const transform = getComputedStyle(card).transform
+    const matrix =
+      transform === 'none' ? new DOMMatrix() : new DOMMatrix(transform)
+    return Math.abs((Math.atan2(matrix.m13, matrix.m11) * 180) / Math.PI)
+  })
+}
+
 /**
  * Counts the pixels of a picture of the flashcard that are the front's fill and the back's, and reads the card's angle.
- * The count is made in the page, with a canvas, so that no other tool reads the picture.
  *
  * @param page - The page with the flashcard.
  * @param picture - A screenshot of the card.
@@ -1002,50 +1099,12 @@ async function colourCountsOf(
   page: Page,
   picture: Buffer,
 ): Promise<{ front: number; back: number; angle: number }> {
-  return page.evaluate(async (base64) => {
-    const image = new Image()
-    image.src = `data:image/png;base64,${base64}`
-    await image.decode()
-    const canvas = document.createElement('canvas')
-    canvas.width = image.width
-    canvas.height = image.height
-    const context = canvas.getContext('2d')
-    context?.drawImage(image, 0, 0)
-    const data =
-      context?.getImageData(0, 0, canvas.width, canvas.height).data ?? []
-    let front = 0
-    let back = 0
-    // Each pixel is four numbers, red to alpha
-    for (let at = 0; at < data.length; at += 4) {
-      const red = data[at] ?? 0
-      const green = data[at + 1] ?? 0
-      const blue = data[at + 2] ?? 0
-      // A pixel of the front's blue counts for the front
-      if (
-        Math.abs(red - 20) < 6 &&
-        Math.abs(green - 36) < 6 &&
-        Math.abs(blue - 58) < 6
-      ) {
-        front++
-      } else if (
-        Math.abs(red - 42) < 6 &&
-        Math.abs(green - 31) < 6 &&
-        Math.abs(blue - 61) < 6
-      ) {
-        back++
-      }
-    }
-    const transform = getComputedStyle(
-      document.querySelector('.card') ?? document.body,
-    ).transform
-    const matrix =
-      transform === 'none' ? new DOMMatrix() : new DOMMatrix(transform)
-    return {
-      front,
-      back,
-      angle: Math.abs((Math.atan2(matrix.m13, matrix.m11) * 180) / Math.PI),
-    }
-  }, picture.toString('base64'))
+  const histogram = await colourHistogramOf(page, picture)
+  return {
+    front: pixelsOfFill(histogram, FRONT_FILL),
+    back: pixelsOfFill(histogram, BACK_FILL),
+    angle: await cardAngleOf(page),
+  }
 }
 
 test.describe('Card flip', () => {
@@ -1353,6 +1412,13 @@ test.describe('Card flip', () => {
   })
 })
 
+/** What a stage runs on its panel: for each property that moves, its easing and its length in milliseconds. */
+type RunningTransitions = {
+  property: string
+  easing: string
+  duration: number
+}[]
+
 /**
  * Reads what a stage of Asymmetric easing runs on its panel: the timing function and the length of each property that
  * moves, from the transitions the browser has started.
@@ -1364,7 +1430,7 @@ test.describe('Card flip', () => {
 async function transitionsOf(
   page: Page,
   stage: 'sym' | 'asym',
-): Promise<{ property: string; easing: string; duration: number }[]> {
+): Promise<RunningTransitions> {
   return page.evaluate((which) => {
     const panel = document.querySelector(`.stage.${which} .panel`)
     return (panel?.getAnimations() ?? []).flatMap((animation) => {
@@ -1384,6 +1450,90 @@ async function transitionsOf(
   }, stage)
 }
 
+/** What a caption line of Asymmetric easing says: a curve and a length. */
+interface Caption {
+  /** The four numbers of the line's `cubic-bezier()`. */
+  readonly curve: number[]
+  /** The length the line names, in milliseconds. */
+  readonly milliseconds: number
+}
+
+/**
+ * Reads the curve and the length out of a caption line, such as `in: 250 ms, cubic-bezier(0, 0, 0.2, 1), slows into place`.
+ *
+ * @param line - One line of a stage's caption.
+ * @returns The curve's numbers and the length in milliseconds.
+ *
+ * @example
+ * ```ts
+ * captionOf('out: 200 ms, cubic-bezier(0.4, 0, 1, 1), speeds away') // => { curve: [0.4, 0, 1, 1], milliseconds: 200 }
+ * ```
+ */
+function captionOf(line: string | undefined): Caption {
+  return {
+    curve: curveNumbers(line ?? ''),
+    milliseconds: Number(/(\d+) ms/u.exec(line ?? '')?.[1]),
+  }
+}
+
+/**
+ * Reads the lines of the caption under a stage as a reader sees them (what is hidden by `display: none` is left out).
+ *
+ * @param page - The page.
+ * @param stage - The stage's class, `sym` or `asym`.
+ * @returns The caption's lines.
+ */
+async function captionLinesOf(
+  page: Page,
+  stage: 'sym' | 'asym',
+): Promise<string[]> {
+  return (await page.locator(`.stage.${stage} ~ .val`).innerText()).split('\n')
+}
+
+/**
+ * Asserts that a stage's running transitions all run the curve and the length that a caption line names.
+ *
+ * @param running - What {@link transitionsOf} read: one entry for each property that moves (opacity and transform).
+ * @param caption - What the caption line says.
+ */
+function expectRunsAsCaptioned(
+  running: readonly { easing: string; duration: number }[],
+  caption: Caption,
+): void {
+  expect(running.map((entry) => curveNumbers(entry.easing))).toEqual([
+    caption.curve,
+    caption.curve,
+  ])
+  expect(running.map((entry) => entry.duration)).toEqual([
+    caption.milliseconds,
+    caption.milliseconds,
+  ])
+}
+
+/**
+ * Takes the panels out and brings them back, and reads what each stage's transitions run in each direction, right after
+ * each press, while they are still running.
+ *
+ * @param page - The page, with the panels shown.
+ * @param factor - How many times slower the speed chosen is: the wait for a transition to end grows with it.
+ * @returns The transitions of the symmetric and the asymmetric stage going out and coming in.
+ */
+async function transitionsBothWays(
+  page: Page,
+  factor: number,
+): Promise<
+  Record<'symOut' | 'symIn' | 'asymOut' | 'asymIn', RunningTransitions>
+> {
+  await chooseOption(page, 'Hidden')
+  const symOut = await transitionsOf(page, 'sym')
+  const asymOut = await transitionsOf(page, 'asym')
+  await page.waitForTimeout(1200 * factor)
+  await chooseOption(page, 'Shown')
+  const symIn = await transitionsOf(page, 'sym')
+  const asymIn = await transitionsOf(page, 'asym')
+  return { symOut, symIn, asymOut, asymIn }
+}
+
 test.describe('Asymmetric easing', () => {
   // protects=the captions say what the panels run, in each direction; fails_when=a caption names a keyword (ease-out, ease-in) where the transition runs another curve, or a time that is not the transition's; no_claim=says nothing about how the curve feels
   test('the captions name the timing function and the length each panel runs, going out and coming in, at normal speed and at four times slower', async ({
@@ -1400,57 +1550,29 @@ test.describe('Asymmetric easing', () => {
       await chooseOption(page, speed)
       await chooseOption(page, 'Shown')
       await page.waitForTimeout(1200 * factor)
-      const symLines = (
-        await page.locator('.stage.sym ~ .val').innerText()
-      ).split('\n')
-      const asymLines = (
-        await page.locator('.stage.asym ~ .val').innerText()
-      ).split('\n')
+      const symCaption = captionOf((await captionLinesOf(page, 'sym'))[0])
+      const [entranceLine, exitLine] = await captionLinesOf(page, 'asym')
+      const entrance = captionOf(entranceLine)
+      const exit = captionOf(exitLine)
 
       // Act
-      await chooseOption(page, 'Hidden')
-      const symOut = await transitionsOf(page, 'sym')
-      const asymOut = await transitionsOf(page, 'asym')
-      await page.waitForTimeout(1200 * factor)
-      await chooseOption(page, 'Shown')
-      const symIn = await transitionsOf(page, 'sym')
-      const asymIn = await transitionsOf(page, 'asym')
+      const running = await transitionsBothWays(page, factor)
 
       // Assert
-      const lengthOf = (line: string | undefined): number =>
-        Number(/(\d+) ms/u.exec(line ?? '')?.[1])
       // Both directions of the symmetric panel run the one curve
-      for (const running of [symOut, symIn]) {
-        expect(running.map((entry) => curveNumbers(entry.easing))).toEqual([
-          curveNumbers(symLines[0] ?? ''),
-          curveNumbers(symLines[0] ?? ''),
-        ])
-        expect(running.map((entry) => entry.duration)).toEqual([
-          lengthOf(symLines[0]),
-          lengthOf(symLines[0]),
-        ])
-      }
+      expectRunsAsCaptioned(running.symOut, symCaption)
+      expectRunsAsCaptioned(running.symIn, symCaption)
       // The asymmetric panel's first caption line is its entrance and the second its exit
-      expect(asymIn.map((entry) => curveNumbers(entry.easing))).toEqual([
-        curveNumbers(asymLines[0] ?? ''),
-        curveNumbers(asymLines[0] ?? ''),
-      ])
-      expect(asymIn.map((entry) => entry.duration)).toEqual([
-        lengthOf(asymLines[0]),
-        lengthOf(asymLines[0]),
-      ])
-      expect(asymOut.map((entry) => curveNumbers(entry.easing))).toEqual([
-        curveNumbers(asymLines[1] ?? ''),
-        curveNumbers(asymLines[1] ?? ''),
-      ])
-      expect(asymOut.map((entry) => entry.duration)).toEqual([
-        lengthOf(asymLines[1]),
-        lengthOf(asymLines[1]),
-      ])
-      expect(curveNumbers(asymLines[0] ?? '')).toEqual([0, 0, 0.2, 1])
-      expect(curveNumbers(asymLines[1] ?? '')).toEqual([0.4, 0, 1, 1])
-      expect(lengthOf(asymLines[0])).toBe(250 * factor)
-      expect(lengthOf(asymLines[1])).toBe(200 * factor)
+      expectRunsAsCaptioned(running.asymIn, entrance)
+      expectRunsAsCaptioned(running.asymOut, exit)
+      expect(entrance).toEqual({
+        curve: [0, 0, 0.2, 1],
+        milliseconds: 250 * factor,
+      })
+      expect(exit).toEqual({
+        curve: [0.4, 0, 1, 1],
+        milliseconds: 200 * factor,
+      })
     }
   })
 
