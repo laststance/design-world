@@ -66,7 +66,7 @@ function MiniSheet({
         >
           <ChevronDownIcon className="size-3 rotate-180" />
         </span>
-        <span>{words}</span>
+        <span className="pr-6">{words}</span>
       </div>
     </div>
   )
@@ -150,7 +150,7 @@ export function namedStatesOf(kind: SheetKind): readonly NamedState[] {
       id: 'expand-focus',
       name: 'Expand button focus',
       description:
-        'The handle is drawn for the pointer and hidden from assistive technology. The Expand button beside the title is its keyboard alternative: Tab onto it for a white ring, then Enter, Space or the Up arrow expand the sheet, and the Down arrow collapses it.',
+        "The Expand button is the keyboard's way to do what a drag does: Tab onto it for a white ring, then Enter, Space or the Up arrow expand the sheet and the Down arrow collapses it.",
       sample: (
         <MiniSheet
           height="half"
