@@ -875,7 +875,12 @@ export async function classRulesIn(
     const read: DocumentRules[] = []
     // Every page where it is visited, with its style elements and the sheets it links, for a reader with scripts and
     // for one without, and the classes its elements bear
-    for (const file of files.filter((path) => path.endsWith('.html'))) {
+    // The page tree's fragments (the rows of a closed group) are partials, no page a reader visits
+    for (const file of files.filter(
+      (path) =>
+        path.endsWith('.html') &&
+        !pathOf(output, path).startsWith('blume-nav/'),
+    )) {
       const address = visitAddressOf(fileAt, output, file)
       const withScripts = await selectorsAt(page, address)
       const borne = await page.evaluate(() =>

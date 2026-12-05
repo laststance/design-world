@@ -1,0 +1,105 @@
+---
+title: 'Busy state'
+description: 'A busy state marks a region as still loading, with aria-busy set to true, so that assistive technology waits for the finished result instead of reading each row as it streams in.'
+type: term
+mode: wide
+area: accessibility
+otherNames:
+  - 'aria-busy'
+  - 'Loading region'
+  - 'Suppressed announcements'
+describedAs:
+  - 'a flag on a list that tells the screen reader to hold on until it has finished loading'
+  - 'what stops a screen reader reading half a sentence at a time while search results trickle in'
+  - 'the setting that makes a part of the page quiet while it is being rewritten'
+  - 'a loading list that is only spoken once it is complete, not row by row'
+  - 'when a region goes silent for good because the loading mark was never removed'
+describedAsJa:
+  - '読み込みが終わるまで待つようにスクリーンリーダーへ伝える、リストに付ける目印'
+  - '検索結果が少しずつ届くとき、文の途中までを何度も読み上げてしまうのを止める仕組み'
+  - '書き換えている最中のあいだ、ページの一部を静かにしておく設定'
+  - '一行ずつではなく、全部そろってから一度だけ読み上げられる読み込み中の一覧'
+  - '読み込み中の目印を外し忘れて、その領域がずっと黙ったままになること'
+notTheSameAs:
+  - entry: atomic-live-region
+    difference: 'atomic decides how much of a live region is read when something changes; busy decides whether it is read yet at all'
+  - entry: spinner
+    difference: 'a spinner shows the reader that work is going on; busy silences the region and tells nobody, so it needs a status message beside it'
+  - entry: skeleton
+    difference: 'a skeleton is the placeholder the eye sees while content loads; the busy state is what assistive technology is told about the region'
+usedFor: 'Search results, feeds, dashboards and tables that arrive in chunks use it. It is set on the container about to change, before the first row is written, and taken down in the same code path that finishes the update, the error path included. A region left busy is a region gone silent, so no error inside it is spoken, and a status message outside it still has to say that work is going on.'
+checks:
+  - 'aria-busy is set to true on the container that is about to change, and not on the page, before the first row is written.'
+  - 'It is taken down in the same code path that finishes the update, including the error path, and on a timeout if the request can hang.'
+  - 'A status message outside the region says that work is going on and how it ended, because busy silences speech and produces none.'
+  - 'With the flag, a screen reader reads the list once when it is finished, and without it reads a fragment for each chunk.'
+  - 'The flag marks the writing of the region, and is not used to say that content is stale, unavailable or switched off.'
+read:
+  - title: 'Busy state'
+    url: 'https://vocab.design/busy-state'
+    publisher: 'vocab.design'
+    kind: 'Reference'
+    lookFor: 'the heading "Busy state (aria-busy)", the advice to set it before writing and clear it on every path, and the two things it is not'
+  - title: 'aria-busy'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-busy'
+    publisher: 'MDN Web Docs'
+    kind: 'Reference'
+    lookFor: 'the heading "aria-busy" and the values true and false, which say whether an element is being modified and assistive technology may want to wait'
+  - title: 'Accessible Rich Internet Applications (WAI-ARIA) 1.2: aria-busy'
+    url: 'https://www.w3.org/TR/wai-aria-1.2/#aria-busy'
+    publisher: 'W3C'
+    kind: 'Specification'
+    lookFor: 'the entry "aria-busy", which indicates an element is being modified and that assistive technologies may want to wait until the modifications are complete'
+see: []
+platform: web
+tier: 3
+search:
+  keywords:
+    - aria-busy
+    - loading region
+    - suppressed announcements
+    - flag
+    - list
+    - tells
+    - screen
+    - reader
+    - hold
+    - has
+    - finished
+    - what
+    - stops
+    - reading
+    - half
+    - sentence
+    - time
+    - search
+    - results
+    - trickle
+    - setting
+    - makes
+    - part
+    - page
+    - quiet
+    - being
+    - rewritten
+    - only
+    - spoken
+    - once
+    - complete
+    - row
+    - goes
+    - silent
+    - good
+    - because
+    - mark
+    - was
+    - never
+    - removed
+    - 読み込みが終わるまで待つようにスクリーンリーダーへ伝える、リストに付ける目印
+    - 検索結果が少しずつ届くとき、文の途中までを何度も読み上げてしまうのを止める仕組み
+    - 書き換えている最中のあいだ、ページの一部を静かにしておく設定
+    - 一行ずつではなく、全部そろってから一度だけ読み上げられる読み込み中の一覧
+    - 読み込み中の目印を外し忘れて、その領域がずっと黙ったままになること
+---
+
+<EntryPage />

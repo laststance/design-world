@@ -1,0 +1,103 @@
+---
+title: 'Bounce'
+description: 'A bounce is motion that arrives, rebounds and arrives again in smaller and smaller amounts, and reads as an object landing on a surface.'
+type: term
+mode: wide
+area: motion
+otherNames:
+  - 'Bounce easing'
+  - 'easeOutBounce'
+  - 'Bounce ease'
+describedAs:
+  - 'a ball dropping onto the ground and hopping a couple of times before it rests'
+  - 'an element that lands, pops back up a little, and lands again with smaller hops'
+  - 'a playful arrival where the thing seems to have weight and hit a floor'
+  - 'a notification badge that hops into place and settles'
+  - 'the motion where something drops in and wobbles up and down each time less than before'
+describedAsJa:
+  - '地面に落ちたボールのように、何度か小さく跳ねてから止まる動き'
+  - '着地して少し跳ね返り、さらに小さく跳ねてもう一度着地する要素'
+  - 'ものに重さがあって床にぶつかったように見える、遊び心のある登場のしかた'
+  - 'ぴょんと弾みながら所定の位置に収まる通知バッジ'
+  - '落ちてきたあと、跳ね返りが毎回小さくなりながら上下する動き'
+notTheSameAs:
+  - entry: spring-animation
+    difference: 'a spring overshoots the target and swings around it; a bounce comes back from one side of the target only and never crosses it'
+  - entry: ease-out
+    difference: 'ease-out arrives once and slows to a stop; a bounce arrives, rebounds and arrives again'
+  - entry: easing
+    difference: 'easing is the general speed curve of a move; a bounce is one particular shape of it that a cubic Bezier cannot make'
+usedFor: 'A notification badge, a file that lands in its tray and a mascot in an onboarding screen use it, because they arrive rarely and are meant to be noticed. It suits nothing the reader waits for or sees many times, such as a menu or a validation message, since the change is finished at the first landing. It is made with keyframes or a linear() easing, kept under about 600 ms.'
+checks:
+  - 'The rebounds get smaller each time, and the whole motion stops within about 600 ms and two rebounds.'
+  - 'The element never passes through the line it lands on: every rebound comes back from the same side.'
+  - 'Rebounds do not repeat at one height, because equal rebounds look like a loop and not like lost energy.'
+  - 'The element can be used from its first landing, and does not make the reader wait for the end of the settling.'
+  - 'With less motion asked for, the element is in its place at once, with no bounce at all.'
+read:
+  - title: 'Bounce'
+    url: 'https://vocab.design/bounce-animation'
+    publisher: 'vocab.design'
+    kind: 'Reference'
+    lookFor: 'the heading "Bounce", why rebounds must decay and never cross the destination, and the limit of about 600 milliseconds'
+  - title: 'Easing Functions Cheat Sheet'
+    url: 'https://easings.net/'
+    publisher: 'easings.net'
+    kind: 'Reference'
+    lookFor: 'the easeInBounce, easeOutBounce and easeInOutBounce entries in the list of easing functions, each with its curve'
+  - title: 'The linear() easing function'
+    url: 'https://developer.chrome.com/docs/css-ui/css-linear-easing-function'
+    publisher: 'Chrome for Developers'
+    kind: 'Article'
+    lookFor: 'the line that a bounce cannot be expressed directly in CSS and that linear() approximates it, with a bounce preset'
+see: []
+platform: web
+tier: 3
+search:
+  keywords:
+    - bounce easing
+    - easeoutbounce
+    - bounce ease
+    - ball
+    - dropping
+    - ground
+    - hopping
+    - couple
+    - times
+    - rests
+    - element
+    - lands
+    - pops
+    - back
+    - little
+    - again
+    - smaller
+    - hops
+    - playful
+    - arrival
+    - thing
+    - seems
+    - have
+    - weight
+    - hit
+    - floor
+    - notification
+    - badge
+    - place
+    - settles
+    - motion
+    - something
+    - drops
+    - wobbles
+    - down
+    - each
+    - time
+    - less
+    - 地面に落ちたボールのように、何度か小さく跳ねてから止まる動き
+    - 着地して少し跳ね返り、さらに小さく跳ねてもう一度着地する要素
+    - ものに重さがあって床にぶつかったように見える、遊び心のある登場のしかた
+    - ぴょんと弾みながら所定の位置に収まる通知バッジ
+    - 落ちてきたあと、跳ね返りが毎回小さくなりながら上下する動き
+---
+
+<EntryPage />

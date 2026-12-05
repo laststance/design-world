@@ -276,6 +276,8 @@
   justify-items: center;
   padding-top: var(--space-40);
   text-align: center;
+  /* A grid item as wide as its words: a word that cannot break must be allowed to (see `page-opening.css`) */
+  overflow-wrap: anywhere;
 }
 
 [data-exhibition-page]

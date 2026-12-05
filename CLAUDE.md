@@ -71,6 +71,11 @@ A reference site about interface design for developers who build UI with a codin
 - A fourth patch names Base UI's focus guards, the buttons that VoiceOver's cursor lands on, so that axe finds no
   nameless button on Safari, iPhone and iPad (`aria-command-name`). An upgrade of `@base-ui/react` needs that patch made
   anew, or dropped once Base UI names the guard itself; `scripts/base-ui-focus-guard-patch.test.ts` fails without it.
+- The same Blume patch holds a fifth change, to the page tree (`src/components/layout/NavTree.astro`): in the `group`
+  display Blume put a link to the group's own page inside the group's `<summary>`, a control inside a control that axe
+  reports as `nested-interactive` on every page. The patch keeps the summary link-free and shows the group's own page as
+  the first row inside the group, "Overview". An upgrade of Blume needs it made anew;
+  `scripts/blume-page-tree-patch.test.ts` and `tests/site/page-tree.spec.ts` fail without it.
 - The licences are the owner's choice (2026-12-02): code under MIT (`LICENSE`), content under CC BY 4.0
   (`LICENSE-CONTENT`). `content/licence.mdx` (`/licence`), the footer's line (`LICENCE_LINE` in `lib/site.ts`),
   `package.json` and the README say the same, and `licence.test.ts` fails when one of them does not. Never change a
@@ -130,6 +135,17 @@ A reference site about interface design for developers who build UI with a codin
   the second frame writes its own first heading and has no second `<header>`. The search dialog is Blume's, in the
   top bar: `search-dialog.ts` words it and lists its live areas (`liveAreas`, so `isLive`), `search-dialog.css` draws
   it, `SearchMissPanel.astro` and `SearchClose.astro` fill the two slots the patch gives it.
+  - The page tree is Blume's navigation with every group a `<details>` (`navigation.sidebar.display: 'group'` in
+    `blume.config.ts`; DESIGN.md, "The page tree"): `page-tree.css` draws its rows, `menu-toggle.ts` opens the menu at its
+    top, and `content/atlas/meta.ts` hands Blume the areas in `AREA_IDS` order and keeps the Atlas open. A page names the
+    base of the group fragments (`navFragmentBaseOf`, in `SiteLayout.astro` too), or Blume's shared cache of rendered
+    groups would fill with the whole tree. `PageContents.astro` and `PageActionsMount.astro` (`layout.TableOfContents` and
+    `layout.PageFooter` in `components.ts`) leave out the empty "On this page" disclosure of a page with no headings and
+    give its actions the end of the page.
+  - The top bar's controls are all pills (`pill`, and `pill pill-bare` for the name and the sections), and a mouse's
+    targets are 40px (`--hit-mouse`, DESIGN.md, "Hit areas"): a new control of the frame takes the pill, a new row or
+    link of the frame takes the token or the stretched `::after` of `theme.css`, and `tests/site/pointer-targets.spec.ts`
+    measures it.
 - `features/<feature>/`: a feature's own components, logic and tests.
   - `entry/`: the entry page. `stage/` holds the first screen's island (`EntryStage.tsx`) and its logic.
     `variant-address-line.ts` holds the inline head line.
@@ -242,6 +258,9 @@ no-preference`.
     into that list.
   - `blume-command.ts` tells a command of Blume that ends (a build, a check) from `dev`: the catalog is read once for the
     first, and again at each change for the dev server.
+  - `page-overflow.ts` is `readPageOverflow`, the one measure of how far a page reaches past its window, which runs in the
+    page: `page.evaluate` takes it in `tests/site/phone-overflow.spec.ts` and in `scripts/qa-production.ts`, so it uses
+    nothing outside itself.
   - `head-line.ts` turns a function's source into an inline head line. `page-moves-line.ts` is the head line that marks
     where a move inside the site stands. `page-moves.ts` reads its marks.
   - `host-headers.ts` puts the specimen pages' `frame-ancestors 'self'` into the host files Blume writes into a build
@@ -437,6 +456,12 @@ no-preference`.
   over a target takes its part away, and a target that no finger can press (disabled, inert, `pointer-events: none`,
   off the screen) is left out. A control under 44px either way gets its hit area made (`min-width`, a stretched
   `::after`), never an exemption; its proof tests build one page wrong in one way each.
+- Phone overflow: `tests/site/phone-overflow.spec.ts` opens every built page, the specimens' pages too, as a phone (390
+  px, `isMobile`, `hasTouch`) and fails on any page wider than its window, naming the element that reaches furthest. A
+  desktop window of that width has a fine pointer and hides what a coarse one shows (a link made a 44px target is a flex
+  box, which does not break a long word), so a width is never judged in a desktop window alone. The same spec puts a word
+  of 90 characters into each kind of text and eight long tabs into the stage's row, and builds pages that are wrong in
+  one way each to prove the measure. The production QA opens its 390px width the same way (`contextOptionsOf`).
 - Use `test`, never `it`. Name each test by observable behaviour. Arrange, Act, Assert, with those three comments.
   Hard-code expected values. Prefer descriptive, repeated setup over shared helpers. Use `toBeVisible()` for what is
   on screen.

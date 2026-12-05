@@ -1,0 +1,14 @@
+{
+  "id": "bounce--three-balls",
+  "entry": "bounce",
+  "title": "A bouncing ball beside an elastic one and an ease-out one",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
+  "keptBecause": "Three balls dropped onto one line: a bounce with rebounds a quarter as high each time, an elastic one that crosses the line, and an ease-out landing, with the rebound heights marked and a radio that drops them or puts them on the line at once.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "bounce/three-balls.html",
+  "position": 1
+}

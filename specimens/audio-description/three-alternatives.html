@@ -1,0 +1,423 @@
+<main class="sp" id="sp-top">
+  <h1>Audio description</h1>
+  <p class="lead">
+    Some of a video is only ever shown. Audio description is a second narration,
+    fitted into the silences, that says it out loud. Choose an alternative to
+    see what it gives a viewer for the same moment.
+  </p>
+  <section class="cell wide">
+    <h2 class="state">One moment, three alternatives</h2>
+    <div class="moment">
+      <div class="frame" aria-hidden="true">
+        <span class="bar" style="--h: 30%"></span>
+        <span class="bar" style="--h: 52%"></span>
+        <span class="bar" style="--h: 80%"></span>
+      </div>
+      <p class="note">
+        On screen: a bar chart that rises to eighty percent. The presenter says
+        only that this is the first result.
+      </p>
+    </div>
+    <fieldset class="choice">
+      <legend>Alternative</legend>
+      <div class="opts">
+        <label class="opt"
+          ><input
+            class="vh"
+            type="radio"
+            name="ad-alt"
+            id="ad-captions"
+            checked
+          /><span>Captions</span></label
+        >
+        <label class="opt"
+          ><input class="vh" type="radio" name="ad-alt" id="ad-ad" /><span
+            >Audio description</span
+          ></label
+        >
+        <label class="opt"
+          ><input
+            class="vh"
+            type="radio"
+            name="ad-alt"
+            id="ad-transcript"
+          /><span>Transcript</span></label
+        >
+      </div>
+    </fieldset>
+    <div class="out o-captions">
+      <p class="out-kind">Text on the screen, for a viewer who cannot hear</p>
+      <p class="out-line">[Presenter] Here is the first result.</p>
+      <p class="note">The number on the chart is left out. Nobody said it.</p>
+    </div>
+    <div class="out o-ad">
+      <p class="out-kind">Speech in the pause, for a viewer who cannot see</p>
+      <p class="out-line">[Narrator] A bar chart rises to eighty percent.</p>
+      <p class="note">
+        The dialogue stays as it is. The narration is said between the lines.
+      </p>
+    </div>
+    <div class="out o-transcript">
+      <p class="out-kind">Everything as text, readable without playing it</p>
+      <p class="out-line">[Description] A bar chart rises to eighty percent.</p>
+      <p class="out-line">[Presenter] Here is the first result.</p>
+      <p class="note">
+        This is the one route that works through a braille display.
+      </p>
+    </div>
+  </section>
+  <section class="cell wide">
+    <h2 class="state">Standard: the description fits the gaps</h2>
+    <div class="timeline" aria-hidden="true">
+      <p class="lane-name">Dialogue</p>
+      <div class="lane">
+        <span class="blk dlg" style="left: 20%; width: 15%">1</span>
+        <span class="blk dlg" style="left: 47.5%; width: 17.5%">2</span>
+        <span class="blk dlg" style="left: 80%; width: 20%">3</span>
+      </div>
+      <p class="lane-name">Description</p>
+      <div class="lane">
+        <span class="blk dsc" style="left: 2.5%; width: 15%">A</span>
+        <span class="blk dsc" style="left: 36%; width: 10%">B</span>
+        <span class="blk dsc" style="left: 66%; width: 14%">C</span>
+      </div>
+      <div class="ticks">
+        <span style="left: 0%">0 s</span><span style="left: 25%">5 s</span
+        ><span style="left: 50%">10 s</span><span style="left: 75%">15 s</span
+        ><span style="left: 100%">20 s</span>
+      </div>
+    </div>
+    <p class="note">
+      A is a hand opening an envelope, B is the chart, and C is a route on a
+      map. The gap before the last line is three seconds, so C has to be cut
+      short and loses detail. The video runs 20 seconds.
+    </p>
+  </section>
+  <section class="cell wide">
+    <h2 class="state">Extended: the video waits for the description</h2>
+    <div class="timeline" aria-hidden="true">
+      <p class="lane-name">Picture</p>
+      <div class="lane">
+        <span class="blk play" style="left: 0%; width: 72.7%"></span>
+        <span class="blk hold" style="left: 72.7%; width: 9.1%"></span>
+        <span class="blk play" style="left: 81.8%; width: 18.2%"></span>
+      </div>
+      <p class="lane-name">Dialogue</p>
+      <div class="lane">
+        <span class="blk dlg" style="left: 18.2%; width: 13.6%">1</span>
+        <span class="blk dlg" style="left: 43.2%; width: 15.9%">2</span>
+        <span class="blk dlg" style="left: 81.8%; width: 18.2%">3</span>
+      </div>
+      <p class="lane-name">Description</p>
+      <div class="lane">
+        <span class="blk dsc" style="left: 2.3%; width: 13.6%">A</span>
+        <span class="blk dsc" style="left: 32.7%; width: 9.1%">B</span>
+        <span class="blk dsc" style="left: 59.1%; width: 22.7%">C</span>
+      </div>
+      <div class="ticks">
+        <span style="left: 0%">0 s</span><span style="left: 22.7%">5 s</span
+        ><span style="left: 45.5%">10 s</span
+        ><span style="left: 68.2%">15 s</span
+        ><span style="left: 100%">22 s</span>
+      </div>
+    </div>
+    <p class="note">
+      C now says everything it needs to, in five seconds. The striped part is
+      the video paused for the two seconds the gap could not give. The video
+      runs 22 seconds, so this suits a player the viewer controls, not a cinema.
+    </p>
+  </section>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp figure,
+  .sp fieldset,
+  .sp ul,
+  .sp ol {
+    margin: 0;
+    padding: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .val {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+
+  /* The choice: radio buttons that look like pills of 44 px */
+  .sp .choice {
+    min-width: 0;
+    border: 0;
+  }
+  .sp .choice legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid #767676;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .opt:hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .opt:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #14243a;
+  }
+  .sp .opt:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt span::before {
+    content: '' / '\25CB  ';
+    display: inline-block;
+    box-sizing: border-box;
+    width: 12px;
+    height: 12px;
+    margin-right: 8px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    vertical-align: -1px;
+  }
+  .sp .opt input:checked + span::before {
+    content: '' / '\25CF  ';
+    background: currentColor;
+  }
+
+  /* Only the line that matches the system's setting shows */
+  .sp .rm-on {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sp .rm-on {
+      display: block;
+    }
+    .sp .rm-off {
+      display: none;
+    }
+  }
+
+  .sp .moment {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    align-items: center;
+  }
+  @media (max-width: 30rem) {
+    .sp .moment {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .sp .frame {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 96px;
+    padding: 10px 12px 0;
+    border: 1px solid #4a4a4a;
+    border-radius: 10px;
+    background: #0f0f0f;
+  }
+  .sp .bar {
+    flex: 1;
+    height: var(--h);
+    border-radius: 4px 4px 0 0;
+    background: #7cb7ff;
+  }
+
+  /* What each alternative gives: only the chosen one is drawn, and read */
+  .sp .out {
+    display: none;
+    gap: 6px;
+    padding: 12px;
+    border: 1px solid #3d3d3d;
+    border-radius: 10px;
+    background: #0f0f0f;
+  }
+  .sp:has(#ad-captions:checked) .o-captions,
+  .sp:has(#ad-ad:checked) .o-ad,
+  .sp:has(#ad-transcript:checked) .o-transcript {
+    display: grid;
+  }
+  .sp .out-kind {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .out-line {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #f5f5f5;
+  }
+
+  /* The timelines: a lane for each track, and blocks placed by their time */
+  .sp .timeline {
+    display: grid;
+    gap: 4px;
+  }
+  .sp .lane-name {
+    margin-top: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #b3b3b3;
+  }
+  .sp .lane {
+    position: relative;
+    height: 36px;
+    border: 1px solid #3d3d3d;
+    border-radius: 8px;
+    background: #0f0f0f;
+    overflow: hidden;
+  }
+  .sp .blk {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    display: grid;
+    place-items: center;
+    border-radius: 5px;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #0a0a0a;
+  }
+  .sp .dlg {
+    background: #7cb7ff;
+  }
+  .sp .dsc {
+    background: #ffd479;
+  }
+  .sp .play {
+    background: #2d3a4d;
+  }
+  .sp .hold {
+    background: repeating-linear-gradient(
+      135deg,
+      #6b6b6b 0 6px,
+      #2a2a2a 6px 12px
+    );
+  }
+  .sp .ticks {
+    position: relative;
+    height: 20px;
+    margin-top: 4px;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.6875rem;
+    color: #b3b3b3;
+  }
+  .sp .ticks span {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+  .sp .ticks span:first-child {
+    transform: none;
+  }
+  .sp .ticks span:last-child {
+    transform: translateX(-100%);
+  }
+</style>
