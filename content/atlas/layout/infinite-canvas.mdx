@@ -1,0 +1,114 @@
+---
+title: Infinite canvas
+description: An infinite canvas is a drawing surface with no border, where each thing is put wherever it belongs on a plane without limits and the reader looks at it through a window that slides and scales over that plane.
+type: term
+mode: wide
+area: layout
+otherNames:
+  - Unbounded canvas
+  - Whiteboard canvas
+  - Spatial canvas
+describedAs:
+  - a huge blank board where I drag the background to move around and turn the wheel to zoom
+  - a whiteboard that never runs out of room
+  - a field of dots with sticky notes scattered over it that I can zoom in and out of
+  - the drawing app where you pinch to zoom and drag the empty space to look somewhere else
+  - a page with no edges where I keep adding boxes further and further away
+describedAsJa:
+  - 背景をドラッグして動き回り、ホイールで拡大縮小できる、とても広い白い板
+  - 置く場所がいくらでもある、終わりのないホワイトボード
+  - 点の方眼の上に付箋が散らばっていて、拡大や縮小で見て回れる画面
+  - ピンチで拡大して、空いたところをドラッグすると別の場所が見える、お絵かきアプリの画面
+  - 端がなくて、箱をどんどん遠くへ足していける紙
+notTheSameAs:
+  - entry: scrollbar
+    difference: tracks a position along content that has a known end; a canvas has no end for a position to be a proportion of
+  - entry: kanban-board
+    difference: holds cards in fixed columns and an order; a canvas lets each object stand at any place of its own
+usedFor: 'People meet it in whiteboards, diagram editors, design tools and planning boards, wherever the place of one thing relative to another is the meaning and the work will not fit one page. Its job is to give every object a place that stays put while the reader moves the view: pan to travel, zoom out to see the whole, zoom in to work on a detail. Plain text is better served by a page that scrolls.'
+checks:
+  - The empty canvas pans by a mouse drag, by one finger and by the arrow keys while it has the focus, and the zoom keeps the place under the pointer where it was whether it comes from Ctrl or Cmd with the wheel, a two-finger pinch, the plus and minus keys or the zoom buttons.
+  - Content placed far away stays reachable, because the view pans without limit, Show all frames every object, Reset view goes back to the start, and an object that takes the focus from the keyboard is brought into view.
+  - Each object is a Tab stop with a visible focus and a name a screen reader reads, and it can be selected, moved by a drag or by the arrow keys, edited if it is a note, and deleted, with every change said in a live region.
+  - Idle, hover, focus, selected, editing, dragging, panning, zoomed and empty canvas each look different from the others and are named on the page, and the zoom level is shown as a number.
+read:
+  - title: Infinite canvas
+    url: https://vocab.design/infinite-canvas
+    publisher: vocab.design
+    kind: Glossary
+    lookFor: how a canvas differs from a scrolling page, why it has no home view except one that frames its content, and why the same drag has to be told apart as a pan or a move
+  - title: Camera system
+    url: https://tldraw.dev/sdk-features/camera
+    publisher: tldraw
+    kind: Documentation
+    lookFor: the camera as a position and a zoom over the canvas, the conversion between screen space and page space, and zoom to fit and reset
+  - title: Pinch zoom gestures
+    url: https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events/Pinch_zoom_gestures
+    publisher: MDN Web Docs
+    kind: Documentation
+    lookFor: how two pointers are followed through the pointer events to tell a pinch in from a pinch out, and the touch-action rule that keeps the browser from taking the gesture
+  - title: touch-action
+    url: https://developer.mozilla.org/en-US/docs/Web/CSS/touch-action
+    publisher: MDN Web Docs
+    kind: Documentation
+    lookFor: which touch gestures the browser handles by itself on an element, and the value that hands them all to the page
+  - title: Developing a Keyboard Interface
+    url: https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/
+    publisher: W3C WAI
+    kind: Guide
+    lookFor: which element takes the Tab stop, how focus is made visible, and what the arrow keys do once a widget has the focus
+see: []
+platform: web
+tier: 2
+siteKinds:
+  - product-app
+search:
+  keywords:
+    - unbounded canvas
+    - whiteboard canvas
+    - spatial canvas
+    - huge
+    - blank
+    - board
+    - i
+    - drag
+    - background
+    - move
+    - around
+    - turn
+    - wheel
+    - zoom
+    - never
+    - runs
+    - room
+    - field
+    - dots
+    - sticky
+    - notes
+    - scattered
+    - can
+    - drawing
+    - app
+    - you
+    - pinch
+    - empty
+    - space
+    - look
+    - somewhere
+    - else
+    - page
+    - no
+    - edges
+    - keep
+    - adding
+    - boxes
+    - further
+    - away
+    - 背景をドラッグして動き回り、ホイールで拡大縮小できる、とても広い白い板
+    - 置く場所がいくらでもある、終わりのないホワイトボード
+    - 点の方眼の上に付箋が散らばっていて、拡大や縮小で見て回れる画面
+    - ピンチで拡大して、空いたところをドラッグすると別の場所が見える、お絵かきアプリの画面
+    - 端がなくて、箱をどんどん遠くへ足していける紙
+---
+
+<EntryPage />

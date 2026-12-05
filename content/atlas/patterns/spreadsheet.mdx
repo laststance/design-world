@@ -1,0 +1,106 @@
+---
+title: Spreadsheet
+description: A spreadsheet is a grid of cells in rows and columns where each cell holds a value or a formula, and the result of a formula updates whenever a cell it refers to changes.
+type: term
+mode: wide
+area: patterns
+otherNames: []
+describedAs:
+  - a big grid where I type numbers and it adds them up for me
+  - rows and columns of little boxes with letters across the top and numbers down the side
+  - the table I click into and type a sum, and the total at the bottom changes by itself
+  - the screen where a box starting with an equals sign shows a calculated number instead of what I typed
+  - an app for budgets and lists where I drag across boxes to select them and copy them somewhere else
+describedAsJa:
+  - 数字を打ち込むと合計を自動で出してくれる大きな表
+  - 上に英字、横に数字が並んだ小さなマスの集まり
+  - マスをクリックして計算式を打つと、下の合計も一緒に変わる表
+  - 「=」で始めたマスに、打った文字ではなく計算した結果が出る画面
+  - 家計簿や名簿に使う、マスをなぞって選んで別の場所へコピーできるアプリ
+notTheSameAs:
+  - entry: table
+    difference: a table shows data to be read, row by row; a spreadsheet's cells can all be edited, and they compute from one another
+usedFor: 'People open a spreadsheet to keep numbers and lists they also want to calculate with: a household budget, a class register, an order tally. Its job is to let a person type into any cell and point a formula at other cells, so the totals follow every change and no sum is written by hand. Blocks of cells can be copied and pasted, which suits tidying data from another file.'
+checks:
+  - The grid is one Tab stop with the roles grid, row, columnheader, rowheader and gridcell, the arrow keys, Home, End, Page Up, Page Down and Shift with an arrow move and select between cells, and the name box says the address of the selection.
+  - A cell takes typing, F2 or a double tap to edit in place, Enter finishes and Escape drops the edit, a value that starts with = is a formula over cells, blocks and the four operators, the cells that depend on a changed cell update, and a wrong formula or a circular reference shows a named error with a sentence that says what is wrong.
+  - A block can be copied and pasted by key, by button and by touch, tab-separated text pasted from elsewhere fills cells from the selected one, every change is said in a live region, and idle, hover, focus, selected cell, selected range, editing, formula, error and after paste each look different and are named on the page.
+read:
+  - title: Spreadsheet
+    url: https://en.wikipedia.org/wiki/Spreadsheet
+    publisher: Wikipedia
+    kind: Reference
+    lookFor: what a spreadsheet is, its cells, cell references and formulas that recalculate, and what a circular reference is
+  - title: Grid (Interactive Tabular Data and Layout Containers) Pattern
+    url: https://www.w3.org/WAI/ARIA/apg/patterns/grid/
+    publisher: W3C WAI-ARIA Authoring Practices Guide
+    kind: Guide
+    lookFor: the roles, the keys and the focus rules of a grid, which the page says can grow into a full-featured spreadsheet application
+  - title: How to use Google Sheets
+    url: https://support.google.com/docs/answer/6000292?hl=en
+    publisher: Google Docs Editors Help
+    kind: Guide
+    lookFor: how an online spreadsheet is created, edited, shared and given formulas and functions
+  - title: Numbers User Guide for Mac
+    url: https://support.apple.com/guide/numbers/welcome/mac
+    publisher: Apple Support
+    kind: Guide
+    lookFor: how a spreadsheet app names its parts, sheets, tables, cells, formulas and charts, and how a new spreadsheet starts from a template
+see: []
+platform: web
+tier: 2
+siteKinds:
+  - product-app
+search:
+  keywords:
+    - big
+    - grid
+    - i
+    - type
+    - numbers
+    - adds
+    - them
+    - me
+    - rows
+    - columns
+    - little
+    - boxes
+    - letters
+    - across
+    - top
+    - down
+    - side
+    - table
+    - click
+    - sum
+    - total
+    - bottom
+    - changes
+    - itself
+    - screen
+    - box
+    - starting
+    - equals
+    - sign
+    - shows
+    - calculated
+    - number
+    - instead
+    - what
+    - typed
+    - app
+    - budgets
+    - lists
+    - drag
+    - select
+    - copy
+    - somewhere
+    - else
+    - 数字を打ち込むと合計を自動で出してくれる大きな表
+    - 上に英字、横に数字が並んだ小さなマスの集まり
+    - マスをクリックして計算式を打つと、下の合計も一緒に変わる表
+    - 「=」で始めたマスに、打った文字ではなく計算した結果が出る画面
+    - 家計簿や名簿に使う、マスをなぞって選んで別の場所へコピーできるアプリ
+---
+
+<EntryPage />

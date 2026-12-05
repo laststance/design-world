@@ -1,0 +1,14 @@
+{
+  "id": "image-cropper--crop-box",
+  "entry": "image-cropper",
+  "title": "Crop box and handles",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "One picture drawn in code with a crop box that moves and resizes by mouse, finger and keyboard, a ratio, zoom, turn and straighten, a preview and Apply, with every state named under it.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "image-cropper/CropBox.tsx",
+  "position": 1,
+  "siteKinds": ["product-app"]
+}
