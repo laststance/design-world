@@ -75,7 +75,7 @@ const NAMED_STATES: readonly NamedState[] = [
       'One article has the focus. Page Down and Page Up move it to the next and the previous article.',
     sample: (
       <Sample
-        code={'focused: aria-posinset="2"'}
+        code={'focused article:\naria-posinset="2"'}
         focusedRow={1}
         rows={['Article 1', 'Article 2']}
       />

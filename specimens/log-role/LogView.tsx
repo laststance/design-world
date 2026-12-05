@@ -90,7 +90,8 @@ export function LogView({
       <div className={JUMP_ROW_CLASS}>
         {state.isFollowing || state.lines.length === 0 ? (
           <p className="text-sm text-neutral-300">
-            The view follows the newest line.
+            The view follows the newest line. Add a few bursts, then scroll the
+            log up to pause it.
           </p>
         ) : (
           <>

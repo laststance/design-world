@@ -48,6 +48,7 @@ function focusFirstControl(box: HTMLElement | null): void {
  * @returns Retry after a failure, a word of waiting while a load is on its way, else the plain request.
  */
 function loadButtonName(state: FeedState): string {
+  // After a failed load the same button says Retry
   if (state.hasFailed) {
     return 'Retry'
   }
@@ -74,6 +75,7 @@ function loadButtonName(state: FeedState): string {
 export default function Feed(): ReactElement {
   const [state, dispatch] = useReducer(feedReducer, undefined, initialFeedState)
   const beforeRef = useRef<HTMLDivElement>(null)
+  const scrollerRef = useRef<HTMLDivElement>(null)
   const feedRef = useRef<HTMLDivElement>(null)
   const afterRef = useRef<HTMLDivElement>(null)
   const report = reportOf(state)
@@ -84,6 +86,12 @@ export default function Feed(): ReactElement {
     // Nothing is loading: there is no timer to start
     if (!state.isLoading) {
       return undefined
+    }
+    // The placeholder rows stand under the last article: bring them into view, so that the wait can be seen
+    const scroller = scrollerRef.current
+    // Only a scroller that exists can be moved
+    if (scroller !== null) {
+      scroller.scrollTop = scroller.scrollHeight
     }
     const timer = setTimeout(() => {
       dispatch({ type: 'load-finished' })
@@ -159,7 +167,7 @@ export default function Feed(): ReactElement {
                 Make the next load fail
               </label>
             </div>
-            <div className={SCROLLER_CLASS}>
+            <div className={SCROLLER_CLASS} ref={scrollerRef}>
               <div
                 aria-busy={state.isLoading}
                 aria-labelledby="feed-heading"

@@ -250,6 +250,7 @@ test('the closed trail is highlighted and announced as unavailable, and Enter on
   act(() => {
     input.focus()
   })
+  // Four presses of Down Arrow reach the closed trail
   for (let step = 0; step < 4; step += 1) {
     press(input, 'ArrowDown')
   }

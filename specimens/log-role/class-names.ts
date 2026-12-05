@@ -22,7 +22,7 @@ export const LOG_BOX_CLASS = 'relative'
  * reader can scroll it with the arrow keys, and shows the ring of the site's controls.
  */
 export const LOG_CLASS =
-  'h-52 overflow-y-auto rounded-lg border border-white/15 bg-neutral-950 p-2 font-mono text-sm text-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+  'h-44 overflow-y-auto rounded-lg border border-white/15 bg-neutral-950 p-2 font-mono text-sm text-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
 
 /** One line of the log: its number, then its words. A line the last press added has a bar at its left and a word. */
 export const LINE_CLASS =
@@ -44,7 +44,7 @@ export const JUMP_ROW_CLASS = 'mt-2 flex min-h-11 flex-wrap items-center gap-2'
 
 /** The strip with the words a screen reader says: it keeps room for a few lines. */
 export const ANNOUNCEMENT_CLASS =
-  'grid min-h-24 gap-1 rounded-md border border-sky-300/40 bg-sky-950/60 px-3 py-2 text-sm text-neutral-50'
+  'grid min-h-24 content-start gap-1 rounded-md border border-sky-300/40 bg-sky-950/60 px-3 py-2 text-sm text-neutral-50'
 
 /** The lines read aloud, as a numbered list. */
 export const SPOKEN_LIST_CLASS =

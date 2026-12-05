@@ -156,9 +156,11 @@ export function lineOf(id: number): LogLine {
  * ```
  */
 export function phaseOf(state: LogState): LogPhase {
+  // Without lines the log is Empty, or Cleared after a Clear
   if (state.lines.length === 0) {
     return state.wasCleared ? 'cleared' : 'empty'
   }
+  // A view the reader scrolled up is Paused
   if (!state.isFollowing) {
     return 'paused'
   }
@@ -206,6 +208,7 @@ function appendLines(state: LogState, count: number): LogState {
  * ```
  */
 export function logReducer(state: LogState, action: LogAction): LogState {
+  // One answer for each kind of action
   switch (action.type) {
     case 'append':
       return appendLines(state, action.count)

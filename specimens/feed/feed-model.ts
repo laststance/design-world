@@ -215,12 +215,15 @@ export function setSizeOf(state: FeedState): number {
  * ```
  */
 export function phaseOf(state: FeedState): FeedPhase {
+  // A failed load comes first
   if (state.hasFailed) {
     return 'error'
   }
+  // Then a load that is on its way
   if (state.isLoading) {
     return 'loading'
   }
+  // Then the end of the feed
   if (!hasMore(state)) {
     return 'end'
   }
@@ -251,18 +254,23 @@ export function actionForKey(
   index: number,
   state: FeedState,
 ): FeedAction | null {
+  // Control+End leaves the feed for the first control after it
   if (isControl && key === 'End') {
     return { type: 'leave', direction: 'after' }
   }
+  // Control+Home leaves the feed for the first control before it
   if (isControl && key === 'Home') {
     return { type: 'leave', direction: 'before' }
   }
+  // Any other key held with Control belongs to the browser
   if (isControl) {
     return null
   }
+  // Page Down moves to the next article, or loads more from the last one
   if (key === 'PageDown') {
     return pageDownAction(index, state)
   }
+  // Page Up moves to the previous article
   if (key === 'PageUp') {
     return index > 0
       ? { type: 'focus-request', index: index - 1 }
@@ -303,6 +311,7 @@ function pageDownAction(index: number, state: FeedState): FeedAction {
  * @returns The sentence.
  */
 function stuckMessage(state: FeedState): string {
+  // A feed that has ended has no articles left to wait for
   if (!hasMore(state)) {
     return 'This is the last article, so Page Down stays here. Control+End leaves the feed.'
   }
@@ -380,6 +389,7 @@ function finishLoad(state: FeedState): FeedState {
  * ```
  */
 export function feedReducer(state: FeedState, action: FeedAction): FeedState {
+  // One answer for each kind of action
   switch (action.type) {
     case 'load':
       return startLoad(state, action.isFocusFollowing)
@@ -455,9 +465,11 @@ function announcementOf(
   title: string | undefined,
   setSize: number,
 ): string {
+  // A failed load is told as an alert
   if (state.hasFailed) {
     return 'Alert: Could not load more articles.'
   }
+  // A busy feed is silent until it is done
   if (state.isLoading) {
     return 'The feed is busy, so nothing new is read until aria-busy is false again.'
   }

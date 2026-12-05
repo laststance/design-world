@@ -232,12 +232,15 @@ export function actionForKey(
   if (key === 'ArrowDown' || key === 'ArrowUp') {
     return { type: 'move', key }
   }
+  // Home and End belong to the options only while an option has the focus
   if ((key === 'Home' || key === 'End') && isOnOption) {
     return { type: 'move', key }
   }
+  // Enter chooses the highlighted option of an open list
   if (key === 'Enter' && state.isOpen) {
     return { type: 'choose', id: state.activeId }
   }
+  // Escape closes an open list
   if (key === 'Escape' && state.isOpen) {
     return { type: 'close' }
   }
@@ -425,6 +428,7 @@ export function comboReducer(
   state: ComboState,
   action: ComboAction,
 ): ComboState {
+  // One answer for each kind of action
   switch (action.type) {
     case 'type':
       return typeWords(state, action.query)

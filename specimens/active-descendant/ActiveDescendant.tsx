@@ -67,6 +67,7 @@ export default function ActiveDescendant(): ReactElement {
         : root?.querySelector<HTMLElement>(`[id="${state.activeId}"]`)
     // No highlighted option: with real focus the field takes the focus back from an option that had it
     if (option === null || option === undefined) {
+      // With real focus the field takes the focus back from the option that held it
       if (
         state.mode === 'real' &&
         root?.contains(document.activeElement) === true &&
