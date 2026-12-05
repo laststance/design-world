@@ -134,7 +134,7 @@ for (const { width, fieldWidthPx } of SCREENS) {
       await expect(dialog).toBeVisible()
     })
 
-    test(`at ${String(width)}px the page has one pill for each live section, under "Start from a section.", in the order of the top bar and as many as the footer's Browse column, each leading to the section`, async ({
+    test(`at ${String(width)}px the page has one pill for each live section, under "Start from a section.", in the order of the top bar and as many as the footer's Browse column, each leading to the section; About has no pill, since its pages stand in the footer's About column`, async ({
       page,
     }) => {
       // Arrange
@@ -161,10 +161,16 @@ for (const { width, fieldWidthPx } of SCREENS) {
       await expect(
         page.getByText('Start from a section.', { exact: true }),
       ).toBeVisible()
-      expect(pillLabels).toContain('Atlas')
-      expect(pillLabels).toContain('About')
+      expect(pillLabels).toEqual([
+        'Decisions',
+        'Atlas',
+        'Variants',
+        'Systems',
+        'Galleries',
+        'Exhibitions',
+      ])
       expect(pillAddresses).toContain('/atlas')
-      expect(pillAddresses).toContain('/about')
+      expect(pillAddresses).not.toContain('/about')
       // Each pill is a section of the site, and they stand in the order the sections have
       expect(placesInTheBar.every((place) => place >= 0)).toBe(true)
       expect(placesInTheBar).toEqual(placesInTheBar.toSorted((a, b) => a - b))
@@ -344,3 +350,38 @@ for (const screen of [
     })
   })
 }
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  // protects=the pills of the sections fill their rows on a phone, two to a row, so that no pill stands alone in a row
+  // of its own; fails_when=the row wraps three, three and one again, as seven pills did, or a pill is too narrow to
+  // press; no_claim=the number of sections on a wider window and the words of the pills
+  test('the pills stand two to a row at 390px, each as wide as half the column, with none alone', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto(MISSING_ADDRESS)
+    const pills = page
+      .getByRole('list', { name: 'Start from a section.' })
+      .getByRole('link')
+
+    // Act
+    const places = await pills.evaluateAll((links) =>
+      links.map((link) => {
+        const box = link.getBoundingClientRect()
+        return { top: Math.round(box.top), width: Math.round(box.width) }
+      }),
+    )
+    const pillsInRow = new Map<number, number>()
+    for (const { top } of places) {
+      pillsInRow.set(top, (pillsInRow.get(top) ?? 0) + 1)
+    }
+
+    // Assert
+    expect([...pillsInRow.values()]).toEqual([2, 2, 2])
+    expect(places.map(({ width }) => width)).toEqual([
+      165, 165, 165, 165, 165, 165,
+    ])
+  })
+})

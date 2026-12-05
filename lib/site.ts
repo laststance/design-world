@@ -142,6 +142,34 @@ export function liveSections(
 }
 
 /**
+ * Lists the sections a list of places to start from may link to: the live sections without About, whose pages have a
+ * column of their own in the footer ({@link footerLinks}), so that no address is listed twice where both stand.
+ *
+ * The footer's Browse column and the "Page not found" page's row of pills call it, with the catalog's {@link isLive} as
+ * the question, so that the two lists stay equal.
+ *
+ * @param isSectionLive - Says whether the section at a path has anything this build shows.
+ * @param sections - The sections to choose from; {@link SECTIONS} unless the caller passes its own list.
+ * @returns The live sections in the order they have in `sections`, without the About section; empty when none is live.
+ *
+ * @example
+ * ```ts
+ * browseSections(() => true).map((section) => section.label)
+ * // => ['Decisions', 'Atlas', 'Variants', 'Systems', 'Galleries', 'Exhibitions']
+ * browseSections((path) => path === '/about') // => []
+ * ```
+ */
+export function browseSections(
+  isSectionLive: (path: Section['path']) => boolean,
+  sections: readonly Section[] = SECTIONS,
+): Section[] {
+  // The About section's own page is the first link of the footer's About column
+  return liveSections(isSectionLive, sections).filter(
+    (section) => section.path !== ABOUT_PAGES[0]?.path,
+  )
+}
+
+/**
  * Reads the site's public base address from the environment: `SITE_URL`, else the address Vercel, the site's host, gives
  * its builds, in the order Blume takes it. Everything that writes an address reads this one, so that the pages, the
  * variant files and the Markdown copies agree. On any other host `SITE_URL` says it.

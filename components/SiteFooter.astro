@@ -48,13 +48,15 @@ const columns = footerColumns(loadCatalog())
     padding-block: var(--space-48) var(--space-32);
   }
 
+  /* Three columns at every width: a phone's page is 342px wide at 390, and 103px holds the longest link ("Exhibitions") at
+     the UI step down to a 320px screen, so Project stands beside About and the footer stays short. */
   .footer-columns {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-32) var(--space-24);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-32) var(--space-16);
   }
 
-  /* From 40rem three columns, as wide as their longest link needs and no wider, at the left edge of the page's side. */
+  /* From 40rem the columns are as wide as their longest link needs and no wider, at the left edge of the page's side. */
   @media (min-width: 40rem) {
     .footer-columns {
       grid-template-columns: repeat(3, minmax(0, 12rem));
@@ -83,6 +85,8 @@ const columns = footerColumns(loadCatalog())
     font-size: var(--type-ui);
     line-height: 1.5;
     text-decoration: none;
+    /* A word wider than its column breaks rather than reach into the next one */
+    overflow-wrap: anywhere;
   }
 
   /* Only where a pointer hovers; the keyboard has the focus mark of the page. A line under the words, not colour

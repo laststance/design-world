@@ -29,13 +29,39 @@
   text-align: center;
 }
 
-/* The pills: a row that wraps, in the middle. */
+/* The pills: two to a row on a phone, each as wide as half the column, so that none stands alone in a row; an odd one
+   out would span the whole row. From 40rem a row that wraps, in the middle. */
 [data-not-found-page] .not-found-sections {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-12);
+  width: 100%;
   margin-top: var(--space-12);
   padding: 0;
   list-style: none;
+}
+
+[data-not-found-page] .not-found-sections > li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+[data-not-found-page] .not-found-sections .pill {
+  width: 100%;
+}
+
+@media (min-width: 40rem) {
+  [data-not-found-page] .not-found-sections {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: auto;
+  }
+
+  [data-not-found-page] .not-found-sections > li:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+
+  [data-not-found-page] .not-found-sections .pill {
+    width: auto;
+  }
 }

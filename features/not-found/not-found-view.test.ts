@@ -34,7 +34,7 @@ const DRAWER_FILE: ContentFile = {
   },
 }
 
-test('gives a pill to each section that has something published, in the top bar’s order: the Atlas and About while one entry is the whole build', () => {
+test('gives a pill to each section that has something published, in the top bar’s order, and none to About, whose pages the footer lists: the Atlas alone while one entry is the whole build', () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [
@@ -52,21 +52,28 @@ test('gives a pill to each section that has something published, in the top bar�
   const view = notFoundView(catalog)
 
   // Assert
-  expect(view.sections).toEqual([
-    { label: 'Atlas', href: '/atlas' },
-    { label: 'About', href: '/about' },
-  ])
+  expect(view.sections).toEqual([{ label: 'Atlas', href: '/atlas' }])
 })
 
 test('leads into the row of pills with "Start from a section." while a section is live', () => {
   // Arrange
-  const catalog = buildCatalog({ contentFiles: [], variantFiles: [] })
+  const catalog = buildCatalog({
+    contentFiles: [
+      { path: 'content/atlas/index.mdx', frontmatter: { title: 'Atlas' } },
+      {
+        path: 'content/atlas/components/index.mdx',
+        frontmatter: { title: 'Components' },
+      },
+      DRAWER_FILE,
+    ],
+    variantFiles: [],
+  })
 
   // Act
   const view = notFoundView(catalog)
 
   // Assert
-  expect(view.sections).toEqual([{ label: 'About', href: '/about' }])
+  expect(view.sections).toEqual([{ label: 'Atlas', href: '/atlas' }])
   expect(view.sectionsLead).toBe('Start from a section.')
 })
 

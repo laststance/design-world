@@ -96,14 +96,18 @@ small grey links under small grey headings, then the licence line. It carries th
 `theme.css` gives the page's sides (`--page-side`), so that its words start where the top bar's name and the page's
 text start ("The page's sides").
 
-- **Columns.** Browse: each section that is live, in the top bar's order (`liveSections`, which asks `isLive`; a
-  section with nothing published is not linked). About: the pages of the About section that are live (Principles, For
-  agents, Changelog), then Licence. Project: "GitHub", the repository, and "Issues". The two of Project lead outside
-  the site and carry the attributes of the top bar's "GitHub" pill (none: they open in the same tab). A column with no
-  link is left out whole, heading and all.
-- **Width.** Two columns to a row on a phone (under 40rem: `1fr` each, 24px apart, 32px between rows), so that the
-  third stands under the first; from 40rem three columns, each at most 12rem wide and 48px apart, at the left edge of
-  the page's side. Nothing in it is fixed to the screen.
+- **Columns.** Browse: each section that is live, in the top bar's order, **except About** (`browseSections` of
+  `lib/site.ts`, which asks `isLive`; a section with nothing published is not linked). About: the pages of the About
+  section that are live, Principles first, then For agents and Changelog, then Licence. Project: "GitHub", the
+  repository, and "Issues". The two of Project lead outside the site and carry the attributes of the top bar's "GitHub"
+  pill (none: they open in the same tab). A column with no link is left out whole, heading and all. **An address stands
+  once in the footer**: the About section's own page is the About column's first link, so Browse does not list it again
+  (a link "About" under a heading "About" read as two doors to one room), and the "Page not found" page's pills equal
+  Browse.
+- **Width.** Three columns at every width, in one row: on a phone (under 40rem) `1fr` each, 16px apart (103px at 390: it
+  holds "Exhibitions" down to a 320px screen, and a word wider than its column breaks), 32px between rows; from 40rem each
+  at most 12rem wide and 48px apart, at the left edge of the page's side. The footer of a phone with a touch screen is at
+  most 480px high (664px when the third column stood alone in a second row). Nothing in it is fixed to the screen.
 - **Type.** A heading is 13px (the label step, `--type-label`) in `--fg-3`, weight 400, with 12px under it. A link is
   14px (the UI step, `--type-ui`) in `--fg-2` on a line of 1.5, the rows 8px apart. Under a pointer that hovers
   (`@media (hover: hover)`) a link is white and underlined 3px under its words, never colour alone; the keyboard has the
@@ -113,8 +117,9 @@ text start ("The page's sides").
   licences in one line, whatever else changes.
 - **Touch.** On a device with a touch screen (`any-pointer: coarse`) each link is a row 44px high and wide, with no
   gap between rows: the footer's one rule for it lives in the component, beside the links it sizes.
-- **Proof.** `components/footer-view.test.ts` holds what is live, the order and the column left out;
-  `tests/site/footer.spec.ts` reads the columns, their places, the type and the hairline at 390, 768 and 1280px;
+- **Proof.** `components/footer-view.test.ts` holds what is live, the order, the column left out and that About is not in
+  Browse (`lib/site.test.ts`, `browseSections`); `tests/site/footer.spec.ts` reads the columns, their places, that no
+  internal address stands twice, the footer's height on a phone, the type and the hairline at 390, 768 and 1280px;
   `tests/site/shell.spec.ts` holds that every page of the build has the same footer, that each internal link leads to
   a page of the build and that the other two lead to the repository; `tests/site/touch.spec.ts` holds the 44px.
 
@@ -316,13 +321,16 @@ door for a reader who is lost, so it offers two ways on, a search and the sectio
   names its shortcuts (`aria-keyshortcuts`). Where no script runs it would look as if it answered and would not, so it
   is not drawn (`scripting: none`) and the pills stay.
 - **The sections** stand 32px under the field: the words "Start from a section." (14px, the second grey; they name
-  the step the pills lead to, and stand only above a row that holds a pill), 12px lower a row of pills, one for each
-  section that is live (`liveSections`, which asks `isLive`, in the top bar's order), 12px apart, wrapping in the
-  middle. They are the dark pill of "The pill"; a section with nothing published has none.
+  the step the pills lead to, and stand only above a row that holds a pill), 12px lower the pills, one for each
+  section that is live (`browseSections` of `lib/site.ts`, which asks `isLive`, in the top bar's order: the footer's
+  Browse column, so About, whose pages the footer lists, has none), 12px apart. They are the dark pill of "The pill"; a
+  section with nothing published has none. On a phone they stand two to a row, each half the column wide (165px at
+  390), so that no pill is alone in a row; an odd one out takes the whole row. From 40rem they are a row that wraps,
+  in the middle.
 - **Room.** 32px above the opening's own 32px and 64px under the last row, before the footer.
 - **Proof.** `features/not-found/not-found-view.test.ts` and `features/page-opening/search-opener.test.ts` hold the words, the
   pills and the opener; `tests/site/not-found.spec.ts` opens a missing address at 390, 768 and 1280px and holds the answer, the one
-  headline, the search field by mouse, keyboard and touch, the pills against the footer's Browse column, that every
+  headline, the search field by mouse, keyboard and touch, the pills against the footer's Browse column, their two to a row on a phone, that every
   link answers 200, no white control, axe and no sideways scroll; `tests/site/page-sides.spec.ts` holds the field's
   place on a phone, and `tests/site/touch.spec.ts` the 44px targets.
 
@@ -466,7 +474,12 @@ patterns too, each with a section of its own.
 
 Used by: the home page's list of areas (`features/indexes/LiveContents.astro`), the decisions' rows of the home page and the
 Atlas index (`DecisionLinks.astro`), each area's index (`AreaEntries.astro`) and the licence page's links
-(`features/licence/LicenceLinks.astro`). All draw their rows with `features/indexes/LinkRows.astro`.
+(`features/licence/LicenceLinks.astro`). All draw their rows with `features/indexes/LinkRows.astro`. The Decisions section
+of an entry page (`features/entry/EntryDecisions.astro`) is the same row in the entry's own sheet
+(`entry-decisions.css`): it reaches 12px past the text, lifts under the keyboard and a hovering pointer (the second
+surface, a 1px `--line-2` ring, an arrow at its end, its sentence turning white as its title's does), darkens under a
+press, and keeps the page's double ring on its title's words, so that focus and hover look alike
+(`tests/site/entry-decisions.spec.ts`).
 
 - A list of rows, not of cards: a 1px `--line` rule above the list and under every row. The list reaches 12px
   (`--space-12`) past the text on both sides, so that a lifted row's shade frames the words; a row has 20px

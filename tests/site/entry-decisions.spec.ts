@@ -1,6 +1,7 @@
 import { readdirSync } from 'node:fs'
 
 import { expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
 import { decisionStates, entryStates } from './content-state.ts'
@@ -328,4 +329,115 @@ test('every entry whose variants a decision compares has the Decisions section i
   // A sweep over no entry would pass on nothing
   expect(entries.length).toBeGreaterThan(50)
   expect(wrong).toEqual([])
+})
+
+test.describe('the Decisions row answers the reader as every row of links does', () => {
+  test.use({
+    viewport: { width: 1280, height: 800 },
+    hasTouch: false,
+    isMobile: false,
+  })
+
+  /**
+   * Reads what a Decisions row of the Drawer page looks like right now: its ground, its ring, the colour of its
+   * sentence, the arrow's opacity and its press shade.
+   *
+   * @param page - The Drawer page.
+   * @returns The row's computed look.
+   */
+  async function rowLookOf(page: Page): Promise<{
+    ground: string
+    ring: string
+    sentence: string
+    arrow: string
+    shade: string
+  }> {
+    return page.locator('.entry-decision').evaluate((row) => {
+      const style = getComputedStyle(row)
+      const arrow = getComputedStyle(row, '::after')
+      const sentence = row.querySelector('.entry-decision-summary')
+      return {
+        ground: style.backgroundColor,
+        ring: style.boxShadow,
+        sentence: sentence === null ? '' : getComputedStyle(sentence).color,
+        arrow: arrow.opacity,
+        shade: style.filter,
+      }
+    })
+  }
+
+  // protects=a hovering pointer lifts the Decisions row (the second surface, a 1px ring, a lit sentence and an arrow), as a row of the Atlas's list does; fails_when=only the sentence turns white and the row stays flat, as it did; no_claim=the length of the fade
+  test('under a hovering pointer the row takes the second surface and a ring, its sentence turns white and an arrow shows', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/atlas/components/drawer')
+    const before = await rowLookOf(page)
+
+    // Act
+    await page.locator('.entry-decision').hover()
+    await page.waitForTimeout(300)
+    const during = await rowLookOf(page)
+
+    // Assert
+    expect(before.ground).toBe('rgba(0, 0, 0, 0)')
+    expect(before.arrow).toBe('0')
+    expect(during.ground).toBe('rgb(24, 24, 24)')
+    expect(during.ring).toContain('rgb(58, 58, 58)')
+    expect(during.sentence).toBe('rgb(255, 255, 255)')
+    expect(during.arrow).toBe('1')
+  })
+
+  // protects=the keyboard lifts the row the same way the pointer does, so that the two answers match; fails_when=Tab rings the title's words and leaves the row and its sentence as they were; no_claim=the focus mark of the link itself, which the page draws
+  test('under the keyboard the row takes the same lift as under the pointer', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/atlas/components/drawer')
+    const link = page
+      .getByRole('region', { name: 'Decisions', exact: true })
+      .getByRole('link', { name: DECISION_TITLE, exact: true })
+
+    // Act
+    await link.focus()
+    await page.keyboard.press('Shift+Tab')
+    await page.keyboard.press('Tab')
+    await page.waitForTimeout(300)
+    const during = await rowLookOf(page)
+
+    // Assert
+    await expect(link).toBeFocused()
+    expect(during.ground).toBe('rgb(24, 24, 24)')
+    expect(during.sentence).toBe('rgb(255, 255, 255)')
+    expect(during.arrow).toBe('1')
+  })
+
+  // protects=a press on the row darkens it as every control's press does, with and without a preference for reduced motion; fails_when=the row keeps `filter: none` under the mouse button; no_claim=the give of what is on a control, which a row does not have
+  for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+    test(`a press on the row darkens it to a brightness of 0.82 (${reducedMotion})`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.emulateMedia({ reducedMotion })
+      await page.goto('/atlas/components/drawer')
+      const row = page.locator('.entry-decision')
+      await row.scrollIntoViewIfNeeded()
+      const box = await row.boundingBox()
+      // The row is drawn
+      if (box === null) {
+        throw new Error('The Decisions row is not on the page.')
+      }
+
+      // Act
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+      await page.mouse.down()
+      await page.waitForTimeout(300)
+      const pressed = await rowLookOf(page)
+      await page.mouse.move(2, 2)
+      await page.mouse.up()
+
+      // Assert
+      expect(pressed.shade).toBe('brightness(0.82)')
+    })
+  }
 })

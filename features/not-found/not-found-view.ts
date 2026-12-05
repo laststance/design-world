@@ -1,6 +1,6 @@
 import { isLive } from '../../lib/catalog.ts'
 import type { Catalog } from '../../lib/catalog.ts'
-import { liveSections, SECTIONS } from '../../lib/site.ts'
+import { browseSections, SECTIONS } from '../../lib/site.ts'
 import type { Section } from '../../lib/site.ts'
 
 /** The small word over the headline: what the page answers with. */
@@ -40,7 +40,7 @@ interface NotFoundView {
  * published, so that the page links to no empty section and invites the reader into no row that is not there.
  *
  * `NotFound.astro` calls it while the page renders, with the build's catalog. It asks {@link isLive} through
- * {@link liveSections}, as the top bar does.
+ * {@link browseSections}, as the footer's Browse column does, so that the two lists are equal.
  *
  * @param catalog - The catalog.
  * @param sectionsToLink - The sections the pills are chosen from; {@link SECTIONS} unless the caller passes its own.
@@ -48,7 +48,7 @@ interface NotFoundView {
  *
  * @example
  * ```ts
- * notFoundView(catalog).sections // => [{ label: 'Atlas', href: '/atlas' }, { label: 'About', href: '/about' }]
+ * notFoundView(catalog).sections // => [{ label: 'Atlas', href: '/atlas' }, { label: 'Variants', href: '/variants' }]
  * notFoundView(catalog).sectionsLead // => 'Start from a section.'
  * ```
  */
@@ -56,7 +56,7 @@ export function notFoundView(
   catalog: Catalog,
   sectionsToLink: readonly Section[] = SECTIONS,
 ): NotFoundView {
-  const sections = liveSections(
+  const sections = browseSections(
     (address) => isLive(catalog, address),
     sectionsToLink,
   ).map((section) => ({ label: section.label, href: section.path }))

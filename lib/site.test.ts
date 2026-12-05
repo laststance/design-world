@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 
 import {
   ABOUT_PAGES,
+  browseSections,
   footerLinks,
   isRouteInSection,
   liveSections,
@@ -84,6 +85,35 @@ test('links no section while nothing is published', () => {
 
   // Assert
   expect(linkedSections).toEqual([])
+})
+
+test('lists the six sections of Browse and leaves About out, so that no address stands twice in the footer and on the "Page not found" page', () => {
+  // Arrange
+  const isSectionLive = (): boolean => true
+
+  // Act
+  const labels = browseSections(isSectionLive).map((section) => section.label)
+
+  // Assert
+  expect(labels).toEqual([
+    'Decisions',
+    'Atlas',
+    'Variants',
+    'Systems',
+    'Galleries',
+    'Exhibitions',
+  ])
+})
+
+test('lists nothing to browse while About is the only live section', () => {
+  // Arrange
+  const isSectionLive = (path: string): boolean => path === '/about'
+
+  // Act
+  const sections = browseSections(isSectionLive)
+
+  // Assert
+  expect(sections).toEqual([])
 })
 
 test('takes the base address from SITE_URL', () => {
