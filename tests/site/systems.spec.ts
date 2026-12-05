@@ -38,6 +38,7 @@ test('the systems’ index lists the eight systems in the order of their titles,
   ).toHaveAttribute('aria-current', 'true')
 })
 
+// Each system: its page and what it holds
 for (const { title, slug } of SYSTEMS) {
   test(`the page of ${title} names the system, says what it is and whom it serves, and links at least two official pages outside the site under Read`, async ({
     page,

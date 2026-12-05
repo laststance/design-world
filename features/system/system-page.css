@@ -4,7 +4,7 @@
    the system page's own, and carry its root to outrank Blume's article styles, which ignore `not-prose`. */
 
 /* The reset comes first; each class rule below has the same weight and so wins by coming later. */
-.system-page[data-system-page] .system-nav :where(ul) {
+.system-page[data-system-page] :where(.system-nav ul) {
   margin: 0;
   padding: 0;
   list-style: none;

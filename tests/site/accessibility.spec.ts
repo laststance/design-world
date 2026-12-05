@@ -142,6 +142,7 @@ for (const slug of [
   'material-design',
   'primer',
 ]) {
+  // Each of the two windows
   for (const size of [
     { name: 'a laptop window', width: 1280, height: 720 },
     { name: 'a phone window', width: 390, height: 844 },
