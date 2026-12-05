@@ -76,6 +76,44 @@ async function paintedOklchOf(target: Locator): Promise<Oklch> {
   return srgb8ToOklch(await paintedRgbOf(target))
 }
 
+/** What a swatch of a row says in its tags and what it is painted. */
+interface SwatchReading {
+  /** The numbers of the swatch's tags, in order: the lightness and then the chroma, or the chroma alone. */
+  readonly tagged: readonly number[]
+  /** The colour the browser paints at the middle of the swatch. */
+  readonly painted: Oklch
+}
+
+/**
+ * Reads each swatch of a row: the numbers its tags print and the colour it is painted. The swatches are read one after
+ * the other, since each read scrolls the page to the swatch and takes a picture of it.
+ *
+ * @param items - The list items of the row, each holding a `.swatch` and its `.tag` elements.
+ * @returns One reading for each item, in order.
+ */
+async function readSwatches(items: Locator): Promise<SwatchReading[]> {
+  const readings: SwatchReading[] = []
+  // One item at a time, in the order of the row
+  for (const item of await items.all()) {
+    const tags = await item.locator('.tag').allTextContents()
+    readings.push({
+      tagged: tags.map((text) => numberOfTag(text)),
+      painted: await paintedOklchOf(item.locator('.swatch')),
+    })
+  }
+  return readings
+}
+
+/**
+ * Finds the largest of a list of differences, as a number a test can bound.
+ *
+ * @param pairs - The two numbers of each pair.
+ * @returns The largest absolute difference between the two numbers of a pair.
+ */
+function largestGap(pairs: readonly (readonly [number, number])[]): number {
+  return Math.max(...pairs.map(([first, second]) => Math.abs(first - second)))
+}
+
 /**
  * Measures how far apart two hues lie on the colour circle.
  *
@@ -114,6 +152,22 @@ function numberOfTag(text: string | null): number {
   // A tag of another shape is a fault of the page, and a test that read it as 0 would pass on nothing
   if (matched === null) {
     throw new Error(`The tag "${text ?? ''}" is no letter and a number.`)
+  }
+  return Number(matched[1])
+}
+
+/**
+ * Reads the chroma that the words under the last swatch print, such as `Beyond sRGB: paints C 0.20`.
+ *
+ * @param text - The words.
+ * @returns The number after the last `C `.
+ * @throws When the words end in no such number.
+ */
+function chromaPrintedIn(text: string | null): number {
+  const matched = /C (\d+\.\d+)$/u.exec(text?.trim() ?? '')
+  // Words of another shape are a fault of the page, and a test that read them as 0 would pass on nothing
+  if (matched === null) {
+    throw new Error(`The words "${text ?? ''}" print no chroma.`)
   }
   return Number(matched[1])
 }
@@ -169,61 +223,100 @@ async function rowsOf(locator: Locator): Promise<number[]> {
     .map(([, count]) => count)
 }
 
+/** The rules of the specimen's style, each with the conditions of the at-rules that hold it, as the page's CSS object model gives them. */
+interface StyleRuleReading {
+  readonly selector: string
+  readonly conditions: string
+  readonly moves: boolean
+}
+
 /**
- * Finds, in the page's own style sheets, the rules of the specimen (those that name `.sp`) that break one of the
- * motion and pointer rules of the site: a `:hover` rule outside `(hover: hover)`, and a transition, an animation or a
- * give (`scale`) outside `(prefers-reduced-motion: no-preference)`.
+ * Reads every style rule of the page's style sheets, with the conditions of the media and container rules it stands in
+ * and whether it sets a transition, an animation or a give (`scale`).
+ *
+ * @param page - The page with the specimen open.
+ * @returns One reading for each style rule of the page.
+ */
+async function styleRulesOf(page: Page): Promise<StyleRuleReading[]> {
+  return page.evaluate(() => {
+    /**
+     * Says whether a rule's declarations set a movement.
+     *
+     * @param style - The declarations of one rule.
+     * @returns Whether a transition, an animation or a scale is set.
+     */
+    const movesIn = (style: CSSStyleDeclaration): boolean =>
+      ['transition-property', 'animation-name', 'scale'].some(
+        (name) => style.getPropertyValue(name) !== '',
+      )
+    /**
+     * Reads the condition of an at-rule: the media query or the container query it holds its rules under.
+     *
+     * @param rule - An at-rule.
+     * @returns Its condition's text, empty for an at-rule that has none.
+     */
+    const conditionOf = (rule: CSSRule): string =>
+      'conditionText' in rule && typeof rule.conditionText === 'string'
+        ? rule.conditionText
+        : ''
+    /**
+     * Reads the style rules of a list of rules, going down into the at-rules that hold others.
+     *
+     * @param rules - The rules of a sheet or of an at-rule.
+     * @param conditions - The conditions of the at-rules on the way down.
+     * @returns The readings of every style rule below.
+     */
+    const read = (rules: CSSRuleList, conditions: string): StyleRuleReading[] =>
+      Array.from(rules).flatMap((rule) => {
+        // A style rule is read as it stands
+        if (rule instanceof CSSStyleRule) {
+          return [
+            {
+              selector: rule.selectorText,
+              conditions,
+              moves: movesIn(rule.style),
+            },
+          ]
+        }
+        // An at-rule that holds rules is entered with its own condition added
+        if ('cssRules' in rule && rule.cssRules instanceof CSSRuleList) {
+          return read(rule.cssRules, `${conditions} ${conditionOf(rule)}`)
+        }
+        return []
+      })
+    return Array.from(document.styleSheets).flatMap((sheet) =>
+      read(sheet.cssRules, ''),
+    )
+  })
+}
+
+/** The selectors of the specimen's own rules: those that name its root class `.sp`, and no other class that starts with it. */
+const SPECIMEN_SELECTOR = /(^|[^\w-])\.sp(?![\w-])/u
+
+/**
+ * Finds the rules of the specimen that break one of the motion and pointer rules of the site: a `:hover` rule outside
+ * `(hover: hover)`, and a transition, an animation or a give (`scale`) outside `(prefers-reduced-motion:
+ * no-preference)`.
  *
  * @param page - The page with the specimen open.
  * @returns One line for each rule that breaks a rule, empty when none does.
  */
 async function ruleBreaksOf(page: Page): Promise<string[]> {
-  return page.evaluate(() => {
-    const breaks: string[] = []
-    /**
-     * Walks a list of rules, with the conditions of the at-rules that hold them.
-     *
-     * @param rules - The rules of a sheet or of an at-rule.
-     * @param conditions - The conditions of the at-rules on the way down.
-     */
-    const walk = (rules: CSSRuleList, conditions: string): void => {
-      // Each rule is a style rule to judge, or an at-rule to go down into
-      for (const rule of Array.from(rules)) {
-        // A style rule of the specimen
-        if (
-          rule instanceof CSSStyleRule &&
-          /(^|[^\w-])\.sp(?![\w-])/u.test(rule.selectorText)
-        ) {
-          const moves =
-            rule.style.getPropertyValue('transition-property') !== '' ||
-            rule.style.getPropertyValue('animation-name') !== '' ||
-            rule.style.getPropertyValue('scale') !== ''
-          // A hover that no pointer need have is a tap's leftover
-          if (
-            rule.selectorText.includes(':hover') &&
-            !conditions.includes('hover: hover')
-          ) {
-            breaks.push(`hover outside (hover: hover): ${rule.selectorText}`)
-          }
-          // A movement belongs to the reader who welcomes it
-          if (moves && !conditions.includes('no-preference')) {
-            breaks.push(`motion outside no-preference: ${rule.selectorText}`)
-          }
-        } else if ('cssRules' in rule && rule.cssRules instanceof CSSRuleList) {
-          const condition =
-            'conditionText' in rule && typeof rule.conditionText === 'string'
-              ? rule.conditionText
-              : ''
-          walk(rule.cssRules, `${conditions} ${condition}`)
-        }
-      }
-    }
-    // Every sheet of the page, the specimen's own among them
-    for (const sheet of Array.from(document.styleSheets)) {
-      walk(sheet.cssRules, '')
-    }
-    return breaks
-  })
+  const rules = (await styleRulesOf(page)).filter(({ selector }) =>
+    SPECIMEN_SELECTOR.test(selector),
+  )
+  const hoverBreaks = rules
+    .filter(
+      ({ selector, conditions }) =>
+        selector.includes(':hover') && !conditions.includes('hover: hover'),
+    )
+    .map(({ selector }) => `hover outside (hover: hover): ${selector}`)
+  const motionBreaks = rules
+    .filter(
+      ({ moves, conditions }) => moves && !conditions.includes('no-preference'),
+    )
+    .map(({ selector }) => `motion outside no-preference: ${selector}`)
+  return [...hoverBreaks, ...motionBreaks]
 }
 
 /**
@@ -312,41 +405,47 @@ for (const { name, hue } of HUES) {
     const items = page.locator('.ladder li')
 
     // Act
-    const named: number[] = []
-    const painted: Oklch[] = []
-    // Read the tag and the paint of each of the six swatches
-    for (let index = 0; index < 6; index++) {
-      const item = items.nth(index)
-      named.push(numberOfTag(await item.locator('.tag').textContent()))
-      painted.push(await paintedOklchOf(item.locator('.swatch')))
-    }
-    const printedWords = await items.nth(5).locator('.by:visible').textContent()
-    const printed = numberOfTag(
-      /C (\d+\.\d+)$/u.exec(printedWords ?? '')?.[0] ?? null,
+    const swatches = await readSwatches(items)
+    const rising = swatches.slice(0, 5)
+    const last = swatches.slice(5)
+    const printed = chromaPrintedIn(
+      await items.nth(5).locator('.by:visible').textContent(),
     )
 
     // Assert
-    expect(named).toEqual([0, 0.04, 0.08, 0.12, 0.16, 0.37])
+    expect(swatches.map(({ tagged }) => tagged)).toEqual([
+      [0],
+      [0.04],
+      [0.08],
+      [0.12],
+      [0.16],
+      [0.37],
+    ])
     // The first five are inside sRGB, so each is painted as named, at lightness 0.7
-    for (let index = 0; index < 5; index++) {
-      expect(
-        Math.abs((painted[index]?.c ?? 99) - (named[index] ?? 0)),
-      ).toBeLessThan(CHROMA_TOLERANCE)
-      expect(Math.abs((painted[index]?.l ?? 99) - 0.7)).toBeLessThan(0.01)
-      // A colour with almost no chroma has no hue to read at eight bits
-      if ((named[index] ?? 0) >= 0.08) {
-        expect(hueDistance(painted[index]?.h ?? 999, hue)).toBeLessThan(
-          HUE_TOLERANCE_DEGREES,
-        )
-      }
-    }
+    expect(
+      largestGap(
+        rising.map(({ painted, tagged }) => [painted.c, tagged[0] ?? 99]),
+      ),
+    ).toBeLessThan(CHROMA_TOLERANCE)
+    expect(
+      largestGap(rising.map(({ painted }) => [painted.l, 0.7])),
+    ).toBeLessThan(0.01)
+    // A colour with almost no chroma has no hue to read at eight bits, so the hue is read from 0.08 up
+    expect(
+      Math.max(
+        ...rising
+          .filter(({ tagged }) => (tagged[0] ?? 0) >= 0.08)
+          .map(({ painted }) => hueDistance(painted.h, hue)),
+      ),
+    ).toBeLessThan(HUE_TOLERANCE_DEGREES)
     // The last asks for more than sRGB can show: it paints the printed chroma, which is lower, and another hue
-    const last = painted[5]
-    expect(Math.abs((last?.c ?? 99) - printed)).toBeLessThan(
-      ROUNDED_CHROMA_TOLERANCE,
-    )
-    expect(last?.c).toBeLessThan(0.33)
-    expect(hueDistance(last?.h ?? 0, hue)).toBeGreaterThan(2)
+    expect(
+      largestGap(last.map(({ painted }) => [painted.c, printed])),
+    ).toBeLessThan(ROUNDED_CHROMA_TOLERANCE)
+    expect(Math.max(...last.map(({ painted }) => painted.c))).toBeLessThan(0.33)
+    expect(
+      Math.min(...last.map(({ painted }) => hueDistance(painted.h, hue))),
+    ).toBeGreaterThan(2)
   })
 }
 
@@ -356,39 +455,32 @@ test('chroma ladder: the number the page states for the fixed-chroma row is the 
 }) => {
   // Arrange
   await openSpecimen(page, CHROMA_PAGE)
-  const items = page.locator('.cell:nth-of-type(2) .row li')
   const statedChroma = Number(
     await page.locator('[data-fixed-chroma]').textContent(),
   )
 
   // Act
-  const painted: Oklch[] = []
-  const statedLightness: number[] = []
-  // Read the paint and the lightness tag of each of the five swatches
-  for (let index = 0; index < 5; index++) {
-    const item = items.nth(index)
-    statedLightness.push(
-      numberOfTag(await item.locator('.tag').nth(0).textContent()),
-    )
-    painted.push(await paintedOklchOf(item.locator('.swatch')))
-  }
-  const chromas = painted.map((colour) => colour.c)
+  const row = await readSwatches(page.locator('.cell:nth-of-type(2) .row li'))
+  const chromas = row.map(({ painted }) => painted.c)
 
   // Assert
   expect(statedChroma).toBe(0.1)
-  expect(statedLightness).toEqual([0.4, 0.5, 0.6, 0.7, 0.8])
-  // Each swatch is painted at the stated chroma, the stated lightness and hue 250
-  for (let index = 0; index < 5; index++) {
-    expect(Math.abs((painted[index]?.c ?? 99) - statedChroma)).toBeLessThan(
-      CHROMA_TOLERANCE,
-    )
-    expect(
-      Math.abs((painted[index]?.l ?? 99) - (statedLightness[index] ?? 0)),
-    ).toBeLessThan(0.006)
-    expect(hueDistance(painted[index]?.h ?? 999, 250)).toBeLessThan(
-      HUE_TOLERANCE_DEGREES,
-    )
-  }
+  expect(row.map(({ tagged }) => tagged)).toEqual([
+    [0.4, 0.1],
+    [0.5, 0.1],
+    [0.6, 0.1],
+    [0.7, 0.1],
+    [0.8, 0.1],
+  ])
+  expect(
+    largestGap(row.map(({ painted }) => [painted.c, statedChroma])),
+  ).toBeLessThan(CHROMA_TOLERANCE)
+  expect(
+    largestGap(row.map(({ painted, tagged }) => [painted.l, tagged[0] ?? 99])),
+  ).toBeLessThan(0.006)
+  expect(
+    Math.max(...row.map(({ painted }) => hueDistance(painted.h, 250))),
+  ).toBeLessThan(HUE_TOLERANCE_DEGREES)
   // The chroma holds: no swatch lies more than a thousandth from another
   expect(Math.max(...chromas) - Math.min(...chromas)).toBeLessThan(0.004)
 })
@@ -450,36 +542,21 @@ test('chroma ladder: each swatch of the HSL row is painted at the lightness and 
 }) => {
   // Arrange
   await openSpecimen(page, CHROMA_PAGE)
-  const items = page.locator('.cell:nth-of-type(3) .row li')
 
   // Act
-  const printedLightness: number[] = []
-  const printedChroma: number[] = []
-  const painted: Oklch[] = []
-  // Read the two tags and the paint of each of the five swatches
-  for (let index = 0; index < 5; index++) {
-    const item = items.nth(index)
-    printedLightness.push(
-      numberOfTag(await item.locator('.tag').nth(0).textContent()),
-    )
-    printedChroma.push(
-      numberOfTag(await item.locator('.tag').nth(1).textContent()),
-    )
-    painted.push(await paintedOklchOf(item.locator('.swatch')))
-  }
-  const chromas = painted.map((colour) => colour.c)
+  const row = await readSwatches(page.locator('.cell:nth-of-type(3) .row li'))
+  const chromas = row.map(({ painted }) => painted.c)
 
   // Assert
-  // Each printed number is the painted one, to the two places the page prints
-  for (let index = 0; index < 5; index++) {
-    expect(
-      Math.abs((painted[index]?.l ?? 99) - (printedLightness[index] ?? 0)),
-    ).toBeLessThan(ROUNDED_CHROMA_TOLERANCE)
-    expect(
-      Math.abs((painted[index]?.c ?? 99) - (printedChroma[index] ?? 0)),
-    ).toBeLessThan(ROUNDED_CHROMA_TOLERANCE)
-    expect(hueDistance(painted[index]?.h ?? 999, 250)).toBeLessThan(4)
-  }
+  expect(
+    largestGap(row.map(({ painted, tagged }) => [painted.l, tagged[0] ?? 99])),
+  ).toBeLessThan(ROUNDED_CHROMA_TOLERANCE)
+  expect(
+    largestGap(row.map(({ painted, tagged }) => [painted.c, tagged[1] ?? 99])),
+  ).toBeLessThan(ROUNDED_CHROMA_TOLERANCE)
+  expect(
+    Math.max(...row.map(({ painted }) => hueDistance(painted.h, 250))),
+  ).toBeLessThan(4)
   expect(Math.abs(Math.min(...chromas) - 0.05)).toBeLessThan(
     ROUNDED_CHROMA_TOLERANCE,
   )

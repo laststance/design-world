@@ -3,19 +3,19 @@ import type { Locator, Page } from '@playwright/test'
 /** The red, green and blue of a painted pixel, each a whole number from 0 to 255. */
 export type PaintedRgb = readonly [number, number, number]
 
-/** The side, in CSS px, of the square at the middle of a swatch that a read takes the mean colour of. */
+/** The side, in CSS px, of the square at the middle of a swatch that a read takes a picture of. */
 const READ_SIDE_PX = 6
 
 /**
- * Reads the mean colour of a rectangle of the page as the browser paints it: a picture of the rectangle (one pixel to
- * one CSS px, whatever the screen's density), which the page decodes from its PNG, as every engine can.
+ * Reads the colour that the browser paints at the middle of a small rectangle of the page: a picture of the rectangle
+ * (one pixel to one CSS px, whatever the screen's density), which the page decodes from its PNG, as every engine can.
  *
  * A specimen that states a number about a colour (a chroma, a hue, a lightness) is held to what its pixels do, not to
  * what its style says, so the specs of the colour specimens read colours through this function.
  *
  * @param page - The page that is painted.
  * @param clip - The rectangle in CSS px from the top left of the window.
- * @returns The mean red, green and blue of the rectangle, rounded.
+ * @returns The red, green and blue of the pixel at the middle of the rectangle.
  * @throws When the page cannot decode its own screenshot.
  *
  * @example
@@ -28,31 +28,30 @@ async function paintedRgbIn(
   clip: { x: number; y: number; width: number; height: number },
 ): Promise<PaintedRgb> {
   const picture = await page.screenshot({ clip, scale: 'css' })
-  const mean = await page.evaluate(async (encoded: string) => {
-    const image = new Image()
-    image.src = `data:image/png;base64,${encoded}`
-    await image.decode()
-    const canvas = document.createElement('canvas')
-    canvas.width = image.width
-    canvas.height = image.height
-    const context = canvas.getContext('2d')
-    // A canvas that cannot be drawn on cannot be read
-    if (context === null) {
-      throw new Error('The page has no 2d canvas to decode its screenshot.')
-    }
-    context.drawImage(image, 0, 0)
-    const { data } = context.getImageData(0, 0, canvas.width, canvas.height)
-    const sums = [0, 0, 0]
-    const pixels = data.length / 4
-    // Add up each pixel's three channels
-    for (let offset = 0; offset < data.length; offset += 4) {
-      sums[0] = (sums[0] ?? 0) + (data[offset] ?? 0)
-      sums[1] = (sums[1] ?? 0) + (data[offset + 1] ?? 0)
-      sums[2] = (sums[2] ?? 0) + (data[offset + 2] ?? 0)
-    }
-    return sums.map((sum) => Math.round(sum / pixels))
-  }, picture.toString('base64'))
-  const [red = 0, green = 0, blue = 0] = mean
+  const [red = 0, green = 0, blue = 0] = await page.evaluate(
+    async (encoded: string) => {
+      const response = await fetch(`data:image/png;base64,${encoded}`)
+      const bitmap = await createImageBitmap(await response.blob())
+      const context = new OffscreenCanvas(
+        bitmap.width,
+        bitmap.height,
+      ).getContext('2d')
+      // A page that cannot draw on a canvas cannot read its own screenshot
+      if (context === null) {
+        throw new Error('The page has no 2d canvas to decode its screenshot.')
+      }
+      context.drawImage(bitmap, 0, 0)
+      // The swatches and chips are flat colours: the pixel at the middle of the square is the colour
+      const middle = context.getImageData(
+        Math.floor(bitmap.width / 2),
+        Math.floor(bitmap.height / 2),
+        1,
+        1,
+      )
+      return Array.from(middle.data.slice(0, 3))
+    },
+    picture.toString('base64'),
+  )
   return [red, green, blue]
 }
 
@@ -60,7 +59,7 @@ async function paintedRgbIn(
  * Reads the colour that the browser paints at the middle of an element: the swatch, the chip, the bar.
  *
  * @param target - The element, which is scrolled into view first.
- * @returns The mean red, green and blue of a small square at the element's middle.
+ * @returns The red, green and blue at the element's middle.
  * @throws When the element has no box on the screen.
  *
  * @example
@@ -90,7 +89,7 @@ export async function paintedRgbOf(target: Locator): Promise<PaintedRgb> {
  *
  * @param page - The page to paint on.
  * @param colour - Any CSS colour, such as `oklch(0.7 0.3 150)`.
- * @returns The mean red, green and blue of the square.
+ * @returns The red, green and blue of the square.
  *
  * @example
  * ```ts
