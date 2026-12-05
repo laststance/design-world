@@ -597,7 +597,7 @@ test('runs the end-to-end matrix over the five projects of the config, each in t
   })
 })
 
-test('deals the end-to-end tests of each project out to its jobs one by one: the jobs of a project are numbered 1 to its total with no gap, Chromium has 16 jobs (12 took 9.9 to 13.5 minutes each) and an iPhone has as many as WebKit or more, the shard reporter is a reporter of the suite, and the limit of a job is 20 minutes', () => {
+test('deals the end-to-end tests of each project out to its jobs one by one: the jobs of a project are numbered 1 to its total with no gap, Chromium has 24 jobs (12 took 11.8 to 16.0 minutes each with 6,784 tests, and 8,000 are on their way) and an iPhone has as many as WebKit or more, the shard reporter is a reporter of the suite, and the limit of a job is 20 minutes', () => {
   // Arrange
   const workflow = readWorkflow('e2e.yml')
   const jobsOfTheWorkflow = E2E_JOBS.map((name) => workflow.jobs[name])
@@ -624,7 +624,7 @@ test('deals the end-to-end tests of each project out to its jobs one by one: the
       new Set([jobsOf(project).length]),
     )
   }
-  expect(jobsOf('chromium')).toHaveLength(16)
+  expect(jobsOf('chromium')).toHaveLength(24)
   expect(jobsOf('iphone').length).toBeGreaterThanOrEqual(
     jobsOf('webkit').length,
   )
