@@ -10,11 +10,19 @@ import NoteEditor from './NoteEditor.tsx'
 const editing = vi.hoisted(() => ({
   commands: [] as { command: string; value: string | undefined }[],
   on: new Set<string>(),
+  afterCommand: undefined as ((command: string) => void) | undefined,
 }))
 
 vi.mock('./editing-document.ts', () => ({
   runCommand: vi.fn((command: string, value?: string) => {
     editing.commands.push({ command, value })
+    editing.afterCommand?.(command)
+    // A browser flips the format that a command switches, and puts nothing else in the state
+    if (editing.on.has(command)) {
+      editing.on.delete(command)
+    } else if (command !== 'insertText') {
+      editing.on.add(command)
+    }
     return true
   }),
   isCommandOn: vi.fn((command: string) => editing.on.has(command)),
@@ -37,6 +45,7 @@ beforeEach(() => {
   root = createRoot(container)
   editing.commands = []
   editing.on = new Set()
+  editing.afterCommand = undefined
 })
 
 afterEach(() => {
@@ -232,7 +241,6 @@ test('a press on Italic runs the italic command, reads the marks back and says w
   // Arrange
   await drawSpecimen()
   await putCaretInRegion()
-  editing.on.add('italic')
 
   // Act
   await act(async () => {
@@ -245,7 +253,7 @@ test('a press on Italic runs the italic command, reads the marks back and says w
   expect(statusLine()).toBe('Last action: Italic is on.')
 })
 
-test('a list button runs the list command, and says off when the browser took the list away', async () => {
+test('a list button runs the list command and says that the list is on', async () => {
   // Arrange
   await drawSpecimen()
   await putCaretInRegion()
@@ -259,7 +267,36 @@ test('a list button runs the list command, and says off when the browser took th
   expect(editing.commands).toEqual([
     { command: 'insertUnorderedList', value: undefined },
   ])
-  expect(statusLine()).toBe('Last action: Bulleted list is off.')
+  expect(statusLine()).toBe('Last action: Bulleted list is on.')
+})
+
+test('a list command that leaves the caret at the start of the first item gets the caret put back where it was in the text', async () => {
+  // Arrange
+  await drawSpecimen()
+  const region = container.querySelector<HTMLElement>('[role="textbox"]')
+  const text = region?.querySelector('p:last-child')?.firstChild
+  // The sample note ends with a paragraph of text
+  if (region === null || text === undefined || text === null) {
+    throw new Error('The sample note has no last paragraph.')
+  }
+  document.getSelection()?.collapse(text, 9)
+  // The stand-in does what Chromium does: the text moves into a list and the caret goes to the start of it
+  editing.afterCommand = (command): void => {
+    // Only a list command moves the text and the caret
+    if (command === 'insertUnorderedList') {
+      document.getSelection()?.collapse(region.querySelector('li'), 0)
+    }
+  }
+
+  // Act
+  await act(async () => {
+    formatButton('Bulleted list').click()
+  })
+
+  // Assert
+  const selection = document.getSelection()
+  expect(selection?.anchorNode?.textContent).toBe('Leave by nine on Saturday.')
+  expect(selection?.anchorOffset).toBe(9)
 })
 
 test('a button pressed before the reader ever clicked in the text puts the caret in the text first', async () => {
@@ -275,6 +312,27 @@ test('a button pressed before the reader ever clicked in the text puts the caret
   // Assert
   expect(document.activeElement).toBe(region())
   expect(editing.commands).toEqual([{ command: 'underline', value: undefined }])
+})
+
+test('a button pressed from the keyboard, with the focus on the toolbar, gives the region the focus before the command runs, so that the three engines act alike', async () => {
+  // Arrange
+  await drawSpecimen()
+  await putCaretInRegion()
+  const focusAtCommand: (Element | null)[] = []
+  editing.afterCommand = (): void => {
+    focusAtCommand.push(document.activeElement)
+  }
+  const bold = formatButton('Bold')
+  bold.focus()
+
+  // Act
+  await act(async () => {
+    bold.click()
+  })
+
+  // Assert
+  expect(focusAtCommand).toEqual([region()])
+  expect(document.activeElement).toBe(region())
 })
 
 test('a press on the toolbar is cancelled, so that the text keeps the selection the command acts on', async () => {

@@ -12,6 +12,8 @@ export interface Format {
   readonly command: string
   /** The letter that, with Ctrl or Cmd, applies it; `null` for a format with no shortcut. */
   readonly shortcutLetter: 'b' | 'i' | 'u' | null
+  /** Whether the format is a kind of list: a list command moves the text into new blocks, where Chromium loses the caret. */
+  readonly isList: boolean
 }
 
 /** Which formats are on at the caret: the state of every button, as the page reads it from the browser. */
@@ -26,25 +28,40 @@ type Block =
 
 /** The formats of the toolbar, in the order it shows them: three marks of text, then two kinds of list. */
 export const FORMATS: readonly Format[] = [
-  { id: 'bold', label: 'Bold', command: 'bold', shortcutLetter: 'b' },
-  { id: 'italic', label: 'Italic', command: 'italic', shortcutLetter: 'i' },
+  {
+    id: 'bold',
+    label: 'Bold',
+    command: 'bold',
+    shortcutLetter: 'b',
+    isList: false,
+  },
+  {
+    id: 'italic',
+    label: 'Italic',
+    command: 'italic',
+    shortcutLetter: 'i',
+    isList: false,
+  },
   {
     id: 'underline',
     label: 'Underline',
     command: 'underline',
     shortcutLetter: 'u',
+    isList: false,
   },
   {
     id: 'bulleted-list',
     label: 'Bulleted list',
     command: 'insertUnorderedList',
     shortcutLetter: null,
+    isList: true,
   },
   {
     id: 'numbered-list',
     label: 'Numbered list',
     command: 'insertOrderedList',
     shortcutLetter: null,
+    isList: true,
   },
 ]
 
@@ -181,10 +198,11 @@ export function isDocumentEmpty(root: Element): boolean {
 }
 
 /**
- * Escapes the characters that HTML reads as markup.
+ * Escapes the characters that HTML reads as markup, and turns the no-break space that an engine types for a space at
+ * the end of a line into the plain space it stands for, so that the three engines keep the same text.
  *
  * @param text - Plain text.
- * @returns The text with `&`, `<` and `>` as entities.
+ * @returns The text with `&`, `<` and `>` as entities and no no-break space.
  *
  * @example
  * ```ts
@@ -193,6 +211,7 @@ export function isDocumentEmpty(root: Element): boolean {
  */
 function escapeText(text: string): string {
   return text
+    .replace(/ /gu, ' ')
     .replace(/&/gu, '&amp;')
     .replace(/</gu, '&lt;')
     .replace(/>/gu, '&gt;')

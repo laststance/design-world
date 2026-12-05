@@ -45,7 +45,7 @@ export function DayCell({
   // A day of a neighbouring month is only there to keep the week whole
   if (startOfMonth(date) !== visibleMonth) {
     return (
-      <td className="p-0.5" role="gridcell">
+      <td className="p-0" role="gridcell">
         <span aria-hidden="true" className={OUTSIDE_DAY_CLASS}>
           {dayNumber}
         </span>
@@ -56,7 +56,7 @@ export function DayCell({
   return (
     <td
       aria-selected={markOf(selection, date) !== null}
-      className="p-0.5"
+      className="p-0"
       role="gridcell"
     >
       <button

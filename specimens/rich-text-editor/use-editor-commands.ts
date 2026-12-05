@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react'
 import type { ClipboardEvent, Dispatch, KeyboardEvent, RefObject } from 'react'
 
+import { placeCaretAtTextOffset, textOffsetOfCaret } from './caret-position.ts'
 import {
   formatForShortcut,
   isDocumentEmpty,
@@ -32,20 +33,21 @@ interface EditorCommands {
 }
 
 /**
- * Puts the caret in the region when it is somewhere else: an editing command acts on the selection of the page, so a
- * button pressed before the reader ever clicked in the text would act on nothing.
+ * Gives the region the focus when something else has it. An editing command acts on the selection of the page: Chromium and
+ * WebKit move the focus to the editing region themselves when a command runs from a toolbar button, and Firefox leaves
+ * it on the button. Focusing the region first makes the three alike: the reader's selection is kept, a reader who never
+ * clicked in the text gets a caret at its start, and the focus is in the text afterwards, where typing goes on.
  *
  * @param region - The editing region.
  *
  * @example
  * ```ts
- * placeCaretIn(region) // the region has the focus and a caret
+ * focusRegion(region) // the region has the focus, with the selection it had
  * ```
  */
-function placeCaretIn(region: HTMLElement): void {
-  const anchor = document.getSelection()?.anchorNode ?? null
-  // A selection already inside the region is the reader's: it is left where it is
-  if (anchor === null || !region.contains(anchor)) {
+function focusRegion(region: HTMLElement): void {
+  // A region that has the focus already keeps it, with its caret or its selection
+  if (document.activeElement !== region) {
     region.focus()
   }
 }
@@ -114,8 +116,14 @@ export function useEditorCommands(
       if (region === null) {
         return
       }
-      placeCaretIn(region)
+      focusRegion(region)
+      // A list command moves the text into new blocks, and Chromium leaves the caret at the start of the first one
+      const caret = format.isList ? textOffsetOfCaret(region) : null
       runCommand(format.command)
+      // A caret is put back at its place in the text; a mark is not, because setting the selection drops the style typed next
+      if (caret !== null) {
+        placeCaretAtTextOffset(region, caret)
+      }
       const marks = marksFrom(isCommandOn)
       readRegion(sentenceForToggle(format, marks[format.id]))
     },

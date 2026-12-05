@@ -37,7 +37,7 @@ export const PINNED_DAY_CLASS = {
 } as const
 
 /** A day of the month before or after, drawn for the sake of whole weeks: faint, and never a button. */
-export const OUTSIDE_DAY_CLASS = `${DAY_SHAPE_CLASS} text-neutral-500`
+export const OUTSIDE_DAY_CLASS = `${DAY_SHAPE_CLASS} text-neutral-400`
 
 /** The dot under a day's number that stands for its events: it turns dark on a filled day. */
 export const EVENT_DOT_CLASS =
@@ -60,7 +60,7 @@ export const WEEKDAY_CLASS =
 
 /** The panel that holds the calendar: a bordered surface with room around the grid. */
 export const CALENDAR_PANEL_CLASS =
-  'flex w-full max-w-sm flex-col gap-3 rounded-xl border border-white/10 bg-neutral-950 p-3'
+  'flex w-full max-w-sm flex-col gap-3 rounded-xl border border-white/10 bg-neutral-950 p-1.5'
 
 /** The list of the focused day's events, the words that the dots stand for. */
 export const EVENT_LIST_CLASS =

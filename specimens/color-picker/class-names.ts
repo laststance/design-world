@@ -76,9 +76,12 @@ export const SWATCH_GRID_CLASS = 'flex flex-wrap gap-2'
 export const CONTRAST_ROW_CLASS =
   'flex items-center gap-3 text-sm text-neutral-100'
 
-/** The sample of text on the colour, in the contrast note. */
-export const CONTRAST_SAMPLE_CLASS =
-  'inline-flex h-10 w-14 shrink-0 items-center justify-center rounded-md border border-white/20 text-base font-bold'
+/** The shape of a sample of text on the colour: a box with the letters in the middle. */
+export const CONTRAST_SAMPLE_SHAPE_CLASS =
+  'inline-flex h-10 items-center justify-center rounded-md border border-white/20 text-xl font-bold'
+
+/** The sample of text on the colour, in the contrast note: a fixed width, so that the lines of the note line up. */
+export const CONTRAST_SAMPLE_CLASS = `${CONTRAST_SAMPLE_SHAPE_CLASS} w-14 shrink-0`
 
 /** What a picker that is off looks like: dimmed, and nothing in it takes the pointer. */
 export const DISABLED_CLASS = 'pointer-events-none opacity-40'

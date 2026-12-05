@@ -4,7 +4,7 @@ import { CheckIcon } from '../shared/popup-icons.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
 import {
-  CONTRAST_SAMPLE_CLASS,
+  CONTRAST_SAMPLE_SHAPE_CLASS,
   DISABLED_CLASS,
   FIELD_SHADE_GRADIENT,
   HUE_GRADIENT,
@@ -85,9 +85,9 @@ function GradeSample({
   readonly grade: string
 }): ReactElement {
   return (
-    <span className="flex flex-col items-center gap-1 text-xs text-neutral-200">
+    <span className="flex min-w-0 flex-col items-center gap-1 text-center text-xs text-neutral-200">
       <span
-        className={CONTRAST_SAMPLE_CLASS}
+        className={`${CONTRAST_SAMPLE_SHAPE_CLASS} w-full`}
         style={{ backgroundColor: '#f0e442', color: ink }}
       >
         Aa

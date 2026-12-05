@@ -255,3 +255,14 @@ test('markup a paste carried is unwrapped to its text, and characters that read 
   // Assert
   expect(kept).toBe('<p>a &lt; b &amp; link red</p>')
 })
+
+test('the no-break space an engine types for a space at the end of a line is kept as a plain space', () => {
+  // Arrange
+  const region = regionOf('<p>Pack&nbsp;<b>light</b></p>')
+
+  // Act
+  const kept = keptDocumentOf(region)
+
+  // Assert
+  expect(kept).toBe('<p>Pack <strong>light</strong></p>')
+})
