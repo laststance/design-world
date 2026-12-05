@@ -13,12 +13,22 @@ describedAs:
   - 'what the eye uses to decide that a big number and a small label sit on the same line'
   - 'the reference that makes a price and its tiny unit look like one piece of text even though their boxes differ in height'
   - 'the thing that is off when an icon next to a word looks a little too high or too low'
+  - large amount next to small cents that float too high
+  - title and small label in one row looking off when centred
+  - what mixed-size lettering on a single row has to share to look tidy
+  - making different sized words on one line sit level at their bottoms
+  - vertical-align setting that makes inline items rest on the same imaginary floor
 describedAsJa:
   - '罫線の入った紙に書くときの線で、g や y のしっぽはその下にぶら下がる'
   - 'ほとんどの文字の下端が乗っている、目に見えない線'
   - '大きな数字と小さなラベルが同じ行にあると目が判断するときの手がかり'
   - '金額と小さな単位を、箱の高さが違っても一続きの文に見せてくれる基準の線'
   - '単語の横のアイコンが少し高く、または低く見えるときにずれているもの'
+  - 大きな金額と小さな円マークを並べたとき、下端の高さが合わない違和感
+  - 見出しの横の小さなラベルを縦中央に置くと、なんとなくずれて見える
+  - 異なる文字サイズが一行に混ざっても、足元が一直線にそろう仕組み
+  - ボタンの文字とアイコンの縦位置が微妙に合わないときに見直す基準
+  - CSSのvertical-alignで、行内の要素を同じ地面に立たせる指定
 notTheSameAs:
   - entry: baseline-grid
     difference: 'a rhythm of horizontal lines that every line of text in a layout lands on; the baseline is the one line that a single run of text stands on'
@@ -114,11 +124,41 @@ search:
     - too
     - high
     - low
+    - large
+    - amount
+    - cents
+    - float
+    - title
+    - row
+    - looking
+    - centred
+    - mixed-size
+    - lettering
+    - single
+    - has
+    - share
+    - tidy
+    - making
+    - different
+    - sized
+    - words
+    - level
+    - vertical-align
+    - setting
+    - inline
+    - items
+    - imaginary
+    - floor
     - 罫線の入った紙に書くときの線で、g や y のしっぽはその下にぶら下がる
     - ほとんどの文字の下端が乗っている、目に見えない線
     - 大きな数字と小さなラベルが同じ行にあると目が判断するときの手がかり
     - 金額と小さな単位を、箱の高さが違っても一続きの文に見せてくれる基準の線
     - 単語の横のアイコンが少し高く、または低く見えるときにずれているもの
+    - 大きな金額と小さな円マークを並べたとき、下端の高さが合わない違和感
+    - 見出しの横の小さなラベルを縦中央に置くと、なんとなくずれて見える
+    - 異なる文字サイズが一行に混ざっても、足元が一直線にそろう仕組み
+    - ボタンの文字とアイコンの縦位置が微妙に合わないときに見直す基準
+    - CSSのvertical-alignで、行内の要素を同じ地面に立たせる指定
 ---
 
 <EntryPage />

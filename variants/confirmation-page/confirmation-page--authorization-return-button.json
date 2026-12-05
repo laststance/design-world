@@ -1,0 +1,15 @@
+{
+  "id": "confirmation-page--authorization-return-button",
+  "entry": "confirmation-page",
+  "title": "Return to the app button",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Tells the reader the tab can be closed and still offers one button that brings the desktop app forward, so both kinds of reader are served.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "confirmation-page/return-to-app.html",
+  "position": 4,
+  "sourceHash": "67e25c3d3a502c76fdb64b53c78f43534cfac4ae5aa1a0ab3c4ef460cb7db554"
+}

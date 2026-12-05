@@ -15,12 +15,22 @@ describedAs:
   - 'the exact number of pixels at which a page turns from one column into two'
   - 'the sizes like 640, 768 and 1024 pixels that frameworks name sm, md and lg'
   - 'the moment when I make a window narrower and the sidebar suddenly drops underneath'
+  - pixel widths where my CSS switches from phone styles to larger ones
+  - a single set of cut-off widths reused across the whole product
+  - pick cut-offs where the layout gets squeezed instead of copying device sizes
+  - top links collapsing into a button when the screen gets narrow
+  - three columns on a monitor but one column on a handset
 describedAsJa:
   - '1列から3列へ、のように、ページが並びを変える窓の幅'
   - '携帯向けの配置がタブレット向けに切り替わる境目'
   - 'ページが1列から2列に変わる、ちょうどのピクセル数'
   - '640、768、1024ピクセルのように、フレームワークがsm、md、lgと呼ぶ大きさ'
   - '窓を狭くしたとき、横にあった帯が突然下へ落ちる瞬間'
+  - CSSで、スマホ用とパソコン用の見た目を切り替える画面幅の数字
+  - プロダクト全体で同じ数値を使い回す、画面幅の区切りの一覧
+  - 端末の種類ではなく、内容が窮屈になる幅で切り替えを決める考え方
+  - 横幅を狭めていくと、ナビゲーションのリンクがボタンにまとまる境目
+  - モニターでは三列なのに、携帯では一列になる、その切り替わり地点
 notTheSameAs: []
 usedFor: 'Teams meet them whenever a design has to work on a phone, a tablet and a desktop monitor, as a menu folds away or one column becomes three. One short shared list of widths keeps every screen of a product changing at the same points. They hold up best when chosen where the content starts to look cramped, not at the sizes of popular devices.'
 checks:
@@ -90,11 +100,46 @@ search:
     - suddenly
     - drops
     - underneath
+    - pixel
+    - my
+    - css
+    - switches
+    - styles
+    - larger
+    - ones
+    - single
+    - set
+    - cut-off
+    - reused
+    - across
+    - whole
+    - product
+    - pick
+    - cut-offs
+    - gets
+    - squeezed
+    - instead
+    - copying
+    - device
+    - top
+    - links
+    - collapsing
+    - button
+    - screen
+    - narrow
+    - columns
+    - monitor
+    - handset
     - 1列から3列へ、のように、ページが並びを変える窓の幅
     - 携帯向けの配置がタブレット向けに切り替わる境目
     - ページが1列から2列に変わる、ちょうどのピクセル数
     - 640、768、1024ピクセルのように、フレームワークがsm、md、lgと呼ぶ大きさ
     - 窓を狭くしたとき、横にあった帯が突然下へ落ちる瞬間
+    - CSSで、スマホ用とパソコン用の見た目を切り替える画面幅の数字
+    - プロダクト全体で同じ数値を使い回す、画面幅の区切りの一覧
+    - 端末の種類ではなく、内容が窮屈になる幅で切り替えを決める考え方
+    - 横幅を狭めていくと、ナビゲーションのリンクがボタンにまとまる境目
+    - モニターでは三列なのに、携帯では一列になる、その切り替わり地点
 ---
 
 <EntryPage />

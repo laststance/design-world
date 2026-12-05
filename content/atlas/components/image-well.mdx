@@ -13,12 +13,22 @@ describedAs:
   - 'the spot on a profile page where you click to pick a new face picture'
   - 'a square placeholder with a little picture icon that lights up when an image is dragged over it'
   - 'the box where you can paste a screenshot and see it appear in the same place'
+  - photo box rejecting an oversized file while keeping the old photo
+  - accepts a file dragged from the desktop or pasted from the clipboard
+  - press Delete to clear the portrait on an account page
+  - cover slot of a store listing where what you see is saved
+  - only dragged files light it up, not dragged text
 describedAsJa:
   - '設定ページで、自分の写真をドロップして入れる四角い枠'
   - '今の写真を見せていて、新しい画像をドラッグして重ねると入れ替わる枠'
   - 'プロフィール画面で、クリックして新しい顔写真を選ぶ場所'
   - '小さな画像のアイコンが入っていて、画像を近づけると光る正方形'
   - 'スクリーンショットを貼り付けると、その場にすぐ表示される画像の箱'
+  - 大きすぎる写真やファイル形式が違うものは、元の写真を残したまま断る入力枠
+  - デスクトップから落としたり、クリップボードから貼ったりして差し替える四角
+  - アカウント画面で、顔写真を読み込み中に回る表示が出る、置き換え用の枠
+  - Deleteキーで今の写真を外せて、外したことが文字で知らされる欄
+  - 商品の表紙を一枚だけ登録する、見えている写真がそのまま保存される枠
 notTheSameAs:
   - entry: file-upload
     difference: 'adds files of any kind and lists them as rows with their progress; an image well shows one picture as its value and has no list'
@@ -91,11 +101,40 @@ search:
     - appear
     - same
     - place
+    - rejecting
+    - oversized
+    - file
+    - keeping
+    - old
+    - accepts
+    - desktop
+    - pasted
+    - clipboard
+    - press
+    - delete
+    - clear
+    - portrait
+    - account
+    - cover
+    - slot
+    - store
+    - listing
+    - what
+    - saved
+    - only
+    - files
+    - light
+    - text
     - 設定ページで、自分の写真をドロップして入れる四角い枠
     - 今の写真を見せていて、新しい画像をドラッグして重ねると入れ替わる枠
     - プロフィール画面で、クリックして新しい顔写真を選ぶ場所
     - 小さな画像のアイコンが入っていて、画像を近づけると光る正方形
     - スクリーンショットを貼り付けると、その場にすぐ表示される画像の箱
+    - 大きすぎる写真やファイル形式が違うものは、元の写真を残したまま断る入力枠
+    - デスクトップから落としたり、クリップボードから貼ったりして差し替える四角
+    - アカウント画面で、顔写真を読み込み中に回る表示が出る、置き換え用の枠
+    - Deleteキーで今の写真を外せて、外したことが文字で知らされる欄
+    - 商品の表紙を一枚だけ登録する、見えている写真がそのまま保存される枠
 ---
 
 <EntryPage />

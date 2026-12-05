@@ -15,12 +15,22 @@ describedAs:
   - 'the blue box that jumps from link to link when I press the Tab key'
   - 'a thick outline that shows where I am when I am not using a mouse'
   - 'the frame that wraps whichever control I land on with the Tab or arrow keys'
+  - accessibility audit says keyboard users cannot tell their position
+  - border vanishes on mouse clicks yet shows when I press Tab
+  - stripping the browser's default highlight made keyboard use impossible
+  - something visible so pressing Enter does not hit the wrong control
+  - edge of the marker chopped off by a parent that hides overflow
 describedAsJa:
   - 'キーボードで選んだ部品を囲む線'
   - 'タブで移ると光る枠'
   - 'Tabキーを押すたびに、次のリンクへ移っていく青い枠'
   - 'マウスを使わないときに、今どこにいるかを示す太い縁取り'
   - '矢印キーで選んだ項目を囲んで、今ここだと示す縁'
+  - キーボードだけで操作する人が、今どこを操作中か見失わないための目印
+  - マウスでクリックしたときは出ないのに、Tabで来たときだけ出る囲み
+  - CSSで標準の縁取りを消したらキーボード操作が分かりにくくなった問題
+  - ダークテーマでも見える色で、現在のボタンやリンクを示す縁の線
+  - Enterを押したらどれが反応するのか、押す前に分かるようにする表示
 notTheSameAs: []
 usedFor: 'A person who moves through a page with the Tab key needs a sign of where they are among many buttons, links and fields. The ring marks the one control that will react to the next key press. That is orientation for keyboard users, and also protection against mistakes: Enter on the wrong control does the wrong thing. Mouse users rarely see it on buttons, so the page stays calm for them.'
 checks:
@@ -83,11 +93,48 @@ search:
     - land
     - arrow
     - keys
+    - accessibility
+    - audit
+    - says
+    - users
+    - cannot
+    - tell
+    - their
+    - position
+    - border
+    - vanishes
+    - clicks
+    - yet
+    - stripping
+    - browser's
+    - default
+    - highlight
+    - made
+    - use
+    - impossible
+    - something
+    - visible
+    - pressing
+    - enter
+    - does
+    - hit
+    - wrong
+    - edge
+    - marker
+    - chopped
+    - parent
+    - hides
+    - overflow
     - キーボードで選んだ部品を囲む線
     - タブで移ると光る枠
     - Tabキーを押すたびに、次のリンクへ移っていく青い枠
     - マウスを使わないときに、今どこにいるかを示す太い縁取り
     - 矢印キーで選んだ項目を囲んで、今ここだと示す縁
+    - キーボードだけで操作する人が、今どこを操作中か見失わないための目印
+    - マウスでクリックしたときは出ないのに、Tabで来たときだけ出る囲み
+    - CSSで標準の縁取りを消したらキーボード操作が分かりにくくなった問題
+    - ダークテーマでも見える色で、現在のボタンやリンクを示す縁の線
+    - Enterを押したらどれが反応するのか、押す前に分かるようにする表示
 ---
 
 <EntryPage />

@@ -3,6 +3,9 @@ import { readdirSync } from 'node:fs'
 /** The folder the review build writes its files into (`pnpm build:review`). */
 const REVIEW_OUTPUT = new URL('../../dist/', import.meta.url)
 
+/** The folder of the page tree's fragments: the rows of each closed group, which Blume writes as partial pages. */
+const PAGE_TREE_FRAGMENTS = 'blume-nav/'
+
 /** A page's own file: the `index.html` of its folder, which its address leaves out. */
 const FOLDER_PAGE = /(?:^|\/)index\.html$/u
 
@@ -39,6 +42,8 @@ export function builtAddresses(ending: '.html' | '.json' | '.md'): string[] {
     encoding: 'utf8',
   })
     .filter((file) => file.endsWith(ending))
+    // The rows of a closed group of the page tree are partials that a page fetches, no page a reader opens
+    .filter((file) => !file.startsWith(PAGE_TREE_FRAGMENTS))
     .map((file) =>
       // A page is asked for by its folder, any other file by its name
       ending === '.html'

@@ -13,12 +13,22 @@ describedAs:
   - 'a set of boxes that complains in red when I leave something out and only sends once everything is right'
   - 'a list of problems at the top where each line jumps to the box I need to fix'
   - 'the whole panel of questions that shows a spinner on its button while it sends my answers'
+  - checkout screen that gathers several answers and posts them in one go
+  - survey that will not go through until required answers are given
+  - message above the boxes counting how many mistakes are left to fix
+  - server rejects an answer and the error appears under the right box
+  - stop double submissions when someone taps send twice
 describedAsJa:
   - '質問と入力欄が並び、いちばん下のボタンで全部まとめて送る画面'
   - '名前とメールアドレスを入れて「参加する」を押す登録の画面'
   - '入れ忘れると赤く知らせてきて、全部そろうまで送れない入力欄のまとまり'
   - '画面の上に問題の一覧が出て、各行を押すと直す入力欄へ飛べるもの'
   - '送信中はボタンにぐるぐるが回り、入力欄が一斉に触れなくなる質問の一式'
+  - アンケートや申込みのように、複数の答えを集めて最後に一度だけ送る画面
+  - 必須項目が空のまま送ろうとすると、最初の誤りの欄へカーソルが移る
+  - サーバーに断られた内容が、該当する欄の近くに赤い文字で出る
+  - 送信ボタンを二回押しても二重に送られないようにしたい
+  - 決済や会員登録で、入力ミスの件数を上にまとめて知らせる画面
 notTheSameAs:
   - entry: form-field
     difference: 'one labelled control with its helper line and error; a form is the whole set of them under one submit'
@@ -99,11 +109,43 @@ search:
     - shows
     - spinner
     - answers
+    - checkout
+    - gathers
+    - several
+    - posts
+    - go
+    - survey
+    - will
+    - required
+    - given
+    - message
+    - above
+    - counting
+    - many
+    - mistakes
+    - left
+    - server
+    - rejects
+    - answer
+    - error
+    - appears
+    - stop
+    - double
+    - submissions
+    - someone
+    - taps
+    - send
+    - twice
     - 質問と入力欄が並び、いちばん下のボタンで全部まとめて送る画面
     - 名前とメールアドレスを入れて「参加する」を押す登録の画面
     - 入れ忘れると赤く知らせてきて、全部そろうまで送れない入力欄のまとまり
     - 画面の上に問題の一覧が出て、各行を押すと直す入力欄へ飛べるもの
     - 送信中はボタンにぐるぐるが回り、入力欄が一斉に触れなくなる質問の一式
+    - アンケートや申込みのように、複数の答えを集めて最後に一度だけ送る画面
+    - 必須項目が空のまま送ろうとすると、最初の誤りの欄へカーソルが移る
+    - サーバーに断られた内容が、該当する欄の近くに赤い文字で出る
+    - 送信ボタンを二回押しても二重に送られないようにしたい
+    - 決済や会員登録で、入力ミスの件数を上にまとめて知らせる画面
 ---
 
 <EntryPage />

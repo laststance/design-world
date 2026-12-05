@@ -15,12 +15,22 @@ describedAs:
   - 'a fixed frame around a changing picture, where the frame is the header, the menu and the footer'
   - 'the reason an opened menu stays open and the music keeps playing when you move to another screen'
   - 'the outer structure of a web app that is loaded once and from then on only has its middle replaced'
+  - cached chrome of a web app so repeat visits open instantly
+  - search text still typed in the top bar after I go to another screen
+  - dashboard with one navigation and footer wrapped around every report
+  - link past the permanent navigation on every destination
+  - mail client whose folder list stays put while I open messages
 describedAsJa:
   - 'どのページへ移っても動かずに残る、上の帯と横のメニューと下の帯でできた枠'
   - 'アプリを開いた瞬間に先に出てくる、中身がまだ届く前の外側の部分'
   - '中央だけが入れ替わり、まわりのメニューや見出しはそのままの画面の作り'
   - '別の画面へ進んでも、開いたメニューや再生中の音楽が途切れない土台になる枠'
   - '一度だけ読み込んで使い続ける外側と、そのつど差し替わる内側とに分けた構成'
+  - サービスワーカーで枠だけを保存しておき、二回目からすぐ表示させる作り
+  - 別の画面に移っても、上の検索バーに入れた文字が消えない理由
+  - どのレポートを開いても、ナビゲーションとフッターが同じまま囲んでいる管理画面
+  - どの行き先でも、繰り返し出るナビを飛ばして本文へ移れるリンク
+  - メールソフトで別のメッセージを開いても、フォルダ一覧が入れ替わらない構成
 notTheSameAs:
   - entry: site-header
     difference: 'one strip at the top of a page; the shell is the whole persistent frame around the content, with the navigation and the footer as well, and it survives a move to another destination'
@@ -97,11 +107,43 @@ search:
     - loaded
     - only
     - replaced
+    - cached
+    - chrome
+    - repeat
+    - visits
+    - instantly
+    - search
+    - text
+    - still
+    - typed
+    - i
+    - dashboard
+    - one
+    - navigation
+    - wrapped
+    - every
+    - report
+    - link
+    - past
+    - permanent
+    - destination
+    - mail
+    - client
+    - whose
+    - folder
+    - list
+    - put
+    - messages
     - どのページへ移っても動かずに残る、上の帯と横のメニューと下の帯でできた枠
     - アプリを開いた瞬間に先に出てくる、中身がまだ届く前の外側の部分
     - 中央だけが入れ替わり、まわりのメニューや見出しはそのままの画面の作り
     - 別の画面へ進んでも、開いたメニューや再生中の音楽が途切れない土台になる枠
     - 一度だけ読み込んで使い続ける外側と、そのつど差し替わる内側とに分けた構成
+    - サービスワーカーで枠だけを保存しておき、二回目からすぐ表示させる作り
+    - 別の画面に移っても、上の検索バーに入れた文字が消えない理由
+    - どのレポートを開いても、ナビゲーションとフッターが同じまま囲んでいる管理画面
+    - どの行き先でも、繰り返し出るナビを飛ばして本文へ移れるリンク
+    - メールソフトで別のメッセージを開いても、フォルダ一覧が入れ替わらない構成
 ---
 
 <EntryPage />

@@ -28,7 +28,11 @@ publicHoistPattern:
 # describes the thing in other words than the page ("photo" for "picture", "circular" for "round"), so each English word is
 # also indexed as the name of the group of words that stand for it (SYNONYM_GROUPS of search/words.ts), and a question
 # typed in Japanese asks in English as well, through a vocabulary of interface words (JAPANESE_VOCABULARY): the text of a
-# page is English, and its Japanese phrases are five short lines. The dialog's marks stay on the query's own words.
+# page is English, and its Japanese phrases are short lines. Round 3 added: the share of the question's weight counts
+# squared (COVERAGE_POWER), an American spelling folds to the British one (foldSpelling, the pairs of
+# lib/writing-rules.ts), a lone little word still being typed ("an", "for") matches by its first letters
+# (isDroppedLittleWord), a page whose title is the whole question comes first (nameOf), and the vocabulary holds the
+# words people say instead of a name. The dialog's marks stay on the query's own words.
 # lib/blume-search.test.ts and scripts/blume-search-patch.test.ts fail on a Blume without it.
 # The same patch changes what a reader sees of a search (components/layout/Search.astro, components/layout/search/types.ts,
 # search/words.ts, and the plain text of a page in dist/cli/chunk-mpx8er7q.js). The dialog's mark (highlight) stood on
@@ -58,6 +62,12 @@ publicHoistPattern:
 # suggests excluding the guards from axe, which this site does not do). The patch keeps the role and gives the
 # guard the name "Focus boundary" with it; a guard that stays aria-hidden has none, and a name its caller passes wins.
 # scripts/base-ui-focus-guard-patch.test.ts fails on a Base UI without it.
+# Blume's page tree (src/components/layout/NavTree.astro) in the `group` display put a link to the group's own page inside
+# the group's <summary>: a control inside a control, which axe reports as nested-interactive on every page (a serious
+# violation), and two stops of the keyboard for one row. The patch keeps the link out of the summary and shows the group's
+# own page as the first row inside the group, named Overview, in the markup the server writes (so a closed group whose
+# rows are fetched has it too). scripts/blume-page-tree-patch.test.ts and tests/site/page-tree.spec.ts fail on a Blume
+# without it.
 patchedDependencies:
   '@astrojs/react-renderer@0.1.3': scripts/patches/@astrojs__react-renderer@0.1.3.patch
   '@base-ui/react@1.9.0': scripts/patches/@base-ui__react@1.9.0.patch

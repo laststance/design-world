@@ -14,12 +14,22 @@ describedAs:
   - 'the small menu under an empty text box that offers your own name and address from last time'
   - 'a checkout page that is complete before you have typed a single letter'
   - 'the blue or yellow tint on a text box that already holds the right answer before you touched it'
+  - saved contact details the browser inserts so I need not retype them
+  - attribute values telling the browser what kind of data an input wants
+  - site stops saved entries working, so I type my details every time
+  - tapping one field fills the whole form in one go
+  - why my stored phone number does not show up on some forms
 describedAsJa:
   - '空の入力欄の下に出る小さな一覧から自分の名前を選ぶと、ページ中の欄に住所もメールも電話番号も入る仕組み'
   - '自分で打っていないのに、入力欄が薄い青色に染まって中身が入っている様子'
   - '前回使った名前や住所を、入力欄の下に小さく候補として出してくれる表示'
   - '一文字も打たないうちに、購入ページの欄が全部埋まっている状態'
   - '最初から正しい答えが入っていて、背景が青や黄色っぽく変わる入力欄'
+  - 保存してある連絡先を、ブラウザが入力欄へ一括で入れてくれる便利機能
+  - 入力項目に正しい属性値を付けて、ブラウザに何の欄か伝える書き方
+  - 貼り付けも保存情報も禁止されていて、毎回手で打たされる不便なフォーム
+  - 最初の欄をタップすると、氏名から電話番号まで一度に埋まる
+  - サイトによって保存したはずの電話番号が出てこない原因を知りたい
 notTheSameAs:
   - entry: address-autocomplete
     difference: 'asks a remote address database as the person types, where autofill reuses what the browser already stores'
@@ -108,11 +118,50 @@ search:
     - right
     - answer
     - touched
+    - saved
+    - contact
+    - details
+    - inserts
+    - i
+    - need
+    - retype
+    - attribute
+    - values
+    - telling
+    - what
+    - kind
+    - data
+    - input
+    - wants
+    - site
+    - stops
+    - entries
+    - working
+    - type
+    - my
+    - tapping
+    - one
+    - field
+    - fills
+    - whole
+    - go
+    - why
+    - stored
+    - number
+    - does
+    - show
+    - some
+    - forms
     - 空の入力欄の下に出る小さな一覧から自分の名前を選ぶと、ページ中の欄に住所もメールも電話番号も入る仕組み
     - 自分で打っていないのに、入力欄が薄い青色に染まって中身が入っている様子
     - 前回使った名前や住所を、入力欄の下に小さく候補として出してくれる表示
     - 一文字も打たないうちに、購入ページの欄が全部埋まっている状態
     - 最初から正しい答えが入っていて、背景が青や黄色っぽく変わる入力欄
+    - 保存してある連絡先を、ブラウザが入力欄へ一括で入れてくれる便利機能
+    - 入力項目に正しい属性値を付けて、ブラウザに何の欄か伝える書き方
+    - 貼り付けも保存情報も禁止されていて、毎回手で打たされる不便なフォーム
+    - 最初の欄をタップすると、氏名から電話番号まで一度に埋まる
+    - サイトによって保存したはずの電話番号が出てこない原因を知りたい
 ---
 
 <EntryPage />

@@ -1,0 +1,359 @@
+<main class="sp" id="sp-top">
+  <h1>Color token</h1>
+  <p class="lead">
+    A colour decision stored once under a name and asked for by that name
+    everywhere. Change the value behind the name and every place that asks for
+    it follows. Pick a brand colour and watch one token move four things.
+  </p>
+  <fieldset class="choice">
+    <legend>Point <code>color.accent</code> at</legend>
+    <div class="opts">
+      <label class="opt"
+        ><input class="vh" type="radio" name="brand" id="b-blue" checked /><span
+          >blue.600</span
+        ></label
+      >
+      <label class="opt"
+        ><input class="vh" type="radio" name="brand" id="b-orange" /><span
+          >orange.600</span
+        ></label
+      >
+      <label class="opt"
+        ><input class="vh" type="radio" name="brand" id="b-green" /><span
+          >green.600</span
+        ></label
+      >
+    </div>
+  </fieldset>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Four places that ask for the token</h2>
+      <div
+        class="mock"
+        role="img"
+        aria-label="A small made-up screen: a filled button, a link, a focus ring and a selected row, all drawn in the accent token, and one badge that still uses a primitive directly"
+      >
+        <span class="m-btn">Save changes</span>
+        <span class="m-link">View history</span>
+        <span class="m-ring">Focus ring</span>
+        <span class="m-row">Selected row</span>
+        <span class="m-stuck">Reads blue.600 directly</span>
+      </div>
+      <p class="note">
+        The four use <code>color.accent</code>. The last one reached past it to
+        <code>blue.600</code>, so it stays blue when the token moves: exactly
+        the coupling a token is meant to remove.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">The tiers behind the name</h2>
+      <pre class="code mode m-blue">
+primitive   blue.600 = #1f5fd1
+semantic    color.accent = {blue.600}
+component   button.background = {color.accent}</pre>
+      <pre class="code mode m-orange">
+primitive   orange.600 = #b84e00
+semantic    color.accent = {orange.600}
+component   button.background = {color.accent}</pre>
+      <pre class="code mode m-green">
+primitive   green.600 = #1a7a43
+semantic    color.accent = {green.600}
+component   button.background = {color.accent}</pre>
+      <p class="note">
+        A primitive is named for what the colour is. A semantic token is named
+        for the job and holds a reference to a primitive. A component asks for
+        the semantic token only, so a retheme is one edit instead of a search
+        for a hex value that was also wrong in three places.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">Names worth avoiding</h2>
+      <div class="two">
+        <div>
+          <p class="cap">Describes the job</p>
+          <ul class="names good">
+            <li><code>color.accent</code></li>
+            <li><code>surface.subtle</code></li>
+            <li><code>text.danger</code></li>
+          </ul>
+        </div>
+        <div>
+          <p class="cap">Records a colour or a migration</p>
+          <ul class="names bad">
+            <li><code>blue.600</code> used in a component</li>
+            <li><code>color.primary.new.2</code></li>
+            <li>five aliases to reach one hex value</li>
+          </ul>
+        </div>
+      </div>
+      <p class="note">
+        The same set also has to reach CSS custom properties, a design tool's
+        variables and native code, which is why tokens have a shared file format
+        with typed values and explicit references.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .cap {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+
+  /* The toggle: a fieldset of radio buttons or check boxes drawn as pills */
+  .sp .choice {
+    min-width: 0;
+    margin: 0;
+    border: 0;
+    padding: 0;
+  }
+  .sp .choice legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid #767676;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .opt:hover,
+  .sp .opt.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .opt:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #14243a;
+  }
+  .sp .opt:has(input:focus-visible),
+  .sp .opt.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt span::before {
+    content: '' / '\25CB  ';
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 8px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    vertical-align: -1px;
+  }
+  .sp .opt input:checked + span::before {
+    content: '' / '\25CF  ';
+    background: currentColor;
+  }
+  .sp .opt.chk span::before {
+    content: '' / '\25A1  ';
+    border-radius: 2px;
+  }
+  .sp .opt.chk input:checked + span::before {
+    content: '' / '\25A0  ';
+    background: currentColor;
+  }
+
+  /* A listing of made-up markup or values */
+  .sp .code {
+    margin: 0;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #0f0f0f;
+    color: #d4d4d4;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  /* The primitive the accent token points at; every consumer asks for --color-accent only. */
+  .sp {
+    --blue-600: #1f5fd1;
+    --orange-600: #b84e00;
+    --green-600: #1a7a43;
+    --color-accent: var(--blue-600);
+  }
+  .sp:has(#b-orange:checked) {
+    --color-accent: var(--orange-600);
+  }
+  .sp:has(#b-green:checked) {
+    --color-accent: var(--green-600);
+  }
+  .sp .mode {
+    display: none;
+  }
+  .sp:has(#b-blue:checked) .m-blue,
+  .sp:has(#b-orange:checked) .m-orange,
+  .sp:has(#b-green:checked) .m-green {
+    display: block;
+  }
+
+  /* A made-up screen on white: the dark accents give text contrast against it. */
+  .sp .mock {
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+    padding: 16px;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #1a1a1a;
+    font-size: 0.875rem;
+  }
+  .sp .m-btn {
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: var(--color-accent);
+    color: #ffffff;
+    font-weight: 600;
+  }
+  .sp .m-link {
+    color: var(--color-accent);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .sp .m-ring {
+    padding: 8px 14px;
+    border-radius: 8px;
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  .sp .m-row {
+    padding: 8px 12px;
+    border-left: 4px solid var(--color-accent);
+    background: #eef0f4;
+  }
+  .sp .m-stuck {
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--blue-600);
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  /* Good and bad names side by side. */
+  .sp .two {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 16px;
+  }
+  .sp .names {
+    display: grid;
+    gap: 6px;
+    margin: 6px 0 0;
+    padding-left: 18px;
+    font-size: 0.875rem;
+    color: #d4d4d4;
+  }
+</style>

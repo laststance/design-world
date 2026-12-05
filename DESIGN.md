@@ -43,7 +43,8 @@ time out instead of taking its token.
   kept is said in its row of Variants, not under the stage as well.
 - Text contrast is at least 4.5:1; marks of state are at least 3:1 and never colour alone.
 - Controls are at least 44px high and 44px wide on a device with a touch screen (`any-pointer: coarse`, so a laptop
-  with a touch screen counts): the site's own, Blume's rows and links, and the buttons inside a specimen. A specimen
+  with a touch screen counts), and at least 40px each way with a mouse ("Hit areas", below): the site's own, Blume's
+  rows and links, and the buttons inside a specimen (a specimen has no mouse rule of its own). A specimen
   keeps that size in its own window; where the stage scales the window (a fine primary pointer, as on such a laptop)
   its controls are drawn scaled with it, never under 0.85 of their size (37px), and "Open in a new tab" shows them at
   full size.
@@ -65,9 +66,14 @@ time out instead of taking its token.
 ## The frame
 
 - **Top bar** (`components/SiteHeader.astro`, as high as `--header-height` says: 4rem, 64px): the site's name at the
-  left, then the live sections as text links, then at the right the search field (Blume's search button shown as a
-  field, from 640px with the key that opens it at its end: ⌘K, or Ctrl K off an Apple device) and a dark grey "GitHub"
-  pill. The current section has heavier type and a 2px white bar under it. What sticks
+  left, then the live sections, then at the right the search field (Blume's search button shown as a field, from 640px
+  with the key that opens it at its end: ⌘K, or Ctrl K off an Apple device) and a dark grey "GitHub" pill. The current
+  section has heavier type and a 2px white bar at the bar's lower edge, under its words. **Every control of the bar is a
+  pill** ("The pill"): the name and the sections are pills with no ground of their own (`pill pill-bare`: transparent,
+  12px of side that a negative margin gives back, so that the bar's words stand where plain links would), so that one
+  shape is the focus mark of the whole bar, a capsule 40px high at 12px from the window's top, never cut by it, and one
+  answer to the pointer: a shade (`--s4`, `--line-2` on the dark pills) that fades in over `--dur-hint`, on the name
+  too. A section's link reaches the bar's whole height all the same (a part that draws nothing). What sticks
   under the bar follows that one value: the sidebar, the contents column, the menu, the place where a heading stops
   when a link scrolls to it, and the edge below which a change of page is drawn. Every page has this bar and no
   other: the documentation pages through Blume's layout, a page of the site's own (the "Page not found" page) through
@@ -87,8 +93,63 @@ time out instead of taking its token.
   from the window's corner, over the start of the top bar. The site's name and "Menu" are not painted while it shows,
   so that no part of them shows beside it; both keep their place and still take the keyboard, so the next Tab reaches
   the name.
-- **Sidebar**: Blume's page tree. "You are here" is a 2px white bar beside the row and heavier type, on top of the
-  row's shade.
+- **Sidebar**: Blume's page tree ("The page tree", below). "You are here" is a 2px white bar beside the row and
+  heavier type, on top of the row's shade.
+- **The page's height.** A page is at least the window high, with its footer at the foot, and it scrolls only when its
+  own words are longer: the footer is never what makes a short page scroll, whatever the footer's height. The page is a
+  column (`body`: the bar, the grid of the sidebar, the article and the contents, the footer) whose grid takes what the
+  window leaves; the sidebar and the contents column are as high as their words and no higher than the window under the
+  bar. Blume gave each the window's height under the bar, which put the footer under it, one footer below the fold, on
+  every short page (`/changelog`: 865px in a window of 800).
+
+## The page tree
+
+Blume's navigation: the sidebar from 64rem and the menu below it, one panel (`[data-blume-nav-drawer]`). Every group of it
+is a disclosure, so that a tree of 430 entries and more is a list of a few rows that the reader opens where they need it,
+and not a list of every row on every page (the review's C1: 788 links in a page, a menu 20,000px tall).
+
+- **A group opens and closes.** `navigation.sidebar.display` is `group` (`blume.config.ts`): each group is a native
+  `<details>` with a `<summary>`, so its state is the element's own, named to a screen reader without an attribute of
+  ours. Tab reaches the summary; Enter and Space open and close it. A group is open when it holds the page on screen, and
+  closed otherwise. The Atlas stays open on every page (`content/atlas/meta.ts`, `collapsed: false`), so that its areas
+  are one press from anywhere; an area is open only when the page is in it.
+- **A page carries the rows of the area it is in.** The rows of a closed group are not in the page: Blume fetches them
+  from a prerendered fragment (`/blume-nav/current/default/<id>`) when the group opens, and when the pointer or the
+  keyboard reaches its row. A closed group whose fragment cannot load closes again. Every page names the base of the
+  fragments, the pages of `pages/` too (`components/SiteLayout.astro`: Blume keeps a group's rendered rows in one cache
+  for the whole build, and a page that rendered a group in full filled it for the pages after it, so that 34 pages
+  carried the whole tree). Without scripts a closed group shows no rows; every page stays reachable from its area's
+  index, A to Z, the sitemap and the pager.
+- **A summary is one control.** Its label and its chevron are the whole of it: a press anywhere on the row, or Enter and
+  Space on it, opens or closes the group, and goes nowhere. The group's own page is the first row inside the group,
+  named "Overview" (`scripts/patches/blume@2.2.7.patch`: Blume put a link to that page inside the summary, which is a
+  control inside a control, `nested-interactive` of axe, a serious violation on every page; and two stops of the
+  keyboard for one row). A group has such a row only where it has an own page (an area's index, the Atlas), and
+  "you are here" stands on it when that page is on screen. The chevron turns a quarter turn over `--dur-hint`, only
+  under `prefers-reduced-motion: no-preference`; nothing else in the tree moves. A change of Blume that the patch no
+  longer applies to fails `scripts/blume-page-tree-patch.test.ts`.
+- **Each level has a rank of its own** (`components/page-tree.css`), so that a group, an area and an entry are told apart
+  by more than their place:
+
+  | Level                                   | Type                | Colour   | Place                         |
+  | --------------------------------------- | ------------------- | -------- | ----------------------------- |
+  | A group of the first level (Atlas, ...) | UI step, weight 600 | `--fg`   | At the panel's edge           |
+  | An area (a group inside a group)        | UI step, weight 500 | `--fg`   | 12px further in, a 1px guide  |
+  | An entry or a page                      | UI step, weight 400 | `--fg-2` | 12px further in than its area |
+  | "You are here", at any level            | UI step, weight 600 | `--fg`   | A 2px white bar at the row    |
+
+- **A row is 40px high** with a mouse (`--hit-mouse`) and 48px on a touch screen (the menu's row, above the 44px a finger
+  asks for), a summary and a link alike, whatever its level, and as wide as the panel.
+- **One order of areas.** `AREA_IDS` (`lib/schemas.ts`) is the order every list of the areas takes: the home page, the
+  Atlas index, the search dialog's "Browse by area", the Variants filter and this tree (`content/atlas/meta.ts` hands
+  Blume `pages: [...AREA_IDS]`, where Blume would sort the folders by name). A new list of areas takes `liveAreas` or
+  `AREA_IDS`, never a sort of its own.
+- **The menu opens at its top** (`components/menu-toggle.ts`): the sections stand first, and the area of the page on
+  screen is open below them with its row marked. Blume's own script centres the current row of the tree when a page
+  loads, which left the menu open at row 300 of 790 with the section row out of sight above it.
+- **Proof.** `tests/site/page-tree.spec.ts` reads the built tree: the rows a page carries, the order of the areas against
+  the Atlas index's, a press and the keys on a summary, the rank of each level, the menu's first screen, and the rows'
+  hit areas with a mouse (a finger's are `touch.spec.ts`'s). `content/atlas/meta.test.ts` holds the order in the folder's meta.
 
 ## The footer
 
@@ -107,14 +168,14 @@ text start ("The page's sides").
   third stands under the first; from 40rem three columns, each at most 12rem wide and 48px apart, at the left edge of
   the page's side. Nothing in it is fixed to the screen.
 - **Type.** A heading is 13px (the label step, `--type-label`) in `--fg-3`, weight 400, with 12px under it. A link is
-  14px (the UI step, `--type-ui`) in `--fg-2` on a line of 1.5, the rows 8px apart. Under a pointer that hovers
+  14px (the UI step, `--type-ui`) in `--fg-2` on a line of 1.5, each in a row as high as a mouse's target (`--hit-mouse`, 40px), one under another with no gap. Under a pointer that hovers
   (`@media (hover: hover)`) a link is white and underlined 3px under its words, never colour alone; the keyboard has the
   page's double focus ring.
 - **Licence line.** "Design World · content CC BY 4.0 · code MIT" (`LICENCE_LINE`), 13px in `--fg-3`, 48px under the
   columns and 24px under a 1px `--line` rule that reaches from side to side; 32px of room under it. It says both
   licences in one line, whatever else changes.
-- **Touch.** On a device with a touch screen (`any-pointer: coarse`) each link is a row 44px high and wide, with no
-  gap between rows: the footer's one rule for it lives in the component, beside the links it sizes.
+- **Touch.** On a device with a touch screen (`any-pointer: coarse`) each link is a row 44px high and wide: the footer's
+  one rule for its rows lives in the component, beside the links it sizes.
 - **Proof.** `components/footer-view.test.ts` holds what is live, the order and the column left out;
   `tests/site/footer.spec.ts` reads the columns, their places, the type and the hairline at 390, 768 and 1280px;
   `tests/site/shell.spec.ts` holds that every page of the build has the same footer, that each internal link leads to
@@ -130,34 +191,79 @@ field keeps its name, "Search".
 - **Words.** The dialog names itself "Search Design World" and asks "Search or describe a UI"; Blume's words for
   documentation ("Search docs", "Search documentation…", "Popular") are not heard. Before a word is typed it lists the
   areas that have an entry, under "Browse by area", and nothing else: it links to no area with nothing published
-  (`isLive`, through `liveAreas`).
+  (`isLive`, through `liveAreas`). That list needs no index, so it stands in the frame the dialog opens in: the first
+  open is never a blank panel while the client and the index arrive (350ms on a fast line, 2.8s on Slow 4G), and only a
+  word typed meanwhile waits for them (Blume's "…" line stands in its place). A page that sits in no group of the page
+  tree is filed under "About", the site's own section: no filter chip says "Docs".
 - **Ground.** The dialog is a panel: the second surface (`--s2`), the panel's corners (`--r-panel`) and no blur. The
   row the keys or the pointer are on is the fourth surface (`--s4`), a key cap the third (`--s3`). What lies behind is
-  dimmed by black (`--bg`) at 0.72, so that no row of the page stays legible beside the dialog on a phone.
+  dimmed by black (`--bg`) at 0.72 where a mouse is the pointer and the window is 64rem wide or more: a laptop's page
+  stays a dim context beside the dialog. Below 64rem, and wherever the main pointer is a finger, the dialog is as wide
+  as the window and the page's rows stand under it and in its margins: there the scrim is black at 0.92, so that the
+  page's brightest text reaches 1.3:1 against its ground at most and no row of it can be read (at 0.72 it read at 2.2:1).
+  The field is a field: `--r-card` corners (so the double focus ring has a field's corners, between the round "Close"
+  pill and the panel's) and `--space-12` at its sides.
+- **Appearance.** The dialog and its scrim open and close in one frame, with no fade, on purpose: it is a tool that a
+  key opens many times in a session and that must answer at once, and the half-faded dialog of a fade is what axe, the
+  walker and the touch measure would read. The menu (below 64rem) is a place the reader goes to, and it fades in and
+  out over `--dur-answer` and `--dur-leave`. If the dialog ever fades, it stays under those two times and only under
+  `prefers-reduced-motion: no-preference`.
 - **Marks.** A mark stands on a whole word that the index matched, in white (`--fg`) on `--line-2` (11.4:1): never on
-  a little word of a question ("the", "a", "in", "that") nor on the letters inside another word. The last word of the
-  query, still being typed, marks the word it begins; every other word marks that word alone, a plural folded to its
-  singular as the index folds it. A window of text shown under a result's title or in the preview begins and ends
-  between words. The count in a filter chip is `--fg-3` on an unselected chip and the chip's own black on the selected
+  a little word of a question ("the", "a", "in", "that"), never on a direction or a joining word the index reads
+  ("on", "off", "up", "out", "over", "to", "one", "something", "between", "after"; a word still being typed that
+  begins with one, "over" for "overlay", marks the longer word), nor on the letters inside another word. A question typed in Japanese is asked in English as well (the site's vocabulary of Japanese words and their
+  English words), and the English words it was asked as are marked like the words of an English question, each whole,
+  so that a result found through them shows its reason in its row and in its preview. The last word of the
+  query, still being typed, marks the word it begins, even when its letters spell a little word and it is the whole
+  query ("an" marks "animation", never "an"); every other word marks that word alone, a plural folded to its
+  singular and an American spelling to the British one as the index folds them. A window of text shown under a result's title or in the preview begins and ends
+  between words: never inside a word that its hyphen or apostrophe joins ("signed-in", "person's") or a token that a dot
+  or colon joins ("4.5:1", "llms-full.txt"), and the `…` that
+  fences it stands only where the text goes on in the middle of a sentence: none after a full stop or before a line, and
+  none before a sentence's first word. The count in a filter chip is `--fg-3` on an unselected chip and the chip's own black on the selected
   one, with no opacity: Blume's count, the chip's grey at 0.6 of its strength, was 4.05:1.
 - **Preview.** The preview shows each part of an entry (its definition, its other names, its near entries, what it is
   used for, its variants) on a line of its own: the search index ends each heading, paragraph and list item with a
-  line break. It does not scroll: what does not fit fades out at its foot, since a region that scrolls and holds
-  nothing the keyboard reaches fails axe (`scrollable-region-focusable`), and the arrow keys belong to the results.
+  line break. A label (a few words with no stop in them, alone or before a colon: "Also called", "Not the same as",
+  "Used for") is set apart from its text, white and weight 500 over the grey text, and never with a colon, so that all
+  labels read alike; a label that stands alone heads the part under it with 12px above it. The two lines of an
+  entry's copy that are for a coding agent (a variant's "Address" and "Data") are left out of the preview and of a
+  row's excerpt alike: the entry page shows neither. A line with a stop in it, or
+  a line a window cut (it carries `…`), is text. It does not scroll: what does not fit fades out at its foot, since a
+  region that scrolls and holds nothing the keyboard reaches fails axe (`scrollable-region-focusable`), and the arrow
+  keys belong to the results. While it has nothing to show (before a word is typed, or while no hit stands in it) it is
+  not drawn and the list takes the dialog's whole width; the pane comes back with the first hit.
+- **Typing.** A typed query is answered once the field has rested for 150ms, and an emptied field at once: the word
+  being typed matches by its first letters, so a list that follows every key flashes entries that have nothing to do
+  with the question (the first row changed 17 times in 43 keys). Enter and the arrows wait for the answer to the words
+  typed, so that Enter opens the first result of them and never of the list before. The filter chips stand at the foot of
+  the list's column, under the list in the page as well as on the screen, so that the first key typed leaves the list
+  where it started (only its foot gives way) and the Tab key meets them where the eye does.
+- **Scrolling.** A box of the dialog that scrolls (the list of results or of areas, the miss state) fades out at its
+  foot while there is more under it, as the preview does, so that its last visible row never looks like the last; at
+  the end of the box the last row stands above the fade, and so does the row the arrow keys select (`scroll-padding`). On a finger the chips are one row that moves sideways and
+  fades out at its end in the same way.
 - **A search that finds nothing** puts a panel in the place of the results, at the dialog's whole width: "0 results
   for" and the query between straight double quotes (the lead step, 17px, white; a long query wraps), "Nothing in the atlas is described with these
-  words yet. Try other words, or browse instead." (the compact step, `--fg-2`), "Browse by area" (the UI step,
+  words yet. Try other words, or browse instead." (the compact step, `--fg-2`, `text-wrap: balance`, so that its last
+  line is more than a word in every engine), "Browse by area" (the UI step,
   `--fg-3`) and the areas that have an entry as links, each a card (`--r-card`, a border of `--line-2`) at least 44px
   high and 14rem wide, with its name and its number of entries. With no area published the advice reads "Try other
-  words." and neither the label nor a list stands. It is a status, so a screen reader hears it.
+  words." and neither the label nor a list stands. It is a status, so a screen reader hears it. None of the three keys
+  of the strip of hints does anything there (the arrows and Enter belong to the list of results, "Preview" to the pane),
+  so the strip and its row are not drawn.
 - **Touch.** On a device with a touch screen (`any-pointer: coarse`) every control of the dialog is a 44px target: the
-  field, the filter chips, the rows of results and of areas, and a "Close" pill (the pill's rule), which stands where
-  the "Esc" key cap stood. Where the main pointer is a finger (`pointer: coarse`) the strip of key hints is gone as well:
+  field, the filter chips (one row at the foot that moves sideways, never a strip that cuts a row in two), the rows of results and
+  of areas, and a "Close" pill (the pill's rule), which stands where the "Esc" key cap stood. Where the main pointer is a finger (`pointer: coarse`) the strip of key hints is gone as well:
   it names keys that a finger has not.
 - **Proof.** `tests/site/search-dialog.spec.ts` opens the dialog with a mouse, with the keyboard and by touch, on a
   word with results, a long question and a query that finds nothing, and asks axe for nothing at 390, 768 and 1280
   px; it measures where a finger lands on every control of the dialog; and it reads the dialog's ground, its corners,
-  its scrim and its marks. `lib/blume-search.test.ts` holds the rules of the marks.
+  its scrim and its marks. It also measures the page's brightest text under the scrim on a phone and on a tablet (at most
+  1.3:1), that the first open has its list in the first frame with the index held back, that no fade stands on the
+  dialog, that a press shades a row, and what the dialog's boxes do at their foot. `lib/blume-search.test.ts` holds the
+  rules of the marks, the windows and the preview, `scripts/blume-search-patch.test.ts` what the patch gives the
+  dialog, and `search-dialog-style.test.ts` what the dialog's style sheet holds.
 
 ## The decision page
 
@@ -238,9 +344,21 @@ from 64rem) and one sentence under it (17px, the second grey, at most 640px wide
   "No variant matches these filters." with "Clear filters". Where the script did not come, one line says that the filters
   may not answer, as on an entry page.
 - **A to Z**: pills of one letter (44px wide) link to the groups of the letters that have a name, then each letter as a
-  heading (the 30px step) over its names in columns 17rem wide from 40rem. A row is one link, the whole row its target: an
-  entry's name in white with its area at the end, another name in the second grey with an arrow and the entry it
-  points to ("slide-over", then Drawer). The Atlas index links to it with its white "Browse all entries" pill ("The opening of a front door").
+  heading (the 30px step) over its names in columns that read down. A column is in order: the first holds the group's
+  first names down to its last row and the next goes on with the name after it, so that a reader who knows a name
+  and runs a finger down a column finds the alphabet. The width of the list gives the columns, not the window's: one
+  below 36rem, two from 36rem, three from 55rem (17rem a column, 32px between two). The names are a grid that flows by
+  column, `grid-auto-flow: column` over a number of rows that `features/indexes/a-to-z.ts` writes for each group (the
+  names divided by the columns, rounded up: `--rows-2`, `--rows-3`), and never CSS columns: WebKit's scroll to a link
+  and to the focus ignores where a CSS column breaks, so a link of the second column was left under the top bar, out
+  of reach of a finger and of a key. The markup is in the order of the columns, so Tab goes down the first column,
+  then the second. A rule ends where its row ends: a row is as high as its tallest name, the item stretches to it and
+  the link, which carries the hairline, fills the item, so that the hairlines of a row meet and the row's whole
+  height is the target; a name that is shorter than its row stands in the middle of it. A row is one link, the whole
+  row its target: an entry's name in white with its area at the end, another name in the second grey with an arrow
+  and the entry it points to ("slide-over", then Drawer). The Atlas index links to it with its white "Browse all
+  entries" pill ("The opening of a front door"). `tests/site/a-to-z.spec.ts` reads the largest group down each column and holds every link to its
+  row's bottom.
 
 ## The opening of a front door
 
@@ -376,8 +494,8 @@ characters (`DW1112`).
   strip (60px) at the top of the view; the strip counts in the 560px.
 - The stage is as wide as the page's column allows and is never drawn smaller than 0.85 of its window, so a
   specimen's text is read in place. Without a touch screen at 1280 by 800 the stage is 936px wide (0.914 of its
-  window), its view starts at 300px and is 527px high: the whole stage is in the first screen from 827px high, and at
-  720px high the top 80% of it is. The page scrolls to the rest: the first screen is not narrowed to fit a short
+  window), its view starts at 304px (the bar above it is 40px, as high as a pill) and is 527px high: the whole stage
+  is in the first screen from 831px high, and at 720px high the top 79% of it is. The page scrolls to the rest: the first screen is not narrowed to fit a short
   window, since a narrower stage would draw the specimen's text smaller. Under a coarse primary pointer (a tablet) the
   window is not scaled and keeps its height at any width: the view is 636px high (the 576px window under the label's
   strip), and the whole stage is in the first screen from 977px high at 768 wide.
@@ -415,6 +533,17 @@ characters (`DW1112`).
   stage's view. For a
   reader who asked for reduced motion, a variant that moves by itself waits for "Play", each such variant for itself.
   While the accessibility tree shows, neither that notice nor "Play" lies over it.
+- The view is a part of the specimen, and says so while more of the specimen lies below. Once the frame is ready the stage
+  reads the running specimen's document (the frame is of the same origin): while the document is taller than the window
+  it shows, and not scrolled to its end, the view fades into its own ground (`--s2`) over its lowest `--space-64`, as a
+  window onto something taller does (`data-more-below` on the view). The fade is a picture, over the frame and under the
+  buttons, and takes no press. It is gone for a specimen that fits its window (an app screen that scrolls inside itself:
+  about one variant in six), once a reader inside has scrolled the specimen to its end, and under the accessibility
+  tree, and it is not drawn before the frame is ready, since the still does not know the specimen's height. A count of
+  what lies below is not used: it is a number that changes with every state of the specimen, set over a picture. Nor is
+  "Operate the specimen" moved to the cut: its place is the stage's keyboard stop and its strip. `tests/site/stage-more-below.spec.ts`
+  holds the mark against the frame's own document at 390, 768 and 1280px, the fade's size, and End and Home inside the
+  specimen.
 - From the page the stage is one keyboard stop, "Operate the specimen", preceded by a "Skip the specimen" link, whose
   target (the side column) shows the focus mark when the link takes the reader there; the
   frame stays inert until the reader enters it (that button, or a press on the stage), and so does the specimen
@@ -454,6 +583,15 @@ characters (`DW1112`).
 - Sibling variants share one fake application (`specimens/shared/`) and its sample data, so they differ only in the
   pattern itself.
 - A specimen's overlay animates under `motion-safe` only, as the pattern would in a product.
+- A control's name holds the words it shows, so that voice control can say them and axe's `label-content-name-mismatch`
+  finds nothing: the Filter button with a count is "Filter 2 applied" (its words, then one more), never an `aria-label`
+  that rewords them ("Filter, 2 applied" broke the words apart). A control that shows no words (an icon) takes any name.
+- A menu or a listbox of a specimen is drawn inside the specimen's main area (the popup's `container` is an element of
+  the page, as in `PresetBar.tsx`), so that no part of the page lies outside a landmark while it is open (axe's
+  `region`). A dialog is its own landmark.
+- A specimen that has states (a popup, a chosen filter, a removed chip) has a spec that runs axe through `axeResultsOf`
+  in each of them, not only on arrival (`tests/site/applied-filters.spec.ts` is the model): the page's own sweep reads
+  the arrival state alone.
 - A specimen that cannot load says so on its page. What a reader writes in one stays with the file it was written on.
 - **A press moves nothing under the pointer.** A press that opens, adds or inserts something (a menu, a banner of new
   items, a form) leaves in place what the reader is on and what lies below it: the room is reserved (a slot of its own
@@ -610,7 +748,9 @@ around it that Blume gives it.
 The 14px step is for labels, controls and meta lines only; nothing goes below 13px.
 Words break into lines the way `text-wrap` says: a heading is balanced, and a block of words (a paragraph, a list item
 of an entry page, a definition, a table cell, a caption) is set with `pretty`, so that none ends on one word alone
-(`feedback-rules.test.ts` fails when a documentation page or an entry page leaves one of them out).
+(`feedback-rules.test.ts` fails when a documentation page or an entry page leaves one of them out). A short note of
+two or three lines in a panel (the advice of the search dialog's miss state) is balanced instead, which Firefox draws
+too.
 Documentation pages (the entries and the indexes) take their title and section sizes from the mockups'
 `site.css` (`.doc h1`, `.doc h2`). `theme.css` raises Tailwind's smallest step, which Blume's chrome uses for small
 print, from 12px to 13px.
@@ -653,9 +793,10 @@ passed on keeps its copyright notice and the licence.
 Three rules for the words that a reader sees. Each is the form the site already used most, with the reason it was chosen.
 The catalog fails every command on a file that breaks one (`DW3101` to `DW3103`, `ERRORS.md`), naming the file, the key
 and the fix, and `pnpm writing:fix` writes the fix. `lib/writing-rules.ts` holds the rules, `lib/page-words.ts` says which
-text each judges, and `lib/writing-rules.test.ts`, `lib/page-words.test.ts`, `lib/writing-fixes.test.ts` and
-`site-marks.test.ts` fail without them. They were found as a class of fault by the first review of the deployed site
-(findings E1, E2 and E3 of version 1, round 1) and are written here so that the next entry is held to them.
+text each judges, and `lib/writing-rules.test.ts`, `lib/page-words.test.ts`, `lib/writing-fixes.test.ts`,
+`site-marks.test.ts` and `tests/site/curly-marks.spec.ts` fail without them. They were found as a class of fault by the
+first review of the deployed site (findings E1, E2 and E3 of version 1, round 1) and are written here so that the next
+entry is held to them.
 
 - **A title is in sentence case** (`DW3101`): `Bar chart`, `Hide-on-scroll header`, `Focus visible`. The first word starts
   with a capital, and no other word does, unless it is an initialism (`CSS`, `HUD`), holds a digit (`Y2K`), holds a capital
@@ -675,6 +816,21 @@ text each judges, and `lib/writing-rules.test.ts`, `lib/page-words.test.ts`, `li
   patch of Blume's search), so a curly mark would hide a word from a searcher who types it. The phrases a searcher types
   (`describedAs`, `describedAsJa`) and the keywords made from them follow the same rule, for the same reason. Code in a
   fence or between backticks is left as written.
+  The rule is held on the pages a reader opens, not in the sources only: Markdown renders a body through a
+  smart-punctuation step (Sätteri's `smartPunctuation`, Astro's `markdown.smartypants`, on by default) that curls `'` and
+  `"` in a body that is straight in its file, turns `--` into a dash and `...` into an ellipsis, so a page's text must be
+  its source. `blume.config.ts` turns it off for `.md` and `.mdx` alike (Blume has no key of its own, and Astro's shared
+  `markdown.smartypants: false` is the one setting that reaches Blume's `.mdx` processor), and a new Markdown processor
+  or an upgrade of Astro or Blume is tried against `tests/site/curly-marks.spec.ts`. That spec opens every page of the
+  build and reads every Markdown copy, and fails on a curly mark in a page's text, its `<title>`, a `<meta>` description
+  or a `title`, `aria-label`, `alt` or `placeholder` attribute. It leaves out two things only: code (`code`, `pre`,
+  `kbd`, `samp`, and a fence or a span of a copy) and a specimen's own text (the body of a specimen's page,
+  `body.specimen-body`, and the running piece of an exhibition, `[data-piece]`), where a specimen about quotation marks
+  shows the curly ones on purpose; the stage's accessibility tree is a prop of its island and no text. Its proof tests
+  build a page that is wrong in each way, and one that holds a mark in each place it leaves out. Why: the deployed site
+  had 34 curly marks on 9 pages (the About, For agents, Licence, Changelog and Galleries pages, a decision and three
+  exhibitions) while every source and every entry page was straight (finding G1 of the review of #161, `pr161-dr-1` and
+  `pr161-vl-1`): a check of the sources cannot see what a renderer does to them.
 - **A sentence is in British spelling** (`DW3103`): `colour`, `centre`, `grey`, `behaviour`, `labelled`, `neighbour`. The
   site's own sentences are the definition, Used for, the checks, a source's `lookFor`, a variant's title and its reason,
   and a page's body. Why: `CLAUDE.md`, this document, the README, the route `/licence` and the inventory's categories
@@ -776,12 +932,23 @@ variant's name) are `display: inline-flex`, and a flex box does not break a long
 
 ## The pill
 
-The pill is the site's control: dark grey (`--s4`) with white words at the UI step (14px, weight 500), 36px high with
-16px at its sides, and fully round (`--r-pill`). Under the pointer it is a shade lighter (`--line-2`); on a device
-with a touch screen it is 44px high. One rule in `theme.css` draws it, for every element of the class `pill` and for
+The pill is the site's control: dark grey (`--s4`) with white words at the UI step (14px, weight 500), 40px high
+(`--hit-mouse`) with 16px at its sides, and fully round (`--r-pill`). Under the pointer it is a shade lighter
+(`--line-2`); on a device with a touch screen it is 44px high. It was 36px in the mockups; a mouse's target is 40px each
+way ("Hit areas"), and a pill is its own target. One rule in `theme.css` draws it, for every element of the class `pill` and for
 the three controls Blume renders (its search button, "Copy page" and "Skip to content", which Blume draws white), and
 a control's own rule adds only what sets it apart: the search field its width and its darker ground, a tab of the stage its bare ground inside the tabs' track, and a
-pill of the stage its closer sides. `style-tokens.test.ts` fails when another rule gives a control the pill's radius.
+pill of the stage its closer sides. A pill with no ground of its own is `pill pill-bare` (the site's name and the section
+links of the top bar): transparent, and a shade (`--s4`) under the pointer, with 12px of side that a negative margin gives
+back, so that its words stand where plain words would. `style-tokens.test.ts` fails when another rule gives a control the pill's radius.
+
+A native `select` takes the pill too, as `select.pill`, with `appearance: none` and a chevron of its own (a 12px
+SVG in the background, white, 16px in from the end, with 40px of padding at the end so that no word of an option
+reaches it). WebKit (Safari, iPhone, iPad) puts a native select back to its own look, with a 5px radius and no
+padding, whatever the pill's rule asks for; Chromium and Firefox keep the radius and draw their arrow a few pixels in
+from the end. A rule of the pill's that sets `background` would reset the chevron, so the hover sets
+`background-color` alone. `tests/site/variants-index.spec.ts` reads the Variants index's Area list in the five
+projects.
 
 The **white pill** (`pill pill-main`) is the page's main action: black words on the text colour (`--bg` on `--fg`, 21:1) in
 the same shape, height, sides and type as every pill; under the pointer it falls to `--fg-2`, and a press darkens it as it
@@ -796,6 +963,29 @@ on a page of the build that says the old words.
 A pill with an icon at its start has 14px before the icon and 16px after its words: the icon is a mark, not text, so
 its side is a little lighter (an optical 2px). A pill whose words change in place ("Copy page" to "Copied!") keeps
 one width, so that nothing beside it moves.
+
+## Hit areas
+
+The smallest a target is, each way, measured where a press lands (`tests/site/hit-area.ts`), not by the control's box.
+
+| Token         | Value  | Use                                                                                  |
+| ------------- | ------ | ------------------------------------------------------------------------------------ |
+| `--hit-mouse` | `40px` | With a mouse: a pill, a row of the page tree, a link of the frame, a row of the rail |
+
+A device with a touch screen (`any-pointer: coarse`) has 44px, 48px in the menu ("Rules"). With no touch screen the
+rules stand under `@media not (any-pointer: coarse)`, so that a laptop with a touch screen has the finger's size.
+
+- A control is a pill (40px), or a row (`--hit-mouse` as its `min-height`), or a link whose words keep their line and
+  whose press reaches 40px through a stretched `::after`: 14px above and below its words (40px or more for a line of 12px
+  or more), as wide as its words or 40px, over no other target. A heading's own link takes `::before`, since Blume draws its "#"
+  with the `::after`. The path above a title, the footer's links, a heading's link and the links of an entry's rows
+  (`entry-report`, `entry-source-title`, the name of a variant) are such links. A tab of the stage is 32px in a track of
+  4px that holds it, and its `::after` reaches the track's edge: 40px.
+- The sidebar, the page's rail (its contents and actions) and every pill are 40px. The top bar's sections reach the bar's
+  whole height (64px) through a part that draws nothing.
+- **Proof.** `tests/site/pointer-targets.spec.ts` asks the browser where a press lands on every link and control of a page
+  of each kind at 1280 by 800 and wants 40px each way (`measureHitAreas` with `minimum: 40`), as `touch.spec.ts` wants 44px
+  of a finger.
 
 ## Radii
 
@@ -822,7 +1012,8 @@ What the browser draws itself takes the palette too (`theme.css`):
 
 How a control answers the reader: one rule for every control, whatever draws it: a button, a tab, a pill, a link drawn
 as a pill ("GitHub", "Open in a new tab", "Skip the specimen", "Report a problem"), Blume's search button and "Skip to
-content", a row of the page tree, a row of an index. Its values are tokens of `theme.css`:
+content", a row of the page tree, a row of an index, a row of the search dialog (a result, an area of its miss state).
+Its values are tokens of `theme.css`:
 
 | Token                | Value  | Use                                                                       |
 | -------------------- | ------ | ------------------------------------------------------------------------- |
@@ -842,8 +1033,16 @@ content", a row of the page tree, a row of an index. Its values are tokens of `t
   0.96 and never below 0.95, which already feels exaggerated; a transition names the properties it moves (`filter`,
   `scale`, `background-color`, `opacity`), never `all`, and none of a press, a hover or the arrow of a row runs longer
   than the 150ms of a hint.
+- **One time in a bar.** Every control of the top bar fades its shade in over `--dur-hint` under the pointer, the site's
+  name and the section links included (each is a pill with no ground, "The frame"): no control of the bar answers at once
+  while another fades, and none answers with a line under its words, which no time can fade.
 - **Focus** is the double ring (below), at once, for every reader: the keyboard's answer needs no motion, and no
-  `:hover` stands in for it.
+  `:hover` stands in for it. One shape in a bar: every control of the top bar is a pill, so its ring is a capsule inside
+  the bar, never cut by the window's top (`tests/site/header.spec.ts`). A native control the site draws itself, a select
+  or a range, is `appearance: none` with a look of its own (`select.pill`, `select.drawn-select` and `input.drawn-range`
+  of `theme.css`: a chevron; a 4px track and a 20px thumb on the control's 44px height), because WebKit sets a native
+  one back to its own look and clears its `box-shadow`, which is the black inner ring: the ring would stand as a white
+  outline alone there. `tests/site/native-controls.spec.ts` reads the ring on each.
 
 `feedback-rules.test.ts` holds these: no `:hover` rule outside `(hover: hover)`, the shade outside and the give inside
 `no-preference` and both from the tokens, one list of controls for the shade, the ease and the give, and no

@@ -16,12 +16,22 @@ describedAs:
   - 'a faint dark haze at the rim of a scrolling list that vanishes at the very end'
   - 'the bottom of a long menu where the last row melts away to hint that there are more'
   - 'a veil across the upper part of a list that appears only after you scroll down'
+  - no sign that a clipped list has more rows below
+  - row of filter buttons that thins out toward the right end
+  - code box whose lines melt away at its edge, hinting at more
+  - mask-image gradient applied to a scrollable container
+  - taps passing straight through the hazy strip to the rows underneath
 describedAsJa:
   - 'スクロールできる一覧の上端と下端で、項目がふわっと薄くなる表現'
   - 'スクロール領域のふちが、ぱっと切れずにぼかして消えていく見た目'
   - '端まで行くと消える、スクロール領域のふちの薄い影'
   - '長いメニューの下のほうで、最後の項目がかすんで続きがあると分かる一覧'
   - '下へ動かすと上のふちに現れ、一番上に戻ると消える、うっすらしたかすみ'
+  - 一覧が途中で切れているのに、続きがあるのかどうか分からない困りごと
+  - 横に長い絞り込みボタンの列で、右の端が薄く消えていく見た目
+  - コードの入った箱の端で、行が溶けるように消えて、まだスクロールできると分かる
+  - スクロールする入れ物に、グラデーションのマスクを重ねる実装
+  - かすんだ帯の上から触れても、その下の項目がちゃんと押せる仕組み
 notTheSameAs:
   - entry: scrollbar
     difference: 'states the size and position of the scroll and can be dragged, where a fade only hints that more exists'
@@ -104,11 +114,42 @@ search:
     - only
     - you
     - down
+    - no
+    - sign
+    - clipped
+    - has
+    - rows
+    - below
+    - filter
+    - buttons
+    - thins
+    - right
+    - code
+    - whose
+    - lines
+    - melt
+    - hinting
+    - mask-image
+    - gradient
+    - applied
+    - scrollable
+    - container
+    - taps
+    - passing
+    - straight
+    - hazy
+    - strip
+    - underneath
     - スクロールできる一覧の上端と下端で、項目がふわっと薄くなる表現
     - スクロール領域のふちが、ぱっと切れずにぼかして消えていく見た目
     - 端まで行くと消える、スクロール領域のふちの薄い影
     - 長いメニューの下のほうで、最後の項目がかすんで続きがあると分かる一覧
     - 下へ動かすと上のふちに現れ、一番上に戻ると消える、うっすらしたかすみ
+    - 一覧が途中で切れているのに、続きがあるのかどうか分からない困りごと
+    - 横に長い絞り込みボタンの列で、右の端が薄く消えていく見た目
+    - コードの入った箱の端で、行が溶けるように消えて、まだスクロールできると分かる
+    - スクロールする入れ物に、グラデーションのマスクを重ねる実装
+    - かすんだ帯の上から触れても、その下の項目がちゃんと押せる仕組み
 ---
 
 <EntryPage />

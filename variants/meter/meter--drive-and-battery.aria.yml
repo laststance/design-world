@@ -1,0 +1,49 @@
+- main:
+  - heading "Meter" [level=1]
+  - paragraph: A meter shows a value on a fixed scale and is only read. Move the slider, then switch which end of the range is the good one.
+  - text: Good is
+  - radiogroup "Good is":
+    - radio "Low (a drive)" [checked]
+    - radio "High (a battery)"
+  - meter "Drive used": Drive used x
+  - paragraph: Sub-optimal
+  - text: Set the value
+  - slider "Set the value": "62"
+  - button "Down 5"
+  - button "Up 5"
+  - button "Empty"
+  - button "Full"
+  - region "What a screen reader is given":
+    - heading "What a screen reader is given" [level=2]
+    - term: role
+    - definition: meter
+    - term: aria-valuenow
+    - definition: "62"
+    - term: aria-valuemin
+    - definition: "0"
+    - term: aria-valuemax
+    - definition: "100"
+    - term: aria-valuetext
+    - definition: 62 percent of the drive is used
+    - term: region
+    - definition: Sub-optimal
+    - paragraph: "The value is in the middle part: not good, not yet bad."
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: "Every state of a meter, held still and named. A meter takes no hover, press or focus: use the slider above to move the live one through them."
+    - list:
+      - listitem:
+        - heading "Optimum" [level=3]
+        - paragraph: The value is in the good part of the range, so the fill takes the good colour and the chip says so in words.
+      - listitem:
+        - heading "Sub-optimal" [level=3]
+        - paragraph: "The value is in the middle part of the range: it is worth a look, and not yet a problem."
+      - listitem:
+        - heading "Even less good" [level=3]
+        - paragraph: The value is in the bad part of the range. The chip names it, so that the colour is never the only sign.
+      - listitem:
+        - heading "Empty" [level=3]
+        - paragraph: The value is the minimum. The track has no fill, and the value still reads 0 to a screen reader.
+      - listitem:
+        - heading "Full" [level=3]
+        - paragraph: The value is the maximum. The fill reaches the end of the track and goes no further.
