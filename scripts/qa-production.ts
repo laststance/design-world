@@ -99,27 +99,63 @@ function readAxeSource(): string {
  * second, and axe reads the colours as they are drawn) and its fonts are in. An animation that never ends does not hold
  * the wait past its limit.
  *
+ * It looks again once the animations it waited for are over: a transition that a change starts while the page waits
+ * (the stage's frame fades in once its specimen reports, which a heavy specimen does after the page's first second)
+ * did not exist when the first look was taken, and a page read in the middle of it is not at rest. A page is at rest
+ * when two frames in a row show no finite animation running.
+ *
  * @param page - The page.
  */
 async function settle(page: Page): Promise<void> {
-  await page.evaluate(
-    async (limit) =>
-      Promise.race([
-        Promise.allSettled(
-          document
-            .getAnimations()
-            .filter(
-              (animation) =>
-                animation.effect?.getComputedTiming().iterations !== Infinity,
-            )
-            .map(async (animation) => animation.finished),
-        ).then(async () => document.fonts.ready),
+  await page.evaluate(async (limit) => {
+    const deadline = performance.now() + limit
+    const left = (): number => Math.max(0, deadline - performance.now())
+    // Waits for a promise, but never past the deadline
+    const within = async (waited: Promise<unknown>): Promise<void> => {
+      await Promise.race([
+        waited,
         new Promise((resolve) => {
-          setTimeout(resolve, limit)
+          setTimeout(resolve, left())
         }),
-      ]),
-    SETTLE_LIMIT_MS,
-  )
+      ])
+    }
+    // The animations that end by themselves and have not ended: not an animation that repeats for ever, not one that a
+    // scroll drives, and not one that is over and only holds its last frame
+    const running = (): Animation[] =>
+      document
+        .getAnimations()
+        .filter(
+          (animation) =>
+            animation.effect?.getComputedTiming().iterations !== Infinity &&
+            animation.timeline === document.timeline &&
+            animation.playState !== 'finished',
+        )
+    // Look, wait for what runs, and look again after two frames, until a look finds nothing or the limit is reached
+    while (left() > 0) {
+      const first = running()
+      // Something runs: wait for it to end, then look again
+      if (first.length > 0) {
+        await within(
+          Promise.allSettled(
+            first.map(async (animation) => animation.finished),
+          ),
+        )
+        continue
+      }
+      // Nothing runs: two frames later nothing may have been started by what the last animations changed
+      await within(
+        new Promise((resolve) => {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(resolve)
+          })
+        }),
+      )
+      if (running().length === 0) {
+        break
+      }
+    }
+    await within(document.fonts.ready)
+  }, SETTLE_LIMIT_MS)
 }
 
 /**

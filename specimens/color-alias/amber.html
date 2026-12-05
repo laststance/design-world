@@ -41,16 +41,20 @@
             <th scope="row"><code>color-warning</code></th>
             <td><code>amber-500</code></td>
             <td>
-              <span class="chip c500" aria-hidden="true"></span>
-              <code>#d4890a</code>
+              <span class="rv"
+                ><span class="chip c500" aria-hidden="true"></span
+                ><code>#d4890a</code></span
+              >
             </td>
           </tr>
           <tr>
             <th scope="row"><code>color-pending</code></th>
             <td><code>amber-300</code></td>
             <td>
-              <span class="chip c300" aria-hidden="true"></span>
-              <code>#f0c260</code>
+              <span class="rv"
+                ><span class="chip c300" aria-hidden="true"></span
+                ><code>#f0c260</code></span
+              >
             </td>
           </tr>
           <tr>
@@ -58,9 +62,11 @@
             <td class="mode m-light"><code>amber-100</code></td>
             <td class="mode m-dark"><code>amber-900</code></td>
             <td>
-              <span class="chip surface" aria-hidden="true"></span>
-              <code class="mode m-light">#fbefd2</code>
-              <code class="mode m-dark">#4d3205</code>
+              <span class="rv"
+                ><span class="chip surface" aria-hidden="true"></span
+                ><code class="mode m-light">#fbefd2</code
+                ><code class="mode m-dark">#4d3205</code></span
+              >
             </td>
           </tr>
         </tbody>
@@ -170,9 +176,11 @@ button.background -> a -> b -> c
     color: #b3b3b3;
     overflow-wrap: anywhere;
   }
+  /* A line height under the line's, so that the mono word's box lies inside it whatever each machine rounds its face to */
   .sp code {
     font-family: 'Geist Mono', ui-monospace, monospace;
     font-size: 0.8125rem;
+    line-height: 1;
     color: #d4d4d4;
   }
   .sp .vh {
@@ -320,6 +328,12 @@ button.background -> a -> b -> c
   }
   .sp .aliases thead th {
     color: #b3b3b3;
+  }
+  /* The swatch and its value stand in a row, centred by their boxes: on a baseline each machine put the swatch a pixel
+     from where another did */
+  .sp .rv {
+    display: inline-flex;
+    align-items: center;
   }
   .sp .chip {
     display: inline-block;
