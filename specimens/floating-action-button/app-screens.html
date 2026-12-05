@@ -1,0 +1,567 @@
+<main class="sp" id="sp-top">
+  <h1>Button on app screens</h1>
+  <p class="lead">
+    One round button holds the main action of a screen and floats above its
+    content in a corner. Here it sits on three made-up screens: mail, chat and a
+    feed. Choose its corner, its size and whether it carries a label.
+  </p>
+  <section class="cell wide">
+    <h2 class="state">Try it: corner, size and label</h2>
+    <div class="controls">
+      <fieldset>
+        <legend class="cap">Corner</legend>
+        <div class="row">
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-pos" id="p-br" checked />
+            Bottom right</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-pos" id="p-bl" /> Bottom
+            left</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-pos" id="p-bc" /> Bottom
+            centre</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-pos" id="p-tr" /> Top
+            right</label
+          >
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend class="cap">Size</legend>
+        <div class="row">
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-size" id="s-s" /> Small
+            40px</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-size" id="s-m" checked />
+            Medium 56px</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-size" id="s-l" /> Large
+            72px</label
+          >
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend class="cap">Label</legend>
+        <div class="row">
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-label"
+              id="x-icon"
+              checked
+            />
+            Icon only</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-label" id="x-ext" />
+            Extended</label
+          >
+        </div>
+      </fieldset>
+    </div>
+    <p class="note out-line" role="status">
+      <span class="out-default">Press a button on a screen.</span
+      ><span class="out" id="o-mail">Opened: a new message.</span
+      ><span class="out" id="o-chat">Opened: a new chat.</span
+      ><span class="out" id="o-feed">Opened: a new post.</span>
+    </p>
+    <div class="phones">
+      <div class="ph">
+        <h3 class="pn">Mail</h3>
+        <ul class="rows">
+          <li><b>Harbour office</b><span>Berth 12 inspection</span></li>
+          <li><b>Fuel dock</b><span>Price board changed</span></li>
+          <li><b>Walk group</b><span>Saturday at seven</span></li>
+          <li><b>Club secretary</b><span>Welcome to the club</span></li>
+        </ul>
+        <a class="fab" href="#o-mail"
+          ><span class="ico" aria-hidden="true"></span
+          ><span class="lb">Write</span
+          ><span class="vh"> a new message</span></a
+        >
+      </div>
+      <div class="ph">
+        <h3 class="pn">Chat</h3>
+        <ul class="rows chat">
+          <li>
+            <i aria-hidden="true">W</i><span>Walk group: see you there</span>
+          </li>
+          <li>
+            <i aria-hidden="true">F</i><span>Fuel dock: open until six</span>
+          </li>
+          <li>
+            <i aria-hidden="true">P</i><span>Pier 4: closed till noon</span>
+          </li>
+          <li>
+            <i aria-hidden="true">H</i><span>Harbour: tide at 19:05</span>
+          </li>
+        </ul>
+        <a class="fab" href="#o-chat"
+          ><span class="ico" aria-hidden="true"></span
+          ><span class="lb">New chat</span></a
+        >
+      </div>
+      <div class="ph">
+        <h3 class="pn">Feed</h3>
+        <ul class="rows feed">
+          <li>
+            <span class="pic" aria-hidden="true"></span
+            ><span>Morning on the east pier</span>
+          </li>
+          <li>
+            <span class="pic two" aria-hidden="true"></span
+            ><span>The new piles are in</span>
+          </li>
+        </ul>
+        <a class="fab" href="#o-feed"
+          ><span class="ico" aria-hidden="true"></span
+          ><span class="lb">Post</span></a
+        >
+      </div>
+    </div>
+    <p class="note">
+      The list keeps room under its last row, so the button never hides
+      something a reader needs. The extended form shows its words; the icon form
+      keeps them for a screen reader.
+    </p>
+  </section>
+  <section class="cell wide">
+    <h2 class="state">Hover, focus and press</h2>
+    <p class="note">
+      Point at the first button or Tab to it. The next three hold hover, focus
+      and press on.
+    </p>
+    <div class="row sts">
+      <a class="fab fixed" href="#o-mail"
+        ><span class="ico" aria-hidden="true"></span
+        ><span class="vh">Normal</span></a
+      >
+      <a class="fab fixed is-hover" href="#o-mail"
+        ><span class="ico" aria-hidden="true"></span
+        ><span class="vh">Hover held on</span></a
+      >
+      <a class="fab fixed is-focus" href="#o-mail"
+        ><span class="ico" aria-hidden="true"></span
+        ><span class="vh">Focus held on</span></a
+      >
+      <a class="fab fixed is-press" href="#o-mail"
+        ><span class="ico" aria-hidden="true"></span
+        ><span class="vh">Press held on</span></a
+      >
+    </div>
+  </section>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--sp-max, 46rem);
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp dl,
+  .sp dd,
+  .sp figure,
+  .sp fieldset,
+  .sp legend {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    padding: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .trio {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp code,
+  .sp .val {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+  }
+  .sp .val {
+    color: #f5a524;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible,
+  .sp .is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .pick:hover,
+  .sp .pick.is-hover {
+    box-shadow: inset 0 0 0 1px #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #f5a524;
+    background: #2a2008;
+    color: #fff;
+  }
+  .sp .pick:has(input:checked)::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f5a524;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .bar {
+    display: block;
+    height: 5px;
+    border-radius: 2px;
+    background: #8a8a8a;
+  }
+  .sp {
+    --sp-max: 60rem;
+    --fs: 56px;
+    --ft: auto;
+    --fb: 16px;
+    --fl: auto;
+    --fr: 16px;
+    --tx: 0px;
+  }
+  .sp:has(#p-bl:checked) {
+    --fl: 16px;
+    --fr: auto;
+  }
+  .sp:has(#p-bc:checked) {
+    --fl: 50%;
+    --fr: auto;
+    --tx: -50%;
+  }
+  .sp:has(#p-tr:checked) {
+    --ft: 60px;
+    --fb: auto;
+  }
+  .sp:has(#s-s:checked) {
+    --fs: 40px;
+  }
+  .sp:has(#s-l:checked) {
+    --fs: 72px;
+  }
+  .sp .out {
+    display: none;
+  }
+  .sp .out:target {
+    display: inline;
+    color: #f5a524;
+    font-weight: 600;
+  }
+  .sp:has(.out:target) .out-default {
+    display: none;
+  }
+  .sp .phones {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  }
+  .sp .ph {
+    position: relative;
+    min-width: 0;
+    height: 26rem;
+    overflow: hidden;
+    border: 2px solid #6b6b6b;
+    border-radius: 20px;
+    background: #181818;
+  }
+  .sp .pn {
+    display: flex;
+    align-items: center;
+    height: 48px;
+    padding: 0 16px;
+    border-bottom: 1px solid #2e2e2e;
+    background: #202020;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .sp .rows {
+    display: grid;
+    gap: 8px;
+    padding: 12px 12px 96px;
+  }
+  .sp:has(#p-tr:checked) .rows {
+    padding-top: calc(var(--fs) + 24px);
+    padding-bottom: 12px;
+  }
+  .sp .rows li {
+    display: grid;
+    gap: 2px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #232323;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+  }
+  .sp .rows li span {
+    color: #d4d4d4;
+  }
+  .sp .rows.chat li {
+    grid-template-columns: 28px minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+  }
+  .sp .rows.chat i {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #1d3350;
+    font-style: normal;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .sp .pic {
+    display: block;
+    height: 72px;
+    border-radius: 6px;
+    background: linear-gradient(135deg, #1d3350 0 55%, #2a2438 55% 100%);
+  }
+  .sp .pic.two {
+    background: linear-gradient(45deg, #2a2008, #1d3350);
+  }
+  .sp .fab {
+    position: absolute;
+    top: var(--ft);
+    right: var(--fr);
+    bottom: var(--fb);
+    left: var(--fl);
+    transform: translateX(var(--tx));
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: max-content;
+    min-width: var(--fs);
+    height: var(--fs);
+    padding: 0;
+    border-radius: 999px;
+    background: #f5a524;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+    color: #0a0a0a;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .sp .fab::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 999px;
+  }
+  .sp .fab.fixed {
+    position: relative;
+    inset: auto;
+    transform: none;
+    flex: none;
+    --fs: 56px;
+  }
+  .sp .fab:hover,
+  .sp .fab.is-hover {
+    background: #ffc247;
+  }
+  .sp .fab:active,
+  .sp .fab.is-press {
+    background: #d98f0f;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+  }
+  .sp .fab:focus-visible,
+  .sp .fab.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 3px;
+  }
+  .sp .ico {
+    position: relative;
+    display: block;
+    flex: none;
+    width: calc(var(--fs) * 0.36);
+    height: calc(var(--fs) * 0.36);
+  }
+  .sp .ico::before,
+  .sp .ico::after {
+    content: '';
+    position: absolute;
+    border-radius: 2px;
+    background: #0a0a0a;
+  }
+  .sp .ico::before {
+    top: 50%;
+    right: 0;
+    left: 0;
+    height: 3px;
+    transform: translateY(-50%);
+  }
+  .sp .ico::after {
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 3px;
+    transform: translateX(-50%);
+  }
+  .sp .fab .lb {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .sp:has(#x-ext:checked) .ph .fab {
+    padding: 0 20px 0 16px;
+  }
+  .sp:has(#x-ext:checked) .ph .fab .lb {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+  }
+  .sp .sts {
+    gap: 24px;
+    padding: 8px 4px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .fab {
+      transition:
+        background-color 0.15s,
+        box-shadow 0.15s;
+    }
+  }
+</style>
