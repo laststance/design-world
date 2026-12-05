@@ -238,9 +238,21 @@ from 64rem) and one sentence under it (17px, the second grey, at most 640px wide
   "No variant matches these filters." with "Clear filters". Where the script did not come, one line says that the filters
   may not answer, as on an entry page.
 - **A to Z**: pills of one letter (44px wide) link to the groups of the letters that have a name, then each letter as a
-  heading (the 30px step) over its names in columns 17rem wide from 40rem. A row is one link, the whole row its target: an
-  entry's name in white with its area at the end, another name in the second grey with an arrow and the entry it
-  points to ("slide-over", then Drawer). The Atlas index links to it with its white "Browse all entries" pill ("The opening of a front door").
+  heading (the 30px step) over its names in columns that read down. A column is in order: the first holds the group's
+  first names down to its last row and the next goes on with the name after it, so that a reader who knows a name
+  and runs a finger down a column finds the alphabet. The width of the list gives the columns, not the window's: one
+  below 36rem, two from 36rem, three from 55rem (17rem a column, 32px between two). The names are a grid that flows by
+  column, `grid-auto-flow: column` over a number of rows that `features/indexes/a-to-z.ts` writes for each group (the
+  names divided by the columns, rounded up: `--rows-2`, `--rows-3`), and never CSS columns: WebKit's scroll to a link
+  and to the focus ignores where a CSS column breaks, so a link of the second column was left under the top bar, out
+  of reach of a finger and of a key. The markup is in the order of the columns, so Tab goes down the first column,
+  then the second. A rule ends where its row ends: a row is as high as its tallest name, the item stretches to it and
+  the link, which carries the hairline, fills the item, so that the hairlines of a row meet and the row's whole
+  height is the target; a name that is shorter than its row stands in the middle of it. A row is one link, the whole
+  row its target: an entry's name in white with its area at the end, another name in the second grey with an arrow
+  and the entry it points to ("slide-over", then Drawer). The Atlas index links to it with its white "Browse all
+  entries" pill ("The opening of a front door"). `tests/site/a-to-z.spec.ts` reads the largest group down each column and holds every link to its
+  row's bottom.
 
 ## The opening of a front door
 
@@ -783,6 +795,14 @@ the three controls Blume renders (its search button, "Copy page" and "Skip to co
 a control's own rule adds only what sets it apart: the search field its width and its darker ground, a tab of the stage its bare ground inside the tabs' track, and a
 pill of the stage its closer sides. `style-tokens.test.ts` fails when another rule gives a control the pill's radius.
 
+A native `select` takes the pill too, as `select.pill`, with `appearance: none` and a chevron of its own (a 12px
+SVG in the background, white, 16px in from the end, with 40px of padding at the end so that no word of an option
+reaches it). WebKit (Safari, iPhone, iPad) puts a native select back to its own look, with a 5px radius and no
+padding, whatever the pill's rule asks for; Chromium and Firefox keep the radius and draw their arrow a few pixels in
+from the end. A rule of the pill's that sets `background` would reset the chevron, so the hover sets
+`background-color` alone. `tests/site/variants-index.spec.ts` reads the Variants index's Area list in the five
+projects.
+
 The **white pill** (`pill pill-main`) is the page's main action: black words on the text colour (`--bg` on `--fg`, 21:1) in
 the same shape, height, sides and type as every pill; under the pointer it falls to `--fg-2`, and a press darkens it as it
 does any pill. A page has one at most, and no control but a pill is white: `tests/site/shell.spec.ts` counts the white
@@ -843,7 +863,11 @@ content", a row of the page tree, a row of an index. Its values are tokens of `t
   `scale`, `background-color`, `opacity`), never `all`, and none of a press, a hover or the arrow of a row runs longer
   than the 150ms of a hint.
 - **Focus** is the double ring (below), at once, for every reader: the keyboard's answer needs no motion, and no
-  `:hover` stands in for it.
+  `:hover` stands in for it. A native control the site draws itself, a select or a range, is `appearance: none` with
+  a look of its own (`select.pill`, `select.drawn-select` and `input.drawn-range` of `theme.css`: a chevron; a 4px
+  track and a 20px thumb on the control's 44px height), because WebKit sets a native one back to its own look and
+  clears its `box-shadow`, which is the black inner ring: the ring would stand as a white outline alone there.
+  `tests/site/native-controls.spec.ts` reads the ring on each.
 
 `feedback-rules.test.ts` holds these: no `:hover` rule outside `(hover: hover)`, the shade outside and the give inside
 `no-preference` and both from the tokens, one list of controls for the shade, the ease and the give, and no
