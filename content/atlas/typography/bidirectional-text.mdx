@@ -13,12 +13,22 @@ describedAs:
   - 'the reason a trailing question mark or a year jumps to the wrong end of a line'
   - 'a user name from another script that scrambles the order of the English sentence around it'
   - 'two directions of reading living inside one line, each piece keeping its own order'
+  - Persian comment with an English product name on the wrong side
+  - brackets flipping to the opposite side of an Arabic sentence
+  - chat bubble where I cannot know which way the sender's language reads
+  - a phone number typed inside a Hebrew paragraph that comes out reversed
+  - web form supporting languages that start from the right edge
 describedAsJa:
   - 'ヘブライ語やアラビア語の文の途中に、数字や英単語が混ざっているもの'
   - '右から読む文の中に、左から読む部分が入っているもの'
   - '行末の疑問符や西暦の数字が、なぜか行の反対側に飛んでしまう原因'
   - '別の文字体系のユーザー名が、まわりの英文の語順をばらばらにしてしまう現象'
   - '一行の中に二つの読む向きが同居し、それぞれのまとまりが自分の順序を保っていること'
+  - ペルシア語の投稿に英語の製品名が入ると、位置が変になる問題
+  - アラビア語の文章中で、括弧や句点が反対側にくっついて表示されてしまう
+  - 中東の言語のメッセージに入れた注文番号が、逆向きに表示される
+  - 投稿者の言語が分からないコメント欄で、行の読む向きを自動で決めたい
+  - ファイル名を埋め込んだ文章が、右から始まる言語だと語順が崩れる
 notTheSameAs:
   - entry: text-alignment
     difference: 'places the lines of a block at the start, the end, the left, the right or the centre; bidirectional handling decides the order of runs inside a line, though start and end follow the direction it declares'
@@ -96,11 +106,43 @@ search:
     - piece
     - keeping
     - own
+    - persian
+    - comment
+    - product
+    - side
+    - brackets
+    - flipping
+    - opposite
+    - chat
+    - bubble
+    - i
+    - cannot
+    - know
+    - way
+    - sender's
+    - language
+    - reads
+    - phone
+    - typed
+    - paragraph
+    - comes
+    - reversed
+    - web
+    - form
+    - supporting
+    - languages
+    - start
+    - edge
     - ヘブライ語やアラビア語の文の途中に、数字や英単語が混ざっているもの
     - 右から読む文の中に、左から読む部分が入っているもの
     - 行末の疑問符や西暦の数字が、なぜか行の反対側に飛んでしまう原因
     - 別の文字体系のユーザー名が、まわりの英文の語順をばらばらにしてしまう現象
     - 一行の中に二つの読む向きが同居し、それぞれのまとまりが自分の順序を保っていること
+    - ペルシア語の投稿に英語の製品名が入ると、位置が変になる問題
+    - アラビア語の文章中で、括弧や句点が反対側にくっついて表示されてしまう
+    - 中東の言語のメッセージに入れた注文番号が、逆向きに表示される
+    - 投稿者の言語が分からないコメント欄で、行の読む向きを自動で決めたい
+    - ファイル名を埋め込んだ文章が、右から始まる言語だと語順が崩れる
 ---
 
 <EntryPage />

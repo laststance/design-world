@@ -11,12 +11,22 @@ describedAs:
   - 'why a popup with a huge number still sits underneath something that has a small one'
   - 'the front-to-back order of layers on a page, like sheets of paper laid on a table'
   - 'a way to put a modal and its dark backdrop above the header and everything else'
+  - my little hint bubble hides behind the neighbouring block
+  - huge value ignored because an ancestor forms a separate layering scope
+  - navigation bar paints over my overlay panel instead of sitting beneath
+  - named depth steps so teams stop escalating values for every new overlay
+  - later elements in the markup paint over earlier ones by default
 describedAsJa:
   - '重なった二つの箱のうち、どちらが手前に来てどちらが後ろに隠れるかを決める数値'
   - 'ドロップダウンメニューが下のコンテンツに隠れてしまうときに大きくする値'
   - '大きな数字を付けたポップアップが、小さな数字の要素の下に潜ってしまう理由'
   - '机に置いた紙の束のように、ページ上の層を手前から奥へ並べる順序'
   - 'モーダルとその暗い背景を、ヘッダーなどすべての要素より前に出すための指定'
+  - ヒントの吹き出しが隣のブロックの後ろに隠れて切れてしまう
+  - どれだけ大きな値を付けても、親が別の重なり単位を作っていて上に出ない
+  - 固定したナビゲーションが、開いたパネルの上に被さってしまう描画順の不具合
+  - 重なる層に名前付きの段階を用意して、数字の競り合いをやめるルール
+  - マークアップで後に書いた要素が、何も指定しなくても手前に描かれる
 notTheSameAs:
   - entry: fixed-positioning
     difference: 'pins an element to the viewport and takes it out of the flow; z-index only says which of the elements that overlap is in front'
@@ -98,11 +108,55 @@ search:
     - header
     - everything
     - else
+    - my
+    - little
+    - hint
+    - bubble
+    - hides
+    - neighbouring
+    - block
+    - value
+    - ignored
+    - because
+    - ancestor
+    - forms
+    - separate
+    - layering
+    - scope
+    - navigation
+    - bar
+    - paints
+    - overlay
+    - panel
+    - instead
+    - sitting
+    - beneath
+    - named
+    - depth
+    - steps
+    - teams
+    - stop
+    - escalating
+    - values
+    - every
+    - new
+    - later
+    - elements
+    - markup
+    - paint
+    - earlier
+    - ones
+    - default
     - 重なった二つの箱のうち、どちらが手前に来てどちらが後ろに隠れるかを決める数値
     - ドロップダウンメニューが下のコンテンツに隠れてしまうときに大きくする値
     - 大きな数字を付けたポップアップが、小さな数字の要素の下に潜ってしまう理由
     - 机に置いた紙の束のように、ページ上の層を手前から奥へ並べる順序
     - モーダルとその暗い背景を、ヘッダーなどすべての要素より前に出すための指定
+    - ヒントの吹き出しが隣のブロックの後ろに隠れて切れてしまう
+    - どれだけ大きな値を付けても、親が別の重なり単位を作っていて上に出ない
+    - 固定したナビゲーションが、開いたパネルの上に被さってしまう描画順の不具合
+    - 重なる層に名前付きの段階を用意して、数字の競り合いをやめるルール
+    - マークアップで後に書いた要素が、何も指定しなくても手前に描かれる
 ---
 
 <EntryPage />

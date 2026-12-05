@@ -14,12 +14,22 @@ describedAs:
   - 'a website that looks right on my laptop, my tablet and my phone without a separate mobile site'
   - 'the menu that turns into three lines when I shrink the browser window'
   - 'side-by-side pictures that end up one under another when I hold my phone upright'
+  - tiny text and sideways scrolling on phones of a desktop-only site
+  - adapt to every screen size using media queries and flexible widths
+  - resizing the window changes the arrangement live instead of zooming everything out
+  - one codebase serving a phone, a foldable and a big monitor
+  - breakpoint where the desktop arrangement switches to the compact one
 describedAsJa:
   - '画面の幅が変わると並びが組み替わる1つのページ'
   - 'スマホでは列が1本に積み重なる画面'
   - 'パソコンでも、タブレットでも、スマホでも、別のサイトを作らずに見やすいウェブサイト'
   - 'ブラウザの幅を縮めると、メニューが三本線に変わる動き'
   - 'スマホを縦にすると、横に並んでいた写真が上下に重なって並ぶ'
+  - デスクトップ専用に作ったサイトがスマホで文字が小さく、横にも揺れて見づらい
+  - メディアクエリと伸び縮みする幅で、あらゆる画面の大きさに合わせる設計
+  - ウィンドウの大きさを変えると、縮小表示にならず配置そのものが切り替わる
+  - ひとつのコードで、スマホも折りたたみ端末も大型モニターも面倒を見たい
+  - 境目の幅を越えると、デスクトップ用の並びが小画面用のコンパクトな並びに変わる
 notTheSameAs: []
 usedFor: 'Any page opened on a phone, a tablet and a wide monitor needs a responsive layout, which today means almost every site and web app. The arrangement adapts so text stays readable, nothing scrolls sideways and the main content comes first. Several columns on a desktop become one stack on a phone, in the order a person would read them.'
 checks:
@@ -86,11 +96,47 @@ search:
     - another
     - hold
     - upright
+    - tiny
+    - text
+    - sideways
+    - scrolling
+    - phones
+    - desktop-only
+    - adapt
+    - every
+    - screen
+    - size
+    - using
+    - media
+    - queries
+    - flexible
+    - widths
+    - resizing
+    - changes
+    - arrangement
+    - live
+    - instead
+    - zooming
+    - everything
+    - codebase
+    - serving
+    - foldable
+    - big
+    - monitor
+    - breakpoint
+    - desktop
+    - switches
+    - compact
     - 画面の幅が変わると並びが組み替わる1つのページ
     - スマホでは列が1本に積み重なる画面
     - パソコンでも、タブレットでも、スマホでも、別のサイトを作らずに見やすいウェブサイト
     - ブラウザの幅を縮めると、メニューが三本線に変わる動き
     - スマホを縦にすると、横に並んでいた写真が上下に重なって並ぶ
+    - デスクトップ専用に作ったサイトがスマホで文字が小さく、横にも揺れて見づらい
+    - メディアクエリと伸び縮みする幅で、あらゆる画面の大きさに合わせる設計
+    - ウィンドウの大きさを変えると、縮小表示にならず配置そのものが切り替わる
+    - ひとつのコードで、スマホも折りたたみ端末も大型モニターも面倒を見たい
+    - 境目の幅を越えると、デスクトップ用の並びが小画面用のコンパクトな並びに変わる
 ---
 
 <EntryPage />

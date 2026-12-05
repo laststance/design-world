@@ -15,12 +15,22 @@ describedAs:
   - 'the box on a checkout page that suggests whole home locations as you type the first letters'
   - 'a list of streets and house numbers that appears under what you type and fills the lines below when you pick one'
   - 'a way out for when your home is not in the list, so you can write it in yourself'
+  - typing a zip code and getting complete place options from a database
+  - customers mistype their details and parcels go to the wrong place
+  - one input filling separate city, road and number boxes after a match
+  - options show only after a few characters, arrow keys to choose
+  - "'enter manually' link for when my place is not in the database"
 describedAsJa:
   - '郵便番号の最初の数文字を打つと、自分の家が一覧で出てきて選べる入力欄'
   - '町名や番地を一つずつ打たずに、候補から自分の家を選ぶだけで、下の欄が全部埋まる仕組み'
   - '配送先の入力で、ひとつの検索ボックスに打つと通りと番地の候補が下に出てくる'
   - '見つからなかったときのために、自分で書き込む道も用意されている家探しの入力欄'
   - '一覧から選ぶと、市区町村や番地などの別々の欄に自動で分かれて入る'
+  - 市区町村名の最初の数文字から、正式な表記の候補が出てくる入力欄
+  - 長い住所の打ち間違いで荷物が届かなくなる問題を減らす、入力補助
+  - 都道府県から番地まで、一回の選択で別々の入力欄が埋まるお届け先フォーム
+  - 数文字打つまで候補は出ず、矢印キーで選んでEnterで決められる欄
+  - 候補にない場所のために「手入力にする」のリンクが出る住所入力
 notTheSameAs:
   - entry: autofill
     difference: 'reuses what the browser has stored for the person, where address autocomplete searches a database as they type'
@@ -101,11 +111,48 @@ search:
     - way
     - can
     - write
+    - zip
+    - getting
+    - complete
+    - place
+    - options
+    - database
+    - customers
+    - mistype
+    - their
+    - details
+    - parcels
+    - go
+    - wrong
+    - input
+    - filling
+    - separate
+    - city
+    - road
+    - number
+    - boxes
+    - match
+    - show
+    - only
+    - few
+    - characters
+    - arrow
+    - keys
+    - choose
+    - enter
+    - manually
+    - link
+    - my
     - 郵便番号の最初の数文字を打つと、自分の家が一覧で出てきて選べる入力欄
     - 町名や番地を一つずつ打たずに、候補から自分の家を選ぶだけで、下の欄が全部埋まる仕組み
     - 配送先の入力で、ひとつの検索ボックスに打つと通りと番地の候補が下に出てくる
     - 見つからなかったときのために、自分で書き込む道も用意されている家探しの入力欄
     - 一覧から選ぶと、市区町村や番地などの別々の欄に自動で分かれて入る
+    - 市区町村名の最初の数文字から、正式な表記の候補が出てくる入力欄
+    - 長い住所の打ち間違いで荷物が届かなくなる問題を減らす、入力補助
+    - 都道府県から番地まで、一回の選択で別々の入力欄が埋まるお届け先フォーム
+    - 数文字打つまで候補は出ず、矢印キーで選んでEnterで決められる欄
+    - 候補にない場所のために「手入力にする」のリンクが出る住所入力
 ---
 
 <EntryPage />

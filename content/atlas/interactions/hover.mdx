@@ -14,12 +14,22 @@ describedAs:
   - 'the highlighted look of a link or a menu row while the mouse is on top of it'
   - 'the thing phones cannot do, because a finger is either touching the glass or not touching it'
   - 'the extra bit of text that appears when I park my mouse over an icon'
+  - extra info that appears when the pointer rests on a link
+  - row staying highlighted after a tap on a touch screen
+  - keyboard users getting the same cue as pointer users
+  - CSS check for whether a device's main input can rest over things
+  - details vanishing as the pointer leaves before I could read them
 describedAsJa:
   - 'ボタンの上にマウスを滑らせると、クリックする前に見た目が変わる状態'
   - 'カーソルが何かの上に乗った瞬間に、光ったり小さなヒントが出たりすること'
   - 'マウスが乗っている間だけ、リンクやメニューの行が強調される見た目'
   - '指は触れているかいないかのどちらかなので、スマホにはできない動き'
   - 'アイコンの上でマウスを止めると出てくる、ちょっとした補足の文字'
+  - リンクの上にポインターを置くと補足が出るのに、スマホの人には見えない仕組み
+  - タブレットでタップしたあと、行が強調されたまま戻らなくなる現象
+  - キーボード操作の人にも、ポインターの人と同じ手がかりを見せること
+  - 端末の主な入力が、ものの上に乗せて待てるかどうかを調べるCSSの判定
+  - 読み終わる前にポインターが外れて、説明が消えてしまう困りごと
 notTheSameAs:
   - entry: hover-effect
     difference: 'hover is the input state, a pointer resting on something; a hover effect is what a design does with that state, such as a lift or a tint'
@@ -103,11 +113,43 @@ search:
     - park
     - my
     - icon
+    - info
+    - pointer
+    - rests
+    - staying
+    - tap
+    - touch
+    - screen
+    - keyboard
+    - users
+    - getting
+    - same
+    - cue
+    - css
+    - check
+    - whether
+    - device's
+    - main
+    - input
+    - can
+    - rest
+    - things
+    - details
+    - vanishing
+    - leaves
+    - could
+    - read
+    - them
     - ボタンの上にマウスを滑らせると、クリックする前に見た目が変わる状態
     - カーソルが何かの上に乗った瞬間に、光ったり小さなヒントが出たりすること
     - マウスが乗っている間だけ、リンクやメニューの行が強調される見た目
     - 指は触れているかいないかのどちらかなので、スマホにはできない動き
     - アイコンの上でマウスを止めると出てくる、ちょっとした補足の文字
+    - リンクの上にポインターを置くと補足が出るのに、スマホの人には見えない仕組み
+    - タブレットでタップしたあと、行が強調されたまま戻らなくなる現象
+    - キーボード操作の人にも、ポインターの人と同じ手がかりを見せること
+    - 端末の主な入力が、ものの上に乗せて待てるかどうかを調べるCSSの判定
+    - 読み終わる前にポインターが外れて、説明が消えてしまう困りごと
 ---
 
 <EntryPage />

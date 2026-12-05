@@ -280,6 +280,12 @@ const buildSteps: AstroIntegration = {
       injectScript('head-inline', VARIANT_ADDRESS_LINE)
       injectScript('head-inline', PAGE_MOVES_LINE)
       updateConfig({
+        // Markdown renders a page's text as written: the Sätteri processor curls `'` and `"`, and turns `--` and `...`
+        // into a dash and an ellipsis, unless smart punctuation is off. Blume gives its two processors (`.md` and
+        // `.mdx`) no setting for it, and the `.mdx` one is made in Blume's own Astro configuration, out of this file's
+        // reach: only Astro's shared `markdown.smartypants` reaches both (`@astrojs/mdx` reads it when it is done).
+        // The straight marks of `DESIGN.md` ("The site's words") hold on the page a reader sees, not in the sources only.
+        markdown: { smartypants: false },
         vite: {
           // A preview server that took the next free port without a word would let a suite test another checkout's site
           preview: { strictPort: true },

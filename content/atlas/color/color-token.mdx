@@ -14,12 +14,22 @@ describedAs:
   - 'a named variable for a colour that designers and developers both point at'
   - 'the labels such as primary, subtle or danger that stand in for real colour values in a design system'
   - 'why a button, a link and a focus ring all change together when one setting is edited'
+  - same blue pasted into forty files and no way to change it
+  - one list of colour names exported to CSS and to native apps
+  - designers editing a swatch in the design file and the code following
+  - a forgotten banner still showing the old brand colour after the update
+  - rebranding in minutes because no component stores its own hex value
 describedAsJa:
   - '「アクセント」のような名前で一度だけ保存された色で、変えると製品全体が変わる'
   - 'ブランドの色を変えたいとき、あらゆるファイルから16進コードを探し回らずに済ませる仕組み'
   - 'デザイナーと開発者が同じ名前で指し示す、色に付けられた変数'
   - 'デザインシステムの中で、実際の色の値の代わりに使われる「主」「控えめ」「危険」といった名前'
   - 'ボタンもリンクもフォーカスの輪も、一つの設定を直すだけでいっせいに変わる理由'
+  - 同じ青がコードのあちこちに直接書かれていて、一括で変えられない悩み
+  - デザインツールで色を直すと、コード側の色にも反映される連携
+  - ウェブとスマホアプリで、同じ一組の色の名前を共有する書き出し方
+  - リブランディングで、ボタンから背景までの色を数分で差し替える方法
+  - コードレビューで、色が生の値のまま書かれていると指摘される理由
 notTheSameAs:
   - entry: design-tokens
     difference: 'the whole practice and file format for named design decisions of every kind, where a colour token is one such decision'
@@ -106,11 +116,44 @@ search:
     - one
     - setting
     - edited
+    - same
+    - blue
+    - pasted
+    - forty
+    - files
+    - no
+    - way
+    - list
+    - names
+    - exported
+    - native
+    - apps
+    - editing
+    - swatch
+    - following
+    - forgotten
+    - banner
+    - still
+    - showing
+    - old
+    - update
+    - rebranding
+    - minutes
+    - because
+    - component
+    - stores
+    - own
+    - value
     - 「アクセント」のような名前で一度だけ保存された色で、変えると製品全体が変わる
     - ブランドの色を変えたいとき、あらゆるファイルから16進コードを探し回らずに済ませる仕組み
     - デザイナーと開発者が同じ名前で指し示す、色に付けられた変数
     - デザインシステムの中で、実際の色の値の代わりに使われる「主」「控えめ」「危険」といった名前
     - ボタンもリンクもフォーカスの輪も、一つの設定を直すだけでいっせいに変わる理由
+    - 同じ青がコードのあちこちに直接書かれていて、一括で変えられない悩み
+    - デザインツールで色を直すと、コード側の色にも反映される連携
+    - ウェブとスマホアプリで、同じ一組の色の名前を共有する書き出し方
+    - リブランディングで、ボタンから背景までの色を数分で差し替える方法
+    - コードレビューで、色が生の値のまま書かれていると指摘される理由
 ---
 
 <EntryPage />

@@ -14,12 +14,22 @@ describedAs:
   - 'three numbers up to 255 that together make one color, like 255, 128, 0'
   - 'the three bars in a color picker that you drag between 0 and 255'
   - 'why a screen can show orange with only three kinds of tiny light'
+  - mixing a shade by nudging three sliders one at a time
+  - values from zero to 255 clamped when typed too high
+  - all three channels maxed out giving white on a monitor
+  - a CSS function written with three comma-separated numbers inside brackets
+  - converting a hex shade into separate decimal numbers
 describedAsJa:
   - '赤・緑・青の光を決まった量で混ぜて作る色'
   - 'どの画面も3色の光から色を作る仕組み'
   - '255, 128, 0 のように3つの数字を並べて作る色'
   - '色選びの画面にある、0から255まで動かす3本の棒'
   - '画面が3種類の小さな光だけでオレンジを出す仕組み'
+  - スライダーを一本ずつ動かして、感覚で色合いを調整する画面
+  - 0から255の範囲を超えた数字を入れると、上限に丸められる入力欄
+  - 三つの値をすべて最大にすると、モニターに白が映る理由
+  - CSSでカンマ区切りの三つの数字を括弧に入れて色を指定する書き方
+  - 十六進の色の文字列を、十進の三つの数字に直したいとき
 notTheSameAs:
   - entry: hex-color-code
     difference: 'writes the same three channels as hexadecimal digits'
@@ -86,11 +96,42 @@ search:
     - only
     - kinds
     - tiny
+    - shade
+    - nudging
+    - sliders
+    - time
+    - values
+    - zero
+    - clamped
+    - typed
+    - too
+    - high
+    - all
+    - channels
+    - maxed
+    - giving
+    - white
+    - monitor
+    - css
+    - function
+    - written
+    - comma-separated
+    - inside
+    - brackets
+    - converting
+    - hex
+    - separate
+    - decimal
     - 赤・緑・青の光を決まった量で混ぜて作る色
     - どの画面も3色の光から色を作る仕組み
     - 255, 128, 0 のように3つの数字を並べて作る色
     - 色選びの画面にある、0から255まで動かす3本の棒
     - 画面が3種類の小さな光だけでオレンジを出す仕組み
+    - スライダーを一本ずつ動かして、感覚で色合いを調整する画面
+    - 0から255の範囲を超えた数字を入れると、上限に丸められる入力欄
+    - 三つの値をすべて最大にすると、モニターに白が映る理由
+    - CSSでカンマ区切りの三つの数字を括弧に入れて色を指定する書き方
+    - 十六進の色の文字列を、十進の三つの数字に直したいとき
 ---
 
 <EntryPage />

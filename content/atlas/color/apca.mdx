@@ -15,12 +15,22 @@ describedAs:
   - 'a method that asks how big and how heavy the text is before it says the colours are good enough'
   - 'a proposal for the next accessibility guidelines that is still being argued about'
   - 'the second opinion that catches grey text on black which the old formula calls fine but which looks faint'
+  - readability score that treats light text on black differently from the reverse
+  - formula that judges font weight and size along with colour pair
+  - legacy ratio overrating pale lettering on dark backgrounds
+  - calculator page giving a signed lightness difference for text colours
+  - experimental readability measure designers consult alongside the audit ratio
 describedAsJa:
   - '比率の代わりに、正負の付いた一つの数字で文字の読みやすさを採点する新しい方法'
   - '明るい地に暗い文字か、暗い地に明るい文字かを区別して、二つを別々に採点する尺度'
   - '文字の大きさと太さまで見てから、色の組み合わせが十分かどうかを答える対比の測り方'
   - '次の世代のアクセシビリティ指針に向けて提案されていて、まだ議論の最中にある方式'
   - '黒地にグレーの文字のように、従来の式では問題なしとされても実際には薄く見える組み合わせを見つけるための、もう一つの物差し'
+  - 文字が白か黒かで結果が変わり、正負の符号が付く、読みやすさの採点式
+  - 細い小さな文字ほど、より大きな明暗差を要求する新しい考え方
+  - 黒背景の淡い文字がAAを通るのに読みにくい、という現場の違和感
+  - ツールの計算ページに二色を入れると、符号付きの数値が返ってくる指標
+  - まだ義務ではなく草案の段階にある、次期ガイドライン候補の読みやすさ基準
 notTheSameAs:
   - entry: contrast-ratio
     difference: 'the WCAG 2 measure, lighter luminance over darker, the same either way round and blind to type size; the Lc value is signed and read against size and weight'
@@ -110,11 +120,42 @@ search:
     - fine
     - looks
     - faint
+    - readability
+    - score
+    - treats
+    - reverse
+    - judges
+    - font
+    - weight
+    - size
+    - along
+    - colour
+    - pair
+    - legacy
+    - overrating
+    - pale
+    - lettering
+    - backgrounds
+    - calculator
+    - page
+    - giving
+    - lightness
+    - difference
+    - experimental
+    - designers
+    - consult
+    - alongside
+    - audit
     - 比率の代わりに、正負の付いた一つの数字で文字の読みやすさを採点する新しい方法
     - 明るい地に暗い文字か、暗い地に明るい文字かを区別して、二つを別々に採点する尺度
     - 文字の大きさと太さまで見てから、色の組み合わせが十分かどうかを答える対比の測り方
     - 次の世代のアクセシビリティ指針に向けて提案されていて、まだ議論の最中にある方式
     - 黒地にグレーの文字のように、従来の式では問題なしとされても実際には薄く見える組み合わせを見つけるための、もう一つの物差し
+    - 文字が白か黒かで結果が変わり、正負の符号が付く、読みやすさの採点式
+    - 細い小さな文字ほど、より大きな明暗差を要求する新しい考え方
+    - 黒背景の淡い文字がAAを通るのに読みにくい、という現場の違和感
+    - ツールの計算ページに二色を入れると、符号付きの数値が返ってくる指標
+    - まだ義務ではなく草案の段階にある、次期ガイドライン候補の読みやすさ基準
 ---
 
 <EntryPage />
