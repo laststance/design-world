@@ -105,8 +105,8 @@
         </div>
       </li>
       <li class="cp-state">
-        <div class="cp-sample" aria-hidden="true">
-          <span class="cp-stamp is-landed">Paid</span>
+        <div class="cp-sample cp-paper" aria-hidden="true">
+          <span class="cp-stamp">Paid</span>
         </div>
         <div class="cp-state-words">
           <h3>Stamp landed</h3>
@@ -136,17 +136,11 @@
     text-align: left;
     color: #f5f5f5;
   }
-  .cp-root h1,
-  .cp-root h2,
-  .cp-root h3,
-  .cp-root p,
-  .cp-root dl,
-  .cp-root dd,
-  .cp-root ul {
+  :where(.cp-root) :is(h1, h2, h3, p, ul, dl, dd) {
     margin: 0;
     padding: 0;
   }
-  .cp-root ul {
+  :where(.cp-root) ul {
     list-style: none;
   }
 
@@ -270,7 +264,11 @@
     right: 0;
     top: 0;
     height: 9px;
-    background: radial-gradient(circle at 50% 0, #1b1e24 0 6px, transparent 6.5px)
+    background: radial-gradient(
+        circle at 50% 0,
+        #1b1e24 0 6px,
+        transparent 6.5px
+      )
       0 0 / 18px 9px repeat-x;
   }
   .cp-slip h2 {
@@ -291,6 +289,7 @@
   }
   .cp-lines dd {
     text-align: right;
+    white-space: nowrap;
   }
   .cp-sums {
     padding-top: 12px;
@@ -432,6 +431,9 @@
   }
   .cp-sample .cp-btn {
     margin-top: 0;
+  }
+  .cp-sample.cp-paper {
+    background: #f4f1e8;
   }
   .cp-state-words {
     display: grid;

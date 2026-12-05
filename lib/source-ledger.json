@@ -1,5 +1,5 @@
 {
-  "generatedOn": "2026-12-05",
+  "generatedOn": "2026-12-06",
   "sessions": [
     {
       "hash": "13696b4dd091432f35520d8c060bdfdd731e6c477411f7547a71263ad630b86b",
@@ -184,6 +184,13 @@
       "to": {
         "kind": "variant",
         "variant": "live-activity--overflow-fold"
+      }
+    },
+    {
+      "hash": "0bca0dfa3b3b195bf208ac398e65a8c36cbcda02d9a79a4887360faf19607460",
+      "to": {
+        "kind": "variant",
+        "variant": "confirmation-page--download-with-demo-loop"
       }
     },
     {
@@ -521,6 +528,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "shared-code"
+      }
+    },
+    {
+      "hash": "2002f8790bbedf360fcdb9cf7d07b2947f54d9caef18e15aeccd33234c6bd526",
+      "to": {
+        "kind": "variant",
+        "variant": "confirmation-page--download-starts-by-itself"
       }
     },
     {
@@ -1514,6 +1528,13 @@
       }
     },
     {
+      "hash": "6655f59cca40ed6b90b91f6efb9473b3592c867f74b4be068453db9d0c827483",
+      "to": {
+        "kind": "variant",
+        "variant": "confirmation-page--confirmed-dialog-pending-step"
+      }
+    },
+    {
       "hash": "66a8d393c2f9c0357fd55b46b541fd77ea66e6d2a6daedb571030ef65058c1d1",
       "to": {
         "kind": "not-brought-in",
@@ -1560,6 +1581,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "67e25c3d3a502c76fdb64b53c78f43534cfac4ae5aa1a0ab3c4ef460cb7db554",
+      "to": {
+        "kind": "variant",
+        "variant": "confirmation-page--authorization-return-button"
       }
     },
     {
@@ -2002,6 +2030,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "index-page"
+      }
+    },
+    {
+      "hash": "8b7ace68952f6fec997bdcf95ba825bee0fb7ebcf7b21b3bf5bff30013a0d144",
+      "to": {
+        "kind": "variant",
+        "variant": "confirmation-page--printed-receipt-confirmation"
       }
     },
     {
@@ -3096,6 +3131,13 @@
       }
     },
     {
+      "hash": "cd0f79007b2e2f29ac0af242b06b2c210ed02164d0fc5792b5e66f5da2fbd4f6",
+      "to": {
+        "kind": "variant",
+        "variant": "confirmation-page--post-download-steps"
+      }
+    },
+    {
       "hash": "cd2dabb84686e99304038ca75198e86b2938bad924bd31eb8e79a76685c46f30",
       "to": {
         "kind": "not-brought-in",
@@ -3373,6 +3415,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "build-output"
+      }
+    },
+    {
+      "hash": "dcf214d98abc5e9c0f4ebed9df458500cf099ab6204c36753132fd41d4231c03",
+      "to": {
+        "kind": "variant",
+        "variant": "confirmation-page--order-confirmation-with-share"
       }
     },
     {
@@ -3783,6 +3832,13 @@
       }
     },
     {
+      "hash": "f67a3b02d10877897290364e7a64b5afde9dc4f1d34e95efc591175191bb52cf",
+      "to": {
+        "kind": "variant",
+        "variant": "confirmation-page--return-to-terminal-card"
+      }
+    },
+    {
       "hash": "f6868154c42f087dbf894a1849eb34f08c43cab21a91146784379750bb090764",
       "to": {
         "kind": "not-brought-in",
@@ -3794,6 +3850,13 @@
       "to": {
         "kind": "variant",
         "variant": "live-activity--notch-island"
+      }
+    },
+    {
+      "hash": "f6fe84990fdb11144a4e1709225ad45cebf02fd3c43b623ad8d3969bbf94d7fa",
+      "to": {
+        "kind": "variant",
+        "variant": "confirmation-page--full-colour-success"
       }
     },
     {
