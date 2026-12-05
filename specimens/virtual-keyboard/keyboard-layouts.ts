@@ -287,9 +287,9 @@ function backspaceKey(weight: number): Key {
  */
 function layerKey(layer: Layer, weight: number): Key {
   const faces: Readonly<Record<Layer, { label: string; name: string }>> = {
-    letters: { label: 'ABC', name: 'Letters' },
-    numbers: { label: '123', name: 'Numbers' },
-    symbols: { label: '#+=', name: 'Symbols' },
+    letters: { label: 'ABC', name: 'ABC letters' },
+    numbers: { label: '123', name: '123 numbers' },
+    symbols: { label: '#+=', name: '#+= symbols' },
   }
   return functionKey({
     ...faces[layer],

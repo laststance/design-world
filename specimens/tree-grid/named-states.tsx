@@ -50,7 +50,7 @@ function RowSample({
         className={`${TITLE_CELL_CLASS} ${hasCellFocus ? PINNED_CELL_FOCUS_CLASS : ''}`}
       >
         <span
-          className={`flex min-w-0 items-center gap-1 ${LEVEL_INDENT_CLASS[level] ?? ''}`}
+          className={`flex min-w-0 items-center gap-1 ${LEVEL_INDENT_CLASS[level] ?? ''} ${hasCellFocus ? 'me-2' : ''}`}
         >
           {kind === 'bare' ? null : (
             <span className={`${CHEVRON_BOX_CLASS} text-neutral-300`}>

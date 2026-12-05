@@ -3,10 +3,13 @@ import type { Locator, Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
 import { hitAreaOf, measureHitAreas } from './hit-area.ts'
-import { pressTab } from './tab-key.ts'
+import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The two specimens of the device and platform entries that need script: the navigation rail and the virtual keyboard. */
 const RAIL_PAGE = '/specimens/navigation-rail--workspace'
+
+/** The rail's page started in its expanded form, which the page does not start in. */
+const RAIL_EXPANDED_PAGE = `${RAIL_PAGE}?state=open`
 const KEYBOARD_PAGE = '/specimens/virtual-keyboard--contact-card'
 
 /** The six specimens of the group that are markup alone: the widget, complication, ornament, live activity, app bar and activity rings. */
@@ -151,7 +154,7 @@ test('Tab walks Menu, Compose and the five destinations in order, and Space choo
   const reached: string[] = []
   // One Tab for each stop, reading which control holds the focus after it
   for (let tab = 0; tab < stopCount; tab += 1) {
-    await pressTab(page)
+    await pressTabToControl(page)
     reached.push(
       await page.evaluate(
         () =>
@@ -230,7 +233,7 @@ test('Menu swaps the rail between labels under the icons and labels beside them,
 }) => {
   // Arrange
   await page.setViewportSize({ width: 1280, height: 720 })
-  await openSpecimen(page, RAIL_PAGE)
+  await openSpecimen(page, RAIL_EXPANDED_PAGE)
   const menu = page.getByRole('button', { name: 'Menu', exact: true })
   const rail = page.getByRole('navigation', { name: 'Main' })
   const expandedWidth = (await rail.boundingBox())?.width ?? 0
@@ -265,12 +268,31 @@ test('Menu swaps the rail between labels under the icons and labels beside them,
   )
 })
 
+test('the rail starts collapsed, with the labels under the icons, as the words of the page say, and a window of a phone keeps the pane in view', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 390, height: 844 })
+
+  // Act
+  await openSpecimen(page, RAIL_PAGE)
+  const rail = await boxOf(page.getByRole('navigation', { name: 'Main' }))
+  const pane = await boxOf(page.getByRole('region', { name: 'Inbox' }))
+
+  // Assert
+  await expect(
+    page.getByRole('button', { name: 'Menu', exact: true }),
+  ).toHaveAttribute('aria-expanded', 'false')
+  expect(rail.width).toBe(80)
+  expect(pane.x).toBeGreaterThanOrEqual(rail.x + rail.width - 1)
+})
+
 test('in a wide window the expanded rail pushes the pane aside, and in a narrow one it lies over the pane without moving it', async ({
   page,
 }) => {
   // Arrange
   await page.setViewportSize({ width: 1280, height: 720 })
-  await openSpecimen(page, RAIL_PAGE)
+  await openSpecimen(page, RAIL_EXPANDED_PAGE)
   const pane = page.getByRole('region', { name: 'Inbox' })
   const rail = page.getByRole('navigation', { name: 'Main' })
 
@@ -316,7 +338,7 @@ test.describe('on a touch screen', () => {
     page,
   }) => {
     // Arrange
-    await openSpecimen(page, RAIL_PAGE)
+    await openSpecimen(page, RAIL_EXPANDED_PAGE)
 
     // Act
     await page.getByRole('button', { name: /^Calendar/ }).tap()
@@ -555,12 +577,12 @@ test('the layer keys show the numbers and then the symbols and back, and a symbo
   await note.click()
 
   // Act
-  await keyNamed(page, 'Numbers').click()
+  await keyNamed(page, '123 numbers').click()
   const hasDigits = await keyNamed(page, '7').isVisible()
-  await keyNamed(page, 'Symbols').click()
+  await keyNamed(page, '#+= symbols').click()
   await keyNamed(page, 'euro sign').click()
-  await keyNamed(page, 'Numbers').click()
-  await keyNamed(page, 'Letters').click()
+  await keyNamed(page, '123 numbers').click()
+  await keyNamed(page, 'ABC letters').click()
 
   // Assert
   expect(hasDigits).toBe(true)
