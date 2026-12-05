@@ -79,7 +79,8 @@
     "specimens/exhibitions/liquid-glass/PullApart.tsx",
     "specimens/exhibitions/waiting/Five.tsx",
     "specimens/exhibitions/waiting/Which.tsx",
-    "specimens/listbox/Choices.tsx"
+    "specimens/listbox/Choices.tsx",
+    "specimens/tree-grid/ProjectTasks.tsx"
   ],
   "boundaries": {
     "zones": [
