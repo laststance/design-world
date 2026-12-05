@@ -15,12 +15,22 @@ describedAs:
   - 'gray bars where the text will be and a gray circle where the photo will be, before the feed arrives'
   - 'that pulsing outline of a page that shows up for a second on a slow connection'
   - 'dim rectangles that flash from light to dark while a list is still coming'
+  - light grey shapes that stop the layout jumping when data arrives
+  - a light band sweeping across blank blocks while a request is slow
+  - fake rows where a feed will appear, so the wait feels shorter
+  - failed request should swap the blank blocks for an error
+  - tells me content is coming, unlike an endless spinning wheel
 describedAsJa:
   - '読み込み前に出るページの形をした灰色の箱'
   - 'これから出てくる中身の形をした灰色の棒や箱が、待っている間うっすら脈打つ表示'
   - '写真が入る所に灰色の丸、文字が入る所に灰色の棒が出る、届く前の画面'
   - '回線が遅いときに一瞬だけ見える、脈打つようなページの影絵'
   - '一覧がまだ来ないあいだ、明るさが行ったり来たりする四角'
+  - データが届いたときにレイアウトがガタッとずれないよう、先に場所を取っておく
+  - 遅い通信のあいだ、空っぽの四角の上を光の帯が流れていく
+  - フィードが来る前に、投稿の形をした仮の行を並べて待ち時間を短く感じさせる
+  - 読み込みに失敗したら、仮の四角をエラー文と再試行に差し替える
+  - くるくる回るだけの表示と違って、何が来るかの形が先に分かる
 notTheSameAs:
   - entry: spinner
     difference: 'turns in place with no hint of the shape of the content'
@@ -103,11 +113,40 @@ search:
     - list
     - still
     - coming
+    - shapes
+    - stop
+    - layout
+    - jumping
+    - data
+    - band
+    - sweeping
+    - across
+    - blank
+    - request
+    - fake
+    - rows
+    - feels
+    - shorter
+    - failed
+    - should
+    - swap
+    - error
+    - tells
+    - me
+    - unlike
+    - endless
+    - spinning
+    - wheel
     - 読み込み前に出るページの形をした灰色の箱
     - これから出てくる中身の形をした灰色の棒や箱が、待っている間うっすら脈打つ表示
     - 写真が入る所に灰色の丸、文字が入る所に灰色の棒が出る、届く前の画面
     - 回線が遅いときに一瞬だけ見える、脈打つようなページの影絵
     - 一覧がまだ来ないあいだ、明るさが行ったり来たりする四角
+    - データが届いたときにレイアウトがガタッとずれないよう、先に場所を取っておく
+    - 遅い通信のあいだ、空っぽの四角の上を光の帯が流れていく
+    - フィードが来る前に、投稿の形をした仮の行を並べて待ち時間を短く感じさせる
+    - 読み込みに失敗したら、仮の四角をエラー文と再試行に差し替える
+    - くるくる回るだけの表示と違って、何が来るかの形が先に分かる
 ---
 
 <EntryPage />

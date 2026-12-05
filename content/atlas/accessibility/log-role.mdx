@@ -14,12 +14,22 @@ describedAs:
   - 'the scrolling text of a build or a conversation where only the newest bit is spoken'
   - 'a screen that talks as lines pile up at the bottom but does not repeat what it already said'
   - 'a box that keeps getting lines and the screen reader quietly reads just the new ones'
+  - terminal-style output panel spoken one fresh line at a time
+  - incoming chat messages announced politely while someone is idle
+  - deployment output streaming into a page and being spoken as it appears
+  - auto-scroll that pauses when I scroll up and resumes on a button
+  - history area that speaks only fresh entries and never repeats old ones
 describedAsJa:
   - '新しい行が増えるたびに、自動で読み上げてくれる記録の欄'
   - 'チャットやビルドの出力のように下へ下へ足されていき、増えた分だけが読み上げられる画面'
   - 'クリックしなくても、目の見えない人に新しい行だけが聞こえる流れ'
   - '前に読んだ行は繰り返さず、最新の行だけを静かに読んでくれる仕組み'
   - '会話の履歴のように、末尾に足された内容が順番どおりに伝えられる領域'
+  - ターミナル風の出力欄で、新しく出た一行ずつを読み上げソフトに聞かせる設定
+  - 届いたチャットの発言を、操作の邪魔をせずに静かに声で知らせたい
+  - デプロイの経過表示が流れていくとき、増えた文だけを音声で伝える方法
+  - 上へスクロールしたら自動追従を止め、最新行へ戻るボタンを出すコンソール画面
+  - ゲームの出来事一覧のように、状況が刻々と追加される欄を見えない人に伝える
 notTheSameAs:
   - entry: toast
     difference: 'a short message that goes away by itself, where a log keeps its lines in order and adds to the end'
@@ -106,11 +116,44 @@ search:
     - just
     - new
     - ones
+    - terminal-style
+    - panel
+    - one
+    - time
+    - incoming
+    - messages
+    - announced
+    - politely
+    - someone
+    - idle
+    - deployment
+    - streaming
+    - page
+    - being
+    - appears
+    - auto-scroll
+    - pauses
+    - i
+    - scroll
+    - resumes
+    - button
+    - history
+    - area
+    - speaks
+    - entries
+    - never
+    - repeats
+    - old
     - 新しい行が増えるたびに、自動で読み上げてくれる記録の欄
     - チャットやビルドの出力のように下へ下へ足されていき、増えた分だけが読み上げられる画面
     - クリックしなくても、目の見えない人に新しい行だけが聞こえる流れ
     - 前に読んだ行は繰り返さず、最新の行だけを静かに読んでくれる仕組み
     - 会話の履歴のように、末尾に足された内容が順番どおりに伝えられる領域
+    - ターミナル風の出力欄で、新しく出た一行ずつを読み上げソフトに聞かせる設定
+    - 届いたチャットの発言を、操作の邪魔をせずに静かに声で知らせたい
+    - デプロイの経過表示が流れていくとき、増えた文だけを音声で伝える方法
+    - 上へスクロールしたら自動追従を止め、最新行へ戻るボタンを出すコンソール画面
+    - ゲームの出来事一覧のように、状況が刻々と追加される欄を見えない人に伝える
 ---
 
 <EntryPage />

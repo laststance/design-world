@@ -38,10 +38,21 @@ A reference site about interface design for developers who build UI with a codin
   share of the question's weight a page holds, a term weighing what its rarity in the index gives it. It also indexes
   each English word as the name of the group of words that stand for it (`SYNONYM_GROUPS` in `src/search/words.ts`:
   "photo" and "picture"), and asks a question typed in Japanese in English as well, through `JAPANESE_VOCABULARY` (the
-  text of a page is English, and its Japanese phrases are five short lines). A group never holds two parts a reader
-  tells apart (tag, badge, chip); a new keyword of the vocabulary is written as the question holds it. The dialog's
-  marks stay on the query's own words. An upgrade of Blume needs it made anew; `lib/blume-search.test.ts` and
-  `scripts/blume-search-patch.test.ts` fail without it.
+  text of a page is English, and its Japanese phrases are short lines; the vocabulary holds the words people say
+  instead of a name too, 1,976 rows). A group never holds two parts a reader tells apart (tag, badge, chip); a new
+  keyword of the vocabulary is written as the question holds it. Four rules came in round 3 (2026-12-06). The share
+  of the question's weight a page holds counts squared (`COVERAGE_POWER`): a page that holds most of what a question
+  says outranks one that holds half of it many times. An American spelling folds to the British one
+  (`foldSpelling`, the pairs of `lib/writing-rules.ts`, which `scripts/blume-search-patch.test.ts` holds together), on
+  the index and on the query, so a question in either spelling finds the other. A lone little word still being typed
+  ("an", "for") matches by its first letters (`isDroppedLittleWord`), while a sentence of little words, or a little
+  word with a space after it, finds nothing; the dialog's marks read the same rule and mark no little word of a text.
+  A page whose title is the whole question (a list page too, whatever its boost) comes first. What was tried and
+  left out because it did not help: the best single phrase in place of the bag of words, leaving a page's
+  Not-the-same-as, Read and See lines or its checks out of the index, weighing the fields of the entry's name above
+  its text, dropping the words most entries hold from the keywords, 282 more synonym groups, other field weights and
+  lengths. The dialog's marks stay on the query's own words. An upgrade of Blume needs it made anew;
+  `lib/blume-search.test.ts` and `scripts/blume-search-patch.test.ts` fail without it.
 - The same patch also changes what a reader sees of a search, and none of how it ranks (the little words, the plural
   fold and the separator moved from `orama-index.ts` to `src/search/words.ts`, which the dialog's marks read too):
   the dialog's `highlight` marks whole words the way the index matches them, and its windows of text begin and end
@@ -218,9 +229,19 @@ no-preference`.
   page and variant file: sentence case for a title, straight marks, British spelling (below, "The site's words").
   `changelog-draft.ts` (`pnpm changelog:draft`, git through `changelog-git.ts`) prints the next version's section of
   `CHANGELOG.md`: the counts of the catalog and the names added since the last tag.
-  `search-dev-set.ts` (`pnpm search:dev`, after `pnpm build`) ranks the development questions of
-  `lib/search-dev-questions.json` with the search box's own engine and prints the top-3 rate and the misses. The set is
-  read while tuning the ranking: never add a question's words to an entry, and never let a rule name one entry.
+  `search-dev-set.ts` (`pnpm search:dev`, after `pnpm build`) ranks the development questions with the search box's own
+  engine and prints the top-3 rate (by language and by area) and the misses. The questions are in six files of `lib/`:
+  `search-dev-questions.json` (the first set, tuned on), `search-fresh-questions.json` (one English and one Japanese
+  question for each of 183 entries, written by subagents that saw only the title and the area),
+  `search-spent-questions.json` (round 3's held half: asked at the end of round 3, so read like the others since),
+  `search-meaning-questions.json` (round 4: the same kind of questions for 216 of the 404 entries of that day, the half
+  that a hash of the entry id, `sha256("round4:<id>")`, sends to reading), `search-reviewers-questions.json` (what four
+  reviewers typed into the deployed box) and `search-held-questions.json` (round 4's other 188 entries, held aside:
+  `pnpm search:dev --held` prints counts alone, is asked once at the end of a piece of work and its file is never read
+  while tuning; the next round needs a new held half). No question repeats four words or eight Japanese characters
+  of any text of its entry, its sources and its variants, or is only a name of it (`lib/search-dev-set.test.ts`). The
+  sets are read while tuning the ranking: never add a question's words to an entry, never let a rule name one entry, and
+  write the phrases of an entry (`describedAs`, up to ten of each language) without opening any of the question files.
   `check-live-site.ts` (`pnpm live production` or `pnpm live preview <branch>`; its rules in `live-site.ts`) asks the
   deployed site what it answers. `daily-rebuild.ts` (`pnpm rebuild:daily`) asks Vercel for a new production build.
   `.fallowrc.json` names each script as an entry point, one by one.
@@ -349,8 +370,9 @@ no-preference`.
 - A page's Markdown copy (`<page>.md`) comes from Blume. Each of the site's tags has a serializer in `blume.config.ts`
   (`agents.markdownComponents`) so that no copy carries a component tag. A serializer gets the page's frontmatter only,
   so the entry's copy finds the entry by its title, which the catalog keeps unique (DW1206).
-- Entry search keywords are the words `deriveSearchKeywords` gets from `otherNames`, `describedAs` and `describedAsJa`.
-  The build fails when `search.keywords` differ (DW1204); `pnpm keywords:fix` writes them.
+- Entry search keywords are the words `deriveSearchKeywords` gets from `otherNames`, `describedAs` (two to ten
+  phrases) and `describedAsJa` (two to ten). The build fails when `search.keywords` differ (DW1204);
+  `pnpm keywords:fix` writes them, and `pnpm format` keeps their quotes as the files hold them.
 - The words of the site follow three rules (`DESIGN.md`, "The site's words"), which the catalog holds every page and
   variant file to: a title in sentence case (DW3101, `PROPER_NAMES` in `lib/writing-rules.ts` for a proper name), the
   straight marks `'` and `"` and never `’ “ ”` (DW3102, in the chrome's code too: `site-marks.test.ts`), and British
