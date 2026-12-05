@@ -1,0 +1,15 @@
+{
+  "id": "kanban-board--columns",
+  "entry": "kanban-board",
+  "title": "Columns",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Three named columns whose cards move by mouse, finger and keyboard, with every state held still and named under the board.",
+  "prompt": "Lay out a board of three named columns, To do, In progress and Done, with cards in them and the Done column empty. Let a card be dragged to another column or to another place in its column with a mouse, and with a finger by its grip so that the page still scrolls under a finger anywhere else. Let the keyboard pick a card up with Space or Enter, move it with the arrow keys, drop it with Space or Enter and put it back with Escape. Say every pick up, move, drop and cancel in a live region. Mark one card as locked with the word Locked, keep it in the tab order and say why it does not move. Show a line where the dragged card would land, light up the column under it, and keep the dropped card marked until the next pick up. On a phone let the columns scroll sideways and the board scroll by itself while a card is dragged near its edge, and keep every card at least 44 pixels tall. Name every state on the page: rest, hover, focus, press, disabled, drag in progress, drop target, after drop and empty column.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "kanban-board/Columns.tsx",
+  "position": 1,
+  "siteKinds": ["product-app"]
+}
