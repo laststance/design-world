@@ -16,6 +16,9 @@ test.use({ viewport: { width: 1280, height: 720 } })
 /** The time a test that opens a part of the build's pages allows for each page: its load, its islands and its checks. */
 const MS_PER_PAGE = 5_000
 
+/** How long the axe rule waits for the animations of a page to end before it names the ones that have not. */
+const ANIMATION_END_MS = 2_000
+
 /** The most Tab stops a page of the site has: the page tree lists every entry, and the largest index adds its own rows. */
 const TAB_STOPS_PER_PAGE = 250
 
@@ -1140,27 +1143,44 @@ for (const part of pagesInParts(PAGES)) {
     for (const address of part.addresses) {
       await openWhole(page, address)
       // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
-      await page.evaluate(async () => {
-        await Promise.allSettled(
-          document
-            .getAnimations()
-            // Only what is drawn is waited for: on an iPhone, WebKit never settles `finished` of a
-            // transition on an element that is not shown, and the test ran out of time
-            // A scroll-driven animation (a specimen's highlight that follows the scroll) finishes when the reader
-            // scrolls to the end, so waiting for it would never end
-            // nor does one that repeats for ever (the pulse of a loading state), which the page shows at every moment of its cycle
-            .filter(
-              (animation) =>
-                animation.effect instanceof KeyframeEffect &&
-                animation.effect.target?.checkVisibility() === true &&
-                Number.isFinite(
-                  animation.effect.getComputedTiming().iterations,
-                ) &&
-                !(animation.timeline && 'source' in animation.timeline),
-            )
-            .map(async (animation) => animation.finished),
-        )
-      })
+      const unsettled = await page.evaluate(async (waitMs) => {
+        const waited = document
+          .getAnimations()
+          // Only what is drawn is waited for: on an iPhone, WebKit never settles `finished` of a
+          // transition on an element that is not shown, and the test ran out of time
+          // A scroll-driven animation (a specimen's highlight that follows the scroll) finishes when the reader
+          // scrolls to the end, so waiting for it would never end
+          // nor does one that repeats for ever (the pulse of a loading state), which the page shows at every moment of its cycle
+          .filter(
+            (animation) =>
+              animation.effect instanceof KeyframeEffect &&
+              animation.effect.target?.checkVisibility() === true &&
+              Number.isFinite(
+                animation.effect.getComputedTiming().iterations,
+              ) &&
+              !(animation.timeline && 'source' in animation.timeline),
+          )
+        // An animation that has not ended after the wait would hold the test until its time ran out: it is named instead
+        await Promise.race([
+          Promise.allSettled(
+            waited.map(async (animation) => animation.finished),
+          ),
+          new Promise((resolve) => {
+            setTimeout(resolve, waitMs)
+          }),
+        ])
+        return waited
+          .filter((animation) => animation.playState !== 'finished')
+          .map((animation) => {
+            const timing = animation.effect?.getComputedTiming()
+            return `${animation.playState} on <${animation.effect instanceof KeyframeEffect ? animation.effect.target?.localName : '?'} class="${animation.effect instanceof KeyframeEffect ? animation.effect.target?.className : ''}">, ${String(timing?.duration)} ms for ${String(timing?.iterations)} turns after ${String(timing?.delay)} ms`
+          })
+      }, ANIMATION_END_MS)
+      found.push(
+        ...unsettled.map(
+          (animation) => `${address}: an animation does not end: ${animation}`,
+        ),
+      )
       const results = await axeResultsOf(page)
       found.push(
         ...results.violations.map(

@@ -378,7 +378,9 @@ The end-to-end tests run in five Playwright projects: `chromium` (Desktop Chrome
 (Desktop Safari), `iphone` (iPhone 15) and `ipad` (iPad Pro 11). To run one after the builds exist: `pnpm
 test:e2e:built --project=firefox`. In CI the E2E workflow makes the builds once, then runs each project as a matrix of
 jobs of about ten minutes (the tests dealt out to it, a blob report for each), and a report job merges the blob reports into
-one HTML report. The Walk workflow runs the walker's three engines in two halves.
+one HTML report. A push to `main` runs the Chromium project alone (7 jobs); the five projects run every day at 03:00 UTC
+and on demand (`gh workflow run e2e.yml --ref <branch>`, or before a version is tagged), and no project runs on a pull
+request: 55 jobs of ten minutes on every merge would hold the runners that the quick checks of every pull request wait for. The Walk workflow runs the walker's three engines in two halves.
 
 On a new machine, `pnpm test:e2e` and `pnpm walk` need the browsers once: `pnpm exec playwright install chromium
 firefox webkit`.

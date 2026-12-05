@@ -520,11 +520,10 @@ test('deals the end-to-end tests of each project out to its jobs one by one: the
   expect(existsSync('tests/site/shard-reporter.ts')).toBe(true)
 })
 
-test('makes the builds once in a job of their own, hands them to every job of the matrix, and keeps a blob report of every job also when it failed', () => {
+test('makes the builds once in a job of their own and hands them to every job of the matrix', () => {
   // Arrange
   const workflow = readWorkflow('e2e.yml')
-  const e2e = workflow.jobs.e2e
-  const steps = flattenSteps(e2e?.steps ?? [])
+  const steps = flattenSteps(workflow.jobs.e2e?.steps ?? [])
 
   // Act
   const download = steps.find((step) =>
@@ -532,12 +531,6 @@ test('makes the builds once in a job of their own, hands them to every job of th
   )
   const buildUpload = workflow.jobs.build?.steps.find((step) =>
     step.uses?.startsWith('actions/upload-artifact@'),
-  )
-  const blobUpload = steps.find((step) =>
-    String(step.with?.name).startsWith('blob-report-'),
-  )
-  const testStep = steps.find((step) =>
-    step.run?.startsWith('pnpm test:e2e:built'),
   )
 
   // Assert
@@ -549,6 +542,22 @@ test('makes the builds once in a job of their own, hands them to every job of th
   )
   expect(buildUpload?.with?.['include-hidden-files']).toBe(true)
   expect(download?.with?.name).toBe('site-builds')
+})
+
+test('runs the project of a job with the share of the tests the job is dealt, and keeps a blob report of every job also when it failed', () => {
+  // Arrange
+  const e2e = readWorkflow('e2e.yml').jobs.e2e
+  const steps = flattenSteps(e2e?.steps ?? [])
+
+  // Act
+  const blobUpload = steps.find((step) =>
+    String(step.with?.name).startsWith('blob-report-'),
+  )
+  const testStep = steps.find((step) =>
+    step.run?.startsWith('pnpm test:e2e:built'),
+  )
+
+  // Assert
   expect(runCommandsOf(e2e)).toEqual([
     'pnpm exec playwright install --with-deps ${{ matrix.browser }}',
     'ln -s "$(dirname "$(realpath node_modules/blume)")" .blume/node_modules',
@@ -557,8 +566,18 @@ test('makes the builds once in a job of their own, hands them to every job of th
   // The job's share of the tests comes from E2E_SHARD, which the job sets for the shard reporter
   expect(testStep?.env).toBeUndefined()
   expect(blobUpload?.if).toBe('${{ always() }}')
-  // The job of the other four projects takes the same steps
-  expect(workflow.jobs.e2e_others?.steps).toEqual(e2e?.steps)
+})
+
+test('takes the same steps in the job of the other four projects as in the job of Chromium: the same installs, link, run and blob report', () => {
+  // Arrange
+  const jobs = readWorkflow('e2e.yml').jobs
+
+  // Act
+  const stepsOfChromium = jobs.e2e?.steps
+  const stepsOfTheOthers = jobs.e2e_others?.steps
+
+  // Assert
+  expect(stepsOfTheOthers).toEqual(stepsOfChromium)
 })
 
 test('merges the blob reports of every job into one HTML report in a job that always runs, and fails the run when the build or a job failed, a skipped job of the other projects (a push runs Chromium alone) being no failure', () => {

@@ -42,16 +42,15 @@
   letter-spacing: -0.02em;
 }
 
-/* The names stand in columns as wide as a phone's column from 40rem on, the rows kept whole. */
+/* The names stand in columns as wide as a phone's column from 40rem on, one row after the other. They are a grid and not
+   CSS columns: WebKit's `scrollIntoView` and focus scroll ignore where a column breaks, so a link in the second column
+   was scrolled to a place far from where it stands (under the top bar) and a finger or a key could not bring it in. */
 @media (min-width: 40rem) {
   [data-a-to-z-page] .a-to-z-group ul {
-    columns: 17rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
     column-gap: var(--space-32);
   }
-}
-
-[data-a-to-z-page] .a-to-z-row {
-  break-inside: avoid;
 }
 
 [data-a-to-z-page] .a-to-z-link {
