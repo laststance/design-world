@@ -2,10 +2,12 @@ import { Button } from '@base-ui/react/button'
 import type { ReactElement } from 'react'
 
 import {
+  NEXT_BUTTON_WIDTH_CLASS,
   PAGE_BUTTON_CLASS,
   PAGE_LIST_CLASS,
   PAGE_SIZE_FIELD_CLASS,
   PAGER_CLASS,
+  PREVIOUS_BUTTON_WIDTH_CLASS,
   SELECT_CLASS,
   SUMMARY_CLASS,
 } from './class-names.ts'
@@ -77,7 +79,7 @@ export function Pager({
           <li>
             <Button
               aria-disabled={page === 1 ? true : undefined}
-              className={PAGE_BUTTON_CLASS}
+              className={`${PAGE_BUTTON_CLASS} ${PREVIOUS_BUTTON_WIDTH_CLASS}`}
               onClick={() => {
                 onPage(page - 1)
               }}
@@ -102,7 +104,7 @@ export function Pager({
           <li>
             <Button
               aria-disabled={page === pageCount ? true : undefined}
-              className={PAGE_BUTTON_CLASS}
+              className={`${PAGE_BUTTON_CLASS} ${NEXT_BUTTON_WIDTH_CLASS}`}
               onClick={() => {
                 onPage(page + 1)
               }}

@@ -19,7 +19,7 @@ import {
   SAMPLE_SORT_CLASS,
   SKELETON_STILL_BAR_CLASS,
 } from './class-names.ts'
-import { SortArrow } from './SortHeader.tsx'
+import { SortLabel } from './SortHeader.tsx'
 import type { AriaSort } from './table-model.ts'
 import { CheckboxBox } from './TableCheckbox.tsx'
 import type { CheckboxLook } from './TableCheckbox.tsx'
@@ -89,8 +89,7 @@ function SortSample({
         data-sample={id}
         data-sort={sort}
       >
-        <span>Size</span>
-        <SortArrow sort={sort} />
+        <SortLabel label="Size" sort={sort} />
       </div>
     </div>
   )

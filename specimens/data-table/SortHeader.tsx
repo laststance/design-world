@@ -6,6 +6,7 @@ import {
   HEADER_CELL_CLASS,
   SORT_ARROW_CLASS,
   SORT_BUTTON_CLASS,
+  SORT_LABEL_CLASS,
 } from './class-names.ts'
 import type { AriaSort, ColumnId } from './table-model.ts'
 
@@ -21,7 +22,7 @@ import type { AriaSort, ColumnId } from './table-model.ts'
  * <SortArrow sort="ascending" />
  * ```
  */
-export function SortArrow({ sort }: { readonly sort: AriaSort }): ReactElement {
+function SortArrow({ sort }: { readonly sort: AriaSort }): ReactElement {
   return (
     <svg
       aria-hidden="true"
@@ -43,6 +44,36 @@ export function SortArrow({ sort }: { readonly sort: AriaSort }): ReactElement {
         />
       ) : null}
     </svg>
+  )
+}
+
+/**
+ * The words of a sort button with the arrow after them, in one line that never wraps. The arrow stands in the line of
+ * the words, so its place follows the width of the words and no machine's own way of drawing letters can put it
+ * somewhere else than the specimen's look says.
+ *
+ * {@link SortHeader} puts it in each header's button, and the key under the table in its sort samples.
+ *
+ * @param props - The word and the sort of the column.
+ * @returns The label with its arrow.
+ *
+ * @example
+ * ```tsx
+ * <SortLabel label="Size" sort="descending" />
+ * ```
+ */
+export function SortLabel({
+  label,
+  sort,
+}: {
+  readonly label: string
+  readonly sort: AriaSort
+}): ReactElement {
+  return (
+    <span className={SORT_LABEL_CLASS}>
+      {label}
+      <SortArrow sort={sort} />
+    </span>
   )
 }
 
@@ -94,8 +125,7 @@ export function SortHeader({
           onSort(column)
         }}
       >
-        <span>{label}</span>
-        <SortArrow sort={sort} />
+        <SortLabel label={label} sort={sort} />
       </Button>
     </th>
   )

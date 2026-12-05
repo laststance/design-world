@@ -89,13 +89,20 @@ export const COLUMN_WIDTH_CLASS = {
  * The button on a sortable header: the column's name and its arrow. Hover and press answer a pointer, the outline
  * answers the keyboard, and a sorted column keeps a brighter face and underline so that it reads without colour.
  */
-export const SORT_BUTTON_CLASS = `-mx-2 inline-flex h-9 any-pointer-coarse:h-11 w-[calc(100%+1rem)] items-center gap-1.5 rounded-md px-2 text-left font-semibold hover:bg-white/10 active:bg-white/5 data-[sort=ascending]:underline data-[sort=descending]:underline underline-offset-4 ${FOCUS_RING_CLASS} motion-safe:transition-colors motion-safe:duration-150`
+export const SORT_BUTTON_CLASS = `-mx-2 inline-flex h-9 any-pointer-coarse:h-11 w-[calc(100%+1rem)] items-center rounded-md px-2 text-left font-semibold hover:bg-white/10 active:bg-white/5 data-[sort=ascending]:underline data-[sort=descending]:underline underline-offset-4 ${FOCUS_RING_CLASS} motion-safe:transition-colors motion-safe:duration-150`
 
 /** The same button with its press pinned, on the sample of the press state. */
 export const PINNED_SORT_PRESS_CLASS = 'bg-white/5'
 
-/** The arrow of a sort button: a fixed box, so that the name never moves when the arrow changes. */
-export const SORT_ARROW_CLASS = 'size-4 shrink-0 text-neutral-400'
+/**
+ * The arrow of a sort button: a fixed box of 16 px that stands in the line of the words, after a gap of 6 px, so that
+ * the name never moves when the arrow changes and the arrow's place never depends on how wide a machine draws letters.
+ */
+export const SORT_ARROW_CLASS =
+  'ml-1.5 inline size-4 align-[-0.25em] text-neutral-400'
+
+/** The words of a sort button with their arrow: one line, which never wraps. */
+export const SORT_LABEL_CLASS = 'whitespace-nowrap'
 
 /** A cell of the table body. */
 export const CELL_CLASS =
@@ -173,6 +180,13 @@ export const PAGE_SIZE_FIELD_CLASS =
 /** The page size's select: 40 px tall, 44 px on a device with a touch screen. */
 export const SELECT_CLASS = `h-10 any-pointer-coarse:h-11 rounded-md border border-white/15 bg-neutral-900 px-2 text-sm text-neutral-100 hover:border-white/30 ${FOCUS_RING_CLASS}`
 
+/**
+ * The width of the Previous button and of the Next button, set so that the pager is as wide as its buttons say and not
+ * as wide as a machine draws their letters.
+ */
+export const PREVIOUS_BUTTON_WIDTH_CLASS = 'w-22'
+export const NEXT_BUTTON_WIDTH_CLASS = 'w-16'
+
 /** The list of page buttons: it wraps where the screen is narrow. */
 export const PAGE_LIST_CLASS = 'flex flex-wrap items-center gap-1'
 
@@ -200,7 +214,7 @@ export const PINNED_ROW_HOVER_CLASS = 'bg-neutral-800'
 
 /** A sample of a sort button: the column's name and its arrow, with the state the key shows pinned on it. */
 export const SAMPLE_SORT_CLASS =
-  'inline-flex h-9 w-full items-center gap-1.5 rounded-md px-2 text-sm font-semibold text-neutral-50 underline-offset-4 data-[sort=ascending]:underline data-[sort=descending]:underline'
+  'inline-flex h-9 w-full items-center rounded-md px-2 text-sm font-semibold text-neutral-50 underline-offset-4 data-[sort=ascending]:underline data-[sort=descending]:underline'
 
 /** A sample of the message rows (empty and error): the heading, the sentence and the button, in a small stack. */
 export const SAMPLE_MESSAGE_CLASS =
