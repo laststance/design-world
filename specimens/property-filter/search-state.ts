@@ -1,0 +1,356 @@
+import { EMPTY_FORM, sectionOf } from './filter-fields.ts'
+import type { FieldName, FormValues, SectionId } from './filter-fields.ts'
+import { chipsOf, isEmptyQuery, readForm, removeChip } from './filter-form.ts'
+import type { Chip, Problem, Query } from './filter-form.ts'
+import { searchPosts } from './match-posts.ts'
+import { POSTS } from './posts.ts'
+import type { Post } from './posts.ts'
+import { buildQueryLine, parseQueryLine } from './query-line.ts'
+
+/** How long the form must stay still before the search runs, in milliseconds: the debounce, and the fake wait. */
+export const SEARCH_DELAY_MS = 400
+
+/** The query line the specimen starts with, which "Try an example" writes again. */
+const EXAMPLE_LINE =
+  'design system "focus ring" (button OR link) -modal from:@ana since:2026-01-01'
+
+/**
+ * Reads the example line into the form's values, once, when the module loads.
+ *
+ * @returns The form the example stands for.
+ * @throws When the example cannot be read, which is a mistake in this file.
+ */
+function readExample(): FormValues {
+  const parsed = parseQueryLine(EXAMPLE_LINE)
+  // The example is written to be read, so a failure here is a mistake in this file
+  if (!parsed.ok) {
+    throw new Error(`The example line cannot be read: ${parsed.message}`)
+  }
+  return parsed.form
+}
+
+/** The form the example line stands for, which the specimen starts with and "Try an example" fills in again. */
+const EXAMPLE_FORM = readExample()
+
+/** The groups that start open on a phone. The others wait behind their buttons. */
+const GROUPS_OPEN_AT_START: readonly SectionId[] = ['words']
+
+/** The four states of the results area. */
+export type SearchPhase = 'rest' | 'loading' | 'results' | 'none'
+
+/** The name of each phase, which the status panel shows. */
+export const PHASE_NAMES: Readonly<Record<SearchPhase, string>> = {
+  rest: 'Rest',
+  loading: 'Loading',
+  results: 'Results',
+  none: 'No results',
+}
+
+/** Everything the specimen remembers. What the person sees besides is worked out from it ({@link viewOf}). */
+export interface SearchState {
+  /** What the form's inputs hold. */
+  readonly form: FormValues
+  /** What the query line shows: the person's own text while they edit it, the canonical line otherwise. */
+  readonly line: string
+  /** Why the query line cannot be read; `null` while it can. */
+  readonly lineError: string | null
+  /** The groups of the form that are open, which only a phone's disclosure buttons use. */
+  readonly open: readonly SectionId[]
+  /** The key of the search whose results the page shows, once it has settled. */
+  readonly settled: string
+  /** What the search that settled found, in a sentence for the live region. */
+  readonly settledMessage: string
+}
+
+/** What a person or a timer can do to the specimen. */
+export type SearchAction =
+  | { readonly type: 'field'; readonly name: FieldName; readonly value: string }
+  | { readonly type: 'line'; readonly text: string }
+  | { readonly type: 'line-left' }
+  | { readonly type: 'chip-removed'; readonly chip: Chip }
+  | { readonly type: 'cleared' }
+  | { readonly type: 'example' }
+  | { readonly type: 'sections'; readonly open: readonly SectionId[] }
+  | { readonly type: 'settled'; readonly key: string }
+
+/** What the page draws from the state. */
+interface SearchView {
+  /** The query that can be applied. */
+  readonly query: Query
+  /** The fields that were left out, each with its sentence. */
+  readonly problems: readonly Problem[]
+  /** The applied filters. */
+  readonly chips: readonly Chip[]
+  /** The results area's state. */
+  readonly phase: SearchPhase
+  /** The posts to list: those of a settled search, none in any other phase. */
+  readonly posts: readonly Post[]
+  /** The sentence the live region says: what the settled search found. Empty while a search is on its way. */
+  readonly message: string
+}
+
+/**
+ * Names a search: its query line, and the fields that were left out. Two forms with the same key ask the same thing, so
+ * a change that leaves the key as it was needs no new search.
+ *
+ * @param form - What the form holds.
+ * @returns The key.
+ *
+ * @example
+ * ```ts
+ * keyOf({ ...EMPTY_FORM, all: 'design', minLikes: '-1' }) // => 'design!minLikes'
+ * ```
+ */
+export function keyOf(form: FormValues): string {
+  const { query, problems } = readForm(form)
+  return `${buildQueryLine(query)}${problems.map(({ field }) => `!${field}`).join('')}`
+}
+
+/**
+ * Writes the sentence the live region says once a search has settled: how many posts matched, and whether a field was
+ * left out.
+ *
+ * @param query - The query that was applied.
+ * @param problems - The fields that were left out.
+ * @param count - How many posts matched.
+ * @returns The sentence.
+ *
+ * @example
+ * ```ts
+ * announcementOf(EMPTY_QUERY, [], 0) // => 'No filters are applied. Fill a field to search 40 posts.'
+ * ```
+ */
+export function announcementOf(
+  query: Query,
+  problems: readonly Problem[],
+  count: number,
+): string {
+  const found = isEmptyQuery(query)
+    ? `No filters are applied. Fill a field to search ${String(POSTS.length)} posts.`
+    : resultsSentence(count)
+  // A field that was left out is named by its count, so that a long list of them stays short
+  const left =
+    problems.length === 0
+      ? ''
+      : ` ${String(problems.length)} ${problems.length === 1 ? 'field was' : 'fields were'} not applied because of a problem.`
+  return `${found}${left}`
+}
+
+/**
+ * Says how many results there are.
+ *
+ * @param count - How many posts matched.
+ * @returns The sentence.
+ */
+function resultsSentence(count: number): string {
+  // Nothing matched: say what to do
+  if (count === 0) {
+    return 'No results. Remove a filter to widen the search.'
+  }
+  return `${String(count)} ${count === 1 ? 'result' : 'results'}.`
+}
+
+/**
+ * Works out the sentence of a settled search.
+ *
+ * @param form - What the form holds.
+ * @returns The sentence for the live region.
+ */
+function sentenceOf(form: FormValues): string {
+  const { query, problems } = readForm(form)
+  return announcementOf(query, problems, searchPosts(POSTS, query).length)
+}
+
+/**
+ * Opens the groups of the form that hold a problem, so that a phone shows the sentence next to the field.
+ *
+ * @param open - The groups open now.
+ * @param problems - The fields with a problem.
+ * @returns The groups open after: those open now and those with a problem.
+ */
+function openWithProblems(
+  open: readonly SectionId[],
+  problems: readonly Problem[],
+): readonly SectionId[] {
+  const needed = problems
+    .map(({ field }) => sectionOf(field))
+    .filter((section) => !open.includes(section))
+  return [...open, ...new Set(needed)]
+}
+
+/**
+ * Starts the specimen with the example in the form and its search settled, so that the first screen shows a search at
+ * work.
+ *
+ * `useReducer` calls it once.
+ *
+ * @returns The first state.
+ *
+ * @example
+ * ```ts
+ * initialSearchState().line // => 'design system "focus ring" (button OR link) -modal from:@ana since:2026-01-01'
+ * ```
+ */
+export function initialSearchState(): SearchState {
+  return {
+    form: EXAMPLE_FORM,
+    line: canonicalLine(EXAMPLE_FORM),
+    lineError: null,
+    open: GROUPS_OPEN_AT_START,
+    settled: keyOf(EXAMPLE_FORM),
+    settledMessage: sentenceOf(EXAMPLE_FORM),
+  }
+}
+
+/**
+ * Tells whether Clear all has anything to clear: a field with text in it, or a line that is not empty.
+ *
+ * The specimen asks it on every render, to enable or disable the button.
+ *
+ * @param state - The state.
+ * @returns Whether the form or the line holds text.
+ *
+ * @example
+ * ```ts
+ * canClear(searchReducer(initialSearchState(), { type: 'cleared' })) // => false
+ * ```
+ */
+export function canClear(state: SearchState): boolean {
+  return (
+    state.line !== '' || Object.values(state.form).some((text) => text !== '')
+  )
+}
+
+/**
+ * Gives the state a new form, and opens the groups that hold a problem.
+ *
+ * @param state - The state before.
+ * @param form - The new form.
+ * @param line - What the query line shows.
+ * @param lineError - Why the line cannot be read, or `null`.
+ * @returns The state after.
+ */
+function withForm(
+  state: SearchState,
+  form: FormValues,
+  line: string,
+  lineError: string | null,
+): SearchState {
+  return {
+    ...state,
+    form,
+    line,
+    lineError,
+    open: openWithProblems(state.open, readForm(form).problems),
+  }
+}
+
+/**
+ * Writes the form's canonical query line.
+ *
+ * @param form - What the form holds.
+ * @returns The line.
+ */
+function canonicalLine(form: FormValues): string {
+  return buildQueryLine(readForm(form).query)
+}
+
+/**
+ * The reducer of the specimen: every edit of the form, the line, the chips and the groups, and the end of a search.
+ *
+ * `useReducer` calls it for each action. A field or a chip rewrites the query line; a line that can be read rewrites
+ * the form but is left as typed, so that the caret stays where it is; a line that cannot be read leaves the form as it
+ * was and says why.
+ *
+ * @param state - The state before.
+ * @param action - What happened.
+ * @returns The state after.
+ *
+ * @example
+ * ```ts
+ * searchReducer(initialSearchState(), { type: 'cleared' }).line // => ''
+ * ```
+ */
+export function searchReducer(
+  state: SearchState,
+  action: SearchAction,
+): SearchState {
+  // One case for each thing that can happen
+  switch (action.type) {
+    case 'field': {
+      const form = { ...state.form, [action.name]: action.value }
+      return withForm(state, form, canonicalLine(form), null)
+    }
+    case 'line': {
+      const parsed = parseQueryLine(action.text)
+      // A line that cannot be read changes nothing but its own text and its message
+      if (!parsed.ok) {
+        return { ...state, line: action.text, lineError: parsed.message }
+      }
+      return withForm(state, parsed.form, action.text, null)
+    }
+    case 'line-left':
+      // The person has left the line: a line that can be read is written in its canonical form
+      return state.lineError === null
+        ? { ...state, line: canonicalLine(state.form) }
+        : state
+    case 'chip-removed': {
+      const form = removeChip(state.form, action.chip)
+      return withForm(state, form, canonicalLine(form), null)
+    }
+    case 'cleared':
+      return withForm(state, EMPTY_FORM, '', null)
+    case 'example':
+      return withForm(state, EXAMPLE_FORM, canonicalLine(EXAMPLE_FORM), null)
+    case 'sections':
+      return { ...state, open: action.open }
+    case 'settled':
+      // A timer that was set for an older form finds the key changed and does nothing
+      return action.key === keyOf(state.form)
+        ? {
+            ...state,
+            settled: action.key,
+            settledMessage: sentenceOf(state.form),
+          }
+        : state
+  }
+}
+
+/**
+ * Works out what the page draws from the state: the applied query, the problems, the chips, the results area's phase
+ * and the posts to list.
+ *
+ * The specimen calls it on every render.
+ *
+ * @param state - The state.
+ * @returns The view.
+ *
+ * @example
+ * ```ts
+ * viewOf(initialSearchState()).phase // => 'results'
+ * ```
+ */
+export function viewOf(state: SearchState): SearchView {
+  const { query, problems } = readForm(state.form)
+  const chips = chipsOf(query)
+  const isSettled = keyOf(state.form) === state.settled
+  // The live region is quiet while a search is on its way, and says the settled search's sentence once it is there
+  const message = isSettled ? state.settledMessage : ''
+  // Nothing asked for: the area rests, whether or not the sentence has come
+  if (isEmptyQuery(query)) {
+    return { query, problems, chips, phase: 'rest', posts: [], message }
+  }
+  // A search that has not settled shows the wait, not the old results
+  if (!isSettled) {
+    return { query, problems, chips, phase: 'loading', posts: [], message }
+  }
+  const posts = searchPosts(POSTS, query)
+  return {
+    query,
+    problems,
+    chips,
+    phase: posts.length === 0 ? 'none' : 'results',
+    posts,
+    message,
+  }
+}
