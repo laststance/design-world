@@ -8,11 +8,7 @@ import { isOneOffBlumeCommand, withOwnProgramPath } from './blume-command.ts'
 import { describeProblems, problemsFromIssues } from './content-problems.ts'
 import type { ContentProblem } from './content-problems.ts'
 import { isPageFile } from './page-files.ts'
-import {
-  namesOfPage,
-  pageWritingProblems,
-  variantWritingProblems,
-} from './page-words.ts'
+import { pageWritingProblems, variantWritingProblems } from './page-words.ts'
 import {
   AREA_IDS,
   AREA_LABELS,
@@ -1869,31 +1865,13 @@ function readGalleriesAndPicks(
  * @param problems - Where problems are collected.
  */
 function checkWriting(input: CatalogInput, problems: ContentProblem[]): void {
-  // A variant spells as its entry does: the entry's names are its own
-  const namesOfEntry = new Map(
-    input.contentFiles.flatMap(
-      ({ path, frontmatter }): Array<[string, string[]]> => {
-        const entryId = ENTRY_FILE.exec(path)?.groups?.id
-        return entryId === undefined
-          ? []
-          : [[entryId, namesOfPage(frontmatter)]]
-      },
-    ),
-  )
   // Every page file is read, since any page may hold words
   for (const { path, frontmatter, body } of input.contentFiles) {
     problems.push(...pageWritingProblems(path, frontmatter, body))
   }
   // Every variant file is read, since a variant holds the words of its title, its credit and its reason
   for (const { path, data } of input.variantFiles) {
-    const entry = VARIANT_FILE.exec(path)?.groups?.entry
-    problems.push(
-      ...variantWritingProblems(
-        path,
-        data,
-        entry === undefined ? [] : (namesOfEntry.get(entry) ?? []),
-      ),
-    )
+    problems.push(...variantWritingProblems(path, data))
   }
 }
 

@@ -202,7 +202,6 @@ const SPELLING_FAMILIES: ReadonlyArray<
 /** The words whose British spelling changes more than a stem (a letter doubled, a letter moved), each as an American word and the British one. */
 const IRREGULAR_SPELLINGS: ReadonlyArray<readonly [string, string]> = [
   ['centered', 'centred'],
-  ['centering', 'centring'],
   ['labeled', 'labelled'],
   ['labeling', 'labelling'],
   ['canceled', 'cancelled'],
@@ -265,28 +264,15 @@ const WEB_ADDRESS_TEXT = /https?:\/\/\S+/gu
 const CODE_SPAN = /`[^`\n]*`/gu
 
 /**
- * Blanks the parts of a text that spell as their own: code, a quoted term, an address, a CSS name and the names the
- * page holds. The blanks keep the length, so that a place found in the result is the place in the text.
+ * Blanks the parts of a text that spell as their own: code, a quoted term, an address and a CSS name. The blanks keep
+ * the length, so that a place found in the result is the place in the text.
  *
  * @param text - The text.
- * @param names - The names the page holds, such as an entry's title and other names, which a sentence writes as the
- * title does.
  * @returns The text with each such part replaced by spaces.
  */
-function blankedForSpelling(text: string, names: readonly string[]): string {
+function blankedForSpelling(text: string): string {
   const blank = (part: string): string => ' '.repeat(part.length)
-  const withoutNames = names.reduce(
-    (current, name) =>
-      current.replaceAll(
-        new RegExp(
-          `(?<![\\p{L}\\p{N}])${name.replaceAll(/[.*+?^${}()|[\]\\]/gu, '\\$&')}(?:s|es)?(?![\\p{L}\\p{N}])`,
-          'giu',
-        ),
-        blank,
-      ),
-    text,
-  )
-  return withoutNames
+  return text
     .replaceAll(CODE_SPAN, blank)
     .replaceAll(QUOTED_TERM, blank)
     .replaceAll(WEB_ADDRESS_TEXT, blank)
@@ -330,36 +316,29 @@ function inCaseOf(american: string, british: string): string {
 /**
  * Finds the American spellings in the sentences of a text. The site's own sentences are British: `colour`, `centre`,
  * `grey`, `labelled`. What spells as its source does stays: code, a hyphenated CSS name (`accent-color`), a term
- * between double quotes, an address, and the names given in `names`.
+ * between double quotes, and an address. A name (a title, an other name, a source's title) is no sentence, and the
+ * rule is never asked of it.
  *
  * The catalog calls it for the prose of every page and variant.
  *
  * @param text - The text.
- * @param names - The names whose spelling is their own, which the text may repeat: the page's title and other names.
  * @returns Each American spelling with the British one to write, in the order they stand.
  *
  * @example
  * ```ts
- * americanSpellingsIn('The color of a centered label.', []).map(({ british }) => british)
+ * americanSpellingsIn('The color of a centered label.').map(({ british }) => british)
  * // => ['colour', 'centred']
- * americanSpellingsIn('Accent color is a color.', ['Accent color']).map(({ british }) => british)
- * // => ['colour']
+ * americanSpellingsIn('Set accent-color, or write "color" as a source does.') // => []
  * ```
  */
-export function americanSpellingsIn(
-  text: string,
-  names: readonly string[],
-): AmericanSpelling[] {
+export function americanSpellingsIn(text: string): AmericanSpelling[] {
   // A text with no American spelling at all needs no blanking
   if (!AMERICAN_WORD.test(text)) {
     return []
   }
   // The test above moved the position of a global pattern: scan from the start
   AMERICAN_WORD.lastIndex = 0
-  const blanked = blankedForSpelling(
-    text,
-    names.filter((name) => name.trim() !== ''),
-  )
+  const blanked = blankedForSpelling(text)
   return [...blanked.matchAll(AMERICAN_WORD)].flatMap((found) => {
     const british = BRITISH_OF.get(found[0].toLowerCase())
     return british === undefined

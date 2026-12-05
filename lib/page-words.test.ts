@@ -1,7 +1,6 @@
 import { expect, test } from 'vitest'
 
 import {
-  namesOfPage,
   pageWritingProblems,
   variantWritingProblems,
   wordsOfBody,
@@ -164,7 +163,7 @@ test('names the British word for an American spelling in a check, and quotes the
       file: 'content/atlas/components/badge.mdx',
       key: 'checks[0]',
       message:
-        'holds "color" in "The badge has enough color contrast.": the site\'s own sentences are British: write "colour" for "color". A CSS name with hyphens (accent-color), a term between double quotes and the page\'s own title and other names keep their spelling. "pnpm writing:fix" writes it.',
+        'holds "color" in "The badge has enough color contrast.": the site\'s own sentences are British: write "colour" for "color". A CSS name with hyphens (accent-color) and a term between double quotes keep the spelling of their source; a title, an other name and a source\'s title are names, and the rule is not asked of them. "pnpm writing:fix" writes it.',
     },
   ])
 })
@@ -193,13 +192,15 @@ test('leaves the spelling of a name: the title, the other names, a source title 
   expect(problems).toEqual([])
 })
 
-test('leaves the title of the page where its sentences repeat it, and flags the same word in a source sentence', () => {
+test('flags the page’s own title where its sentences repeat it, and leaves the title and the source title themselves', () => {
   // Arrange
   const keys = {
     type: 'term',
     title: 'Accent color',
     description: 'An accent color is one color that stands out.',
-    read: [{ title: 'T', lookFor: 'how the accent color is chosen' }],
+    read: [
+      { title: 'The accent color', lookFor: 'how the accent color is chosen' },
+    ],
   }
 
   // Act
@@ -208,6 +209,7 @@ test('leaves the title of the page where its sentences repeat it, and flags the 
   // Assert
   expect(problems.map(({ code, key }) => `${code} ${key}`)).toEqual([
     'DW3103 description',
+    'DW3103 read[0].lookFor',
   ])
 })
 
@@ -229,7 +231,7 @@ test('flags an American spelling in the body of a page by its line, and none in 
   ])
 })
 
-test('names the file and the key of a variant whose title holds a curly mark or an American spelling', () => {
+test('names the file and the key of a variant whose reason holds a curly mark or an American spelling, and judges its title as a sentence of the site’s own', () => {
   // Arrange
   const data = {
     id: 'color-well--states',
@@ -242,11 +244,11 @@ test('names the file and the key of a variant whose title holds a curly mark or 
   const problems = variantWritingProblems(
     'variants/color-well/color-well--states.json',
     data,
-    ['Color well'],
   )
 
   // Assert
   expect(problems.map(({ code, key }) => `${code} ${key}`)).toEqual([
+    'DW3103 title',
     'DW3102 keptBecause',
     'DW3103 keptBecause',
   ])
@@ -272,21 +274,6 @@ test('lists the texts of a frontmatter with their keys and what each is, and non
     { key: 'describedAsJa[0]', text: '右から出てくるパネル', role: 'search' },
     { key: 'read[0].lookFor', text: 'the close button', role: 'prose' },
   ])
-})
-
-test('lists the title and the other names of a page as the names a sentence may repeat', () => {
-  // Arrange
-  const keys = {
-    title: 'Accent color',
-    otherNames: ['accent-color', 3],
-    date: 'x',
-  }
-
-  // Act
-  const names = namesOfPage(keys)
-
-  // Assert
-  expect(names).toEqual(['Accent color', 'accent-color'])
 })
 
 test('blanks code, tags and addresses from a body and keeps its length and its line breaks', () => {

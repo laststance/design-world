@@ -171,7 +171,7 @@ test('finds the American spellings of a sentence with the British word, in the c
     'Color fills a centered label, and the behavior of a gray COLOR stays.'
 
   // Act
-  const spellings = americanSpellingsIn(text, [])
+  const spellings = americanSpellingsIn(text)
 
   // Assert
   expect(spellings).toEqual([
@@ -188,7 +188,7 @@ test('leaves a British spelling alone, so that a sentence that follows the rule 
   const text = 'The colour of a centred, labelled grey box and its behaviour.'
 
   // Act
-  const spellings = americanSpellingsIn(text, [])
+  const spellings = americanSpellingsIn(text)
 
   // Assert
   expect(spellings).toEqual([])
@@ -200,7 +200,7 @@ test('leaves a CSS name, a function, a quoted term, code and an address with the
     'Set accent-color or prefers-color-scheme, call color-mix(), read "the gray text", `center`, https://example.test/color/gray.'
 
   // Act
-  const spellings = americanSpellingsIn(text, [])
+  const spellings = americanSpellingsIn(text)
 
   // Assert
   expect(spellings).toEqual([])
@@ -211,21 +211,24 @@ test('finds an English compound that begins with an American spelling, which is 
   const text = 'A color-blind reader sees the accent-color.'
 
   // Act
-  const spellings = americanSpellingsIn(text, [])
+  const spellings = americanSpellingsIn(text)
 
   // Assert
   expect(spellings).toEqual([{ word: 'color', british: 'colour', index: 2 }])
 })
 
-test('leaves the name of the page where a sentence repeats it, and flags the same word anywhere else', () => {
+test('flags the title of a page where a sentence repeats it, since a sentence is in one spelling', () => {
   // Arrange
   const text = 'An accent color is a color that stands out.'
 
   // Act
-  const spellings = americanSpellingsIn(text, ['Accent color'])
+  const spellings = americanSpellingsIn(text)
 
   // Assert
-  expect(spellings).toEqual([{ word: 'color', british: 'colour', index: 21 }])
+  expect(spellings).toEqual([
+    { word: 'color', british: 'colour', index: 10 },
+    { word: 'color', british: 'colour', index: 21 },
+  ])
 })
 
 test('does not take a word that holds an American spelling for one, such as a name with letters on both sides', () => {
@@ -234,7 +237,7 @@ test('does not take a word that holds an American spelling for one, such as a na
     'Colorado, the grayling and the centerpiece of a decentered theory.'
 
   // Act
-  const spellings = americanSpellingsIn(text, [])
+  const spellings = americanSpellingsIn(text)
 
   // Assert
   expect(spellings).toEqual([
@@ -247,7 +250,7 @@ test('flags a verb that British spelling doubles a letter of, and leaves the -iz
   const text = 'It was labeled and canceled, then organized and analyzed.'
 
   // Act
-  const spellings = americanSpellingsIn(text, [])
+  const spellings = americanSpellingsIn(text)
 
   // Assert
   expect(spellings).toEqual([

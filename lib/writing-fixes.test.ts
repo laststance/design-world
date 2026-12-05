@@ -103,7 +103,7 @@ test('writes the fixes of a body by line and leaves its code, its tags and its a
   ])
 })
 
-test('leaves the spelling of a name and of the page’s own title where a sentence repeats it', () => {
+test('leaves the spelling of a title, a source title and an address, and writes the sentences around them', () => {
   // Arrange
   const source = [
     '---',
@@ -113,6 +113,7 @@ test('leaves the spelling of a name and of the page’s own title where a senten
     'read:',
     '  - title: Color and contrast',
     '    url: https://example.test/color',
+    '    lookFor: the heading "Use of Color" and its color examples',
     '---',
     '',
   ].join('\n')
@@ -126,10 +127,11 @@ test('leaves the spelling of a name and of the page’s own title where a senten
       '---',
       'type: term',
       'title: Accent color',
-      'description: An accent color is one colour.',
+      'description: An accent colour is one colour.',
       'read:',
       '  - title: Color and contrast',
       '    url: https://example.test/color',
+      '    lookFor: the heading "Use of Color" and its colour examples',
       '---',
       '',
     ].join('\n'),
@@ -193,13 +195,14 @@ test('writes the straight marks and the British spelling into a variant file and
     '{\n  "id": "icon--states",\n  "title": "Color well states",\n  "keptBecause": "The icon’s three colors.",\n  "position": 1\n}\n'
 
   // Act
-  const { source: fixed, fixes } = fixedVariant(source, ['Color well'])
+  const { source: fixed, fixes } = fixedVariant(source)
 
   // Assert
   expect(fixed).toBe(
-    '{\n  "id": "icon--states",\n  "title": "Color well states",\n  "keptBecause": "The icon\'s three colours.",\n  "position": 1\n}\n',
+    '{\n  "id": "icon--states",\n  "title": "Colour well states",\n  "keptBecause": "The icon\'s three colours.",\n  "position": 1\n}\n',
   )
   expect(fixes).toEqual([
+    { key: 'title', before: 'Color well states', after: 'Colour well states' },
     {
       key: 'keptBecause',
       before: 'The icon’s three colors.',
@@ -213,7 +216,7 @@ test('names a variant text it cannot find as JSON writes it', () => {
   const source = '{"keptBecause": "The \\u0063olor and the icon’s"}'
 
   // Act
-  const { unfixed } = fixedVariant(source, [])
+  const { unfixed } = fixedVariant(source)
 
   // Assert
   expect(unfixed).toEqual([

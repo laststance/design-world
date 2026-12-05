@@ -1,7 +1,7 @@
 import { isPair, isSeq, parseDocument, Scalar, stringify, visit } from 'yaml'
 import type { Document } from 'yaml'
 
-import { namesOfPage, wordsOfBody, writtenTextsOf } from './page-words.ts'
+import { wordsOfBody, writtenTextsOf } from './page-words.ts'
 import type { TextRole } from './page-words.ts'
 import {
   americanSpellingsIn,
@@ -45,16 +45,10 @@ export interface FixedFile {
  *
  * @param text - The text.
  * @param role - What the text is on its page.
- * @param names - The names whose spelling is their own, which the text may repeat.
  * @param isTitle - Whether the text is the title of a page that is judged for sentence case.
  * @returns The text with the three fixes written; the same text when it needed none.
  */
-function fixedText(
-  text: string,
-  role: TextRole,
-  names: readonly string[],
-  isTitle: boolean,
-): string {
+function fixedText(text: string, role: TextRole, isTitle: boolean): string {
   const straightened = curlyMarksIn(text).reduceRight(
     (written, { straight, index }) =>
       `${written.slice(0, index)}${straight}${written.slice(index + 1)}`,
@@ -62,7 +56,7 @@ function fixedText(
   )
   const spelled =
     role === 'prose'
-      ? americanSpellingsIn(straightened, names).reduceRight(
+      ? americanSpellingsIn(straightened).reduceRight(
           (written, { word, british, index }) =>
             `${written.slice(0, index)}${british}${written.slice(index + word.length)}`,
           straightened,
@@ -181,23 +175,21 @@ function setAt(data: unknown, path: YamlPath, value: string): void {
  * Fixes the frontmatter of a page: each text that a rule names is written again, in its own style.
  *
  * @param head - The text between the two `---` lines.
- * @returns The new text of the frontmatter, what changed, what could not be written and the names of the page.
+ * @returns The new text of the frontmatter, what changed and what could not be written.
  */
 function fixedFrontmatter(head: string): {
   head: string
   fixes: WritingFix[]
   unfixed: string[]
-  names: string[]
 } {
   const document = parseDocument(head)
   // A frontmatter that does not parse is left to the catalog, which names the YAML error
   if (document.errors.length > 0) {
-    return { head, fixes: [], unfixed: [], names: [] }
+    return { head, fixes: [], unfixed: [] }
   }
   const data: unknown = document.toJS()
   const frontmatter: Record<string, unknown> =
     typeof data === 'object' && data !== null ? { ...data } : {}
-  const names = namesOfPage(frontmatter)
   const roles = new Map<string, TextRole>(
     writtenTextsOf(frontmatter).map(({ key, role }) => [key, role]),
   )
@@ -214,12 +206,7 @@ function fixedFrontmatter(head: string): {
     if (role === undefined) {
       continue
     }
-    const after = fixedText(
-      value,
-      role,
-      names,
-      isJudgedTitle && key === 'title',
-    )
+    const after = fixedText(value, role, isJudgedTitle && key === 'title')
     // A text that follows the rules is left as it is
     if (after === value) {
       continue
@@ -256,23 +243,18 @@ function fixedFrontmatter(head: string): {
         ),
         ...unfixed,
       ],
-      names,
     }
   }
-  return { head: fixedHead, fixes, unfixed, names }
+  return { head: fixedHead, fixes, unfixed }
 }
 
 /**
  * Fixes the body of a page: the marks and the spelling of its sentences, never its code.
  *
  * @param body - The text below the frontmatter.
- * @param names - The names of the page.
  * @returns The new body and the fixes, each named by the place it stood.
  */
-function fixedBody(
-  body: string,
-  names: readonly string[],
-): { body: string; fixes: WritingFix[] } {
+function fixedBody(body: string): { body: string; fixes: WritingFix[] } {
   const words = wordsOfBody(body)
   const places = [
     ...curlyMarksIn(words).map(({ mark, straight, index }) => ({
@@ -280,7 +262,7 @@ function fixedBody(
       before: mark,
       after: straight,
     })),
-    ...americanSpellingsIn(words, names).map(({ word, british, index }) => ({
+    ...americanSpellingsIn(words).map(({ word, british, index }) => ({
       index,
       before: word,
       after: british,
@@ -321,12 +303,12 @@ export function fixedPage(source: string): FixedFile {
   const parts = PAGE_FILE.exec(source)?.groups
   // A file with no frontmatter is a body alone
   if (parts === undefined) {
-    const { body, fixes } = fixedBody(source, [])
+    const { body, fixes } = fixedBody(source)
     return { source: body, fixes, unfixed: [] }
   }
   const { opening = '', head = '', closing = '', body = '' } = parts
   const fixedHead = fixedFrontmatter(head)
-  const fixedTail = fixedBody(body, fixedHead.names)
+  const fixedTail = fixedBody(body)
   return {
     source: `${opening}${fixedHead.head}${closing}${fixedTail.body}`,
     fixes: [...fixedHead.fixes, ...fixedTail.fixes],
@@ -341,29 +323,20 @@ export function fixedPage(source: string): FixedFile {
  * `scripts/fix-writing.ts` calls it for every variant file.
  *
  * @param source - The variant file's JSON text.
- * @param names - The names of the variant's entry.
  * @returns The new file and what changed.
  * @throws {@link SyntaxError} when the file is not JSON.
  *
  * @example
  * ```ts
- * fixedVariant('{"keptBecause":"The list’s rows."}', []).source // => '{"keptBecause":"The list\'s rows."}'
+ * fixedVariant('{"keptBecause":"The list’s rows."}').source // => '{"keptBecause":"The list\'s rows."}'
  * ```
  */
-export function fixedVariant(
-  source: string,
-  names: readonly string[],
-): FixedFile {
+export function fixedVariant(source: string): FixedFile {
   const data: unknown = JSON.parse(source)
   const fixes: WritingFix[] = []
   const unfixed: string[] = []
   const fixed = writtenTextsOf(data).reduce((written, { key, text, role }) => {
-    const after = fixedText(
-      text,
-      role === 'name' ? 'prose' : role,
-      names,
-      false,
-    )
+    const after = fixedText(text, role === 'name' ? 'prose' : role, false)
     // A text that follows the rules is left as it is
     if (after === text) {
       return written

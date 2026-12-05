@@ -273,7 +273,6 @@ function oneProblem(
  * @param text - The text.
  * @param keyAt - The key that names where in the file an index of the text stands.
  * @param judgesSpelling - Whether the text is a sentence of the site's own, which the spelling rule judges.
- * @param names - The names whose spelling is their own, which the text may repeat.
  * @returns The problems of the text, the marks first.
  */
 function textProblems(
@@ -281,7 +280,6 @@ function textProblems(
   text: string,
   keyAt: (index: number) => string,
   judgesSpelling: boolean,
-  names: readonly string[],
 ): ContentProblem[] {
   const curly = curlyMarksIn(text).map(
     ({ mark, straight, index }): TextFault => ({
@@ -292,14 +290,12 @@ function textProblems(
     }),
   )
   const american = judgesSpelling
-    ? americanSpellingsIn(text, names).map(
-        ({ word, british, index }): TextFault => ({
-          key: keyAt(index),
-          quote: excerptAround(text, index, word.length),
-          found: `"${word}"`,
-          write: british,
-        }),
-      )
+    ? americanSpellingsIn(text).map(({ word, british, index }): TextFault => ({
+        key: keyAt(index),
+        quote: excerptAround(text, index, word.length),
+        found: `"${word}"`,
+        write: british,
+      }))
     : []
   return [
     ...oneProblem(
@@ -314,34 +310,8 @@ function textProblems(
       file,
       american,
       ({ found, write }) =>
-        `the site's own sentences are British: write "${write}" for ${found}. A CSS name with hyphens (accent-color), a term between double quotes and the page's own title and other names keep their spelling. "pnpm writing:fix" writes it.`,
+        `the site's own sentences are British: write "${write}" for ${found}. A CSS name with hyphens (accent-color) and a term between double quotes keep the spelling of their source; a title, an other name and a source's title are names, and the rule is not asked of them. "pnpm writing:fix" writes it.`,
     ),
-  ]
-}
-
-/**
- * Lists the names a page goes by, as its frontmatter writes them: its title and its other names. A sentence of the
- * page may repeat them in the spelling they have.
- *
- * The page's own check and the catalog (for the variants of an entry) call it.
- *
- * @param frontmatter - The frontmatter of a page.
- * @returns The names; none for a page that names nothing.
- *
- * @example
- * ```ts
- * namesOfPage({ title: 'Accent color', otherNames: ['accent-color'] }) // => ['Accent color', 'accent-color']
- * ```
- */
-export function namesOfPage(
-  frontmatter: Readonly<Record<string, unknown>>,
-): string[] {
-  const { title, otherNames } = frontmatter
-  return [
-    ...(typeof title === 'string' ? [title] : []),
-    ...(Array.isArray(otherNames)
-      ? otherNames.filter((name): name is string => typeof name === 'string')
-      : []),
   ]
 }
 
@@ -369,11 +339,10 @@ export function pageWritingProblems(
   body = '',
   properNames?: readonly string[],
 ): ContentProblem[] {
-  const ownNames = namesOfPage(keys)
   const titleProblems = titleProblemsOf(path, keys, properNames)
   const frontmatterProblems = writtenTextsOf(keys).flatMap(
     ({ key, text, role }) =>
-      textProblems(path, text, () => key, role === 'prose', ownNames),
+      textProblems(path, text, () => key, role === 'prose'),
   )
   const bodyWords = wordsOfBody(body)
   const bodyProblems = textProblems(
@@ -381,7 +350,6 @@ export function pageWritingProblems(
     bodyWords,
     (index) => bodyKeyAt(bodyWords, index),
     true,
-    ownNames,
   )
   return [...titleProblems, ...frontmatterProblems, ...bodyProblems]
 }
@@ -431,7 +399,6 @@ function titleProblemsOf(
  *
  * @param path - The variant file's path from the project root.
  * @param data - The file's JSON value.
- * @param names - The names of the variant's entry, which its title may repeat as the entry spells them.
  * @returns The problems, each with the file, the key and what to write.
  *
  * @example
@@ -443,9 +410,8 @@ function titleProblemsOf(
 export function variantWritingProblems(
   path: string,
   data: unknown,
-  names: readonly string[] = [],
 ): ContentProblem[] {
   return writtenTextsOf(data).flatMap(({ key, text }) =>
-    textProblems(path, text, () => key, true, names),
+    textProblems(path, text, () => key, true),
   )
 }

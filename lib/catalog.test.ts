@@ -820,7 +820,7 @@ test('fails on a curly apostrophe in a check and in the body of a page, naming t
   )
 })
 
-test('fails on an American spelling in a check and in a variant of the entry, but not on the entry’s own title', () => {
+test('fails on an American spelling in a check and in a variant of the entry, but not in the entry’s title, which is a name', () => {
   // Arrange
   const colorFile: ContentFile = {
     ...DRAWER_FILE,
@@ -839,7 +839,7 @@ test('fails on an American spelling in a check and in a variant of the entry, bu
     data: {
       id: 'drawer--overlay',
       entry: 'drawer',
-      title: 'Drawer color states',
+      title: 'Overlay',
       origin: 'original',
       credit: 'Made for this site, December 2026',
       keptBecause: 'The panel is centered.',
