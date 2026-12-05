@@ -262,10 +262,13 @@
     font-weight: 700;
     text-decoration: underline;
     transform: translateY(-200%);
+    /* Out of sight is out of reach: a finger cannot press a link that is not drawn, so it takes no press until it has the focus */
+    pointer-events: none;
   }
   .sp .skip:focus,
   .sp .skip.is-focus {
     transform: none;
+    pointer-events: auto;
     outline: 3px solid #f5f5f5;
     outline-offset: 2px;
   }
