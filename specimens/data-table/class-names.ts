@@ -181,10 +181,12 @@ export const PAGE_SIZE_FIELD_CLASS =
 export const SELECT_CLASS = `h-10 any-pointer-coarse:h-11 rounded-md border border-white/15 bg-neutral-900 px-2 text-sm text-neutral-100 hover:border-white/30 ${FOCUS_RING_CLASS}`
 
 /**
- * The width of the Previous button and of the Next button, set so that the pager is as wide as its buttons say and not
- * as wide as a machine draws their letters.
+ * The width of the Previous button, 88 px, set so that the pager is as wide as its buttons say and not as wide as a
+ * machine draws their letters.
  */
 export const PREVIOUS_BUTTON_WIDTH_CLASS = 'w-22'
+
+/** The width of the Next button, 64 px, set for the same reason as the width of the Previous button. */
 export const NEXT_BUTTON_WIDTH_CLASS = 'w-16'
 
 /** The list of page buttons: it wraps where the screen is narrow. */
