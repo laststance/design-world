@@ -14,12 +14,22 @@ describedAs:
   - 'the blank alley running down between the columns of a newspaper-style page'
   - 'the free channel between photos in a tiled gallery so they never touch'
   - 'the 16 or 24 pixels of nothing between neighbouring boxes in a row'
+  - css property for spacing between a grid's children, set on the parent
+  - tiles touching and the focus outline clipped by the neighbour
+  - wider spacing between neighbours on desktop but tighter on mobile
+  - breathing room between news page columns and dashboard tiles
+  - unwanted empty strip before the first and after the last item
 describedAsJa:
   - '2つの列やカードの間にある空きの通り道'
   - '隣り合う箱がくっつかないようにする間'
   - '新聞のように段組みされたページで、段と段の間を縦に走る空きの通り'
   - '並んだ写真が触れ合わないように空けてある余裕'
   - '隣り合う箱の間に空いている、16ピクセルか24ピクセルぶんの何もない所'
+  - グリッドの子要素どうしの間隔を、個別の余白でなく親で一括指定するプロパティ
+  - カードがくっついてしまい、フォーカスの枠線が隣に隠れて見えない
+  - デスクトップでは広め、スマホでは狭めになる、並んだものの間隔
+  - ダッシュボードのタイルが互いに触れ合わないよう取っておく距離
+  - 行の先頭と末尾に余分な空きが出ず、項目の間にだけ入るスペース
 notTheSameAs:
   - entry: margin
     difference: 'space outside one element, not between the tracks of a grid'
@@ -83,11 +93,42 @@ search:
     - pixels
     - nothing
     - row
+    - css
+    - property
+    - spacing
+    - grid's
+    - children
+    - set
+    - parent
+    - tiles
+    - focus
+    - outline
+    - clipped
+    - neighbour
+    - wider
+    - neighbours
+    - desktop
+    - tighter
+    - mobile
+    - breathing
+    - room
+    - news
+    - dashboard
+    - unwanted
+    - strip
+    - first
+    - last
+    - item
     - 2つの列やカードの間にある空きの通り道
     - 隣り合う箱がくっつかないようにする間
     - 新聞のように段組みされたページで、段と段の間を縦に走る空きの通り
     - 並んだ写真が触れ合わないように空けてある余裕
     - 隣り合う箱の間に空いている、16ピクセルか24ピクセルぶんの何もない所
+    - グリッドの子要素どうしの間隔を、個別の余白でなく親で一括指定するプロパティ
+    - カードがくっついてしまい、フォーカスの枠線が隣に隠れて見えない
+    - デスクトップでは広め、スマホでは狭めになる、並んだものの間隔
+    - ダッシュボードのタイルが互いに触れ合わないよう取っておく距離
+    - 行の先頭と末尾に余分な空きが出ず、項目の間にだけ入るスペース
 ---
 
 <EntryPage />

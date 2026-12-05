@@ -21,6 +21,8 @@ interface ScopeMenuProps {
   readonly state: PackState
   /** Moves the list on. */
   readonly dispatch: PackDispatch
+  /** The element inside the main area that the menu is drawn into; the menu waits until there is one. */
+  readonly host: HTMLElement | null
 }
 
 /**
@@ -30,15 +32,19 @@ interface ScopeMenuProps {
  *
  * The smart select draws it between the master check box and the search.
  *
- * @param props - The list's state and its dispatcher.
+ * @param props - The list's state, its dispatcher and the element the menu is drawn into.
  * @returns The trigger and its menu.
  *
  * @example
  * ```tsx
- * <ScopeMenu dispatch={dispatch} state={state} />
+ * <ScopeMenu dispatch={dispatch} host={main} state={state} />
  * ```
  */
-export function ScopeMenu({ state, dispatch }: ScopeMenuProps): ReactElement {
+export function ScopeMenu({
+  state,
+  dispatch,
+  host,
+}: ScopeMenuProps): ReactElement {
   return (
     <Menu.Root>
       <Menu.Trigger
@@ -47,7 +53,7 @@ export function ScopeMenu({ state, dispatch }: ScopeMenuProps): ReactElement {
       >
         <ChevronDownIcon />
       </Menu.Trigger>
-      <Menu.Portal>
+      <Menu.Portal container={host}>
         <Menu.Positioner align="start" sideOffset={6}>
           <Menu.Popup className={MENU_POPUP_CLASS} data-specimen-overlay="">
             {SCOPE_GROUPS.map((group, place) => (

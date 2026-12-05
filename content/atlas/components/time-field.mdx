@@ -13,12 +13,22 @@ describedAs:
   - 'two dashes, a colon and two more dashes waiting for me to type a time into them'
   - 'a field in an alarm or booking form that wants the hours, the minutes and morning or evening'
   - 'a time box that jumps over to the minutes by itself once I have typed the hours'
+  - type an alarm time as digits instead of scrolling a clock dial
+  - booking form time entry that refuses letters and impossible minutes like 75
+  - pressing arrow up on the minutes goes 59 then back to 00
+  - meeting start time split into small slots with an am/pm switch
+  - set an opening time by typing hh and mm in separate parts
 describedAsJa:
   - 'コロンの前後で数字が分かれていて、一つずつ反転して選べる時刻の入力欄'
   - '予約フォームにある、矢印キーの上下で時や分が増えたり減ったりする小さな入力欄'
   - '「--:-- --」と並んでいて、そこへ数字を打ち込んで時刻を決める欄'
   - '時を打ち終えると勝手に分のところへ移ってくれて、午前と午後も選べる入力欄'
   - 'アラームや待ち合わせの時刻を、ホイールを回さずにキーボードで直接書き込むボックス'
+  - 病院の予約で来院時刻を、数字を打って決める小さな欄
+  - 「09:30」のように時刻を一つずつ区切って入力させるフォームの部品
+  - 全角の文字や99分のような間違いが最初から入れられない時刻欄
+  - 上矢印を押すと59分の次が0分に戻る、時間の入力ボックス
+  - シフト表で出勤時刻を入れる、時と分に分かれた打ち込み式の欄
 notTheSameAs:
   - entry: text-input
     difference: a box that takes any characters and judges them after they are typed; a time field has a slot for each part of the time and accepts only digits that fit it
@@ -89,11 +99,44 @@ search:
     - i
     - have
     - typed
+    - digits
+    - instead
+    - scrolling
+    - clock
+    - dial
+    - entry
+    - refuses
+    - letters
+    - impossible
+    - like
+    - '75'
+    - pressing
+    - goes
+    - '59'
+    - back
+    - '00'
+    - meeting
+    - start
+    - slots
+    - am/pm
+    - switch
+    - set
+    - opening
+    - typing
+    - hh
+    - mm
+    - separate
+    - parts
     - コロンの前後で数字が分かれていて、一つずつ反転して選べる時刻の入力欄
     - 予約フォームにある、矢印キーの上下で時や分が増えたり減ったりする小さな入力欄
     - 「--:-- --」と並んでいて、そこへ数字を打ち込んで時刻を決める欄
     - 時を打ち終えると勝手に分のところへ移ってくれて、午前と午後も選べる入力欄
     - アラームや待ち合わせの時刻を、ホイールを回さずにキーボードで直接書き込むボックス
+    - 病院の予約で来院時刻を、数字を打って決める小さな欄
+    - 「09:30」のように時刻を一つずつ区切って入力させるフォームの部品
+    - 全角の文字や99分のような間違いが最初から入れられない時刻欄
+    - 上矢印を押すと59分の次が0分に戻る、時間の入力ボックス
+    - シフト表で出勤時刻を入れる、時と分に分かれた打ち込み式の欄
 ---
 
 <EntryPage />

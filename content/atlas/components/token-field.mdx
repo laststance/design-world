@@ -15,12 +15,22 @@ describedAs:
   - 'press comma or Return after typing a name and it snaps into a little removable bubble'
   - 'the keywords box when you write a post, where each word you type becomes its own removable label'
   - 'tap a little pill in the box to pick it, then delete just that one'
+  - type interests and each becomes its own label I can delete
+  - paste a pile of words with commas and it splits them apart
+  - pressing backspace in a recipients box highlights the last one before deleting
+  - recipient with a typo gets flagged in red while others stay fine
+  - add my own keyword even if the suggestions do not have it
 describedAsJa:
   - 'メールの宛先欄のように、入力したアドレスが丸い小さな枠に変わる欄'
   - '打ち終えた言葉が、×付きの小さな丸い札に変わる入力欄'
   - 'カンマやEnterを押すと、打ちかけの言葉がそこで確定して、ひとかたまりになる欄'
   - 'ブログの記事を書くときのキーワード欄で、入れた言葉ごとに消せる小さな札が並ぶもの'
   - '札をタップして選び、そこだけ消せるので、全部を打ち直さずに直せる入力欄'
+  - 宛先を複数入れると一つずつ区切られて、×で個別に削除できる入力部分
+  - タグを自由に付けられて、候補にない言葉も追加できる欄
+  - 貼り付けたカンマ区切りの文字が、自動でばらばらの項目に分かれる欄
+  - 間違ったメールアドレスだけ赤く目立って、他はそのまま残る入力欄
+  - バックスペースを押すと、直前に入れた語がいったん選択されてから消える欄
 notTheSameAs:
   - entry: multi-select
     difference: 'takes its values from a fixed list, where a token field keeps what the person types'
@@ -95,11 +105,47 @@ search:
     - delete
     - just
     - one
+    - interests
+    - i
+    - can
+    - paste
+    - pile
+    - words
+    - commas
+    - splits
+    - them
+    - apart
+    - pressing
+    - backspace
+    - recipients
+    - highlights
+    - last
+    - deleting
+    - typo
+    - gets
+    - flagged
+    - red
+    - others
+    - stay
+    - fine
+    - add
+    - my
+    - keyword
+    - even
+    - if
+    - suggestions
+    - do
+    - have
     - メールの宛先欄のように、入力したアドレスが丸い小さな枠に変わる欄
     - 打ち終えた言葉が、×付きの小さな丸い札に変わる入力欄
     - カンマやEnterを押すと、打ちかけの言葉がそこで確定して、ひとかたまりになる欄
     - ブログの記事を書くときのキーワード欄で、入れた言葉ごとに消せる小さな札が並ぶもの
     - 札をタップして選び、そこだけ消せるので、全部を打ち直さずに直せる入力欄
+    - 宛先を複数入れると一つずつ区切られて、×で個別に削除できる入力部分
+    - タグを自由に付けられて、候補にない言葉も追加できる欄
+    - 貼り付けたカンマ区切りの文字が、自動でばらばらの項目に分かれる欄
+    - 間違ったメールアドレスだけ赤く目立って、他はそのまま残る入力欄
+    - バックスペースを押すと、直前に入れた語がいったん選択されてから消える欄
 ---
 
 <EntryPage />

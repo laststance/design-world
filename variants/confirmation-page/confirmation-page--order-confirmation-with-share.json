@@ -1,0 +1,15 @@
+{
+  "id": "confirmation-page--order-confirmation-with-share",
+  "entry": "confirmation-page",
+  "title": "Order confirmation with share",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Answers a shopper's doubts on one page: the order number set large, where the receipt went, what to check if it does not come, and a panel that turns the moment into a share.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "confirmation-page/order-share.html",
+  "position": 1,
+  "sourceHash": "dcf214d98abc5e9c0f4ebed9df458500cf099ab6204c36753132fd41d4231c03"
+}

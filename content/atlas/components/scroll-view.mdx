@@ -17,12 +17,22 @@ describedAs:
   - 'a box with a fixed height whose text keeps going below the edge until you scroll it'
   - 'a row of cards that slides sideways and stops neatly on one card'
   - 'the pane of a chat or a settings panel that scrolls by itself while the header stays put'
+  - stopping the page behind from moving when an inner list ends
+  - no hint that more text exists below, because the bar is hidden
+  - code block wider than its box that you can pan across
+  - long list in a sidebar clipped to the screen height
+  - reaching a clipped region with Tab and moving through it by keyboard
 describedAsJa:
   - 'ページの残りは動かず、その中だけが動かせる範囲'
   - '長い一覧や大きな絵をのぞく窓で、指でなぞったりはじいたりすると中身が動く'
   - '高さが決まっていて、中の文章は下へ続いていて、スクロールすると見える箱'
   - '横にすべって、カードの切れ目でぴたっと止まる横長の列'
   - '見出しは動かさずに、チャットや設定の本体だけが勝手にスクロールする部分'
+  - ポップアップの中のリストが端まで来たとき、後ろのページまで動いてしまう問題
+  - バーを隠したのに、下に続きがあることが伝わらない画面の悩み
+  - 横幅がはみ出す表やコードを、指ですべらせて端まで見られるようにしたい
+  - 決まった高さに切り取られた領域の中だけで、長い文章を読み進める作り
+  - マウスホイールを回すと、ページ全体ではなく枠の中だけが動く挙動
 notTheSameAs:
   - entry: scrollbar
     difference: 'the control at the edge that shows where the view is and can be dragged, where the scroll view is the box that clips and moves the content'
@@ -112,11 +122,39 @@ search:
     - itself
     - header
     - put
+    - stopping
+    - moving
+    - inner
+    - ends
+    - no
+    - hint
+    - more
+    - exists
+    - because
+    - bar
+    - hidden
+    - code
+    - block
+    - wider
+    - pan
+    - across
+    - sidebar
+    - clipped
+    - screen
+    - reaching
+    - region
+    - tab
+    - keyboard
     - ページの残りは動かず、その中だけが動かせる範囲
     - 長い一覧や大きな絵をのぞく窓で、指でなぞったりはじいたりすると中身が動く
     - 高さが決まっていて、中の文章は下へ続いていて、スクロールすると見える箱
     - 横にすべって、カードの切れ目でぴたっと止まる横長の列
     - 見出しは動かさずに、チャットや設定の本体だけが勝手にスクロールする部分
+    - ポップアップの中のリストが端まで来たとき、後ろのページまで動いてしまう問題
+    - バーを隠したのに、下に続きがあることが伝わらない画面の悩み
+    - 横幅がはみ出す表やコードを、指ですべらせて端まで見られるようにしたい
+    - 決まった高さに切り取られた領域の中だけで、長い文章を読み進める作り
+    - マウスホイールを回すと、ページ全体ではなく枠の中だけが動く挙動
 ---
 
 <EntryPage />

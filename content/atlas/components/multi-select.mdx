@@ -15,12 +15,22 @@ describedAs:
   - 'a list with a tick square on every row, folded away inside a closed box'
   - 'pick several teams or labels for a report and the list stays open while you choose'
   - 'tap several rows one after another and each one stays marked, with an x to remove it later'
+  - pick task labels from a long set and see them as chips
+  - pick which columns to show from a closed field
+  - filtering by many categories when listing every option takes too much room
+  - searching the options must not forget what I already selected
+  - screen reader announces how many entries are selected so far
 describedAsJa:
   - 'いくつもチェックを入れられて、閉じると選んだ数が出る選択欄'
   - '選んだものがひとつずつ、×付きの小さな丸い札になって欄に並ぶ入力欄'
   - '開いた一覧の各行の頭に四角いチェック欄がついていて、いくつでも選べるもの'
   - 'レポートに載せるチームやラベルを複数選ぶとき、選んでも一覧が閉じずに続けて選べる部品'
   - 'スマホでいくつかの行を順にタップすると、押した行にチェックがついたまま残る一覧'
+  - タスクに付けるラベルを、長い候補の中から複数選んで欄に並べたい
+  - 表に出す列を選ぶように、閉じた欄の中に畳まれたチェック付きの候補
+  - 全部の候補を並べると場所を取りすぎるので、一つの欄にまとめたい
+  - 候補を検索で絞っても、すでに選んだものが消えない選択欄
+  - 選んだ数が読み上げられ、選んだものそれぞれに削除の操作が付く入力部品
 notTheSameAs:
   - entry: combobox
     difference: 'holds one value from a filtered list, where a multi-select holds a set'
@@ -99,11 +109,44 @@ search:
     - x
     - remove
     - later
+    - task
+    - long
+    - set
+    - see
+    - them
+    - chips
+    - columns
+    - show
+    - filtering
+    - categories
+    - listing
+    - option
+    - takes
+    - too
+    - much
+    - room
+    - searching
+    - must
+    - forget
+    - what
+    - i
+    - already
+    - selected
+    - screen
+    - reader
+    - announces
+    - entries
+    - far
     - いくつもチェックを入れられて、閉じると選んだ数が出る選択欄
     - 選んだものがひとつずつ、×付きの小さな丸い札になって欄に並ぶ入力欄
     - 開いた一覧の各行の頭に四角いチェック欄がついていて、いくつでも選べるもの
     - レポートに載せるチームやラベルを複数選ぶとき、選んでも一覧が閉じずに続けて選べる部品
     - スマホでいくつかの行を順にタップすると、押した行にチェックがついたまま残る一覧
+    - タスクに付けるラベルを、長い候補の中から複数選んで欄に並べたい
+    - 表に出す列を選ぶように、閉じた欄の中に畳まれたチェック付きの候補
+    - 全部の候補を並べると場所を取りすぎるので、一つの欄にまとめたい
+    - 候補を検索で絞っても、すでに選んだものが消えない選択欄
+    - 選んだ数が読み上げられ、選んだものそれぞれに削除の操作が付く入力部品
 ---
 
 <EntryPage />

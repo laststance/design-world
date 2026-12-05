@@ -15,12 +15,22 @@ describedAs:
   - 'your draft coming back after a crash because the app was saving it all along'
   - 'a form that remembers what you typed a moment ago without a button'
   - 'a status that warns you when the last edits did not get stored'
+  - debounced write of a text field to the server while someone is typing
+  - lost an hour of work because I forgot to click the floppy disk
+  - cloud icon that spins while my edits upload, then shows a tick
+  - settings page where edits persist straight away with no confirm step
+  - retry option when the connection drops halfway through writing
 describedAsJa:
   - '保存ボタンを押さなくても、自分で保存してくれる書類'
   - 'エディタの上のほうに出る「保存中」から「すべての変更を保存しました」に変わる小さな表示'
   - 'アプリが裏で保存していたので、落ちたあとにも下書きが残っていること'
   - 'ボタンがなくても、少し前に入力した内容を覚えてくれるフォーム'
   - '直前の編集が保存できなかったときに知らせてくれる表示'
+  - ブラウザのタブをうっかり閉じても、書きかけの文章が失われない仕組み
+  - 入力が止まって一秒ほどたつと、裏でサーバーに送られる書き込み
+  - 雲のアイコンがくるくる回ったあとにチェックマークに変わる表示
+  - 電波が切れたときに再試行が出て、書いた文字は消えない画面
+  - メモアプリや設定画面で、確定ボタンを探さなくても変更が反映される動き
 notTheSameAs:
   - entry: autofill
     difference: 'autofill puts values the browser remembered into empty fields; autosave keeps what the reader has typed so far'
@@ -97,11 +107,52 @@ search:
     - did
     - get
     - stored
+    - debounced
+    - write
+    - text
+    - field
+    - server
+    - someone
+    - typing
+    - lost
+    - hour
+    - work
+    - i
+    - forgot
+    - click
+    - floppy
+    - disk
+    - cloud
+    - icon
+    - spins
+    - my
+    - upload
+    - shows
+    - tick
+    - settings
+    - page
+    - persist
+    - straight
+    - away
+    - no
+    - confirm
+    - step
+    - retry
+    - option
+    - connection
+    - drops
+    - halfway
+    - writing
     - 保存ボタンを押さなくても、自分で保存してくれる書類
     - エディタの上のほうに出る「保存中」から「すべての変更を保存しました」に変わる小さな表示
     - アプリが裏で保存していたので、落ちたあとにも下書きが残っていること
     - ボタンがなくても、少し前に入力した内容を覚えてくれるフォーム
     - 直前の編集が保存できなかったときに知らせてくれる表示
+    - ブラウザのタブをうっかり閉じても、書きかけの文章が失われない仕組み
+    - 入力が止まって一秒ほどたつと、裏でサーバーに送られる書き込み
+    - 雲のアイコンがくるくる回ったあとにチェックマークに変わる表示
+    - 電波が切れたときに再試行が出て、書いた文字は消えない画面
+    - メモアプリや設定画面で、確定ボタンを探さなくても変更が反映される動き
 ---
 
 <EntryPage />

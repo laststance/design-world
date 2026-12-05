@@ -15,12 +15,22 @@ describedAs:
   - 'a silent looping animation behind a headline that nobody pressed play on'
   - 'the rule that stops a page from blasting sound until you click something'
   - 'a background video that you cannot pause and keeps moving'
+  - browser refuses my play() call with NotAllowedError before anyone has clicked
+  - constantly moving clip that distracts people who get dizzy or cannot focus
+  - product card clip that starts rolling by itself in a feed
+  - ambient footage in the top section that runs with the volume off
+  - unexpected noise coming from a browser tab I never pressed anything in
 describedAsJa:
   - 'ページを開くとすぐ、音を出さずに動き出すトップページの動画'
   - 'そこまでスクロールすると、勝手に再生が始まる映像'
   - '誰も再生を押していないのに、見出しの後ろで音なしで繰り返し動くアニメーション'
   - '何かをクリックするまでは、ページが音を鳴らせないようにする決まり'
   - '止められずに動き続けている背景の動画'
+  - ユーザーが何も触る前に、ブラウザが動画の再生要求を拒否してエラーになる
+  - ずっと動いている映像が気になって、文章を読む集中力が途切れる
+  - 商品カードの短い映像が、タイムラインに流れてきた瞬間に勝手に回り出す
+  - 音量ゼロでループするイメージ映像を、ページの上のほうに置きたい
+  - 開いたタブから急に音が出て焦った、あの事態を防ぐ仕組み
 notTheSameAs:
   - entry: reduced-motion
     difference: "reduced motion is the reader's setting that asks for less movement; autoplay is the behaviour that setting is checked against"
@@ -97,11 +107,47 @@ search:
     - cannot
     - pause
     - keeps
+    - browser
+    - refuses
+    - my
+    - call
+    - notallowederror
+    - anyone
+    - has
+    - clicked
+    - constantly
+    - distracts
+    - people
+    - get
+    - dizzy
+    - focus
+    - product
+    - card
+    - rolling
+    - feed
+    - ambient
+    - footage
+    - top
+    - section
+    - runs
+    - volume
+    - unexpected
+    - noise
+    - coming
+    - tab
+    - i
+    - never
+    - anything
     - ページを開くとすぐ、音を出さずに動き出すトップページの動画
     - そこまでスクロールすると、勝手に再生が始まる映像
     - 誰も再生を押していないのに、見出しの後ろで音なしで繰り返し動くアニメーション
     - 何かをクリックするまでは、ページが音を鳴らせないようにする決まり
     - 止められずに動き続けている背景の動画
+    - ユーザーが何も触る前に、ブラウザが動画の再生要求を拒否してエラーになる
+    - ずっと動いている映像が気になって、文章を読む集中力が途切れる
+    - 商品カードの短い映像が、タイムラインに流れてきた瞬間に勝手に回り出す
+    - 音量ゼロでループするイメージ映像を、ページの上のほうに置きたい
+    - 開いたタブから急に音が出て焦った、あの事態を防ぐ仕組み
 ---
 
 <EntryPage />

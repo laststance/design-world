@@ -1,0 +1,15 @@
+{
+  "id": "confirmation-page--confirmed-dialog-pending-step",
+  "entry": "confirmation-page",
+  "title": "Paid, next step pending",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Says the payment worked and that one step is still on its way, with a disabled button that names the wait in words until the receipt is ready.",
+  "platform": "web",
+  "movesByItself": true,
+  "stillState": "open",
+  "specimen": "confirmation-page/PendingStep.tsx",
+  "position": 3,
+  "sourceHash": "6655f59cca40ed6b90b91f6efb9473b3592c867f74b4be068453db9d0c827483"
+}

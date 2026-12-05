@@ -14,12 +14,22 @@ describedAs:
   - 'a motion that hits top speed at once and gets slower and slower'
   - 'something that flies in and gently brakes before it lands in its spot'
   - 'a thrown ball that loses speed as it nears the end of its path'
+  - which speed curve suits an element arriving on screen
+  - css keyword that softens the end of a move
+  - notification that responds instantly and then lands softly
+  - constant-speed entrance looks stiff, so lose pace near the end
+  - curve with a steep beginning and flat finish for entrance animations
 describedAsJa:
   - '速く始まり、最後はやさしく止まる動き'
   - 'さっと出てきて、ゆっくり止まるメニュー'
   - '飛び込んできて、置かれる直前にそっとブレーキがかかる動き'
   - '投げたボールが終わりに近づくほど遅くなっていくような動き'
   - '最初が一番速くて、止まる頃にはほとんど動いていない動き'
+  - 画面に新しく入ってくる要素には、どの速度カーブを選ぶと自然か
+  - 動きの終わり際をやわらかくするためのCSSのキーワード
+  - 通知が押した瞬間に反応して、そのあとふんわり着地する
+  - 等速で現れるとぎこちないので、近づくにつれて勢いを失わせたい
+  - 出だしが急で終わりが平らな、登場アニメ向けの曲線
 notTheSameAs: []
 usedFor: 'Something new arrives on screen at the moment someone asks for it: a drawer, a dropdown, a modal, a toast. A curve that reacts at once and then eases off makes the arrival feel immediate yet calm, and it gives the eye time to land on the new element. Exits take a different curve, so a team names one entrance curve and reuses it everywhere.'
 checks:
@@ -85,11 +95,40 @@ search:
     - loses
     - nears
     - path
+    - curve
+    - suits
+    - element
+    - arriving
+    - screen
+    - css
+    - keyword
+    - softens
+    - notification
+    - responds
+    - instantly
+    - softly
+    - constant-speed
+    - entrance
+    - looks
+    - stiff
+    - lose
+    - pace
+    - near
+    - steep
+    - beginning
+    - flat
+    - finish
+    - animations
     - 速く始まり、最後はやさしく止まる動き
     - さっと出てきて、ゆっくり止まるメニュー
     - 飛び込んできて、置かれる直前にそっとブレーキがかかる動き
     - 投げたボールが終わりに近づくほど遅くなっていくような動き
     - 最初が一番速くて、止まる頃にはほとんど動いていない動き
+    - 画面に新しく入ってくる要素には、どの速度カーブを選ぶと自然か
+    - 動きの終わり際をやわらかくするためのCSSのキーワード
+    - 通知が押した瞬間に反応して、そのあとふんわり着地する
+    - 等速で現れるとぎこちないので、近づくにつれて勢いを失わせたい
+    - 出だしが急で終わりが平らな、登場アニメ向けの曲線
 ---
 
 <EntryPage />

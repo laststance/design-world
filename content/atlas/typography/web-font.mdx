@@ -14,12 +14,22 @@ describedAs:
   - 'the moment the text on a page jumps from plain letters to fancy ones after it finishes loading'
   - 'why the same site looks different on an old phone with plain letters'
   - 'the file that makes a site use special lettering that is not installed on my computer'
+  - text invisible for a second while the lettering file is arriving
+  - font-display swap and WOFF2 files for faster first paint
+  - page text reflowing when real letters replace a temporary look
+  - slow page because I load six weights of a downloaded typeface
+  - hosting my own brand letters instead of relying on a visitor's installed ones
 describedAsJa:
   - 'どの端末でも同じ見た目になるよう、ページがダウンロードして使う書体'
   - 'フォントファイルから読み込んだブランドの文字'
   - '読み込みが終わった瞬間に、普通の字から凝った字へ文章が切り替わる現象'
   - '古いスマホだと同じサイトの字が素っ気なく見える理由'
   - '自分のパソコンに入っていない特別な字を、サイトに使わせるためのファイル'
+  - 文字ファイルが届くまでのあいだ、文章が一瞬見えなくなる現象
+  - WOFF2形式とfont-displayのswapで、表示を速くする書き方
+  - 本物の文字に差し替わるとき、段落が少し動いてレイアウトがずれる
+  - 太さを6種類も読み込んでいるせいでページが重い
+  - 訪問者の端末に入っているかどうかに頼らず、自前で配信する文字データ
 notTheSameAs: []
 usedFor: "Sites that want one look on every visitor's device, instead of whatever happens to be installed, use web fonts. The font file travels with the page, so the first moments matter. A stand-in typeface should show at once, the swap should barely shift the text, and only the weights in use should be fetched."
 checks:
@@ -83,11 +93,43 @@ search:
     - installed
     - my
     - computer
+    - invisible
+    - second
+    - arriving
+    - font-display
+    - swap
+    - woff2
+    - files
+    - faster
+    - first
+    - paint
+    - reflowing
+    - real
+    - replace
+    - temporary
+    - look
+    - slow
+    - because
+    - i
+    - load
+    - six
+    - weights
+    - downloaded
+    - hosting
+    - own
+    - instead
+    - relying
+    - visitor's
     - どの端末でも同じ見た目になるよう、ページがダウンロードして使う書体
     - フォントファイルから読み込んだブランドの文字
     - 読み込みが終わった瞬間に、普通の字から凝った字へ文章が切り替わる現象
     - 古いスマホだと同じサイトの字が素っ気なく見える理由
     - 自分のパソコンに入っていない特別な字を、サイトに使わせるためのファイル
+    - 文字ファイルが届くまでのあいだ、文章が一瞬見えなくなる現象
+    - WOFF2形式とfont-displayのswapで、表示を速くする書き方
+    - 本物の文字に差し替わるとき、段落が少し動いてレイアウトがずれる
+    - 太さを6種類も読み込んでいるせいでページが重い
+    - 訪問者の端末に入っているかどうかに頼らず、自前で配信する文字データ
 ---
 
 <EntryPage />

@@ -15,12 +15,22 @@ describedAs:
   - 'the round meter on a dashboard that shows how hot or how full something is'
   - 'a curved bar that is filled partway with the value written in the middle'
   - 'a thin bar with coloured zones that shows whether a reading is low, fine or too high'
+  - battery level or signal strength shown as a sweep with a pointer
+  - top-end reading is the worst case so a status word accompanies it
+  - temperature or load shown against a minimum and a maximum
+  - what to display when the sensor gives no reading
+  - tick marks along an arc with the number and unit below
 describedAsJa:
   - '車の速度計のように、針が数字を指している半円の目盛り'
   - '片側が緑でもう片側が赤く、針が付いた半円'
   - '温度や残りの量を示す、ダッシュボードにある丸いメーター'
   - '途中まで塗られた弧の真ん中に、数値が書かれている表示'
   - '「低い」「ちょうどよい」「高すぎる」が色分けされた、細長い測定バー'
+  - 電池残量や電波の強さを、針や弧で最小から最大までの位置として見せたい
+  - センサーの値がまだ取れていないとき、偽の値を描かずに「値なし」と出す表示
+  - 温度や負荷が安全な範囲に入っているか、色と言葉で教える計器風の表示
+  - 針が右端に近いほど危険、という意味を持つ半円の計器盤
+  - 数値と単位の文字が弧の下にあり、目盛りの両端の値も書いてある部品
 notTheSameAs:
   - entry: progress-ring
     difference: 'tracks a journey to completion that only goes up; a gauge measures a value that can rise and fall, whose maximum is a limit and not a finish line'
@@ -98,11 +108,44 @@ search:
     - fine
     - too
     - high
+    - battery
+    - level
+    - signal
+    - strength
+    - shown
+    - sweep
+    - top-end
+    - worst
+    - case
+    - status
+    - word
+    - accompanies
+    - temperature
+    - load
+    - against
+    - minimum
+    - maximum
+    - what
+    - display
+    - sensor
+    - gives
+    - no
+    - tick
+    - marks
+    - along
+    - arc
+    - unit
+    - below
     - 車の速度計のように、針が数字を指している半円の目盛り
     - 片側が緑でもう片側が赤く、針が付いた半円
     - 温度や残りの量を示す、ダッシュボードにある丸いメーター
     - 途中まで塗られた弧の真ん中に、数値が書かれている表示
     - 「低い」「ちょうどよい」「高すぎる」が色分けされた、細長い測定バー
+    - 電池残量や電波の強さを、針や弧で最小から最大までの位置として見せたい
+    - センサーの値がまだ取れていないとき、偽の値を描かずに「値なし」と出す表示
+    - 温度や負荷が安全な範囲に入っているか、色と言葉で教える計器風の表示
+    - 針が右端に近いほど危険、という意味を持つ半円の計器盤
+    - 数値と単位の文字が弧の下にあり、目盛りの両端の値も書いてある部品
 ---
 
 <EntryPage />

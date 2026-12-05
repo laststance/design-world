@@ -13,12 +13,22 @@ describedAs:
   - 'a chart that switches range, where the old bars dim away while the new ones appear'
   - 'two screens that blend into each other during the change instead of one cutting to the other'
   - 'a gentle transition where nothing jumps and nothing goes blank'
+  - swapping an image in the same frame by blending instead of sliding
+  - content replaced in place with no feeling of moving left or right
+  - paragraph text turning into different text in the same spot
+  - text from old and new views overprinting each other halfway through
+  - the default blend the browser applies when a document changes state
 describedAsJa:
   - '絵が次の絵へ溶けるように変わり、途中は両方がうっすら見えている変化'
   - '額の中の写真が入れ替わるとき、古い方がゆっくり新しい方に変わっていく動き'
   - 'グラフの期間を切り替えると、前の棒が薄れて新しい棒が現れる動き'
   - '画面が一瞬で切り替わらず、二つが混ざり合いながら入れ替わる様子'
   - '何も跳ばず、空白にもならない、やわらかい切り替わり'
+  - 同じ額縁の中で、スライドさせずに写真を混ぜながら差し替える
+  - 左右どちらの向きも感じさせず、その場で中身だけが別のものに変わる
+  - 同じ場所で、段落の文章がじわっと別の文章に移り変わる切り替え
+  - 古い表示と新しい表示の文字が、途中で重なって読めなくなる
+  - ブラウザが状態の変わり目に、何も指定しなくても出してくれる標準の混ざり方
 notTheSameAs:
   - entry: css-transition
     difference: 'a crossfade is one particular look, two layers trading opacity; a transition is the mechanism that can drive it or any other change'
@@ -95,11 +105,42 @@ search:
     - jumps
     - goes
     - blank
+    - swapping
+    - image
+    - same
+    - blending
+    - sliding
+    - content
+    - place
+    - no
+    - feeling
+    - moving
+    - left
+    - right
+    - paragraph
+    - text
+    - turning
+    - different
+    - spot
+    - views
+    - overprinting
+    - halfway
+    - default
+    - browser
+    - applies
+    - document
+    - changes
+    - state
     - 絵が次の絵へ溶けるように変わり、途中は両方がうっすら見えている変化
     - 額の中の写真が入れ替わるとき、古い方がゆっくり新しい方に変わっていく動き
     - グラフの期間を切り替えると、前の棒が薄れて新しい棒が現れる動き
     - 画面が一瞬で切り替わらず、二つが混ざり合いながら入れ替わる様子
     - 何も跳ばず、空白にもならない、やわらかい切り替わり
+    - 同じ額縁の中で、スライドさせずに写真を混ぜながら差し替える
+    - 左右どちらの向きも感じさせず、その場で中身だけが別のものに変わる
+    - 同じ場所で、段落の文章がじわっと別の文章に移り変わる切り替え
+    - 古い表示と新しい表示の文字が、途中で重なって読めなくなる
+    - ブラウザが状態の変わり目に、何も指定しなくても出してくれる標準の混ざり方
 ---
 
 <EntryPage />

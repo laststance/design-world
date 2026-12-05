@@ -14,12 +14,22 @@ describedAs:
   - 'the button at the corner of a code block that says Copied after I click it'
   - 'a Copy link button that tells me when the copy did not work'
   - 'the small icon beside an ID or a share link that puts it on my clipboard'
+  - one-click way to grab an API secret without highlighting it by hand
+  - cannot tell whether my press worked, since nothing on the page changed
+  - screen reader says Copied after the press without moving focus
+  - invoice number with a tiny action beside it for pasting elsewhere
+  - text gets auto-selected for me when the browser blocks the action
 describedAsJa:
   - 'コマンドやキーの横にあって、押すとそれをコピーしてくれる小さなボタン'
   - '重なった二枚の四角が、一瞬だけチェックマークに変わるアイコン'
   - 'コードブロックの角にあり、押すと「Copied」と表示されるボタン'
   - 'コピーに失敗したときにそう教えてくれる「リンクをコピー」ボタン'
   - 'IDや共有リンクの横にある、押すとクリップボードに入れてくれる小さな印'
+  - APIの秘密鍵を、手で範囲選択しなくてもワンクリックで取れるボタン
+  - 押したのにうまくいったのか分からなくて不安になる、見た目が変わらない操作
+  - 請求書番号の横に付いていて、貼り付け用に控えを取る小さな操作
+  - インストール用のコマンドをそのまま貼れるよう、表示のすみに置かれた部品
+  - ブラウザが許可しないとき、文字を自動で選択状態にして手動コピーさせる
 notTheSameAs:
   - entry: button
     difference: 'any control that runs an action; a copy button is the one whose result is invisible, so its confirmation is the only evidence that the press worked'
@@ -90,11 +100,47 @@ search:
     - share
     - puts
     - my
+    - one-click
+    - way
+    - grab
+    - api
+    - secret
+    - without
+    - highlighting
+    - hand
+    - cannot
+    - tell
+    - whether
+    - worked
+    - since
+    - nothing
+    - page
+    - changed
+    - screen
+    - reader
+    - moving
+    - focus
+    - invoice
+    - number
+    - tiny
+    - action
+    - pasting
+    - elsewhere
+    - text
+    - gets
+    - auto-selected
+    - browser
+    - blocks
     - コマンドやキーの横にあって、押すとそれをコピーしてくれる小さなボタン
     - 重なった二枚の四角が、一瞬だけチェックマークに変わるアイコン
     - コードブロックの角にあり、押すと「Copied」と表示されるボタン
     - コピーに失敗したときにそう教えてくれる「リンクをコピー」ボタン
     - IDや共有リンクの横にある、押すとクリップボードに入れてくれる小さな印
+    - APIの秘密鍵を、手で範囲選択しなくてもワンクリックで取れるボタン
+    - 押したのにうまくいったのか分からなくて不安になる、見た目が変わらない操作
+    - 請求書番号の横に付いていて、貼り付け用に控えを取る小さな操作
+    - インストール用のコマンドをそのまま貼れるよう、表示のすみに置かれた部品
+    - ブラウザが許可しないとき、文字を自動で選択状態にして手動コピーさせる
 ---
 
 <EntryPage />

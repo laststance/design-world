@@ -14,12 +14,22 @@ describedAs:
   - '1 2 3 ... 10 with an arrow at the end, under a long set of results'
   - 'the bit at the bottom of a results list where I jump to the next batch'
   - 'the little numbers at the foot of a forum thread so I can skip ahead'
+  - split thousands of database rows across several separate screens
+  - reload keeps me on the same slice of results I was viewing
+  - arrows at the bottom of a store listing to see more products
+  - visitors complain they cannot return to the batch of results they remember
+  - dots between the numbers once there are too many to list
 describedAsJa:
   - '長い検索結果の一番下にある、ページの番号と「前へ」「次へ」が並んだ帯'
   - '前へ次へと番号が並ぶ部分'
   - '長い一覧の下に並ぶ 1 2 3 … 10 と、その先を指す矢印'
   - '一覧の一番下にある、次のまとまりへ飛ぶための所'
   - '掲示板のスレッドの足元にある、先へ飛ぶための小さな数字'
+  - 商品がたくさんあるショップで、次の商品群を見に行くための下の部分
+  - 検索結果を十件ずつに区切って表示する仕組みを作りたい
+  - リロードや戻るで、見ていた続きのところにそのまま帰ってこられる
+  - 数が多すぎるとき、真ん中が「…」で省略される番号の並び
+  - 無限スクロールだと、前に見た位置に戻れなくて困る
 notTheSameAs: []
 usedFor: 'Search results, product lists, forum threads and admin tables are too long for one screen, so numbered controls below them split the set into pages. In a big collection it gives orientation and control: the person sees how many pages exist, which one is open, and can return to a page they remember. Each page gets its own address, so Back and reload bring the same page again.'
 checks:
@@ -79,11 +89,48 @@ search:
     - can
     - skip
     - ahead
+    - split
+    - thousands
+    - database
+    - rows
+    - across
+    - several
+    - separate
+    - screens
+    - reload
+    - keeps
+    - me
+    - same
+    - slice
+    - was
+    - viewing
+    - arrows
+    - store
+    - listing
+    - see
+    - more
+    - products
+    - visitors
+    - complain
+    - they
+    - cannot
+    - return
+    - remember
+    - dots
+    - once
+    - there
+    - too
+    - many
     - 長い検索結果の一番下にある、ページの番号と「前へ」「次へ」が並んだ帯
     - 前へ次へと番号が並ぶ部分
     - 長い一覧の下に並ぶ 1 2 3 … 10 と、その先を指す矢印
     - 一覧の一番下にある、次のまとまりへ飛ぶための所
     - 掲示板のスレッドの足元にある、先へ飛ぶための小さな数字
+    - 商品がたくさんあるショップで、次の商品群を見に行くための下の部分
+    - 検索結果を十件ずつに区切って表示する仕組みを作りたい
+    - リロードや戻るで、見ていた続きのところにそのまま帰ってこられる
+    - 数が多すぎるとき、真ん中が「…」で省略される番号の並び
+    - 無限スクロールだと、前に見た位置に戻れなくて困る
 ---
 
 <EntryPage />

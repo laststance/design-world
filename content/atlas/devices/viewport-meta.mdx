@@ -13,12 +13,22 @@ describedAs:
   - 'why my site looks like a miniature desktop page when I open it on my phone'
   - 'the tag in the head of a starter template that nobody remembers adding'
   - 'pinch-zoom being blocked or allowed by a tiny line in the page header'
+  - text unreadably small on my phone until I add one line
+  - mobile browser pretends the screen is much wider than it really is
+  - breakpoints never fire when I test my site on a real handset
+  - locking the zoom level hurts readers with weak eyesight
+  - page scrolls sideways on a handset despite a narrow-screen design
 describedAsJa:
   - '携帯でページを縮小されたものではなく実際の幅で表示させる、ページの先頭にある1行'
   - '携帯でページが小さく見えるのを防ぐ設定'
   - 'スマホで開くと、パソコン用の画面がそのまま縮んで見えてしまう理由'
   - '新しいHTMLのひな形に最初から入っていて、誰も覚えていないタグ'
   - 'ページのヘッダー部分に書かれた1行で、ピンチ操作の拡大縮小ができるかが決まること'
+  - スマホで文字が小さすぎて読めない、PC幅のまま縮んでしまう不具合
+  - 実機で試すとブレークポイントが効かず、パソコン向けの見た目のままになる
+  - 拡大を禁止する設定が、視力の弱い人の読み方を邪魔してしまう理由
+  - モバイルで横にスクロールできてしまうとき、まず確かめるページ先頭の記述
+  - ブラウザに端末の画面の大きさを教えて、スマホ向けの表示を始めさせる指定
 notTheSameAs:
   - entry: responsive-layout
     difference: 'a layout that changes with the width; the tag only tells the phone to use its real width'
@@ -82,11 +92,45 @@ search:
     - blocked
     - allowed
     - header
+    - text
+    - unreadably
+    - small
+    - add
+    - one
+    - mobile
+    - browser
+    - pretends
+    - screen
+    - much
+    - wider
+    - really
+    - breakpoints
+    - never
+    - fire
+    - test
+    - handset
+    - locking
+    - zoom
+    - level
+    - hurts
+    - readers
+    - weak
+    - eyesight
+    - scrolls
+    - sideways
+    - despite
+    - narrow-screen
+    - design
     - 携帯でページを縮小されたものではなく実際の幅で表示させる、ページの先頭にある1行
     - 携帯でページが小さく見えるのを防ぐ設定
     - スマホで開くと、パソコン用の画面がそのまま縮んで見えてしまう理由
     - 新しいHTMLのひな形に最初から入っていて、誰も覚えていないタグ
     - ページのヘッダー部分に書かれた1行で、ピンチ操作の拡大縮小ができるかが決まること
+    - スマホで文字が小さすぎて読めない、PC幅のまま縮んでしまう不具合
+    - 実機で試すとブレークポイントが効かず、パソコン向けの見た目のままになる
+    - 拡大を禁止する設定が、視力の弱い人の読み方を邪魔してしまう理由
+    - モバイルで横にスクロールできてしまうとき、まず確かめるページ先頭の記述
+    - ブラウザに端末の画面の大きさを教えて、スマホ向けの表示を始めさせる指定
 ---
 
 <EntryPage />

@@ -16,12 +16,22 @@ describedAs:
   - 'a video slot that stays wide-screen shaped however narrow the page gets'
   - 'a box whose height follows its width so that it keeps the same proportions'
   - 'the placeholder that keeps a gallery from reshuffling while its thumbnails come in'
+  - layout shift score hurt by pictures that arrive late
+  - CSS property taking two numbers such as 16 / 9 for a thumbnail
+  - width and height attributes on an image so proportions are known early
+  - square thumbnails that stay square in a responsive gallery grid
+  - fixed-proportion box bursting because the words inside need more height
 describedAsJa:
   - '画像がまだ届いていないうちから、その画像にふさわしい形の空きを確保しておく箱'
   - '画像の読み込みが終わった瞬間に、下の文章がガクッとずれるのを防ぐ仕組み'
   - 'ページ幅がどれだけ狭くなっても、動画の枠が同じ横長の形を保つ指定'
   - '幅に合わせて高さが決まり、縦横の比率がいつも同じに保たれる入れ物'
   - 'サムネイルが読み込まれる間もギャラリーの配置が崩れないようにする場所取り'
+  - 遅れて届く画像のせいで、レイアウトのずれのスコアが悪化する問題
+  - 16 / 9のように二つの数字を書いて、サムネイルの形を決めるCSS
+  - imgタグに幅と高さの属性を付けて、比率を早めにブラウザへ知らせる方法
+  - レスポンシブなギャラリーで、正方形のサムネイルを正方形のまま保つ
+  - 比率を固定した箱の中の文字が多くて、はみ出したり広がったりする不具合
 notTheSameAs:
   - entry: object-fit
     difference: 'decides what the media does inside a box that already has its shape; the ratio box is what gives the box that shape'
@@ -97,11 +107,46 @@ search:
     - reshuffling
     - thumbnails
     - come
+    - layout
+    - shift
+    - score
+    - hurt
+    - pictures
+    - arrive
+    - late
+    - css
+    - property
+    - taking
+    - two
+    - numbers
+    - such
+    - '16'
+    - '9'
+    - thumbnail
+    - attributes
+    - known
+    - early
+    - square
+    - stay
+    - responsive
+    - grid
+    - fixed-proportion
+    - bursting
+    - because
+    - words
+    - inside
+    - need
+    - more
     - 画像がまだ届いていないうちから、その画像にふさわしい形の空きを確保しておく箱
     - 画像の読み込みが終わった瞬間に、下の文章がガクッとずれるのを防ぐ仕組み
     - ページ幅がどれだけ狭くなっても、動画の枠が同じ横長の形を保つ指定
     - 幅に合わせて高さが決まり、縦横の比率がいつも同じに保たれる入れ物
     - サムネイルが読み込まれる間もギャラリーの配置が崩れないようにする場所取り
+    - 遅れて届く画像のせいで、レイアウトのずれのスコアが悪化する問題
+    - 16 / 9のように二つの数字を書いて、サムネイルの形を決めるCSS
+    - imgタグに幅と高さの属性を付けて、比率を早めにブラウザへ知らせる方法
+    - レスポンシブなギャラリーで、正方形のサムネイルを正方形のまま保つ
+    - 比率を固定した箱の中の文字が多くて、はみ出したり広がったりする不具合
 ---
 
 <EntryPage />

@@ -14,12 +14,22 @@ describedAs:
   - "what a blind person hears when the cursor lands on an icon that has no text, often just the word 'button'"
   - "the spoken words for a lone gear drawing with no visible text, like 'Settings'"
   - "why a screen reader announces 'unlabeled graphic' for some controls"
+  - rubbish bin symbol with nothing telling a listener its purpose
+  - attribute that gives an unlabelled control a spoken title
+  - audit warning that a button has nothing for assistive software to say
+  - voice control failing because the spoken command differs from the shown words
+  - search symbol with no words attached for blind visitors
 describedAsJa:
   - 'Xのボタンを「閉じる」と言うなど、スクリーンリーダーが読み上げる名前'
   - 'アイコンだけのボタンが何をするかを伝える文字'
   - '絵だけの部品に合わせたとき、音声が何と読むかを決める文字'
   - '歯車の絵だけの部分が、音声で「設定」と読まれること'
   - '名札がなくて「ボタン」としか読まれない部品が出てしまう問題'
+  - ゴミ箱の絵だけのボタンを、見えない人が何のボタンか分かるようにする文字
+  - リンクやボタンの中身が空っぽだと、音声では「ボタン」とだけ言われる状態
+  - チェックツールに、名前が空の要素があると警告されて直したい
+  - 音声操作で画面に見えている文字を言ったのに反応してくれない問題
+  - 虫眼鏡のアイコンに、読み上げ用の説明を持たせるHTMLの属性
 notTheSameAs:
   - entry: form-field
     difference: 'the whole field with label, input and message; the name is only one part of it'
@@ -99,11 +109,41 @@ search:
     - graphic
     - some
     - controls
+    - rubbish
+    - bin
+    - symbol
+    - nothing
+    - telling
+    - listener
+    - purpose
+    - attribute
+    - gives
+    - unlabelled
+    - title
+    - audit
+    - warning
+    - assistive
+    - software
+    - say
+    - voice
+    - failing
+    - because
+    - command
+    - differs
+    - shown
+    - search
+    - attached
+    - visitors
     - Xのボタンを「閉じる」と言うなど、スクリーンリーダーが読み上げる名前
     - アイコンだけのボタンが何をするかを伝える文字
     - 絵だけの部品に合わせたとき、音声が何と読むかを決める文字
     - 歯車の絵だけの部分が、音声で「設定」と読まれること
     - 名札がなくて「ボタン」としか読まれない部品が出てしまう問題
+    - ゴミ箱の絵だけのボタンを、見えない人が何のボタンか分かるようにする文字
+    - リンクやボタンの中身が空っぽだと、音声では「ボタン」とだけ言われる状態
+    - チェックツールに、名前が空の要素があると警告されて直したい
+    - 音声操作で画面に見えている文字を言ったのに反応してくれない問題
+    - 虫眼鏡のアイコンに、読み上げ用の説明を持たせるHTMLの属性
 ---
 
 <EntryPage />
