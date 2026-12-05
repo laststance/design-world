@@ -2,7 +2,7 @@ import { chromium, expect, test } from '@playwright/test'
 import type { Browser, Locator, Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
-import { pressTab } from './tab-key.ts'
+import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The five specimens this file operates: the tooltip, the dropdown menu, the pull-down button, the account menu and the chip. */
 const TOOLTIP_PAGE = '/specimens/tooltip--toolbar'
@@ -164,7 +164,7 @@ test('tabbing to a toolbar button shows its tooltip at once, and Escape hides it
   const bold = page.getByRole('button', { name: 'Bold' })
 
   // Act
-  await pressTab(page)
+  await pressTabToControl(page)
 
   // Assert
   await expect(bold).toBeFocused()
@@ -182,20 +182,22 @@ test('Share is focusable while it is off, and its tooltip says why; saving the n
   const share = page.getByRole('button', { name: 'Share' })
 
   // Act
-  // Bold, Italic, Add link, then Share: the keyboard reaches a button that is off
-  for (let tab = 0; tab < 4; tab++) {
+  // Bold is the first control (Firefox stops at the scrolling area before it)
+  await pressTabToControl(page)
+  // Italic, Add link, then Share: the keyboard reaches a button that is off
+  for (let tab = 1; tab < 4; tab++) {
     await pressTab(page)
   }
 
   // Assert
+  // The tooltips of the buttons passed on the way are still fading out in a slow browser: the open one is the one named
+  const openTooltip = page.locator('[role="tooltip"][data-open]')
   await expect(share).toBeFocused()
   await expect(share).toHaveAttribute('aria-disabled', 'true')
-  await expect(page.getByRole('tooltip')).toHaveText(
-    'Share is off until the note is saved',
-  )
+  await expect(openTooltip).toHaveText('Share is off until the note is saved')
   await page.getByRole('button', { name: 'Save note' }).click()
   await share.hover()
-  await expect(page.getByRole('tooltip')).toHaveText('Share (Ctrl+Shift+S)')
+  await expect(openTooltip).toHaveText('Share (Ctrl+Shift+S)')
 })
 
 test('the tooltip of a button at the top edge of the box opens below it, and the one at the bottom edge opens above it', async ({
@@ -619,7 +621,7 @@ test('Tab walks the filter chips, Space presses one, and the suggestion chip Add
   await openSpecimen(page, CHIP_PAGE)
 
   // Act
-  await pressTab(page)
+  await pressTabToControl(page)
   await expect(page.getByRole('button', { name: 'Vegetarian' })).toBeFocused()
   await page.keyboard.press('Space')
   await page.getByRole('button', { name: 'Add Basil' }).click()

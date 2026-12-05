@@ -1,0 +1,121 @@
+---
+/**
+ * The site's footer on every page: columns of links under quiet headings (Browse the sections, About the pages of
+ * About and the licence, Project the repository and its issues), then the licence line under a hairline. Each link
+ * is a page that is live or an address outside the site ({@link footerColumns}); a column with no link is left out.
+ *
+ * Registered in components.ts as Blume's footer part (`layout.Footer`), so Blume's RootLayout renders it at build
+ * time in place of its own footer, and {@link SiteLayout} hands it to the same layout for the site's own pages. It
+ * keeps the `data-blume-footer` mark, which theme.css gives the page's sides (`--page-side`) and the tests find the
+ * footer by. Blume passes it the props its own footer gets (the `footer` option of the configuration, which the
+ * site does not set); it reads none of them.
+ *
+ * @example
+ * ```ts
+ * // components.ts
+ * export default defineComponents({ layout: { Footer: SiteFooter } })
+ * ```
+ */
+import { loadCatalog } from '../lib/catalog.ts'
+import { LICENCE_LINE } from '../lib/site.ts'
+import { footerColumns } from './footer-view.ts'
+
+const columns = footerColumns(loadCatalog())
+---
+
+<footer class="site-footer" data-blume-footer>
+  <div class="footer-columns">
+    {columns.map((column) => (
+      <div class="footer-column">
+        <h2 class="footer-heading">{column.heading}</h2>
+        <ul class="footer-links">
+          {column.links.map((link) => (
+            <li>
+              <a href={link.href}>{link.label}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+  <p class="footer-base">{LICENCE_LINE}</p>
+</footer>
+
+<style>
+  /* The footer's own inside; its sides are the page's (theme.css gives [data-blume-footer] --page-side). Quiet: small
+     grey headings over small grey links, no card, no pill. */
+  .site-footer {
+    padding-block: var(--space-48) var(--space-32);
+  }
+
+  .footer-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-32) var(--space-24);
+  }
+
+  /* From 40rem three columns, as wide as their longest link needs and no wider, at the left edge of the page's side. */
+  @media (min-width: 40rem) {
+    .footer-columns {
+      grid-template-columns: repeat(3, minmax(0, 12rem));
+      column-gap: var(--space-48);
+    }
+  }
+
+  .footer-heading {
+    margin: 0 0 var(--space-12);
+    color: var(--fg-3);
+    font-size: var(--type-label);
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  .footer-links {
+    display: grid;
+    gap: var(--space-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .footer-links a {
+    color: var(--fg-2);
+    font-size: var(--type-ui);
+    line-height: 1.5;
+    text-decoration: none;
+  }
+
+  /* Only where a pointer hovers; the keyboard has the focus mark of the page. A line under the words, not colour
+     alone. */
+  @media (hover: hover) {
+    .footer-links a:hover {
+      color: var(--fg);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  /* The licence line, under a hairline of its own. */
+  .footer-base {
+    margin: var(--space-48) 0 0;
+    padding-top: var(--space-24);
+    border-top: 1px solid var(--line);
+    color: var(--fg-3);
+    font-size: var(--type-label);
+    line-height: 1.5;
+  }
+
+  /* A device with a touch screen: each link is a target 44px high and wide, the whole row of its column's width. */
+  @media (any-pointer: coarse) {
+    .footer-links {
+      gap: 0;
+    }
+
+    .footer-links a {
+      display: flex;
+      align-items: center;
+      min-width: 44px;
+      min-height: 44px;
+    }
+  }
+</style>
