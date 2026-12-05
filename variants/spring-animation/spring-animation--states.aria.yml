@@ -1,0 +1,45 @@
+- main:
+  - heading "Spring animation" [level=1]
+  - paragraph: Motion set by stiffness, damping and mass instead of a duration, so the element can overshoot and settle. Nothing moves until you press Release.
+  - heading "Rest" [level=2]
+  - paragraph: "The ball waits at the left. Pick a setting, then tick Release: the ball is let go toward the dashed target and settles. Untick to pull it back."
+  - group "Setting":
+    - text: Setting
+    - radio "Bouncy" [checked]
+    - text: Bouncy
+    - radio "Balanced"
+    - text: Balanced
+    - radio "Soft"
+    - text: Soft
+    - radio "Ease-out"
+    - text: Ease-out
+  - paragraph: "Stiffness 170, damping 12, mass 1: passes the target, then settles."
+  - checkbox "Release"
+  - text: Release
+  - heading "Curves" [level=2]
+  - paragraph: Position over time on the same 2.4 s scale. The dashed line is the target.
+  - paragraph: Bouncy
+  - 'img "Bouncy curve: stiffness 170, damping 12: overshoots by about 20%"'
+  - paragraph: "stiffness 170, damping 12: overshoots by about 20%"
+  - paragraph: Balanced
+  - 'img "Balanced curve: stiffness 170, damping 26: arrives fast, no overshoot"'
+  - paragraph: "stiffness 170, damping 26: arrives fast, no overshoot"
+  - paragraph: Soft
+  - 'img "Soft curve: stiffness 60, damping 30: slow, no overshoot"'
+  - paragraph: "stiffness 60, damping 30: slow, no overshoot"
+  - paragraph: Ease-out
+  - 'img "Ease-out curve: duration 0.6 s: slows into the target, never crosses it"'
+  - paragraph: "duration 0.6 s: slows into the target, never crosses it"
+  - heading "Still frames, bouncy" [level=2]
+  - paragraph: The ball at six moments. At 0.20 s and 0.30 s it is past the dashed target.
+  - list:
+    - listitem: 0.00 s
+    - listitem: 0.10 s
+    - listitem: 0.20 s
+    - listitem: 0.30 s
+    - listitem: 0.45 s
+    - listitem: 0.70 s
+  - heading "Overshoot clipped" [level=2]
+  - paragraph: A parent with overflow hidden cuts the overshoot, so the bounce looks flat. Leave room beyond the target.
+  - heading "Reduced motion" [level=2]
+  - paragraph: With reduced motion the ball jumps straight to the settled position. No bounce, no travel.

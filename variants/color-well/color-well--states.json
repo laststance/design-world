@@ -1,0 +1,12 @@
+{
+  "id": "color-well--states",
+  "entry": "color-well",
+  "title": "Color well states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Real colour inputs shown at rest, hovered, focused, held down, open, pale, transparent and disabled, with the three drawn styles, each with its name.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "color-well/states.html"
+}

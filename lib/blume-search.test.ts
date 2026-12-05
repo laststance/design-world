@@ -119,3 +119,195 @@ test('ranks by the meaningful words of a sentence, whatever little words stand b
   // Assert
   expect(routes?.[0]).toBe('/things/lantern')
 })
+
+// The ranking rules below are Blume's own, patched in scripts/patches/blume@2.2.7.patch: each test runs the search of the
+// site's box on a small made-up index and fails when its rule is taken out
+
+test('ranks a page by the whole of its keywords, so that a page whose last keyword is only a little word does not outrank a page with a shorter keyword list', async () => {
+  // Arrange
+  const endsInLittleWord = pageOf('/things/pot', 'Pot', [
+    'cooking pot',
+    'boil',
+    'lid',
+    'handle',
+    'stove',
+    'them',
+  ])
+  const shortList = pageOf('/things/kettle', 'Kettle', ['boil'])
+
+  // Act
+  const [routes] = await searchRoutes([endsInLittleWord, shortList], ['boil'])
+
+  // Assert
+  expect(routes).toEqual(['/things/kettle', '/things/pot'])
+})
+
+test('does not match a finished word of the question by the first letters of a longer word', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/leading', 'Leading', ['line height', 'spacing']),
+    pageOf('/things/gradient', 'Gradient', ['linear gradient', 'blend']),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['line spacing'])
+
+  // Assert
+  expect(routes).toEqual(['/things/leading'])
+})
+
+test('offers the page while its name is typed letter by letter, because the last word of a query still matches by its first letters', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/drawer', 'Drawer', ['side panel']),
+    pageOf('/things/divider', 'Divider', ['thin line']),
+    pageOf('/things/alert', 'Alert', ['message']),
+  ]
+
+  // Act
+  const typed = await searchRoutes(documents, [
+    'dra',
+    'draw',
+    'drawe',
+    'drawer',
+  ])
+
+  // Assert
+  expect(typed.map((routes) => routes[0])).toEqual([
+    '/things/drawer',
+    '/things/drawer',
+    '/things/drawer',
+    '/things/drawer',
+  ])
+})
+
+test('matches a plural in the question to the singular on the page', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/rope', 'Rope', ['knot', 'line']),
+    pageOf('/things/anchor', 'Anchor', ['mooring']),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['lines drawn'])
+
+  // Assert
+  expect(routes).toEqual(['/things/rope'])
+})
+
+test('matches a singular in the question to the plural on the page', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/rope', 'Rope', ['knots', 'lines']),
+    pageOf('/things/anchor', 'Anchor', ['mooring']),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['knot drawn'])
+
+  // Assert
+  expect(routes).toEqual(['/things/rope'])
+})
+
+test('keeps a word that only looks like a plural, such as a status, whole, so that it does not match the word it would fold to', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/badge', 'Badge', ['status', 'dot']),
+    pageOf('/things/rope', 'Rope', ['statu']),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['status drawn'])
+
+  // Assert
+  expect(routes).toEqual(['/things/badge'])
+})
+
+test('puts the page that holds two of the three words of the question above a page that holds one of them in every field', async () => {
+  // Arrange
+  const holdsOneEverywhere = {
+    route: '/things/zeppelin',
+    title: 'Zeppelin',
+    description: 'A zeppelin, the zeppelin.',
+    content: 'A zeppelin is a zeppelin. Zeppelin zeppelin.',
+    keywords: ['zeppelin', 'zeppelin ride'],
+  }
+  const holdsTwo = pageOf(
+    '/things/lamp',
+    'Lamp',
+    ['light'],
+    'A lamp hangs from a ceiling hook and lights the room below.',
+  )
+
+  // Act
+  const [routes] = await searchRoutes(
+    [holdsOneEverywhere, holdsTwo],
+    ['zeppelin lamp hangs'],
+  )
+
+  // Assert
+  expect(routes).toEqual(['/things/lamp', '/things/zeppelin'])
+})
+
+test('puts the page that holds the one rare word of the question above pages that hold only the words most pages hold', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/airship', 'Airship', ['zeppelin']),
+    pageOf('/things/console', 'Console', ['screen', 'button', 'window']),
+    pageOf('/things/dialog', 'Dialog', ['screen', 'button', 'window']),
+    pageOf('/things/toolbar', 'Toolbar', ['screen', 'button', 'window']),
+    pageOf('/things/palette', 'Palette', ['screen', 'button', 'window']),
+    pageOf('/things/anchor', 'Anchor', ['mooring']),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, [
+    'zeppelin screen button window',
+  ])
+
+  // Assert
+  expect(routes?.[0]).toBe('/things/airship')
+})
+
+test('does not put a page with a one-word keyword list above the page that holds the word in a long keyword list and in its description', async () => {
+  // Arrange
+  const longList = {
+    ...pageOf('/things/kettle', 'Kettle', [
+      'boil',
+      'alpha',
+      'bravo',
+      'charlie',
+      'delta',
+      'echo',
+      'foxtrot',
+      'golf',
+      'hotel',
+      'india',
+      'juliet',
+      'kilo',
+      'lima',
+      'mike',
+      'november',
+    ]),
+    description: 'A vessel made to boil water.',
+  }
+  const shortList = pageOf('/things/pot', 'Pot', ['boil'])
+
+  // Act
+  const [routes] = await searchRoutes([shortList, longList], ['boil'])
+
+  // Assert
+  expect(routes).toEqual(['/things/kettle', '/things/pot'])
+})
+
+test('ranks a page that asks for a lower rank (search.boost below 1) below a page that holds the same words', async () => {
+  // Arrange
+  const entry = pageOf('/things/lamp', 'Lamp', ['lantern'])
+  const list = { ...pageOf('/things', 'Things', ['lantern']), boost: 0.5 }
+
+  // Act
+  const [routes] = await searchRoutes([list, entry], ['lantern'])
+
+  // Assert
+  expect(routes).toEqual(['/things/lamp', '/things'])
+})

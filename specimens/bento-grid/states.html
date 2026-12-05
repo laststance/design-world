@@ -1,0 +1,408 @@
+<main class="sp" id="sp-top">
+  <h1>Bento grid</h1>
+  <p class="lead">
+    One grid where some tiles span more cells than others, so the block fills a
+    clean rectangle. Change the gap in the first cell.
+  </p>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Bento, 4 columns</h2>
+      <p class="note">
+        Seven tiles on four columns and three rows. The hero spans 2 &times; 2,
+        two tiles span 2 &times; 1, and one gap value separates all of them.
+      </p>
+      <div class="bg main">
+        <div class="t a">
+          <span class="k">Revenue</span><span class="v h">$48.2k</span>
+        </div>
+        <div class="t b">
+          <span class="k">Users</span><span class="v">2.4k</span>
+        </div>
+        <div class="t c">
+          <span class="k">Tasks</span><span class="v">18</span>
+        </div>
+        <div class="t d">
+          <span class="k">Team activity</span
+          ><span class="v">14 updates today</span>
+        </div>
+        <div class="t e">
+          <span class="k">Files</span><span class="v">312</span>
+        </div>
+        <div class="t f">
+          <span class="k">Paid</span><span class="v">12</span>
+        </div>
+        <div class="t g">
+          <span class="k">Next deadline</span><span class="v">Friday</span>
+        </div>
+      </div>
+      <fieldset>
+        <legend class="cap">Gap</legend>
+        <div class="row">
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-g" id="g8" />8 px</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-g" id="g16" checked />16
+            px</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-g" id="g24" />24 px</label
+          >
+        </div>
+      </fieldset>
+    </section>
+    <section class="cell">
+      <h2 class="state">Spanning tiles</h2>
+      <p class="note">
+        Each size is columns &times; rows. Only the sizes differ; the edges stay
+        on the same tracks.
+      </p>
+      <div class="bg mini">
+        <i class="x1">2 &times; 2</i><i>1 &times; 1</i><i>1 &times; 1</i
+        ><i class="x2">2 &times; 1</i>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Equal cells</h2>
+      <p class="note">
+        Same tiles, no spans: a plain card grid. Seven tiles leave an empty
+        slot, and no tile claims attention.
+      </p>
+      <div class="bg mini">
+        <i>A</i><i>B</i><i>C</i><i>D</i><i>E</i><i>F</i><i>G</i>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Bad span: a hole</h2>
+      <p class="note">
+        A 2-wide tile that does not fit the end of a row jumps down and leaves a
+        hatched hole behind.
+      </p>
+      <div class="bg mini hole">
+        <i class="x1">A</i><i class="x3">B</i><i>C</i><i class="x2">D</i><i>E</i
+        ><i>F</i>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Narrow screen</h2>
+      <p class="note">
+        On a phone the spans drop to one column. The tiles stack in markup
+        order, hero first.
+      </p>
+      <div class="bg stack">
+        <i class="hero">A hero</i><i>B</i><i>C</i><i>D</i>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <p class="note">
+        Tiles that open something lift their edge. Point at the first; the
+        second holds hover on.
+      </p>
+      <div class="bg two">
+        <a class="t lt" href="#sp-top"
+          ><span class="k">Files</span><span class="v">312</span></a
+        ><a class="t lt is-hover" href="#sp-top"
+          ><span class="k">Files</span><span class="v">312</span></a
+        >
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus</h2>
+      <p class="note">Tab to the first tile. The second holds focus on.</p>
+      <div class="bg two">
+        <a class="t lt" href="#sp-top"
+          ><span class="k">Tasks</span><span class="v">18</span></a
+        ><a class="t lt is-focus" href="#sp-top"
+          ><span class="k">Tasks</span><span class="v">18</span></a
+        >
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp fieldset,
+  .sp legend {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    padding: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible,
+  .sp .is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp label:has(> input.vh:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sp .pick:hover {
+    box-shadow: inset 0 0 0 1px #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #7cb7ff;
+    background: #1d3350;
+    color: #fff;
+  }
+  .sp .pick:has(input:checked)::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #7cb7ff;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+
+  .sp .bg {
+    display: grid;
+    gap: var(--gap, 16px);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .sp .main {
+    grid-template-areas: 'a a b c' 'a a d d' 'e f g g';
+    grid-auto-rows: 5rem;
+  }
+  .sp .a {
+    grid-area: a;
+  }
+  .sp .b {
+    grid-area: b;
+  }
+  .sp .c {
+    grid-area: c;
+  }
+  .sp .d {
+    grid-area: d;
+  }
+  .sp .e {
+    grid-area: e;
+  }
+  .sp .f {
+    grid-area: f;
+  }
+  .sp .g {
+    grid-area: g;
+  }
+  .sp .t {
+    display: grid;
+    align-content: space-between;
+    gap: 4px;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #3a3a3a;
+    border-radius: 12px;
+    background: #1b1b1b;
+    color: #f5f5f5;
+    text-decoration: none;
+  }
+  .sp .k {
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+  }
+  .sp .v {
+    font-size: 1.125rem;
+    line-height: 1.2;
+    font-weight: 700;
+  }
+  .sp .v.h {
+    font-size: 2rem;
+  }
+  .sp .a {
+    background: #1d3350;
+    border-color: #7cb7ff;
+  }
+  .sp .mini {
+    gap: 8px;
+    grid-auto-rows: 2.25rem;
+  }
+  .sp .bg i {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    border: 1px solid #4a4a4a;
+    border-radius: 12px;
+    background: #1b1b1b;
+    font-size: 0.8125rem;
+    font-style: normal;
+    font-weight: 600;
+  }
+  .sp .mini .x1 {
+    grid-column: span 2;
+    grid-row: span 2;
+    border-color: #7cb7ff;
+    background: #1d3350;
+  }
+  .sp .mini .x2 {
+    grid-column: span 2;
+  }
+  .sp .mini .x3 {
+    grid-column: span 2;
+  }
+  .sp .hole {
+    background: repeating-linear-gradient(
+      45deg,
+      #4a2020 0 4px,
+      transparent 4px 8px
+    );
+  }
+  .sp .stack {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    grid-auto-rows: 2.25rem;
+  }
+  .sp .stack .hero {
+    grid-row: span 2;
+    border-color: #7cb7ff;
+    background: #1d3350;
+  }
+  .sp .two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .sp .lt {
+    min-height: 5rem;
+  }
+  .sp .lt:hover,
+  .sp .lt.is-hover {
+    border-color: #7cb7ff;
+    background: #242a33;
+    text-decoration: underline;
+  }
+  .sp:has(#g8:checked) {
+    --gap: 8px;
+  }
+  .sp:has(#g24:checked) {
+    --gap: 24px;
+  }
+</style>

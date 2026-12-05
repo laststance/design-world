@@ -1,0 +1,48 @@
+- main:
+  - heading "Dock" [level=1]
+  - paragraph: The system's own strip of app icons, kept on one edge of the screen. It holds pinned apps, running apps and folders in one row.
+  - heading "Rest" [level=2]
+  - paragraph: Pinned apps first, then a thin line, then apps that are open but not pinned, then another line, then folders and the bin. Hover or focus a tile to read its name.
+  - button "Projects"
+  - button "Invoices"
+  - button "Tasks"
+  - button "Files"
+  - button "Bin"
+  - heading "Hover" [level=2]
+  - paragraph: The tile brightens and its name shows above it. The second dock holds Invoices hovered.
+  - button "Projects"
+  - button "Invoices"
+  - button "Projects"
+  - button "Invoices Invoices"
+  - heading "Focus" [level=2]
+  - paragraph: A blue ring and the name above the tile. The second dock holds the ring on Invoices.
+  - button "Projects"
+  - button "Invoices"
+  - button "Projects"
+  - button "Invoices Invoices"
+  - heading "Launching" [level=2]
+  - paragraph: Right after a press the tile lifts and dims while the app starts, and its name says so.
+  - heading "Running and frontmost" [level=2]
+  - paragraph: A dot under a tile means the app is running. A lighter plate means it is the one in front. No dot means it is not running.
+  - list:
+    - listitem: "Projects: running, in front"
+    - listitem: "Tasks: running"
+    - listitem: "Invoices: not running"
+  - heading "Badge" [level=2]
+  - paragraph: A small count on a tile says how much waits inside that app.
+  - button "Tasks, 3 unread"
+  - button "Invoices"
+  - heading "No recent apps" [level=2]
+  - paragraph: With no recent apps, their section and its first line go away. Only one line is left, before the folders.
+  - heading "Edge" [level=2]
+  - paragraph: The strip can sit on the bottom, left or right edge. The running dot moves to face the screen edge.
+  - radiogroup "Edge":
+    - radio "Bottom" [checked]
+    - text: Bottom
+    - radio "Left"
+    - text: Left
+    - radio "Right"
+    - text: Right
+  - button "Projects"
+  - button "Invoices"
+  - button "Bin"

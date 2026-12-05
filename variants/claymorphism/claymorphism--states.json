@@ -1,0 +1,12 @@
+{
+  "id": "claymorphism--states",
+  "entry": "claymorphism",
+  "title": "Puffy clay surface",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "One work screen with a cream card and coral clay controls, shown at rest, hovered, focused, squashed when pressed, disabled and on or off.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "claymorphism/states.html"
+}

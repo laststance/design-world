@@ -1,0 +1,12 @@
+{
+  "id": "chat-bubble--states",
+  "entry": "chat-bubble",
+  "title": "Chat bubble states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A short thread of received and sent bubbles with a delivery status you can step through, plus typing, failed-with-retry, long text and empty forms.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "chat-bubble/states.html"
+}

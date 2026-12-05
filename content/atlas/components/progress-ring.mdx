@@ -1,0 +1,98 @@
+---
+title: 'Progress Ring'
+description: 'A progress ring is a circular indicator whose arc fills around a track in proportion to how much of a task with a known total is done, often with the percentage in the hole.'
+type: term
+mode: wide
+area: components
+otherNames:
+  - 'Progress circle'
+  - 'Circular progress'
+  - 'Ring progress'
+  - 'Donut progress'
+describedAs:
+  - 'a circle that fills in around its edge as a download gets closer to done'
+  - 'a round gauge with a percentage in the middle'
+  - 'the ring that closes up as something loads'
+  - 'the little circle on an uploading file that fills up, with an X in the middle to cancel'
+  - 'a loading circle that does not just spin but shows how much is done'
+describedAsJa:
+  - '読み込みが進むにつれて、円のふちが少しずつ塗られていく表示'
+  - '真ん中にパーセントが出る、丸い進み具合のメーター'
+  - 'ぐるっと一周して完了を知らせる輪っか'
+  - 'アップロード中のファイルの横で、進み具合に合わせて色が回り込んでいく小さな丸'
+  - '上から時計回りに色が伸びていき、100パーセントで円が閉じる表示'
+notTheSameAs:
+  - entry: spinner
+    difference: 'loops without showing how much is left, where a ring fills to a known value'
+  - entry: progress-bar
+    difference: 'fills a straight track, where a ring fills around a circle'
+usedFor: 'Upload chips, file rows, dashboard tiles and the middle of a pressed button use it where a bar does not fit, such as a square or thumbnail-sized slot. The hole can hold the percentage, the time left or a cancel control. It suits work whose total is known; when nobody knows how much is left, a spinner is the honest choice.'
+checks:
+  - 'The arc length matches the value: 25 percent covers a quarter of the circle, counted from the top.'
+  - 'The ring exposes the progressbar role with its current, minimum and maximum values, and any visible percentage agrees with them.'
+  - 'A finished ring changes by an icon or a word as well as by color.'
+  - 'A paused or failed ring says so in words beside it.'
+  - 'Work of unknown length uses a spinner, and the ring only ever shows a known value.'
+read:
+  - title: 'Progress Ring vs. Spinner vs. Progress Bar'
+    url: 'https://namethatui.com/web/progress-indicators'
+    publisher: 'NameThatUI'
+    kind: 'Glossary'
+    lookFor: 'the heading "Progress Ring vs. Spinner vs. Progress Bar" and the part called the "determinate progress ring"'
+  - title: 'Progress ring'
+    url: 'https://vocab.design/progress-ring'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Progress ring" and the line "also called progress circle (chakra), ring progress (mantine), circular progress (mui), donut progress (community)"'
+  - title: 'Progress indicator'
+    url: 'https://component.gallery/components/progress-indicator/'
+    publisher: 'The Component Gallery'
+    kind: 'Reference'
+    lookFor: 'the heading "Progress indicator" and an example named "Progress ring"'
+  - title: 'Circular, Linear progress React components'
+    url: 'https://mui.com/material-ui/react-progress/'
+    publisher: 'MUI'
+    kind: 'Documentation'
+    lookFor: 'the line "determinate indicators display how long an operation will take"'
+see: []
+platform: any
+tier: 2
+search:
+  keywords:
+    - progress circle
+    - circular progress
+    - ring progress
+    - donut progress
+    - fills
+    - around
+    - edge
+    - download
+    - gets
+    - closer
+    - done
+    - round
+    - gauge
+    - percentage
+    - middle
+    - closes
+    - something
+    - loads
+    - little
+    - uploading
+    - file
+    - x
+    - cancel
+    - loading
+    - does
+    - just
+    - spin
+    - shows
+    - much
+    - 読み込みが進むにつれて、円のふちが少しずつ塗られていく表示
+    - 真ん中にパーセントが出る、丸い進み具合のメーター
+    - ぐるっと一周して完了を知らせる輪っか
+    - アップロード中のファイルの横で、進み具合に合わせて色が回り込んでいく小さな丸
+    - 上から時計回りに色が伸びていき、100パーセントで円が閉じる表示
+---
+
+<EntryPage />

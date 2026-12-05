@@ -1,0 +1,12 @@
+{
+  "id": "combo-button--states",
+  "entry": "combo-button",
+  "title": "Combo button states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A combo button at rest, with its menu open, with each half hovered and focused, pressed, loading and disabled.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "combo-button/states.html"
+}

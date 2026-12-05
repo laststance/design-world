@@ -1,0 +1,33 @@
+- main:
+  - heading "Stepper" [level=1]
+  - paragraph: "Buttons that nudge a number by one fixed step. The ends are honest: at the limit the button is unavailable."
+  - heading "Rest and changed" [level=2]
+  - paragraph: Press minus or plus, or Tab in and use the arrow keys. It runs from 1 to 4 guests.
+  - group "Guests":
+    - text: Guests
+    - radio "1 guest"
+    - radio "2 guests" [checked]
+    - text: "2"
+    - radio "3 guests"
+    - radio "4 guests"
+  - heading "At the limits" [level=2]
+  - paragraph: At 1 the minus is dashed and dimmed. At 4 the plus is. Neither is silently inert.
+  - heading "Hover" [level=2]
+  - paragraph: The button under the pointer lightens. The second stepper holds it on.
+  - paragraph: "Second stepper: hover held on, plus."
+  - heading "Pressed" [level=2]
+  - paragraph: The button sinks while the press is down. Holding it repeats the step.
+  - paragraph: Pressed, held on, plus.
+  - heading "Focus" [level=2]
+  - paragraph: A number field that Up and Down step. Tab to the first for the real ring. The second holds it on.
+  - spinbutton "Guests, real focus": "2"
+  - spinbutton "Guests, focus held on": "2"
+  - heading "Stacked arrows" [level=2]
+  - paragraph: "The other style: a value with a pair of small arrows stacked beside it."
+  - heading "Out of range" [level=2]
+  - paragraph: A typed value above the maximum is flagged with a message, not changed silently.
+  - spinbutton "Guests" [invalid]: "7"
+  - paragraph: The most is 4 guests.
+  - heading "Disabled" [level=2]
+  - paragraph: Dimmed and dashed. It takes no focus and no key changes it.
+  - spinbutton "Guests, disabled" [disabled]: "2"
