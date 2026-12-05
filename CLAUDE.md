@@ -208,6 +208,8 @@ A reference site about interface design for developers who build UI with a codin
   chunk of its own. A piece's `.tsx` file is named in `dynamicallyLoaded` like a specimen. A piece takes the site's own
   tokens (the `pill`, the focus mark, 16px sentences, 44px targets) and moves only under `prefers-reduced-motion:
 no-preference`.
+- `specimens/replay/`: the Replay button and the Speed choice that a specimen which plays once shares (`ReplayControls.tsx`,
+  `ReplayPanel.tsx`, `replay-model.ts`): arc motion and bounce use them (`DESIGN.md`, "Specimens").
 - `specimens/` and fallow: only `pages/` imports from `specimens/`, and only its public files (`SpecimenHost.tsx`,
   `SpecimenDocument.astro`, `specimen-pages.ts`). `registry-module.ts` and `specimen-styles.ts` are a zone of their own,
   which `blume.config.ts` reads too. Nothing imports a React specimen but the generated module, so `.fallowrc.json`
@@ -317,6 +319,12 @@ no-preference`.
     name that is no row. The file stands among the paths Tailwind leaves out (`sourcesLeftOutOfStyles`): its names
     (`container`, `table`) would write rules. A new row is a new line of the file made from the sources, never a name
     thought up.
+  - The colour maths of the colour specimens, each with its unit test and each the one place that does it: `colour-vision.ts`
+    (sRGB, OKLab and the Machado simulation of deuteranopia and protanopia, with the OKLab distance), `palette-search.ts`
+    (the seeded search that chooses a categorical palette), `oklch-gamut.ts` (OKLCH to sRGB, the largest chroma sRGB can
+    show at a lightness and a hue, and the CSS Color 4 mapping), `spectral-locus.ts` (the CIE table and the smooth outline of
+    visible colours) and `banding-levels.ts` (the levels of the banding specimen). A static specimen's printed numbers are
+    written from them, and its own `*.test.ts` proves the literals equal their output (`DESIGN.md`, "Specimens").
   - `review-record.ts` is the one reader of `reviews/v<N>.json`, the file a version gets at its release: the round's
     date and commit, the four reviews' counts, and every finding with its status (`open`, `fixed`, `fixed-with-rule`,
     `declined`) and its closing fields. It holds the Zod schemas of that file and of the visual-review comment

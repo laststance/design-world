@@ -5,7 +5,7 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "added": "2026-12-06",
-  "keptBecause": "The same six groups drawn with six distinct hues and with six shades of one hue, each bar labelled by name, and a view switch that turns both to greyscale so that a reader can see which palette survives without hue.",
+  "keptBecause": "The same six groups drawn with six hues of level lightness that a search chose by their distances under normal vision, deuteranopia and protanopia, and with six shades of one hue, each bar labelled by name, a table of how far apart the closest two stand, and a view switch that shows both in greyscale and as a reader with deuteranopia or protanopia sees them.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

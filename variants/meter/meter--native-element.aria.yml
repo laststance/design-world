@@ -4,31 +4,31 @@
   - heading "Optimum" [level=2]
   - text: Drive used
   - meter "Drive used": 30 percent
-  - code: value="30" optimum="20"
+  - code: <meter min="0" max="100" low="40" high="80" optimum="20" value="30">
   - paragraph: The value is in the good part of the range.
   - heading "Sub-optimal" [level=2]
   - text: Drive used
   - meter "Drive used": 62 percent
-  - code: value="62" optimum="20"
+  - code: <meter min="0" max="100" low="40" high="80" optimum="20" value="62">
   - paragraph: "The value is in the middle part: worth a look."
   - heading "Even less good" [level=2]
   - text: Drive used
   - meter "Drive used": 92 percent
-  - code: value="92" optimum="20"
+  - code: <meter min="0" max="100" low="40" high="80" optimum="20" value="92">
   - paragraph: The value is in the bad part of the range.
   - heading "High is good" [level=2]
   - text: Battery charge
   - meter "Battery charge": 90 percent
-  - code: value="90" optimum="100"
+  - code: <meter min="0" max="100" low="20" high="80" optimum="100" value="90">
   - paragraph: The same bar is good at the high end when the optimum is set there.
   - heading "Empty" [level=2]
   - text: Water tank
   - meter "Water tank": 0 percent
-  - code: value="0"
+  - code: <meter min="0" max="100" low="20" high="80" optimum="100" value="0">
   - paragraph: The minimum shows no fill, and still reads 0.
   - heading "A fraction" [level=2]
   - text: Tasks done
   - meter "Tasks done": 60 percent
-  - code: value="0.6" (min 0, max 1)
+  - code: <meter value="0.6">
   - paragraph: With no min or max, the scale runs from 0 to 1.
-  - paragraph: The colours come from the browser and differ between Chrome, Firefox and Safari. The words under each bar do not depend on colour.
+  - paragraph: "The text under each bar is the whole start tag of that meter: copy it onto a meter of your own and the browser paints the same bar. The colours come from the browser and differ between Chrome, Firefox and Safari. The words under each bar do not depend on colour."

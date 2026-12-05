@@ -39,7 +39,7 @@ notTheSameAs:
 usedFor: 'Designers and developers meet banding in dark hero backgrounds, full-page overlays, blurred backdrops, mesh gradients and photographs of skies, wherever a shallow transition covers a lot of room. The fix is dithering, which adds fine noise so that neighbouring pixels fall on both sides of each step, helped by a slight drift of hue. Judge it on more than one display.'
 checks:
   - 'A shallow gradient over a large area is checked for stripes on more than one display and in a compressed export.'
-  - 'Banding is fixed with grain or dithering and not with a blur, which only smears the same stripes.'
+  - 'Banding is fixed with grain or dithering and not with a blur, which only smears the same stripes, and the grain averages to zero so that the area is as light as it was.'
   - 'A gradient that bands is given more values to spend, for example by a small drift of hue or a wider blending space.'
   - 'Where perfectly horizontal edges give the stripes away, the gradient is rotated a few degrees off the pixel grid.'
   - 'A screenshot is not taken as proof either way, because it can add or hide bands that the live page does not have.'
