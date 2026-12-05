@@ -68,23 +68,87 @@ async function choose(page: Page, words: string): Promise<void> {
   await choiceLabel(page, words).click()
 }
 
+/** A rectangle of a picture, in CSS px from its top left. */
+interface Block {
+  readonly x: number
+  readonly y: number
+  readonly width: number
+  readonly height: number
+}
+
+/**
+ * Finds the box of an element on the page.
+ *
+ * @param target - The element.
+ * @returns Its box, in px.
+ * @throws When the element has no box on the screen.
+ */
+async function boxOf(target: Locator): Promise<Block> {
+  const box = await target.boundingBox()
+  // An element that is not drawn has no box to read
+  if (box === null) {
+    throw new Error('The element has no box on the screen.')
+  }
+  return box
+}
+
+/**
+ * Finds the 6 by 6 px block at the middle of an element's picture.
+ *
+ * @param target - The element.
+ * @returns The block, in px from the top left of the element's picture.
+ */
+async function centreBlock(target: Locator): Promise<Block> {
+  const box = await boxOf(target)
+  return {
+    x: Math.floor(box.width / 2) - 3,
+    y: Math.floor(box.height / 2) - 3,
+    width: 6,
+    height: 6,
+  }
+}
+
+/**
+ * Finds the two bands of the aurora stage that hold no card: the one above it and the one below it, which are the
+ * backdrop alone.
+ *
+ * @param stage - The stage that holds the backdrop and the card.
+ * @param card - The card, which stands in the stage.
+ * @returns The two bands, in px from the top left of the stage's picture.
+ */
+async function backdropBands(stage: Locator, card: Locator): Promise<Block[]> {
+  const stageBox = await boxOf(stage)
+  const cardBox = await boxOf(card)
+  const width = Math.floor(stageBox.width)
+  const belowTop = Math.ceil(cardBox.y + cardBox.height - stageBox.y)
+  return [
+    { x: 0, y: 0, width, height: Math.floor(cardBox.y - stageBox.y) },
+    {
+      x: 0,
+      y: belowTop,
+      width,
+      height: Math.floor(stageBox.height) - belowTop,
+    },
+  ]
+}
+
 /**
  * Takes the picture of an element as the browser paints it, one CSS px to a pixel, and gives the mean colour of a
  * block of its pixels. Every engine can decode its own PNG in the page, which is how the pixels are read.
  *
  * @param page - The page the element is on.
  * @param target - The element to take the picture of.
- * @param block - The part of the picture to average, in px from its top left; the middle 6 by 6 px when left out.
+ * @param part - The block of the picture to average.
  * @returns The mean red, green and blue of the block, each from 0 to 255.
  */
 async function paintedMean(
   page: Page,
   target: Locator,
-  block?: { x: number; y: number; width: number; height: number },
+  part: Block,
 ): Promise<Srgb> {
   const png = await target.screenshot({ scale: 'css' })
-  const mean = await page.evaluate(
-    async ({ encoded, part }) => {
+  const [red = 0, green = 0, blue = 0] = await page.evaluate(
+    async ({ encoded, region }) => {
       const image = new Image()
       image.src = `data:image/png;base64,${encoded}`
       await image.decode()
@@ -97,31 +161,26 @@ async function paintedMean(
         throw new Error('no canvas context')
       }
       context.drawImage(image, 0, 0)
-      const region = part ?? {
-        x: Math.floor(image.width / 2) - 3,
-        y: Math.floor(image.height / 2) - 3,
-        width: 6,
-        height: 6,
-      }
       const { data } = context.getImageData(
         region.x,
         region.y,
         region.width,
         region.height,
       )
-      const sums = [0, 0, 0]
+      let red = 0
+      let green = 0
+      let blue = 0
       // Each pixel of the block, four bytes at a time
       for (let at = 0; at < data.length; at += 4) {
-        sums[0] = (sums[0] ?? 0) + (data[at] ?? 0)
-        sums[1] = (sums[1] ?? 0) + (data[at + 1] ?? 0)
-        sums[2] = (sums[2] ?? 0) + (data[at + 2] ?? 0)
+        red += Number(data[at])
+        green += Number(data[at + 1])
+        blue += Number(data[at + 2])
       }
       const count = data.length / 4
-      return sums.map((sum) => sum / count)
+      return [red / count, green / count, blue / count]
     },
-    { encoded: png.toString('base64'), part: block },
+    { encoded: png.toString('base64'), region: part },
   )
-  const [red = 0, green = 0, blue = 0] = mean
   return [red, green, blue]
 }
 
@@ -136,7 +195,12 @@ async function paintedBars(page: Page): Promise<Srgb[]> {
   const colours: Srgb[] = []
   // Each bar, one picture each
   for (let at = 0; at < (await fills.count()); at++) {
-    const [red, green, blue] = await paintedMean(page, fills.nth(at))
+    const bar = fills.nth(at)
+    const [red, green, blue] = await paintedMean(
+      page,
+      bar,
+      await centreBlock(bar),
+    )
     colours.push([Math.round(red), Math.round(green), Math.round(blue)])
   }
   return colours
@@ -148,7 +212,7 @@ async function paintedBars(page: Page): Promise<Srgb[]> {
  * @param page - The page the panel is on.
  * @param target - The panel.
  * @returns The mean colour of each row, from the top; 3 px at the top and the bottom are left out, where the panel
- * meets its screenshot's edge and its rounded corners.
+ * meets its screenshot's edge and its rounded corners, and 12 px at each side.
  */
 async function paintedRows(page: Page, target: Locator): Promise<Srgb[]> {
   const png = await target.screenshot({ scale: 'css' })
@@ -166,20 +230,21 @@ async function paintedRows(page: Page, target: Locator): Promise<Srgb[]> {
     }
     context.drawImage(image, 0, 0)
     const { data } = context.getImageData(0, 0, image.width, image.height)
-    const left = 12
-    const right = image.width - 12
+    const columns = image.width - 24
     const result: number[][] = []
     // Each row between the 3 px margins
     for (let y = 3; y < image.height - 3; y++) {
-      const sums = [0, 0, 0]
+      let red = 0
+      let green = 0
+      let blue = 0
       // Each pixel of the row between the side margins
-      for (let x = left; x < right; x++) {
+      for (let x = 12; x < image.width - 12; x++) {
         const at = (y * image.width + x) * 4
-        sums[0] = (sums[0] ?? 0) + (data[at] ?? 0)
-        sums[1] = (sums[1] ?? 0) + (data[at + 1] ?? 0)
-        sums[2] = (sums[2] ?? 0) + (data[at + 2] ?? 0)
+        red += Number(data[at])
+        green += Number(data[at + 1])
+        blue += Number(data[at + 2])
       }
-      result.push(sums.map((sum) => sum / (right - left)))
+      result.push([red / columns, green / columns, blue / columns])
     }
     return result
   }, png.toString('base64'))
@@ -227,25 +292,25 @@ function runsOf(rows: readonly Srgb[]): { colour: Srgb; length: number }[] {
 }
 
 /**
- * Compares the backdrop of the aurora specimen in two pictures: the pixels outside the card, which is the same in both.
+ * Compares a part of the aurora specimen's backdrop in two pictures of the stage.
  *
  * @param page - The page, to decode the pictures in.
  * @param pictures - The two PNGs of the stage, as the browser painted them.
- * @param hole - The card's box inside the picture, which is left out.
+ * @param part - The part of the stage to compare: a band of backdrop with no card in it.
  * @returns The mean absolute difference of the two pictures per channel, and the mean level of each.
  */
 async function compareBackdrops(
   page: Page,
   pictures: readonly [Buffer, Buffer],
-  hole: { left: number; top: number; right: number; bottom: number },
+  part: Block,
 ): Promise<{ meanDifference: number; levelOne: number; levelTwo: number }> {
   return page.evaluate(
-    async ({ encoded, box }) => {
+    async ({ encoded, region }) => {
       /**
-       * Decodes one PNG into its pixels, in the page.
+       * Decodes one PNG into the bytes of its pixels, in the page.
        *
        * @param data - The PNG, as base64.
-       * @returns The pixels' bytes and the picture's width.
+       * @returns The picture's width and the bytes of its pixels.
        */
       const decode = async (data: string) => {
         const image = new Image()
@@ -260,43 +325,35 @@ async function compareBackdrops(
           throw new Error('no canvas context')
         }
         context.drawImage(image, 0, 0)
-        return {
-          width: image.width,
-          height: image.height,
-          bytes: context.getImageData(0, 0, image.width, image.height).data,
-        }
+        const { data: bytes } = context.getImageData(
+          0,
+          0,
+          image.width,
+          image.height,
+        )
+        return { width: image.width, bytes }
       }
-      const one = await decode(encoded[0] ?? '')
-      const two = await decode(encoded[1] ?? '')
+      const one = await decode(String(encoded[0]))
+      const two = await decode(String(encoded[1]))
       let difference = 0
       let levelOne = 0
       let levelTwo = 0
-      let count = 0
-      // Each pixel outside the card
-      for (let y = 0; y < one.height; y++) {
+      // Each pixel of the band, and each of its red, green and blue
+      for (let y = region.y; y < region.y + region.height; y++) {
         // Each pixel of the row
-        for (let x = 0; x < one.width; x++) {
-          // The card is the same in both pictures and is no backdrop
-          if (
-            x >= box.left &&
-            x < box.right &&
-            y >= box.top &&
-            y < box.bottom
-          ) {
-            continue
-          }
-          const at = (y * one.width + x) * 4
+        for (let x = region.x; x < region.x + region.width; x++) {
           // Each of red, green and blue
           for (let channel = 0; channel < 3; channel++) {
-            const a = one.bytes[at + channel] ?? 0
-            const b = two.bytes[at + channel] ?? 0
-            difference += Math.abs(a - b)
-            levelOne += a
-            levelTwo += b
+            const at = (y * one.width + x) * 4 + channel
+            difference += Math.abs(
+              Number(one.bytes[at]) - Number(two.bytes[at]),
+            )
+            levelOne += Number(one.bytes[at])
+            levelTwo += Number(two.bytes[at])
           }
-          count += 3
         }
       }
+      const count = region.width * region.height * 3
       return {
         meanDifference: difference / count,
         levelOne: levelOne / count,
@@ -305,7 +362,7 @@ async function compareBackdrops(
     },
     {
       encoded: pictures.map((picture) => picture.toString('base64')),
-      box: hole,
+      region: part,
     },
   )
 }
@@ -921,27 +978,29 @@ test.describe(
             await openSpecimen(page, VARIANT)
             await choose(page, base)
             const stage = page.locator('.stage')
-            const stageBox = await stage.boundingBox()
-            const cardBox = await page.locator('.card').boundingBox()
+            const bands = await backdropBands(stage, page.locator('.card'))
 
             // Act
             await choose(page, 'Smooth')
             const smooth = await stage.screenshot({ scale: 'css' })
             await choose(page, 'Grainy')
             const grainy = await stage.screenshot({ scale: 'css' })
-            const compared = await compareBackdrops(page, [smooth, grainy], {
-              left: (cardBox?.x ?? 0) - (stageBox?.x ?? 0),
-              top: (cardBox?.y ?? 0) - (stageBox?.y ?? 0),
-              right:
-                (cardBox?.x ?? 0) - (stageBox?.x ?? 0) + (cardBox?.width ?? 0),
-              bottom:
-                (cardBox?.y ?? 0) - (stageBox?.y ?? 0) + (cardBox?.height ?? 0),
-            })
+            const compared = await Promise.all(
+              bands.map(async (band) =>
+                compareBackdrops(page, [smooth, grainy], band),
+              ),
+            )
 
             // Assert
-            expect(compared.meanDifference).toBeGreaterThanOrEqual(3)
             expect(
-              Math.abs(compared.levelOne - compared.levelTwo),
+              Math.min(...compared.map((band) => band.meanDifference)),
+            ).toBeGreaterThanOrEqual(3)
+            expect(
+              Math.max(
+                ...compared.map((band) =>
+                  Math.abs(band.levelOne - band.levelTwo),
+                ),
+              ),
             ).toBeLessThanOrEqual(2)
           })
         }
