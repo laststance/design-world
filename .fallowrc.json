@@ -82,7 +82,8 @@
     "specimens/listbox/Choices.tsx",
     "specimens/tree-grid/ProjectTasks.tsx",
     "specimens/action-list/WorkspaceActions.tsx",
-    "specimens/menu/EditMenu.tsx"
+    "specimens/menu/EditMenu.tsx",
+    "specimens/app-shortcut/HomeScreen.tsx"
   ],
   "boundaries": {
     "zones": [
