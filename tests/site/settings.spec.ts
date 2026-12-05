@@ -378,7 +378,7 @@ test.describe('on a laptop and a tablet', () => {
     })
   }
 
-  test('a heading reached by the keyboard and opened with Enter stays where it was, with the sections above it open', async ({
+  test('a heading reached by the keyboard and opened with Enter stays where it was on the page, with the sections above it open', async ({
     page,
   }) => {
     // Arrange
@@ -386,8 +386,13 @@ test.describe('on a laptop and a tablet', () => {
     await openSpecimen(page, 'disclosure')
     await page.locator('.cell.wide .dsum').nth(1).click()
     const heading = page.locator('.cell.wide .dsum').nth(2)
+    // Where the heading stands on the page, which the browser's own scroll to a focused control does not change
+    const topOnPage = async (): Promise<number> =>
+      heading.evaluate(
+        (element) => element.getBoundingClientRect().top + window.scrollY,
+      )
     await heading.focus()
-    const before = await heading.boundingBox()
+    const before = await topOnPage()
 
     // Act
     await page.keyboard.press('Enter')
@@ -395,10 +400,10 @@ test.describe('on a laptop and a tablet', () => {
       'open',
       '',
     )
-    const after = await heading.boundingBox()
+    const after = await topOnPage()
 
     // Assert
-    expect(Math.abs((after?.y ?? 0) - (before?.y ?? 0))).toBeLessThanOrEqual(1)
+    expect(Math.abs(after - before)).toBeLessThanOrEqual(1)
   })
 
   test('the tabs of the Rest window are reached with the arrow keys, and the tab that is chosen shows whole in the row', async ({
