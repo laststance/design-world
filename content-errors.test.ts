@@ -16,8 +16,8 @@ const RUNNING_A_COMMAND_TIMEOUT_MS = 60_000
 
 vi.setConfig({ testTimeout: RUNNING_A_COMMAND_TIMEOUT_MS })
 
-/** An entry whose frontmatter lacks its Prompt. */
-const ENTRY_WITHOUT_PROMPT = [
+/** An entry whose frontmatter lacks its Used for. */
+const ENTRY_WITHOUT_USED_FOR = [
   '---',
   'title: Drawer',
   'description: A drawer is a panel anchored to an edge of the screen.',
@@ -75,7 +75,7 @@ test('a command stopped by a content problem ends with status 1 and writes the p
   )
   writeFileSync(
     join(fixture, 'content/atlas/components/drawer.mdx'),
-    ENTRY_WITHOUT_PROMPT,
+    ENTRY_WITHOUT_USED_FOR,
   )
 
   // Act
@@ -103,7 +103,7 @@ test('a command stopped by a content problem ends with status 1 and writes the p
     standardOutput: '',
     standardError: [
       'BLUME_CONFIG_LOAD_FAILED Failed to load config: The content has a problem:',
-      '- content/atlas/components/drawer.mdx, prompt: is missing: add it (expected string). (DW1101)',
+      '- content/atlas/components/drawer.mdx, usedFor: is missing: add it (expected string). (DW1101)',
       'ERRORS.md explains each code under a heading of its own: ERRORS.md#dw1101',
       '  at blume.config.ts',
       '  docs: https://useblume.dev/docs/configuration',

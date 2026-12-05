@@ -49,13 +49,6 @@ export interface HistoryEntry {
   readonly hash: string
 }
 
-/** A copy the reader asked for and the clipboard has not answered yet. */
-interface PendingCopy {
-  readonly variant: string
-  /** The number of the stay (a page, on one variant, without a break) the copy was asked for in. */
-  readonly stay: number
-}
-
 /** Where a walk stands. */
 export interface WalkState {
   readonly entries: readonly HistoryEntry[]
@@ -67,13 +60,7 @@ export interface WalkState {
   readonly isEntered: boolean
   /** Whether the specimen's drawer, panel or dialog is open. */
   readonly isOverlayOpen: boolean
-  /** The variant whose text is on the clipboard. */
-  readonly clipboard: string | null
-  /** Whether the last action was a copy the browser accepted: the control must be saying so. */
-  readonly isJustCopied: boolean
-  readonly isBoxOpen: boolean
-  readonly pending: PendingCopy | null
-  /** Where focus is (`tab:Push`, `copy`, `box`, `prompt`, `frame`, `operate`), or `null` when an action leaves it open. */
+  /** Where focus is (`tab:Push`, `side`, `frame`, `operate`), or `null` when an action leaves it open. */
   readonly focus: string | null
   /**
    * Whether focus may have gone to the page itself: at a move through history to another place on the page the engine
@@ -94,10 +81,6 @@ export const START: WalkState = {
   stay: 1,
   isEntered: false,
   isOverlayOpen: true,
-  clipboard: null,
-  isJustCopied: false,
-  isBoxOpen: false,
-  pending: null,
   focus: null,
   mayFocusBeGone: false,
 }
@@ -182,7 +165,7 @@ export function entryAtAddress(address: string): HistoryEntry | null {
 }
 
 /** What only lasts while the reader stays on a page and a variant: gone with either. */
-const NEW_STAY = { isBoxOpen: false, isOverlayOpen: true, isEntered: false }
+const NEW_STAY = { isOverlayOpen: true, isEntered: false }
 
 /**
  * Moves a walk to another history entry and works out what that ends: another page starts a new visit and a new
@@ -218,14 +201,13 @@ export function moveTo(
     }
   }
   const isOtherVariant = variantAt(before)?.id !== variantAt(after)?.id
-  // Another variant: what had focus inside the first one (its frame, its text to copy by hand) is gone
+  // Another variant: what had focus inside the first one (its frame) is gone
   if (isOtherVariant) {
-    const isFocusGone = state.focus === 'frame' || state.focus === 'box'
     return {
       ...moved,
       ...NEW_STAY,
       stay: state.stay + 1,
-      focus: isFocusGone ? null : state.focus,
+      focus: state.focus === 'frame' ? null : state.focus,
     }
   }
   return moved
@@ -285,29 +267,4 @@ export function nameVariant(state: WalkState, variant: string): WalkState {
     index === state.at ? { ...entry, variant } : entry,
   )
   return moveTo(state, entries, state.at)
-}
-
-/**
- * Answers the copies that were still waiting, with refusals, once the walk is over: the text to copy by hand opens only
- * for the latest one, when the reader is still on the page and the variant it was asked for, and takes focus only from
- * the copy control.
- *
- * @param state - Where the walk stands.
- * @returns Where the walk stands once the answer has come.
- *
- * @example
- * ```ts
- * answerPending({ ...START, pending: { variant: 'drawer--overlay', stay: 1 }, focus: 'prompt' }).focus // => 'prompt'
- * ```
- */
-export function answerPending(state: WalkState): WalkState {
-  // Without a copy that still counts, the answers are answers to nothing
-  const isStillThere =
-    state.pending !== null && state.pending.stay === state.stay
-  // The refusal of a copy that no longer counts opens nothing and moves no focus
-  if (!isStillThere) {
-    return { ...state, pending: null }
-  }
-  const focus = state.focus === 'copy' ? 'box' : state.focus
-  return { ...state, pending: null, isBoxOpen: true, focus }
 }

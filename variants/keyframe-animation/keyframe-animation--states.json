@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "The 0%, 50% and 100% steps drawn still, then a Play checkbox that loops them and pauses.",
-  "prompt": "Define the animation with @keyframes, naming the styles at each step (for example 0%, 50% and 100%), and attach it to the element with an animation name, a duration and an easing curve. Animate transform and opacity where you can, and set the iteration count and the fill mode on purpose so that the element ends in the state you want. Let the user pause any animation that starts by itself and runs for more than five seconds, and do not flash more than three times in one second. With reduced motion on, replace the movement with a still state or a short fade.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

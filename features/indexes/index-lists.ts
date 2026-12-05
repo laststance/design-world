@@ -19,13 +19,13 @@ export const NOTHING_PUBLISHED = 'Nothing is published yet.'
 export const CHOOSE_AN_AREA = 'Choose an area to find a pattern.'
 
 /**
- * The home page's directions about an entry page: what every entry page gives, its Prompt and its checks, named by
- * their parts (never by the side of the screen they stand on). Nothing more is promised: a stage comes only with a
+ * The home page's directions about an entry page: what every entry page gives, what the thing is used for and its
+ * checks, named by their parts (never by the side of the screen they stand on). Nothing more is promised: a stage comes only with a
  * variant, and Read only with sources. They begin with the page they are about, so that a reader knows
  * where to look.
  */
 const ENTRY_PAGE_DIRECTIONS =
-  'On an entry page, copy the Prompt and its checks.'
+  'On an entry page, read what the thing is used for and its checks.'
 
 /** The name of the section that holds the areas. */
 const ATLAS_LABEL = 'Atlas'
@@ -89,7 +89,7 @@ export function liveAreaLinks(catalog: Catalog): AreaLink[] {
  *
  * @example
  * ```ts
- * entryPageDirections(catalog) // => 'On an entry page, copy the Prompt and its checks.'
+ * entryPageDirections(catalog) // => 'On an entry page, read what the thing is used for and its checks.'
  * entryPageDirections(catalogWithoutEntries) // => null, while the site has no entry
  * ```
  */

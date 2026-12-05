@@ -7,7 +7,6 @@ import {
 } from '../../../lib/specimen-window.ts'
 import type { SpecimenWindow } from '../../../lib/specimen-window.ts'
 
-import { promptCopyLabel, promptCopyText } from './copy-text.ts'
 import { variantSelectionStyles } from './variant-selection.ts'
 
 /** How many checks the first screen lists before it links the rest. */
@@ -22,14 +21,6 @@ export interface StageVariantView {
   readonly title: string
   readonly credit: string
   readonly keptBecause: string
-  /** The variant's Prompt. */
-  readonly prompt: string
-  /** "Copy prompt for Overlay + 4 checks". */
-  readonly copyLabel: string
-  /** The Prompt and the entry's checks, as the copy control puts them on the clipboard. */
-  readonly copyText: string
-  /** What the live region says once they are copied. */
-  readonly copiedAnnouncement: string
   /** The still's address, or `null` while the variant has no still. */
   readonly stillAddress: string | null
   /** The address of the still for a phone's stage, or `null` for a variant that has none. */
@@ -52,7 +43,7 @@ export interface StageVariantView {
 
 /**
  * What the first screen of an entry page or of a decision page shows: the stage (when there are variants) and
- * the Prompt panel.
+ * the side column with what the entry is used for and the checks.
  */
 export interface FirstScreenView {
   /** The id of the entry or the decision, which the first screen's own ids begin with. */
@@ -61,12 +52,8 @@ export interface FirstScreenView {
   readonly subjectTitle: string
   /** The variants on the stage, the default first; empty when there is none (no stage). */
   readonly variants: readonly StageVariantView[]
-  /** The entry's own Prompt, shown when no variant is. */
-  readonly prompt: string
-  /** "Copy prompt + 4 checks", for an entry without a shown variant. */
-  readonly copyLabel: string
-  readonly copyText: string
-  readonly copiedAnnouncement: string
+  /** What the entry is used for; `null` for a decision, which is no thing with a use. */
+  readonly usedFor: string | null
   /** The checks the first screen lists: all of them up to five, else the first five. */
   readonly checks: readonly string[]
   /** "4 checks". */
@@ -98,8 +85,8 @@ interface FirstScreenSubject {
   readonly id: string
   /** Its title. */
   readonly title: string
-  /** The Prompt shown when there is no variant: an entry's own. A decision is shown with its variants only. */
-  readonly prompt: string
+  /** What the entry is used for: an entry's own text. A decision has none. */
+  readonly usedFor: string | null
   /** The checks that hold whichever variant is on the stage. */
   readonly checks: readonly string[]
   /** The variants, the default first, each with the entry it belongs to. */
@@ -110,29 +97,22 @@ interface FirstScreenSubject {
 }
 
 /**
- * Works out one variant as the stage shows it: its copy label and text, its still and specimen addresses, its
- * window and the words that name it.
+ * Works out one variant as the stage shows it: its still and specimen addresses, its window and the words that name
+ * it.
  *
  * @param entry - The variant's entry, which its still and its frame are named after.
  * @param variant - The variant.
- * @param checks - The checks the copy control puts on the clipboard with the variant's Prompt.
  * @returns The variant's view.
  */
 function stageVariantView(
   entry: Pick<Entry, 'title'>,
   variant: Variant,
-  checks: readonly string[],
 ): StageVariantView {
-  const checkCount = countWords(checks.length, 'check', 'checks')
   return {
     id: variant.id,
     title: variant.title,
     credit: variant.credit,
     keptBecause: variant.keptBecause,
-    prompt: variant.prompt,
-    copyLabel: promptCopyLabel(variant.title, checks.length),
-    copyText: promptCopyText(variant.prompt, checks),
-    copiedAnnouncement: `Copied the Prompt for ${variant.title} and ${checkCount}.`,
     stillAddress: variant.hasStill ? stillAddress(variant.id) : null,
     narrowStill: narrowStillOf(variant),
     stillDescription: `${entry.title}, the ${variant.title} variant, in its ${variant.stillState} state`,
@@ -145,9 +125,8 @@ function stageVariantView(
 }
 
 /**
- * Works out a first screen: the stage's variants (every still, Prompt and label, so that the server's HTML holds
- * them all), the subject's own Prompt for one without a shown variant, and the checks, the first five of six or more
- * with a link to the rest.
+ * Works out a first screen: the stage's variants (every still, so that the server's HTML holds them all), what the
+ * subject is used for, and the checks, the first five of six or more with a link to the rest.
  *
  * {@link firstScreenView} calls it for an entry, and the decision page's view for a decision.
  *
@@ -156,8 +135,8 @@ function stageVariantView(
  *
  * @example
  * ```ts
- * firstScreenOf({ id: 'drawer-over-or-beside', title: 'A drawer over the page or beside it?', prompt: '', checks, variants })
- *   .variants[0]?.copyLabel // => 'Copy prompt for Overlay + 6 checks'
+ * firstScreenOf({ id: 'drawer-over-or-beside', title: 'A drawer over the page or beside it?', usedFor: null, checks, variants })
+ *   .checkCount // => '6 checks'
  * ```
  */
 export function firstScreenOf(subject: FirstScreenSubject): FirstScreenView {
@@ -170,12 +149,9 @@ export function firstScreenOf(subject: FirstScreenSubject): FirstScreenView {
     subjectId: subject.id,
     subjectTitle: subject.title,
     variants: subject.variants.map(({ entry, variant }) =>
-      stageVariantView(entry, variant, checks),
+      stageVariantView(entry, variant),
     ),
-    prompt: subject.prompt,
-    copyLabel: promptCopyLabel(null, checks.length),
-    copyText: promptCopyText(subject.prompt, checks),
-    copiedAnnouncement: `Copied the Prompt and ${checkCount}.`,
+    usedFor: subject.usedFor,
     checks: checks.slice(0, CHECKS_SHOWN),
     checkCount,
     moreChecks: hiddenCheckCount > 0 ? `${hiddenCheckCount} more` : null,
@@ -184,8 +160,8 @@ export function firstScreenOf(subject: FirstScreenSubject): FirstScreenView {
 }
 
 /**
- * Works out the first screen of an entry page: the entry's variants on the stage, its own Prompt for an entry
- * without a shown variant, and its checks ({@link firstScreenOf}).
+ * Works out the first screen of an entry page: the entry's variants on the stage, what it is used for, and its
+ * checks ({@link firstScreenOf}).
  *
  * The entry page's view calls it while the page renders; the stage's island renders what it returns.
  *
@@ -195,7 +171,7 @@ export function firstScreenOf(subject: FirstScreenSubject): FirstScreenView {
  *
  * @example
  * ```ts
- * firstScreenView(drawer, [overlay, push, inline]).variants[0]?.copyLabel // => 'Copy prompt for Overlay + 4 checks'
+ * firstScreenView(drawer, [overlay, push, inline]).checkCount // => '4 checks'
  * ```
  */
 export function firstScreenView(
@@ -205,7 +181,7 @@ export function firstScreenView(
   return firstScreenOf({
     id: entry.id,
     title: entry.title,
-    prompt: entry.prompt,
+    usedFor: entry.usedFor,
     checks: entry.checks,
     variants: variants.map((variant) => ({ entry, variant })),
   })

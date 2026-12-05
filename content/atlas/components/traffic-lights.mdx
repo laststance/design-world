@@ -16,7 +16,7 @@ describedAsJa:
 notTheSameAs:
   - entry: window
     difference: 'the whole frame that these buttons belong to'
-prompt: "Draw three round buttons in a row at the leading edge of a window's title bar, where red closes the window, yellow minimizes it and green enlarges it or enters full screen. At rest show plain coloured dots, and show a symbol in each dot when the pointer is over the group. Turn the dots grey while the window is inactive, hide them in full screen until the pointer reaches the top edge, and keep toolbar buttons clear of them. Give each button an accessible name and a keyboard shortcut, never give them another meaning, and use the standard dots only for real window controls, since fake ones confuse people."
+usedFor: 'Each window of a Mac app has three dots at its upper left, and a person reaches for them to put a window away: close it, send it down to the Dock, or make it fill the screen. They give basic control of the window itself, in the same place in every app. Grey dots also show that a window is not the one in front. They are controls on the window, not the window.'
 checks:
   - 'The red button closes the window and the yellow button minimizes it.'
   - 'Hovering the group shows a symbol in each of the three dots.'

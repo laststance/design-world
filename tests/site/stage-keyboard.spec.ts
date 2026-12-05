@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 import { pressTab } from './tab-key.ts'
 
-test('from the page, Tab passes the stage in one stop: "Operate the specimen", then the copy control', async ({
+test('from the page, Tab passes the stage in one stop: "Operate the specimen", then the first link under Variants', async ({
   page,
 }) => {
   // Arrange
@@ -26,12 +26,14 @@ test('from the page, Tab passes the stage in one stop: "Operate the specimen", t
 
   // Assert
   await expect(
-    page.getByRole('button', { name: 'Copy prompt for Overlay + 4 checks' }),
+    page
+      .getByRole('region', { name: 'Variants', exact: true })
+      .getByRole('link', { name: 'Overlay' }),
   ).toBeFocused()
   await expect(page.locator('iframe.stage-frame')).toHaveAttribute('inert', '')
 })
 
-test('"Skip the specimen" precedes the stage and moves on to the Prompt and the checks', async ({
+test('"Skip the specimen" precedes the stage and moves on to Used for and the checks', async ({
   page,
 }) => {
   // Arrange
@@ -46,10 +48,10 @@ test('"Skip the specimen" precedes the stage and moves on to the Prompt and the 
   await page.keyboard.press('Enter')
 
   // Assert
-  await expect(page.locator('#drawer-first-screen-prompt')).toBeFocused()
+  await expect(page.locator('#drawer-first-screen-side')).toBeFocused()
 })
 
-test('the Prompt and the checks show the focus mark when "Skip the specimen" takes the reader there', async ({
+test('Used for and the checks show the focus mark when "Skip the specimen" takes the reader there', async ({
   page,
 }) => {
   // Arrange
@@ -59,7 +61,7 @@ test('the Prompt and the checks show the focus mark when "Skip the specimen" tak
 
   // Act
   await page.keyboard.press('Enter')
-  const target = page.locator('#drawer-first-screen-prompt')
+  const target = page.locator('#drawer-first-screen-side')
   await expect(target).toBeFocused()
   const focusMark = await target.evaluate((element) => {
     const style = getComputedStyle(element)
@@ -106,9 +108,9 @@ test('once the stage has switched variant, "Skip the specimen" still stays on th
   await page.keyboard.press('Enter')
 
   // Assert
-  await expect(page.locator('#drawer-first-screen-prompt')).toBeFocused()
+  await expect(page.locator('#drawer-first-screen-side')).toBeFocused()
   await expect(page).toHaveURL(
-    '/atlas/components/drawer?variant=drawer--push#drawer-first-screen-prompt',
+    '/atlas/components/drawer?variant=drawer--push#drawer-first-screen-side',
   )
   expect(await page.evaluate(() => Reflect.get(window, 'pageSwaps'))).toBe(0)
   expect(await page.locator('iframe.stage-frame').getAttribute('src')).toBe(
@@ -129,7 +131,7 @@ test('Back from another entry shows the entry the address names, also when the a
   await page.getByRole('link', { name: 'Skip the specimen' }).focus()
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(
-    '/atlas/components/drawer#drawer-first-screen-prompt',
+    '/atlas/components/drawer#drawer-first-screen-side',
   )
   await page.locator('.entry-near').getByRole('link', { name: 'Modal' }).click()
   await expect(
@@ -141,7 +143,7 @@ test('Back from another entry shows the entry the address names, also when the a
 
   // Assert
   await expect(page).toHaveURL(
-    '/atlas/components/drawer#drawer-first-screen-prompt',
+    '/atlas/components/drawer#drawer-first-screen-side',
   )
   await expect(
     page.getByRole('heading', { level: 1, name: 'Drawer' }),

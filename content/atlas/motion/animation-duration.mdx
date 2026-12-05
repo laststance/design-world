@@ -17,7 +17,7 @@ describedAsJa:
 notTheSameAs:
   - entry: easing
     difference: 'the curve of speed within the duration, not the length of it'
-prompt: 'Set the duration of each interface animation by its distance and purpose: about 100 ms for small feedback such as a press or a toggle, 200 to 300 ms for menus and small panels, and up to 500 ms for large changes that cover much of the screen. Make an exit shorter than the matching entrance. Keep the durations in one set of named tokens, not as numbers spread through the styles. When the user asks for reduced motion, shorten or remove the movement but show the end state and move focus at once, and never make a keyboard action wait while an animation plays.'
+usedFor: 'Every menu that opens, toggle that flips and panel that slides has a length in time, and that length sets how the interface feels. Short durations make feedback feel instant, while longer ones suit big moves across the screen. Too slow and people wait on the interface, too fast and the change reads as a jump. Exits are usually shorter than entrances.'
 checks:
   - 'A small feedback change, such as a toggle, finishes within 150 ms.'
   - 'No interface animation lasts longer than 500 ms.'

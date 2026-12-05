@@ -15,7 +15,7 @@ describedAsJa:
 notTheSameAs:
   - entry: gutter
     difference: 'the space between columns, set on the parent grid'
-prompt: 'Treat every element as a box made of content, padding, border and margin, from the inside out, and use border-box sizing everywhere so that a set width includes the padding and the border. Use padding for space inside the box that shows its background, and margin for space outside it that keeps neighbours apart, and remember that vertical margins of neighbouring blocks can merge into one. Inspect the box in the browser tools when a size looks wrong instead of guessing numbers. Let widths follow the container and not fixed pixel widths, so that boxes fit narrow screens.'
+usedFor: 'Surprises with sizes, such as a button wider than its set width, two blocks too far apart or a card poking out of its column, usually trace back to the box model. It is the shared way of counting the space a thing really takes, cushion and edge included. Designers who know it can predict sizes and gaps before they see the screen.'
 checks:
   - 'An element given a width of 200 pixels with padding and border is still 200 pixels wide in total.'
   - 'Padding shows the background of the element and margin does not.'

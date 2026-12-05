@@ -15,7 +15,7 @@ describedAsJa:
   - '一覧の下にある番号付きのページ送り'
   - '前へ次へと番号が並ぶ部分'
 notTheSameAs: []
-prompt: 'Show a row of controls under a long list, with Previous and Next buttons around numbered page links, the current page highlighted and an ellipsis where numbers are skipped, while the first and last page stay reachable. Make each page a real link or button with a text label, mark the current one as the current page for screen readers, and disable Previous on the first page and Next on the last. Wrap the controls in a labelled navigation landmark and keep the address in step with the page so that reload and Back return to it. On a small screen show only Previous, Next and the current page number, each at least 44 pixels wide.'
+usedFor: 'Search results, product lists, forum threads and admin tables are too long for one screen, so numbered controls below them split the set into pages. In a big collection it gives orientation and control: the person sees how many pages exist, which one is open, and can return to a page they remember. Each page gets its own address, so Back and reload bring the same page again.'
 checks:
   - 'The current page is highlighted and a screen reader announces it as the current page.'
   - 'Previous is disabled on the first page and Next is disabled on the last page.'

@@ -196,6 +196,80 @@ test('no Markdown copy bears the label or the heading "Say", and no variant file
 
 // One test for each part of the build's pages, so that the parts run side by side
 for (const part of pagesInParts(PAGES)) {
+  test(`no page bears the label or the heading "Prompt": the site says what a thing is used for (${part.name})`, async ({
+    page,
+  }) => {
+    // Arrange
+    // The test opens each page of its part once, so the time it has grows with the part
+    test.setTimeout(MS_PER_PAGE * part.addresses.length)
+    const found: string[] = []
+
+    // Act
+    // Each page: an element that is the word alone, or a control named after it ("Copy prompt")
+    for (const address of part.addresses) {
+      await openWhole(page, address)
+      const labels = await labelsOn(page, 'prompts?')
+      found.push(...labels.map((label) => `${address}: ${label}`))
+      const controls = await controlNamesOn(page, 'a, button, summary')
+      found.push(
+        ...controls
+          .filter((name) => /prompt/iu.test(name))
+          .map((name) => `${address}: a control named "${name}"`),
+      )
+    }
+
+    // Assert
+    expect(PAGES).toEqual(
+      expect.arrayContaining([
+        '/',
+        '/atlas/components/drawer',
+        '/specimens/drawer--overlay',
+      ]),
+    )
+    expect(found).toEqual([])
+  })
+}
+
+test('no Markdown copy bears the label or the heading "Prompt", and no variant file has a key of that name', async ({
+  request,
+}) => {
+  // Arrange
+  const copies = builtAddresses('.md')
+  const variantFiles = builtAddresses('.json').filter((address) =>
+    address.startsWith('/variants/'),
+  )
+  // The test asks for every copy and every variant file, so the time it has grows with the build
+  test.setTimeout(MS_PER_FILE * (copies.length + variantFiles.length))
+  const found: string[] = []
+
+  // Act
+  // Each Markdown copy: a line that is the word alone, or that begins with it and a colon
+  for (const address of copies) {
+    const copy = await request.get(address)
+    const lines = labelLinesOf(await copy.text(), 'prompts?')
+    found.push(...lines.map((line) => `${address}: ${line}`))
+  }
+  // Each variant file: a key of that name, however deep
+  for (const address of variantFiles) {
+    const file = await request.get(address)
+    // A quoted name followed by a colon is a key; the same word in a sentence is not
+    if (/"prompt"\s*:/iu.test(await file.text())) {
+      found.push(`${address}: a key "prompt"`)
+    }
+  }
+
+  // Assert
+  expect(copies).toEqual(
+    expect.arrayContaining(['/index.md', '/atlas/components/drawer.md']),
+  )
+  expect(variantFiles).toEqual(
+    expect.arrayContaining(['/variants/drawer--overlay.json']),
+  )
+  expect(found).toEqual([])
+})
+
+// One test for each part of the build's pages, so that the parts run side by side
+for (const part of pagesInParts(PAGES)) {
   test(`no page uses "For your agent" as a label (${part.name})`, async ({
     page,
   }) => {

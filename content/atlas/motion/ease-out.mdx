@@ -16,7 +16,7 @@ describedAsJa:
   - '速く始まり、最後はやさしく止まる動き'
   - 'さっと出てきて、ゆっくり止まるメニュー'
 notTheSameAs: []
-prompt: 'Use a decelerating curve, fast at the start and slow at the end, for elements that enter the screen or answer a press: the ease-out keyword, or a curve such as cubic-bezier(0.05, 0.7, 0.1, 1), over 200 to 300 ms. Do not use it for an element that leaves the screen; use an accelerating curve for exits, and a curve that eases at both ends for moves that begin and end on screen. Keep the curve in one named token so that every entrance uses the same one. With reduced motion on, show the end state without the movement.'
+usedFor: 'Something new arrives on screen at the moment someone asks for it: a drawer, a dropdown, a modal, a toast. A curve that reacts at once and then eases off makes the arrival feel immediate yet calm, and it gives the eye time to land on the new element. Exits take a different curve, so a team names one entrance curve and reuses it everywhere.'
 checks:
   - 'An element that enters the screen moves fastest at the start and slowest at the end.'
   - 'The movement ends with a gentle stop, not a sudden one.'

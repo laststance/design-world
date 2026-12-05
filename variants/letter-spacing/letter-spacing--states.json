@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "Lowercase text and a capital label at -0.02em, 0, 0.05em and 0.15em, with a switch for a larger sample.",
-  "prompt": "Set letter spacing with the letter-spacing property in em units, so that it scales with the font size. Leave body text at its default, add about 0.05 to 0.15 em to small all-caps labels, and use slightly negative values only on very large display text. Never track out lowercase running text, and apply the same value to a whole run of text, since changing the space of one pair of letters is kerning. On a small screen, reduce wide tracking on long labels so that they do not wrap or overflow.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

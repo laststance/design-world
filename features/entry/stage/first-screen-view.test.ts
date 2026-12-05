@@ -4,6 +4,10 @@ import type { Entry, Variant } from '../../../lib/catalog.ts'
 
 import { firstScreenStyles, firstScreenView } from './first-screen-view.ts'
 
+/** What Drawer is used for, as its file writes it. */
+const DRAWER_USED_FOR =
+  'A list of orders or a set of filters opens a panel from the screen edge while the page stays in sight behind it. The person reads or edits one row in context without losing their place. A drawer suits a quick look better than a decision that must be answered first.'
+
 /** Drawer as the catalog reads it, with four checks. */
 const DRAWER: Entry = {
   id: 'drawer',
@@ -19,7 +23,7 @@ const DRAWER: Entry = {
   ],
   describedAsJa: ['画面に出る部品', '名前を知らない部品'],
   notTheSameAs: [{ entry: 'modal', difference: 'blocks the page' }],
-  prompt: 'Open the details in a drawer anchored to the right edge.',
+  usedFor: DRAWER_USED_FOR,
   checks: [
     'Escape closes the drawer.',
     'Focus returns to the control that opened the drawer.',
@@ -38,7 +42,6 @@ const OVERLAY: Variant = {
   origin: 'original',
   credit: 'Made for this site, November 2026',
   keptBecause: 'The page stays in view but dimmed.',
-  prompt: 'Open the details in a drawer from the right that dims the rest.',
   platform: 'web',
   movesByItself: false,
   stillState: 'open',
@@ -49,7 +52,7 @@ const OVERLAY: Variant = {
   accessibilityTree: '- dialog "Release notes"\n',
 }
 
-test('puts each variant on the stage with its copy label, its copy text and its addresses', () => {
+test('puts each variant on the stage with its still, its specimen and the words that name them', () => {
   // Arrange
   const variants = [OVERLAY]
 
@@ -63,11 +66,6 @@ test('puts each variant on the stage with its copy label, its copy text and its 
       title: 'Overlay',
       credit: 'Made for this site, November 2026',
       keptBecause: 'The page stays in view but dimmed.',
-      prompt: 'Open the details in a drawer from the right that dims the rest.',
-      copyLabel: 'Copy prompt for Overlay + 4 checks',
-      copyText:
-        'Open the details in a drawer from the right that dims the rest.\n\nChecks:\n- Escape closes the drawer.\n- Focus returns to the control that opened the drawer.\n- The drawer has a visible close button with an accessible name.\n- Everything in the drawer can be reached and left with the keyboard alone.',
-      copiedAnnouncement: 'Copied the Prompt for Overlay and 4 checks.',
       stillAddress: '/stills/drawer--overlay.png',
       narrowStill: {
         address: '/stills/drawer--overlay.narrow.png',
@@ -97,24 +95,18 @@ test('gives a variant without a still no picture address', () => {
   ]).toEqual([null, null])
 })
 
-test("shows an entry without a shown variant with its own Prompt and 'Copy prompt + n checks'", () => {
+test('shows what an entry is used for, with or without a shown variant', () => {
   // Arrange
-  const variants: Variant[] = []
+  const withVariant = firstScreenView(DRAWER, [OVERLAY])
+  const withoutVariant = firstScreenView(DRAWER, [])
 
   // Act
-  const view = firstScreenView(DRAWER, variants)
+  const shown = [withVariant.usedFor, withoutVariant.usedFor]
 
   // Assert
-  expect([
-    view.variants,
-    view.prompt,
-    view.copyLabel,
-    view.copiedAnnouncement,
-  ]).toEqual([
-    [],
-    'Open the details in a drawer anchored to the right edge.',
-    'Copy prompt + 4 checks',
-    'Copied the Prompt and 4 checks.',
+  expect(shown).toEqual([
+    'A list of orders or a set of filters opens a panel from the screen edge while the page stays in sight behind it. The person reads or edits one row in context without losing their place. A drawer suits a quick look better than a decision that must be answered first.',
+    'A list of orders or a set of filters opens a panel from the screen edge while the page stays in sight behind it. The person reads or edits one row in context without losing their place. A drawer suits a quick look better than a decision that must be answered first.',
   ])
 })
 
@@ -152,26 +144,6 @@ test('lists the first five checks of an entry with six or more, and links the re
     '2 more',
     '#check',
   ])
-})
-
-test("puts every check on the clipboard, also those the first screen does not list, with a variant's Prompt and with the entry's", () => {
-  // Arrange
-  const sevenChecks = {
-    ...DRAWER,
-    checks: ['One.', 'Two.', 'Three.', 'Four.', 'Five.', 'Six.', 'Seven.'],
-  }
-  const allChecks =
-    '\n\nChecks:\n- One.\n- Two.\n- Three.\n- Four.\n- Five.\n- Six.\n- Seven.'
-
-  // Act
-  const withVariant = firstScreenView(sevenChecks, [OVERLAY])
-  const withoutVariant = firstScreenView(sevenChecks, [])
-
-  // Assert
-  expect([
-    withVariant.variants[0]?.copyText.endsWith(allChecks),
-    withoutVariant.copyText.endsWith(allChecks),
-  ]).toEqual([true, true])
 })
 
 test("writes the rules that show the address's variant for the stage's variants, and none without variants", () => {

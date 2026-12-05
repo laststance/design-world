@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "Seven named colors shown as swatches with values, in a light and a dark set, plus a theme switch on a small preview.",
-  "prompt": "Define the palette as a short list of named colors: one brand color, a few neutral steps, and one color each for success, warning and error. Store each as a shared variable and use only these in components, so a new color never appears by accident. Show every color as a swatch with its name and value, give the dark theme its own values for the same names, and test each text color against its background.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

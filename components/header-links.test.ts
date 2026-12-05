@@ -5,6 +5,14 @@ import type { ContentFile } from '../lib/catalog.ts'
 
 import { headerSectionLinks, liveSectionLinks } from './header-links.ts'
 
+/** What Drawer is used for, as its file writes it. */
+const DRAWER_USED_FOR =
+  'A list of orders or a set of filters opens a panel from the screen edge while the page stays in sight behind it. The person reads or edits one row in context without losing their place. A drawer suits a quick look better than a decision that must be answered first.'
+
+/** What Modal is used for, as its file writes it. */
+const MODAL_USED_FOR =
+  'Some questions must be answered before anything else happens: delete this file for good, discard unsaved work, finish this step to continue. A modal puts that single question in front of everything and holds the page until the person answers. Lighter matters belong in a drawer.'
+
 test('marks the Atlas as the current section on an entry page', () => {
   // Arrange
   const sections = [{ label: 'Atlas', path: '/atlas' }] as const
@@ -88,7 +96,7 @@ test('links the Atlas in the top bar and the menu once an entry is published, ma
           difference: 'blocks the page behind it until it is closed',
         },
       ],
-      prompt: 'Open the details in a drawer anchored to the right edge.',
+      usedFor: DRAWER_USED_FOR,
       checks: [
         'Escape closes the drawer.',
         'Focus returns to the control that opened the drawer.',
@@ -124,8 +132,7 @@ test('links the Atlas in the top bar and the menu once an entry is published, ma
           difference: 'is anchored to an edge and can leave the page usable',
         },
       ],
-      prompt:
-        'Ask for the confirmation in a modal dialog centred on the screen.',
+      usedFor: MODAL_USED_FOR,
       checks: [
         'With the dialog open, Tab never reaches the page behind it.',
         'Escape closes the dialog.',

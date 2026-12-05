@@ -6,7 +6,7 @@ import {
 } from '../../lib/catalog.ts'
 import type { Catalog, Entry, StillSize, Variant } from '../../lib/catalog.ts'
 
-/** A variant as its JSON file gives it to an agent: what it is, its Prompt, its entry's checks and its addresses. */
+/** A variant as its JSON file gives it to an agent: what it is, what its entry is used for, its entry's checks and its addresses. */
 interface VariantRecord {
   readonly id: string
   /** The id of the variant's entry. */
@@ -15,8 +15,8 @@ interface VariantRecord {
   readonly origin: Variant['origin']
   readonly credit: string
   readonly keptBecause: string
-  /** The variant's Prompt. */
-  readonly prompt: string
+  /** What the variant's entry is used for. */
+  readonly usedFor: string
   readonly platform: Variant['platform']
   /** The entry's checks, which hold for every variant. */
   readonly checks: readonly string[]
@@ -59,7 +59,7 @@ export function variantRecord(
     origin: variant.origin,
     credit: variant.credit,
     keptBecause: variant.keptBecause,
-    prompt: variant.prompt,
+    usedFor: entry.usedFor,
     platform: variant.platform,
     checks: entry.checks,
     address: absoluteAddress(entryOnVariantAddress(entry, variant.id), siteUrl),

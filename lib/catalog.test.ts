@@ -17,6 +17,7 @@ import {
   areaAddress,
   backlinksOf,
   buildCatalog,
+  comparedEntriesOf,
   comparedVariantsOf,
   decisionAtAddress,
   decisionTitled,
@@ -52,6 +53,14 @@ import {
 import type { Catalog, ContentFile, VariantFile } from './catalog.ts'
 import type { Source } from './schemas.ts'
 
+/** What Drawer is used for, as its file writes it: 3 sentences, 265 characters. */
+const DRAWER_USED_FOR =
+  'A list of orders or a set of filters opens a panel from the screen edge while the page stays in sight behind it. The person reads or edits one row in context without losing their place. A drawer suits a quick look better than a decision that must be answered first.'
+
+/** What Modal is used for, as its file writes it: 3 sentences, 278 characters. */
+const MODAL_USED_FOR =
+  'Some questions must be answered before anything else happens: delete this file for good, discard unsaved work, finish this step to continue. A modal puts that single question in front of everything and holds the page until the person answers. Lighter matters belong in a drawer.'
+
 /** Drawer as its file reads: an entry of the Components area that names Modal as a near entry. */
 const DRAWER_FILE: ContentFile = {
   path: 'content/atlas/components/drawer.mdx',
@@ -73,7 +82,7 @@ const DRAWER_FILE: ContentFile = {
         difference: 'blocks the page behind it until it is closed',
       },
     ],
-    prompt: 'Open the details in a drawer anchored to the right edge.',
+    usedFor: DRAWER_USED_FOR,
     checks: [
       'Escape closes the drawer.',
       'Focus returns to the control that opened the drawer.',
@@ -111,7 +120,7 @@ const MODAL_FILE: ContentFile = {
         difference: 'is anchored to an edge and can leave the page usable',
       },
     ],
-    prompt: 'Ask for the confirmation in a modal dialog centred on the screen.',
+    usedFor: MODAL_USED_FOR,
     checks: [
       'With the dialog open, Tab never reaches the page behind it.',
       'Escape closes the dialog.',
@@ -170,7 +179,6 @@ const OVERLAY_DATA = {
   origin: 'original',
   credit: 'Made for this site, November 2026',
   keptBecause: 'The page stays in view but dimmed.',
-  prompt: 'Open the details in a drawer from the right that dims the rest.',
   platform: 'web',
   movesByItself: false,
   stillState: 'open',
@@ -191,7 +199,6 @@ const CONFIRM_DATA = {
   origin: 'original',
   credit: 'Made for this site, November 2026',
   keptBecause: 'One question, two answers, nothing else on the screen.',
-  prompt: 'Ask for the confirmation in a modal dialog with two buttons.',
   platform: 'web',
   movesByItself: false,
   stillState: 'open',
@@ -639,24 +646,26 @@ test('fails on an entry that sets a slug, which would move its page', () => {
 
 test('fails on a missing key, naming the file and the key', () => {
   // Arrange
-  const frontmatterWithoutPrompt = Object.fromEntries(
-    Object.entries(DRAWER_FILE.frontmatter).filter(([key]) => key !== 'prompt'),
+  const frontmatterWithoutUsedFor = Object.fromEntries(
+    Object.entries(DRAWER_FILE.frontmatter).filter(
+      ([key]) => key !== 'usedFor',
+    ),
   )
-  const fileWithoutPrompt: ContentFile = {
+  const fileWithoutUsedFor: ContentFile = {
     ...DRAWER_FILE,
-    frontmatter: frontmatterWithoutPrompt,
+    frontmatter: frontmatterWithoutUsedFor,
   }
 
   // Act
   const build = () =>
     buildCatalog({
-      contentFiles: [...INDEX_FILES, fileWithoutPrompt, MODAL_FILE],
+      contentFiles: [...INDEX_FILES, fileWithoutUsedFor, MODAL_FILE],
       variantFiles: [],
     })
 
   // Assert
   expect(build).toThrow(
-    '- content/atlas/components/drawer.mdx, prompt: is missing: add it (expected string). (DW1101)',
+    '- content/atlas/components/drawer.mdx, usedFor: is missing: add it (expected string). (DW1101)',
   )
 })
 
@@ -830,7 +839,6 @@ test('fails on a variant of an entry that does not exist, naming the file and th
       origin: 'original',
       credit: 'Made for this site, November 2026',
       keptBecause: 'It stays beside the control that opened it.',
-      prompt: 'Show the details in a popover anchored to the button.',
       platform: 'web',
       movesByItself: false,
       stillState: 'open',
@@ -1148,7 +1156,6 @@ const PUSH_DATA = {
   id: 'drawer--push',
   title: 'Push',
   keptBecause: 'The list stays readable and usable while one row is edited.',
-  prompt: 'Open the details in a drawer that pushes the list narrower.',
 }
 
 /** The variant of Drawer that pushes the list, in its file. */
@@ -1163,7 +1170,6 @@ const INLINE_DATA = {
   id: 'drawer--inline',
   title: 'Inline',
   keptBecause: 'Nothing moves over the content.',
-  prompt: 'Show the details in a panel that is part of the layout.',
 }
 
 /** A draft variant of Drawer that is part of the layout, in its file. */
@@ -1301,7 +1307,7 @@ test('asks for no index page while there is no entry', () => {
   expect(catalog.entries).toEqual([])
 })
 
-test('refuses an entry that writes the same check twice, naming the file and the key of the second, which the copied Prompt would say twice', () => {
+test('refuses an entry that writes the same check twice, naming the file and the key of the second, which the page would show twice', () => {
   // Arrange
   const fileWithRepeat: ContentFile = {
     ...DRAWER_FILE,
@@ -2295,6 +2301,61 @@ test('gives the variants a decision compares, in the decision’s order, each wi
         'The reader goes back and forth between the list and the details.',
     },
   ])
+})
+
+test('gives the entries a decision’s variants belong to, each once, in the order their first variant comes', () => {
+  // Arrange
+  const catalogOfOneEntry = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE, DECISION_FILE],
+    variantFiles: [PUSH_FILE, OVERLAY_FILE],
+  })
+  const decisionOverTwoEntries: ContentFile = {
+    ...DECISION_FILE,
+    frontmatter: {
+      ...DECISION_FILE.frontmatter,
+      variants: [
+        {
+          id: 'modal--confirm',
+          chooseWhen: 'The reader has to answer before anything else.',
+        },
+        {
+          id: 'drawer--overlay',
+          chooseWhen: 'The details are one task to finish or put away.',
+        },
+        {
+          id: 'drawer--push',
+          chooseWhen:
+            'The reader goes back and forth between the list and the details.',
+        },
+      ],
+    },
+  }
+  const catalogOfTwoEntries = buildCatalog({
+    contentFiles: [
+      ...INDEX_FILES,
+      DRAWER_FILE,
+      MODAL_FILE,
+      decisionOverTwoEntries,
+    ],
+    variantFiles: [PUSH_FILE, OVERLAY_FILE, CONFIRM_FILE],
+  })
+  const [decisionOfOneEntry] = catalogOfOneEntry.decisions
+  const [decisionOfTwoEntries] = catalogOfTwoEntries.decisions
+
+  // Act
+  const ofOne = decisionOfOneEntry
+    ? comparedEntriesOf(catalogOfOneEntry, decisionOfOneEntry).map(
+        ({ id }) => id,
+      )
+    : []
+  const ofTwo = decisionOfTwoEntries
+    ? comparedEntriesOf(catalogOfTwoEntries, decisionOfTwoEntries).map(
+        ({ id }) => id,
+      )
+    : []
+
+  // Assert
+  expect([ofOne, ofTwo]).toEqual([['drawer'], ['modal', 'drawer']])
 })
 
 test('fails on two decisions with one title, naming the second file and the first: the Markdown copy finds a decision by its title', () => {

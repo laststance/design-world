@@ -53,7 +53,7 @@ test('an article without a second-level heading has no section, and a heading wi
   expect(sections).toEqual([[], []])
 })
 
-test('the contents of a decision page list the article’s sections, then Read, Prompt and Check, the parts every decision ends with', () => {
+test('the contents of a decision page list the article’s sections, then Read, Used for and Check, the parts every decision ends with', () => {
   // Arrange
   const articleHtml =
     '<h2 id="over-the-page"><a href="#over-the-page">Over the page</a></h2><p>Text.</p>'
@@ -65,7 +65,7 @@ test('the contents of a decision page list the article’s sections, then Read, 
   expect(contents).toEqual([
     { id: 'over-the-page', titleHtml: 'Over the page' },
     { id: 'read', titleHtml: 'Read' },
-    { id: 'prompt', titleHtml: 'Prompt' },
+    { id: 'used-for', titleHtml: 'Used for' },
     { id: 'check', titleHtml: 'Check' },
   ])
 })

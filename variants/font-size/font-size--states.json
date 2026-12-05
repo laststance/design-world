@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "One line at 12, 16, 24 and 48 px, with a switch that resizes a larger sample.",
-  "prompt": "Set font sizes in relative units such as rem, taken from a short scale of sizes, and keep body text at 16 px or more. Make each step in the scale clearly different from the next so that headings, body and captions can be told apart, and do not set text below 12 px. Do not block zoom or the reader's own text size setting, and check that the layout still works at 200 percent. On a small screen, let large headings get smaller within a safe minimum, and keep body text unchanged.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

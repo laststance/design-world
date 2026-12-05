@@ -61,11 +61,6 @@ const OVERLAY: StageVariantView = {
   title: 'Overlay',
   credit: 'Made for this site, November 2026',
   keptBecause: 'The page stays in view but dimmed.',
-  prompt: 'Open the details in a drawer that dims the rest.',
-  copyLabel: 'Copy prompt for Overlay + 2 checks',
-  copyText:
-    'Open the details in a drawer that dims the rest.\n\nChecks:\n- Escape closes it.\n- Focus returns.',
-  copiedAnnouncement: 'Copied the Prompt for Overlay and 2 checks.',
   stillAddress: '/stills/drawer--overlay.png',
   narrowStill: {
     address: '/stills/drawer--overlay.narrow.png',
@@ -84,11 +79,6 @@ const PUSH: StageVariantView = {
   ...OVERLAY,
   id: 'drawer--push',
   title: 'Push',
-  prompt: 'Open the details in a drawer that pushes the list.',
-  copyLabel: 'Copy prompt for Push + 2 checks',
-  copyText:
-    'Open the details in a drawer that pushes the list.\n\nChecks:\n- Escape closes it.\n- Focus returns.',
-  copiedAnnouncement: 'Copied the Prompt for Push and 2 checks.',
   stillAddress: '/stills/drawer--push.png',
   narrowStill: {
     address: '/stills/drawer--push.narrow.png',
@@ -103,17 +93,15 @@ const VIEW: FirstScreenView = {
   subjectId: 'drawer',
   subjectTitle: 'Drawer',
   variants: [OVERLAY, PUSH],
-  prompt: 'Open the details in a drawer anchored to the right edge.',
-  copyLabel: 'Copy prompt + 2 checks',
-  copyText: 'Open the details in a drawer anchored to the right edge.',
-  copiedAnnouncement: 'Copied the Prompt and 2 checks.',
+  usedFor:
+    'A list of orders or a set of filters opens a panel from the screen edge while the page stays in sight behind it. The person reads or edits one row in context without losing their place.',
   checks: ['Escape closes it.', 'Focus returns.'],
   checkCount: '2 checks',
-  moreChecks: null,
+  moreChecks: '1 more',
   checksAddress: '#check',
 }
 
-test("renders every variant's still, Prompt and copy label on the server, and no frame", () => {
+test("renders every variant's still and the entry's Used for on the server, and no frame", () => {
   // Arrange
   const view = VIEW
 
@@ -124,12 +112,9 @@ test("renders every variant's still, Prompt and copy label on the server, and no
   expect([
     html.includes('src="/stills/drawer--overlay.png"'),
     html.includes('src="/stills/drawer--push.png"'),
-    html.includes('Open the details in a drawer that dims the rest.'),
-    html.includes('Open the details in a drawer that pushes the list.'),
-    html.includes('Copy prompt for Overlay + 2 checks'),
-    html.includes('Copy prompt for Push + 2 checks'),
+    html.includes('A list of orders or a set of filters opens a panel'),
     html.includes('<iframe'),
-  ]).toEqual([true, true, true, true, true, true, false])
+  ]).toEqual([true, true, true, false])
 })
 
 test('selects the first variant on the server, the default the address can override', () => {
@@ -150,7 +135,7 @@ test('selects the first variant on the server, the default the address can overr
   ]).toEqual([true, true])
 })
 
-test('renders no stage for an entry whose build shows no variant, only its own Prompt and copy control', () => {
+test('renders no stage for an entry whose build shows no variant, only its Used for and its checks', () => {
   // Arrange
   const view = { ...VIEW, variants: [] }
 
@@ -160,8 +145,8 @@ test('renders no stage for an entry whose build shows no variant, only its own P
   // Assert
   expect([
     html.includes('class="stage"'),
-    html.includes('Open the details in a drawer anchored to the right edge.'),
-    html.includes('Copy prompt + 2 checks'),
+    html.includes('A list of orders or a set of filters opens a panel'),
+    html.includes('Escape closes it.'),
   ]).toEqual([false, true, true])
 })
 
@@ -916,7 +901,7 @@ test('a reader who leaves the specimen with Escape goes on from "Operate the spe
   ])
 })
 
-test('a reader who went on to the copy control before the exit of their Escape came keeps focus there: the late exit takes nothing from them', async () => {
+test('a reader who went on to the link to more checks before the exit of their Escape came keeps focus there: the late exit takes nothing from them', async () => {
   // Arrange
   window.history.replaceState(null, '', '/atlas/components/drawer')
   const container = document.body.appendChild(document.createElement('div'))
@@ -951,11 +936,9 @@ test('a reader who went on to the copy control before the exit of their Escape c
       .find((button) => button.classList.contains('stage-operate'))
       ?.click()
   })
-  const copy = [...container.querySelectorAll('button')].find(
-    (button) => button.closest('.first-screen-prompt') !== null,
-  )
+  const moreChecks = container.querySelector<HTMLElement>('.first-screen-more')
   await act(async () => {
-    copy?.focus()
+    moreChecks?.focus()
   })
 
   // Act
@@ -971,8 +954,8 @@ test('a reader who went on to the copy control before the exit of their Escape c
 
   // Assert
   expect([
-    copy === undefined,
-    document.activeElement === copy,
+    moreChecks === null,
+    document.activeElement === moreChecks,
     container.querySelector('iframe')?.hasAttribute('inert'),
   ]).toEqual([false, true, true])
 })
@@ -1365,11 +1348,11 @@ test('a switch still on its way when a link to a place on the page is followed s
       Object.assign(
         new Event('astro:before-preparation', { cancelable: true }),
         {
-          to: new URL('/atlas/components/drawer#prompt', window.location.href),
+          to: new URL('/atlas/components/drawer#check', window.location.href),
         },
       ),
     )
-    window.history.pushState(null, '', '/atlas/components/drawer#prompt')
+    window.history.pushState(null, '', '/atlas/components/drawer#check')
     document.dispatchEvent(
       new CustomEvent('design-world:history-move', {
         detail: new PopStateEvent('popstate', { state: null }),
@@ -1389,7 +1372,7 @@ test('a switch still on its way when a link to a place on the page is followed s
   expect([
     `${window.location.pathname}${window.location.search}${window.location.hash}`,
     container.querySelector('[role="tab"][aria-selected="true"]')?.textContent,
-  ]).toEqual(['/atlas/components/drawer?variant=drawer--push#prompt', 'Push'])
+  ]).toEqual(['/atlas/components/drawer?variant=drawer--push#check', 'Push'])
 })
 
 test('a tab whose switch Back called off on its way switches when it is pressed again', async () => {

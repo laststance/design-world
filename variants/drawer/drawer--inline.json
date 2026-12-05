@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, November 2026",
   "keptBecause": "Nothing moves over the content: the panel is part of the page.",
-  "prompt": "Show the details in a panel that is part of the page's layout, to the right of the list. Where the window is narrower than 768px, put the panel under the list instead, no taller than 55% of the window. It opens in place, stays open while the reader works in the list, and closes with its close button or Escape, returning focus to the row that opened it.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "open",

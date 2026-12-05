@@ -149,8 +149,8 @@ const DECISION_VARIANTS_MIN = 2
 const DECISION_VARIANTS_MAX = 3
 
 /**
- * Declares a page's checks: sentences that can be judged true or false on the result. Each is written once: the copied
- * Prompt lists every check, and the page knows each by its words.
+ * Declares a page's checks: sentences that can be judged true or false on the result. Each is written once: the page
+ * knows each by its words.
  *
  * The entry's and the decision's keys call it, each with its own fewest.
  *
@@ -214,6 +214,88 @@ const NOT_THE_SAME_AS = z.strictObject({
   difference: TEXT,
 })
 
+/** The fewest sentences an entry's Used for has. */
+const USED_FOR_SENTENCES_MIN = 2
+
+/** The most sentences an entry's Used for has. */
+const USED_FOR_SENTENCES_MAX = 4
+
+/** The fewest characters an entry's Used for has. */
+const USED_FOR_CHARACTERS_MIN = 200
+
+/** The most characters an entry's Used for has. */
+const USED_FOR_CHARACTERS_MAX = 400
+
+/** The word the site retired on 2026-12-05, found in any case and inside a longer word. */
+const RETIRED_WORD = /prompt/iu
+
+/** Splits a text into sentences by the rules of English, so that "e.g." and a decimal point end none. */
+const SENTENCE_SEGMENTER = new Intl.Segmenter('en', {
+  granularity: 'sentence',
+})
+
+/**
+ * Counts the sentences of a text.
+ *
+ * {@link USED_FOR} calls it to judge the length of an entry's Used for in sentences.
+ *
+ * @param text - The text.
+ * @returns How many sentences {@link SENTENCE_SEGMENTER} finds, empty ones left out.
+ *
+ * @example
+ * ```ts
+ * countSentences('Used in a header. It names the page.') // => 2
+ * ```
+ */
+function countSentences(text: string): number {
+  return [...SENTENCE_SEGMENTER.segment(text)].filter(
+    ({ segment }) => segment.trim() !== '',
+  ).length
+}
+
+/**
+ * An entry's Used for: where the thing is usually used and the job it does there, in 2 to 4 sentences of 200 to 400
+ * characters, written in the site's own words. It never holds the word the site retired on 2026-12-05
+ * ({@link RETIRED_WORD}).
+ *
+ * {@link TERM_KEYS} declares it as `usedFor`. A text that breaks the rule reports `DW1112`, once for each part it breaks,
+ * each saying what is wrong and what to do.
+ */
+const USED_FOR = TEXT.superRefine((text, context) => {
+  const sentences = countSentences(text)
+  // Fewer than two sentences is a label, and more than four is an essay
+  if (
+    sentences < USED_FOR_SENTENCES_MIN ||
+    sentences > USED_FOR_SENTENCES_MAX
+  ) {
+    context.addIssue({
+      code: 'custom',
+      message: `has ${sentences} ${sentences === 1 ? 'sentence' : 'sentences'}: write ${USED_FOR_SENTENCES_MIN} to ${USED_FOR_SENTENCES_MAX}.`,
+      params: problemOf('DW1112'),
+    })
+  }
+  // A text outside its length either says too little of the job or runs on
+  if (
+    text.length < USED_FOR_CHARACTERS_MIN ||
+    text.length > USED_FOR_CHARACTERS_MAX
+  ) {
+    context.addIssue({
+      code: 'custom',
+      message: `has ${text.length} characters: write ${USED_FOR_CHARACTERS_MIN} to ${USED_FOR_CHARACTERS_MAX}.`,
+      params: problemOf('DW1112'),
+    })
+  }
+  const retiredWord = RETIRED_WORD.exec(text)?.[0]
+  // The retired word may not come back: the text says where the thing is used and what job it does there
+  if (retiredWord !== undefined) {
+    context.addIssue({
+      code: 'custom',
+      message: `holds the retired word "${retiredWord}": say where the thing is usually used and what job it does there.`,
+      params: problemOf('DW1112'),
+    })
+  }
+})
+
 /**
  * The keys an entry (`type: term`) carries besides Blume's own. `blume.config.ts` hands them to Blume as the
  * frontmatter of the `term` type, so that a missing or unknown key fails the build at the file; the catalog parses
@@ -236,11 +318,11 @@ export const TERM_KEYS = {
     .max(DESCRIBED_AS_MAX, { error: DESCRIBED_AS_COUNT }),
   /** The near entries readers confuse with this one; none where it is confused with nothing. */
   notTheSameAs: z.array(NOT_THE_SAME_AS).default([]),
-  /** The entry's own Prompt: the behaviour to ask a coding agent for, naming no library. */
-  prompt: TEXT,
+  /** Where the thing is usually used and the job it does there, in 2 to 4 sentences ({@link USED_FOR}). */
+  usedFor: USED_FOR,
   /**
    * Sentences that can be judged true or false on the result; they hold for every variant. Each is written once: the
-   * copied Prompt lists every check, and the page knows each by its words.
+   * page knows each by its words.
    */
   checks: checksOf(ENTRY_CHECKS_MIN),
   /** Sources to read, each written whole. */
@@ -298,7 +380,6 @@ export const VARIANT = z
     origin: z.enum(ORIGINS),
     credit: TEXT,
     keptBecause: ONE_LINE,
-    prompt: TEXT,
     platform: z.enum(PLATFORMS),
     movesByItself: z.boolean(),
     /** The state the variant's still shows, and its specimen starts in. */

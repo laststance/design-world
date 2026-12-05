@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "Three small fixed drawings of one page at 390, 768 and 1280 px, plus a live page that changes columns and menu with the window width.",
-  "prompt": "Build one page that changes its structure with the width of the viewport: use relative units for the base, and add a breakpoint where the content starts to break, not at the width of a named device. At about 1280 px show the full multi-column layout, at about 768 px reduce it to two columns, and at about 390 px stack everything in one column in reading order. Keep text readable without zoom, never let the page scroll sideways, and keep every control at least 44 px tall for touch. Keep the focus order the same as the visual order at every width, and keep navigation that moves or hides reachable by keyboard and screen reader.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

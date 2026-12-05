@@ -2,9 +2,9 @@
 /**
  * The page of a decision, around its article: the opening (what kind of page it is, the title, the decision in one
  * sentence, how much there is to compare, read and check, and the page's actions); the question with each variant
- * and when to choose it; the first screen ({@link EntryFirstScreen}: the stage with the variants compared, the Prompt
- * of the one on show, the checks and the copy control); then, beside the page's contents, the article as its file
- * writes it, Read ({@link EntrySources}), each variant's Prompt with its own "Copy", and the checks as cards.
+ * and when to choose it; the first screen ({@link EntryFirstScreen}: the stage with the variants compared and, beside
+ * it, the checks); then, beside the page's contents, the article as its file writes it, Read ({@link EntrySources}),
+ * what each entry the variants belong to is used for, and the checks as cards.
  *
  * A decision's file wraps its article in this tag, and nothing else about the decision is typed in the page itself.
  * The decision route (`pages/decisions/[slug].astro`) renders the file's body with it, in the frame of the whole
@@ -34,7 +34,6 @@ import EntryFirstScreen from '../entry/EntryFirstScreen.astro'
 import '../entry/entry-page.css'
 import EntrySection from '../entry/EntrySection.astro'
 import EntrySources from '../entry/EntrySources.astro'
-import PromptBlock from '../entry/PromptBlock.astro'
 import PageActionsRow from '../page-actions/PageActionsRow.astro'
 import { decisionContents } from './article-sections.ts'
 import './decision-page.css'
@@ -114,19 +113,18 @@ const contents = decisionContents(articleHtml)
       <div class="entry-page not-prose" data-entry-page>
         <EntrySources section={view.sourceSection} />
 
-        <EntrySection count={view.promptCount} heading="Prompt" id="prompt">
+        <EntrySection
+          count={view.usedForCount}
+          heading="Used for"
+          id="used-for"
+        >
           <ul class="entry-variant-rows">
-            {view.promptRows.map((row) => (
+            {view.usedForRows.map((row) => (
               <li class="entry-variant">
-                <h3>{row.title}</h3>
-                <p class="entry-meta decision-variant-of">
-                  A variant of <a href={row.entryAddress}>{row.entryTitle}</a>
-                </p>
-                <PromptBlock
-                  copiedAnnouncement={row.copiedAnnouncement}
-                  copyNameDetail={row.copyNameDetail}
-                  prompt={row.prompt}
-                />
+                <h3>
+                  <a href={row.entryAddress}>{row.entryTitle}</a>
+                </h3>
+                <p class="entry-used-for">{row.usedFor}</p>
               </li>
             ))}
           </ul>

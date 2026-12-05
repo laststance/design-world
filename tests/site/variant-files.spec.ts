@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test'
 
 import { recordedVariants, stillRecordings } from './recorded-variants.ts'
 
-test("a shown variant's JSON file gives an agent its Prompt, its entry's checks and its addresses", async ({
+test("a shown variant's JSON file gives an agent what its entry is used for, its entry's checks and its addresses", async ({
   request,
 }) => {
   // Arrange
@@ -22,8 +22,8 @@ test("a shown variant's JSON file gives an agent its Prompt, its entry's checks 
     origin: 'original',
     credit: 'Made for this site, November 2026',
     keptBecause: 'The list stays readable and usable while one row is edited.',
-    prompt:
-      'Open the details in a drawer from the right that pushes the list narrower instead of covering it. Where the window is narrower than 768px, open it under the list instead, no taller than 60% of the window. Keep the list usable while the drawer is open, close it on Escape and on its close button, and return focus to the row that opened it.',
+    usedFor:
+      'A list of orders, a set of filters or the menu of a small screen opens a panel from the screen edge, and the page stays in sight behind it. The person reads or edits one row in context, without losing their place in the list. Because the page remains usable, a drawer fits a quick look better than a decision that must be answered first.',
     platform: 'web',
     checks: [
       'Escape closes the drawer.',
@@ -34,29 +34,6 @@ test("a shown variant's JSON file gives an agent its Prompt, its entry's checks 
     address: '/atlas/components/drawer?variant=drawer--push',
     specimenAddress: '/specimens/drawer--push',
   })
-})
-
-test('the Prompts of the variants that change layout in a narrow window say so', async ({
-  request,
-}) => {
-  // Arrange
-  const dataPaths = [
-    '/variants/drawer--push.json',
-    '/variants/drawer--inline.json',
-  ]
-  const narrowWindowSentence =
-    /Where the window is narrower than 768px, (?:open it|put the panel) under the list instead, no taller than \d+% of the window\./u
-
-  // Act
-  const files = await Promise.all(
-    dataPaths.map(async (path) => (await request.get(path)).text()),
-  )
-
-  // Assert
-  expect(files.map((file) => narrowWindowSentence.test(file))).toEqual([
-    true,
-    true,
-  ])
 })
 
 test("the review build puts none of the site's own files under /api/, the folder Blume's OpenAPI description covers", () => {

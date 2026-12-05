@@ -10,7 +10,7 @@ import {
   variantDataAddress,
 } from '../../lib/catalog.ts'
 import type { Catalog, Entry } from '../../lib/catalog.ts'
-import { markdownLink, markdownQuote } from '../../lib/markdown.ts'
+import { markdownLink } from '../../lib/markdown.ts'
 import type { Source } from '../../lib/schemas.ts'
 import { siteUrlFrom } from '../../lib/site.ts'
 
@@ -26,9 +26,9 @@ function sourceItem(source: Source): string {
 }
 
 /**
- * Writes the Markdown copy of an entry page: the definition, "Also called", "Not the same as" with links, each
- * variant with its title, address, JSON file and Prompt, the sources with what to look for, the entry's Prompt and
- * its checks. It holds no component tag, so an agent reads it as plain Markdown, and its addresses are absolute once
+ * Writes the Markdown copy of an entry page: the definition, "Also called", "Not the same as" with links, what the
+ * entry is used for, each variant with its title, address and JSON file, the sources with what to look for and the
+ * entry's checks. It holds no component tag, so an agent reads it as plain Markdown, and its addresses are absolute once
  * the site has a base address: the copy is read wherever it was pasted.
  *
  * {@link entryPageMarkdown} calls it for the `.md` copy Blume writes beside the page (and for `llms-full.txt` and
@@ -66,6 +66,8 @@ export function entryMarkdown(
     blocks.push(['Not the same as:', '', ...nearItems].join('\n'))
   }
 
+  blocks.push('## Used for', entry.usedFor)
+
   const variants = shownVariantsOf(catalog, entry)
   // The variants appear only when the entry has some
   if (variants.length > 0) {
@@ -80,8 +82,6 @@ export function entryMarkdown(
           `Credit: ${variant.credit}`,
           `Kept because: ${variant.keptBecause}`,
         ].join('\n\n'),
-        'Prompt:',
-        markdownQuote(variant.prompt),
       )
     }
   }
@@ -104,12 +104,7 @@ export function entryMarkdown(
     }
   }
 
-  blocks.push(
-    '## Prompt',
-    markdownQuote(entry.prompt),
-    '## Check',
-    entry.checks.map((check) => `- ${check}`).join('\n'),
-  )
+  blocks.push('## Check', entry.checks.map((check) => `- ${check}`).join('\n'))
   return blocks.join('\n\n')
 }
 

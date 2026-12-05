@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "One-line, two-line and middle cuts that each open to the whole text, plus a hover cell and a box width switch.",
-  "prompt": "Cut text that does not fit its box at one line or a fixed number of lines, and mark the cut with an ellipsis. Make the full text available through a tooltip, a link, an expand control or a detail view, because text with an ellipsis and no way to read the rest is not accessible. Keep the whole text in the markup so that a screen reader reads all of it, and never truncate key information such as a price or a status. On a small screen, allow more lines or wrap the text, and keep the way to read the rest reachable by touch and by keyboard.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

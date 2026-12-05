@@ -18,7 +18,7 @@ notTheSameAs:
     difference: 'lays items out along one axis only'
   - entry: card-grid
     difference: 'a set of cards arranged on such a grid'
-prompt: 'Divide a container into rows and columns with a grid, set the track sizes and the gap between them, and place the children in the resulting cells, letting an item span several rows or columns where the design needs it. Use flexible track sizes and a minimum width so that the columns reflow as the container narrows, and name areas for a page layout so that the template reads like a picture of the page. Keep the source order the same as the reading order, since moving items visually does not change the order of Tab or of a screen reader. Collapse to a single column on a small screen.'
+usedFor: 'Whenever a screen needs items to line up both across and down, as in a page frame with header, side area, main area and footer, a photo gallery or a dashboard, grid layout does the job. Each item gets its place among columns and rows, and one item can stretch over several. For a single row or column of controls, a simpler one-direction arrangement is enough.'
 checks:
   - 'Items line up in both rows and columns with the same gap between tracks.'
   - 'An item that spans two columns fills both of them.'

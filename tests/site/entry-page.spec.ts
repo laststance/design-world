@@ -61,7 +61,7 @@ test('"Not the same as" on the Drawer page names Modal with the difference, and 
   ).toBeVisible()
 })
 
-test('the Drawer page lists its three variants below the first screen, in its order, with their credit, reason and Prompt', async ({
+test('the Drawer page lists its three variants below the first screen, in its order, with their credit and reason', async ({
   page,
 }) => {
   // Arrange
@@ -80,11 +80,6 @@ test('the Drawer page lists its three variants below the first screen, in its or
   await expect(
     variants.getByText(
       "The page stays in view but dimmed, so the drawer has the reader's whole attention.",
-    ),
-  ).toBeVisible()
-  await expect(
-    variants.getByText(
-      'Open the details in a drawer from the right that pushes the list narrower instead of covering it. Where the window is narrower than 768px, open it under the list instead, no taller than 60% of the window. Keep the list usable while the drawer is open, close it on Escape and on its close button, and return focus to the row that opened it.',
     ),
   ).toBeVisible()
 })
@@ -108,91 +103,6 @@ test('each row of the Variants section links the Drawer page on that variant', a
     '/atlas/components/drawer?variant=drawer--push',
     '/atlas/components/drawer?variant=drawer--inline',
   ])
-})
-
-test('each small Copy of the Drawer page has a name of its own that starts with the word it shows', async ({
-  page,
-}) => {
-  // Arrange
-  await page.goto('/atlas/components/drawer')
-  const variants = page.getByRole('region', { name: 'Variants', exact: true })
-  const promptSection = page.getByRole('region', {
-    name: 'Prompt',
-    exact: true,
-  })
-
-  // Act
-  const overlayCopy = variants.getByRole('button', {
-    name: 'Copy the Prompt for Overlay',
-    exact: true,
-  })
-  const pushCopy = variants.getByRole('button', {
-    name: 'Copy the Prompt for Push',
-    exact: true,
-  })
-  const inlineCopy = variants.getByRole('button', {
-    name: 'Copy the Prompt for Inline',
-    exact: true,
-  })
-  const entryCopy = promptSection.getByRole('button', {
-    name: "Copy the entry's Prompt",
-    exact: true,
-  })
-
-  // Assert
-  await expect(overlayCopy).toBeVisible()
-  await expect(pushCopy).toBeVisible()
-  await expect(inlineCopy).toBeVisible()
-  await expect(entryCopy).toBeVisible()
-})
-
-test("the Copy of a row of the Variants section copies that variant's one Prompt", async ({
-  page,
-}) => {
-  // Arrange
-  await page.goto('/atlas/components/drawer')
-  const pushRow = page.locator('#drawer--push')
-  await expect(pushRow.locator('astro-island')).not.toHaveAttribute(
-    'ssr',
-    /.*/u,
-  )
-
-  // Act
-  await pushRow.getByRole('button', { name: 'Copy' }).click()
-  await expect(pushRow.getByRole('button', { name: 'Copied' })).toBeVisible()
-  const copied = await page.evaluate(async () => navigator.clipboard.readText())
-
-  // Assert
-  expect(copied).toBe(
-    'Open the details in a drawer from the right that pushes the list narrower instead of covering it. Where the window is narrower than 768px, open it under the list instead, no taller than 60% of the window. Keep the list usable while the drawer is open, close it on Escape and on its close button, and return focus to the row that opened it.',
-  )
-})
-
-test("the Copy beside the Drawer's own Prompt copies that one Prompt", async ({
-  page,
-}) => {
-  // Arrange
-  await page.goto('/atlas/components/drawer')
-  const promptSection = page.getByRole('region', {
-    name: 'Prompt',
-    exact: true,
-  })
-  await expect(promptSection.locator('astro-island')).not.toHaveAttribute(
-    'ssr',
-    /.*/u,
-  )
-
-  // Act
-  await promptSection.getByRole('button', { name: 'Copy' }).click()
-  await expect(
-    promptSection.getByRole('button', { name: 'Copied' }),
-  ).toBeVisible()
-  const copied = await page.evaluate(async () => navigator.clipboard.readText())
-
-  // Assert
-  expect(copied).toBe(
-    'Open the details in a drawer anchored to the right edge. Keep the page behind it in view, close it with Escape and with a visible close button, and return focus to the control that opened it.',
-  )
 })
 
 test('the Drawer page lists its three sources to read, each with what to look for', async ({
@@ -238,20 +148,40 @@ test('the Drawer page leaves the See section out while it has no place to see', 
   ).toHaveCount(0)
 })
 
-test('the Drawer page shows its own Prompt', async ({ page }) => {
+test('the Drawer page says what it is used for in the first screen, under the label Used for, and nowhere else', async ({
+  page,
+}) => {
+  // Arrange
+  const drawerPath = '/atlas/components/drawer'
+  const usedFor =
+    'A list of orders, a set of filters or the menu of a small screen opens a panel from the screen edge, and the page stays in sight behind it. The person reads or edits one row in context, without losing their place in the list. Because the page remains usable, a drawer fits a quick look better than a decision that must be answered first.'
+
+  // Act
+  await page.goto(drawerPath)
+  const side = page.locator('.first-screen-side')
+
+  // Assert
+  await expect(side.getByText('Used for', { exact: true })).toBeVisible()
+  await expect(side.getByText(usedFor)).toBeVisible()
+  await expect(page.getByText(usedFor)).toHaveCount(1)
+})
+
+test('the Drawer page has no copy control of its own: its one control that copies is the page\'s "Copy page"', async ({
+  page,
+}) => {
   // Arrange
   const drawerPath = '/atlas/components/drawer'
 
   // Act
   await page.goto(drawerPath)
-  const prompt = page.getByRole('region', { name: 'Prompt', exact: true })
+  const copyButtons = page.getByRole('button', { name: /^Copy/u })
 
   // Assert
+  await expect(copyButtons).toHaveCount(1)
+  await expect(copyButtons).toHaveText('Copy page')
   await expect(
-    prompt.getByText(
-      'Open the details in a drawer anchored to the right edge. Keep the page behind it in view, close it with Escape and with a visible close button, and return focus to the control that opened it.',
-    ),
-  ).toBeVisible()
+    page.getByRole('heading', { level: 2, name: 'Prompt' }),
+  ).toHaveCount(0)
 })
 
 test('the Drawer page lists its four checks', async ({ page }) => {

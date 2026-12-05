@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "Rest, hover and active held on by classes, then a real button and a real link that change on hover, focus and press.",
-  "prompt": "Show a visual change, such as a tint, a small lift or a stronger border, while the pointer rests over an element that can be pressed, and use it only on such elements. Apply the style only where the device can hover, so that a touch screen does not keep an element stuck in its hover state after a tap. Give keyboard focus a visible state at least as clear as the hover state, and never put information or the only way to act behind hover. Keep the change small and quick, about 100 to 200 ms, and keep text contrast at the required level in the hovered state too.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

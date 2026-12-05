@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "Real text fields show the browser caret, with four caret colours by name and drawn pictures of blinking, solid, hidden and selected.",
-  "prompt": "Show a thin vertical line that blinks inside an editable text area at the spot where the next typed character will appear. Keep it solid while the person types or moves it, blink it slowly when idle, hide it when the field loses focus and replace it by a highlight when a range of text is selected. Set its color with the same value as the text or the accent color so it stays visible on every background, and stop the blink when reduced motion is requested.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

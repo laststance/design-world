@@ -1,8 +1,8 @@
 ---
 /**
  * The Variants section of an entry page, below the first screen and above Read: every variant of the entry, in
- * the entry's order, as a row with its title (a link to the entry on that variant), its credit, why it was kept, and
- * its Prompt with a small "Copy" that copies that one Prompt. The page is complete here without JavaScript.
+ * the entry's order, as a row with its title (a link to the entry on that variant), its credit and why it was kept.
+ * The page is complete here without JavaScript.
  *
  * Rendered by {@link EntryPage} while an entry page renders; for an entry without a variant, it renders nothing.
  *
@@ -12,7 +12,6 @@
  * ```
  */
 import type { VariantRow } from './entry-view.ts'
-import PromptBlock from './PromptBlock.astro'
 
 interface Props {
   /** The entry's variants, in its order. */
@@ -41,11 +40,6 @@ const { rows, variantCount } = Astro.props
             <span class="entry-label">Kept because</span>
             {row.keptBecause}
           </p>
-          <PromptBlock
-            copiedAnnouncement={row.copiedAnnouncement}
-            copyNameDetail={row.copyNameDetail}
-            prompt={row.prompt}
-          />
         </li>
       ))}
     </ul>

@@ -60,8 +60,8 @@ A reference site about interface design for developers who build UI with a codin
   stands in `SiteLayout`. It has two frames (`site-frame.ts`): `beside-the-page-tree` and `whole-width`. A page of
   the second frame writes its own first heading and has no second `<header>`.
 - `features/<feature>/`: a feature's own components, logic and tests.
-  - `entry/`: the entry page. `stage/` holds the first screen's island (`EntryStage.tsx`) and its logic. `copy/` holds
-    the copy control. `variant-address-line.ts` holds the inline head line.
+  - `entry/`: the entry page. `stage/` holds the first screen's island (`EntryStage.tsx`) and its logic.
+    `variant-address-line.ts` holds the inline head line.
   - `decision/`: the decision page (`DecisionPage.astro`, `decision-view.ts`, `decision-markdown.ts`,
     `decision-pages.ts`, `article-sections.ts`).
   - `indexes/`: the derived lists of the home page and the indexes, and their Markdown copies.
@@ -223,20 +223,20 @@ A reference site about interface design for developers who build UI with a codin
   when the tests start: Playwright starts its own server. The recording uses port 8823 and the walker port 8824. Before
   acting on an island, wait for it to hydrate (the stage's `data-phase`, or an `astro-island` without `ssr`).
 - The walker: `pnpm walk` (`playwright.walk.config.ts`, specs in `tests/walk/`) follows a seeded sample of what a reader
-  can do (sixteen actions: tabs, skip links, Back, Forward, links, copies, entering and leaving a specimen) in
+  can do (thirteen actions: tabs, skip links, Back, Forward, links, entering and leaving a specimen) in
   Chromium, Firefox and WebKit, without motion and with it (CI walks each engine in a job of its own: `--project=`). After every action it compares the page with a model, once
   nothing has moved for `SETTLED_MS`. `pnpm walk:all` takes every sequence of three (`WALK_ALL=1`; over an hour).
   `WALK_URL` walks another commit's server; the two scripts clear it.
   - A new action or a new promise of the stage belongs in its model, and whatever the walker waits for is also a rule it
     checks.
   - `cross.spec.ts` takes seeded bursts of the same actions without waiting (`walk-burst.ts`) and judges the page once it
-    rests, by rules that need no model: the page, its stage, its copy control and its history entry agree with its
+    rests, by rules that need no model: the page, its stage, its Used for and its history entry agree with its
     address, and a page whose address has no stage holds no part of one (`addressViolations`, `STAGE_PARTS`).
   - The walker counts a key only as the browser delivers it (`walk-page.ts`, `walkKeyNoted`).
   - `rules.spec.ts` builds pages that are wrong in one way each and expects the walker to report them.
     `stillness.spec.ts` holds the walker's own waits. `press.spec.ts` and `moves.spec.ts` hold what must be true in the
     three engines and is no walk.
-- The walker names an element by its tag and its whole class list (`button.copy-button.pill`), and
+- The walker names an element by its tag and its whole class list (`button.stage-tab.pill`), and
   `tests/site/stage.spec.ts` reads the class list of what has the focus: a class added to a control, or taken from
   one, changes the names those tests expect (`tests/walk/rules.spec.ts`, `tests/walk/stillness.spec.ts`).
 - Every axe run in `tests/site/` goes through `axeResultsOf` (`tests/site/axe-results.ts`), in every browser alike: never
@@ -264,4 +264,4 @@ A reference site about interface design for developers who build UI with a codin
 - Never weaken a check: no fallow baseline, no suppression or disabling comments, no skipped tests, no lowered
   thresholds. Fix the code, or the configuration where it misdescribes the project.
 - Before writing a helper, check that Blume or the project does not already have it. Code lives with what uses it.
-- The word is "Prompt", never "Say".
+- The word is "Used for".

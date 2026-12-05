@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { markdownLink, markdownQuote } from './markdown.ts'
+import { markdownLink } from './markdown.ts'
 
 test('writes a plain link as text and address', () => {
   // Arrange
@@ -51,15 +51,4 @@ test('puts an address with parentheses or angle brackets in angle brackets', () 
   expect(link).toBe(
     '[Dialog](<https://en.wikipedia.org/wiki/Dialog_(computing)%3Cx%3E>)',
   )
-})
-
-test('quotes every line of a Prompt', () => {
-  // Arrange
-  const text = 'Open the details.\nClose them on Escape.'
-
-  // Act
-  const quote = markdownQuote(text)
-
-  // Assert
-  expect(quote).toBe('> Open the details.\n> Close them on Escape.')
 })
