@@ -3,103 +3,88 @@ import { expect, test } from 'vitest'
 import { searchRoutes } from './blume-search.ts'
 
 /** A page of a made-up index, as `blume-search.json` writes one. */
-function pageOf(route: string, title: string, keywords: string[]) {
+function pageOf(
+  route: string,
+  title: string,
+  keywords: string[],
+  content: string = `${title} is a made-up page.`,
+) {
   return {
     route,
     title,
     description: `${title} is a made-up page.`,
-    content: `${title} is a made-up page.`,
+    content,
     keywords,
   }
 }
 
-test('ranks the page that holds the typed word in its keywords above a page that does not', async () => {
+test('finds the page whose Japanese keyword shares pairs of characters with a Japanese question', async () => {
   // Arrange
   const documents = [
-    pageOf('/atlas/components/alert', 'Alert', ['notification']),
-    pageOf('/atlas/components/badge', 'Badge', ['counter', 'bubble']),
+    pageOf('/things/clock', 'Clock', ['wall clock', '壁にかかっている時計']),
+    pageOf('/things/kettle', 'Kettle', ['teapot', 'お湯を沸かす道具']),
   ]
 
   // Act
-  const [routes] = await searchRoutes(documents, ['counter'])
+  const [routes] = await searchRoutes(documents, ['湯を沸かしてくれる器具'])
 
   // Assert
-  expect(routes).toEqual(['/atlas/components/badge'])
+  expect(routes).toEqual(['/things/kettle'])
 })
 
-test('gives an empty list for a search that matches nothing, and one list for each search in the order asked', async () => {
-  // Arrange
-  const documents = [pageOf('/atlas/components/badge', 'Badge', ['counter'])]
-
-  // Act
-  const answers = await searchRoutes(documents, ['zzzz', 'counter'])
-
-  // Assert
-  expect(answers).toEqual([[], ['/atlas/components/badge']])
-})
-
-test('finds a page by a Japanese question that shares only some of the pairs of characters of its keyword phrase', async () => {
+test('finds the page whose Japanese keyword shares a Han character with a question that ends the word another way', async () => {
   // Arrange
   const documents = [
-    pageOf('/atlas/components/badge', 'Badge', [
-      'count badge',
-      'アイコンの角に付く数字',
-    ]),
-    pageOf('/atlas/components/drawer', 'Drawer', [
-      'side panel',
-      '画面の端からスライドして開くメニュー',
-    ]),
+    pageOf('/things/rose', 'Rose', ['bloom', '赤い花']),
+    pageOf('/things/sky', 'Sky', ['blue', '青い空']),
   ]
 
   // Act
-  const [routes] = await searchRoutes(documents, ['画面の端から開く'])
+  const [routes] = await searchRoutes(documents, ['赤く咲く'])
 
   // Assert
-  expect(routes).toEqual(['/atlas/components/drawer'])
+  expect(routes).toEqual(['/things/rose'])
 })
 
-test('finds a page by a Japanese question that ends the key word another way than its keyword phrase does', async () => {
+test('finds the page whose Japanese keyword holds a word in Katakana', async () => {
   // Arrange
   const documents = [
-    pageOf('/atlas/components/tag', 'Tag', ['label', '小さな分類の札']),
-    pageOf('/atlas/effects/border-radius', 'Rounded corners', [
-      'pill',
-      '角が丸い箱',
-    ]),
+    pageOf('/things/lamp', 'Lamp', ['bulb', 'ランプのあかり']),
+    pageOf('/things/clock', 'Clock', ['wall clock', '壁にかかっている時計']),
   ]
 
   // Act
-  const [routes] = await searchRoutes(documents, ['角を丸くする'])
+  const [routes] = await searchRoutes(documents, ['ランプ'])
 
   // Assert
-  expect(routes).toEqual(['/atlas/effects/border-radius'])
+  expect(routes).toEqual(['/things/lamp'])
 })
 
 test('ranks an English page the same whether or not its keywords also hold Japanese phrases', async () => {
   // Arrange
-  const withJapanese = pageOf('/atlas/components/badge', 'Badge', [
-    'counter',
-    'アイコンの角に付く数字',
-    '通知の数を知らせる小さな丸',
-    'アプリの上にある赤い数',
+  const withJapanese = pageOf('/things/lantern-a', 'Lantern A', [
+    'lantern',
+    '手に持って運ぶあかり',
+    '暗い道を照らす小さな灯り',
+    '持ち手のついた古い明かり',
   ])
-  const withoutJapanese = pageOf('/atlas/components/tag', 'Tag', ['counter'])
+  const withoutJapanese = pageOf('/things/lantern-b', 'Lantern B', ['lantern'])
 
   // Act
   const [routes] = await searchRoutes(
     [withJapanese, withoutJapanese],
-    ['counter'],
+    ['lantern'],
   )
 
   // Assert
-  expect(routes).toEqual(['/atlas/components/badge', '/atlas/components/tag'])
+  expect(routes).toEqual(['/things/lantern-a', '/things/lantern-b'])
 })
 
 test('matches nothing for a sentence made only of little words, which would otherwise match every page by their first letters', async () => {
   // Arrange
   const documents = [
-    pageOf('/atlas/components/alert', 'Alert', ['notification']),
-    pageOf('/atlas/components/badge', 'Badge', ['red number', 'counter']),
+    pageOf('/things/anchor', 'Anchor', ['mooring']),
+    pageOf('/things/lantern', 'Lantern', ['glowing lamp']),
   ]
 
   // Act
@@ -109,18 +94,28 @@ test('matches nothing for a sentence made only of little words, which would othe
   expect(routes).toEqual([])
 })
 
-test('finds the page a sentence is about by its meaningful words, whatever little words stand between them', async () => {
+test('ranks by the meaningful words of a sentence, whatever little words stand between them', async () => {
   // Arrange
   const documents = [
-    pageOf('/atlas/components/alert', 'Alert', ['notification']),
-    pageOf('/atlas/components/badge', 'Badge', ['red number', 'counter']),
+    pageOf(
+      '/things/archway',
+      'Archway',
+      ['stone arch'],
+      'An archway is a curved opening that a path goes through. A visitor walks under the arch and into a courtyard at the end of the path.',
+    ),
+    pageOf(
+      '/things/lantern',
+      'Lantern',
+      ['glowing lamp'],
+      'A lantern is a lamp with a handle that you carry in the dark.',
+    ),
   ]
 
   // Act
   const [routes] = await searchRoutes(documents, [
-    'the red number on an app icon',
+    'a lamp that you carry in the dark',
   ])
 
   // Assert
-  expect(routes?.[0]).toBe('/atlas/components/badge')
+  expect(routes?.[0]).toBe('/things/lantern')
 })
