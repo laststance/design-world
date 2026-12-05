@@ -1,6 +1,6 @@
 import { isLive } from '../lib/catalog.ts'
 import type { Catalog } from '../lib/catalog.ts'
-import { liveSections } from '../lib/site.ts'
+import { isRouteInSection, liveSections } from '../lib/site.ts'
 import type { Section } from '../lib/site.ts'
 
 /** A section as the header and the menu link to it. */
@@ -33,9 +33,7 @@ export function headerSectionLinks(
   return sections.map((section) => ({
     label: section.label,
     href: section.path,
-    isCurrent:
-      currentRoute === section.path ||
-      currentRoute.startsWith(`${section.path}/`),
+    isCurrent: isRouteInSection(currentRoute, section),
   }))
 }
 

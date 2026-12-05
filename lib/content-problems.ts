@@ -41,6 +41,33 @@ export const CONTENT_PROBLEMS = {
   DW1603: 'A decision names a variant twice',
   DW1605: "A page in the decisions' folder is no decision",
   DW1606: 'Two decisions have one title',
+  DW1801: 'A pick is not at content/galleries/picks/<slug>.mdx',
+  DW1802: 'The galleries are not on content/galleries/index.mdx',
+  DW1803: 'Two galleries have one id or one name',
+  DW1804: 'A pick names a gallery that does not exist',
+  DW1805: "An address of a pick is not on its gallery's site",
+  DW1806: 'Two picks have one title',
+  DW1807: "A page in the galleries' folder is no galleries page and no pick",
+  DW1808: 'A pick gives one address twice',
+  DW2201: 'A line of CHANGELOG.md is not in the format of a version',
+  DW2202:
+    'A version of CHANGELOG.md lacks a field or a section, or has one twice',
+  DW2203: 'A number or a date of CHANGELOG.md is not valid',
+  DW2204: 'The versions of CHANGELOG.md are repeated or out of order',
+  DW2205:
+    'A version of CHANGELOG.md names an area that does not exist, or one twice',
+  DW2206: 'The numbers of a version of CHANGELOG.md do not add up',
+  DW1901: 'An exhibition is not at content/exhibitions/<slug>.mdx',
+  DW1902: "A page in the exhibitions' folder is no exhibition",
+  DW1903: 'Two exhibitions have one title',
+  DW1904: 'An exhibition names an entry that does not exist',
+  DW1905:
+    'A piece id does not start with its exhibition, or two pieces share it',
+  DW1906: 'The specimen file of a piece does not exist',
+  DW1907: 'The index page of the exhibitions is missing',
+  DW1701: 'A system is not at content/systems/<slug>.mdx',
+  DW1702: "A page in the systems' folder is no system",
+  DW1703: 'Two systems have one title',
 } as const
 
 /**

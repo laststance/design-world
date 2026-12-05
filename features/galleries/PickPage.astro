@@ -1,0 +1,70 @@
+---
+/**
+ * The body of every pick page, rendered from the pick's frontmatter and the catalog: under Blume's title and sentence,
+ * the page's actions ("Copy page", "Report a problem"), what to look for in that kind of screen, where to look (each
+ * gallery with the address of its page for it, and what to look at there) and the entries of the Atlas that carry the
+ * names of the screen's parts. One column, with no picture of another site's. Nothing about the pick is typed in the
+ * page itself, whose body is only `<PickPage />`.
+ *
+ * Registered as an MDX component in components.ts; Blume renders it at build time inside each pick's page, which is in
+ * `center` mode (no page tree, one column). It finds its pick by the page's own address. The page's Markdown copy comes
+ * from its serializer, {@link pickPageMarkdown}. It stands in the entry page's root, `data-entry-page`, so that its
+ * sections, rows and links are set as an entry's are.
+ *
+ * @example
+ * ```mdx
+ * ---
+ * title: Data tables
+ * type: pick
+ * mode: center
+ * ---
+ *
+ * <PickPage />
+ * ```
+ */
+import { blumeData } from '../../lib/blume-data.ts'
+import { loadCatalog } from '../../lib/catalog.ts'
+import '../entry/entry-page.css'
+import EntrySection from '../entry/EntrySection.astro'
+import EntrySources from '../entry/EntrySources.astro'
+import LinkRows from '../indexes/LinkRows.astro'
+import PageActionsRow from '../page-actions/PageActionsRow.astro'
+import { pickPageView } from './pick-view.ts'
+
+const view = pickPageView(
+  loadCatalog(),
+  Astro.url.pathname,
+  blumeData.config.site,
+)
+const { pick } = view
+---
+
+<div class="entry-page not-prose" data-entry-page>
+  <PageActionsRow
+    reportProblemAddress={view.reportProblemAddress}
+    route={pick.address}
+  />
+
+  <EntrySection count={view.lookForCount} heading="Look for" id="look-for">
+    <ul class="entry-variant-rows">
+      {pick.lookFor.map((item) => (
+        <li class="entry-variant">
+          <h3>{item.title}</h3>
+          <p class="entry-used-for">{item.text}</p>
+        </li>
+      ))}
+    </ul>
+  </EntrySection>
+
+  <EntrySources section={view.findInSection} />
+
+  {view.partRows.length > 0 && (
+    <EntrySection
+      count={view.partCount}
+      heading="In the Atlas"
+      id="in-the-atlas"
+    >
+      <LinkRows rows={view.partRows} />
+    </EntrySection>
+  )}
+</div>

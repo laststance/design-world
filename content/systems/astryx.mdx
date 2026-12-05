@@ -1,0 +1,153 @@
+---
+title: Astryx
+description: An open-source React design system from Meta, in beta, with more than 150 accessible components, themes made of CSS custom properties and a command-line tool for people and coding agents.
+type: system
+maker: Meta
+whatItIs: A design system that grew inside Meta over eight years and, by its own account, became the company's most-used and largest one, behind more than 13,000 apps. It ships 150-plus accessible components, brand-level theming, dark mode, templates and a CLI as one system. Components are typed React 19 components, styled by pre-built CSS that is imported without a build plugin, and the project is under the MIT licence.
+servesWhom: React developers and designers who want a customisable system without forking it, and the AI coding assistants that work beside them. The README says people and assistants should build from the same reference, through the same API, docs and CLI.
+principles:
+  - name: Guidance over enforcement
+    says: Components give capability rather than guardrails that fight the developer. Design opinions live in the docs and examples, and a component renders any value it is given.
+  - name: Strong, documented conventions
+    says: Every component follows the same rules for naming, props and composition and is thoroughly documented, so that once a few are learned the rest feel familiar and are predictable to people and to AI.
+  - name: One system for humans and AI
+    says: The API, the conventions, the docs and the CLI are designed together, so a person and an assistant build the same way, and a change that helped assistants has helped people too.
+  - name: Earned by measurement
+    says: Conventions are tested rather than asserted, the results are held loosely, and a convention is revisited when a new situation proves it wrong.
+tokens:
+  - name: '--color-*'
+    says: Colour custom properties, such as text primary and secondary, the surface, card and body backgrounds, a border and an emphasised border, and a strong fill for each status (info, success, warning, error) with paler variants.
+  - name: '--spacing-*'
+    says: A spacing scale on one base unit, where the fourth step is 16px.
+  - name: '--radius-*'
+    says: Corner radii for inner parts, elements and containers.
+  - name: '--shadow-*'
+    says: Three shadow depths, low, med and high.
+  - name: Themes
+    says: A theme is a layer of overrides of these custom properties, so a brand can be made without wrapping or forking a component. Seven ready-made themes exist (neutral, butter, chocolate, gothic, matcha, stone and y2k), and a theme's CSS loads in its own cascade layer after the components.
+names:
+  - name: Avatar
+    url: https://astryx.atmeta.com/components/Avatar
+  - name: Badge
+    url: https://astryx.atmeta.com/components/Badge
+  - name: Banner
+    url: https://astryx.atmeta.com/components/Banner
+  - name: Bottom Sheet
+    url: https://astryx.atmeta.com/components/BottomSheet
+  - name: Breadcrumbs
+    url: https://astryx.atmeta.com/components/Breadcrumbs
+  - name: Button
+    url: https://astryx.atmeta.com/components/Button
+  - name: Button Group
+    url: https://astryx.atmeta.com/components/ButtonGroup
+  - name: Icon Button
+    url: https://astryx.atmeta.com/components/IconButton
+  - name: Toggle Button
+    url: https://astryx.atmeta.com/components/ToggleButton
+  - name: Calendar
+    url: https://astryx.atmeta.com/components/Calendar
+  - name: Card
+    url: https://astryx.atmeta.com/components/Card
+  - name: Carousel
+    url: https://astryx.atmeta.com/components/Carousel
+  - name: Code Block
+    url: https://astryx.atmeta.com/components/CodeBlock
+  - name: Collapsible
+    url: https://astryx.atmeta.com/components/Collapsible
+  - name: Command Palette
+    url: https://astryx.atmeta.com/components/CommandPalette
+  - name: Context Menu
+    url: https://astryx.atmeta.com/components/ContextMenu
+  - name: Date Input
+    url: https://astryx.atmeta.com/components/DateInput
+  - name: Alert Dialog
+    url: https://astryx.atmeta.com/components/AlertDialog
+  - name: Dialog
+    url: https://astryx.atmeta.com/components/Dialog
+  - name: Divider
+    url: https://astryx.atmeta.com/components/Divider
+  - name: Drawer
+    url: https://astryx.atmeta.com/components/Drawer
+  - name: Dropdown Menu
+    url: https://astryx.atmeta.com/components/DropdownMenu
+  - name: Empty State
+    url: https://astryx.atmeta.com/components/EmptyState
+  - name: File Input
+    url: https://astryx.atmeta.com/components/FileInput
+  - name: Heading
+    url: https://astryx.atmeta.com/components/Heading
+  - name: Hover Card
+    url: https://astryx.atmeta.com/components/HoverCard
+  - name: Icon
+    url: https://astryx.atmeta.com/components/Icon
+  - name: Lightbox
+    url: https://astryx.atmeta.com/components/Lightbox
+  - name: Link
+    url: https://astryx.atmeta.com/components/Link
+  - name: List
+    url: https://astryx.atmeta.com/components/List
+  - name: Number Input
+    url: https://astryx.atmeta.com/components/NumberInput
+  - name: Pagination
+    url: https://astryx.atmeta.com/components/Pagination
+  - name: Popover
+    url: https://astryx.atmeta.com/components/Popover
+  - name: Progress Bar
+    url: https://astryx.atmeta.com/components/ProgressBar
+  - name: Rich Text Editor
+    url: https://astryx.atmeta.com/components/RichTextEditor
+  - name: Segmented Control
+    url: https://astryx.atmeta.com/components/SegmentedControl
+  - name: Side Nav
+    url: https://astryx.atmeta.com/components/SideNav
+  - name: Skeleton
+    url: https://astryx.atmeta.com/components/Skeleton
+  - name: Slider
+    url: https://astryx.atmeta.com/components/Slider
+  - name: Spinner
+    url: https://astryx.atmeta.com/components/Spinner
+  - name: Stepper
+    url: https://astryx.atmeta.com/components/Stepper
+  - name: Switch
+    url: https://astryx.atmeta.com/components/Switch
+  - name: Table
+    url: https://astryx.atmeta.com/components/Table
+  - name: Text Area
+    url: https://astryx.atmeta.com/components/TextArea
+  - name: Text Input
+    url: https://astryx.atmeta.com/components/TextInput
+  - name: Toast
+    url: https://astryx.atmeta.com/components/Toast
+  - name: Toolbar
+    url: https://astryx.atmeta.com/components/Toolbar
+  - name: Tooltip
+    url: https://astryx.atmeta.com/components/Tooltip
+read:
+  - title: meta/astryx
+    url: https://github.com/meta/astryx
+    publisher: Meta
+    kind: Repository
+    lookFor: the overview, the four principles and the list of packages
+  - title: Astryx documentation
+    url: https://astryx.atmeta.com/
+    publisher: Meta
+    kind: Website
+    lookFor: the entries for docs, components, templates, themes and the playground
+  - title: Components
+    url: https://astryx.atmeta.com/components
+    publisher: Astryx
+    kind: Reference
+    lookFor: the index of every component page, from App Shell to the hooks
+  - title: '@astryxdesign/core'
+    url: https://github.com/meta/astryx/blob/main/packages/core/README.md
+    publisher: Meta
+    kind: Reference
+    lookFor: the quick start, the order of the stylesheets and the table that maps Tailwind classes to Astryx tokens
+  - title: Themes
+    url: https://github.com/meta/astryx/tree/main/packages/themes
+    publisher: Meta
+    kind: Repository
+    lookFor: the seven theme packages and the statement that a theme is a layer of custom property overrides
+---
+
+<SystemPage />

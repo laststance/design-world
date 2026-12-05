@@ -17,7 +17,7 @@ export const REPOSITORY_URL = 'https://github.com/laststance/design-world'
 export const LICENCE_LINE = 'Design World · content CC BY 4.0 · code MIT'
 
 /** The page that says which licence covers what, as the footer of every page links it. */
-export const LICENCE_PAGE = { label: 'Licence', path: '/licence' } as const
+const LICENCE_PAGE = { label: 'Licence', path: '/licence' } as const
 
 /** One top-level section of the site, as a navigation list shows it. */
 export interface Section {
@@ -42,6 +42,69 @@ export const SECTIONS: readonly Section[] = [
   { label: 'Exhibitions', path: '/exhibitions' },
   { label: 'About', path: '/about' },
 ]
+
+/**
+ * The pages of the About section, which are written by hand and stand in every build: Principles, the quickstart for
+ * agents and the changelog. The first is the About section's own page ({@link SECTIONS}); the other two are linked
+ * from the footer.
+ *
+ * {@link isLive} in `lib/catalog.ts` judges them live, and {@link footerLinks} lists them for the foot of every page.
+ */
+export const ABOUT_PAGES: readonly Section[] = [
+  { label: 'Principles', path: '/about' },
+  { label: 'For agents', path: '/agents' },
+  { label: 'Changelog', path: '/changelog' },
+]
+
+/**
+ * Says whether a page is in a section: the section's own page, a page below its address, or, for About, one of its
+ * sibling pages at the root (For agents and the Changelog stand at `/agents` and `/changelog`, not below `/about`).
+ *
+ * The top bar and the menu call it to mark the section a page is in ({@link headerSectionLinks}).
+ *
+ * @param route - The route of the page being rendered.
+ * @param section - A section.
+ * @returns Whether the page belongs to the section.
+ *
+ * @example
+ * ```ts
+ * isRouteInSection('/atlas/components/drawer', { label: 'Atlas', path: '/atlas' }) // => true
+ * isRouteInSection('/changelog', { label: 'About', path: '/about' }) // => true
+ * isRouteInSection('/atlases', { label: 'Atlas', path: '/atlas' }) // => false
+ * ```
+ */
+export function isRouteInSection(route: string, section: Section): boolean {
+  const isBelow = route === section.path || route.startsWith(`${section.path}/`)
+  const isAboutPage =
+    section.path === ABOUT_PAGES[0]?.path &&
+    ABOUT_PAGES.some((page) => page.path === route)
+  return isBelow || isAboutPage
+}
+
+/**
+ * Lists the links at the foot of every page: the pages of the About section that are live, then the licence page. The
+ * footer is one more list of links, so it asks whether a page is live as the top bar does and links no page that has
+ * nothing published.
+ *
+ * `blume.config.ts` calls it when Blume loads the configuration, with the catalog's {@link isLive} as the question.
+ *
+ * @param isPageLive - Says whether the page at a path has anything this build shows.
+ * @returns The links in the order they stand: the About pages as {@link ABOUT_PAGES} has them, then the licence.
+ *
+ * @example
+ * ```ts
+ * footerLinks(() => true).map((link) => link.label) // => ['Principles', 'For agents', 'Changelog', 'Licence']
+ * footerLinks(() => false) // => [{ label: 'Licence', href: '/licence' }]
+ * ```
+ */
+export function footerLinks(
+  isPageLive: (path: Section['path']) => boolean,
+): { readonly label: string; readonly href: string }[] {
+  return [
+    ...ABOUT_PAGES.filter((page) => isPageLive(page.path)),
+    LICENCE_PAGE,
+  ].map((page) => ({ label: page.label, href: page.path }))
+}
 
 /**
  * Lists the sections a navigation list may link to, so that no list links to a section with nothing published.

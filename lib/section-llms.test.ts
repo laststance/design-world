@@ -178,3 +178,25 @@ test('llms.txt names no section file while no page stands below a section: the a
   // Assert
   expect(named).toEqual([])
 })
+
+test('a build writes no full file for a section that is one page of its own: the page at the section’s address is no page below it, and llms.txt would not name the file', () => {
+  // Arrange
+  const output = mkdtempSync(join(tmpdir(), 'design-world-section-llms-'))
+  onTestFinished(() => {
+    rmSync(output, { recursive: true })
+  })
+  mkdirSync(join(output, 'about'), { recursive: true })
+  writeFileSync(
+    join(output, 'about.md'),
+    '---\ntitle: Principles\n---\n\nWhat the site is for.\n',
+  )
+
+  // Act
+  const written = writeSectionLlmsFiles(output, [
+    { label: 'About', path: '/about' },
+  ])
+
+  // Assert
+  expect(written).toEqual([])
+  expect(existsSync(join(output, 'about/llms-full.txt'))).toBe(false)
+})

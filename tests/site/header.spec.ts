@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-test('the top bar links the sections that have something published, in the order of the sections, and marks Atlas as the section of an entry page', async ({
+test('the top bar links the sections that have something published, in the order of the sections, About among them, and marks Atlas as the section of an entry page', async ({
   page,
 }) => {
   // Arrange
@@ -12,13 +12,29 @@ test('the top bar links the sections that have something published, in the order
     .locator('[data-blume-header]')
     .getByRole('navigation', { name: 'Sections' })
     .getByRole('link')
-  const published = ['Decisions', 'Atlas', 'Variants']
+  const published = [
+    'Decisions',
+    'Atlas',
+    'Variants',
+    'Systems',
+    'Galleries',
+    'Exhibitions',
+    'About',
+  ]
   const labels = (await sectionLinks.allInnerTexts()).filter((label) =>
     published.includes(label),
   )
 
   // Assert
-  expect(labels).toEqual(['Decisions', 'Atlas', 'Variants'])
+  expect(labels).toEqual([
+    'Decisions',
+    'Atlas',
+    'Variants',
+    'Systems',
+    'Galleries',
+    'Exhibitions',
+    'About',
+  ])
   await expect(sectionLinks.getByText('Decisions')).toHaveAttribute(
     'href',
     '/decisions',
@@ -26,6 +42,14 @@ test('the top bar links the sections that have something published, in the order
   await expect(sectionLinks.getByText('Variants')).toHaveAttribute(
     'href',
     '/variants',
+  )
+  await expect(sectionLinks.getByText('Galleries')).toHaveAttribute(
+    'href',
+    '/galleries',
+  )
+  await expect(sectionLinks.getByText('Systems')).toHaveAttribute(
+    'href',
+    '/systems',
   )
   await expect(sectionLinks.getByText('Atlas')).toHaveAttribute(
     'href',
@@ -36,6 +60,16 @@ test('the top bar links the sections that have something published, in the order
     'true',
   )
   await expect(sectionLinks.getByText('Decisions')).not.toHaveAttribute(
+    'aria-current',
+  )
+  await expect(sectionLinks.getByText('Galleries')).not.toHaveAttribute(
+    'aria-current',
+  )
+  await expect(sectionLinks.getByText('About')).toHaveAttribute(
+    'href',
+    '/about',
+  )
+  await expect(sectionLinks.getByText('About')).not.toHaveAttribute(
     'aria-current',
   )
 })

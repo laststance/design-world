@@ -35,6 +35,7 @@ import '../entry/entry-page.css'
 import EntrySection from '../entry/EntrySection.astro'
 import EntrySources from '../entry/EntrySources.astro'
 import PageActionsRow from '../page-actions/PageActionsRow.astro'
+import '../page-opening/page-opening.css'
 import { decisionContents } from './article-sections.ts'
 import './decision-page.css'
 import { decisionPageView } from './decision-view.ts'
@@ -50,11 +51,11 @@ const contents = decisionContents(articleHtml)
 ---
 
 <div class="decision-page" data-decision-page>
-  <div class="decision-opening not-prose">
-    <p class="decision-kicker">Decision</p>
-    <h1 class="decision-title">{decision.title}</h1>
-    <p class="decision-lead">{decision.description}</p>
-    <ul class="decision-facts">
+  <div class="decision-opening page-opening not-prose" data-page-opening>
+    <p class="page-kicker">Decision</p>
+    <h1 class="page-title">{decision.title}</h1>
+    <p class="page-lead">{decision.description}</p>
+    <ul class="page-facts">
       {view.facts.map((fact) => (
         <li>{fact}</li>
       ))}

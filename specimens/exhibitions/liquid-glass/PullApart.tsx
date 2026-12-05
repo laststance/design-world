@@ -1,0 +1,235 @@
+import { useId, useState } from 'react'
+import type { CSSProperties, ReactElement } from 'react'
+
+import { RANGE, SENTENCE } from '../shared/class-names.ts'
+
+import { Backdrop } from './Backdrop.tsx'
+import { GLASS_LAYERS } from './glass-layers.ts'
+import type { LayerId } from './glass-layers.ts'
+
+/** The id of one pane of the stack: the backdrop under the glass, or one layer of the glass. */
+type PaneId = 'backdrop' | LayerId
+
+/** The panes in the order they are painted, from the bottom: the backdrop, the shadow under the glass, then the glass. */
+const PANE_ORDER: readonly PaneId[] = [
+  'backdrop',
+  'shadow',
+  'blur',
+  'tint',
+  'highlight',
+  'edge',
+]
+
+/** What the backdrop adds, in the words of the list beside the stack. */
+const BACKDROP_PANE = {
+  name: 'Backdrop',
+  adds: 'The content under the glass. It stays sharp and solid: glass is for controls, never for content.',
+}
+
+/** How far apart two panes are at full pull, in pixels. */
+const FULL_PULL_GAP_PX = 62
+
+/** How far the stack leans at full pull, in degrees: a flat picture at no pull, a tilted pile at full pull. */
+const FULL_PULL_TILT_DEG = 58
+const FULL_PULL_TURN_DEG = -24
+
+/** The pull the piece starts at, in percent. */
+const FIRST_PULL = 60
+
+/** Where the glass sits in the picture, as shares of its box, so that every pane of the glass shares one place. */
+const CARD = { left: 12, top: 24, width: 76, height: 50 }
+
+/** The corner radius of the glass, as a share of its box. */
+const CARD_RADIUS = '22% / 38%'
+
+/** The shadow of the glass, and the highlight's line and fade, as the "Turn each layer on and off" piece paints them. */
+const SHADOW = '0 18px 40px rgb(5 8 40 / 55%)'
+const HIGHLIGHT_GRADIENT =
+  'linear-gradient(180deg, rgb(255 255 255 / 40%), rgb(255 255 255 / 0%) 55%)'
+
+/**
+ * Gives the box of the glass inside a pane, as inline style: every pane of the glass puts its layer in the same box.
+ *
+ * @returns The style that places the box.
+ */
+function cardBox(): CSSProperties {
+  return {
+    position: 'absolute',
+    left: `${CARD.left}%`,
+    top: `${CARD.top}%`,
+    width: `${CARD.width}%`,
+    height: `${CARD.height}%`,
+    borderRadius: CARD_RADIUS,
+  }
+}
+
+/**
+ * Draws what one pane of the stack paints: the backdrop, or one layer of the glass alone, in the box of the glass.
+ * The blur pane paints a blurred copy of the backdrop cut to the glass, which is what `backdrop-filter` shows there.
+ *
+ * @param props - The pane.
+ * @returns What the pane paints.
+ */
+function PanePicture({ id }: { readonly id: PaneId }): ReactElement {
+  // The backdrop is the picture itself
+  if (id === 'backdrop') {
+    return <Backdrop id="vivid" />
+  }
+  // The blur pane paints a blurred cut of the backdrop
+  if (id === 'blur') {
+    // The copy covers the whole picture, put back where it was: minus the glass's own offset, scaled to its size
+    return (
+      <div className="overflow-hidden" style={cardBox()}>
+        <div
+          className="absolute"
+          style={{
+            left: `${(-CARD.left / CARD.width) * 100}%`,
+            top: `${(-CARD.top / CARD.height) * 100}%`,
+            width: `${(100 / CARD.width) * 100}%`,
+            height: `${(100 / CARD.height) * 100}%`,
+            filter: 'blur(10px) saturate(170%)',
+          }}
+        >
+          <Backdrop id="vivid" />
+        </div>
+      </div>
+    )
+  }
+  const layerStyle: Readonly<
+    Record<Exclude<PaneId, 'backdrop' | 'blur'>, CSSProperties>
+  > = {
+    tint: { background: 'rgb(255 255 255 / 14%)' },
+    highlight: {
+      backgroundImage: HIGHLIGHT_GRADIENT,
+      boxShadow: 'inset 0 1px 0 rgb(255 255 255 / 70%)',
+    },
+    edge: { border: '1px solid rgb(255 255 255 / 70%)' },
+    shadow: { boxShadow: SHADOW },
+  }
+  return <div style={{ ...cardBox(), ...layerStyle[id] }} />
+}
+
+/**
+ * Gives the words of a pane: the name and what it adds.
+ *
+ * @param id - The pane.
+ * @returns The name and the sentence.
+ */
+function wordsOfPane(id: PaneId): { name: string; adds: string } {
+  // The backdrop has words of its own; each layer of the glass has its own in GLASS_LAYERS
+  if (id === 'backdrop') {
+    return BACKDROP_PANE
+  }
+  const layer = GLASS_LAYERS.find((candidate) => candidate.id === id)
+  return layer ?? BACKDROP_PANE
+}
+
+/**
+ * "Pull the layers apart": a stack of six panes, the backdrop and the five layers of the glass, that lies flat at no
+ * pull, and as the range is pulled tilts and separates, so that each layer can be seen alone. At no pull the stack is the
+ * glass look whole: the same layers, painted one over the other.
+ *
+ * Operable by mouse, keyboard and touch: the pull is a native range input of 44px, which takes the arrow keys, Home and
+ * End, and a finger. Nothing moves by itself and nothing animates: the stack changes only as the reader pulls, so a
+ * reader who asked for less motion sees the same piece. The picture is hidden from assistive technology; the list
+ * beside it holds the same six layers in words, from the top of the pile to the bottom.
+ *
+ * Rendered by `pages/exhibitions/_PieceWithHost.astro` through the piece host, for the piece
+ * `liquid-glass-layer-by-layer--pull-apart`.
+ *
+ * @returns The piece.
+ *
+ * @example
+ * ```tsx
+ * <PullApart />
+ * ```
+ */
+export default function PullApart(): ReactElement {
+  const [pull, setPull] = useState(FIRST_PULL)
+  const rangeId = useId()
+  const share = pull / 100
+  return (
+    <div
+      className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]"
+      data-piece="pull-apart"
+      data-pull={pull}
+    >
+      <div>
+        <div
+          aria-hidden="true"
+          className="relative h-[400px] overflow-hidden rounded-[14px] bg-[var(--s1)]"
+          style={{ perspective: '1400px' }}
+        >
+          <div
+            className="absolute left-1/2 top-1/2 h-[220px] w-[min(78%,420px)]"
+            style={{
+              transform: `translate(-50%, -50%) rotateX(${share * FULL_PULL_TILT_DEG}deg) rotateZ(${share * FULL_PULL_TURN_DEG}deg)`,
+              transformStyle: 'preserve-3d',
+            }}
+          >
+            {PANE_ORDER.map((id, index) => (
+              <div
+                className="absolute inset-0 rounded-[14px]"
+                data-pane={id}
+                key={id}
+                style={{
+                  transform: `translateZ(${index * share * FULL_PULL_GAP_PX}px)`,
+                  outline:
+                    pull > 0 ? '1px dashed rgb(255 255 255 / 40%)' : 'none',
+                }}
+              >
+                <PanePicture id={id} />
+                <span className="absolute left-2 top-2 rounded-full bg-[var(--s2)] px-2 text-[13px] leading-5 text-[var(--fg)]">
+                  {index + 1}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="mt-3">
+          <label
+            className="flex items-baseline justify-between text-[14px] text-[var(--fg-2)]"
+            htmlFor={rangeId}
+          >
+            <span>Pull apart</span>
+            <span className="tabular-nums text-[16px] text-[var(--fg)]">
+              {pull}%
+            </span>
+          </label>
+          <input
+            aria-valuetext={`${pull} percent apart`}
+            className={RANGE}
+            id={rangeId}
+            max={100}
+            min={0}
+            onChange={(event) => {
+              setPull(Number(event.currentTarget.value))
+            }}
+            step={1}
+            type="range"
+            value={pull}
+          />
+        </div>
+      </div>
+
+      <ol className="flex flex-col gap-3">
+        {PANE_ORDER.map((id, index) => ({ id, number: index + 1 }))
+          .reverse()
+          .map(({ id, number }) => {
+            const words = wordsOfPane(id)
+            return (
+              <li className={SENTENCE} key={id}>
+                <span className="mr-2 inline-block min-w-6 rounded-full bg-[var(--s3)] px-2 text-center text-[13px] leading-6 text-[var(--fg)]">
+                  {number}
+                </span>
+                <span className="font-medium text-[var(--fg)]">
+                  {words.name}.
+                </span>{' '}
+                {words.adds}
+              </li>
+            )
+          })}
+      </ol>
+    </div>
+  )
+}
