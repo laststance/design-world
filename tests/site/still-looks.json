@@ -256,6 +256,8 @@
   "variants/neumorphism/neumorphism--states.narrow.png": "ab115601241c9e66",
   "variants/neutral-colors/neutral-colors--states.png": "289eff9e22c32d58",
   "variants/neutral-colors/neutral-colors--states.narrow.png": "ea1ed16c7516dd7f",
+  "variants/node-graph/node-graph--canvas.png": "e5436d7bef6262c5",
+  "variants/node-graph/node-graph--canvas.narrow.png": "bba15cf74c910c05",
   "variants/one-time-code-input/one-time-code-input--states.png": "efda5a1e919c2cee",
   "variants/one-time-code-input/one-time-code-input--states.narrow.png": "bf2f7dfe874e4590",
   "variants/outline-view/outline-view--states.png": "49c774808a239b50",
