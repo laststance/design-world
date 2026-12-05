@@ -487,9 +487,10 @@ test('every state of the three dots and of its menu is named on the key, each wi
   await openPage(page)
 
   // Assert
+  // The section is found by its attribute: a role with a name makes Playwright read the reflected ARIA properties of the
+  // page's menu, which crashes Firefox's content process (Mozilla bug 2090055)
   const names = await page
-    .getByRole('region', { name: 'States' })
-    .getByRole('heading', { level: 3 })
+    .locator('section[aria-labelledby="states-heading"] h3')
     .allTextContents()
   expect(names).toEqual([
     'Rest',

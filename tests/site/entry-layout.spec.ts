@@ -107,46 +107,48 @@ for (const part of pagesInParts(entryStates().map(({ address }) => address))) {
   })
 }
 
-test('at 1024, 1280, 1440 and 1920 px the stage draws the window at 0.85 of its size or more, or does not scale it', async ({
-  page,
-}) => {
-  // Arrange
-  await page.goto('/atlas/components/drawer')
-  const scaleOfFrame = async (): Promise<number> =>
-    page.evaluate(() => {
-      const frame = document.querySelector('iframe.stage-frame')
-      return frame === null
-        ? 0
-        : Math.round(
-            (frame.getBoundingClientRect().width / frame.clientWidth) * 1000,
-          ) / 1000
-    })
-  const found: string[] = []
+test(
+  'at 1024, 1280, 1440 and 1920 px the stage draws the window at 0.85 of its size or more, or does not scale it',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.goto('/atlas/components/drawer')
+    const scaleOfFrame = async (): Promise<number> =>
+      page.evaluate(() => {
+        const frame = document.querySelector('iframe.stage-frame')
+        return frame === null
+          ? 0
+          : Math.round(
+              (frame.getBoundingClientRect().width / frame.clientWidth) * 1000,
+            ) / 1000
+      })
+    const found: string[] = []
 
-  // Act
-  // A test for each width, so that the width that fails names itself
-  for (const { width, scale } of [
-    { width: 1024, scale: 1 },
-    { width: 1280, scale: 0.914 },
-    { width: 1440, scale: 1 },
-    { width: 1920, scale: 1 },
-  ]) {
-    await page.setViewportSize({ width, height: 900 })
-    // The island measures the stage again after a resize
-    await expect.poll(scaleOfFrame).toBe(scale)
-    found.push(
-      `${String(width)}: ${await page.locator('.stage-view').getAttribute('data-layout')} ${String(await scaleOfFrame())}`,
-    )
-  }
+    // Act
+    // A test for each width, so that the width that fails names itself
+    for (const { width, scale } of [
+      { width: 1024, scale: 1 },
+      { width: 1280, scale: 0.914 },
+      { width: 1440, scale: 1 },
+      { width: 1920, scale: 1 },
+    ]) {
+      await page.setViewportSize({ width, height: 900 })
+      // The island measures the stage again after a resize
+      await expect.poll(scaleOfFrame).toBe(scale)
+      found.push(
+        `${String(width)}: ${await page.locator('.stage-view').getAttribute('data-layout')} ${String(await scaleOfFrame())}`,
+      )
+    }
 
-  // Assert
-  expect(found).toEqual([
-    '1024: unscaled 1',
-    '1280: scaled 0.914',
-    '1440: scaled 1',
-    '1920: scaled 1',
-  ])
-})
+    // Assert
+    expect(found).toEqual([
+      '1024: unscaled 1',
+      '1280: scaled 0.914',
+      '1440: scaled 1',
+      '1920: scaled 1',
+    ])
+  },
+)
 
 test('at 1280 the text of the running Drawer specimen is drawn at 10 px or more when the specimen sets it at 12 px or more', async ({
   page,
@@ -474,40 +476,38 @@ test('on a phone "Kept because" stays on one line in its row of Variants', async
   expect(lines).toEqual([1, 1, 1])
 })
 
-test('"Copy page" keeps its width and "Report a problem" stays where it is while the label reads "Copied!"', async ({
-  browser,
-}) => {
-  // Arrange
-  const context = await browser.newContext({
-    viewport: PHONE,
-    hasTouch: true,
-    permissions: ['clipboard-read', 'clipboard-write'],
+test.describe('on a phone with a touch screen', () => {
+  // The project's own context grants the clipboard permissions its browser has (Chromium both, WebKit read, Firefox none)
+  test.use({ viewport: PHONE, hasTouch: true })
+
+  test('"Copy page" keeps its width and "Report a problem" stays where it is while the label reads "Copied!"', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/atlas/components/drawer')
+    const measure = async (): Promise<{ width: number; reportLeft: number }> =>
+      page.evaluate(() => ({
+        width: Math.round(
+          (
+            document.querySelector('[data-blume-copy-page]') ?? document.body
+          ).getBoundingClientRect().width,
+        ),
+        reportLeft: Math.round(
+          (
+            document.querySelector('.entry-report') ?? document.body
+          ).getBoundingClientRect().left,
+        ),
+      }))
+    const before = await measure()
+
+    // Act
+    await page.locator('[data-blume-copy-page]').click()
+    await expect(page.locator('[data-blume-copy-label]')).toHaveText('Copied!')
+    const during = await measure()
+
+    // Assert
+    expect(during).toEqual(before)
   })
-  const page = await context.newPage()
-  await page.goto('/atlas/components/drawer')
-  const measure = async (): Promise<{ width: number; reportLeft: number }> =>
-    page.evaluate(() => ({
-      width: Math.round(
-        (
-          document.querySelector('[data-blume-copy-page]') ?? document.body
-        ).getBoundingClientRect().width,
-      ),
-      reportLeft: Math.round(
-        (
-          document.querySelector('.entry-report') ?? document.body
-        ).getBoundingClientRect().left,
-      ),
-    }))
-  const before = await measure()
-
-  // Act
-  await page.locator('[data-blume-copy-page]').click()
-  await expect(page.locator('[data-blume-copy-label]')).toHaveText('Copied!')
-  const during = await measure()
-  await context.close()
-
-  // Assert
-  expect(during).toEqual(before)
 })
 
 test('a pill with an icon at its start has 14 px before the icon and 16 px after its words: the icon side is 2 px lighter', async ({

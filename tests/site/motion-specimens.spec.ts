@@ -462,7 +462,7 @@ test.describe('stacking-cards, Deck', () => {
   const PAGE = 'stacking-cards--deck'
   const READOUT = '[data-stack-readout]'
 
-  test('a wheel scroll in the box sticks each card in turn and covers the one before it', async ({
+  test('scrolling in the box sticks each card in turn and covers the one before it', async ({
     page,
   }) => {
     // Arrange
@@ -471,12 +471,13 @@ test.describe('stacking-cards, Deck', () => {
     const scroller = page.getByRole('region', {
       name: /Cards of a seed-saving/,
     })
-    const box = await boxOf(scroller)
     await expect(page.locator(READOUT)).toHaveText('Card 1 of 4 is on top.')
 
     // Act
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
-    await page.mouse.wheel(0, 450)
+    // The scroll is made by the box's own call: an iPhone and an iPad have no mouse wheel (mobile WebKit takes none)
+    await scroller.evaluate((element) => {
+      element.scrollBy({ top: 450, behavior: 'instant' })
+    })
 
     // Assert
     await expect(page.locator(READOUT)).toHaveText('Card 2 of 4 is on top.')
@@ -492,7 +493,9 @@ test.describe('stacking-cards, Deck', () => {
       'data-card-status',
       'arriving',
     )
-    await page.mouse.wheel(0, 500)
+    await scroller.evaluate((element) => {
+      element.scrollBy({ top: 500, behavior: 'instant' })
+    })
     await expect(page.locator(READOUT)).toHaveText('Card 4 of 4 is on top.')
   })
 
@@ -648,15 +651,18 @@ test.describe('back-to-top, Article', () => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await openSpecimen(page, PAGE)
     const scroller = page.getByRole('region', { name: 'Article, scrollable' })
-    const box = await boxOf(scroller)
     await expect(page.locator(BUTTON)).toHaveCount(0)
 
     // Act
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
-    await page.mouse.wheel(0, 300)
+    // The scroll is made by the box's own call: an iPhone and an iPad have no mouse wheel (mobile WebKit takes none)
+    await scroller.evaluate((element) => {
+      element.scrollBy({ top: 300, behavior: 'instant' })
+    })
     await page.waitForTimeout(200)
     const countBeforeOneScreen = await page.locator(BUTTON).count()
-    await page.mouse.wheel(0, 400)
+    await scroller.evaluate((element) => {
+      element.scrollBy({ top: 400, behavior: 'instant' })
+    })
     await expect(
       page.getByRole('button', { name: 'Back to top' }),
     ).toBeVisible()

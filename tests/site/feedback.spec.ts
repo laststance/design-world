@@ -1,5 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
+import { waitForArrivalToEnd } from './arrival-settled.ts'
+
 /** The shade of a pressed control: `--press-brightness`, as the browser computes the filter. */
 const PRESSED_FILTER = 'brightness(0.82)'
 
@@ -99,8 +101,15 @@ for (const motion of ['no-preference', 'reduce'] as const) {
       await page.emulateMedia({ reducedMotion: motion })
       await page.setViewportSize({ width: 1280, height: 900 })
       await page.goto(address)
+      // The blocks of the page rise into place after the load: the pointer is aimed at where a control stays
+      await waitForArrivalToEnd(page)
       const control = find(page)
       await control.scrollIntoViewIfNeeded()
+      // A link that the pointer leaves with the button down is dragged by the browser, and Firefox keeps its press (`:active`)
+      // until the drag ends, which a script's release does not do: the test lets go of a press, not of a drag
+      await control.evaluate((element) => {
+        element.setAttribute('draggable', 'false')
+      })
       const box = await control.boundingBox()
       // A control the page does not show cannot be pressed
       if (box === null) {
@@ -150,6 +159,8 @@ test('the give of a press, what is on the control drawn at 0.96 of its size, mov
     })
     const page = await context.newPage()
     await page.goto('/atlas/components/drawer')
+    // The blocks of the page rise into place after the load: the pointer is aimed at where a control stays
+    await waitForArrivalToEnd(page)
     const copyPage = page.getByRole('button', { name: 'Copy page' })
     // The page's actions stand under the first screen: the pointer presses what is in view
     await copyPage.scrollIntoViewIfNeeded()
