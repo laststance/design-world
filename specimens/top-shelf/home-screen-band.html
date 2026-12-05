@@ -349,9 +349,27 @@
     color: #b3b3b3;
   }
 
+  /* One unit, a hundredth of the width of the drawing: the figure or the cell that holds a television, a strip or a page
+     is the container, and each of them says its width once, as a length (registered, so that it computes to pixels and
+     inherits as pixels). Every size inside is a share of it. A size written in `cqw` is a size that the container
+     decides, so each layout of the page asks the container again for every one of them: with forty-nine of them in
+     eight containers the page took a third of a second to lay out on one machine and a second on another, and its
+     script could not report it ready before that. */
+  @property --u {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+  }
+  .sp .fig:has(> :is(.tv, .strip, .page)),
+  .sp .cell:has(> :is(.tv, .strip, .page)) {
+    container-type: inline-size;
+  }
+  .sp :is(.tv, .strip, .page) {
+    --u: 1cqw;
+  }
+
   /* The television: a 16:9 screen. Every size inside is a share of its width, so the drawing scales. */
   .sp .tv {
-    container-type: inline-size;
     position: relative;
     display: grid;
     grid-template-rows: 56fr 44fr;
@@ -369,17 +387,17 @@
     display: grid;
     align-content: end;
     justify-items: start;
-    gap: 1.5cqw;
+    gap: calc(var(--u) * 1.5);
     min-width: 0;
-    padding: 3cqw 6cqw;
+    padding: calc(var(--u) * 3) calc(var(--u) * 6);
     overflow: hidden;
   }
   .sp .shelf::before {
     content: '';
     position: absolute;
-    top: -14cqw;
-    right: -8cqw;
-    width: 38cqw;
+    top: calc(var(--u) * -14);
+    right: calc(var(--u) * -8);
+    width: calc(var(--u) * 38);
     aspect-ratio: 1;
     border-radius: 50%;
     background: rgb(255 255 255 / 0.14);
@@ -395,21 +413,21 @@
   }
   .sp .say {
     position: relative;
-    padding: 1cqw 3cqw;
+    padding: calc(var(--u) * 1) calc(var(--u) * 3);
     border-radius: 999px;
     background: #141414;
     color: #f5f5f5;
-    font-size: max(0.75rem, 4.6cqw);
+    font-size: max(0.75rem, calc(var(--u) * 4.6));
     font-weight: 600;
     line-height: 1.2;
   }
   .sp .go {
     position: relative;
-    padding: 0.6cqw 3cqw;
+    padding: calc(var(--u) * 0.6) calc(var(--u) * 3);
     border-radius: 999px;
     background: #e6eeff;
     color: #1a2438;
-    font-size: max(0.75rem, 3.4cqw);
+    font-size: max(0.75rem, calc(var(--u) * 3.4));
     font-weight: 600;
     line-height: 1.2;
   }
@@ -425,7 +443,7 @@
   .sp .none {
     position: relative;
     color: #b3b3b3;
-    font-size: max(0.75rem, 3.6cqw);
+    font-size: max(0.75rem, calc(var(--u) * 3.6));
     line-height: 1.2;
   }
 
@@ -433,7 +451,7 @@
   .sp .shelf.inset {
     align-content: stretch;
     justify-items: stretch;
-    padding: 3cqw 6cqw 0;
+    padding: calc(var(--u) * 3) calc(var(--u) * 6) 0;
     background: #0f0f0f;
   }
   .sp .shelf.inset::before {
@@ -444,20 +462,20 @@
     display: grid;
     align-content: end;
     justify-items: start;
-    gap: 1cqw;
-    padding: 2cqw 3cqw;
-    border-radius: 2cqw 2cqw 0 0;
+    gap: calc(var(--u) * 1);
+    padding: calc(var(--u) * 2) calc(var(--u) * 3);
+    border-radius: calc(var(--u) * 2) calc(var(--u) * 2) 0 0;
   }
   .sp .dots {
     position: absolute;
-    right: 3cqw;
-    bottom: 2cqw;
+    right: calc(var(--u) * 3);
+    bottom: calc(var(--u) * 2);
     display: flex;
-    gap: 1cqw;
+    gap: calc(var(--u) * 1);
   }
   .sp .d {
-    width: 1.6cqw;
-    height: 1.6cqw;
+    width: calc(var(--u) * 1.6);
+    height: calc(var(--u) * 1.6);
     border-radius: 50%;
     background: rgb(255 255 255 / 0.45);
   }
@@ -469,7 +487,7 @@
   .sp .shelf.sect {
     align-content: center;
     justify-items: stretch;
-    gap: 1cqw;
+    gap: calc(var(--u) * 1);
     background: #1a1a22;
   }
   .sp .shelf.sect::before {
@@ -477,27 +495,27 @@
   }
   .sp .lbl {
     color: #d4d4d4;
-    font-size: max(0.75rem, 3.6cqw);
+    font-size: max(0.75rem, calc(var(--u) * 3.6));
     font-weight: 600;
     line-height: 1.2;
   }
   .sp .items {
     display: flex;
-    gap: 3cqw;
+    gap: calc(var(--u) * 3);
   }
   .sp .it {
     display: grid;
     flex: 1 1 0;
-    gap: 0.6cqw;
+    gap: calc(var(--u) * 0.6);
     min-width: 0;
     color: #b3b3b3;
-    font-size: max(0.75rem, 3cqw);
+    font-size: max(0.75rem, calc(var(--u) * 3));
     line-height: 1.2;
   }
   .sp .it i {
     display: block;
-    height: 7cqw;
-    border-radius: 1.2cqw;
+    height: calc(var(--u) * 7);
+    border-radius: calc(var(--u) * 1.2);
   }
   .sp .it.on {
     color: #f5f5f5;
@@ -513,22 +531,22 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 3cqw;
-    padding: 0 4cqw;
+    gap: calc(var(--u) * 3);
+    padding: 0 calc(var(--u) * 4);
   }
   .sp .app {
     display: grid;
     justify-items: center;
-    gap: 0.8cqw;
+    gap: calc(var(--u) * 0.8);
     color: #b3b3b3;
-    font-size: max(0.75rem, 3.4cqw);
+    font-size: max(0.75rem, calc(var(--u) * 3.4));
     line-height: 1.2;
   }
   .sp .app i {
     display: block;
-    width: 12cqw;
-    height: 7.5cqw;
-    border-radius: 1.4cqw;
+    width: calc(var(--u) * 12);
+    height: calc(var(--u) * 7.5);
+    border-radius: calc(var(--u) * 1.4);
   }
   .sp .app.on {
     color: #f5f5f5;
@@ -558,52 +576,50 @@
   /* The safe area: a dashed line inset from the edges. */
   .sp .safe {
     position: absolute;
-    inset: 4cqw;
+    inset: calc(var(--u) * 4);
     border: 1px dashed #f5d76e;
-    border-radius: 1cqw;
+    border-radius: calc(var(--u) * 1);
     pointer-events: none;
   }
   .sp .shelf.edge {
-    padding-left: 1cqw;
+    padding-left: calc(var(--u) * 1);
   }
 
   /* One short line, read from far away. */
   .sp .strip {
-    container-type: inline-size;
     display: grid;
     align-content: center;
     justify-items: start;
     aspect-ratio: 16 / 5;
     min-width: 0;
-    padding: 3cqw 5cqw;
+    padding: calc(var(--u) * 3) calc(var(--u) * 5);
     overflow: hidden;
     border-radius: 8px;
     background: linear-gradient(120deg, #2a2f6b, #7a2f8f 55%, #c25a2a);
   }
   .sp .scrim {
-    padding: 1cqw 3cqw;
-    border-radius: 2cqw;
+    padding: calc(var(--u) * 1) calc(var(--u) * 3);
+    border-radius: calc(var(--u) * 2);
     background: #141414;
     color: #f5f5f5;
     line-height: 1.25;
   }
   .sp .scrim.small {
-    font-size: max(0.75rem, 3cqw);
+    font-size: max(0.75rem, calc(var(--u) * 3));
   }
   .sp .scrim.big {
-    font-size: max(1.25rem, 9cqw);
+    font-size: max(1.25rem, calc(var(--u) * 9));
     font-weight: 600;
   }
 
   /* A content shelf: rows of cards down a page. */
   .sp .page {
-    container-type: inline-size;
     display: grid;
     align-content: space-evenly;
-    gap: 1.5cqw;
+    gap: calc(var(--u) * 1.5);
     aspect-ratio: 16 / 9;
     min-width: 0;
-    padding: 3cqw 0 3cqw 4cqw;
+    padding: calc(var(--u) * 3) 0 calc(var(--u) * 3) calc(var(--u) * 4);
     overflow: hidden;
     border: 1px solid #4a4a4a;
     border-radius: 10px;
@@ -611,23 +627,23 @@
   }
   .sp .crow {
     display: grid;
-    gap: 0.8cqw;
+    gap: calc(var(--u) * 0.8);
   }
   .sp .crow b {
     color: #d4d4d4;
-    font-size: max(0.75rem, 3.4cqw);
+    font-size: max(0.75rem, calc(var(--u) * 3.4));
     font-weight: 500;
     line-height: 1.2;
   }
   .sp .cards {
     display: flex;
-    gap: 2cqw;
+    gap: calc(var(--u) * 2);
     overflow: hidden;
   }
   .sp .cards i {
-    flex: 0 0 24cqw;
-    height: 8cqw;
-    border-radius: 1.4cqw;
+    flex: 0 0 calc(var(--u) * 24);
+    height: calc(var(--u) * 8);
+    border-radius: calc(var(--u) * 1.4);
     background: #3a3a44;
   }
 </style>

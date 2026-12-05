@@ -2,6 +2,7 @@ import { memo } from 'react'
 import type { ReactElement } from 'react'
 
 import { ControlFace } from '../shared/ControlFace.tsx'
+import { ArrowIcon } from '../shared/popup-icons.tsx'
 import { StateKeyList } from '../shared/StateKeyList.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
@@ -105,7 +106,8 @@ function PlainSwap({ why }: PlainSwapProps): ReactElement {
     <span className="flex flex-col">
       <span className="flex items-center gap-1">
         <MiniList isSmall />
-        <span className="text-xs text-neutral-300">→</span>
+        {/* A drawn arrow, never a typed one: the machine's own face draws the character at its own width, which moved the picture beside it */}
+        <ArrowIcon className="size-3 text-neutral-300" direction="right" />
         <MiniDetail isSmall />
       </span>
       <span className={MINI_CAPTION_CLASS}>{why}</span>
