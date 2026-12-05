@@ -1359,7 +1359,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'node-graph.spec.ts': ['@desktop', '@chromium', '@chromium', '@chromium'],
     'scroll-reveal.spec.ts': ['@chromium'],
     'specimen-controls.spec.ts': ['@chromium', '@chromium'],
-    'specimen-fit.spec.ts': ['@chromium', '@chromium'],
+    'specimen-fit.spec.ts': ['@chromium', '@chromium', '@chromium'],
     'specimen-feedback.spec.ts': ['@chromium', '@chromium'],
     'specimen-radii.spec.ts': ['@chromium', '@chromium'],
     'specimen-text.spec.ts': ['@chromium', '@chromium'],

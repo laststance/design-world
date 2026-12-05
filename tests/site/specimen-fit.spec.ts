@@ -331,6 +331,37 @@ function sourceIndentsPrinted(): string[] {
 }
 
 /**
+ * Lists the parts of a static specimen's head that are drawn: its title and the paragraph under it. A page drawn as
+ * the stage frames it has none; the page opened on its own has both.
+ *
+ * It runs in the page.
+ *
+ * @returns The head's parts that are drawn: `h1`, `lead`.
+ *
+ * @example
+ * ```ts
+ * await page.evaluate(headParts) // => ['h1', 'lead']
+ * ```
+ */
+function headParts(): string[] {
+  const root = document.querySelector('.static-specimen .sp')
+  // A React specimen has no head of this kind
+  if (root === null) {
+    return []
+  }
+  const parts: [string, string][] = [
+    ['h1', ':scope > h1'],
+    ['lead', ':scope > .lead'],
+  ]
+  return parts
+    .filter(([, selector]) => {
+      const part = root.querySelector(selector)
+      return part !== null && part.checkVisibility()
+    })
+    .map(([name]) => name)
+}
+
+/**
  * Opens a specimen page and waits until its specimen runs: a rule read before that would pass on an empty page.
  *
  * @param page - The browser's page.
@@ -386,6 +417,34 @@ for (const part of pagesInParts(SPECIMEN_PAGES)) {
       expect(SPECIMEN_PAGES.length).toBeGreaterThan(300)
       // The full list is kept with the run, since an assertion's own message is cut short
       await test.info().attach('problems', { body: found.join('\n') })
+      expect(found).toEqual([])
+    },
+  )
+  test(
+    `a static specimen drawn as the stage frames it starts at its sample, and the page opened on its own keeps its title (${part.name})`,
+    { tag: '@chromium' },
+    async ({ page }) => {
+      // Arrange
+      test.setTimeout(part.addresses.length * MS_PER_PAGE)
+      const found: string[] = []
+
+      // Act
+      for (const address of part.addresses) {
+        await openSpecimen(page, address)
+        const alone = await page.evaluate(headParts)
+        await openSpecimen(page, `${address}?framed=1`)
+        const framed = await page.evaluate(headParts)
+        // A page of its own that has a head has the whole of it
+        if (alone.length > 0 && alone.length !== 2) {
+          found.push(`${address} alone draws only ${alone.join(' and ')}`)
+        }
+        // The framed page has none of it
+        if (framed.length > 0) {
+          found.push(`${address} framed still draws ${framed.join(' and ')}`)
+        }
+      }
+
+      // Assert
       expect(found).toEqual([])
     },
   )

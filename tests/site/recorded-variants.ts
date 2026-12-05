@@ -55,7 +55,7 @@ export function recordedVariants(): VariantData[] {
 export function recordingAtOwnWindow(variant: VariantData): CommittedRecording {
   return {
     path: `variants/${variant.entry}/${variant.id}`,
-    address: `/specimens/${variant.id}?state=${variant.stillState}`,
+    address: `/specimens/${variant.id}?state=${variant.stillState}&framed=1`,
     window: specimenWindowOf(variant.platform),
   }
 }
