@@ -470,7 +470,7 @@
 /* A tab is a pill with no ground of its own: the mark behind the selected one is its ground. */
 [data-entry-page] .stage-tab {
   position: relative;
-  height: 28px;
+  height: calc(var(--hit-mouse) - 2 * var(--space-4));
   padding: 0 var(--space-14);
   background: transparent;
   color: var(--fg-2);
@@ -483,6 +483,17 @@
   z-index: -1;
   border-radius: inherit;
   content: '';
+}
+
+/* With no touch screen a tab is pressed over the 4px of the track above and below it too: 40px high, the height of the
+   track and of every pill beside it (DESIGN.md, "Hit areas"). A part that draws nothing, inside the track. */
+@media not (any-pointer: coarse) {
+  [data-entry-page] .stage-tab::after {
+    position: absolute;
+    inset-block: calc(-1 * var(--space-4));
+    inset-inline: 0;
+    content: '';
+  }
 }
 
 @media (hover: hover) {

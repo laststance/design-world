@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { pressTab } from './tab-key.ts'
+
 test('the top bar links the sections that have something published, in the order of the sections, About among them, and marks Atlas as the section of an entry page', async ({
   page,
 }) => {
@@ -306,6 +308,132 @@ for (const { defaultFontPx, windowWidthPx } of [
     },
   )
 }
+
+// A card: protects = one shape for the focus mark of the whole bar, never cut by the window's top (the review's C11: the
+// name's ring hugged its words at a 2px radius, "Atlas" had a ring 64px tall that left the window by 4px, the pills'
+// rings were capsules); fails_when = a control of the bar is not a pill, or its box lies at the window's top edge; no_claim
+// = the look of the ring (two rings of 2px, tests/site/shell.spec.ts) and the rings of the rest of the page.
+test(
+  "the keyboard's focus mark has one shape on every control of the top bar: a capsule as high as a pill, inside the bar, whole under the window's top",
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('/atlas/components/drawer')
+
+    // Act
+    const rings: {
+      name: string
+      height: number
+      radius: number
+      topOfRing: number
+    }[] = []
+    // Each stop of the bar from the site's name to "GitHub", the last control of the bar
+    for (let stops = 0; stops < 14; stops += 1) {
+      await pressTab(page)
+      const ring = await page.evaluate(() => {
+        const element = document.activeElement
+        // The focus is on an element of the page, or on nothing at all
+        if (!(element instanceof HTMLElement)) {
+          return null
+        }
+        const box = element.getBoundingClientRect()
+        const style = getComputedStyle(element)
+        return {
+          isInTheBar: element.closest('[data-blume-header]') !== null,
+          name: element.textContent.trim() || element.localName,
+          height: Math.round(box.height),
+          radius: Number.parseFloat(style.borderTopLeftRadius),
+          // The white ring stands 2px off the box and is 2px wide: 4px past the box's top edge
+          topOfRing: Math.round(box.top) - 4,
+        }
+      })
+      // The skip link is the first stop, and the page tree follows the bar
+      if (ring?.isInTheBar) {
+        rings.push(ring)
+      }
+    }
+
+    // Assert
+    expect(rings.map(({ name }) => name)).toEqual(
+      [
+        'Design World',
+        'Decisions',
+        'Atlas',
+        'Variants',
+        'Systems',
+        'Galleries',
+        'Exhibitions',
+        'About',
+        '',
+        'GitHub',
+      ].map((name) => name || 'button'),
+    )
+    // One height for all of them, and a capsule: a radius of half the height or more
+    expect(new Set(rings.map(({ height }) => height))).toEqual(new Set([40]))
+    expect(rings.filter(({ radius, height }) => radius < height / 2)).toEqual(
+      [],
+    )
+    // No ring leaves the window at the top
+    expect(rings.filter(({ topOfRing }) => topOfRing < 0)).toEqual([])
+  },
+)
+
+// A card: protects = the bar answers the pointer in one time (the review's C13: the site's name did not answer at all,
+// the sections underlined at once, the pills faded over 150ms); fails_when = a control of the bar shows no change under
+// the pointer, or changes over another time than --dur-hint; no_claim = the press (tests/site/feedback.spec.ts).
+test(
+  "every control of the top bar answers the pointer, the site's name too, with a change that fades in over 150ms",
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.goto('/atlas/components/drawer')
+    const controls = [
+      page.locator('.site-name'),
+      page
+        .locator('[data-blume-header]')
+        .getByRole('navigation', { name: 'Sections' })
+        .getByRole('link', { name: 'Variants' }),
+      page.locator('[data-blume-search-open]'),
+      page.locator('.github'),
+    ]
+
+    // Act
+    const answers: { shows: boolean; times: string[] }[] = []
+    // Each control, with the pointer away and then on it
+    for (const control of controls) {
+      await page.mouse.move(640, 400)
+      await page.waitForTimeout(250)
+      const before = await control.evaluate((element) => {
+        const style = getComputedStyle(element)
+        return `${style.backgroundColor} ${style.color}`
+      })
+      await control.hover()
+      await page.waitForTimeout(250)
+      const after = await control.evaluate((element) => {
+        const style = getComputedStyle(element)
+        return {
+          look: `${style.backgroundColor} ${style.color}`,
+          times: style.transitionDuration.split(', '),
+        }
+      })
+      answers.push({
+        shows: after.look !== before,
+        times: [...new Set(after.times)],
+      })
+    }
+
+    // Assert
+    expect(answers).toEqual([
+      { shows: true, times: ['0.15s'] },
+      { shows: true, times: ['0.15s'] },
+      { shows: true, times: ['0.15s'] },
+      { shows: true, times: ['0.15s'] },
+    ])
+  },
+)
 
 test.describe('without scripts', () => {
   test.use({ javaScriptEnabled: false })
