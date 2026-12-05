@@ -1,0 +1,14 @@
+{
+  "id": "node-graph--canvas",
+  "entry": "node-graph",
+  "title": "Canvas",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Four nodes on a canvas that move, rename and delete by mouse, finger and keyboard, and lines that are drawn between ports and refused with a reason, with every state held still and named under the canvas.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "node-graph/Canvas.tsx",
+  "position": 1,
+  "siteKinds": ["product-app"]
+}

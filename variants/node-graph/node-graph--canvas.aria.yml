@@ -1,0 +1,80 @@
+- main:
+  - heading "Signal graph" [level=1]
+  - group "Graph tools":
+    - button "Add Tone"
+    - button "Add Mix"
+    - button "Add Speaker"
+    - button "Rename" [disabled]
+    - button "Delete" [disabled]
+  - button "Tone 1 Source"
+  - text: Out Joined
+  - button "Tone 1 output, 1 line"
+  - button "Tone 2 Source"
+  - text: Out Free
+  - button "Tone 2 output, no line"
+  - button "Mix 1 Mixer"
+  - text: A Joined
+  - button "Mix 1 input A, 1 line"
+  - text: B Free
+  - button "Mix 1 input B, no line"
+  - text: Out Joined
+  - button "Mix 1 output, 1 line"
+  - button "Speaker 1 Output"
+  - text: In Joined
+  - button "Speaker 1 input, 1 line"
+  - button "Line from Tone 1 output to Mix 1 input A"
+  - button "Line from Mix 1 output to Speaker 1 input"
+  - paragraph:
+    - text: "State:"
+    - strong: Idle
+  - status: Ready. Drag a node by its title, or draw a line from one port to another.
+  - region "How to work it":
+    - heading "How to work it" [level=2]
+    - list:
+      - listitem: "Mouse or finger: drag a node by its title. Drag from a port to another port to draw a line, or click one port and then the other."
+      - listitem: "Keyboard: Tab to a node, then the arrow keys move it, Space selects it, Enter renames it and Delete removes it."
+      - listitem: "Keyboard line: press Enter on a port, Tab to another port and press Enter again. Escape cancels."
+      - listitem: A line’s diamond handle selects the line, and Delete removes it.
+    - paragraph: Space selects. Arrow keys move. Enter renames. Delete removes.
+    - paragraph: Enter starts a line here, or joins the line you started. Escape cancels.
+    - paragraph: Space selects. Delete removes.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the graph, held still and named. Use the canvas above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Idle" [level=3]
+        - paragraph: "Nobody is touching anything: nodes stand still, free ports are hollow, and the status line says Idle."
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over a node’s title or a port: the title’s surface and the port’s ring get lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is on a node, a port or a line’s handle: a white outline stands off its edge."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: "A mouse button or a finger is down on a node’s title or a port: the title turns darker."
+      - listitem:
+        - heading "Selected" [level=3]
+        - paragraph: A node has a white ring and says Selected under its name. A selected line has a thick white stroke and a filled diamond.
+      - listitem:
+        - heading "Disabled" [level=3]
+        - paragraph: "Rename and Delete cannot act while nothing is selected: they are dimmed, and Tab skips them."
+      - listitem:
+        - heading "Dragging a node" [level=3]
+        - paragraph: The node taken by a pointer is dimmed, has a deep shadow and says Dragging; its lines follow it. Escape puts it back.
+      - listitem:
+        - heading "Drawing a line" [level=3]
+        - paragraph: A line is on its way from a port with a white ring that says Start. A dashed curve follows the pointer, and every other port says Can join or Cannot join.
+      - listitem:
+        - heading "Valid drop target" [level=3]
+        - paragraph: "The port under the line takes it: a green ring and the words Drop here. Letting go joins the two ports."
+      - listitem:
+        - heading "Refused drop target" [level=3]
+        - paragraph: "The port under the line refuses it: a dashed red ring and the word Refused. The status line says why: the port is itself, the same kind, already taken, or the line would loop."
+      - listitem:
+        - heading "Connected" [level=3]
+        - paragraph: "Two ports are joined by a line: both dots are filled, the new line is thick and green until the next step, and the status line says Connected."
+      - listitem:
+        - heading "Empty graph" [level=3]
+        - paragraph: With no node left the canvas says so in a dashed box, and the Add buttons are the way on.

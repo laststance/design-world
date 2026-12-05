@@ -1,0 +1,102 @@
+---
+title: Node graph
+description: A node graph is a canvas of movable boxes called nodes that a person joins with lines from one port to another, so that the lines themselves say what feeds what.
+type: term
+mode: wide
+area: components
+otherNames:
+  - Node-based editor
+  - Node editor
+  - Node-based UI
+  - Flow editor
+describedAs:
+  - boxes on a canvas that you join with lines
+  - a diagram where you drag wires between little boxes
+  - the screen in a sound or shader tool with boxes and cables between them
+  - blocks with a dot on each side that you pull a line out of
+  - a map of steps where the lines show what goes into what
+describedAsJa:
+  - 四角い箱を線でつないでいく画面
+  - 小さな箱のあいだに線を引っ張って配線する図
+  - 音や映像の加工ツールで、箱とケーブルが並んでいる画面
+  - 箱の左右に付いた点から線を引き出してつなぐブロック
+  - 手順の箱が並び、線で何がどこへ流れるかを示す地図
+notTheSameAs:
+  - entry: kanban-board
+    difference: cards move between fixed columns and the column is the meaning; in a node graph nodes stand anywhere and the lines between them are the content
+usedFor: 'Visual tools use it where the work is a flow of steps: shader editors, audio patchers, automation builders and data pipelines. Its job is to make the wiring the thing a person edits, so that moving a box or drawing a line changes what is built, and a port that refuses a line teaches the rules of the model. It suits a few dozen dependent steps, while a plain list serves steps that never branch.'
+checks:
+  - A node can be added, selected, renamed, moved and deleted with a mouse, a finger and the keyboard, and the lines joined to a node follow it as it moves.
+  - A line can be drawn from an output port to an input port by dragging or by choosing one port and then the other, and it can be selected and deleted from its own handle with the keyboard alone.
+  - A line the rules do not allow (a port to itself, an output to an output, a second line into an input, a loop) is refused, and the reason is said in words and not by colour alone.
+read:
+  - title: Node graph
+    url: https://vocab.design/node-graph
+    publisher: vocab.design
+    kind: Glossary
+    lookFor: the name and its other names, the parts of a node graph, and why a port that refuses a line teaches the model
+  - title: Node Parts
+    url: https://docs.blender.org/manual/en/latest/interface/controls/nodes/parts.html
+    publisher: Blender Manual
+    kind: Documentation
+    lookFor: a node's title and its input and output sockets, and a line made by dragging from an output socket to an input socket
+  - title: Handles
+    url: https://reactflow.dev/learn/customization/handles
+    publisher: React Flow
+    kind: Documentation
+    lookFor: the connection points on a node's edges, one kind that sends a line and one that takes it
+  - title: Accessibility
+    url: https://reactflow.dev/learn/advanced-use/accessibility
+    publisher: React Flow
+    kind: Documentation
+    lookFor: Tab through nodes and lines, Enter or Space to select, the arrow keys to move a selected node, and the descriptions a screen reader reads
+  - title: Node graph architecture
+    url: https://en.wikipedia.org/wiki/Node_graph_architecture
+    publisher: Wikipedia
+    kind: Reference
+    lookFor: software built from nodes with inputs and outputs, drawn as rectangles joined by lines or splines
+see: []
+platform: web
+tier: 3
+siteKinds:
+  - product-app
+search:
+  keywords:
+    - node-based editor
+    - node editor
+    - node-based ui
+    - flow editor
+    - boxes
+    - canvas
+    - you
+    - join
+    - lines
+    - diagram
+    - drag
+    - wires
+    - little
+    - screen
+    - sound
+    - shader
+    - tool
+    - cables
+    - them
+    - blocks
+    - dot
+    - each
+    - side
+    - pull
+    - line
+    - map
+    - steps
+    - show
+    - what
+    - goes
+    - 四角い箱を線でつないでいく画面
+    - 小さな箱のあいだに線を引っ張って配線する図
+    - 音や映像の加工ツールで、箱とケーブルが並んでいる画面
+    - 箱の左右に付いた点から線を引き出してつなぐブロック
+    - 手順の箱が並び、線で何がどこへ流れるかを示す地図
+---
+
+<EntryPage />

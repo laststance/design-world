@@ -1,0 +1,158 @@
+- main:
+  - heading "Quarterly budget" [level=1]
+  - paragraph: "Arrow keys move and Shift with an arrow selects a block. Type to replace a cell; F2 or a double click edits it in place; Enter finishes and Escape cancels. A value that starts with = is a formula. Tab moves between cells once you have started and leaves the grid at the last one. By touch: tap to select, double tap to edit, Select range to extend."
+  - paragraph:
+    - text: "State:"
+    - strong: Idle
+  - status: Select a cell, type to replace what it holds, and press Enter. A value that starts with = is a formula.
+  - group "Sheet tools":
+    - button "Select range"
+    - button "Copy"
+    - button "Paste"
+  - textbox "Name box": A1
+  - textbox "Formula bar": Item
+  - grid "Quarterly budget":
+    - row "All cells A B C D E F":
+      - columnheader "All cells"
+      - columnheader "A"
+      - columnheader "B"
+      - columnheader "C"
+      - columnheader "D"
+      - columnheader "E"
+      - columnheader "F"
+    - row "1 Item Jan Feb Mar Total":
+      - rowheader "1"
+      - gridcell "Item" [selected]
+      - gridcell "Jan"
+      - gridcell "Feb"
+      - gridcell "Mar"
+      - gridcell "Total"
+      - gridcell
+    - row "2 Rent 1,200 1,200 1,200 3,600, formula =SUM(B2:D2)":
+      - rowheader "2"
+      - gridcell "Rent"
+      - gridcell "1,200"
+      - gridcell "1,200"
+      - gridcell "1,200"
+      - gridcell "3,600, formula =SUM(B2:D2)": 3,600 fx
+      - gridcell
+    - row "3 Food 420 388 451 1,259, formula =SUM(B3:D3)":
+      - rowheader "3"
+      - gridcell "Food"
+      - gridcell "420"
+      - gridcell "388"
+      - gridcell "451"
+      - gridcell "1,259, formula =SUM(B3:D3)": 1,259 fx
+      - gridcell
+    - row "4 Transport 96 110 87 293, formula =SUM(B4:D4)":
+      - rowheader "4"
+      - gridcell "Transport"
+      - gridcell "96"
+      - gridcell "110"
+      - gridcell "87"
+      - gridcell "293, formula =SUM(B4:D4)": 293 fx
+      - gridcell
+    - row "5 Savings 300 300 350 950, formula =SUM(B5:D5)":
+      - rowheader "5"
+      - gridcell "Savings"
+      - gridcell "300"
+      - gridcell "300"
+      - gridcell "350"
+      - gridcell "950, formula =SUM(B5:D5)": 950 fx
+      - gridcell
+    - row "6 Total 2,016, formula =SUM(B2:B5) 1,998, formula =SUM(C2:C5) 2,088, formula =SUM(D2:D5) 6,102, formula =SUM(E2:E5)":
+      - rowheader "6"
+      - gridcell "Total"
+      - gridcell "2,016, formula =SUM(B2:B5)": 2,016 fx
+      - gridcell "1,998, formula =SUM(C2:C5)": 1,998 fx
+      - gridcell "2,088, formula =SUM(D2:D5)": 2,088 fx
+      - gridcell "6,102, formula =SUM(E2:E5)": 6,102 fx
+      - gridcell
+    - row "7 Average 504, formula =AVERAGE(B2:B5) 499.5, formula =AVERAGE(C2:C5) 522, formula =AVERAGE(D2:D5) 1,525.5, formula =AVERAGE(E2:E5)":
+      - rowheader "7"
+      - gridcell "Average"
+      - gridcell "504, formula =AVERAGE(B2:B5)": 504 fx
+      - gridcell "499.5, formula =AVERAGE(C2:C5)": 499.5 fx
+      - gridcell "522, formula =AVERAGE(D2:D5)": 522 fx
+      - gridcell "1,525.5, formula =AVERAGE(E2:E5)": 1,525.5 fx
+      - gridcell
+    - row "8":
+      - rowheader "8"
+      - gridcell
+      - gridcell
+      - gridcell
+      - gridcell
+      - gridcell
+      - gridcell
+    - row "9":
+      - rowheader "9"
+      - gridcell
+      - gridcell
+      - gridcell
+      - gridcell
+      - gridcell
+      - gridcell
+    - row "10":
+      - rowheader "10"
+      - gridcell
+      - gridcell
+      - gridcell
+      - gridcell
+      - gridcell
+      - gridcell
+    - row "11":
+      - rowheader "11"
+      - gridcell
+      - gridcell
+      - gridcell
+      - gridcell
+      - gridcell
+      - gridcell
+    - row "12":
+      - rowheader "12"
+      - gridcell
+      - gridcell
+      - gridcell
+      - gridcell
+      - gridcell
+      - gridcell
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the sheet, held still and named. Use the grid above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Idle" [level=3]
+        - paragraph: "A cell nobody is touching: a dark surface and thin lines."
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over the cell: its surface gets a little lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is in the cell: a white outline runs along the inside of its edge."
+      - listitem:
+        - heading "Selected cell" [level=3]
+        - paragraph: The cell that takes what you type has a thin ring, and the name box shows its address.
+      - listitem:
+        - heading "Selected range" [level=3]
+        - paragraph: "Several cells are selected: they share one tint, the cell that takes typing keeps its ring, and the name box shows the block, such as B2:D4."
+      - listitem:
+        - heading "Editing" [level=3]
+        - paragraph: The cell holds an editor with what you are typing, and the formula bar shows the same text. Enter finishes, Escape drops it.
+      - listitem:
+        - heading "Formula" [level=3]
+        - paragraph: A cell whose content starts with = shows the result and an fx mark; the formula bar shows the formula.
+      - listitem:
+        - 'heading "Error: wrong formula" [level=3]'
+        - paragraph: A formula that cannot be read, divides by zero, uses an unknown name, points off the sheet or does arithmetic on text shows a red code, and the status says what is wrong.
+      - listitem:
+        - 'heading "Error: circular reference" [level=3]'
+        - paragraph: "A formula that depends on its own result, directly or through other cells, shows #CIRCULAR!, and the status names the loop."
+      - listitem:
+        - heading "After paste" [level=3]
+        - paragraph: The block just pasted keeps a green tint until the next move, and the status says how many rows and columns went in.
+      - listitem:
+        - heading "Copied" [level=3]
+        - paragraph: The block that was copied keeps dashed edges until Escape, an edit or a new copy.
+      - listitem:
+        - heading "Recalculated" [level=3]
+        - paragraph: A cell that depends on the cell you just changed has a dotted underline until the next move.

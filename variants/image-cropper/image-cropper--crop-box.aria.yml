@@ -1,0 +1,82 @@
+- main:
+  - heading "Crop the picture" [level=1]
+  - paragraph: "Nothing is saved: the picture is drawn by this page, and the result stays here."
+  - paragraph:
+    - text: "State:"
+    - strong: Idle
+  - status: "Ready. Crop: x 150, y 100, width 900, height 600 px of the source, ratio 3:2."
+  - 'img "A picture drawn by this page: a dusk over a harbour, with a lighthouse on the left, a sailing boat in the middle, a low sun on the horizon, hills behind it, and a buoy and a moon in the corners"'
+  - group "Crop box"
+  - group "Crop box top left corner"
+  - slider "Crop box top edge"
+  - group "Crop box top right corner"
+  - slider "Crop box right edge"
+  - group "Crop box bottom right corner"
+  - slider "Crop box bottom edge"
+  - group "Crop box bottom left corner"
+  - slider "Crop box left edge"
+  - paragraph: "Keys: the arrow keys move the crop box 10 units, and Shift with an arrow 50. On a handle the arrows resize from that edge; Page Up and Page Down move an edge 50, Home and End send it to its limit. Escape calls a drag off. Two fingers pinch to zoom."
+  - figure "Preview":
+    - text: Preview
+    - paragraph: 900 by 600 px at the picture's own size
+  - paragraph: Aspect ratio
+  - radiogroup "Aspect ratio":
+    - radio "Free" [checked]
+    - radio "1:1"
+    - radio "4:3"
+    - radio "16:9"
+    - radio "3:4"
+  - paragraph: Rotate
+  - button "Rotate left"
+  - button "Rotate right"
+  - group "Zoom":
+    - text: Zoom
+    - status: 100%
+    - slider "Zoom": "100"
+  - group "Straighten":
+    - text: Straighten
+    - status: 0°
+    - slider "Straighten": "0"
+  - button "Reset" [disabled]
+  - button "Apply"
+  - paragraph: The picture
+  - button "Reload image"
+  - switch "Make the next load fail"
+  - text: Make the next load fail
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the stage and its controls, held still and named. Use the stage above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Idle" [level=3]
+        - paragraph: The crop box stands inside the picture with an outline, its thirds and eight handles; the area outside it is dimmed.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over a handle: its mark grows and turns fully white. A touch screen has no hover."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keyboard is on a handle, on the box or on a slider: a sky-blue outline stands off the mark. The arrows then move or resize."
+      - listitem:
+        - heading "Dragging" [level=3]
+        - paragraph: "The crop box is being moved by a pointer: its surface lights up, its thirds turn brighter and the header says Dragging."
+      - listitem:
+        - heading "Resizing" [level=3]
+        - paragraph: "A handle is pressed and dragged: its mark stays lit and large for as long as the press lasts while the box grows or shrinks, and the header says Resizing. A press on a handle starts a resize at once."
+      - listitem:
+        - heading "At the edge (clamped)" [level=3]
+        - paragraph: "The box was asked to go past the picture and stays against it: an amber bar shows on that edge, and the message names the edge."
+      - listitem:
+        - heading "Smallest size" [level=3]
+        - paragraph: "The box was asked to shrink below the least it may be (300 units on each side) and stays at that size: its outline turns amber, the header says Smallest size and the message says so."
+      - listitem:
+        - heading "Disabled" [level=3]
+        - paragraph: "The controls cannot be used: they are dimmed and take no press. This is so while the picture loads or has failed, and Reset is so while the crop is the starting crop."
+      - listitem:
+        - heading "Loading (the image not ready)" [level=3]
+        - paragraph: "The picture is on its way: a pulsing block and the words Loading the image stand where it was, and the box and the controls wait."
+      - listitem:
+        - heading "Error (the image failed)" [level=3]
+        - paragraph: "The picture could not be loaded: a red message and a Retry button stand where it was, and Retry starts the load again."
+      - listitem:
+        - heading "Applied" [level=3]
+        - paragraph: "Apply was pressed: the result of the crop shows under the preview with its size, and the header says Applied until the crop changes."
