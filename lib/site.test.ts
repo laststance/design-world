@@ -8,11 +8,11 @@ import {
 } from './site.ts'
 import type { Section } from './site.ts'
 
-test('says in its one sentence what every entry gives, a Prompt to paste and the variants it has, and promises no running variant to an entry whose variants are not shown', () => {
+test('says in its one sentence what every entry gives, what it is used for and the variants it has, and promises no running variant to an entry whose variants are not shown', () => {
   // Arrange
   // The default meta description and the social card's subtitle, which every page without its own description carries
   const expectedDescription =
-    'Interface patterns for developers who build UI with a coding agent: each entry names a pattern, gives a Prompt to paste and runs the variants it has.'
+    'Interface patterns for developers who build UI with a coding agent: each entry names a pattern, says what it is used for and runs the variants it has.'
 
   // Act
   const description = SITE_DESCRIPTION

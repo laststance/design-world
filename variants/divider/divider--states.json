@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "Horizontal, vertical, labelled and inset rules, each between real controls.",
-  "prompt": "Draw a thin line in a low-contrast neutral color between two groups of content, as a horizontal rule between blocks or a vertical rule between side-by-side controls. Use it only where spacing alone does not make the grouping clear, keep the same thickness everywhere, and allow an optional label in the middle. Mark a purely visual line as decoration so screen readers skip it, and give a line that splits real sections the separator role.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

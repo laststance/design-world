@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-test('the decision page reads from the top: its title, the question, each variant with when to choose it, the stage with its switch, then "Copy prompt for Overlay + 6 checks"', async ({
+test('the decision page reads from the top: its title, the question, each variant with when to choose it, the stage with its switch, then its checks', async ({
   page,
 }) => {
   // Arrange
@@ -10,12 +10,12 @@ test('the decision page reads from the top: its title, the question, each varian
   await page.goto('/decisions/drawer-over-or-beside')
   const readingOrder = await page
     .locator(
-      'h1, #question, .decision-choose tbody tr, [role="tablist"], .copy-control[data-tone="primary"] .copy-button',
+      'h1, #question, .decision-choose tbody tr, [role="tablist"], .first-screen-side .first-screen-label',
     )
     .evaluateAll((parts) =>
       parts
         .filter((part) => part.checkVisibility())
-        // The words a reader sees: a hidden label of the copy control is no part of them
+        // The words a reader sees
         .map((part) =>
           (part instanceof HTMLElement ? part.innerText : '')
             .replaceAll(/\s+/gu, ' ')
@@ -30,7 +30,7 @@ test('the decision page reads from the top: its title, the question, each varian
     'Overlay The details are one task to finish or put away, and the reader needs nothing from the list meanwhile.',
     'Push The reader goes back and forth between the list and the details: compares rows, or edits one row while reading the others.',
     'Overlay Push',
-    'Copy prompt for Overlay + 6 checks',
+    'Checks 6 checks',
   ])
 })
 
@@ -82,7 +82,7 @@ test('a decision page stands in the site’s frame at the whole width: the site�
   })
 })
 
-test('the stage of the decision page switches between the two variants it compares, and the Prompt, the copy control, the frame and the address follow the one on the stage', async ({
+test('the stage of the decision page switches between the two variants it compares, and the frame and the address follow the one on the stage', async ({
   page,
 }) => {
   // Arrange
@@ -105,12 +105,6 @@ test('the stage of the decision page switches between the two variants it compar
     'aria-selected',
     'true',
   )
-  await expect(
-    page.getByRole('button', { name: 'Copy prompt for Push + 6 checks' }),
-  ).toBeVisible()
-  await expect(page.locator('.first-screen-prompt-text:visible')).toHaveText(
-    'Open the details in a drawer from the right that pushes the list narrower instead of covering it. Where the window is narrower than 768px, open it under the list instead, no taller than 60% of the window. Keep the list usable while the drawer is open, close it on Escape and on its close button, and return focus to the row that opened it.',
-  )
   await expect(page.locator('iframe.stage-frame')).toHaveAttribute(
     'src',
     /^\/specimens\/drawer--push\?/u,
@@ -132,51 +126,30 @@ test('a decision page opens on the variant its address names', async ({
     'aria-selected',
     'true',
   )
-  await expect(
-    page.getByRole('button', { name: 'Copy prompt for Push + 6 checks' }),
-  ).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute(
     'data-entry-variant',
     'drawer--push',
   )
 })
 
-test('the copy control of the decision page copies the Prompt of the variant on the stage with the decision’s six checks', async ({
+test('the first screen of the decision page has no Used for of its own, and no control that copies: its side column lists the six checks', async ({
   page,
-  context,
 }) => {
   // Arrange
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.setViewportSize({ width: 1280, height: 720 })
-  await page.goto('/decisions/drawer-over-or-beside')
-  await expect(page.locator('.stage-view')).toHaveAttribute(
-    'data-phase',
-    'ready',
-  )
 
   // Act
-  await page
-    .getByRole('button', { name: 'Copy prompt for Overlay + 6 checks' })
-    .click()
-  await expect(
-    page.locator('.copy-control[data-tone="primary"] .copy-button'),
-  ).toContainText('Copied')
-  const copied = await page.evaluate(async () => navigator.clipboard.readText())
+  await page.goto('/decisions/drawer-over-or-beside')
+  const side = page.locator('.first-screen-side')
 
   // Assert
-  expect(copied).toBe(
-    [
-      'Open the details in a drawer from the right that covers part of the page and dims the rest. Make the page behind it inert while the drawer is open, close it on Escape, on its close button and on a click outside, and return focus to the row that opened it.',
-      '',
-      'Checks:',
-      '- While the drawer is open, a row of the list takes a press if, and only if, the list is not dimmed.',
-      '- Tab reaches every control that looks usable while the drawer is open, and no control of a dimmed page.',
-      '- Escape closes the drawer, and focus returns to the row that opened it.',
-      '- No part of the list lies under the drawer unless the list is dimmed.',
-      '- In a window 390px wide the drawer and its close button are inside the window.',
-      '- The drawer has a visible close button with an accessible name.',
-    ].join('\n'),
+  await expect(side.getByText('Used for')).toHaveCount(0)
+  await expect(side.locator('.first-screen-checks li')).toHaveCount(5)
+  await expect(side.getByRole('link', { name: '1 more' })).toHaveAttribute(
+    'href',
+    '#check',
   )
+  await expect(page.getByRole('button', { name: /^Copy/u })).toHaveCount(1)
 })
 
 test('"Report a problem" on the decision page opens a new GitHub issue that names the page, and "Copy page" copies the page’s Markdown copy', async ({
@@ -208,7 +181,7 @@ test('"Report a problem" on the decision page opens a new GitHub issue that name
   expect(copied.trimEnd()).toBe(markdownCopy.trimEnd())
 })
 
-test('the contents of the decision page list the article’s sections and then Read, Prompt and Check, each link leads to a heading of the page, and from 64rem they stay in view while the page scrolls', async ({
+test('the contents of the decision page list the article’s sections and then Read, Used for and Check, each link leads to a heading of the page, and from 64rem they stay in view while the page scrolls', async ({
   page,
 }) => {
   // Arrange
@@ -243,7 +216,7 @@ test('the contents of the decision page list the article’s sections and then R
     ['Side by side', '#side-by-side', 'h2'],
     ['What does not differ', '#what-does-not-differ', 'h2'],
     ['Read', '#read', 'h2'],
-    ['Prompt', '#prompt', 'h2'],
+    ['Used for', '#used-for', 'h2'],
     ['Check', '#check', 'h2'],
   ])
   await expect(contents).toBeInViewport()
@@ -285,7 +258,7 @@ test('the decision page compares its variants in two tables: when to choose each
   ])
 })
 
-test('the decision page lists its five sources as rows with what to look for, a Prompt block for each variant with a Copy of its own, and a card for each of its six checks', async ({
+test('the decision page lists its five sources as rows with what to look for, a Used for block for each entry the variants belong to, and a card for each of its six checks', async ({
   page,
 }) => {
   // Arrange
@@ -300,15 +273,15 @@ test('the decision page lists its five sources as rows with what to look for, a 
         row.querySelector('.entry-look-for')?.textContent.trim(),
       ]),
     )
-  const promptSection = page
-    .locator('#prompt')
+  const usedForSection = page
+    .locator('#used-for')
     .locator('xpath=ancestor::section')
-  const promptBlocks = await promptSection
+  const usedForBlocks = await usedForSection
     .locator('.entry-variant')
     .evaluateAll((blocks) =>
       blocks.map((block) => [
         block.querySelector('h3')?.textContent.trim(),
-        block.querySelector('.entry-prompt')?.textContent,
+        block.querySelector('.entry-used-for')?.textContent,
       ]),
     )
   const checkCards = page.locator('.decision-checks li')
@@ -336,22 +309,12 @@ test('the decision page lists its five sources as rows with what to look for, a 
       'Look for: what inert takes away from the content behind a modal surface',
     ],
   ])
-  expect(promptBlocks).toEqual([
+  expect(usedForBlocks).toEqual([
     [
-      'Overlay',
-      'Open the details in a drawer from the right that covers part of the page and dims the rest. Make the page behind it inert while the drawer is open, close it on Escape, on its close button and on a click outside, and return focus to the row that opened it.',
-    ],
-    [
-      'Push',
-      'Open the details in a drawer from the right that pushes the list narrower instead of covering it. Where the window is narrower than 768px, open it under the list instead, no taller than 60% of the window. Keep the list usable while the drawer is open, close it on Escape and on its close button, and return focus to the row that opened it.',
+      'Drawer',
+      'A list of orders, a set of filters or the menu of a small screen opens a panel from the screen edge, and the page stays in sight behind it. The person reads or edits one row in context, without losing their place in the list. Because the page remains usable, a drawer fits a quick look better than a decision that must be answered first.',
     ],
   ])
-  await expect(
-    promptSection.getByRole('button', { name: 'Copy the Prompt for Overlay' }),
-  ).toBeVisible()
-  await expect(
-    promptSection.getByRole('button', { name: 'Copy the Prompt for Push' }),
-  ).toBeVisible()
   await expect(checkCards).toHaveText([
     'While the drawer is open, a row of the list takes a press if, and only if, the list is not dimmed.',
     'Tab reaches every control that looks usable while the drawer is open, and no control of a dimmed page.',
@@ -362,27 +325,26 @@ test('the decision page lists its five sources as rows with what to look for, a 
   ])
 })
 
-test('a Prompt block of the decision page names its variant’s entry, and the link opens the entry’s page on that variant', async ({
+test('the Used for block of the decision page names the entry the variants belong to once, and its link opens the entry’s page', async ({
   page,
 }) => {
   // Arrange
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto('/decisions/drawer-over-or-beside')
-  const pushBlock = page
+  const drawerBlock = page
+    .locator('#used-for')
+    .locator('xpath=ancestor::section')
     .locator('.entry-variant')
-    .filter({ has: page.getByRole('heading', { name: 'Push' }) })
 
   // Act
-  await pushBlock.getByRole('link', { name: 'Drawer' }).click()
+  await expect(drawerBlock).toHaveCount(1)
+  await drawerBlock.getByRole('link', { name: 'Drawer' }).click()
 
   // Assert
-  await expect(page).toHaveURL(
-    /\/atlas\/components\/drawer\?variant=drawer--push$/u,
-  )
-  await expect(page.getByRole('tab', { name: 'Push' })).toHaveAttribute(
-    'aria-selected',
-    'true',
-  )
+  await expect(page).toHaveURL(/\/atlas\/components\/drawer$/u)
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Drawer' }),
+  ).toBeVisible()
 })
 
 // The two variants the first decision compares, each operated inside the decision's stage
@@ -455,7 +417,7 @@ for (const variant of [
   })
 }
 
-test('the Markdown copy of the decision carries its question, each variant with when to choose it, its address, its JSON file and its Prompt, then the article, the sources and the checks, and no component tag', async ({
+test('the Markdown copy of the decision carries its question, each variant with when to choose it, its address and its JSON file, then the article, the sources, what the entry is used for and the checks, and no component tag', async ({
   request,
 }) => {
   // Arrange
@@ -487,10 +449,11 @@ test('the Markdown copy of the decision carries its question, each variant with 
     '## Side by side',
     '## What does not differ',
     '## Read',
+    '## Used for',
     '## Check',
   ])
   expect(body).toContain(
-    '> Open the details in a drawer from the right that pushes the list narrower instead of covering it.',
+    '- [Drawer](/atlas/components/drawer): A list of orders, a set of filters or the menu of a small screen opens a panel from the screen edge, and the page stays in sight behind it. The person reads or edits one row in context, without losing their place in the list. Because the page remains usable, a drawer fits a quick look better than a decision that must be answered first.',
   )
   expect(body).toContain(
     '- [React Drawer](https://fluent2.microsoft.design/components/web/react/core/drawer/usage) (Microsoft Fluent 2, Guidelines). Look for: when it says to use an inline drawer and when an overlay one.',

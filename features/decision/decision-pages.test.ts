@@ -5,6 +5,14 @@ import type { ContentFile, VariantFile } from '../../lib/catalog.ts'
 
 import { decisionPagePaths } from './decision-pages.ts'
 
+/** What Drawer is used for, as its file writes it. */
+const DRAWER_USED_FOR =
+  'A list of orders or a set of filters opens a panel from the screen edge while the page stays in sight behind it. The person reads or edits one row in context without losing their place. A drawer suits a quick look better than a decision that must be answered first.'
+
+/** What Modal is used for, as its file writes it. */
+const MODAL_USED_FOR =
+  'Some questions must be answered before anything else happens: delete this file for good, discard unsaved work, finish this step to continue. A modal puts that single question in front of everything and holds the page until the person answers. Lighter matters belong in a drawer.'
+
 /** Drawer as its file reads: a draft entry with two variants. */
 const DRAWER_FILE: ContentFile = {
   path: 'content/atlas/components/drawer.mdx',
@@ -21,7 +29,7 @@ const DRAWER_FILE: ContentFile = {
     ],
     describedAsJa: ['画面に出る部品', '名前を知らない部品'],
     notTheSameAs: [{ entry: 'modal', difference: 'blocks the page' }],
-    prompt: 'Open the details in a drawer anchored to the right edge.',
+    usedFor: DRAWER_USED_FOR,
     checks: ['Escape closes it.', 'Focus returns.', 'It has a close button.'],
     read: [],
     see: [],
@@ -50,7 +58,7 @@ const MODAL_FILE: ContentFile = {
     describedAs: ['popup that blocks the page', 'blocks the page'],
     describedAsJa: ['画面に出る部品', '名前を知らない部品'],
     notTheSameAs: [{ entry: 'drawer', difference: 'is anchored to an edge' }],
-    prompt: 'Ask for the confirmation in a modal dialog.',
+    usedFor: MODAL_USED_FOR,
     checks: ['Tab stays inside.', 'Escape closes it.', 'Focus returns.'],
     read: [],
     see: [],
@@ -85,7 +93,6 @@ const VARIANT_FILES: VariantFile[] = ['overlay', 'push'].map((slug) => ({
     origin: 'original',
     credit: 'Made for this site, November 2026',
     keptBecause: 'It shows one way to open the details.',
-    prompt: 'Open the details in a drawer.',
     platform: 'web',
     movesByItself: false,
     stillState: 'open',

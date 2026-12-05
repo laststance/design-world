@@ -303,8 +303,8 @@ export default defineConfig({
   },
   // No "Was this page helpful?" rating: without an analytics adapter the answers would go nowhere.
   feedback: false,
-  // No "Open in chat": it hands the page's public address to other products, and a page copies in three ways only
-  // (the Prompt with its checks, a Prompt, the page).
+  // No "Open in chat": it hands the page's public address to other products, and a page copies one way only: its
+  // own "Copy page".
   ai: { openInChat: false },
   // The foot of every page: which licence covers what, in one line, and the page that says it in full.
   footer: {

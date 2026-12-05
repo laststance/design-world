@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "Linear, ease-in, ease-out and ease-in-out on one dot each, with the curve drawn beside the dot.",
-  "prompt": "Give every animation an explicit easing curve instead of relying on the default or on linear: decelerate (ease-out) for elements that enter, accelerate (ease-in) for elements that leave, and ease-in-out for moves that begin and end on screen. Define each curve once as a named token, for example as a cubic-bezier value, and reuse it so that all motion in the interface feels the same. Use a linear curve only for movement that should stay constant, such as a progress bar or a spinner. With reduced motion on, remove the movement, since the curve only matters while it plays.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

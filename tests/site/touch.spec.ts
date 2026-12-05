@@ -25,8 +25,6 @@ test('on a phone the top bar and the entry page offer targets at least 44 px hig
     page.getByRole('tab', { name: 'Push' }),
     page.getByRole('button', { name: 'Accessibility tree' }),
     page.getByRole('link', { name: 'Open in a new tab' }),
-    page.getByRole('button', { name: 'Copy prompt for Overlay + 4 checks' }),
-    page.getByRole('button', { name: 'Copy the Prompt for Push' }),
   ]
 
   // Act
@@ -38,7 +36,7 @@ test('on a phone the top bar and the entry page offer targets at least 44 px hig
   }
 
   // Assert
-  expect(heights).toHaveLength(11)
+  expect(heights).toHaveLength(9)
   expect(heights.filter((height) => height < 44)).toEqual([])
 })
 
@@ -113,7 +111,7 @@ test('on a phone a reader who leaves the specimen by its strip keeps their place
   const operate = page.getByRole('button', { name: 'Operate the specimen' })
   await operate.tap()
   await expect(view).toHaveAttribute('data-entered', '')
-  // The strip, at the view's top, low on the screen above the copy control fixed at its bottom, and most of the stage
+  // The strip, at the view's top, low on the screen, and most of the stage
   // below the screen's edge, as a reader who scrolled the page up to the specimen's top sees it
   const before = await view.evaluate((element) => {
     scrollTo(0, element.getBoundingClientRect().top + scrollY - 560)
@@ -159,35 +157,4 @@ test('on a phone the buttons inside a specimen are targets 44 px high', async ({
   // Assert
   expect(cancel?.height).toBeGreaterThanOrEqual(44)
   expect(confirm?.height).toBeGreaterThanOrEqual(44)
-})
-
-test('on a phone the text shown when the clipboard refuses has a Close 44 px high', async ({
-  page,
-}) => {
-  // Arrange
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, 'clipboard', {
-      configurable: true,
-      value: {
-        writeText: async () => Promise.reject(new Error('refused')),
-      },
-    })
-  })
-  await page.goto('/atlas/components/drawer')
-  await expect(page.locator('.stage-view')).toHaveAttribute(
-    'data-phase',
-    'ready',
-  )
-
-  // Act
-  await page
-    .getByRole('button', { name: 'Copy prompt for Overlay + 4 checks' })
-    .click()
-  const close = await page
-    .locator('.copy-by-hand')
-    .getByRole('button', { name: 'Close' })
-    .boundingBox()
-
-  // Assert
-  expect(close?.height).toBeGreaterThanOrEqual(44)
 })

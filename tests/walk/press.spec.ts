@@ -5,7 +5,6 @@ import type { Page } from '@playwright/test'
 const CONTROLS = [
   '.stage-tab',
   '.stage-tool',
-  '.first-screen-prompt > .copy-control > .copy-button',
   '.entry-top :is(a, button)',
   '.link-rows li',
   '[data-blume-header] :is(a, button)',
@@ -254,70 +253,23 @@ test('a control that goes from the page while the stage moves to another variant
 
   // Act
   const watched = await watchPresses(page)
-  // The copy control goes as the stage switches, and stays away until the watch is over: a browser that draws slowly
+  // The Inline tab goes as the stage switches, and stays away until the watch is over: a browser that draws slowly
   // (and draws nothing while it takes its picture of the stage) still has frames that count while it is away
   await page.evaluate(() => {
-    const copyButton = document.querySelector<HTMLElement>(
-      '.first-screen-prompt > .copy-control > .copy-button',
+    const inlineTab = document.querySelector<HTMLElement>(
+      '[data-variant-tab="drawer--inline"]',
     )
     document
       .querySelector<HTMLElement>('[data-variant-tab="drawer--push"]')
       ?.click()
-    copyButton?.style.setProperty('display', 'none')
+    inlineTab?.style.setProperty('display', 'none')
   })
   const { missed } = await watched()
 
   // Assert
   expect([
     ...new Set(missed.map((line) => line.replace(/ at \d+ ms$/, ''))),
-  ]).toEqual(['Copy prompt for Overlay + 4 ch: gone'])
-})
-
-test('a copy pressed with the pointer right after a switch copies the Prompt of the variant switched to', async ({
-  page,
-}) => {
-  // Arrange
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, 'clipboard', {
-      configurable: true,
-      value: {
-        writeText: async (text: string): Promise<void> => {
-          Reflect.set(window, 'copiedText', text)
-        },
-      },
-    })
-  })
-  await page.goto('/atlas/components/drawer')
-  await expect(page.locator('.stage-view')).toHaveAttribute(
-    'data-phase',
-    'ready',
-  )
-  await arrived(page)
-  const tab = await page
-    .locator('[data-variant-tab="drawer--push"]')
-    .boundingBox()
-  const copyButton = await page
-    .locator('.first-screen-prompt > .copy-control > .copy-button')
-    .boundingBox()
-
-  // Act
-  // The pointer itself, with no wait for what lies under it
-  await page.mouse.click((tab?.x ?? 0) + 10, (tab?.y ?? 0) + 10)
-  // The press comes in the first frame that shows the variant switched to, while its transition has only begun: never
-  // before the switch (a browser that draws slowly takes its picture of the stage first, however long that takes)
-  await page.waitForFunction(
-    () =>
-      document.documentElement.getAttribute('data-entry-variant') ===
-      'drawer--push',
-    undefined,
-    { polling: 'raf' },
-  )
-  await page.mouse.click((copyButton?.x ?? 0) + 40, (copyButton?.y ?? 0) + 20)
-
-  // Assert
-  await expect
-    .poll(async () => page.evaluate(() => Reflect.get(window, 'copiedText')))
-    .toContain('pushes the list narrower instead of covering it')
+  ]).toEqual(['Inline: gone'])
 })
 
 // The three changes of page a reader makes: into an entry, out of it, and from one to another

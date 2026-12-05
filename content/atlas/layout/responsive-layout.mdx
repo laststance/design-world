@@ -15,7 +15,7 @@ describedAsJa:
   - '画面の幅が変わると並びが組み替わる1つのページ'
   - 'スマホでは列が1本に積み重なる画面'
 notTheSameAs: []
-prompt: 'Build one page that changes its structure with the width of the viewport: use relative units for the base, and add a breakpoint where the content starts to break, not at the width of a named device. At about 1280 px show the full multi-column layout, at about 768 px reduce it to two columns, and at about 390 px stack everything in one column in reading order. Keep text readable without zoom, never let the page scroll sideways, and keep every control at least 44 px tall for touch. Keep the focus order the same as the visual order at every width, and keep navigation that moves or hides reachable by keyboard and screen reader.'
+usedFor: 'Any page opened on a phone, a tablet and a wide monitor needs a responsive layout, which today means almost every site and web app. The arrangement adapts so text stays readable, nothing scrolls sideways and the main content comes first. Several columns on a desktop become one stack on a phone, in the order a person would read them.'
 checks:
   - 'At 390 px wide the page has no horizontal scrollbar.'
   - 'At 390 px wide the columns stack into one in reading order.'

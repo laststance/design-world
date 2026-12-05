@@ -24,12 +24,10 @@ test('the Drawer page shows the stage running the Overlay drawer, styled, inside
   await expect(frame.getByRole('button', { name: 'Close' })).toBeVisible()
 })
 
-test('switching the stage to Push changes the Prompt, the label of the copy control and what it copies', async ({
+test('switching the stage to Push selects Push and leaves what the entry is used for and its checks as they were', async ({
   page,
-  context,
 }) => {
   // Arrange
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto('/atlas/components/drawer')
   await expect(page.locator('.stage-view')).toHaveAttribute(
@@ -43,42 +41,19 @@ test('switching the stage to Push changes the Prompt, the label of the copy cont
     'aria-selected',
     'true',
   )
-  await page
-    .getByRole('button', { name: 'Copy prompt for Push + 4 checks' })
-    .click()
-  await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible()
-  const copied = await page.evaluate(async () => navigator.clipboard.readText())
 
   // Assert
-  await expect(
-    page
-      .locator('.first-screen-prompt')
-      .getByText(
-        'Open the details in a drawer from the right that pushes the list narrower instead of covering it.',
-        { exact: false },
-      ),
-  ).toBeVisible()
-  await expect(
-    page
-      .locator('.first-screen-prompt')
-      .getByText(
-        'Open the details in a drawer from the right that covers part of the page',
-        {
-          exact: false,
-        },
-      ),
-  ).toBeHidden()
-  expect(copied).toBe(
-    [
-      'Open the details in a drawer from the right that pushes the list narrower instead of covering it. Where the window is narrower than 768px, open it under the list instead, no taller than 60% of the window. Keep the list usable while the drawer is open, close it on Escape and on its close button, and return focus to the row that opened it.',
-      '',
-      'Checks:',
-      '- Escape closes the drawer.',
-      '- Focus returns to the control that opened the drawer.',
-      '- The drawer has a visible close button with an accessible name.',
-      '- Everything in the drawer can be reached and left with the keyboard alone.',
-    ].join('\n'),
+  await expect(page.locator('.first-screen-side .entry-used-for')).toHaveText(
+    'A list of orders, a set of filters or the menu of a small screen opens a panel from the screen edge, and the page stays in sight behind it. The person reads or edits one row in context, without losing their place in the list. Because the page remains usable, a drawer fits a quick look better than a decision that must be answered first.',
   )
+  await expect(
+    page.locator('.first-screen-side .first-screen-checks li'),
+  ).toHaveText([
+    'Escape closes the drawer.',
+    'Focus returns to the control that opened the drawer.',
+    'The drawer has a visible close button with an accessible name.',
+    'Everything in the drawer can be reached and left with the keyboard alone.',
+  ])
 })
 
 test('switching the variant replaces the history entry, so one Back leaves the page', async ({
@@ -126,10 +101,8 @@ test('a link to the Drawer on Push shows Push from the first paint, before any s
     )
 
   // Assert
-  // Six parts of Push: the five the page had, and the "Accessibility tree" button that each variant with a recorded tree has
+  // Four parts of Push: the three the stage had, and the "Accessibility tree" button that each variant with a recorded tree has
   expect(shownParts).toEqual([
-    'drawer--push',
-    'drawer--push',
     'drawer--push',
     'drawer--push',
     'drawer--push',
@@ -139,9 +112,6 @@ test('a link to the Drawer on Push shows Push from the first paint, before any s
     page.getByRole('img', {
       name: 'Drawer, the Push variant, in its open state',
     }),
-  ).toBeVisible()
-  await expect(
-    page.getByRole('button', { name: 'Copy prompt for Push + 4 checks' }),
   ).toBeVisible()
   const markColours = await page
     .locator('[data-variant-tab]')
@@ -199,84 +169,6 @@ test('a link to an unknown or unpublished variant shows the first variant withou
     }),
   ).toBeAttached()
   expect(errors).toEqual([])
-})
-
-test('copying the Prompt reads "Copied" and says so in a polite live region', async ({
-  page,
-  context,
-}) => {
-  // Arrange
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-  await page.setViewportSize({ width: 1280, height: 720 })
-  await page.goto('/atlas/components/drawer')
-  await expect(page.locator('.stage-view')).toHaveAttribute(
-    'data-phase',
-    'ready',
-  )
-
-  // Act
-  await page
-    .getByRole('button', { name: 'Copy prompt for Overlay + 4 checks' })
-    .click()
-
-  // Assert
-  await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible()
-  await expect(
-    page.locator('.copy-control[data-tone="primary"] [aria-live="polite"]'),
-  ).toHaveText('Copied the Prompt for Overlay and 4 checks.')
-})
-
-test('when the browser denies the clipboard, the Prompt and checks appear selected with a line to copy them by hand', async ({
-  page,
-}) => {
-  // Arrange
-  // The clipboard refuses, as a browser does when the page may not write to it
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, 'clipboard', {
-      configurable: true,
-      value: {
-        writeText: async () => Promise.reject(new Error('refused')),
-      },
-    })
-  })
-  await page.setViewportSize({ width: 1280, height: 720 })
-  await page.goto('/atlas/components/drawer')
-  await expect(page.locator('.stage-view')).toHaveAttribute(
-    'data-phase',
-    'ready',
-  )
-
-  // Act
-  await page
-    .getByRole('button', { name: 'Copy prompt for Overlay + 4 checks' })
-    .click()
-  const textToCopy = page.getByRole('textbox', { name: 'Text to copy' })
-
-  // Assert
-  await expect(textToCopy).toBeVisible()
-  await expect(textToCopy).toBeFocused()
-  await expect(
-    page.getByText(
-      'The browser did not let the page copy. The text is selected: copy it with Ctrl+C, or ⌘C on a Mac.',
-    ),
-  ).toBeVisible()
-  expect(
-    await textToCopy.evaluate((field) =>
-      field instanceof HTMLTextAreaElement
-        ? field.value.slice(field.selectionStart, field.selectionEnd)
-        : '',
-    ),
-  ).toBe(
-    [
-      'Open the details in a drawer from the right that covers part of the page and dims the rest. Make the page behind it inert while the drawer is open, close it on Escape, on its close button and on a click outside, and return focus to the row that opened it.',
-      '',
-      'Checks:',
-      '- Escape closes the drawer.',
-      '- Focus returns to the control that opened the drawer.',
-      '- The drawer has a visible close button with an accessible name.',
-      '- Everything in the drawer can be reached and left with the keyboard alone.',
-    ].join('\n'),
-  )
 })
 
 test('"Accessibility tree" swaps the picture for the committed tree of the variant on the stage', async ({
@@ -357,14 +249,10 @@ test('a reader who leaves the specimen in the very moment the stage lets them in
 
   // Act
   // In one task: "Operate the specimen" lets the reader in and posts its word to the specimen, and the focus moves on to
-  // the copy control before the specimen can read that word
+  // the side column before the specimen can read that word
   await page.evaluate(() => {
     document.querySelector<HTMLElement>('.stage-operate')?.click()
-    document
-      .querySelector<HTMLElement>(
-        '.first-screen-prompt > .copy-control > .copy-button',
-      )
-      ?.focus()
+    document.querySelector<HTMLElement>('.first-screen-side')?.focus()
   })
   // The specimen has read the word by the time it runs a task asked of it later
   await specimen.locator('html').evaluate(
@@ -382,7 +270,7 @@ test('a reader who leaves the specimen in the very moment the stage lets them in
   await expect(view).not.toHaveAttribute('data-entered')
   await expect(page.locator('iframe.stage-frame')).toHaveAttribute('inert', '')
   await expect(specimen.locator('html')).toHaveAttribute('inert', '')
-  expect(focusAfter).toBe('copy-button pill')
+  expect(focusAfter).toBe('first-screen-side')
 })
 
 test('the stage shows its variant under it: the credit and why it was kept', async ({
@@ -419,33 +307,6 @@ test('the stage of an entry with one variant is named after that variant', async
   await expect(stageView).toBeVisible()
 })
 
-test('"Copied" goes when the reader switches variant: the clipboard still holds the first Prompt', async ({
-  page,
-  context,
-}) => {
-  // Arrange
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-  await page.setViewportSize({ width: 1280, height: 720 })
-  await page.goto('/atlas/components/drawer')
-  await expect(page.locator('.stage-view')).toHaveAttribute(
-    'data-phase',
-    'ready',
-  )
-  await page
-    .getByRole('button', { name: 'Copy prompt for Overlay + 4 checks' })
-    .click()
-  await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible()
-
-  // Act
-  await page.getByRole('tab', { name: 'Push' }).click()
-
-  // Assert
-  await expect(
-    page.getByRole('button', { name: 'Copy prompt for Push + 4 checks' }),
-  ).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Copied' })).toHaveCount(0)
-})
-
 test('a press on the lower edge of "Copy page" reaches that button, not the hidden skip link above the stage', async ({
   page,
 }) => {
@@ -473,46 +334,6 @@ test('a press on the lower edge of "Copy page" reaches that button, not the hidd
 
   // Assert
   expect(pressed).toBe('Copy page')
-})
-
-test('the text to copy by hand goes with its variant and does not come back, or take focus, when the reader returns', async ({
-  page,
-}) => {
-  // Arrange
-  // The clipboard refuses, as a browser does when the page may not write to it
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, 'clipboard', {
-      configurable: true,
-      value: {
-        writeText: async () => Promise.reject(new Error('refused')),
-      },
-    })
-  })
-  await page.setViewportSize({ width: 1280, height: 720 })
-  await page.goto('/atlas/components/drawer')
-  await expect(page.locator('.stage-view')).toHaveAttribute(
-    'data-phase',
-    'ready',
-  )
-  await page
-    .getByRole('button', { name: 'Copy prompt for Overlay + 4 checks' })
-    .click()
-  const textToCopy = page.getByRole('textbox', { name: 'Text to copy' })
-  await expect(textToCopy).toBeFocused()
-  await page.getByRole('tab', { name: 'Push' }).click()
-  await expect(textToCopy).toHaveCount(0)
-
-  // Act
-  const overlayTab = page.getByRole('tab', { name: 'Overlay' })
-  await overlayTab.click()
-  await expect(overlayTab).toHaveAttribute('aria-selected', 'true')
-
-  // Assert
-  await expect(
-    page.getByRole('button', { name: 'Copy prompt for Overlay + 4 checks' }),
-  ).toBeVisible()
-  await expect(textToCopy).toHaveCount(0)
-  await expect(overlayTab).toBeFocused()
 })
 
 test("on a phone the label that lets the reader into the specimen stands at the top of the stage, which comes into view before the specimen's own controls, in a strip above the specimen that leaves all of it in view", async ({
@@ -855,7 +676,7 @@ test('a link to a variant selects its tab for assistive technology as soon as th
   await page.goto('/atlas/components/drawer?variant=drawer--push', {
     waitUntil: 'commit',
   })
-  await expect(page.locator('#drawer-first-screen-prompt')).toBeAttached()
+  await expect(page.locator('#drawer-first-screen-side')).toBeAttached()
   const isPageStillLoading = await page.evaluate(
     () => document.readyState !== 'complete',
   )
@@ -874,7 +695,7 @@ test('a page whose stage does not arrive says so, and one whose stage does says 
 }) => {
   // Arrange
   const words = page.getByText(
-    'Part of this page did not load: the stage and the copy controls may not answer. Load the page again, or select the Prompt and its checks to copy them.',
+    'Part of this page did not load: the stage may not answer. Load the page again.',
   )
   await page.goto('/atlas/components/drawer')
   await expect(page.locator('.stage-view')).toHaveAttribute(
@@ -896,12 +717,12 @@ test('a page whose stage does not arrive says so, and one whose stage does says 
 test.describe('a page read without scripts', () => {
   test.use({ javaScriptEnabled: false })
 
-  test('says from the start that its stage and copy controls do not answer, and how to copy the Prompt instead', async ({
+  test('says from the start that its stage does not answer', async ({
     page,
   }) => {
     // Arrange
     const words = page.getByText(
-      'Part of this page did not load: the stage and the copy controls may not answer. Load the page again, or select the Prompt and its checks to copy them.',
+      'Part of this page did not load: the stage may not answer. Load the page again.',
     )
 
     // Act
@@ -912,14 +733,12 @@ test.describe('a page read without scripts', () => {
   })
 })
 
-// The edges of the stage and of the copy control, where a control that gave way under the press would lose it
+// The edges of the stage, where a control that gave way under the press would lose it
 for (const edge of ['left', 'right'] as const) {
-  test(`a press 2px from the ${edge} edge of the stage lets the reader in, and one 2px from the ${edge} edge of the copy control copies`, async ({
+  test(`a press 2px from the ${edge} edge of the stage lets the reader in`, async ({
     page,
-    context,
   }) => {
     // Arrange
-    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await page.setViewportSize({ width: 1280, height: 720 })
     await page.goto('/atlas/components/drawer')
@@ -931,109 +750,20 @@ for (const edge of ['left', 'right'] as const) {
         document.getAnimations().map(async (animation) => animation.finished),
       )
     })
-    const copyButton = page.locator(
-      '.first-screen-prompt > .copy-control > .copy-button',
-    )
-    const pressNearEdge = async (
-      box: { x: number; y: number; width: number; height: number } | null,
-    ): Promise<void> => {
-      const { x = 0, y = 0, width = 0, height = 0 } = box ?? {}
-      await page.mouse.move(
-        edge === 'left' ? x + 2 : x + width - 2,
-        y + height / 2,
-      )
-      await page.mouse.down()
-      // A press takes a while: the control has answered it by the time it is let go
-      await page.waitForTimeout(120)
-      await page.mouse.up()
-    }
+    const box = await view.boundingBox()
+    const { x = 0, y = 0, width = 0, height = 0 } = box ?? {}
 
     // Act
-    await pressNearEdge(await copyButton.boundingBox())
-    // The browser answers a copy when it has the time, and "Copied" stays for two seconds
-    await expect(
-      page.locator('.first-screen-prompt > .copy-control'),
-    ).toHaveAttribute('data-outcome', 'copied')
-    await pressNearEdge(await view.boundingBox())
+    await page.mouse.move(
+      edge === 'left' ? x + 2 : x + width - 2,
+      y + height / 2,
+    )
+    await page.mouse.down()
+    // A press takes a while: the control has answered it by the time it is let go
+    await page.waitForTimeout(120)
+    await page.mouse.up()
 
     // Assert
     await expect(view).toHaveAttribute('data-entered', '')
-  })
-}
-
-// A page zoomed to 400% (twice), and a phone on its side; opened directly, and reached by a link of the site, which
-// leaves the page in another state than its own opening does
-for (const { width, height, way } of [
-  { width: 320, height: 180, way: 'opened directly' },
-  { width: 320, height: 256, way: 'opened directly' },
-  { width: 667, height: 375, way: 'opened directly' },
-  { width: 320, height: 180, way: 'reached by a link' },
-  { width: 667, height: 375, way: 'reached by a link' },
-]) {
-  test(`in a window of ${width} by ${height} the line, the text and the button of the text to copy by hand can all be reached, on a page ${way}`, async ({
-    page,
-  }) => {
-    // Arrange
-    await page.addInitScript(() => {
-      Object.defineProperty(navigator, 'clipboard', {
-        configurable: true,
-        value: {
-          writeText: async (): Promise<never> => {
-            throw new DOMException('refused', 'NotAllowedError')
-          },
-        },
-      })
-    })
-    await page.setViewportSize({ width, height })
-    // Opened directly the page is a full load; reached by a link of the site it is the router's swap
-    if (way === 'opened directly') {
-      await page.goto('/atlas/components/drawer')
-    } else {
-      await page.goto('/atlas/components')
-      await page
-        .getByRole('main')
-        .getByRole('link', { name: 'Drawer', exact: true })
-        .click()
-      await expect(page).toHaveURL('/atlas/components/drawer')
-    }
-    await expect(page.locator('.stage-view')).not.toHaveAttribute(
-      'data-phase',
-      'idle',
-    )
-    // The page has arrived: until then its blocks, the control's among them, are layers of their own under the top bar
-    await page.evaluate(async () => {
-      await Promise.allSettled(
-        document.getAnimations().map(async (animation) => animation.finished),
-      )
-    })
-    const control = page.locator('.first-screen-prompt > .copy-control')
-    await control.locator('> .copy-button').click()
-    const parts = [
-      control.locator('.copy-by-hand-line'),
-      control.locator('.copy-by-hand-text'),
-      control.locator('.copy-by-hand-close'),
-      control.locator('> .copy-button'),
-    ]
-
-    // Act
-    const hits: boolean[] = []
-    // Each part in turn, scrolled to: what lies at its upper edge, where a line too high for its window would be cut
-    for (const part of parts) {
-      await part.scrollIntoViewIfNeeded()
-      hits.push(
-        await part.evaluate((element) => {
-          element.scrollIntoView({ block: 'start' })
-          const box = element.getBoundingClientRect()
-          const hit = document.elementFromPoint(
-            box.left + box.width / 2,
-            box.top + Math.min(8, box.height / 2),
-          )
-          return element.contains(hit)
-        }),
-      )
-    }
-
-    // Assert
-    expect(hits).toEqual([true, true, true, true])
   })
 }

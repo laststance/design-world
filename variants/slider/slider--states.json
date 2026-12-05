@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "A native range input with a visible label, shown at rest, hover, focus, minimum, maximum, with steps and tick labels, and disabled.",
-  "prompt": "Draw a horizontal track with a draggable thumb that picks a value between a minimum and a maximum, fill the track from the minimum up to the thumb, and put the smallest value on the leading side. Let people drag the thumb, click or tap the track to jump, and use the arrow keys for small steps, Page Up and Page Down for large steps, and Home and End for the two ends. Expose it to screen readers as a slider with a name, its current value and its range, show the current value as text beside it, and add tick marks when the values are discrete. Give it hover, focus, dragging and disabled states, make the thumb at least 44 pixels across on a touch screen, and pair it with a text field when exact values matter.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

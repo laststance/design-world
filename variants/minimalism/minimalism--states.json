@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "One card with few elements, much empty space and one accent, with a switch that adds clutter back.",
-  "prompt": "Remove every element that does not help the task, and let generous empty space, few colours and one strong line of type carry the page. Limit the page to a short list of elements, keep one clear action, and make the hierarchy readable through size and weight. Do not hide needed controls just to look clean: keep names on icon controls, keep focus rings visible and keep text contrast at the required level. On a small screen, keep the same sparse layout in a single column with the key action visible without scrolling.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

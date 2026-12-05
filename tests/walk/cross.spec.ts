@@ -59,7 +59,7 @@ for (const { motion, reducedMotion } of [
 
     // One test per group of bursts; a burst that leaves the page wrong is reported with its steps and their pauses
     for (const [group, bursts] of BURST_GROUPS.entries()) {
-      test(`steps that cross each other leave the page, its stage, its copy control and its history agreeing with its address (bursts ${group * BURSTS_PER_TEST + 1} to ${group * BURSTS_PER_TEST + bursts.length})`, async ({
+      test(`steps that cross each other leave the page, its stage, its Used for and its history agreeing with its address (bursts ${group * BURSTS_PER_TEST + 1} to ${group * BURSTS_PER_TEST + bursts.length})`, async ({
         context,
       }) => {
         // Arrange

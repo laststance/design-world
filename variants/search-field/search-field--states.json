@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "One native search input in seven states, with a clear control that shows only while the field holds text.",
-  "prompt": "Build a single-line field with a magnifier icon, placeholder text that names what can be searched, and a clear button that shows only while the field holds text. Give it a label that a screen reader reads, run the search on Enter and clear the text on Escape. While the person types, show suggestions or live results in a list below that the arrow keys can move through, announce the result count politely, and show recent searches when the empty field has focus. Keep the field at least 44 pixels tall on a small screen, and let it open from an icon button when space is short.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

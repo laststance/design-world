@@ -13,7 +13,6 @@ import {
   SETTLED_MS,
 } from './walk-check.ts'
 import type { VariantTexts } from './walk-check.ts'
-import { refuseWaitingCopies } from './walk-page.ts'
 import { entryAtAddress, PAGES, START } from './walk-state.ts'
 import type { WalkState } from './walk-state.ts'
 
@@ -173,8 +172,8 @@ export function whyNotDone(error: unknown): string | null {
 }
 
 /**
- * Takes a burst of steps from the Drawer without waiting for the page between them, lets it come to rest, refuses the
- * copies still waiting, and judges the page by its own address. A step whose control is not there (none, hidden, of no
+ * Takes a burst of steps from the Drawer without waiting for the page between them, lets it come to rest, and judges
+ * the page by its own address. A step whose control is not there (none, hidden, of no
  * size, taken out of the page), still on its way, or not yet looked at when its time runs out is a press that missed,
  * as a reader's would; a step that fails otherwise fails the burst, which names it and what kept it from being done
  * ({@link whyNotDone}): something that lay over its control, a control that was not enabled, inert, or out of the
@@ -231,10 +230,6 @@ export async function takeBurst(
   }
   page.setDefaultTimeout(REST_TIMEOUT_MS)
   await rest(page)
-  // A copy that still waits is refused now: its answer must not break what the page agrees on either
-  if ((await refuseWaitingCopies(page)) > 0) {
-    await rest(page)
-  }
   return {
     taken: taken.join(' > '),
     broken: [...failed, ...addressViolations(await observe(page), texts)],

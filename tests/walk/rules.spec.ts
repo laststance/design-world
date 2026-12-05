@@ -2,8 +2,6 @@ import { createServer } from 'node:http'
 
 import { errors, expect, test } from '@playwright/test'
 
-import { recordedVariants } from '../site/recorded-variants.ts'
-
 import { ACTIONS } from './walk-actions.ts'
 import type { WalkAction } from './walk-actions.ts'
 import { takeBurst, whyNotDone } from './walk-burst.ts'
@@ -279,17 +277,16 @@ test('a keyboard press of a burst on a control that is not enabled, or whose foc
     },
     tabInline,
     {
-      name: 'a trap that holds the focus on the copy control',
+      name: 'a trap that holds the focus on the side column',
       isPossible: () => true,
       perform: async (onPage): Promise<void> =>
         onPage.evaluate(() => {
           document.addEventListener('focusin', (event) => {
-            const copy = document.querySelector<HTMLElement>(
-              '.first-screen-prompt > .copy-control > .copy-button',
-            )
-            // Focus anywhere else goes back to the copy control
-            if (event.target !== copy) {
-              copy?.focus()
+            const side =
+              document.querySelector<HTMLElement>('.first-screen-side')
+            // Focus anywhere else goes back to the side column
+            if (event.target !== side) {
+              side?.focus()
             }
           })
         }),
@@ -316,10 +313,10 @@ test('a keyboard press of a burst on a control that is not enabled, or whose foc
   // Assert
   expect(result).toEqual({
     taken:
-      'the Push tab disabled (0ms) > tab Push (0ms) > the Inline tab hidden (0ms) > tab Inline (0ms) > a trap that holds the focus on the copy control (0ms) > tab Overlay (0ms)',
+      'the Push tab disabled (0ms) > tab Push (0ms) > the Inline tab hidden (0ms) > tab Inline (0ms) > a trap that holds the focus on the side column (0ms) > tab Overlay (0ms)',
     broken: [
       'tab Push (0ms): could not be done: element is not enabled',
-      'tab Overlay (0ms): could not be done: focus went to button.copy-button.pill',
+      'tab Overlay (0ms): could not be done: focus went to div.first-screen-side',
     ],
   })
 })
@@ -393,7 +390,7 @@ test('a keyboard press of a burst whose control hands the focus on a moment afte
   }
   const actions: WalkAction[] = [
     {
-      name: 'the Push tab hands the focus on to the copy control a moment after it takes it',
+      name: 'the Push tab hands the focus on to the side column a moment after it takes it',
       isPossible: () => true,
       perform: async (onPage): Promise<void> =>
         onPage.evaluate(() => {
@@ -403,9 +400,7 @@ test('a keyboard press of a burst whose control hands the focus on a moment afte
               // Once the script that gave the tab the focus is over, before anything else can come
               queueMicrotask(() => {
                 document
-                  .querySelector<HTMLElement>(
-                    '.first-screen-prompt > .copy-control > .copy-button',
-                  )
+                  .querySelector<HTMLElement>('.first-screen-side')
                   ?.focus()
               })
             })
@@ -429,9 +424,9 @@ test('a keyboard press of a burst whose control hands the focus on a moment afte
   // Assert
   expect(result).toEqual({
     taken:
-      'the Push tab hands the focus on to the copy control a moment after it takes it (0ms) > tab Push (0ms)',
+      'the Push tab hands the focus on to the side column a moment after it takes it (0ms) > tab Push (0ms)',
     broken: [
-      'tab Push (0ms): could not be done: the key went to button.copy-button.pill, not to button.stage-tab.pill',
+      'tab Push (0ms): could not be done: the key went to div.first-screen-side, not to button.stage-tab.pill',
     ],
   })
 })
@@ -448,23 +443,21 @@ test('a keyboard press of a burst whose key goes to another element while its co
   }
   const actions: WalkAction[] = [
     {
-      name: 'the Push tab hands the focus on to the copy control a moment after it takes it, and the copy control hides the tab as it takes the key',
+      name: 'the Push tab hands the focus on to the side column a moment after it takes it, and the side column hides the tab as it takes the key',
       isPossible: () => true,
       perform: async (onPage): Promise<void> =>
         onPage.evaluate(() => {
           const tab = document.querySelector<HTMLElement>(
             '[data-variant-tab="drawer--push"]',
           )
-          const copy = document.querySelector<HTMLElement>(
-            '.first-screen-prompt > .copy-control > .copy-button',
-          )
+          const side = document.querySelector<HTMLElement>('.first-screen-side')
           tab?.addEventListener('focusin', () => {
             // Once the script that gave the tab the focus is over, before anything else can come
             queueMicrotask(() => {
-              copy?.focus()
+              side?.focus()
             })
           })
-          copy?.addEventListener('keydown', () => {
+          side?.addEventListener('keydown', () => {
             tab?.style.setProperty('display', 'none')
           })
         }),
@@ -499,9 +492,9 @@ test('a keyboard press of a burst whose key goes to another element while its co
   // Assert
   expect(result).toEqual({
     taken:
-      'the Push tab hands the focus on to the copy control a moment after it takes it, and the copy control hides the tab as it takes the key (0ms) > tab Push (0ms) > the Push tab shown again (0ms)',
+      'the Push tab hands the focus on to the side column a moment after it takes it, and the side column hides the tab as it takes the key (0ms) > tab Push (0ms) > the Push tab shown again (0ms)',
     broken: [
-      'tab Push (0ms): could not be done: the key went to button.copy-button.pill, not to button.stage-tab.pill',
+      'tab Push (0ms): could not be done: the key went to div.first-screen-side, not to button.stage-tab.pill',
     ],
   })
 })
@@ -594,7 +587,7 @@ test("a keyboard press of a burst whose key goes to another element while its co
   }
   const actions: WalkAction[] = [
     {
-      name: 'the Push tab hands the focus on to the copy control a moment after it takes it, and a listener on the window hides the tab as the key comes',
+      name: 'the Push tab hands the focus on to the side column a moment after it takes it, and a listener on the window hides the tab as the key comes',
       isPossible: () => true,
       perform: async (onPage): Promise<void> =>
         onPage.evaluate(() => {
@@ -604,11 +597,7 @@ test("a keyboard press of a burst whose key goes to another element while its co
           tab?.addEventListener('focusin', () => {
             // Once the script that gave the tab the focus is over, before anything else can come
             queueMicrotask(() => {
-              document
-                .querySelector<HTMLElement>(
-                  '.first-screen-prompt > .copy-control > .copy-button',
-                )
-                ?.focus()
+              document.querySelector<HTMLElement>('.first-screen-side')?.focus()
             })
           })
           window.addEventListener(
@@ -650,9 +639,9 @@ test("a keyboard press of a burst whose key goes to another element while its co
   // Assert
   expect(result).toEqual({
     taken:
-      'the Push tab hands the focus on to the copy control a moment after it takes it, and a listener on the window hides the tab as the key comes (0ms) > tab Push (0ms) > the Push tab shown again (0ms)',
+      'the Push tab hands the focus on to the side column a moment after it takes it, and a listener on the window hides the tab as the key comes (0ms) > tab Push (0ms) > the Push tab shown again (0ms)',
     broken: [
-      'tab Push (0ms): could not be done: the key went to button.copy-button.pill, not to button.stage-tab.pill',
+      'tab Push (0ms): could not be done: the key went to div.first-screen-side, not to button.stage-tab.pill',
     ],
   })
 })
@@ -669,7 +658,7 @@ test("a keyboard press of a burst whose control a script sends a key of its own 
   }
   const actions: WalkAction[] = [
     {
-      name: "the Push tab sends itself the step's key and hands the focus on to the copy control a moment after it takes it",
+      name: "the Push tab sends itself the step's key and hands the focus on to the side column a moment after it takes it",
       isPossible: () => true,
       perform: async (onPage): Promise<void> =>
         onPage.evaluate(() => {
@@ -682,11 +671,7 @@ test("a keyboard press of a burst whose control a script sends a key of its own 
               tab?.dispatchEvent(
                 new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
               )
-              document
-                .querySelector<HTMLElement>(
-                  '.first-screen-prompt > .copy-control > .copy-button',
-                )
-                ?.focus()
+              document.querySelector<HTMLElement>('.first-screen-side')?.focus()
             })
           })
         }),
@@ -709,9 +694,9 @@ test("a keyboard press of a burst whose control a script sends a key of its own 
   // Assert
   expect(result).toEqual({
     taken:
-      "the Push tab sends itself the step's key and hands the focus on to the copy control a moment after it takes it (0ms) > tab Push (0ms)",
+      "the Push tab sends itself the step's key and hands the focus on to the side column a moment after it takes it (0ms) > tab Push (0ms)",
     broken: [
-      'tab Push (0ms): could not be done: the key went to button.copy-button.pill, not to button.stage-tab.pill',
+      'tab Push (0ms): could not be done: the key went to div.first-screen-side, not to button.stage-tab.pill',
     ],
   })
 })
@@ -728,28 +713,26 @@ test('a keyboard press of a burst whose key goes to another element fails the bu
   }
   const actions: WalkAction[] = [
     {
-      name: "the Push tab hands the focus on to the copy control a moment after it takes it, and the copy control takes the tab's class as it takes the key",
+      name: "the Push tab hands the focus on to the side column a moment after it takes it, and the side column takes the tab's class as it takes the key",
       isPossible: () => true,
       perform: async (onPage): Promise<void> =>
         onPage.evaluate(() => {
-          const copy = document.querySelector<HTMLElement>(
-            '.first-screen-prompt > .copy-control > .copy-button',
-          )
+          const side = document.querySelector<HTMLElement>('.first-screen-side')
           document
             .querySelector('[data-variant-tab="drawer--push"]')
             ?.addEventListener('focusin', () => {
               // Once the script that gave the tab the focus is over, before anything else can come
               queueMicrotask(() => {
-                copy?.focus()
+                side?.focus()
               })
             })
-          // The copy control's own handler of the key gives it the tab's class
-          if (copy !== null) {
-            copy.addEventListener(
+          // The side column's own handler of the key gives it the tab's class
+          if (side !== null) {
+            side.addEventListener(
               'keydown',
               () => {
-                copy.dataset.walkClass = copy.className
-                copy.className = 'stage-tab'
+                side.dataset.walkClass = side.className
+                side.className = 'stage-tab'
               },
               { once: true },
             )
@@ -759,15 +742,15 @@ test('a keyboard press of a burst whose key goes to another element fails the bu
     },
     tabPush,
     {
-      name: 'the copy control given its class back',
+      name: 'the side column given its class back',
       isPossible: () => true,
       perform: async (onPage): Promise<void> =>
         onPage.evaluate(() => {
-          const copy = document.querySelector<HTMLElement>('[data-walk-class]')
-          // The control that took the tab's class takes its own again
-          if (copy !== null) {
-            copy.className = copy.dataset.walkClass ?? ''
-            delete copy.dataset.walkClass
+          const side = document.querySelector<HTMLElement>('[data-walk-class]')
+          // The column that took the tab's class takes its own again
+          if (side !== null) {
+            side.className = side.dataset.walkClass ?? ''
+            delete side.dataset.walkClass
           }
         }),
       next: (state) => state,
@@ -789,9 +772,9 @@ test('a keyboard press of a burst whose key goes to another element fails the bu
   // Assert
   expect(result).toEqual({
     taken:
-      "the Push tab hands the focus on to the copy control a moment after it takes it, and the copy control takes the tab's class as it takes the key (0ms) > tab Push (0ms) > the copy control given its class back (0ms)",
+      "the Push tab hands the focus on to the side column a moment after it takes it, and the side column takes the tab's class as it takes the key (0ms) > tab Push (0ms) > the side column given its class back (0ms)",
     broken: [
-      'tab Push (0ms): could not be done: the key went to button.copy-button.pill, not to button.stage-tab.pill',
+      'tab Push (0ms): could not be done: the key went to div.first-screen-side, not to button.stage-tab.pill',
     ],
   })
 })
@@ -933,10 +916,10 @@ test('the walker finds each control of a stage left behind alone on the Componen
   const { texts } = await prepareWalkPage(page)
   await page.goto(PAGES.index.path)
   await page.waitForFunction(isAtRest)
-  // Each control as the stage and the Prompt beside it render it, without the part that holds it; the strip that says
+  // Each control as the stage and its side column render it, without the part that holds it; the strip that says
   // how to leave the specimen, empty, and its button and its words without it, which no style sheet hides off an entry
   const controls = [
-    '<a class="stage-skip" href="#drawer-first-screen-prompt">Skip the specimen</a>',
+    '<a class="stage-skip" href="#drawer-first-screen-side">Skip the specimen</a>',
     '<button class="stage-tab" type="button" role="tab" aria-selected="true" data-variant-tab="drawer--push">Push</button>',
     '<button class="stage-tool" type="button" aria-pressed="false">Accessibility tree</button>',
     '<button class="stage-operate" type="button"><span class="stage-pill">Operate the specimen</span></button>',
@@ -946,8 +929,6 @@ test('the walker finds each control of a stage left behind alone on the Componen
     '<div class="stage-leave-button" role="button"><span class="stage-pill">Leave the specimen</span></div>',
     '<span aria-hidden="true" class="stage-leave-hint">or press outside it</span>',
     '<pre class="stage-tree" tabindex="0">- button "Close"</pre>',
-    '<button class="copy-button" type="button">Copy prompt for Overlay + 4 checks</button>',
-    '<button class="copy-by-hand-close" type="button">Close</button>',
     '<a class="first-screen-more" href="/atlas/components/drawer#check">1 more</a>',
   ]
   const found: string[][] = []
@@ -1001,13 +982,93 @@ test('the walker finds each control of a stage left behind alone on the Componen
     [
       'stage: the page holds an accessibility tree of a variant, though its address has no stage',
     ],
-    ['stage: the page holds a copy control, though its address has no stage'],
-    [
-      'stage: the page holds a text to copy by hand, though its address has no stage',
-    ],
     [
       'stage: the page holds a link to the rest of the checks, though its address has no stage',
     ],
+  ])
+})
+
+test('the walker finds the side column of a stage left behind on the Components index, with its Used for and its checks', async ({
+  page,
+}) => {
+  // Arrange
+  const { texts } = await prepareWalkPage(page)
+  await page.goto(PAGES.index.path)
+  await page.waitForFunction(isAtRest)
+
+  // Act
+  // The side column of the Drawer's first screen stays on the index, as the stage renders it
+  await page.evaluate(() => {
+    const side = document.createElement('div')
+    side.className = 'first-screen-side'
+    side.id = 'drawer-first-screen-side'
+    side.tabIndex = -1
+    side.innerHTML =
+      '<p class="first-screen-label">Used for</p><p class="entry-used-for">A panel from the edge.</p><ul class="first-screen-checks"><li>Escape closes the drawer.</li></ul>'
+    document.querySelector('#blume-content article')?.append(side)
+  })
+  const broken = addressViolations(await observe(page), texts)
+
+  // Assert
+  expect(broken).toEqual([
+    'stage: the page holds a side column beside a stage, though its address has no stage',
+  ])
+})
+
+test('the walker finds a Used for that is not the words of the variant on the stage, as the Drawer shows other words than its files say', async ({
+  page,
+}) => {
+  // Arrange
+  const { texts } = await prepareWalkPage(page)
+  await page.goto(PAGES.drawer.path)
+  await page.waitForFunction(isAtRest)
+  await page.waitForFunction(isPageStill, SCROLL_QUIET_MS)
+  const filesSay = { usedFor: 'A panel from the screen edge.' }
+  const files = new Map(texts).set('drawer--overlay', filesSay)
+
+  // Act
+  await page.evaluate(() => {
+    const usedFor = document.querySelector('.first-screen-side .entry-used-for')
+    // The words under "Used for" are not the ones the file of Overlay, the variant on the stage, says
+    if (usedFor !== null) {
+      usedFor.textContent = 'A panel that nobody wrote.'
+    }
+  })
+  const broken = addressViolations(await observe(page), files)
+
+  // Assert
+  expect(broken).toEqual([
+    'Used for: the page has "A panel that nobody wrote.", not "A panel from the screen edge."',
+  ])
+})
+
+test('the walker finds a Used for that follows the variant on the stage, as the Push variant showing its own words, though its file says the same', async ({
+  page,
+}) => {
+  // Arrange
+  const { texts } = await prepareWalkPage(page)
+  await page.goto(`${PAGES.drawer.path}?variant=drawer--push`)
+  await page.waitForFunction(isAtRest)
+  await page.waitForFunction(isPageStill, SCROLL_QUIET_MS)
+  // Every file but Push's says what the entry says; Push's says words of its own, and the page shows them
+  const files = new Map(texts)
+    .set('drawer--overlay', { usedFor: 'A panel from the screen edge.' })
+    .set('drawer--push', { usedFor: 'A panel that pushes the page aside.' })
+    .set('drawer--inline', { usedFor: 'A panel from the screen edge.' })
+
+  // Act
+  await page.evaluate(() => {
+    const usedFor = document.querySelector('.first-screen-side .entry-used-for')
+    // The page follows the stage: the words of the file of Push, the variant on the stage
+    if (usedFor !== null) {
+      usedFor.textContent = 'A panel that pushes the page aside.'
+    }
+  })
+  const broken = addressViolations(await observe(page), files)
+
+  // Assert
+  expect(broken).toEqual([
+    'Used for of the entry: the page has "A panel that pushes the page aside.", not "A panel from the screen edge."',
   ])
 })
 
@@ -1202,26 +1263,15 @@ test("the walker finds an Escape that leaves the specimen's drawer open where th
   ])
 })
 
-test("the walker reads the variants' files of an older build, which serves them at /api/variant/ and not at /variants/, so that another commit's server can be walked", async ({
+test("the walker refuses a build whose variants' files carry no usedFor text, as one of an older commit with other keys in each, and names the variant", async ({
   browser,
 }) => {
   // Arrange
-  // Each variant's own file as the repository holds it, to be served at the address an older build had: the server
-  // being walked plays no part, as one of an older build has no file at /variants/ to take them from
-  const files = new Map(
-    recordedVariants().map((variant) => [
-      `/api/variant/${variant.id}.json`,
-      JSON.stringify(variant),
-    ]),
-  )
-  const olderBuild = createServer((asked, answer) => {
-    const file = files.get(asked.url ?? '')
-    // Only the older address has the files
-    if (file === undefined) {
-      answer.writeHead(404).end()
-      return
-    }
-    answer.writeHead(200, { 'content-type': 'application/json' }).end(file)
+  // A server whose every variant file says a title and no usedFor
+  const olderBuild = createServer((_, answer) => {
+    answer
+      .writeHead(200, { 'content-type': 'application/json' })
+      .end(JSON.stringify({ id: 'drawer--overlay', title: 'Overlay' }))
   })
   await new Promise<void>((resolve) => {
     olderBuild.listen(0, '127.0.0.1', resolve)
@@ -1234,24 +1284,47 @@ test("the walker reads the variants' files of an older build, which serves them 
   })
 
   // Act
-  const { texts } = await prepareWalkPage(await context.newPage()).finally(
-    async () => {
-      await context.close()
-      olderBuild.close()
-    },
+  const refusal = await prepareWalkPage(await context.newPage()).then(
+    () => null,
+    (error: unknown) => String(error),
   )
+  await context.close()
+  olderBuild.close()
 
   // Assert
-  expect([
-    ...texts.keys(),
-    texts
-      .get('drawer--push')
-      ?.prompt.includes('pushes the list narrower instead of covering it'),
-  ]).toEqual([
-    'drawer--overlay',
-    'drawer--push',
-    'drawer--inline',
-    'modal--confirm',
-    true,
-  ])
+  expect(refusal).toBe(
+    'Error: The file of the variant drawer--overlay has no usedFor text.',
+  )
+})
+
+test('the walker refuses a build that serves no file of a variant at /variants/, and names the variant and the address', async ({
+  browser,
+}) => {
+  // Arrange
+  // A server that has no file at all
+  const emptyBuild = createServer((_, answer) => {
+    answer.writeHead(404).end()
+  })
+  await new Promise<void>((resolve) => {
+    emptyBuild.listen(0, '127.0.0.1', resolve)
+  })
+  const address = emptyBuild.address()
+  const port =
+    typeof address === 'object' && address !== null ? address.port : 0
+  const context = await browser.newContext({
+    baseURL: `http://127.0.0.1:${String(port)}`,
+  })
+
+  // Act
+  const refusal = await prepareWalkPage(await context.newPage()).then(
+    () => null,
+    (error: unknown) => String(error),
+  )
+  await context.close()
+  emptyBuild.close()
+
+  // Assert
+  expect(refusal).toBe(
+    'Error: The site serves no file of the variant drawer--overlay, at /variants/drawer--overlay.json.',
+  )
 })

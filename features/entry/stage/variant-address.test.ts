@@ -295,21 +295,21 @@ test('once the address was changed, a link to a place on the page is left to the
     stop()
     window.history.replaceState(null, '', '/')
   })
-  const toThePrompt = Object.assign(
+  const toTheSideColumn = Object.assign(
     new Event('astro:before-preparation', { cancelable: true }),
     {
       to: new URL(
-        '/atlas/components/drawer?variant=drawer--push#drawer-first-screen-prompt',
+        '/atlas/components/drawer?variant=drawer--push#drawer-first-screen-side',
         window.location.href,
       ),
     },
   )
 
   // Act
-  document.dispatchEvent(toThePrompt)
+  document.dispatchEvent(toTheSideColumn)
 
   // Assert
-  expect(toThePrompt.defaultPrevented).toBe(true)
+  expect(toTheSideColumn.defaultPrevented).toBe(true)
 })
 
 test("leaves to the router a navigation to another page, to another variant of this page, or to this page's top", () => {
@@ -389,7 +389,7 @@ test("keeps the router's state when a link goes to the place the address already
   window.history.replaceState(
     { index: 3, scrollX: 0, scrollY: 0 },
     '',
-    '/atlas/components/drawer?variant=drawer--push#drawer-first-screen-prompt',
+    '/atlas/components/drawer?variant=drawer--push#drawer-first-screen-side',
   )
   const stop = keepSamePageLinksInPlace(window)
   onTestFinished(() => {
@@ -420,7 +420,7 @@ test('leaves a move through history to the router, also to an address that ends 
   window.history.replaceState(
     { index: 1 },
     '',
-    '/atlas/components/drawer#drawer-first-screen-prompt',
+    '/atlas/components/drawer#drawer-first-screen-side',
   )
   const stop = keepSamePageLinksInPlace(window)
   onTestFinished(() => {
@@ -703,11 +703,11 @@ test("while Back to another page is on its way, a switch changes the stage and n
     window.history.replaceState(null, '', '/')
   })
   window.history.replaceState(null, '', '/atlas/components/modal')
-  const toThePrompt = Object.assign(
+  const toTheSideColumn = Object.assign(
     new Event('astro:before-preparation', { cancelable: true }),
     {
       to: new URL(
-        '/atlas/components/modal#drawer-first-screen-prompt',
+        '/atlas/components/modal#drawer-first-screen-side',
         window.location.href,
       ),
     },
@@ -715,13 +715,13 @@ test("while Back to another page is on its way, a switch changes the stage and n
 
   // Act
   selectVariant(window, 'drawer--push', '/atlas/components/drawer')
-  document.dispatchEvent(toThePrompt)
+  document.dispatchEvent(toTheSideColumn)
 
   // Assert
   expect([
     window.location.pathname + window.location.search,
     askedVariantId(window),
-    toThePrompt.defaultPrevented,
+    toTheSideColumn.defaultPrevented,
   ]).toEqual(['/atlas/components/modal', 'drawer--push', false])
 })
 
@@ -782,7 +782,7 @@ test('counts Back or Forward to an entry without state, as one the browser made 
   window.history.replaceState(
     null,
     '',
-    '/atlas/components/drawer#drawer-first-screen-prompt',
+    '/atlas/components/drawer#drawer-first-screen-side',
   )
   const stop = keepSamePageHistoryInPlace(window)
   onTestFinished(() => {
@@ -997,7 +997,7 @@ test("counts Back to the address of a link to a place on the page whose target i
   )
   window.name = 'reader'
   const link = document.body.appendChild(document.createElement('a'))
-  link.setAttribute('href', '#drawer-first-screen-prompt')
+  link.setAttribute('href', '#drawer-first-screen-side')
   link.setAttribute('target', 'Reader')
   const stop = keepSamePageHistoryInPlace(window)
   onTestFinished(() => {
@@ -1011,7 +1011,7 @@ test("counts Back to the address of a link to a place on the page whose target i
 
   // Act
   // The press as the browser hands it to the page, which opens the link in the tab named Reader; then Back to an entry
-  // of the Prompt's address without state, at once, as nothing the press announced is left to wait for
+  // of the side column's address without state, at once, as nothing the press announced is left to wait for
   link.dispatchEvent(
     Object.assign(new Event('click', { bubbles: true, cancelable: true }), {
       button: 0,
@@ -1024,7 +1024,7 @@ test("counts Back to the address of a link to a place on the page whose target i
   window.history.replaceState(
     null,
     '',
-    '/atlas/components/drawer#drawer-first-screen-prompt',
+    '/atlas/components/drawer#drawer-first-screen-side',
   )
   window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
 
@@ -1131,7 +1131,7 @@ test('counts Back to the address of a link to a place on the page that the brows
     '/atlas/components/drawer#check',
   )
   const link = document.body.appendChild(document.createElement('a'))
-  link.setAttribute('href', '#drawer-first-screen-prompt')
+  link.setAttribute('href', '#drawer-first-screen-side')
   const stop = keepSamePageHistoryInPlace(window)
   onTestFinished(() => {
     stop()
@@ -1146,7 +1146,7 @@ test('counts Back to the address of a link to a place on the page that the brows
 
   // Act
   // The press as the browser hands it to the page, and no move for it; Back comes once the task after the press is
-  // over, to an entry of the Prompt's address without state
+  // over, to an entry of the side column's address without state
   link.dispatchEvent(
     Object.assign(new Event('click', { bubbles: true, cancelable: true }), {
       button: 0,
@@ -1161,7 +1161,7 @@ test('counts Back to the address of a link to a place on the page that the brows
   window.history.replaceState(
     null,
     '',
-    '/atlas/components/drawer#drawer-first-screen-prompt',
+    '/atlas/components/drawer#drawer-first-screen-side',
   )
   window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
 
@@ -1179,14 +1179,14 @@ test('does not count the moves of two links to places on this page followed one 
   const toTheChecks = document.body.appendChild(document.createElement('a'))
   toTheChecks.setAttribute('href', '#check')
   toTheChecks.setAttribute('target', '_top')
-  const toThePrompt = document.body.appendChild(document.createElement('a'))
-  toThePrompt.setAttribute('href', '#drawer-first-screen-prompt')
-  toThePrompt.setAttribute('target', '_top')
+  const toTheSideColumn = document.body.appendChild(document.createElement('a'))
+  toTheSideColumn.setAttribute('href', '#drawer-first-screen-side')
+  toTheSideColumn.setAttribute('target', '_top')
   const stop = keepSamePageHistoryInPlace(window)
   onTestFinished(() => {
     stop()
     toTheChecks.remove()
-    toThePrompt.remove()
+    toTheSideColumn.remove()
     document.documentElement.removeAttribute(VARIANT_ATTRIBUTE)
     window.history.replaceState(null, '', '/')
   })
@@ -1197,7 +1197,7 @@ test('does not count the moves of two links to places on this page followed one 
   // after it: a new entry without state, and its event; the second press comes right after the first move
   for (const [link, address] of [
     [toTheChecks, '/atlas/components/drawer#check'],
-    [toThePrompt, '/atlas/components/drawer#drawer-first-screen-prompt'],
+    [toTheSideColumn, '/atlas/components/drawer#drawer-first-screen-side'],
   ] as const) {
     link.dispatchEvent(
       Object.assign(new Event('click', { bubbles: true, cancelable: true }), {
@@ -1227,7 +1227,7 @@ test("counts Back to the address of a link to a place on the page without a targ
   window.name = 'reader'
   const base = document.head.appendChild(document.createElement('base'))
   const link = document.body.appendChild(document.createElement('a'))
-  link.setAttribute('href', '#drawer-first-screen-prompt')
+  link.setAttribute('href', '#drawer-first-screen-side')
   const stop = keepSamePageHistoryInPlace(window)
   onTestFinished(() => {
     stop()
@@ -1248,7 +1248,7 @@ test("counts Back to the address of a link to a place on the page without a targ
     base.setAttribute('target', target)
     const movesBefore = historyMovesSoFar()
     // The press as the browser hands it to the page, which no script takes, and no move for it in this tab; Back comes
-    // once the press is over, to an entry of the Prompt's address without state
+    // once the press is over, to an entry of the side column's address without state
     link.dispatchEvent(
       Object.assign(new Event('click', { bubbles: true, cancelable: true }), {
         button: 0,
@@ -1262,7 +1262,7 @@ test("counts Back to the address of a link to a place on the page without a targ
     window.history.replaceState(
       null,
       '',
-      '/atlas/components/drawer#drawer-first-screen-prompt',
+      '/atlas/components/drawer#drawer-first-screen-side',
     )
     window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
     counted.push(historyMovesSoFar() - movesBefore)
@@ -1399,11 +1399,11 @@ test('counts Back to the address of a link to a place on the page that the reade
   const counted: number[] = []
 
   // Act
-  // Each press on a link to the Prompt, which the browser opens elsewhere, then Back to an entry of the Prompt's address
+  // Each press on a link to the side column, which the browser opens elsewhere, then Back to an entry of the side column's address
   // without state; Back comes at once, as nothing the press announced is left to wait for
   for (const { keys, attributes } of presses) {
     const link = document.body.appendChild(document.createElement('a'))
-    link.setAttribute('href', '#drawer-first-screen-prompt')
+    link.setAttribute('href', '#drawer-first-screen-side')
     // The link's own attributes: its target, or that it downloads
     for (const [name, value] of Object.entries(attributes)) {
       link.setAttribute(name, value)
@@ -1424,7 +1424,7 @@ test('counts Back to the address of a link to a place on the page that the reade
     window.history.replaceState(
       null,
       '',
-      '/atlas/components/drawer#drawer-first-screen-prompt',
+      '/atlas/components/drawer#drawer-first-screen-side',
     )
     window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
     counted.push(historyMovesSoFar() - movesBefore)
@@ -1443,7 +1443,7 @@ test('counts Back to the address of a link to a place on the page whose press a 
     '/atlas/components/drawer#check',
   )
   const link = document.body.appendChild(document.createElement('a'))
-  link.setAttribute('href', '#drawer-first-screen-prompt')
+  link.setAttribute('href', '#drawer-first-screen-side')
   // A script of the page calls the press off: the browser moves nowhere
   link.addEventListener('click', (event) => {
     event.preventDefault()
@@ -1462,12 +1462,12 @@ test('counts Back to the address of a link to a place on the page whose press a 
 
   // Act
   link.click()
-  // The press is over: Back comes later, to an entry of the Prompt's address without state
+  // The press is over: Back comes later, to an entry of the side column's address without state
   await new Promise((resolve) => setTimeout(resolve, 0))
   window.history.replaceState(
     null,
     '',
-    '/atlas/components/drawer#drawer-first-screen-prompt',
+    '/atlas/components/drawer#drawer-first-screen-side',
   )
   window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
 
@@ -1499,7 +1499,7 @@ test("counts Back to the address of a place on this page that the router handed 
   document.dispatchEvent(
     Object.assign(new Event('astro:before-preparation', { cancelable: true }), {
       to: new URL(
-        '/atlas/components/drawer?variant=drawer--push#drawer-first-screen-prompt',
+        '/atlas/components/drawer?variant=drawer--push#drawer-first-screen-side',
         window.location.href,
       ),
     }),
@@ -1510,7 +1510,7 @@ test("counts Back to the address of a place on this page that the router handed 
   window.history.replaceState(
     null,
     '',
-    '/atlas/components/drawer?variant=drawer--push#drawer-first-screen-prompt',
+    '/atlas/components/drawer?variant=drawer--push#drawer-first-screen-side',
   )
   window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
 

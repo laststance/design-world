@@ -5,7 +5,6 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "keptBecause": "Cards that are real radio buttons, so selection and focus come from the browser.",
-  "prompt": "Group the picture, title, short description and actions of one item in a single container with a border or a soft shadow, using the same padding and corner radius in every card. Make the title the main link so the whole card can be clicked without nesting links, and keep separate buttons only for other actions. Show hover, focus, selected and loading states with a visible focus ring around the whole card, and in a grid let the cards reflow from several columns to one on a small screen.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",
