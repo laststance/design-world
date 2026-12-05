@@ -2,9 +2,19 @@
   "generatedOn": "2026-12-05",
   "sessions": [
     {
+      "hash": "13696b4dd091432f35520d8c060bdfdd731e6c477411f7547a71263ad630b86b",
+      "manifest": "a5b9503ca66003e6804ebda9e965b50540000a389e7848048f09ab1e5d6a043c",
+      "entry": "combobox"
+    },
+    {
       "hash": "1792f4d93bd44fc9c0c87eff530ff9d2ceeb3870fe827a8d1a94a28f2f7ceb57",
       "manifest": "1792f4d93bd44fc9c0c87eff530ff9d2ceeb3870fe827a8d1a94a28f2f7ceb57",
       "entry": "settings"
+    },
+    {
+      "hash": "24a6d4e30ff94f5ca3721ed06eeb0aaa426b583d23ed4d9e42a4e18ae2e3d4d9",
+      "manifest": "999876404dd86b92d8113f4f7d3f32128738d997d73c8a906f62b0e80b087a6d",
+      "entry": "image-well"
     },
     {
       "hash": "286f6d155009f73d79f4ca9f2be67315f914fa4e80052cb6e7eac45da91ee6e5",
@@ -15,6 +25,16 @@
       "hash": "35dc094c6e1faca2d738d0e67ed3f4162fc333dc4c02b7a7c4ffad7718270029",
       "manifest": "ccb0b1add83372eef00b1b4b8e8b2595f335f21df9d735d1f9f5e40e35b1490c",
       "entry": "dashboard"
+    },
+    {
+      "hash": "3750271c4b0b90b4e55775533b5ed5d31a72d28c351441140e5c6040b3b9d085",
+      "manifest": "19fbede1404a9b8cb8301bb209acfa62537e0f994699209c2c1f1985f502b5fa",
+      "entry": "bulk-action-bar"
+    },
+    {
+      "hash": "527c3fac542235a8118f8e9de66e5b1b92e4ed707b5b2cfe1bbced8434cf7b93",
+      "manifest": "7bae481dee6131fa1d332f6c394bdff5f247ad7b39b89949946914554a906961",
+      "entry": "applied-filters"
     },
     {
       "hash": "62682fec4b036b5e6ed1520c4bd04064d5e477f3e29134c9fa63936270b2bbc1",
@@ -34,10 +54,52 @@
   ],
   "files": [
     {
+      "hash": "002c6cb7b7572ccb1779737c37906935f8e322c7c049f391d2e8265dd87ec62d",
+      "to": {
+        "kind": "variant",
+        "variant": "bulk-action-bar--floating-bar"
+      }
+    },
+    {
+      "hash": "00bc60ad09bcd88fb6138c3c39f8d197e6d870b5cc408c1a41a7e77c0dc13cd5",
+      "to": {
+        "kind": "variant",
+        "variant": "combobox--create-inline"
+      }
+    },
+    {
+      "hash": "01065019c7ab36f973fd7e2c726f155e9f04331f59a4eafc248e0eef3020d1e4",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "019ce679e85e3260abecd9c9b7bccbb6ae5545d5ed22030a115214663ba82761",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "02e91e428250a649611888b6a2512df9e5bd7c9fa31830b9b3a9fcc4420d58aa",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
       "hash": "03ce553abd24dd5938e82f07914b2a18ca8ae21d69f47f01d59c2fe90dfd87f8",
       "to": {
         "kind": "variant",
         "variant": "reading-progress--milestone-toast"
+      }
+    },
+    {
+      "hash": "0417e3a075647392c4f31dccfe0d9fbcd45a08285ffd205f70963b34f90301e0",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
       }
     },
     {
@@ -48,10 +110,24 @@
       }
     },
     {
+      "hash": "05e46ef96493499ffd2dec450cceafe26844763303c206aeecb7ce901f0e4ba7",
+      "to": {
+        "kind": "variant",
+        "variant": "image-well--gallery"
+      }
+    },
+    {
       "hash": "071da28a4719ac8b97965b29fe5f19ccc5aa7de29f04711e664f7e07a95b2313",
       "to": {
         "kind": "not-brought-in",
         "reason": "fixture"
+      }
+    },
+    {
+      "hash": "074767a71aa4d4135a97b65c4414ce80f4dba97f43da4c985a29166fb772e000",
+      "to": {
+        "kind": "variant",
+        "variant": "bulk-action-bar--toolbar-swap"
       }
     },
     {
@@ -69,10 +145,38 @@
       }
     },
     {
+      "hash": "08fd6d6371cb333ef63caf8681ac1c405ba35ee7282d6acc46ffd6958b21dcfb",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "shared-code"
+      }
+    },
+    {
+      "hash": "091722fa95646930c42233f8b3669bc0ef7c86879b8c26ab339f92711d7f86ec",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "build-output"
+      }
+    },
+    {
+      "hash": "095e63d440a016dbb06f63122883ab14a02453b11d55fc371e907ad51359cdd7",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
       "hash": "09bd87e87f965651cfd21931abbaa2c1a9ace9d26c521422f91370acca12155f",
       "to": {
         "kind": "variant",
         "variant": "live-activity--leading-chip"
+      }
+    },
+    {
+      "hash": "0a5edc6c2de40ea828bf6914d2d6d235e624e0c6f2159fef2ad187a2e911a927",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
       }
     },
     {
@@ -83,10 +187,45 @@
       }
     },
     {
+      "hash": "0c101f418b92eea1d46aa3aee96cc06d8a9b98a3a8932762fef7be068009e7d9",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "shared-code"
+      }
+    },
+    {
+      "hash": "0c2dd377ed0cc66161e9db8f89f7d8bcb3ad8c06c4a054bdcba214ab05f58c9a",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
       "hash": "0c31b7694899f76b0745f6b538d189d8aa44e736a6a567c50a44f257d9bf01c6",
       "to": {
         "kind": "variant",
         "variant": "settings--section-menu"
+      }
+    },
+    {
+      "hash": "0d145724ba77e3d9bc0735fa92f79a9c793e0f8875d137318ebae894878fa9b5",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "recording"
+      }
+    },
+    {
+      "hash": "0d72c715f51b405d8854539af5649cfd6d765da287f31bf025dce021dfc025e9",
+      "to": {
+        "kind": "variant",
+        "variant": "bulk-action-bar--floating-bar"
+      }
+    },
+    {
+      "hash": "0db3b9a405c939299350a5e06670409e13fb74e13e7db7c4898b5f35685b0a7b",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
       }
     },
     {
@@ -97,10 +236,116 @@
       }
     },
     {
+      "hash": "0ea35f499830d83b92408c7d5c2b82e670befafd6b6f25f7547374f7863d38fb",
+      "to": {
+        "kind": "check",
+        "entry": "bulk-action-bar",
+        "check": 7
+      }
+    },
+    {
+      "hash": "0ec03228b49a186a2a7da1479523cd3c472fc6bde4424e238ebeea7bcb70f9ee",
+      "to": {
+        "kind": "variant",
+        "variant": "applied-filters--preset-bar"
+      }
+    },
+    {
+      "hash": "0f1bad70c7bd1e0a69562853ec529355462fcd0423263a3d39d6d0d70b780443",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "0f2a2318a6f8d7a7575e31d3e1d5f3a6af46b18b1c10a3a78b49843ddaa634ac",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "capture-script"
+      }
+    },
+    {
+      "hash": "0fce861b633ad58128b729dbbcfe575b8db0c137c00e9b012f88f80b0d8d7b8a",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
       "hash": "104cd1b258b91ca2e8c1b1e1373321ad34ac1fee13f366e78d458e283f5cb7fc",
       "to": {
         "kind": "not-brought-in",
         "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "10c7b301ff26fa96f4372004aa5ca5cc35335dd5a2301e76d9d6d0cbf86c6f3a",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
+      "hash": "10e0160a19f3eb51be44d96dd30e71eac1e2f9a31b30d6da2993dfb773b410c4",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
+      "hash": "10eb215abd9dd38089779992a136fa6f6712daa8c38065b04bc64941757a1a61",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "recording"
+      }
+    },
+    {
+      "hash": "10ecf0f92bb64de586be9ac8ecd1b08c52e8a55937707df43fc457c2c28d9aba",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "build-output"
+      }
+    },
+    {
+      "hash": "10f46cd65ac5031a4664a36a311545fea102e868d481af049ad56815ce0bfca6",
+      "to": {
+        "kind": "variant",
+        "variant": "bulk-action-bar--floating-bar"
+      }
+    },
+    {
+      "hash": "11e3eddecee87e6903537bb4c03e3316d6488fe92b3628f795305cce5f927d33",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "recording"
+      }
+    },
+    {
+      "hash": "122be40b11c966ae84e6e817808018599317845e2ca427a55faba91382eb0183",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "recording"
+      }
+    },
+    {
+      "hash": "130569753f634118c73624d897c7456b9daa99a0c20d9b6aefbb7dffc9043ddd",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "14be53da4714f8e8cb831c075c5824092340fa4ee62db848591a3c291ac5e0ba",
+      "to": {
+        "kind": "variant",
+        "variant": "bulk-action-bar--toolbar-swap"
+      }
+    },
+    {
+      "hash": "14c03520cc2ef7147a44ca478b82b333beae70a6fb5ed7a893be45ee3675734a",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "build-output"
       }
     },
     {
@@ -111,10 +356,52 @@
       }
     },
     {
+      "hash": "1777abdf839765cc255226918a126aee0b3a117b9c97d8349ddea1bef90a05b2",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "shared-code"
+      }
+    },
+    {
+      "hash": "1835855edd9c94c69b27a3353a580b8da9c5b851b504c5535186faa86566b4d4",
+      "to": {
+        "kind": "variant",
+        "variant": "combobox--picker-footer"
+      }
+    },
+    {
+      "hash": "18722819475f6773fb01971f496437674a4ecc26e928269f4d2315021443c49d",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "recording"
+      }
+    },
+    {
       "hash": "19590c4cca6018713465324f5813cf0e47f4d0fcd957b268132f01e31f519062",
       "to": {
         "kind": "variant",
         "variant": "hud-panel--settings-tray"
+      }
+    },
+    {
+      "hash": "1960dc1c854039f01fb07d2162f332eafbe63c4275d5af7a85c52fe4a6df8b22",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
+      "hash": "19c5fdf9fc56fc305da66d4270ed1b579ee9aeb95c457865df42f569da965e87",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "19fbede1404a9b8cb8301bb209acfa62537e0f994699209c2c1f1985f502b5fa",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "plumbing"
       }
     },
     {
@@ -125,10 +412,24 @@
       }
     },
     {
+      "hash": "1a453ccc3544ffb596595d75ba06cbed86209d23a33fd8645105355888018e46",
+      "to": {
+        "kind": "variant",
+        "variant": "bulk-action-bar--smart-select"
+      }
+    },
+    {
       "hash": "1a9ab493fd309f716dbea567ca2f7f8ae1ef15acd24625195e9d8657ef03bae2",
       "to": {
         "kind": "variant",
         "variant": "live-activity--notch-island"
+      }
+    },
+    {
+      "hash": "1acafdf8df47f0c2aa71e5c5e488317cad92d23a464920bcf3874b89b64487cb",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "fixture"
       }
     },
     {
@@ -146,10 +447,101 @@
       }
     },
     {
+      "hash": "1c7a3d5459af4b9dc9298d31a3cdc9de3bc14ae4803e0e9cce53c6aa8bb97b09",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
+      "hash": "1d3bddd060ad8269a938bbf52986ed2008c5e00a2aee04d5e2996f8e67eeab4d",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "1d433bf9614166df74d84edfccad14beacf678d1b469788430ab681c79747273",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "1d8a433510f7a1f87a5fe315f7e597e79edd6e27bfffdc1d0731760789d01096",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "plumbing"
+      }
+    },
+    {
+      "hash": "1e2d29ea3f2d0b3ea4aab4cffdd89401b1ca3b8301751c224da936b61c1e956a",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "capture-script"
+      }
+    },
+    {
+      "hash": "1e51369c25e33bb52f5f776788fd6c8fa6ba9eae5c5fcbfa9af02ea837e66e8d",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "1e627cadaa50f3e1eab4246ea09886e7007be85046e1b93594310153b2450d71",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "shared-code"
+      }
+    },
+    {
+      "hash": "1ec99a7dfb297dc11bb65a3b959ea6226793e37e74a1e7ee59b79b262d29d24a",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
+      "hash": "1f0869db75e5b5942669571c04feb17d6045b657f0280c60cece434f8a820061",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
+      "hash": "1f9064b5272fbd4f14ab23109c566de53e4acb8b40aadb21d6cc6b8a19c9f9e3",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "build-output"
+      }
+    },
+    {
+      "hash": "1fb2acac56d165c1bea817737b95359c9e3a03d563f36d1b497e6d68df94d1e7",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "shared-code"
+      }
+    },
+    {
+      "hash": "2006ec82a3d3d16fb40b9755be26f22442377cd326667e49d27db8ab040e452d",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "recording"
+      }
+    },
+    {
       "hash": "20f134e30058c35056d04de6f7f03a7e453111603ec4e62fe918aa7d91d082f4",
       "to": {
         "kind": "variant",
         "variant": "hud-panel--settings-panel"
+      }
+    },
+    {
+      "hash": "210d4d2ead9b408bb81a8780fb5a78e479b1e4b1b0040c1dbfc627f2f521d90a",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "reference-material"
       }
     },
     {
@@ -160,6 +552,20 @@
       }
     },
     {
+      "hash": "217fe952b2df516b8364a4a8bc821c42a8b06a7c6d0e684956e243ec1a24b5c5",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "21b30c029755428c17da721e162c9ec0def3432a52e6a6737d3a27b23670247e",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
       "hash": "225e2bebb319780a7785540e68ec777bf69147cda50cb8c3ed0011a773fa711d",
       "to": {
         "kind": "variant",
@@ -167,10 +573,60 @@
       }
     },
     {
+      "hash": "22b73adc72cc1b30f0fa4c4c002bc670b4f79f8595cb6cb521f45b8135a11a46",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "recording"
+      }
+    },
+    {
+      "hash": "22d695ba5669ce28a02ff36837cbc1e88b21699a8bd76e43bec0700435df20c9",
+      "to": {
+        "kind": "check",
+        "entry": "image-well",
+        "check": 4
+      }
+    },
+    {
+      "hash": "23222880e7bf8802cd449aa9d91d848427069d1f28572b5540cc915c68794393",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "capture-script"
+      }
+    },
+    {
       "hash": "23383f34fa4a414cb18725a587385e42127c3eeea4be280a6d20644caf6da63a",
       "to": {
         "kind": "variant",
         "variant": "live-activity--overflow-fold"
+      }
+    },
+    {
+      "hash": "23bc2e544a1d249ff2545978651adbf8c9366e090c05ec7486325cd5967ba2d3",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
+      "hash": "245a35829654dc642a50ff755784dad2224a7f2b991f4741fdff374f62d0b063",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "capture-script"
+      }
+    },
+    {
+      "hash": "2677d5a15b83776941d35ec3bb5a3c4d1a6461634368c7e425709b35f336655e",
+      "to": {
+        "kind": "variant",
+        "variant": "bulk-action-bar--inspector"
+      }
+    },
+    {
+      "hash": "26de5b942f2e61cfde38d525fe34dd3fcab22f6057d9eddac2a53931c3aa0f5b",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
       }
     },
     {
@@ -188,10 +644,80 @@
       }
     },
     {
+      "hash": "2866c68a08b43ab4e0a73bd9080fef29883194fe08986849edd74ee1d47c2e83",
+      "to": {
+        "kind": "variant",
+        "variant": "applied-filters--preset-bar"
+      }
+    },
+    {
+      "hash": "288c600f1db1cc6fe055f31bdc5b070575ace4971df76b675d8691c707febcf7",
+      "to": {
+        "kind": "variant",
+        "variant": "bulk-action-bar--inspector"
+      }
+    },
+    {
       "hash": "28ff3d149feb7a12c91db732db306808dc52083875d0c753f887dfc1f1e961fe",
       "to": {
         "kind": "variant",
         "variant": "dashboard--triage-lanes"
+      }
+    },
+    {
+      "hash": "291286d367b163469fb9cd5e131de8ab531b99e7b9adfbf95e284f8d0c193b2a",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "fixture"
+      }
+    },
+    {
+      "hash": "2a2d948cda3efcfac902e34e59a084c22765204ceed27e2cc923ff00432b0ecf",
+      "to": {
+        "kind": "variant",
+        "variant": "bulk-action-bar--smart-select"
+      }
+    },
+    {
+      "hash": "2adc99dee504c1a0d7a13db28edbc285ee654b5e478b674a583df7a0fdb43141",
+      "to": {
+        "kind": "variant",
+        "variant": "combobox--picker-footer"
+      }
+    },
+    {
+      "hash": "2bb711796d7cf46edbdea7bd7748c71003bcdac0ac25f89867c0a6f736c8f97d",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "build-output"
+      }
+    },
+    {
+      "hash": "2c2015fb73bd61892d6b4a6fba641c7dda3040cc8edb2860b768f24dc3fd4903",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "2c47e621cb66bfed89a16e36a67465b732ef25036456f0d1caac2bece708e9a0",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "2c5c421fe64f31c37af3f61321e788d3000c98e5b84f7b02157e05adadff162b",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
+      "hash": "2d824ac345c76d849973007f566f6e87540e6e1351091b038a513aca392a5abd",
+      "to": {
+        "kind": "variant",
+        "variant": "bulk-action-bar--sticky-header"
       }
     },
     {
@@ -202,10 +728,24 @@
       }
     },
     {
+      "hash": "2f00618bd77e73d43eaee9488cc49b372740a180635e19495f5179a4c37bc131",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
       "hash": "2f27b8e3120e31e9cdfb9837d461577de058fd7abdbce6d6684108157f948675",
       "to": {
         "kind": "not-brought-in",
         "reason": "fixture"
+      }
+    },
+    {
+      "hash": "2fddc1a42486c826b4046a097942734a68e457cf59ab91add722b851a271af82",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
       }
     },
     {
@@ -223,10 +763,45 @@
       }
     },
     {
+      "hash": "32057904a28a5766e54dc4d64dca316d89870cdafa51236ed2400d5a86c5a200",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "3257e75daca1e00549cfe517e9f27a32efea829d2f19d8dfff03858123f10d80",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "capture-script"
+      }
+    },
+    {
+      "hash": "328d3d6de1afae2ca75eb445b48e40ec669eb04bfd2e3fc76a15ebbdc7f2f84c",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
+      }
+    },
+    {
       "hash": "34988a4721962322d3871c146d839cef9ccf02943f2e994b091241d81c231595",
       "to": {
         "kind": "variant",
         "variant": "live-activity--stop-pill"
+      }
+    },
+    {
+      "hash": "355a863ee5885d2bb0e23639b2d22fbf11519f8198c6b24aface0651ecefc7c8",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "recording"
+      }
+    },
+    {
+      "hash": "3563a20caf763ec1a54693f6caf268ce6ada76f40d7fe37e183cbb4a967decd5",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
       }
     },
     {
@@ -237,10 +812,24 @@
       }
     },
     {
+      "hash": "366bb87aab84f040420ad4e9eb4b4e7b217cf49e5f229292f8ca29672ee4f86d",
+      "to": {
+        "kind": "variant",
+        "variant": "applied-filters--preset-bar"
+      }
+    },
+    {
       "hash": "375af85a4648d73f51f4082b625090a00fe7aa3efec875d68a0c690a7916c9bb",
       "to": {
         "kind": "not-brought-in",
         "reason": "fixture"
+      }
+    },
+    {
+      "hash": "38484f77aec8266815987f4d33a35d96e08c45c4c83f5619e7c1e49061433a4d",
+      "to": {
+        "kind": "variant",
+        "variant": "bulk-action-bar--sticky-header"
       }
     },
     {
@@ -251,10 +840,66 @@
       }
     },
     {
+      "hash": "38898f01b93f3aada64111c0b21516681a2a1c863868e78cbaff06315c5d965d",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "plumbing"
+      }
+    },
+    {
+      "hash": "391b58b692af0fbcaa447e09d661c812d5affcc07f30f296a53d5bc343951948",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "39ed1a4662e7d188b3cace1a94e8505ccee9978026c57b77a80e7c7c30f55532",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "shared-code"
+      }
+    },
+    {
+      "hash": "3a13b24a0ac36fe27c5b8b20165662180a2b9b52a7ae106763d1378b91a728db",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "shared-code"
+      }
+    },
+    {
+      "hash": "3ad07fc3e02da6e8ab38d50aab81d8a2ec555620ce7637d346e313eb1cf5283a",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "capture-script"
+      }
+    },
+    {
+      "hash": "3b160b03151dff9a2b4edcc436be33efad66f49732b14b1776f6d536cb619c7e",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "capture-script"
+      }
+    },
+    {
       "hash": "3b861cd48d7fd57e0fa8b9661d18a8aea4c0f384c5b0b19dcb3466c93d1f814e",
       "to": {
         "kind": "variant",
         "variant": "dashboard--morning-delta"
+      }
+    },
+    {
+      "hash": "3bd3d73636e8d37ba32cdacdc5993760d6527cd9e899403756e56892f5012dfb",
+      "to": {
+        "kind": "variant",
+        "variant": "image-well--gallery"
+      }
+    },
+    {
+      "hash": "3bfa7a7ce9dc0157c0883d3d20f01b648fd96bad7f1ef2d0311fc52b5cc52af3",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
       }
     },
     {
@@ -265,6 +910,13 @@
       }
     },
     {
+      "hash": "3cfa14f03af7bb8d6244ca0f2b20341f79f96d2341bb5e7a7defa09bd64e1f84",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
       "hash": "3da974e31b50b1be865ab2dd9a6092302f3d06fd0e8137eca1fcd76f5d39c31d",
       "to": {
         "kind": "variant",
@@ -272,10 +924,45 @@
       }
     },
     {
+      "hash": "3e5e160ef7e7b1c845dbeba0de41de8ee6fe3f14009b5dc5225eb5c2f9fb3735",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "capture-script"
+      }
+    },
+    {
       "hash": "3f96c947373f1836190a62f6df2e3b0b903f080ed4f90736ea4447a3fe1570dc",
       "to": {
         "kind": "variant",
         "variant": "reading-progress--combo-gems"
+      }
+    },
+    {
+      "hash": "401fe5002cd41b77c4bc51b41de41ef67032afc59a3e048bef3bc529ed5a7408",
+      "to": {
+        "kind": "variant",
+        "variant": "bulk-action-bar--toolbar-swap"
+      }
+    },
+    {
+      "hash": "40dd9f86fcb0232e0c93cff76372f443f547ebe93c5698aaf8cb0db65baa636c",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "4153def0a6931b31264150144cfd890a039469097473cc154f951bad2088302f",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "shared-code"
+      }
+    },
+    {
+      "hash": "4182ae526dbbca966741ecd09ce02e897bcc0a493f6e7e5a27bc0a1b59a47c74",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
       }
     },
     {
@@ -300,10 +987,59 @@
       }
     },
     {
+      "hash": "424079188151684eefcb46c7cc0b5fafce4bef84aeaf0228f30db3fb5d463d01",
+      "to": {
+        "kind": "variant",
+        "variant": "bulk-action-bar--inspector"
+      }
+    },
+    {
+      "hash": "42b2f519b6dcc96d713fcc7c4777c231ccefc09020895f984f49321c26fb54fe",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "capture-script"
+      }
+    },
+    {
+      "hash": "42bf43a7c22c4e16077785102df2df0c7a8acc1cb1dbf147eaa966fa64838f8e",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "42e021e3f400706679612764927a85bb9ad1e82cd01275d933c4ff0cfe09305f",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "capture-script"
+      }
+    },
+    {
+      "hash": "4305a702f702cf641246124376c7fc7c4eb0bcb70047699a2c2feb5437bfc4b0",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "shared-code"
+      }
+    },
+    {
+      "hash": "43850930d57af72100c592f20bc42cda84f7b2bedf93289f43845423f0ae3548",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
+      }
+    },
+    {
       "hash": "438889acd8733f144b4d2bc10a18f797f3c2d23309ae76ee47cb8925d883217e",
       "to": {
         "kind": "variant",
         "variant": "reading-progress--focus-frame"
+      }
+    },
+    {
+      "hash": "443458bdf43978f1586fcd83476d0e4e146e1903655496c01a804e8af0054263",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
       }
     },
     {
@@ -314,6 +1050,13 @@
       }
     },
     {
+      "hash": "4552539a8aadd638c69669e89699ab6e83f384c0b08e5edc23816b3b4cb141cc",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
       "hash": "4559e620e8f5630b4f8cb0aec486425877a6c2573e57fb50c44b6e6a69b6f811",
       "to": {
         "kind": "variant",
@@ -321,10 +1064,31 @@
       }
     },
     {
+      "hash": "4578ace5506745fb2fa20d9175ea0185fffa325d1640dcd2c92de4bb7e0a2e3d",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "shared-code"
+      }
+    },
+    {
       "hash": "46f3b0cc46dbf561487280c3e5447372bdec45fda65616fdd680fb55fd870ab3",
       "to": {
         "kind": "variant",
         "variant": "reading-progress--milestone-toast"
+      }
+    },
+    {
+      "hash": "48dc8b9acbedb0b7de6579f89e873e9434ca389b8c6ed986f705c86fd2819599",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "499991b742bd8fb01c07068b02eecd118288a6a69fc4de13b5096310c86d6950",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
       }
     },
     {
@@ -363,6 +1127,13 @@
       }
     },
     {
+      "hash": "4cac2147698ad8ec956b7e0120aaeb657b7ad28c480af42eae711af4a695c1e9",
+      "to": {
+        "kind": "variant",
+        "variant": "image-well--gallery"
+      }
+    },
+    {
       "hash": "4d3cd27ab859c14e97871160bb02ebf9d40f276039062888104b5a5282cf2884",
       "to": {
         "kind": "variant",
@@ -384,10 +1155,59 @@
       }
     },
     {
+      "hash": "4dcf42ca70822c38ed1527cf7f8b9ebfb7745f10098154760fe63ed674376770",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "4e19db84e31dd2646e63796870faa052a70baef6ecb5082d2437b55d536c4d48",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "4e1e5cfa49118b3f5cfb0b2858d70866adf7ca5fd74a0a2455e2c9943fdbefbb",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "reference-material"
+      }
+    },
+    {
       "hash": "4fa8caa19dc0aace2b2aa954d9c50690b3d90b4261aff145175c3582ee0db4db",
       "to": {
         "kind": "variant",
         "variant": "dashboard--triage-lanes"
+      }
+    },
+    {
+      "hash": "4fd06000cfee0135c3850db0dadcfd22ef9fc0a170901c1851be3cbd647720b5",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "shared-code"
+      }
+    },
+    {
+      "hash": "5097082085acbde80c590b8c3bce14dab486eeb0bd19f3ce878083c6640748f6",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
+      "hash": "512ccbe9b127752e736bfa455f1c95bdc53bf6406211d7d49fb4ae5106948186",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "recording"
+      }
+    },
+    {
+      "hash": "5130ba9e9f61a0322514c63dca9c8ab9626fef1722da9287a285d9c88f788ce7",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "shared-code"
       }
     },
     {
@@ -398,10 +1218,24 @@
       }
     },
     {
+      "hash": "51cd9a4bc5c6cfd3d9c406e744804a6633f1766b3a625c49e5baf827f19ff88b",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
       "hash": "51eb9d2dc76e108a46bd786c800c5f19b752b1bdebd5715114b454736509c3d3",
       "to": {
         "kind": "variant",
         "variant": "live-activity--leading-chip"
+      }
+    },
+    {
+      "hash": "521b648fee34a827dab6a58faa38b7db87b1ddd75019c110519f15c86a889070",
+      "to": {
+        "kind": "variant",
+        "variant": "combobox--create-inline"
       }
     },
     {
@@ -412,10 +1246,31 @@
       }
     },
     {
+      "hash": "52cf54ff28bfbeb7296a071d530375ddf96f327c281d42db4c63808165ed9ccc",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "capture-script"
+      }
+    },
+    {
+      "hash": "530fe89a9ec8fbeba0c36ee93a1b150eaca7786703cbb01bb19e5504dff80363",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
       "hash": "53d5f24f1e64a06ae6a55764bb28f8ceff6b00d81dd1f44add947cc1c7826543",
       "to": {
         "kind": "not-brought-in",
         "reason": "duplicate"
+      }
+    },
+    {
+      "hash": "5464533c9647b67eb320c40ccc5959537c09102ae75388f6a7675b433e745c9d",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "fixture"
       }
     },
     {
@@ -440,10 +1295,52 @@
       }
     },
     {
+      "hash": "556de32f807614a4adbfbcfa2d154b695bbe444e7129b3060df0b505c107a874",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "capture-script"
+      }
+    },
+    {
+      "hash": "56bc462b90724a5ee1ab6f69543496361136885d947453ffd98bda3923b2b9f3",
+      "to": {
+        "kind": "variant",
+        "variant": "bulk-action-bar--floating-bar"
+      }
+    },
+    {
+      "hash": "571c563e2518e9c6aea09de11ab2488e63e57c073bbadf0e4d965b7ca030f3bf",
+      "to": {
+        "kind": "variant",
+        "variant": "combobox--picker-footer"
+      }
+    },
+    {
+      "hash": "57513f9f5920f1f29378ff514b659888a789bfbe3514e57f7626ccb8f492f8bb",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "capture-script"
+      }
+    },
+    {
       "hash": "5773b4835ee283c63718cfd87ef7610570fdb8cdfe09cfd5807823f7ef7a0e2b",
       "to": {
         "kind": "not-brought-in",
         "reason": "reference-material"
+      }
+    },
+    {
+      "hash": "578b8416518bccd6c483c6104fa1c4996845db1ba12d772720c4cd1598822664",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "57aede0e69f719dde1060a42e7c41a7ef802603bf63cbda813f4b599271f4a04",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
       }
     },
     {
@@ -458,6 +1355,27 @@
       "to": {
         "kind": "variant",
         "variant": "live-activity--icon-ring"
+      }
+    },
+    {
+      "hash": "597da7575848ff906ee54f6631b011f8e39bf0f0241799ba21a90c0edeb138dc",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
+      "hash": "59d0957a69662b49ab91598c104ca21c092f93409f955915292c81690557e628",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "5a13a34d1bd2febcb1d79cf6abacf79284224b75d7e5699b405caf91a93e11e2",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "shared-code"
       }
     },
     {
@@ -477,10 +1395,59 @@
       }
     },
     {
+      "hash": "5ad3e6c6bf916c8b783149808fbafdc6a234d63f44c519d7540d72e627d66677",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "5b7e693c407c5785656de7e6e2fa2c0eba9d25132ea86aa27aceae1f53e278b2",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "capture-script"
+      }
+    },
+    {
+      "hash": "5ba3795c97f3a8eda47ad77c7d9f774a6119e75743fe7b2c9ed6c8876ef71325",
+      "to": {
+        "kind": "variant",
+        "variant": "applied-filters--filter-chips"
+      }
+    },
+    {
+      "hash": "5c0794b865649d53dde99d89845f0728d7e9d485939a658124f00d87b57fa6a1",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "5c8a7e684cdcd274871a19c106ce6fb59b561314254d7f06edb8d836f6a1e613",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "5e0359647b299532667149c401e7187d2f6fb458b2fb34098b4e0c1a8f6479f3",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
       "hash": "5f15721dd17dc44eeaaf63c94158df4a65cbcbaee009b4d98651efad48c76e32",
       "to": {
         "kind": "variant",
         "variant": "live-activity--icon-ring"
+      }
+    },
+    {
+      "hash": "60db49629e631d47b9ea92450b1f103226b6375c0f52a9a302089c93c118057a",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
       }
     },
     {
@@ -491,10 +1458,52 @@
       }
     },
     {
+      "hash": "62c8c3d67409831eb6c1ce2ef40e9da0be84f4adb00b4bfdc6b810fdc2e64583",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "build-output"
+      }
+    },
+    {
+      "hash": "63c27ac16809ee0b20c32171c8ef94d37aabf25965333c04a865cfc7b12a2305",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "recording"
+      }
+    },
+    {
+      "hash": "63db5850081b46685ccfa56b32826c1f2f044c7c0a232f67ac1bbc7d090c7117",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "build-output"
+      }
+    },
+    {
+      "hash": "64304ad786afcb143f75cb446df6e41b94ebe6558787b139f37b735e9edd4bf5",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "647b86b4b2c494b181597e0d1098bbee8d1399c4835bda11facbfcb18bc4fdb9",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
+      }
+    },
+    {
       "hash": "65a3aad99f0ada9673474a7e5b95c79856e3ba366202faae74ccfb61eb99797c",
       "to": {
         "kind": "variant",
         "variant": "dashboard--decay-timeline"
+      }
+    },
+    {
+      "hash": "65c15323e3fcbe8672ba45eab14b746c3ecd83d066b0c8440ec3aa6d37c4d3a6",
+      "to": {
+        "kind": "variant",
+        "variant": "bulk-action-bar--smart-select"
       }
     },
     {
@@ -505,10 +1514,31 @@
       }
     },
     {
+      "hash": "66a8d393c2f9c0357fd55b46b541fd77ea66e6d2a6daedb571030ef65058c1d1",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
       "hash": "66c341f2497a90679c73af499a844343297e529f0feb9c0095493e17d1665934",
       "to": {
         "kind": "not-brought-in",
         "reason": "plumbing"
+      }
+    },
+    {
+      "hash": "6703235b64403696898c44567b5525376c80aa394f2754eacaf19cc04a17c9f5",
+      "to": {
+        "kind": "variant",
+        "variant": "image-well--quick-change"
+      }
+    },
+    {
+      "hash": "671560924260f74deeced7a8c699ed4a25b831efac0b7cb8090a8ae97328985b",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "recording"
       }
     },
     {
@@ -533,10 +1563,87 @@
       }
     },
     {
+      "hash": "6808063f55562477d6bbcd1ae2cdcead78137ecb59869afd4d6280a226d369f4",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "681eb85181e27b4f11ee9ad640d954acea34353fb7b19b81ba7922b598ca44a6",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "build-output"
+      }
+    },
+    {
+      "hash": "682430e819324bef850f21f345ff4bbd278c46c9edc1b468da354307e4d84356",
+      "to": {
+        "kind": "variant",
+        "variant": "image-well--preview"
+      }
+    },
+    {
+      "hash": "686515f761890042a9f47722e115b81b5bdfecd0edcb0637e76470aa2b4af078",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "build-output"
+      }
+    },
+    {
+      "hash": "68af8ed13358d8e08fdd24ef873fe912594b2ff070b84cb98e3d3ec6513e5b07",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "build-output"
+      }
+    },
+    {
+      "hash": "6a13e7a53aa216eb5f442596e5fda26fb9ffceaa8f3eba119d88ca77b0a9df9e",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "shared-code"
+      }
+    },
+    {
       "hash": "6a514b1f8ab5d654114803ef048187dadfd7b65db8391567ebfd95b22d7e5ded",
       "to": {
         "kind": "variant",
         "variant": "live-activity--leading-chip"
+      }
+    },
+    {
+      "hash": "6ab6cb0dd196d447eb1472b6f50cc3411bc15ae04a37a72b8cd4d43a62095bd2",
+      "to": {
+        "kind": "variant",
+        "variant": "combobox--create-inline"
+      }
+    },
+    {
+      "hash": "6b1b5b303fbfc72944f0c61647051cf795eb728c66ae7443ab1a671768f43dd6",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
+      "hash": "6b6b7e1bde476a3576db8e99907cd5c0fee0758f78f8f2cb8c9975fdd20c0935",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "shared-code"
+      }
+    },
+    {
+      "hash": "6b77b54313df8d759334819fdad7d879f15dce045017bd11bb557dd94ce52f66",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "6bbe0c0e361fc7c84db49e0a00f9af931af7b5756394d81c2112a40a93b86786",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "recording"
       }
     },
     {
@@ -547,10 +1654,66 @@
       }
     },
     {
+      "hash": "6c5ec582d3b25e97273d17fd4088d0e13837c8384ee94aba555afc35856ec3ae",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
       "hash": "6cdcf0ac32ed821d670a85e74edbc06e29b2850041384816b693006f291339ab",
       "to": {
         "kind": "variant",
         "variant": "live-activity--icon-ring"
+      }
+    },
+    {
+      "hash": "6d550ee253b4d1012672e3c1fef947b118f22144fa1427391f2ac67af255f0bc",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "6d5c495594ad573c1a38e459e1c6225e4a5777a5c831b20a61ad09c6df9172d0",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "shared-code"
+      }
+    },
+    {
+      "hash": "6d720a111838a9bd030f7a56c31b4989dd9976e682b28fae90c7a2a57950377c",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "plumbing"
+      }
+    },
+    {
+      "hash": "6e928df19c06075e3f9fd1c76b352828eeda14c51e0a0f70ebe9a6373f28fbf8",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "shared-code"
+      }
+    },
+    {
+      "hash": "6ede5675685a114e745c474a79f6d7b954b8fc27c75ad10484a3cf13f905e338",
+      "to": {
+        "kind": "variant",
+        "variant": "applied-filters--view-menu"
+      }
+    },
+    {
+      "hash": "6f8b344a89123b84a7c538d5d496539f8e5198a0f782ccb61b72fc2ab9c27959",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
+      "hash": "6f90f6c45b843543e338761ad3a33f97d6daba4cf708545bfba62201de993680",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
       }
     },
     {
@@ -568,6 +1731,34 @@
       }
     },
     {
+      "hash": "7144c06e48b87a6cdc19c66ee0f08902dd41e4f6d73906e6b521bcdb1e6b203f",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "reference-material"
+      }
+    },
+    {
+      "hash": "71d169429e1fe135e9f5aae23361313b7b556cabaed9623c5aea200cb724d40e",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "72b1a2f5f7f0fe79b47273896d9f485aa5a7ba55ce91d928d1a89d9eb68ac5f0",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "recording"
+      }
+    },
+    {
+      "hash": "74a09f9716c9712c5f75c7a77df2f3ee5605700e3b1886e0049773aa7a7590eb",
+      "to": {
+        "kind": "variant",
+        "variant": "image-well--presets"
+      }
+    },
+    {
       "hash": "74aca94541cf1ce52854d125574f127aeb035e690df29ecc383f52e8ac605d02",
       "to": {
         "kind": "variant",
@@ -579,6 +1770,13 @@
       "to": {
         "kind": "variant",
         "variant": "hud-panel--settings-menu"
+      }
+    },
+    {
+      "hash": "75d1e38ccea0ab42ec291a77d23b3c20fc049b9bde5253f3aab18f01f5791126",
+      "to": {
+        "kind": "variant",
+        "variant": "applied-filters--preset-bar"
       }
     },
     {
@@ -596,10 +1794,31 @@
       }
     },
     {
+      "hash": "782f161d969ae536a16bd79cd5a0e2f9c6526afb97f0d3a2b593b4f90a274b7b",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
       "hash": "78714064b39cd677c3b6ad1be049a92167ddd0ea19403c99bcf95c43039f3abb",
       "to": {
         "kind": "variant",
         "variant": "live-activity--icon-ring"
+      }
+    },
+    {
+      "hash": "788c20cb126c4ac208a689ed4a1f958e912fcec13a38f184eb59760d72bc1c87",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "recording"
+      }
+    },
+    {
+      "hash": "796fbb5d9ed9a5417af5942ea40a590f9ff1499d8ac04a9ee3cfc6256dfad662",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "recording"
       }
     },
     {
@@ -610,6 +1829,20 @@
       }
     },
     {
+      "hash": "7bae481dee6131fa1d332f6c394bdff5f247ad7b39b89949946914554a906961",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "plumbing"
+      }
+    },
+    {
+      "hash": "7beeec56876b484cc119e313149545ff7eaa4caa4885c110dfe2cf60e596035e",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
       "hash": "7cf7861a0de27a3bb4a6167e961ea8ca1508b838109efa351a95232f479db558",
       "to": {
         "kind": "variant",
@@ -617,10 +1850,59 @@
       }
     },
     {
+      "hash": "7d8e175d07f578260e0679dc20da24a86e6003ede3e534456dfbef9e8ff84953",
+      "to": {
+        "kind": "variant",
+        "variant": "bulk-action-bar--toolbar-swap"
+      }
+    },
+    {
+      "hash": "7db8e3741eb23c57d0d5daea025282cb7b85029e94c17be3660f7b46292eab92",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
+      "hash": "7dcf5d5180848b81b7ad8965ceabf7724235ac7671912b42d03f5e43feddad80",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "build-output"
+      }
+    },
+    {
+      "hash": "7f76b53a2e48816d03460269fdeaa9df413fecd61238d6110d0b6c88caf447b9",
+      "to": {
+        "kind": "variant",
+        "variant": "applied-filters--period-navigator"
+      }
+    },
+    {
+      "hash": "7fad397d0d3c41b36ff36e61983ef688414a0266e374b3904c17c4fa730a857e",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "plumbing"
+      }
+    },
+    {
       "hash": "809c46d4e3a8acc9f7501d359275a7f93457abf218b1f0f2a50e2b4c55a8a49a",
       "to": {
         "kind": "variant",
         "variant": "live-activity--overflow-fold"
+      }
+    },
+    {
+      "hash": "814561f22d46971fc0dd12a19eae4516df3e3c2cabae8a8167c753bcf1978571",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "8286222c61a67d51e46356e5a91b547d8dbbc217acca5c01a2072db2f4ad9e3a",
+      "to": {
+        "kind": "variant",
+        "variant": "bulk-action-bar--sticky-header"
       }
     },
     {
@@ -645,10 +1927,67 @@
       }
     },
     {
+      "hash": "8553dff5c49e86cf655cee9620a66803aca1f7094deb5997d10259ad24844a5b",
+      "to": {
+        "kind": "variant",
+        "variant": "applied-filters--two-selects"
+      }
+    },
+    {
+      "hash": "866dfa3874b0bade8c06ccca741bb826b4d00c189bd61342c4d3e99aa2b993cd",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
       "hash": "86c2c391f881e6e8164e9650ffc24855598f5e39af2db3c5c264fe7627f8eb53",
       "to": {
         "kind": "not-brought-in",
         "reason": "plumbing"
+      }
+    },
+    {
+      "hash": "87f4c32b3ee8105697e0dfd901bd73762f251ddc5af28f7b66bb8885e272d92a",
+      "to": {
+        "kind": "variant",
+        "variant": "image-well--gallery"
+      }
+    },
+    {
+      "hash": "8835df15c657811f2ec649ce8a53eb7a5d9581c0a33a81b6703acfacfa845017",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "recording"
+      }
+    },
+    {
+      "hash": "8840d4ec04907e495c4a1d6a3e02daff9386547281a619a041d5455b28f17a30",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "88c9590388d22bb0bd8da3f7d50389311957024ee5c2dfe562e2649ad427fd7d",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "88ea2eb7f7fc6f7ed2455a0a67f48c4098740eaa11897d54f86c7d67016da2de",
+      "to": {
+        "kind": "check",
+        "entry": "applied-filters",
+        "check": 4
+      }
+    },
+    {
+      "hash": "8a10df39232320078cad8b4d04e847619eb32ce8088bfe861c4cd2d52f7f585a",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
       }
     },
     {
@@ -666,10 +2005,25 @@
       }
     },
     {
+      "hash": "8bd14a62bd0da0279d42bd729dc96956ff7526b0fd3a2ca0c5286b5525d8e8cd",
+      "to": {
+        "kind": "check",
+        "entry": "bulk-action-bar",
+        "check": 6
+      }
+    },
+    {
       "hash": "8c5733d25320761b66305b05700b1b498812380a96d4a7014591f4c2d044dae2",
       "to": {
         "kind": "variant",
         "variant": "reading-progress--check-rail"
+      }
+    },
+    {
+      "hash": "8cb13100c3faba69c527ec52bdd8251e2087eb6a4987ca6ff581447ab3689d73",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "capture-script"
       }
     },
     {
@@ -696,6 +2050,13 @@
       }
     },
     {
+      "hash": "9011015936e263f0349bf20c1e90e47e04b98665e8196266a9e51fc88a451f8d",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "build-output"
+      }
+    },
+    {
       "hash": "9045c814540795ff2f92df315a745f9ad2e230e11abc54b7cff8434df6628e17",
       "to": {
         "kind": "check",
@@ -704,10 +2065,45 @@
       }
     },
     {
+      "hash": "904f770cff3d89f347b7055c47ac5328734d9f4f94b680e8ca6f518f84ef4473",
+      "to": {
+        "kind": "variant",
+        "variant": "bulk-action-bar--floating-bar"
+      }
+    },
+    {
+      "hash": "9099a60fb0f96baef32945096af362f319c50c38e728eb33d80ece2a801f7346",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
+      "hash": "90b69f6eb854d82ff0dc000aaa75850b2c9016dae4a122ddf9e86b50998e769b",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
+      }
+    },
+    {
       "hash": "912739a3d0d60fda6619195de8be31fb56e29ed931294c38e3f40ad7e2055871",
       "to": {
         "kind": "variant",
         "variant": "live-activity--overflow-fold"
+      }
+    },
+    {
+      "hash": "9178c166f03c88841afa1a7d294bce758623f8da3ca6f1445552fdbd7612140f",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "91d66b47246b0ecc95c9832cb5c82df3dba858d60085d8becd07a81af0e75d27",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "recording"
       }
     },
     {
@@ -725,6 +2121,13 @@
       }
     },
     {
+      "hash": "91e5faf30108175c996fba9097ceb690864b33c3cb22708e4298261e30ab8076",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "recording"
+      }
+    },
+    {
       "hash": "930fba3773f197de1f2c0ffb2efcb070a4ca1fbfbe219c2ee86bba0b4163762d",
       "to": {
         "kind": "not-brought-in",
@@ -732,10 +2135,45 @@
       }
     },
     {
+      "hash": "94d688c28186dbded8464cb39fec4a291539cdb3e4ebb83a007057701f832de6",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "capture-script"
+      }
+    },
+    {
+      "hash": "94f0902b9faf5d1f7eedb8b30f09d9023510471e190d2662682278076be2bcac",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "plumbing"
+      }
+    },
+    {
       "hash": "956072f4756043a8787cb3d062819a743ce22eca7213156a0348c85fa3ee038c",
       "to": {
         "kind": "variant",
         "variant": "live-activity--stop-pill"
+      }
+    },
+    {
+      "hash": "9580c8d39cf8ce8bd149e930f2e4e7b16da5049737ac1544bdb3823badade49c",
+      "to": {
+        "kind": "variant",
+        "variant": "image-well--presets"
+      }
+    },
+    {
+      "hash": "95e93f43d0777ef1335b0322b7f5ca0e0046af20dd64507df174a73daa4594fa",
+      "to": {
+        "kind": "variant",
+        "variant": "bulk-action-bar--toolbar-swap"
+      }
+    },
+    {
+      "hash": "968dc725ba57aaca2694cdead9869058f879b41fb733f4bfec5c55b24cc2071e",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
       }
     },
     {
@@ -750,6 +2188,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "96e495e282cb3a19402e55af01f6190f47ba7280932766e1995587937fb96836",
+      "to": {
+        "kind": "variant",
+        "variant": "bulk-action-bar--floating-bar"
       }
     },
     {
@@ -781,10 +2226,38 @@
       }
     },
     {
+      "hash": "98f885c2d9f63d0c790f819f83a4651a693e569fb89e52dbcd863ec28b1b57d4",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
+      "hash": "99a728f722f45a4829df0c194676dad06f4e40d167767a91b0db3b93ec029f76",
+      "to": {
+        "kind": "variant",
+        "variant": "combobox--picker-footer"
+      }
+    },
+    {
       "hash": "99ba7be1fc1bd18358763f53f5cf0502f5fea7339745232fde3107b79cc6b5df",
       "to": {
         "kind": "variant",
         "variant": "live-activity--notch-island"
+      }
+    },
+    {
+      "hash": "99fcd2fdc68327789b6835f8aaff06f6748e1b83e5225513243638a95817b5f2",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "shared-code"
+      }
+    },
+    {
+      "hash": "9a859186b7faf9e5f1430bf6ebbe02058b281ee6df8e8b658280228b66b143ef",
+      "to": {
+        "kind": "variant",
+        "variant": "bulk-action-bar--floating-bar"
       }
     },
     {
@@ -795,10 +2268,31 @@
       }
     },
     {
+      "hash": "9aaca9cc17c0d9b654925cb3958a6edc24ffbf79b587915fb9ac19804ac16868",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "9b2af6d09f342087f313561e0c2b3666838141f718d8d572be8722848ef7bed3",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "shared-code"
+      }
+    },
+    {
       "hash": "9b79964f30838b3d3ec1a70c4753f878ca5c0ed28cdb0b1a37408ea6370f40cf",
       "to": {
         "kind": "variant",
         "variant": "dashboard--morning-delta"
+      }
+    },
+    {
+      "hash": "9ba33155561e4d1496320d1dc2a4b66f9dce296acaeda796010946993b95331a",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
       }
     },
     {
@@ -816,10 +2310,80 @@
       }
     },
     {
+      "hash": "9bcd3ef548e6bd905b51d7442958b3d99939f46b9c56f901a63e73b80a66a126",
+      "to": {
+        "kind": "variant",
+        "variant": "applied-filters--view-menu"
+      }
+    },
+    {
       "hash": "9be0606d0a528e9575e36de924e3db84ece2d79779a565b1b3a5d65f4c695a67",
       "to": {
         "kind": "variant",
         "variant": "hud-panel--settings-tray"
+      }
+    },
+    {
+      "hash": "9c169428d852e25bd59b27652ed533d2a1f09f96e4c329fa5e06f47e16731543",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "9c70f5b3a94fcfe78e5a4ef5f1d5b6b67de5940e884ea92b12dfa2b0fe23e8aa",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "capture-script"
+      }
+    },
+    {
+      "hash": "9cde7351264f6aaa36b3e510d21a3be5b8e442e290a85bff72c37e2a423ac022",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "plumbing"
+      }
+    },
+    {
+      "hash": "9f1293137c7e21fccf42041d95e3cac709b9493ee964a9099c5022fd61379495",
+      "to": {
+        "kind": "variant",
+        "variant": "applied-filters--period-navigator"
+      }
+    },
+    {
+      "hash": "9f3813f96e01717e821ea9d4ece465a6343fb4fd677ff1c33183e0ef9623a6e1",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "capture-script"
+      }
+    },
+    {
+      "hash": "9fa0beef9af02928427ade89597747aff620cd328a25d0869ead9f84fd4e41f6",
+      "to": {
+        "kind": "variant",
+        "variant": "applied-filters--filter-chips"
+      }
+    },
+    {
+      "hash": "a054095e566f2daf951b68e15048385eda75bd6987e365b3b71768ca6e3cfc72",
+      "to": {
+        "kind": "variant",
+        "variant": "bulk-action-bar--smart-select"
+      }
+    },
+    {
+      "hash": "a0a86e4eccee697b4a1d5a3fc6edf8437be3476f45876ba3ff068deee3bfa1b7",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "capture-script"
+      }
+    },
+    {
+      "hash": "a0a94f036240d6a417c1e10fd4bb0eaab16bed7f97b3608dfd2a95e47c593053",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "shared-code"
       }
     },
     {
@@ -845,6 +2409,27 @@
       }
     },
     {
+      "hash": "a281265eb201403d72b63a448beb6e050f2cd78f77c601637ca714a696458c89",
+      "to": {
+        "kind": "variant",
+        "variant": "combobox--create-inline"
+      }
+    },
+    {
+      "hash": "a3143323c51e527f170591e254f9cd2ee38cf79505033cfa3c4c8c939c29f391",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "a388378672afc694a849c309030eb169a0b9e947ad7c2f34a2deed7be9fb0677",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "build-output"
+      }
+    },
+    {
       "hash": "a39e20112e3c241452d1588adced2cf91c34e4038aa32262a78db969b304d55c",
       "to": {
         "kind": "not-brought-in",
@@ -859,10 +2444,52 @@
       }
     },
     {
+      "hash": "a5760a22331b301516dd5a7745a141948b28e780f1a8a0412025028499e182d8",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
+      "hash": "a5b9503ca66003e6804ebda9e965b50540000a389e7848048f09ab1e5d6a043c",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "plumbing"
+      }
+    },
+    {
+      "hash": "a5c12ec7719f50d0f38f1de4e2d389429062b21ee959a51fc4c66caf0be1c86c",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
       "hash": "a5c29402836ca1f2128bebc218832a00d6178979c151cc75e99f53a2aa7069bb",
       "to": {
         "kind": "not-brought-in",
         "reason": "index-page"
+      }
+    },
+    {
+      "hash": "a62e44230700bf5eb266bfccffd8475dcf6891fd27d09a32f56a934d7bad6904",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "shared-code"
+      }
+    },
+    {
+      "hash": "a7104419d9046c58a6287fa0845ac9a3dcbc5f5943315077fd17314503a11686",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "a899b3c4250264ab79302fc5415c315ac5f65cd16b9bc6acd60e220851c89f41",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
       }
     },
     {
@@ -880,6 +2507,13 @@
       }
     },
     {
+      "hash": "a906704d20371e316dbf0aa89f8b392c1227f7fe0108d380d076c42a57ba8902",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
       "hash": "aa35cbeaefda4749451e842b12a6f4367eef7de2edaee632b039065048f77ea2",
       "to": {
         "kind": "variant",
@@ -887,10 +2521,24 @@
       }
     },
     {
+      "hash": "aa9271a9e2796c6aa56089372f68cccd8fdaf98d6d3d5d1086c5d74fc5356a3a",
+      "to": {
+        "kind": "variant",
+        "variant": "combobox--picker-footer"
+      }
+    },
+    {
       "hash": "aad32beef91bd7b8305f92b998959691de9d826ee2c4d96477fef1a9520c5fa7",
       "to": {
         "kind": "variant",
         "variant": "hud-panel--settings-menu"
+      }
+    },
+    {
+      "hash": "ab6a67a09df395cd87437afb8cf367dde43f3c4330d5c728cb467a50f5722a6b",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
       }
     },
     {
@@ -908,6 +2556,27 @@
       }
     },
     {
+      "hash": "ac1ad7bbbd1e112ee8aff33069a67178626f13b10620b18f99e75a281ad29fa4",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "reference-material"
+      }
+    },
+    {
+      "hash": "ac2d17c5f5b3c6e1f877abc3093b60b5677becff8cca0cf65506fed9aa09d4cf",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "recording"
+      }
+    },
+    {
+      "hash": "ae4f3375d93aa07dcd234e20f9e4dd5e3294f750dfd6bb0789eb6e495d5ca7a1",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
       "hash": "ae64d3b97346feca8eedd97b9d9d973254d0ce2b66a9bfe58e6d7cc3fd07f48f",
       "to": {
         "kind": "not-brought-in",
@@ -915,10 +2584,66 @@
       }
     },
     {
+      "hash": "af39aabe752192c9d9daada474d04a0c91b85c1de6f11c0860ca0e2f41e9d81c",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "af6b81a51ce441df623b483a8a770a16ae7f11951159829a4dd0f770afa5b385",
+      "to": {
+        "kind": "variant",
+        "variant": "combobox--picker-footer"
+      }
+    },
+    {
+      "hash": "b076201a80b02a6da38cb325137f662af4570fbd4ddbb199811e6c17c0373be9",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "plumbing"
+      }
+    },
+    {
+      "hash": "b0c4aea482284224c987f8a2dd4674124d79854132717ba24368d95c20263141",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "plumbing"
+      }
+    },
+    {
+      "hash": "b0eaf449215dfd1fb84691505491f8bbccc393658756388bed4a74dad84ec9f2",
+      "to": {
+        "kind": "variant",
+        "variant": "image-well--gallery"
+      }
+    },
+    {
+      "hash": "b1474728d861a6bbda1f71c87df92eec844a6692bd788478c3646d2ffc85d699",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "capture-script"
+      }
+    },
+    {
+      "hash": "b1d3213a5bbc53b0a606fa08a39799e4800eee077849d7d75274d1dc20e0655a",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "shared-code"
+      }
+    },
+    {
       "hash": "b1f0d9ba29febac24b2dde02f053fc144b8363c2530b28715b40763a2c9d9d27",
       "to": {
         "kind": "variant",
         "variant": "reading-progress--focus-frame"
+      }
+    },
+    {
+      "hash": "b1f367e349aeaf21391327cd2c534bc414feba1a44679f2f41455b1ff59660b0",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
       }
     },
     {
@@ -943,6 +2668,20 @@
       }
     },
     {
+      "hash": "b27a9e4f25bfd95b037bf387d487fb8b0fced693307da85a4d36265a9edb9b4c",
+      "to": {
+        "kind": "variant",
+        "variant": "bulk-action-bar--sticky-header"
+      }
+    },
+    {
+      "hash": "b2c542269dd20368da0884f89455954dc07a49e6e83273a3a29d7d1a81564fae",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
       "hash": "b2c7a89341f4ae7c696c161183ae756b0dcfdd2a615b10983705e3b3e329198e",
       "to": {
         "kind": "variant",
@@ -964,6 +2703,13 @@
       }
     },
     {
+      "hash": "b3e52dd29ab6955a9731de82f5eb2e73a390008d186d67293283a269dc683cdc",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
       "hash": "b407325e2b5991db237195fc6efbd007178c3becc08564b2bbbf48d5c272e1db",
       "to": {
         "kind": "variant",
@@ -975,6 +2721,13 @@
       "to": {
         "kind": "variant",
         "variant": "hud-panel--settings-menu"
+      }
+    },
+    {
+      "hash": "b51732fa0faebb71fac084c0695531fde94206642fdb368716e1fe1a37e5dce9",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
       }
     },
     {
@@ -1006,10 +2759,31 @@
       }
     },
     {
+      "hash": "b5bbe38759a80eb8b5d526c959c383bf9ae5969597ce216a5eaf285667a32652",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "b61faaf7008d5b48766c5064816497838435a41b87de53c707951821ad0586c3",
+      "to": {
+        "kind": "variant",
+        "variant": "combobox--create-inline"
+      }
+    },
+    {
       "hash": "b621ad0ae3397bca22da324e78515e8084f449d686e40650a883bc011d483312",
       "to": {
         "kind": "not-brought-in",
         "reason": "fixture"
+      }
+    },
+    {
+      "hash": "b686b3b6ce659e74e9a703b66b57d366b1b0876e4531eadebcbe7e6ac791e27c",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "recording"
       }
     },
     {
@@ -1020,6 +2794,13 @@
       }
     },
     {
+      "hash": "b7dbf427baa9dea2b016e8f5a32a287ac710832546fd9104d09a5ef49067fd85",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
+      }
+    },
+    {
       "hash": "b8344048ef778d6b3c4f208306c7bfe900c9a259b0ae2cf1b0d0a4d5224b3e1d",
       "to": {
         "kind": "variant",
@@ -1027,10 +2808,46 @@
       }
     },
     {
+      "hash": "b8533335b340ac4138984157754dbb228c43aac71aabb1a450dc603fa22c4a7f",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "capture-script"
+      }
+    },
+    {
+      "hash": "b88d15ac04b4578b35e63f857c4d93a61820550c9e610cf1904a2f6a60021223",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
+      "hash": "b8c1904a287a958b78bf936d59e3e9349955899690b59f1779f1d5c6a5393533",
+      "to": {
+        "kind": "variant",
+        "variant": "applied-filters--view-menu"
+      }
+    },
+    {
+      "hash": "bafa0d791d8dc90fcfb2bc3b91e493af61ae9a29c5e6c0d3dcbdc0278b5ac3aa",
+      "to": {
+        "kind": "check",
+        "entry": "combobox",
+        "check": 6
+      }
+    },
+    {
       "hash": "bafc836af61925449431592fe44b37b2cafff48aca87ea0f9378c84c0f693622",
       "to": {
         "kind": "not-brought-in",
         "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "bb5995dd8e6945575f8b3864d8ac49a997d7673be3956312a5a18cfa6c5adaa5",
+      "to": {
+        "kind": "variant",
+        "variant": "image-well--quick-change"
       }
     },
     {
@@ -1045,6 +2862,27 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "shared-code"
+      }
+    },
+    {
+      "hash": "bcbc0b36bd341bb7ca6bc933c21c015242142b3fce9af7c8d3a6a758e402801b",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "bd141e497082282d2b4fccd1edbb96adc1fd843a5b00bcde57f2c74332724584",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "bd8804a13b832566d199d84466c8060a23fb5797be70e0e52b4a858478745f8e",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
       }
     },
     {
@@ -1069,6 +2907,27 @@
       }
     },
     {
+      "hash": "bf154bd54be89ab3a3d4d9d18ba56c5c1cd28a837a77ba529631dbd2a130cf97",
+      "to": {
+        "kind": "variant",
+        "variant": "applied-filters--preset-bar"
+      }
+    },
+    {
+      "hash": "bf7c6bbcafba6408c907a4e54b7ec1b64cee68cdb3721a69d6341e4872ab4167",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "bf8346396086edbbb00eefe9195307b065da1760745fa06cad936c247875bc4f",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
       "hash": "bfa5fc3fffedb6a14ebdfa2a948d8f0a3ef6141f2d66c0d1e76e870de1fd2aaa",
       "to": {
         "kind": "variant",
@@ -1090,10 +2949,38 @@
       }
     },
     {
+      "hash": "c1fde547c82e76a2610397891b53a49b80ba9acba6bdf1c6f930e18966f0362c",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "recording"
+      }
+    },
+    {
+      "hash": "c2475be050ecd3920f870b1561a6ea919a6fa4e5734d73ff5687babe5c1bd6a9",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "build-output"
+      }
+    },
+    {
       "hash": "c2c5ba2e0fbc87beec5dc9166d442a8e5eb4fe0692c20dfb3f87e7c60423257f",
       "to": {
         "kind": "variant",
         "variant": "reading-progress--focus-frame"
+      }
+    },
+    {
+      "hash": "c2f39c248a677e8a2bcb08b8fec44bcbaa9fbb9e8ab69a8e5ed595f5d38112b0",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "shared-code"
+      }
+    },
+    {
+      "hash": "c32be64a02c96b009b0c35f5e235bab158932a5345c295d94856909ec9200902",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
       }
     },
     {
@@ -1104,10 +2991,24 @@
       }
     },
     {
+      "hash": "c3ad154179e38e2cdb62d81caf132cf3891736b68d7db5945de1c7ba191abb87",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
+      }
+    },
+    {
       "hash": "c3c2d4c5233b50d9817e9e047c0f2b734551c858c4900680c86c5a2eae9488ae",
       "to": {
         "kind": "variant",
         "variant": "live-activity--overflow-fold"
+      }
+    },
+    {
+      "hash": "c4152ef364a786f76629c02c05d486613919d3adb9ab5550beef2fc1224e0fad",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "shared-code"
       }
     },
     {
@@ -1118,6 +3019,34 @@
       }
     },
     {
+      "hash": "c51a0e277bcb22d6f84adeb327dfae530cf410f47c66b5ded439b0f56425bf7a",
+      "to": {
+        "kind": "variant",
+        "variant": "image-well--quick-change"
+      }
+    },
+    {
+      "hash": "c5ead6f7de49d62e0d45695cb6c3833a4fef698eddff9d475f8e9b2d5492ec65",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
+      "hash": "c70a55b631718159427f04e413cdc3a5226b13ac23b0115e821f68d49a06f699",
+      "to": {
+        "kind": "variant",
+        "variant": "applied-filters--two-selects"
+      }
+    },
+    {
+      "hash": "c7fd1c6e7bfd2d29bbad89567563d101f222316937e93f1a5eb8fa9ca0c90aca",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
       "hash": "c89031eee0582f18b4b13d20f079a4fcf1f3ed0d64b49790f032f54813944c52",
       "to": {
         "kind": "variant",
@@ -1125,10 +3054,66 @@
       }
     },
     {
+      "hash": "c897b029785ad3f551bb7d4cb543e9271b73f0c4d52396ed044df440c366858e",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "plumbing"
+      }
+    },
+    {
+      "hash": "c8d99c36ef72d6d071f9f1bc983c2f84eaa1e6257f7443c92f1c2d1046812a9d",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
+      "hash": "ca9dab0986d7ebef821e51afb0921e618aa17b94c937929e57fce4c516b37b20",
+      "to": {
+        "kind": "variant",
+        "variant": "image-well--preview"
+      }
+    },
+    {
+      "hash": "cc31a0aa7611b2f45fa8442461aeff57a2d8220fc012cdae8c1ac7702a3a2993",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "recording"
+      }
+    },
+    {
       "hash": "ccb0b1add83372eef00b1b4b8e8b2595f335f21df9d735d1f9f5e40e35b1490c",
       "to": {
         "kind": "not-brought-in",
         "reason": "plumbing"
+      }
+    },
+    {
+      "hash": "ccfb85158c54d5fa1b54693b4ff8ea47899aa4893d868378688294aa9be5f673",
+      "to": {
+        "kind": "variant",
+        "variant": "combobox--create-inline"
+      }
+    },
+    {
+      "hash": "cd2dabb84686e99304038ca75198e86b2938bad924bd31eb8e79a76685c46f30",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "recording"
+      }
+    },
+    {
+      "hash": "ce13c130155a3788a1ca771b9bf44f4b8b333fe794be54cf7a39f918543f795b",
+      "to": {
+        "kind": "variant",
+        "variant": "image-well--compact"
+      }
+    },
+    {
+      "hash": "cee98304efbe09bc9ce150c3f8cfd819fbad709bc173bd8df1657a782929479b",
+      "to": {
+        "kind": "variant",
+        "variant": "image-well--presets"
       }
     },
     {
@@ -1146,10 +3131,24 @@
       }
     },
     {
+      "hash": "d0855dc39966623c75394f8e11bbbb0b70fd58283beaf02ab4f519b4b5c31c70",
+      "to": {
+        "kind": "variant",
+        "variant": "bulk-action-bar--toolbar-swap"
+      }
+    },
+    {
       "hash": "d0fc53962eaa3b155cdba53e69e63f92e2a22811c2448e6aa9f6ffc31ae6cca1",
       "to": {
         "kind": "variant",
         "variant": "live-activity--leading-chip"
+      }
+    },
+    {
+      "hash": "d102aa07406240360288beac78ec3bbb48a5586337617d769b0f5a52c9717fb9",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
       }
     },
     {
@@ -1160,10 +3159,66 @@
       }
     },
     {
+      "hash": "d1c9ea070c6388b3a54d62372ebdb2e220802516b7834e055c247e9495e78b2a",
+      "to": {
+        "kind": "variant",
+        "variant": "image-well--compact"
+      }
+    },
+    {
       "hash": "d1f0df7f1447818f35c35af47ade99afb2268b5b015582914ad1a5dccb6db144",
       "to": {
         "kind": "variant",
         "variant": "reading-progress--level-up"
+      }
+    },
+    {
+      "hash": "d223307990bba0f4529470e5579c1970d22b75951aec574099d9cb81d1bd6dd5",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
+      "hash": "d2a2d4219034e698e7e5775af013741b0f1fd1f44d1608b2d6e75669b6dea28c",
+      "to": {
+        "kind": "variant",
+        "variant": "bulk-action-bar--inspector"
+      }
+    },
+    {
+      "hash": "d2df1a0ac89c543f95941795694a4dc98b3a9c9fe66d96c441b89e50c79c1996",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
+      "hash": "d2e31c7266fbf606f475e749d684c7537b3486a3596c94370f0eccd4505e39b4",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "d37da5b70762ca60b4045da92b843e330001862e4159411cc565e59047f67ad7",
+      "to": {
+        "kind": "variant",
+        "variant": "applied-filters--filter-chips"
+      }
+    },
+    {
+      "hash": "d3ead638d0ceb99fd26958fa0c7c569b0e2e29fff81432a2dc5571877f69efe5",
+      "to": {
+        "kind": "variant",
+        "variant": "combobox--picker-footer"
+      }
+    },
+    {
+      "hash": "d3fc9c31a5dd96939db8b2727b60be63883b8fdc14764fd5efa57c975650d04e",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "shared-code"
       }
     },
     {
@@ -1181,6 +3236,41 @@
       }
     },
     {
+      "hash": "d54e6db79efc4067f1599aaa6ed3fbad285fe31fad014cd40b89cb12d2c6dec8",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "d62c2ccdffc768e52813ace1339eab34980bafdeab86aa95b10069809150d6fd",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "d6a5fe39cd672781b256e0e3102f7022635f1d4bb7cfcc90a80fffe4d0f3877e",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "d6c3f11d442be047daca8b42ff225e6b52273dfc08d79aa904cf7f6bc2454548",
+      "to": {
+        "kind": "variant",
+        "variant": "bulk-action-bar--inspector"
+      }
+    },
+    {
+      "hash": "d6c7e32d5d90e2dd724aabf61d185b8d4164ef9e1b43d084fde7a4b5ce6068a7",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
+      }
+    },
+    {
       "hash": "d7144f19d5bf598a16516747fc264632913d114cdf332ffc870afc117fdd31c0",
       "to": {
         "kind": "variant",
@@ -1188,10 +3278,80 @@
       }
     },
     {
+      "hash": "d75223ad77bff119f060acc86c453f2c62692d3cfe275d1d918adb63b5bfa730",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "shared-code"
+      }
+    },
+    {
+      "hash": "d8b6024f10d3e497356ca70996b47b355e338b90873377f7e11fd2ccefde6810",
+      "to": {
+        "kind": "variant",
+        "variant": "image-well--presets"
+      }
+    },
+    {
+      "hash": "d937e501d02a0871468b51779d6d5550b176a94e328b389e67132cf563a5d2dd",
+      "to": {
+        "kind": "variant",
+        "variant": "image-well--gallery"
+      }
+    },
+    {
+      "hash": "d97fd99e4fcaca2334c17bfb8eaefa986ff8fb2dc89e440d9a232731bbe9a5a9",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "da61ee201369d8cd1c90692b780fae7416fe2cfe11e738e1056b8d2bbb7e4e32",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
+      "hash": "da63b7442bede5553fc8a451d45f9f77f190a695af376d6dc3a5fbdedb0156be",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "recording"
+      }
+    },
+    {
+      "hash": "da717c6f3e2cda3b9b627fc1327f1ff831e298758a7253fd7b5b791faab30c49",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
+      }
+    },
+    {
       "hash": "db86b98808d63ff92f92e40180cee40cbd56c7d19e9afcb6f94e806ca13054e1",
       "to": {
         "kind": "variant",
         "variant": "reading-progress--combo-gems"
+      }
+    },
+    {
+      "hash": "db9435616b0ef0886bf65c21c9c589467de61ccb73daf26e10ea246ff5a2670a",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
+      "hash": "db9734c1e3001f7abd08bcc472a7b4f5daf8076eaee708f04ba98b11bd70131d",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "dbb4d32473521704a32e00a6d50234af714553cb364b9071a3383bb0d76ceffa",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "shared-code"
       }
     },
     {
@@ -1209,10 +3369,59 @@
       }
     },
     {
+      "hash": "dcf10bbe27fbdfc39bd1f8f61efbee788304d7c97ef255a901738e859a7e2cd8",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "build-output"
+      }
+    },
+    {
+      "hash": "de0aa871a10afe917a9d49f621b8d93184e4ab061270ce17a7bdb2f028a84f46",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
       "hash": "def1dba8bf55f36649ba39cf18ffcd43567f64adc0ca167ae2dbee111a4a8d13",
       "to": {
         "kind": "variant",
         "variant": "dashboard--triage-lanes"
+      }
+    },
+    {
+      "hash": "e072ff2d3d81abac65571b4693bf2c84c05df84ce656a4c332de1b42fb178af3",
+      "to": {
+        "kind": "variant",
+        "variant": "bulk-action-bar--smart-select"
+      }
+    },
+    {
+      "hash": "e09f42c398d688dce168570291f1f92d079987deda3099a34adb9e8c0522b30c",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "e0ed0941b4eeae26e18b0d90ced1f27662cb671825b7f9169eae3c25cfa202cd",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
+      "hash": "e1ffd6e4695f64751adff03019ac5967f948f4e4c885651eb67a22d5075339ac",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "capture-script"
+      }
+    },
+    {
+      "hash": "e23b0b93a1780a42c5e4579d822873e11f1c05f50829779df0b5c81a05734382",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "recording"
       }
     },
     {
@@ -1223,6 +3432,34 @@
       }
     },
     {
+      "hash": "e32b96ab6850567d2c119e72ddebb1368c9651def04bb63477730cb45f0bdbc6",
+      "to": {
+        "kind": "variant",
+        "variant": "applied-filters--period-navigator"
+      }
+    },
+    {
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "e451b7cee66f62c723b85ae16f37482e5f1f987ebbad3e85174155165f8c2aa2",
+      "to": {
+        "kind": "variant",
+        "variant": "image-well--preview"
+      }
+    },
+    {
+      "hash": "e452efb21626163ede4c973cd813afcc80af1ed8f61c4466cb90a2b6fe0995b9",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "shared-code"
+      }
+    },
+    {
       "hash": "e4a9b207cdfc9dd02999b041e8cdb87f1582b91292f9875cd83428b9df5c9c4c",
       "to": {
         "kind": "not-brought-in",
@@ -1230,10 +3467,45 @@
       }
     },
     {
+      "hash": "e4bc7df9a629bc89602060bc80b166521423fdd15ab2759801b0739070857bb0",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
       "hash": "e5c31c8331d099e4c5a2dd6c6a40b40b30bc5b9ed568a3bdd78ad9382598a7e6",
       "to": {
         "kind": "variant",
         "variant": "live-activity--icon-ring"
+      }
+    },
+    {
+      "hash": "e5d9e13186edc8d54f65432b50046352448248564886fffb877216aba2ad9062",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "build-output"
+      }
+    },
+    {
+      "hash": "e6d58c3ecc3fa5d19c2d6f4653c006c5dd5f87b81d423b9c6065c5cd75bb4ceb",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
+      "hash": "e7988f2c280adb49986b562b316e3ad7ac8d999b4acb37a46487c2d56ef4b9ba",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "plumbing"
+      }
+    },
+    {
+      "hash": "e7c54e2dc32dae5e620bac5e24ce09572ed61980a2bf22cbe5a551c1e9f620fd",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "build-output"
       }
     },
     {
@@ -1245,10 +3517,24 @@
       }
     },
     {
+      "hash": "e9db3c8f38583538f049867551e3b01f2c44f1059df3fabf93f14ef24430c980",
+      "to": {
+        "kind": "variant",
+        "variant": "bulk-action-bar--inspector"
+      }
+    },
+    {
       "hash": "ea092b22c22f91ea17f1af9e8c6886067edf80f57c1f6cb3df1db4f6af8e94e6",
       "to": {
         "kind": "variant",
         "variant": "reading-progress--check-rail"
+      }
+    },
+    {
+      "hash": "ea2b70ac79835c8ed4e44485e7f080ba9192f966dff8532f0feb85c6ba72570c",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
       }
     },
     {
@@ -1259,10 +3545,73 @@
       }
     },
     {
+      "hash": "ea71750e4db92e202fe60b6974e442de933d337853e4e899786a412e9a6d912e",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "capture-script"
+      }
+    },
+    {
+      "hash": "ea9b05e0648a1dc52797b798564a1a3f97417e6cc2409f345b101591f2e64455",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
+      "hash": "eac2c089e5f506b286f370b57b6c8d85ef54181bbb83d6ae959223e8ee743cc4",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "eae6ad3c9dd7752ae193b225eb4b42ec7a14edefa190db0d613e30f3d3fffc06",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "capture-script"
+      }
+    },
+    {
+      "hash": "ebb753d108b8272fa2beeca0dbed3bc57658b7e45f23b098a2e5dcfa8486687e",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "capture-script"
+      }
+    },
+    {
       "hash": "ebb8fd4f27999daa2948555bb115f8fd9583e2c732672d22506ff2c947df1f2f",
       "to": {
         "kind": "variant",
         "variant": "dashboard--triage-lanes"
+      }
+    },
+    {
+      "hash": "ec0712c5db7342bddadc917889be11cc9dfc1e41c5b16880cab78db0a3bd20d1",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "ec1702806f4cc7c42a82fc2b38e89835fde7c64bb32060e0823c9077ca92efb7",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "ec5b63a64bc93d5b6aefc559fefe6378ca30b44f8d6a75b04531ec6abf15b7d0",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "ec8e9fbb8be8c8841d49fb787b9eebb6480ef377b55d7988b267e2238fb62965",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "capture-script"
       }
     },
     {
@@ -1273,10 +3622,59 @@
       }
     },
     {
+      "hash": "edce45479624bae72118266fc74bd7c0e7a0f58f1f9092a151cb6d5317b8f13e",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
+      "hash": "ee0f0197eca2cb014a9ffcc8c54e09ec7df21e2273e0b631cab001944607968d",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "recording"
+      }
+    },
+    {
+      "hash": "eeed2ef4af91bd29491d3637a817197a36312bdcc4036a5d84c761737cfef31c",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
+      "hash": "eef85b8487a90531f69a3e8d026239e4ac479fd661f78eb355ad0e6b2d109590",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "capture-script"
+      }
+    },
+    {
+      "hash": "ef29d5d27efefbe7a27548e3c91f24942658d261810ec34bfc1fbb0ea5697970",
+      "to": {
+        "kind": "variant",
+        "variant": "image-well--compact"
+      }
+    },
+    {
+      "hash": "ef7af5fb39b174c2f250ad3c730659367b8291ffaed1943a6ab7079a334ca8b7",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "capture-script"
+      }
+    },
+    {
       "hash": "ef9e2aaefd097fdbeca4870dd025c81354cad440bf40188dbbf353ae9f245538",
       "to": {
         "kind": "variant",
         "variant": "live-activity--icon-ring"
+      }
+    },
+    {
+      "hash": "f00ae46137cc5825e9da1b8c96e63f8314b50a4a6fcca0963ea50164079bd85b",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "recording"
       }
     },
     {
@@ -1294,6 +3692,34 @@
       }
     },
     {
+      "hash": "f0aa2cb1de63637b13e4c492da8ffd59def7d8fb20522711f747b671d1ab6e16",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "build-output"
+      }
+    },
+    {
+      "hash": "f0ae047fd6e7962cc59e25a0a88251a5ad730bfc07d78a5dbe1fd9475f0f2bc9",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "f2b2ac2f45adc48845d9af32ecc746b7940cc23a3a1f94150599898999cc4547",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "capture-script"
+      }
+    },
+    {
+      "hash": "f2d96e340aa9605a90cb085d445cfc2bba709385f8728937e71d922fa9ca4f9f",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "recording"
+      }
+    },
+    {
       "hash": "f2fabf515bb3700f42eeb05dd810ce0116e719c4597b756af9a686a6f040e32b",
       "to": {
         "kind": "not-brought-in",
@@ -1301,10 +3727,24 @@
       }
     },
     {
+      "hash": "f36e29fd22db2bed5e5b56734fc3b4ca2f6e5cd82667d69dc64f73434dbc5a85",
+      "to": {
+        "kind": "variant",
+        "variant": "bulk-action-bar--toolbar-swap"
+      }
+    },
+    {
       "hash": "f444481835d5333226e3239697a47a18064549c3046b48625289ca2ad24d398e",
       "to": {
         "kind": "variant",
         "variant": "live-activity--overflow-fold"
+      }
+    },
+    {
+      "hash": "f49f562f2a4fee56b7e9cfd6cb165d1320ff121a3e773d1363496afa7e6e4ec3",
+      "to": {
+        "kind": "variant",
+        "variant": "combobox--picker-footer"
       }
     },
     {
@@ -1322,6 +3762,13 @@
       }
     },
     {
+      "hash": "f5860fea1b2d826a7e11ca6fd7d2d40c3b236e989b165b0a7bf78f83ca4642ca",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "capture-script"
+      }
+    },
+    {
       "hash": "f60c9f1baa0fc89f74d5e29cdd1864b7469cefacb06a52039aaf715a00c5034d",
       "to": {
         "kind": "variant",
@@ -1336,6 +3783,13 @@
       }
     },
     {
+      "hash": "f6868154c42f087dbf894a1849eb34f08c43cab21a91146784379750bb090764",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "capture-script"
+      }
+    },
+    {
       "hash": "f69eef7b290c8cb9dc1b4d478b86c8ed8f024e05f75c98e465a01141976ab12d",
       "to": {
         "kind": "variant",
@@ -1343,10 +3797,31 @@
       }
     },
     {
+      "hash": "f714eca74c3bc4f0a88f25b98565a27f959d11ae526e59f9543e92cf9e0465ea",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
+      }
+    },
+    {
       "hash": "f7bf2366da3cb5da372ca068b144965f347383be4474ea907460d84873f9a0ed",
       "to": {
         "kind": "variant",
         "variant": "dashboard--decay-timeline"
+      }
+    },
+    {
+      "hash": "f7eaac92ce1111422eabbe494f151b592acccc06e22fbef2a573567fc3fe1801",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
+      }
+    },
+    {
+      "hash": "f87dd4f583196abf07581a4aa76361c6ce7f5aa56c42becbdce1cccfd88da90e",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "log"
       }
     },
     {
@@ -1365,11 +3840,53 @@
       }
     },
     {
+      "hash": "f9d31b278e215eb0d0e9cd709edfa037e828f36214ab7906f612160fead4b2b4",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "faf50cc6414c0cd278be47ba9dd4bccd2d547364c0ac96dbd324d999fbebc872",
+      "to": {
+        "kind": "variant",
+        "variant": "applied-filters--two-selects"
+      }
+    },
+    {
+      "hash": "fb18eb48f3c79a1b8d06dd813bc5b23d51ed0e5d4f3448d630ae666eba190928",
+      "to": {
+        "kind": "variant",
+        "variant": "image-well--quick-change"
+      }
+    },
+    {
       "hash": "fb551ae0f1992cafd726a1c452930ccdfa0a7add508b9fdd2cd77b6008b9dedb",
       "to": {
         "kind": "check",
         "entry": "reading-progress",
         "check": 2
+      }
+    },
+    {
+      "hash": "fbcfe23a2ecb82b7100c50811691dde0a33aa3da8d176be9882a9db485dc0f2d",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "fc42c123122cb1db2699f1d5b521e6eba2a4213fc74edc2adb6b6facad57b2be",
+      "to": {
+        "kind": "variant",
+        "variant": "bulk-action-bar--sticky-header"
+      }
+    },
+    {
+      "hash": "fd185fee705ac0eded201ab49b6689eddb54a123d2b2180f29961393c9e67ed0",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
       }
     },
     {
@@ -1380,10 +3897,52 @@
       }
     },
     {
+      "hash": "fe152deebdbca96c0cc16deef6caf8f6757e0a4bac6acfcf9454975a0419fb5c",
+      "to": {
+        "kind": "variant",
+        "variant": "image-well--compact"
+      }
+    },
+    {
+      "hash": "fe7e797b5ff0a550fd2056ec51a379c02e1e4469fc800529a618941de927ae90",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
       "hash": "fe93f802eac187ec54ead98a3a947028d4339042e4cb7c691f384ebc95266b9e",
       "to": {
         "kind": "variant",
         "variant": "live-activity--notch-island"
+      }
+    },
+    {
+      "hash": "febffe3179e7e44b953a5bc00d8801b69de23708aabc5e4edd660379ccd30e0c",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "ff312554cb9ad9e8522eab176b80caf9d76b8c4bf6077e4ce9d2d00759fb9bad",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "ff65ba8a6a911062fed6ab3ce99d9dbaa356e3b29bff213db6f6cad7ee7b9c2f",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "test-output"
+      }
+    },
+    {
+      "hash": "ff87e845f7677a142b83a1289d43c1811ae0395005f9e3ea499d2ba2aebcfb04",
+      "to": {
+        "kind": "not-brought-in",
+        "reason": "product-specific"
       }
     },
     {
