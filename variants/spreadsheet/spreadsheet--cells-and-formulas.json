@@ -1,0 +1,14 @@
+{
+  "id": "spreadsheet--cells-and-formulas",
+  "entry": "spreadsheet",
+  "title": "Cells and formulas",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "A budget sheet whose cells are selected, typed into and edited by mouse, finger and keyboard, whose formulas recalculate, whose blocks are copied and pasted, with every state held still and named under the grid.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "spreadsheet/CellsAndFormulas.tsx",
+  "position": 1,
+  "siteKinds": ["product-app"]
+}
