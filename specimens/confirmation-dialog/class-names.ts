@@ -9,7 +9,8 @@ export const SETTINGS_ROW_CLASS =
   'flex flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-lg border border-white/10 bg-neutral-950 p-4'
 
 /** The label of the name field. */
-export const FIELD_LABEL_CLASS = 'block text-sm font-medium text-neutral-100'
+export const FIELD_LABEL_CLASS =
+  'block text-sm leading-5 font-medium text-neutral-100'
 
 /**
  * The name field: 40 px tall, 44 px on a device with a touch screen, with a white ring for the keyboard. Its edge turns

@@ -581,6 +581,41 @@ test('accepts chosen on a variant from a trial', () => {
   expect(result.success).toBe(true)
 })
 
+test('accepts areaCover as a true or false on a variant, and refuses any other value, naming the key', () => {
+  // Arrange
+  const variant = {
+    id: 'drawer--push',
+    entry: 'drawer',
+    title: 'Push',
+    origin: 'original',
+    credit: 'Made for this site, November 2026',
+    keptBecause: 'The list stays readable.',
+    platform: 'web',
+    movesByItself: false,
+    stillState: 'open',
+    specimen: 'drawer/Overlay.tsx',
+  }
+
+  // Act
+  const results = [
+    VARIANT.safeParse({ ...variant, areaCover: true }),
+    VARIANT.safeParse({ ...variant, areaCover: false }),
+    VARIANT.safeParse(variant),
+    VARIANT.safeParse({ ...variant, areaCover: 'yes' }),
+  ]
+
+  // Assert
+  expect(results.map((result) => result.success)).toEqual([
+    true,
+    true,
+    true,
+    false,
+  ])
+  expect(results[3]?.error?.issues.map((issue) => issue.path)).toEqual([
+    ['areaCover'],
+  ])
+})
+
 test('a find or a trial names the capture or the session it came from by its hash: one without it is refused, naming the key and the origin', () => {
   // Arrange
   const variant = {

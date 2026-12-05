@@ -37,7 +37,7 @@ test('the production home page and its Markdown copy give directions about an en
 }) => {
   // Arrange
   const directions =
-    'On an entry page, read what the thing is used for and its checks.'
+    'Choose an area to find a pattern. On an entry page, read what the thing is used for and its checks.'
   // Any words of such directions, in these words or in others
   const aboutAnEntryPage = /\bentry page\b|\bstage\b|\bunder Read\b/u
 
@@ -45,6 +45,10 @@ test('the production home page and its Markdown copy give directions about an en
   await page.goto('/')
   const article = page.locator('#blume-content article')
   const markdown = await (await request.get('/index.md')).text()
+  // The directions stand in the list's section: the stage's definitions before it are the entries' own words
+  const markdownOfTheList = (markdown.split('## Atlas')[1] ?? '').split(
+    '## Decisions',
+  )[0]
 
   // Assert
   // While nothing is published there is no entry page to send the reader to: the page says so, and no more
@@ -63,22 +67,22 @@ test('the production home page and its Markdown copy give directions about an en
   ).toHaveCount(0)
   expect([
     markdown.includes(directions),
-    aboutAnEntryPage.test(markdown),
+    aboutAnEntryPage.test(markdownOfTheList ?? ''),
     markdown.includes('side by side'),
-    /\bbeside\b/iu.test(markdown.split('## Decisions')[0] ?? ''),
+    /\bbeside\b/iu.test(markdownOfTheList ?? ''),
   ]).toEqual([IS_ANYTHING_PUBLISHED, IS_ANYTHING_PUBLISHED, false, false])
 })
 
-test('the production home page, its Markdown copy and llms.txt describe each entry by what every entry gives, what it is used for and the variants it has, and promise no running variant to an entry that shows none', async ({
+test('the production home page, its Markdown copy and llms.txt describe each entry by what every entry gives, its name and what it is used for, and promise no running variant to an entry that shows none', async ({
   page,
   request,
 }) => {
   // Arrange
   // The home page's own description, and the site's, which llms.txt and every page without a description carry
   const pageDescription =
-    'Each entry names a pattern, says what it is used for and runs the variants it has.'
+    'Each entry names a pattern and says what it is used for.'
   const siteDescription =
-    'Interface patterns for developers who build UI with a coding agent: each entry names a pattern, says what it is used for and runs the variants it has.'
+    'Interface patterns for developers who build UI with a coding agent: each entry names a pattern and says what it is used for.'
 
   // Act
   await page.goto('/')
@@ -112,11 +116,7 @@ test('the production home page heads its list with a name that invites the reade
   // The headings say what is under them: the areas to choose from, then the decisions
   await expect(
     page.locator('#blume-content article').getByRole('heading', { level: 2 }),
-  ).toHaveText(
-    IS_ANYTHING_PUBLISHED
-      ? ['Pattern library', 'Decisions']
-      : ['Pattern library'],
-  )
+  ).toHaveText(IS_ANYTHING_PUBLISHED ? ['Atlas', 'Decisions'] : ['Atlas'])
   // No words over the list invite the reader in: the library holds none of "browse". The page's own action, the
   // pill "Browse the Atlas", stands in the opening, and only while the Atlas holds something
   await expect(
@@ -126,8 +126,8 @@ test('the production home page heads its list with a name that invites the reade
     page.locator('#blume-content').getByText(/\bbrowse\b/iu),
   ).toHaveCount(IS_ANYTHING_PUBLISHED ? 1 : 0)
   expect([
-    markdown.includes('\n## Pattern library\n'),
-    /\bbrowse\b/iu.test(markdown.split('## Pattern library')[1] ?? ''),
+    markdown.includes('\n## Atlas\n'),
+    /\bbrowse\b/iu.test(markdown.split('## Atlas')[1] ?? ''),
   ]).toEqual([true, false])
 })
 

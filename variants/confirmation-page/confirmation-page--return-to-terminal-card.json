@@ -1,0 +1,15 @@
+{
+  "id": "confirmation-page--return-to-terminal-card",
+  "entry": "confirmation-page",
+  "title": "Return to the terminal",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Has no button at all, because the next action lies in another program, so the card says where to go in one sentence.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "confirmation-page/terminal-card.html",
+  "position": 5,
+  "sourceHash": "f67a3b02d10877897290364e7a64b5afde9dc4f1d34e95efc591175191bb52cf"
+}

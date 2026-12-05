@@ -1,0 +1,15 @@
+{
+  "id": "confirmation-page--post-download-steps",
+  "entry": "confirmation-page",
+  "title": "Post-download steps",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Walks the reader through the three windows they will meet next, each drawn small with the next click lit, and puts the retry row last.",
+  "platform": "web",
+  "movesByItself": true,
+  "stillState": "closed",
+  "specimen": "confirmation-page/download-steps.html",
+  "position": 9,
+  "sourceHash": "cd0f79007b2e2f29ac0af242b06b2c210ed02164d0fc5792b5e66f5da2fbd4f6"
+}
