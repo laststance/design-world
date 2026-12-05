@@ -1,0 +1,13 @@
+{
+  "id": "color-banding--dark-panel",
+  "entry": "color-banding",
+  "title": "A dark panel drawn smooth, in twelve levels and with grain",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
+  "keptBecause": "A choice among a smooth gradient, the same gradient simulated in twelve flat levels and the stepped one with grain laid over it, with the arithmetic of the values behind the stripes.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "color-banding/dark-panel.html"
+}
