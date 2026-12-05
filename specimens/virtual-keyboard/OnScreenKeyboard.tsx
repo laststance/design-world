@@ -207,6 +207,12 @@ export default function OnScreenKeyboard({
                     onClick={() => {
                       putAway(activeField.id)
                     }}
+                    // The press must not take the focus from the field: a browser that gives a button no focus on a
+                    // press would blur the field with nothing to go to, and the card would put the keys away
+                    // before the click lands
+                    onMouseDown={(event) => {
+                      event.preventDefault()
+                    }}
                     type="button"
                   >
                     Hide keyboard
