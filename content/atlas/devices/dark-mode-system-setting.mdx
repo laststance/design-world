@@ -1,0 +1,60 @@
+---
+title: 'Dark mode by system setting'
+description: "Dark mode by system setting means an interface matches the operating system's light or dark preference, exposed to CSS as prefers-color-scheme."
+type: term
+mode: wide
+area: devices
+otherNames:
+  - 'prefers-color-scheme'
+  - 'Automatic dark mode'
+  - 'Follow system theme'
+describedAs:
+  - 'a page that turns dark by itself when your phone or computer is set to dark'
+  - 'an app that follows the device theme'
+describedAsJa:
+  - '携帯やパソコンが暗い設定のとき、自動で暗くなるページ'
+  - '端末のテーマに従うアプリ'
+notTheSameAs:
+  - entry: dark-mode
+    difference: 'the dark look itself, however it is chosen; this entry is the page following the device'
+usedFor: 'People who set their phone or laptop to dark expect every site to follow, without a switch to hunt for. What it protects is eye comfort and a choice the person already made once in the device settings. Text still needs enough contrast in both looks, and a flash of the wrong colours on load spoils the effect.'
+checks:
+  - 'Changing the device setting from light to dark changes the page colours with no reload.'
+  - 'Text keeps a contrast ratio of at least 4.5 to 1 in both schemes.'
+  - 'Form controls and scrollbars follow the same scheme.'
+  - 'The page shows no flash of the wrong scheme on load.'
+  - 'The dark values are set in one prefers-color-scheme block of tokens.'
+read:
+  - title: 'prefers-color-scheme CSS media feature'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-color-scheme'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the heading "prefers-color-scheme CSS media feature" and the text under it'
+  - title: 'Setting And Persisting Color Scheme Preferences With CSS And A “Touch” Of JavaScript'
+    url: 'https://www.smashingmagazine.com/2024/03/setting-persisting-color-scheme-preferences-css-javascript/'
+    publisher: 'Smashing Magazine'
+    kind: 'Article'
+    lookFor: 'the paragraph that begins "The prefers-color-scheme media feature detects the user’s system preference" and uses the name "prefers-color-scheme"'
+see: []
+platform: any
+tier: 1
+search:
+  keywords:
+    - prefers-color-scheme
+    - automatic dark mode
+    - follow system theme
+    - page
+    - turns
+    - itself
+    - your
+    - phone
+    - computer
+    - set
+    - app
+    - follows
+    - device
+    - 携帯やパソコンが暗い設定のとき、自動で暗くなるページ
+    - 端末のテーマに従うアプリ
+---
+
+<EntryPage />

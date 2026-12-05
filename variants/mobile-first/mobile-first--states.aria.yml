@@ -1,0 +1,36 @@
+- main:
+  - heading "Mobile-first design" [level=1]
+  - paragraph: Write the small layout first, then add one layer for each wider screen. Pick a layer below to see what it adds.
+  - heading "At 390 px" [level=2]
+  - paragraph: "Base styles: one column. Width 390 px, 30% of 1280. No media query yet."
+  - text: Header Menu Main Tips
+  - code: ".page { 1 column }"
+  - heading "At 768 px" [level=2]
+  - paragraph: "First layer: two columns. Width 768 px, 60% of 1280."
+  - text: Header Menu Main Tips
+  - code: "@media (min-width: 768px) { .page { 2 columns } }"
+  - heading "At 1280 px" [level=2]
+  - paragraph: "Second layer: three columns. Width 1280 px, the full bar."
+  - text: Header Menu Main Tips
+  - code: "@media (min-width: 1280px) { .page { 3 columns } }"
+  - 'heading "Try it: add layers" [level=2]'
+  - paragraph: Pick a layer. Each one only adds to the layers below it.
+  - group "Layers added":
+    - text: Layers added
+    - radio "Base" [checked]
+    - text: Base
+    - radio "Base + 768 px"
+    - text: Base + 768 px
+    - radio "Base + 768 px + 1280 px"
+    - text: Base + 768 px + 1280 px
+  - text: Header Menu Main Tips
+  - list:
+    - listitem:
+      - code: "base: 1 column"
+      - text: applies
+    - listitem:
+      - code: "min-width 768px: 2 columns"
+      - text: not added
+    - listitem:
+      - code: "min-width 1280px: 3 columns"
+      - text: not added

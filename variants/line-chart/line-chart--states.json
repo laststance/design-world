@@ -1,0 +1,12 @@
+{
+  "id": "line-chart--states",
+  "entry": "line-chart",
+  "title": "Eight line charts",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "One series drawn eight ways, with real hover and Tab on the points, a held-on hover, two lines, markers, a smoothed curve, grid lines and an empty state.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "line-chart/states.html"
+}

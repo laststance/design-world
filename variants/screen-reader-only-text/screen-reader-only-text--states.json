@@ -1,0 +1,12 @@
+{
+  "id": "screen-reader-only-text--states",
+  "entry": "screen-reader-only-text",
+  "title": "Visible and hidden text",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "The same delete button with visible words, with visually hidden words that a check box reveals, and with display none that removes them.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "screen-reader-only-text/states.html"
+}

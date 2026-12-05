@@ -1,0 +1,603 @@
+<main class="sp" id="sp-top">
+  <h1>Bar chart: invoices per month</h1>
+  <p class="lead">
+    One bar for each month. The height of the bar shows how many invoices went
+    out.
+  </p>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Default</h2>
+      <ul class="chart">
+        <li class="col">
+          <span class="bar v12"></span
+          ><span class="cat">Jan<span class="vh">: 12 invoices</span></span>
+        </li>
+        <li class="col">
+          <span class="bar v18"></span
+          ><span class="cat">Feb<span class="vh">: 18 invoices</span></span>
+        </li>
+        <li class="col">
+          <span class="bar v9"></span
+          ><span class="cat">Mar<span class="vh">: 9 invoices</span></span>
+        </li>
+        <li class="col">
+          <span class="bar v15"></span
+          ><span class="cat">Apr<span class="vh">: 15 invoices</span></span>
+        </li>
+      </ul>
+      <p class="note">Bars stand on one line, with the month under each.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">With data labels</h2>
+      <ul class="chart">
+        <li class="col">
+          <span class="val">12</span><span class="bar v12"></span
+          ><span class="cat">Jan<span class="vh">: 12 invoices</span></span>
+        </li>
+        <li class="col">
+          <span class="val">18</span><span class="bar v18"></span
+          ><span class="cat">Feb<span class="vh">: 18 invoices</span></span>
+        </li>
+        <li class="col">
+          <span class="val">9</span><span class="bar v9"></span
+          ><span class="cat">Mar<span class="vh">: 9 invoices</span></span>
+        </li>
+        <li class="col">
+          <span class="val">15</span><span class="bar v15"></span
+          ><span class="cat">Apr<span class="vh">: 15 invoices</span></span>
+        </li>
+      </ul>
+      <p class="note">
+        The number sits above its bar, so no one has to guess it.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Horizontal</h2>
+      <ul class="hz">
+        <li>
+          <span class="cat">Jan</span
+          ><span class="track"><span class="bar v12"></span></span
+          ><span class="val">12</span>
+        </li>
+        <li>
+          <span class="cat">Feb</span
+          ><span class="track"><span class="bar v18"></span></span
+          ><span class="val">18</span>
+        </li>
+        <li>
+          <span class="cat">Mar</span
+          ><span class="track"><span class="bar v9"></span></span
+          ><span class="val">9</span>
+        </li>
+        <li>
+          <span class="cat">Apr</span
+          ><span class="track"><span class="bar v15"></span></span
+          ><span class="val">15</span>
+        </li>
+      </ul>
+      <p class="note">
+        The length of the strip shows the value. Good for long names.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Stacked</h2>
+      <ul class="chart">
+        <li class="col">
+          <span class="stack"
+            ><span class="seg k-solid v8"></span
+            ><span class="seg k-hatch v4"></span></span
+          ><span class="cat">Jan<span class="vh">: 8 paid, 4 open</span></span>
+        </li>
+        <li class="col">
+          <span class="stack"
+            ><span class="seg k-solid v12"></span
+            ><span class="seg k-hatch v6"></span></span
+          ><span class="cat">Feb<span class="vh">: 12 paid, 6 open</span></span>
+        </li>
+        <li class="col">
+          <span class="stack"
+            ><span class="seg k-solid v6"></span
+            ><span class="seg k-hatch v3"></span></span
+          ><span class="cat">Mar<span class="vh">: 6 paid, 3 open</span></span>
+        </li>
+        <li class="col">
+          <span class="stack"
+            ><span class="seg k-solid v10"></span
+            ><span class="seg k-hatch v5"></span></span
+          ><span class="cat">Apr<span class="vh">: 10 paid, 5 open</span></span>
+        </li>
+      </ul>
+      <ul class="leg">
+        <li><span class="sw k-solid"></span>Paid</li>
+        <li><span class="sw k-hatch"></span>Open</li>
+      </ul>
+      <p class="note">
+        Each bar is split into parts. The whole bar is the total sent.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Grouped</h2>
+      <ul class="chart">
+        <li class="col">
+          <span class="grp"
+            ><span class="bar k-solid v12"></span
+            ><span class="bar k-hatch v8"></span></span
+          ><span class="cat">Jan<span class="vh">: 12 sent, 8 paid</span></span>
+        </li>
+        <li class="col">
+          <span class="grp"
+            ><span class="bar k-solid v18"></span
+            ><span class="bar k-hatch v12"></span></span
+          ><span class="cat"
+            >Feb<span class="vh">: 18 sent, 12 paid</span></span
+          >
+        </li>
+        <li class="col">
+          <span class="grp"
+            ><span class="bar k-solid v9"></span
+            ><span class="bar k-hatch v6"></span></span
+          ><span class="cat">Mar<span class="vh">: 9 sent, 6 paid</span></span>
+        </li>
+        <li class="col">
+          <span class="grp"
+            ><span class="bar k-solid v15"></span
+            ><span class="bar k-hatch v10"></span></span
+          ><span class="cat"
+            >Apr<span class="vh">: 15 sent, 10 paid</span></span
+          >
+        </li>
+      </ul>
+      <ul class="leg">
+        <li><span class="sw k-solid"></span>Sent</li>
+        <li><span class="sw k-hatch"></span>Paid</li>
+      </ul>
+      <p class="note">Two bars side by side for each month, to compare them.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover bar</h2>
+      <div class="chart tip">
+        <a href="#sp-top" class="col"
+          ><span class="val" aria-hidden="true">12</span
+          ><span class="bar v12"></span
+          ><span class="cat">Jan<span class="vh">: 12 invoices</span></span></a
+        ><a href="#sp-top" class="col"
+          ><span class="val" aria-hidden="true">18</span
+          ><span class="bar v18"></span
+          ><span class="cat">Feb<span class="vh">: 18 invoices</span></span></a
+        ><a href="#sp-top" class="col"
+          ><span class="val" aria-hidden="true">9</span
+          ><span class="bar v9"></span
+          ><span class="cat">Mar<span class="vh">: 9 invoices</span></span></a
+        ><a href="#sp-top" class="col"
+          ><span class="val" aria-hidden="true">15</span
+          ><span class="bar v15"></span
+          ><span class="cat">Apr<span class="vh">: 15 invoices</span></span></a
+        >
+      </div>
+      <p class="note">Point at a bar, or Tab to it: its value appears.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover bar (held on)</h2>
+      <div class="chart tip">
+        <a href="#sp-top" class="col"
+          ><span class="val" aria-hidden="true">12</span
+          ><span class="bar v12"></span
+          ><span class="cat">Jan<span class="vh">: 12 invoices</span></span></a
+        ><a href="#sp-top" class="col is-hover"
+          ><span class="val" aria-hidden="true">18</span
+          ><span class="bar v18"></span
+          ><span class="cat">Feb<span class="vh">: 18 invoices</span></span></a
+        ><a href="#sp-top" class="col"
+          ><span class="val" aria-hidden="true">9</span
+          ><span class="bar v9"></span
+          ><span class="cat">Mar<span class="vh">: 9 invoices</span></span></a
+        ><a href="#sp-top" class="col"
+          ><span class="val" aria-hidden="true">15</span
+          ><span class="bar v15"></span
+          ><span class="cat">Apr<span class="vh">: 15 invoices</span></span></a
+        >
+      </div>
+      <p class="note">Feb held in the hover state: lighter bar, value shown.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus (held on)</h2>
+      <div class="chart tip">
+        <a href="#sp-top" class="col"
+          ><span class="val" aria-hidden="true">12</span
+          ><span class="bar v12"></span
+          ><span class="cat">Jan<span class="vh">: 12 invoices</span></span></a
+        ><a href="#sp-top" class="col is-focus"
+          ><span class="val" aria-hidden="true">18</span
+          ><span class="bar v18"></span
+          ><span class="cat">Feb<span class="vh">: 18 invoices</span></span></a
+        ><a href="#sp-top" class="col"
+          ><span class="val" aria-hidden="true">9</span
+          ><span class="bar v9"></span
+          ><span class="cat">Mar<span class="vh">: 9 invoices</span></span></a
+        ><a href="#sp-top" class="col"
+          ><span class="val" aria-hidden="true">15</span
+          ><span class="bar v15"></span
+          ><span class="cat">Apr<span class="vh">: 15 invoices</span></span></a
+        >
+      </div>
+      <p class="note">Feb held in the focus state: ring and value shown.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Selected bar</h2>
+      <fieldset class="choice">
+        <legend>Pick a month</legend>
+        <div class="chart tip">
+          <label class="col"
+            ><input class="vh" type="radio" name="bc" id="bc-jan" /><span
+              class="val"
+              >12</span
+            ><span class="bar v12"></span><span class="cat">Jan</span></label
+          ><label class="col"
+            ><input
+              class="vh"
+              type="radio"
+              name="bc"
+              id="bc-feb"
+              checked
+            /><span class="val">18</span><span class="bar v18"></span
+            ><span class="cat">Feb</span></label
+          ><label class="col"
+            ><input class="vh" type="radio" name="bc" id="bc-mar" /><span
+              class="val"
+              >9</span
+            ><span class="bar v9"></span><span class="cat">Mar</span></label
+          ><label class="col"
+            ><input class="vh" type="radio" name="bc" id="bc-apr" /><span
+              class="val"
+              >15</span
+            ><span class="bar v15"></span><span class="cat">Apr</span></label
+          >
+        </div>
+      </fieldset>
+      <p class="note">
+        The chosen bar turns white with a check mark. Use the arrow keys.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp ol {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #f5f5f5;
+  }
+
+  .sp .choice {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp .choice legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid #767676;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .opt:hover,
+  .sp .opt.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .opt:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #14243a;
+  }
+  .sp .opt:has(input:focus-visible),
+  .sp .opt.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt span::before {
+    content: '' / '\25CB  ';
+    display: inline-block;
+    box-sizing: border-box;
+    width: 12px;
+    height: 12px;
+    margin-right: 8px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    vertical-align: -1px;
+  }
+  .sp .opt input:checked + span::before {
+    content: '' / '\25CF  ';
+    background: currentColor;
+  }
+  .sp .opt.chk span::before {
+    content: '' / '\25A1  ';
+    border-radius: 2px;
+  }
+  .sp .opt.chk input:checked + span::before {
+    content: '' / '\25A0  ';
+    background: currentColor;
+  }
+
+  .sp .chart {
+    display: flex;
+    align-items: stretch;
+    height: 160px;
+  }
+  .sp .col {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-width: 44px;
+    color: #f5f5f5;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .sp .val {
+    min-height: 20px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 20px;
+    text-align: center;
+  }
+  .sp .bar {
+    display: block;
+    margin: 0 8px;
+    border-radius: 4px 4px 0 0;
+    background: #7cb7ff;
+  }
+  .sp .chart .bar,
+  .sp .seg {
+    height: calc(var(--v) * 5px);
+  }
+  .sp .cat {
+    min-height: 32px;
+    padding-top: 4px;
+    border-top: 2px solid #8a8a8a;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    text-align: center;
+  }
+  .sp .stack {
+    display: flex;
+    flex-direction: column-reverse;
+    margin: 0 8px;
+  }
+  .sp .grp {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 4px;
+  }
+  .sp .grp .bar {
+    width: 14px;
+    margin: 0;
+  }
+  .sp .k-hatch {
+    background: repeating-linear-gradient(
+      135deg,
+      #7cb7ff 0 2px,
+      #14243a 2px 6px
+    );
+    box-shadow: inset 0 0 0 1px #7cb7ff;
+  }
+  .sp .leg {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    font-size: 0.8125rem;
+  }
+  .sp .leg li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sp .sw {
+    width: 16px;
+    height: 12px;
+    background: #7cb7ff;
+  }
+  .sp .hz {
+    display: grid;
+    gap: 8px;
+  }
+  .sp .hz li {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr) 1.75rem;
+    gap: 8px;
+    align-items: center;
+  }
+  .sp .hz .cat {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    text-align: left;
+  }
+  .sp .track {
+    display: block;
+    height: 20px;
+    border-left: 2px solid #8a8a8a;
+  }
+  .sp .hz .bar {
+    width: calc(var(--v) * 5%);
+    height: 20px;
+    margin: 0;
+    border-radius: 0 4px 4px 0;
+  }
+  .sp .hz .val {
+    min-height: 0;
+    line-height: 1.3;
+    text-align: left;
+  }
+  .sp .tip .val {
+    visibility: hidden;
+  }
+  .sp .tip .col:hover .val,
+  .sp .tip .col:focus-visible .val,
+  .sp .tip .is-hover .val,
+  .sp .tip .is-focus .val,
+  .sp .tip .col:has(input:checked) .val {
+    visibility: visible;
+  }
+  .sp .tip .col:hover .bar,
+  .sp .tip .is-hover .bar {
+    background: #cfe5ff;
+  }
+  .sp .col:focus-visible,
+  .sp .col.is-focus,
+  .sp .col:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .col:has(input:checked) .bar {
+    background: #ffffff;
+  }
+  .sp .col:has(input:checked) .cat::before {
+    content: '' / '';
+    display: inline-block;
+    box-sizing: border-box;
+    width: 6px;
+    height: 11px;
+    margin: 0 10px 0 4px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    vertical-align: 1px;
+  }
+  .sp .v3 {
+    --v: 3;
+  }
+  .sp .v4 {
+    --v: 4;
+  }
+  .sp .v5 {
+    --v: 5;
+  }
+  .sp .v6 {
+    --v: 6;
+  }
+  .sp .v8 {
+    --v: 8;
+  }
+  .sp .v9 {
+    --v: 9;
+  }
+  .sp .v10 {
+    --v: 10;
+  }
+  .sp .v12 {
+    --v: 12;
+  }
+  .sp .v15 {
+    --v: 15;
+  }
+  .sp .v18 {
+    --v: 18;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+</style>

@@ -1,0 +1,30 @@
+- main:
+  - heading "Form labels in three places" [level=1]
+  - paragraph: Every box has visible text that names it. Click the text and the cursor moves into the box.
+  - heading "Label above" [level=2]
+  - text: Project name
+  - textbox "Project name": Spring launch
+  - paragraph: The label stays above the box while you type.
+  - heading "Label beside" [level=2]
+  - text: Invoice no.
+  - textbox "Invoice no.": INV-2041
+  - paragraph: The label sits to the left. It wraps above the box when the room is narrow.
+  - heading "Floating label (at rest)" [level=2]
+  - textbox "Team name":
+    - /placeholder: " "
+  - text: Team name
+  - paragraph: "Empty: the label sits inside the box. Click the box and it moves up."
+  - heading "Floating label (filled)" [level=2]
+  - textbox "Team name":
+    - /placeholder: " "
+    - text: Design team
+  - text: Team name
+  - paragraph: "Filled: the label shrinks above the text and stays visible."
+  - heading "Label on a checkbox" [level=2]
+  - checkbox "Send me the weekly summary"
+  - text: Send me the weekly summary
+  - paragraph: The whole text is part of the click target.
+  - heading "Focus (held on)" [level=2]
+  - text: Project name
+  - textbox "Project name": Spring launch
+  - paragraph: The box has a ring and the label turns blue.

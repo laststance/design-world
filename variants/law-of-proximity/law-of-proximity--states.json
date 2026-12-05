@@ -1,0 +1,12 @@
+{
+  "id": "law-of-proximity--states",
+  "entry": "law-of-proximity",
+  "title": "Far and near spacing",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "The same dots and form at equal gaps and at grouped gaps, plus radios that set the label-to-field gap.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "law-of-proximity/states.html"
+}

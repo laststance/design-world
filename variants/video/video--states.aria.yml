@@ -1,0 +1,58 @@
+- main:
+  - heading "Video player in nine states" [level=1]
+  - paragraph: "A drawn player: picture, one main button, a bar and a time. Each state names itself in words."
+  - checkbox "Play"
+  - text: Play
+  - paragraph: Check Play to turn the ring and the bar. If your device asks for less motion, they stay still.
+  - heading "Poster" [level=2]
+  - button "Play"
+  - text: Quarterly review 2:00
+  - paragraph: A still picture with one big Play button. Nothing has loaded to play yet.
+  - heading "Playing" [level=2]
+  - text: Playing
+  - button "Pause"
+  - text: 0:48 of 2:00
+  - button "Mute"
+  - paragraph: The button now says Pause. The bar shows how far the clip has run.
+  - heading "Paused" [level=2]
+  - text: Paused
+  - button "Play"
+  - text: 0:48 of 2:00
+  - button "Mute"
+  - paragraph: Same spot, same bar. The button says Play again.
+  - heading "Muted" [level=2]
+  - text: "Muted: no sound"
+  - button "Pause"
+  - text: 0:48 of 2:00
+  - button "Unmute"
+  - paragraph: The picture runs, the sound is off. The side button says Unmute.
+  - heading "Loading" [level=2]
+  - text: Loading
+  - button "Play" [disabled]
+  - text: 0:00 of 2:00
+  - button "Mute"
+  - paragraph: A ring and the word Loading. Play is off until the clip is ready.
+  - heading "Ended" [level=2]
+  - text: Ended
+  - button "Replay"
+  - text: 2:00 of 2:00
+  - button "Mute"
+  - paragraph: The bar is full. The main button becomes Replay.
+  - heading "Error" [level=2]
+  - text: "Error: this clip cannot play"
+  - button "Retry"
+  - text: 0:00 of 2:00
+  - button "Mute"
+  - paragraph: A message in words, and Retry as the way out.
+  - heading "Hover (held on)" [level=2]
+  - text: Playing
+  - button "Pause"
+  - text: 0:48 of 2:00
+  - button "Mute"
+  - paragraph: The Pause button with the hover look held on.
+  - heading "Focus (held on)" [level=2]
+  - text: Playing
+  - button "Pause"
+  - text: 0:48 of 2:00
+  - button "Mute"
+  - paragraph: The Pause button with the keyboard ring held on.

@@ -1,0 +1,395 @@
+<main class="sp" id="sp-top">
+  <h1>Image</h1>
+  <p class="lead">
+    One picture in six states: loaded, loading, broken, with a caption, rounded
+    and zoomable. The pictures are drawn with CSS.
+  </p>
+  <label class="opt"><input type="checkbox" id="sp-play" />Play</label>
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Loaded</h2>
+      <div
+        class="pic"
+        role="img"
+        aria-label="Hills at dusk under a low sun"
+      ></div>
+      <p class="note">
+        The picture fills its box. Alt text: Hills at dusk under a low sun.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Loading</h2>
+      <div class="pic wait" aria-busy="true">
+        <span class="bar"></span><span class="bar short"></span
+        ><span class="say">Loading photo&hellip;</span>
+      </div>
+      <p class="note">
+        The box keeps the picture's shape, so the text below does not jump. The
+        bars pulse only while Play is ticked.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Broken</h2>
+      <div class="pic broken">
+        <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+          <rect
+            x="3"
+            y="4"
+            width="22"
+            height="20"
+            rx="2"
+            fill="none"
+            stroke="#d4d4d4"
+            stroke-width="2"
+          />
+          <path
+            d="M3 17l6-5 5 4 4-3 7 6"
+            fill="none"
+            stroke="#d4d4d4"
+            stroke-width="2"
+          /></svg
+        ><span class="say">Picture did not load</span
+        ><span class="alt"
+          >Alt text shows instead: Hills at dusk under a low sun</span
+        >
+      </div>
+      <p class="note">
+        The alt text takes the place of the picture, so the meaning stays.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">With caption</h2>
+      <figure class="fig">
+        <div
+          class="pic"
+          role="img"
+          aria-label="Hills at dusk under a low sun"
+        ></div>
+        <figcaption>Hills at dusk, seen from the east path.</figcaption>
+      </figure>
+      <p class="note">A caption sits under the picture and belongs to it.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Rounded</h2>
+      <div class="two">
+        <div class="fig">
+          <div
+            class="pic sq"
+            role="img"
+            aria-label="Hills at dusk under a low sun"
+          ></div>
+          <p class="cap">Square, 0 px</p>
+        </div>
+        <div class="fig">
+          <div
+            class="pic rd"
+            role="img"
+            aria-label="Hills at dusk under a low sun"
+          ></div>
+          <p class="cap">Rounded, 12 px</p>
+        </div>
+      </div>
+      <p class="note">Rounded corners are one radius on the picture box.</p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Zoomable</h2>
+      <details class="zoom">
+        <summary>
+          <span
+            class="pic th"
+            role="img"
+            aria-label="Hills at dusk under a low sun"
+          ></span
+          ><span class="zi">Zoom in</span><span class="zo">Zoom out</span>
+        </summary>
+        <div
+          class="pic"
+          role="img"
+          aria-label="Hills at dusk under a low sun, enlarged"
+        ></div>
+      </details>
+      <details class="zoom" open>
+        <summary>
+          <span
+            class="pic th"
+            role="img"
+            aria-label="Hills at dusk under a low sun"
+          ></span
+          ><span class="zi">Zoom in</span><span class="zo">Zoom out</span>
+        </summary>
+        <div
+          class="pic"
+          role="img"
+          aria-label="Hills at dusk under a low sun, enlarged"
+        ></div>
+      </details>
+      <p class="note">
+        Press Enter or Space on a row to open the larger picture, and again to
+        close it. The second row is held open.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p,
+  .sp ul,
+  .sp fieldset,
+  .sp figure {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .val {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #f5f5f5;
+    overflow-wrap: anywhere;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .choice {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .sp .choice legend {
+    padding: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .mark {
+    display: inline-block;
+    width: 1.25em;
+    flex: none;
+    font-weight: 700;
+  }
+  .sp .ok .mark {
+    color: #7cb7ff;
+  }
+  .sp .list {
+    display: grid;
+    gap: 4px;
+  }
+  .sp .list li {
+    display: flex;
+    gap: 8px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+  }
+  .sp summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  .sp summary::-webkit-details-marker {
+    display: none;
+  }
+  .sp summary::before {
+    content: '+';
+    width: 1em;
+    font-weight: 700;
+  }
+  .sp details[open] > summary::before {
+    content: '\2212';
+  }
+  .sp .pic {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 4px;
+    background:
+      radial-gradient(circle at 72% 34%, #ffe2b0 0 7%, transparent 8%),
+      radial-gradient(ellipse at 22% 108%, #1d5a47 0 52%, transparent 53%),
+      radial-gradient(ellipse at 84% 112%, #2f7d5e 0 46%, transparent 47%),
+      linear-gradient(#2a4f86, #e8a86b);
+  }
+  .sp .pic.rd {
+    border-radius: 12px;
+  }
+  .sp .pic.sq {
+    border-radius: 0;
+  }
+  .sp .pic.th {
+    width: 64px;
+    flex: none;
+  }
+  .sp .pic.wait,
+  .sp .pic.broken {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 8px;
+    padding: 12px;
+    background: #1f1f1f;
+    border: 1px dashed #7a7a7a;
+  }
+  .sp .pic.wait {
+    align-content: center;
+    justify-items: stretch;
+  }
+  .sp .bar {
+    display: block;
+    height: 8px;
+    border-radius: 4px;
+    background: #4a4a4a;
+  }
+  .sp .bar.short {
+    max-width: 55%;
+  }
+  .sp .say {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+    text-align: center;
+  }
+  .sp .alt {
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+    text-align: center;
+  }
+  .sp .fig {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+  .sp figcaption,
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+  }
+  .sp .two {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+  }
+  .sp .zoom {
+    display: grid;
+    gap: 12px;
+  }
+  .sp .zoom summary::before {
+    content: none;
+  }
+  .sp .zi {
+    margin-left: auto;
+  }
+  .sp .zo,
+  .sp .zoom[open] .zi {
+    display: none;
+  }
+  .sp .zoom[open] .zo {
+    display: inline;
+    margin-left: auto;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes sp-pulse {
+      50% {
+        opacity: 0.35;
+      }
+    }
+    .sp:has(#sp-play:checked) .wait .bar {
+      animation: sp-pulse 1.2s ease-in-out infinite;
+    }
+  }
+</style>

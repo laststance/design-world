@@ -1,0 +1,28 @@
+- main:
+  - heading "Button" [level=1]
+  - paragraph: One button in six states. Each state has a name, and the held-on copies show hover, focus and pressed on a phone.
+  - checkbox "Play"
+  - text: Play
+  - heading "Rest" [level=2]
+  - paragraph: The filled button is the main action. The outlined one is the second action.
+  - button "Send invoice"
+  - button "Save draft"
+  - heading "Hover" [level=2]
+  - paragraph: The fill gets lighter under the pointer. The second one holds it on.
+  - button "Send invoice"
+  - button "Hover held on"
+  - heading "Focus" [level=2]
+  - paragraph: Tab to the first for the real ring. The second holds the ring on.
+  - button "Send invoice"
+  - button "Focus held on"
+  - heading "Pressed" [level=2]
+  - paragraph: While held down, the fill darkens and sinks. The second holds it on.
+  - button "Send invoice"
+  - button "Pressed held on"
+  - heading "Disabled" [level=2]
+  - paragraph: Dimmed, and it takes no focus. The line below says why.
+  - button "Send invoice" [disabled]
+  - paragraph: Add an amount first.
+  - heading "Loading" [level=2]
+  - paragraph: The action is running. The button is locked and the label says Sending. The ring turns only while Play is ticked; with reduced motion it stays still.
+  - button "Sending…" [disabled]

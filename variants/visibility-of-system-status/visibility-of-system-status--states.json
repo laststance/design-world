@@ -1,0 +1,12 @@
+{
+  "id": "visibility-of-system-status--states",
+  "entry": "visibility-of-system-status",
+  "title": "One upload, four states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Idle, working, done and no feedback for an upload, with a switch that shows the status line.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "visibility-of-system-status/states.html"
+}

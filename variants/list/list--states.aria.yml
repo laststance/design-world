@@ -1,0 +1,50 @@
+- main:
+  - heading "Lists in six forms" [level=1]
+  - paragraph: "A list groups short related items, one under another. Pick the marker by what the reader needs: order, count or nothing."
+  - heading "Default" [level=2]
+  - list:
+    - listitem: Draft the plan
+    - listitem: Share it with the team
+    - listitem: Collect comments
+    - listitem: Publish the final copy
+  - paragraph: No marker. Short rows, order does not matter.
+  - heading "Unordered" [level=2]
+  - list:
+    - listitem: Budget sheet
+    - listitem: Kickoff notes
+    - listitem: Brand colours
+    - listitem: Site map
+  - paragraph: Bullets. A group of equals, no sequence.
+  - heading "Ordered" [level=2]
+  - list:
+    - listitem: Open the project
+    - listitem: Add an invoice
+    - listitem: Check the total
+    - listitem: Send it
+  - paragraph: Numbers. The steps must run in this order.
+  - heading "Nested" [level=2]
+  - list:
+    - listitem:
+      - text: Design files
+      - list:
+        - listitem: Logos
+        - listitem: Icons
+    - listitem:
+      - text: Documents
+      - list:
+        - listitem: Contracts
+        - listitem: Receipts
+  - paragraph: A list inside an item. The inner marker is a ring.
+  - heading "With dividers" [level=2]
+  - list:
+    - listitem: Kickoff call
+    - listitem: Review the draft
+    - listitem: Sign the contract
+    - listitem: Send the invoice
+  - paragraph: A thin line between rows keeps long rows apart.
+  - heading "With icons" [level=2]
+  - list:
+    - listitem: Invoice sent Done
+    - listitem: Contract review In review
+    - listitem: Final payment Waiting
+  - paragraph: Each icon has its own shape and a status word.

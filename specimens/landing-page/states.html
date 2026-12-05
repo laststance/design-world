@@ -1,0 +1,363 @@
+<main class="sp" id="sp-top">
+  <h1>Landing page</h1>
+  <p class="lead">
+    A landing page is built around one goal. The same page is drawn at three
+    widths, with each region named. Tick the box to mark the goal.
+  </p>
+  <label class="opt"
+    ><input type="checkbox" id="sp-goal" />Mark the one goal</label
+  >
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">At 1280 px</h2>
+      <p class="note">
+        Two columns in the hero, three benefits in a row. The headline and the
+        main button are in the first screen.
+      </p>
+      <div class="wf wf-w" aria-hidden="true">
+        <div class="r bar">
+          <span class="blk">Logo</span><span class="blk">Sign in</span>
+        </div>
+        <div class="r hero">
+          <div class="copy">
+            <p class="hl">Headline</p>
+            <p class="sub">One line of support</p>
+            <span class="mb">Main button<span class="goal"> · Goal</span></span>
+          </div>
+          <div class="pic">Picture</div>
+        </div>
+        <div class="r ben">
+          <div class="b">Benefit 1</div>
+          <div class="b">Benefit 2</div>
+          <div class="b">Benefit 3</div>
+        </div>
+        <div class="r proof">Proof: a short quote</div>
+        <div class="r end">
+          <span class="mb">Main button<span class="goal"> · Goal</span></span>
+        </div>
+        <div class="r foot">Footer</div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">At 768 px</h2>
+      <p class="note">
+        The hero stacks: words first, then the picture. Benefits stay in a row.
+      </p>
+      <div class="wf wf-m" aria-hidden="true">
+        <div class="r bar">
+          <span class="blk">Logo</span><span class="blk">Sign in</span>
+        </div>
+        <div class="r hero">
+          <div class="copy">
+            <p class="hl">Headline</p>
+            <p class="sub">One line of support</p>
+            <span class="mb">Main button<span class="goal"> · Goal</span></span>
+          </div>
+          <div class="pic">Picture</div>
+        </div>
+        <div class="r ben">
+          <div class="b">Benefit 1</div>
+          <div class="b">Benefit 2</div>
+          <div class="b">Benefit 3</div>
+        </div>
+        <div class="r proof">Proof: a short quote</div>
+        <div class="r end">
+          <span class="mb">Main button<span class="goal"> · Goal</span></span>
+        </div>
+        <div class="r foot">Footer</div>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">At 390 px</h2>
+      <p class="note">
+        One column. The nav folds to Menu. The main button still comes before
+        the picture.
+      </p>
+      <div class="wf wf-n" aria-hidden="true">
+        <div class="r bar">
+          <span class="blk">Logo</span><span class="blk">Menu</span>
+        </div>
+        <div class="r hero">
+          <div class="copy">
+            <p class="hl">Headline</p>
+            <p class="sub">One line of support</p>
+            <span class="mb">Main button<span class="goal"> · Goal</span></span>
+          </div>
+          <div class="pic">Picture</div>
+        </div>
+        <div class="r ben">
+          <div class="b">Benefit 1</div>
+          <div class="b">Benefit 2</div>
+          <div class="b">Benefit 3</div>
+        </div>
+        <div class="r proof">Proof: a short quote</div>
+        <div class="r end">
+          <span class="mb">Main button<span class="goal"> · Goal</span></span>
+        </div>
+        <div class="r foot">Footer</div>
+      </div>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp fieldset,
+  .sp legend {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1/-1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7cb7ff;
+  }
+  .sp .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .sp .btn:hover,
+  .sp .btn.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .btn.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .says {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #f5f5f5;
+  }
+  .sp .verdict {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  .sp .verdict svg {
+    flex: none;
+  }
+  .sp .ok {
+    color: #6fdc8c;
+  }
+  .sp .no {
+    color: #ff8a8a;
+  }
+  .sp .wn {
+    color: #fbbf24;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+  }
+
+  .sp .wf {
+    display: grid;
+    gap: 8px;
+    width: 100%;
+    padding: 8px;
+    border: 2px solid #4a4a4a;
+    border-radius: 12px;
+    background: #0a0a0a;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: #d4d4d4;
+  }
+  .sp .wf-m {
+    max-width: 26rem;
+  }
+  .sp .wf-n {
+    max-width: 12rem;
+  }
+  .sp .r {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+  .sp .bar {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+  .sp .blk,
+  .sp .pic,
+  .sp .b,
+  .sp .proof,
+  .sp .foot {
+    display: grid;
+    place-items: center;
+    min-height: 32px;
+    padding: 4px 8px;
+    border: 1px dashed #7a7a7a;
+    border-radius: 6px;
+    text-align: center;
+  }
+  .sp .pic {
+    min-height: 72px;
+    background: repeating-linear-gradient(
+      135deg,
+      #1f1f1f 0 6px,
+      #141414 6px 12px
+    );
+  }
+  .sp .copy {
+    display: grid;
+    gap: 6px;
+    align-content: center;
+    justify-items: start;
+  }
+  .sp .hl {
+    font-size: 1rem;
+    line-height: 1.3;
+    font-weight: 700;
+    color: #f5f5f5;
+  }
+  .sp .mb {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: 4px 12px;
+    border-radius: 16px;
+    background: #7cb7ff;
+    color: #0a0a0a;
+    font-weight: 700;
+  }
+  .sp .end {
+    justify-items: center;
+  }
+  .sp .goal {
+    display: none;
+  }
+  .sp:has(#sp-goal:checked) .goal {
+    display: inline;
+  }
+  .sp:has(#sp-goal:checked) .mb {
+    outline: 2px dashed #f5f5f5;
+    outline-offset: 2px;
+  }
+  .sp .wf-w .hero {
+    grid-template-columns: 1.2fr 1fr;
+  }
+  .sp .wf-w .ben,
+  .sp .wf-m .ben {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+</style>

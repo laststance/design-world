@@ -1,0 +1,12 @@
+{
+  "id": "image--states",
+  "entry": "image",
+  "title": "Six image states",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "One picture shown loaded, loading, broken, with a caption, rounded and zoomable, drawn with CSS.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "image/states.html"
+}
