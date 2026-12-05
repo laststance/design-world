@@ -343,6 +343,8 @@ test(
 
     // Act
     await page.getByRole('button', { name: 'Options' }).tap()
+    // The menu is drawn a moment after the tap: its items are measured once it stands on the page, never before
+    await expect(page.getByRole('menu')).toBeVisible()
     const heights = await page
       .getByRole('menuitem')
       .evaluateAll((items) =>

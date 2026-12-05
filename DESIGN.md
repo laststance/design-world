@@ -87,12 +87,15 @@ time out instead of taking its token.
   `components/SiteLayout.astro`, which hands the same parts to the same layout.
 - **Below 64rem** (1024px, or more for a reader whose browser has larger letters: the width from which Blume shows
   its navigation drawer as the sidebar) the section links move behind a "Menu" pill, which opens the full-screen
-  menu: it covers the whole window under the top bar, edge to edge, and holds the sections, one to a row at the
-  sub-heading step (22px), then the page tree. While the menu is open the pill reads "Close" (its name is then "Close
-  menu"), the page behind it is out of reach and does not scroll, and "Close" or Escape puts the menu away. It is
-  Blume's navigation drawer, laid out anew in `theme.css`; nothing is left of the page for a press outside it to land
-  on. Where the window keeps room for its scrollbar, that room stays, empty, while the menu is
-  open, so that nothing moves: the menu reaches as far as a page can draw.
+  menu: it covers the whole window under the top bar, edge to edge, and has two parts. At its top stand the sections,
+  in a grid of rows 48px high at the sub-heading step (22px), as many to a row as the width holds (two at 390px, so
+  four rows), and they stand still; under them the page tree is the one part that scrolls ("The page tree"). While the
+  menu is open the pill reads "Close" (its name is then "Close menu"), the page behind it is out of reach and does not
+  scroll, and "Close" or Escape puts the menu away. It is Blume's navigation drawer, laid out anew in `theme.css`;
+  nothing is left of the page for a press outside it to land on. Where the window keeps room for its scrollbar, that
+  room stays, empty, while the menu is open, so that nothing moves: the menu reaches as far as a page can draw. In a
+  window under 30rem high (a phone on its side) the sections would leave the tree no room, so the whole menu scrolls
+  and the sections with it.
 - **Below 400px** the bar's parts sit closer (8px apart, 12px from the edges), and no part is ever squeezed.
   **Below 360px** the "GitHub" pill leaves the bar and is the last row of the menu, so that the bar fits a 320px
   screen; where no script runs, and the menu cannot open, it stands in the bar in the Menu pill's place.
@@ -132,8 +135,9 @@ and not a list of every row on every page (the review's C1: 788 links in a page,
   named "Overview" (`scripts/patches/blume@2.2.7.patch`: Blume put a link to that page inside the summary, which is a
   control inside a control, `nested-interactive` of axe, a serious violation on every page; and two stops of the
   keyboard for one row). A group has such a row only where it has an own page (an area's index, the Atlas), and
-  "you are here" stands on it when that page is on screen. The chevron turns a quarter turn over `--dur-hint`, only
-  under `prefers-reduced-motion: no-preference`; nothing else in the tree moves. A change of Blume that the patch no
+  "you are here" stands on it when that page is on screen. The chevron turns a quarter turn over `--dur-hint` (`rotate`
+  is in the control transition list of `theme.css`: a transition that names no `rotate` turns it in one frame, which
+  the first version did), only under `prefers-reduced-motion: no-preference`; nothing else in the tree moves. A change of Blume that the patch no
   longer applies to fails `scripts/blume-page-tree-patch.test.ts`.
 - **Each level has a rank of its own** (`components/page-tree.css`), so that a group, an area and an entry are told apart
   by more than their place:
@@ -151,12 +155,41 @@ and not a list of every row on every page (the review's C1: 788 links in a page,
   Atlas index, the search dialog's "Browse by area", the Variants filter and this tree (`content/atlas/meta.ts` hands
   Blume `pages: [...AREA_IDS]`, where Blume would sort the folders by name). A new list of areas takes `liveAreas` or
   `AREA_IDS`, never a sort of its own.
-- **The menu opens at its top** (`components/menu-toggle.ts`): the sections stand first, and the area of the page on
-  screen is open below them with its row marked. Blume's own script centres the current row of the tree when a page
-  loads, which left the menu open at row 300 of 790 with the section row out of sight above it.
-- **Proof.** `tests/site/page-tree.spec.ts` reads the built tree: the rows a page carries, the order of the areas against
-  the Atlas index's, a press and the keys on a summary, the rank of each level, the menu's first screen, and the rows'
-  hit areas with a mouse (a finger's are `touch.spec.ts`'s). `content/atlas/meta.test.ts` holds the order in the folder's meta.
+- **A group's name stays in view** (`components/page-tree.css`): the name of a group of the first level (the Atlas)
+  sticks at the top of the box that scrolls the tree, and an area's name sticks under it, each on the panel's own
+  ground (`--bg`), so that the rows scroll under them. Deep in a list of 178 entries the reader still reads which area
+  they are in, and a press on its name closes the area (the name then stays in view, `components/tree-scroll.ts`) and
+  shows the other areas. Two names stack and no more: the tree has no group of a third level. A row that the keyboard
+  or a script brings into view stops below them (`scroll-padding-block-start`), and the box has no padding above
+  them, where rows would show as they scroll. The height of a name is `--tree-row` (`--hit-mouse`, 48px on a touch
+  screen), the one length the names stack by.
+- **The reader's row is in view.** When a page loads, after a change of page and each time the menu opens, the tree
+  scrolls to the page's own row and puts it in the middle of what the stuck names leave, unless it is in view already
+  (`scrollTopToReveal`). In the sidebar Blume's own script centres the row first; this moves it only where it lies
+  under the names. A long area is read by its current row, with its siblings (alphabetical, as every list of entries
+  is) around it: it has no letter headings, since a closed area's rows come from Blume's fragments and would carry
+  none, and finding an entry by its name is the search's work (the bar's field, ⌘K) and A to Z's.
+- **The menu's order** is where the reader is, then where they can go: the sections stand still at the top (the
+  section the page is in marked), and the tree under them opens with the Atlas and the page's area stuck at its top,
+  the page's row in view with its siblings around it, the other areas under the area's list (a press on its stuck
+  name closes it), and the other groups after those. A menu that opened at the top of one scroller, as the first
+  version did, put the row of an entry 4,000px below the window's foot; one that put the tree first would put the
+  sections as far away. `tests/site/page-tree.spec.ts` reads where the row stands when the menu opens.
+- **One order of sections** (`components/site-tree.ts`, `siteTree`): the first level of the tree takes the order of
+  `SECTIONS` (`lib/site.ts`), the one the top bar and the menu take, where Blume sorts the folders by name. The pages
+  that stand loose at the root and belong to the About section (Principles, For agents, the Changelog and the Licence,
+  in the footer's order) are filed in a group "About", the last section, closed unless the page is in it; the home
+  page has no row (the top bar's name is its link, and it is no About page). A page that is none of those stays above
+  the groups, where Blume puts it. Blume's pager and breadcrumbs keep Blume's own tree. The tree is rendered through
+  `components/SiteNavTree.astro`, the one import of Blume's `NavTree`, as the layout's `Sidebar` part and inside the
+  menu.
+- **Proof.** `tests/site/page-tree.spec.ts` reads the built tree: the rows a page carries, the order of the sections and of
+  the areas against the Atlas index's, a press and the keys on a summary, the rank of each level, the chevron's turn
+  frame by frame, the menu's first screen (the sections in view, the page's row in view below the stuck names), the
+  names that stay in view in a long area and after it closes, and the rows' hit areas with a mouse (a finger's are
+  `touch.spec.ts`'s). `components/site-tree.test.ts` holds the order of the first level and the About group,
+  `components/tree-scroll.test.ts` the scroll that brings a row out from under the names, and
+  `content/atlas/meta.test.ts` the order in the folder's meta.
 
 ## The footer
 
@@ -220,6 +253,13 @@ field keeps its name, "Search".
   walker and the touch measure would read. The menu (below 64rem) is a place the reader goes to, and it fades in and
   out over `--dur-answer` and `--dur-leave`. If the dialog ever fades, it stays under those two times and only under
   `prefers-reduced-motion: no-preference`.
+- **Names.** A name typed whole puts its entry first: the title in English, and in Japanese a name the entry holds in
+  `namesJa` (`ドロワー`, `パンくずリスト`), which the build writes among the entry's search keywords. The question and
+  each Japanese keyword are compared with the width of the letters, the spaces, the middle dot and every mark folded,
+  so "ドラッグ・アンド・ドロップ" and "ドラッグアンドドロップ" are one name; only a name can equal a question, since a
+  phrase of `describedAsJa` is a sentence. No page shows `namesJa`: the entry page, its Markdown copy and the dialog's
+  preview say what they said before. A name is one that a Japanese page holds (its `url` is beside it): a name that is
+  made up, a sentence or a name in Latin letters alone is no entry of the list (`DW3401` to `DW3403`).
 - **Marks.** A mark stands on a whole word that the index matched, in white (`--fg`) on `--line-2` (11.4:1): never on
   a little word of a question ("the", "a", "in", "that"), never on a direction or a joining word the index reads
   ("on", "off", "up", "out", "over", "to", "one", "something", "between", "after"; a word still being typed that
@@ -683,6 +723,17 @@ characters (`DW1112`).
 - Sibling variants share one fake application (`specimens/shared/`) and its sample data, so they differ only in the
   pattern itself.
 - A specimen's overlay animates under `motion-safe` only, as the pattern would in a product.
+- **A Tab stop lies whole inside the window.** The specimen's document keeps a band of 240px above and below the middle
+  of its window (`SpecimenDocument.astro`: `scroll-padding-block: min(240px, 35vh)`), so that a control at an edge is
+  revealed whole; a stop up to 224px high comes in whole, and a taller one (a table's scrolling region of 553px, a
+  phone's screen of 544px) could only have its top put at the band's edge, with its foot below a laptop's window. A
+  specimen with such a stop sets `html { scroll-padding-block: 64px }` in its own style, the 64px every element has, which
+  Chromium, Firefox and WebKit all honour. `tests/site/specimen-keyboard.spec.ts` holds it: every stop lies inside the
+  window.
+- **What scrolls into view never takes away the control that has the focus.** A specimen that loads or changes its
+  content when something comes into view (an infinite list's end, a lazy region) lets a control that holds the focus
+  decide: the Tab key brings a button at the list's end into view, and a load that started by itself would remove that
+  button and drop the focus to the page (`specimens/infinite-scroll/LoadMore.tsx`). The reader's press loads.
 - A control's name holds the words it shows, so that voice control can say them and axe's `label-content-name-mismatch`
   finds nothing: the Filter button with a count is "Filter 2 applied" (its words, then one more), never an `aria-label`
   that rewords them ("Filter, 2 applied" broke the words apart). A control that shows no words (an icon) takes any name.
@@ -693,6 +744,17 @@ characters (`DW1112`).
   in each of them, not only on arrival (`tests/site/applied-filters.spec.ts` is the model): the page's own sweep reads
   the arrival state alone.
 - A specimen that cannot load says so on its page. What a reader writes in one stays with the file it was written on.
+- **A press moves nothing under the pointer.** A press that opens, adds or inserts something (a menu, a banner of new
+  items, a form) leaves in place what the reader is on and what lies below it: the room is reserved (a slot of its own
+  height that holds a quiet dashed line while nothing is there, a document as tall as the tallest menu) or the new thing
+  lies over what is under it (a menu over a document). A press that starts a run puts what the run brings under the
+  control, never above it, so that the button just pressed is still in its window. Measured as the top of what lies
+  below, before and after the press, at 342, 390, 768 and 1280px: `tests/site/access-key.spec.ts`,
+  `tests/site/activity-feed.spec.ts` and `tests/site/aesthetic-usability.spec.ts`.
+- **Focus never falls to the page body.** A control that takes itself away or goes inactive when it is pressed (a Close
+  that empties a strip) hands the focus to the control that opened the thing, or to the heading that takes its place. A
+  control with nothing to do stays on the Tab path as `aria-disabled`, not `disabled`, which would drop the focus.
+  Measured as `document.activeElement` after the keyboard press: `tests/site/ten-foot-ui.spec.ts`.
 - Read without scripts, a specimen's page says that the specimen runs only as a script, and shows the variant's still
   in its place once the variant has one; until then it promises no picture.
 - A specimen lays out so that no box depends on a machine's own measure. The stills are recorded on one machine and

@@ -1,12 +1,15 @@
 import type { ReactElement } from 'react'
 
 import {
+  BANNER_ACTION_CLASS,
   BANNER_CLASS,
   BUTTON_CLASS,
   EMPTY_PANEL_CLASS,
   END_LINE_CLASS,
   ERROR_PANEL_CLASS,
   LOAD_ROW_CLASS,
+  NEW_ITEMS_SLOT_CLASS,
+  QUIET_LINE_CLASS,
   SKELETON_BAR_CLASS,
   SKELETON_PULSE_CLASS,
   SKELETON_ROW_CLASS,
@@ -115,40 +118,56 @@ export function ErrorPanel({ kind, onRetry }: ErrorPanelProps): ReactElement {
   )
 }
 
-/** What {@link NewItemsBanner} draws. */
-interface NewItemsBannerProps {
+/** What {@link NewItemsSlot} draws. */
+interface NewItemsSlotProps {
   /** How many new events wait. */
   readonly count: number
+  /** Whether a load is on its way: the banner keeps its place and waits for it. */
+  readonly isLoading: boolean
   /** Called when the banner is pressed. */
   readonly onShow: () => void
 }
 
 /**
- * The banner of new events: one button above the list that says how many wait, and puts them at the top only when it is
- * pressed, so that the row the reader is on does not move under their finger.
+ * The slot above the list that holds the place of the banner of new events. While nothing waits it holds a quiet dashed
+ * line that says "Up to date". When events wait it holds one button that says how many, and puts them at the top only
+ * when it is pressed, so that the row the reader is on does not move under their finger. Both fill one box of one
+ * height, so the list stands still whether the line or the banner is in it, and while a load is on its way the banner
+ * stays in the slot, dimmed, and waits for the load.
  *
- * @param props - The count and the handler.
- * @returns The banner button.
+ * The slot's words are no part of the live region: that one says what each press did.
+ *
+ * @param props - The count, whether a load is on its way, and the handler.
+ * @returns The slot with the line or the banner in it.
  *
  * @example
  * ```tsx
- * <NewItemsBanner count={2} onShow={show} />
+ * <NewItemsSlot count={2} isLoading={false} onShow={show} />
  * ```
  */
-export function NewItemsBanner({
+export function NewItemsSlot({
   count,
+  isLoading,
   onShow,
-}: NewItemsBannerProps): ReactElement {
+}: NewItemsSlotProps): ReactElement {
   return (
-    <button
-      className={BANNER_CLASS}
-      data-new-items-banner=""
-      onClick={onShow}
-      type="button"
-    >
-      {countOf(count, 'new item')}
-      <span className="font-normal text-sky-200">· Show</span>
-    </button>
+    <div className={NEW_ITEMS_SLOT_CLASS} data-new-items-slot="">
+      {/* Nothing waits: the line holds the place the banner will take */}
+      {count === 0 ? (
+        <p className={QUIET_LINE_CLASS}>Up to date</p>
+      ) : (
+        <button
+          aria-disabled={isLoading}
+          className={BANNER_CLASS}
+          data-new-items-banner=""
+          onClick={onShow}
+          type="button"
+        >
+          {countOf(count, 'new item')}
+          <span className={BANNER_ACTION_CLASS}>· Show</span>
+        </button>
+      )}
+    </div>
   )
 }
 

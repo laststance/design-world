@@ -37,19 +37,26 @@ export function withDerivedKeywords(text: string): string {
   const describedAsJa = TERM_KEYS.describedAsJa.safeParse(
     document.toJS().describedAsJa,
   )
+  const namesJa = TERM_KEYS.namesJa.safeParse(document.toJS().namesJa)
   const isEntry = document.get('type') === 'term'
   // Only an entry has keywords, and only names and descriptions the schema takes derive them
   if (
     !isEntry ||
     !otherNames.success ||
     !describedAs.success ||
-    !describedAsJa.success
+    !describedAsJa.success ||
+    !namesJa.success
   ) {
     return text
   }
   document.setIn(
     ['search', 'keywords'],
-    deriveSearchKeywords(otherNames.data, describedAs.data, describedAsJa.data),
+    deriveSearchKeywords(
+      otherNames.data,
+      describedAs.data,
+      describedAsJa.data,
+      namesJa.data.map(({ name }) => name),
+    ),
   )
   return `---\n${document.toString({ lineWidth: 0 }).trimEnd()}\n---${body}`
 }

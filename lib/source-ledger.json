@@ -89,6 +89,13 @@
       }
     },
     {
+      "hash": "028580c16accff8d7592cc3901a1afb1709c6d7e1a9007ef9006bb4c59eec2d2",
+      "to": {
+        "kind": "variant",
+        "variant": "express-checkout--wallet-first-payment-modal"
+      }
+    },
+    {
       "hash": "02e91e428250a649611888b6a2512df9e5bd7c9fa31830b9b3a9fcc4420d58aa",
       "to": {
         "kind": "not-brought-in",
@@ -124,6 +131,13 @@
       }
     },
     {
+      "hash": "0687562e75f933f91f0a23ff3ab26d04e51ccf7efff1352c6c0658f66cf018db",
+      "to": {
+        "kind": "variant",
+        "variant": "cookie-consent-banner--preference-dialog"
+      }
+    },
+    {
       "hash": "071da28a4719ac8b97965b29fe5f19ccc5aa7de29f04711e664f7e07a95b2313",
       "to": {
         "kind": "not-brought-in",
@@ -135,6 +149,13 @@
       "to": {
         "kind": "variant",
         "variant": "bulk-action-bar--toolbar-swap"
+      }
+    },
+    {
+      "hash": "076f6d64a0bfdb53ed93a75ca07f92eeda6720704ffa12b42914cd9dc9ce29e1",
+      "to": {
+        "kind": "variant",
+        "variant": "chat-launcher--labelled-tile-launcher"
       }
     },
     {
@@ -297,6 +318,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "log"
+      }
+    },
+    {
+      "hash": "10cebffcf90af88cc0bd1ba599acd27bd667396c931171e56bbcc6e00dff6b78",
+      "to": {
+        "kind": "variant",
+        "variant": "trace-viewer--async-lanes"
       }
     },
     {
@@ -798,6 +826,13 @@
       }
     },
     {
+      "hash": "31e5cf24b5df7f6b6df34ec4d3b18696f31b58f856311914bfe5a788e5d6e741",
+      "to": {
+        "kind": "variant",
+        "variant": "fixed-positioning--corner-link-mark"
+      }
+    },
+    {
       "hash": "32057904a28a5766e54dc4d64dca316d89870cdafa51236ed2400d5a86c5a200",
       "to": {
         "kind": "not-brought-in",
@@ -858,6 +893,13 @@
       "to": {
         "kind": "variant",
         "variant": "applied-filters--preset-bar"
+      }
+    },
+    {
+      "hash": "36c18970a16b9f0c4a3d602262e50f6c512975e51d62563ecf136afb7bef4ecb",
+      "to": {
+        "kind": "variant",
+        "variant": "fixed-positioning--corner-link-mark"
       }
     },
     {
@@ -980,6 +1022,13 @@
       }
     },
     {
+      "hash": "3ea943012f9398b108e645deb98c8a10778f80a02f63f7c6bf466956121bb19f",
+      "to": {
+        "kind": "variant",
+        "variant": "chat-bubble--terminal-transcript"
+      }
+    },
+    {
       "hash": "3f96c947373f1836190a62f6df2e3b0b903f080ed4f90736ea4447a3fe1570dc",
       "to": {
         "kind": "variant",
@@ -1096,6 +1145,13 @@
       "to": {
         "kind": "variant",
         "variant": "live-activity--stop-pill"
+      }
+    },
+    {
+      "hash": "44c8aceeac836b9708e9fe754786061ddfff3341ea9a062dab2bb6349288da64",
+      "to": {
+        "kind": "variant",
+        "variant": "cookie-consent-banner--three-button-card"
       }
     },
     {
@@ -1330,6 +1386,13 @@
       }
     },
     {
+      "hash": "54cb6f21c6195836672a9a692ab0e1852176c38207da2d722f20cbd66867b3b7",
+      "to": {
+        "kind": "variant",
+        "variant": "floating-navbar--inset-blurred-bar"
+      }
+    },
+    {
       "hash": "54d5b39f4f1d98a3ec111e2e0f7b069323092ea2a5087829f29d2599ae4259f6",
       "to": {
         "kind": "variant",
@@ -1486,6 +1549,13 @@
       }
     },
     {
+      "hash": "5d7f532cb570b6fae7b8da7d4a72579ee7eeb33270eaeccef461550f27c6a8a0",
+      "to": {
+        "kind": "variant",
+        "variant": "color-palette--role-swatch-row"
+      }
+    },
+    {
       "hash": "5e0359647b299532667149c401e7187d2f6fb458b2fb34098b4e0c1a8f6479f3",
       "to": {
         "kind": "not-brought-in",
@@ -1532,6 +1602,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "build-output"
+      }
+    },
+    {
+      "hash": "63e44974fa3d2db15c32925ce866ddcc37fe10816b2040343765d40f46da66f7",
+      "to": {
+        "kind": "variant",
+        "variant": "dark-mode--auto-light-dark-switch"
       }
     },
     {
@@ -1900,6 +1977,13 @@
       }
     },
     {
+      "hash": "79dea3203d9b968be44a3542991e880f8379441246752471298b5eccba707a47",
+      "to": {
+        "kind": "variant",
+        "variant": "cookie-consent-banner--bottom-bar-manage"
+      }
+    },
+    {
       "hash": "7b22435f70ba985c1221f8d16f1a0376b8fd6f1203945d50f3a867a90e7c99e7",
       "to": {
         "kind": "variant",
@@ -1932,6 +2016,13 @@
       "to": {
         "kind": "variant",
         "variant": "bulk-action-bar--toolbar-swap"
+      }
+    },
+    {
+      "hash": "7d913fd81ae367c5a457d4d85b8c25ea8a8b93e78734f7ca11af6f6ef3a10f42",
+      "to": {
+        "kind": "variant",
+        "variant": "logo--construction-guide"
       }
     },
     {
@@ -1984,10 +2075,24 @@
       }
     },
     {
+      "hash": "811cd7c9ff49e7d4af65e67eafe5ae89c4252a28bf69e66fa96fdb1518b36b18",
+      "to": {
+        "kind": "variant",
+        "variant": "diff-viewer--unified-diff-gutters"
+      }
+    },
+    {
       "hash": "814561f22d46971fc0dd12a19eae4516df3e3c2cabae8a8167c753bcf1978571",
       "to": {
         "kind": "not-brought-in",
         "reason": "test-output"
+      }
+    },
+    {
+      "hash": "81775347a80063d2097e6ae4f8d2d317a4a8b63223c06c255600b7c438240d94",
+      "to": {
+        "kind": "variant",
+        "variant": "hero--poster-cards"
       }
     },
     {
@@ -2065,6 +2170,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "8858eb4f26f7975437088aa21c18cb5b32ae918648fe347e05e386cd55f2e8fc",
+      "to": {
+        "kind": "variant",
+        "variant": "scheduler--week-grid-with-suggestion"
       }
     },
     {
@@ -2325,6 +2437,13 @@
       }
     },
     {
+      "hash": "981059079b402c56b7a479f642004d0389c9d14157ec06f23f6225efc996f61c",
+      "to": {
+        "kind": "variant",
+        "variant": "code-block--job-log-with-digest"
+      }
+    },
+    {
       "hash": "982d50db697d1199c4d2310be0067050619ecc99ef41e45b37eecef4482a75e8",
       "to": {
         "kind": "variant",
@@ -2336,6 +2455,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "98449015c64d33333241e215369b7cc8e447d864bcb7a59d9ee5125c547cd51f",
+      "to": {
+        "kind": "variant",
+        "variant": "cookie-consent-banner--corner-accept-reject"
       }
     },
     {
@@ -2364,6 +2490,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "shared-code"
+      }
+    },
+    {
+      "hash": "9a727c2be305dc6dc4581453f39bacba26127be5842987b14acdd3680ff6cf02",
+      "to": {
+        "kind": "variant",
+        "variant": "opacity--glow-behind-transparent-shell"
       }
     },
     {
@@ -2725,6 +2858,13 @@
       }
     },
     {
+      "hash": "b046ecf328f99940dc52d169a60a1d227c67becaee75af8b8482a352fd3da71f",
+      "to": {
+        "kind": "variant",
+        "variant": "three-d-tilt--keepsake-card-tilt"
+      }
+    },
+    {
       "hash": "b076201a80b02a6da38cb325137f662af4570fbd4ddbb199811e6c17c0373be9",
       "to": {
         "kind": "not-brought-in",
@@ -2928,6 +3068,13 @@
       }
     },
     {
+      "hash": "b794cc344d7f13c197045bf9c215b4ea9402c7a9bbb05a81d79c75b9a9eb65bd",
+      "to": {
+        "kind": "variant",
+        "variant": "cookie-consent-banner--corner-switch-panel"
+      }
+    },
+    {
       "hash": "b7dbf427baa9dea2b016e8f5a32a287ac710832546fd9104d09a5ef49067fd85",
       "to": {
         "kind": "not-brought-in",
@@ -2960,6 +3107,13 @@
       "to": {
         "kind": "variant",
         "variant": "applied-filters--view-menu"
+      }
+    },
+    {
+      "hash": "b8dc8f09291cecf53c7d008126b02a9efaca5843e73573ac2bc736653fda878d",
+      "to": {
+        "kind": "variant",
+        "variant": "drawer--edge-handle"
       }
     },
     {
@@ -3174,6 +3328,13 @@
       }
     },
     {
+      "hash": "c67fe82cda2ae8c495408a89ecd2e2d5120a294068b364f8d94c70bcf7d386ca",
+      "to": {
+        "kind": "variant",
+        "variant": "hero--platform-download"
+      }
+    },
+    {
       "hash": "c70a55b631718159427f04e413cdc3a5226b13ac23b0115e821f68d49a06f699",
       "to": {
         "kind": "variant",
@@ -3255,6 +3416,13 @@
       "to": {
         "kind": "variant",
         "variant": "image-well--compact"
+      }
+    },
+    {
+      "hash": "ce824dece8924a5593fdcc2a42bece48b43d8f6a19e67bbfb33fbd29ecd8d95b",
+      "to": {
+        "kind": "variant",
+        "variant": "bento-grid--mini-ui-tiles"
       }
     },
     {
@@ -3349,6 +3517,13 @@
       }
     },
     {
+      "hash": "d3472be509f3abcdaca4157840febb4f3e28c73c439e050cc92040063456acbb",
+      "to": {
+        "kind": "variant",
+        "variant": "cookie-consent-banner--modal-decline-accept"
+      }
+    },
+    {
       "hash": "d37da5b70762ca60b4045da92b843e330001862e4159411cc565e59047f67ad7",
       "to": {
         "kind": "variant",
@@ -3395,6 +3570,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "test-output"
+      }
+    },
+    {
+      "hash": "d66710f503f1f2090d8ebe831937617f3c675a17acf34521eb86672e017bc3d7",
+      "to": {
+        "kind": "variant",
+        "variant": "cookie-consent-banner--three-column-bar"
       }
     },
     {
@@ -3545,6 +3727,13 @@
       }
     },
     {
+      "hash": "dfa5c9e2970fb42a18f3f632afe271a618a54b723bf58832dfeee0d64ea0a3fe",
+      "to": {
+        "kind": "variant",
+        "variant": "card--platform-downloads"
+      }
+    },
+    {
       "hash": "e072ff2d3d81abac65571b4693bf2c84c05df84ce656a4c332de1b42fb178af3",
       "to": {
         "kind": "variant",
@@ -3563,6 +3752,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "log"
+      }
+    },
+    {
+      "hash": "e16abd0d405119c4c9f28ee9baa07dcb2c01f0d8755ebe4ebf974d918bc2b2a9",
+      "to": {
+        "kind": "variant",
+        "variant": "visual-effect-material--translucent-rail"
       }
     },
     {
@@ -3798,6 +3994,13 @@
       }
     },
     {
+      "hash": "ee1291bbae5c81ba69c92faf7e29368e758790f1026ace3da10874b1c3b38711",
+      "to": {
+        "kind": "variant",
+        "variant": "error-page--phone-alert-box"
+      }
+    },
+    {
       "hash": "eeed2ef4af91bd29491d3637a817197a36312bdcc4036a5d84c761737cfef31c",
       "to": {
         "kind": "not-brought-in",
@@ -3819,6 +4022,13 @@
       }
     },
     {
+      "hash": "ef449c7fc3fdaca16f30b311d0cdacf468f8d39cd2c96462f3282646044e599f",
+      "to": {
+        "kind": "variant",
+        "variant": "inspector--token-aware-property-inspector"
+      }
+    },
+    {
       "hash": "ef7af5fb39b174c2f250ad3c730659367b8291ffaed1943a6ab7079a334ca8b7",
       "to": {
         "kind": "not-brought-in",
@@ -3830,6 +4040,13 @@
       "to": {
         "kind": "variant",
         "variant": "live-activity--icon-ring"
+      }
+    },
+    {
+      "hash": "f002f37df596e86ad89b40686712fe594a06d118f46010f8c2d653874fa943e9",
+      "to": {
+        "kind": "variant",
+        "variant": "cookie-consent-banner--ok-only-notice"
       }
     },
     {
@@ -3865,6 +4082,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "f0cf63176d10895fbd989a3fc7987ae7f44eef8b6c4bcdb17e6e6cd351a2c59d",
+      "to": {
+        "kind": "variant",
+        "variant": "error-page--timeout-mascot-links"
       }
     },
     {
@@ -3931,6 +4155,13 @@
       }
     },
     {
+      "hash": "f5ab0431090a5948eb798dd8ab925bccab1447c4737f6a78a9a2964e5d0e94a0",
+      "to": {
+        "kind": "variant",
+        "variant": "cookie-consent-banner--illustrated-three-choice"
+      }
+    },
+    {
       "hash": "f60c9f1baa0fc89f74d5e29cdd1864b7469cefacb06a52039aaf715a00c5034d",
       "to": {
         "kind": "variant",
@@ -3984,6 +4215,13 @@
       "to": {
         "kind": "variant",
         "variant": "dashboard--decay-timeline"
+      }
+    },
+    {
+      "hash": "f7d75d38ef5c530213a7097296af2d7a421f286fd4c4173e1f217dc4c05d9ad0",
+      "to": {
+        "kind": "variant",
+        "variant": "status-bar--engine-and-resource-status-bar"
       }
     },
     {
@@ -4056,6 +4294,13 @@
       "to": {
         "kind": "variant",
         "variant": "bulk-action-bar--sticky-header"
+      }
+    },
+    {
+      "hash": "fcd958e439decc7a7dbf1cef4c0b9828fcb7413060255e8d618292ab0a61cc72",
+      "to": {
+        "kind": "variant",
+        "variant": "timeline--release-notes-by-kind"
       }
     },
     {
