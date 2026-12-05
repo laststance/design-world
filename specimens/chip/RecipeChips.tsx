@@ -1,0 +1,200 @@
+import { useReducer, useRef, useState } from 'react'
+import type { FormEvent, KeyboardEvent, ReactElement } from 'react'
+
+import { AppScreen } from '../shared/AppScreen.tsx'
+import {
+  STATUS_LABEL_CLASS,
+  STATUS_LINE_CLASS,
+} from '../shared/popup-class-names.ts'
+import { PopupDemoPage } from '../shared/PopupDemoPage.tsx'
+
+import {
+  chipReducer,
+  dishesFor,
+  FILTER_CHOICES,
+  initialChipState,
+  suggestionsFor,
+} from './chip-model.ts'
+import { ActionChip, FilterChip, InputChip } from './chip-parts.tsx'
+import {
+  DISH_LIST_CLASS,
+  FIELD_CLASS,
+  FIELD_EMPTY_CLASS,
+  FIELD_INPUT_CLASS,
+  GROUP_HEADING_CLASS,
+  NO_MATCH_CLASS,
+} from './class-names.ts'
+import { NAMED_STATES, STATES_INTRO } from './named-states.tsx'
+
+/**
+ * Chip, Recipe chips: a made-up recipe finder with three kinds of chip. Filter chips toggle and narrow a list of dishes
+ * (they are buttons that say `aria-pressed` and show a check mark when on); input chips are the ingredients in a field,
+ * each with a remove button named after it, added with Enter and taken off the end with Backspace; suggestion and assist
+ * chips do one thing when pressed. A live region says every add, removal and filter in words. Nothing is saved or sent.
+ *
+ * Loaded through the specimen registry by the specimen host, on the specimen page of `chip--recipe-chips`. The state a
+ * specimen starts in makes no difference here, so it takes no props.
+ *
+ * @returns The page with the three groups of chips, the status line and the key of states.
+ *
+ * @example
+ * ```tsx
+ * <RecipeChips />
+ * ```
+ */
+export default function RecipeChips(): ReactElement {
+  const [state, dispatch] = useReducer(chipReducer, undefined, initialChipState)
+  // What the text box holds is a draft until Enter makes it a chip
+  const [draft, setDraft] = useState('')
+  const inputRef = useRef<HTMLInputElement>(null)
+  const dishes = dishesFor(state.filters)
+  const suggestions = suggestionsFor(state.ingredients)
+
+  const submit = (event: FormEvent<HTMLFormElement>): void => {
+    event.preventDefault()
+    dispatch({ type: 'add', text: draft })
+    setDraft('')
+  }
+
+  const pressKey = (event: KeyboardEvent<HTMLInputElement>): void => {
+    // Backspace in an empty box takes the last chip off, as it takes the last letter off a word
+    if (event.key === 'Backspace' && draft === '') {
+      dispatch({ type: 'remove-last' })
+    }
+  }
+
+  return (
+    <AppScreen>
+      <PopupDemoPage
+        lead="Press the chips: filters narrow the dishes, ingredients are added in the field and removed with their button, and the outlined chips do one thing. Nothing is saved."
+        states={NAMED_STATES}
+        statesIntro={STATES_INTRO}
+        title="Recipe finder"
+      >
+        <h2 className={GROUP_HEADING_CLASS} id="filters-heading">
+          Filter chips
+        </h2>
+        <div
+          aria-labelledby="filters-heading"
+          className="flex flex-wrap items-center gap-2"
+          role="group"
+        >
+          {FILTER_CHOICES.map((choice, index) => (
+            <FilterChip
+              isSelected={state.filters.includes(choice.id)}
+              isStart={index === 0}
+              key={choice.id}
+              label={choice.label}
+              onPress={() => {
+                dispatch({ type: 'toggle', id: choice.id })
+              }}
+            />
+          ))}
+          {state.filters.length > 0 ? (
+            <ActionChip
+              onPress={() => {
+                dispatch({ type: 'clear' })
+              }}
+            >
+              Clear filters
+            </ActionChip>
+          ) : null}
+        </div>
+        {dishes.length === 0 ? (
+          <p className={NO_MATCH_CLASS}>
+            No dish has every one of these. Clear a filter to see more.
+          </p>
+        ) : (
+          <ul aria-label="Dishes" className={DISH_LIST_CLASS}>
+            {dishes.map((dish) => (
+              <li
+                className="px-3 py-2 text-sm text-neutral-100"
+                key={dish.name}
+              >
+                {dish.name}
+              </li>
+            ))}
+          </ul>
+        )}
+        <h2 className={GROUP_HEADING_CLASS} id="ingredients-heading">
+          Input chips
+        </h2>
+        <form
+          aria-labelledby="ingredients-heading"
+          className={FIELD_CLASS}
+          onSubmit={submit}
+        >
+          {state.ingredients.length === 0 ? (
+            <p className={FIELD_EMPTY_CLASS}>No ingredients yet.</p>
+          ) : (
+            <ul aria-label="Ingredients" className="flex flex-wrap gap-2">
+              {state.ingredients.map((name) => (
+                <InputChip
+                  key={name}
+                  name={name}
+                  onRemove={() => {
+                    dispatch({ type: 'remove', name })
+                    // The chip is gone from the page, so the focus goes to the text box that stays
+                    inputRef.current?.focus()
+                  }}
+                />
+              ))}
+            </ul>
+          )}
+          <input
+            aria-label="Add an ingredient"
+            autoComplete="off"
+            className={FIELD_INPUT_CLASS}
+            onChange={(event) => {
+              setDraft(event.currentTarget.value)
+            }}
+            onKeyDown={pressKey}
+            placeholder="Type, then press Enter"
+            ref={inputRef}
+            type="text"
+            value={draft}
+          />
+        </form>
+        <h2 className={GROUP_HEADING_CLASS} id="actions-heading">
+          Suggestion and assist chips
+        </h2>
+        <div
+          aria-labelledby="actions-heading"
+          className="flex flex-wrap items-center gap-2"
+          role="group"
+        >
+          {suggestions.map((suggestion) => (
+            <ActionChip
+              key={suggestion}
+              label={`Add ${suggestion}`}
+              onPress={() => {
+                dispatch({ type: 'add', text: suggestion })
+              }}
+            >
+              {suggestion}
+            </ActionChip>
+          ))}
+          <ActionChip
+            onPress={() => {
+              dispatch({ type: 'timer' })
+            }}
+          >
+            Start 10 min timer
+          </ActionChip>
+          <ActionChip
+            isDisabled={state.ingredients.length === 0}
+            onPress={() => {
+              dispatch({ type: 'share' })
+            }}
+          >
+            Share list
+          </ActionChip>
+        </div>
+        <p className={STATUS_LINE_CLASS} role="status">
+          <span className={STATUS_LABEL_CLASS}>Last press: </span>
+          {state.message}
+        </p>
+      </PopupDemoPage>
+    </AppScreen>
+  )
+}

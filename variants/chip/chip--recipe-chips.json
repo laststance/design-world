@@ -1,0 +1,14 @@
+{
+  "id": "chip--recipe-chips",
+  "entry": "chip",
+  "title": "Recipe chips",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "keptBecause": "Filter chips that narrow a list, input chips with a remove button of 44 px, suggestion and assist chips, and a chip that is off, all in one made-up recipe finder.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "chip/RecipeChips.tsx",
+  "position": 1,
+  "siteKinds": ["product-app", "shop"]
+}

@@ -48,6 +48,11 @@
     "specimens/cursor-spotlight/CardGrid.tsx",
     "specimens/stacking-cards/Deck.tsx",
     "specimens/back-to-top/Article.tsx",
+    "specimens/tooltip/Toolbar.tsx",
+    "specimens/dropdown-menu/FileActions.tsx",
+    "specimens/pull-down-button/NewMenu.tsx",
+    "specimens/account-menu/TopBar.tsx",
+    "specimens/chip/RecipeChips.tsx",
     "specimens/StaticSpecimen.tsx"
   ],
   "boundaries": {
