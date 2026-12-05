@@ -226,6 +226,17 @@ checks stand once, on the first screen, all of them. What the entry is used for 
 for" (14px, the second grey), at the reading step (17px) in the text colour: 2 to 4 sentences of 200 to 400
 characters (`DW1112`).
 
+- An entry whose variants a decision compares has a section Decisions below its Variants and above Read
+  (`features/entry/EntryDecisions.astro`), so that a reader of the entry finds the page that helps them choose
+  between its variants. It is a section with its count ("1 decision", "2 decisions"). A row is one decision: its
+  title (22px, weight 500, the one link of the row, an `h3`) and under it the decision's one sentence (17px, `--fg-2`,
+  at most the measure, `text-wrap: pretty`). The link's `::after` is stretched over the row, so the whole row is the
+  target (44px on a touch screen), as a near entry's row is; under a pointer the sentence brightens with the title,
+  and a tap leaves nothing lit. The rows come from the catalog (`backlinksOf`, in the order of its decisions) and
+  their addresses are the decisions' own, never written out. An entry that no decision compares has no such section,
+  no heading and no count, and its Markdown copy has no `## Decisions` block (the copy lists the same rows between
+  Variants and Read, each title linked by its absolute address, then its sentence).
+
 ### The first screen
 
 - The stage, and with it what the entry is used for and the entry's checks, all of them, as a numbered list (a numeral
@@ -354,8 +365,9 @@ draw their rows with `features/indexes/LinkRows.astro`.
 
 ### Section head with its count
 
-Used by: the sections below the first screen of an entry page (Variants, Read, See and Check) and of a decision page
-(Read, Used for and Check): `features/entry/EntrySection.astro`, `EntryVariants.astro` and `EntrySources.astro`.
+Used by: the sections below the first screen of an entry page (Variants, Decisions, Read, See and Check) and of a
+decision page (Read, Used for and Check): `features/entry/EntrySection.astro`, `EntryVariants.astro`,
+`EntryDecisions.astro` and `EntrySources.astro`.
 
 - A `<section>` named by its heading (`aria-labelledby`). The heading is an `h2` at the doc part step (`--type-doc-part`,
   26px), and its count stands beside it at the UI step in `--fg-2`, on the same baseline, as words ("4 checks").

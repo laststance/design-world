@@ -708,6 +708,7 @@ test('a heading of the site’s own style sheets that is set at a step of the ty
   expect(headings.map(({ where }) => where).toSorted()).toEqual([
     'components/SectionLinks.astro: .menu a at --type-heading-4',
     'features/decision/decision-page.css: [data-decision-page] .decision-choose h2 at --type-heading-4',
+    'features/entry/entry-decisions.css: [data-entry-page] .entry-decision h3 at --type-heading-4',
     'features/entry/entry-page.css: [data-entry-page] .entry-section-head h2 at --type-doc-part',
     'features/entry/entry-page.css: [data-entry-page] .entry-variant h3 at --type-heading-4',
     'features/exhibition/exhibition-page.css: .exhibitions-index .exhibitions-heading at --type-doc-title',
