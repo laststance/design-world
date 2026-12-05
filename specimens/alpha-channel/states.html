@@ -100,15 +100,15 @@
         aria-label="Three surfaces, white, tinted blue and dark. On each, a box with a fixed grey border stands beside a box with an alpha border; the fixed grey looks dull on the tint and harsh on the dark, while the alpha border stays a shade of each surface."
       >
         <div class="rule-surface white">
-          <span class="box fixed">grey</span>
+          <span class="box opaque">grey</span>
           <span class="box alpha">alpha</span>
         </div>
         <div class="rule-surface tint">
-          <span class="box fixed">grey</span>
+          <span class="box opaque">grey</span>
           <span class="box alpha">alpha</span>
         </div>
         <div class="rule-surface night">
-          <span class="box fixed">grey</span>
+          <span class="box opaque">grey</span>
           <span class="box alpha">alpha</span>
         </div>
       </div>
@@ -299,7 +299,7 @@
     background: rgb(214 51 132 / 0.5);
   }
 
-  /* Hairlines: a fixed grey against an alpha border, on three surfaces. */
+  /* Hairlines: an opaque grey against an alpha border, on three surfaces. */
   .sp .rules {
     display: grid;
     gap: 8px;
@@ -332,7 +332,7 @@
     font-size: 0.8125rem;
     font-weight: 500;
   }
-  .sp .box.fixed {
+  .sp .box.opaque {
     border-color: #d4d4d8;
   }
   .sp .white .box.alpha,

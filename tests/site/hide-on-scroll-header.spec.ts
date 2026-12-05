@@ -284,7 +284,8 @@ test('the keyboard scrolls the page: Page Down sends the header away, Page Up br
 
   // Assert
   expect(offsetDown).toBeGreaterThan(300)
-  expect(await offsetOf(page)).toBe(0)
+  // The browser eases the scroll that Home asks for, and the phase is named a frame before it arrives
+  await expect.poll(async () => offsetOf(page)).toBe(0)
 })
 
 test('the tool buttons scroll the page, Scroll up and Back to top are disabled at the top, and Back to top goes home', async ({
