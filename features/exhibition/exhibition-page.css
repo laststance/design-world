@@ -234,11 +234,13 @@
   line-height: 1.5;
 }
 
-:is(.exhibitions-index, .exhibition-page)
-  .exhibition-tile:hover
-  .exhibition-tile-title {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+@media (hover: hover) {
+  :is(.exhibitions-index, .exhibition-page)
+    .exhibition-tile:hover
+    .exhibition-tile-title {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 /* ---- An exhibition's page. ---- */

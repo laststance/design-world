@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-test('from the page, Tab passes the stage in one stop: "Operate the specimen", then the first link under Variants', async ({
+test('from the page, Tab passes the stage in one stop: "Operate the specimen", then the first link of the facts under the first screen', async ({
   page,
 }) => {
   // Arrange
@@ -24,9 +24,7 @@ test('from the page, Tab passes the stage in one stop: "Operate the specimen", t
 
   // Assert
   await expect(
-    page
-      .getByRole('region', { name: 'Variants', exact: true })
-      .getByRole('link', { name: 'Overlay' }),
+    page.locator('.entry-near').getByRole('link', { name: 'Modal' }),
   ).toBeFocused()
   await expect(page.locator('iframe.stage-frame')).toHaveAttribute('inert', '')
 })
@@ -37,7 +35,10 @@ test('"Skip the specimen" precedes the stage and moves on to Used for and the ch
   // Arrange
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto('/atlas/components/drawer')
-  await page.getByRole('link', { name: 'Report a problem' }).focus()
+  await page
+    .locator('#blume-content nav')
+    .getByRole('link', { name: 'Components' })
+    .focus()
 
   // Act
   await page.keyboard.press('Tab')

@@ -18,8 +18,6 @@ Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true)
 const OVERLAY: StageVariantView = {
   id: 'drawer--overlay',
   title: 'Overlay',
-  credit: 'Made for this site, November 2026',
-  keptBecause: 'The page stays in view but dimmed.',
   stillAddress: '/stills/drawer--overlay.png',
   narrowStill: {
     address: '/stills/drawer--overlay.narrow.png',
@@ -41,8 +39,6 @@ const VIEW: FirstScreenView = {
   usedFor: null,
   checks: ['Escape closes it.', 'Focus returns.'],
   checkCount: '2 checks',
-  moreChecks: null,
-  checksAddress: '#check',
 }
 
 /**

@@ -1080,10 +1080,9 @@ for (const title of ['Push', 'Inline']) {
     await page.keyboard.press(tab)
 
     // Assert
+    // The first link under the first screen is the first near entry of the Drawer page
     await expect(
-      page
-        .getByRole('region', { name: 'Variants', exact: true })
-        .getByRole('link', { name: 'Overlay' }),
+      page.locator('.entry-near').getByRole('link', { name: 'Modal' }),
     ).toBeFocused()
   })
 }

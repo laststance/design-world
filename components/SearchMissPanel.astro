@@ -95,8 +95,11 @@ const miss = searchMiss(loadCatalog())
     text-decoration: none;
   }
 
-  .miss-areas a:hover {
-    background: var(--s4);
+  /* A row lights under a pointer only: a tap leaves nothing lit ("Feedback" in DESIGN.md) */
+  @media (hover: hover) {
+    .miss-areas a:hover {
+      background: var(--s4);
+    }
   }
 
   .area-name {

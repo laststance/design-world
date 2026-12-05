@@ -17,6 +17,18 @@ const PICTURE_FILE = /\.(?:png|jpe?g|gif|webp|avif|svg|ico|bmp|tiff?)$/iu
 /** A font, film or sound file. */
 const FONT_OR_FILM_FILE = /\.(?:woff2?|ttf|otf|eot|mp4|webm|mov|mp3|wav)$/iu
 
+/**
+ * The only font files the project keeps: the site's own build of Albert Sans, made from Fontsource's four faces by
+ * `fonts/albert-sans/make-tabular-figures.py` because the family has no tabular figures. `blume.config.ts` serves them
+ * and `fonts/albert-sans/OFL.txt` holds the licence they are copied under.
+ */
+const KEPT_FONT_FILES = [
+  'fonts/albert-sans/albert-sans-latin-400-italic.woff2',
+  'fonts/albert-sans/albert-sans-latin-400-normal.woff2',
+  'fonts/albert-sans/albert-sans-latin-500-normal.woff2',
+  'fonts/albert-sans/albert-sans-latin-600-normal.woff2',
+]
+
 /** The ways a file of the site can load a picture, a font, a script or a style from another address. */
 const LOADS_FROM_ANOTHER_ADDRESS: Readonly<Record<string, RegExp>> = {
   'Markdown image': /!\[[^\]]*\]\(\s*(?:https?:)?\/\//u,
@@ -51,7 +63,7 @@ function isStillOfAVariant(file: string, files: readonly string[]): boolean {
   return files.includes(`variants/${still[1]}/${still[2]}.json`)
 }
 
-test("holds no third-party image or OpenAI asset: every picture is the still of one of the site's variants, no font, film or sound file is kept, the fonts are the two open ones of Fontsource, and nothing of the site loads from another address or names OpenAI Sans", () => {
+test("holds no third-party image or OpenAI asset: every picture is the still of one of the site's variants, no film or sound file is kept and no font file but the four faces of the site's own build of Albert Sans, the fonts are the two open ones of Fontsource, and nothing of the site loads from another address or names OpenAI Sans", () => {
   // Arrange
   const files = projectFiles()
   const manifest: { dependencies: Record<string, string> } = JSON.parse(
@@ -83,7 +95,7 @@ test("holds no third-party image or OpenAI asset: every picture is the still of 
   expect(siteFiles).toContain('content/licence.mdx')
   expect(files).toContain('variants/drawer/drawer--overlay.png')
   expect(picturesThatAreNoStill).toEqual([])
-  expect(fontFilmAndSoundFiles).toEqual([])
+  expect(fontFilmAndSoundFiles).toEqual(KEPT_FONT_FILES)
   expect(fontPackages).toEqual([
     '@fontsource/albert-sans',
     '@fontsource/geist-mono',

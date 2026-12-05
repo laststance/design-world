@@ -929,7 +929,6 @@ test('the walker finds each control of a stage left behind alone on the Componen
     '<div class="stage-leave-button" role="button"><span class="stage-pill">Leave the specimen</span></div>',
     '<span aria-hidden="true" class="stage-leave-hint">or press outside it</span>',
     '<pre class="stage-tree" tabindex="0">- button "Close"</pre>',
-    '<a class="first-screen-more" href="/atlas/components/drawer#check">1 more</a>',
   ]
   const found: string[][] = []
 
@@ -982,9 +981,6 @@ test('the walker finds each control of a stage left behind alone on the Componen
     [
       'stage: the page holds an accessibility tree of a variant, though its address has no stage',
     ],
-    [
-      'stage: the page holds a link to the rest of the checks, though its address has no stage',
-    ],
   ])
 })
 
@@ -1004,7 +1000,7 @@ test('the walker finds the side column of a stage left behind on the Components 
     side.id = 'drawer-first-screen-side'
     side.tabIndex = -1
     side.innerHTML =
-      '<p class="first-screen-label">Used for</p><p class="entry-used-for">A panel from the edge.</p><ul class="first-screen-checks"><li>Escape closes the drawer.</li></ul>'
+      '<p class="first-screen-label">Used for</p><p class="entry-used-for">A panel from the edge.</p><ol class="first-screen-checks"><li>Escape closes the drawer.</li></ol>'
     document.querySelector('#blume-content article')?.append(side)
   })
   const broken = addressViolations(await observe(page), texts)

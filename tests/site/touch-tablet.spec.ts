@@ -53,7 +53,7 @@ test('on a tablet a wide, short window keeps the stage at its full width, since 
           Math.round(specimen.height),
         ]
       : null,
-  ).toEqual([819, 636, 819, 576])
+  ).toEqual([872, 636, 872, 576])
   expect(isSpecimenWide).toBe(true)
 })
 
@@ -124,7 +124,7 @@ test('on a tablet a tap on the words beside "Leave the specimen" leaves the spec
   await expect(view).not.toHaveAttribute('data-entered')
 })
 
-test("on a tablet of 1366 by 1024 the stage lays the window out unscaled, at the stage's full width and at its own height under the label's strip, and the whole stage is in the first screen from 1067 px high", async ({
+test("on a tablet of 1366 by 1024 the stage lays the window out unscaled, at the stage's full width and at its own height under the label's strip, and the whole stage is in the first screen from 977 px high", async ({
   page,
 }) => {
   // Arrange
@@ -140,7 +140,7 @@ test("on a tablet of 1366 by 1024 the stage lays the window out unscaled, at the
   // Act
   const view = await page.locator('.stage-view').boundingBox()
   const specimen = await page.locator('iframe.stage-frame').boundingBox()
-  await page.setViewportSize({ width: 1366, height: 1067 })
+  await page.setViewportSize({ width: 1366, height: 977 })
   const isWholeStageInView = await page
     .locator('.stage-view')
     .evaluate((element) => {
@@ -164,6 +164,6 @@ test("on a tablet of 1366 by 1024 the stage lays the window out unscaled, at the
           Math.round(specimen.height),
         ]
       : null,
-  ).toEqual([660, 636, 60, 660, 576])
+  ).toEqual([1006, 636, 60, 1006, 576])
   expect(isWholeStageInView).toBe(true)
 })

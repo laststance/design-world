@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 
 import { expect, test } from 'vitest'
 
+import { MIN_FRAME_SCALE } from './features/entry/stage/frame-layout.ts'
 import { readCustomProperty } from './lib/custom-property.ts'
 import { specimenWindowOf } from './lib/specimen-window.ts'
 import { ownStyleRules } from './style-sheets.ts'
@@ -122,67 +123,104 @@ test('DESIGN.md lists the radii that theme.css declares', () => {
   expect(documentedRadii).toEqual(themeRadii)
 })
 
-test('DESIGN.md gives the heights from which the whole stage is in the first screen that entry-page.css budgets for it, for each window a variant runs in, without a touch screen, on a laptop with one and on a tablet', () => {
+test('DESIGN.md gives the press the values that theme.css declares: a shade of 0.82 and a give of 0.96, and says that the shade shows under reduced motion too', () => {
   // Arrange
-  const designDocument = readFileSync(
+  const designFile = readFileSync(
     new URL('./DESIGN.md', import.meta.url),
     'utf8',
   )
-  const entryStylesheet = readFileSync(
-    new URL('./features/entry/entry-page.css', import.meta.url),
+  const designDocument = designFile.replaceAll(/\s+/gu, ' ')
+  const themeStylesheet = readFileSync(
+    new URL('./theme.css', import.meta.url),
     'utf8',
   )
 
   // Act
-  const stageTopsPx = [
-    ...entryStylesheet.matchAll(/--first-screen-top: (?<px>\d+)px;/gu),
+  // The table's rows are lines, which the document's one-line copy has lost
+  const documentedValues = new Map(
+    [...designFile.matchAll(TOKEN_ROW)].map((row) => [
+      row.groups?.token,
+      row.groups?.value,
+    ]),
+  )
+  const themeValues = (['--press-brightness', '--press-scale'] as const).map(
+    (token) => `${token}: ${readCustomProperty(themeStylesheet, token)}`,
+  )
+  const documentedFeedback = (
+    ['--press-brightness', '--press-scale'] as const
+  ).map((token) => `${token}: ${documentedValues.get(token)}`)
+
+  // Assert
+  expect(themeValues).toEqual([
+    '--press-brightness: 0.82',
+    '--press-scale: 0.96',
+  ])
+  expect(documentedFeedback).toEqual(themeValues)
+  expect(designDocument).toContain(
+    'The shade is the static cue: it stands outside the motion block and every reader sees it, under reduced motion too',
+  )
+  expect(designDocument).toContain(
+    "every `:hover` rule of the site's own style sheets stands under `@media (hover: hover)`",
+  )
+})
+
+test('DESIGN.md gives the stage the floor of its scale and the widths that entry-page.css and frame-layout.ts write: 0.85, 870.4px of a 1024px window, 1156px for the stage beside its side column, and a 60px label strip', () => {
+  // Arrange
+  const designDocument = readFileSync(
+    new URL('./DESIGN.md', import.meta.url),
+    'utf8',
+  ).replaceAll(/\s+/gu, ' ')
+  const entryStylesheet = readFileSync(
+    new URL('./features/entry/entry-page.css', import.meta.url),
+    'utf8',
+  )
+  const webWindowWidthPx = specimenWindowOf('web').widthPx
+
+  // Act
+  // The width under which the stage shows its window unscaled, and the width of the first screen's frame from which the
+  // stage and the side column stand beside each other
+  const unscaledUnderPx = [
+    ...entryStylesheet.matchAll(
+      /@container entry-stage \(width < (?<px>[\d.]+)px\)/gu,
+    ),
   ].map((found) => Number(found.groups?.px))
+  // The side column's own two columns start at 640px; the stage and the side column stand beside each other from more
+  const besideFromPx = [
+    ...entryStylesheet.matchAll(
+      /@container first-screen \(min-width: (?<px>[\d.]+)px\)/gu,
+    ),
+  ]
+    .map((found) => Number(found.groups?.px))
+    .filter((px) => px > 1000)
   const labelStripsPx = [
     ...entryStylesheet.matchAll(/--stage-label-strip: (?<px>\d+)px;/gu),
   ].map((found) => Number(found.groups?.px))
-  // The heights of the two windows a variant runs in: a web or desktop one, and a mobile one
-  const windowHeightsPx = [
-    specimenWindowOf('web').heightPx,
-    specimenWindowOf('mobile').heightPx,
-  ]
-  // The document's lines break anywhere: any run of white space stands between two words
-  const documentedHeightsPx = [
-    ...designDocument.matchAll(
-      /\b[Aa]t\s+1280\s+by\s+(?<px>\d+)\s+and\s+above/gu,
-    ),
-    ...designDocument.matchAll(
-      /the\s+whole\s+stage\s+is\s+in\s+the\s+first\s+screen\s+from\s+(?<px>\d+)px\s+high/gu,
-    ),
-  ].map((found) => Number(found.groups?.px))
-  const documentedViewsUnderStripPx = [
-    ...designDocument.matchAll(
-      /the\s+view\s+is\s+(?<view>\d+)px\s+high\s+\(the\s+(?<window>\d+)px\s+window\s+under\s+the\s+label's\s+strip\)/gu,
-    ),
-  ].map((found) => [Number(found.groups?.view), Number(found.groups?.window)])
+  const sideColumnMinPx = Number(
+    /minmax\(872px, 1fr\) minmax\((?<px>\d+)px, 28%\)/u.exec(entryStylesheet)
+      ?.groups?.px,
+  )
 
   // Assert
-  // The stage's top without a touch screen and with one, whose targets above the stage are taller, the label's strip,
-  // and the windows' heights
-  expect([stageTopsPx, labelStripsPx, windowHeightsPx]).toEqual([
-    [374, 431],
-    [60],
-    [576, 844],
-  ])
-  // Each the stage's top, the strip where there is one, and the window: the 1024 by 576 one scaled to the narrowest
-  // stage beside the side column (615px wide, 346px high) under a fine primary pointer, at its own height under a
-  // coarse one; the 390 by 844 one, narrower than any stage beside the side column, at its own height under both
-  expect(documentedHeightsPx).toEqual([
-    374 + 346,
-    431 + 60 + 346,
-    431 + 60 + 576,
-    374 + 844,
-    431 + 60 + 844,
-  ])
-  // The view under the label's strip of a touch screen, for each window
-  expect(documentedViewsUnderStripPx).toEqual([
-    [60 + 576, 576],
-    [60 + 844, 844],
-  ])
+  // The floor, the width it gives a 1024px window, and the least width of the stage and of the column beside it
+  expect(MIN_FRAME_SCALE).toBe(0.85)
+  expect(MIN_FRAME_SCALE * webWindowWidthPx).toBeCloseTo(870.4, 5)
+  expect(unscaledUnderPx).toEqual([870.4])
+  expect(
+    besideFromPx.map((px) => Math.abs(px - (872 + sideColumnMinPx + 24))),
+  ).toEqual(besideFromPx.map(() => expect.closeTo(0, 5)))
+  expect(besideFromPx.length).toBeGreaterThan(0)
+  expect(labelStripsPx).toEqual([60])
+  // DESIGN.md says each of them, in the words the test reads: its lines break anywhere
+  expect(designDocument).toContain('never below 0.85')
+  expect(designDocument).toContain('narrower than 870.4px (0.85 of 1024px)')
+  expect(designDocument).toContain(
+    'at least 1156px wide: 872px for a stage that keeps 0.85 of a 1024px window (870.4px, and a little more, so that no rounding takes it under), 260px for the side column and 24px between',
+  )
+  expect(designDocument).toContain("the label's strip (60px)")
+  // A phone's stage starts high: the view starts no lower than 560px at 390 by 844
+  expect(designDocument).toContain(
+    "at 390 by 844 the stage's view starts no lower than 560px for every entry",
+  )
 })
 
 test("DESIGN.md gives the arrival that the style sheets draw, each block over 620ms and none later than 380ms, so that a page's last row or section is in place within the second", () => {
@@ -316,7 +354,7 @@ test("DESIGN.md names every time the site's own motion takes and the easings it 
   )
 
   // Assert
-  expect(timesMs).toEqual([150, 160, 180, 200, 240, 360, 440, 480, 620])
+  expect(timesMs).toEqual([150, 160, 180, 200, 240, 480, 620])
   expect(unnamedTimesMs).toEqual([])
   expect(easings).toEqual(['ease-out', 'linear', 'var(--ease-out)'])
   expect(
@@ -366,7 +404,7 @@ test('DESIGN.md lists each size of type, each step of the spacing scale and each
   )
 
   // Assert
-  // Eleven sizes of type, fifteen steps of spacing, nine durations and four delays
+  // Eleven sizes of type, fifteen steps of spacing, eight durations and five delays
   expect(declared).toHaveLength(39)
   expect(declaredButNotDocumented).toEqual([])
   expect(documentedButNotDeclared).toEqual([])
@@ -394,6 +432,30 @@ test('DESIGN.md gives the top bar the height that theme.css declares as --header
     'as high as `--header-height` says: 4rem, 64px',
   )
   expect(designDocument).toContain('a single movement takes 150 to 620ms')
+})
+
+test('DESIGN.md gives the measure that theme.css declares as --measure: 540px, at most 75 characters of 17px text to a line', () => {
+  // Arrange
+  const designDocument = readFileSync(
+    new URL('./DESIGN.md', import.meta.url),
+    'utf8',
+  )
+  const themeStylesheet = readFileSync(
+    new URL('./theme.css', import.meta.url),
+    'utf8',
+  )
+
+  // Act
+  const declared = readCustomProperty(themeStylesheet, '--measure')
+  const documented = [...designDocument.matchAll(TOKEN_ROW)].find(
+    (row) => row.groups?.token === '--measure',
+  )?.groups?.value
+
+  // Assert
+  expect([declared, documented]).toEqual(['540px', '540px'])
+  expect(designDocument.replaceAll(/\s+/gu, ' ')).toContain(
+    'A run of text to read stands at most 75 characters to a line',
+  )
 })
 
 test('DESIGN.md lists exactly the tokens that the comparisons check', () => {
@@ -448,15 +510,17 @@ test('DESIGN.md lists exactly the tokens that the comparisons check', () => {
     '--space-48',
     '--space-56',
     '--space-64',
+    '--measure',
     '--r-media',
     '--r-card',
     '--r-panel',
     '--r-pill',
+    '--press-brightness',
+    '--press-scale',
     '--dur-hint',
     '--dur-leave',
     '--dur-answer',
     '--dur-fade',
-    '--dur-slide',
     '--dur-switch',
     '--dur-move',
     '--dur-arrive',
@@ -465,6 +529,7 @@ test('DESIGN.md lists exactly the tokens that the comparisons check', () => {
     '--delay-step',
     '--delay-last',
     '--delay-behind',
+    '--delay-title',
   ])
 })
 
@@ -530,9 +595,10 @@ test('DESIGN.md describes each piece the design review added: the Used for text,
     'utf8',
   ).replaceAll(/\s+/gu, ' ')
   const descriptions = [
-    'What the entry is used for is set in the first screen, under its label "Used for" (14px, the second grey), at the compact 16px step in the text colour',
-    '"Not the same as" with one to three near entries, each linked with its difference in a few words',
-    'they stack: the stage, then Used for and the checks. Nothing on the first screen is fixed to the screen.',
+    'What the entry is used for is set there, under its label "Used for" (14px, the second grey), at the reading step (17px) in the text colour',
+    '"Not the same as" with one to three near entries, each a row (its title, which leads to the entry, and its difference in a few words; the whole row is the target)',
+    'Narrower, the stage takes the whole column and Used for and the checks stand under it',
+    'Nothing on the first screen is fixed to the screen.',
     'which opens the full-screen menu: it covers the whole window under the top bar, edge to edge',
     'The focus mark is a double ring: 2px of black against the element, then 2px of white.',
     'The still shows first, and the whole pattern is in it at every screen, never cropped',
@@ -682,8 +748,8 @@ test('DESIGN.md records the terms of the two typefaces the site serves, the SIL 
     return `${name} ${String(Reflect.get(Object(manifest), 'version'))} ${String(Reflect.get(Object(manifest), 'license'))}`
   })
   const termsAsRecorded = [
-    '| Text, headings | Albert Sans | 400, 400 italic, 500, 600, Latin | `@fontsource/albert-sans` 5.3.0 |',
-    '| Code           | Geist Mono  | 400, 500, Latin                  | `@fontsource/geist-mono` 5.3.0  |',
+    '| Text, headings | Albert Sans | 400, 400 italic, 500, 600, Latin | `@fontsource/albert-sans` 5.3.0, with `tnum` added (`fonts/albert-sans/`) |',
+    '| Code           | Geist Mono  | 400, 500, Latin                  | `@fontsource/geist-mono` 5.3.0                                            |',
     '- **Albert Sans**: SIL Open Font License 1.1 (`OFL-1.1`).',
     '- **Geist Mono**: SIL Open Font License 1.1 (`OFL-1.1`).',
     'The OFL lets the site use, bundle and serve both fonts.',
@@ -695,8 +761,8 @@ test('DESIGN.md records the terms of the two typefaces the site serves, the SIL 
     '@fontsource/geist-mono 5.3.0 OFL-1.1',
   ])
   expect(termsAsRecorded).toEqual([
-    '| Text, headings | Albert Sans | 400, 400 italic, 500, 600, Latin | `@fontsource/albert-sans` 5.3.0 |',
-    '| Code           | Geist Mono  | 400, 500, Latin                  | `@fontsource/geist-mono` 5.3.0  |',
+    '| Text, headings | Albert Sans | 400, 400 italic, 500, 600, Latin | `@fontsource/albert-sans` 5.3.0, with `tnum` added (`fonts/albert-sans/`) |',
+    '| Code           | Geist Mono  | 400, 500, Latin                  | `@fontsource/geist-mono` 5.3.0                                            |',
     '- **Albert Sans**: SIL Open Font License 1.1 (`OFL-1.1`).',
     '- **Geist Mono**: SIL Open Font License 1.1 (`OFL-1.1`).',
     'The OFL lets the site use, bundle and serve both fonts.',

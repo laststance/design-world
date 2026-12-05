@@ -145,17 +145,32 @@
   line-height: 1.5;
 }
 
-[data-variants-page] .variants-link:hover .variants-tile-title {
-  text-decoration: underline;
-  text-decoration-color: var(--fg-3);
-  text-underline-offset: 3px;
+/* A tile under the press darkens as a button does (theme.css). */
+[data-variants-page] .variants-link:active {
+  filter: brightness(var(--press-brightness));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-variants-page] .variants-link {
+    transition: filter var(--dur-hint) ease-out;
+  }
+}
+
+@media (hover: hover) {
+  [data-variants-page] .variants-link:hover .variants-tile-title {
+    text-decoration: underline;
+    text-decoration-color: var(--fg-3);
+    text-underline-offset: 3px;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   [data-variants-page] .variants-art img {
-    transition: scale var(--dur-answer) var(--ease-out);
+    transition: scale var(--dur-hint) var(--ease-out);
   }
+}
 
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
   [data-variants-page] .variants-link:hover .variants-art img {
     scale: 1.03;
   }
