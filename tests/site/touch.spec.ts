@@ -4,11 +4,20 @@ import type { Page } from '@playwright/test'
 import { builtAddresses, pagesInParts } from './built-pages.ts'
 import { hitAreaOf, measureHitAreas } from './hit-area.ts'
 
-/** The Blink settings that make a browser's one pointer a touch screen: `(any-pointer: coarse)` and no hover. */
+/**
+ * The settings that make a browser's one pointer a touch screen: `(any-pointer: coarse)` and no hover. Chromium takes
+ * its Blink settings, Firefox the preferences of its look and feel (Playwright's Firefox has no `isMobile`, so a
+ * context alone leaves it a mouse), and WebKit takes the touch screen from `isMobile`. Each browser reads its own and
+ * leaves the others' alone.
+ */
 const TOUCH_SCREEN = {
   args: [
     '--blink-settings=primaryPointerType=2,availablePointerTypes=2,primaryHoverType=1,availableHoverTypes=1',
   ],
+  firefoxUserPrefs: {
+    'ui.primaryPointerCapabilities': 1,
+    'ui.allPointerCapabilities': 1,
+  },
 }
 
 // A browser is launched once for the file with a touch screen as its one pointer, as a tablet's is; a phone is a

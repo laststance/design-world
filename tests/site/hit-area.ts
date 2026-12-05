@@ -190,12 +190,21 @@ function measureInPage(
       .filter((corner) => corner.radiusX > 0 && corner.radiusY > 0)
   }
 
+  /**
+   * How far inside a corner's curve a point still counts as cut away, in CSS px. Gecko hit-tests a round border with a
+   * coarser curve than the one it draws: a pill's top and bottom row of pixels, over its curved ends, answer with the
+   * element behind it, though they lie inside the drawn shape (a 44 px pill measured 42 px high in Firefox, and
+   * Chromium and WebKit hit the whole shape). The band is the corner's, whose press the rule gives to the target
+   * anyway, so that what an engine rounds off a pixel or two inside the curve is not held against the target.
+   */
+  const CURVE_SLACK = 2
+
   /** Whether a point lies in the part of a corner's square that its curve cuts away: inside the box, outside its shape. */
   const isCutAway = (corner: Corner, x: number, y: number): boolean =>
     (x - corner.centreX) * corner.directionX > 0 &&
     (y - corner.centreY) * corner.directionY > 0 &&
-    ((x - corner.centreX) / corner.radiusX) ** 2 +
-      ((y - corner.centreY) / corner.radiusY) ** 2 >
+    ((x - corner.centreX) / Math.max(corner.radiusX - CURVE_SLACK, 1)) ** 2 +
+      ((y - corner.centreY) / Math.max(corner.radiusY - CURVE_SLACK, 1)) ** 2 >
       1
 
   /** The labels of a field, which take its press: a press on one acts on the field. */
