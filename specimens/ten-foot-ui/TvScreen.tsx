@@ -5,18 +5,18 @@ import { useReducedMotion } from '../shared/use-reduced-motion.ts'
 
 import {
   FRAME_CLASS,
-  FRAME_WRAPPER_CLASS,
-  GRID_CLASS,
   NOW_SHOWING_CLASS,
   ROW_CLASS,
   ROW_LABEL_CLASS,
   SAFE_AREA_CAPTION_CLASS,
   SAFE_AREA_CLASS,
+  SCREEN_WINDOW_CLASS,
 } from './class-names.ts'
 import { TileFace } from './TileFace.tsx'
 import type { TileLook } from './TileFace.tsx'
 import {
   HOME_TILE_ID,
+  MIN_UNIT_PX,
   ROW_LABELS,
   SAFE_X,
   SAFE_Y,
@@ -27,6 +27,7 @@ import {
 import type { TvTile } from './tv-data.ts'
 import { rowsOf } from './tv-model.ts'
 import type { Direction, TvAction, TvState } from './tv-model.ts'
+import { usePanToFocus } from './use-pan-to-focus.ts'
 
 /** How far the focus ring nudges sideways when it hits an edge, in `em` of the screen. */
 const NUDGE_EM = 0.9
@@ -162,9 +163,13 @@ function ScreenWords({
 
 /**
  * The home screen of a made-up TV app, as a grid that a remote's d-pad moves through. Its frame is 16 by 9 and drawn in
- * `em`, so it fits any width; its tiles are placed by their units, a row of posters scrolls to keep the focused poster in
- * view, a dashed line marks the safe margin, and the focused tile gets a big white ring and a lift. The grid takes one
- * Tab stop and keeps the focus on itself, naming the focused tile through `aria-activedescendant`. The arrows move, Enter
+ * `em`, so every size in it follows the frame; its tiles are placed by their units, a row of posters scrolls to keep the
+ * focused poster in view, a dashed line marks the safe margin, and the focused tile gets a big white ring and a lift.
+ *
+ * A unit is a 192nd of the window's width but never under 5 px, so the smallest word is 12 px: below 960 px the frame is
+ * wider than the window, which scrolls sideways (a swipe or a wheel moves it) and follows the ring ({@link usePanToFocus}). The
+ * window is the grid: it takes one Tab stop and keeps the focus on itself, drawing the focus ring on its own edge so that
+ * the ring is in view at every pan, and it names the focused tile through `aria-activedescendant`. The arrows move, Enter
  * is OK, and Escape or Backspace is Back.
  *
  * The remote variant draws it, with the remote's buttons beside it.
@@ -179,6 +184,7 @@ function ScreenWords({
  */
 export function TvScreen({ state, dispatch }: TvScreenProps): ReactElement {
   const isMotionReduced = useReducedMotion()
+  const windowRef = usePanToFocus(state)
 
   // A press at an edge nudges the focused tile once, and never when motion is reduced
   useEffect(() => {
@@ -209,13 +215,37 @@ export function TvScreen({ state, dispatch }: TvScreenProps): ReactElement {
   const hasBackToDo = opened !== null || state.focusedId !== HOME_TILE_ID
 
   return (
-    <div className={FRAME_WRAPPER_CLASS}>
+    <div
+      aria-activedescendant={`tile-${state.focusedId}`}
+      aria-label="TV home screen. Arrow keys move the focus, Enter is OK, Escape is Back."
+      className={SCREEN_WINDOW_CLASS}
+      data-specimen-start=""
+      data-tv-window=""
+      onKeyDown={(event) => {
+        onScreenKeyDown(event, dispatch)
+      }}
+      onKeyUp={(event) => {
+        // OK lets go: the tile that was held is selected
+        if (event.key === 'Enter') {
+          dispatch({ type: 'release' })
+        }
+      }}
+      ref={windowRef}
+      role="grid"
+      tabIndex={0}
+    >
       <div
         className={FRAME_CLASS}
         data-tv-frame=""
-        style={{ fontSize: `calc(100cqw / ${String(SCREEN_WIDTH)})` }}
+        style={{
+          // One unit is a 192nd of the window, and never under 5 px
+          fontSize: `max(calc(100cqw / ${String(SCREEN_WIDTH)}), ${String(MIN_UNIT_PX)}px)`,
+          // The frame is as wide as the window, and never narrower than 192 of those units; a width written as 192em would fall
+          // short of the window by a pixel where a browser rounds the font size down
+          width: `max(100cqw, ${String(SCREEN_WIDTH * MIN_UNIT_PX)}px)`,
+        }}
       >
-        {/* The featured title and the row names are the screen's words, drawn big; the grid holds what the remote can reach */}
+        {/* The featured title and the row names are the screen's words, drawn big; the rows hold what the remote can reach */}
         <div aria-hidden="true">
           <ScreenWords className="font-extrabold" size={7} x={SAFE_X} y={17}>
             Harbour Lights
@@ -235,51 +265,33 @@ export function TvScreen({ state, dispatch }: TvScreenProps): ReactElement {
             </ScreenWords>
           ))}
         </div>
-        <div
-          aria-activedescendant={`tile-${state.focusedId}`}
-          aria-label="TV home screen. Arrow keys move the focus, Enter is OK, Escape is Back."
-          className={GRID_CLASS}
-          data-specimen-start=""
-          onKeyDown={(event) => {
-            onScreenKeyDown(event, dispatch)
-          }}
-          onKeyUp={(event) => {
-            // OK lets go: the tile that was held is selected
-            if (event.key === 'Enter') {
-              dispatch({ type: 'release' })
-            }
-          }}
-          role="grid"
-          tabIndex={0}
-        >
-          {rowsOf().map(({ row, tiles }) => (
-            <div
-              aria-label={ROW_LABELS[row]}
-              className={ROW_CLASS}
-              key={row}
-              role="row"
-            >
-              {tiles.map((tile) => (
-                <TileFace
-                  aria-disabled={tile.isDisabled ? 'true' : undefined}
-                  aria-selected={state.focusedId === tile.id}
-                  data-tile={tile.id}
-                  id={`tile-${tile.id}`}
-                  key={tile.id}
-                  look={lookOf(tile, state)}
-                  role="gridcell"
-                  style={{
-                    left: `${String(tile.x - state.scrolls[tile.row])}em`,
-                    top: `${String(tile.y)}em`,
-                    width: `${String(tile.width)}em`,
-                    height: `${String(tile.height)}em`,
-                  }}
-                  tile={tile}
-                />
-              ))}
-            </div>
-          ))}
-        </div>
+        {rowsOf().map(({ row, tiles }) => (
+          <div
+            aria-label={ROW_LABELS[row]}
+            className={ROW_CLASS}
+            key={row}
+            role="row"
+          >
+            {tiles.map((tile) => (
+              <TileFace
+                aria-disabled={tile.isDisabled ? 'true' : undefined}
+                aria-selected={state.focusedId === tile.id}
+                data-tile={tile.id}
+                id={`tile-${tile.id}`}
+                key={tile.id}
+                look={lookOf(tile, state)}
+                role="gridcell"
+                style={{
+                  left: `${String(tile.x - state.scrolls[tile.row])}em`,
+                  top: `${String(tile.y)}em`,
+                  width: `${String(tile.width)}em`,
+                  height: `${String(tile.height)}em`,
+                }}
+                tile={tile}
+              />
+            ))}
+          </div>
+        ))}
         {/* The safe margin: what a TV may cut off lies outside this line */}
         {state.isSafeAreaShown ? (
           <div

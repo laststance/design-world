@@ -4,7 +4,11 @@ import type { ReactElement } from 'react'
 import { StateKeyList } from '../shared/StateKeyList.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
-import { SAMPLE_BOX_CLASS, SAMPLE_WALL_CLASS } from './class-names.ts'
+import {
+  SAMPLE_BOX_CLASS,
+  SAMPLE_SELECTED_TAG_CLASS,
+  SAMPLE_WALL_CLASS,
+} from './class-names.ts'
 import { TileFace } from './TileFace.tsx'
 import type { TileLook } from './TileFace.tsx'
 import { tileOf } from './tv-data.ts'
@@ -56,6 +60,7 @@ function SampleTile({
         <TileFace
           look={look}
           style={{ position: 'relative', width: '100%', height: '100%' }}
+          tagClass={SAMPLE_SELECTED_TAG_CLASS}
           tile={tile}
         />
         {hasWall ? <span className={SAMPLE_WALL_CLASS} /> : null}
