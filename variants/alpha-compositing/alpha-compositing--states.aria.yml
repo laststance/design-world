@@ -1,0 +1,70 @@
+- main:
+  - heading "Alpha compositing" [level=1]
+  - paragraph: "The per-pixel sum that lays a see-through layer over whatever is under it. Alphas do not simply add: two layers at 50 percent do not make 100 percent."
+  - heading "1, 2 and 3 stacked layers at 50 percent" [level=2]
+  - figure "1 layer alpha 0.5":
+    - 'img "One blue layer at 50 percent over a checkerboard: the checkerboard shows clearly"'
+    - text: 1 layer
+    - code: alpha 0.5
+  - figure "2 layers alpha 0.75":
+    - 'img "Two blue layers at 50 percent each over a checkerboard: the checkerboard shows faintly"'
+    - text: 2 layers
+    - code: alpha 0.75
+  - figure "3 layers alpha 0.875":
+    - 'img "Three blue layers at 50 percent each over a checkerboard: the checkerboard barely shows"'
+    - text: 3 layers
+    - code: alpha 0.875
+  - paragraph: Each new 50 percent layer covers half of the gap that is still left, so the alpha climbs 0.5, 0.75, 0.875, then 0.9375 and about 0.97 for the fifth. It creeps towards 1, and no number of layers reaches it.
+  - heading "Overlap counts, side by side" [level=2]
+  - img "Three square blue layers at 50 percent, each moved down and to the right of the one before, so that the corner is covered once, then twice, then three times. The labels read 0.5, 0.75 and 0.875.": 0.5 0.75 0.875
+  - paragraph: Three offset squares with the same fill. Where one square covers the backdrop the result alpha is 0.5, where two meet it is 0.75 and where all three meet it is 0.875.
+  - heading "source-over on one pixel" [level=2]
+  - paragraph:
+    - code: result = src * a + dst * (1 - a)
+  - paragraph:
+    - code: result alpha = a + dst alpha * (1 - a)
+  - text: dst
+  - code: "0"
+  - text: src, a 0.5
+  - code: "255"
+  - text: composite
+  - code: "127.5"
+  - text: flat grey
+  - code: "128"
+  - paragraph: "A white layer at alpha 0.5 over black: 255 times 0.5 plus 0 times 0.5 is 127.5, a mid grey. The fourth chip is that grey painted flat, to match the third."
+  - heading "The same layer on three backdrops" [level=2]
+  - img "One blue layer at 50 percent over a white, a grey and a black backdrop, giving three different blues"
+  - list:
+    - listitem:
+      - code: rgb(147 187 255)
+      - text: over white
+    - listitem:
+      - code: rgb(84 124 192)
+      - text: over grey
+    - listitem:
+      - code: rgb(20 60 128)
+      - text: over black
+  - paragraph:
+    - text: The layer is
+    - code: rgb(40 120 255 / 0.5)
+    - text: and the grey is
+    - code: "#808080"
+    - text: . One written value gives three results (rounded, so an engine may land one step away), and a contrast figure has to be taken from the composited colour.
+  - heading "Alpha per paint, or per group" [level=2]
+  - 'img "Two overlapping squares, each with its own 50 percent fill: the corner where they cross is darker, so each shows through the other"'
+  - 'img "Two overlapping solid squares inside a group at 50 percent opacity: the corner where they cross is not darker, because the group is flattened first"'
+  - paragraph:
+    - text: "Left: each square has its own alpha fill, so the one on top shows the one below. Right: solid squares in a group at"
+    - code: "opacity: 0.5"
+    - text: . The group is flattened first and faded once, so the squares stop showing through each other.
+  - heading "Straight and premultiplied storage" [level=2]
+  - list:
+    - listitem:
+      - text: White pixel at alpha 0.5
+      - code: straight 255 255 255 0.5
+      - code: premultiplied 128 128 128 0.5
+    - listitem:
+      - text: Red pixel at alpha 0
+      - code: straight 255 0 0 0
+      - code: premultiplied 0 0 0 0
+  - paragraph: One picture, two ways to keep its numbers. Premultiplied storage multiplies each colour channel by alpha ahead of time, so a pixel that is fully transparent holds no colour at all, and resizing or filtering has nothing bright to smear into a halo.

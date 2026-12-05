@@ -1,0 +1,54 @@
+- main:
+  - heading "Line clamp" [level=1]
+  - paragraph: Text cut off after a fixed number of lines, with an ellipsis at the end of the last one. It counts lines, not characters, so a block keeps the same height at any width. The whole text stays in the page.
+  - 'heading "No clamp: the whole text" [level=2]'
+  - paragraph: "Field notes from a week of small repairs: a hinge that no longer squeaks, a drawer that closes on the first push, and a window latch rebuilt from parts that were already in the box. Nothing here is dramatic, which is the point, and most of it took less than an hour."
+  - paragraph: The block is as tall as its text, so in a list or a grid every item has its own height.
+  - heading "Clamped to 1 line" [level=2]
+  - paragraph: "Field notes from a week of small repairs: a hinge that no longer squeaks, a drawer that closes on the first push, and a window latch rebuilt from parts that were already in the box. Nothing here is dramatic, which is the point, and most of it took less than an hour."
+  - paragraph:
+    - text: One line and an ellipsis. For this case alone
+    - code: text-overflow
+    - text: also works, but it needs the text held on one line first.
+  - heading "Clamped to 2 lines" [level=2]
+  - paragraph: "Field notes from a week of small repairs: a hinge that no longer squeaks, a drawer that closes on the first push, and a window latch rebuilt from parts that were already in the box. Nothing here is dramatic, which is the point, and most of it took less than an hour."
+  - paragraph: The text wraps as usual and is cut after the second line. The ellipsis lands wherever that line ends.
+  - heading "Clamped to 3 lines" [level=2]
+  - paragraph: "Field notes from a week of small repairs: a hinge that no longer squeaks, a drawer that closes on the first push, and a window latch rebuilt from parts that were already in the box. Nothing here is dramatic, which is the point, and most of it took less than an hour."
+  - paragraph: Three lines is the usual cap for a card description. A text that is shorter than the cap is left alone.
+  - heading "Cut by characters or by lines" [level=2]
+  - paragraph: Cut at 88 characters, in a wide and a narrow card
+  - paragraph: "Field notes from a week of small repairs: a hinge that no longer squeaks, a drawer that…"
+  - paragraph: "Field notes from a week of small repairs: a hinge that no longer squeaks, a drawer that…"
+  - paragraph: Cut at 3 lines, in the same two widths
+  - paragraph: "Field notes from a week of small repairs: a hinge that no longer squeaks, a drawer that closes on the first push, and a window latch rebuilt from parts that were already in the box. Nothing here is dramatic, which is the point, and most of it took less than an hour."
+  - paragraph: "Field notes from a week of small repairs: a hinge that no longer squeaks, a drawer that closes on the first push, and a window latch rebuilt from parts that were already in the box. Nothing here is dramatic, which is the point, and most of it took less than an hour."
+  - paragraph: A character cut gives a different number of lines at each width. A line cut gives three lines at both, so a row of cards keeps even heights.
+  - heading "A clamp keeps a row of cards even" [level=2]
+  - paragraph: "No clamp: the footers sit at different heights"
+  - paragraph: Hinge
+  - paragraph: A short description.
+  - paragraph: Open
+  - paragraph: Drawer
+  - paragraph: A much longer description that runs on for several lines because nobody limited it.
+  - paragraph: Open
+  - paragraph: Clamped to 2 lines with the height of 2 lines reserved
+  - paragraph: Hinge
+  - paragraph: A short description.
+  - paragraph: Open
+  - paragraph: Drawer
+  - paragraph: A much longer description that runs on for several lines because nobody limited it.
+  - paragraph: Open
+  - paragraph: Reserving the height of the maximum keeps a short description from pulling its footer up, so nothing jumps when the text arrives.
+  - heading "The cut text must stay reachable" [level=2]
+  - paragraph: "Collapsed: 3 lines"
+  - paragraph: "Field notes from a week of small repairs: a hinge that no longer squeaks, a drawer that closes on the first push, and a window latch rebuilt from parts that were already in the box. Nothing here is dramatic, which is the point."
+  - paragraph: "Expanded: the clamp removed"
+  - paragraph: "Field notes from a week of small repairs: a hinge that no longer squeaks, a drawer that closes on the first push, and a window latch rebuilt from parts that were already in the box. Nothing here is dramatic, which is the point."
+  - paragraph: "The cut is only visual. The whole string stays in the page for find-in-page, a screen reader and copying, but a sighted reader needs a way to see it: a button that toggles the clamp. It is drawn here, not operable, so the two states can be shown side by side."
+  - heading "Both declarations" [level=2]
+  - code: "display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; /* the newer property, for when support is safe */ line-clamp: 3;"
+  - paragraph:
+    - text: The prefixed form works in every current engine and is what the samples above use. The unprefixed
+    - code: line-clamp
+    - text: is newer and does not need the old box.

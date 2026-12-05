@@ -1,0 +1,42 @@
+- main:
+  - heading "Word spacing" [level=1]
+  - paragraph:
+    - text: The width of the gaps between words. A font draws its own word space, and
+    - code: word-spacing
+    - text: adds to it. In the samples every gap is tinted amber, so that its width can be seen.
+  - heading "The gap is a character the face drew" [level=2]
+  - paragraph: Field notes from a quiet week
+  - paragraph: The same gap at a smaller size
+  - paragraph: In this face the word space is 0.28em wide, a little more than a quarter of the type size. It is tuned against the letters around it.
+  - heading "word-spacing adds to the gap" [level=2]
+  - paragraph: "word-spacing: normal"
+  - paragraph: Field notes from a quiet week
+  - paragraph: gap 0.28em
+  - paragraph: "word-spacing: 0.16em"
+  - paragraph: Field notes from a quiet week
+  - paragraph: gap 0.44em, the floor a reader may ask for
+  - paragraph: "word-spacing: 0.3em"
+  - paragraph: Field notes from a quiet week
+  - paragraph: gap 0.58em
+  - paragraph: "word-spacing: -0.08em"
+  - paragraph: Field notes from a quiet week
+  - paragraph: gap 0.2em, cramped
+  - paragraph: The value is added to the space of the font, so 0.3em makes a gap of 0.28em plus 0.3em, not a gap 0.3em wide.
+  - 'heading "Justified in a narrow column: rivers" [level=2]'
+  - paragraph: "Justified: the gaps stretch to reach both edges"
+  - group "Six short lines of text stretched to the full width of a narrow column, with the gaps tinted": Dawn came slow Mist hung near Cold lake held Soft rain fell Warm wind blew Thin ice grew
+  - paragraph: "Left-aligned: the gaps keep the width of the font"
+  - group "The same words set ragged right, with the gaps tinted": Dawn came slowly over the lake and mist hung near the cold water while soft rain fell on thin ice and a warm wind blew across the grey shore.
+  - paragraph: Short lines in a narrow measure have to stretch their gaps far to reach both margins. Gaps that fall one under another join into a white channel, a river, and the colour of the paragraph goes patchy. More places to break (hyphenation) or a ragged edge remove the stretching.
+  - 'heading "The floor: 0.16em must not break the box" [level=2]'
+  - paragraph: "Fixed height: the last line is lost"
+  - paragraph: Please bring the ledger and the spare key to the front desk before the doors close tonight.
+  - paragraph: "Height that grows: nothing is lost"
+  - paragraph: Please bring the ledger and the spare key to the front desk before the doors close tonight.
+  - paragraph: A reader must be able to push word spacing to at least 0.16em without losing content. If a box clips its text or hides a button when that happens, the fault is in the box.
+  - heading "Not the space between letters" [level=2]
+  - paragraph: "word-spacing: 0.3em"
+  - paragraph: Field notes from a quiet week
+  - paragraph: "letter-spacing: 0.1em"
+  - paragraph: Field notes from a quiet week
+  - paragraph: Wider gaps between words separate the words. Wider gaps between letters loosen the words themselves. The two look alike from a distance and have opposite fixes.

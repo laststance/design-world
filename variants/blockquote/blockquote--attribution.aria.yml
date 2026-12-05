@@ -1,0 +1,40 @@
+- main:
+  - heading "Blockquote" [level=1]
+  - paragraph: A passage quoted from another source, set off from the running text as a block of its own and carrying its attribution with it. The quotations below are invented for this page.
+  - heading "Long quote set inline" [level=2]
+  - paragraph: Maren Oakhollow notes that “a good chair does not announce itself, you notice it only at the end of a long day, when the back still feels like yours, and by then the room has already learned to leave the chair alone” and that is why the chairs in our reading room are plain.
+  - paragraph: Past a few lines the marks are too far apart to hold the borrowed words together. The reader cannot tell where the quotation stops and the sentence carries on.
+  - heading "Blockquote with its attribution" [level=2]
+  - paragraph: "In her book on small rooms, Maren Oakhollow writes:"
+  - figure "Maren Oakhollow, A Year of Small Rooms":
+    - blockquote:
+      - paragraph: A good chair does not announce itself. You notice it only at the end of a long day, when the back still feels like yours, and by then the room has already learned to leave the chair alone.
+    - text: Maren Oakhollow, A Year of Small Rooms
+  - paragraph: We took the advice to heart.
+  - paragraph: The passage becomes a block with space above and below, an indent and a rule. The attribution is part of the block, in a caption under it.
+  - heading "Pull quote, for contrast" [level=2]
+  - paragraph: We kept the reading room plain on purpose. Most of what makes a room restful is what it leaves out, and a plain room asks nothing of the people in it.
+  - complementary "Pull quote from this article":
+    - paragraph: Most of what makes a room restful is what it leaves out.
+  - paragraph: A pull quote repeats a sentence that is already in the article, set large to catch a scanning eye. It names no outside source. Delete it and the article loses nothing; delete a blockquote and the evidence goes.
+  - heading "Marks stay off inside a block" [level=2]
+  - paragraph: Marks and an indent
+  - figure:
+    - blockquote:
+      - paragraph: "\"The plain room asks nothing of the people in it.\""
+  - paragraph: The block alone
+  - figure:
+    - blockquote:
+      - paragraph: The plain room asks nothing of the people in it.
+  - paragraph: The block already says that these are someone else’s words, so quotation marks on top of it are a second signal and leave the first line dented.
+  - heading "A short quotation stays inline" [level=2]
+  - paragraph: Oakhollow calls the plain chair the one you stop noticing, and the phrase fits.
+  - paragraph: A few words keep their real quotation marks inside the sentence. A rule of thumb from editorial style is to switch to a block at about forty words, or four lines.
+  - heading "The markup says it is a quotation" [level=2]
+  - code: <figure> <blockquote cite="…"> <p>The quoted passage</p> </blockquote> <figcaption> Name, <cite>Title</cite> </figcaption> </figure>
+  - paragraph:
+    - text: A real
+    - code: blockquote
+    - text: is announced to assistive technology as a quotation. A
+    - code: div
+    - text: with an indent looks the same and tells a screen reader user nothing.

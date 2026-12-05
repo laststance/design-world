@@ -1,0 +1,28 @@
+- main:
+  - heading "Baseline" [level=1]
+  - paragraph: The invisible line that most letters sit on, and the line every other vertical measure of a typeface is counted from. The eye judges whether two pieces of text share a line by their baselines, not by their boxes.
+  - heading "The line the letters stand on" [level=2]
+  - 'img "The letters H, g and y drawn large, with a thick ruler line at the baseline: the H stands on it and the tails of g and y hang below it down to the descender line"': Hgy x-height baseline descender
+  - paragraph: Almost every letter stands on the amber line. The tails of g, p, y and j hang below it, and round letters such as o dip a hair under it so that they do not look as if they float.
+  - heading "Boxes centred" [level=2]
+  - 'img "The number 7.4 and the word hours with their boxes centred on each other: the baseline of hours, drawn in blue, sits higher than the baseline of 7.4, drawn in amber"': 7.4 hours
+  - paragraph: The two boxes share a centre, so the baselines, drawn as amber and blue lines, do not meet. The small word floats above the line of the number.
+  - heading "Boxes aligned at the top" [level=2]
+  - 'img "The number 7.4 and the word hours with their boxes aligned at the top: the baseline of hours, drawn in blue, sits far above the baseline of 7.4, drawn in amber"': 7.4 hours
+  - paragraph: Top-aligned boxes put the small word at the very top, as if it were an exponent. The gap between the two baselines is the largest of the three.
+  - heading "Aligned on the baseline" [level=2]
+  - 'img "The number 7.4 and the word hours aligned on one baseline: the amber line under the number and the blue line under the word are one straight line"': 7.4 hours
+  - paragraph:
+    - code: "align-items: baseline"
+    - text: lines up the baselines, so the amber and blue lines join into one. The boxes are of very different heights and still read as one line of text. A sentence in normal flow already does this by default (
+    - code: "vertical-align: baseline"
+    - text: ); flex and grid need the declaration.
+  - heading "An icon sits on the baseline" [level=2]
+  - 'img "A round icon one em tall beside the word Inbox: its lowest point rests on the baseline, so it rises above the capital I"': Inbox
+  - paragraph: An inline SVG has no baseline of its own, so its bottom edge is used. The icon rests on the amber line and rises above the blue cap line, which looks high.
+  - heading "The icon nudged down" [level=2]
+  - 'img "The same round icon moved down by 0.15 em beside the word Inbox: its centre now lies on the middle of the capital I"': Inbox
+  - paragraph:
+    - text: Moved down by a fraction of an em (
+    - code: "vertical-align: -0.15em"
+    - text: in a line of text), the icon's centre meets the middle of the capitals. Written in em, the nudge follows the typeface.
