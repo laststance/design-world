@@ -1,0 +1,103 @@
+---
+title: 'Off canvas'
+description: 'Off canvas is a layout move that parks a secondary region, such as navigation or filters, outside the visible screen and slides it in on request in a narrow window, while a wide window shows it beside the content.'
+type: term
+mode: wide
+area: devices
+otherNames:
+  - 'Off-canvas navigation'
+  - 'Slide-in panel'
+  - 'Offcanvas'
+  - 'Off canvas menu'
+describedAs:
+  - 'the menu that slides in from the left edge of a phone and dims the page behind it'
+  - 'a hidden sidebar that a button pulls in over the content'
+  - 'that side panel that is tucked away on a small screen but just sits there on a big monitor'
+  - 'the panel that is parked outside the screen until you ask for it'
+  - 'a slide-out menu that closes when you tap the dim area or press escape'
+describedAsJa:
+  - 'スマートフォンの左端からすっと出てきて、後ろの画面を暗くするメニュー'
+  - 'ボタンを押すと内容の上に引き出される、普段は隠れている横の帯'
+  - '小さな画面では隠れているのに、大きな画面ではそのまま横に置かれている脇のパネル'
+  - '呼び出されるまで画面の外に置いてある板'
+  - '暗い部分をタップするかエスケープキーを押すと閉じる、横から出てくるメニュー'
+notTheSameAs:
+  - entry: drawer
+    difference: 'the panel itself, an edge-docked surface with a title and a close button; off canvas is the layout move that parks it outside the screen at small widths and shows it inline at large ones'
+  - entry: hamburger-menu
+    difference: 'the button that opens a menu; off canvas is the panel that the button slides in and the place it waits'
+  - entry: sidebar-layout
+    difference: 'a sidebar that always stands beside the content; an off canvas panel only does so once the window is wide enough'
+usedFor: 'Phones and narrow windows use off canvas panels for navigation, filters and details that cannot sit beside the content without squeezing it. A button slides the panel in, and the content behind is dimmed and put out of reach. At wider widths the same region simply stands beside the content, so one menu serves both.'
+checks:
+  - 'A closed panel is hidden from the keyboard and the screen reader, not only moved out of sight.'
+  - 'Opening the panel moves focus inside it, and closing it returns focus to the button that opened it.'
+  - 'Escape, a press on the scrim and the Close button each close the panel.'
+  - 'The page behind an open panel cannot be reached with Tab or by a screen reader.'
+  - 'Under reduced motion the panel appears and leaves without sliding.'
+  - 'From a set width up, the same menu shows beside the content with no button and no scrim.'
+read:
+  - title: 'Off canvas (off-canvas navigation) · layout · vocab.design'
+    url: 'https://vocab.design/off-canvas'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Off canvas" and the notes on hiding a closed panel from the keyboard and the screen reader'
+  - title: 'Offcanvas · Bootstrap v5.3'
+    url: 'https://getbootstrap.com/docs/5.3/components/offcanvas/'
+    publisher: 'Bootstrap'
+    kind: 'Documentation'
+    lookFor: 'the heading "Offcanvas", the section on responsive offcanvas and the accessibility notes'
+  - title: 'Dialog (Modal) Pattern | APG | WAI | W3C'
+    url: 'https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/'
+    publisher: 'W3C'
+    kind: 'Guidelines'
+    lookFor: 'the "Keyboard Interaction" section on where focus goes when the dialog opens and closes, Tab staying inside, and Escape'
+see: []
+platform: any
+tier: 2
+search:
+  keywords:
+    - off-canvas navigation
+    - slide-in panel
+    - offcanvas
+    - off canvas menu
+    - slides
+    - left
+    - edge
+    - phone
+    - dims
+    - page
+    - hidden
+    - sidebar
+    - button
+    - pulls
+    - content
+    - side
+    - tucked
+    - away
+    - small
+    - screen
+    - just
+    - sits
+    - there
+    - big
+    - monitor
+    - parked
+    - outside
+    - you
+    - ask
+    - slide-out
+    - closes
+    - tap
+    - dim
+    - area
+    - press
+    - escape
+    - スマートフォンの左端からすっと出てきて、後ろの画面を暗くするメニュー
+    - ボタンを押すと内容の上に引き出される、普段は隠れている横の帯
+    - 小さな画面では隠れているのに、大きな画面ではそのまま横に置かれている脇のパネル
+    - 呼び出されるまで画面の外に置いてある板
+    - 暗い部分をタップするかエスケープキーを押すと閉じる、横から出てくるメニュー
+---
+
+<EntryPage />

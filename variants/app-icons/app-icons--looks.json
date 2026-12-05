@@ -1,0 +1,14 @@
+{
+  "id": "app-icons--looks",
+  "entry": "app-icons",
+  "title": "One icon, three looks, two masks",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
+  "keptBecause": "A made-up icon in layers that switches between default, dark and tinted looks and between a rounded square and a circle, with guides, the layers apart, its sizes, and a too-busy bad example.",
+  "platform": "mobile",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "app-icons/looks.html",
+  "position": 1
+}

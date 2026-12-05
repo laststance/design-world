@@ -1,0 +1,506 @@
+<main class="sp" id="sp-top">
+  <h1>Anti-design</h1>
+  <p class="lead">
+    Polish broken on purpose: clashing type, fully saturated blocks, tilted and
+    overlapping parts, the browser's own controls left as they come. A made-up
+    tape label page wears the style, and a list below says how it stays usable.
+  </p>
+
+  <section class="cell wide">
+    <h2 class="state">The page</h2>
+    <p class="note">
+      The mess is on the surface. The source order, the contrast, the target
+      sizes and the focus rings are kept. Try Tab, the select and the big
+      button.
+    </p>
+    <div class="ad">
+      <nav class="ad-nav" aria-label="Label pages">
+        <a href="#sp-top" aria-current="page">Tapes</a>
+        <a href="#ad-buy">Buy</a>
+        <a href="#ad-keep">Rules</a>
+      </nav>
+
+      <h3 class="ad-h">
+        <span class="w1">GARBAGE</span> <span class="w2">garden</span>
+        <span class="w3">Tapes</span>
+      </h3>
+
+      <div class="ad-collage">
+        <div class="ad-pic" aria-hidden="true">
+          <span class="ad-sun"></span><span class="ad-hill"></span>
+        </div>
+        <p class="ad-tag">NEW TAPE OUT NOW</p>
+        <p class="ad-scrawl">
+          six songs, one rainy week, recorded on a borrowed machine
+        </p>
+        <p class="ad-box b1">Hiss included</p>
+        <p class="ad-box b2">No refunds on hiss</p>
+      </div>
+
+      <section class="ad-buy" id="ad-buy" aria-labelledby="ad-buy-h">
+        <h3 class="ad-bh" id="ad-buy-h">Buy the tape</h3>
+        <label class="ad-lbl" for="ad-fmt">Format</label>
+        <select id="ad-fmt">
+          <option>Cassette</option>
+          <option>Cassette with the zine</option>
+          <option>Download only</option>
+        </select>
+        <label class="ad-lbl" for="ad-name">Your name</label>
+        <input id="ad-name" type="text" autocomplete="off" />
+        <label class="ad-check"
+          ><input type="checkbox" />Send me a sticker too</label
+        >
+        <button type="button" class="ad-big">BUY THE TAPE</button>
+        <button type="button" disabled>Lathe cut: gone</button>
+      </section>
+
+      <ul class="ad-grid">
+        <li class="c1"><span class="ad-n">01</span>Wet Cement</li>
+        <li class="c2"><span class="ad-n">02</span>The Long Bus</li>
+        <li class="c3"><span class="ad-n">03</span>Mild Panic</li>
+        <li class="c4"><span class="ad-n">04</span>Jam Jar Choir</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="cell">
+      <h2 class="state">Rest</h2>
+      <p class="note">
+        The browser's own button, field and select, with only a minimum size
+        added.
+      </p>
+      <div class="ad-stage">
+        <button type="button">Buy</button>
+        <input type="text" value="Maya" aria-label="Sample field at rest" />
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover (held on)</h2>
+      <p class="note">
+        Browsers lighten or darken their grey button a little. This picture
+        stands in for it.
+      </p>
+      <div class="ad-stage" aria-hidden="true">
+        <span class="fake is-hover">Buy</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Focus (held on)</h2>
+      <p class="note">
+        Each browser draws its own ring and the page keeps it. This picture is a
+        two-tone ring, dark inside and light outside. Tab for the real one.
+      </p>
+      <div class="ad-stage" aria-hidden="true">
+        <span class="fake is-focus">Buy</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Pressed (held on)</h2>
+      <p class="note">The grey goes darker and the edge looks pushed in.</p>
+      <div class="ad-stage" aria-hidden="true">
+        <span class="fake is-pressed">Buy</span>
+      </div>
+    </section>
+    <section class="cell">
+      <h2 class="state">Disabled</h2>
+      <p class="note">
+        The browser greys the label and the button leaves the Tab order.
+      </p>
+      <div class="ad-stage">
+        <button type="button" disabled>Lathe cut: gone</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="cell wide" id="ad-keep">
+    <h2 class="state">How the page stays usable</h2>
+    <ul class="facts">
+      <li>
+        <span class="cap">Order</span>The tilts and overlaps are paint only. The
+        source order is the reading order, and Tab walks it top to bottom.
+      </li>
+      <li>
+        <span class="cap">Contrast</span>Text is black on magenta (6.7 to 1),
+        lime (15.3), yellow (19.6) or cyan (16.8), and white on blue (8.6) or
+        black (21). The clash is between blocks, never inside a text.
+      </li>
+      <li>
+        <span class="cap">Targets and focus</span>Every control is at least 44
+        px high and wide, and keeps the browser's own focus ring.
+      </li>
+      <li>
+        <span class="cap">Hierarchy</span>The Buy the tape button is the largest
+        control on the page, so the one thing to do stays findable.
+      </li>
+      <li>
+        <span class="cap">Room</span>Nothing sticks out sideways, so there is no
+        horizontal scroll at any width. Nothing moves.
+      </li>
+    </ul>
+  </section>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp ul {
+    margin: 0;
+  }
+  .sp ul {
+    padding: 0;
+    list-style: none;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .facts {
+    display: grid;
+    gap: 8px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+  }
+  .sp .facts li {
+    display: grid;
+    gap: 4px;
+    padding: 12px;
+    border: 1px solid #4a4a4a;
+    border-radius: 8px;
+  }
+
+  /* The style: white page, default controls, clashing fonts, saturated blocks, tilts and overlaps */
+  .sp .ad,
+  .sp .ad-stage {
+    background: #ffffff;
+    color: #000000;
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 1rem;
+  }
+  .sp .ad {
+    display: grid;
+    gap: 18px;
+    padding: 14px;
+    overflow: clip;
+  }
+  .sp .ad a {
+    color: #0000ee;
+  }
+  .sp .ad-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+  }
+  .sp .ad-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 4px;
+    font-size: 1.1rem;
+  }
+  .sp .ad-nav a[aria-current='page'] {
+    background: #ffff00;
+    color: #0000ee;
+  }
+  /* Three clashing faces and sizes in one headline */
+  .sp .ad-h {
+    display: block;
+    padding: 0.1rem 0;
+    line-height: 0.95;
+    overflow-wrap: anywhere;
+  }
+  .sp .ad-h .w1 {
+    font-family: Impact, 'Arial Narrow Bold', 'Arial Black', sans-serif;
+    font-size: clamp(2.3rem, 12vw, 4rem);
+    font-weight: 400;
+    background: #ff00ff;
+  }
+  .sp .ad-h .w2 {
+    font-family: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', cursive;
+    font-size: clamp(1.6rem, 7vw, 2.5rem);
+    font-weight: 700;
+    font-style: italic;
+    background: #00ff00;
+    transform: rotate(-3deg);
+    display: inline-block;
+  }
+  .sp .ad-h .w3 {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: clamp(2rem, 10vw, 3.4rem);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: -0.08em;
+    color: #ffffff;
+    background: #0000ff;
+  }
+  .sp .ad-collage {
+    position: relative;
+    display: grid;
+    gap: 10px;
+    padding: 8px 0 14px;
+  }
+  /* A picture stretched on purpose: a round sun squashed flat across the full width */
+  .sp .ad-pic {
+    position: relative;
+    height: 5.5rem;
+    overflow: hidden;
+    background: #00ffff;
+    border: 3px solid #000;
+  }
+  .sp .ad-sun {
+    position: absolute;
+    left: 6%;
+    top: 12%;
+    width: 88%;
+    height: 56%;
+    border-radius: 50%;
+    background: #ff3300;
+  }
+  .sp .ad-hill {
+    position: absolute;
+    left: -10%;
+    right: -10%;
+    bottom: -40%;
+    height: 80%;
+    border-radius: 50%;
+    background: #00ff00;
+    border: 3px solid #000;
+  }
+  .sp .ad-tag {
+    justify-self: start;
+    margin-top: -1.2rem;
+    margin-left: 0.8rem;
+    padding: 4px 10px;
+    background: #000;
+    color: #fff;
+    font-family: Impact, 'Arial Black', sans-serif;
+    font-size: 1.3rem;
+    letter-spacing: 0.03em;
+    transform: rotate(-2deg);
+  }
+  .sp .ad-scrawl {
+    max-width: 22rem;
+    padding: 6px 10px;
+    background: #ffff00;
+    font-family: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', cursive;
+    font-size: 1.05rem;
+    line-height: 1.25;
+    transform: rotate(1.5deg);
+  }
+  .sp .ad-box {
+    justify-self: start;
+    padding: 6px 12px;
+    border: 3px solid #000;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+  .sp .ad-box.b1 {
+    background: #ff00ff;
+    margin-left: 3rem;
+    transform: rotate(3deg);
+  }
+  .sp .ad-box.b2 {
+    background: #00ffff;
+    margin-top: -0.4rem;
+    transform: rotate(-1.5deg);
+  }
+  /* The browser's own look: the site's reset is undone, so a button, a field and a select come as the browser draws them */
+  .sp .ad,
+  .sp .ad-stage {
+    color-scheme: light;
+  }
+  .sp .ad button,
+  .sp .ad select,
+  .sp .ad input,
+  .sp .ad-stage button,
+  .sp .ad-stage select,
+  .sp .ad-stage input {
+    all: revert;
+  }
+  /* The buy panel: controls in the browser's own look, only sized to reach 44 px */
+  .sp .ad-buy {
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+    padding: 12px;
+    border: 4px double #000;
+    background: #ffff00;
+  }
+  .sp .ad-bh {
+    font-family: Impact, 'Arial Black', sans-serif;
+    font-size: 1.7rem;
+    font-weight: 400;
+  }
+  .sp .ad-lbl {
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+  .sp .ad-buy select,
+  .sp .ad-buy input[type='text'],
+  .sp .ad-buy button,
+  .sp .ad-stage button,
+  .sp .ad-stage input[type='text'] {
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 1rem;
+  }
+  .sp .ad-buy select,
+  .sp .ad-buy input[type='text'] {
+    width: min(100%, 18rem);
+  }
+  .sp .ad-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding-right: 8px;
+  }
+  .sp .ad-check input {
+    margin: 0;
+  }
+  .sp .ad .ad-big {
+    width: 100%;
+    min-height: 4rem;
+    margin-top: 6px;
+    font-family: Impact, 'Arial Black', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 0.04em;
+  }
+  .sp .ad-grid {
+    display: grid;
+    gap: 0;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  }
+  .sp .ad-grid li {
+    display: grid;
+    gap: 2px;
+    align-content: start;
+    min-height: 4.5rem;
+    padding: 8px;
+    border: 3px solid #000;
+    margin: -3px 0 0 -3px;
+    font-family: 'Courier New', Courier, monospace;
+    font-weight: 700;
+  }
+  .sp .ad-grid .ad-n {
+    font-family: Impact, 'Arial Black', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 400;
+  }
+  .sp .ad-grid .c1 {
+    background: #ff00ff;
+  }
+  .sp .ad-grid .c2 {
+    background: #00ffff;
+  }
+  .sp .ad-grid .c3 {
+    background: #00ff00;
+  }
+  .sp .ad-grid .c4 {
+    background: #ffff00;
+  }
+  .sp .ad-stage {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    padding: 14px;
+  }
+  /* Held-on pictures of the browser's own button states */
+  .sp .fake {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 2px solid #767676;
+    border-radius: 4px;
+    background: #efefef;
+    color: #000;
+    font-size: 1rem;
+  }
+  .sp .fake.is-hover {
+    background: #e5e5e5;
+    border-color: #4f4f4f;
+  }
+  .sp .fake.is-focus {
+    outline: 2px solid #101010;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px #fff;
+  }
+  .sp .fake.is-pressed {
+    background: #d0d0d0;
+    border-color: #767676;
+    box-shadow: inset 1px 2px 3px rgb(0 0 0 / 0.4);
+  }
+
+  @media (min-width: 40rem) {
+    .sp .ad {
+      padding: 24px;
+    }
+  }
+</style>
