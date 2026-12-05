@@ -15,12 +15,22 @@ describedAs:
   - 'a code field where each digit lands in its own square'
   - 'a row of boxes where pasting the number you were texted fills them all at once'
   - 'PIN-style squares for the two-step login code from your authenticator app'
+  - enter the emailed 2FA digits to confirm it is really me
+  - focus hops to the next square by itself as I type digits
+  - pasted code only fills the first slot and the rest stay empty
+  - phone keyboard offers the number from my messages above the keys
+  - build split-digit slots backed by a single hidden text field
 describedAsJa:
   - 'SMSで届いた6桁の数字を、1桁ずつ入れる横並びの四角い枠'
   - 'ログインのあとに出てくる、確認コードを入れる小さなマス目'
   - '数字が1文字ずつ別のマスに入っていく入力欄'
   - '届いた数字をコピーして貼ると、全部のマスが一度に埋まる入力欄'
   - '暗証番号を入れるときのように、1桁ずつ区切られた数字の欄'
+  - パスワードの次に、携帯に届いた数字を打たされる本人確認の欄
+  - メールで来た認証番号を入力する、桁ごとに分かれた入力部分
+  - 一桁打つと自動で隣の枠に移ってくれる、確認用の数字入力
+  - コピーした数字を貼っても最初の一桁にしか入らなくて困る
+  - 銀行アプリで送金前に求められる、使い捨ての数字を打つ所
 notTheSameAs:
   - entry: text-input
     difference: 'takes free text of any length in one box, where this field takes a fixed-length code shown as separate boxes'
@@ -95,11 +105,49 @@ search:
     - your
     - authenticator
     - app
+    - enter
+    - emailed
+    - 2fa
+    - confirm
+    - really
+    - me
+    - focus
+    - hops
+    - next
+    - itself
+    - i
+    - type
+    - pasted
+    - only
+    - first
+    - slot
+    - rest
+    - stay
+    - empty
+    - phone
+    - keyboard
+    - offers
+    - my
+    - messages
+    - above
+    - keys
+    - build
+    - split-digit
+    - slots
+    - backed
+    - single
+    - hidden
+    - text
     - SMSで届いた6桁の数字を、1桁ずつ入れる横並びの四角い枠
     - ログインのあとに出てくる、確認コードを入れる小さなマス目
     - 数字が1文字ずつ別のマスに入っていく入力欄
     - 届いた数字をコピーして貼ると、全部のマスが一度に埋まる入力欄
     - 暗証番号を入れるときのように、1桁ずつ区切られた数字の欄
+    - パスワードの次に、携帯に届いた数字を打たされる本人確認の欄
+    - メールで来た認証番号を入力する、桁ごとに分かれた入力部分
+    - 一桁打つと自動で隣の枠に移ってくれる、確認用の数字入力
+    - コピーした数字を貼っても最初の一桁にしか入らなくて困る
+    - 銀行アプリで送金前に求められる、使い捨ての数字を打つ所
 ---
 
 <EntryPage />

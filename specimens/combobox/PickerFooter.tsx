@@ -41,86 +41,90 @@ const MANAGE_VALUE = '__manage__'
 export default function PickerFooter(): ReactElement {
   const { state, dispatch } = useCategories()
   const [isManaging, setIsManaging] = useState(false)
+  // The element inside the main area that the picker's list is drawn into
+  const [popupHost, setPopupHost] = useState<HTMLDivElement | null>(null)
   const active = activeCategoryOf(state)
   return (
     <AppScreen>
-      <JournalPage
-        control={
-          <Select.Root
-            onValueChange={(value) => {
-              // The footer row opens the manager and changes nothing else
-              if (value === MANAGE_VALUE) {
-                setIsManaging(true)
-                return
-              }
-              dispatch({ type: 'select', id: String(value) })
-            }}
-            value={state.activeId}
-          >
-            <Select.Trigger
-              aria-label="Active category"
-              className={`${CATEGORY_FIELD_CLASS} w-48 justify-between`}
+      <div className="contents" ref={setPopupHost}>
+        <JournalPage
+          control={
+            <Select.Root
+              onValueChange={(value) => {
+                // The footer row opens the manager and changes nothing else
+                if (value === MANAGE_VALUE) {
+                  setIsManaging(true)
+                  return
+                }
+                dispatch({ type: 'select', id: String(value) })
+              }}
+              value={state.activeId}
             >
-              <span className="flex min-w-0 items-center gap-2">
-                <span
-                  aria-hidden="true"
-                  className={`${DOT_SHAPE_CLASS} ${DOT_CLASS[active.color]}`}
-                />
-                <span className="truncate">{active.name}</span>
-              </span>
-              <Select.Icon className="shrink-0 text-neutral-300">
-                <ChevronDownIcon />
-              </Select.Icon>
-            </Select.Trigger>
-            <Select.Portal>
-              <Select.Positioner className="z-20 outline-none" sideOffset={6}>
-                <Select.Popup
-                  className={SELECT_POPUP_CLASS}
-                  data-specimen-overlay=""
-                >
-                  <Select.List>
-                    {state.categories.map((category) => (
+              <Select.Trigger
+                aria-label="Active category"
+                className={`${CATEGORY_FIELD_CLASS} w-48 justify-between`}
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  <span
+                    aria-hidden="true"
+                    className={`${DOT_SHAPE_CLASS} ${DOT_CLASS[active.color]}`}
+                  />
+                  <span className="truncate">{active.name}</span>
+                </span>
+                <Select.Icon className="shrink-0 text-neutral-300">
+                  <ChevronDownIcon />
+                </Select.Icon>
+              </Select.Trigger>
+              <Select.Portal container={popupHost}>
+                <Select.Positioner className="z-20 outline-none" sideOffset={6}>
+                  <Select.Popup
+                    className={SELECT_POPUP_CLASS}
+                    data-specimen-overlay=""
+                  >
+                    <Select.List>
+                      {state.categories.map((category) => (
+                        <Select.Item
+                          className={SELECT_ITEM_CLASS}
+                          key={category.id}
+                          value={category.id}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={`${DOT_SHAPE_CLASS} ${DOT_CLASS[category.color]}`}
+                          />
+                          <Select.ItemText>{category.name}</Select.ItemText>
+                          <Select.ItemIndicator className="ml-auto">
+                            <CheckIcon />
+                          </Select.ItemIndicator>
+                        </Select.Item>
+                      ))}
+                      <Select.Separator className={SELECT_SEPARATOR_CLASS} />
                       <Select.Item
-                        className={SELECT_ITEM_CLASS}
-                        key={category.id}
-                        value={category.id}
+                        className={`${SELECT_ITEM_CLASS} text-neutral-200`}
+                        value={MANAGE_VALUE}
                       >
-                        <span
-                          aria-hidden="true"
-                          className={`${DOT_SHAPE_CLASS} ${DOT_CLASS[category.color]}`}
-                        />
-                        <Select.ItemText>{category.name}</Select.ItemText>
-                        <Select.ItemIndicator className="ml-auto">
-                          <CheckIcon />
-                        </Select.ItemIndicator>
+                        <Select.ItemText>Manage categories…</Select.ItemText>
                       </Select.Item>
-                    ))}
-                    <Select.Separator className={SELECT_SEPARATOR_CLASS} />
-                    <Select.Item
-                      className={`${SELECT_ITEM_CLASS} text-neutral-200`}
-                      value={MANAGE_VALUE}
-                    >
-                      <Select.ItemText>Manage categories…</Select.ItemText>
-                    </Select.Item>
-                  </Select.List>
-                </Select.Popup>
-              </Select.Positioner>
-            </Select.Portal>
-          </Select.Root>
-        }
-        dispatch={dispatch}
-        lead="Open the picker and choose Manage categories… to create, rename, recolour or delete a category in a dialog."
-        state={state}
-        states={PICKER_FOOTER_STATES}
-        title="Daybook"
-      >
-        <CategoryManager
+                    </Select.List>
+                  </Select.Popup>
+                </Select.Positioner>
+              </Select.Portal>
+            </Select.Root>
+          }
           dispatch={dispatch}
-          isOpen={isManaging}
-          onOpenChange={setIsManaging}
+          lead="Open the picker and choose Manage categories… to create, rename, recolour or delete a category in a dialog."
           state={state}
-        />
-      </JournalPage>
+          states={PICKER_FOOTER_STATES}
+          title="Daybook"
+        >
+          <CategoryManager
+            dispatch={dispatch}
+            isOpen={isManaging}
+            onOpenChange={setIsManaging}
+            state={state}
+          />
+        </JournalPage>
+      </div>
     </AppScreen>
   )
 }

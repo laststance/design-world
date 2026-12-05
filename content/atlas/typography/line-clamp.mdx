@@ -15,12 +15,22 @@ describedAs:
   - 'a preview of a post that is chopped off after two lines of text'
   - 'text that wraps as usual but is hidden beyond a set number of lines'
   - 'a title in a list that is allowed two lines and then trails off'
+  - search snippet limited to a few rows to keep the list tidy
+  - grid items that end up with different heights because descriptions vary
+  - CSS showing just the opening rows of a paragraph and hiding the rest
+  - "'Show more' link under a summary that stops after a few rows"
+  - news feed teaser limited to a couple of lines
 describedAsJa:
   - '説明文が3行で止まり、最後に「…」が付いているカードの表示'
   - '長い文章の一部だけを見せて、カードの高さをそろえる方法'
   - '投稿の冒頭を2行だけ見せて、残りを隠したプレビュー'
   - '普通に折り返しつつ、決めた行数より先は見えなくなる文字'
   - '一覧の題名が2行まで表示され、その先は点々で省略されるもの'
+  - 検索結果のスニペットを数行だけに限って、一覧をすっきりさせる指定
+  - 説明文の長さがばらばらで、グリッドの各枠の高さがそろわない悩み
+  - 段落の最初の数行だけ見せて、残りは隠すCSS
+  - 要約の下に「もっと見る」があり、数行で切られている表示
+  - ニュースフィードの紹介文を、最大何行かに制限する書き方
 notTheSameAs:
   - entry: text-truncation
     difference: 'the wider idea of cutting text that does not fit, usually held on one line with an ellipsis; a line clamp counts lines and lets the text wrap before the cut'
@@ -86,11 +96,44 @@ search:
     - list
     - allowed
     - trails
+    - search
+    - snippet
+    - limited
+    - few
+    - rows
+    - keep
+    - tidy
+    - items
+    - end
+    - different
+    - heights
+    - because
+    - descriptions
+    - vary
+    - css
+    - showing
+    - just
+    - opening
+    - hiding
+    - rest
+    - show
+    - more
+    - link
+    - summary
+    - news
+    - feed
+    - teaser
+    - couple
     - 説明文が3行で止まり、最後に「…」が付いているカードの表示
     - 長い文章の一部だけを見せて、カードの高さをそろえる方法
     - 投稿の冒頭を2行だけ見せて、残りを隠したプレビュー
     - 普通に折り返しつつ、決めた行数より先は見えなくなる文字
     - 一覧の題名が2行まで表示され、その先は点々で省略されるもの
+    - 検索結果のスニペットを数行だけに限って、一覧をすっきりさせる指定
+    - 説明文の長さがばらばらで、グリッドの各枠の高さがそろわない悩み
+    - 段落の最初の数行だけ見せて、残りは隠すCSS
+    - 要約の下に「もっと見る」があり、数行で切られている表示
+    - ニュースフィードの紹介文を、最大何行かに制限する書き方
 ---
 
 <EntryPage />

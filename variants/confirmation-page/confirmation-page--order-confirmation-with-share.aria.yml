@@ -1,0 +1,37 @@
+- main:
+  - paragraph: Hollin & Dray
+  - paragraph: Checkout complete
+  - article "Thank you, your order is confirmed":
+    - heading "Thank you, your order is confirmed" [level=1]
+    - paragraph: We have emailed a receipt to the address on your account.
+    - term: Order number
+    - definition: B-4172
+    - list:
+      - listitem: Both items go to the delivery address on the order.
+      - listitem: Expected between 10 and 12 December.
+    - region "No email after ten minutes?":
+      - heading "No email after ten minutes?" [level=2]
+      - paragraph: Look in your spam folder, then check that the address on your account is right. The order is kept either way.
+    - link "View order details":
+      - /url: "#cp-details"
+  - region "Show a friend what you bought":
+    - heading "Show a friend what you bought" [level=2]
+    - paragraph: Slate desk lamp, warm light
+    - button "Share by message"
+    - button "Copy link"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: The live page above answers a pointer, the keyboard and a press. Each look is held still here and named.
+    - list:
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: A button under the pointer takes a warmer ground.
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: A blue ring stands off the control for the keyboard.
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: The control darkens and its words give a little while held.
+      - listitem:
+        - heading "Row link" [level=3]
+        - paragraph: The whole row is the target, 44px high. Words underline on hover.

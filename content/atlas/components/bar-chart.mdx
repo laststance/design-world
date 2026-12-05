@@ -13,12 +13,22 @@ describedAs:
   - 'columns standing on a line with names underneath'
   - 'the sales report with tall coloured blocks, one per month, where the tallest is the best month'
   - 'a poll result drawn as stripes of different lengths, one per answer'
+  - traffic by day of the week with the busiest day standing out
+  - compare sales by region with rectangles that share one starting line
+  - tall blocks that mislead because the scale does not begin at nothing
+  - side-by-side and piled-up coloured blocks with a key naming each series
+  - hover over a block to read its exact figure
 describedAsJa:
   - '高さの違う四角が並んで量を比べる図'
   - '長さで多さを表す横の帯'
   - '線の上に立つ柱とその下の名前'
   - '月ごとに1本ずつ色付きの塊が立ち、一番高い月が一番売れた月だと分かる図'
   - 'アンケートの答えごとに、長さの違う帯が1本ずつ並んでいる結果'
+  - 曜日ごとの来訪数を並べて、いちばん多い日がすぐ分かる図
+  - 地域別の売上を、同じ基準線から伸びる長方形で比べたい
+  - 目盛りが0から始まっていないと、背の高さが誤解を生む
+  - 積み上げたり横に並べたりした色分けの柱と、系列を示す凡例
+  - 柱にカーソルを合わせると、正確な数値が出てくる
 notTheSameAs: []
 usedFor: 'Dashboards, reports and survey summaries reach for bars when a few named categories need comparing by size: sales per region, votes per option, visits per weekday. Because every bar starts from the same baseline, a taller bar really means a larger amount, so the biggest and smallest values stand out at a glance.'
 checks:
@@ -88,11 +98,40 @@ search:
     - stripes
     - lengths
     - answer
+    - traffic
+    - day
+    - week
+    - busiest
+    - region
+    - share
+    - starting
+    - mislead
+    - because
+    - scale
+    - does
+    - begin
+    - nothing
+    - side-by-side
+    - piled-up
+    - key
+    - naming
+    - each
+    - series
+    - hover
+    - block
+    - read
+    - exact
+    - figure
     - 高さの違う四角が並んで量を比べる図
     - 長さで多さを表す横の帯
     - 線の上に立つ柱とその下の名前
     - 月ごとに1本ずつ色付きの塊が立ち、一番高い月が一番売れた月だと分かる図
     - アンケートの答えごとに、長さの違う帯が1本ずつ並んでいる結果
+    - 曜日ごとの来訪数を並べて、いちばん多い日がすぐ分かる図
+    - 地域別の売上を、同じ基準線から伸びる長方形で比べたい
+    - 目盛りが0から始まっていないと、背の高さが誤解を生む
+    - 積み上げたり横に並べたりした色分けの柱と、系列を示す凡例
+    - 柱にカーソルを合わせると、正確な数値が出てくる
 ---
 
 <EntryPage />

@@ -15,12 +15,22 @@ describedAs:
   - 'extra spoken-only wording on a page that is there for assistive software but never shown on screen'
   - "a 'Read more about pricing' sentence spoken aloud for a link that only shows 'Read more'"
   - 'the invisible heading that announces the start of the menu to a speech tool'
+  - CSS class that shrinks text to one pixel but keeps it spoken
+  - notification badge number that listeners hear described in words
+  - spoken-only note beside a price saying it is a discount
+  - hiding words with display none by mistake and silencing them for everyone
+  - extra notice for listeners that a link leaves the current site
 describedAsJa:
   - '画面では見えないが読み上げられる言葉で、「新しいウィンドウで開く」など'
   - 'アイコンのボタンに付けられた見えない名札'
   - '目の見える人には出ず、見えない人にだけ聞こえる追加の言葉'
   - '画面には「続きを読む」としか出ないのに、音声では「料金の続きを読む」と言う文'
   - '見た目にはなくても、読み上げツールには題として聞こえる文字'
+  - 画面外へ押しやる指定を使い、視覚的には消しつつ音声には残すCSSのクラス
+  - 通知の数字の付いたベルのアイコンが、何の知らせか音声で分かるようにする文
+  - display noneで隠したら、読み上げからも消えてしまった失敗
+  - リンク先が別サイトだと、見える人だけでなく聞く人にも教えるための補足
+  - 値引き価格の横に、「割引価格」と音声だけで伝える一言を添えるテクニック
 notTheSameAs: []
 usedFor: 'An icon-only button, a link that opens a new window and a bell icon with a count all carry meaning that sighted people read from the picture. Visually hidden text puts that meaning into words for people who listen. The page looks unchanged, yet nobody is left facing a control with no name or a surprise they were never warned about.'
 checks:
@@ -82,11 +92,43 @@ search:
     - menu
     - speech
     - tool
+    - css
+    - class
+    - shrinks
+    - one
+    - pixel
+    - keeps
+    - notification
+    - badge
+    - number
+    - listeners
+    - hear
+    - described
+    - note
+    - price
+    - saying
+    - discount
+    - hiding
+    - display
+    - none
+    - mistake
+    - silencing
+    - them
+    - everyone
+    - notice
+    - leaves
+    - current
+    - site
     - 画面では見えないが読み上げられる言葉で、「新しいウィンドウで開く」など
     - アイコンのボタンに付けられた見えない名札
     - 目の見える人には出ず、見えない人にだけ聞こえる追加の言葉
     - 画面には「続きを読む」としか出ないのに、音声では「料金の続きを読む」と言う文
     - 見た目にはなくても、読み上げツールには題として聞こえる文字
+    - 画面外へ押しやる指定を使い、視覚的には消しつつ音声には残すCSSのクラス
+    - 通知の数字の付いたベルのアイコンが、何の知らせか音声で分かるようにする文
+    - display noneで隠したら、読み上げからも消えてしまった失敗
+    - リンク先が別サイトだと、見える人だけでなく聞く人にも教えるための補足
+    - 値引き価格の横に、「割引価格」と音声だけで伝える一言を添えるテクニック
 ---
 
 <EntryPage />

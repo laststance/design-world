@@ -12,12 +12,22 @@ describedAs:
   - 'the choice that decides whether a gradient from blue to yellow turns grey in the middle or stays colourful'
   - 'what sRGB, Display P3 and oklch are: different ways of giving colours their numbers'
   - 'the hidden setting in a design tool that says how its colour numbers are to be read'
+  - choosing how a colour mix is calculated so halfway looks right
+  - darkening a colour by its numbers gives dull, uneven results
+  - converting a colour between notations without it shifting slightly
+  - lighter and darker steps that look evenly spaced to the eye
+  - which kind of maths a CSS colour function calculates in
 describedAsJa:
   - '色を表すために使う軸の組み合わせで、赤・緑・青や、明るさ・鮮やかさ・色相などがある'
   - '同じ色のコードなのに、アプリや画面によって見え方が変わることがある理由'
   - '青から黄色へのグラデーションが、真ん中で灰色になるか鮮やかなままかを決める選び方'
   - 'sRGB、Display P3、oklch のように、色に数字を割り当てる方法の違い'
   - 'デザインツールの中にある、色の数字をどう読むかを決める隠れた設定'
+  - ホバー時の色を数字だけで暗くすると、くすんで見える原因
+  - ブランドカラーを別の書き方に変換したら、少し違う色になってしまう問題
+  - 明るさが同じはずなのに、色相が違うと明るさがばらばらに見える理由
+  - 色を混ぜる計算をどの方式で行うかを、CSSで指定する部分
+  - 段階的な色を作るとき、目で見て等間隔になるよう計算の土台を選ぶこと
 notTheSameAs:
   - entry: color-gamut
     difference: 'the set of colours a space or a screen can produce, where the space is the coordinate system that gives a colour its numbers'
@@ -100,11 +110,43 @@ search:
     - tool
     - says
     - read
+    - choosing
+    - mix
+    - calculated
+    - halfway
+    - looks
+    - right
+    - darkening
+    - gives
+    - dull
+    - uneven
+    - results
+    - converting
+    - notations
+    - without
+    - shifting
+    - slightly
+    - lighter
+    - darker
+    - steps
+    - evenly
+    - spaced
+    - eye
+    - kind
+    - maths
+    - css
+    - function
+    - calculates
     - 色を表すために使う軸の組み合わせで、赤・緑・青や、明るさ・鮮やかさ・色相などがある
     - 同じ色のコードなのに、アプリや画面によって見え方が変わることがある理由
     - 青から黄色へのグラデーションが、真ん中で灰色になるか鮮やかなままかを決める選び方
     - sRGB、Display P3、oklch のように、色に数字を割り当てる方法の違い
     - デザインツールの中にある、色の数字をどう読むかを決める隠れた設定
+    - ホバー時の色を数字だけで暗くすると、くすんで見える原因
+    - ブランドカラーを別の書き方に変換したら、少し違う色になってしまう問題
+    - 明るさが同じはずなのに、色相が違うと明るさがばらばらに見える理由
+    - 色を混ぜる計算をどの方式で行うかを、CSSで指定する部分
+    - 段階的な色を作るとき、目で見て等間隔になるよう計算の土台を選ぶこと
 ---
 
 <EntryPage />

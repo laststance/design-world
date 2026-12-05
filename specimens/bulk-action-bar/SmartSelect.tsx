@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
@@ -49,68 +50,74 @@ import { usePackList } from './use-pack-list.ts'
 export default function SmartSelect(): ReactElement {
   const { state, dispatch, count, returnFocusRef, onKeyDown } = usePackList()
   const hasBanner = isEscalationOffered(state)
+  // The element inside the main area that the scope menu is drawn into
+  const [popupHost, setPopupHost] = useState<HTMLDivElement | null>(null)
   return (
     <AppScreen>
-      <PackPage
-        lead="Type a search, tick the master box, and a banner offers every pack, not only the ones shown. The arrow beside the box selects by state or shelf."
-        states={SMART_SELECT_STATES}
-        title="Template packs"
-      >
-        <PackSection count={count} onKeyDown={onKeyDown}>
-          <PackListMessage dispatch={dispatch} state={state} />
-          <div
-            aria-label={
-              count === 0 ? 'Search and filter' : 'Actions for the ticked packs'
-            }
-            className={PACK_SWAP_ROW_CLASS}
-            role="group"
-          >
-            <MasterCheckbox
-              dispatch={dispatch}
-              ref={returnFocusRef}
-              state={state}
-            />
-            <ScopeMenu dispatch={dispatch} state={state} />
-            {count === 0 ? (
-              <PackSearchFields dispatch={dispatch} state={state} />
-            ) : (
-              <>
-                <SelectedCount state={state} />
-                {hasBanner ? null : <FilterContext state={state} />}
-                <SelectionActions dispatch={dispatch} state={state} />
-                <ClearButton dispatch={dispatch} isIcon />
-              </>
-            )}
-          </div>
-          {hasBanner ? (
-            <div className={PACK_BANNER_CLASS} role="status">
-              <p>
-                All {packsIn(visiblePacks(state).length)} in this view are
-                selected.
-              </p>
-              <button
-                className={PACK_TEXT_BUTTON_CLASS}
-                onClick={() => {
-                  dispatch({ type: 'scope', scope: { kind: 'everything' } })
-                }}
-                type="button"
-              >
-                Select all {packsIn(remainingPacks(state).length)}
-              </button>
-              <button
-                className={PACK_TEXT_BUTTON_CLASS}
-                onClick={() => {
-                  dispatch({ type: 'clear' })
-                }}
-                type="button"
-              >
-                Clear selection
-              </button>
+      <div className="contents" ref={setPopupHost}>
+        <PackPage
+          lead="Type a search, tick the master box, and a banner offers every pack, not only the ones shown. The arrow beside the box selects by state or shelf."
+          states={SMART_SELECT_STATES}
+          title="Template packs"
+        >
+          <PackSection count={count} onKeyDown={onKeyDown}>
+            <PackListMessage dispatch={dispatch} state={state} />
+            <div
+              aria-label={
+                count === 0
+                  ? 'Search and filter'
+                  : 'Actions for the ticked packs'
+              }
+              className={PACK_SWAP_ROW_CLASS}
+              role="group"
+            >
+              <MasterCheckbox
+                dispatch={dispatch}
+                ref={returnFocusRef}
+                state={state}
+              />
+              <ScopeMenu dispatch={dispatch} host={popupHost} state={state} />
+              {count === 0 ? (
+                <PackSearchFields dispatch={dispatch} state={state} />
+              ) : (
+                <>
+                  <SelectedCount state={state} />
+                  {hasBanner ? null : <FilterContext state={state} />}
+                  <SelectionActions dispatch={dispatch} state={state} />
+                  <ClearButton dispatch={dispatch} isIcon />
+                </>
+              )}
             </div>
-          ) : null}
-          <PackRows dispatch={dispatch} isCheckShown state={state} />
-        </PackSection>
-      </PackPage>
+            {hasBanner ? (
+              <div className={PACK_BANNER_CLASS} role="status">
+                <p>
+                  All {packsIn(visiblePacks(state).length)} in this view are
+                  selected.
+                </p>
+                <button
+                  className={PACK_TEXT_BUTTON_CLASS}
+                  onClick={() => {
+                    dispatch({ type: 'scope', scope: { kind: 'everything' } })
+                  }}
+                  type="button"
+                >
+                  Select all {packsIn(remainingPacks(state).length)}
+                </button>
+                <button
+                  className={PACK_TEXT_BUTTON_CLASS}
+                  onClick={() => {
+                    dispatch({ type: 'clear' })
+                  }}
+                  type="button"
+                >
+                  Clear selection
+                </button>
+              </div>
+            ) : null}
+            <PackRows dispatch={dispatch} isCheckShown state={state} />
+          </PackSection>
+        </PackPage>
+      </div>
     </AppScreen>
   )
 }
