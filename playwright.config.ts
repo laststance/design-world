@@ -24,7 +24,8 @@ export default defineConfig({
   // 132 to 134 s with all of them. Two or four `--shard` processes side by side took 211 to 383 s and failed tests, so
   // a shard is for CI alone, where each one has a machine of its own (README, "How the run is split").
   workers: process.env.CI === undefined ? '100%' : '50%',
-  // One job of CI's matrix runs one part of the suite
+  // One job of CI's matrix runs one part of the suite. The shard reporter deals the tests out to the jobs one by one;
+  // Playwright's own ranges would put 3087 s of tests in one job and 2 s in another (README, "How the run is split")
   shard:
     SHARD_CURRENT > 0 && SHARD_TOTAL > 0
       ? { current: SHARD_CURRENT, total: SHARD_TOTAL }
@@ -32,6 +33,7 @@ export default defineConfig({
   reporter: [
     ['list'],
     ['html', { open: 'never', outputFolder: 'playwright-report' }],
+    ['./tests/site/shard-reporter.ts'],
   ],
   use: {
     trace: 'retain-on-failure',
