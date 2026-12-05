@@ -151,8 +151,31 @@ async function centreOf(target: Locator): Promise<Spot> {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
 }
 
+/** The id of the style that holds the stage at 600 px. */
+const HALF_SCALE_STYLE_ID = 'half-scale'
+
+/**
+ * Holds the stage at 600 px wide, so that one frame unit is exactly half a pixel and every pointer move of an even
+ * number of units is a whole number of pixels. Firefox and WebKit round a pointer's place to the pixel, and a move that
+ * is not a whole number of pixels would then land a unit or two off; Chromium keeps the fraction.
+ *
+ * @param page - The page.
+ */
+async function holdStageAtHalfScale(page: Page): Promise<void> {
+  await page.evaluate((id) => {
+    // The style is put in once
+    if (document.getElementById(id) === null) {
+      const style = document.createElement('style')
+      style.id = id
+      style.textContent = '[data-crop-stage] { width: 600px !important; }'
+      document.head.append(style)
+    }
+  }, HALF_SCALE_STYLE_ID)
+}
+
 /**
  * Presses the mouse on the middle of an element, moves it by a distance told in frame units, and keeps the button down.
+ * The stage is held at half scale first ({@link holdStageAtHalfScale}), so the distances are exact in every browser.
  *
  * @param page - The page.
  * @param target - What the button goes down on.
@@ -165,6 +188,7 @@ async function pressAndMove(
   across: number,
   down: number,
 ): Promise<void> {
+  await holdStageAtHalfScale(page)
   const scale = await pixelsPerUnit(page)
   const start = await centreOf(target)
   await page.mouse.move(start.x, start.y)
@@ -172,6 +196,28 @@ async function pressAndMove(
   await page.mouse.move(start.x + across * scale, start.y + down * scale, {
     steps: 8,
   })
+}
+
+/**
+ * Presses Tab until the crop box has the focus, at most three times: a browser may stop first on the page's own scrolling
+ * area (Firefox does), and the box is the first stop among the cropper's own controls.
+ *
+ * @param page - The page.
+ * @throws When three Tab presses do not reach the box.
+ */
+async function tabToBox(page: Page): Promise<void> {
+  // One press at a time, until the box has the focus
+  for (let press = 0; press < 3; press += 1) {
+    await page.keyboard.press('Tab')
+    const isOnBox = await grab(page, 'move').evaluate(
+      (element) => element === document.activeElement,
+    )
+    // The box is reached: nothing of the cropper came before it
+    if (isOnBox) {
+      return
+    }
+  }
+  throw new Error('Three presses of Tab did not reach the crop box.')
 }
 
 /**
@@ -621,8 +667,11 @@ test('Reload image shows the loading state with the controls waiting, and a load
   page,
 }) => {
   // Arrange
+  // The pretend load takes 900 ms of the page's clock; the test holds that clock, so that a slow machine cannot end it early
+  await page.clock.install()
   await page.setViewportSize({ width: 1280, height: 900 })
   await openCropper(page)
+  await page.clock.pauseAt(new Date(Date.now() + 1000))
   await page.getByRole('switch', { name: 'Make the next load fail' }).click()
 
   // Act
@@ -633,6 +682,11 @@ test('Reload image shows the loading state with the controls waiting, and a load
   await expect(page.getByText('Loading the image…')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Apply' })).toBeDisabled()
   await expect(grab(page, 'move')).toHaveCount(0)
+
+  // Act
+  await page.clock.runFor(900)
+
+  // Assert
   await expect(phaseOf(page)).toHaveText('Error')
   await expect(
     page.getByText('The image could not be loaded.', { exact: true }),
@@ -640,6 +694,8 @@ test('Reload image shows the loading state with the controls waiting, and a load
 
   // Act
   await page.getByRole('button', { name: 'Retry' }).click()
+  await expect(phaseOf(page)).toHaveText('Loading')
+  await page.clock.runFor(900)
 
   // Assert
   await expect(phaseOf(page)).toHaveText('Idle')
@@ -647,7 +703,7 @@ test('Reload image shows the loading state with the controls waiting, and a load
   await expect(numbersOf(page)).toHaveText(STARTING_NUMBERS)
 })
 
-test('the keyboard alone reaches the box first, moves it with the arrows by 10 units and by 50 with Shift, and a visible outline shows where the focus is', async ({
+test('the keyboard alone reaches the box before any handle or control, moves it with the arrows by 10 units and by 50 with Shift, and a visible outline shows where the focus is', async ({
   page,
 }) => {
   // Arrange
@@ -655,7 +711,7 @@ test('the keyboard alone reaches the box first, moves it with the arrows by 10 u
   await openCropper(page)
 
   // Act
-  await page.keyboard.press('Tab')
+  await tabToBox(page)
 
   // Assert
   await expect(grab(page, 'move')).toBeFocused()
@@ -681,7 +737,7 @@ test('Tab visits the eight handles clockwise from the top left corner, each name
   // Arrange
   await page.setViewportSize({ width: 1280, height: 900 })
   await openCropper(page)
-  await page.keyboard.press('Tab')
+  await tabToBox(page)
 
   // Act
   const visited: string[] = []
@@ -1146,6 +1202,40 @@ test.describe('with a finger on a phone', () => {
     )
   })
 
+  test('the handles on the picture’s edge keep a press area of 44 by 44 px when the box is pushed into the top left corner', async ({
+    page,
+  }) => {
+    // Arrange
+    await openCropper(page)
+    const client = await touchSession(page)
+    const scale = await pixelsPerUnit(page)
+    const start = await centreOf(grab(page, 'move'))
+
+    // Act
+    await swipe(client, start, {
+      x: start.x - 300 * scale,
+      y: start.y - 300 * scale,
+    })
+    await expect(numbersOf(page)).toHaveText('x 0 · y 0 · 900 × 600 px · 3:2')
+    const areas = await Promise.all(
+      ['nw', 'n', 'ne', 'w', 'sw'].map(async (id) => hitAreaOf(grab(page, id))),
+    )
+
+    // Assert
+    expect(
+      areas.map((area) => [
+        (area?.hit.width ?? 0) >= 44,
+        (area?.hit.height ?? 0) >= 44,
+      ]),
+    ).toEqual([
+      [true, true],
+      [true, true],
+      [true, true],
+      [true, true],
+      [true, true],
+    ])
+  })
+
   test('a finger dragging an edge handle stops the box at the smallest size and says so', async ({
     page,
   }) => {
@@ -1191,7 +1281,8 @@ test.describe('with a finger on a phone', () => {
     await openCropper(page)
     const client = await touchSession(page)
     const stage = await boxOf(page.locator('[data-crop-stage]'))
-    const outside = { x: stage.x + 12, y: stage.y + stage.height / 2 }
+    // A finger near a handle takes the handle, so this one starts 5 px inside the stage's edge, 38 px from the nearest handle
+    const outside = { x: stage.x + 5, y: stage.y + stage.height / 2 }
 
     // Act
     await swipe(client, outside, { x: outside.x, y: outside.y - 200 })
