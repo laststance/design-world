@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 
 import { toHex } from '../../lib/colour-vision.ts'
+
 import { gradientEnds, stripeLevels, stripeStops } from './banding-levels.ts'
 
 /** The text of the specimen: the page and the style block that draws its panel. */

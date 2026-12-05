@@ -20,22 +20,46 @@
         numOctaves="2"
         seed="7"
         stitchTiles="stitch"
-        result="noise"
+        result="noise-a"
+      />
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.8"
+        numOctaves="2"
+        seed="19"
+        stitchTiles="stitch"
+        result="noise-b"
       />
       <feColorMatrix
-        in="noise"
+        in="noise-a"
         type="matrix"
-        values="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1"
-        result="grey"
+        values="0.1137255 0 0 0 0 0.1137255 0 0 0 0 0.1137255 0 0 0 0 0 0 0 0 1"
+        result="up"
+      />
+      <feColorMatrix
+        in="noise-b"
+        type="matrix"
+        values="-0.1137255 0 0 0 0.1137255 -0.1137255 0 0 0 0.1137255 -0.1137255 0 0 0 0.1137255 0 0 0 0 1"
+        result="down"
       />
       <feComposite
         in="SourceGraphic"
-        in2="grey"
+        in2="up"
         operator="arithmetic"
         k1="0"
         k2="1"
-        k3="0.16"
-        k4="-0.08"
+        k3="1"
+        k4="0"
+        result="lifted"
+      />
+      <feComposite
+        in="lifted"
+        in2="down"
+        operator="arithmetic"
+        k1="0"
+        k2="1"
+        k3="1"
+        k4="-0.1137255"
       />
     </filter>
   </svg>

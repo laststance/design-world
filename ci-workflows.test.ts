@@ -1357,6 +1357,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'motion.spec.ts': ['@chromium'],
     'node-graph.spec.ts': ['@desktop', '@chromium', '@chromium', '@chromium'],
     'page-tree.spec.ts': Array.from({ length: 6 }, () => '@desktop'),
+    'palette-banding-specimens.spec.ts': ['@desktop'],
     'pointer-targets.spec.ts': ['@desktop'],
     'scroll-reveal.spec.ts': ['@chromium'],
     'shell.spec.ts': ['@desktop'],
