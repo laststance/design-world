@@ -1,0 +1,441 @@
+<main class="sp" id="sp-top">
+  <h1>Color ramp</h1>
+  <p class="lead">
+    One hue drawn at a fixed series of lightness steps, numbered so that the
+    same step has the same job in every hue. Pick a hue and use the same step
+    numbers for the same jobs.
+  </p>
+  <fieldset class="choice">
+    <legend>Hue of the ramp</legend>
+    <div class="opts">
+      <label class="opt"
+        ><input class="vh" type="radio" name="hue" id="rp-slate" checked /><span
+          >Slate</span
+        ></label
+      >
+      <label class="opt"
+        ><input class="vh" type="radio" name="hue" id="rp-indigo" /><span
+          >Indigo</span
+        ></label
+      >
+      <label class="opt"
+        ><input class="vh" type="radio" name="hue" id="rp-amber" /><span
+          >Amber</span
+        ></label
+      >
+    </div>
+  </fieldset>
+  <div class="grid">
+    <section class="cell wide">
+      <h2 class="state">Eleven steps, 50 to 950</h2>
+      <div
+        class="ramp"
+        role="img"
+        aria-label="A colour ramp of eleven steps from 50, the lightest, to 950, the darkest, in the chosen hue"
+      >
+        <span style="--l: 0.97; --c: 0.02"></span>
+        <span style="--l: 0.93; --c: 0.04"></span>
+        <span style="--l: 0.87; --c: 0.07"></span>
+        <span style="--l: 0.79; --c: 0.1"></span>
+        <span style="--l: 0.7; --c: 0.13"></span>
+        <span style="--l: 0.62; --c: 0.15"></span>
+        <span class="accent" style="--l: 0.54; --c: 0.15"></span>
+        <span style="--l: 0.46; --c: 0.13"></span>
+        <span style="--l: 0.38; --c: 0.11"></span>
+        <span style="--l: 0.3; --c: 0.08"></span>
+        <span style="--l: 0.22; --c: 0.06"></span>
+      </div>
+      <div class="labels" aria-hidden="true">
+        <span>50</span><span>100</span><span>200</span><span>300</span
+        ><span>400</span><span>500</span><span class="on">600</span
+        ><span>700</span><span>800</span><span>900</span><span>950</span>
+      </div>
+      <p class="note">
+        Chroma tapers at the light and dark ends, because the most colour a
+        screen can show depends on lightness. Step 600 is marked: the accent.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">The same step numbers for the same jobs</h2>
+      <div class="mock">
+        <span class="m-row">100 fill, 900 text: selected row</span>
+        <span class="m-btn">600 fill: button</span>
+        <span class="m-edge">300 line: border</span>
+      </div>
+      <p class="note mode m-slate">
+        Slate: white on step 600 reads at 5.06 to 1, and step 900 on step 100 at
+        11.10 to 1.
+      </p>
+      <p class="note mode m-indigo">
+        Indigo: white on step 600 reads at 5.19 to 1, and step 900 on step 100
+        at 11.23 to 1.
+      </p>
+      <p class="note mode m-amber">
+        Amber: white on step 600 reads at 5.15 to 1, and step 900 on step 100 at
+        11.16 to 1.
+      </p>
+      <p class="note">
+        A component asks for <code>600</code> and not for a hex value, so
+        swapping the whole interface from one hue to another is one
+        substitution.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">Three hues, one column per step</h2>
+      <div
+        class="stack"
+        role="img"
+        aria-label="Three colour ramps, slate, indigo and amber, stacked, then the same three ramps in greyscale"
+      >
+        <div class="ramp s-slate">
+          <span style="--l: 0.97; --c: 0.02"></span
+          ><span style="--l: 0.87; --c: 0.07"></span
+          ><span style="--l: 0.7; --c: 0.13"></span
+          ><span class="accent" style="--l: 0.54; --c: 0.15"></span
+          ><span style="--l: 0.38; --c: 0.11"></span
+          ><span style="--l: 0.22; --c: 0.06"></span>
+        </div>
+        <div class="ramp s-indigo">
+          <span style="--l: 0.97; --c: 0.02"></span
+          ><span style="--l: 0.87; --c: 0.07"></span
+          ><span style="--l: 0.7; --c: 0.13"></span
+          ><span class="accent" style="--l: 0.54; --c: 0.15"></span
+          ><span style="--l: 0.38; --c: 0.11"></span
+          ><span style="--l: 0.22; --c: 0.06"></span>
+        </div>
+        <div class="ramp s-amber">
+          <span style="--l: 0.97; --c: 0.02"></span
+          ><span style="--l: 0.87; --c: 0.07"></span
+          ><span style="--l: 0.7; --c: 0.13"></span
+          ><span class="accent" style="--l: 0.54; --c: 0.15"></span
+          ><span style="--l: 0.38; --c: 0.11"></span
+          ><span style="--l: 0.22; --c: 0.06"></span>
+        </div>
+        <div class="gray">
+          <div class="ramp s-slate">
+            <span style="--l: 0.97; --c: 0.02"></span
+            ><span style="--l: 0.87; --c: 0.07"></span
+            ><span style="--l: 0.7; --c: 0.13"></span
+            ><span class="accent" style="--l: 0.54; --c: 0.15"></span
+            ><span style="--l: 0.38; --c: 0.11"></span
+            ><span style="--l: 0.22; --c: 0.06"></span>
+          </div>
+          <div class="ramp s-indigo">
+            <span style="--l: 0.97; --c: 0.02"></span
+            ><span style="--l: 0.87; --c: 0.07"></span
+            ><span style="--l: 0.7; --c: 0.13"></span
+            ><span class="accent" style="--l: 0.54; --c: 0.15"></span
+            ><span style="--l: 0.38; --c: 0.11"></span
+            ><span style="--l: 0.22; --c: 0.06"></span>
+          </div>
+          <div class="ramp s-amber">
+            <span style="--l: 0.97; --c: 0.02"></span
+            ><span style="--l: 0.87; --c: 0.07"></span
+            ><span style="--l: 0.7; --c: 0.13"></span
+            ><span class="accent" style="--l: 0.54; --c: 0.15"></span
+            ><span style="--l: 0.38; --c: 0.11"></span
+            ><span style="--l: 0.22; --c: 0.06"></span>
+          </div>
+        </div>
+      </div>
+      <p class="note">
+        Holding lightness and chroma and varying only hue keeps step 600 at step
+        600 whatever colour it is made of: the greyscale rows below the colour
+        rows line up column by column.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp p {
+    margin: 0;
+  }
+  .sp .lead {
+    max-width: 37.75rem;
+    color: #b3b3b3;
+  }
+  .sp .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+  .sp .cell {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp .cap {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #b3b3b3;
+    overflow-wrap: anywhere;
+  }
+  .sp code {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp :focus-visible {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+
+  /* The toggle: a fieldset of radio buttons or check boxes drawn as pills */
+  .sp .choice {
+    min-width: 0;
+    margin: 0;
+    border: 0;
+    padding: 0;
+  }
+  .sp .choice legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp .opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid #767676;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .sp .opt:hover,
+  .sp .opt.is-hover {
+    border-color: #b3b3b3;
+    background: #2c2c2c;
+  }
+  .sp .opt:has(input:checked) {
+    border-color: #7cb7ff;
+    background: #14243a;
+  }
+  .sp .opt:has(input:focus-visible),
+  .sp .opt.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .opt span::before {
+    content: '' / '\25CB  ';
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 8px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    vertical-align: -1px;
+  }
+  .sp .opt input:checked + span::before {
+    content: '' / '\25CF  ';
+    background: currentColor;
+  }
+  .sp .opt.chk span::before {
+    content: '' / '\25A1  ';
+    border-radius: 2px;
+  }
+  .sp .opt.chk input:checked + span::before {
+    content: '' / '\25A0  ';
+    background: currentColor;
+  }
+
+  /* A listing of made-up markup or values */
+  .sp .code {
+    margin: 0;
+    padding: 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    background: #0f0f0f;
+    color: #d4d4d4;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  /* The hue and the chroma scale the radio group names. */
+  .sp {
+    --h: 260;
+    --k: 0.16;
+  }
+  .sp:has(#rp-indigo:checked) {
+    --h: 275;
+    --k: 0.8;
+  }
+  .sp:has(#rp-amber:checked) {
+    --h: 75;
+    --k: 0.62;
+  }
+  .sp .mode {
+    display: none;
+  }
+  .sp:has(#rp-slate:checked) .m-slate,
+  .sp:has(#rp-indigo:checked) .m-indigo,
+  .sp:has(#rp-amber:checked) .m-amber {
+    display: block;
+  }
+
+  /* A ramp: each chip takes its lightness and chroma from its own variables and the hue from its row. */
+  .sp .ramp {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 2px;
+    height: 3.25rem;
+    overflow: hidden;
+    border-radius: 8px;
+  }
+  .sp .ramp span {
+    display: block;
+    background: oklch(var(--l) calc(var(--c) * var(--k)) var(--h));
+  }
+  .sp .ramp.s-slate {
+    --h: 260;
+    --k: 0.16;
+  }
+  .sp .ramp.s-indigo {
+    --h: 275;
+    --k: 0.8;
+  }
+  .sp .ramp.s-amber {
+    --h: 75;
+    --k: 0.62;
+  }
+  .sp .ramp .accent {
+    box-shadow: inset 0 -4px 0 #f5f5f5;
+  }
+  .sp .labels {
+    display: grid;
+    grid-template-columns: repeat(11, minmax(0, 1fr));
+    gap: 2px;
+    color: #b3b3b3;
+    font-size: 0.6875rem;
+    text-align: center;
+  }
+  .sp .labels .on {
+    color: #f5f5f5;
+    font-weight: 700;
+  }
+
+  /* A made-up component set that asks for steps by number. */
+  .sp .mock {
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+    padding: 14px;
+    border-radius: 10px;
+    background: #ffffff;
+    font-size: 0.875rem;
+  }
+  .sp .m-row {
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: oklch(0.93 calc(0.04 * var(--k)) var(--h));
+    color: oklch(0.3 calc(0.08 * var(--k)) var(--h));
+    font-weight: 600;
+  }
+  .sp .m-btn {
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: oklch(0.54 calc(0.15 * var(--k)) var(--h));
+    color: #ffffff;
+    font-weight: 700;
+  }
+  .sp .m-edge {
+    padding: 8px 12px;
+    border: 2px solid oklch(0.79 calc(0.1 * var(--k)) var(--h));
+    border-radius: 8px;
+    color: #1a1a1a;
+  }
+
+  /* The stack of three hues and its greyscale copy. */
+  .sp .stack {
+    display: grid;
+    gap: 4px;
+  }
+  .sp .stack .ramp {
+    height: 2rem;
+  }
+  .sp .stack .gray {
+    display: grid;
+    gap: 4px;
+    margin-top: 6px;
+    filter: grayscale(1);
+  }
+</style>

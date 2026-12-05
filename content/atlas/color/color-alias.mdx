@@ -1,0 +1,160 @@
+---
+title: 'Color alias'
+description: 'A colour alias is a second name pointing at an existing colour or scale, so that one palette can answer to several meanings, such as yellow serving as both warning and pending, without being copied.'
+type: term
+mode: wide
+area: color
+otherNames:
+  - 'Aliasing'
+  - 'Alias token'
+  - 'Token reference'
+  - 'Semantic alias'
+describedAs:
+  - 'a second name laid over a colour that already has one, so that one yellow can mean both warning and pending'
+  - 'a pointer from a meaningful label such as warning to a step of a colour scale, not a copy of the colour'
+  - 'why a theme can change what colours mean without anyone repainting the scale underneath'
+  - 'a name in a design file that leads to another name before it reaches a real colour'
+  - 'the trick that lets a design system keep one amber scale instead of two that slowly drift apart'
+  - two status meanings sharing one colour scale without duplicated hex codes
+  - changing the dark theme means hunting through files for copied hex values
+  - variable that only forwards to another and shows the final value
+  - components request a job name rather than a numbered shade
+  - light and dark themes sending one variable to different shades
+describedAsJa:
+  - 'すでに名前のある色に重ねて付ける二つ目の名前で、一つの黄色が「警告」にも「保留」にもなれる'
+  - '色そのもののコピーではなく、「警告」のような意味のある名前から色の段階を指し示すもの'
+  - '下のスケールを塗り直さなくても、テーマが色の意味づけだけを入れ替えられる理由'
+  - 'たどっていくと、本物の色にたどり着く前に別の名前へつながる、デザインデータの中の名前'
+  - '似た二つの色の段階が少しずつずれていくのを防ぎ、琥珀色の段階を一つだけにしておく工夫'
+  - ひとつの色の並びを複数の用途で共有し、16進数のコードを重複させない工夫
+  - ダークテーマの色を直すたび、コピーされた色コードを何十か所も探す羽目になる
+  - 別の変数の名前を指しているだけで、横に最終的な色が表示される変数
+  - コンポーネントは番号付きの色ではなく、用途の名前で色を呼ぶ決まり
+  - ライトとダークで同じ名前が別の濃さの色を指すようにする仕組み
+notTheSameAs:
+  - entry: color-token
+    difference: 'any named value in the chain, where an alias is a token whose value is the name of another token'
+  - entry: color-role
+    difference: 'the tier whose names state jobs, where an alias is the mechanism that points a role at a value'
+  - entry: color-ramp
+    difference: 'the numbered scale an alias points into, which holds the values'
+usedFor: 'Design systems use aliases to give meanings to existing scales: warning and pending can both point into one amber scale, and a mutable alias points at a different step in a light theme and in a dark one. A theme change edits the alias table and leaves the scale alone. Chains are kept to two hops, and tooling prints the resolved value beside each alias name.'
+checks:
+  - 'An alias names a job, points at a primitive or another alias, and holds no colour value of its own.'
+  - 'Components ask for the alias and never reach past it to the primitive it points at.'
+  - 'The chain from any alias to a value is at most two hops, and the resolved value is shown beside the name.'
+  - 'A second meaning is added as a second alias over the same scale and not as a copy of the scale.'
+  - 'A mutable alias resolves to a different value in the light and the dark theme, and both are checked for contrast.'
+read:
+  - title: 'Color alias'
+    url: 'https://vocab.design/color-alias'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Color alias" with the other names "aliasing", "alias token", "token reference" and "semantic alias", the contrast with a primitive colour token, and the habit of keeping the chain at two hops'
+  - title: 'Aliasing'
+    url: 'https://www.radix-ui.com/colors/docs/overview/aliasing'
+    publisher: 'Radix Colors'
+    kind: 'Documentation'
+    lookFor: 'the line "A guide to providing semantic aliases for colors" and the section on semantic aliases such as accent, primary, neutral and brand'
+  - title: 'Design Tokens Format Module'
+    url: 'https://www.designtokens.org/tr/2025.10/format/'
+    publisher: 'Design Tokens Community Group'
+    kind: 'Specification'
+    lookFor: 'section 3.8, Alias (Reference): a design token value can be a reference to another token, so that the same value can have multiple names'
+see: []
+platform: any
+tier: 3
+search:
+  keywords:
+    - aliasing
+    - alias token
+    - token reference
+    - semantic alias
+    - second
+    - name
+    - laid
+    - colour
+    - already
+    - has
+    - one
+    - yellow
+    - can
+    - mean
+    - both
+    - warning
+    - pending
+    - pointer
+    - meaningful
+    - label
+    - such
+    - step
+    - scale
+    - copy
+    - why
+    - theme
+    - change
+    - what
+    - colours
+    - without
+    - anyone
+    - repainting
+    - underneath
+    - design
+    - file
+    - leads
+    - another
+    - reaches
+    - real
+    - trick
+    - lets
+    - system
+    - keep
+    - amber
+    - instead
+    - two
+    - slowly
+    - drift
+    - apart
+    - status
+    - meanings
+    - sharing
+    - duplicated
+    - hex
+    - codes
+    - changing
+    - dark
+    - means
+    - hunting
+    - files
+    - copied
+    - values
+    - variable
+    - only
+    - forwards
+    - shows
+    - final
+    - value
+    - components
+    - request
+    - job
+    - rather
+    - numbered
+    - shade
+    - light
+    - themes
+    - sending
+    - different
+    - shades
+    - すでに名前のある色に重ねて付ける二つ目の名前で、一つの黄色が「警告」にも「保留」にもなれる
+    - 色そのもののコピーではなく、「警告」のような意味のある名前から色の段階を指し示すもの
+    - 下のスケールを塗り直さなくても、テーマが色の意味づけだけを入れ替えられる理由
+    - たどっていくと、本物の色にたどり着く前に別の名前へつながる、デザインデータの中の名前
+    - 似た二つの色の段階が少しずつずれていくのを防ぎ、琥珀色の段階を一つだけにしておく工夫
+    - ひとつの色の並びを複数の用途で共有し、16進数のコードを重複させない工夫
+    - ダークテーマの色を直すたび、コピーされた色コードを何十か所も探す羽目になる
+    - 別の変数の名前を指しているだけで、横に最終的な色が表示される変数
+    - コンポーネントは番号付きの色ではなく、用途の名前で色を呼ぶ決まり
+    - ライトとダークで同じ名前が別の濃さの色を指すようにする仕組み
+---
+
+<EntryPage />

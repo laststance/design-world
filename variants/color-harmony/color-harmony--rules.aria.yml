@@ -1,0 +1,29 @@
+- main:
+  - heading "Color harmony" [level=1]
+  - paragraph:
+    - text: A harmony is a rule that picks colours by where they sit on the wheel, so a palette holds together by construction. Take a blue lead at hue 250, pick a rule, and see which hues it adds. The wheel here is drawn from
+    - code: oklch
+    - text: hue angles.
+  - group "Rule":
+    - text: Rule
+    - radio "● Complementary" [checked]
+    - text: ● Complementary
+    - radio "○ Analogous"
+    - text: ○ Analogous
+    - radio "○ Triad"
+    - text: ○ Triad
+    - radio "○ Split complementary"
+    - text: ○ Split complementary
+    - radio "○ Tetrad"
+    - text: ○ Tetrad
+    - radio "○ Monochromatic"
+    - text: ○ Monochromatic
+  - heading "Where the rule puts its hues" [level=2]
+  - img "A colour wheel with the lead hue 250 marked and the hues the chosen rule adds marked around it"
+  - paragraph: "Complementary: the lead and the hue directly opposite it, 250 and 70. The strongest contrast of hue, best spent as a small accent on a large field of the lead."
+  - heading "The colours the rule gives" [level=2]
+  - paragraph: All chips share one lightness and one chroma, so the rule alone decides the difference, except in the monochromatic set where lightness is the only thing that varies.
+  - heading "The rule does not decide how much of each" [level=2]
+  - paragraph: "A triad in equal thirds: three decisions fighting for the eye"
+  - paragraph: "The same triad at sixty, thirty and ten: one hue carries the surface, one supports, one is rare enough to mean something"
+  - paragraph: A harmony is a grammar and not a law. Wheels disagree, so treat what a rule gives as a candidate set and adjust it by eye. In a product the status colours keep hues set apart for meaning, whatever the rule says.

@@ -1,0 +1,76 @@
+- main:
+  - heading "Applied filters" [level=1]
+  - paragraph: Tick values in the rail. Each one becomes a chip above the results, and a chip removes its own filter.
+  - group "Category":
+    - text: Category
+    - checkbox "Lamps"
+    - text: Lamps
+    - checkbox "Chairs"
+    - text: Chairs
+    - checkbox "Shelves"
+    - text: Shelves
+  - group "Colour":
+    - text: Colour
+    - checkbox "Black"
+    - text: Black
+    - checkbox "Oak"
+    - text: Oak
+    - checkbox "White"
+    - text: White
+  - region "Results":
+    - paragraph: No filters applied.
+    - status: Showing 12 of 12 items
+    - paragraph: No filters are set, so all twelve items show.
+    - list:
+      - listitem:
+        - paragraph: Desk lamp
+        - paragraph: Lamps, Black
+      - listitem:
+        - paragraph: Floor lamp
+        - paragraph: Lamps, White
+      - listitem:
+        - paragraph: Reading lamp
+        - paragraph: Lamps, Oak
+      - listitem:
+        - paragraph: Night lamp
+        - paragraph: Lamps, White
+      - listitem:
+        - paragraph: Stool
+        - paragraph: Chairs, Oak
+      - listitem:
+        - paragraph: Armchair
+        - paragraph: Chairs, Black
+      - listitem:
+        - paragraph: Dining chair
+        - paragraph: Chairs, Oak
+      - listitem:
+        - paragraph: Folding chair
+        - paragraph: Chairs, White
+      - listitem:
+        - paragraph: Wall shelf
+        - paragraph: Shelves, Oak
+      - listitem:
+        - paragraph: Book shelf
+        - paragraph: Shelves, White
+      - listitem:
+        - paragraph: Corner shelf
+        - paragraph: Shelves, Oak
+      - listitem:
+        - paragraph: Spice shelf
+        - paragraph: Shelves, White
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the list, held still and named. Tick and remove values above to put the live list in each of them.
+    - list:
+      - listitem:
+        - heading "No filters" [level=3]
+        - paragraph: The row is empty but keeps its height, and the count line says that every item shows.
+      - listitem:
+        - heading "Filters applied" [level=3]
+        - paragraph: Each filter in force is one chip, in a fixed order, with a Clear all button set apart at the end.
+      - listitem:
+        - heading "One removed" [level=3]
+        - paragraph: A chip went. Its check box in the rail is unticked in the same beat, and the focus moved to a neighbour chip.
+      - listitem:
+        - heading "No results" [level=3]
+        - paragraph: The filters leave nothing. The chips stay, so the reader sees why, and a Clear all filters button stands in the empty list.

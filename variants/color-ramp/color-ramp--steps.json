@@ -1,0 +1,13 @@
+{
+  "id": "color-ramp--steps",
+  "entry": "color-ramp",
+  "title": "An eleven-step ramp in slate, indigo and amber",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
+  "keptBecause": "A choice of hue that redraws an eleven-step ramp and the same step numbers doing the same jobs, and three ramps stacked above their greyscale copies so that each column lines up.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "color-ramp/steps.html"
+}
